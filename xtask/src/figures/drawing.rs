@@ -11,6 +11,8 @@
 //!   after a `url()` fail rather than being resolved.
 //! - **No blends.** An opacity below 1 (`opacity`, `fill-opacity`, `stroke-opacity`,
 //!   `stop-opacity`) and a gradient draw colors between tokens that no token holds, so both fail.
+//!   The system names one blend, and it alone passes: a spread's band, a fill of the `predicted`
+//!   token at a `fill-opacity` of 0.1 ([`is_band`]; `product/data.md`, *Charts*).
 //! - **No default black.** A shape or a line of text with no `fill` on it or above it draws in
 //!   black, `#000000`, which is not a token. A `line` has nothing to fill, and a `clipPath`'s
 //!   content is never painted, so neither needs one.
@@ -195,7 +197,10 @@ impl Walk<'_, '_> {
             if !is_token(value) {
                 self.problem(Kind::Color, node, not_a_token(property, value));
             }
-        } else if OPACITIES.contains(&property) && !is_opaque(value) {
+        } else if OPACITIES.contains(&property)
+            && !is_opaque(value)
+            && !is_band(node, property, value)
+        {
             self.problem(
                 Kind::Color,
                 node,
@@ -260,6 +265,28 @@ fn is_opaque(value: &str) -> bool {
         Some(percent) => percent.trim().parse::<f64>() == Ok(100.0),
         None => value.parse::<f64>() == Ok(1.0),
     }
+}
+
+/// The band's opacity, as the product system's style sheet sets it (`.fs-chart .band`).
+const BAND_OPACITY: f64 = 0.1;
+
+/// Whether `property` at `value` on `node` is the one blend the product system names: the band
+/// a chart draws for a predicted value's spread, "the band's fill at 10% opacity"
+/// (`product/data.md`, *Charts*; its style sheet's `.fs-chart .band` is
+/// `fill: var(--fs-predicted); fill-opacity: 0.10`). Only a `fill-opacity`, only 0.1, and only on
+/// an element whose own `fill` attribute is the `predicted` token: any other opacity, the same
+/// opacity on another color, and an `opacity` or `stroke-opacity` of 0.1 still fail.
+fn is_band(node: Node<'_, '_>, property: &str, value: &str) -> bool {
+    let predicted = TOKENS
+        .iter()
+        .find(|(role, _)| *role == "predicted")
+        .map(|(_, hex)| *hex);
+    property == "fill-opacity"
+        && value.parse::<f64>() == Ok(BAND_OPACITY)
+        && node
+            .attribute("fill")
+            .zip(predicted)
+            .is_some_and(|(fill, predicted)| fill.eq_ignore_ascii_case(predicted))
 }
 
 /// The message for a paint that is not a token.

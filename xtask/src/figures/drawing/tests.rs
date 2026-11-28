@@ -151,6 +151,64 @@ fn blends_fail() {
     );
 }
 
+/// The one blend that passes is the product system's band for a predicted value's spread: a
+/// fill of the `predicted` token at a `fill-opacity` of 0.1 (`product/data.md`, *Charts*), as
+/// `hpr sim --plot` draws the apogee's ranges. Everything beside it still fails: another
+/// opacity on the same fill, the same opacity on another token or on an inherited fill, and an
+/// `opacity` or a `stroke-opacity` of 0.1.
+#[test]
+fn the_systems_band_is_the_one_blend_that_passes() {
+    let rect =
+        |attributes: &str| figure(&format!("<rect width=\"10\" height=\"10\" {attributes}/>"));
+    passes(&rect("fill=\"#A22488\" fill-opacity=\"0.1\""));
+    passes(&rect("fill=\"#a22488\" fill-opacity=\"0.10\""));
+    passes(&rect("fill=\"#A22488\" style=\"fill-opacity:0.1\""));
+    // The system's own style sheet sets the same pair.
+    let sheet =
+        std::fs::read_to_string(root().join("refs/fusionspace-design/product/web/fusionspace.css"));
+    if let Ok(sheet) = sheet {
+        assert!(
+            sheet.contains(".fs-chart .band { fill: var(--fs-predicted); fill-opacity: 0.10; }"),
+            "the product system's band has moved"
+        );
+    }
+    for (attributes, needle) in [
+        (
+            "fill=\"#A22488\" fill-opacity=\"0.2\"",
+            "`fill-opacity` `0.2`",
+        ),
+        (
+            "fill=\"#A22488\" fill-opacity=\"0.09\"",
+            "`fill-opacity` `0.09`",
+        ),
+        (
+            "fill=\"#A22488\" fill-opacity=\"10%\"",
+            "`fill-opacity` `10%`",
+        ),
+        (
+            "fill=\"#3350D6\" fill-opacity=\"0.1\"",
+            "`fill-opacity` `0.1`",
+        ),
+        (
+            "fill=\"#0B0F1C\" fill-opacity=\"0.1\"",
+            "`fill-opacity` `0.1`",
+        ),
+        // The fill inherited from the figure's root is not the band's own.
+        ("fill-opacity=\"0.1\"", "`fill-opacity` `0.1`"),
+        ("fill=\"#A22488\" opacity=\"0.1\"", "`opacity` `0.1`"),
+        (
+            "fill=\"#A22488\" stroke-opacity=\"0.1\"",
+            "`stroke-opacity` `0.1`",
+        ),
+        (
+            "style=\"fill:#A22488;fill-opacity:0.1\"",
+            "`fill-opacity` `0.1`",
+        ),
+    ] {
+        fails(&rect(attributes), Kind::Color, needle);
+    }
+}
+
 /// A shape or a line of text with no fill anywhere above it draws in black and fails; a `line`,
 /// which has nothing to fill, and a clip's own shape, which is never painted, pass.
 #[test]
