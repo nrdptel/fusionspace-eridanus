@@ -567,6 +567,56 @@ pub struct SimFlight {
     /// flight ended on the ground as the stack or, after a powered separation, the sustainer.
     /// `None` otherwise.
     pub airframe_drag: Option<SimAirframeDrag>,
+    /// The apogee's 50% and 90% ranges over scattered flights of this one, each with how many
+    /// logged flights such a range held (decision record ADR-387). `None` when the scattered
+    /// flights weren't flown; `apogee_spread_not_given` then says why.
+    pub apogee_spread: Option<SimApogeeSpread>,
+    /// Why the apogee has no ranges: `--no-spread` was given, the apogee itself is not a
+    /// prediction, the motor's curve can't be scaled, or too many scattered flights failed.
+    /// `None` when `apogee_spread` gives both ranges.
+    pub apogee_spread_not_given: Option<String>,
+}
+
+/// The spread of the apogee over scattered flights of the flight `hpr sim` flew: the same flight
+/// again, each time with six inputs drawn about their values, as for a rocket known only by its
+/// design file and its motor's published curve. It is the run that was counted against 60 logged
+/// flights (`validation/reports/apogee-ranges.md`, decision record ADR-386), and
+/// `hpr mc --runs 1000` with the same six standard deviations flies the same flights. The spread
+/// comes from the inputs' scatter alone, not from the model's error.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct SimApogeeSpread {
+    /// The scattered flights flown or tried.
+    pub runs: u64,
+    /// The random seed.
+    pub seed: u64,
+    /// Of the flights tried, the ones that failed or reached no apogee. Each counts against a
+    /// range at both ends, so a range is the narrowest the failed flights could have left.
+    pub failed: usize,
+    /// One standard deviation of each input scattered, in the units of `hpr mc`'s options.
+    pub dispersion: McDispersion,
+    /// The median of the scattered flights' apogees, m above the site; `None` when none flew.
+    pub median_m: Option<f64>,
+    /// The 50% range, then the 90% range; empty when too many flights failed to leave both.
+    pub ranges: Vec<SimApogeeRange>,
+}
+
+/// One range of the apogee over the scattered flights, with the count of logged flights such a
+/// range held.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct SimApogeeRange {
+    /// The range's level: 0.5 for the range from the flights' 25% point to their 75% point, 0.9
+    /// for the one from their 5% point to their 95% point. The level is the share of the
+    /// scattered flights inside, not the share of real flights: `logs_held` of `logs` is that.
+    pub level: f64,
+    /// The range's low edge, m above the site.
+    pub low_m: f64,
+    /// The range's high edge, m above the site.
+    pub high_m: f64,
+    /// Of `logs` logged flights, each flown as such a run, how many had their logged apogee
+    /// inside the run's range at this level.
+    pub logs_held: usize,
+    /// The logged flights the count is over.
+    pub logs: usize,
 }
 
 /// The airframe's own drag under the recovery devices, which the descent leaves out, so the fall

@@ -4,7 +4,15 @@ use hpr::hpr_sim::{Channel, Recorder};
 
 /// The note a figure of a flight in the standard atmosphere carries.
 static STANDARD_AIR_NOTE: std::sync::LazyLock<String> =
-    std::sync::LazyLock::new(|| crate::trust::flight(crate::trust::Air::Standard));
+    std::sync::LazyLock::new(|| crate::trust::flight(crate::trust::Air::Standard, false));
+
+/// A figure whose flight was given no ranges: no band, and the caption says why.
+const NO_RANGES: Ranges<'static> = Ranges {
+    band: None,
+    runs: 0,
+    failed: 0,
+    why: Some("--no-spread left out the 1,000 scattered flights they come from"),
+};
 
 /// A flight sample's [`Point`] with only its time and height set.
 fn point(time_s: f64, height_m: f64) -> Point {
@@ -47,8 +55,32 @@ fn event(kind: EventKind, time_s: f64) -> FlightEvent {
     FlightEvent { kind, sample }
 }
 
-/// A small figure: a climb to 100 m at 5 s and a fall to the ground at 20 s.
+/// A small figure: a climb to 100 m at 5 s and a fall to the ground at 20 s, its flight given
+/// no ranges.
 fn figure_svg(title: &str, unpredicted: Option<(f64, f64)>) -> String {
+    ranged_svg(title, unpredicted, NO_RANGES)
+}
+
+/// The small figure's apogee ranges for a band: 80 to 130 m inside 60 to 180 m, of 1,000
+/// flights, `failed` of them failed. The band's top is above the 100 m the flight reaches.
+fn band(failed: usize) -> Ranges<'static> {
+    let range = |level, low_m, high_m, logs_held| SimApogeeRange {
+        level,
+        low_m,
+        high_m,
+        logs_held,
+        logs: 60,
+    };
+    Ranges {
+        band: Some((range(0.5, 80.0, 130.0, 18), range(0.9, 60.0, 180.0, 50))),
+        runs: 1000,
+        failed,
+        why: None,
+    }
+}
+
+/// The small figure with `ranges` for its apogee.
+fn ranged_svg(title: &str, unpredicted: Option<(f64, f64)>, ranges: Ranges<'_>) -> String {
     let points: Vec<Point> = (0..=20)
         .map(|i| {
             let t = f64::from(i);
@@ -76,6 +108,7 @@ fn figure_svg(title: &str, unpredicted: Option<(f64, f64)>) -> String {
         subtitle: "configuration 1 of 1: [H54-10]",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges,
         data_file: "probe.csv",
         points: &points,
         events: &events,
@@ -220,6 +253,7 @@ fn a_grouped_event_keeps_its_time() {
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &points,
         events: &events,
@@ -255,7 +289,7 @@ fn a_grouped_event_keeps_its_time() {
 /// version as `[stamp]`, in its metadata, and `[program]`, in its title block.
 #[test]
 fn a_small_figure() {
-    let svg = figure_svg("Probe", Some((5.0, 20.0)));
+    let svg = ranged_svg("Probe", Some((5.0, 20.0)), band(0));
     let stamp = hpr::hpr_core::tool::stamp();
     assert_eq!(svg.matches(&stamp).count(), 1, "{svg}");
     let svg = svg.replace(&stamp, "[stamp]");
@@ -384,6 +418,7 @@ fn the_figure_dates_the_motor_catalog_in_its_title_block() {
             subtitle: "s",
             catalog_as_of: "2026-01-02",
             trust: &STANDARD_AIR_NOTE,
+            ranges: NO_RANGES,
             data_file,
             points: &points,
             events: &[],
@@ -588,6 +623,7 @@ fn a_long_event_line_wraps() {
         subtitle: &subtitle,
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &points,
         events: &events,
@@ -692,6 +728,7 @@ fn wide_characters_stay_on_the_figure() {
             subtitle,
             catalog_as_of: "2026-01-02",
             trust: &STANDARD_AIR_NOTE,
+            ranges: NO_RANGES,
             data_file: "機体.csv",
             points: &points,
             events: &events,
@@ -769,6 +806,7 @@ fn each_panel_gives_its_us_units_on_a_right_scale() {
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &points,
         events: &[apogee],
@@ -1006,7 +1044,8 @@ fn the_figure_describes_its_apogee_and_top_speed() {
     let svg = figure_svg("Probe", None);
     let document = roxmltree::Document::parse(&svg).unwrap();
     let said = "Apogee 100.0\u{a0}m (328\u{a0}ft) above the launch site at 5.00\u{a0}s; top speed \
-                1,234.6\u{a0}m/s (4,050\u{a0}ft/s) at 4.00\u{a0}s.";
+                1,234.6\u{a0}m/s (4,050\u{a0}ft/s) at 4.00\u{a0}s. No band for the apogee's \
+                ranges: --no-spread left out the 1,000 scattered flights they come from.";
     let desc = document
         .descendants()
         .find(|node| node.has_tag_name("desc"))
@@ -1017,12 +1056,14 @@ fn the_figure_describes_its_apogee_and_top_speed() {
         document.root_element().attribute("aria-describedby"),
         Some("desc")
     );
-    assert!(texts(&document).contains(&said.to_owned()), "{svg}");
+    // The caption is the same words, wrapped.
+    assert!(texts(&document).join(" ").contains(said), "{svg}");
     let mut figure = Figure {
         title: "t",
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &[],
         events: &[],
@@ -1038,10 +1079,137 @@ fn the_figure_describes_its_apogee_and_top_speed() {
     assert_eq!(
         summary(&figure),
         "No apogee; top speed 70.0\u{a0}m/s (230\u{a0}ft/s) at 20.00\u{a0}s, in the fall: not a \
-         prediction."
+         prediction. No band for the apogee's ranges: --no-spread left out the 1,000 scattered \
+         flights they come from."
     );
     figure.top_speed = None;
-    assert_eq!(summary(&figure), "No apogee; no top speed.");
+    figure.ranges.why = Some("the flight reached no apogee");
+    assert_eq!(
+        summary(&figure),
+        "No apogee; no top speed. No band for the apogee's ranges: the flight reached no apogee."
+    );
+}
+
+/// An attribute of `node` as a number.
+fn px(node: roxmltree::Node<'_, '_>, name: &str) -> f64 {
+    node.attribute(name).unwrap().parse().unwrap()
+}
+
+/// The apogee's band (decision record ADR-387): the 90% range a rectangle across the altitude
+/// panel in the predicted color at 10% opacity, the 50% range a second one inside it, both
+/// inside the panel, whose axis has grown to hold the band's top; and no other panel has one.
+/// Without the axis's rule the band's top, 180 m, would lie above a 0 to 100 m axis and be cut
+/// at the panel's edge.
+#[test]
+fn the_band_is_drawn_whole_inside_the_altitude_panel() {
+    let svg = ranged_svg("Probe", None, band(0));
+    let document = roxmltree::Document::parse(&svg).unwrap();
+    let by_id = |id: &str| {
+        document
+            .descendants()
+            .find(|node| node.attribute("id") == Some(id))
+            .unwrap_or_else(|| panic!("{id}: {svg}"))
+    };
+    let panel = by_id("altitude");
+    // The panel's plot area: its surface.
+    let area = panel
+        .children()
+        .find(|node| node.has_tag_name("rect") && node.attribute("fill") == Some(SURFACE))
+        .unwrap();
+    let (left, top) = (px(area, "x"), px(area, "y"));
+    let (width, height) = (px(area, "width"), px(area, "height"));
+    let (most, half) = (by_id("apogee-range-90"), by_id("apogee-range-50"));
+    for range in [most, half] {
+        assert_eq!(range.parent().unwrap(), panel);
+        assert_eq!(range.attribute("fill"), Some(PREDICTED));
+        assert_eq!(range.attribute("fill-opacity"), Some("0.1"));
+        assert_eq!(px(range, "x"), left);
+        assert_eq!(px(range, "width"), width);
+        assert!(px(range, "y") >= top, "{svg}");
+        assert!(
+            px(range, "y") + px(range, "height") <= top + height,
+            "{svg}"
+        );
+        assert!(px(range, "height") > 0.0);
+    }
+    // The 50% range lies inside the 90% range.
+    assert!(px(half, "y") > px(most, "y"));
+    assert!(px(half, "y") + px(half, "height") < px(most, "y") + px(most, "height"));
+    // The axis holds the band: 0 to 200 m, so 180 m is a tenth of the panel under its top and
+    // 60 m three tenths over its foot, to the tenth of a pixel the figure is written to.
+    assert_eq!(
+        panel_axis(&Figure { ..small(band(0)) }, &PANELS[0]).1,
+        200.0
+    );
+    assert!(
+        (px(most, "y") - (top + 0.1 * height)).abs() <= 0.05,
+        "{svg}"
+    );
+    assert!((px(most, "height") - 0.6 * height).abs() <= 0.1, "{svg}");
+    // The other panels' axes don't move with it, and nothing else carries a band.
+    for other in &PANELS[1..] {
+        assert_eq!(
+            panel_axis(&small(band(0)), other),
+            panel_axis(&small(NO_RANGES), other)
+        );
+    }
+    assert_eq!(svg.matches("fill-opacity").count(), 2);
+    // With no ranges there is no band, and the altitude's axis is the flight's alone.
+    let plain = figure_svg("Probe", None);
+    assert!(!plain.contains("apogee-range"), "{plain}");
+    assert!(!plain.contains("fill-opacity"), "{plain}");
+    assert_eq!(panel_axis(&small(NO_RANGES), &PANELS[0]).1, 100.0);
+}
+
+/// A figure of no points with `ranges`, for the axes' rule.
+fn small(ranges: Ranges<'static>) -> Figure<'static> {
+    static POINTS: std::sync::LazyLock<Vec<Point>> =
+        std::sync::LazyLock::new(|| vec![point(0.0, 0.0), point(5.0, 100.0), point(20.0, 0.0)]);
+    Figure {
+        title: "t",
+        subtitle: "s",
+        catalog_as_of: "2026-01-02",
+        trust: &STANDARD_AIR_NOTE,
+        ranges,
+        data_file: "probe.csv",
+        points: &POINTS,
+        events: &[],
+        devices: &[],
+        unpredicted: None,
+        apogee: None,
+        top_speed: None,
+    }
+}
+
+/// The caption and the figure's text say what the band is, each range's edges and, in the same
+/// sentence as each level, the count of logged flights such a range held: no level stands
+/// without its count. Failed flights are said when there are some.
+#[test]
+fn the_band_is_worded_with_each_ranges_count() {
+    let words = band(0).words();
+    assert_eq!(
+        words,
+        "Band: the apogee over 1,000 more flights with the mass, drag, motor and rail angles \
+         scattered. The whole band, 60.0 to 180.0\u{a0}m (196 to 591\u{a0}ft), is their 90% \
+         range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 80.0 \
+         to 130.0\u{a0}m (262 to 427\u{a0}ft), is their 50% range, which held it on 18 of 60."
+    );
+    for sentence in words.split(". ") {
+        if sentence.contains('%') {
+            assert!(sentence.contains("of 60"), "{sentence}");
+        }
+    }
+    let svg = ranged_svg("Probe", None, band(0));
+    let document = roxmltree::Document::parse(&svg).unwrap();
+    let desc = document
+        .descendants()
+        .find(|node| node.has_tag_name("desc"))
+        .unwrap();
+    assert!(desc.text().unwrap().ends_with(&words), "{svg}");
+    assert!(texts(&document).join(" ").contains(&words), "{svg}");
+    assert!(band(7).words().ends_with(
+        "on 18 of 60. 7 of those flights failed, each counted against both ends of a range."
+    ));
 }
 
 /// The colors the figure may draw in: the light theme's roles of the product system's foundations
@@ -1554,6 +1722,7 @@ fn a_number_keeps_its_unit_on_its_line() {
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &[],
         events: &[],
@@ -1664,6 +1833,7 @@ fn balloons_hold(events: &[FlightEvent]) -> Vec<Balloon> {
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &points,
         events,
@@ -1850,6 +2020,7 @@ fn panels_bank_toward_45_degrees() {
         subtitle: "s",
         catalog_as_of: "2026-01-02",
         trust: &STANDARD_AIR_NOTE,
+        ranges: NO_RANGES,
         data_file: "probe.csv",
         points: &saw,
         events: &[],

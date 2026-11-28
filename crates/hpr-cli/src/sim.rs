@@ -68,6 +68,11 @@ pub struct SimArgs {
     /// The recording's interval, s, at least 0.001; a row is also recorded at every event
     #[arg(long, allow_hyphen_values = true, value_name = "S", default_value_t = DEFAULT_INTERVAL_S, value_parser = crate::typed::number::<f64>())]
     pub interval: f64,
+    /// Leave out the apogee's 50% and 90% ranges, and with them the 1,000 more flights they come
+    /// from, each with the mass, drag, motor and rail angles scattered. Use it where `hpr sim`
+    /// runs many times, as in a script
+    #[arg(long)]
+    pub no_spread: bool,
 }
 
 /// What `hpr sim` and `hpr mc` fly: the design, its motor and the launch.
@@ -192,6 +197,26 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let motors = setup.motors()?;
     let held = held(&builder, &motors);
     let airframe_drag = airframe_drag(&builder, &flight);
+    // The apogee's ranges, from the same flight flown again with its inputs scattered
+    // (ADR-387), unless there is no apogee to range, they weren't wanted, or the apogee is
+    // itself marked as no prediction.
+    let unstable = flags(flight.summary())
+        .iter()
+        .any(|flag| crate::sim_text::is_unstable(flag.flag));
+    let (apogee_spread, apogee_spread_not_given) = if flight.summary().apogee.is_none() {
+        (None, Some("the flight reached no apogee".to_owned()))
+    } else if args.no_spread {
+        (None, Some(crate::spread::Skipped::Asked.reason()))
+    } else if unstable {
+        (None, Some(crate::spread::Skipped::Unstable.reason()))
+    } else {
+        crate::spread::fly(&builder, to)
+    };
+    // The note says what the ranges were checked against only where they are shown.
+    let air = crate::trust::Air::of(args.flight.weather.as_deref());
+    let ranges_shown = apogee_spread
+        .as_ref()
+        .is_some_and(|spread| !spread.ranges.is_empty());
     drop(builder);
     let Setup {
         mut read,
@@ -230,7 +255,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         configuration: configuration_label.clone(),
         catalog_as_of: catalog_as_of.clone(),
         kind: crate::trust::Kind::Simulated,
-        trust: crate::trust::flight(crate::trust::Air::of(args.flight.weather.as_deref())),
+        trust: crate::trust::flight(air, false),
     };
     for (path, format, meta) in &exports {
         let contents = contents(
@@ -257,7 +282,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 rows: recorder.rows().len(),
                 catalog_as_of: catalog_as_of.clone(),
                 kind: crate::trust::Kind::Simulated,
-                trust: crate::trust::flight(crate::trust::Air::of(args.flight.weather.as_deref())),
+                trust: crate::trust::flight(air, false),
             };
             let mut text = Vec::new();
             crate::write_json(&mut text, &document)
@@ -289,7 +314,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             "{}, configuration {configuration_label}",
             file_name(&args.flight.design)
         );
-        let trust = crate::trust::flight(crate::trust::Air::of(args.flight.weather.as_deref()));
+        let trust = crate::trust::flight(air, ranges_shown);
         let figure = crate::plot::svg(&crate::plot::Figure {
             trust: &trust,
             title: &design_name,
@@ -314,6 +339,10 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 }
             }),
             data_file: &file_name(&data),
+            ranges: crate::plot::Ranges::of(
+                apogee_spread.as_ref(),
+                apogee_spread_not_given.as_deref(),
+            ),
         });
         // The figure's data is made first, so a value the CSV refuses leaves no figure naming a
         // file that isn't there.
@@ -330,7 +359,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             rows: trace.points().len(),
             catalog_as_of: catalog_as_of.clone(),
             kind: crate::trust::Kind::Simulated,
-            trust: crate::trust::flight(crate::trust::Air::of(args.flight.weather.as_deref())),
+            trust: crate::trust::flight(air, false),
         };
         let mut text = Vec::new();
         crate::write_json(&mut text, &document)
@@ -356,7 +385,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
 
     let document = SimFlight {
         kind: crate::trust::Kind::Simulated,
-        trust: crate::trust::flight(crate::trust::Air::of(args.flight.weather.as_deref())),
+        trust: crate::trust::flight(air, ranges_shown),
         design: SimDesign {
             file: file_name(&args.flight.design),
             format: read.format,
@@ -381,6 +410,8 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         held,
         // A descent with nothing open soon after apogee is no prediction, with or without it.
         airframe_drag: airframe_drag.filter(|_| braked),
+        apogee_spread,
+        apogee_spread_not_given,
     };
     to.emit(&document, |out, diagnostics| {
         crate::sim_text::print(&document, out, diagnostics)
