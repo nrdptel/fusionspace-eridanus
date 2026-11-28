@@ -1487,8 +1487,8 @@ held the logged apogee on 50 of the 60 flights (83.33%), and the 50% range on 18
 count the 50% range is wrong: it holds too few. The 90% range can't be told from a right one,
 nor from one that holds only 71.47% of flights** ([report][ranges-report]).
 
-[`hpr sim`](cli.md#the-apogees-ranges) prints these two ranges under every apogee it predicts,
-each with its count from the first and fourth rows below, and draws them as a band on its plot.
+[`hpr sim`](cli.md#the-apogees-ranges) prints these two ranges under every apogee it predicts.
+Each has its count beside it, from the first and fourth rows below. Its plot draws them as a band.
 
 | [range and flights][ranges-report] | flights compared | flights it held | share held | 95% bounds on the share |
 |---|---:|---:|---:|---:|
