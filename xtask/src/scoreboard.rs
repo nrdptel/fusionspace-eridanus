@@ -955,17 +955,21 @@ fn range_cell(reports: &Reports, level: usize) -> Result<Cell, String> {
 fn range_note(id: &str, cell: &Cell) -> Option<String> {
     let held = cell.held_by.as_ref()?;
     Some(format!(
-        "**`{id}`**: each flight compared is flown 1,000 times more with its inputs scattered \
+        "**`{id}`**: each flight compared is flown {} times more with its inputs scattered \
          as `hpr mc` scatters them, on spreads stated before any count, and the logged apogee is \
          placed against that run's range; a sample that fails narrows its range, and a run left \
          with no range is a miss \
          ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/\
-         reports/apogee-ranges.md), which gives each share's two-sided 95% Clopper–Pearson \
+         reports/apogee-ranges.md), which gives each share's two-sided {}% Clopper–Pearson \
          bounds and each half; [ADR-386](https://github.com/nrdptel/fusionspace-eridanus/blob/\
          main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md)). The \
          scoreboard's check holds HPR Sim's cell by {}'s {:.2}% over {} flights, not by the \
          cell's own, so the held-out half alone can't block a change of model.",
-        held.what, held.value, held.count
+        crate::apogee_ranges::thousands(hpr_validate::apogee_ranges::SAMPLES),
+        crate::apogee_ranges::trimmed(100.0 * hpr_validate::apogee_ranges::BOUNDS_CONFIDENCE),
+        held.what,
+        held.value,
+        held.count
     ))
 }
 

@@ -42,6 +42,7 @@ use hpr_analysis::montecarlo::{Dispersion, FlightInputs, MonteCarlo};
 use hpr_analysis::statistics::{
     CountedQuantile, Distribution, MissingEnd, clopper_pearson_lower, clopper_pearson_upper,
 };
+use hpr_sim::metrics::Apogee;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -265,7 +266,7 @@ impl FlightRanges {
     pub fn of(apogees: &Distribution, logged_m: f64) -> Result<Self, AnalysisError> {
         if !logged_m.is_finite() {
             return Err(AnalysisError::Domain {
-                what: "logged apogee (m)",
+                what: LOGGED_APOGEE,
                 value: logged_m,
             });
         }
@@ -304,23 +305,44 @@ impl FlightRanges {
     }
 }
 
-/// Flies `nominal` as a run of `samples` flights on `dispersion`, seeded with `seed`, and places
-/// `logged_m`, the logged apogee as a height climbed (m), against its ranges. The samples are
-/// flown one after another; a caller flies its flights side by side.
+/// What [`FlightRanges::of`] and [`fly`] name in the `AnalysisError::Domain` that refuses a
+/// logged apogee that isn't finite.
+pub const LOGGED_APOGEE: &str = "logged apogee (m)";
+
+/// A sample's apogee as a height climbed, m: `None`, a failed sample, for a flight with no
+/// apogee, one started in the air, or one whose apogee isn't a finite number, which would
+/// otherwise refuse the whole run.
+#[must_use]
+pub fn climbed(apogee: Option<&Apogee>) -> Option<f64> {
+    apogee
+        .and_then(|apogee| apogee.gain_m)
+        .filter(|gain_m| gain_m.is_finite())
+}
+
+/// Flies `nominal` as a run of [`SAMPLES`] flights on `dispersion`, seeded with `seed`, and
+/// places `logged_m`, the logged apogee as a height climbed (m), against its ranges. Each
+/// sample's apogee is [`climbed`]'s. The samples are flown one after another; a caller flies its
+/// flights side by side.
 ///
 /// # Errors
 ///
+/// - `AnalysisError::Domain` for a logged apogee that isn't finite, before anything is flown: a
+///   fault of the caller's data, not a run that couldn't be set up.
 /// - As `MonteCarlo::new`: a run that can't be set up, which a caller counts as a miss.
-/// - As [`FlightRanges::of`].
 pub fn fly(
     nominal: FlightInputs,
     dispersion: Dispersion,
     seed: u64,
-    samples: u64,
     logged_m: f64,
 ) -> Result<FlightRanges, AnalysisError> {
-    let run = MonteCarlo::new(nominal, dispersion)?.run(seed, samples);
-    let apogees = run.distribution(|summary| summary.apogee.as_ref().and_then(|a| a.gain_m))?;
+    if !logged_m.is_finite() {
+        return Err(AnalysisError::Domain {
+            what: LOGGED_APOGEE,
+            value: logged_m,
+        });
+    }
+    let run = MonteCarlo::new(nominal, dispersion)?.run(seed, SAMPLES);
+    let apogees = run.distribution(|summary| climbed(summary.apogee.as_ref()))?;
     FlightRanges::of(&apogees, logged_m)
 }
 
@@ -440,6 +462,9 @@ pub struct Coverage {
     pub samples_failed: usize,
     /// The flights with at least one failed sample.
     pub flights_with_a_failed_sample: usize,
+    /// The flights whose run flew at least one sample: the ones the tenths below place. A run
+    /// whose every sample failed has no rank.
+    pub ranked: usize,
     /// Each of [`LEVELS`]' counts.
     pub levels: Vec<LevelCount>,
     /// The flights by the tenth of their run the logged apogee falls in: the first counts the
@@ -502,6 +527,7 @@ impl Coverage {
             samples: ran.iter().map(|ranges| ranges.attempted).sum(),
             samples_failed: ran.iter().map(|ranges| ranges.failed).sum(),
             flights_with_a_failed_sample: ran.iter().filter(|ranges| ranges.failed > 0).count(),
+            ranked: ran.iter().filter(|ranges| ranges.rank.is_some()).count(),
             levels,
             ranks,
             median_offset_percent: percent(median(
@@ -516,7 +542,8 @@ impl Coverage {
 
     /// Checks the counts against one another: each level's four counts add up to the set's
     /// flights, a level's misses with no range are at least the runs that failed, the tenths
-    /// hold no more flights than ran, and each share and its bounds are the counts' own.
+    /// hold exactly the flights with a rank, which are those that ran less some whose every
+    /// sample failed, and each share and its bounds are the counts' own.
     ///
     /// # Errors
     ///
@@ -533,8 +560,23 @@ impl Coverage {
             return Err("more failed than tried".to_owned());
         }
         let ran = self.flights - self.runs_failed;
-        if self.ranks.iter().sum::<usize>() > ran || self.flights_with_a_failed_sample > ran {
+        if self.ranked > ran || self.flights_with_a_failed_sample > ran {
             return Err("more flights placed than ran".to_owned());
+        }
+        // A run with no rank flew no sample, so each failed at least one.
+        if ran - self.ranked > self.flights_with_a_failed_sample {
+            return Err(format!(
+                "{} runs flew no sample, more than the {} with a failed sample",
+                ran - self.ranked,
+                self.flights_with_a_failed_sample
+            ));
+        }
+        let placed: usize = self.ranks.iter().sum();
+        if placed != self.ranked {
+            return Err(format!(
+                "the tenths hold {placed} flights, not the {} with a rank",
+                self.ranked
+            ));
         }
         for (count, level) in self.levels.iter().zip(LEVELS) {
             if count.level != level {
@@ -747,6 +789,65 @@ mod tests {
         assert_eq!((ranges.attempted, ranges.failed), (11, 2));
     }
 
+    /// A sample whose apogee isn't a finite number is a failed sample, not a fault of the whole
+    /// run, and a logged apogee that isn't finite is refused before anything is flown.
+    #[test]
+    fn a_sample_with_no_finite_apogee_is_a_failed_sample() {
+        let apogee = |gain_m: Option<f64>| Apogee {
+            time_s: 14.0,
+            height_above_ground_m: 812.0,
+            gain_m,
+        };
+        assert_eq!(climbed(Some(&apogee(Some(810.5)))), Some(810.5));
+        for gain_m in [
+            None,
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+            Some(f64::NEG_INFINITY),
+        ] {
+            assert_eq!(climbed(Some(&apogee(gain_m))), None, "{gain_m:?}");
+        }
+        assert_eq!(climbed(None), None);
+        let gains = [
+            Some(800.0),
+            Some(f64::NAN),
+            Some(820.0),
+            Some(f64::INFINITY),
+        ];
+        let values = gains
+            .iter()
+            .filter_map(|gain_m| climbed(Some(&apogee(*gain_m))))
+            .collect();
+        let ranges =
+            FlightRanges::of(&Distribution::new(values, gains.len()).unwrap(), 810.0).unwrap();
+        assert_eq!((ranges.attempted, ranges.failed), (4, 2));
+        assert_eq!(ranges.rank, Some(0.5));
+        for logged_m in [f64::NAN, f64::INFINITY] {
+            let rocket = serde_json::from_str(include_str!(
+                "../../../validation/designs/rocketpy-valetudo.json"
+            ))
+            .unwrap();
+            let site = hpr_core::geodesy::Geodetic::from_degrees(32.99, -106.97, 1400.0).unwrap();
+            let nominal = FlightInputs::new(
+                rocket,
+                "example",
+                hpr_sim::Environment::standard(site).unwrap(),
+                hpr_sim::Rail::vertical(5.2),
+            );
+            let refused = fly(nominal, design_file(), 1, logged_m);
+            assert!(
+                matches!(
+                    refused,
+                    Err(AnalysisError::Domain {
+                        what: LOGGED_APOGEE,
+                        ..
+                    })
+                ),
+                "{refused:?}"
+            );
+        }
+    }
+
     /// With too many failed an edge has no value or the edges cross, and the flight is a miss at
     /// that level. Three apogees of eleven tried leave no 50% range (its low edge, the 2.5th of
     /// the eleven, falls on a failed sample) and a 90% range of 15 to 25 m; with the same three
@@ -945,9 +1046,29 @@ mod tests {
         assert!(placed.check().unwrap_err().contains("more flights placed"));
         // With one flight taken out of the tenths, the runs that failed outnumber the misses
         // with no range.
+        let first = good.ranks.iter().position(|&count| count > 0).unwrap();
+        // Tenths that hold fewer flights than have a rank.
+        let mut short = good.clone();
+        short.ranks[first] -= 1;
+        assert_eq!(
+            short.check().unwrap_err(),
+            "the tenths hold 59 flights, not the 60 with a rank"
+        );
+        // A run with no rank is one whose every sample failed: allowed where a flight had a
+        // failed sample, refused where none did.
+        let mut unranked = good.clone();
+        unranked.ranked -= 1;
+        unranked.ranks[first] -= 1;
+        unranked.flights_with_a_failed_sample = 1;
+        unranked.check().unwrap();
+        unranked.flights_with_a_failed_sample = 0;
+        assert_eq!(
+            unranked.check().unwrap_err(),
+            "1 runs flew no sample, more than the 0 with a failed sample"
+        );
         let mut failed = good;
         failed.runs_failed = 1;
-        let first = failed.ranks.iter().position(|&count| count > 0).unwrap();
+        failed.ranked -= 1;
         failed.ranks[first] -= 1;
         assert!(
             failed

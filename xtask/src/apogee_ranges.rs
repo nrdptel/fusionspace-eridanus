@@ -37,8 +37,8 @@ use hpr::hpr_analysis::montecarlo::FlightInputs;
 use hpr_io::ork;
 use hpr_sim::FlightSettings;
 use hpr_validate::apogee_ranges::{
-    BOUNDS_CONFIDENCE, Coverage, FlightRanges, LEVELS, Place, RANK_BINS, SAMPLES, SEED_LABEL,
-    SPREADS, design_file, fly, seed,
+    BOUNDS_CONFIDENCE, Coverage, FlightRanges, LEVELS, LOGGED_APOGEE, Place, RANK_BINS, SAMPLES,
+    SEED_LABEL, SPREADS, design_file, fly, seed,
 };
 use serde::{Deserialize, Serialize};
 
@@ -156,17 +156,34 @@ fn hold_to_collection(root: &Path, flights: &[(Sorted, &ForwardFlight)]) -> Resu
         fs::read_to_string(root.join(path)).map_err(|error| format!("reading {path}: {error}"))?;
     let collection: crate::fixture_flights::Report =
         serde_json::from_str(&text).map_err(|error| format!("reading {path}: {error}"))?;
+    let errors: Vec<(Sorted, f64)> = flights
+        .iter()
+        .map(|(sorted, flight)| {
+            (
+                *sorted,
+                crate::fixture_flights::percent(flight.hpr_m, flight.logged_m),
+            )
+        })
+        .collect();
+    held_to_sets(&collection.sets, &errors).map_err(|error| format!("{path}: {error}"))
+}
+
+/// [`hold_to_collection`]'s comparison: `errors`, each nominal flight's apogee error (per cent)
+/// with what sorts it, against the collection report's `sets`.
+fn held_to_sets(
+    sets: &[crate::fixture_flights::ErrorSet],
+    errors: &[(Sorted, f64)],
+) -> Result<(), String> {
     for (name, keep) in SETS {
-        let committed = collection
-            .sets
+        let committed = sets
             .iter()
             .find(|set| set.name == name)
-            .ok_or_else(|| format!("{path} has no set `{name}`"))?;
+            .ok_or_else(|| format!("no set `{name}`"))?;
         let ours = crate::fixture_flights::Stats::of(
-            flights
+            errors
                 .iter()
                 .filter(|(sorted, _)| keep(sorted))
-                .map(|(_, flight)| crate::fixture_flights::percent(flight.hpr_m, flight.logged_m)),
+                .map(|(_, error)| *error),
         );
         let theirs = &committed.hpr;
         let near = |a: f64, b: f64| (a - b).abs() <= ERRORS_WITHIN_POINTS;
@@ -181,7 +198,7 @@ fn hold_to_collection(root: &Path, flights: &[(Sorted, &ForwardFlight)]) -> Resu
             || !near(ours.rms_percent, theirs.rms_percent)
         {
             return Err(format!(
-                "the runs' nominal flights aren't the ones {path} compares: over {name}, \
+                "the runs' nominal flights aren't the ones it compares: over {name}, \
                  {ours:?} here against {theirs:?} there"
             ));
         }
@@ -235,10 +252,22 @@ fn fly_one(id: &str, flight: &ForwardFlight) -> Result<Result<FlightRanges, Stri
             flight.hpr_m
         ));
     }
-    Ok(
-        fly(inputs, design_file(), seed(id), SAMPLES, flight.logged_m)
-            .map_err(|error| reason(&error).to_owned()),
-    )
+    match fly(inputs, design_file(), seed(id), flight.logged_m) {
+        Ok(ranges) => Ok(Ok(ranges)),
+        Err(error) => run_error(id, &error).map(|why| Err(why.to_owned())),
+    }
+}
+
+/// What an error of a flight's run means for the report: a logged apogee that isn't a number is
+/// a fault of the data, which stops it (`Err`); any other is a run that couldn't be set up, a
+/// miss, kept as its [`reason`].
+fn run_error(id: &str, error: &AnalysisError) -> Result<&'static str, String> {
+    match error {
+        AnalysisError::Domain { what, value } if *what == LOGGED_APOGEE => {
+            Err(format!("{id}: the logged apogee isn't a number: {value} m"))
+        }
+        _ => Ok(reason(error)),
+    }
 }
 
 /// Why a run couldn't be set up, as one of a fixed list of reasons. The error's own text can
@@ -675,7 +704,7 @@ fn spreads() -> Vec<SpreadRow> {
 }
 
 /// `count` with a comma between its thousands.
-fn thousands(count: u64) -> String {
+pub(crate) fn thousands(count: u64) -> String {
     let digits = count.to_string();
     let mut grouped = String::new();
     for (index, digit) in digits.chars().enumerate() {
@@ -688,7 +717,7 @@ fn thousands(count: u64) -> String {
 }
 
 /// A percentage with no trailing zeros: 10.75, 16.3, 3.56, 9.2.
-fn trimmed(percent: f64) -> String {
+pub(crate) fn trimmed(percent: f64) -> String {
     let text = format!("{percent:.2}");
     text.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
@@ -798,6 +827,118 @@ mod tests {
             assert_eq!(set.name, errors.name);
             assert_eq!(set.coverage.flights, errors.flights, "{}", set.name);
         }
+    }
+
+    /// A logged apogee that isn't a number stops the report; any other error of a run is a miss,
+    /// kept as its reason.
+    #[test]
+    fn a_logged_apogee_that_isnt_a_number_stops_the_report() {
+        let err = run_error(
+            "flight-1",
+            &AnalysisError::Domain {
+                what: LOGGED_APOGEE,
+                value: f64::NAN,
+            },
+        )
+        .unwrap_err();
+        assert_eq!(err, "flight-1: the logged apogee isn't a number: NaN m");
+        let miss = run_error(
+            "flight-1",
+            &AnalysisError::Domain {
+                what: "drag scale",
+                value: f64::NAN,
+            },
+        );
+        assert_eq!(miss, Ok("an input or an apogee out of range"));
+    }
+
+    /// Twelve invented flights, each with an apogee error (per cent) and what sorts it, so that
+    /// every set but the first, of every flight, keeps some and drops some; and the collection report's sets as they hold them.
+    fn invented() -> (Vec<(Sorted, f64)>, Vec<crate::fixture_flights::ErrorSet>) {
+        let errors: Vec<(Sorted, f64)> = (0..12)
+            .map(|k| {
+                let sorted = Sorted {
+                    held_out: k % 2 == 1,
+                    early: k % 5 == 0,
+                    below_tier_a: k % 3 == 0,
+                };
+                // Cast: a small index.
+                (sorted, -9.0 + 1.7 * k as f64)
+            })
+            .collect();
+        let sets = SETS
+            .iter()
+            .map(|(name, keep)| {
+                let stats = crate::fixture_flights::Stats::of(
+                    errors
+                        .iter()
+                        .filter(|(sorted, _)| keep(sorted))
+                        .map(|(_, error)| *error),
+                );
+                crate::fixture_flights::ErrorSet {
+                    name: (*name).to_owned(),
+                    flights: stats.n,
+                    hpr: stats.clone(),
+                    hpr_guided: stats.clone(),
+                    openrocket: stats.clone(),
+                    hpr_in_openrocket_air: stats.clone(),
+                    hpr_over_openrocket: stats,
+                }
+            })
+            .collect();
+        (errors, sets)
+    }
+
+    /// The runs' nominal flights are held to the collection report set by set: the same flights
+    /// pass, and a flight too many, a count moved to the next bin of the histogram, a mean off by
+    /// more than the report's rounding allows, or a set the report lacks is refused. A mean off
+    /// by less than that room still passes, so the room is the one the constant states.
+    #[test]
+    fn the_nominal_flights_are_held_to_the_collection_report() {
+        let (errors, sets) = invented();
+        assert_eq!(sets[0].flights, 12);
+        assert!(
+            sets[1..]
+                .iter()
+                .all(|set| set.flights > 0 && set.flights < 12)
+        );
+        held_to_sets(&sets, &errors).unwrap();
+
+        let mut more = errors.clone();
+        more.push((
+            Sorted {
+                held_out: true,
+                early: false,
+                below_tier_a: false,
+            },
+            0.5,
+        ));
+        let err = held_to_sets(&sets, &more).unwrap_err();
+        assert!(err.contains("aren't the ones it compares"), "{err}");
+
+        let mut moved = sets.clone();
+        let histogram = &mut moved[0].hpr.histogram;
+        let from = histogram.iter().position(|&count| count > 0).unwrap();
+        histogram[from] -= 1;
+        histogram[from + 1] += 1;
+        let err = held_to_sets(&moved, &errors).unwrap_err();
+        assert!(err.contains(&format!("over {EVERY_FLIGHT}")), "{err}");
+
+        let mut off = sets.clone();
+        off[3].hpr.mean_percent += 2.0 * ERRORS_WITHIN_POINTS;
+        let err = held_to_sets(&off, &errors).unwrap_err();
+        assert!(err.contains(&format!("over {CALIBRATION_HALF}")), "{err}");
+        let mut near = sets.clone();
+        near[3].hpr.mean_percent += 0.5 * ERRORS_WITHIN_POINTS;
+        held_to_sets(&near, &errors).unwrap();
+
+        let missing: Vec<_> = sets
+            .iter()
+            .filter(|set| set.name != HELD_OUT_HALF)
+            .cloned()
+            .collect();
+        let err = held_to_sets(&missing, &errors).unwrap_err();
+        assert_eq!(err, format!("no set `{HELD_OUT_HALF}`"));
     }
 
     /// A page that isn't the data's, a set out of place, a half that doesn't add up, a run of
