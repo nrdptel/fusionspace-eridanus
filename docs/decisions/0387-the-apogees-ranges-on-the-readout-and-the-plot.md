@@ -52,25 +52,36 @@ it, and the count says the 50% range holds too few.
    The caption says what the band is, its heights and the two counts; so does the figure's text
    for a reader who can't see it. Only the apogee was counted against logs. A band around the
    whole curve would claim a share of logged heights at every second, which nothing has measured.
+   - **The figure check lets this one blend through.** `cargo xtask cli`'s check refuses any
+     opacity, since a blended token is a color no token holds. The band is the system's own
+     exception: `data.md`'s *Charts* gives the band's fill at 10% opacity, and its CSS draws
+     `.fs-chart .band` so. The check now passes a `fill-opacity` of 0.1 on an element whose own
+     `fill` is the predicted token, and nothing else: another value, another token, an inherited
+     fill, `opacity` or `stroke-opacity` still fail
+     (`xtask/src/figures/drawing/tests.rs::the_systems_band_is_the_one_blend_that_passes`).
 4. **The trust note says what the ranges are.** *How far to trust it* gains one sentence when the
    ranges are shown: what was scattered, that the counts are from the same 60 flights, and that
-   the 50% range held too few. It links the guide's section.
+   the 50% range held too few. Its one link stays the accuracy page's, whose section on the
+   ranges links the guide's.
 5. **What the counted run flew differently.** It flew each rocket with nothing deployed, in its
    day's air, and took the apogee as the height climbed. `hpr sim` scatters the flight it was
    given: its recovery, its air and its wind as typed. A charge that fires before apogee, or the
    standard atmosphere on a warm day, is in the user's ranges and wasn't in the count. The guide
    says so. The note's sentence on standard air stays.
-6. **When no range is given, the readout says why.** The lines read "not given" with the reason
-   in four cases: `--no-spread` was typed; the apogee itself is "not a prediction" (unstable
-   under power); the motor's curve can't be scaled; or so many scattered flights failed that an
-   edge has no value. In the first two nothing more is flown.
+6. **When no range is given, the readout says why.** One line reads "not given" with the reason:
+   `--no-spread` was typed; the apogee itself is "not a prediction" (unstable under power); the
+   flight reached no apogee; the motor's curve can't be scaled; the scattered flights couldn't
+   be set up or ranked, with the library's reason; or so many scattered flights failed that an
+   edge has no value. In the first three nothing more is flown. Both ranges are given or
+   neither: a 50% range alone would read as the whole answer.
 7. **`--no-spread`.** The run costs 1,000 flights more: under a second for a Level 2 rocket on a
    ten-core laptop in a release build, by [the guide's timings](../monte-carlo.md#how-long-a-run-takes),
    and a few seconds on one core. A script that calls `hpr sim` in a loop can leave it out. The
    run draws `hpr mc`'s progress line on a terminal once it has gone on for the same wait.
 8. **JSON.** `SimFlight` gains `apogee_spread`: the runs, the seed, the failed count, the six
    standard deviations, the median, and each range with its level, its edges and the count that
-   held, or `not_given` with the reason. New fields only; nothing is renamed.
+   held. With no ranges, `apogee_spread_not_given` holds the reason. New fields only; nothing is
+   renamed.
 9. **`hpr mc` is unchanged.** It prints the spread of the inputs the user typed, which no count
    covers unless they are the six. The guide's section says which command prints what.
 
@@ -116,6 +127,8 @@ and 1280 px in every theme.
   gives the count and not a verdict.
 
 **Consequences.** `hpr sim` takes about as long as a 1,000-flight `hpr mc`. Tests that fly
-`hpr sim` for another reason pass `--no-spread`. Issue #401 closes. The design audit's rows that
-waited on it are read again. A regenerated ranges report that moves a count fails a test until
-the readout's constants move with it.
+`hpr sim` for another reason pass `--no-spread`, as do the tools that fly it for a guide's
+figures. Issue #401 closes. The design audit's rows that waited on it are read again, and stay
+not met: only the apogee carries a spread. Top speed, the descent rates and the drift carry
+none, and the band isn't one around the curve (issue #1672). A regenerated ranges report that
+moves a count fails a test until the readout's constants move with it.

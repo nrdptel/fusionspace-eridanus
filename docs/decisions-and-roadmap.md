@@ -782,9 +782,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-7"></a>[M2.7][done-1] | Held-out flights, predictions first | done |
 | <a id="m2-7a"></a>[M2.7a][done-1] | The halves and the fits' guard | done |
 | <a id="m2-7b"></a>[M2.7b][done-1] | New flights predicted first | done |
-| <a id="m2-8"></a>[M2.8][phase-1] | Honest uncertainty | not yet done |
+| <a id="m2-8"></a>[M2.8][done-1] | Honest uncertainty | done |
 | <a id="m2-8a"></a>[M2.8a][done-1] | The ranges' coverage | done |
-| <a id="m2-8b"></a>[M2.8b][phase-1] | The spread on the readout and the plot | not yet done |
+| <a id="m2-8b"></a>[M2.8b][done-1] | The spread on the readout and the plot | done |
 | <a id="m2-9"></a>[M2.9][phase-1] | The other tools' cells | not yet done |
 | <a id="m2-10"></a>[M2.10][done-1] | Evidence register | done |
 | <a id="m2-11"></a>[M2.11][phase-1] | Fin flutter held to measurement | not yet done |

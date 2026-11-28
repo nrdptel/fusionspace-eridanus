@@ -502,6 +502,8 @@ These are left out of a flight, or approximated:
   from published figures, a run's 90% apogee range held the log on 50. Its 50% range held it on
   18. Most misses were flights that ended below the range
   ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
+  `hpr sim` prints both ranges under its apogee, each with that count, and draws them as a band
+  on its plot ([the apogee's ranges](cli.md#the-apogees-ranges)).
   [`hpr mc`](cli.md#hpr-mc) runs one on
   any design `hpr sim` flies, and exports every flight as CSV. For a design without staging,
   `hpr.MonteCarlo` returns the same flights to Python as NumPy arrays, but not the ellipses

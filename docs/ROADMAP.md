@@ -25,63 +25,62 @@ Open work only; done work is [archived](roadmap-done.md) unchanged by `cargo xta
 The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, ADR-322, ADR-377): lines
 `N. M<id> title`, ids open in this file (`cargo test -p xtask` checks).
 
-1. M2.8 Honest uncertainty
-2. M0.9g The figures' digits and the command line's words
-3. M10.2 Release 0.2: the flight analyzer
-4. M0.13 Awareness and care on the sites
-5. M1.14 Accuracy inside the envelope
-6. M2.3c2 Logged traces
-7. M2.12 Descent rates against the logs
-8. M2.13 Landing points against the tracked landings
-9. M2.14 Speed off the rail against the accelerometer logs
-10. M2.15 Drag in the coast against the logs
-11. M2.16 The next flight from the last one's log
-12. M2.17 Time to apogee against the logs
-13. M2.3d4 A stage's override that adds to its parts
-14. M2.3c9 Every flight OpenRocket flies
-15. M7.3 A flight against its simulation
-16. M2.3c3 OpenRocket's newest release
-17. M2.6 An open benchmark
-18. M7.4 Fault diagnosis
-19. M10.3 Release 0.3: accuracy and diagnosis
-20. M2.11 Fin flutter held to measurement
-21. M2.3c7 Faster than sound: published flights
-22. M6.3 Challenge specs and presets
-23. M6.4 Airbrakes
-24. M6.2e Robust mode
-25. M6.6 Submission packs
-26. M6.7 Ejection charges
-27. M3.5 RASAero `.CDX1` import/export
-28. M3.6 RocketPy interop
-29. M2.9 The other tools' cells
-30. M6.8 Field kit: checklists, the settings check and the ground-test log
-31. M0.7b Rocketry explained: recovery, wind and motors
-32. M10.4 Release 0.4: the competition kit
-33. M4.4 C ABI and WASM
-34. M9.0 UI architecture ADR plus a spike
-35. M9.2 3D flight replay with a ghost
-36. M10.5 Release 0.5: the app preview
-37. M0.7c Rocketry explained: live figures
-38. M5.6a A catalog of hpr's own: format, search and a parts list
-39. M8.2 Edit model for UIs
-40. M9.1 Desktop app shell
-41. M5.6b Parachutes and recovery hardware
-42. M8.1 Design assistant
-43. M5.6c Motor hardware and rail buttons
-44. M5.6d More makers and electronics
-45. M3.4 RockSim `.rkt` import/export
-46. M9.3 Web PWA
-47. M10.6 Release 1.0: the app
-48. M0.7d Rocketry explained: the rest of the hobby
-49. M11.1 A motor of your own
-50. M11.2 Experimental solids
-51. M12.1 Parachute gores
-52. M12.2 Opening loads
-53. M9.4 Mobile
-54. M9.6 The four web tools, rebuilt
-55. M6.5 Roll control: tail-fin tabs and canards
-56. M13.3 Flight computer logic
-57. M13.1 Ground station
+1. M0.9g The figures' digits and the command line's words
+2. M10.2 Release 0.2: the flight analyzer
+3. M0.13 Awareness and care on the sites
+4. M1.14 Accuracy inside the envelope
+5. M2.3c2 Logged traces
+6. M2.12 Descent rates against the logs
+7. M2.13 Landing points against the tracked landings
+8. M2.14 Speed off the rail against the accelerometer logs
+9. M2.15 Drag in the coast against the logs
+10. M2.16 The next flight from the last one's log
+11. M2.17 Time to apogee against the logs
+12. M2.3d4 A stage's override that adds to its parts
+13. M2.3c9 Every flight OpenRocket flies
+14. M7.3 A flight against its simulation
+15. M2.3c3 OpenRocket's newest release
+16. M2.6 An open benchmark
+17. M7.4 Fault diagnosis
+18. M10.3 Release 0.3: accuracy and diagnosis
+19. M2.11 Fin flutter held to measurement
+20. M2.3c7 Faster than sound: published flights
+21. M6.3 Challenge specs and presets
+22. M6.4 Airbrakes
+23. M6.2e Robust mode
+24. M6.6 Submission packs
+25. M6.7 Ejection charges
+26. M3.5 RASAero `.CDX1` import/export
+27. M3.6 RocketPy interop
+28. M2.9 The other tools' cells
+29. M6.8 Field kit: checklists, the settings check and the ground-test log
+30. M0.7b Rocketry explained: recovery, wind and motors
+31. M10.4 Release 0.4: the competition kit
+32. M4.4 C ABI and WASM
+33. M9.0 UI architecture ADR plus a spike
+34. M9.2 3D flight replay with a ghost
+35. M10.5 Release 0.5: the app preview
+36. M0.7c Rocketry explained: live figures
+37. M5.6a A catalog of hpr's own: format, search and a parts list
+38. M8.2 Edit model for UIs
+39. M9.1 Desktop app shell
+40. M5.6b Parachutes and recovery hardware
+41. M8.1 Design assistant
+42. M5.6c Motor hardware and rail buttons
+43. M5.6d More makers and electronics
+44. M3.4 RockSim `.rkt` import/export
+45. M9.3 Web PWA
+46. M10.6 Release 1.0: the app
+47. M0.7d Rocketry explained: the rest of the hobby
+48. M11.1 A motor of your own
+49. M11.2 Experimental solids
+50. M12.1 Parachute gores
+51. M12.2 Opening loads
+52. M9.4 Mobile
+53. M9.6 The four web tools, rebuilt
+54. M6.5 Roll control: tail-fin tabs and canards
+55. M13.3 Flight computer logic
+56. M13.1 Ground station
 
 ## Phase 0: Foundations
 
@@ -196,14 +195,6 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
       after M2.3d9). *Done when:* ADR-341 decision 2's for M2.3d14.
   - [ ] **M2.3d9 The inertia with a motor aboard** (ADR-336; ADR-342; #1424). *Done when:*
     ADR-342 decision 3's for M2.3d9.
-- [ ] **M2.8 Honest uncertainty** (ADR-209 §5; in two, ADR-386; met when both are). *Done when:*
-  each logged flight is also flown as a dispersion, and the report gives how often its 50% and 90%
-  apogee ranges hold the log, on both halves, with two-sided 95% Clopper–Pearson bounds, a failed
-  run counted as a miss; and #401 closed, that spread beside each flight's apogee and as the
-  plot's band. Moves: honest uncertainty.
-  - [ ] **M2.8b The spread on the readout and the plot** (#401; ADR-386). *Done when:* #401
-    closed, that spread beside each flight's apogee and as the plot's band, each with the share
-    of logs its range held (M2.8a's report) beside it; its acceptance pass (ADR-282).
 - [ ] **M2.6 An open benchmark** (ADR-209 §9). *Done when:* public cases with design, log and
   weather, each file's license recorded; a runner scores any simulator's predictions file the same
   way; HPR Sim's and OpenRocket's scores on a docs page from a committed report. Moves: accuracy.

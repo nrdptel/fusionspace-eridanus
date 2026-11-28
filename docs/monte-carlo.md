@@ -534,10 +534,20 @@ range. On those 60 flights HPR Sim's apogees from a design file run above the lo
 and a run scatters its inputs about the file's values
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
 
-The count isn't quite the run these options give you. It flew each rocket with nothing deployed,
-in the day's wind and air with no spread on either, 1,000 flights a run (`--runs 1000`), and took
-the apogee as the height climbed. `hpr mc` prints the run's 5% and 95% points, the edges of its
-90% range; it doesn't print the 50% range's edges.
+Two commands fly this set. [`hpr sim`](cli.md#the-apogees-ranges) flies it on every run and
+prints both ranges under its apogee, each with its count; `--plot` draws them as a band. `hpr mc`
+with the six options and `--runs 1000` flies the same 1,000 flights. Its 5% and 95% apogees are
+the 90% range's edges. It doesn't print the 50% range's edges.
+
+The count isn't quite the run either command gives you. It flew each rocket with nothing
+deployed, in the day's wind and air with no spread on either, 1,000 flights a run, and took the
+apogee as the height climbed. Your run scatters the flight you typed, with its recovery, its air
+and its wind. A charge that fires before apogee, or the standard atmosphere on a warm day, is in
+your ranges and wasn't in the count.
+
+A scattered flight can fail: a rocket heavy for its motor may never leave the pad. A failed
+flight has no apogee to rank. The ranges count it against both ends, so they are the narrowest
+the failed flights could have left, and `hpr sim` prints how many failed.
 
 So these numbers are a place to start for a rocket you haven't weighed. On those 60 flights the
 log ended below the middle of its run more often than above it. No count covers a run on tighter
