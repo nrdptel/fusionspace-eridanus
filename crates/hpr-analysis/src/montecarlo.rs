@@ -280,7 +280,49 @@ pub struct Dispersion {
     pub deployment_lag_sd_s: f64,
 }
 
+/// The flights of a run on [`Dispersion::design_file`], as it was counted against logged flights
+/// and as `hpr sim` flies it for the apogee's ranges.
+pub const DESIGN_FILE_SAMPLES: u64 = 1_000;
+
 impl Dispersion {
+    /// The spreads of a rocket known only by its design file and its motor's published curve,
+    /// with nothing weighed, fired or flown: the one set of spreads whose apogee ranges have
+    /// been counted against logged flights. `hpr sim` flies [`DESIGN_FILE_SAMPLES`] flights on
+    /// it for the ranges it prints under the apogee.
+    ///
+    /// | input | standard deviation | from |
+    /// |---|---:|---|
+    /// | mass without motors | 10.75% | the quartiles of 24 rockets' weighed mass over their design file's (`docs/research/as-built-mass-growth.md`) |
+    /// | zero-lift drag coefficient | 16.3% | the quartiles, 0.89 to 1.11, of 14 published coast fits over the design code's drag, over 1.349 (`docs/research/flight-derived-cd.md`, §2) |
+    /// | total impulse | 3.56% | 21 AeroTech H to L motors certified twice (`docs/research/hpr-lot-impulse.md`, §2) |
+    /// | burn time, at the same impulse | 9.2% | 14 of those motors tested again years apart (`docs/research/hpr-burn-time-scatter.md`, §3) |
+    /// | rail's angle above the horizon | 1° | five of seven hobby sources, each assumed (`docs/research/dispersion-sigmas.md`, §5) |
+    /// | rail's heading | 5° | the wider end of 1° to 5° in the same sources |
+    ///
+    /// Where a source gives a range, its wider end is taken: a range that is too narrow is the
+    /// error that flatters. The wind, the air, the center of mass, the ejection delay and the
+    /// deployment lag stay at their nominal values.
+    ///
+    /// **Validated against:** 60 logged flights of fliers' own designs, each flown as a run of
+    /// 1,000 flights on these spreads with nothing deployed, in its day's air. The run's 90%
+    /// apogee range held the logged apogee on 50 and its 50% range on 18, which is too few for a
+    /// 50% range (`validation/reports/apogee-ranges.md`; [the decision record][adr-386] has the
+    /// sources and the wider figures not taken). No count covers another set of spreads.
+    ///
+    /// [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
+    #[must_use]
+    pub fn design_file() -> Self {
+        Self {
+            dry_mass_sd_fraction: 0.1075,
+            drag_sd_fraction: 0.163,
+            impulse_sd_fraction: 0.0356,
+            burn_time_sd_fraction: 0.092,
+            rail_elevation_sd_rad: 1.0_f64.to_radians(),
+            rail_azimuth_sd_rad: 5.0_f64.to_radians(),
+            ..Self::default()
+        }
+    }
+
     /// The fields with their names, for checks.
     fn named(&self) -> [(&'static str, f64); 11] {
         [
@@ -1070,6 +1112,33 @@ pub(crate) mod tests {
     /// round differently in the last bit, so these are held to 1e-14.
     const GOLDEN_DRAG: f64 = 1.012_497_722_244_850_1;
     const GOLDEN_IMPULSE: f64 = 1.020_485_907_939_679_7;
+
+    /// The design file's spreads are six, in the units the fields take, and nothing else is
+    /// scattered: the mass, drag, impulse and burn time as fractions, the rail's two angles in
+    /// radians. The validation's counted run is held to this one
+    /// (`hpr_validate::apogee_ranges`'s `the_spreads_are_their_sources_figures`).
+    #[test]
+    fn the_design_files_spreads_are_the_six_counted() {
+        let spreads = Dispersion::design_file();
+        spreads.validate().unwrap();
+        assert_eq!(
+            spreads,
+            Dispersion {
+                dry_mass_sd_fraction: 0.1075,
+                cg_sd_m: 0.0,
+                drag_sd_fraction: 0.163,
+                impulse_sd_fraction: 0.0356,
+                burn_time_sd_fraction: 0.092,
+                ejection_delay_sd_s: 0.0,
+                wind_speed_sd_fraction: 0.0,
+                wind_heading_sd_rad: 0.0,
+                rail_elevation_sd_rad: PI / 180.0,
+                rail_azimuth_sd_rad: 5.0 * PI / 180.0,
+                deployment_lag_sd_s: 0.0,
+            }
+        );
+        assert_eq!(DESIGN_FILE_SAMPLES, 1_000);
+    }
 
     fn valetudo() -> Rocket {
         serde_json::from_str(include_str!(

@@ -544,6 +544,42 @@ impl Distribution {
         }
     }
 
+    /// The range at `level` that the runs with no value could have left at its narrowest: from
+    /// the `(1 − level)/2` quantile, each such run placed above the values, to the
+    /// `(1 + level)/2` quantile, each placed below them
+    /// ([`Distribution::quantile_counting_missing`]). A run that gave no value then never widens
+    /// a range, whichever way it would have gone, so it can't help a range hold a value it is
+    /// checked against. With none missing it is the plain range between the two quantiles
+    /// ([`Distribution::quantile`]), bit for bit. `None` where an edge has no value or the edges
+    /// cross: too many runs gave no value for a range.
+    ///
+    /// It is the range `hpr sim` prints for the apogee and the one counted against logged
+    /// flights ([the decision record][adr-386], decision 5).
+    ///
+    /// [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
+    ///
+    /// # Errors
+    ///
+    /// [`AnalysisError::Domain`] for a level outside `(0, 1)`.
+    pub fn narrowest_range(&self, level: f64) -> Result<Option<(f64, f64)>, AnalysisError> {
+        if !(level > 0.0 && level < 1.0) {
+            return Err(AnalysisError::Domain {
+                what: "level of a range",
+                value: level,
+            });
+        }
+        let low = self.quantile_counting_missing(0.5 * (1.0 - level), MissingEnd::Above)?;
+        let high = self.quantile_counting_missing(0.5 * (1.0 + level), MissingEnd::Below)?;
+        Ok(match (low, high) {
+            (Some(CountedQuantile::Value(low)), Some(CountedQuantile::Value(high)))
+                if low <= high =>
+            {
+                Some((low, high))
+            }
+            _ => None,
+        })
+    }
+
     /// Bounds on the share of the runs tried whose value is at least `threshold` ([`Share`]);
     /// `None` with no runs tried, when there is no share to bound. An infinite threshold is
     /// allowed.
@@ -825,6 +861,59 @@ mod tests {
                 d.quantile_counting_missing(p, MissingEnd::Above),
                 Err(AnalysisError::Domain { what: "quantile probability", value })
                     if value.to_bits() == p.to_bits()
+            ));
+        }
+    }
+
+    /// A range by hand, on 10, 20, 30, 40 and 50. With every run flown the 50% range runs from
+    /// the 25% point, 20, to the 75% point, 40, and the 90% range from 12 to 48. With a sixth
+    /// run that gave no value, the low edge places it above the values and the high edge below
+    /// them, so each edge moves inward: 22.5 to 37.5, and 12.5 to 47.5. A run with no value
+    /// never widens a range. Placing it the other way round would give 12.5 to 47.5 at 50%,
+    /// which fails here.
+    #[test]
+    fn the_narrowest_range_by_hand_and_a_missing_run_never_widens_it() {
+        let values = vec![10.0, 20.0, 30.0, 40.0, 50.0];
+        let all = Distribution::new(values.clone(), 5).unwrap();
+        assert_eq!(all.narrowest_range(0.5).unwrap(), Some((20.0, 40.0)));
+        let (low, high) = all.narrowest_range(0.9).unwrap().unwrap();
+        assert!((low - 12.0).abs() < 1e-12 && (high - 48.0).abs() < 1e-12);
+        // With none missing it is the plain quantiles, bit for bit.
+        for level in [0.5, 0.9] {
+            assert_eq!(
+                all.narrowest_range(level).unwrap(),
+                all.quantile(0.5 * (1.0 - level))
+                    .unwrap()
+                    .zip(all.quantile(0.5 * (1.0 + level)).unwrap())
+            );
+        }
+        let one_missing = Distribution::new(values, 6).unwrap();
+        assert_eq!(
+            one_missing.narrowest_range(0.5).unwrap(),
+            Some((22.5, 37.5))
+        );
+        let (low, high) = one_missing.narrowest_range(0.9).unwrap().unwrap();
+        assert!((low - 12.5).abs() < 1e-12 && (high - 47.5).abs() < 1e-12);
+    }
+
+    /// No range is given where an edge has no value (four of six runs missing) or where the
+    /// edges cross (three of six: the low edge 22.5 over the high edge 17.5), and a level off
+    /// `(0, 1)` is refused.
+    #[test]
+    fn too_many_missing_runs_leave_no_range() {
+        let few = Distribution::new(vec![10.0, 20.0], 6).unwrap();
+        assert_eq!(few.narrowest_range(0.5).unwrap(), None);
+        let crossed = Distribution::new(vec![10.0, 20.0, 30.0], 6).unwrap();
+        assert_eq!(crossed.narrowest_range(0.5).unwrap(), None);
+        let none = Distribution::new(Vec::new(), 0).unwrap();
+        assert_eq!(none.narrowest_range(0.9).unwrap(), None);
+        for level in [0.0, 1.0, -0.5, f64::NAN] {
+            assert!(matches!(
+                crossed.narrowest_range(level),
+                Err(AnalysisError::Domain {
+                    what: "level of a range",
+                    ..
+                })
             ));
         }
     }
