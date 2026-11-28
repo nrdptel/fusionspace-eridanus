@@ -521,8 +521,9 @@ and its motor's published curve, with nothing weighed or measured:
 Each comes from a published figure
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md)
 names each source, and the wider figures it didn't take). The impulse and burn-time figures are
-wider than the starting points above on purpose. Those starting points follow the newer
-certification reports, each of motors fired together. The table's figures are for a motor bought
+wider than the starting points above on purpose. Those starting points come from certification
+reports, each of motors fired together: the impulse's from all four, the burn time's from the two
+newer ones. The table's figures are for a motor bought
 later than the one its file was measured on: the same motor types tested a second time, years
 apart where the dates are known.
 

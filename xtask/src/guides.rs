@@ -288,7 +288,7 @@ impl Reports {
     /// levels checked.
     fn every_ranged(&self) -> Result<&'static str, String> {
         let name = self.text(RANGES, "/sets/0/name")?;
-        if name != "every flight compared" {
+        if name != crate::fixture_flights::EVERY_FLIGHT {
             return Err(format!(
                 "{RANGES}'s first set is \"{name}\", not every flight compared"
             ));
