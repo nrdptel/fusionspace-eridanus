@@ -76,6 +76,40 @@ below are SOON.
   matches the report's carried-fit apogee to the meter; the command refuses a log the fit refuses,
   with its cause; and its page gives the measured error with its count and date.
 
+## From the 2026-11-26 planning review ([ADR-380][adr-380])
+
+The review promoted a fourth idea to [M2.17, time to apogee against the logs][m2-17]. The three
+below are SOON.
+
+- SOON: the gap to OpenRocket with its interval. User: a reader of the scoreboard's "OpenRocket
+  24.12 ahead" on `accuracy.collection`, 12.10% against 11.26% over the same 60 flights (read
+  2026-11-26), who can't tell whether 0.84 points is more than the flights' scatter. Workflow: the
+  fixture report gives the mean of HPR Sim's absolute error less OpenRocket's, flight by flight,
+  with two 95% intervals after [ADR-257][adr-257]'s, each made by source here since one source's
+  flights err together: one redraws whole sources, one flips each source's sign. The scoreboard
+  prints it beside the two cells and keeps its words. Moves: `accuracy.collection` and
+  `accuracy.held-out`, as the difference between the two programs' cells, shown. *Done when:* a test
+  pins the statistic on a synthetic set whose programs differ by a known amount in half its sources;
+  the report gives the difference, both intervals and the counts of flights and sources, on the
+  collection and on each of its two halves; a probe that redraws or flips flights fails the test.
+- SOON: where a rocket lands with nothing open. User: a flyer preparing a Class 3 flight's analysis,
+  and the committee reviewing it. Tripoli's Class 3 committee asked OpenRocket on 2026-11-23 for the
+  dispersion of ballistic flights, which by the request its Monte Carlo leaves out ([its issue
+  3496][or-3496], read 2026-11-26). Workflow: `hpr mc` flies every draw again with every recovery
+  charge held and gives that landing area beside the recovered one, each share with its bound ([the
+  Monte Carlo page][mc]). Moves: `accuracy.landing` ([M2.13][m2-13]'s row), on the tracked flights
+  that came down with nothing open, counted apart. *Done when:* a test with a probe pins that the
+  area's 95% radius, an order statistic's upper bound, errs wide on a set of known scatter; the page
+  says what attitude the fall is flown in, and that a rocket falling another way lands
+  elsewhere; the report gives each tracked ballistic flight's miss, or says none is tracked.
+- SOON: the delay a flight had. User: a flyer back from the field with a log, asking whether the
+  delay they drilled was right. Workflow: `hpr compare` prints the log's time from burnout to
+  apogee, with its interval, beside the delay's label, the delay the log shows the charge fired at,
+  the simulated [optimum delay][optimum] and the committed `accuracy.time-to-apogee` figure. Moves:
+  `accuracy.time-to-apogee`, from a report to a command. *Done when:* the printed interval passes
+  [M2.17][m2-17]'s coverage line on a synthetic set of its own; it prints no time where the log's
+  burnout is only a lower bound, and says why; its page gives the measured error and its date.
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-360]: ../decisions/0360-the-2026-11-19-review-drag-in-the-coast-held-to-accelerometer-logs-predictions-first.md
 [adr-348]: ../decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md
@@ -86,3 +120,10 @@ below are SOON.
 [m2-16]: ../decisions-and-roadmap.md#m2-16
 [m2-16a]: ../decisions-and-roadmap.md#m2-16a
 [m2-8]: ../decisions-and-roadmap.md#m2-8
+[adr-380]: ../decisions/0380-the-2026-11-26-review-time-to-apogee-held-to-the-logs-predictions-first.md
+[m2-17]: ../decisions-and-roadmap.md#m2-17
+[m2-13]: ../decisions-and-roadmap.md#m2-13
+[adr-257]: ../decisions/0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
+[or-3496]: https://github.com/openrocket/openrocket/issues/3496
+[mc]: ../monte-carlo.md
+[optimum]: ../physics/metrics.md#optimum-ejection-delay

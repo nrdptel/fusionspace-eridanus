@@ -61,7 +61,7 @@ The parts catalog's ideas were placed by [ADR-197, the parts catalog][adr-197]; 
 - LATER: live prices through `hpr-net`, cached and dated.
 - LATER: regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
 
-## Earlier planning reviews (2026-10-08 to 2026-11-22)
+## Earlier planning reviews (2026-10-08 to 2026-11-26)
 
 PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3], ADR-212), the gap to it by cause
 (M2.3c6, [ADR-226][adr-226]) with OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6],
@@ -84,45 +84,45 @@ landings, is [M2.13][m2-13]. The 2026-11-16 review's three ([ADR-352][adr-352]) 
 milestone, the speed off the rail against the accelerometer logs, is [M2.14][m2-14]. The 2026-11-19
 review's three ([ADR-360][adr-360]) went to [accuracy against real flights,
 continued](ideas-accuracy-2.md); the milestone it promoted, drag in the coast against the logs, is
-[M2.15][m2-15]. The 2026-11-22 review's three ([ADR-370][adr-370]) went there too; its milestone,
-the next flight from the last one's log, is [M2.16][m2-16].
+[M2.15][m2-15]. The 2026-11-22 review's three ([ADR-370][adr-370]) went there too; its milestone, the next flight from the last
+one's log, is [M2.16][m2-16]. The 2026-11-26 review's three ([ADR-380][adr-380]) went there too;
+its milestone, time to apogee against the logs, is [M2.17][m2-17].
 
-## The 2026-11-26 planning review
+## The 2026-11-28 planning review
 
-Placed with [ADR-380][adr-380], which promotes the first; the other three are SOON.
+Placed with [ADR-388][adr-388], which promotes the first; the other three are SOON.
 
-- PROMOTED ([M2.17][m2-17]): time to apogee against the logs. User: a flyer picking a motor's
-  ejection delay, or setting a timer, from the simulated time to the top. Workflow: the analyzer's
-  time from liftoff to apogee, with its interval, is set against each program's sealed prediction.
-  Moves: new rows `accuracy.time-to-apogee` and `bias.time-to-apogee`. *Done when:* [M2.17][m2-17]'s.
-- SOON: the gap to OpenRocket with its interval. User: a reader of the scoreboard's "OpenRocket
-  24.12 ahead" on `accuracy.collection`, 12.10% against 11.26% over the same 60 flights (read
-  2026-11-26), who can't tell whether 0.84 points is more than the flights' scatter. Workflow: the
-  fixture report gives the mean of HPR Sim's absolute error less OpenRocket's, flight by flight,
-  with two 95% intervals after [ADR-257][adr-257]'s, each made by source here since one source's
-  flights err together: one redraws whole sources, one flips each source's sign. The scoreboard
-  prints it beside the two cells and keeps its words. Moves: `accuracy.collection` and
-  `accuracy.held-out`, as the difference between the two programs' cells, shown. *Done when:* a test
-  pins the statistic on a synthetic set whose programs differ by a known amount in half its sources;
-  the report gives the difference, both intervals and the counts of flights and sources, on the
-  collection and on each of its two halves; a probe that redraws or flips flights fails the test.
-- SOON: where a rocket lands with nothing open. User: a flyer preparing a Class 3 flight's analysis,
-  and the committee reviewing it. Tripoli's Class 3 committee asked OpenRocket on 2026-11-23 for the
-  dispersion of ballistic flights, which by the request its Monte Carlo leaves out ([its issue
-  3496][or-3496], read 2026-11-26). Workflow: `hpr mc` flies every draw again with every recovery
-  charge held and gives that landing area beside the recovered one, each share with its bound ([the
-  Monte Carlo page][mc]). Moves: `accuracy.landing` ([M2.13][m2-13]'s row), on the tracked flights
-  that came down with nothing open, counted apart. *Done when:* a test with a probe pins that the
-  area's 95% radius, an order statistic's upper bound, errs wide on a set of known scatter; the page
-  says what attitude the fall is flown in, and that a rocket falling another way lands
-  elsewhere; the report gives each tracked ballistic flight's miss, or says none is tracked.
-- SOON: the delay a flight had. User: a flyer back from the field with a log, asking whether the
-  delay they drilled was right. Workflow: `hpr compare` prints the log's time from burnout to
-  apogee, with its interval, beside the delay's label, the delay the log shows the charge fired at,
-  the simulated [optimum delay][optimum] and the committed `accuracy.time-to-apogee` figure. Moves:
-  `accuracy.time-to-apogee`, from a report to a command. *Done when:* the printed interval passes
-  [M2.17][m2-17]'s coverage line on a synthetic set of its own; it prints no time where the log's
-  burnout is only a lower bound, and says why; its page gives the measured error and its date.
+- PROMOTED ([M2.18][m2-18]): the top speed against the logs. User: a flyer checking a fin's flutter
+  margin, and a team asking whether a high apogee was already high at the end of the boost. Workflow:
+  each program's top speed, read from its own flight as the analyzer reads a barometer's log, is
+  sealed, then set against the log's. Moves: new rows `accuracy.top-speed` and `bias.top-speed`. *Done when:* M2.18's.
+- SOON: the top speed past Mach 0.8, from the accelerometer logs. User: a flyer checking a fin's
+  flutter margin on a flight faster than 227.7 m/s (747 ft/s), where [M2.18][m2-18]'s barometer
+  reading stops: 36 of the collection's 64 chosen logs. Workflow: the analyzer sums an
+  accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
+  [M2.14][m2-14]'s checks of the sensor admit, and the fixture report scores each program's
+  sealed speed at burnout against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the
+  faster flights counted apart. *Done when:* on synthetic logs with a known scale error and tilt
+  the reading's 90% interval holds the true speed at its stated rate, for each logger family;
+  the records are sealed as M2.18's are; and the report gives both programs' errors on those flights
+  with their count and the largest low error.
+- SOON: a range that carries the model's own error. User: a flyer reading `hpr sim`'s 50% apogee
+  range, which held 18 of 60 logged apogees, 30.00% (`uncertainty.range-50`, read 2026-11-28).
+  The run scatters the inputs only. Workflow: `hpr mc` also draws a model term, as wide as the
+  calibration half's apogee errors are about their own mean, so a range widens and its center
+  stays; [the apogee-ranges report][ranges] counts how often the wider ranges hold flights the
+  term never read. Moves: `uncertainty.range-50` and `uncertainty.range-90`, HPR Sim's cells.
+  *Done when:* the term's width is fixed from the calibration half alone and merged before any
+  count; a synthetic set whose model errs by a known spread is held at both levels within its
+  Clopper–Pearson bounds, and a probe that halves the term fails it; and the report gives the
+  held-out half's and the public flights' counts with and without the term.
+- SOON: the ranges on the public flights. User: a reader who can't open the private collection
+  and wants to rerun the count behind "18 of 60". Workflow: `cargo xtask apogee-ranges` also
+  flies the 12 public flights' runs on the same stated spreads, and the report gives how many
+  logged apogees each range held. Moves: `uncertainty.range-50` and `uncertainty.range-90`, a
+  count anyone can reproduce beside the collection's. *Done when:* the counts are predicted in
+  the change's decision record before the first run; the report gives them with Clopper–Pearson
+  bounds; and a test holds each run's nominal flight to the public report's apogee.
 
 ## MAINTAINER'S CALL (money, outreach)
 
@@ -195,6 +195,6 @@ Placed with [ADR-380][adr-380], which promotes the first; the other three are SO
 [m2-16]: ../decisions-and-roadmap.md#m2-16
 [adr-380]: ../decisions/0380-the-2026-11-26-review-time-to-apogee-held-to-the-logs-predictions-first.md
 [m2-17]: ../decisions-and-roadmap.md#m2-17
-[or-3496]: https://github.com/openrocket/openrocket/issues/3496
-[mc]: ../monte-carlo.md
-[optimum]: ../physics/metrics.md#optimum-ejection-delay
+[adr-388]: ../decisions/0388-the-2026-11-28-review-the-top-speed-held-to-the-logs-predictions-first.md
+[m2-18]: ../decisions-and-roadmap.md#m2-18
+[ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
