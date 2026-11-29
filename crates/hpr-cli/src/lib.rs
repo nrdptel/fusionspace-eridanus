@@ -34,6 +34,7 @@ pub mod compare;
 pub mod console;
 pub mod convert;
 mod convert_design;
+mod dates;
 pub mod fit;
 #[allow(
     missing_docs,

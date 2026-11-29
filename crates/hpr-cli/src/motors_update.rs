@@ -47,7 +47,7 @@ pub(crate) fn run(args: &UpdateArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 &format!(
                     "offline, with no whole update cached; online, `hpr motors update` looks \
                      for motors and files newer than {}",
-                    document.bundle.captured
+                    crate::dates::in_words(&document.bundle.captured)
                 ),
             )?,
         }
@@ -198,7 +198,8 @@ fn refused(error: &ThrustCurveError, captured: &str) -> Failure {
         _ => Vec::new(),
     };
     help.push(format!(
-        "the bundled catalog, ThrustCurve.org's of {captured}, flies with no network as it is"
+        "the bundled catalog, ThrustCurve.org's of {}, flies with no network as it is",
+        crate::dates::in_words(captured)
     ));
     Failure::Helped {
         message: printable(&format!("ThrustCurve.org couldn't be checked: {error}")),
@@ -211,7 +212,7 @@ fn bundle_lines(bundle: &BundledCatalog) -> Vec<String> {
     vec![
         format!(
             "The bundled catalog: ThrustCurve.org's solid motors as of {}",
-            bundle.captured
+            crate::dates::in_words(&bundle.captured)
         ),
         format!(
             "  motors           {}, {} with a file that reads",
@@ -462,12 +463,12 @@ mod tests {
         let (out, err) = (String::from_utf8_lossy(&out), String::from_utf8_lossy(&err));
         assert!(
             out.starts_with(
-                "The bundled catalog: ThrustCurve.org's solid motors as of 2026-10-28\n"
+                "The bundled catalog: ThrustCurve.org's solid motors as of October 28, 2026\n"
             ),
             "{out}"
         );
         assert!(
-            err.contains("no whole update cached") && err.contains("newer than 2026-10-28"),
+            err.contains("no whole update cached") && err.contains("newer than October 28, 2026"),
             "{err}"
         );
     }
@@ -495,7 +496,7 @@ mod tests {
         assert!(
             help.last()
                 .unwrap()
-                .contains("ThrustCurve.org's of 2026-10-28"),
+                .contains("ThrustCurve.org's of October 28, 2026"),
             "{help:?}"
         );
     }

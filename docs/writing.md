@@ -387,6 +387,30 @@ placeholder such as `{path}` is one code word. A joined message is read in piece
 can pass. `cargo xtask voice --long --messages` lists each long sentence with its file and line, and
 `--messages` the whole census; the [voice report](voice-report.md) counts what it read.
 
+Two of [the FusionSpace rules](#the-fusionspace-rules) below read what `hpr` says as well,
+since [M0.9g1, dates in words and no joined names](decisions-and-roadmap.md#m0-9g1). A date in a
+sentence is in words (`October 28, 2026`). And no en dash joins two words: `Clopper-Pearson`
+takes a hyphen, and a range of figures keeps its dash. The two rules read three places:
+
+- **The census's lines**, the messages as the code holds them. `cargo test -p xtask` fails on a
+  line that breaks a rule.
+- **The output of every example `cargo xtask cli` runs.** These are the blocks on this site and
+  in the README that the tool writes from a real run of the command. It fails on a line that
+  breaks a rule, and `cargo test -p xtask` runs it. A message that takes its date from the
+  catalog shows the date only in a run, so only this reading sees it. An example pasted in by
+  hand isn't run, so it isn't read.
+- **The words of the plots** `cargo xtask cli` draws, `hpr sim --plot`'s and `hpr compare
+  --plot`'s, outside each plot's [title block](glossary.md#title-block).
+
+Data keeps the ISO form: a JSON field that is the date alone, the plot's title block, and a file
+`hpr` exports. So does a time of day with its zone, `2025-06-21T15:30:00Z`, which is the form
+`--time` takes. A script should read the date from a JSON field, not from a sentence:
+`catalog_as_of` in the file `hpr sim` writes beside an export
+([exporting a flight](exporting-a-flight.md)), or a catalog motor's `as_of` in `hpr sim --json`.
+A date that reaches a sentence on a path no example runs isn't seen, and neither is the help
+text
+([the plan for the command line's words and the digits](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0389-m0-9g-in-seven-the-command-lines-words-then-the-digits.md)).
+
 The Python package's docs and the crates' front pages are held too. A test of the package writes
 its docstrings, as `help()` shows them, to `crates/hpr-py/tests/docstrings.md`. The check holds
 that snapshot as a reference page, and the package's README beside it. Change a docstring and
@@ -622,11 +646,13 @@ SVG figure, which the rule covers, joins each number to its unit with one, and a
 Many of the product system's rules are not met yet. The
 [design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/design-conformance.md)
 checks each of its sections against the site, the command line, the exports and the plot. Of
-the 65 sections that apply to them today, 33 are met and 25 are not.
+the 65 sections that apply to them today, 34 are met and 24 are not.
 
 Each gap has an issue and the milestone that closes it. The command line, exports and plot came
 first, then the site's look. Then came the spelling, minus signs, number columns and READMEs.
-The rest of the words ([M0.9f](decisions-and-roadmap.md#m0-9f)) comes before release 0.2
+The rest of the words ([M0.9f](decisions-and-roadmap.md#m0-9f)) came next. What it left, the
+figures' digits and the command line's words ([M0.9g](decisions-and-roadmap.md#m0-9g), in seven
+increments), comes before release 0.2
 ([ADR-208, the design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0208-the-design-audit.md)).
 None of these rules changes a number the simulator computes.
 

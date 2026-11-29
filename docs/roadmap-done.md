@@ -84,6 +84,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.9f2 Short notes and cells, labeled heads ([Phase 0](#phase-0-foundations))
 - M0.9f3 Grouped figures, prose dates and known digits ([Phase 0](#phase-0-foundations))
 - M0.9f4 Units held to their figures ([Phase 0](#phase-0-foundations))
+- M0.9g1 Dates in words and no joined names in what `hpr` says ([Phase 0](#phase-0-foundations))
 - M0.10 The scoreboard ([Phase 0](#phase-0-foundations))
 - M0.11 Steps to a first answer ([Phase 0](#phase-0-foundations))
 - M0.8a The simulator's guide ([Phase 0](#phase-0-foundations))
@@ -705,6 +706,13 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.9f4 Units held to their figures.** *Done when:* a check of the built site and the
       README fails on a figure split from its unit by a breaking space, and the site and the
       README pass it; the audit's *Numbers* row names the check; and M0.9f's own *done when*.
+  - **M0.9g** is open; its entry: [roadmap](ROADMAP.md#phase-0-foundations).
+    - [x] **M0.9g1 Dates in words and no joined names in what `hpr` says** (#973; ADR-389).
+      *Done when:* a test fails an ISO date in prose and an en dash between two words in three
+      places: every line of the message census; the output of every example `cargo xtask cli`
+      runs for the README, the command-line page and the guides; and the words of the plots it
+      draws, `hpr sim --plot`'s and `hpr compare --plot`'s, outside their title blocks. The
+      command line and the plot pass. The audit's *On screens* and *Names* rows name the tests.
 - [x] **M0.10 The scoreboard** (ADR-209 §3). *Done when:* `cargo xtask scoreboard` writes
   `validation/reports/scoreboard.md`, HPR Sim against OpenRocket and RocketPy on each axis ADR-209 §3
   names, each number read from a committed report and each unmeasured cell "not measured" with the

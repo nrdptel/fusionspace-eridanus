@@ -11,6 +11,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/dates.rs"]
+mod dates;
+
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -1123,9 +1126,11 @@ fn sim_flies_a_public_ork_as_the_library_does() {
         )),
         "{text}"
     );
+    // The text writes the day in words, as a sentence does; the JSON keeps it as stored.
     assert!(
         text.contains(&format!(
-            "168H54-10A (from the bundled catalog, as of {as_of})"
+            "168H54-10A (from the bundled catalog, as of {})",
+            dates::in_words(as_of)
         )),
         "{text}"
     );

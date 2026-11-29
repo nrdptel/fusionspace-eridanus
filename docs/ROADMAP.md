@@ -112,12 +112,25 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   device's safe area. From 0.2 on, each release's checklist needs its guide (Phase 8).
 - [ ] **M0.9 One name, one design** (ADR-205). Every surface says FusionSpace
   HPR as ADR-199 §1 has it, and follows the pinned design system rule by rule, each checked.
-  - [ ] **M0.9g The figures' digits and the command line's words** (ADR-296). *Done when:* #966
+  - [ ] **M0.9g The figures' digits and the command line's words** (ADR-296; in seven, ADR-389;
+    met when all seven are). *Done when:* #966
     and #973 are closed: a check of the site and both READMEs fails a figure quoted to more
     digits than its kind is known to, and they pass it; a test fails an ISO date in prose, an en
     dash between two words, and a sentence with two or more colons in `hpr`'s messages and the
     plot's words; a test fails a column head without a label and a unit in a table `hpr` prints;
     the command line and the plot pass them; and the audit's rows name the checks.
+    - [ ] **M0.9g2 One colon to a sentence in what `hpr` says, and role names spelled out**
+      (#973, #1681). *Done when:* ADR-389 decision 1's for M0.9g2.
+    - [ ] **M0.9g3 The heads of the tables `hpr` prints** (#973). *Done when:* ADR-389 decision
+      1's for M0.9g3.
+    - [ ] **M0.9g4 The digits check, on the READMEs and the guides** (#966). *Done when:* ADR-389
+      decision 1's for M0.9g4.
+    - [ ] **M0.9g5 The digits of the pages that quote the report** (#966). *Done when:* ADR-389
+      decision 1's for M0.9g5.
+    - [ ] **M0.9g6 The digits of the model pages** (#966). *Done when:* ADR-389 decision 1's for
+      M0.9g6.
+    - [ ] **M0.9g7 The digits of the format pages and the records page** (#966). *Done when:*
+      ADR-389 decision 1's for M0.9g7.
 - [ ] **M0.13 Awareness and care on the sites** (ADR-275; VISION V53). A thin
   banner and a footer line that change through the year (heritage and awareness months, health,
   access, science and space days, rocketry safety), from a dated, sourced table

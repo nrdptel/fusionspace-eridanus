@@ -14,6 +14,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/dates.rs"]
+mod dates;
+
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -255,9 +258,11 @@ fn the_text_dates_a_motor_from_the_bundled_catalog() {
     let probe = root().join(PROBE).to_string_lossy().into_owned();
     let text = String::from_utf8(run(&["sim", &probe, "--motor", "H54"]).stdout).unwrap();
     let as_of = as_of();
+    // The text writes the day in words, as a sentence does; the JSON below keeps it as stored.
     assert!(
         text.contains(&format!(
-            "168H54-10A (from the bundled catalog, as of {as_of})"
+            "168H54-10A (from the bundled catalog, as of {})",
+            dates::in_words(&as_of)
         )),
         "{text}"
     );
@@ -378,7 +383,8 @@ fn a_design_motor_found_in_the_catalog_is_dated() {
     let text = String::from_utf8(run(&["sim", &design]).stdout).unwrap();
     assert!(
         text.contains(&format!(
-            "motor: 1 × H170M (from the bundled catalog, as of {as_of})"
+            "motor: 1 × H170M (from the bundled catalog, as of {})",
+            dates::in_words(&as_of)
         )),
         "{text}"
     );

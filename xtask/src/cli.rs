@@ -6,8 +6,10 @@
 //!   (`hpr_cli::registry::command_table`);
 //! - `docs/images/sim-plot.svg`, the guide's `hpr sim --plot` figure ([`FIGURE`]), drawn by the
 //!   command run in-process and held to the figure check (`crate::figures`): nothing it draws
-//!   leaves its frame or a clip, and no text overlaps other text. The flights of [`PLOTS`] are
-//!   drawn and checked too, not committed, so a plot that only some flights clip fails here;
+//!   leaves its frame or a clip, and no text overlaps other text. The flights of [`PLOTS`] and
+//!   `hpr compare --plot`'s figure ([`COMPARISON`]) are drawn and checked too, not committed, so
+//!   a plot that only some flights clip fails here. Each plot's words are held to the writing
+//!   rules as well (`crate::said`);
 //! - the terminal figures of [`SHOTS`], each drawn from the same run as an example on its page
 //!   (`terminal`), so the picture and the text agree, and held to the figure check;
 //! - each example in `README.md`, `docs/cli.md` and the how-to guides ([`GUIDES`]): the command
@@ -17,7 +19,8 @@
 //!   One without a `/` that ends in a file extension of letters, such as `F15.eng`, is a file the
 //!   command writes: it goes to a scratch folder, so running the page never writes into the
 //!   repository, and the page shows that folder's path, which changes from run to run, as
-//!   `<the scratch folder>`.
+//!   `<the scratch folder>`. Each example's output is held to the writing rules as it runs
+//!   (`crate::said`).
 //!
 //! `--check` (and the test below, which the gate runs) fails when a committed copy differs. A guide
 //! that runs the least-squares fit ([`FITTED_GUIDES`]) is held exactly on the platform that writes
@@ -147,6 +150,13 @@ const PLOTS: [&str; 2] = [
     "hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --plot pods-none.svg",
     "hpr sim validation/fixtures/ork/guides/level-1.ork --wind 6 --inclination 84 --plot level-1.svg",
 ];
+/// `hpr compare --plot`'s figure, the comparison guide's own example with the plot asked for:
+/// drawn so its words are read as the other figures' are ([`crate::said::figure`]). Its last
+/// argument is the file it writes, to a scratch folder.
+const COMPARISON: &str = "hpr compare validation/fixtures/logs/compare/level-1-flown.csv \
+                          validation/fixtures/ork/guides/level-1.ork --mapping \
+                          validation/fixtures/logs/compare/level-1.mapping.json --plot \
+                          level-1-compared.svg";
 /// The start of a command table.
 const TABLE: &str = "<!-- cli: commands, written by `cargo xtask cli` from the registered commands; do not edit -->";
 /// The start of an example, before the command line in backticks. After them, `exits N` names
@@ -183,8 +193,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Fails unless every output is committed as `cargo xtask cli` writes it.
+/// Fails unless the commands' messages pass the writing rules (`crate::said::check`) and every
+/// output is committed as `cargo xtask cli` writes it.
 pub(crate) fn check(root: &Path) -> Result<(), String> {
+    crate::said::check(root)?;
     let outputs = outputs(root)?;
     check_against(
         root,
@@ -302,6 +314,7 @@ fn outputs(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     for command in PLOTS {
         figure(command, root)?;
     }
+    figure(COMPARISON, root)?;
     Ok(outputs)
 }
 
@@ -317,6 +330,15 @@ fn figure(command: &str, root: &Path) -> Result<String, String> {
         Some(figure) if exit == 0 => figure,
         _ => return Err(format!("`{command}` drew no figure:\n{block}")),
     };
+    // The plot's words are held to the pages' rules for dates and joined names.
+    let said = crate::said::figure(&figure);
+    if !said.is_empty() {
+        return Err(format!(
+            "`{command}` draws a figure whose words break a writing rule; change the words in \
+             the plot's code:\n  {}",
+            said.join("\n  ")
+        ));
+    }
     let mut problems = crate::figures::check(&figure);
     problems.extend(crate::figures::drawing::check(&figure));
     if problems.is_empty() {
@@ -477,6 +499,15 @@ fn examples_ran(
             return Err(format!(
                 "{file}: the example `{command}` exits {code}, not {expected}: fix the command, or \
                  say `exits {code}` after it if that is what it is meant to show"
+            ));
+        }
+        // What the command says is held to the pages' rules for dates and joined names.
+        let said = crate::said::output(&block);
+        if !said.is_empty() {
+            return Err(format!(
+                "{file}: the example `{command}` prints words that break a writing rule; change \
+                 the message in the command's code:\n  {}",
+                said.join("\n  ")
             ));
         }
         result.push_str(&rest[..=line_end]);

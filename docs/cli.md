@@ -397,7 +397,7 @@ rail exit speed       21.3 m/s (70 ft/s)
 delay                 apogee 7.71 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
-motor: 1 × 168H54-10A (from the bundled catalog, as of 2026-10-28) in `Motor mount`, lit at launch
+motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -637,7 +637,7 @@ rail exit speed       11.2 m/s (37 ft/s)
 delay                 apogee 5.62 s after burnout, with the charges held
 vertical descent      14.1 m/s (46 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (15 ft/s) at landing with `Main parachute` open too
 
-motor: 1 × 168H54-10A (from the bundled catalog, as of 2026-10-28) in `Booster / motor bay`, lit at launch
+motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Booster / motor bay`, lit at launch
 recovery: `Main parachute` at 150 m (492 ft) on the way down, 1.052 m² of drag area, opened at 22.41 s
 recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
@@ -941,7 +941,7 @@ rail exit speed       30.2 m/s (99 ft/s)
 delay                 apogee 7.98 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
-motor: 1 × 168H54-10A (from the bundled catalog, as of 2026-10-28) in `Motor mount`, lit at launch
+motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 3 m (9.8 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 5 m/s (11 mph) wind from 270° T
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
 warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -1301,7 +1301,7 @@ landing ellipse                   semi-major            semi-minor  heading    f
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
 
-motor: 1 × 168H54-10A (from the bundled catalog, as of 2026-10-28) in `Motor mount`, lit at launch
+motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T
 scattered, one standard deviation each: --mass-sd 0.02, --drag-sd 0.05, --impulse-sd 0.03, --burn-time-sd 0.02, --wind-sd 0.25, --wind-from-sd 15, --inclination-sd 1, --heading-sd 2
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
@@ -1412,7 +1412,7 @@ landing ellipse                   semi-major            semi-minor  heading    f
 (≥ …) is a lower bound on the share of all the flights this scatter could give, at about 95% as
 the ellipses are fitted to these same flights, a failed flight counted outside
 
-motor: 1 × 168H54-10A (from the bundled catalog, as of 2026-10-28) in `Motor mount`, lit at launch
+motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 scattered, one standard deviation each: --mass-sd 0.45
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
@@ -1598,7 +1598,7 @@ can be fewer than the maker sells.
 
 ```text,wrap
 $ hpr motors list --class J --diameter 54 --manufacturer Loki
-6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured 2026-10-28; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
+6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured October 28, 2026; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
 
 designation  maker  class  dia mm (in)  len mm (in)  impulse N·s  avg N  burn s  delays
 J350-SF      Loki   J        54 (2.13)   327 (12.9)        986.5  378.7    2.60  0
@@ -1730,12 +1730,12 @@ $ hpr motors show J760
                    RockSim (.rse), from a certification test, public domain
                    passes the 1% check: total impulse +0.13%, average thrust +0.07%, burn time +0.08%
 
-How far to trust it. Copied from ThrustCurve.org's curve file, downloaded 2026-10-28, not measured
-by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time
-from its curve, which can differ from the maker's rated figures. Each file is checked against
-ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the
-maker's data: checks of the file, not of the motor. The motor's printed data and its maker's
-instructions come first, and the RSO decides.
+How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not
+measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and
+burn time from its curve, which can differ from the maker's rated figures. Each file is checked
+against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not
+against the maker's data: checks of the file, not of the motor. The motor's printed data and its
+maker's instructions come first, and the RSO decides.
 More: https://hpr.fusionspace.co/pick-a-motor.html
 ```
 
@@ -1988,12 +1988,12 @@ answer missing names the bundle's date and succeeds:
 
 ```text,wrap
 $ hpr motors update --offline
-The bundled catalog: ThrustCurve.org's solid motors as of 2026-10-28
+The bundled catalog: ThrustCurve.org's solid motors as of October 28, 2026
   motors           1004, 924 with a file that reads
   files            1701, and 5 left out
   passing          412 files within 1% of their records, of 239 motors
   size             4.2 MB (4196056 bytes)
-note: offline, with no whole update cached; online, `hpr motors update` looks for motors and files newer than 2026-10-28
+note: offline, with no whole update cached; online, `hpr motors update` looks for motors and files newer than October 28, 2026
 Motor data and thrust curves courtesy of ThrustCurve.org, https://www.thrustcurve.org/
 ```
 
@@ -2900,7 +2900,7 @@ $ hpr motors show B4-4 --json
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "kind": "copied",
-  "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded 2026-10-28, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the RSO decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
+  "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the RSO decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
   "motors": [
     {
       "name": "B4-4",

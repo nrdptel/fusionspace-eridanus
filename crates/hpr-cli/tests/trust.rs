@@ -13,6 +13,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/dates.rs"]
+mod dates;
+
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -231,10 +234,12 @@ fn analyze_says_a_log_read_by_your_own_mapping_is_as_right_as_its_units() {
 fn motors_show_says_where_its_figures_come_from() {
     let (out, _) = run(&["motors", "show", "H170M"]);
     let note = closing_note_at(&out, "pick-a-motor.html");
-    let captured = &hpr::hpr_motor::catalog::Catalog::bundled()
-        .unwrap()
-        .snapshot
-        .captured;
+    let captured = dates::in_words(
+        &hpr::hpr_motor::catalog::Catalog::bundled()
+            .unwrap()
+            .snapshot
+            .captured,
+    );
     in_order(
         &note,
         &[
