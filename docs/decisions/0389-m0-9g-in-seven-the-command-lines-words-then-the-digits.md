@@ -30,8 +30,9 @@ found:
   head row in piped output.
 - **#966 is a check that doesn't exist yet, and then most of the site.** The [digits
   note][digits] gives the rule and a table of what each kind of figure is known to. A check by
-  kind has to tell a logged apogee from a simulated one and an error from a share, and to leave
-  constants, worked examples and code-to-code bounds alone. The note counts 2,045 figures with
+  kind has to tell a logged apogee from a simulated one and an error from a share, to leave
+  constants and worked examples alone, and to hold a code-to-code bound to a rule of its own
+  (decision 5). The note counts 2,045 figures with
   four or more decimals or five or more significant digits on 67 of the 79 pages it read, and
   estimates from a sample that some 130 to 480 figures are a physical value quoted past its
   uncertainty. The accuracy page's cells can't be rounded until the check that
