@@ -1,7 +1,7 @@
 # ADR-388: The 2026-11-28 review: the top speed held to the logs, predictions first (2026-11-28)
 
 - **Status:** accepted; promotes [M2.18][m2-18] to the [queue][queue], twelfth, after [M2.17][m2-17] (time to apogee against the logs), in two increments: [M2.18a][m2-18a], the rule and the predictions merged first, then [M2.18b][m2-18b], the errors, for HPR Sim and OpenRocket 24.12; makes the [release estimates][estimates] again, which moves four of the five a month later (decision 6).
-- **Summary:** A fin's flutter margin rests on how fast the simulator says the rocket flies, and that speed says whether an apogee that came out high was already high at the end of the boost. No report scores it against a log for either program. This record promotes the other half of an idea held since 2026-10-24: each program's top speed, read from its own flight as the analyzer reads a barometer's log, is fingerprinted before any error is computed, then scored on scoreboard rows `accuracy.top-speed` and `bias.top-speed`. The analyzer withholds a barometer's reading at 227.7 m/s (747 ft/s) and above, so the rows cover about 26 of the collection's 64 chosen logs and nothing faster, where flutter matters most.
+- **Summary:** A fin's flutter margin rests on how fast the simulator says the rocket flies, and that speed says whether an apogee that came out high was already high at the end of the boost. No scoreboard row scores it against a log for either program. This record promotes the other half of an idea held since 2026-10-24: each program's top speed, read from its own flight as the analyzer reads a barometer's log, is fingerprinted before any error is computed, then scored on scoreboard rows `accuracy.top-speed` and `bias.top-speed`. The analyzer withholds a barometer's reading at 227.7 m/s (747 ft/s) and above, so the rows cover about 26 of the collection's 64 chosen logs and nothing faster, where flutter matters most.
 
 [m2-18]: ../decisions-and-roadmap.md#m2-18
 [m2-18a]: ../decisions-and-roadmap.md#m2-18a
@@ -121,11 +121,11 @@ Seven hazards shape the rule.
   whichever air a program flew.
 - **The log has a port and the prediction has none.** A barometer reads through a hole in the
   airframe, and while the rocket accelerates the pressure at that hole is not the still air's.
-  The reading's bound carries a term for it, 2% of the speed for each g of acceleration
-  ([each reading][reading]). A simulation's heights read as a log's have no port, and the lag
-  of a vented bay is in no model here ([synthetic logs][synthetic] leave it out). So part of a
-  difference between a prediction and a log may be the instrument's. The check below measures
-  the share of the synthetic logs' port error. Nothing measures a real logger's (decision 4).
+  The reading's bound carries a term for it, 2% of the speed for each g of acceleration ([each
+  reading][reading]). A simulation's heights read as a log's have no port, and neither they nor
+  the [synthetic logs][synthetic] carry the lag of a vented bay. So part of a difference between
+  a prediction and a log may be the instrument's. The check below measures the share of the
+  synthetic logs' port error. Nothing measures a real logger's (decision 4).
 - **The edge at the mark selects low readings.** A flight whose true top speed is just past
   227.7 m/s is read only when its reading came out low. On the synthetic sets, the two designs
   that mostly fly past the mark gave 17 top speeds, and 8 of them left the truth above the
@@ -151,8 +151,9 @@ Seven hazards shape the rule.
        or an error.
      - **The edge.** A flight is at the edge when its reading's interval reaches 227.7 m/s. It
        is compared, counted apart, and left out of the scoreboard's cells. The rule reads the
-       log alone. An interval is several percent of its reading wide, so a reading some way
-       under the mark is at the edge too.
+       log alone. An interval reaches several percent of its reading either side, so a reading
+       some way under the mark is at the edge too. A test on a hand-built log whose interval
+       reaches the mark shows its record marked at the edge.
      - **The predictions.** Each program's prediction is the top speed read from its own
        flight: the flight flown as the fixture report flies it, with nothing deployed, its
        heights turned into what the log's altimeter would read in the day's air, the flight's
@@ -179,17 +180,17 @@ Seven hazards shape the rule.
        tilted 10° or more where the speed peaks; and flights at the edge. Each interval of a
        mean below is made by resampling logs. Four lines:
        - *Coverage.* Over the logs clear of the edge, as the generator makes them, the share
-         whose reading's interval holds the prediction's reading isn't below 90% by a
-         one-sided exact binomial test at the 5% level, and each level alone passes the same
+         whose reading's interval holds the prediction's reading isn't below 90% by a one-sided
+         exact binomial test at the 5% level, and each level but the edge alone passes the same
          test, the warm days among them.
        - *Zero.* Over the logs clear of the edge, the mean error's 95% interval holds zero and
          reaches no further than 1 m/s (3.3 ft/s) either side of the mean; the set grows until
-         it is that narrow. On each level alone the mean error's interval holds zero too, the
-         warm days and the cold days among them, at 95% over the levels together (each at
-         1 − 0.05/k for k levels). The line is run on logs made without the generator's port
-         error, where it must pass, and on logs made with it, where the mean error and its
-         interval are reported as that port's lean. The flights at the edge get their mean
-         error and its interval apart, as the size of the edge's lean.
+         it is that narrow. On each level but the edge alone the mean error's interval holds
+         zero too, the warm days and the cold days among them, at 95% over those levels together
+         (each at 1 − 0.05/k for k levels). The line is run on logs made without the generator's
+         port error, where it must pass, and on logs made with it, where the mean error and its
+         interval are reported as that port's lean. The flights at the edge get their mean error
+         and its interval apart, as the size of the edge's lean.
        - *Sign.* A test pins which sign means low, on cases that include a prediction equal to
          its reading.
        - *Impulse from drag.* Against the same logs, predictions flown with 10% more impulse
@@ -247,7 +248,8 @@ Seven hazards shape the rule.
        reading, lower better, and `bias.top-speed`, the mean signed error, nearer zero better,
        each for HPR Sim and OpenRocket 24.12. Both rows give the count of flights, the median
        half-width of the readings' intervals and the speed the rows stop at. The bias row says
-       that a low prediction flatters a fin's margin and that the speed scored is vertical.
+       that a low prediction flatters a fin's margin and that the speed scored is vertical. A
+       test shows a flight marked at the edge left out of both rows' cells.
      - The report prints, beside the rows' figures, the port's lean [M2.18a][m2-18a] measured
        on synthetic logs, and says that no real logger's is known.
      - The scoreboard's check holds HPR Sim's two cells by the calibration half's figures, as
@@ -261,9 +263,9 @@ Seven hazards shape the rule.
 2. **Twelfth in the queue,** after [M2.17][m2-17] and before [M2.3d4][m2-3d4], a stage's
    override that adds to its parts. It needs no reading the milestones ahead of it add. It
    follows them because reviews add their promotions in the order made.
-3. **The prediction, written before any error.** By the fits above, a log's boost shows 0.936
-   to 0.957 of the motor's rated impulse at the mass in the files, and a forward flight flies
-   the rated impulse. So, on the calibration half's flights compared:
+3. **The prediction, written before any error.** By the calibration half's fits above, a log's
+   boost shows 0.936 to 0.957 of the motor's rated impulse at the mass in the files, and a
+   forward flight flies the rated impulse. So, on the calibration half's flights compared:
    - each program's mean signed error is above zero;
    - HPR Sim's is between +3% and +10%;
    - each program has more predictions high than low;
@@ -281,12 +283,12 @@ Seven hazards shape the rule.
    accelerometer logs, and is in [the backlog][ideas]. They don't score the airspeed along a
    tilted path, or the simulator's printed figure. The log's reading carries its port's error
    and its bay's lag and the prediction's carries neither, so part of `bias.top-speed` may be
-   the instrument's and not the simulator's; the synthetic check sizes that for the
-   generator's port, and nothing sizes it for a real logger. A top speed's error has more than
-   one cause: the motor's impulse, the mass, the boost's drag, the rail's angle and the day's
-   air each move it, and this record claims no diagnosis from it beyond the counts above. A
-   prediction inside its reading's interval is not shown right: the interval is several
-   percent wide.
+   the instrument's and not the simulator's; the synthetic check sizes that for the generator's
+   port, and nothing sizes it for a real logger. A top speed's error has more than one cause:
+   the motor's impulse, the mass, the boost's drag, the rail's angle and the day's air each move
+   it, and this record claims no diagnosis from it beyond the counts above. A prediction inside
+   its reading's interval is not shown right: the interval reaches several percent either side
+   of the reading.
 5. **Nothing else moves.** No tolerance changes, this record adds no check today (M2.18b's rows
    are held only once it lands), no queued milestone's *done when* is changed and the
    analyzer's reading is not changed.
@@ -307,16 +309,16 @@ Seven hazards shape the rule.
 
 **Consequences.**
 
-- The speed a flutter margin rests on gets a real-flight row, with a cell for each program and
-  the flattering side stated.
-- When it lands, the sign count says, for each program, whether a high apogee was already a
-  high top speed. If OpenRocket's top speeds run high as HPR Sim's are expected to, part of the
-  bias the two share is already there by burnout, where both fly the same design and motor.
-  The rows don't say whether the motor, the mass or the boost's drag makes it, nor that the
-  coast adds none.
-- The rows rest on about 26 flights or fewer, all read below 227.7 m/s, with readings several
-  percent wide. They are honest only with the count, the readings' width and the speed they stop at
-  beside them, so [M2.18b][m2-18b]'s *done when* asks for all three.
+- How fast each program says a rocket flies gets a real-flight row, with a cell for each program
+  and the flattering side stated.
+- When it lands, the sign count says, for each program, whether a high apogee was already a high
+  top speed. If OpenRocket's top speeds run high as HPR Sim's are expected to, part of the bias
+  the two share is already there by burnout, where both fly the same design file and the same
+  motor, each from its own copy of the thrust curve. The rows don't say whether the motor, the
+  mass or the boost's drag makes it, nor that the coast adds none.
+- The rows rest on about 26 flights or fewer, all read below 227.7 m/s, with readings' intervals
+  several percent either side. They are honest only with the count, the readings' width and the
+  speed they stop at beside them, so [M2.18b][m2-18b]'s *done when* asks for all three.
 - The queue grows by one entry ahead of release 0.3, the seventh such measurement not yet
   started. Four release estimates move a month later (decision 6).
 - The review's new ideas are in [the backlog][ideas], under its date.
@@ -328,12 +330,12 @@ the metrics page's table of peaks; that the flutter margin is the flutter speed 
 flight's speed at its highest dynamic pressure is the [flutter page][flutter]'s. The reading's
 rule, its mark, its port term (0.02 v a₁/g) and its two test sets' counts are [the readings
 page][reading]'s rows for the top speed; the 8 of 17, the 6% on a 20° climb and the warm days'
-15 of 57 and 17 of 69 are the same page's. That the synthetic logs leave out a bay's vent lag
-is [their page][synthetic]'s. The stop rule's words are [ADR-352's][adr-352] for M2.14b. The
-public flights' figures are the "top vertical speed (m/s)" rows of the [residuals
-report][resid]: 91.54 logged with 85.39 to 96.58 against 85.72 simulated, and 168.48 with
-152.09 to 181.90 against 180.06; the other five rows read withheld. 5.82 over 91.54 is 6.36%
-and 11.58 over 168.48 is 6.87%; the interval's ends are 6.15 and 5.04 m/s from 91.54 (6.7% and
+15 of 57 and 17 of 69 are the same page's. That the synthetic logs leave out a bay's vent lag is
+[their page][synthetic]'s. The stop rule's words are [ADR-352's][adr-352] for M2.14b. The public
+flights' figures are the "top vertical speed (m/s)" rows of the [residuals report][resid]: 91.54
+logged with 85.39 to 96.58 against 85.72 simulated, and 168.48 with 152.09 to 181.90 against
+180.06; the other five rows read withheld. 5.82 over 91.54 is 6.36% and 11.58 over 168.48 is
+6.87%; the interval's ends are 6.15 and 5.04 m/s from 91.54 (6.7% and
 5.5%) and 16.39 and 13.42 m/s from 168.48 (9.7% and 8.0%). The fits' impulse scales, the share
 made up to the cut, the quoted words and the counts 83, 11, 64, 36, 2 and 26 (14 and 12) are
 the [collection-boost report][boost]'s; 21 is its 12 and 9 flights predicted. The oracle's
