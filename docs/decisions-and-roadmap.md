@@ -416,6 +416,7 @@ until someone rewrites it in plainer words.
 | [ADR-385: M7.3g2: a second rule passes every row and fails a class, so M7.3g ends][adr-385] | [M7.3g](#m7-3g)'s second rule, chosen on the calibration set's fits alone, fits the least-squares shares apart for the calibration set's best-fitting 5%, by the misfit's share of the heights' spread, and for the rest. Its counts were predicted on issue #1108 before the full fit. With it every least-squares row passes on both sets, but set B's drag scale fails in the worse class, with too many truths below. A rule fails when any row or class fails, so [M7.3g](#m7-3g) ends with [M7.3g3](#m7-3g3) open. Release 0.2 goes ahead without it. The tool that chose the rule, `cargo xtask fit --halves`, ships. |  |
 | [ADR-386: M2.8 in two: the ranges' coverage measured first][adr-386] | [M2.8a](#m2-8a) flies each of the private collection's 60 compared flights 1,000 times more as the run `hpr mc` flies, on six input spreads stated from published figures before any count, and reports how often the run's 50% and 90% apogee ranges hold the logged apogee, with two-sided 95% Clopper-Pearson bounds, over every flight and each half. [M2.8b](#m2-8b) puts that spread on `hpr sim`'s readout and plot, with the measured share beside it, and closes #401. The counts were predicted here before the first run: about 20 of 60 at 50% and about 47 of 60 at 90%, both short of their levels, the misses on the side where the run flew higher than the log. |  |
 | [ADR-387: The apogee's ranges on the readout and the plot][adr-387] | `hpr sim` flies its flight 1,000 times more with six inputs scattered, on the spreads [ADR-386][adr-386] counted against 60 logged flights, and prints the apogee's 50% and 90% ranges under the apogee, each with the count of those flights a range made this way held (18 and 50 of 60). `--plot` draws the two ranges as a band across the altitude panel and says the same counts in its caption. A scattered flight with no apogee widens the ranges, and too many leave none. `--no-spread` leaves the run out and the readout says so. The acceptance tasks below were written before the code. |  |
+| [ADR-388: The 2026-11-28 review: the top speed held to the logs, predictions first][adr-388] | A fin's flutter margin rests on how fast the simulator says the rocket flies, and that speed says whether an apogee that came out high was already high at the end of the boost. No scoreboard row scores it against a log for either program. This record promotes the other half of an idea held since 2026-10-24: each program's top speed, read from its own flight as the analyzer reads a barometer's log, is fingerprinted before any error is computed, then scored on scoreboard rows `accuracy.top-speed` and `bias.top-speed`. The analyzer withholds a barometer's reading at 227.7 m/s (747 ft/s) and above, so the rows cover about 26 of the collection's 64 chosen logs and nothing faster, where flutter matters most. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -806,6 +807,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-17"></a>[M2.17][phase-1] | Time to apogee against the logs | not yet done |
 | <a id="m2-17a"></a>[M2.17a][phase-1] | The rule, the reading and the predictions | not yet done |
 | <a id="m2-17b"></a>[M2.17b][phase-1] | The errors | not yet done |
+| <a id="m2-18"></a>[M2.18][phase-1] | The top speed against the logs | not yet done |
+| <a id="m2-18a"></a>[M2.18a][phase-1] | The rule and the predictions | not yet done |
+| <a id="m2-18b"></a>[M2.18b][phase-1] | The errors | not yet done |
 | <a id="m3-1"></a>[M3.1][done-1] | Reading OpenRocket `.ork` design files | done |
 | <a id="m3-1a"></a>[M3.1a][done-1] | The container a `.ork` arrives in, and its design document read whole | done |
 | <a id="m3-1b"></a>[M3.1b][done-1] | The component tree: parts, shapes, materials, finishes and overrides into a design | done |
@@ -1531,6 +1535,7 @@ is the milestone that added or will add that test.
 [adr-385]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md
 [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
 [adr-387]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0387-the-apogees-ranges-on-the-readout-and-the-plot.md
+[adr-388]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0388-the-2026-11-28-review-the-top-speed-held-to-the-logs-predictions-first.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

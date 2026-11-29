@@ -73,14 +73,12 @@ From the 2026-10-20 planning review ([ADR-286][adr-286]):
 
 From the 2026-10-24 planning review ([ADR-289][adr-289]):
 
-- SOON: a second observable for each logged flight. User: a university team's simulation lead who
-  must know whether a high apogee came from too much impulse or too little drag. Workflow: the
-  real-flight and fixture reports score time to apogee (listed today, unscored, for hpr only) and
-  burnout speed (logs with an accelerometer) for both tools; a high apogee with a high burnout
-  speed points at thrust or mass, one with the log's burnout speed at coast drag. Moves: new rows
-  `accuracy.time-to-apogee` and `accuracy.burnout-speed`, signed and mean absolute, with counts.
-  *Done when:* both reports give the rows for both tools, and in a test synthetic flights with 10%
-  more impulse and with 10% less drag are told apart by their burnout-speed error.
+- PROMOTED in part ([M2.17][m2-17], [M2.18][m2-18]): a second observable for each logged flight.
+  User: a university team's simulation lead who must know whether a high apogee came from too much
+  impulse or too little drag. Workflow: the fixture report scores time to apogee and top speed (a
+  barometer's heights) for both tools. Moves: new rows `accuracy.time-to-apogee` and
+  `bias.time-to-apogee` (M2.17), `accuracy.top-speed` and `bias.top-speed` (M2.18). The burnout speed
+  from accelerometer logs is a SOON idea in [the backlog](ideas.md). *Done when:* the milestones'.
 - SOON: where the miss lives. User: an L1 flyer asking how far to trust a prediction for a rocket
   like theirs. Workflow: the fixture report splits the apogee error by top Mach band, impulse class
   and body diameter; a cell of 8 or more flights from 5 or more designs shows its signed and mean
@@ -198,3 +196,5 @@ From the 2026-10-24 planning review ([ADR-289][adr-289]):
 [m2-12]: ../decisions-and-roadmap.md#m2-12
 [m2-16]: ../decisions-and-roadmap.md#m2-16
 [adr-370]: ../decisions/0370-the-2026-11-22-review-the-next-flight-predicted-from-the-last-ones-log.md
+[m2-17]: ../decisions-and-roadmap.md#m2-17
+[m2-18]: ../decisions-and-roadmap.md#m2-18
