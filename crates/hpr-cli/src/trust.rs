@@ -461,7 +461,7 @@ mod tests {
             let note = flight(air, true);
             let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
             let ranges = note
-                .find("The apogee's ranges are from 1,000 more flights")
+                .find("The apogee's ranges are from this flight flown many times more")
                 .unwrap_or_else(|| panic!("{note}"));
             let plan = note.find("Plan a waiver").unwrap_or(usize::MAX);
             assert!(low < ranges && ranges < plan, "{note}");

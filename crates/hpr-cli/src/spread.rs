@@ -4,15 +4,21 @@
 //! After its own flight, `hpr sim` flies the same flight [`DESIGN_FILE_SAMPLES`] times more on
 //! the spreads of a rocket known only by its design file ([`Dispersion::design_file`]) and gives
 //! the apogee's 50% and 90% ranges over those flights
-//! (`hpr_analysis::statistics::Distribution::narrowest_range`). That run is the one counted
-//! against logged flights: each of 60 logged flights of fliers' own designs was flown the same
-//! way, and its logged apogee placed against its run's ranges
-//! (`validation/reports/apogee-ranges.json`, decision record ADR-386). The counts are here
-//! ([`LOGS`], [`LOGS_HELD`]), and a test holds each to the committed report, so a regenerated
-//! report that moves one fails until the readout moves with it.
+//! (`hpr_analysis::statistics::Distribution::widest_range`). A run on those spreads, of that
+//! size, was counted against logged flights: each of 60 logged flights of fliers' own designs
+//! was flown as one, and its logged apogee placed against its run's ranges
+//! (`validation/reports/apogee-ranges.json`, decision record ADR-386; ADR-387 decision 5 says
+//! how those flights differed from a user's). The counts are here ([`LOGS`], [`LOGS_HELD`]),
+//! and a test holds each to the committed report, so a regenerated report that moves one fails
+//! until the readout moves with it.
 //!
-//! A level is never printed without its count beside it: a "90% range" claims a share of real
+//! A range is never printed without its count beside it: a "90% range" claims a share of real
 //! flights, and the share measured is 50 of 60.
+//!
+//! A scattered flight that reaches no apogee widens the ranges, and never narrows them: it is
+//! counted beyond both ends of each, so a range printed lies around every range those flights
+//! could have left. Where an edge then falls on such a flight, neither range is given. A range
+//! a flier plans by must not look tighter than the flights allow.
 
 use hpr::FlightBuilder;
 use hpr::hpr_analysis::AnalysisError;
@@ -21,7 +27,7 @@ use hpr::hpr_analysis::statistics::Distribution;
 
 use crate::Out;
 use crate::output::{McDispersion, SimApogeeRange, SimApogeeSpread};
-use crate::units::{FOOT_M, fixed, rounded_up};
+use crate::units::{FOOT_M, fixed};
 
 /// The logged flights the ranges were counted against: those the collection's report compares.
 pub(crate) const LOGS: usize = 60;
@@ -29,6 +35,10 @@ pub(crate) const LOGS: usize = 60;
 /// Each range's level and, of [`LOGS`] logged flights, how many had their logged apogee inside
 /// their run's range at that level.
 pub(crate) const LOGS_HELD: [(f64, usize); 2] = [(0.5, 18), (0.9, 50)];
+
+/// What is scattered, as the note and the figure's caption list it.
+pub(crate) const SCATTERED: &str = "the mass without motors, the drag, the motors' impulse and \
+                                    burn time and the rail's angles";
 
 /// The run's seed: `hpr mc`'s default, so that `hpr mc --runs 1000` with the six standard
 /// deviations flies the same flights.
@@ -47,10 +57,7 @@ impl Skipped {
     /// The reason, as the readout and the JSON document give it.
     pub(crate) fn reason(self) -> String {
         match self {
-            Self::Asked => format!(
-                "--no-spread left out the {} scattered flights they come from",
-                count(DESIGN_FILE_SAMPLES)
-            ),
+            Self::Asked => "--no-spread left out the scattered flights they come from".to_owned(),
             Self::Unstable => {
                 "the apogee is not a prediction, so a range of it would be none either".to_owned()
             }
@@ -106,8 +113,8 @@ pub(crate) fn fly(
             return (
                 None,
                 Some(
-                    "this motor's curve can't be scaled, so its impulse and burn time can't be \
-                     scattered"
+                    "this motor's propellant model can't have its impulse scaled, so its impulse \
+                     and burn time can't be scattered"
                         .to_owned(),
                 ),
             );
@@ -145,15 +152,15 @@ pub(crate) fn fly(
     of(&apogees)
 }
 
-/// The spread of a run's `apogees`, m above the site, a failed flight counted as tried with no
-/// value: both ranges with their counts, or neither and why. A range is the narrowest the failed
-/// flights could have left (`Distribution::narrowest_range`).
+/// The spread of a run's `apogees`, m above the site, a flight with no apogee counted as tried
+/// with no value: both ranges with their counts, or neither and why. A range is the widest the
+/// flights with no apogee could have left (`Distribution::widest_range`).
 fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
     let ranges: Vec<SimApogeeRange> = LOGS_HELD
         .iter()
         .filter_map(|&(level, logs_held)| {
             // The levels are inside (0, 1), so a refusal can't come; no range is `None` either way.
-            let (low_m, high_m) = apogees.narrowest_range(level).ok().flatten()?;
+            let (low_m, high_m) = apogees.widest_range(level).ok().flatten()?;
             Some(SimApogeeRange {
                 level,
                 low_m,
@@ -163,27 +170,21 @@ fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
             })
         })
         .collect();
-    let failed = apogees.missing();
-    // Cast: a count of flights, far below 2⁶⁴.
+    // Casts: counts of flights, far below 2⁶⁴.
+    let without_apogee = apogees.missing() as u64;
     let runs = apogees.attempted() as u64;
     // Both ranges or neither: a 50% range alone would read as the whole answer.
     let whole = ranges.len() == LOGS_HELD.len();
     let spread = SimApogeeSpread {
         runs,
         seed: SEED,
-        failed,
+        without_apogee,
         dispersion: dispersion(),
         // The probability is inside [0, 1], so a refusal can't come.
         median_m: apogees.quantile(0.5).ok().flatten(),
         ranges: if whole { ranges } else { Vec::new() },
     };
-    let why = (!whole).then(|| {
-        format!(
-            "{} of the {} scattered flights failed, too many to leave both ranges",
-            count(failed as u64),
-            count(runs)
-        )
-    });
+    let why = (!whole).then(|| too_many(&without_apogee.to_string(), &runs.to_string()));
     (Some(spread), why)
 }
 
@@ -207,34 +208,22 @@ pub(crate) fn edges(range: &SimApogeeRange) -> String {
     )
 }
 
-/// A range's edges in meters, to a tenth, rounded outward.
+/// A range's edges in meters, to a tenth, rounded outward: the low edge to the tenth at or
+/// below it, the high edge to the tenth at or above it, with no allowance for a value a hair
+/// off a tenth.
 pub(crate) fn outward_m(range: &SimApogeeRange) -> (f64, f64) {
-    (-rounded_up(-range.low_m, 1), rounded_up(range.high_m, 1))
-}
-
-/// A range's edges in feet, whole, rounded outward.
-pub(crate) fn outward_ft(range: &SimApogeeRange) -> (f64, f64) {
     (
-        -rounded_up(-range.low_m / FOOT_M, 0),
-        rounded_up(range.high_m / FOOT_M, 0),
+        (range.low_m * 10.0).floor() / 10.0,
+        (range.high_m * 10.0).ceil() / 10.0,
     )
 }
 
-/// A count of flights as a sentence reads it, its digits grouped in threes from four digits
-/// (`product/data.md`'s numbers): 1,000.
-pub(crate) fn count(n: u64) -> String {
-    let digits = n.to_string();
-    if digits.len() < 4 {
-        return digits;
-    }
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    out
+/// A range's edges in feet, whole, rounded outward the same way.
+pub(crate) fn outward_ft(range: &SimApogeeRange) -> (f64, f64) {
+    (
+        (range.low_m / FOOT_M).floor(),
+        (range.high_m / FOOT_M).ceil(),
+    )
 }
 
 /// What a range's line says after its edges: the count that keeps a level from standing bare.
@@ -245,28 +234,36 @@ pub(crate) fn held(range: &SimApogeeRange) -> String {
     )
 }
 
-/// What the readout says of the failed flights, when there are any.
-pub(crate) fn failed_words(spread: &SimApogeeSpread) -> Option<String> {
-    (spread.failed > 0).then(|| {
+/// Why neither range is given when too many scattered flights reached no apogee: an edge of a
+/// range falls on one of them. The counts come as the place prints them: plain on the readout
+/// and in JSON, digits grouped in the figure.
+pub(crate) fn too_many(without_apogee: &str, runs: &str) -> String {
+    format!(
+        "{without_apogee} of the {runs} scattered flights reached no apogee, too many to bound \
+         both ranges"
+    )
+}
+
+/// What the readout says of the scattered flights that reached no apogee, when there are any.
+pub(crate) fn without_apogee_words(spread: &SimApogeeSpread) -> Option<String> {
+    (spread.without_apogee > 0).then(|| {
         format!(
-            "{} of the {} scattered flights failed; each counts against both ends, so the ranges \
-             are the narrowest those flights could have left",
-            count(spread.failed as u64),
-            count(spread.runs)
+            "{} of the {} scattered flights reached no apogee; each is counted beyond both ends \
+             of a range, so the ranges are the widest those flights could have left",
+            spread.without_apogee, spread.runs
         )
     })
 }
 
-/// The trust note's sentence on the ranges, said when they are shown: what was scattered, what
-/// the counts are of, and that the 50% range held too few.
+/// The trust note's sentences on the ranges, said when they are shown: what was scattered, what
+/// the counts are of, that the 50% range held too few, and which way the misses went.
 pub(crate) fn checked() -> String {
     let [(_, half), (_, most)] = LOGS_HELD;
     format!(
-        "The apogee's ranges are from {} more flights with the mass, drag, motor impulse, burn \
-         time and rail angles scattered as for a rocket known only by its design file. On those \
-         {LOGS} flights such a 90% range held the logged apogee on {most} and such a 50% range on \
-         {half}, too few for a 50% range; most misses ended below the range. ",
-        count(DESIGN_FILE_SAMPLES)
+        "The apogee's ranges are from this flight flown many times more with {SCATTERED} \
+         scattered, as for a rocket known only by its design file. On those {LOGS} flights such \
+         a 90% range held the logged apogee on {most} and such a 50% range on {half}, too few \
+         for a 50% range; in most misses the logged apogee fell below its range. "
     )
 }
 
@@ -351,7 +348,8 @@ mod tests {
 
     /// A range is printed outward: the low edge down, the high edge up, in meters and in feet,
     /// so the printed range holds the found one. Rounding to the nearest would print 239.2 m and
-    /// 441.8 m here, a range narrower than the one found, and fail.
+    /// 441.8 m here, a range narrower than the one found, and fail. An edge a hair past a tenth
+    /// still moves a whole tenth outward: no allowance is made for it.
     #[test]
     fn a_ranges_edges_are_rounded_outward() {
         let range = SimApogeeRange {
@@ -373,12 +371,26 @@ mod tests {
             ..range
         };
         assert_eq!(outward_m(&even), (100.0, 200.5));
+        let hair = SimApogeeRange {
+            low_m: 100.0 - 1e-10,
+            high_m: 200.5 + 1e-10,
+            ..range
+        };
+        assert_eq!(outward_m(&hair), (99.9, 200.6));
+        let (low_ft, high_ft) = outward_ft(&SimApogeeRange {
+            low_m: 100.0 * FOOT_M - 1e-10,
+            high_m: 200.0 * FOOT_M + 1e-10,
+            ..range
+        });
+        assert_eq!((low_ft, high_ft), (99.0, 201.0));
         assert_eq!(percent(0.9), "90");
         assert_eq!(percent(0.5), "50");
     }
 
-    /// Each range's line carries its count, the note says both counts and that the 50% range
-    /// held too few, and failed flights are said only when there are some.
+    /// Each range's line carries its count, the note says both counts, that the 50% range held
+    /// too few and which way the misses went, and the flights with no apogee are said only when
+    /// there are some. The note holds no number of four digits, which a readout would print
+    /// plain and a figure grouped.
     #[test]
     fn a_level_never_stands_without_its_count() {
         let ranges: Vec<SimApogeeRange> = LOGS_HELD
@@ -403,48 +415,40 @@ mod tests {
         assert!(note.contains("such a 90% range held the logged apogee on 50"));
         assert!(note.contains("such a 50% range on 18, too few for a 50% range"));
         assert!(note.contains("On those 60 flights"));
+        assert!(note.contains("in most misses the logged apogee fell below its range"));
+        assert!(note.contains("the mass without motors, the drag, the motors' impulse and burn"));
+        assert!(!note.contains("1000") && !note.contains("1,000"), "{note}");
         let mut spread = SimApogeeSpread {
             runs: DESIGN_FILE_SAMPLES,
             seed: SEED,
-            failed: 0,
+            without_apogee: 0,
             dispersion: dispersion(),
             median_m: Some(1.5),
             ranges,
         };
-        assert_eq!(failed_words(&spread), None);
-        spread.failed = 12;
-        assert!(
-            failed_words(&spread)
-                .unwrap()
-                .starts_with("12 of the 1,000 scattered flights failed; each counts against both")
+        assert_eq!(without_apogee_words(&spread), None);
+        spread.without_apogee = 12;
+        assert_eq!(
+            without_apogee_words(&spread).unwrap(),
+            "12 of the 1000 scattered flights reached no apogee; each is counted beyond both \
+             ends of a range, so the ranges are the widest those flights could have left"
+        );
+        assert_eq!(
+            Skipped::Asked.reason(),
+            "--no-spread left out the scattered flights they come from"
         );
     }
 
-    /// A count's digits are grouped in threes from four digits, and not before.
+    /// A flight with no apogee never narrows a range, and too many leave none. Of 1000 flights
+    /// with apogees 1 to 1000 m, the 90% range runs from 50.95 m to 950.05 m. With the top 12
+    /// without an apogee, each counts below the low edge and above the high one: the low edge
+    /// falls 12 flights, to 38.95 m, and the high edge stays, so the range printed lies around
+    /// the range of the 988 that flew, 50.35 to 938.65 m, and around the range all 1000 gave.
+    /// Placing them the other way round would move the high edge down and fail here. With 49
+    /// the 90% range's low edge is still a flight's; with 50 it falls on a flight with no
+    /// apogee, and neither range is given, with the reason.
     #[test]
-    fn a_count_is_grouped_from_four_digits() {
-        for (n, words) in [
-            (0, "0"),
-            (27, "27"),
-            (999, "999"),
-            (1_000, "1,000"),
-            (12_345, "12,345"),
-            (123_456, "123,456"),
-            (1_234_567, "1,234,567"),
-        ] {
-            assert_eq!(count(n), words);
-        }
-    }
-
-    /// A failed flight never widens a range, and too many leave none. Of 1000 flights with
-    /// apogees 1 to 1000 m, the 90% range runs from 50.95 m to 950.05 m. With the top 100
-    /// failed, each counts above the low edge and below the high one: the low edge stays and the
-    /// high edge falls to the 850th of the 900 that flew, so the range printed lies inside the
-    /// range of the flights that flew, and the failed are counted. Placing them the other way
-    /// round would move the low edge down and fail here. With 500 failed the 50% range's edges
-    /// cross, and neither range is given, with the reason.
-    #[test]
-    fn failed_flights_narrow_the_ranges_and_too_many_leave_none() {
+    fn flights_with_no_apogee_widen_the_ranges_and_too_many_leave_none() {
         let apogees = |flown: usize| {
             // Cast: small whole numbers, exact.
             Distribution::new((1..=flown).map(|i| i as f64).collect(), 1000).unwrap()
@@ -452,7 +456,7 @@ mod tests {
         let (all, why) = of(&apogees(1000));
         let all = all.unwrap();
         assert_eq!(why, None);
-        assert_eq!((all.runs, all.failed, all.seed), (1000, 0, SEED));
+        assert_eq!((all.runs, all.without_apogee, all.seed), (1000, 0, SEED));
         assert_eq!(all.median_m, Some(500.5));
         let [half, most] = all.ranges[..] else {
             panic!("{all:?}")
@@ -462,36 +466,56 @@ mod tests {
         assert!((most.low_m - 50.95).abs() < 1e-9 && (most.high_m - 950.05).abs() < 1e-9);
         assert!((half.low_m - 250.75).abs() < 1e-9 && (half.high_m - 750.25).abs() < 1e-9);
 
-        let (cut, why) = of(&apogees(900));
+        let (cut, why) = of(&apogees(988));
         let cut = cut.unwrap();
         assert_eq!(why, None);
-        assert_eq!(cut.failed, 100);
+        assert_eq!(cut.without_apogee, 12);
         let [cut_half, cut_most] = cut.ranges[..] else {
             panic!("{cut:?}")
         };
-        // The low edges are the same order statistics; the high edges 100 flights lower.
-        assert!((cut_most.low_m - 50.95).abs() < 1e-9 && (cut_most.high_m - 850.05).abs() < 1e-9);
-        assert!((cut_half.low_m - 250.75).abs() < 1e-9 && (cut_half.high_m - 650.25).abs() < 1e-9);
-        // Inside the plain range of the 900 that flew: 45.95 to 855.05 m.
-        let flown = apogees(900);
+        // The low edges 12 flights lower; the high edges the same order statistics.
+        assert!((cut_most.low_m - 38.95).abs() < 1e-9 && (cut_most.high_m - 950.05).abs() < 1e-9);
+        assert!((cut_half.low_m - 238.75).abs() < 1e-9 && (cut_half.high_m - 750.25).abs() < 1e-9);
+        // Around the plain range of the 988 that flew, 50.35 to 938.65 m, and around every
+        // range of the full 1000.
+        let flown = apogees(988);
         let plain = (
             flown.quantile(0.05).unwrap().unwrap(),
             flown.quantile(0.95).unwrap().unwrap(),
         );
-        assert!(cut_most.low_m >= plain.0 && cut_most.high_m <= plain.1);
-        assert!(failed_words(&cut).unwrap().starts_with("100 of the 1,000 "));
+        assert!((plain.0 - 50.35).abs() < 1e-9 && (plain.1 - 938.65).abs() < 1e-9);
+        assert!(cut_most.low_m < plain.0 && cut_most.high_m > plain.1);
+        assert!(cut_most.low_m <= most.low_m && cut_most.high_m >= most.high_m);
+        assert!(cut_half.low_m <= half.low_m && cut_half.high_m >= half.high_m);
+        assert!(
+            without_apogee_words(&cut)
+                .unwrap()
+                .starts_with("12 of the 1000 ")
+        );
 
-        let (none, why) = of(&apogees(500));
+        // 49 without an apogee: the 5% point is still a flight's, the lowest but one.
+        let (edge, why) = of(&apogees(951));
+        assert_eq!(why, None);
+        let edge_most = edge.unwrap().ranges[1];
+        assert!((edge_most.low_m - 1.95).abs() < 1e-9 && (edge_most.high_m - 950.05).abs() < 1e-9);
+
+        // 50: the 5% point falls on a flight with no apogee. Both ranges or neither.
+        let (none, why) = of(&apogees(950));
         let none = none.unwrap();
         assert_eq!(none.ranges, Vec::new());
-        assert_eq!(none.failed, 500);
+        assert_eq!(none.without_apogee, 50);
         assert_eq!(
             why.as_deref(),
-            Some("500 of the 1,000 scattered flights failed, too many to leave both ranges")
+            Some(
+                "50 of the 1000 scattered flights reached no apogee, too many to bound both \
+                 ranges"
+            )
         );
-        // One fewer failed and both ranges are back: the rule is both or neither.
-        assert_eq!(of(&apogees(501)).0.unwrap().ranges.len(), 2);
-        assert_eq!(of(&apogees(501)).1, None);
+        // None flew: no ranges, no median.
+        let (empty, why) = of(&apogees(0));
+        let empty = empty.unwrap();
+        assert_eq!((empty.ranges.len(), empty.median_m), (0, None));
+        assert!(why.unwrap().starts_with("1000 of the 1000 "));
     }
 
     /// The spreads read back in `hpr mc`'s units as the whole degrees they were written in.

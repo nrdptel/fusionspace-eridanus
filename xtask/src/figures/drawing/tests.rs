@@ -153,9 +153,11 @@ fn blends_fail() {
 
 /// The one blend that passes is the product system's band for a predicted value's spread: a
 /// fill of the `predicted` token at a `fill-opacity` of 0.1 (`product/data.md`, *Charts*), as
-/// `hpr sim --plot` draws the apogee's ranges. Everything beside it still fails: another
-/// opacity on the same fill, the same opacity on another token or on an inherited fill, and an
-/// `opacity` or a `stroke-opacity` of 0.1.
+/// `hpr sim --plot` draws the apogee's ranges, on a `rect` with nothing inside it. Everything
+/// beside it still fails: another opacity on the same fill, the same opacity on another token or
+/// on an inherited fill, an `opacity` or a `stroke-opacity` of 0.1, a `style` whose fill would
+/// win over the attribute, and any element that isn't a bare `rect`: a group, whose opacity
+/// its children inherit whatever their fill, a line of text, a path.
 #[test]
 fn the_systems_band_is_the_one_blend_that_passes() {
     let rect =
@@ -204,8 +206,29 @@ fn the_systems_band_is_the_one_blend_that_passes() {
             "style=\"fill:#A22488;fill-opacity:0.1\"",
             "`fill-opacity` `0.1`",
         ),
+        // A fill in `style` wins over the attribute: the rect draws in blue at 10%.
+        (
+            "fill=\"#A22488\" style=\"fill:#3350D6;fill-opacity:0.1\"",
+            "`fill-opacity` `0.1`",
+        ),
+        (
+            "fill=\"#A22488\" fill-opacity=\"0.1\" style=\"fill: #3350D6\"",
+            "`fill-opacity` `0.1`",
+        ),
     ] {
         fails(&rect(attributes), Kind::Color, needle);
+    }
+    // The opacity is inherited: on a group it would blend a child of any fill.
+    for body in [
+        "<g fill=\"#A22488\" fill-opacity=\"0.1\"><rect width=\"10\" height=\"10\" \
+         fill=\"#3350D6\"/></g>",
+        "<g fill=\"#A22488\" fill-opacity=\"0.1\"><rect width=\"10\" height=\"10\"/></g>",
+        "<text x=\"10\" y=\"20\" fill=\"#A22488\" fill-opacity=\"0.1\">faded</text>",
+        "<path d=\"M0 0h10v10z\" fill=\"#A22488\" fill-opacity=\"0.1\"/>",
+        "<rect width=\"10\" height=\"10\" fill=\"#A22488\" fill-opacity=\"0.1\"><set \
+         attributeName=\"fill\" to=\"#3350D6\"/></rect>",
+    ] {
+        fails(&figure(body), Kind::Color, "`fill-opacity` `0.1`");
     }
 }
 

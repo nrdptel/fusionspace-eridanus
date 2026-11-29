@@ -49,7 +49,8 @@
 //!   Windows), and a character the table lacks.
 //!
 //! [`drawing`] holds the same figures to the product system's colors and fonts (M0.9d1): every
-//! paint a token, nothing blended, no default black, text in Cascadia Mono or Archivo.
+//! paint a token, nothing blended but the system's band (a `rect` in the predicted color at 10%),
+//! no default black, text in Cascadia Mono or Archivo.
 //!
 //! Its tests run both checks on every SVG under `docs/` and `theme/` (and fail on a tracked SVG
 //! anywhere else), and `cargo xtask cli` (and its test) on each `--plot` figure it draws.

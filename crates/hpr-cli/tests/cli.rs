@@ -4599,10 +4599,11 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     let note = out[out.find("How far to trust it.").unwrap()..].replace('\n', " ");
     assert!(
         note.contains(
-            "The apogee's ranges are from 1,000 more flights with the mass, drag, motor impulse, \
-             burn time and rail angles scattered as for a rocket known only by its design file. \
-             On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% \
-             range on 18, too few for a 50% range; most misses ended below the range."
+            "The apogee's ranges are from this flight flown many times more with the mass \
+             without motors, the drag, the motors' impulse and burn time and the rail's angles \
+             scattered, as for a rocket known only by its design file. On those 60 flights such \
+             a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a \
+             50% range; in most misses the logged apogee fell below its range."
         ),
         "{note}"
     );
@@ -4619,7 +4620,7 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     let spread = &document["apogee_spread"];
     assert_eq!(spread["runs"], 1000);
     assert_eq!(spread["seed"], 0);
-    assert_eq!(spread["failed"], 0);
+    assert_eq!(spread["without_apogee"], 0);
     assert_eq!(
         spread["dispersion"],
         serde_json::json!({
@@ -4735,7 +4736,10 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
         .and_then(|node| node.text())
         .unwrap();
     assert!(
-        desc.contains("Band: the apogee over 1,000 more flights with the mass, drag, motor and rail angles scattered."),
+        desc.contains(
+            "Band: the apogee over 1,000 more flights with the mass without motors, the drag, \
+             the motors' impulse and burn time and the rail's angles scattered."
+        ),
         "{desc}"
     );
     assert!(
@@ -4789,8 +4793,8 @@ fn sim_says_why_the_apogee_has_no_ranges() {
     let out = text(&output.stdout);
     assert!(
         out.contains(
-            "\napogee's ranges       not given: --no-spread left out the 1,000 scattered flights \
-             they come from\nrail exit speed"
+            "\napogee's ranges       not given: --no-spread left out the scattered flights they \
+             come from\nrail exit speed"
         ),
         "{out}"
     );
@@ -4801,7 +4805,7 @@ fn sim_says_why_the_apogee_has_no_ranges() {
     assert_eq!(document["apogee_spread"], Value::Null);
     assert_eq!(
         document["apogee_spread_not_given"],
-        "--no-spread left out the 1,000 scattered flights they come from"
+        "--no-spread left out the scattered flights they come from"
     );
     assert!(!document["trust"].as_str().unwrap().contains("range"));
 
@@ -4832,38 +4836,60 @@ fn sim_says_why_the_apogee_has_no_ranges() {
     assert!(!out.contains("\napogee  "), "{out}");
 }
 
-/// A hostile design: Valetudo made 36 kg, so heavy for its K400C that some of the scattered
-/// flights never leave the pad. The readout counts them under the ranges and says they count
-/// against both ends; it never prints the ranges as if all 1,000 flew. The ranges are the
-/// narrowest those flights could have left: inside the plain 5% to 95% range of the flights
-/// that flew, which `hpr mc` prints for the same run.
-#[test]
-fn sim_counts_the_scattered_flights_that_failed() {
+/// Valetudo with its mass without motors set to `mass_kg`, in `folder`: heavy enough for its
+/// K400C, some of the scattered flights never leave the pad and reach no apogee.
+fn heavy_valetudo(folder: &std::path::Path, mass_kg: f64) -> String {
     let stock = repo_file("validation/designs/rocketpy-valetudo.json");
     let mut rocket: Value =
         serde_json::from_str(&std::fs::read_to_string(&stock).unwrap()).unwrap();
-    rocket["stages"][0]["overrides"]["mass_kg"] = 36.0.into();
-    let folder = tempfile::tempdir().unwrap();
-    let heavy = folder.path().join("heavy.json");
+    assert_eq!(rocket["stages"][0]["overrides"]["mass_kg"], 8.257);
+    rocket["stages"][0]["overrides"]["mass_kg"] = mass_kg.into();
+    let heavy = folder.join("heavy.json");
     std::fs::write(&heavy, serde_json::to_string(&rocket).unwrap()).unwrap();
-    let path = heavy.to_string_lossy().into_owned();
+    heavy.to_string_lossy().into_owned()
+}
+
+/// A hostile design: Valetudo made 36 kg, so heavy for its K400C that a few in a hundred of the
+/// scattered flights never leave the pad. The readout counts them under the ranges and says
+/// how they are counted; it never prints the ranges as if all 1,000 flew. The ranges are the
+/// widest those flights could have left: around the plain 5% to 95% range of the flights that
+/// flew, and the same numbers `hpr mc` gives for the same run as its 5% and 95% "at worst",
+/// each flight without an apogee placed past that end.
+#[test]
+fn sim_counts_the_scattered_flights_that_reached_no_apogee() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = heavy_valetudo(folder.path(), 36.0);
     let output = hpr_whole(&["sim", &path, "--offline", "--json"]);
     assert!(output.status.success(), "{output:?}");
     let document: Value = serde_json::from_slice(&output.stdout).unwrap();
     validate("sim.schema.json", &document);
     let spread = &document["apogee_spread"];
-    let failed = spread["failed"].as_u64().unwrap();
-    // 27 on the machine this was written on: a few in a hundred, far from none and from half.
-    assert!((5..=100).contains(&failed), "{spread:#}");
+    let without = spread["without_apogee"].as_u64().unwrap();
+    // 27 on the machine this was written on: a few in a hundred, far from none and under the
+    // 50 that would leave the 90% range's low edge on a flight with no apogee.
+    assert!((5..=45).contains(&without), "{spread:#}");
     assert_eq!(document["apogee_spread_not_given"], Value::Null);
     let most = &spread["ranges"][1];
     let mut mc_args = vec!["mc", path.as_str(), "--offline", "--runs", "1000"];
     mc_args.extend(COUNTED_SPREADS);
     let run = json(&mc_args, 0, "mc.schema.json");
-    assert_eq!(run["apogee_m"]["count"].as_u64().unwrap(), 1000 - failed);
-    // Narrower than the flown flights' own range at both ends, since some failed.
-    assert!(most["low_m"].as_f64().unwrap() > run["apogee_m"]["p05"].as_f64().unwrap());
-    assert!(most["high_m"].as_f64().unwrap() < run["apogee_m"]["p95"].as_f64().unwrap());
+    let apogees = &run["apogee_m"];
+    assert_eq!(apogees["count"].as_u64().unwrap(), 1000 - without);
+    // Wider than the flown flights' own range at both ends, since some reached no apogee.
+    assert!(most["low_m"].as_f64().unwrap() < apogees["p05"].as_f64().unwrap());
+    assert!(most["high_m"].as_f64().unwrap() > apogees["p95"].as_f64().unwrap());
+    // And `hpr mc`'s own worst case, to twelve digits: the range's 5% point is 0.5 × (1 − 0.9),
+    // a hair under `hpr mc`'s 0.05, so the two interpolate a hair apart.
+    for (edge, worst) in [
+        ("low_m", "p05_counting_missing"),
+        ("high_m", "p95_counting_missing"),
+    ] {
+        let (sim, mc) = (
+            most[edge].as_f64().unwrap(),
+            apogees[worst]["value"].as_f64().unwrap(),
+        );
+        assert!((sim - mc).abs() <= 1e-12 * mc.abs(), "{edge}: {sim} {mc}");
+    }
 
     let output = hpr_whole(&["sim", &path, "--offline"]);
     let out = text(&output.stdout);
@@ -4875,11 +4901,56 @@ fn sim_counts_the_scattered_flights_that_failed() {
     assert_eq!(
         lines[at + 1],
         format!(
-            "apogee's ranges       {failed} of the 1,000 scattered flights failed; each counts \
-             against both ends, so the ranges are the narrowest those flights could have left"
+            "apogee's ranges       {without} of the 1000 scattered flights reached no apogee; \
+             each is counted beyond both ends of a range, so the ranges are the widest those \
+             flights could have left"
         ),
         "{out}"
     );
+}
+
+/// Heavier still, 40 kg: about one scattered flight in ten never leaves the pad, more than the
+/// 1 in 20 a 90% range can place past its low edge. Neither range is printed, and one line
+/// says why with the count; the JSON keeps the run and its count, with no ranges; the figure
+/// draws no band and says why, its digits grouped.
+#[test]
+fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = heavy_valetudo(folder.path(), 40.0);
+    let svg = folder.path().join("f.svg").to_string_lossy().into_owned();
+    let output = hpr_whole(&["sim", &path, "--offline", "--json", "--plot", &svg]);
+    assert!(output.status.success(), "{output:?}");
+    let document: Value = serde_json::from_slice(&output.stdout).unwrap();
+    validate("sim.schema.json", &document);
+    let spread = &document["apogee_spread"];
+    let without = spread["without_apogee"].as_u64().unwrap();
+    // 99 on the machine this was written on: over 50, far under all.
+    assert!((60..=400).contains(&without), "{spread:#}");
+    assert_eq!(spread["ranges"], json!([]));
+    assert_eq!(spread["runs"], 1000);
+    let why = format!(
+        "{without} of the 1000 scattered flights reached no apogee, too many to bound both ranges"
+    );
+    assert_eq!(document["apogee_spread_not_given"], why.as_str());
+    assert!(!document["trust"].as_str().unwrap().contains("range"));
+    let figure = std::fs::read_to_string(&svg).unwrap();
+    assert!(!figure.contains("apogee-range-"), "{figure}");
+    assert!(
+        figure.contains(&format!(
+            "ranges: {without} of the 1,000 scattered flights reached no apogee, too many to \
+             bound both ranges."
+        )),
+        "{figure}"
+    );
+
+    let output = hpr_whole(&["sim", &path, "--offline"]);
+    let out = text(&output.stdout);
+    assert!(
+        out.contains(&format!("\napogee's ranges       not given: {why}\n")),
+        "{out}"
+    );
+    assert!(!out.contains("% range"), "{out}");
+    assert!(!out.contains("of 60 flights"), "{out}");
 }
 
 /// `--plot` draws the flight: three panels, a numbered marker for each instant with events, each
@@ -5023,7 +5094,7 @@ fn sim_plots_the_flight() {
         format!(
             "Apogee {apogee_m:.1}\u{a0}m ({}\u{a0}ft) above the launch site at {:.2}\u{a0}s; top \
              speed {top_m_s:.1}\u{a0}m/s ({}\u{a0}ft/s) at {:.2}\u{a0}s. No band for the apogee's \
-             ranges: --no-spread left out the 1,000 scattered flights they come from.",
+             ranges: --no-spread left out the scattered flights they come from.",
             grouped(apogee_m / FOOT_M),
             summary["apogee"]["time_s"].as_f64().unwrap(),
             grouped(top_m_s / FOOT_M),

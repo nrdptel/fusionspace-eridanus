@@ -553,8 +553,9 @@ impl Distribution {
     /// ([`Distribution::quantile`]), bit for bit. `None` where an edge has no value or the edges
     /// cross: too many runs gave no value for a range.
     ///
-    /// It is the range `hpr sim` prints for the apogee and the one counted against logged
-    /// flights ([the decision record][adr-386], decision 5).
+    /// It is the range counted against logged flights ([the decision record][adr-386],
+    /// decision 5): there a narrower range is the careful side. A range shown to a reader errs
+    /// the other way, and is [`Distribution::widest_range`].
     ///
     /// [adr-386]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0386-m2-8-in-two-the-ranges-coverage-measured-first.md
     ///
@@ -574,6 +575,41 @@ impl Distribution {
             (Some(CountedQuantile::Value(low)), Some(CountedQuantile::Value(high)))
                 if low <= high =>
             {
+                Some((low, high))
+            }
+            _ => None,
+        })
+    }
+
+    /// The range at `level` that the runs with no value could have left at its widest: from the
+    /// `(1 − level)/2` quantile, each such run placed below the values, to the `(1 + level)/2`
+    /// quantile, each placed above them ([`Distribution::quantile_counting_missing`]). A run
+    /// that gave no value then never narrows a range, whichever way it would have gone: the
+    /// range lies around every range the missing runs' values could have given. With none
+    /// missing it is the plain range between the two quantiles ([`Distribution::quantile`]),
+    /// bit for bit, and so [`Distribution::narrowest_range`] too. `None` where an edge has no
+    /// value: its quantile falls on a run that gave none, so nothing bounds it. For the 90%
+    /// range that is once more than about 1 run in 20 gave no value.
+    ///
+    /// It is the range `hpr sim` prints for the apogee ([the decision record][adr-387],
+    /// decision 1): a range a reader plans by must not look tighter than the runs allow.
+    ///
+    /// [adr-387]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0387-the-apogees-ranges-on-the-readout-and-the-plot.md
+    ///
+    /// # Errors
+    ///
+    /// [`AnalysisError::Domain`] for a level outside `(0, 1)`.
+    pub fn widest_range(&self, level: f64) -> Result<Option<(f64, f64)>, AnalysisError> {
+        if !(level > 0.0 && level < 1.0) {
+            return Err(AnalysisError::Domain {
+                what: "level of a range",
+                value: level,
+            });
+        }
+        let low = self.quantile_counting_missing(0.5 * (1.0 - level), MissingEnd::Below)?;
+        let high = self.quantile_counting_missing(0.5 * (1.0 + level), MissingEnd::Above)?;
+        Ok(match (low, high) {
+            (Some(CountedQuantile::Value(low)), Some(CountedQuantile::Value(high))) => {
                 Some((low, high))
             }
             _ => None,
@@ -910,6 +946,75 @@ mod tests {
         for level in [0.0, 1.0, -0.5, f64::NAN] {
             assert!(matches!(
                 crossed.narrowest_range(level),
+                Err(AnalysisError::Domain {
+                    what: "level of a range",
+                    ..
+                })
+            ));
+        }
+    }
+
+    /// The widest range by hand. On 10 to 50 with a sixth run that gave no value, the low edge
+    /// places it below the values and the high edge above them: 12.5 to 47.5 at 50%, around
+    /// the narrowest range's 22.5 to 37.5. On 1 to 30 with a 31st run missing, the 90% range
+    /// runs from 1.5 to 29.5, around the narrowest's 2.5 to 28.5 and around the plain range of
+    /// the 30 values, 2.45 to 28.55. A run with no value never narrows the widest range. With
+    /// none missing the two are the plain quantiles, bit for bit.
+    #[test]
+    fn the_widest_range_by_hand_and_a_missing_run_never_narrows_it() {
+        let values = vec![10.0, 20.0, 30.0, 40.0, 50.0];
+        let all = Distribution::new(values.clone(), 5).unwrap();
+        for level in [0.5, 0.9] {
+            assert_eq!(
+                all.widest_range(level).unwrap(),
+                all.quantile(0.5 * (1.0 - level))
+                    .unwrap()
+                    .zip(all.quantile(0.5 * (1.0 + level)).unwrap())
+            );
+            assert_eq!(
+                all.widest_range(level).unwrap(),
+                all.narrowest_range(level).unwrap()
+            );
+        }
+        let one_missing = Distribution::new(values, 6).unwrap();
+        assert_eq!(one_missing.widest_range(0.5).unwrap(), Some((12.5, 47.5)));
+        assert_eq!(
+            one_missing.narrowest_range(0.5).unwrap(),
+            Some((22.5, 37.5))
+        );
+        let thirty: Vec<f64> = (1..=30).map(f64::from).collect();
+        let one_of_31 = Distribution::new(thirty.clone(), 31).unwrap();
+        let near = |range: Option<(f64, f64)>, low: f64, high: f64| {
+            let (a, b) = range.unwrap();
+            assert!(
+                (a - low).abs() < 1e-12 && (b - high).abs() < 1e-12,
+                "{a} {b}"
+            );
+        };
+        near(one_of_31.widest_range(0.9).unwrap(), 1.5, 29.5);
+        near(one_of_31.narrowest_range(0.9).unwrap(), 2.5, 28.5);
+        // The widest range lies around the plain range of the values that are there.
+        let flown = Distribution::new(thirty, 30).unwrap();
+        near(flown.widest_range(0.9).unwrap(), 2.45, 28.55);
+    }
+
+    /// No widest range where an edge falls on a run that gave no value: one of six at 90% (the
+    /// 5% point lies between the missing run and 10), two of 32 at 90%, four of six at 50%;
+    /// none with no runs; and a level off `(0, 1)` is refused.
+    #[test]
+    fn an_edge_on_a_missing_run_leaves_no_widest_range() {
+        let one_of_six = Distribution::new(vec![10.0, 20.0, 30.0, 40.0, 50.0], 6).unwrap();
+        assert_eq!(one_of_six.widest_range(0.9).unwrap(), None);
+        let two_of_32 = Distribution::new((1..=30).map(f64::from).collect(), 32).unwrap();
+        assert_eq!(two_of_32.widest_range(0.9).unwrap(), None);
+        assert!(two_of_32.widest_range(0.5).unwrap().is_some());
+        let few = Distribution::new(vec![10.0, 20.0], 6).unwrap();
+        assert_eq!(few.widest_range(0.5).unwrap(), None);
+        let none = Distribution::new(Vec::new(), 0).unwrap();
+        assert_eq!(none.widest_range(0.9).unwrap(), None);
+        for level in [0.0, 1.0, -0.5, f64::NAN] {
+            assert!(matches!(
+                few.widest_range(level),
                 Err(AnalysisError::Domain {
                     what: "level of a range",
                     ..

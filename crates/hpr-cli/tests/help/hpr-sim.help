@@ -86,7 +86,7 @@ Options:
           [default: 0.01]
 
       --no-spread
-          Leave out the apogee's 50% and 90% ranges, and with them the 1,000 more flights they come from, each with the mass, drag, motor and rail angles scattered. Use it where `hpr sim` runs many times, as in a script
+          Leave out the apogee's two ranges, and with them the 1000 more flights they come from, each with the mass without motors, the drag, the motors' impulse and burn time and the rail's angles scattered. Use it where `hpr sim` runs many times, as in a script
 
   -h, --help
           Print help (see a summary with '-h')

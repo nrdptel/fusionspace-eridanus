@@ -40,6 +40,9 @@ marked:
 - **B, the summary.** It gives the static margin in [calibers](glossary.md#caliber), the balance
   point ([CG](glossary.md#center-of-gravity-cg)) and the
   [center of pressure](glossary.md#center-of-pressure-cp), and the [apogee](glossary.md#apogee).
+  Two lines under the apogee give its ranges: the heights it fell between in half, and in nine
+  tenths, of the flights `hpr sim` flew again with the inputs scattered. Each ends with the count
+  of logged flights such a range held ([the apogee's ranges](cli.md#the-apogees-ranges)).
   Then come the speed off the rail, the motor's delay against the time to apogee, and the descent
   rate. The line under the configuration says what the summary's numbers are: a simulated
   flight, not a measurement.
@@ -104,12 +107,13 @@ How far to trust it. Simulated from the design file, not measured. Against 60 lo
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
 The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
-are from 1,000 more flights with the mass, drag, motor impulse, burn time and rail angles scattered
-as for a rocket known only by its design file. On those 60 flights such a 90% range held the logged
-apogee on 50 and such a 50% range on 18, too few for a 50% range; most misses ended below the range.
-This flight was flown in the standard atmosphere. On a day warmer than it at the site, the rocket
-can climb higher than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling
-with room above this apogee; the altimeter's reading is the one to log, and the RSO decides.
+are from this flight flown many times more with the mass without motors, the drag, the motors'
+impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
+file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
+too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
+flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
+than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
+this apogee; the altimeter's reading is the one to log, and the RSO decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 

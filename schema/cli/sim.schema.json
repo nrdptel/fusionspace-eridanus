@@ -27,7 +27,7 @@
       ]
     },
     "apogee_spread_not_given": {
-      "description": "Why the apogee has no ranges: `--no-spread` was given, the apogee itself is not a\nprediction, the motor's curve can't be scaled, or too many scattered flights failed.\n`None` when `apogee_spread` gives both ranges.",
+      "description": "Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the\napogee itself is not a prediction, the scattered flights couldn't be set up or ranked, or\ntoo many of them reached no apogee to bound both ranges. `None` when `apogee_spread`\ngives both ranges.",
       "type": [
         "string",
         "null"
@@ -1128,7 +1128,7 @@
           "format": "double"
         },
         "level": {
-          "description": "The range's level: 0.5 for the range from the flights' 25% point to their 75% point, 0.9\nfor the one from their 5% point to their 95% point. The level is the share of the\nscattered flights inside, not the share of real flights: `logs_held` of `logs` is that.",
+          "description": "The range's level: 0.5 for the range from the flights' 25% point to their 75% point, 0.9\nfor the one from their 5% point to their 95% point, a flight without an apogee counted\nbelow the low point and above the high one. The level is the least share of the scattered\nflights inside, not the share of real flights: `logs_held` of `logs` is that.",
           "type": "number",
           "format": "double"
         },
@@ -1159,21 +1159,15 @@
       ]
     },
     "SimApogeeSpread": {
-      "description": "The spread of the apogee over scattered flights of the flight `hpr sim` flew: the same flight\nagain, each time with six inputs drawn about their values, as for a rocket known only by its\ndesign file and its motor's published curve. It is the run that was counted against 60 logged\nflights (`validation/reports/apogee-ranges.md`, decision record ADR-386), and\n`hpr mc --runs 1000` with the same six standard deviations flies the same flights. The spread\ncomes from the inputs' scatter alone, not from the model's error.",
+      "description": "The spread of the apogee over scattered flights of the flight `hpr sim` flew: the same flight\nagain, each time with six inputs drawn about their values, as for a rocket known only by its\ndesign file and its motor's published curve. A run on these spreads, of this size, was counted\nagainst each of 60 logged flights (`validation/reports/apogee-ranges.md`, decision record\nADR-386), and `hpr mc --runs 1000` with the same six standard deviations flies the same\nflights. The spread comes from the inputs' scatter alone, not from the model's error.",
       "type": "object",
       "properties": {
         "dispersion": {
           "description": "One standard deviation of each input scattered, in the units of `hpr mc`'s options.",
           "$ref": "#/$defs/McDispersion"
         },
-        "failed": {
-          "description": "Of the flights tried, the ones that failed or reached no apogee. Each counts against a\nrange at both ends, so a range is the narrowest the failed flights could have left.",
-          "type": "integer",
-          "format": "uint",
-          "minimum": 0
-        },
         "median_m": {
-          "description": "The median of the scattered flights' apogees, m above the site; `None` when none flew.",
+          "description": "The median of the apogees of the scattered flights that reached one, m above the site,\nthe flights without one left out; `None` when none reached an apogee.",
           "type": [
             "number",
             "null"
@@ -1181,7 +1175,7 @@
           "format": "double"
         },
         "ranges": {
-          "description": "The 50% range, then the 90% range; empty when too many flights failed to leave both.",
+          "description": "The 50% range, then the 90% range; empty when too many flights reached no apogee to\nbound both.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/SimApogeeRange"
@@ -1198,12 +1192,18 @@
           "type": "integer",
           "format": "uint64",
           "minimum": 0
+        },
+        "without_apogee": {
+          "description": "Of the flights tried, the ones that failed or reached no apogee. Each is counted beyond\nboth ends of a range, so a range is the widest those flights could have left.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
         }
       },
       "required": [
         "runs",
         "seed",
-        "failed",
+        "without_apogee",
         "dispersion",
         "ranges"
       ]

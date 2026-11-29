@@ -274,15 +274,33 @@ const BAND_OPACITY: f64 = 0.1;
 /// a chart draws for a predicted value's spread, "the band's fill at 10% opacity"
 /// (`product/data.md`, *Charts*; its style sheet's `.fs-chart .band` is
 /// `fill: var(--fs-predicted); fill-opacity: 0.10`). Only a `fill-opacity`, only 0.1, and only on
-/// an element whose own `fill` attribute is the `predicted` token: any other opacity, the same
-/// opacity on another color, and an `opacity` or `stroke-opacity` of 0.1 still fail.
+/// a `rect` that draws in the `predicted` token and hands the opacity to nothing else:
+///
+/// - its own `fill` attribute is the token, and its `style` sets no `fill`, which would win over
+///   the attribute;
+/// - it has no element inside it, since `fill-opacity` is inherited: on a group it would blend
+///   every child, whatever the child's fill.
+///
+/// Any other opacity, the same opacity on another color or another element (a group, a line of
+/// text, a path), and an `opacity` or `stroke-opacity` of 0.1 still fail.
 fn is_band(node: Node<'_, '_>, property: &str, value: &str) -> bool {
     let predicted = TOKENS
         .iter()
         .find(|(role, _)| *role == "predicted")
         .map(|(_, hex)| *hex);
+    let styles_a_fill = node.attribute("style").is_some_and(|style| {
+        style.split(';').any(|declaration| {
+            declaration
+                .split(':')
+                .next()
+                .is_some_and(|name| name.trim().eq_ignore_ascii_case("fill"))
+        })
+    });
     property == "fill-opacity"
         && value.parse::<f64>() == Ok(BAND_OPACITY)
+        && node.has_tag_name("rect")
+        && !node.children().any(|child| child.is_element())
+        && !styles_a_fill
         && node
             .attribute("fill")
             .zip(predicted)

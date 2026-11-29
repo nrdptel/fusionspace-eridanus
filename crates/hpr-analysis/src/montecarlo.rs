@@ -295,7 +295,7 @@ impl Dispersion {
     /// | mass without motors | 10.75% | the quartiles of 24 rockets' weighed mass over their design file's (`docs/research/as-built-mass-growth.md`) |
     /// | zero-lift drag coefficient | 16.3% | the quartiles, 0.89 to 1.11, of 14 published coast fits over the design code's drag, over 1.349 (`docs/research/flight-derived-cd.md`, §2) |
     /// | total impulse | 3.56% | 21 AeroTech H to L motors certified twice (`docs/research/hpr-lot-impulse.md`, §2) |
-    /// | burn time, at the same impulse | 9.2% | 14 of those motors tested again years apart (`docs/research/hpr-burn-time-scatter.md`, §3) |
+    /// | burn time, at the same impulse | 9.2% | 14 AeroTech H to L motors tested again years apart (`docs/research/hpr-burn-time-scatter.md`, §3) |
     /// | rail's angle above the horizon | 1° | five of seven hobby sources, each assumed (`docs/research/dispersion-sigmas.md`, §5) |
     /// | rail's heading | 5° | the wider end of 1° to 5° in the same sources |
     ///

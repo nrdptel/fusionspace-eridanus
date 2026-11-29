@@ -10,8 +10,8 @@ static STANDARD_AIR_NOTE: std::sync::LazyLock<String> =
 const NO_RANGES: Ranges<'static> = Ranges {
     band: None,
     runs: 0,
-    failed: 0,
-    why: Some("--no-spread left out the 1,000 scattered flights they come from"),
+    without_apogee: 0,
+    why: Some("--no-spread left out the scattered flights they come from"),
 };
 
 /// A flight sample's [`Point`] with only its time and height set.
@@ -62,8 +62,9 @@ fn figure_svg(title: &str, unpredicted: Option<(f64, f64)>) -> String {
 }
 
 /// The small figure's apogee ranges for a band: 80 to 130 m inside 60 to 180 m, of 1,000
-/// flights, `failed` of them failed. The band's top is above the 100 m the flight reaches.
-fn band(failed: usize) -> Ranges<'static> {
+/// flights, `without_apogee` of them with no apogee. The band's top is above the 100 m the
+/// flight reaches.
+fn band(without_apogee: u64) -> Ranges<'static> {
     let range = |level, low_m, high_m, logs_held| SimApogeeRange {
         level,
         low_m,
@@ -74,7 +75,7 @@ fn band(failed: usize) -> Ranges<'static> {
     Ranges {
         band: Some((range(0.5, 80.0, 130.0, 18), range(0.9, 60.0, 180.0, 50))),
         runs: 1000,
-        failed,
+        without_apogee,
         why: None,
     }
 }
@@ -1045,7 +1046,7 @@ fn the_figure_describes_its_apogee_and_top_speed() {
     let document = roxmltree::Document::parse(&svg).unwrap();
     let said = "Apogee 100.0\u{a0}m (328\u{a0}ft) above the launch site at 5.00\u{a0}s; top speed \
                 1,234.6\u{a0}m/s (4,050\u{a0}ft/s) at 4.00\u{a0}s. No band for the apogee's \
-                ranges: --no-spread left out the 1,000 scattered flights they come from.";
+                ranges: --no-spread left out the scattered flights they come from.";
     let desc = document
         .descendants()
         .find(|node| node.has_tag_name("desc"))
@@ -1079,7 +1080,7 @@ fn the_figure_describes_its_apogee_and_top_speed() {
     assert_eq!(
         summary(&figure),
         "No apogee; top speed 70.0\u{a0}m/s (230\u{a0}ft/s) at 20.00\u{a0}s, in the fall: not a \
-         prediction. No band for the apogee's ranges: --no-spread left out the 1,000 scattered \
+         prediction. No band for the apogee's ranges: --no-spread left out the scattered \
          flights they come from."
     );
     figure.top_speed = None;
@@ -1189,10 +1190,11 @@ fn the_band_is_worded_with_each_ranges_count() {
     let words = band(0).words();
     assert_eq!(
         words,
-        "Band: the apogee over 1,000 more flights with the mass, drag, motor and rail angles \
-         scattered. The whole band, 60.0 to 180.0\u{a0}m (196 to 591\u{a0}ft), is their 90% \
-         range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 80.0 \
-         to 130.0\u{a0}m (262 to 427\u{a0}ft), is their 50% range, which held it on 18 of 60."
+        "Band: the apogee over 1,000 more flights with the mass without motors, the drag, the \
+         motors' impulse and burn time and the rail's angles scattered. The whole band, 60.0 to \
+         180.0\u{a0}m (196 to 591\u{a0}ft), is their 90% range; such a range held the logged \
+         apogee on 50 of 60 flights. Its darker part, 80.0 to 130.0\u{a0}m (262 to \
+         427\u{a0}ft), is their 50% range, which held it on 18 of 60."
     );
     for sentence in words.split(". ") {
         if sentence.contains('%') {
@@ -1208,8 +1210,24 @@ fn the_band_is_worded_with_each_ranges_count() {
     assert!(desc.text().unwrap().ends_with(&words), "{svg}");
     assert!(texts(&document).join(" ").contains(&words), "{svg}");
     assert!(band(7).words().ends_with(
-        "on 18 of 60. 7 of those flights failed, each counted against both ends of a range."
+        "on 18 of 60. 7 of those flights reached no apogee; each is counted beyond both ends of \
+         a range, so the ranges are the widest those flights could have left."
     ));
+    // Too many without an apogee: no band, and the figure groups the counts' digits where the
+    // readout's reason prints them plain.
+    let none = Ranges {
+        band: None,
+        runs: 1000,
+        without_apogee: 1000,
+        why: Some(
+            "1000 of the 1000 scattered flights reached no apogee, too many to bound both ranges",
+        ),
+    };
+    assert_eq!(
+        none.words(),
+        "No band for the apogee's ranges: 1,000 of the 1,000 scattered flights reached no \
+         apogee, too many to bound both ranges."
+    );
 }
 
 /// The colors the figure may draw in: the light theme's roles of the product system's foundations

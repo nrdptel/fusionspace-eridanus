@@ -68,9 +68,9 @@ pub struct SimArgs {
     /// The recording's interval, s, at least 0.001; a row is also recorded at every event
     #[arg(long, allow_hyphen_values = true, value_name = "S", default_value_t = DEFAULT_INTERVAL_S, value_parser = crate::typed::number::<f64>())]
     pub interval: f64,
-    /// Leave out the apogee's 50% and 90% ranges, and with them the 1,000 more flights they come
-    /// from, each with the mass, drag, motor and rail angles scattered. Use it where `hpr sim`
-    /// runs many times, as in a script
+    /// Leave out the apogee's two ranges, and with them the 1000 more flights they come from,
+    /// each with the mass without motors, the drag, the motors' impulse and burn time and the
+    /// rail's angles scattered. Use it where `hpr sim` runs many times, as in a script
     #[arg(long)]
     pub no_spread: bool,
 }

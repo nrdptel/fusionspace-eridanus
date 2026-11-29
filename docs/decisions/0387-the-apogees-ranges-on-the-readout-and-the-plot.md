@@ -1,7 +1,7 @@
 # ADR-387: The apogee's ranges on the readout and the plot (2026-11-28)
 
 - **Status:** accepted; meets [M2.8b][m2-8b] and with it [M2.8][m2-8]; carries out [ADR-386][adr-386] decision 1 for issue #401; replaces [ADR-211][adr-211] §5's "draws no spread band"; changes no tolerance, model or reference
-- **Summary:** `hpr sim` flies its flight 1,000 times more with six inputs scattered, the run [ADR-386][adr-386] counted against 60 logged flights, and prints the apogee's 50% and 90% ranges under the apogee, each with the count of those flights a range made this way held (18 and 50 of 60). `--plot` draws the two ranges as a band across the altitude panel and says the same counts in its caption. `--no-spread` leaves the run out and the readout says so. The acceptance tasks below were written before the code.
+- **Summary:** `hpr sim` flies its flight 1,000 times more with six inputs scattered, on the spreads [ADR-386][adr-386] counted against 60 logged flights, and prints the apogee's 50% and 90% ranges under the apogee, each with the count of those flights a range made this way held (18 and 50 of 60). `--plot` draws the two ranges as a band across the altitude panel and says the same counts in its caption. A scattered flight with no apogee widens the ranges, and too many leave none. `--no-spread` leaves the run out and the readout says so. The acceptance tasks below were written before the code.
 
 [m2-8]: ../decisions-and-roadmap.md#m2-8
 [m2-8b]: ../decisions-and-roadmap.md#m2-8b
@@ -34,18 +34,28 @@ it, and the count says the 50% range holds too few.
    holds the validation's run to the library's, so the range shown can't drift from the range
    counted.
    - **The seed is 0,** `hpr mc`'s default. `hpr mc` with [the guide's six options][guide] and
-     `--runs 1000` flies the same 1,000 flights, and its 5% and 95% columns are the 90% range's
-     edges. A test holds the two commands to each other.
-   - **A range** is the counted one: from the run's 25% point to its 75% point at 50%, from its 5%
-     point to its 95% point at 90%, by Hyndman and Fan's definition 7. A failed flight counts
-     against a range at both ends, as [ADR-386][adr-386] decision 5 has it: the range printed is
-     the narrowest the failed flights could have left. The readout counts the failed flights
-     beside the ranges, so a reader sees that a range was cut.
+     `--runs 1000` flies the same 1,000 flights, and its 5% and 95% apogees are the 90% range's
+     edges. Where some of the flights reach no apogee, its 5% and 95% "at worst" are. A test
+     holds the two commands to each other in both cases.
+   - **A range** runs from the run's 25% point to its 75% point at 50%, and from its 5% point to
+     its 95% point at 90%, by Hyndman and Fan's definition 7. With every flight flown that is
+     the range that was counted.
+   - **A scattered flight with no apogee widens a range** (amended in review; the first text
+     had it narrow one). It is counted beyond both ends: below the low edge and above the high
+     one. The range printed is then the widest those flights could have left, and it lies
+     around every range their apogees could have given. The count went the other way, for the
+     same reason: there a narrower range is the careful side, since it can't help a range hold
+     its log ([ADR-386][adr-386] decision 5). On a readout the careful side is the wider one. A
+     range that tightened as flights went missing would look surer the worse the run went: by
+     its definition the first text's range lost one flight for each one missing, so with 100 of
+     1,000 missing its "90% range" held 800 flights. `hpr mc` already prints these edges, as its 5% and 95% with each such flight "placed
+     past that end". The readout counts the flights beside the ranges.
    - **The apogee** is the one the line above it prints, the height above the site.
 2. **Under the apogee, each range with its count.** Two lines follow the apogee's:
    `apogee, 50% range` and `apogee, 90% range`. Each gives the range in meters and feet, then
-   "such a range held the logged apogee on 18 of 60 flights" (50 of 60 at 90%). No line names a
-   level without its count. The counts are constants a test reads back from the committed report.
+   "such a range held the logged apogee on 18 of 60 flights" (50 of 60 at 90%). No range is
+   printed without its count. The counts are constants a test reads back from the committed
+   report.
 3. **The band is the apogee's, not the curve's.** On the altitude panel the 90% range is a band
    across the panel's width between its two heights, filled in the predicted color at 10%
    opacity. The 50% range is a second layer inside it. The altitude axis grows to hold the band.
@@ -55,32 +65,36 @@ it, and the count says the 50% range holds too few.
    - **The figure check lets this one blend through.** `cargo xtask cli`'s check refuses any
      opacity, since a blended token is a color no token holds. The band is the system's own
      exception: `data.md`'s *Charts* gives the band's fill at 10% opacity, and its CSS draws
-     `.fs-chart .band` so. The check now passes a `fill-opacity` of 0.1 on an element whose own
-     `fill` is the predicted token, and nothing else: another value, another token, an inherited
-     fill, `opacity` or `stroke-opacity` still fail
+     `.fs-chart .band` so. The check now passes a `fill-opacity` of 0.1 on a `rect` whose own
+     `fill` attribute is the predicted token, with no fill in its `style` and no element inside
+     it, and nothing else: another value, another token, an inherited fill, a group, a line of
+     text, `opacity` or `stroke-opacity` still fail
      (`xtask/src/figures/drawing/tests.rs::the_systems_band_is_the_one_blend_that_passes`).
-4. **The trust note says what the ranges are.** *How far to trust it* gains one sentence when the
-   ranges are shown: what was scattered, that the counts are from the same 60 flights, and that
-   the 50% range held too few. Its one link stays the accuracy page's, whose section on the
-   ranges links the guide's.
+4. **The trust note says what the ranges are.** *How far to trust it* gains two sentences when
+   the ranges are shown: what was scattered, that the counts are from the same 60 flights, that
+   the 50% range held too few, and which way the misses went. Its one link stays the accuracy
+   page's, whose section on the ranges links the command page's, which links the guide's. The
+   exports' copy of the note leaves the two sentences out: an export holds the one flight.
 5. **What the counted run flew differently.** It flew each rocket with nothing deployed, in its
    day's air, and took the apogee as the height climbed. `hpr sim` scatters the flight it was
    given: its recovery, its air and its wind as typed. A charge that fires before apogee, or the
    standard atmosphere on a warm day, is in the user's ranges and wasn't in the count. The guide
    says so. The note's sentence on standard air stays.
-6. **When no range is given, the readout says why.** One line reads "not given" with the reason:
-   `--no-spread` was typed; the apogee itself is "not a prediction" (unstable under power); the
-   flight reached no apogee; the motor's curve can't be scaled; the scattered flights couldn't
-   be set up or ranked, with the library's reason; or so many scattered flights failed that an
-   edge has no value. In the first three nothing more is flown. Both ranges are given or
-   neither: a 50% range alone would read as the whole answer.
+6. **When no range is given, the readout says why.** One line under the apogee reads "not
+   given" with the reason: `--no-spread` was typed; the apogee itself is "not a prediction"
+   (unstable under power); the scattered flights couldn't be set up or ranked, with the
+   library's reason; or so many scattered flights reached no apogee that an edge has no value.
+   For the 90% range that is 50 of the 1,000: its 5% point then falls on such a flight. A flight
+   that itself reaches no apogee has no apogee line to put the reason under, so the JSON and the
+   plot's caption say it. In that case and the first two nothing more is flown. Both ranges are
+   given or neither: a 50% range alone would read as the whole answer.
 7. **`--no-spread`.** The run costs 1,000 flights more: under a second for a Level 2 rocket on a
    ten-core laptop in a release build, by [the guide's timings](../monte-carlo.md#how-long-a-run-takes),
    and a few seconds on one core. A script that calls `hpr sim` in a loop can leave it out. The
    run draws `hpr mc`'s progress line on a terminal once it has gone on for the same wait.
-8. **JSON.** `SimFlight` gains `apogee_spread`: the runs, the seed, the failed count, the six
-   standard deviations, the median, and each range with its level, its edges and the count that
-   held. With no ranges, `apogee_spread_not_given` holds the reason. New fields only; nothing is
+8. **JSON.** `SimFlight` gains `apogee_spread`: the runs, the seed, the count of flights without
+   an apogee, the standard deviations, the median, and each range with its level, its edges and
+   the count that held. With no ranges, `apogee_spread_not_given` holds the reason. New fields only; nothing is
    renamed.
 9. **`hpr mc` is unchanged.** It prints the spread of the inputs the user typed, which no count
    covers unless they are the six. The guide's section says which command prints what.
@@ -125,10 +139,20 @@ and 1280 px in every theme.
   smaller mass spread, and no count covers a run on tighter spreads.
 - The 90% range's count can't tell it from a right one (bounds 71.47% to 91.71%). The readout
   gives the count and not a verdict.
+- Whether "more than about 1 flight in 20 with no apogee" is the right place to stop giving
+  ranges. It is where the rule's own arithmetic stops, not a measured limit.
+
+**Amended in review.** Three things changed after the first text, each from a review of the
+pull request. A scattered flight with no apogee now widens a range (decision 1), where it
+narrowed one. The figure check's exception was narrowed to a bare `rect` (decision 3): a group's
+opacity is inherited by its children, and a fill in `style` wins over the attribute. And the
+readout's words say "reached no apogee" where they said "failed", as `hpr mc` counts such
+flights apart from failed ones. The acceptance tasks are as first written.
 
 **Consequences.** `hpr sim` takes about as long as a 1,000-flight `hpr mc`. Tests that fly
 `hpr sim` for another reason pass `--no-spread`, as do the tools that fly it for a guide's
 figures. Issue #401 closes. The design audit's rows that waited on it are read again, and stay
 not met: only the apogee carries a spread. Top speed, the descent rates and the drift carry
-none, and the band isn't one around the curve (issue #1672). A regenerated ranges report that
+none, and the band isn't one around the curve (issue #1672). The ranges' flights run to the
+ground, as `hpr mc`'s do, so a slow design pays for 1,000 whole flights. A regenerated ranges report that
 moves a count fails a test until the readout's constants move with it.

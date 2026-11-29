@@ -260,8 +260,8 @@ pub(crate) struct Ranges<'a> {
     pub band: Option<(SimApogeeRange, SimApogeeRange)>,
     /// The scattered flights the ranges are over.
     pub runs: u64,
-    /// Of those, the ones that failed.
-    pub failed: usize,
+    /// Of those, the ones that reached no apogee.
+    pub without_apogee: u64,
     /// Why no band is drawn, as the readout says it.
     pub why: Option<&'a str>,
 }
@@ -276,7 +276,7 @@ impl<'a> Ranges<'a> {
         Self {
             band,
             runs: spread.map_or(0, |spread| spread.runs),
-            failed: spread.map_or(0, |spread| spread.failed),
+            without_apogee: spread.map_or(0, |spread| spread.without_apogee),
             why,
         }
     }
@@ -286,11 +286,19 @@ impl<'a> Ranges<'a> {
     /// such a range held; or that there is no band, and why. Each number is joined to its unit
     /// by a no-break space, as [`summary`]'s are.
     fn words(&self) -> String {
+        // Casts: counts of flights, far below 2⁵³.
+        let (without_apogee, runs) = (
+            number(self.without_apogee as f64, 0),
+            number(self.runs as f64, 0),
+        );
         let Some((half, most)) = &self.band else {
-            return format!(
-                "No band for the apogee's ranges: {}.",
-                self.why.unwrap_or("they were not flown")
-            );
+            // The readout's reason, but for the one with counts in it: a figure groups digits.
+            let why = if self.without_apogee > 0 {
+                crate::spread::too_many(&without_apogee, &runs)
+            } else {
+                self.why.unwrap_or("they were not flown").to_owned()
+            };
+            return format!("No band for the apogee's ranges: {why}.");
         };
         let edges = |range: &SimApogeeRange| {
             let (low_m, high_m) = crate::spread::outward_m(range);
@@ -303,21 +311,20 @@ impl<'a> Ranges<'a> {
                 number(high_ft, 0)
             )
         };
-        let failed = if self.failed > 0 {
+        let failed = if self.without_apogee > 0 {
             format!(
-                " {} of those flights failed, each counted against both ends of a range.",
-                number(self.failed as f64, 0)
+                " {without_apogee} of those flights reached no apogee; each is counted beyond \
+                 both ends of a range, so the ranges are the widest those flights could have left."
             )
         } else {
             String::new()
         };
         format!(
-            "Band: the apogee over {} more flights with the mass, drag, motor and rail angles \
-             scattered. The whole band, {}, is their {}% range; such a range held the logged \
+            "Band: the apogee over {} more flights with {} scattered. The whole band, {}, is their {}% range; such a range held the logged \
              apogee on {} of {} flights. Its darker part, {}, is their {}% range, which held it \
              on {} of {}.{failed}",
-            // Cast: a count of flights, far below 2⁵³.
-            number(self.runs as f64, 0),
+            runs,
+            crate::spread::SCATTERED,
             edges(most),
             crate::spread::percent(most.level),
             most.logs_held,

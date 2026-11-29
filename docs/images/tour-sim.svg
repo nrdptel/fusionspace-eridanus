@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1275" viewBox="0 0 760 1275" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1291" viewBox="0 0 760 1291" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr sim validation/fixtures/ork/guides/level-1.ork` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="1275" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="1243" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="1291" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="1259" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr sim validation/fixtures/ork/guides/level-1.ork</text>
 <text x="52" y="55" xml:space="preserve" fill="#0B0F1C">Level 1 guide rocket (level-1.ork)</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">configuration 1 of 2: [H170M-10]</text>
@@ -67,13 +67,14 @@
 <text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">fliers&apos; own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in</text>
 <text x="52" y="1111" xml:space="preserve" fill="#0B0F1C">its day&apos;s air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.</text>
 <text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee&apos;s ranges</text>
-<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">are from 1,000 more flights with the mass, drag, motor impulse, burn time and rail angles scattered</text>
-<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">as for a rocket known only by its design file. On those 60 flights such a 90% range held the logged</text>
-<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">apogee on 50 and such a 50% range on 18, too few for a 50% range; most misses ended below the range.</text>
-<text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">This flight was flown in the standard atmosphere. On a day warmer than it at the site, the rocket</text>
-<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">can climb higher than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling</text>
-<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">with room above this apogee; the altimeter&apos;s reading is the one to log, and the RSO decides.</text>
-<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
+<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">are from this flight flown many times more with the mass without motors, the drag, the motors&apos;</text>
+<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">impulse and burn time and the rail&apos;s angles scattered, as for a rocket known only by its design</text>
+<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,</text>
+<text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">too few for a 50% range; in most misses the logged apogee fell below its range. This flight was</text>
+<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher</text>
+<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above</text>
+<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the RSO decides.</text>
+<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="131.3" x2="40" y2="131.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="131.3" r="9" fill="#0B0F1C"/><text x="18" y="135.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
 <line x1="27" y1="467.3" x2="40" y2="467.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="467.3" r="9" fill="#0B0F1C"/><text x="18" y="471.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>
