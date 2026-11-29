@@ -91,6 +91,8 @@ fn fly(root: &Path, number: usize) -> Result<Value, String> {
     let args = [
         "hpr".into(),
         "sim".into(),
+        // The guide reads the flight's speeds, not the apogee's ranges and their 1000 flights.
+        "--no-spread".into(),
         root.join(DESIGN).into_os_string(),
         "--config".into(),
         number.to_string().into(),

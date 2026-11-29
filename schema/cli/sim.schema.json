@@ -15,6 +15,24 @@
         }
       ]
     },
+    "apogee_spread": {
+      "description": "The apogee's 50% and 90% ranges over scattered flights of this one, each with how many\nlogged flights such a range held (decision record ADR-387). `None` when the scattered\nflights weren't flown or couldn't be ranked; `apogee_spread_not_given` then says why.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimApogeeSpread"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "apogee_spread_not_given": {
+      "description": "Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the\napogee itself is not a prediction, the scattered flights couldn't be set up or ranked, or\ntoo many of them reached no apogee to bound both ranges. `None` when `apogee_spread`\ngives both ranges.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "design": {
       "description": "The design and the configuration flown.",
       "$ref": "#/$defs/SimDesign"
@@ -832,6 +850,80 @@
         "pitch_moment_slope_per_rad"
       ]
     },
+    "McDispersion": {
+      "description": "One standard deviation of each input `hpr mc` scatters, in the units of its option.",
+      "type": "object",
+      "properties": {
+        "burn_time_sd_fraction": {
+          "description": "Each motor's burn time, as a fraction of it, at the same impulse.",
+          "type": "number",
+          "format": "double"
+        },
+        "cg_sd_m": {
+          "description": "Each stage's center of mass along the axis, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "delay_sd_s": {
+          "description": "Each motor's ejection delay, s.",
+          "type": "number",
+          "format": "double"
+        },
+        "deployment_lag_sd_s": {
+          "description": "Each recovery device's lag after its trigger, s.",
+          "type": "number",
+          "format": "double"
+        },
+        "drag_sd_fraction": {
+          "description": "The rocket's zero-lift drag coefficient, as a fraction of it.",
+          "type": "number",
+          "format": "double"
+        },
+        "heading_sd_deg": {
+          "description": "The rail's heading, degrees.",
+          "type": "number",
+          "format": "double"
+        },
+        "impulse_sd_fraction": {
+          "description": "Each motor's total impulse, as a fraction of it, its propellant mass with it.",
+          "type": "number",
+          "format": "double"
+        },
+        "inclination_sd_deg": {
+          "description": "The rail's angle above the horizon, degrees.",
+          "type": "number",
+          "format": "double"
+        },
+        "mass_sd_fraction": {
+          "description": "Each stage's mass without motors, as a fraction of it (0.02 is 2%).",
+          "type": "number",
+          "format": "double"
+        },
+        "wind_from_sd_deg": {
+          "description": "The wind's direction, degrees, about the nominal one.",
+          "type": "number",
+          "format": "double"
+        },
+        "wind_sd_fraction": {
+          "description": "The wind's speed at every height, as a fraction of it.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "mass_sd_fraction",
+        "cg_sd_m",
+        "drag_sd_fraction",
+        "impulse_sd_fraction",
+        "burn_time_sd_fraction",
+        "delay_sd_s",
+        "wind_sd_fraction",
+        "wind_from_sd_deg",
+        "inclination_sd_deg",
+        "heading_sd_deg",
+        "deployment_lag_sd_s"
+      ]
+    },
     "Peak": {
       "description": "A metric's extreme and when it came.",
       "type": "object",
@@ -1024,6 +1116,96 @@
         "under",
         "open_drag_area_m2",
         "descent_time_ratio"
+      ]
+    },
+    "SimApogeeRange": {
+      "description": "One range of the apogee over the scattered flights, with the count of logged flights such a\nrange held.",
+      "type": "object",
+      "properties": {
+        "high_m": {
+          "description": "The range's high edge, m above the site.",
+          "type": "number",
+          "format": "double"
+        },
+        "level": {
+          "description": "The range's level: 0.5 for the range from the flights' 25% point to their 75% point, 0.9\nfor the one from their 5% point to their 95% point, a flight without an apogee counted\nbelow the low point and above the high one. The level is the least share of the scattered\nflights inside, not the share of real flights: `logs_held` of `logs` is that.",
+          "type": "number",
+          "format": "double"
+        },
+        "logs": {
+          "description": "The logged flights the count is over.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "logs_held": {
+          "description": "Of `logs` logged flights, each flown as such a run, how many had their logged apogee\ninside the run's range at this level.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "low_m": {
+          "description": "The range's low edge, m above the site.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "level",
+        "low_m",
+        "high_m",
+        "logs_held",
+        "logs"
+      ]
+    },
+    "SimApogeeSpread": {
+      "description": "The spread of the apogee over scattered flights of the flight `hpr sim` flew: the same flight\nagain, each time with six inputs drawn about their values, as for a rocket known only by its\ndesign file and its motor's published curve. A run on these spreads, of this size, was counted\nagainst each of 60 logged flights (`validation/reports/apogee-ranges.md`, decision record\nADR-386), and `hpr mc --runs 1000` with the same six standard deviations flies the same\nflights. The spread comes from the inputs' scatter alone, not from the model's error.",
+      "type": "object",
+      "properties": {
+        "dispersion": {
+          "description": "One standard deviation of each input scattered, in the units of `hpr mc`'s options.",
+          "$ref": "#/$defs/McDispersion"
+        },
+        "median_m": {
+          "description": "The median of the apogees of the scattered flights that reached one, m above the site,\nthe flights without one left out; `None` when none reached an apogee.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "ranges": {
+          "description": "The 50% range, then the 90% range; empty when too many flights reached no apogee to\nbound both.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SimApogeeRange"
+          }
+        },
+        "runs": {
+          "description": "The scattered flights flown or tried.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "seed": {
+          "description": "The random seed.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "without_apogee": {
+          "description": "Of the flights tried, the ones that gave no apogee: they failed, or flew and never reached\none. Each is counted beyond both ends of a range, so each end of a range is as far out as\nthose flights could have put it.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "runs",
+        "seed",
+        "without_apogee",
+        "dispersion",
+        "ranges"
       ]
     },
     "SimDelayBand": {

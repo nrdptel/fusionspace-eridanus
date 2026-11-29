@@ -288,7 +288,8 @@ fn relative(root: &Path, path: &str) -> String {
 /// Whether `hpr sim --json` with `extra` flies configuration `id` of `file`: true on exit 0,
 /// false on exit 1 (an input refused). Any other exit is a fault in this command, not an outcome.
 fn fly(file: &str, id: &str, extra: &[&str]) -> Result<bool, String> {
-    let mut args = vec!["hpr", "sim", "--json", "--config", id];
+    // Whether it flies is the question: the apogee's ranges, 1000 flights more, are left out.
+    let mut args = vec!["hpr", "sim", "--no-spread", "--json", "--config", id];
     args.extend_from_slice(extra);
     args.extend(["--", file]);
     let mut out = Vec::new();

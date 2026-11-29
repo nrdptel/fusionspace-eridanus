@@ -55,6 +55,7 @@ mod plot;
 pub mod registry;
 pub mod sim;
 mod sim_text;
+mod spread;
 pub mod trust;
 mod typed;
 mod units;

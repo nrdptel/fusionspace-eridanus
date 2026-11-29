@@ -204,6 +204,8 @@ flown as a Monte Carlo run on a design file's spreads, wide ones. The run's 90% 
 the logged apogee on 50 of the 60, and its 50% range on 18. Most misses were flights that ended
 below the range, the same lean high as the miss above
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
+`hpr sim` prints those two ranges under its apogee with the counts beside them
+([the apogee's ranges](cli.md#the-apogees-ranges)).
 
 ## What this guide leaves out
 

@@ -468,8 +468,8 @@ These are left out of a flight, or approximated:
   [their style](decisions-and-roadmap.md#m0-6c);
   [balloons, banking, title block and data](decisions-and-roadmap.md#m0-9c12)).
 - **`hpr sim` reads by name.** Its readout leads with the static margin, and the center of
-  gravity and center of pressure it came from. Then come the apogee, the rail exit speed, the
-  ejection delay and the descent speed under open parachutes. Each height and speed is in SI, with
+  gravity and center of pressure it came from. Then come the apogee with its two ranges, the
+  rail exit speed, the ejection delay and the descent speed under open parachutes. Each height and speed is in SI, with
   feet or feet per second in parentheses ([units](cli.md#units)). It ends with how far to trust
   it, from 60 logged flights ([how far to trust a result](decisions-and-roadmap.md#m0-9c3)). It
   calls configurations and parts by name, such as `[C6-5]` for a configuration the file leaves
@@ -502,6 +502,8 @@ These are left out of a flight, or approximated:
   from published figures, a run's 90% apogee range held the log on 50. Its 50% range held it on
   18. Most misses were flights that ended below the range
   ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
+  `hpr sim` prints both ranges under its apogee, each with that count, and draws them as a band
+  on its plot ([the apogee's ranges](cli.md#the-apogees-ranges)).
   [`hpr mc`](cli.md#hpr-mc) runs one on
   any design `hpr sim` flies, and exports every flight as CSV. For a design without staging,
   `hpr.MonteCarlo` returns the same flights to Python as NumPy arrays, but not the ellipses

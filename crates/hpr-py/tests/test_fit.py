@@ -285,6 +285,8 @@ def test_a_fit_gives_the_second_answer_it_leaves_past_the_wind_scan(repo, hpr_cl
         [
             str(hpr_cli),
             "sim",
+            # The recording is wanted, not the apogee's ranges and their 1000 flights.
+            "--no-spread",
             str(design),
             "--offline",
             "--wind=13",

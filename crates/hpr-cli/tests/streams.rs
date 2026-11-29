@@ -67,12 +67,26 @@ struct Printed {
     err: String,
 }
 
+/// `args` with `--no-spread` after `sim`, unless it is there. These tests aren't about the
+/// apogee's ranges, and the 1,000 more flights behind them would take most of a run's time
+/// (decision record ADR-387). The tests of the ranges themselves are `cli.rs`'s, which run
+/// `hpr sim` whole.
+fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    let mut args = args.to_vec();
+    if let Some(sim) = args.iter().position(|arg| *arg == "sim")
+        && !args.contains(&"--no-spread")
+    {
+        args.insert(sim + 1, "--no-spread");
+    }
+    args
+}
+
 /// Runs `hpr` with `args`, offline with `cache` as its cache and no color variable set, expects
 /// success, and returns both streams.
 fn run_cached(args: &[&str], cache: &Path) -> Printed {
     let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
     command
-        .args(args)
+        .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache)
         .env("HPR_OFFLINE", "1");
     for variable in ["NO_COLOR", "FORCE_COLOR", "CLICOLOR_FORCE"] {

@@ -278,7 +278,7 @@ pub(crate) fn note_lines(
 
 /// Whether a flag says the rocket is unstable under power, by its static margin or, where it
 /// has none, by its pitching moment.
-fn is_unstable(flag: FlagKind) -> bool {
+pub(crate) fn is_unstable(flag: FlagKind) -> bool {
     matches!(
         flag,
         FlagKind::UnstableUnderPower | FlagKind::UnstableWithoutMargin
@@ -402,6 +402,7 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
                 }
             ),
         )?;
+        ranges(flight, out)?;
     }
     if let Some(rail_exit) = &summary.rail_exit_speed_m_s {
         figure(out, "rail exit speed", &speed(rail_exit.value))?;
@@ -414,6 +415,35 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
         summary.apogee.as_ref().map(|apogee| apogee.time_s),
     );
     figure(out, "vertical descent", &descent(flight, braked))
+}
+
+/// The apogee's ranges, under the apogee (decision record ADR-387): each range's edges with, on
+/// the same line, the count of logged flights such a range held, so no level stands without it;
+/// the scattered flights that reached no apogee, when there are any; or why no range is given.
+fn ranges(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
+    if let Some(why) = &flight.apogee_spread_not_given {
+        figure(out, "apogee's ranges", &format!("not given: {why}"))?;
+    }
+    let Some(spread) = &flight.apogee_spread else {
+        return Ok(());
+    };
+    for range in &spread.ranges {
+        figure(
+            out,
+            &format!("apogee, {}% range", crate::spread::percent(range.level)),
+            &format!(
+                "{}; {}",
+                crate::spread::edges(range),
+                crate::spread::held(range)
+            ),
+        )?;
+    }
+    if !spread.ranges.is_empty()
+        && let Some(failed) = crate::spread::without_apogee_words(spread)
+    {
+        figure(out, "apogee's ranges", &failed)?;
+    }
+    Ok(())
 }
 
 /// A station along the rocket, m aft of the nose tip to the millimeter, with inches:

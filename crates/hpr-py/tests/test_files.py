@@ -200,6 +200,8 @@ def hpr_sim(cli, design, configuration, csv_path):
     command = [
         str(cli),
         "sim",
+        # The flight is compared, not the apogee's ranges and their 1000 flights.
+        "--no-spread",
         str(design),
         "--offline",
         "--json",

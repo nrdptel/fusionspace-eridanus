@@ -309,7 +309,7 @@ const PROGRESS_TICK: Duration = Duration::from_millis(100);
 /// Flies the run's samples on every core, as [`MonteCarlo::run_parallel`] does, the same flights
 /// bit for bit, drawing its progress on standard error ([`crate::console::progress_line`]) once
 /// it has gone on for `to.progress` and until it ends; never with `--json` or on a pipe.
-fn fly(monte_carlo: &MonteCarlo, seed: u64, runs: u64, to: &mut Out<'_>) -> Run {
+pub(crate) fn fly(monte_carlo: &MonteCarlo, seed: u64, runs: u64, to: &mut Out<'_>) -> Run {
     let Some(after) = to.progress else {
         return monte_carlo.run_parallel(seed, runs);
     };

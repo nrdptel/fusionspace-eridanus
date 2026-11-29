@@ -84,10 +84,11 @@ impl Air {
 }
 
 /// The note's second and third parts: what the apogee was checked against, with the report's
-/// numbers and the air its flights were flown in; in standard air, that `flown` (this flight, or
-/// these flights) weren't, and which way that leans; then what to rely on instead, with where to
-/// read more.
-fn checked_and_instead(air: Air, flown: &str) -> String {
+/// numbers and the air its flights were flown in; `ranges`, what the apogee's ranges shown with
+/// it were checked against, or nothing; in standard air, that `flown` (this flight, or these
+/// flights) weren't, and which way that leans; then what to rely on instead, with where to read
+/// more.
+fn checked_and_instead(air: Air, flown: &str, ranges: &str) -> String {
     let standard = match air {
         Air::Day => String::new(),
         Air::Standard => format!(
@@ -99,17 +100,27 @@ fn checked_and_instead(air: Air, flown: &str) -> String {
         "Against {FLIGHTS} logged flights of fliers' own designs, the simulated apogee averaged \
          {MEAN_PERCENT:.1}% above the logged one. HPR Sim flew each in its day's air from ERA5, a \
          weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee was within 10% on \
-         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. {standard}Plan \
+         {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. {ranges}{standard}Plan \
          a waiver or a field's ceiling with room above this apogee; the altimeter's reading is \
          the one to log, and the RSO decides.{MORE}{ACCURACY_URL}"
     )
 }
 
-/// `hpr sim`'s note, and the plot's: one flight, flown in `air`.
-pub(crate) fn flight(air: Air) -> String {
+/// `hpr sim`'s note, and the plot's: one flight, flown in `air`; with `ranges`, the apogee's
+/// ranges are shown beside it, and the note says what they are and how often such ranges held
+/// the logs ([`crate::spread::checked`], decision record ADR-387).
+pub(crate) fn flight(air: Air, ranges: bool) -> String {
     format!(
         "{LABEL} Simulated from the design file, not measured. {}",
-        checked_and_instead(air, "This flight was flown")
+        checked_and_instead(
+            air,
+            "This flight was flown",
+            &if ranges {
+                crate::spread::checked()
+            } else {
+                String::new()
+            }
+        )
     )
 }
 
@@ -119,7 +130,7 @@ pub(crate) fn runs(air: Air) -> String {
     format!(
         "{LABEL} Simulated from the design file, not measured; the spread above comes from the \
          inputs' scatter alone, not from the model's error. {}",
-        checked_and_instead(air, "These flights were flown")
+        checked_and_instead(air, "These flights were flown", "")
     )
 }
 
@@ -394,7 +405,7 @@ mod tests {
     #[test]
     fn each_note_has_its_three_parts_in_order() {
         for air in [Air::Day, Air::Standard] {
-            for note in [flight(air), runs(air)] {
+            for note in [flight(air, false), flight(air, true), runs(air)] {
                 let kind = note.find("not measured").unwrap_or(usize::MAX);
                 let checked = note.find("logged flights").unwrap_or(usize::MAX);
                 let instead = note.find("the one to log").unwrap_or(usize::MAX);
@@ -417,7 +428,8 @@ mod tests {
         let caveat = "in the standard atmosphere. On a day warmer than it at the site, the rocket \
                       can climb higher than this apogee; --weather flies the day's air.";
         for (note, subject) in [
-            (flight(Air::Standard), "This flight was flown "),
+            (flight(Air::Standard, false), "This flight was flown "),
+            (flight(Air::Standard, true), "This flight was flown "),
             (runs(Air::Standard), "These flights were flown "),
         ] {
             let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
@@ -428,13 +440,39 @@ mod tests {
             assert!(note.contains(flown), "{note}");
             assert!(low < said && said < plan, "{note}");
         }
-        for note in [flight(Air::Day), runs(Air::Day)] {
+        for note in [
+            flight(Air::Day, false),
+            flight(Air::Day, true),
+            runs(Air::Day),
+        ] {
             assert!(note.contains(flown), "{note}");
             assert!(!note.contains("standard atmosphere"), "{note}");
             assert!(!note.contains("--weather"), "{note}");
         }
         assert_eq!(Air::of(None), Air::Standard);
         assert_eq!(Air::of(Some("profile.json")), Air::Day);
+    }
+
+    /// With the ranges shown, the note says what they were checked against after the apogee's
+    /// own check and before what to rely on instead; without them it says nothing of ranges.
+    #[test]
+    fn the_ranges_sentence_sits_with_what_was_checked() {
+        for air in [Air::Day, Air::Standard] {
+            let note = flight(air, true);
+            let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
+            let ranges = note
+                .find("The apogee's ranges are from this flight flown many times more")
+                .unwrap_or_else(|| panic!("{note}"));
+            let plan = note.find("Plan a waiver").unwrap_or(usize::MAX);
+            assert!(low < ranges && ranges < plan, "{note}");
+            assert!(note.contains("on 50 and such a 50% range on 18, too few"));
+            assert!(
+                !flight(air, false).contains("range"),
+                "{}",
+                flight(air, false)
+            );
+            assert!(!runs(air).contains("ranges are from"));
+        }
     }
 
     /// The ERA5 note's flights and their mean error are the committed report's.
@@ -470,7 +508,7 @@ mod tests {
 
     #[test]
     fn wrapping_keeps_every_word_within_the_width() {
-        let note = flight(Air::Standard);
+        let note = flight(Air::Standard, false);
         let lines = wrap(&note, 60);
         assert!(lines.len() > 1);
         assert_eq!(lines.join(" "), note);

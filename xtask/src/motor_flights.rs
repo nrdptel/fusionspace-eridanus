@@ -239,8 +239,12 @@ fn flies(
     cache: &Path,
 ) -> Result<(), String> {
     let path = design.to_string_lossy();
-    let flight = hpr_json(&["sim", &path, "--motor", selector, "--json"], cache)
-        .map_err(|error| format!("{selector}: {error}"))?;
+    // One flight a motor: the apogee's ranges, 1000 flights more each, are not what is checked.
+    let flight = hpr_json(
+        &["sim", "--no-spread", &path, "--motor", selector, "--json"],
+        cache,
+    )
+    .map_err(|error| format!("{selector}: {error}"))?;
     let summary = &flight["summary"];
     if summary["rail_exit_speed_m_s"].is_null() || summary["apogee"].is_null() {
         return Err(format!(

@@ -39,17 +39,16 @@
 
 use hpr_analysis::AnalysisError;
 use hpr_analysis::montecarlo::{Dispersion, FlightInputs, MonteCarlo};
-use hpr_analysis::statistics::{
-    CountedQuantile, Distribution, MissingEnd, clopper_pearson_lower, clopper_pearson_upper,
-};
+use hpr_analysis::statistics::{Distribution, clopper_pearson_lower, clopper_pearson_upper};
 use hpr_sim::metrics::Apogee;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::input_uncertainty::{IMPULSE_OTHER_END, MASS_DESIGN_FILE};
 
-/// The flights of one logged flight's run.
-pub const SAMPLES: u64 = 1_000;
+/// The flights of one logged flight's run: the library's, the run `hpr sim` flies for the ranges
+/// it prints.
+pub const SAMPLES: u64 = hpr_analysis::montecarlo::DESIGN_FILE_SAMPLES;
 
 /// What follows a flight's id in the bytes its seed is hashed from ([`seed`]).
 pub const SEED_LABEL: &str = "ADR-386";
@@ -211,7 +210,10 @@ pub enum Place {
 }
 
 /// The narrowest range at `level` the run's failed samples could have left (the module's docs):
-/// its low and high edges, m, or `None` where an edge has no value or the edges cross.
+/// its low and high edges, m, or `None` where an edge has no value or the edges cross. It is the
+/// library's (`Distribution::narrowest_range`), the careful side for a count against logs.
+/// `hpr sim` prints `Distribution::widest_range`; with no sample failed, as in the count, the
+/// two are the same range.
 ///
 /// # Errors
 ///
@@ -220,20 +222,7 @@ pub fn narrowest_range(
     apogees: &Distribution,
     level: f64,
 ) -> Result<Option<(f64, f64)>, AnalysisError> {
-    if !(level > 0.0 && level < 1.0) {
-        return Err(AnalysisError::Domain {
-            what: "level of a range",
-            value: level,
-        });
-    }
-    let low = apogees.quantile_counting_missing(0.5 * (1.0 - level), MissingEnd::Above)?;
-    let high = apogees.quantile_counting_missing(0.5 * (1.0 + level), MissingEnd::Below)?;
-    Ok(match (low, high) {
-        (Some(CountedQuantile::Value(low)), Some(CountedQuantile::Value(high))) if low <= high => {
-            Some((low, high))
-        }
-        _ => None,
-    })
+    apogees.narrowest_range(level)
 }
 
 /// One logged flight against its run: where the log sits, and how wide the run is. Every figure
@@ -695,6 +684,10 @@ mod tests {
             }
         );
         dispersion.validate().unwrap();
+        // The run counted is the library's, the one `hpr sim` flies for the ranges it prints
+        // (ADR-387): a spread moved in one place and not the other fails here.
+        assert_eq!(dispersion, Dispersion::design_file());
+        assert_eq!(SAMPLES, 1_000);
         // The table and the dispersion say the same six numbers.
         let table: Vec<f64> = SPREADS.iter().map(|spread| spread.sigma).collect();
         assert_eq!(table, [0.1075, 0.163, 0.0356, 0.092, 1.0, 5.0]);

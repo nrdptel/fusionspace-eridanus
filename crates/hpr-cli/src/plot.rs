@@ -37,6 +37,7 @@
 
 use hpr::hpr_sim::{EventKind, FlightEvent, FlightStep, Observer, Sample, SimError};
 
+use crate::output::{SimApogeeRange, SimApogeeSpread};
 use crate::units::{FOOT_M, STANDARD_GRAVITY_M_S2};
 
 /// The figure's width, px.
@@ -126,6 +127,9 @@ const INK_MUTED: &str = "#566079";
 const INK_FAINT: &str = "#98A1B8";
 /// Simulated data, always dashed too.
 const PREDICTED: &str = "#A22488";
+
+/// A spread's band: the predicted color's fill at this opacity (`product/data.md`, *Charts*).
+const BAND_OPACITY: f64 = 0.1;
 
 // The line types, from the foundations' "Lines and shape".
 /// Dashed: predicted or simulated data.
@@ -248,6 +252,92 @@ pub(crate) struct Reading {
     pub unpredicted: bool,
 }
 
+/// The apogee's ranges, as the figure draws and words them (decision record ADR-387): a band
+/// across the altitude panel, or why there is none.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Ranges<'a> {
+    /// The 50% range, then the 90% range, when both are given: the band.
+    pub band: Option<(SimApogeeRange, SimApogeeRange)>,
+    /// The scattered flights the ranges are over.
+    pub runs: u64,
+    /// Of those, the ones that reached no apogee.
+    pub without_apogee: u64,
+    /// Why no band is drawn, as the readout says it.
+    pub why: Option<&'a str>,
+}
+
+impl<'a> Ranges<'a> {
+    /// The ranges of `spread`, `hpr sim`'s scattered flights, or `why` it gives none.
+    pub(crate) fn of(spread: Option<&'a SimApogeeSpread>, why: Option<&'a str>) -> Self {
+        let band = spread.and_then(|spread| match spread.ranges.as_slice() {
+            [half, most] => Some((*half, *most)),
+            _ => None,
+        });
+        Self {
+            band,
+            runs: spread.map_or(0, |spread| spread.runs),
+            without_apogee: spread.map_or(0, |spread| spread.without_apogee),
+            why,
+        }
+    }
+
+    /// What the caption and the figure's text say of the band: what it is, each range's edges
+    /// rounded outward as the readout prints them, and beside each the count of logged flights
+    /// such a range held; or that there is no band, and why. Each number is joined to its unit
+    /// by a no-break space, as [`summary`]'s are.
+    fn words(&self) -> String {
+        // Casts: counts of flights, far below 2⁵³.
+        let (without_apogee, runs) = (
+            number(self.without_apogee as f64, 0),
+            number(self.runs as f64, 0),
+        );
+        let Some((half, most)) = &self.band else {
+            // The readout's reason, but for the one with counts in it: a figure groups digits.
+            let why = if self.without_apogee > 0 {
+                crate::spread::too_many(&without_apogee, &runs)
+            } else {
+                self.why.unwrap_or("they were not flown").to_owned()
+            };
+            return format!("No band for the apogee's ranges: {why}.");
+        };
+        let edges = |range: &SimApogeeRange| {
+            let (low_m, high_m) = crate::spread::outward_m(range);
+            let (low_ft, high_ft) = crate::spread::outward_ft(range);
+            format!(
+                "{} to {}\u{a0}m ({} to {}\u{a0}ft)",
+                number(low_m, 1),
+                number(high_m, 1),
+                number(low_ft, 0),
+                number(high_ft, 0)
+            )
+        };
+        let failed = if self.without_apogee > 0 {
+            format!(
+                " {without_apogee} of those flights reached no apogee; each is counted beyond \
+                 both ends of a range, so each end is as far out as those flights could have put \
+                 it."
+            )
+        } else {
+            String::new()
+        };
+        format!(
+            "Band: the apogee over {} more flights with {} scattered. The whole band, {}, is their {}% range; such a range held the logged \
+             apogee on {} of {} flights. Its darker part, {}, is their {}% range, which held it \
+             on {} of {}.{failed}",
+            runs,
+            crate::spread::SCATTERED,
+            edges(most),
+            crate::spread::percent(most.level),
+            most.logs_held,
+            most.logs,
+            edges(half),
+            crate::spread::percent(half.level),
+            half.logs_held,
+            half.logs,
+        )
+    }
+}
+
 /// What the figure shows.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Figure<'a> {
@@ -274,6 +364,8 @@ pub(crate) struct Figure<'a> {
     pub top_speed: Option<Reading>,
     /// The note on how far to trust it, as the run prints it ([`crate::trust::flight`]).
     pub trust: &'a str,
+    /// The apogee's ranges: the altitude panel's band, or why it has none.
+    pub ranges: Ranges<'a>,
 }
 
 /// One series of a panel: simulated, so dashed in the predicted color, told from the panel's
@@ -291,7 +383,8 @@ struct Panel {
     /// Its axis title, over the left scale: the quantity in capitals, then its SI unit.
     title: &'static str,
     series: &'static [Series],
-    /// Whether its zero is the ground, drawn as a chain line.
+    /// Whether its zero is the ground, drawn as a chain line. The ground's panel is the
+    /// altitude's, which also carries the apogee's band ([`Ranges`]).
     ground: bool,
     /// The right scale's unit, US, its title over that scale.
     us_unit: &'static str,
@@ -567,8 +660,9 @@ pub(crate) fn svg(figure: &Figure<'_>) -> String {
     svg
 }
 
-/// The figure's text summary, its `<desc>` and its caption's first line: the apogee and its
-/// time, and the top speed and its time, as `hpr sim`'s summary gives them, each number joined
+/// The figure's text summary, its `<desc>` and its caption's first paragraph: the apogee and its
+/// time, the top speed and its time, and the apogee's ranges with their counts
+/// ([`Ranges::words`]), as `hpr sim`'s summary gives them, each number joined
 /// to its unit by a no-break space (U+00A0, `product/data.md`, *Numbers*), so the caption, which
 /// [`wrap`]s at plain spaces, never ends a line between them.
 fn summary(figure: &Figure<'_>) -> String {
@@ -599,7 +693,7 @@ fn summary(figure: &Figure<'_>) -> String {
             )
         },
     );
-    format!("{apogee}; {speed}.")
+    format!("{apogee}; {speed}. {}", figure.ranges.words())
 }
 
 /// Plain lines of text, one under the next from `top`, a wrapped line's indent drawn by its x,
@@ -727,6 +821,23 @@ fn panel_svg(
                     top - 12.0
                 ));
             }
+        }
+    }
+    // The apogee's band, under the gridlines and the line: the 90% range across the panel in the
+    // predicted color at [`BAND_OPACITY`], the 50% range a second layer inside it
+    // (`product/data.md`, *Charts*). The axis holds its edges ([`panel_axis`]).
+    if let Some((half, most)) = figure.ranges.band.filter(|_| panel.ground) {
+        for (range, id) in [(most, "apogee-range-90"), (half, "apogee-range-50")] {
+            let (y1, y0) = (
+                y_of(range.high_m).clamp(top, bottom),
+                y_of(range.low_m).clamp(top, bottom),
+            );
+            svg.push_str(&format!(
+                "<rect id=\"{id}\" x=\"{LEFT}\" y=\"{y1:.1}\" width=\"{:.1}\" \
+                 height=\"{:.1}\" fill=\"{PREDICTED}\" fill-opacity=\"{BAND_OPACITY}\"/>\n",
+                right - LEFT,
+                (y0 - y1).max(0.0)
+            ));
         }
     }
     let mut k = 0;
@@ -960,14 +1071,21 @@ fn balloon_size(count: usize) -> (f64, f64) {
     (radius, MARKER_ROW + 2.0 * (radius - MARKER_RADIUS))
 }
 
-/// A panel's value axis, `(lo, hi, step)`: [`axis`] over its series and zero.
+/// A panel's value axis, `(lo, hi, step)`: [`axis`] over its series and zero, and for the
+/// altitude's panel the edges of the apogee's band, so the band is drawn whole.
 fn panel_axis(figure: &Figure<'_>, panel: &Panel) -> (f64, f64, f64) {
+    let band = figure
+        .ranges
+        .band
+        .filter(|_| panel.ground)
+        .map(|(_, most)| [most.low_m, most.high_m]);
     axis(
         figure
             .points
             .iter()
             .flat_map(|p| panel.series.iter().map(move |s| (s.value)(p)))
-            .chain([0.0]),
+            .chain([0.0])
+            .chain(band.into_iter().flatten()),
     )
 }
 

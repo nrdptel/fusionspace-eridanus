@@ -768,7 +768,9 @@ A figure shown as an image can't follow the page's dark theme, so it is drawn on
 its own background included. Four things fail:
 
 - a color that isn't a token, written by name, as `currentColor`, or in a `style`;
-- an opacity below 1 or a gradient, which blend tokens into colors none of them is;
+- an opacity below 1 or a gradient, which blend tokens into colors none of them is. One blend
+  passes: the band of a predicted value's spread, the `predicted` color filled at an opacity of
+  0.1, as the system's charts draw it;
 - a shape or a line of text with no `fill` set on it or around it, which draws in black;
 - text whose `font-family` doesn't start with Cascadia Mono (labels and numbers) or Archivo
   (prose).

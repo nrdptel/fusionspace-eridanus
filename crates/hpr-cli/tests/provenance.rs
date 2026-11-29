@@ -28,11 +28,25 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// `args` with `--no-spread` after `sim`, unless it is there. These tests aren't about the
+/// apogee's ranges, and the 1,000 more flights behind them would take most of a run's time
+/// (decision record ADR-387). The tests of the ranges themselves are `cli.rs`'s, which run
+/// `hpr sim` whole.
+fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    let mut args = args.to_vec();
+    if let Some(sim) = args.iter().position(|arg| *arg == "sim")
+        && !args.contains(&"--no-spread")
+    {
+        args.insert(sim + 1, "--no-spread");
+    }
+    args
+}
+
 /// Runs `hpr` offline with an empty cache, its streams piped.
 fn run(args: &[&str]) -> Output {
     let cache = tempfile::tempdir().unwrap();
     let output = assert_cmd::cargo::cargo_bin_cmd!("hpr")
-        .args(args)
+        .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())
         .env("HPR_OFFLINE", "1")
         .env("NO_COLOR", "1")

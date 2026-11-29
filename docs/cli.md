@@ -127,6 +127,11 @@ A run without `--weather` flies the standard atmosphere, and its note adds that 
 the rocket can climb higher than its apogee; a run with `--weather` doesn't. Speed, drift and the
 margin have no measured spread yet.
 
+Where `hpr sim` prints [the apogee's ranges](#the-apogees-ranges), the note under its readout and
+on its plot adds what they were checked against. On those 60 flights a 90% range held the logged
+apogee on 50 and a 50% range on 18, too few for a 50% range. Its exports carry the note without
+that part: they hold the one flight, not the ranges.
+
 The note asks for room above the apogee when planning a waiver, the permission to fly above a height
 limit. It leaves the call to the RSO, the range safety officer.
 
@@ -311,7 +316,8 @@ only the files each command really reads. "Not yet" commands exit with [status 3
 `hpr sim` flies a design from a launch rail to the ground and prints what happened:
 
 - its [stability margin](glossary.md#stability-margin) as it leaves the rail;
-- its [apogee](glossary.md#apogee);
+- its [apogee](glossary.md#apogee), and the apogee's
+  [50% and 90% ranges](#the-apogees-ranges);
 - its speed off the rail;
 - how its [ejection delay](glossary.md#ejection-delay) suits the climb;
 - how fast it comes down;
@@ -385,6 +391,8 @@ a simulated flight, not a measurement
 static margin         2.69 calibers off the rail; least 2.69 calibers, at 0.15 s, before apogee
 CG and CP             0.480 m (18.9 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail
 apogee                846.1 m (2776 ft) above the site at 11.21 s
+apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       21.3 m/s (70 ft/s)
 delay                 apogee 7.71 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
@@ -412,10 +420,14 @@ landing               17.4 m (57 ft) from the pad at 29.71 s, at 65.9 m/s (216 f
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. This flight was flown
-in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher than
-this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above this
-apogee; the altimeter's reading is the one to log, and the RSO decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
+are from this flight flown many times more with the mass without motors, the drag, the motors'
+impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
+file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
+too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
+flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
+than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
+this apogee; the altimeter's reading is the one to log, and the RSO decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -430,6 +442,7 @@ What each part says:
 | `static margin` | the [static margin](glossary.md#stability-margin) as the rocket leaves the rail, in [calibers](glossary.md#caliber), at Mach 0, and its least value from there to apogee. Each is the weakest direction's: a rocket with a fin set of one or two fins has a different margin for each direction the air crosses it, and the simulator prints the least; the JSON's `roll_rad` gives that direction ([Flight metrics](physics/metrics.md#stability-margins)) |
 | `CG and CP` | the stations the margin off the rail comes from: the [center of gravity](glossary.md#center-of-gravity-cg) and the [center of pressure](glossary.md#center-of-pressure-cp), each in meters and inches aft of the nose tip, as the rocket leaves the rail. The margin is their distance apart over the reference diameter. The JSON gives them as `cg_station_m` and `cp_station_m` |
 | `apogee` | the [apogee](glossary.md#apogee): the height of the center of gravity above the site, and when |
+| `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
 | `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity) |
 | `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed at either end where the simulator predicts it ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
 | `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift. It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
@@ -480,6 +493,96 @@ help: give a motor with --motor
 Run that command once with a network connection, or fly the design once while online, and it
 flies offline after. Or give a motor file you have: `hpr sim my-rocket.ork --motor my-motor.eng`.
 
+#### The apogee's ranges
+
+One apogee is a guess with nothing to say how good it is. So `hpr sim` flies the same flight
+1,000 times more and prints two ranges under the apogee. Each of those flights draws six inputs
+afresh ([dispersion](glossary.md#dispersion)): the mass without motors, the drag, the motors'
+impulse and burn time, and the rail's two angles. The spreads are the ones for a rocket known
+only by its design file. The Monte Carlo guide lists them, and links the report that names each
+one's source
+([A set that has been counted against real flights](monte-carlo.md#a-set-that-has-been-counted-against-real-flights)).
+
+> **How far to trust it.** Simulated, and checked against 60 [logged flights](glossary.md#flight-log)
+> of fliers' own designs. Each was flown as a run of 1,000 flights on these same spreads, and
+> its logged apogee was placed against the run's two ranges. The 90% range held it on 50 of
+> the 60: the logged apogee fell inside. The 50% range held it on 18, so it holds fewer flights
+> than its name says. In most misses the logged apogee fell below its range. The spread is the
+> inputs' scatter alone, not the model's error. Plan a waiver with room above the apogee; the
+> RSO decides
+> ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
+
+The test rocket above prints these two lines:
+
+```text
+apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
+```
+
+- **The 50% range** runs from the 25% point ([percentile](glossary.md#percentile)) of the 1,000
+  apogees to their 75% point: half of them lie inside. **The 90% range** runs from their 5%
+  point to their 95% point.
+- **The count** is what keeps a level honest. "90%" is the share of the scattered flights
+  inside the range. Were the spreads and the model right, it would be the share of real flights
+  too. That share was counted, and it is 50 of 60. Sixty flights can't pin it closely: its 95%
+  bounds run from 71% to 92%, so the 90% range can't be told from a right one. Of its 10 misses,
+  the logged apogee fell below the range in 9 and above it in 1. For the 50% range it fell
+  below in 31 and above in 11. No range is printed without its count.
+- **The edges are rounded outward,** the low one down and the high one up. A printed range is
+  never narrower than the range found.
+
+The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
+and wind of its day, and its apogee was taken as the height its center of mass climbed. Yours is
+the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
+the six inputs are scattered. A charge that fires before apogee, or standard air on a warm day,
+is in your ranges and wasn't in the count.
+
+`hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
+default seed, 0. When every one of them reaches an apogee, its 5% and 95% apogees are the 90%
+range's edges, before rounding. When some don't, its 5% and 95% "at worst" are (the next
+paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
+`hpr sim` rounds outward. So a printed edge can differ by a tenth of a meter or a foot. With
+`--json` both give the edges unrounded, alike to twelve digits. Use `hpr mc` to see the
+landing's spread, or to scatter by figures of your own. No count covers a run on other spreads.
+
+**A scattered flight can reach no apogee.** A rocket heavy for its motor may not leave the pad
+in some of the 1,000. Such a flight has no height to rank, so each range counts it beyond both of
+its ends. Each end of a range is then as far out as those flights could have put it: a range
+never looks tighter because flights went missing. The counts of logged flights beside the
+ranges were made on runs with no such flight, and a wider range holds a log at least as often.
+A line under the ranges says how many such flights there were, here `N`:
+
+```text
+apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
+```
+
+`hpr mc` gives the same two edges as its 5% and 95% "at worst", rounded to the nearest. It
+doesn't count such a flight as failed: under its table it says how many of the flights had an
+apogee.
+
+**When there are no ranges,** one line under the apogee says why. It starts
+`apogee's ranges       not given:`.
+
+- `--no-spread` leaves the 1,000 flights out. Use it where `hpr sim` runs many times, as in a
+  script. The ranges cost about as long as 1,000 flights: a tenth of the 10,000-flight times in
+  [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes).
+- An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
+- If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
+  on such a flight and has no value. Neither range is given, and the line gives the count.
+- If the scattered flights can't be set up or ranked, the line gives the reason.
+
+A flight that itself reaches no apogee prints no apogee line, and so no line for the ranges.
+With `--json`, `apogee_spread_not_given` says so, and with `--plot` the caption does.
+
+On a terminal, when the 1,000 flights take more than a moment, a progress line shows on standard
+error, as `hpr mc` draws it.
+
+In the JSON, `apogee_spread` holds the run: its `runs` and `seed`, the count `without_apogee`,
+the apogees' `median_m`, the two `ranges`, and `dispersion`, the standard deviation of every
+input `hpr mc` can scatter: the six above and zero for the rest. Each range has its `level`, its
+edges `low_m` and `high_m` as found, and the count as `logs_held` of `logs`. With no ranges,
+`apogee_spread_not_given` holds the reason.
+
 #### The landing
 
 **A `.ork` file's parachutes and streamers fly, as OpenRocket flies them.** So do those of a `.hpr`
@@ -528,6 +631,8 @@ a simulated flight, not a measurement
 static margin         6.25 calibers off the rail; least 6.25 calibers, at 0.27 s, before apogee
 CG and CP             1.005 m (39.6 in) and 1.354 m (53.3 in) aft of the nose tip, off the rail
 apogee                324.0 m (1063 ft) above the site at 9.12 s
+apogee, 50% range     285.4 to 370.3 m (936 to 1215 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     239.1 to 441.9 m (784 to 1450 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       11.2 m/s (37 ft/s)
 delay                 apogee 5.62 s after burnout, with the charges held
 vertical descent      14.1 m/s (46 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (15 ft/s) at landing with `Main parachute` open too
@@ -567,10 +672,14 @@ has checked it: https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. This flight was flown
-in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher than
-this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above this
-apogee; the altimeter's reading is the one to log, and the RSO decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
+are from this flight flown many times more with the mass without motors, the drag, the motors'
+impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
+file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
+too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
+flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
+than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
+this apogee; the altimeter's reading is the one to log, and the RSO decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -826,6 +935,8 @@ a simulated flight, not a measurement
 static margin         2.71 calibers off the rail; least 2.71 calibers, at 0.21 s, before apogee
 CG and CP             0.478 m (18.8 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail
 apogee                877.4 m (2879 ft) above the site at 11.48 s
+apogee, 50% range     818.8 to 932.1 m (2686 to 3058 ft); such a range held the logged apogee on 18 of 60 flights
+apogee, 90% range     762.2 to 1045.9 m (2500 to 3432 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       30.2 m/s (99 ft/s)
 delay                 apogee 7.98 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
@@ -853,10 +964,14 @@ landing               310.4 m (1018 ft) from the pad at 28.71 s, at 70.3 m/s (23
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. This flight was flown
-in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher than
-this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above this
-apogee; the altimeter's reading is the one to log, and the RSO decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
+are from this flight flown many times more with the mass without motors, the drag, the motors'
+impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
+file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
+too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
+flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
+than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
+this apogee; the altimeter's reading is the one to log, and the RSO decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -964,6 +1079,13 @@ the numbers it draws as a CSV file: `sim-plot.plot.csv` for `sim-plot.svg`
 
 - **Altitude:** the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the
   launch site, as the events table gives it.
+- **The band** across the altitude panel is [the apogee's ranges](#the-apogees-ranges). The whole
+  band is the 90% range and its darker part the 50% range. It's the apogee's alone, so it runs
+  the panel's width: it says nothing of the height at any other time. Only the apogee has been
+  counted against logs. The caption gives both ranges' heights and each one's count: the 90%
+  range's 50 of 60 logged flights and the 50% range's 18 of 60. The altitude scale grows to hold
+  the band. With no ranges there is no band, and the caption says why. The band's heights are in
+  the caption and in `--json`, not in the figure's CSV.
 - **Speed:** the center of gravity's speed over the ground, whose peak is the `top speed` line.
   The thin line is its vertical speed, up positive. Under the parachutes, that's the `vertical descent`
   line's rate.
@@ -1073,7 +1195,9 @@ $ hpr sim validation/fixtures/ork/loft-demo/demo-dual-deploy.ork --motor H54 --p
 
 ![The dual-deploy rocket's flight in three panels against time, 0 to 60 s, every line dashed.
 Altitude climbs to 324 m (1,063 ft) at 9.12 s, falls quickly under the drogue to 150 m (492 ft) at
-22.41 s, then slowly under the main to the ground at 53.94 s. Speed peaks at 66 m/s (217 ft/s) near
+22.41 s, then slowly under the main to the ground at 53.94 s. A pale band crosses the altitude
+panel from 239.1 to 441.9 m (784 to 1,450 ft), the apogee's 90% range; its darker part, 285.4 to
+370.3 m (936 to 1,215 ft), is the 50% range. Speed peaks at 66 m/s (217 ft/s) near
 2.7 s; the vertical speed settles at −14 m/s (−46 ft/s) under the drogue and −4.7 m/s (−15 ft/s)
 under the main. Acceleration starts near 50 m/s², passes zero at top speed, sits at about −12 to
 −10 m/s² vertically in the coast, and spikes to about 77 m/s² as the main opens. Six numbered
