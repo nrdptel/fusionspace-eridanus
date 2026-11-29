@@ -62,7 +62,10 @@ them open on purpose: what the older of two names for a radial offset is measure
    Rocketry Forum. Each is a `Finish::Custom` height rather than one of hpr's named finishes, whose
    names mean other surfaces. **`polished` is not settled:** 2 µm rests on that post alone, and the
    technical documentation's own Table 3.2 puts 2 µm at *aircraft sheet metal* while "finished and
-   polished surface" is 0.5 µm — so OpenRocket's label does not match the row its name points at,
+   polished surface" is 0.5 µm (corrected 2026-11-29, #1312: Table 3.2 keeps 10 rows and has no
+   2 µm row; that row is in Hoerner's table, *Fluid-Dynamic Drag*, 1965, p. 5-3, and in Barrowman's
+   1967 Table 4-1, and all three give 0.5 µm) — so OpenRocket's label does not match the row its
+   name points at,
    and a later version could have moved it (forum posts from 2023 list nine finishes, not five,
    though no release note mentions them). It would be worth 1.32× in skin friction on the 14
    components that say it. No file in the corpus writes any word but the five. An unknown word
