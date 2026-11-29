@@ -6,8 +6,10 @@
 //!   (`hpr_cli::registry::command_table`);
 //! - `docs/images/sim-plot.svg`, the guide's `hpr sim --plot` figure ([`FIGURE`]), drawn by the
 //!   command run in-process and held to the figure check (`crate::figures`): nothing it draws
-//!   leaves its frame or a clip, and no text overlaps other text. The flights of [`PLOTS`] are
-//!   drawn and checked too, not committed, so a plot that only some flights clip fails here;
+//!   leaves its frame or a clip, and no text overlaps other text. The flights of [`PLOTS`] and
+//!   `hpr compare --plot`'s figure ([`COMPARISON`]) are drawn and checked too, not committed, so
+//!   a plot that only some flights clip fails here. Each plot's words are held to the writing
+//!   rules as well (`crate::said`);
 //! - the terminal figures of [`SHOTS`], each drawn from the same run as an example on its page
 //!   (`terminal`), so the picture and the text agree, and held to the figure check;
 //! - each example in `README.md`, `docs/cli.md` and the how-to guides ([`GUIDES`]): the command
@@ -17,7 +19,8 @@
 //!   One without a `/` that ends in a file extension of letters, such as `F15.eng`, is a file the
 //!   command writes: it goes to a scratch folder, so running the page never writes into the
 //!   repository, and the page shows that folder's path, which changes from run to run, as
-//!   `<the scratch folder>`.
+//!   `<the scratch folder>`. Each example's output is held to the writing rules as it runs
+//!   (`crate::said`).
 //!
 //! `--check` (and the test below, which the gate runs) fails when a committed copy differs. A guide
 //! that runs the least-squares fit ([`FITTED_GUIDES`]) is held exactly on the platform that writes
@@ -190,7 +193,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Fails unless every output is committed as `cargo xtask cli` writes it.
+/// Fails unless the commands' messages pass the writing rules (`crate::said::check`) and every
+/// output is committed as `cargo xtask cli` writes it.
 pub(crate) fn check(root: &Path) -> Result<(), String> {
     crate::said::check(root)?;
     let outputs = outputs(root)?;

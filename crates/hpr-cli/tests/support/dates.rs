@@ -1,8 +1,10 @@
 //! A `YYYY-MM-DD` date in words, worked out apart from the command's own code, for the tests
 //! that hold a line with the bundled catalog's date in it: `2026-10-04` is `October 4, 2026`.
 
-/// `iso` as a sentence writes it. Text that isn't a `YYYY-MM-DD` date comes back as it is, so a
-/// test that expected words fails on what it was given.
+/// `iso` as a sentence writes it. The tests give it the bundled catalog's date. It doesn't hold
+/// the shape as the command's own function does: text with no month from `01` to `12` in its
+/// second part, or without three parts and a number for the day, comes back as it is, so a test
+/// that expected words fails on what it was given.
 pub fn in_words(iso: &str) -> String {
     let parts: Vec<&str> = iso.split('-').collect();
     let month = match parts.get(1).copied() {

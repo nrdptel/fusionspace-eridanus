@@ -25,9 +25,10 @@ const MONTHS: [&str; 12] = [
 
 /// `iso`, a `YYYY-MM-DD` date, as prose writes it: `2026-10-04` is `October 4, 2026`.
 ///
-/// Text that isn't such a date (another shape, a month past 12, a day of 0 or past 31) comes
-/// back as it is, each control character shown as `?` as [`crate::printable`] shows it: the date
-/// may come from a fetched answer, and a wrong one should read as what it is.
+/// Text that isn't such a date (another shape, a month of 0 or past 12, a day of 0 or past 31)
+/// comes back as it is, each control character shown as `?` as [`crate::printable`] shows it:
+/// the date is read from a catalog file, and a wrong one should read as what it is. A day is
+/// not held to its month's length, so `2026-02-31` reads `February 31, 2026`.
 pub(crate) fn in_words(iso: &str) -> String {
     let shaped = iso.len() == 10
         && iso.char_indices().all(|(i, c)| match i {

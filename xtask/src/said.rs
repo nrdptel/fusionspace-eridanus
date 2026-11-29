@@ -5,21 +5,22 @@
 //! here:
 //!
 //! - **The messages, as the code holds them:** every line of the message census
-//!   (`xtask_voice::messages`), the prose string literals of the crates `hpr` is built from.
+//!   (`xtask_voice::messages`), the prose string literals of the crates that census reads.
 //!   A placeholder's value isn't in a literal, so this alone can't see a date that a message
 //!   takes from the catalog.
 //! - **The messages, as a run prints them:** the output of every example `cargo xtask cli` runs
 //!   for the README, the command-line page and the guides ([`output`]), where a placeholder has
 //!   its value. The line that shows the command as typed isn't read: it is the reader's input.
-//! - **The plot's words:** every `text` and `title` element of each figure `cargo xtask cli`
-//!   draws ([`figure`]), but the title block, which keeps the ISO form as tables do.
+//! - **The plot's words:** every `text`, `title` and `desc` element of each plot `cargo xtask
+//!   cli` draws ([`figure`]), but the title block, which keeps the ISO form as tables do. The
+//!   terminal figures aren't plots: their words are an example's output, read above.
 //!
 //! Two rules so far, the same two functions the pages' rules use:
 //!
 //! - **A date in prose is in words** (`October 4, 2026`), never ISO (`2026-10-04`). Data keeps
-//!   the ISO form: a JSON string that is the date and nothing else, and the plot's title block. A
-//!   time of day with its zone (`2025-06-21T15:30:00Z`) is not a date alone and isn't matched, as
-//!   on the pages.
+//!   the ISO form: a JSON string that is the date and nothing else, on a line of JSON, and the
+//!   plot's title block. A time of day with its zone (`2025-06-21T15:30:00Z`) is not a date
+//!   alone and isn't matched, as on the pages.
 //! - **No en dash joins two words** (`Clopper–Pearson`); a range of figures keeps its dash.
 
 use std::path::Path;
@@ -29,11 +30,18 @@ use roxmltree::{Document, Node};
 use crate::site::{iso_dates, joined_pairs};
 
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
-/// isn't a JSON value of its own ([`is_json_value`]), and each en dash between two words.
+/// isn't a JSON value of its own on its line ([`is_json_value`]), and each en dash between two
+/// words.
 pub(crate) fn problems(text: &str) -> Vec<String> {
     let mut problems = Vec::new();
     for (at, date, words) in iso_dates(text) {
-        if !is_json_value(&text[..at], &text[at + date.len()..]) {
+        // The date's own line: `iso_dates` gives byte offsets of an ASCII date, so each slice
+        // here falls on a character boundary.
+        let start = text[..at].rfind('\n').map_or(0, |newline| newline + 1);
+        let end = text[at..]
+            .find('\n')
+            .map_or(text.len(), |newline| at + newline);
+        if !is_json_value(&text[start..end], at - start, date.len()) {
             problems.push(format!(
                 "`{date}` is an ISO date in prose: write `{words}` (writing.md, On screens: \
                  `October 4, 2026` in prose, `2026-10-04` in tables and data)"
@@ -49,13 +57,20 @@ pub(crate) fn problems(text: &str) -> Vec<String> {
     problems
 }
 
-/// Whether a date with `before` and `after` around it on its line is a JSON string that holds
-/// the date and nothing else: a quote against each end, with a key's colon, a list's bracket or
-/// comma, or nothing before the opening quote, and a comma, a closing bracket or brace, or
-/// nothing after the closing one. A date quoted inside a sentence (`the day "2026-10-28" is`)
-/// has words there instead, and is prose.
-fn is_json_value(before: &str, after: &str) -> bool {
-    let (Some(before), Some(after)) = (before.strip_suffix('"'), after.strip_prefix('"')) else {
+/// Whether the date of `len` bytes at `at` in `line` is a JSON string that holds the date and
+/// nothing else, on a line of JSON. Both must hold:
+///
+/// - **The string is the date alone:** a quote against each end, with a colon, a list's bracket
+///   or comma, or nothing before the opening quote, and a comma, a closing bracket or brace, or
+///   nothing after the closing one.
+/// - **The line is JSON** ([`is_json`]). A sentence can quote a date after a comma or a colon
+///   too (`the catalog's date, "2026-10-28", is older`; `newer than: "2026-10-28"`), and there
+///   the date is prose.
+fn is_json_value(line: &str, at: usize, len: usize) -> bool {
+    let (Some(before), Some(after)) = (
+        line[..at].strip_suffix('"'),
+        line[at + len..].strip_prefix('"'),
+    ) else {
         return false;
     };
     let opens = before
@@ -68,7 +83,18 @@ fn is_json_value(before: &str, after: &str) -> bool {
         .chars()
         .next()
         .is_none_or(|c| matches!(c, ',' | ']' | '}'));
-    opens && closes
+    opens && closes && is_json(line)
+}
+
+/// Whether `line` is a line of JSON as a command prints it: a whole value, or the members of an
+/// object without its braces (`"as_of": "2026-10-28"`), with or without the comma that ends the
+/// line. A line that opens a list or an object and doesn't close it isn't one, so a date on it
+/// fails: `hpr` prints JSON one member to a line, or whole on one line.
+fn is_json(line: &str) -> bool {
+    let line = line.trim();
+    let line = line.strip_suffix(',').unwrap_or(line);
+    let parses = |text: &str| serde_json::from_str::<serde_json::Value>(text).is_ok();
+    parses(line) || parses(&format!("{{{line}}}"))
 }
 
 /// What is wrong with the messages as the code holds them: [`problems`] of every line of the
@@ -152,7 +178,7 @@ pub(crate) fn check(root: &Path) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!(
-            "{} of `hpr`'s messages break a writing rule:\n  {}",
+            "`hpr`'s messages break a writing rule in {} places:\n  {}",
             found.len(),
             found.join("\n  ")
         ))
@@ -194,6 +220,26 @@ mod tests {
         );
         assert_eq!(problems(r#"captured "2026-10-28", they say"#).len(), 1);
         assert_eq!(problems(r#"newer than: "2026-10-28" or so"#).len(), 1);
+        // So is one a sentence sets off with a comma, a colon or a bracket, with the sentence
+        // ending there or going on: the line isn't JSON.
+        for sentence in [
+            r#"the catalog's date, "2026-10-28", is older than the cache"#,
+            r#"help: newer than: "2026-10-28""#,
+            r#"as of ["2026-10-28"]"#,
+            r#""2026-10-28", they say"#,
+            r#"captured: "2026-10-28","#,
+        ] {
+            assert_eq!(problems(sentence).len(), 1, "{sentence}");
+        }
+        // A line of JSON is a whole value or an object's members, whole on the line.
+        assert!(problems(r#"{"kind": "catalog", "as_of": "2026-10-28"}"#).is_empty());
+        assert!(problems(r#"  "source": {"kind": "catalog", "as_of": "2026-10-28"},"#).is_empty());
+        assert_eq!(problems(r#"{"as_of": "2026-10-28", "motors": ["#).len(), 1);
+        // In a passage of several lines, each date is judged on its own line.
+        let passage = "as of 2026-10-28\n  \"as_of\": \"2026-10-29\",\nand, \"2026-10-30\",";
+        let found = problems(passage);
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(found[0].contains("`2026-10-28`") && found[1].contains("`2026-10-30`"));
     }
 
     #[test]

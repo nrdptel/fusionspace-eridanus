@@ -119,8 +119,8 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
     dash between two words, and a sentence with two or more colons in `hpr`'s messages and the
     plot's words; a test fails a column head without a label and a unit in a table `hpr` prints;
     the command line and the plot pass them; and the audit's rows name the checks.
-    - [ ] **M0.9g2 One colon to a sentence in what `hpr` says** (#973). *Done when:* ADR-389
-      decision 1's for M0.9g2.
+    - [ ] **M0.9g2 One colon to a sentence in what `hpr` says, and role names spelled out**
+      (#973, #1681). *Done when:* ADR-389 decision 1's for M0.9g2.
     - [ ] **M0.9g3 The heads of the tables `hpr` prints** (#973). *Done when:* ADR-389 decision
       1's for M0.9g3.
     - [ ] **M0.9g4 The digits check, on the READMEs and the guides** (#966). *Done when:* ADR-389
