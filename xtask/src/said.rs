@@ -89,7 +89,8 @@ fn is_json_value(line: &str, at: usize, len: usize) -> bool {
 /// Whether `line` is a line of JSON as a command prints it: a whole value, or the members of an
 /// object without its braces (`"as_of": "2026-10-28"`), with or without the comma that ends the
 /// line. A line that opens a list or an object and doesn't close it isn't one, so a date on it
-/// fails: `hpr` prints JSON one member to a line, or whole on one line.
+/// fails. `hpr` prints JSON one member to a line (`serde_json::to_string_pretty`), and each
+/// such line parses here.
 fn is_json(line: &str) -> bool {
     let line = line.trim();
     let line = line.strip_suffix(',').unwrap_or(line);

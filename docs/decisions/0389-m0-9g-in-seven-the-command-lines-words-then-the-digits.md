@@ -102,8 +102,8 @@ found:
    for updates that fails). All six print the bundled catalog's date. A date that reaches a
    sentence on another path no example runs would pass unseen. Each of the six now goes through
    one function, which has its own tests. The help text isn't read either: it comes from doc
-   comments, which the census doesn't read, and no example prints it. Its snapshots hold no en
-   dash, and no date but a time of day with its zone ([#1682][i1682]).
+   comments and attributes, which the census doesn't read, and no example prints it. Its
+   snapshots hold no en dash, and no date but a time of day with its zone ([#1682][i1682]).
 
 4. **M0.9g2's sentence.** The label a diagnostic opens with (`error:`, `warning:`, `note:`,
    `help:`) is not part of its sentence: the terminal sets it apart in weight and color, as a
@@ -124,9 +124,11 @@ found:
    - **A figure whose kind the check can't tell** fails too, until it is given a kind or the
      committed list of what is left alone covers it, with the reason. A line of that list names
      its figures one by one or by a pattern a reader can check (a count of things, a version, a
-     page number), never "the rest".
+     page number), never "the rest". The note suggests printing such a figure. Failing it is
+     this record's choice, so that no increment passes on figures the check never placed.
    - **A kind with no sourced uncertainty** can't fail on its digits. The check prints each
-     such kind and how many figures it holds, so the gap stays in sight.
+     such kind and how many figures it holds, and each names an open issue for its source, so
+     the gap stays in sight.
    - **Left alone, each counted:** code, constants on a sourced list, worked examples and
      identifiers.
 
@@ -148,8 +150,9 @@ found:
 **Consequences.** `hpr` writes the bundled catalog's date as `October 28, 2026` in its motor
 line, its motor list, its notes and `hpr motors update`, and the workbook reader's note names its
 two limits in words. A script that read the date out of those sentences should read a JSON
-field instead, and those are unchanged: `catalog_as_of` and each motor's `as_of` in `hpr sim
---json`, and `captured` in `hpr motors list --json` and `hpr motors update --json`. `hpr motors
-show --json` has no field for the date, only its note's sentence. `cargo xtask cli` draws `hpr
-compare --plot`'s figure too, so its words are read. The roadmap's queue keeps one line for
-M0.9g, and release 0.2 follows its seventh increment.
+field instead, and those are unchanged: `as_of` in the `source` of each motor that came from
+the catalog, in `hpr sim --json`; `catalog_as_of` in the `.meta.json` file `hpr sim` writes
+beside an export; and `captured` in `hpr motors list --json` and `hpr motors update --json`.
+`hpr motors show --json` has no field for the date, only its note's sentence. `cargo xtask cli`
+draws `hpr compare --plot`'s figure too, so its words are read. The roadmap's queue keeps one
+line for M0.9g, and release 0.2 follows its seventh increment.

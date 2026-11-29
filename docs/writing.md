@@ -404,9 +404,11 @@ takes a hyphen, and a range of figures keeps its dash. The two rules read three 
 
 Data keeps the ISO form: a JSON field that is the date alone, the plot's title block, and a file
 `hpr` exports. So does a time of day with its zone, `2025-06-21T15:30:00Z`, which is the form
-`--time` takes. A script should read the date from a JSON field such as `catalog_as_of`, not
-from a sentence. A date that reaches a sentence on a path no example runs isn't seen, and
-neither is the help text
+`--time` takes. A script should read the date from a JSON field, not from a sentence:
+`catalog_as_of` in the file `hpr sim` writes beside an export
+([exporting a flight](exporting-a-flight.md)), or a catalog motor's `as_of` in `hpr sim --json`.
+A date that reaches a sentence on a path no example runs isn't seen, and neither is the help
+text
 ([the plan for the command line's words and the digits](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0389-m0-9g-in-seven-the-command-lines-words-then-the-digits.md)).
 
 The Python package's docs and the crates' front pages are held too. A test of the package writes
