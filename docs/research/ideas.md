@@ -95,17 +95,17 @@ Placed with [ADR-388][adr-388], which promotes the first; the other three are SO
 - PROMOTED ([M2.18][m2-18]): the top speed against the logs. User: a flyer checking a fin's flutter
   margin, and a team asking whether a high apogee was already high at the end of the boost. Workflow:
   each program's top speed, read from its own flight as the analyzer reads a barometer's log, is
-  sealed, then set against the log's. Moves: new rows `accuracy.top-speed` and `bias.top-speed`. *Done when:* M2.18's.
-- SOON: the top speed past Mach 0.8, from the accelerometer logs. User: a flyer checking a fin's
-  flutter margin on a flight faster than 227.7 m/s (747 ft/s), where [M2.18][m2-18]'s barometer
-  reading stops: 36 of the collection's 64 chosen logs. Workflow: the analyzer sums an
-  accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
-  [M2.14][m2-14]'s checks of the sensor admit, and the fixture report scores each program's
-  sealed speed at burnout against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the
-  faster flights counted apart. *Done when:* on synthetic logs with a known scale error and tilt
-  the reading's 90% interval holds the true speed at its stated rate, for each logger family;
-  the records are sealed as M2.18's are; and the report gives both programs' errors on those flights
-  with their count and the largest low error.
+  sealed, then set against the log's, on flights read under 227.7 m/s (747 ft/s); faster ones wait
+  on the next entry. Moves: new rows `accuracy.top-speed` and `bias.top-speed`. *Done when:* M2.18's.
+- SOON: the top speed past 227.7 m/s (747 ft/s), from the accelerometer logs. User: a flyer checking
+  a fin's flutter margin on a faster flight, where [M2.18][m2-18]'s barometer reading stops: the 36 of
+  the collection's 64 chosen logs that the boost finder refuses as transonic. Workflow: the analyzer
+  sums an accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
+  [M2.14][m2-14]'s checks of the sensor admit, and the fixture report scores each program's sealed
+  speed at burnout against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the faster flights
+  counted apart. *Done when:* on synthetic logs with a known scale error and tilt the reading's 90%
+  interval holds the true speed at its stated rate, for each logger family; the records are sealed as
+  M2.18's are; and the report gives both programs' errors on those flights, their count and the largest low error.
 - SOON: a range that carries the model's own error. User: a flyer reading `hpr sim`'s 50% apogee
   range, which held 18 of 60 logged apogees, 30.00% (`uncertainty.range-50`, read 2026-11-28).
   The run scatters the inputs only. Workflow: `hpr mc` also draws a model term, as wide as the

@@ -15,7 +15,8 @@ so a release that slips moves every later one with it. That puts 0.2 by the end 
 1.0 by the end of May 2028. Four of the five moved a month later on this day: the pace fell from
 13.5 increments a week to 12.3, and a seventh measurement against the logs joined the queue ahead
 of 0.3. 0.3's padded date is June 7 and 0.5's is December 3, each in the first week of its month,
-so a little less work, or the earlier pace, puts each back a month. They are estimates, not
+so a little less work puts each back a month, and the earlier pace puts 0.3 back a month and
+0.5 back two. They are estimates, not
 promises: a release comes out only when its checklist passes.
 
 ## The inputs
@@ -39,8 +40,8 @@ promises: a release comes out only when its checklist passes.
    `TZ=UTC git log 53152e12 --since=2026-10-30T00:00 --until=2026-11-28T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`.
    It counts a follow-up or a merge landed again too, and misses an increment whose title names
    its milestone later on, so it stands for the increments merged only roughly. Two days earlier
-   the same count over October 28 to November 25 was 56, 13.5 a week: October 28 and 29, which
-   left the 29 days, had six such merges, and November 26 and 27, which entered, had one.
+   the same count over October 28 to November 25 was 56, 13.5 a week. Between the two counts
+   October 28 and 29 dropped out, with six such merges, and November 26 and 27 came in, with one.
 
 ## Each entry's size
 
@@ -135,7 +136,8 @@ of its month.
   release from 0.3 on. Without it the same arithmetic gives June 1, 2027 for 0.3, September 7 for
   0.4, November 27 for 0.5 and May 8, 2028 for 1.0.
 - **The pace moves.** Between November 26 and November 28 the count of the 29 days before fell
-  from 56 merges to 51, 13.5 a week to 12.3, and that alone moved 0.3, 0.4 and 1.0 a month later.
+  from 56 merges to 51, 13.5 a week to 12.3, and that alone moved the months posted for 0.3, 0.4
+  and 1.0 one later.
   At 13.5 a week, with the top speed's milestone in, the padded dates are December 9, 2026, May
   21, 2027, August 18, 2027, October 31, 2027 and March 27, 2028, none later than the month posted
   on November 26. So a posted month can move back as easily as it moved on.

@@ -8,10 +8,11 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and made again on November 26 and on November 28, 2026. The last moved four of the five a month
-later: 0.3 to the end of June 2027, 0.4 to the end of September, 0.5 to the end of December and
-1.0 to the end of May 2028. The pace of merges over the 29 days before fell from 13.5 a week to
-12.3, and a new milestone, the top speed against the logs, joined the queue
+and made again on November 26 and on November 28, 2026. The November 28 update moved four of the
+five a month later: 0.3 to the end of June 2027, 0.4 to the end of September, 0.5 to the end of
+December and 1.0 to the end of May 2028. The pace of merges over the 29 days before it fell from
+13.5 a week to 12.3, which alone moved 0.3, 0.4 and 1.0. A new milestone, the top speed against
+the logs, joined the queue, which with the pace moved 0.5
 ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0388-the-2026-11-28-review-the-top-speed-held-to-the-logs-predictions-first.md)).
 The outlooks further down are still October 6's.
 
