@@ -165,6 +165,10 @@ fn the_systems_band_is_the_one_blend_that_passes() {
     passes(&rect("fill=\"#A22488\" fill-opacity=\"0.1\""));
     passes(&rect("fill=\"#a22488\" fill-opacity=\"0.10\""));
     passes(&rect("fill=\"#A22488\" style=\"fill-opacity:0.1\""));
+    // A property that only starts with `fill` is not a fill, and a trailing `;` is nothing.
+    passes(&rect(
+        "fill=\"#A22488\" style=\"fill-rule:evenodd;fill-opacity:0.1;\"",
+    ));
     // The system's own style sheet sets the same pair.
     let sheet =
         std::fs::read_to_string(root().join("refs/fusionspace-design/product/web/fusionspace.css"));

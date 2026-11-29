@@ -129,8 +129,8 @@ pub(crate) fn fly(
         }
     };
     let run = crate::mc::fly(&monte_carlo, SEED, DESIGN_FILE_SAMPLES, to);
-    // A flight with no apogee, or one that isn't a finite number, is a failed one: it has no
-    // height to place in a range.
+    // A flight that failed, reached no apogee, or gave one that isn't a finite number has no
+    // height to place in a range: it is counted as tried, with no value.
     let apogees = run.distribution(|summary| {
         summary
             .apogee
@@ -153,8 +153,8 @@ pub(crate) fn fly(
 }
 
 /// The spread of a run's `apogees`, m above the site, a flight with no apogee counted as tried
-/// with no value: both ranges with their counts, or neither and why. A range is the widest the
-/// flights with no apogee could have left (`Distribution::widest_range`).
+/// with no value: both ranges with their counts, or neither and why. Each end of a range is as
+/// far out as the flights with no apogee could have put it (`Distribution::widest_range`).
 fn of(apogees: &Distribution) -> (Option<SimApogeeSpread>, Option<String>) {
     let ranges: Vec<SimApogeeRange> = LOGS_HELD
         .iter()
@@ -249,7 +249,7 @@ pub(crate) fn without_apogee_words(spread: &SimApogeeSpread) -> Option<String> {
     (spread.without_apogee > 0).then(|| {
         format!(
             "{} of the {} scattered flights reached no apogee; each is counted beyond both ends \
-             of a range, so the ranges are the widest those flights could have left",
+             of a range, so each end is as far out as those flights could have put it",
             spread.without_apogee, spread.runs
         )
     })
@@ -431,7 +431,7 @@ mod tests {
         assert_eq!(
             without_apogee_words(&spread).unwrap(),
             "12 of the 1000 scattered flights reached no apogee; each is counted beyond both \
-             ends of a range, so the ranges are the widest those flights could have left"
+             ends of a range, so each end is as far out as those flights could have put it"
         );
         assert_eq!(
             Skipped::Asked.reason(),

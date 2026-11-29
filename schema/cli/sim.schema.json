@@ -16,7 +16,7 @@
       ]
     },
     "apogee_spread": {
-      "description": "The apogee's 50% and 90% ranges over scattered flights of this one, each with how many\nlogged flights such a range held (decision record ADR-387). `None` when the scattered\nflights weren't flown; `apogee_spread_not_given` then says why.",
+      "description": "The apogee's 50% and 90% ranges over scattered flights of this one, each with how many\nlogged flights such a range held (decision record ADR-387). `None` when the scattered\nflights weren't flown or couldn't be ranked; `apogee_spread_not_given` then says why.",
       "anyOf": [
         {
           "$ref": "#/$defs/SimApogeeSpread"
@@ -1194,7 +1194,7 @@
           "minimum": 0
         },
         "without_apogee": {
-          "description": "Of the flights tried, the ones that failed or reached no apogee. Each is counted beyond\nboth ends of a range, so a range is the widest those flights could have left.",
+          "description": "Of the flights tried, the ones that gave no apogee: they failed, or flew and never reached\none. Each is counted beyond both ends of a range, so each end of a range is as far out as\nthose flights could have put it.",
           "type": "integer",
           "format": "uint64",
           "minimum": 0

@@ -1211,7 +1211,7 @@ fn the_band_is_worded_with_each_ranges_count() {
     assert!(texts(&document).join(" ").contains(&words), "{svg}");
     assert!(band(7).words().ends_with(
         "on 18 of 60. 7 of those flights reached no apogee; each is counted beyond both ends of \
-         a range, so the ranges are the widest those flights could have left."
+         a range, so each end is as far out as those flights could have put it."
     ));
     // Too many without an apogee: no band, and the figure groups the counts' digits where the
     // readout's reason prints them plain.

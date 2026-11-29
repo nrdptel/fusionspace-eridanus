@@ -499,7 +499,8 @@ One apogee is a guess with nothing to say how good it is. So `hpr sim` flies the
 1,000 times more and prints two ranges under the apogee. Each of those flights draws six inputs
 afresh ([dispersion](glossary.md#dispersion)): the mass without motors, the drag, the motors'
 impulse and burn time, and the rail's two angles. The spreads are the ones for a rocket known
-only by its design file. The Monte Carlo guide lists them and links each one's source
+only by its design file. The Monte Carlo guide lists them, and links the report that names each
+one's source
 ([A set that has been counted against real flights](monte-carlo.md#a-set-that-has-been-counted-against-real-flights)).
 
 > **How far to trust it.** Simulated, and checked against 60 [logged flights](glossary.md#flight-log)
@@ -522,41 +523,47 @@ apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the
   apogees to their 75% point: half of them lie inside. **The 90% range** runs from their 5%
   point to their 95% point.
 - **The count** is what keeps a level honest. "90%" is the share of the scattered flights
-  inside the range. It isn't the share of real flights: that was counted, and it is 50 of 60.
-  Sixty flights can't pin that share closely: its 95% bounds run from 71% to 92%, so the 90%
-  range can't be told from a right one. No range is printed without its count.
+  inside the range. Were the spreads and the model right, it would be the share of real flights
+  too. That share was counted, and it is 50 of 60. Sixty flights can't pin it closely: its 95%
+  bounds run from 71% to 92%, so the 90% range can't be told from a right one. Of its 10 misses,
+  the logged apogee fell below the range in 9 and above it in 1. For the 50% range it fell
+  below in 31 and above in 11. No range is printed without its count.
 - **The edges are rounded outward,** the low one down and the high one up. A printed range is
   never narrower than the range found.
 
-The count's own flights differed from yours in three ways. Each rocket flew with nothing
-deployed, in the air and wind of its day, and its apogee was taken as the height climbed. Your
-ranges are of the flight you asked for, flown with its recovery, its air and its wind as you
-gave them. None of those three is scattered: only the six inputs are. A charge that fires before
-apogee, or standard air on a warm day, is in your ranges and wasn't in the count.
+The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
+and wind of its day, and its apogee was taken as the height it climbed from the pad. Yours is
+the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
+the six inputs are scattered. A charge that fires before apogee, or standard air on a warm day,
+is in your ranges and wasn't in the count.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
-default seed, 0. Its 5% and 95% apogees in meters are then the 90% range's edges. In feet it
-rounds to the nearest foot, where `hpr sim` rounds outward. Use `hpr mc` to see the landing's
-spread, or to scatter by figures of your own. No count covers a run on other spreads.
+default seed, 0. Its 5% and 95% apogees are then the 90% range's edges, before rounding.
+`hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where `hpr sim` rounds
+outward. So a printed edge can differ by a tenth of a meter or a foot. With `--json` both give
+the edges unrounded, alike to twelve digits. Use `hpr mc` to see the landing's spread, or to
+scatter by figures of your own. No count covers a run on other spreads.
 
 **A scattered flight can reach no apogee.** A rocket heavy for its motor may not leave the pad
 in some of the 1,000. Such a flight has no height to rank, so each range counts it beyond both of
-its ends. The ranges are then the widest those flights could have left: a range never looks
-tighter because flights went missing. A line under the ranges gives the count, here as `N`:
+its ends. Each end of a range is then as far out as those flights could have put it: a range
+never looks tighter because flights went missing. The counts beside the ranges were made on
+runs with no such flight, and a wider range holds a log at least as often. A line under the
+ranges gives the count, here as `N`:
 
 ```text
-apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so the ranges are the widest those flights could have left
+apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
 ```
 
-`hpr mc` prints the same two edges as its 5% and 95% "at worst".
+`hpr mc` gives the same two edges as its 5% and 95% "at worst", rounded to the nearest. It
+counts such flights apart from failed ones, as the flights without an apogee.
 
 **When there are no ranges,** one line under the apogee says why. It starts
 `apogee's ranges       not given:`.
 
 - `--no-spread` leaves the 1,000 flights out. Use it where `hpr sim` runs many times, as in a
-  script. The ranges cost about as long as 1,000 flights of
-  [the Monte Carlo guide's timings](monte-carlo.md#how-long-a-run-takes), a tenth of each time
-  in its table.
+  script. The ranges cost about as long as 1,000 flights: a tenth of the 10,000-flight times in
+  [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls
   on such a flight and has no value. Neither range is given, and the line gives the count.

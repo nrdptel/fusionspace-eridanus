@@ -569,7 +569,7 @@ pub struct SimFlight {
     pub airframe_drag: Option<SimAirframeDrag>,
     /// The apogee's 50% and 90% ranges over scattered flights of this one, each with how many
     /// logged flights such a range held (decision record ADR-387). `None` when the scattered
-    /// flights weren't flown; `apogee_spread_not_given` then says why.
+    /// flights weren't flown or couldn't be ranked; `apogee_spread_not_given` then says why.
     pub apogee_spread: Option<SimApogeeSpread>,
     /// Why the apogee has no ranges: the flight reached no apogee, `--no-spread` was given, the
     /// apogee itself is not a prediction, the scattered flights couldn't be set up or ranked, or
@@ -590,8 +590,9 @@ pub struct SimApogeeSpread {
     pub runs: u64,
     /// The random seed.
     pub seed: u64,
-    /// Of the flights tried, the ones that failed or reached no apogee. Each is counted beyond
-    /// both ends of a range, so a range is the widest those flights could have left.
+    /// Of the flights tried, the ones that gave no apogee: they failed, or flew and never reached
+    /// one. Each is counted beyond both ends of a range, so each end of a range is as far out as
+    /// those flights could have put it.
     pub without_apogee: u64,
     /// One standard deviation of each input scattered, in the units of `hpr mc`'s options.
     pub dispersion: McDispersion,

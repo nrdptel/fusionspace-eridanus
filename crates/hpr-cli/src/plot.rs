@@ -314,7 +314,8 @@ impl<'a> Ranges<'a> {
         let failed = if self.without_apogee > 0 {
             format!(
                 " {without_apogee} of those flights reached no apogee; each is counted beyond \
-                 both ends of a range, so the ranges are the widest those flights could have left."
+                 both ends of a range, so each end is as far out as those flights could have put \
+                 it."
             )
         } else {
             String::new()

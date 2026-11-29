@@ -4677,15 +4677,22 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     }
 
     // `hpr mc` on the six counted spreads flies the same 1,000 flights: its 5% and 95% apogees
-    // are the 90% range's edges and its median the spread's, to the bit.
+    // are the 90% range's edges to twelve digits, and its median the spread's. Not to the bit:
+    // the range's 5% point is 0.5 × (1 − 0.9), a hair under `hpr mc`'s 0.05, and on some
+    // machines the two interpolate one unit in the last place apart.
     let mut mc_args = vec!["mc", design.as_str(), "--motor", "H54", "--runs", "1000"];
     mc_args.extend(COUNTED_SPREADS);
     let run = json(&mc_args, 0, "mc.schema.json");
     assert_eq!(run["seed"], 0);
     assert_eq!(run["failed"]["count"], 0);
     assert_eq!(run["dispersion"], spread["dispersion"]);
-    assert_eq!(run["apogee_m"]["p05"], most_json["low_m"]);
-    assert_eq!(run["apogee_m"]["p95"], most_json["high_m"]);
+    for (point, edge) in [("p05", "low_m"), ("p95", "high_m")] {
+        let (mc, sim) = (
+            run["apogee_m"][point].as_f64().unwrap(),
+            most_json[edge].as_f64().unwrap(),
+        );
+        assert!((sim - mc).abs() <= 1e-12 * mc.abs(), "{edge}: {sim} {mc}");
+    }
     assert_eq!(run["apogee_m"]["p50"], spread["median_m"]);
 }
 
@@ -4852,7 +4859,7 @@ fn heavy_valetudo(folder: &std::path::Path, mass_kg: f64) -> String {
 /// A hostile design: Valetudo made 36 kg, so heavy for its K400C that a few in a hundred of the
 /// scattered flights never leave the pad. The readout counts them under the ranges and says
 /// how they are counted; it never prints the ranges as if all 1,000 flew. The ranges are the
-/// widest those flights could have left: around the plain 5% to 95% range of the flights that
+/// widened for those flights at each end: around the plain 5% to 95% range of the flights that
 /// flew, and the same numbers `hpr mc` gives for the same run as its 5% and 95% "at worst",
 /// each flight without an apogee placed past that end.
 #[test]
@@ -4902,8 +4909,8 @@ fn sim_counts_the_scattered_flights_that_reached_no_apogee() {
         lines[at + 1],
         format!(
             "apogee's ranges       {without} of the 1000 scattered flights reached no apogee; \
-             each is counted beyond both ends of a range, so the ranges are the widest those \
-             flights could have left"
+             each is counted beyond both ends of a range, so each end is as far out as those \
+             flights could have put it"
         ),
         "{out}"
     );

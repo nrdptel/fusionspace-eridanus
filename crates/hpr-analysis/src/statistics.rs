@@ -589,7 +589,10 @@ impl Distribution {
     /// missing it is the plain range between the two quantiles ([`Distribution::quantile`]),
     /// bit for bit, and so [`Distribution::narrowest_range`] too. `None` where an edge has no
     /// value: its quantile falls on a run that gave none, so nothing bounds it. For the 90%
-    /// range that is once more than about 1 run in 20 gave no value.
+    /// range that is once more than about 1 run in 20 gave no value. The quantiles' levels are
+    /// computed as `0.5 × (1 ∓ level)`, a hair off the decimal (0.04999999999999999 for 5%), so
+    /// an edge whose rank is a whole number, exactly on a missing run's neighbor, also has no
+    /// value: the side that gives no range, never a tighter one.
     ///
     /// It is the range `hpr sim` prints for the apogee ([the decision record][adr-387],
     /// decision 1): a range a reader plans by must not look tighter than the runs allow.

@@ -211,7 +211,9 @@ pub enum Place {
 
 /// The narrowest range at `level` the run's failed samples could have left (the module's docs):
 /// its low and high edges, m, or `None` where an edge has no value or the edges cross. It is the
-/// library's (`Distribution::narrowest_range`), the range `hpr sim` prints.
+/// library's (`Distribution::narrowest_range`), the careful side for a count against logs.
+/// `hpr sim` prints `Distribution::widest_range`; with no sample failed, as in the count, the
+/// two are the same range.
 ///
 /// # Errors
 ///

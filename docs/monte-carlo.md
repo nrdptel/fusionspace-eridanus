@@ -534,11 +534,13 @@ range. On those 60 flights HPR Sim's apogees from a design file run above the lo
 and a run scatters its inputs about the file's values
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
 
-Two commands fly this set. [`hpr sim`](cli.md#the-apogees-ranges) flies it after its own flight,
-unless `--no-spread` is given, and prints both ranges under its apogee, each with its count.
-Its `--plot` draws them as a band. `hpr mc` with the six options and `--runs 1000` flies the same
-1,000 flights on its default seed. Its 5% and 95% apogees are the 90% range's edges. It doesn't
-print the 50% range's edges.
+Two commands fly this set. `hpr sim` flies it after its own flight and prints both ranges under
+its apogee, each with its count, unless it's told not to or the run can't give both
+([the apogee's ranges](cli.md#the-apogees-ranges)). Its `--plot` draws them as a band. `hpr mc`
+with the six options and `--runs 1000` flies the same 1,000 flights on its default seed. Its 5%
+and 95% apogees are the 90% range's edges before rounding: `hpr mc` rounds to the nearest tenth
+of a meter and the nearest foot, where `hpr sim` rounds outward. It doesn't print the 50%
+range's edges.
 
 The count isn't quite the run either command gives you. It flew each rocket with nothing
 deployed, in the day's wind and air with no spread on either, 1,000 flights a run, and took the
@@ -547,11 +549,11 @@ and its wind as you gave them; only the six inputs are scattered. A charge that 
 apogee, or the standard atmosphere on a warm day, is in your ranges and wasn't in the count.
 
 A scattered flight can reach no apogee: a rocket heavy for its motor may never leave the pad.
-Such a flight has no height to rank. `hpr sim`'s ranges count it beyond both ends, so they are
-the widest those flights could have left, and it prints how many there were. `hpr mc` gives the
-same two edges as its 5% and 95% "at worst". Past about 1 such flight in 20, the 90% range's low
-edge falls on one of them, and `hpr sim` gives no ranges and says why. None of the count's
-60,000 flights was one.
+Such a flight has no height to rank. `hpr sim`'s ranges count it beyond both ends, so each end
+is as far out as those flights could have put it, and it prints how many there were. `hpr mc`
+gives the same two edges as its 5% and 95% "at worst", and counts such flights apart from
+failed ones. Past about 1 such flight in 20, an edge of the 90% range falls on one of them, and
+`hpr sim` gives no ranges and says why. None of the count's 60,000 flights was one.
 
 So these numbers are a place to start for a rocket you haven't weighed. On those 60 flights the
 log ended below the middle of its run more often than above it. No count covers a run on tighter
