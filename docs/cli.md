@@ -532,31 +532,33 @@ apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the
   never narrower than the range found.
 
 The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
-and wind of its day, and its apogee was taken as the height it climbed from the pad. Yours is
+and wind of its day, and its apogee was taken as the height its center of mass climbed. Yours is
 the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
 the six inputs are scattered. A charge that fires before apogee, or standard air on a warm day,
 is in your ranges and wasn't in the count.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
-default seed, 0. Its 5% and 95% apogees are then the 90% range's edges, before rounding.
-`hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where `hpr sim` rounds
-outward. So a printed edge can differ by a tenth of a meter or a foot. With `--json` both give
-the edges unrounded, alike to twelve digits. Use `hpr mc` to see the landing's spread, or to
-scatter by figures of your own. No count covers a run on other spreads.
+default seed, 0. When every one of them reaches an apogee, its 5% and 95% apogees are the 90%
+range's edges, before rounding. When some don't, its 5% and 95% "at worst" are (the next
+paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
+`hpr sim` rounds outward. So a printed edge can differ by a tenth of a meter or a foot. With
+`--json` both give the edges unrounded, alike to twelve digits. Use `hpr mc` to see the
+landing's spread, or to scatter by figures of your own. No count covers a run on other spreads.
 
 **A scattered flight can reach no apogee.** A rocket heavy for its motor may not leave the pad
 in some of the 1,000. Such a flight has no height to rank, so each range counts it beyond both of
 its ends. Each end of a range is then as far out as those flights could have put it: a range
-never looks tighter because flights went missing. The counts beside the ranges were made on
-runs with no such flight, and a wider range holds a log at least as often. A line under the
-ranges gives the count, here as `N`:
+never looks tighter because flights went missing. The counts of logged flights beside the
+ranges were made on runs with no such flight, and a wider range holds a log at least as often.
+A line under the ranges says how many such flights there were, here `N`:
 
 ```text
 apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
 ```
 
 `hpr mc` gives the same two edges as its 5% and 95% "at worst", rounded to the nearest. It
-counts such flights apart from failed ones, as the flights without an apogee.
+doesn't count such a flight as failed: under its table it says how many of the flights had an
+apogee.
 
 **When there are no ranges,** one line under the apogee says why. It starts
 `apogee's ranges       not given:`.

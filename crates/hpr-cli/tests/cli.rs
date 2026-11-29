@@ -4858,7 +4858,7 @@ fn heavy_valetudo(folder: &std::path::Path, mass_kg: f64) -> String {
 
 /// A hostile design: Valetudo made 36 kg, so heavy for its K400C that a few in a hundred of the
 /// scattered flights never leave the pad. The readout counts them under the ranges and says
-/// how they are counted; it never prints the ranges as if all 1,000 flew. The ranges are the
+/// how they are counted; it never prints the ranges as if all 1,000 flew. The ranges are
 /// widened for those flights at each end: around the plain 5% to 95% range of the flights that
 /// flew, and the same numbers `hpr mc` gives for the same run as its 5% and 95% "at worst",
 /// each flight without an apogee placed past that end.
