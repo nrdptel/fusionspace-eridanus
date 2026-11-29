@@ -29,12 +29,11 @@ use roxmltree::{Document, Node};
 use crate::site::{iso_dates, joined_pairs};
 
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
-/// isn't a quoted value of its own, and each en dash between two words.
+/// isn't a JSON value of its own ([`is_json_value`]), and each en dash between two words.
 pub(crate) fn problems(text: &str) -> Vec<String> {
     let mut problems = Vec::new();
     for (at, date, words) in iso_dates(text) {
-        let quoted = text[..at].ends_with('"') && text[at + date.len()..].starts_with('"');
-        if !quoted {
+        if !is_json_value(&text[..at], &text[at + date.len()..]) {
             problems.push(format!(
                 "`{date}` is an ISO date in prose: write `{words}` (writing.md, On screens: \
                  `October 4, 2026` in prose, `2026-10-04` in tables and data)"
@@ -50,11 +49,38 @@ pub(crate) fn problems(text: &str) -> Vec<String> {
     problems
 }
 
+/// Whether a date with `before` and `after` around it on its line is a JSON string that holds
+/// the date and nothing else: a quote against each end, with a key's colon, a list's bracket or
+/// comma, or nothing before the opening quote, and a comma, a closing bracket or brace, or
+/// nothing after the closing one. A date quoted inside a sentence (`the day "2026-10-28" is`)
+/// has words there instead, and is prose.
+fn is_json_value(before: &str, after: &str) -> bool {
+    let (Some(before), Some(after)) = (before.strip_suffix('"'), after.strip_prefix('"')) else {
+        return false;
+    };
+    let opens = before
+        .trim_end()
+        .chars()
+        .next_back()
+        .is_none_or(|c| matches!(c, ':' | '[' | ','));
+    let closes = after
+        .trim_start()
+        .chars()
+        .next()
+        .is_none_or(|c| matches!(c, ',' | ']' | '}'));
+    opens && closes
+}
+
 /// What is wrong with the messages as the code holds them: [`problems`] of every line of the
 /// message census under `root`, each with its file and line.
 pub(crate) fn census(root: &Path) -> Result<Vec<String>, String> {
+    Ok(in_census(&xtask_voice::messages::census(root)?))
+}
+
+/// [`problems`] of every line of every message in `census`, each with its file and line.
+fn in_census(census: &[xtask_voice::messages::Census]) -> Vec<String> {
     let mut found = Vec::new();
-    for held in xtask_voice::messages::census(root)? {
+    for held in census {
         for message in &held.messages {
             for line in &message.lines {
                 found.extend(
@@ -65,7 +91,7 @@ pub(crate) fn census(root: &Path) -> Result<Vec<String>, String> {
             }
         }
     }
-    Ok(found)
+    found
 }
 
 /// What is wrong with `block`, an example's output as a terminal shows it: [`problems`] of each
@@ -86,9 +112,10 @@ pub(crate) fn output(block: &str) -> Vec<String> {
 /// The `id` of the group that holds a plot's title block.
 const TITLE_BLOCK: &str = "title-block";
 
-/// What is wrong with the words of `svg`, a figure `hpr` draws: [`problems`] of each `text` and
-/// `title` element outside the title block, each with the element's words. A figure that isn't
-/// XML is the figure check's to refuse, and reads as no words here.
+/// What is wrong with the words of `svg`, a figure `hpr` draws: [`problems`] of each `text`,
+/// `title` and `desc` element outside the title block, each with the element's words. The
+/// `metadata` element, the tool's stamp, is data and isn't read. A figure that isn't XML is the
+/// figure check's to refuse, and reads as no words here.
 pub(crate) fn figure(svg: &str) -> Vec<String> {
     let Ok(doc) = Document::parse(svg) else {
         return Vec::new();
@@ -98,7 +125,11 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
             .any(|above| above.attribute("id") == Some(TITLE_BLOCK))
     };
     doc.descendants()
-        .filter(|node| node.has_tag_name("text") || node.has_tag_name("title"))
+        .filter(|node| {
+            ["text", "title", "desc"]
+                .iter()
+                .any(|tag| node.has_tag_name(*tag))
+        })
         .filter(|node| !in_title_block(*node))
         .flat_map(|node| {
             let words: String = node
@@ -151,9 +182,18 @@ mod tests {
         assert!(problems(r#"  "as_of": "2026-10-28","#).is_empty());
         assert!(problems("Open-Meteo at 32.99° N, for 2025-06-21T15:30:00Z").is_empty());
         assert!(problems("in the list built 2026-10-01T07:07:29Z.").is_empty());
+        assert!(problems(r#"  "days": ["2026-10-28", "2026-10-29"]"#).is_empty());
+        assert!(problems(r#"    "2026-10-28""#).is_empty());
         // A date with only one quote beside it is in a sentence that ends or starts there.
         assert_eq!(problems(r#""note": "as of 2026-10-28""#).len(), 1);
         assert_eq!(problems(r#""note": "2026-10-28 is the day""#).len(), 1);
+        // A date quoted inside a sentence is still in the sentence.
+        assert_eq!(
+            problems(r#"the day "2026-10-28" is the catalog's"#).len(),
+            1
+        );
+        assert_eq!(problems(r#"captured "2026-10-28", they say"#).len(), 1);
+        assert_eq!(problems(r#"newer than: "2026-10-28" or so"#).len(), 1);
     }
 
     #[test]
@@ -189,6 +229,7 @@ mod tests {
         let svg = |caption: &str, tip: &str| {
             format!(
                 "<svg xmlns=\"http://www.w3.org/2000/svg\">\
+                 <metadata>HPR 0.1.0 2026-10-28</metadata>\
                  <title>{tip}</title>\
                  <text x=\"0\" y=\"0\">{caption}</text>\
                  <g id=\"title-block\"><text>MOTOR CATALOG</text>\
@@ -210,11 +251,51 @@ mod tests {
         let found = figure(&svg("ALTITUDE · m AGL", "a Dormand–Prince step"));
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].contains("`Dormand–Prince`"), "{found:?}");
+        // A description is read as a caption is.
+        let described = svg("ALTITUDE · m AGL", "9.12 s: apogee").replace(
+            "<title>",
+            "<desc>A flight simulated on 2026-10-28.</desc><title>",
+        );
+        assert_eq!(figure(&described).len(), 1, "{described}");
     }
 
-    /// The crates' messages, as the census reads them, hold no ISO date and no joined name.
+    /// The crates' messages, as the census reads them, hold no ISO date and no joined name; and a
+    /// census line that held one would be found, with its file and line.
     #[test]
     fn the_messages_hold_no_iso_date_and_no_joined_name() {
+        use xtask_voice::messages::{Census, Message};
+
+        let held = Census {
+            messages: vec![
+                Message {
+                    file: "crates/hpr-cli/src/motors.rs".to_owned(),
+                    line: 7,
+                    error: false,
+                    lines: vec![
+                        "the bundled catalog reads well".to_owned(),
+                        "its files were captured 2026-10-28".to_owned(),
+                    ],
+                },
+                Message {
+                    file: "crates/hpr-cli/src/mc.rs".to_owned(),
+                    line: 9,
+                    error: true,
+                    lines: vec!["the bounds are Clopper–Pearson's".to_owned()],
+                },
+            ],
+            ..Census::default()
+        };
+        let found = in_census(&[held]);
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(
+            found[0].starts_with("crates/hpr-cli/src/motors.rs:7: `2026-10-28`"),
+            "{found:?}"
+        );
+        assert!(
+            found[1].starts_with("crates/hpr-cli/src/mc.rs:9: `Clopper–Pearson`"),
+            "{found:?}"
+        );
+
         let root = crate::designs::root().unwrap();
         check(&root).unwrap();
         // The census is read: it isn't empty, and a line of it that broke a rule would be found.
