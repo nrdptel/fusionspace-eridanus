@@ -309,7 +309,7 @@ fn list_text(list: &MotorList, out: &mut Text<'_>) -> io::Result<()> {
          the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.",
         list.motors.len(),
         list.catalog.source,
-        list.catalog.captured
+        crate::dates::in_words(&list.catalog.captured)
     )?;
     if list.motors.is_empty() {
         return Ok(());

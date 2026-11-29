@@ -946,7 +946,7 @@ impl Counts {
         if self.dates_kept > 0 {
             notes.push(format!(
                 "{} numbers under a date format kept as stored: their dates would fall before \
-                 1900-03-01 or past 9999-12-31",
+                 March 1, 1900 or past December 31, 9999",
                 self.dates_kept
             ));
         }

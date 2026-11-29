@@ -40,7 +40,7 @@ H motors:
 
 ```text,wrap
 $ hpr motors list --diameter 38 --class H --manufacturer Loki
-6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured 2026-10-28; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
+6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured October 28, 2026; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
 
 designation  maker  class  dia mm (in)   len mm (in)  impulse N·s  avg N  burn s  delays
 H100-SF      Loki   H        38 (1.50)    178  (7.0)        200.9  104.4    1.92  5-8-10-13-17
@@ -97,12 +97,12 @@ I175WS (AeroTech), from the bundled catalog
                    RockSim (.rse), from a user, public domain
                    passes the 1% check: total impulse +0.05%, average thrust +0.57%, burn time -0.66%
 
-How far to trust it. Copied from ThrustCurve.org's curve file, downloaded 2026-10-28, not measured
-by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time
-from its curve, which can differ from the maker's rated figures. Each file is checked against
-ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the
-maker's data: checks of the file, not of the motor. The motor's printed data and its maker's
-instructions come first, and the RSO decides.
+How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not
+measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and
+burn time from its curve, which can differ from the maker's rated figures. Each file is checked
+against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not
+against the maker's data: checks of the file, not of the motor. The motor's printed data and its
+maker's instructions come first, and the RSO decides.
 More: https://hpr.fusionspace.co/pick-a-motor.html
 ```
 
@@ -134,7 +134,7 @@ rail exit speed       25.9 m/s (85 ft/s)
 delay                 apogee 9.42 s after burnout, with the charges held; the motor's set delay: 10 s; its charge fires 0.58 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 14.1 m/s (46 ft/s) to 2.58 s after apogee (no speed: falling with nothing open, a fall HPR Sim doesn't predict)
 vertical descent      4.7 m/s (15 ft/s) at landing under `Parachute`
 
-motor: 1 × H125-CT (from the bundled catalog, as of 2026-10-28) in `Motor mount tube`, lit at launch
+motor: 1 × H125-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 12.00 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
@@ -194,7 +194,7 @@ rail exit speed       42.3 m/s (139 ft/s)
 delay                 apogee 11.02 s after burnout, with the charges held; the motor's set delay: 10 s; its charge fires 1.02 s before apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 30.8 m/s (101 ft/s) to falling at 9.5 m/s (31 ft/s)
 vertical descent      5.0 m/s (16 ft/s) at landing under `Parachute`
 
-motor: 1 × I377-CT (from the bundled catalog, as of 2026-10-28) in `Motor mount tube`, lit at launch
+motor: 1 × I377-CT (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 11.43 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
@@ -331,7 +331,7 @@ rail exit speed       28.9 m/s (95 ft/s)
 delay                 apogee 9.82 s after burnout, with the charges held; the motor's set delay: 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long (NFPA 1125): climbing at 26.6 m/s (87 ft/s) to falling at 9.5 m/s (31 ft/s)
 vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 
-motor: 1 × I175WS (from the bundled catalog, as of 2026-10-28) in `Motor mount tube`, lit at launch
+motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 10.97 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone

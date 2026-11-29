@@ -103,6 +103,9 @@ pub(crate) use xtask_voice::markdown::{
     MODELS, SOURCE, in_short, in_short_span, labels, line_index, options,
 };
 
+pub(crate) use figures::iso_dates;
+pub(crate) use words::joined_pairs;
+
 mod bundle;
 mod cache;
 mod cdp;

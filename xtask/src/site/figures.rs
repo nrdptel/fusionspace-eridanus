@@ -410,7 +410,7 @@ fn run_in(run: &Run, spans: &[Range<usize>]) -> bool {
 /// Each ISO date in `run`, as (byte offset, the date, the date in words): four digits, a hyphen,
 /// a month 01 to 12, a hyphen and a day 01 to 31, with no digit, letter or hyphen against
 /// either end.
-fn iso_dates(run: &str) -> Vec<(usize, String, String)> {
+pub(crate) fn iso_dates(run: &str) -> Vec<(usize, String, String)> {
     let bytes = run.as_bytes();
     let mut found = Vec::new();
     let digits = |range: Range<usize>| range.clone().all(|at| bytes[at].is_ascii_digit());

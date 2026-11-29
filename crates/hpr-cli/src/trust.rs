@@ -292,6 +292,7 @@ const MOTOR_INSTEAD: &str = "The motor's printed data and its maker's instructio
 /// the total impulse and peak thrust are held to OpenRocket's on every bundled curve
 /// (`hpr_motor::catalog`'s `openrocket_s_total_impulse_matches_every_bundled_curve`).
 pub(crate) fn catalog_motor(captured: &str) -> String {
+    let captured = crate::dates::in_words(captured);
     format!(
         "{LABEL} Copied from ThrustCurve.org's curve file, downloaded {captured}, not measured \
          by HPR Sim: {MOTOR_FIGURES}. Each file is checked against ThrustCurve.org's \

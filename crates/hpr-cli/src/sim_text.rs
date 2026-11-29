@@ -167,7 +167,7 @@ pub(crate) fn motor_lines(motors: &[SimMotor], out: &mut dyn Write) -> io::Resul
             SimMotorSource::Catalog { as_of, .. } => {
                 format!(
                     "from the bundled catalog, as of {}",
-                    crate::printable(as_of)
+                    crate::dates::in_words(as_of)
                 )
             }
             SimMotorSource::File { file, .. } => format!("from {file}"),

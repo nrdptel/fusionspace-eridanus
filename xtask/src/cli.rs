@@ -147,6 +147,13 @@ const PLOTS: [&str; 2] = [
     "hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --plot pods-none.svg",
     "hpr sim validation/fixtures/ork/guides/level-1.ork --wind 6 --inclination 84 --plot level-1.svg",
 ];
+/// `hpr compare --plot`'s figure, the comparison guide's own example with the plot asked for:
+/// drawn so its words are read as the other figures' are ([`crate::said::figure`]). Its last
+/// argument is the file it writes, to a scratch folder.
+const COMPARISON: &str = "hpr compare validation/fixtures/logs/compare/level-1-flown.csv \
+                          validation/fixtures/ork/guides/level-1.ork --mapping \
+                          validation/fixtures/logs/compare/level-1.mapping.json --plot \
+                          level-1-compared.svg";
 /// The start of a command table.
 const TABLE: &str = "<!-- cli: commands, written by `cargo xtask cli` from the registered commands; do not edit -->";
 /// The start of an example, before the command line in backticks. After them, `exits N` names
@@ -185,6 +192,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
 /// Fails unless every output is committed as `cargo xtask cli` writes it.
 pub(crate) fn check(root: &Path) -> Result<(), String> {
+    crate::said::check(root)?;
     let outputs = outputs(root)?;
     check_against(
         root,
@@ -302,6 +310,7 @@ fn outputs(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
     for command in PLOTS {
         figure(command, root)?;
     }
+    figure(COMPARISON, root)?;
     Ok(outputs)
 }
 
@@ -317,6 +326,15 @@ fn figure(command: &str, root: &Path) -> Result<String, String> {
         Some(figure) if exit == 0 => figure,
         _ => return Err(format!("`{command}` drew no figure:\n{block}")),
     };
+    // The plot's words are held to the pages' rules for dates and joined names.
+    let said = crate::said::figure(&figure);
+    if !said.is_empty() {
+        return Err(format!(
+            "`{command}` draws a figure whose words break a writing rule; change the words in \
+             the plot's code:\n  {}",
+            said.join("\n  ")
+        ));
+    }
     let mut problems = crate::figures::check(&figure);
     problems.extend(crate::figures::drawing::check(&figure));
     if problems.is_empty() {
@@ -477,6 +495,15 @@ fn examples_ran(
             return Err(format!(
                 "{file}: the example `{command}` exits {code}, not {expected}: fix the command, or \
                  say `exits {code}` after it if that is what it is meant to show"
+            ));
+        }
+        // What the command says is held to the pages' rules for dates and joined names.
+        let said = crate::said::output(&block);
+        if !said.is_empty() {
+            return Err(format!(
+                "{file}: the example `{command}` prints words that break a writing rule; change \
+                 the message in the command's code:\n  {}",
+                said.join("\n  ")
             ));
         }
         result.push_str(&rest[..=line_end]);

@@ -56,32 +56,43 @@ pub(super) fn joined_words(text: &str, renderer: Renderer) -> Vec<(usize, String
     let line = super::line_index(text);
     let mut problems = Vec::new();
     for run in rendered_runs_with(text, renderer.options()) {
-        for (at, _) in run.text.match_indices(EN_DASH) {
-            let before: String = run.text[..at]
-                .chars()
-                .rev()
-                .take_while(|c| c.is_alphabetic())
-                .collect::<Vec<_>>()
-                .into_iter()
-                .rev()
-                .collect();
-            let after: String = run.text[at + EN_DASH.len_utf8()..]
-                .chars()
-                .take_while(|c| c.is_alphabetic())
-                .collect();
-            if before.chars().count() >= 2 && after.chars().count() >= 2 {
-                problems.push((
-                    line(run.source(at)),
-                    format!(
-                        "`{before}–{after}` joins two words with an en dash (or a `--`, which the \
-                         site shows as one): write `{before}-{after}`, or escape a real double \
-                         hyphen as `-\\-` (writing.md, Mechanics: an en dash only in ranges)"
-                    ),
-                ));
-            }
+        for (at, before, after) in joined_pairs(&run.text) {
+            problems.push((
+                line(run.source(at)),
+                format!(
+                    "`{before}–{after}` joins two words with an en dash (or a `--`, which the \
+                     site shows as one): write `{before}-{after}`, or escape a real double \
+                     hyphen as `-\\-` (writing.md, Mechanics: an en dash only in ranges)"
+                ),
+            ));
         }
     }
     problems
+}
+
+/// Each en dash in `text` with a word of two or more letters on each side, as (the dash's byte
+/// offset, the letters before it, the letters after it). A range of figures (`160.01–320`) or of
+/// single letters (`H–O`) isn't one.
+pub(crate) fn joined_pairs(text: &str) -> Vec<(usize, String, String)> {
+    let mut pairs = Vec::new();
+    for (at, _) in text.match_indices(EN_DASH) {
+        let before: String = text[..at]
+            .chars()
+            .rev()
+            .take_while(|c| c.is_alphabetic())
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .collect();
+        let after: String = text[at + EN_DASH.len_utf8()..]
+            .chars()
+            .take_while(|c| c.is_alphabetic())
+            .collect();
+        if before.chars().count() >= 2 && after.chars().count() >= 2 {
+            pairs.push((at, before, after));
+        }
+    }
+    pairs
 }
 
 /// Each note (a whole quote block) and table cell on a page over [`MOST_WORDS`] words, as
