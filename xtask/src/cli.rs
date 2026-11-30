@@ -506,7 +506,8 @@ fn examples(page: &str, file: &str, root: &Path) -> Result<String, String> {
     examples_ran(page, file, root, &mut Vec::new())
 }
 
-/// [`examples`], each run's command and block pushed onto `ran` as well.
+/// `page` with each example's output replaced by what the command prints now, each run's command
+/// and block pushed onto `ran` as well; the repository's root is at `root`.
 fn examples_ran(
     page: &str,
     file: &str,
