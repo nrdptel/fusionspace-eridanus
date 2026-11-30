@@ -25,8 +25,8 @@ examples print, and two in the four plots `cargo xtask cli` draws:
 - **Drawn:** the events under `hpr sim --plot`'s figure and the readings under `hpr compare
   --plot`'s.
 
-The tables as they stood broke the rule in three ways, and a test now holds each of these
-heads to a failure:
+The tables as they stood broke the rule in three ways. A test now holds each head named in the
+first two to a failure, and a table with a plain head, the third:
 
 - **No unit over a column of numbers:** `nominal`, `mean`, `std dev` and `median` over `hpr
   mc`'s spreads, `avg N`, `burn s`, `each $` and `pack` over the motor tables, and `NO.` over
@@ -70,13 +70,13 @@ heads to a failure:
      a row when it starts two or more spaces right of where the rows start, since prose under a
      table starts where its rows do.
 
-5. **A column of numbers is one whose every cell that holds something is a number.** A page says which columns are
-   numbers by right-aligning them, and its check fails a column of numbers that isn't. A
-   terminal has no such mark, so the reader takes the columns the page's check would force to
-   the right: every cell that holds something is a number, as the site reads one. A column
-   with a word in any cell is text, and its head isn't read, as on a page. So `hpr sim`'s
-   `speed` column is read on a flight with no parachute and not on one whose deployment row
-   adds its airspeed in words.
+5. **A column of numbers is one whose every cell that holds something is a number.** A page says
+   which columns are numbers by right-aligning them, and its check fails a column of numbers that
+   isn't. A terminal has no such mark, so the reader takes the columns the page's check would force
+   to the right: every cell that holds something is a number, as the site reads one. A column with
+   a word in any cell is text, and its head isn't read, as on a page. So `hpr sim`'s `speed` column
+   is read on a flight with no parachute and not on one whose deployment row adds its airspeed in
+   words.
 
 6. **A row under no head fails.** A table whose head isn't in the Heading role can't be found
    by decision 2. So a line of three or more cells that is neither a head nor a row under one
@@ -89,13 +89,14 @@ heads to a failure:
    row. A cell belongs to the head set at its x.
 
 8. **What changed in `hpr`.**
-   - **`hpr mc`'s spreads are turned.** The old table had a row for each figure in each unit and
-     a column for each statistic, so a column held meters, feet and meters per second squared
-     under one head. The site's rule calls that a table on its side and says to turn it. Now a
-     column is a figure, headed by its name over its units, and a row is a statistic. Each cell
-     gives the SI value and the US one in brackets, as `hpr weather`'s cells do. The numbers of
-     one quantity stand over each other. When a flight gives no value, two rows `5%, at worst`
-     and `95%, at worst` join the table, where a second block of rows stood under a sentence.
+   - **`hpr mc`'s spreads are turned.** The old table had a row for each figure in each unit and a
+     column for each statistic, so a column held meters, feet and meters per second squared under
+     one head. The site's rule calls that a table on its side and says to turn it. Now a column is
+     a figure, headed by its name over its units, and a row is a statistic. Each cell gives the SI
+     value and, in brackets, the US one or the gravities, as `hpr weather`'s cells give two units.
+     The numbers of one quantity stand over each other. When a flight gives no value, two rows `5%,
+     at worst` and `95%, at worst` join the table, where a second block of rows stood under a
+     sentence.
    - **The motor tables** gain a line of units under their names: `diameter`, `length`,
      `impulse`, `average`, `burn` and `delays` over `mm (in)`, `N·s`, `N` and `s`. `hpr motors
      search` heads its price `each` over `USD` and its pack `pack` over `motors`.

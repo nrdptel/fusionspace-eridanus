@@ -1340,12 +1340,12 @@ More: https://hpr.fusionspace.co/accuracy.html
 <!-- cli: end -->
 
 The table has a column for each figure and a row for each statistic. A column's head is the
-figure's name over its units, so every number under it is one quantity. The first
-row is the nominal flight's figure: the flight `hpr sim` flies with the same options. Then come
-the run's mean, [standard deviation](glossary.md#standard-deviation), 5th percentile, median and
-95th percentile. Each cell gives the SI value, then the same figure in a second unit in
-parentheses, as its head says: feet after meters for a length. The landing's center and the ellipses' axes give feet in
-parentheses too. A failed flight counts as tried with no value.
+figure's name over its units, so every number under it is one quantity. The first row is the
+nominal flight's figure: the flight `hpr sim` flies with the same options. Then come the run's
+mean, [standard deviation](glossary.md#standard-deviation), 5th percentile, median and 95th
+percentile. Each cell gives the SI value, then the same figure in a second unit in parentheses, as
+its head says: feet after meters for a length. The landing's center and the ellipses' axes give
+feet in parentheses too. A failed flight counts as tried with no value.
 
 The 95% row is the run's own percentile, and it moves from seed to seed. For a waiver's ceiling
 or a field's edge, use the line under the table: the apogee's and the landing distance's 95/95
@@ -1357,15 +1357,15 @@ it is each spread's `upper_95_95`. It covers only the scatter given here, not th
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
 hasn't been compared with real flights yet. Leave room for both.
 
-When a flight opened a recovery device, two more columns join the table, each when any flight
-has a value for it. The opening shock is each flight's largest drag over the mass of the part hanging
+When a flight opened a recovery device, two more columns join the table, each when any flight has a
+value for it. The opening shock is each flight's largest drag over the mass of the part hanging
 from its devices, in m/s² and then in g: the [opening load](glossary.md#opening-load) over the
 mass, without gravity. (A motor still burning when a device opens adds its thrust.) A canopy in
 steady fall carries 1 g, so the figure reads at least about 1 g unless the flight reaches the
-ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near
-1.0 g means the openings were no harder than the steady fall. The opening airspeed is the
-fastest a device on the stack, or on the part that keeps the nose, opened through the air, the
-speed that load follows.
+ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near 1.0 g
+means the openings were no harder than the steady fall. The opening airspeed is the fastest a
+device on the stack, or on the part that keeps the nose, opened through the air, the speed that
+load follows.
 
 After a [separation](glossary.md#separation) with no motor left to burn, both figures count the
 part that keeps the nose, whether its devices opened before the split or after: its shock is
@@ -1388,11 +1388,11 @@ is left out of them. If the failed flights are the ones that would have flown hi
 farthest, the 95% row reads low: with 5% failed, it is about the 90th percentile of all the
 flights tried. If they'd have been the lowest, the 5% row reads high.
 
-So when some flights have no value for a figure, `hpr mc` says how many have one, and adds two
-rows to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5%
-they're placed below every flown flight, and for the 95% above every one. That makes the 5% the lowest and the 95% the highest
-they could be, whatever the failed flights would have done. This run scatters the mass by 45%, so
-now and then a flight draws a negative mass and fails:
+So when some flights have no value for a figure, `hpr mc` says how many have one, and adds two rows
+to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5% they're
+placed below every flown flight, and for the 95% above every one. That makes the 5% the lowest and
+the 95% the highest they could be, whatever the failed flights would have done. This run scatters
+the mass by 45%, so now and then a flight draws a negative mass and fails:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 
@@ -1856,8 +1856,8 @@ L850W        AeroTech  L      75 (2.95)   3646.2    850.0  4.42  282.74       1 
 many motors come in the pack, both at the vendor named last. A motor out of stock shows `-` for
 both and `out of stock` for the vendor. A vendor that shows no price gives `-` under `each`. A
 price in another currency names it in its own cell, such as `282.74 CAD`, and the head's `USD`
-doesn't apply to that cell. The full product page is in the JSON output (`cheapest_in_stock.url`). At \$150,
-the same recording lists nothing:
+doesn't apply to that cell. The full product page is in the JSON output (`cheapest_in_stock.url`).
+At \$150, the same recording lists nothing:
 
 <!-- cli: example `hpr motors search --in-stock --class L --max-price 150 --from crates/hpr-net/tests/fixtures/replay/motor-finder-in-stock.json`; written by `cargo xtask cli`; do not edit -->
 
