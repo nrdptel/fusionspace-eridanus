@@ -528,18 +528,21 @@ fn text_lines(document: &MotorSearch, filters: &[String]) -> (Vec<String>, Vec<u
         return (lines, Vec::new());
     }
     lines.push(String::new());
+    // Each column's name, and under it its unit: a head of two lines, as `hpr motors list`
+    // writes one. A price in another currency names it beside its value.
     let header = [
         "designation",
         "maker",
         "class",
-        "dia mm (in)",
-        "impulse N·s",
-        "avg N",
-        "burn s",
-        "each $",
+        "diameter",
+        "impulse",
+        "average",
+        "burn",
+        "each",
         "pack",
         "vendor",
     ];
+    let units = ["", "", "", "mm (in)", "N·s", "N", "s", "USD", "motors", ""];
     let figure = |value: Option<f64>, places: usize| {
         value.map_or_else(|| "-".to_owned(), |v| format!("{v:.places$}"))
     };
@@ -591,7 +594,7 @@ fn text_lines(document: &MotorSearch, filters: &[String]) -> (Vec<String>, Vec<u
         })
         .collect();
     let mut widths = header.map(|h| h.chars().count());
-    for row in &rows {
+    for row in std::iter::once(&units.map(str::to_owned)).chain(&rows) {
         for (width, cell) in widths.iter_mut().zip(row) {
             *width = (*width).max(cell.chars().count());
         }
@@ -616,10 +619,11 @@ fn text_lines(document: &MotorSearch, filters: &[String]) -> (Vec<String>, Vec<u
     };
     let heading = lines.len();
     lines.push(line(&header));
+    lines.push(line(&units));
     for row in &rows {
         lines.push(line(&row.each_ref().map(String::as_str)));
     }
-    (lines, vec![heading])
+    (lines, vec![heading, heading + 1])
 }
 
 #[cfg(test)]

@@ -19,7 +19,8 @@ use crate::sim_text::{
     note_lines,
 };
 use crate::units::{
-    FOOT_M, STANDARD_GRAVITY_M_S2, bearing, fixed, meters, meters_bound, rounded_down, rounded_up,
+    FOOT_M, STANDARD_GRAVITY_M_S2, bearing, bracketed, fixed, meters, meters_bound, rounded_down,
+    rounded_up,
 };
 
 /// The width of a landing ellipse's label in its table.
@@ -45,13 +46,13 @@ pub(crate) fn print(
         "{} simulated flights, seed {}: {failed}",
         run.runs, run.seed
     )?;
-    out.heading(&format!(
-        "{:<SPREAD$}{:>9}{:>9}{:>9}{:>9}{:>9}{:>9}",
-        "", "nominal", "mean", "std dev", "5%", "median", "95%"
-    ))?;
     let figures = figures(run);
-    for figure in &figures {
-        row(out, figure)?;
+    let (heads, rows) = spreads_table(&figures);
+    for head in &heads {
+        out.heading(head)?;
+    }
+    for row in &rows {
+        writeln!(out, "{row}")?;
     }
     counting_missing(run, &figures, out)?;
     upper_95_95(run, out)?;
@@ -137,9 +138,6 @@ pub(crate) fn print(
     crate::sim_text::trust_lines(&run.trust, out)
 }
 
-/// The width of a figure's name in the spreads' table: `opening airspeed (ft/s)` and a space.
-const SPREAD: usize = 24;
-
 /// A figure of the spreads' table: its name, its two units (SI first, then the US or the
 /// gravities in which a flier reads it), each with the factor from SI and its decimals, its
 /// nominal value and its spread, and what a flight with a value has, for the count of them.
@@ -155,7 +153,7 @@ struct Figure<'a> {
 /// airspeed a device opened at, each when any flight, or the nominal one, has a value for it
 /// (#1258).
 fn figures(run: &McRun) -> Vec<Figure<'_>> {
-    let length = |datum| [(datum, 1.0, 1), (feet_datum(datum), 1.0 / FOOT_M, 0)];
+    let length = |datum| [(datum, 1.0, 1), ("ft", 1.0 / FOOT_M, 0)];
     let mut figures = vec![
         Figure {
             name: "apogee",
@@ -193,42 +191,116 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
     figures
 }
 
-/// The US unit beside an SI length's: feet, with the datum kept (`m AGL` is `ft AGL`).
-fn feet_datum(unit: &'static str) -> &'static str {
-    match unit {
-        "m AGL" => "ft AGL",
-        _ => "ft",
-    }
-}
+/// The rows of the spreads' table, in order: the nominal flight's value, then the scattered
+/// flights' statistics.
+const STATISTICS: [&str; 6] = ["nominal", "mean", "std dev", "5%", "median", "95%"];
 
-/// Two rows of the spreads' table for `figure`: the nominal value, then the spread's, in its
-/// first unit, then in its second on the row under it. `apogee (m AGL)` names the height's
-/// datum, as `data.md` does.
-fn row(out: &mut dyn Write, figure: &Figure<'_>) -> io::Result<()> {
-    let spread = figure.spread;
-    let cells = [
-        figure.nominal,
-        spread.mean,
-        spread.standard_deviation,
-        spread.p05,
-        spread.p50,
-        spread.p95,
-    ];
-    for (unit, per_si, decimals) in figure.units {
-        let label = format!("{} ({unit})", figure.name);
-        write!(out, "{label:<SPREAD$}")?;
-        for cell in cells {
-            let text = cell.map_or_else(|| "-".to_owned(), |v| fixed(v * per_si, decimals));
-            write!(out, "{text:>9}")?;
+/// The two rows the table gains when a flight gave no value: the 5% and 95% with each such
+/// flight placed past that end ([`counting_missing`]).
+const AT_WORST: [&str; 2] = ["5%, at worst", "95%, at worst"];
+
+/// The spreads' table: its two head lines, then its rows. A column a figure, a row a statistic
+/// ([`STATISTICS`]), so each column holds one quantity in one unit, its values over each other.
+/// The first head line names each figure and the second gives its units, the SI unit and in
+/// brackets the US one or the gravities, as each cell gives the two values
+/// ([`bracketed`]): `apogee` over `m AGL (ft)` over `1065.1 (3494)`. `m AGL` names the height's
+/// datum, as `data.md` does. A value no flight gave is `-`.
+///
+/// When a flight failed or gave no value, two more rows ([`AT_WORST`]) give the 5% and 95% with
+/// each such flight placed past that end, `unbounded` where the missing flights are too many
+/// for one (#1200); a figure every flight gave a value for has `-` there.
+fn spreads_table(figures: &[Figure<'_>]) -> ([String; 2], Vec<String>) {
+    let missing = figures
+        .iter()
+        .any(|figure| figure.spread.count != figure.spread.attempted);
+    let labels: Vec<&str> = STATISTICS
+        .iter()
+        .chain(AT_WORST.iter().filter(|_| missing))
+        .copied()
+        .collect();
+    let width = |text: &str| text.chars().count();
+    let label_width = labels.iter().map(|label| width(label)).max().unwrap_or(0);
+    // Each figure's column: its name, its units, and a cell a row.
+    let columns: Vec<(String, String, Vec<String>)> = figures
+        .iter()
+        .map(|figure| {
+            let spread = figure.spread;
+            let [(si, si_per, si_decimals), (us, us_per, us_decimals)] = figure.units;
+            let pair = |value: Option<f64>| match value {
+                Some(v) => (
+                    fixed(v * si_per, si_decimals),
+                    fixed(v * us_per, us_decimals),
+                ),
+                None => ("-".to_owned(), String::new()),
+            };
+            let counted = |cell: Option<McCountedQuantile>| match cell {
+                Some(McCountedQuantile::Value(v)) => pair(Some(v)),
+                Some(McCountedQuantile::Unbounded) => ("unbounded".to_owned(), String::new()),
+                None => pair(None),
+            };
+            let mut pairs: Vec<(String, String)> = [
+                figure.nominal,
+                spread.mean,
+                spread.standard_deviation,
+                spread.p05,
+                spread.p50,
+                spread.p95,
+            ]
+            .into_iter()
+            .map(pair)
+            .collect();
+            if missing {
+                let gave_all = spread.count == spread.attempted;
+                for cell in [spread.p05_counting_missing, spread.p95_counting_missing] {
+                    pairs.push(if gave_all { pair(None) } else { counted(cell) });
+                }
+            }
+            (
+                figure.name.to_owned(),
+                format!("{si} ({us})"),
+                bracketed(&pairs),
+            )
+        })
+        .collect();
+    let widths: Vec<usize> = columns
+        .iter()
+        .map(|(name, units, cells)| {
+            cells
+                .iter()
+                .map(|cell| width(cell))
+                .chain([width(name), width(units)])
+                .max()
+                .unwrap_or(0)
+        })
+        .collect();
+    let line = |label: &str, cells: &mut dyn Iterator<Item = &str>| {
+        let mut text = format!("{label:<label_width$}");
+        for (cell, width) in cells.zip(&widths) {
+            text.push_str(&format!("  {cell:>width$}"));
         }
-        writeln!(out)?;
-    }
-    Ok(())
+        // A cell with no bracket ends in the spaces one would take.
+        text.trim_end().to_owned()
+    };
+    let heads = [
+        line("", &mut columns.iter().map(|(name, _, _)| name.as_str())),
+        line("", &mut columns.iter().map(|(_, units, _)| units.as_str())),
+    ];
+    let rows = labels
+        .iter()
+        .enumerate()
+        .map(|(row, label)| {
+            line(
+                label,
+                &mut columns.iter().map(|(_, _, cells)| cells[row].as_str()),
+            )
+        })
+        .collect();
+    (heads, rows)
 }
 
-/// When a flight failed or gave no value, what the spreads' columns are taken over, and the 5%
-/// and 95% with each such flight placed past that end: the worst case the missing flights allow
-/// (#1200). Nothing when every flight gave every value.
+/// When a flight failed or gave no value, what the spreads' rows are taken over, and what the
+/// two rows `at worst` are: the 5% and 95% with each such flight placed past that end, the worst
+/// case the missing flights allow (#1200). Nothing when every flight gave every value.
 fn counting_missing(run: &McRun, figures: &[Figure<'_>], out: &mut dyn Write) -> io::Result<()> {
     if figures
         .iter()
@@ -248,37 +320,12 @@ fn counting_missing(run: &McRun, figures: &[Figure<'_>], out: &mut dyn Write) ->
         })
         .collect();
     let said = format!(
-        "the columns count only the flights with a value, of {}: {}; with each of the others \
-         placed past that end, the 5% and 95% are at worst",
+        "the rows from mean to 95% count only the flights with a value, of {}: {}; the two rows          at worst are the 5% and 95% with each of the others placed past that end",
         run.runs,
         counts.join(", ")
     );
     for line in crate::trust::wrap(&said, 96) {
         writeln!(out, "{line}")?;
-    }
-    for figure in figures {
-        let spread = figure.spread;
-        if spread.count == spread.attempted {
-            continue;
-        }
-        let cells = [spread.p05_counting_missing, spread.p95_counting_missing];
-        for (unit, per_si, decimals) in figure.units {
-            let label = format!("{} ({unit})", figure.name);
-            write!(out, "{label:<SPREAD$}{:27}", "")?;
-            for (i, cell) in cells.iter().enumerate() {
-                let text = match cell {
-                    Some(McCountedQuantile::Value(v)) => fixed(v * per_si, decimals),
-                    Some(McCountedQuantile::Unbounded) => "unbounded".to_owned(),
-                    None => "-".to_owned(),
-                };
-                if i == 0 {
-                    write!(out, "{text:>9}{:9}", "")?;
-                } else {
-                    write!(out, "{text:>9}")?;
-                }
-            }
-            writeln!(out)?;
-        }
     }
     Ok(())
 }
@@ -379,7 +426,7 @@ fn unraised(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     Ok(())
 }
 
-/// The apogee's and the landing distance's 95/95 upper bounds (Wilks), beside the 95% column,
+/// The apogee's and the landing distance's 95/95 upper bounds (Wilks), beside the 95% row,
 /// which is a sample percentile: the figures for a waiver's ceiling or a field's edge (#1260).
 fn upper_95_95(run: &McRun, out: &mut dyn Write) -> io::Result<()> {
     let bound = |spread: &McSpread| match spread.upper_95_95 {

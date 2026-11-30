@@ -169,15 +169,14 @@ fn mc_gives_feet_beside_meters() {
     holds_lines(
         &text,
         &[
-            "                          nominal     mean  std dev       5%   median      95%",
-            "apogee (m AGL)             1058.3   1058.3      0.0   1058.3   1058.3   1058.3",
-            "apogee (ft AGL)              3472     3472        0     3472     3472     3472",
-            "landing distance (m)       1325.1   1325.1      0.0   1325.1   1325.1   1325.1",
-            "landing distance (ft)        4347     4347        0     4347     4347     4347",
-            "opening shock (m/s²)         21.6     21.6      0.0     21.6     21.6     21.6",
-            "opening shock (g)             2.2      2.2      0.0      2.2      2.2      2.2",
-            "opening airspeed (m/s)        6.9      6.9      0.0      6.9      6.9      6.9",
-            "opening airspeed (ft/s)        23       23        0       23       23       23",
+            "                apogee  landing distance  opening shock  opening airspeed",
+            "            m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)",
+            "nominal  1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "mean     1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "std dev     0.0    (0)        0.0    (0)      0.0 (0.0)          0.0  (0)",
+            "5%       1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "median   1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
+            "95%      1058.3 (3472)     1325.1 (4347)     21.6 (2.2)          6.9 (23)",
             "20 of 20 flights landed, centered 0.7 m (2 ft) west and 1325.1 m (4347 ft) south of \
              the pad",
             "landing ellipse                   semi-major            semi-minor  heading    flights inside",
@@ -195,48 +194,94 @@ fn mc_gives_feet_beside_meters() {
         "--runs",
         "20",
     ]);
-    let cells = |name: &str| -> Vec<f64> {
-        let line = text
-            .lines()
-            .find(|line| line.starts_with(name))
-            .unwrap_or_else(|| panic!("{name}: {text}"));
-        line[name.len()..]
-            .split_whitespace()
-            .map(|cell| cell.parse().unwrap())
+    // The table has a column to each quantity, and a row to each statistic with each cell `SI (US)`:
+    // the SI figures and the brackets are each right-aligned, so a bracket can have spaces before
+    // it. Each cell's two figures, by quantity, for the six statistics in order.
+    let lines: Vec<&str> = text.lines().collect();
+    let units = lines
+        .iter()
+        .position(|line| line.trim_start().starts_with("m AGL (ft)"))
+        .unwrap_or_else(|| panic!("{text}"));
+    // The columns' order, by their names and their units, is what pairs a column with its test.
+    let heads = |line: &str| -> Vec<String> {
+        line.split("  ")
+            .map(str::trim)
+            .filter(|cell| !cell.is_empty())
+            .map(str::to_owned)
             .collect()
     };
-    // Each second row's cell is the first's in its unit, to both cells' rounding: feet whole
+    assert_eq!(
+        heads(lines[units - 1]),
+        [
+            "apogee",
+            "landing distance",
+            "opening shock",
+            "opening airspeed"
+        ],
+        "{text}"
+    );
+    assert_eq!(
+        heads(lines[units]),
+        ["m AGL (ft)", "m (ft)", "m/s² (g)", "m/s (ft/s)"],
+        "{text}"
+    );
+    let mut cells: Vec<Vec<(f64, f64)>> = vec![Vec::new(); 4];
+    for (row, name) in ["nominal", "mean", "std dev", "5%", "median", "95%"]
+        .into_iter()
+        .enumerate()
+    {
+        let line = lines[units + 1 + row];
+        assert!(line.starts_with(&format!("{name} ")), "{name}: {text}");
+        let mut figures = line[name.len()..].split_whitespace();
+        for column in &mut cells {
+            let si: f64 = figures.next().unwrap().parse().unwrap();
+            let us = figures.next().unwrap();
+            let us: f64 = us
+                .strip_prefix('(')
+                .unwrap()
+                .strip_suffix(')')
+                .unwrap()
+                .parse()
+                .unwrap();
+            column.push((si, us));
+        }
+        assert_eq!(figures.next(), None, "{line}");
+    }
+    // Each bracket's figure is its SI cell's in its unit, to both cells' rounding: feet whole
     // from meters to a tenth, and gravities to a tenth from m/s² to a tenth.
-    for (si, us, per_si, us_half) in [
-        ("apogee (m AGL)", "apogee (ft AGL)", 1.0 / 0.3048, 0.5),
+    for (column, si, us, per_si, us_half) in [
+        (0, "apogee (m AGL)", "apogee (ft AGL)", 1.0 / 0.3048, 0.5),
         (
+            1,
             "landing distance (m)",
             "landing distance (ft)",
             1.0 / 0.3048,
             0.5,
         ),
         (
+            3,
             "opening airspeed (m/s)",
             "opening airspeed (ft/s)",
             1.0 / 0.3048,
             0.5,
         ),
         (
+            2,
             "opening shock (m/s²)",
             "opening shock (g)",
             1.0 / 9.80665,
             0.05,
         ),
     ] {
-        let (a, b) = (cells(si), cells(us));
-        assert_eq!((a.len(), b.len()), (6, 6), "{text}");
-        for (a, b) in a.iter().zip(&b) {
+        let column = &cells[column];
+        assert_eq!(column.len(), 6, "{text}");
+        for (a, b) in column {
             assert!(
                 (a * per_si - b).abs() <= us_half + 0.05 * per_si,
                 "{a} {si}, {b} {us}"
             );
         }
-        assert!(a[2] > 0.0, "{si}: no spread in\n{text}");
+        assert!(column[2].0 > 0.0, "{si}: no spread in\n{text}");
     }
     let ellipse = text
         .lines()
@@ -377,14 +422,11 @@ fn motors_list_gives_inches() {
     holds_lines(
         &text,
         &[
-            "designation    maker       class    dia mm (in)     len mm (in)  impulse N·s    avg N  \
-             burn s  delays",
-            "B4             Quest       B          18 (0.71)       80  (3.1)          4.9      4.4    \
-             1.11  4-6",
-            "H170M          AeroTech    H          38 (1.50)      191  (7.5)        318.0    165.4    \
-             1.92  2,4,6,8,10,14",
-            "K400C          AeroTech    K          54 (2.13)      359 (14.1)       1307.3    409.8    \
-             3.19  14",
+            "designation    maker       class       diameter          length  impulse  average   burn  delays",
+            "                                        mm (in)         mm (in)      N·s        N      s  s",
+            "B4             Quest       B          18 (0.71)       80  (3.1)      4.9      4.4   1.11  4-6",
+            "H170M          AeroTech    H          38 (1.50)      191  (7.5)    318.0    165.4   1.92  2,4,6,8,10,14",
+            "K400C          AeroTech    K          54 (2.13)      359 (14.1)   1307.3    409.8   3.19  14",
         ],
     );
     let json = out(&["motors", "list", "--json"]);
@@ -416,13 +458,13 @@ fn motors_search_gives_inches() {
     holds_lines(
         &text,
         &[
-            "designation  maker     class  dia mm (in)  impulse N·s   avg N  burn s  each $  pack  \
-             vendor",
+            "designation  maker     class   diameter  impulse  average  burn    each    pack  vendor",
+            "                                mm (in)      N·s        N     s     USD  motors",
         ],
     );
     let rows: Vec<&str> = text.lines().filter(|l| l.contains(" L ")).collect();
     assert!(!rows.is_empty(), "{text}");
     for row in rows {
-        assert!(row.contains("        75 (2.95)  "), "{row}");
+        assert!(row.contains("      75 (2.95)  "), "{row}");
     }
 }

@@ -238,6 +238,166 @@ fn printed_of(args: &[&str], output: Output) -> Printed {
     printed
 }
 
+/// One cell of `hpr mc`'s spreads table: the SI figure as printed (or `-` or `unbounded`), and
+/// the US figure from the bracket after it, which a cell with no figure doesn't have.
+#[derive(Debug, PartialEq)]
+struct SpreadsCell {
+    si: String,
+    us: Option<String>,
+}
+
+/// `hpr mc`'s spreads table, read back from its text: a column to each quantity and a row to each
+/// statistic, a head of two lines (the quantities' names, then their units) and each cell `SI
+/// (US)`. The SI figures are right-aligned with each other and so are the brackets, which end at
+/// the head's right edge; a cell with no bracket (`-`, `unbounded`) ends with its SI figure.
+/// Reading the table fails where a column isn't aligned so.
+struct SpreadsTable {
+    /// The quantities' names, in the columns' order.
+    names: Vec<String>,
+    /// The units line's cell under each name, as `m AGL (ft)`.
+    units: Vec<String>,
+    /// The rows in order: each label with a cell for each column.
+    rows: Vec<(String, Vec<SpreadsCell>)>,
+}
+
+impl SpreadsTable {
+    /// The table in `text`.
+    fn of(text: &str) -> SpreadsTable {
+        let lines: Vec<&str> = text.lines().collect();
+        // The names line is the one that starts with spaces and then its first name.
+        let head = lines
+            .iter()
+            .position(|line| line.starts_with(' ') && line.trim_start().starts_with("apogee"));
+        assert!(head.is_some(), "no spreads head in\n{text}");
+        let head = head.unwrap();
+        // The cells of a head line, each with the column its text ends at: they are cut at two
+        // spaces, which no name or unit holds.
+        let cells = |line: &str| -> Vec<(String, usize)> {
+            let chars: Vec<char> = line.chars().collect();
+            let mut found = Vec::new();
+            let mut at = 0;
+            while at < chars.len() {
+                if chars[at] == ' ' {
+                    at += 1;
+                    continue;
+                }
+                let from = at;
+                // A cell runs to the first space that has a space or the line's end after it.
+                while at < chars.len()
+                    && !(chars[at] == ' ' && chars.get(at + 1).is_none_or(|c| *c == ' '))
+                {
+                    at += 1;
+                }
+                found.push((chars[from..at].iter().collect(), at));
+            }
+            found
+        };
+        let names = cells(lines[head]);
+        let units = cells(lines[head + 1]);
+        let edges: Vec<usize> = names.iter().map(|(_, end)| *end).collect();
+        assert_eq!(
+            units.iter().map(|(_, end)| *end).collect::<Vec<_>>(),
+            edges,
+            "the units sit under their names, right-aligned:\n{text}"
+        );
+        let mut rows = Vec::new();
+        // Where each cell's SI figure ends, and its bracket if it has one, by row and column.
+        let mut ends: Vec<Vec<(usize, Option<usize>)>> = Vec::new();
+        for line in &lines[head + 2..] {
+            let Some(label) = [
+                "nominal",
+                "mean",
+                "std dev",
+                "5%, at worst",
+                "95%, at worst",
+                "5%",
+                "median",
+                "95%",
+            ]
+            .into_iter()
+            .find(|label| {
+                line.strip_prefix(label)
+                    .is_some_and(|rest| rest.starts_with("  "))
+            }) else {
+                break;
+            };
+            // The words after the label, each with the column it ends at: a figure, `-` or
+            // `unbounded` begins a cell, and a bracket after it is the same cell's.
+            let chars: Vec<char> = line.chars().collect();
+            let mut row: Vec<SpreadsCell> = Vec::new();
+            let mut row_ends: Vec<(usize, Option<usize>)> = Vec::new();
+            let mut at = label.chars().count();
+            while at < chars.len() {
+                if chars[at] == ' ' {
+                    at += 1;
+                    continue;
+                }
+                let from = at;
+                while at < chars.len() && chars[at] != ' ' {
+                    at += 1;
+                }
+                let word: String = chars[from..at].iter().collect();
+                match word.strip_prefix('(').and_then(|w| w.strip_suffix(')')) {
+                    Some(figure) => {
+                        let (cell, ends) = row.last_mut().zip(row_ends.last_mut()).unwrap();
+                        assert_eq!(cell.us, None, "{line:?}");
+                        cell.us = Some(figure.to_owned());
+                        ends.1 = Some(at);
+                    }
+                    None => {
+                        row.push(SpreadsCell { si: word, us: None });
+                        row_ends.push((at, None));
+                    }
+                }
+            }
+            assert_eq!(row.len(), edges.len(), "{line:?}\n{text}");
+            rows.push((label.to_owned(), row));
+            ends.push(row_ends);
+        }
+        // The SI figures end together in each column, even where a cell has none and its SI part
+        // is `-` or `unbounded`; every bracket ends at the head's edge.
+        for (column, edge) in edges.iter().enumerate() {
+            let si_ends: Vec<usize> = ends.iter().map(|row| row[column].0).collect();
+            assert!(
+                si_ends.iter().all(|end| *end == si_ends[0]),
+                "column {column}'s SI figures aren't right-aligned: {si_ends:?}\n{text}"
+            );
+            for row in &ends {
+                assert!(
+                    row[column].1.is_none_or(|end| end == *edge),
+                    "column {column}'s brackets don't end at its head's edge {edge}: {row:?}\n{text}"
+                );
+            }
+        }
+        SpreadsTable {
+            names: names.into_iter().map(|(name, _)| name).collect(),
+            units: units.into_iter().map(|(unit, _)| unit).collect(),
+            rows,
+        }
+    }
+
+    /// The labels of the rows, in order.
+    fn labels(&self) -> Vec<&str> {
+        self.rows.iter().map(|(label, _)| label.as_str()).collect()
+    }
+
+    /// The column of the quantity `name`, with its units line checked to be `units`.
+    fn column(&self, name: &str, units: &str) -> usize {
+        let at = self.names.iter().position(|candidate| candidate == name);
+        assert!(at.is_some(), "no {name} column in {:?}", self.names);
+        let at = at.unwrap();
+        assert_eq!(self.units[at], units, "{name}");
+        at
+    }
+
+    /// The cell in row `label` of column `at`.
+    fn cell(&self, label: &str, at: usize) -> &SpreadsCell {
+        let row = self.rows.iter().find(|(candidate, _)| candidate == label);
+        assert!(row.is_some(), "no {label} row in {:?}", self.labels());
+        &row.unwrap().1[at]
+    }
+}
+
 /// An error document of `kind`, from a run with `--json`.
 fn json_error(args: &[&str], code: i32, kind: &str) -> Value {
     let document = json(args, code, "error.schema.json");
@@ -385,7 +545,9 @@ fn motors_list_is_the_catalog() {
         )),
         "{table}"
     );
-    assert_eq!(table.lines().count(), 3 + expected + 2);
+    // The title line and a blank one, the head's two lines (names, then units), a row a motor,
+    // and the blank line and the note.
+    assert_eq!(table.lines().count(), 4 + expected + 2);
 }
 
 /// A filter that can't mean anything is refused rather than matching nothing.
@@ -1620,7 +1782,14 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         mc["opening_shock_m_s2"]
     );
     let text = streams(&["mc", &path, "--runs", "4"]);
-    assert!(text.out.contains("opening shock (m/s²)"), "{}", text.out);
+    let spreads = SpreadsTable::of(&text.out);
+    let column = spreads.column("opening shock", "m/s² (g)");
+    assert_eq!(
+        spreads.cell("nominal", column).si,
+        format!("{shock_m_s2:.1}"),
+        "{}",
+        text.out
+    );
 
     // The payload's parachute opens at the split, on the part that keeps the nose; the booster's
     // at its own charge, the same instant; the booster's tumble, which it releases, is hpr's.
@@ -5070,7 +5239,7 @@ fn sim_plots_the_flight() {
     let rows: Vec<Vec<&str>> = rows
         .into_iter()
         .map(|(_, cells)| cells)
-        .filter(|cells| cells.len() == 5 && cells[0] != "NO.")
+        .filter(|cells| cells.len() == 5 && cells[0] != "NUMBER")
         .collect();
     assert_eq!(rows.len(), document["events"].as_array().unwrap().len());
     for named in [
@@ -7943,15 +8112,23 @@ fn mc_flies_a_public_ork_as_the_library_does() {
     args.extend(scatter);
     let text = streams(&args).out;
     let apogee = run.apogee().unwrap().summary();
-    assert!(
-        text.contains(&format!(
-            "apogee (m AGL)          {:>9.1}{:>9.1}{:>9.1}",
-            summary.apogee.unwrap().height_above_ground_m,
-            apogee.mean.unwrap(),
-            apogee.standard_deviation.unwrap()
-        )),
-        "{text}"
-    );
+    // The apogee's nominal, mean and standard deviation, in meters to a tenth and in whole feet.
+    let spreads = SpreadsTable::of(&text);
+    let column = spreads.column("apogee", "m AGL (ft)");
+    for (row, value) in [
+        ("nominal", summary.apogee.unwrap().height_above_ground_m),
+        ("mean", apogee.mean.unwrap()),
+        ("std dev", apogee.standard_deviation.unwrap()),
+    ] {
+        assert_eq!(
+            spreads.cell(row, column),
+            &SpreadsCell {
+                si: format!("{value:.1}"),
+                us: Some(format!("{:.0}", value / FOOT_M)),
+            },
+            "{row}\n{text}"
+        );
+    }
     assert!(
         text.contains("24 simulated flights, seed 2026: 0 failed"),
         "{text}"
@@ -8243,22 +8420,26 @@ fn mc_counts_and_prints_its_failed_flights() {
     }
     assert!(
         text.out
-            .contains("the columns count only the flights with a value"),
+            .contains("the rows from mean to 95% count only the flights with a value"),
         "{}",
         text.out
     );
-    assert!(
-        text.out
-            .lines()
-            .any(|line| line.starts_with("apogee (m AGL)")
-                && line
-                    .split_whitespace()
-                    .filter(|w| *w == "unbounded")
-                    .count()
-                    == 2),
-        "{}",
-        text.out
-    );
+    // The apogee's two cells at worst, the 5% and the 95%, are `unbounded` with no bracket, and no
+    // other apogee cell is; so are the landing distance's.
+    let spreads = SpreadsTable::of(&text.out);
+    for (name, units) in [("apogee", "m AGL (ft)"), ("landing distance", "m (ft)")] {
+        let column = spreads.column(name, units);
+        let unbounded: Vec<&str> = spreads
+            .rows
+            .iter()
+            .filter(|(_, row)| row[column].si == "unbounded")
+            .map(|(label, _)| label.as_str())
+            .collect();
+        assert_eq!(unbounded, ["5%, at worst", "95%, at worst"], "{name}");
+        for label in unbounded {
+            assert_eq!(spreads.cell(label, column).us, None, "{name} {label}");
+        }
+    }
 }
 
 /// #1200: with a few flights failed, the 5% and 95% of every flight tried place each failed
@@ -8341,51 +8522,50 @@ fn mc_places_its_failed_flights_past_each_tail() {
     let text = streams(&args[..args.len() - 2]);
     assert!(
         text.out.contains(&format!(
-            "the columns count only the flights with a value, of 100: {} with an apogee",
+            "the rows from mean to 95% count only the flights with a value, of 100: {} with an \
+             apogee",
             100 - failed
         )),
         "{}",
         text.out
     );
-    // The rows under the two lines: the low tail under 5%, the high under 95%, each in meters
-    // to a tenth and in whole feet, where the table's columns put them.
-    let header = text
-        .out
-        .lines()
-        .find(|line| line.trim_start().starts_with("nominal"))
-        .unwrap();
-    let column_end = |name: &str| header.find(name).unwrap() + name.len();
-    let worst: Vec<&str> = text
-        .out
-        .lines()
-        .skip_while(|line| !line.ends_with("the 5% and 95% are at worst"))
-        .skip(1)
-        .take(4)
-        .collect();
-    assert_eq!(worst.len(), 4, "{}", text.out);
-    for (row, (label, spread, per_m, decimals)) in worst.iter().zip([
-        ("apogee (m AGL)", "apogee_m", 1.0, 1),
-        ("apogee (ft AGL)", "apogee_m", 1.0 / 0.3048, 0),
-        ("landing distance (m)", "landing_distance_m", 1.0, 1),
-        (
-            "landing distance (ft)",
-            "landing_distance_m",
-            1.0 / 0.3048,
-            0,
-        ),
-    ]) {
-        assert!(row.starts_with(label), "{row}\n{}", text.out);
-        for (column, tail) in [
-            ("5%", "p05_counting_missing"),
-            ("95%", "p95_counting_missing"),
+    // The two rows at worst, under the table's others: the low tail under `5%, at worst` and the
+    // high under `95%, at worst`, each in meters to a tenth and in whole feet, where the table's
+    // columns put them.
+    let spreads = SpreadsTable::of(&text.out);
+    assert_eq!(
+        spreads.labels(),
+        [
+            "nominal",
+            "mean",
+            "std dev",
+            "5%",
+            "median",
+            "95%",
+            "5%, at worst",
+            "95%, at worst"
+        ],
+        "{}",
+        text.out
+    );
+    for (name, units, spread) in [
+        ("apogee", "m AGL (ft)", "apogee_m"),
+        ("landing distance", "m (ft)", "landing_distance_m"),
+    ] {
+        let column = spreads.column(name, units);
+        for (label, tail) in [
+            ("5%, at worst", "p05_counting_missing"),
+            ("95%, at worst", "p95_counting_missing"),
         ] {
-            let value = document[spread][tail]["value"].as_f64().unwrap() * per_m;
-            let cell = format!("{value:.decimals$}");
-            let end = column_end(column);
+            let value = document[spread][tail]["value"].as_f64().unwrap();
             assert_eq!(
-                row[..end].split_whitespace().last(),
-                Some(cell.as_str()),
-                "{label} {column}: {row}"
+                spreads.cell(label, column),
+                &SpreadsCell {
+                    si: format!("{value:.1}"),
+                    us: Some(format!("{:.0}", value / 0.3048)),
+                },
+                "{name} {label}\n{}",
+                text.out
             );
         }
     }
@@ -8401,7 +8581,12 @@ fn mc_places_its_failed_flights_past_each_tail() {
         "0.02",
     ]);
     assert!(calm.out.contains("seed 0: 0 failed"), "{}", calm.out);
-    assert!(!calm.out.contains("columns count only"), "{}", calm.out);
+    assert!(
+        !calm.out.contains("count only the flights with a value"),
+        "{}",
+        calm.out
+    );
+    assert!(!calm.out.contains("at worst"), "{}", calm.out);
     // No device opens on this design, so the table has no opening rows.
     assert!(!text.out.contains("opening shock"), "{}", text.out);
     assert!(!text.out.contains("opening airspeed"), "{}", text.out);
@@ -8462,21 +8647,42 @@ fn mc_spreads_the_opening_shock_and_airspeed() {
         }
     }
     let text = streams(&args[..args.len() - 2]);
-    for label in [
-        "opening shock (m/s²)",
-        "opening shock (g)",
-        "opening airspeed (m/s)",
-        "opening airspeed (ft/s)",
+    // Each quantity is a column with its units under its name, and a cell in each of the table's
+    // rows: the six of the spread, each with its bracket, and the two counted past each end, a
+    // figure with its bracket or `unbounded`.
+    let spreads = SpreadsTable::of(&text.out);
+    assert_eq!(
+        spreads.labels(),
+        [
+            "nominal",
+            "mean",
+            "std dev",
+            "5%",
+            "median",
+            "95%",
+            "5%, at worst",
+            "95%, at worst"
+        ],
+        "{}",
+        text.out
+    );
+    for (name, units) in [
+        ("opening shock", "m/s² (g)"),
+        ("opening airspeed", "m/s (ft/s)"),
     ] {
-        assert_eq!(
-            text.out
-                .lines()
-                .filter(|line| line.starts_with(label))
-                .count(),
-            2,
-            "{label}: the spread's row and the counted one\n{}",
-            text.out
-        );
+        let column = spreads.column(name, units);
+        for (label, row) in &spreads.rows {
+            let cell = &row[column];
+            if label.ends_with("at worst") && cell.si == "unbounded" {
+                assert_eq!(cell.us, None, "{name} {label}\n{}", text.out);
+            } else {
+                assert!(
+                    cell.si.parse::<f64>().is_ok() && cell.us.is_some(),
+                    "{name} {label}: {cell:?}\n{}",
+                    text.out
+                );
+            }
+        }
     }
 }
 
@@ -9131,16 +9337,17 @@ fn help_ends_with_examples_then_the_guide() {
     }
 }
 
-/// With color, a result's first line and its tables' header rows take the Heading role (bold),
-/// as the product system's `cli.md` asks (*Color*); the rows under them don't; piped, nothing
-/// is styled.
+/// With color, a result's first line and its tables' head lines take the Heading role (bold),
+/// as the product system's `cli.md` asks (*Color*), the second of a head of two (the names, then
+/// the units) as the first; the rows under them don't; piped, nothing is styled.
 #[test]
 fn results_and_table_headers_take_the_heading_role() {
     let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
     let bold = |line: &str| line.starts_with("\u{1b}[1m") && line.ends_with("\u{1b}[0m");
+    // Each table's head: a text its first line holds, and how many lines the head has.
     for (args, headers) in [
-        (vec!["motors", "list"], &["designation"][..]),
-        (vec!["sim", design.as_str()], &["event"]),
+        (vec!["motors", "list"], &[("designation", 2)][..]),
+        (vec!["sim", design.as_str()], &[("event", 1)]),
         (
             vec![
                 "mc",
@@ -9152,7 +9359,7 @@ fn results_and_table_headers_take_the_heading_role() {
                 "--wind-sd",
                 "0.2",
             ],
-            &["nominal", "landing ellipse"],
+            &[("apogee  landing distance", 2), ("landing ellipse", 1)],
         ),
     ] {
         let mut colored = args.clone();
@@ -9162,16 +9369,18 @@ fn results_and_table_headers_take_the_heading_role() {
         let text = text(&output.stdout);
         let lines: Vec<&str> = text.lines().collect();
         assert!(bold(lines[0]), "{args:?}: {text:?}");
-        for header in headers {
+        for (header, head) in headers {
             let at = lines
                 .iter()
                 .position(|line| line.contains(header))
                 .unwrap_or_else(|| panic!("{args:?}: no {header}: {text}"));
-            assert!(bold(lines[at]), "{args:?}: {:?}", lines[at]);
+            for line in &lines[at..at + head] {
+                assert!(bold(line), "{args:?}: {line:?}");
+            }
             assert!(
-                !lines[at + 1].contains('\u{1b}'),
+                !lines[at + head].contains('\u{1b}'),
                 "{args:?}: {:?}",
-                lines[at + 1]
+                lines[at + head]
             );
         }
         let piped = hpr(&args);
@@ -10742,8 +10951,10 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
         "Read from the log\n  liftoff  ",
         "           measured, from the barometric altitude channel\n  apogee   ",
         "  drift    none: the log holds no latitude and longitude\n",
-        "\n\nFitted by least squares\n                         fitted  ",
-        "  90% interval      told before the log\n  drag scale             ",
+        // The head is two lines, the names and the unit under each, before the first row.
+        "\n\nFitted by least squares\n                         fitted     90% interval      told \
+         before the log\n                         factor     factor            factor\n  drag \
+         scale             ",
         " *  1.000 ± 0.109\n  impulse scale          ",
         "    1.000 ± 0.033\n  burn time scale        ",
         "  none              1.000 ± 0.055\n  wind toward the east   ",
@@ -10779,6 +10990,22 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
         assert!(line.chars().count() <= 100, "{line:?}");
     }
     assert!(!out.contains('†'), "{out}");
+    // With color, both lines of the table's head take the Heading role (bold), and the row under
+    // them doesn't.
+    let colored = streams(&[&args[..], &["--color", "always"]].concat());
+    let lines: Vec<&str> = colored.out.lines().collect();
+    let at = lines
+        .iter()
+        .position(|line| line.contains("90% interval"))
+        .unwrap_or_else(|| panic!("{}", colored.out));
+    for line in &lines[at..at + 2] {
+        assert!(
+            line.starts_with("\u{1b}[1m") && line.ends_with("\u{1b}[0m"),
+            "{line:?}"
+        );
+    }
+    assert!(lines[at + 1].contains("factor"), "{:?}", lines[at + 1]);
+    assert!(!lines[at + 2].contains('\u{1b}'), "{:?}", lines[at + 2]);
     // A printed interval never claims less than the number holds: each end is rounded outward,
     // by less than the last digit printed.
     for (name, starts) in [

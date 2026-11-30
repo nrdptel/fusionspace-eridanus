@@ -880,8 +880,8 @@ pub struct McSpread {
     /// the flights the same scatter could give lie at or below it
     /// (`hpr_analysis::statistics::Distribution::upper_95_95`). The second largest of 100
     /// flights, each flight with no value placed above the largest; `null` with fewer than 59
-    /// flights tried. The 95% column is a sample percentile, which lies below the true one more
-    /// often than not.
+    /// flights tried. `p95`, the table's 95% row, is a sample percentile, which lies below the
+    /// true one more often than not.
     pub upper_95_95: Option<McCountedQuantile>,
 }
 

@@ -55,6 +55,7 @@ Read from the log
 
 Fitted by least squares
                          fitted      90% interval      told before the log
+                         factor      factor            factor
   drag scale             1.036       0.981 to 1.086 *  1.000 ± 0.109
   impulse scale          0.955       0.921 to 0.990    1.000 ± 0.033
   burn time scale        1.035       none              1.000 ± 0.055
@@ -119,7 +120,9 @@ samples. A log with latitude and longitude adds its drift. Under each is where i
 sensor, and whether it was measured or derived, as [`hpr analyze`](reading-a-flight-log.md) reads
 it.
 
-**Fitted by least squares** has a row for each parameter:
+**Fitted by least squares** has a row for each parameter. Under each column's name the head
+says `factor`: a scale is a factor with no unit, and a wind gives its own unit beside its value.
+The rows:
 
 - The **drag scale** multiplies the rocket's drag with no lift, at every speed.
 - The **impulse scale** multiplies the motor's total impulse, and the **burn time scale** its burn

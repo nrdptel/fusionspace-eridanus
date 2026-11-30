@@ -131,11 +131,11 @@ share of the value. Here they're `--mass-sd 0.02` for the mass, `--drag-sd 0.05`
 and `--impulse-sd 0.03` for the motor's impulse. `--seed 2026` makes the draws the same on every
 run.
 
-![What `hpr mc` prints for the guide rocket, as a terminal shows it, with balloons A to C at the apogee's spread, the landing ellipse and the note on how far to trust it.](images/tour-mc.svg)
+![What `hpr mc` prints for the guide rocket, as a terminal shows it, with balloons A to C at the table of spreads, the landing ellipse and the note on how far to trust it.](images/tour-mc.svg)
 
-- **A, the apogee's spread.** The nominal flight, then the runs' mean, their standard deviation,
-  and their [percentiles](glossary.md#percentile). Most runs fell between the `5%` and `95%`
-  columns.
+- **A, the spreads.** A column for each figure, the apogee first, its units under its name. Down
+  each one: the nominal flight, then the runs' mean, their standard deviation, and their
+  [percentiles](glossary.md#percentile). Most runs fell between the `5%` and `95%` rows.
 - **B, the landing ellipses.** Each is drawn to hold its share of the landings if they
   scattered as a [normal spread](glossary.md#normal-distribution). The `flights inside` column
   counts how many did. The next-flight ellipse is the one to set against a field's edges
@@ -158,15 +158,14 @@ configuration 1 of 2: [H170M-10]
 help: --config flies the others, by number or name: 2 [I175WS-9]
 
 200 simulated flights, seed 2026: 0 failed, up to 1.5% of flights at 95%
-                          nominal     mean  std dev       5%   median      95%
-apogee (m AGL)             1065.1   1072.4     41.5   1006.2   1072.8   1137.3
-apogee (ft AGL)              3494     3519      136     3301     3520     3731
-landing distance (m)          0.7      0.7      0.0      0.7      0.7      0.8
-landing distance (ft)           2        2        0        2        2        3
-opening shock (m/s²)         11.6     15.2      8.7      9.8      9.8     34.7
-opening shock (g)             1.2      1.5      0.9      1.0      1.0      3.5
-opening airspeed (m/s)        5.1      4.7      2.4      0.8      4.6      8.8
-opening airspeed (ft/s)        17       15        8        3       15       29
+                apogee  landing distance  opening shock  opening airspeed
+            m AGL (ft)            m (ft)       m/s² (g)        m/s (ft/s)
+nominal  1065.1 (3494)           0.7 (2)     11.6 (1.2)          5.1 (17)
+mean     1072.4 (3519)           0.7 (2)     15.2 (1.5)          4.7 (15)
+std dev    41.5  (136)           0.0 (0)      8.7 (0.9)          2.4  (8)
+5%       1006.2 (3301)           0.7 (2)      9.8 (1.0)          0.8  (3)
+median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
+95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)
 
