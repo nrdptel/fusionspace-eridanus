@@ -258,13 +258,13 @@ fn fly_one(id: &str, flight: &ForwardFlight) -> Result<Result<FlightRanges, Stri
     }
 }
 
-/// What an error of a flight's run means for the report: a logged apogee that isn't a number is
+/// What an error of a flight's run means for the report: a logged apogee that isn't finite is
 /// a fault of the data, which stops it (`Err`); any other is a run that couldn't be set up, a
 /// miss, kept as its [`reason`].
 fn run_error(id: &str, error: &AnalysisError) -> Result<&'static str, String> {
     match error {
         AnalysisError::Domain { what, value } if *what == LOGGED_APOGEE => {
-            Err(format!("{id}: the logged apogee isn't a number: {value} m"))
+            Err(format!("{id}: the logged apogee isn't finite: {value} m"))
         }
         _ => Ok(reason(error)),
     }
@@ -829,19 +829,28 @@ mod tests {
         }
     }
 
-    /// A logged apogee that isn't a number stops the report; any other error of a run is a miss,
+    /// A logged apogee that isn't finite stops the report; any other error of a run is a miss,
     /// kept as its reason.
     #[test]
-    fn a_logged_apogee_that_isnt_a_number_stops_the_report() {
-        let err = run_error(
-            "flight-1",
-            &AnalysisError::Domain {
-                what: LOGGED_APOGEE,
-                value: f64::NAN,
-            },
-        )
-        .unwrap_err();
-        assert_eq!(err, "flight-1: the logged apogee isn't a number: NaN m");
+    fn a_logged_apogee_that_isnt_finite_stops_the_report() {
+        for (value, said) in [
+            (f64::NAN, "NaN"),
+            (f64::INFINITY, "inf"),
+            (f64::NEG_INFINITY, "-inf"),
+        ] {
+            let err = run_error(
+                "flight-1",
+                &AnalysisError::Domain {
+                    what: LOGGED_APOGEE,
+                    value,
+                },
+            )
+            .unwrap_err();
+            assert_eq!(
+                err,
+                format!("flight-1: the logged apogee isn't finite: {said} m")
+            );
+        }
         let miss = run_error(
             "flight-1",
             &AnalysisError::Domain {
@@ -853,7 +862,8 @@ mod tests {
     }
 
     /// Twelve invented flights, each with an apogee error (per cent) and what sorts it, so that
-    /// every set but the first, of every flight, keeps some and drops some; and the collection report's sets as they hold them.
+    /// every set but the first, of every flight, keeps some and drops some; and the collection
+    /// report's sets as they hold them.
     fn invented() -> (Vec<(Sorted, f64)>, Vec<crate::fixture_flights::ErrorSet>) {
         let errors: Vec<(Sorted, f64)> = (0..12)
             .map(|k| {
@@ -915,6 +925,17 @@ mod tests {
         ));
         let err = held_to_sets(&sets, &more).unwrap_err();
         assert!(err.contains("aren't the ones it compares"), "{err}");
+
+        // The count alone: a set that says it holds one flight more, and statistics that say
+        // they are of one more, with the histogram and every mean left as they are.
+        let mut said = sets.clone();
+        said[0].flights += 1;
+        let err = held_to_sets(&said, &errors).unwrap_err();
+        assert!(err.contains(&format!("over {EVERY_FLIGHT}")), "{err}");
+        let mut counted = sets.clone();
+        counted[0].hpr.n += 1;
+        let err = held_to_sets(&counted, &errors).unwrap_err();
+        assert!(err.contains(&format!("over {EVERY_FLIGHT}")), "{err}");
 
         let mut moved = sets.clone();
         let histogram = &mut moved[0].hpr.histogram;
