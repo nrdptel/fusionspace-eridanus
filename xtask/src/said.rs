@@ -1,7 +1,7 @@
 //! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 and M0.9g2,
 //! decision records ADR-389 and ADR-390; issues #973 and #1681).
 //!
-//! The site check reads Markdown. `hpr`'s own words are in three other places, and each is read
+//! The site check reads Markdown. `hpr`'s own words are in four other places, and each is read
 //! here:
 //!
 //! - **The messages, as the code holds them:** every line of the message census
@@ -14,6 +14,9 @@
 //! - **The plot's words:** every `text`, `title` and `desc` element of each plot `cargo xtask
 //!   cli` draws ([`figure`]), but the title block, which keeps the ISO form as tables do. The
 //!   terminal figures aren't plots: their words are an example's output, read above.
+//! - **The help text:** every command's `--help`, as its snapshot under the command-line
+//!   crate's tests holds it ([`help`], #1682). It comes from doc comments and attributes, which
+//!   the census doesn't read, and no example prints it.
 //!
 //! Four rules so far. The first two are the functions the pages' rules use:
 //!
@@ -271,6 +274,109 @@ pub(crate) fn output(block: &str) -> Vec<String> {
     found
 }
 
+/// Where the command-line crate's tests keep each command's `--help`, one file a command.
+const HELP: &str = "crates/hpr-cli/tests/help";
+
+/// The notes clap adds in brackets after an option's description. They are its values, not
+/// prose, as the voice check reads them (`xtask_voice::voice`, `HELP_NOTES`).
+const HELP_NOTES: [&str; 4] = ["default: ", "possible values: ", "aliases: ", "env: "];
+
+/// The line clap opens a list of an option's values with.
+const HELP_VALUES: &str = "Possible values:";
+
+/// What is wrong with `help`, a command's `--help` as clap lays it out: what [`output`] finds in
+/// it, each line read as a line of an example's output is (#1682). Neither the census nor an
+/// example reads the help: it comes from doc comments and attributes, and no example prints it.
+///
+/// Three things clap sets are code here, as the voice check reads a help (`writing.md`, *The
+/// command-line tool's help*), and the rest of their lines is read:
+///
+/// - **A bracketed note at a line's end** (`[default: auto] [possible values: auto, always,
+///   never]`, [`HELP_NOTES`]): an option's values.
+/// - **The name that opens a value's line** in a list of values (`- barometer: A barometer's
+///   reading: …` under `Possible values:`): a name, as an option's is, so its colon isn't the
+///   sentence's.
+/// - **An example command** (a line that starts `hpr ` under `Examples:`): the reader's input,
+///   as the command as typed is in an example's output.
+pub(crate) fn help_problems(help: &str) -> Vec<String> {
+    let mut section = "";
+    let mut values = false;
+    let read: Vec<String> = help
+        .lines()
+        .map(|line| {
+            let text = line.trim();
+            if line.starts_with(|c: char| !c.is_whitespace())
+                && let Some(title) = text.strip_suffix(':').filter(|title| !title.contains(' '))
+            {
+                section = title;
+            }
+            let value = values && text.starts_with("- ");
+            values = text == HELP_VALUES || value;
+            if section == "Examples" && text.starts_with("hpr ") {
+                return String::new();
+            }
+            let mut text = text;
+            while text.ends_with(']') {
+                let Some(open) = text.rfind('[') else {
+                    break;
+                };
+                if !HELP_NOTES
+                    .iter()
+                    .any(|note| text[open + 1..].starts_with(note))
+                {
+                    break;
+                }
+                text = text[..open].trim_end();
+            }
+            // A value's name ends at its colon, which clap follows with a space or nothing.
+            if value
+                && let Some((name, said)) = text["- ".len()..].split_once(':')
+                && !name.contains(char::is_whitespace)
+                && (said.is_empty() || said.starts_with(' '))
+            {
+                return said.to_owned();
+            }
+            text.to_owned()
+        })
+        .collect();
+    // Each line keeps its number: a line left out is blank, not dropped.
+    output(&read.join("\n"))
+}
+
+/// What is wrong with the help snapshots under `root` ([`HELP`]): [`help_problems`] of each,
+/// with its file's name. An error if the folder can't be read or holds no snapshot, so a moved
+/// folder fails instead of passing unread.
+pub(crate) fn help(root: &Path) -> Result<Vec<String>, String> {
+    let folder = root.join(HELP);
+    let failed = |error: std::io::Error| format!("{}: {error}", folder.display());
+    let mut paths = Vec::new();
+    for entry in std::fs::read_dir(&folder).map_err(failed)? {
+        let path = entry.map_err(failed)?.path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "help")
+        {
+            paths.push(path);
+        }
+    }
+    if paths.is_empty() {
+        return Err(format!("{}: no help snapshot to read", folder.display()));
+    }
+    paths.sort();
+    let mut found = Vec::new();
+    for path in paths {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let text =
+            std::fs::read_to_string(&path).map_err(|error| format!("{HELP}/{name}: {error}"))?;
+        found.extend(
+            help_problems(&text)
+                .into_iter()
+                .map(|problem| format!("{HELP}/{name}: {problem}")),
+        );
+    }
+    Ok(found)
+}
+
 /// The `id` of the group that holds a plot's title block.
 const TITLE_BLOCK: &str = "title-block";
 
@@ -278,6 +384,12 @@ const TITLE_BLOCK: &str = "title-block";
 /// `title` and `desc` element outside the title block, each with the element's words. The
 /// `metadata` element, the tool's stamp, is data and isn't read. A figure that isn't XML is the
 /// figure check's to refuse, and reads as no words here.
+///
+/// An element's words are read two ways (#1682), since a `tspan` can be a part of a line or a
+/// line of its own. Joined with nothing between, a name set in two spans is one word
+/// (`Clopper–` and `Pearson`). Joined with a space, a line that ends in a date is apart from
+/// the line after it: `2026-10-28` and `Apogee` would read `2026-10-28Apogee` joined, and the
+/// letter would hide the date.
 pub(crate) fn figure(svg: &str) -> Vec<String> {
     let Ok(doc) = Document::parse(svg) else {
         return Vec::new();
@@ -294,27 +406,37 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
         })
         .filter(|node| !in_title_block(*node))
         .flat_map(|node| {
-            let words: String = node
+            let spans: Vec<&str> = node
                 .descendants()
                 .filter(Node::is_text)
                 .filter_map(|text| text.text())
                 .collect();
-            problems(&words)
-                .into_iter()
-                .map(move |problem| format!("\"{}\": {problem}", words.trim()))
-                .collect::<Vec<_>>()
+            let joined = spans.concat();
+            let apart = spans.join(" ");
+            let mut found: Vec<String> = Vec::new();
+            for words in [&joined, &apart] {
+                for problem in problems(words) {
+                    // A problem both readings find is said once, in the first's words.
+                    if !found.iter().any(|said| said.ends_with(&problem)) {
+                        found.push(format!("\"{}\": {problem}", words.trim()));
+                    }
+                }
+            }
+            found
         })
         .collect()
 }
 
-/// Fails unless the message census under `root` passes [`census`].
+/// Fails unless the message census under `root` passes [`census`] and the help snapshots pass
+/// [`help`].
 pub(crate) fn check(root: &Path) -> Result<(), String> {
-    let found = census(root)?;
+    let mut found = census(root)?;
+    found.extend(help(root)?);
     if found.is_empty() {
         Ok(())
     } else {
         Err(format!(
-            "`hpr`'s messages break a writing rule in {} places:\n  {}",
+            "`hpr`'s messages and help break a writing rule in {} places:\n  {}",
             found.len(),
             found.join("\n  ")
         ))
@@ -626,5 +748,122 @@ mod tests {
             .map(|message| message.lines.len())
             .sum();
         assert!(lines > 1000, "{lines} lines in the census");
+    }
+
+    /// The help text is what `hpr` says too (#1682). Each help snapshot the command-line
+    /// crate's tests hold to the commands is read as an example's output is, and none breaks a
+    /// rule.
+    #[test]
+    fn the_help_text_is_read_and_breaks_no_rule() {
+        let root = crate::designs::root().unwrap();
+        assert_eq!(help(&root).unwrap(), Vec::<String>::new());
+        let snapshots = std::fs::read_dir(root.join(HELP))
+            .unwrap()
+            .filter(|entry| {
+                entry
+                    .as_ref()
+                    .unwrap()
+                    .path()
+                    .extension()
+                    .is_some_and(|extension| extension == "help")
+            })
+            .count();
+        assert!(snapshots >= 22, "{snapshots} help snapshots under {HELP}");
+        // A folder with no snapshot is an error, not a pass.
+        let empty = tempfile::tempdir().unwrap();
+        assert!(help(empty.path()).is_err());
+        std::fs::create_dir_all(empty.path().join(HELP)).unwrap();
+        let error = help(empty.path()).unwrap_err();
+        assert!(error.ends_with("no help snapshot to read"), "{error}");
+        // A snapshot that breaks a rule is found, with its file and its line.
+        std::fs::write(
+            empty.path().join(HELP).join("hpr-new.help"),
+            "Does a new thing\n\nUsage: hpr new\n\nOptions:\n      --since <DAY>\n          Only \
+             files captured since 2026-10-28\n",
+        )
+        .unwrap();
+        let found = help(empty.path()).unwrap();
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].starts_with(&format!("{HELP}/hpr-new.help: line 7: `2026-10-28`")),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn a_help_s_lines_are_read_but_for_what_clap_sets() {
+        let help = "\
+Flies a design, as Clopper–Pearson would
+
+Usage: hpr sim [OPTIONS] <DESIGN>
+
+Options:
+      --color <WHEN>
+          Whether to color the output: on a terminal, the default [default: auto] [possible values: auto, always, never]
+
+      --height <KIND>
+          What the height is: the pad's: a guess
+
+          Possible values:
+          - barometer:      A barometer's reading: the standard atmosphere's altitude
+          - height-climbed: A height climbed: by a GPS receiver: or an integral
+          - gps
+
+      --since <DAY>
+          - note: files captured since 2026-10-28: a day [env: HPR_SINCE=]
+
+Examples:
+  The flight of 2026-10-04:
+  hpr sim a.ork --time 2026-10-04T15:30:00Z --since 2026-10-04
+";
+        let found = help_problems(help);
+        let starts = [
+            "line 1: `Clopper–Pearson` joins two words",
+            // A description's own two colons fail; clap's notes after one colon don't (line 7).
+            "line 10: \"What the height is: the pad's: a guess\" has 2 colons",
+            // A value's name isn't its sentence's (line 13); its words are held (line 14).
+            "line 14: \"A height climbed: by a GPS receiver: or an integral\" has 2 colons",
+            // Outside a list of values, a line that opens `- note:` is a sentence.
+            "line 18: `2026-10-28` is an ISO date in prose",
+            "line 18: \"- note: files captured since 2026-10-28: a day\" has 2 colons",
+            // A caption is prose; the command under it is the reader's input (line 22).
+            "line 21: `2026-10-04` is an ISO date in prose",
+        ];
+        assert_eq!(found.len(), starts.len(), "{found:#?}");
+        for (found, start) in found.iter().zip(starts) {
+            assert!(found.starts_with(start), "{found}\n  wanted: {start}");
+        }
+    }
+
+    /// A `tspan` can be a part of a line or a line of its own, so a `text`'s words are read
+    /// both ways (#1682): a date that ends one line isn't hidden by the next line's first
+    /// letter, and a name set in two spans is still one word.
+    #[test]
+    fn a_plot_s_spans_are_read_joined_and_apart() {
+        let svg = |text: &str| {
+            format!("<svg xmlns=\"http://www.w3.org/2000/svg\"><text>{text}</text></svg>")
+        };
+        let lines = svg(
+            "<tspan x=\"0\">Motor data as of 2026-10-28</tspan><tspan x=\"0\" dy=\"12\">Apogee at 9.12 s</tspan>",
+        );
+        // Joined, the words read `2026-10-28Apogee`, which is no date.
+        assert!(iso_dates("Motor data as of 2026-10-28Apogee at 9.12 s").is_empty());
+        let found = figure(&lines);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].starts_with(
+                "\"Motor data as of 2026-10-28 Apogee at 9.12 s\": `2026-10-28` is an ISO date"
+            ),
+            "{found:?}"
+        );
+        let name = svg("the bounds are Clopper–<tspan>Pearson</tspan>'s");
+        let found = figure(&name);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("`Clopper–Pearson` joins"), "{found:?}");
+        // A problem both readings find is said once.
+        let both = svg("as of <tspan>2026-10-28</tspan> <tspan>it flew</tspan>");
+        assert_eq!(figure(&both).len(), 1, "{:?}", figure(&both));
+        // Clean words pass both ways.
+        assert!(figure(&svg("ALTITUDE <tspan>m AGL</tspan>")).is_empty());
     }
 }

@@ -193,8 +193,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Fails unless the commands' messages pass the writing rules (`crate::said::check`) and every
-/// output is committed as `cargo xtask cli` writes it.
+/// Fails unless the commands' messages and help text pass the writing rules
+/// (`crate::said::check`) and every output is committed as `cargo xtask cli` writes it.
 pub(crate) fn check(root: &Path) -> Result<(), String> {
     crate::said::check(root)?;
     let outputs = outputs(root)?;
@@ -326,10 +326,17 @@ fn figure(command: &str, root: &Path) -> Result<String, String> {
     let (block, exit) = example(command, root, &mut |scratch| {
         drawn = std::fs::read_to_string(scratch.join(name)).ok();
     });
-    let figure = match drawn {
-        Some(figure) if exit == 0 => figure,
-        _ => return Err(format!("`{command}` drew no figure:\n{block}")),
-    };
+    match drawn {
+        Some(figure) if exit == 0 => held_figure(command, figure),
+        _ => Err(format!("`{command}` drew no figure:\n{block}")),
+    }
+}
+
+/// `figure`, which `command` drew, once neither the writing rules nor the figure check finds
+/// anything wrong with it. Its own function so a test can show that a figure with a wrong word
+/// is refused (#1682): every figure `hpr` draws today is clean, so no run would notice the
+/// reading gone.
+fn held_figure(command: &str, figure: String) -> Result<String, String> {
     // The plot's words are held to the writing rules `crate::said` reads.
     let said = crate::said::figure(&figure);
     if !said.is_empty() {
@@ -448,6 +455,22 @@ fn examples_ran(
     root: &Path,
     ran: &mut Vec<(String, String)>,
 ) -> Result<String, String> {
+    examples_run(page, file, root, ran, &mut |command| {
+        example(command, root, &mut |_| {})
+    })
+}
+
+/// [`examples_ran`], each command run by `run`, which gives its block and its exit status as
+/// [`example`] does. Its own function so a test can run a command that prints a wrong word and
+/// show the page refused (#1682): every example's output today is clean, so no run would notice
+/// the reading gone.
+fn examples_run(
+    page: &str,
+    file: &str,
+    root: &Path,
+    ran: &mut Vec<(String, String)>,
+    run: &mut dyn FnMut(&str) -> (String, u8),
+) -> Result<String, String> {
     let mut result = String::new();
     let mut rest = page;
     while let Some(start) = rest.find(EXAMPLE) {
@@ -487,7 +510,7 @@ fn examples_ran(
             None => 0,
         };
         let end = block_end(rest, line_end, file, &format!("the example `{command}`"))?;
-        let (block, code) = example(command, root, &mut |_| {});
+        let (block, code) = run(command);
         // The command was given the root's whole path; the page must not show it.
         if block.contains(&*root.to_string_lossy()) {
             return Err(format!(
@@ -933,6 +956,71 @@ mod tests {
                 .unwrap_err()
                 .contains("prints the repository's own path")
         );
+    }
+
+    /// What an example prints and what a plot says are held to the writing rules where they
+    /// are made (#1682). Every committed output and figure is clean, so these show each reading
+    /// on a wrong word: a run that prints one fails its page, and a figure that says one is
+    /// refused.
+    #[test]
+    fn an_example_s_wrong_word_fails_its_page_and_a_figure_s_fails_its_plot() {
+        let root = crate::designs::root().unwrap();
+        let page = format!("{EXAMPLE}hpr motors list` -->\n{END}\n");
+        let printing = |line: &'static str| {
+            let page = page.clone();
+            let root = root.clone();
+            move || {
+                examples_run(&page, PAGE, &root, &mut Vec::new(), &mut |command| {
+                    (fenced(&format!("$ {command}\n{line}\n")), 0)
+                })
+            }
+        };
+        let written = printing("the bundled catalog reads well")().unwrap();
+        assert!(
+            written.contains("the bundled catalog reads well"),
+            "{written}"
+        );
+        for (line, problem) in [
+            (
+                "its files were captured 2026-10-28",
+                "`2026-10-28` is an ISO date in prose",
+            ),
+            (
+                "the bounds are Clopper–Pearson's",
+                "`Clopper–Pearson` joins two words",
+            ),
+            ("flight.csv: line 3: a bad value", "has 2 colons"),
+            ("the RSO decides", "RSO"),
+        ] {
+            let error = printing(line)().unwrap_err();
+            assert!(
+                error.contains("prints words that break a writing rule") && error.contains(problem),
+                "{line}: {error}"
+            );
+        }
+
+        let svg = |caption: &str| {
+            format!("<svg xmlns=\"http://www.w3.org/2000/svg\"><text>{caption}</text></svg>")
+        };
+        for (caption, problem) in [
+            (
+                "Motor data as of 2026-10-28",
+                "`2026-10-28` is an ISO date in prose",
+            ),
+            ("a Dormand–Prince step", "`Dormand–Prince` joins two words"),
+            ("flight.csv: line 3: a bad value", "has 2 colons"),
+        ] {
+            let error = held_figure("hpr sim --plot a.svg", svg(caption)).unwrap_err();
+            assert!(
+                error.contains("draws a figure whose words break a writing rule")
+                    && error.contains(problem),
+                "{caption}: {error}"
+            );
+        }
+        // Clean words reach the figure check, which refuses this bare drawing for its own
+        // reasons: the writing rules found nothing.
+        let error = held_figure("hpr sim --plot a.svg", svg("ALTITUDE")).unwrap_err();
+        assert!(error.contains("the figure check refuses"), "{error}");
     }
 
     #[test]

@@ -390,7 +390,7 @@ can pass. `cargo xtask voice --long --messages` lists each long sentence with it
 Two of [the FusionSpace rules](#the-fusionspace-rules) below read what `hpr` says as well,
 since [M0.9g1, dates in words and no joined names](decisions-and-roadmap.md#m0-9g1). A date in a
 sentence is in words (`October 28, 2026`). And no en dash joins two words: `Clopper-Pearson`
-takes a hyphen, and a range of figures keeps its dash. The two rules read three places:
+takes a hyphen, and a range of figures keeps its dash. The two rules read four places:
 
 - **The census's lines**, the messages as the code holds them. `cargo test -p xtask` fails on a
   line that breaks a rule.
@@ -401,14 +401,17 @@ takes a hyphen, and a range of figures keeps its dash. The two rules read three 
   hand isn't run, so it isn't read.
 - **The words of the plots** `cargo xtask cli` draws, `hpr sim --plot`'s and `hpr compare
   --plot`'s, outside each plot's [title block](glossary.md#title-block).
+- **The help text** of every command, as its snapshot under `crates/hpr-cli/tests/help/` holds
+  it, each line read as a line of an example's output is. What clap sets is code here, as it is
+  to the voice check above: a bracketed note such as `[default: 0]`, the name that opens a
+  value's line under `Possible values:`, and an example command.
 
 Data keeps the ISO form: a JSON field that is the date alone, the plot's title block, and a file
 `hpr` exports. So does a time of day with its zone, `2025-06-21T15:30:00Z`, which is the form
 `--time` takes. A script should read the date from a JSON field, not from a sentence:
 `catalog_as_of` in the file `hpr sim` writes beside an export
 ([exporting a flight](exporting-a-flight.md)), or a catalog motor's `as_of` in `hpr sim --json`.
-A date that reaches a sentence on a path no example runs isn't seen, and neither is the help
-text
+A date that reaches a sentence on a path no example runs isn't seen
 ([the plan for the command line's words and the digits](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0389-m0-9g-in-seven-the-command-lines-words-then-the-digits.md)).
 
 The Python package's docs and the crates' front pages are held too. A test of the package writes
@@ -454,18 +457,20 @@ They don't conflict with the rules above; they add these:
   prefix that names an input too: `flight.csv: line 3: a bad value` has two colons, and
   `flight.csv, line 3: a bad value` has one.
 
-  `cargo xtask cli --check` fails any sentence with two colons, in three places: every line of
-  the census of `hpr`'s messages, the output of every example it runs, and the words of the plots
-  it draws (`xtask/src/said.rs`). A line of JSON is read by its strings. The help text isn't
-  read, nor a message on a path no example runs. The census reads each placeholder as a code
-  word, so it can't see a colon a placeholder's value brings.
+  `cargo xtask cli --check` fails any sentence with two colons, in four places: every line of
+  the census of `hpr`'s messages, the output of every example it runs, the words of the plots
+  it draws, and every command's help text (`xtask/src/said.rs`). A line of JSON is read by its
+  strings. In the help text, a bracketed note such as `[default: auto]` and the name that opens
+  a value's line under `Possible values:` aren't part of a sentence. A message on a path no
+  example runs isn't read. The census reads each placeholder as a code word, so it can't see a
+  colon a placeholder's value brings.
 - **Role names spelled out** (since [M0.9g2](decisions-and-roadmap.md#m0-9g2)). Where a page first
   uses a role's short name, spell it out: `range safety officer (RSO)`, `launch control officer
   (LCO)`. These count too: `(the RSO)`, a possessive (`range safety officer's (RSO's)`), and the
   name in full right after the short one (`RSO (range safety officer)`, `the RSO, the range safety
   officer`). The name in full alone always passes. `cargo xtask site` fails a page of the site or
   a README whose first use isn't spelled out. `cargo xtask cli` fails an example's output the same
-  way, read whole as a page is. Code isn't read. The roles are those two, `ROLES` in
+  way, read whole as a page is, and a command's help text. Code isn't read. The roles are those two, `ROLES` in
   `xtask/src/site/words.rs`.
 - **Both are checked.** `cargo xtask spelling` flags each British spelling on its list and names
   the US word to write. Since [M0.6d3](decisions-and-roadmap.md#m0-6d3), that's center, meter,
