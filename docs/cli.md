@@ -564,7 +564,8 @@ apogee.
 `apogee's ranges       not given:`.
 
 - `--no-spread` leaves the 1,000 flights out. Use it where `hpr sim` runs many times, as in a
-  script. The ranges cost about as long as 1,000 flights: a tenth of the 10,000-flight times in
+  script. Each of the 1,000 stops at its apogee, so the ranges cost less than 1,000 whole
+  flights do: under a tenth of the 10,000-flight times in
   [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls

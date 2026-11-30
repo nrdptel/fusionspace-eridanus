@@ -3,6 +3,56 @@
 Measured numbers only, newest first within each section. Record the machine, the toolchain, and
 the command, so a later run can be compared like for like.
 
+## `hpr sim`'s scattered flights stopped at their apogee (2026-11-30, #1678)
+
+- **What this is.** After its own flight, `hpr sim` flies the same flight 1,000 times more with
+  six inputs scattered, and prints the apogee's 50% and 90% ranges over those flights. That took
+  the command on the guide's Level 1 example from about 0.01 s to 0.39 s
+  ([#1678](https://github.com/nrdptel/fusionspace-eridanus/issues/1678)). The ranges use each
+  scattered flight's apogee and nothing after it, yet each flight was flown to the ground, the
+  descent under its parachutes included.
+- **The change.** Each scattered flight stops at the first integration step after its apogee
+  (`FlightInputs::apogee_height_m` and `MonteCarlo::sample_apogee_m` in `hpr-analysis`). The
+  height is read from the same apogee event the flight's summary reads. A flight whose stack
+  comes apart on its way up, or never climbs, has no apogee event of its own to stop at: it is
+  flown to its end, as before. `hpr mc` is unchanged and flies every flight to the ground.
+- **Measured** on an Apple M5 (10 cores), rustc 1.98.1, main 80b7d359 against the change, release
+  builds (`cargo build --release`), by `/usr/bin/time -l target/release/hpr sim <design>`. Each
+  figure is the middle of nine runs; each build was timed twice, in turn, and where the two
+  differ both are given. The Level 1 design is `validation/fixtures/ork/guides/level-1.ork`:
+  apogee 1,065 m (3,494 ft). The Level 2 design is
+  `validation/fixtures/ork/loft-demo/demo-dual-deploy.ork`, flown with `--accept-design-errors`:
+  a K550W, a drogue and a main, apogee 3,299 m (10,824 ft), 233 s to the ground.
+
+  | design | measurement | before | after |
+  |---|---|--:|--:|
+  | Level 1 | wall time | 0.38 to 0.39 s | 0.27 s (−29% to −31%) |
+  | Level 1 | instructions retired | 44.43 billion | 31.92 to 31.99 billion (−28%) |
+  | Level 1 | peak memory | 15.86 to 15.91 MB | 14.58 MB |
+  | Level 2 | wall time | 1.35 s | 1.26 to 1.27 s (−6% to −7%) |
+  | Level 2 | instructions retired | 64.52 to 64.63 billion | 55.83 billion (−13% to −14%) |
+  | Level 2 | peak memory | 14.86 to 14.93 MB | 13.55 to 13.57 MB |
+
+  With `--no-spread`, which flies none of the 1,000, the change's build took under 0.01 s on the
+  Level 1 design (0.13 billion instructions) and 0.65 s on the Level 2 design (4.09 billion). So
+  of the Level 2 design's 1.26 s, about half is the one flight the command always flies, which
+  this change doesn't touch. `time -l` gives the wall time to 0.01 s.
+- **What moves.** No output digit on either design: the two builds print the same readout, and
+  the same JSON document on the Level 1 design. Two tests hold it.
+  `the_ranges_are_those_of_the_flights_flown_to_the_ground` (in `crates/hpr-cli/src/spread.rs`)
+  flies the 1,000 scattered flights both ways on the two designs above and on a rocket too heavy
+  for its motor, where some scattered flights reach no apogee. Every flight's apogee is the same
+  bit for bit, and so are the ranges as printed.
+  `a_flight_stopped_at_its_apogee_gives_the_apogee_of_the_flight_flown_to_the_ground` (in
+  `crates/hpr-analysis/src/montecarlo.rs`) does the same over runs with failed flights, and over
+  a two-stage rocket that parts on its way up.
+- **One difference, not seen on any design here.** A scattered flight that stops with an error
+  after its apogee, on its way down, now counts with the apogee it reached. Flown to the ground
+  it counted as a flight with no apogee, which widens both ranges. No committed design has such
+  a flight: on all 20 `.ork` fixtures under `validation/fixtures/ork/`, the two builds give the
+  same JSON document. On 18 of them that document holds both ranges, and 2 are refused before
+  any flight.
+
 ## The delay line's held flight flown once (2026-11-16, #1343)
 
 - **What this is.** `hpr sim`'s `delay` line reads a second flight: the same rocket with every

@@ -95,9 +95,10 @@ use hpr_core::{DMat3, DVec3};
 use hpr_design::{InertiaOverride, LaidOut, Rocket};
 use hpr_motor::motor::{Propellant, PropellantColumn};
 use hpr_motor::{BatesGrains, Delay, SolidMotor, ThrustCurve};
+use hpr_sim::recorder::BodyStep;
 use hpr_sim::{
-    Device, DeviceDrag, Environment, FlightMetrics, FlightSettings, FlightSummary, Rail,
-    Separation, SimError, Simulation,
+    Device, DeviceDrag, Environment, EventKind, FlightEvent, FlightMetrics, FlightSettings,
+    FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation,
 };
 use serde::{Deserialize, Serialize};
 
@@ -240,6 +241,101 @@ impl FlightInputs {
         let mut metrics = FlightMetrics::new();
         let result = simulation.run(&mut metrics)?;
         metrics.summary(&result, &self.environment)
+    }
+
+    /// The height of the flight's apogee above the ground, m, or `None` for a flight with no
+    /// apogee: the `apogee` of [`FlightInputs::fly`]'s summary, bit for bit, from a flight that
+    /// stops once that apogee is decided instead of going on to the ground.
+    ///
+    /// A summary's apogee is the stack's own whenever the stack reaches one
+    /// ([`FlightSummary::apogee`]), and nothing later in the flight changes it. So the flight is
+    /// stopped at the first step after the stack's apogee event, and that event's height is the
+    /// answer. A flight whose stack reaches no apogee (it comes apart on its way up, or never
+    /// climbs) is flown to its end as [`FlightInputs::fly`] flies it, and its summary's apogee
+    /// given.
+    ///
+    /// One difference from flying to the ground: a flight that stops with an error after its
+    /// stack's apogee gives that apogee here, and an error there. The descent isn't flown, so
+    /// its errors aren't met.
+    ///
+    /// # Errors
+    ///
+    /// As [`FlightInputs::fly`], but for an error after the stack's apogee.
+    pub fn apogee_height_m(&self) -> Result<Option<f64>, SimError> {
+        self.apogee_on(self.simulation()?)
+    }
+
+    /// As [`FlightInputs::apogee_height_m`], on what a run's flights share with its nominal one
+    /// ([`FlightInputs::fly_sharing`]).
+    fn apogee_sharing(&self, shared: Option<&Shared>) -> Result<Option<f64>, SimError> {
+        let Some(shared) = shared else {
+            return self.apogee_height_m();
+        };
+        let mut simulation = self.simulation_on(shared.laid_out.relay(self.rocket.clone())?)?;
+        simulation.share_supersonic_table(&shared.tables);
+        self.apogee_on(simulation)
+    }
+
+    /// Flies `simulation`, built from these inputs, until its stack's apogee is decided, and
+    /// gives that apogee's height above the ground, m.
+    fn apogee_on(&self, simulation: Simulation) -> Result<Option<f64>, SimError> {
+        let mut metrics = FlightMetrics::new();
+        let mut watcher = ToApogee {
+            metrics: &mut metrics,
+            apogee_m: None,
+            stopped: false,
+        };
+        match simulation.run(&mut watcher) {
+            // The watcher's own stop: the stack's apogee is in hand.
+            Err(_) if watcher.stopped => Ok(watcher.apogee_m),
+            Err(error) => Err(error),
+            // The flight ended before a step followed the stack's apogee, or its stack reached
+            // none: the whole flight was watched, and its summary says.
+            Ok(result) => Ok(metrics
+                .summary(&result, &self.environment)?
+                .apogee
+                .map(|apogee| apogee.height_above_ground_m)),
+        }
+    }
+}
+
+/// Watches a flight for a [`FlightMetrics`] until the first step after the stack's apogee event,
+/// and stops the flight there ([`FlightInputs::apogee_height_m`]).
+///
+/// Only the stack's events reach [`Observer::event`]: a separated body's are kept in its own
+/// flight ([`hpr_sim::BodyFlight`]). So the first apogee event seen is the one
+/// [`hpr_sim::FlightResult::event`] finds, which a summary's apogee is read from.
+struct ToApogee<'a> {
+    /// Sees all this sees, so that a flight that isn't stopped can be summed up.
+    metrics: &'a mut FlightMetrics,
+    /// The stack's apogee, m above the ground, once its event is seen.
+    apogee_m: Option<f64>,
+    /// Whether this stopped the flight.
+    stopped: bool,
+}
+
+impl Observer for ToApogee<'_> {
+    fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
+        if self.apogee_m.is_some() {
+            // An observer stops a flight with an error ([`Observer::step`]). This one is never
+            // passed on: [`FlightInputs::apogee_on`] takes `stopped` for it.
+            self.stopped = true;
+            return Err(SimError::Unsupported {
+                what: "a flight past its apogee, to a watcher that stops there",
+            });
+        }
+        self.metrics.step(step)
+    }
+
+    fn event(&mut self, event: &FlightEvent) {
+        if event.kind == EventKind::Apogee && self.apogee_m.is_none() {
+            self.apogee_m = Some(event.sample.height_above_ground_m);
+        }
+        self.metrics.event(event);
+    }
+
+    fn body_step(&mut self, body: usize, step: &dyn BodyStep) -> Result<(), SimError> {
+        self.metrics.body_step(body, step)
     }
 }
 
@@ -917,6 +1013,21 @@ impl MonteCarlo {
         }
     }
 
+    /// Draws sample `index` of a run seeded with `seed`, as [`MonteCarlo::sample`] does, and
+    /// gives the height of its apogee above the ground, m, from a flight stopped once that apogee
+    /// is decided ([`FlightInputs::apogee_height_m`]). `None` is a sample with no apogee to
+    /// give: a draw that makes an input impossible, a flight that stops with an error before its
+    /// stack's apogee, or one that reaches no apogee.
+    ///
+    /// For a run of which only the apogees are wanted. It is the apogee of
+    /// [`MonteCarlo::sample`]'s summary, bit for bit, wherever that sample flies; where that
+    /// sample fails after its stack's apogee, this gives the apogee it reached.
+    pub fn sample_apogee_m(&self, seed: u64, index: u64) -> Option<f64> {
+        let draw = self.draw(seed, index);
+        let inputs = self.inputs(&draw).ok()?;
+        inputs.apogee_sharing(self.shared.as_ref()).ok().flatten()
+    }
+
     /// Flies samples `0..count` of a run seeded with `seed`, one after another.
     pub fn run(&self, seed: u64, count: u64) -> Run {
         Run {
@@ -1368,6 +1479,169 @@ pub(crate) mod tests {
                 "{sample:?}"
             );
         }
+    }
+
+    /// A flight stopped at its apogee ([`MonteCarlo::sample_apogee_m`]) gives the apogee of the
+    /// same flight flown to the ground ([`MonteCarlo::sample`]), bit for bit, and a sample that
+    /// fails or reaches no apogee gives none either way. Over runs that hold every case: all
+    /// flown; a flight the simulator refuses (a negative mass); a draw refused before it flies
+    /// (no impulse); a rocket too heavy to leave its pad, which reaches no apogee; and a stack
+    /// that comes apart on its way up, whose apogee is the nose's part's and whose flight is
+    /// flown to its end, as nothing can stop it sooner.
+    #[test]
+    fn a_flight_stopped_at_its_apogee_gives_the_apogee_of_the_flight_flown_to_the_ground() {
+        let flown_m = |sample: &Sample| {
+            sample
+                .summary()
+                .and_then(|summary| summary.apogee.as_ref())
+                .map(|apogee| apogee.height_above_ground_m)
+        };
+        let compare = |name: &str, run: &MonteCarlo, count: u64| -> (usize, Vec<Sample>) {
+            let samples: Vec<Sample> = (0..count).map(|index| run.sample(SEED, index)).collect();
+            for sample in &samples {
+                assert_eq!(
+                    run.sample_apogee_m(SEED, sample.index).map(f64::to_bits),
+                    flown_m(sample).map(f64::to_bits),
+                    "{name}, sample {}",
+                    sample.index
+                );
+            }
+            let with = samples.iter().filter(|s| flown_m(s).is_some()).count();
+            (with, samples)
+        };
+        let failed_at = |samples: &[Sample], at: FailedAt| {
+            samples
+                .iter()
+                .filter(
+                    |s| matches!(&s.outcome, Outcome::Failed { at: where_, .. } if *where_ == at),
+                )
+                .count()
+        };
+
+        let run = MonteCarlo::new(nominal(), every_dispersion()).unwrap();
+        let (with, _) = compare("every dispersion", &run, 24);
+        assert_eq!(with, 24);
+
+        let spread = |dispersion: Dispersion| MonteCarlo::new(nominal(), dispersion).unwrap();
+        let run = spread(Dispersion {
+            dry_mass_sd_fraction: 0.6,
+            ..Dispersion::default()
+        });
+        let (with, samples) = compare("a negative mass", &run, 16);
+        let refused = failed_at(&samples, FailedAt::Flight);
+        assert!(
+            refused > 0 && with == 16 - refused,
+            "{refused} of 16, {with}"
+        );
+
+        let run = spread(Dispersion {
+            impulse_sd_fraction: 1.0,
+            ..Dispersion::default()
+        });
+        let (with, samples) = compare("no impulse", &run, 16);
+        let refused = failed_at(&samples, FailedAt::Inputs);
+        assert!(
+            refused > 0 && with == 16 - refused,
+            "{refused} of 16, {with}"
+        );
+
+        // Valetudo at 40 kg without its motor: about one flight in ten never leaves the pad.
+        let mut heavy = nominal();
+        heavy.rocket.stages[0].overrides.mass_kg = Some(40.0);
+        let run = MonteCarlo::new(heavy, Dispersion::design_file()).unwrap();
+        let (with, samples) = compare("too heavy for its motor", &run, 64);
+        assert_eq!(failed_at(&samples, FailedAt::Flight), 0);
+        assert!(with > 32 && with < 64, "{with} of 64 reached an apogee");
+
+        // Two stages, both motors lit at launch, parted 1 s after the booster's burnout, on the
+        // way up with nothing left to burn: the stack has no apogee of its own, and the summary
+        // gives the apogee of the part that keeps the nose.
+        let two_stage: Rocket = serde_json::from_str(include_str!(
+            "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
+        ))
+        .unwrap();
+        let mut staged = FlightInputs::new(
+            two_stage,
+            "j760-i175",
+            nominal().environment,
+            Rail::vertical(3.0),
+        );
+        let chute = |name: &str, body: usize| {
+            Device::new(name, DeviceDrag::DragArea { cd_s_m2: 0.5 }, Trigger::Apogee).on_body(body)
+        };
+        staged.recovery = vec![chute("nose", 0), chute("booster", 1)];
+        staged.separations = vec![Separation {
+            trigger: Trigger::Burnout {
+                motor: 0,
+                delay_s: 1.0,
+            },
+            after_stage: 0,
+            drops_burning: false,
+        }];
+        let whole = staged.fly().unwrap();
+        assert_eq!(whole.termination, hpr_sim::Termination::Separated);
+        let apogee = whole.apogee.as_ref().unwrap();
+        assert_eq!(
+            staged.apogee_height_m().unwrap().map(f64::to_bits),
+            Some(apogee.height_above_ground_m.to_bits())
+        );
+        let run = MonteCarlo::new(
+            staged,
+            Dispersion {
+                dry_mass_sd_fraction: 0.02,
+                drag_sd_fraction: 0.05,
+                ..Dispersion::default()
+            },
+        )
+        .unwrap();
+        let (with, _) = compare("parted on its way up", &run, 8);
+        assert_eq!(with, 8);
+    }
+
+    /// The watcher stops the flight: a flight with a descent ahead of it ends at the first step
+    /// after its apogee, with the watcher's own stop and the apogee in hand, and the summary's
+    /// apogee is that height. Left to run on, the test would see the flight end on the ground.
+    #[test]
+    fn the_apogee_watcher_stops_a_flight_at_the_first_step_after_its_apogee() {
+        struct Steps<'a>(ToApogee<'a>, u64);
+        impl Observer for Steps<'_> {
+            fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
+                self.1 += 1;
+                self.0.step(step)
+            }
+            fn event(&mut self, event: &FlightEvent) {
+                self.0.event(event);
+            }
+        }
+        let inputs = nominal();
+        let mut metrics = FlightMetrics::new();
+        let mut watcher = Steps(
+            ToApogee {
+                metrics: &mut metrics,
+                apogee_m: None,
+                stopped: false,
+            },
+            0,
+        );
+        let stop = inputs.simulation().unwrap().run(&mut watcher);
+        assert!(stop.is_err(), "the flight ran on to its end");
+        assert!(watcher.0.stopped);
+        let (apogee_m, steps_to_apogee) = (watcher.0.apogee_m.unwrap(), watcher.1);
+
+        let mut whole = FlightMetrics::new();
+        let result = inputs.simulation().unwrap().run(&mut whole).unwrap();
+        let summary = whole.summary(&result, &inputs.environment).unwrap();
+        let apogee = summary.apogee.unwrap();
+        assert_eq!(apogee_m.to_bits(), apogee.height_above_ground_m.to_bits());
+        assert_eq!(inputs.apogee_height_m().unwrap(), Some(apogee_m));
+        // The descent under the drogue is most of the flight's time and a good share of its
+        // steps: none of them is taken.
+        assert!(result.final_sample.time_s > 3.0 * apogee.time_s);
+        let steps = result.stats.accepted_steps;
+        assert!(
+            steps_to_apogee < steps && steps_to_apogee * 10 > steps,
+            "{steps_to_apogee} of {steps} steps"
+        );
     }
 
     /// Loft lesson L55: Loft drew wind and rail bearings uniformly at random, throwing the
