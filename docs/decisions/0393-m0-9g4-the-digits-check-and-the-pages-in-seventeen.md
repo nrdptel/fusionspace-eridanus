@@ -136,7 +136,8 @@ past their digits. Three more increments can't hold that.
      nothing else; into a held kind it can fail a figure wrongly, or pass one.
    - A figure its sentence's words make a setting, a limit or a target is left alone, so a
      result written as if it were chosen is not held.
-   - It doesn't read a number spelled in words, a figure in a picture, or the API reference.
+   - It doesn't read a number spelled in words, a figure in a picture, in a block of raw HTML
+     or in a link's title, or the API reference. The nine files hold no result in any of those.
    - A hyphen between two figures reads as part of a name (`64-bit`, a date), so a range has
      to use "to" or an en dash to be read as two figures.
    - A whole number with no unit is a count. A whole result with no unit beside it (a Mach
