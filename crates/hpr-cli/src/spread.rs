@@ -527,20 +527,21 @@ mod tests {
     /// `hpr sim` stops each scattered flight once its apogee is decided. The ranges it prints
     /// are the same to the last digit as those of the same 1,000 flights flown to the ground,
     /// and so is every flight's apogee, bit for bit. Held on five flights: the guide's Level 1
-    /// example; Valetudo, the Monte Carlo guide's Level 2 rocket; a Level 2 rocket that comes
-    /// down under a drogue and a main; a rocket so heavy for its motor that some of its
-    /// scattered flights never leave the pad and reach no apogee; and a two-stage rocket parted
-    /// at a time so soon after its booster's burnout that in some scattered flights the booster
-    /// still burns then, which the simulator refuses: those flights fail.
+    /// example; Valetudo, the first rocket in the Monte Carlo guide's table of times; a Level 2
+    /// rocket that comes down under a drogue and a main; a rocket so heavy for its motor that
+    /// some of its scattered flights never leave the pad and reach no apogee; and a two-stage
+    /// rocket parted at a time so soon after its upper motor's burnout that in some scattered
+    /// flights that motor still burns then, which the simulator refuses here: those flights
+    /// fail.
     #[test]
     fn the_ranges_are_those_of_the_flights_flown_to_the_ground() {
         use clap::Parser;
-        use hpr::hpr_analysis::montecarlo::FlightInputs;
+        use hpr::hpr_analysis::montecarlo::{FlightInputs, Outcome};
         use hpr::hpr_sim::{Device, DeviceDrag, Environment, Rail, Separation, Trigger};
         use rayon::prelude::*;
 
-        // The run flown both ways: how many of its flights failed, and its spread.
-        let both_ways = |name: &str, monte_carlo: &MonteCarlo| -> (usize, SimApogeeSpread) {
+        // The run flown both ways: why each of its failed flights failed, and its spread.
+        let both_ways = |name: &str, monte_carlo: &MonteCarlo| -> (Vec<String>, SimApogeeSpread) {
             let stopped: Vec<Option<f64>> = (0..DESIGN_FILE_SAMPLES)
                 .into_par_iter()
                 .map(|index| monte_carlo.sample_apogee_m(SEED, index))
@@ -569,7 +570,14 @@ mod tests {
             };
             assert_eq!(printed(&stopped), printed(&grounded), "{name}");
             assert_eq!(printed(&stopped).len(), 2, "{name}");
-            (run.failed().count(), spread)
+            let failed = run
+                .failed()
+                .map(|sample| match &sample.outcome {
+                    Outcome::Failed { reason, .. } => reason.clone(),
+                    Outcome::Flown { .. } => unreachable!("a failed sample"),
+                })
+                .collect();
+            (failed, spread)
         };
 
         let fixture = |path: &str| format!("{}/../../{path}", env!("CARGO_MANIFEST_DIR"));
@@ -602,7 +610,7 @@ mod tests {
             let setup = crate::sim::Setup::read(&args.flight).expect(name);
             let monte_carlo = scattered(&setup.builder(&args.flight)).expect(name);
             let (failed, spread) = both_ways(name, &monte_carlo);
-            assert_eq!(failed, 0, "{name}");
+            assert_eq!(failed, Vec::<String>::new(), "{name}");
             assert_eq!(
                 spread.without_apogee > 0,
                 some_without,
@@ -610,9 +618,11 @@ mod tests {
             );
         }
 
-        // Two stages parted 3 s after launch, 1.27 s after the booster's burnout as the motor's
-        // file has it. With the burn time scattered by 9.2%, in a few flights in a hundred the
-        // booster still burns at 3 s, and the flight is refused.
+        // Two stages, both motors lit at launch, parted 3 s after it. The upper stage's motor
+        // burns 2.5 s as its file has it. With the burn time scattered by 9.2%, a flight that
+        // draws a burn over a fifth longer still burns at 3 s. The separation is then a powered
+        // one, and the simulator refuses it: the booster's parachute doesn't open as the booster
+        // starts flying.
         let two_stage: hpr::hpr_design::Rocket = serde_json::from_str(
             &std::fs::read_to_string(fixture(
                 "validation/designs/synthetic-two-stage-75mm-54mm.json",
@@ -637,11 +647,14 @@ mod tests {
             drops_burning: false,
         }];
         let monte_carlo = MonteCarlo::new(staged, Dispersion::design_file()).unwrap();
-        let (failed, spread) = both_ways("parted while some boosters still burn", &monte_carlo);
-        // 17 on the machine this was written on: some, and under the 50 that would leave the
-        // 90% range's low edge on a flight with no apogee.
-        assert!((1..50).contains(&failed), "{failed} failed");
-        assert_eq!(spread.without_apogee, failed as u64);
+        let (failed, spread) = both_ways("parted while some upper motors still burn", &monte_carlo);
+        for reason in &failed {
+            assert!(reason.contains("time of a powered separation"), "{reason}");
+        }
+        // Some, and under the 50 that would leave the 90% range's low edge on a flight with no
+        // apogee.
+        assert!((1..50).contains(&failed.len()), "{failed:?}");
+        assert_eq!(spread.without_apogee, failed.len() as u64);
     }
 
     /// The reason given when a motor's impulse can't be scaled is one sentence, with single

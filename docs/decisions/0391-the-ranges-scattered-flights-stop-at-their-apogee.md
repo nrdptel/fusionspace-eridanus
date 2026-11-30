@@ -65,11 +65,12 @@ of flying the descent, that a flight would have met one.
 
 **Consequences.**
 
-- `hpr sim` with the ranges on takes about 0.27 s where it took 0.38 s on the guide's Level 1
-  example, and about 0.12 s where it took 0.28 s on Valetudo, the Monte Carlo guide's Level 2
-  rocket ([the performance notes][perf], with the machine and the commands).
-- No printed digit moves on any committed design: every scattered flight of every one of them
-  either flies to the ground or fails before its apogee.
+- `hpr sim` with the ranges on takes 0.26 to 0.28 s where it took 0.38 to 0.39 s on the guide's
+  Level 1 example, and 0.12 s where it took about 0.3 s on Valetudo, the first rocket in the
+  Monte Carlo guide's table of times ([the performance notes][perf], with the machine and the
+  commands).
+- No printed digit moves on any of the 20 `.ork` files under `validation/fixtures/ork/`, or on
+  Valetudo: the builds before and after print the same JSON document on each.
 - A library user gets the same stop: `MonteCarlo::sample_apogee_m` gives one sample's apogee
   and no reason for a missing one. `MonteCarlo::sample` still gives the whole flight and the
   reason.

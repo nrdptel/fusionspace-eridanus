@@ -264,8 +264,8 @@ impl FlightInputs {
     ///
     /// # Errors
     ///
-    /// As [`FlightInputs::fly`], but for an error it meets past the first step after the
-    /// stack's apogee.
+    /// As [`FlightInputs::fly`], but for an error it meets once the first step after the
+    /// stack's apogee is taken.
     pub fn apogee_height_m(&self) -> Result<Option<f64>, SimError> {
         self.apogee_on(self.simulation()?)
     }
@@ -1665,8 +1665,8 @@ pub(crate) mod tests {
         assert_eq!(run.sample_apogee_m(SEED, 0), None);
     }
 
-    /// A stack that parts at its apogee, with nothing left to burn, has its apogee event and no
-    /// step after it: its parts are flown to the ground, and the apogee is the same both ways.
+    /// A stack that parts at its apogee, with nothing left to burn, gives the same apogee
+    /// stopped there as flown to the ground.
     #[test]
     fn a_stack_parted_at_its_apogee_gives_the_same_apogee_both_ways() {
         let at_apogee = staged(Trigger::Apogee, Trigger::Apogee);

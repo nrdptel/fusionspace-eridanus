@@ -545,13 +545,6 @@ paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot
 `--json` both give the edges unrounded, alike to twelve digits. Use `hpr mc` to see the
 landing's spread, or to scatter by figures of your own. No count covers a run on other spreads.
 
-The two differ in one case. `hpr mc` flies each flight to the ground, and counts a flight that
-stops with an error on its way down as failed. `hpr sim` stops each scattered flight at its
-apogee, so it ranks that flight by the apogee it reached. `hpr mc`'s "at worst" edges are then
-the wider.
-[The decision record on stopping at the apogee](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md)
-sets it out.
-
 **A scattered flight can reach no apogee.** A rocket heavy for its motor may not leave the pad
 in some of the 1,000. Such a flight has no height to rank, so each range counts it beyond both of
 its ends. Each end of a range is then as far out as those flights could have put it: a range
@@ -567,12 +560,21 @@ apogee's ranges       N of the 1000 scattered flights reached no apogee; each is
 doesn't count such a flight as failed: under its table it says how many of the flights had an
 apogee.
 
+The two commands differ in one case. `hpr mc` flies each flight to the ground, and counts a
+flight that stops with an error on its way down as failed. `hpr sim` stops each scattered flight
+at its apogee, so it ranks that flight by the apogee it reached. `hpr sim`'s range is then the
+narrower, and `hpr mc`'s "at worst" edges lie farther out. `hpr sim` still flies your own flight
+to the ground, and refuses it with the reason if it fails there.
+[The decision record on stopping at the apogee](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md)
+sets it out.
+
 **When there are no ranges,** one line under the apogee says why. It starts
 `apogee's ranges       not given:`.
 
 - `--no-spread` leaves the 1,000 flights out. Use it where `hpr sim` runs many times, as in a
-  script. Each of the 1,000 stops at its apogee when it has one, so the ranges cost less than
-  1,000 whole flights do: they added about 0.1 to 0.6 s on the three designs timed in
+  script. Each of the 1,000 stops at its apogee (one that comes apart on its way up is flown
+  on), so the ranges cost less than 1,000 whole flights do: on an Apple M5 they added about 0.1
+  to 0.6 s on the three designs timed in
   [Performance](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/perf.md).
 - An apogee marked `not a prediction`, for a rocket unstable under power, gets no ranges either.
 - If more than about 1 scattered flight in 20 reaches no apogee, an edge of the 90% range falls

@@ -22,12 +22,13 @@ the command, so a later run can be compared like for like.
 - **Measured** on an Apple M5 (10 cores), rustc 1.98.1, main 80b7d359 against this change,
   release builds (`cargo build --release`), by `/usr/bin/time -l target/release/hpr sim` with
   the flags below. Each figure is the middle of nine runs. Each build was timed in turn, on
-  two occasions or more, and a figure that differed between them is given as its range. Three
-  designs:
+  two occasions or more, and a figure that differed between them is given as its range. Other
+  machines haven't been timed. Three designs:
   - **Level 1:** `validation/fixtures/ork/guides/level-1.ork`, apogee 1,065 m (3,494 ft).
-  - **Valetudo:** `validation/designs/rocketpy-valetudo.json` with `--offline`. It is the Level 2
-    rocket of [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes), and this
-    file flies it with no recovery: apogee 774 m (2,541 ft), 30 s to the ground.
+  - **Valetudo:** `validation/designs/rocketpy-valetudo.json` with `--offline`. It is the first
+    rocket in [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes), a Level 2
+    rocket. This file flies it with no recovery, so its descent is shorter than the guide's:
+    apogee 774.3 m (2,541 ft), 30 s to the ground.
   - **Dual deploy:** `validation/fixtures/ork/loft-demo/demo-dual-deploy.ork` with
     `--accept-design-errors`. A Level 2 rocket on a K550W with a drogue and a main: apogee
     3,299 m (10,824 ft), 233 s to the ground.
@@ -36,19 +37,19 @@ the command, so a later run can be compared like for like.
   |---|---|--:|--:|
   | Level 1 | wall time | 0.38 to 0.39 s | 0.26 to 0.28 s |
   | Level 1 | instructions retired | 44.35 to 44.43 billion | 31.92 to 32.00 billion (−28%) |
-  | Level 1 | peak memory | 15.8 to 16.0 MB | 14.5 to 14.6 MB |
+  | Level 1 | peak memory | 15.8 to 16.0 MB | 14.4 to 14.6 MB |
   | Valetudo | wall time | 0.28 to 0.30 s | 0.12 s |
-  | Valetudo | instructions retired | 33.65 billion | 13.06 to 13.07 billion (−61%) |
+  | Valetudo | instructions retired | 33.65 to 33.67 billion | 13.06 to 13.07 billion (−61%) |
   | Valetudo | peak memory | 9.9 to 10.0 MB | 8.8 to 8.9 MB |
-  | Dual deploy | wall time | 1.30 to 1.35 s | 1.23 to 1.27 s |
+  | Dual deploy | wall time | 1.30 to 1.36 s | 1.23 to 1.27 s |
   | Dual deploy | instructions retired | 64.52 to 64.63 billion | 55.83 to 55.84 billion (−13% to −14%) |
   | Dual deploy | peak memory | 14.8 to 15.0 MB | 13.5 to 13.7 MB |
 
-  With `--no-spread`, which flies none of the 1,000, this change's build took less than `time -l`
-  can show (it prints 0.00 s) on the Level 1 design (0.13 billion instructions) and on Valetudo
-  (0.09 billion), and 0.63 to 0.65 s on the dual-deploy design (4.09 billion). So about half of
-  the dual-deploy design's time goes to the flights `hpr sim` flies for the rest of its readout,
-  which this change doesn't touch, and its wall time fell by less than a tenth. `time -l` gives
+  With `--no-spread`, which flies none of the 1,000, this change's build took 0.01 s or less on
+  the Level 1 design (0.13 billion instructions) and on Valetudo (0.09 billion), and 0.63 to
+  0.65 s on the dual-deploy design (4.09 billion). So about half of the dual-deploy design's
+  time goes to the flights `hpr sim` flies for the rest of its readout, which this change
+  doesn't touch, and in proportion its wall time fell the least of the three. `time -l` gives
   the wall time to 0.01 s.
 - **What moves.** No output digit on any of the three: the two builds print the same JSON
   document on each. Two tests hold it.
