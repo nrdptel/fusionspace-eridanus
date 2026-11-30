@@ -15,7 +15,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use hpr::hpr_analysis::ellipse::{Ellipse, Scatter};
-use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, MonteCarlo, Outcome, Run, Sample};
+use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, MonteCarlo, Outcome, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::RunTable;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
@@ -307,29 +307,40 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
 const PROGRESS_TICK: Duration = Duration::from_millis(100);
 
 /// Flies the run's samples on every core, as [`MonteCarlo::run_parallel`] does, the same flights
-/// bit for bit, drawing its progress on standard error ([`crate::console::progress_line`]) once
-/// it has gone on for `to.progress` and until it ends; never with `--json` or on a pipe.
+/// bit for bit, with [`each_flight`]'s progress line.
 pub(crate) fn fly(monte_carlo: &MonteCarlo, seed: u64, runs: u64, to: &mut Out<'_>) -> Run {
+    let samples = each_flight(runs, to, |index| monte_carlo.sample(seed, index));
+    Run { seed, samples }
+}
+
+/// What `flight` gives for each index of `0..runs`, in order, worked on every core. Its progress
+/// is drawn on standard error ([`crate::console::progress_line`]) once it has gone on for
+/// `to.progress` and until it ends; never with `--json` or on a pipe.
+pub(crate) fn each_flight<T: Send>(
+    runs: u64,
+    to: &mut Out<'_>,
+    flight: impl Fn(u64) -> T + Sync,
+) -> Vec<T> {
     let Some(after) = to.progress else {
-        return monte_carlo.run_parallel(seed, runs);
+        return (0..runs).into_par_iter().map(&flight).collect();
     };
     let flown = AtomicU64::new(0);
     let started = Instant::now();
-    let samples = std::thread::scope(|scope| {
+    std::thread::scope(|scope| {
         let (done, finished) = mpsc::channel();
-        let flown = &flown;
+        let (flown, flight) = (&flown, &flight);
         let worker = scope.spawn(move || {
-            let samples: Vec<Sample> = (0..runs)
+            let flights: Vec<T> = (0..runs)
                 .into_par_iter()
                 .map(|index| {
-                    let sample = monte_carlo.sample(seed, index);
+                    let flight = flight(index);
                     flown.fetch_add(1, Ordering::Relaxed);
-                    sample
+                    flight
                 })
                 .collect();
             // The receiver waits until this is sent; it can't be gone.
             let _ = done.send(());
-            samples
+            flights
         });
         loop {
             let elapsed = started.elapsed();
@@ -348,8 +359,7 @@ pub(crate) fn fly(monte_carlo: &MonteCarlo, seed: u64, runs: u64, to: &mut Out<'
         worker
             .join()
             .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
-    });
-    Run { seed, samples }
+    })
 }
 
 /// The `--export` file and its sidecar, refused if it isn't a `.csv`, its folder is missing, or
