@@ -122,7 +122,7 @@ it.
 
 **Fitted by least squares** has a row for each parameter. Under each column's name the head
 says `factor`: a scale is a factor with no unit, and a wind gives its own unit beside its value.
-The rows:
+Each row is a parameter:
 
 - The **drag scale** multiplies the rocket's drag with no lift, at every speed.
 - The **impulse scale** multiplies the motor's total impulse, and the **burn time scale** its burn

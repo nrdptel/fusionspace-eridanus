@@ -876,7 +876,8 @@ mod tests {
                 "landing ellipse | semi-major | semi-minor | heading | flights inside",
             ]
         );
-        // Each kind's columns of numbers, so a column the reader stops taking for one shows.
+        // Every copy of each kind with its columns of numbers, so a column the reader stops
+        // taking for one shows, in any one table.
         let numbers = |first: &str| -> Vec<usize> {
             let mut counts: Vec<usize> = read
                 .iter()
@@ -884,19 +885,46 @@ mod tests {
                 .map(|(_, table)| table.number_columns())
                 .collect();
             counts.sort_unstable();
-            counts.dedup();
             counts
         };
-        assert_eq!(numbers(" | apogee"), [2, 4]);
-        assert_eq!(numbers("NUMBER"), [4]);
-        assert_eq!(numbers("height, m MSL"), [6]);
+        // A kind's first heads, and its copies' columns of numbers in rising order.
+        let kinds: [(&str, &[usize]); 9] = [
+            // `hpr mc`'s spreads, without and with a device's opening.
+            (" | apogee", &[2, 2, 4, 4]),
+            (" | fitted", &[2]),
+            ("NUMBER", &[4, 4, 4]),
+            // `hpr compare --plot`'s readings give a value with its interval in words, or say
+            // it is withheld: no column is numbers alone.
+            ("READING", &[0]),
+            // `hpr motors search`, then `hpr motors list`.
+            (
+                "designation | maker | class | diameter, mm (in) | impulse",
+                &[6],
+            ),
+            (
+                "designation | maker | class | diameter, mm (in) | length",
+                &[5, 5],
+            ),
+            // The events' speed holds a deployment's airspeed in words where a device opens.
+            ("event", &[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]),
+            ("height, m MSL", &[6]),
+            ("landing ellipse", &[3, 3, 3, 3]),
+        ];
+        for (kind, columns) in kinds {
+            assert_eq!(numbers(kind), columns, "{kind:?}");
+        }
         assert_eq!(
-            numbers("designation | maker | class | diameter, mm (in) | impulse"),
-            [6]
+            kinds
+                .iter()
+                .map(|(_, columns)| columns.len())
+                .sum::<usize>(),
+            read.len(),
+            "a table of no kind above"
         );
-        // The events' speed holds a deployment's airspeed in words where a device opens.
-        assert_eq!(numbers("event"), [2, 3]);
-        assert!(read_words(read).ends_with("columns of numbers"));
+        assert_eq!(
+            read_words(read),
+            "29 tables' heads read, 86 columns of numbers"
+        );
     }
 
     /// A table's head is held where the table is made: an example that prints a column of

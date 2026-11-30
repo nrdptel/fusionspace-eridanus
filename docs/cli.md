@@ -1340,11 +1340,11 @@ More: https://hpr.fusionspace.co/accuracy.html
 <!-- cli: end -->
 
 The table has a column for each figure and a row for each statistic. A column's head is the
-figure's name over its units, so every number under it is one quantity in one unit. The first
+figure's name over its units, so every number under it is one quantity. The first
 row is the nominal flight's figure: the flight `hpr sim` flies with the same options. Then come
 the run's mean, [standard deviation](glossary.md#standard-deviation), 5th percentile, median and
-95th percentile. Each cell gives the SI value, then the US one in parentheses, as its head says:
-a length in meters and feet. The landing's center and the ellipses' axes give feet in
+95th percentile. Each cell gives the SI value, then the same figure in a second unit in
+parentheses, as its head says: feet after meters for a length. The landing's center and the ellipses' axes give feet in
 parentheses too. A failed flight counts as tried with no value.
 
 The 95% row is the run's own percentile, and it moves from seed to seed. For a waiver's ceiling
@@ -1357,8 +1357,8 @@ it is each spread's `upper_95_95`. It covers only the scatter given here, not th
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
 hasn't been compared with real flights yet. Leave room for both.
 
-When a flight opened a recovery device, two more figures follow, each when any flight has a
-value for it. The opening shock is each flight's largest drag over the mass of the part hanging
+When a flight opened a recovery device, two more columns join the table, each when any flight
+has a value for it. The opening shock is each flight's largest drag over the mass of the part hanging
 from its devices, in m/s² and then in g: the [opening load](glossary.md#opening-load) over the
 mass, without gravity. (A motor still burning when a device opens adds its thrust.) A canopy in
 steady fall carries 1 g, so the figure reads at least about 1 g unless the flight reaches the
@@ -1389,8 +1389,8 @@ farthest, the 95% row reads low: with 5% failed, it is about the 90th percentile
 flights tried. If they'd have been the lowest, the 5% row reads high.
 
 So when some flights have no value for a figure, `hpr mc` says how many have one, and adds two
-rows to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5% they're placed below every flown
-flight, and for the 95% above every one. That makes the 5% the lowest and the 95% the highest
+rows to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5%
+they're placed below every flown flight, and for the 95% above every one. That makes the 5% the lowest and the 95% the highest
 they could be, whatever the failed flights would have done. This run scatters the mass by 45%, so
 now and then a flight draws a negative mass and fails:
 
@@ -1464,8 +1464,10 @@ each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights
 to 734.1 m (2,408 ft), and its 95% from 851.1 m (2,792 ft) up to 851.4 m (2,793 ft). Plan with the
 rows that count them.
 
-A row reads `unbounded` when so many flights failed that the percentile's interpolation reaches a
-failed flight: at 100 flights, from 5 failed. The run then can't put a limit on that end. Read the
+A cell in the two rows at worst reads `unbounded` when so many flights failed that the
+percentile's interpolation reaches a failed flight: at 100 flights, from 5 failed. The run then
+can't put a limit on that end of that figure. A figure every flight gave a value for shows `-`
+in those two rows, since its `5%` and `95%` rows already count every flight. Read the
 reasons the `warning:` lines give (the `--export` file's `reason` column has each flight's), fix
 what makes the flights fail, and run it again. In the JSON these are each spread's
 `p05_counting_missing` and `p95_counting_missing`, `{"value": ...}` or `"unbounded"`, and `null`
@@ -1852,8 +1854,9 @@ L850W        AeroTech  L      75 (2.95)   3646.2    850.0  4.42  282.74       1 
 
 `each` is the price of one motor, in US dollars as the line under the head says, and `pack` how
 many motors come in the pack, both at the vendor named last. A motor out of stock shows `-` for
-both and `out of stock` for the vendor. A vendor that shows no price gives `-` under `each`. A price in another currency names it, such as
-`282.74 CAD`. The full product page is in the JSON output (`cheapest_in_stock.url`). At \$150,
+both and `out of stock` for the vendor. A vendor that shows no price gives `-` under `each`. A
+price in another currency names it in its own cell, such as `282.74 CAD`, and the head's `USD`
+doesn't apply to that cell. The full product page is in the JSON output (`cheapest_in_stock.url`). At \$150,
 the same recording lists nothing:
 
 <!-- cli: example `hpr motors search --in-stock --class L --max-price 150 --from crates/hpr-net/tests/fixtures/replay/motor-finder-in-stock.json`; written by `cargo xtask cli`; do not edit -->

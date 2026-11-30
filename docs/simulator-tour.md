@@ -208,7 +208,8 @@ More: https://hpr.fusionspace.co/accuracy.html
 <!-- cli: end -->
 
 [Monte Carlo dispersion](monte-carlo.md) covers the other scatters, the wind among them, and what
-each column means.
+each statistic means. That page's example is the library's own program, which prints its
+statistics as columns, the other way up from `hpr mc`.
 
 ## The same flight from Python
 

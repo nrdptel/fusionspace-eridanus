@@ -505,11 +505,16 @@ mod tests {
             // A label and no unit, the unit a word after it with nothing to set it off.
             ("avg N", ["378.7", "791.1"], "gives no unit"),
             ("burn s", ["2.60", "1.45"], "gives no unit"),
+            ("each $", ["94.99", "282.74"], "gives no unit"),
             ("nominal", ["813.9", "2670"], "gives no unit"),
+            ("mean", ["813.9", "2670"], "gives no unit"),
+            ("std dev", ["41.5", "136"], "gives no unit"),
+            ("median", ["813.9", "2670"], "gives no unit"),
             // A count whose head doesn't name what is counted.
             ("pack", ["1", "2"], "gives no unit"),
             // No label: a figure alone, a unit alone.
             ("5%", ["765.0", "2510"], "has no label"),
+            ("95%", ["851.1", "2792"], "has no label"),
             ("(kg)", ["1.2", "0.4"], "has no label"),
         ] {
             let (tables, problems) = read(&table(head, cells));
@@ -778,6 +783,51 @@ mod tests {
             drawn(&unitless)[0].problems()[0].contains("column 3 (\"ALTITUDE\") gives no unit")
         );
         assert!(drawn("not a figure").is_empty());
+    }
+
+    /// What the reading misplaces today, each on a table `hpr` doesn't print (the decision
+    /// record's *What the check can't see*; #1693). A case that starts to fail here has been
+    /// mended: move it to the test of what it now does.
+    #[test]
+    fn the_reading_s_known_holes_are_these() {
+        let head = bold("motor    avg N");
+        let rows = "H128W    378.7\nJ350     791.1\n";
+        // The table as the reader should find it: one problem.
+        let (_, problems) = read(&format!("{}\n\n{head}\n{rows}", bold("2 motors")));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        // A line of prose right under the rows, with a gap of two spaces: its words turn the
+        // column to text.
+        let (tables, problems) = read(&format!(
+            "{}\n\n{head}\n{rows}note:  see the catalog\n",
+            bold("2 motors")
+        ));
+        assert_eq!(tables[0].rows.len(), 3);
+        assert!(problems.is_empty(), "{problems:?}");
+        // A cell that reads `unbounded` turns its column to text, as any word does.
+        let (tables, problems) = read(&format!(
+            "{}\n\n{head}\nH128W    378.7\nJ350     unbounded\n",
+            bold("2 motors")
+        ));
+        assert_eq!(tables[0].number_columns(), 0);
+        assert!(problems.is_empty(), "{problems:?}");
+        // A row of one cell ends a table of two columns: the row after it isn't read.
+        let (tables, _) = read(&format!(
+            "{}\n\n{head}\nH128W    378.7\nJ350\nK400     800.2\n",
+            bold("3 motors")
+        ));
+        assert_eq!(tables[0].rows, [["H128W", "378.7"]]);
+        // A number set right of a head set to the left, before the next head, goes to the next
+        // column.
+        let (tables, _) = read(&format!(
+            "{}\n\n{}\nliftoff  12.5           0.4 m\n",
+            bold("1 event"),
+            bold("event  t            height")
+        ));
+        assert_eq!(tables[0].rows, [["liftoff", "", "12.5 0.4 m"]]);
+        // A result whose first line isn't bold: the first bold line, the table's head, is taken
+        // for it, and a table of two columns goes unread.
+        let (tables, problems) = read(&format!("2 motors\n\n{head}\n{rows}"));
+        assert!(tables.is_empty() && problems.is_empty(), "{problems:?}");
     }
 
     /// Text no command prints: stray and half-written escapes, tabs, wide characters, lines of

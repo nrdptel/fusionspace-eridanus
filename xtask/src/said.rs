@@ -1,5 +1,5 @@
-//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 and M0.9g2,
-//! decision records ADR-389 and ADR-390; issues #973 and #1681).
+//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 to M0.9g3,
+//! decision records ADR-389, ADR-390 and ADR-392; issues #973 and #1681).
 //!
 //! The site check reads Markdown. `hpr`'s own words are in four other places, and each is read
 //! here:
@@ -18,7 +18,8 @@
 //!   crate's tests holds it ([`help`], #1682). It comes from doc comments and attributes, which
 //!   the census doesn't read, and no example prints it.
 //!
-//! Four rules so far. The first two are the functions the pages' rules use:
+//! Five rules so far, the fifth in [`tables`]. The first two are the functions the pages' rules
+//! use:
 //!
 //! - **A date in prose is in words** (`October 4, 2026`), never ISO (`2026-10-04`). Data keeps
 //!   the ISO form: a JSON string that is the date and nothing else, on a line of JSON, and the
@@ -33,6 +34,9 @@
 //!   (RSO)`; #1681), read in each example's output whole, as a page is
 //!   ([`crate::site::first_unspelled`]). The census and the plots aren't read for it: a message
 //!   or a label is only ever seen inside an output.
+//! - **A column of numbers has a head with a label and a unit** ([`tables`], ADR-392), in each
+//!   table an example prints ([`output_tables`]) and a plot draws ([`figure_tables`]), by the
+//!   function the pages' tables go through.
 
 use std::path::Path;
 

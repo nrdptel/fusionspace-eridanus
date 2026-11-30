@@ -1,7 +1,7 @@
 # ADR-392: M0.9g3: the heads of the tables `hpr` prints and draws (2026-11-30)
 
 - **Status:** accepted; builds [M0.9g3][m0-9g3] by [ADR-389][adr-389] decision 1; the design audit's *Tables* row names the tests and stays "not met" for the plots' type ([#1443][i1443])
-- **Summary:** A column of numbers in a table `hpr` prints or a plot draws now has a head with a label and a unit, held by the function the site's tables go through. A terminal table's head is found by the bold Heading role, a plot's by the 2 px rule under it. `hpr mc`'s table of spreads is turned, so each column holds one quantity. The motor tables and `hpr fit`'s table gain a line of units under their names.
+- **Summary:** A column of numbers in a table `hpr` prints or a plot draws is now held to the site's rule for its head, a label and a unit in the head or beside each value, by the function the site's tables go through. A terminal table's head is found by the bold Heading role, a plot's by the 2 px rule under it. `hpr mc`'s table of spreads is turned, so each column holds one quantity. The motor tables gain a line of units under their names, and `hpr fit`'s table a line that says its columns are factors.
 
 [m0-9g3]: ../decisions-and-roadmap.md#m0-9g3
 [adr-295]: 0295-the-rest-of-the-words-in-four.md
@@ -12,6 +12,7 @@
 [i973]: https://github.com/nrdptel/fusionspace-eridanus/issues/973
 [i1443]: https://github.com/nrdptel/fusionspace-eridanus/issues/1443
 [i1690]: https://github.com/nrdptel/fusionspace-eridanus/issues/1690
+[i1693]: https://github.com/nrdptel/fusionspace-eridanus/issues/1693
 
 **Context.** [ADR-389][adr-389] left [#973][i973] one check short: the heads of the tables `hpr`
 prints. The site's rule ([ADR-295][adr-295]) reads Markdown, which marks a table's head and its
@@ -24,18 +25,21 @@ examples print, and two in the four plots `cargo xtask cli` draws:
 - **Drawn:** the events under `hpr sim --plot`'s figure and the readings under `hpr compare
   --plot`'s.
 
-The check was then run on the tree as it stood, reporting each failure without stopping. It
-failed 8 of the 47 examples and 3 of the 4 plots: 27 heads of a column of numbers gave no unit,
-8 had no label, and 11 lines were a table's rows under no head a terminal marks. The heads
-were `nominal`, `mean`, `std dev`, `5%`, `median` and `95%` over `hpr mc`'s spreads, `avg N`,
-`burn s`, `each $` and `pack` over the motor tables, and `NO.` over the plot's events. The
-rows under no head were `hpr fit`'s table, whose head was plain text, and the rows `hpr mc`
-adds when a flight gives no value.
+The tables as they stood broke the rule in three ways, and a test now holds each of these
+heads to a failure:
+
+- **No unit over a column of numbers:** `nominal`, `mean`, `std dev` and `median` over `hpr
+  mc`'s spreads, `avg N`, `burn s`, `each $` and `pack` over the motor tables, and `NO.` over
+  the plot's events.
+- **No label:** `5%` and `95%` over `hpr mc`'s spreads.
+- **Rows under no head a terminal marks:** `hpr fit`'s table, whose head was plain text, and
+  the rows `hpr mc` added when a flight gave no value.
 
 **Decision.**
 
-1. **One rule, one function.** The rule is the site's, unchanged: a column of numbers has a head
-   with a label and then a unit ([the writing page][writing] gives it in full). The site's
+1. **One rule, one function.** The rule is the site's, and only its list of unit words grows,
+   by one (decision 10): a column of numbers has a head with a label and then a unit ([the
+   writing page][writing] gives it in full). The site's
    check and the new one call the same function for it, so the two can't drift apart. A
    terminal's and a plot's table differ from a page's only in how a head, a row and a cell are
    found, which decisions 2 to 5 set.
@@ -66,7 +70,7 @@ adds when a flight gives no value.
      a row when it starts two or more spaces right of where the rows start, since prose under a
      table starts where its rows do.
 
-5. **A column of numbers is one whose every cell is a number.** A page says which columns are
+5. **A column of numbers is one whose every cell that holds something is a number.** A page says which columns are
    numbers by right-aligning them, and its check fails a column of numbers that isn't. A
    terminal has no such mark, so the reader takes the columns the page's check would force to
    the right: every cell that holds something is a number, as the site reads one. A column
@@ -115,14 +119,30 @@ adds when a flight gives no value.
 - **A table of two columns with no head in the Heading role.** Decision 6 needs three cells to
   tell a row from a readout.
 - **A plot's table drawn without the 2 px rule.** Nothing finds it. The pinned list holds the
-  two that exist, so one of them losing its rule fails.
+  two the check draws, so one of them losing its rule fails.
+- **A plot no command here draws.** `hpr compare --plot` given the launch day's weather adds a
+  `LAUNCH DAY` column to its readings. The check draws that plot without it ([#1693][i1693]).
+- **A column a word turns to text.** A cell that reads `unbounded` makes its column text in
+  that table, by decision 5, and its head isn't read there. No example prints one today, and
+  the spreads' heads are read in all four that print them.
+- **Cells the reading can misplace** ([#1693][i1693]). None of these happens in a table
+  `hpr` prints today:
+  - A line of prose right under a table's rows, with a gap of two spaces in it, is read as a
+    row. Its words can turn a column of numbers to text.
+  - A row of one cell ends a table of two columns, and the rows after it aren't read.
+  - A number set right of a head that is set to the left, before the next head, goes to the
+    next column.
+  - A result whose first line isn't bold from end to end gives its first table's head up as
+    that line.
 - **Meaning.** As on the site, the check reads words: a unit word it can't tell from another
   can pass. `diameter, mm (in)` and a column in furlongs under it would pass.
-- **The library's example.** `crates/hpr/examples/monte_carlo.rs` prints a table of its own,
-  quoted on the Monte Carlo page, with statistics for columns. It isn't `hpr`'s, and no check
-  reads a quoted block. It is on its side by this rule ([#1690][i1690]).
+- **The library's examples.** A program under a crate's `examples/` prints tables of its own,
+  quoted on the pages. They aren't `hpr`'s, and no check reads a quoted block.
+  `crates/hpr/examples/monte_carlo.rs` prints its statistics as columns, which is on its side
+  by this rule ([#1690][i1690]).
 
 **Consequences.** A script that read `hpr mc`'s table by its rows' names, or a motor table by
 its head, needs the new layout. `--json` is unchanged for every command, and is the form to
-parse. The audit's *Tables* row names the five tests. It stays "not met" because the plots' heads
+parse; in its schema one description now says row where it said column. The audit's
+*Tables* row names the five tests new with this record. It stays "not met" because the plots' heads
 are still Cascadia Mono capitals where the system now asks for Archivo ([#1443][i1443]).

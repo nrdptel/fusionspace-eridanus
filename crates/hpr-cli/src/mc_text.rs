@@ -200,7 +200,7 @@ const STATISTICS: [&str; 6] = ["nominal", "mean", "std dev", "5%", "median", "95
 const AT_WORST: [&str; 2] = ["5%, at worst", "95%, at worst"];
 
 /// The spreads' table: its two head lines, then its rows. A column a figure, a row a statistic
-/// ([`STATISTICS`]), so each column holds one quantity in one unit, its values over each other.
+/// ([`STATISTICS`]), so each column holds one quantity, its values over each other.
 /// The first head line names each figure and the second gives its units, the SI unit and in
 /// brackets the US one or the gravities, as each cell gives the two values
 /// ([`bracketed`]): `apogee` over `m AGL (ft)` over `1065.1 (3494)`. `m AGL` names the height's
@@ -320,7 +320,8 @@ fn counting_missing(run: &McRun, figures: &[Figure<'_>], out: &mut dyn Write) ->
         })
         .collect();
     let said = format!(
-        "the rows from mean to 95% count only the flights with a value, of {}: {}; the two rows          at worst are the 5% and 95% with each of the others placed past that end",
+        "the rows from mean to 95% count only the flights with a value, of {}: {}; the two rows \
+         at worst are the 5% and 95% with each of the others placed past that end",
         run.runs,
         counts.join(", ")
     );
