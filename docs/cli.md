@@ -1294,11 +1294,14 @@ pods-none (pods-none.ork)
 configuration 1 of 1: [H128W-0] with --motor H54
 
 200 simulated flights, seed 2026: 0 failed, up to 1.5% of flights at 95%
-                          nominal     mean  std dev       5%   median      95%
-apogee (m AGL)              813.9    819.4     34.4    765.0    818.8    870.8
-apogee (ft AGL)              2670     2688      113     2510     2686     2857
-landing distance (m)        286.9    283.2     44.8    208.8    281.8    354.5
-landing distance (ft)         941      929      147      685      925     1163
+               apogee  landing distance
+           m AGL (ft)            m (ft)
+nominal  813.9 (2670)      286.9  (941)
+mean     819.4 (2688)      283.2  (929)
+std dev   34.4  (113)       44.8  (147)
+5%       765.0 (2510)      208.8  (685)
+median   818.8 (2686)      281.8  (925)
+95%      870.8 (2857)      354.5 (1163)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft)
 
@@ -1336,13 +1339,15 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 <!-- cli: end -->
 
-The table gives the nominal flight's figure: the flight `hpr sim` flies with the same options.
-Then come the run's mean, [standard deviation](glossary.md#standard-deviation), 5th percentile,
-median and 95th percentile. Each length is in meters, then in feet on the row under it. The
-landing's center and the ellipses' axes give feet in parentheses. A failed flight counts as tried
-with no value.
+The table has a column for each figure and a row for each statistic. A column's head is the
+figure's name over its units, so every number under it is one quantity. The first row is the
+nominal flight's figure: the flight `hpr sim` flies with the same options. Then come the run's
+mean, [standard deviation](glossary.md#standard-deviation), 5th percentile, median and 95th
+percentile. Each cell gives the SI value, then the same figure in a second unit in parentheses, as
+its head says: feet after meters for a length. The landing's center and the ellipses' axes give
+feet in parentheses too. A failed flight counts as tried with no value.
 
-The 95% column is the run's own percentile, and it moves from seed to seed. For a waiver's ceiling
+The 95% row is the run's own percentile, and it moves from seed to seed. For a waiver's ceiling
 or a field's edge, use the line under the table: the apogee's and the landing distance's 95/95
 upper bounds. With 95% confidence, at least 95% of all the flights this scatter could give lie
 below each (Wilks's tolerance bound: the second largest of 100 flights, the fifth of 200). It
@@ -1352,15 +1357,15 @@ it is each spread's `upper_95_95`. It covers only the scatter given here, not th
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
 hasn't been compared with real flights yet. Leave room for both.
 
-When a flight opened a recovery device, two more figures follow, each when any flight has a
+When a flight opened a recovery device, two more columns join the table, each when any flight has a
 value for it. The opening shock is each flight's largest drag over the mass of the part hanging
 from its devices, in m/s² and then in g: the [opening load](glossary.md#opening-load) over the
 mass, without gravity. (A motor still burning when a device opens adds its thrust.) A canopy in
 steady fall carries 1 g, so the figure reads at least about 1 g unless the flight reaches the
-ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near
-1.0 g means the openings were no harder than the steady fall. The opening airspeed is the
-fastest a device on the stack, or on the part that keeps the nose, opened through the air, the
-speed that load follows.
+ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near 1.0 g
+means the openings were no harder than the steady fall. The opening airspeed is the fastest a
+device on the stack, or on the part that keeps the nose, opened through the air, the speed that
+load follows.
 
 After a [separation](glossary.md#separation) with no motor left to burn, both figures count the
 part that keeps the nose, whether its devices opened before the split or after: its shock is
@@ -1378,16 +1383,16 @@ number to size a shock cord from ([The opening load](physics/recovery.md#the-ope
 it to compare designs and delays: its spread shows how the timing moves the load. A flight that
 opened no device has no value, as a failed one has none.
 
-The columns cover only the flights that have a value, so a failed flight is left out of them.
-If the failed flights are the ones that would have flown highest or landed farthest, the 95%
-column reads low: with 5% failed, it is about the 90th percentile of all the flights tried. If
-they'd have been the lowest, the 5% column reads high.
+The rows from the mean to the 95% cover only the flights that have a value, so a failed flight
+is left out of them. If the failed flights are the ones that would have flown highest or landed
+farthest, the 95% row reads low: with 5% failed, it is about the 90th percentile of all the
+flights tried. If they'd have been the lowest, the 5% row reads high.
 
-So when some flights have no value for a figure, `hpr mc` says how many have one, and adds rows
-under the table that count the failed flights. For the 5% they're placed below every flown
-flight, and for the 95% above every one. That makes the 5% the lowest and the 95% the highest
-they could be, whatever the failed flights would have done. This run scatters the mass by 45%, so
-now and then a flight draws a negative mass and fails:
+So when some flights have no value for a figure, `hpr mc` says how many have one, and adds two rows
+to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5% they're
+placed below every flown flight, and for the 95% above every one. That makes the 5% the lowest and
+the 95% the highest they could be, whatever the failed flights would have done. This run scatters
+the mass by 45%, so now and then a flight draws a negative mass and fails:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 
@@ -1397,18 +1402,19 @@ pods-none (pods-none.ork)
 configuration 1 of 1: [H128W-0] with --motor H54
 
 100 simulated flights, seed 0: 2 failed, up to 6.2% of flights at 95%
-                          nominal     mean  std dev       5%   median      95%
-apogee (m AGL)              846.1    822.8     34.4    769.9    834.6    851.1
-apogee (ft AGL)              2776     2700      113     2526     2738     2792
-landing distance (m)         17.4     23.2     46.1     13.3     16.5     33.3
-landing distance (ft)          57       76      151       43       54      109
-the columns count only the flights with a value, of 100: 98 with an apogee (the rest up to 6.2%
-of flights at 95%), 98 with a landing (the rest up to 6.2% of flights at 95%); with each of the
-others placed past that end, the 5% and 95% are at worst
-apogee (m AGL)                                         734.1             851.4
-apogee (ft AGL)                                         2408              2793
-landing distance (m)                                    12.4              36.7
-landing distance (ft)                                     41               120
+                     apogee  landing distance
+                 m AGL (ft)            m (ft)
+nominal        846.1 (2776)        17.4  (57)
+mean           822.8 (2700)        23.2  (76)
+std dev         34.4  (113)        46.1 (151)
+5%             769.9 (2526)        13.3  (43)
+median         834.6 (2738)        16.5  (54)
+95%            851.1 (2792)        33.3 (109)
+5%, at worst   734.1 (2408)        12.4  (41)
+95%, at worst  851.4 (2793)        36.7 (120)
+the rows from mean to 95% count only the flights with a value, of 100: 98 with an apogee (the
+rest up to 6.2% of flights at 95%), 98 with a landing (the rest up to 6.2% of flights at 95%);
+the two rows at worst are the 5% and 95% with each of the others placed past that end
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
 failed
@@ -1458,8 +1464,10 @@ each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights
 to 734.1 m (2,408 ft), and its 95% from 851.1 m (2,792 ft) up to 851.4 m (2,793 ft). Plan with the
 rows that count them.
 
-A row reads `unbounded` when so many flights failed that the percentile's interpolation reaches a
-failed flight: at 100 flights, from 5 failed. The run then can't put a limit on that end. Read the
+A cell in the two rows at worst reads `unbounded` when so many flights failed that the
+percentile's interpolation reaches a failed flight: at 100 flights, from 5 failed. The run then
+can't put a limit on that end of that figure. A figure every flight gave a value for shows `-`
+in those two rows, since its `5%` and `95%` rows already count every flight. Read the
 reasons the `warning:` lines give (the `--export` file's `reason` column has each flight's), fix
 what makes the flights fail, and run it again. In the JSON these are each spread's
 `p05_counting_missing` and `p95_counting_missing`, `{"value": ...}` or `"unbounded"`, and `null`
@@ -1599,7 +1607,8 @@ refused with status 1. A misspelt maker would otherwise look like a maker with n
 
 The figures are the catalog's, each worked out from the motor's default ThrustCurve.org curve
 file ([The bundled motors](physics/motor.md#the-bundled-motors)), or its record's with no file. The size, masses and
-delays come from its header, the rest from its curve. In the `delays` column, `P` (or
+delays come from its header, the rest from its curve. The table's head has two lines: each
+column's name, and under it its unit. In the `delays` column, `P` (or
 `1000`) means plugged: the motor has no ejection charge
 ([ejection delay](glossary.md#ejection-delay)). The delays are as the header writes them, which
 can be fewer than the maker sells.
@@ -1610,13 +1619,14 @@ can be fewer than the maker sells.
 $ hpr motors list --class J --diameter 54 --manufacturer Loki
 6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured October 28, 2026; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
 
-designation  maker  class  dia mm (in)  len mm (in)  impulse N·s  avg N  burn s  delays
-J350-SF      Loki   J        54 (2.13)   327 (12.9)        986.5  378.7    2.60  0
-J820-LW      Loki   J        54 (2.13)   327 (12.9)       1144.5  791.1    1.45  0
-J525-LW      Loki   J        54 (2.13)   327 (12.9)       1118.7  568.0    1.97  0
-J175-LW      Loki   J        54 (2.13)   327 (12.9)       1157.1  195.5    5.92  0
-J300LR       Loki   J        54 (2.13)   327 (12.9)       1212.8  297.0    4.08  P
-J670LB       Loki   J        54 (2.13)   330 (13.0)       1267.1  674.5    1.88  P
+designation  maker  class   diameter      length  impulse  average  burn  delays
+                             mm (in)     mm (in)      N·s        N     s  s
+J350-SF      Loki   J      54 (2.13)  327 (12.9)    986.5    378.7  2.60  0
+J820-LW      Loki   J      54 (2.13)  327 (12.9)   1144.5    791.1  1.45  0
+J525-LW      Loki   J      54 (2.13)  327 (12.9)   1118.7    568.0  1.97  0
+J175-LW      Loki   J      54 (2.13)  327 (12.9)   1157.1    195.5  5.92  0
+J300LR       Loki   J      54 (2.13)  327 (12.9)   1212.8    297.0  4.08  P
+J670LB       Loki   J      54 (2.13)  330 (13.0)   1267.1    674.5  1.88  P
 ```
 
 <!-- cli: end -->
@@ -1832,20 +1842,22 @@ Read from motor-finder-in-stock.json
 Motor stock data from motor.fusionspace.co, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). It is aggregated from public vendor listings and ThrustCurve.org, provided as is, with no warranty. Check stock and price on the vendor's own page before relying on them
 Motor data and thrust curves courtesy of ThrustCurve.org, https://www.thrustcurve.org/
 
-designation  maker     class  dia mm (in)  impulse N·s   avg N  burn s  each $  pack  vendor
-L1520T       AeroTech  L        75 (2.95)       3715.9  1567.8    2.36  260.99     1  Balsa Machining Service
-L850W        AeroTech  L        75 (2.95)       3646.2   850.0    4.42  282.74     1  Sirius Rocketry
-3419L645-P   Cesaroni  L        75 (2.95)       3419.8   644.8    5.30  286.36     1  Performance Hobbies
-3683L851-P   Cesaroni  L        75 (2.95)       3683.2   849.1    4.34  290.39     1  Animal Motor Works
+designation  maker     class   diameter  impulse  average  burn    each    pack  vendor
+                                mm (in)      N·s        N     s     USD  motors
+L1520T       AeroTech  L      75 (2.95)   3715.9   1567.8  2.36  260.99       1  Balsa Machining Service
+L850W        AeroTech  L      75 (2.95)   3646.2    850.0  4.42  282.74       1  Sirius Rocketry
+3419L645-P   Cesaroni  L      75 (2.95)   3419.8    644.8  5.30  286.36       1  Performance Hobbies
+3683L851-P   Cesaroni  L      75 (2.95)   3683.2    849.1  4.34  290.39       1  Animal Motor Works
 ```
 
 <!-- cli: end -->
 
-`each $` is the price of one motor and `pack` how many come in the pack, both at the vendor named
-last. A motor out of stock shows `-` for both and `out of stock` for the vendor. A vendor that
-shows no price gives `-` under `each $`. A price in another currency names it, such as
-`282.74 CAD`. The full product page is in the JSON output (`cheapest_in_stock.url`). At \$150,
-the same recording lists nothing:
+`each` is the price of one motor, in US dollars as the line under the head says, and `pack` how
+many motors come in the pack, both at the vendor named last. A motor out of stock shows `-` for
+both and `out of stock` for the vendor. A vendor that shows no price gives `-` under `each`. A
+price in another currency names it in its own cell, such as `282.74 CAD`, and the head's `USD`
+doesn't apply to that cell. The full product page is in the JSON output (`cheapest_in_stock.url`).
+At \$150, the same recording lists nothing:
 
 <!-- cli: example `hpr motors search --in-stock --class L --max-price 150 --from crates/hpr-net/tests/fixtures/replay/motor-finder-in-stock.json`; written by `cargo xtask cli`; do not edit -->
 

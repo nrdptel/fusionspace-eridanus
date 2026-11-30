@@ -541,6 +541,28 @@ They don't conflict with the rules above; they add these:
   and the measured quantities `QUANTITIES`. It reads words, not meaning: a unit word it can't tell
   from another, or a plural of a quantity it doesn't list, can still pass, and reviews hold the
   rest.
+
+  Since [M0.9g3](decisions-and-roadmap.md#m0-9g3), the same reading holds the tables `hpr` prints
+  and the plots draw. `cargo xtask cli --check` fails a column of numbers whose head lacks a
+  label or a unit, in the output of every example it runs and in every plot it draws
+  (`xtask/src/said/tables.rs`). Neither is Markdown, so each table is found by how it is set:
+
+  - **In a terminal, the head is the line in bold.** `hpr` writes a table's header row in bold from
+    end to end, and the check runs each example with color on to see it. A head can have two lines,
+    a name and under it its unit (`height` over `m MSL (ft)`). The rows run to the next blank line
+    or line of prose.
+  - **In a plot, the head is the text over a 2 px rule**, and a row is the text down to the next
+    rule.
+  - **A column of numbers** is one whose every cell that holds something is a number. A page marks
+    such a column by right-aligning it, and a terminal has no such mark. A column with a word in
+    any cell is text, and its head isn't read.
+  - **A unit a cell states is that cell's.** The head's unit is for the cells that state none:
+    `hpr fit` heads its columns `factor`, and a wind's row gives `m/s` beside its value.
+
+  A line of three or more cells under no bold head fails too, so a table printed with a plain
+  head is found by its rows. A table of two columns with a plain head isn't, nor is a plot's
+  table drawn without the rule, nor a table on a path no example runs
+  ([the record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0392-m0-9g3-the-heads-of-the-tables-hpr-prints-and-draws.md)).
 - **Short notes and cells** (since [M0.9f2](decisions-and-roadmap.md#m0-9f2)). `cargo xtask site`
   fails a note (a whole quote block) or a table cell over 120 words, on the site and in both
   READMEs. Code, link text and HTML's text count. A note keeps what the reader must know first:

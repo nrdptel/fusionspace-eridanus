@@ -268,12 +268,10 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .collect(),
         notes,
     };
-    let lines: Vec<String> = text_lines(&document)
-        .iter()
-        .map(|line| crate::printable(line))
-        .collect();
+    let (lines, head) = text_lines(&document);
+    let lines: Vec<String> = lines.iter().map(|line| crate::printable(line)).collect();
     to.emit(&document, |out, diagnostics| {
-        out.lines(&lines, &[])?;
+        out.lines(&lines, &head)?;
         crate::sim_text::trust_lines(&document.trust, out)?;
         for issue in &document.issues {
             let kind = serde_json::to_value(issue.kind)
@@ -389,8 +387,8 @@ fn from_text(provenance: ReadingProvenance, source: ReadingSource) -> String {
     )
 }
 
-/// The text form.
-fn text_lines(document: &Fit) -> Vec<String> {
+/// The text form: its lines, and which of them are the fitted table's head, from 0.
+fn text_lines(document: &Fit) -> (Vec<String>, [usize; 2]) {
     let name = Path::new(&document.log).file_name().map_or_else(
         || document.log.clone(),
         |name| name.to_string_lossy().into_owned(),
@@ -476,12 +474,23 @@ fn text_lines(document: &Fit) -> Vec<String> {
     lines.push("Fitted by least squares".to_owned());
     // One row a parameter: its value, its 90% interval, and what the fit was told of it before
     // the log, so a scale the log pulled far from its stated range shows as one.
-    let mut rows = vec![[
-        String::new(),
-        "fitted".to_owned(),
-        "90% interval".to_owned(),
-        "told before the log".to_owned(),
-    ]];
+    // The head has two lines, names and under them the unit: a scale is a factor with no unit,
+    // and a wind states its own beside each value.
+    let head = lines.len();
+    let mut rows = vec![
+        [
+            String::new(),
+            "fitted".to_owned(),
+            "90% interval".to_owned(),
+            "told before the log".to_owned(),
+        ],
+        [
+            String::new(),
+            "factor".to_owned(),
+            "factor".to_owned(),
+            "factor".to_owned(),
+        ],
+    ];
     let feet = |value: f64| value / crate::units::FOOT_M;
     for fitted in &document.parameters {
         let mark = if fitted.caveat.is_some() { " *" } else { "" };
@@ -675,7 +684,7 @@ fn text_lines(document: &Fit) -> Vec<String> {
         )),
     }
     lines.push(format!("  simulations flown  {}", document.flights_flown));
-    lines
+    (lines, [head, head + 1])
 }
 
 #[cfg(test)]

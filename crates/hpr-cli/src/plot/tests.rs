@@ -164,8 +164,8 @@ fn table_rows(document: &roxmltree::Document<'_>) -> Vec<[String; 5]> {
     let [number_x, time_x, height_x, feet_x, name_x] = COLUMNS.map(|x| LEFT + x);
     cells
         .iter()
-        // The rows are the lines with a number; the head's "NO." is not one.
-        .filter(|(x, _, text)| x.parse::<f64>().unwrap() == number_x && text != "NO.")
+        // The rows are the lines with a number; the head's "NUMBER" is not one.
+        .filter(|(x, _, text)| x.parse::<f64>().unwrap() == number_x && text != "NUMBER")
         .map(|(_, y, number)| {
             [
                 number.clone(),
@@ -1614,7 +1614,7 @@ fn the_figure_sets_its_type_on_the_scale() {
             .unwrap()
     };
     let table = text_y("EVENTS · SIMULATED BY FUSIONSPACE HPR");
-    let head = text_y("NO.");
+    let head = text_y("NUMBER");
     let events = document
         .descendants()
         .find(|node| node.attribute("id") == Some("events"))

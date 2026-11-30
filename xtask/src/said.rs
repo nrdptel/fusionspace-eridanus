@@ -1,5 +1,5 @@
-//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 and M0.9g2,
-//! decision records ADR-389 and ADR-390; issues #973 and #1681).
+//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 to M0.9g3,
+//! decision records ADR-389, ADR-390 and ADR-392; issues #973 and #1681).
 //!
 //! The site check reads Markdown. `hpr`'s own words are in four other places, and each is read
 //! here:
@@ -18,7 +18,8 @@
 //!   crate's tests holds it ([`help`], #1682). It comes from doc comments and attributes, which
 //!   the census doesn't read, and no example prints it.
 //!
-//! Four rules so far. The first two are the functions the pages' rules use:
+//! Five rules so far, the fifth in [`tables`]. The first two are the functions the pages' rules
+//! use:
 //!
 //! - **A date in prose is in words** (`October 4, 2026`), never ISO (`2026-10-04`). Data keeps
 //!   the ISO form: a JSON string that is the date and nothing else, on a line of JSON, and the
@@ -33,12 +34,17 @@
 //!   (RSO)`; #1681), read in each example's output whole, as a page is
 //!   ([`crate::site::first_unspelled`]). The census and the plots aren't read for it: a message
 //!   or a label is only ever seen inside an output.
+//! - **A column of numbers has a head with a label and a unit** ([`tables`], ADR-392), in each
+//!   table an example prints ([`output_tables`]) and a plot draws ([`figure_tables`]), by the
+//!   function the pages' tables go through.
 
 use std::path::Path;
 
 use roxmltree::{Document, Node};
 
 use crate::site::{first_unspelled, iso_dates, joined_pairs, unspelled};
+
+pub(crate) mod tables;
 
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
 /// isn't a JSON value of its own on its line ([`is_json_value`]), each en dash between two
@@ -272,6 +278,40 @@ pub(crate) fn output(block: &str) -> Vec<String> {
         found.push(format!("line {line}: {}", unspelled(short, full)));
     }
     found
+}
+
+/// What is wrong with the tables in `block`, an example's output whose head lines are `heads`
+/// (line numbers in the block from 0, as [`tables::styled`] finds them): each column of numbers
+/// whose head lacks a label or a unit ([`tables::Table::problems`]), and each line that reads
+/// as a row with no head over it ([`tables::unheaded`]). M0.9g3, #973.
+pub(crate) fn output_tables(block: &str, heads: &[usize]) -> Vec<String> {
+    let mut found: Vec<String> = tables::printed(block, heads)
+        .iter()
+        .flat_map(|table| {
+            table
+                .problems()
+                .into_iter()
+                .map(move |problem| format!("line {}: the table's {problem}", table.line))
+        })
+        .collect();
+    found.extend(tables::unheaded(block, heads));
+    found
+}
+
+/// What is wrong with the tables `svg`, a plot, draws: each column of numbers whose head lacks a
+/// label or a unit ([`tables::drawn`], [`tables::Table::problems`]), each named by its table's
+/// first head. M0.9g3, #973.
+pub(crate) fn figure_tables(svg: &str) -> Vec<String> {
+    tables::drawn(svg)
+        .iter()
+        .flat_map(|table| {
+            let first = table.heads.first().cloned().unwrap_or_default();
+            table
+                .problems()
+                .into_iter()
+                .map(move |problem| format!("the table headed \"{first}\": {problem}"))
+        })
+        .collect()
 }
 
 /// Where the command-line crate's tests keep each command's `--help`, one file a command.

@@ -104,7 +104,7 @@ const LIST_WIDTH: usize = 118;
 const EVENT_WIDTH: usize = 53;
 /// The event table's columns: the right edges of the number, the time, the altitude in meters
 /// and in feet, and the left edge of the events' names, px from the left margin.
-const COLUMNS: [f64; 5] = [24.0, 150.0, 300.0, 440.0, 464.0];
+const COLUMNS: [f64; 5] = [44.0, 150.0, 300.0, 440.0, 464.0];
 /// The figure's typeface: the product system's face for labels and numbers, then fallbacks of the
 /// same fixed width, so the wrapping widths above hold.
 const FONT: &str = "'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace";
@@ -726,7 +726,7 @@ fn table(groups: &[Group], top: f64) -> (String, f64) {
     let mut svg = format!(
         "<g id=\"events\">\n\
          <text x=\"{LEFT}\" y=\"{top:.1}\" fill=\"{INK_MUTED}\">EVENTS · SIMULATED BY FUSIONSPACE HPR</text>\n\
-         <text x=\"{number_x}\" y=\"{head:.1}\" text-anchor=\"end\" fill=\"{INK_MUTED}\">NO.</text>\
+         <text x=\"{number_x}\" y=\"{head:.1}\" text-anchor=\"end\" fill=\"{INK_MUTED}\">NUMBER</text>\
          <text x=\"{time_x}\" y=\"{head:.1}\" text-anchor=\"end\" fill=\"{INK_MUTED}\">TIME · s</text>\
          <text x=\"{height_x}\" y=\"{head:.1}\" text-anchor=\"end\" fill=\"{INK_MUTED}\">\
          ALTITUDE · m AGL</text>\

@@ -315,17 +315,20 @@ fn list_text(list: &MotorList, out: &mut Text<'_>) -> io::Result<()> {
         return Ok(());
     }
     writeln!(out)?;
+    // Each column's name, and under it its unit: a head of two lines, as `hpr weather` writes
+    // one. The delays are in seconds too.
     let header = [
         "designation",
         "maker",
         "class",
-        "dia mm (in)",
-        "len mm (in)",
-        "impulse N·s",
-        "avg N",
-        "burn s",
+        "diameter",
+        "length",
+        "impulse",
+        "average",
+        "burn",
         "delays",
     ];
+    let units = ["", "", "", "mm (in)", "mm (in)", "N·s", "N", "s", "s"];
     // The size in inches too, to the places `hpr motors show` gives (ADR-210, ADR-213).
     let size = |mm: fn(&ListedMotor) -> f64, decimals: usize| {
         bracketed(
@@ -363,7 +366,7 @@ fn list_text(list: &MotorList, out: &mut Text<'_>) -> io::Result<()> {
         })
         .collect();
     let mut widths = header.map(|h| h.chars().count());
-    for row in &rows {
+    for row in std::iter::once(&units.map(str::to_owned)).chain(&rows) {
         for (width, cell) in widths.iter_mut().zip(row) {
             *width = (*width).max(cell.chars().count());
         }
@@ -387,6 +390,7 @@ fn list_text(list: &MotorList, out: &mut Text<'_>) -> io::Result<()> {
         text.trim_end().to_owned()
     };
     out.heading(&line(&header))?;
+    out.heading(&line(&units))?;
     for row in &rows {
         writeln!(out, "{}", line(&row.each_ref().map(String::as_str)))?;
     }

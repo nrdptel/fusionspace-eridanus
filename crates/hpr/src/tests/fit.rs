@@ -305,7 +305,9 @@ fn a_fit_finds_the_drag_a_log_was_flown_with() {
         "(measured, from the logger's barometric altitude)",
         "bins of 0.25 s from 1 s before liftoff, read as a height climbed",
         "drift          none: a log of height alone",
-        "  told before the log\n  drag scale  ",
+        // The head is two lines, names then the unit under each, before the first row.
+        "  fitted   90% interval      told before the log\n                         factor   \
+         factor            factor\n  drag scale  ",
         " *  1.000 ± 0.109\n  impulse scale  ",
         "  none  ",
         "  * This interval fails its test: the caveat below.\n  The burn time scale states no \

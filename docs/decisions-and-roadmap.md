@@ -420,6 +420,7 @@ until someone rewrites it in plainer words.
 | [ADR-389: M0.9g in seven: the command line's words, then the digits][adr-389] | A survey found [M0.9g](#m0-9g) bigger than a session: the words `hpr` prints and draws ([issue 973](https://github.com/nrdptel/fusionspace-eridanus/issues/973)) need three checks, and the figures' digits ([issue 966](https://github.com/nrdptel/fusionspace-eridanus/issues/966)) need a check that knows each figure's kind, then every page brought under it. [M0.9g1](#m0-9g1) holds what `hpr` says to the pages' rules for dates and joined names (an en dash between two words), in the code's messages, in real output and on the plots. [M0.9g2](#m0-9g2) holds its sentences to one colon and role names to being spelled out, [M0.9g3](#m0-9g3) its tables' heads, and [M0.9g4](#m0-9g4) to [M0.9g7](#m0-9g7) build the digits check and bring the pages under it, group by group. |  |
 | [ADR-390: M0.9g2: one colon to a sentence, and role names spelled out][adr-390] | What `hpr` says holds one colon to a sentence, in its messages, its examples' output and its plots' words. A role's short name is spelled out where a page, a README or an example's output first uses it. This record gives the readings the checks use beyond [ADR-389][adr-389] §4 and how the messages were brought under the rule. |  |
 | [ADR-391: `hpr sim`'s scattered flights stop at their apogee][adr-391] | `hpr sim` flies 1,000 scattered flights for the apogee's ranges and uses each flight's apogee alone. Each now stops at the first integration step after its apogee, which gives the same apogee bit for bit in less time. One case differs from flying to the ground: a scattered flight that reaches its apogee and would then stop with an error on its way down. It now counts with the apogee it reached, where it counted as a flight with no apogee. |  |
+| [ADR-392: M0.9g3: the heads of the tables `hpr` prints and draws][adr-392] | A column of numbers in a table `hpr` prints or a plot draws is now held to the site's rule for its head, a label and a unit in the head or beside each value, by the function the site's tables go through. A terminal table's head is found by the bold Heading role, a plot's by the 2 px rule under it. `hpr mc`'s table of spreads is turned, so each column holds one quantity. The motor tables gain a line of units under their names, and `hpr fit`'s table a line that says its columns are factors. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -577,7 +578,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g"></a>[M0.9g][phase-0] | The figures' digits and the command line's words | not yet done |
 | <a id="m0-9g1"></a>[M0.9g1][done-0] | Dates in words and no joined names in what `hpr` says | done |
 | <a id="m0-9g2"></a>[M0.9g2][done-0] | One colon to a sentence in what `hpr` says, and role names spelled out | done |
-| <a id="m0-9g3"></a>[M0.9g3][phase-0] | The heads of the tables `hpr` prints | not yet done |
+| <a id="m0-9g3"></a>[M0.9g3][done-0] | The heads of the tables `hpr` prints | done |
 | <a id="m0-9g4"></a>[M0.9g4][phase-0] | The digits check, on the READMEs and the guides | not yet done |
 | <a id="m0-9g5"></a>[M0.9g5][phase-0] | The digits of the pages that quote the report | not yet done |
 | <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages | not yet done |
@@ -1549,6 +1550,7 @@ is the milestone that added or will add that test.
 [adr-389]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0389-m0-9g-in-seven-the-command-lines-words-then-the-digits.md
 [adr-390]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0390-m0-9g2-one-colon-to-a-sentence-and-role-names-spelled-out.md
 [adr-391]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md
+[adr-392]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0392-m0-9g3-the-heads-of-the-tables-hpr-prints-and-draws.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

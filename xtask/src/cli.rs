@@ -130,7 +130,7 @@ const SHOTS: [Shot; 2] = [
                   --mass-sd 0.02 --drag-sd 0.05 --impulse-sd 0.03",
         path: "docs/images/tour-mc.svg",
         callouts: &[
-            ('A', "apogee (m AGL) "),
+            ('A', "nominal "),
             ('B', "landing ellipse "),
             ('C', "How far to trust it."),
         ],
@@ -178,7 +178,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if check_only {
         return check(&root);
     }
-    for (path, text) in outputs(&root)? {
+    let (outputs, read) = outputs_read(&root)?;
+    for (path, text) in outputs {
         let path = root.join(path);
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -189,7 +190,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let path = root.join(extra);
         std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     }
-    println!("cli: wrote the schemas, the command tables and the examples");
+    println!(
+        "cli: wrote the schemas, the command tables and the examples; {}",
+        read_words(&read)
+    );
     Ok(())
 }
 
@@ -197,7 +201,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
 /// (`crate::said::check`) and every output is committed as `cargo xtask cli` writes it.
 pub(crate) fn check(root: &Path) -> Result<(), String> {
     crate::said::check(root)?;
-    let outputs = outputs(root)?;
+    let (outputs, read) = outputs_read(root)?;
+    println!("cli: {}", read_words(&read));
     check_against(
         root,
         &outputs,
@@ -278,8 +283,28 @@ fn first_difference(committed: Option<&str>, expected: &str) -> String {
     )
 }
 
-/// Every generated file, by its path from the root, with the text it should hold.
-fn outputs(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
+/// A table whose heads were read: where it is (the page and the example's command, or the
+/// plot's command), and the table.
+type Read = (String, crate::said::tables::Table);
+
+/// What one run of every example and plot gives: each generated file, by its path from the
+/// root, with the text it should hold; and each table read on the way.
+type Outputs = (Vec<(PathBuf, String)>, Vec<Read>);
+
+/// How many tables `read` holds and how many columns of numbers in them, in words: what a run
+/// says it read, so a reader gone blind shows in the count.
+fn read_words(read: &[Read]) -> String {
+    let columns: usize = read.iter().map(|(_, table)| table.number_columns()).sum();
+    format!(
+        "{} tables' heads read, {columns} columns of numbers",
+        read.len()
+    )
+}
+
+/// Every generated file, by its path from the root, with the text it should hold; and every
+/// table the examples print and the plots draw, as read ([`crate::said::tables`]).
+fn outputs_read(root: &Path) -> Result<Outputs, String> {
+    let mut read_tables: Vec<Read> = Vec::new();
     let mut outputs: Vec<(PathBuf, String)> = hpr_cli::schemas()
         .into_iter()
         .map(|(name, text)| (Path::new(SCHEMAS).join(name), text))
@@ -288,34 +313,55 @@ fn outputs(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
         |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("{path}: {e}"));
     let readme = read("README.md")?;
     let readme = splice_table(&readme, &command_table(Links::Readme), "README.md")?;
-    outputs.push((
-        PathBuf::from("README.md"),
-        examples(&readme, "README.md", root)?,
-    ));
-    let page = splice_table(&read(PAGE)?, &command_table(Links::Guide), PAGE)?;
-    outputs.push((PathBuf::from(PAGE), examples(&page, PAGE, root)?));
-    // Each guide's examples as they ran, by page and command, for the terminal figures.
+    // Each page's examples as they ran, by page and command: the guides' for the terminal
+    // figures, and every one's tables for the count.
     let mut ran: Vec<(&str, String, String)> = Vec::new();
+    let mut pages: Vec<(&str, String)> = vec![
+        ("README.md", readme),
+        (
+            PAGE,
+            splice_table(&read(PAGE)?, &command_table(Links::Guide), PAGE)?,
+        ),
+    ];
     for guide in GUIDES {
+        pages.push((guide, read(guide)?));
+    }
+    for (file, text) in pages {
         let mut runs = Vec::new();
         outputs.push((
-            PathBuf::from(guide),
-            examples_ran(&read(guide)?, guide, root, &mut runs)?,
+            PathBuf::from(file),
+            examples_ran(&text, file, root, &mut runs)?,
         ));
-        ran.extend(
-            runs.into_iter()
-                .map(|(command, block)| (guide, command, block)),
-        );
+        for example in runs {
+            read_tables.extend(
+                example
+                    .tables
+                    .into_iter()
+                    .map(|table| (format!("{file}: `{}`", example.command), table)),
+            );
+            if GUIDES.contains(&file) {
+                ran.push((file, example.command, example.block));
+            }
+        }
     }
     for shot in &SHOTS {
         outputs.push((PathBuf::from(shot.path), shot_figure(shot, &ran)?));
     }
-    outputs.push((PathBuf::from(FIGURE.0), figure(FIGURE.1, root)?));
+    let mut drawn = |command: &str| -> Result<String, String> {
+        let figure = figure(command, root)?;
+        read_tables.extend(
+            crate::said::tables::drawn(&figure)
+                .into_iter()
+                .map(|table| (format!("`{command}`"), table)),
+        );
+        Ok(figure)
+    };
+    outputs.push((PathBuf::from(FIGURE.0), drawn(FIGURE.1)?));
     for command in PLOTS {
-        figure(command, root)?;
+        drawn(command)?;
     }
-    figure(COMPARISON, root)?;
-    Ok(outputs)
+    drawn(COMPARISON)?;
+    Ok((outputs, read_tables))
 }
 
 /// The file `command` writes, its last argument, as [`example`] runs it, once the figure check
@@ -323,7 +369,9 @@ fn outputs(root: &Path) -> Result<Vec<(PathBuf, String)>, String> {
 fn figure(command: &str, root: &Path) -> Result<String, String> {
     let name = command.split_whitespace().last().unwrap_or_default();
     let mut drawn = None;
-    let (block, exit) = example(command, root, &mut |scratch| {
+    let Ran {
+        block, code: exit, ..
+    } = example(command, root, &mut |scratch| {
         drawn = std::fs::read_to_string(scratch.join(name)).ok();
     });
     match drawn {
@@ -344,6 +392,15 @@ fn held_figure(command: &str, figure: String) -> Result<String, String> {
             "`{command}` draws a figure whose words break a writing rule; change the words in \
              the plot's code:\n  {}",
             said.join("\n  ")
+        ));
+    }
+    // Its tables' heads are held as a page's are.
+    let tables = crate::said::figure_tables(&figure);
+    if !tables.is_empty() {
+        return Err(format!(
+            "`{command}` draws a table whose head breaks the rule for a column of numbers; \
+             change the head in the plot's code:\n  {}",
+            tables.join("\n  ")
         ));
     }
     let mut problems = crate::figures::check(&figure);
@@ -444,16 +501,18 @@ fn block_end(text: &str, body: usize, file: &str, what: &str) -> Result<usize, S
 
 /// `page` with each example's output replaced by what the command prints now; the repository's
 /// root is at `root`.
+#[cfg(test)]
 fn examples(page: &str, file: &str, root: &Path) -> Result<String, String> {
     examples_ran(page, file, root, &mut Vec::new())
 }
 
-/// [`examples`], each run's command and block pushed onto `ran` as well.
+/// `page` with each example's output replaced by what the command prints now, each run's command
+/// and block pushed onto `ran` as well; the repository's root is at `root`.
 fn examples_ran(
     page: &str,
     file: &str,
     root: &Path,
-    ran: &mut Vec<(String, String)>,
+    ran: &mut Vec<Example>,
 ) -> Result<String, String> {
     examples_run(page, file, root, ran, &mut |command| {
         example(command, root, &mut |_| {})
@@ -468,8 +527,8 @@ fn examples_run(
     page: &str,
     file: &str,
     root: &Path,
-    ran: &mut Vec<(String, String)>,
-    run: &mut dyn FnMut(&str) -> (String, u8),
+    ran: &mut Vec<Example>,
+    run: &mut dyn FnMut(&str) -> Ran,
 ) -> Result<String, String> {
     let mut result = String::new();
     let mut rest = page;
@@ -510,7 +569,7 @@ fn examples_run(
             None => 0,
         };
         let end = block_end(rest, line_end, file, &format!("the example `{command}`"))?;
-        let (block, code) = run(command);
+        let Ran { block, code, heads } = run(command);
         // The command was given the root's whole path; the page must not show it.
         if block.contains(&*root.to_string_lossy()) {
             return Err(format!(
@@ -533,11 +592,24 @@ fn examples_run(
                 said.join("\n  ")
             ));
         }
+        // Each table it prints has a label and a unit over every column of numbers.
+        let tables = crate::said::output_tables(&block, &heads);
+        if !tables.is_empty() {
+            return Err(format!(
+                "{file}: the example `{command}` prints a table whose head breaks the rule for a \
+                 column of numbers; change the head in the command's code:\n  {}",
+                tables.join("\n  ")
+            ));
+        }
         result.push_str(&rest[..=line_end]);
         result.push('\n');
         result.push_str(&block);
         result.push('\n');
-        ran.push((command.to_owned(), block));
+        ran.push(Example {
+            command: command.to_owned(),
+            tables: crate::said::tables::printed(&block, &heads),
+            block,
+        });
         rest = &rest[end..];
     }
     result.push_str(rest);
@@ -592,7 +664,7 @@ impl Write for Terminal {
 /// that status. The command's paths are read from `root`; the files it writes go to a scratch
 /// folder of this call's own, shown to `read` and then removed, whose path the block must not
 /// show.
-fn example(command: &str, root: &Path, read: &mut dyn FnMut(&Path)) -> (String, u8) {
+fn example(command: &str, root: &Path, read: &mut dyn FnMut(&Path)) -> Ran {
     static CALLS: AtomicUsize = AtomicUsize::new(0);
     let terminal = Terminal::default();
     let (mut out, mut err) = (terminal.clone(), terminal.clone());
@@ -611,6 +683,9 @@ fn example(command: &str, root: &Path, read: &mut dyn FnMut(&Path)) -> (String, 
             arg.into()
         }
     });
+    // With color on, so a table's header row shows in the Heading role and its heads can be
+    // read (`crate::said::tables`); the page gets the text without the styles.
+    let args = args.chain(["--color", "always"].map(Into::into));
     // Offline, over an empty cache: a page's example never reaches the network, so it prints
     // the same on every run.
     let exit = hpr_cli::run_offline(args, &mut out, &mut err, &scratch.join("cache"));
@@ -619,7 +694,8 @@ fn example(command: &str, root: &Path, read: &mut dyn FnMut(&Path)) -> (String, 
     // A written file's path differs from run to run and by platform: the page shows it in the
     // scratch folder, with `/`, as text and as JSON writes it (with `\\` escaped on Windows).
     let folder = format!("{}{}", scratch.to_string_lossy(), std::path::MAIN_SEPARATOR);
-    let mut printed = String::from_utf8_lossy(&terminal.0.borrow()).into_owned();
+    let (mut printed, heads) =
+        crate::said::tables::styled(&String::from_utf8_lossy(&terminal.0.borrow()));
     for spelled in [folder.clone(), folder.replace('\\', "\\\\")] {
         printed = printed.replace(&spelled, "<the scratch folder>/");
     }
@@ -628,7 +704,40 @@ fn example(command: &str, root: &Path, read: &mut dyn FnMut(&Path)) -> (String, 
     if exit.code() != 0 {
         body.push_str(&format!("$ echo $?\n{}\n", exit.code()));
     }
-    (fenced(&body), exit.code())
+    Ran {
+        block: fenced(&body),
+        code: exit.code(),
+        // The block opens with its fence and the command as typed, two lines.
+        heads: heads.into_iter().map(|line| line + 2).collect(),
+    }
+}
+
+/// An example a page ran: its command, its fenced block, and the tables in it as read
+/// ([`crate::said::tables::printed`]).
+struct Example {
+    command: String,
+    block: String,
+    tables: Vec<crate::said::tables::Table>,
+}
+
+/// An example as run: its fenced block for the page, its exit status, and which of the block's
+/// lines are a table's head (from 0; [`crate::said::tables::styled`]).
+struct Ran {
+    block: String,
+    code: u8,
+    heads: Vec<usize>,
+}
+
+impl Ran {
+    /// A run with no table: a block and its exit status.
+    #[cfg(test)]
+    fn plain(block: &str, code: u8) -> Self {
+        Self {
+            block: block.to_owned(),
+            code,
+            heads: Vec::new(),
+        }
+    }
 }
 
 /// The widest line of an example that a page's code block shows whole in a 1280 px window, in
@@ -719,14 +828,167 @@ mod tests {
         }
     }
 
+    /// Every output and every table read, from one run of the examples and the plots that the
+    /// tests below share.
+    fn ran() -> &'static Outputs {
+        static RAN: std::sync::OnceLock<Outputs> = std::sync::OnceLock::new();
+        RAN.get_or_init(|| outputs_read(&crate::designs::root().unwrap()).unwrap())
+    }
+
+    /// M0.9g3's reading, on the real outputs: every table the examples print and the plots draw
+    /// is read, and each column of numbers in them has a head with a label and a unit. The
+    /// heads are pinned, so a table the readers stop finding fails here, and so does a new one
+    /// until it is listed.
+    #[test]
+    fn every_table_hpr_prints_and_draws_is_read_and_passes() {
+        let (_, read) = ran();
+        for (whence, table) in read {
+            assert_eq!(table.problems(), Vec::<String>::new(), "{whence}");
+            assert!(!table.rows.is_empty(), "{whence}: {:?}", table.heads);
+        }
+        let mut heads: Vec<String> = read
+            .iter()
+            .map(|(_, table)| table.heads.join(" | "))
+            .collect();
+        heads.sort();
+        heads.dedup();
+        assert_eq!(
+            heads,
+            [
+                // `hpr fit`'s parameters and `hpr mc`'s spreads, without and with a device's
+                // opening: no head over the rows' labels.
+                " | apogee, m AGL (ft) | landing distance, m (ft)",
+                " | apogee, m AGL (ft) | landing distance, m (ft) | opening shock, m/s² (g) | \
+                 opening airspeed, m/s (ft/s)",
+                " | fitted, factor | 90% interval, factor | told before the log, factor",
+                // The plots' tables: `hpr sim --plot`'s events and `hpr compare --plot`'s readings.
+                "NUMBER | TIME · s | ALTITUDE · m AGL | ALTITUDE · ft AGL | EVENT",
+                "READING | LOGGED | FROM | AS DESIGNED",
+                // `hpr motors list` and `hpr motors search`.
+                "designation | maker | class | diameter, mm (in) | impulse, N·s | average, N | \
+                 burn, s | each, USD | pack, motors | vendor",
+                "designation | maker | class | diameter, mm (in) | length, mm (in) | impulse, N·s \
+                 | average, N | burn, s | delays, s",
+                // `hpr sim`'s events, `hpr weather`'s levels and `hpr mc`'s ellipses.
+                "event | time | height | speed",
+                "height, m MSL (ft) | pressure, hPa | temp, °C (°F) | humidity, % | wind, m/s \
+                 (mph) | from, ° T",
+                "landing ellipse | semi-major | semi-minor | heading | flights inside",
+            ]
+        );
+        // Every copy of each kind with its columns of numbers, so a column the reader stops
+        // taking for one shows, in any one table.
+        let numbers = |first: &str| -> Vec<usize> {
+            let mut counts: Vec<usize> = read
+                .iter()
+                .filter(|(_, table)| table.heads.join(" | ").starts_with(first))
+                .map(|(_, table)| table.number_columns())
+                .collect();
+            counts.sort_unstable();
+            counts
+        };
+        // A kind's first heads, and its copies' columns of numbers in rising order.
+        let kinds: [(&str, &[usize]); 9] = [
+            // `hpr mc`'s spreads, without and with a device's opening.
+            (" | apogee", &[2, 2, 4, 4]),
+            (" | fitted", &[2]),
+            ("NUMBER", &[4, 4, 4]),
+            // `hpr compare --plot`'s readings give a value with its interval in words, or say
+            // it is withheld: no column is numbers alone.
+            ("READING", &[0]),
+            // `hpr motors search`, then `hpr motors list`.
+            (
+                "designation | maker | class | diameter, mm (in) | impulse",
+                &[6],
+            ),
+            (
+                "designation | maker | class | diameter, mm (in) | length",
+                &[5, 5],
+            ),
+            // The events' speed holds a deployment's airspeed in words where a device opens.
+            ("event", &[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3]),
+            ("height, m MSL", &[6]),
+            ("landing ellipse", &[3, 3, 3, 3]),
+        ];
+        for (kind, columns) in kinds {
+            assert_eq!(numbers(kind), columns, "{kind:?}");
+        }
+        assert_eq!(
+            kinds
+                .iter()
+                .map(|(_, columns)| columns.len())
+                .sum::<usize>(),
+            read.len(),
+            "a table of no kind above"
+        );
+        assert_eq!(
+            read_words(read),
+            "29 tables' heads read, 86 columns of numbers"
+        );
+    }
+
+    /// A table's head is held where the table is made: an example that prints a column of
+    /// numbers under a head with no unit fails its page, one whose rows stand under no head in
+    /// the Heading role fails it too, and a plot that draws such a head is refused. Every
+    /// committed output is clean, so no run would notice the reading gone.
+    #[test]
+    fn a_table_head_without_a_unit_fails_its_page_and_its_plot() {
+        let root = crate::designs::root().unwrap();
+        let page = format!("{EXAMPLE}hpr motors list` -->\n{END}\n");
+        let printing = |head: &'static str, heads: &'static [usize]| {
+            let block = fenced(&format!(
+                "$ hpr motors list\n2 motors\n\n{head}\nH128W        378.7    2.60\nJ350         791.1    1.45\n"
+            ));
+            examples_run(&page, PAGE, &root, &mut Vec::new(), &mut |_| Ran {
+                block: block.clone(),
+                code: 0,
+                heads: heads.to_vec(),
+            })
+        };
+        // The head is the block's fifth line: the fence, the command, a line and a blank first.
+        printing("designation  avg, N  burn, s", &[4]).unwrap();
+        let error = printing("designation   avg N   burn s", &[4]).unwrap_err();
+        assert!(
+            error.contains("prints a table whose head breaks the rule for a column of numbers")
+                && error.contains("line 5: the table's column 2 (\"avg N\") gives no unit")
+                && error.contains("column 3 (\"burn s\") gives no unit"),
+            "{error}"
+        );
+        let error = printing("designation  avg, N  burn, s", &[]).unwrap_err();
+        assert!(
+            error.contains("line 5: \"designation  avg, N  burn, s\" reads as a table's row")
+                && error.contains("line 6: \"H128W        378.7    2.60\" reads as a table's row"),
+            "{error}"
+        );
+
+        let plot = |head: &str| {
+            format!(
+                "<svg xmlns=\"http://www.w3.org/2000/svg\"><g>\
+                 <text x=\"100\" y=\"20\" text-anchor=\"end\">{head}</text>\
+                 <line x1=\"0\" y1=\"28\" x2=\"200\" y2=\"28\" stroke-width=\"2\"/>\
+                 <text x=\"100\" y=\"46\" text-anchor=\"end\">1065.1</text>\
+                 <line x1=\"0\" y1=\"54\" x2=\"200\" y2=\"54\" stroke-width=\"1\"/></g></svg>"
+            )
+        };
+        let error = held_figure("hpr sim --plot a.svg", plot("ALTITUDE")).unwrap_err();
+        assert!(
+            error.contains("draws a table whose head breaks the rule for a column of numbers")
+                && error.contains("column 1 (\"ALTITUDE\") gives no unit"),
+            "{error}"
+        );
+        // With its unit the head passes, and the bare drawing reaches the figure check.
+        let error = held_figure("hpr sim --plot a.svg", plot("ALTITUDE · m AGL")).unwrap_err();
+        assert!(error.contains("the figure check refuses"), "{error}");
+    }
+
     /// Every output is committed as the command writes it; and the check fails a terminal figure
     /// whose committed copy differs from what the run draws, naming it.
     #[test]
     fn the_cli_outputs_are_current() {
         let root = crate::designs::root().unwrap();
-        let outputs = outputs(&root).unwrap();
+        let (outputs, _) = ran();
         let on_disk = |path: &Path| std::fs::read_to_string(root.join(path)).ok();
-        check_against(&root, &outputs, &on_disk, WRITING_PLATFORM).unwrap();
+        check_against(&root, outputs, &on_disk, WRITING_PLATFORM).unwrap();
         // A guide that runs the fit is held by its words on another platform: a digit that moved
         // passes there and fails here, and a word that moved fails on both.
         for guide in FITTED_GUIDES {
@@ -741,8 +1003,8 @@ mod tests {
                     text
                 })
             };
-            check_against(&root, &outputs, &digit, false).unwrap();
-            let error = check_against(&root, &outputs, &digit, true).unwrap_err();
+            check_against(&root, outputs, &digit, false).unwrap();
+            let error = check_against(&root, outputs, &digit, true).unwrap_err();
             assert!(
                 error.contains(&format!("stale: {}", guide.display())),
                 "{error}"
@@ -757,7 +1019,7 @@ mod tests {
                 })
             };
             for exact in [false, true] {
-                let error = check_against(&root, &outputs, &word, exact).unwrap_err();
+                let error = check_against(&root, outputs, &word, exact).unwrap_err();
                 assert!(
                     error.contains(&format!("stale: {}", guide.display())),
                     "{error}"
@@ -780,10 +1042,10 @@ mod tests {
                     text
                 })
             };
-            let error = check_against(&root, &outputs, &moved, WRITING_PLATFORM).unwrap_err();
+            let error = check_against(&root, outputs, &moved, WRITING_PLATFORM).unwrap_err();
             assert!(error.contains(&format!("stale: {}", shot.path)), "{error}");
             let missing = |path: &Path| if path == figure { None } else { on_disk(path) };
-            let error = check_against(&root, &outputs, &missing, WRITING_PLATFORM).unwrap_err();
+            let error = check_against(&root, outputs, &missing, WRITING_PLATFORM).unwrap_err();
             assert!(
                 error.contains(&format!("{} (not committed)", shot.path)),
                 "{error}"
@@ -971,7 +1233,7 @@ mod tests {
             let root = root.clone();
             move || {
                 examples_run(&page, PAGE, &root, &mut Vec::new(), &mut |command| {
-                    (fenced(&format!("$ {command}\n{line}\n")), 0)
+                    Ran::plain(&fenced(&format!("$ {command}\n{line}\n")), 0)
                 })
             }
         };

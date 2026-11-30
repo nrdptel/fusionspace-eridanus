@@ -512,12 +512,22 @@ impl LogFit {
         lines.push("Fitted by least squares".to_owned());
         // One row a parameter: its value, its 90% interval, and what the fit was told of it
         // before the log, so a scale the log pulled far from its stated range shows as one.
-        let mut rows = vec![[
-            String::new(),
-            "fitted".to_owned(),
-            "90% interval".to_owned(),
-            "told before the log".to_owned(),
-        ]];
+        // The head has two lines, names and under them the unit, as `hpr fit` prints it: a
+        // scale is a factor with no unit, and a wind states its own beside each value.
+        let mut rows = vec![
+            [
+                String::new(),
+                "fitted".to_owned(),
+                "90% interval".to_owned(),
+                "told before the log".to_owned(),
+            ],
+            [
+                String::new(),
+                "factor".to_owned(),
+                "factor".to_owned(),
+                "factor".to_owned(),
+            ],
+        ];
         for fitted in &self.parameters {
             let unit = if fitted.parameter.is_speed() {
                 " m/s"

@@ -104,6 +104,7 @@ pub(crate) use xtask_voice::markdown::{
 };
 
 pub(crate) use figures::iso_dates;
+pub(crate) use numbers::{plain_head_fault, plain_number_column};
 pub(crate) use words::{first_unspelled, joined_pairs, unspelled};
 
 mod bundle;

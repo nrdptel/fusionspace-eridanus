@@ -42,13 +42,14 @@ H motors:
 $ hpr motors list --diameter 38 --class H --manufacturer Loki
 6 motors from ThrustCurve.org's solid motor catalog: every solid motor's record and every data file but a restricted one, captured October 28, 2026; size and delays from each motor's default file's header, the rest from its curve, or from ThrustCurve.org's record where no file of it is bundled.
 
-designation  maker  class  dia mm (in)   len mm (in)  impulse N·s  avg N  burn s  delays
-H100-SF      Loki   H        38 (1.50)    178  (7.0)        200.9  104.4    1.92  5-8-10-13-17
-H90-LR       Loki   H        38 (1.50)    178  (7.0)        237.1   93.4    2.54  5-8-10-14
-H144-LW      Loki   H        38 (1.50)    178  (7.0)        239.2  153.3    1.56  5-8-10-13-17
-H125-CT      Loki   H        38 (1.50)  177.8  (7.0)        241.7  125.0    1.93  8-18
-H160-LB      Loki   H        38 (1.50)    178  (7.0)        255.4  177.8    1.44  7-9-12-15
-H500-LW      Loki   H        38 (1.50)    292 (11.5)        319.8  517.5    0.62  5-7-9-12-15
+designation  maker  class   diameter        length  impulse  average  burn  delays
+                             mm (in)       mm (in)      N·s        N     s  s
+H100-SF      Loki   H      38 (1.50)    178  (7.0)    200.9    104.4  1.92  5-8-10-13-17
+H90-LR       Loki   H      38 (1.50)    178  (7.0)    237.1     93.4  2.54  5-8-10-14
+H144-LW      Loki   H      38 (1.50)    178  (7.0)    239.2    153.3  1.56  5-8-10-13-17
+H125-CT      Loki   H      38 (1.50)  177.8  (7.0)    241.7    125.0  1.93  8-18
+H160-LB      Loki   H      38 (1.50)    178  (7.0)    255.4    177.8  1.44  7-9-12-15
+H500-LW      Loki   H      38 (1.50)    292 (11.5)    319.8    517.5  0.62  5-7-9-12-15
 ```
 
 <!-- cli: end -->

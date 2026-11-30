@@ -108,33 +108,33 @@
 <text x="884.0" y="1404.0" text-anchor="end" fill="#566079">TIME · s</text>
 <g id="events">
 <text x="76" y="1436.0" fill="#566079">EVENTS · SIMULATED BY FUSIONSPACE HPR</text>
-<text x="100" y="1460.0" text-anchor="end" fill="#566079">NO.</text><text x="226" y="1460.0" text-anchor="end" fill="#566079">TIME · s</text><text x="376" y="1460.0" text-anchor="end" fill="#566079">ALTITUDE · m AGL</text><text x="516" y="1460.0" text-anchor="end" fill="#566079">ALTITUDE · ft AGL</text><text x="540" y="1460.0" fill="#566079">EVENT</text>
+<text x="120" y="1460.0" text-anchor="end" fill="#566079">NUMBER</text><text x="226" y="1460.0" text-anchor="end" fill="#566079">TIME · s</text><text x="376" y="1460.0" text-anchor="end" fill="#566079">ALTITUDE · m AGL</text><text x="516" y="1460.0" text-anchor="end" fill="#566079">ALTITUDE · ft AGL</text><text x="540" y="1460.0" fill="#566079">EVENT</text>
 <line x1="76" y1="1468.0" x2="936" y2="1468.0" stroke="#0B0F1C" stroke-width="2"/>
-<text x="100" y="1484.0" text-anchor="end" fill="#0B0F1C">1</text><text x="226" y="1484.0" text-anchor="end" fill="#0B0F1C">0.00</text><text x="376" y="1484.0" text-anchor="end" fill="#0B0F1C">0.6</text><text x="516" y="1484.0" text-anchor="end" fill="#0B0F1C">2</text>
+<text x="120" y="1484.0" text-anchor="end" fill="#0B0F1C">1</text><text x="226" y="1484.0" text-anchor="end" fill="#0B0F1C">0.00</text><text x="376" y="1484.0" text-anchor="end" fill="#0B0F1C">0.6</text><text x="516" y="1484.0" text-anchor="end" fill="#0B0F1C">2</text>
 <text x="540" y="1484.0" fill="#0B0F1C">liftoff</text>
 <line x1="76" y1="1492.0" x2="936" y2="1492.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1508.0" text-anchor="end" fill="#0B0F1C">2</text><text x="226" y="1508.0" text-anchor="end" fill="#0B0F1C">0.27</text><text x="376" y="1508.0" text-anchor="end" fill="#0B0F1C">2.1</text><text x="516" y="1508.0" text-anchor="end" fill="#0B0F1C">7</text>
+<text x="120" y="1508.0" text-anchor="end" fill="#0B0F1C">2</text><text x="226" y="1508.0" text-anchor="end" fill="#0B0F1C">0.27</text><text x="376" y="1508.0" text-anchor="end" fill="#0B0F1C">2.1</text><text x="516" y="1508.0" text-anchor="end" fill="#0B0F1C">7</text>
 <text x="540" y="1508.0" fill="#0B0F1C">rail exit</text>
 <line x1="76" y1="1516.0" x2="936" y2="1516.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1532.0" text-anchor="end" fill="#0B0F1C">3</text><text x="226" y="1532.0" text-anchor="end" fill="#0B0F1C">3.50</text><text x="376" y="1532.0" text-anchor="end" fill="#0B0F1C">163.1</text><text x="516" y="1532.0" text-anchor="end" fill="#0B0F1C">535</text>
+<text x="120" y="1532.0" text-anchor="end" fill="#0B0F1C">3</text><text x="226" y="1532.0" text-anchor="end" fill="#0B0F1C">3.50</text><text x="376" y="1532.0" text-anchor="end" fill="#0B0F1C">163.1</text><text x="516" y="1532.0" text-anchor="end" fill="#0B0F1C">535</text>
 <text x="540" y="1532.0" fill="#0B0F1C">burnout</text>
 <line x1="76" y1="1540.0" x2="936" y2="1540.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1556.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1556.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1556.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1556.0" text-anchor="end" fill="#0B0F1C">1,063</text>
+<text x="120" y="1556.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1556.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1556.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1556.0" text-anchor="end" fill="#0B0F1C">1,063</text>
 <text x="540" y="1556.0" fill="#0B0F1C">apogee</text>
 <line x1="76" y1="1564.0" x2="936" y2="1564.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1580.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1580.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1580.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1580.0" text-anchor="end" fill="#0B0F1C">1,063</text>
+<text x="120" y="1580.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1580.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1580.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1580.0" text-anchor="end" fill="#0B0F1C">1,063</text>
 <text x="540" y="1580.0" fill="#0B0F1C">charge for `Drogue parachute`</text>
 <line x1="76" y1="1588.0" x2="936" y2="1588.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1604.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1604.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1604.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1604.0" text-anchor="end" fill="#0B0F1C">1,063</text>
+<text x="120" y="1604.0" text-anchor="end" fill="#0B0F1C">4</text><text x="226" y="1604.0" text-anchor="end" fill="#0B0F1C">9.12</text><text x="376" y="1604.0" text-anchor="end" fill="#0B0F1C">324.0</text><text x="516" y="1604.0" text-anchor="end" fill="#0B0F1C">1,063</text>
 <text x="540" y="1604.0" fill="#0B0F1C">`Drogue parachute` opens</text>
 <line x1="76" y1="1612.0" x2="936" y2="1612.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1628.0" text-anchor="end" fill="#0B0F1C">5</text><text x="226" y="1628.0" text-anchor="end" fill="#0B0F1C">22.41</text><text x="376" y="1628.0" text-anchor="end" fill="#0B0F1C">150.0</text><text x="516" y="1628.0" text-anchor="end" fill="#0B0F1C">492</text>
+<text x="120" y="1628.0" text-anchor="end" fill="#0B0F1C">5</text><text x="226" y="1628.0" text-anchor="end" fill="#0B0F1C">22.41</text><text x="376" y="1628.0" text-anchor="end" fill="#0B0F1C">150.0</text><text x="516" y="1628.0" text-anchor="end" fill="#0B0F1C">492</text>
 <text x="540" y="1628.0" fill="#0B0F1C">charge for `Main parachute`</text>
 <line x1="76" y1="1636.0" x2="936" y2="1636.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1652.0" text-anchor="end" fill="#0B0F1C">5</text><text x="226" y="1652.0" text-anchor="end" fill="#0B0F1C">22.41</text><text x="376" y="1652.0" text-anchor="end" fill="#0B0F1C">150.0</text><text x="516" y="1652.0" text-anchor="end" fill="#0B0F1C">492</text>
+<text x="120" y="1652.0" text-anchor="end" fill="#0B0F1C">5</text><text x="226" y="1652.0" text-anchor="end" fill="#0B0F1C">22.41</text><text x="376" y="1652.0" text-anchor="end" fill="#0B0F1C">150.0</text><text x="516" y="1652.0" text-anchor="end" fill="#0B0F1C">492</text>
 <text x="540" y="1652.0" fill="#0B0F1C">`Main parachute` opens</text>
 <line x1="76" y1="1660.0" x2="936" y2="1660.0" stroke="#D6DAE4" stroke-width="1"/>
-<text x="100" y="1676.0" text-anchor="end" fill="#0B0F1C">6</text><text x="226" y="1676.0" text-anchor="end" fill="#0B0F1C">53.94</text><text x="376" y="1676.0" text-anchor="end" fill="#0B0F1C">0.0</text><text x="516" y="1676.0" text-anchor="end" fill="#0B0F1C">0</text>
+<text x="120" y="1676.0" text-anchor="end" fill="#0B0F1C">6</text><text x="226" y="1676.0" text-anchor="end" fill="#0B0F1C">53.94</text><text x="376" y="1676.0" text-anchor="end" fill="#0B0F1C">0.0</text><text x="516" y="1676.0" text-anchor="end" fill="#0B0F1C">0</text>
 <text x="540" y="1676.0" fill="#0B0F1C">ground hit</text>
 <line x1="76" y1="1684.0" x2="936" y2="1684.0" stroke="#D6DAE4" stroke-width="1"/>
 </g>

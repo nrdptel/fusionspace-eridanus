@@ -147,8 +147,9 @@ pub(super) fn number_columns(text: &str) -> Vec<(usize, String)> {
 const NOT_UNITS: [&str; 8] = ["to", "e", "x", "AGL", "MSL", "Mach", "C", "F"];
 
 /// The units [`number_heads`] reads besides [`UNITS`], in any case: the spelled-out names, the
-/// lengths the project measures by (calibers and diameters) and milli-g.
-const SPELLED_UNITS: [&str; 26] = [
+/// lengths the project measures by (calibers and diameters), milli-g, and the US dollar's code,
+/// the unit of a price (`each, USD` over `hpr motors search`'s prices; M0.9g3).
+const SPELLED_UNITS: [&str; 27] = [
     "meter",
     "meters",
     "second",
@@ -175,6 +176,7 @@ const SPELLED_UNITS: [&str; 26] = [
     "diameters",
     "mg",
     "dB",
+    "usd",
 ];
 
 /// The kinds of pure number a head's last word can name, so it needs no unit (`drag
@@ -212,45 +214,96 @@ pub(super) fn number_heads(text: &str) -> Vec<(usize, String)> {
             }
             let head = table.header.get(column);
             let shown = head.map_or("", |cell| cell.source.trim());
-            let head = Head::read(head.map_or("", |cell| cell.prose.as_str()));
-            if !head.labeled() {
-                problems.push((
-                    table.line,
-                    format!(
-                        "column {} (\"{shown}\") has no label: name the quantity in words, then \
-                         its unit, `apogee (m)`, not a code identifier, a figure or a unit alone \
-                         (data.md, Tables: column heads are labels with the unit)",
-                        column + 1
-                    ),
-                ));
-                continue;
-            }
             let cells: Vec<&super::Cell> = table
                 .rows
                 .iter()
                 .filter_map(|(_, cells)| cells.get(column))
-                .filter(|cell| !(cell.code.is_empty() && BLANK.contains(&cell.text.trim())))
                 .collect();
-            let unit = head.gives_a_unit()
-                || (!cells.is_empty() && cells.iter().all(|cell| value_has_a_unit(cell)))
-                || (!cells.is_empty()
-                    && cells.iter().all(|cell| is_count(cell))
-                    && head.names_a_count());
-            if !unit {
+            let fault = head_fault(head.map_or("", |cell| cell.prose.as_str()), &cells);
+            if let Some(fault) = fault {
                 problems.push((
                     table.line,
-                    format!(
-                        "column {} (\"{shown}\") gives no unit: put it in the head, `time (s)` or \
-                         `slope, per rad`, or beside each value, `0.4 m`; a pure number names its \
-                         kind, `drag coefficient`; a count names what it counts, `Flights` \
-                         (data.md, Numbers: a number without a unit is a bug)",
-                        column + 1
-                    ),
+                    format!("column {} (\"{shown}\") {}", column + 1, fault.says()),
                 ));
             }
         }
     }
     problems
+}
+
+/// What the head of a column of numbers lacks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HeadFault {
+    /// No label: no word of two or more letters outside code and math that isn't a unit.
+    Label,
+    /// A label, and no unit: none where a unit goes in the head, no kind of pure number, none
+    /// beside every value, and no count named.
+    Unit,
+}
+
+impl HeadFault {
+    /// What a check says of a column with this fault, after the column's name.
+    pub(crate) fn says(self) -> &'static str {
+        match self {
+            Self::Label => {
+                "has no label: name the quantity in words, then its unit, `apogee (m)`, not a \
+                 code identifier, a figure or a unit alone (data.md, Tables: column heads are \
+                 labels with the unit)"
+            }
+            Self::Unit => {
+                "gives no unit: put it in the head, `time (s)` or `slope, per rad`, or beside \
+                 each value, `0.4 m`; a pure number names its kind, `drag coefficient`; a count \
+                 names what it counts, `Flights` (data.md, Numbers: a number without a unit is \
+                 a bug)"
+            }
+        }
+    }
+}
+
+/// What the head of a column of numbers lacks, if anything: `head` is its text outside code and
+/// math, `cells` the column's cells. This one function is the rule for a page's table
+/// ([`number_heads`]) and for a table `hpr` prints or draws ([`plain_head_fault`]).
+fn head_fault(head: &str, cells: &[&super::Cell]) -> Option<HeadFault> {
+    let head = Head::read(head);
+    if !head.labeled() {
+        return Some(HeadFault::Label);
+    }
+    let cells: Vec<&&super::Cell> = cells
+        .iter()
+        .filter(|cell| !(cell.code.is_empty() && BLANK.contains(&cell.text.trim())))
+        .collect();
+    let unit = head.gives_a_unit()
+        || (!cells.is_empty() && cells.iter().all(|cell| value_has_a_unit(cell)))
+        || (!cells.is_empty() && cells.iter().all(|cell| is_count(cell)) && head.names_a_count());
+    (!unit).then_some(HeadFault::Unit)
+}
+
+/// A cell that is plain text, as a terminal or a plot shows it: no code and no math.
+fn plain_cell(text: &str) -> super::Cell {
+    super::Cell {
+        text: text.to_owned(),
+        prose: text.to_owned(),
+        source: text.to_owned(),
+        code: Vec::new(),
+    }
+}
+
+/// [`head_fault`] of a column that isn't a page's (#973): the head and the cells as plain text,
+/// in a table `hpr` prints or a plot draws.
+pub(crate) fn plain_head_fault(head: &str, cells: &[String]) -> Option<HeadFault> {
+    let cells: Vec<super::Cell> = cells.iter().map(|cell| plain_cell(cell)).collect();
+    head_fault(head, &cells.iter().collect::<Vec<_>>())
+}
+
+/// Whether `cells`, plain text, are a column of numbers as [`number_columns`] reads one: every
+/// cell that holds something is a number ([`is_number`]), and at least one does.
+pub(crate) fn plain_number_column(cells: &[String]) -> bool {
+    let held: Vec<super::Cell> = cells
+        .iter()
+        .filter(|cell| !BLANK.contains(&cell.trim()))
+        .map(|cell| plain_cell(cell))
+        .collect();
+    !held.is_empty() && held.iter().all(is_number)
 }
 
 /// A column head's text outside code and math, read as a label and the places a unit goes.
@@ -563,6 +616,64 @@ mod tests {
 
     fn lines(problems: &[(usize, String)]) -> Vec<usize> {
         problems.iter().map(|(line, _)| *line).collect()
+    }
+
+    /// A table `hpr` prints or draws is held by the function a page's is (M0.9g3): the same
+    /// head over the same cells gets the same verdict as plain text and as a page's
+    /// right-aligned column, in the same words.
+    #[test]
+    fn a_plain_table_s_head_gets_the_page_s_verdict() {
+        for (head, cells, fault) in [
+            ("Time (s)", ["0.12", "11.62"], None),
+            ("time", ["0.12 s", "11.62 s"], None),
+            ("average, N", ["378.7", "791.1"], None),
+            ("apogee, m AGL (ft)", ["1065.1 (3494)", "41.5 (136)"], None),
+            ("fitted, factor", ["1.036", "0.0 m/s (0 ft/s)"], None),
+            ("each, USD", ["260.99", "282.74"], None),
+            ("pack, motors", ["1", "2"], None),
+            ("Flights", ["60", "1,000"], None),
+            ("NUMBER", ["1", "2"], None),
+            ("avg N", ["378.7", "791.1"], Some(HeadFault::Unit)),
+            ("each $", ["260.99", "282.74"], Some(HeadFault::Unit)),
+            ("pack", ["1", "2"], Some(HeadFault::Unit)),
+            ("NO.", ["1", "2"], Some(HeadFault::Unit)),
+            ("nominal", ["813.9", "2670"], Some(HeadFault::Unit)),
+            ("Mach 0.9", ["0.51", "0.48"], Some(HeadFault::Unit)),
+            ("5%", ["765.0", "2510"], Some(HeadFault::Label)),
+            ("(kg)", ["1.2", "0.4"], Some(HeadFault::Label)),
+        ] {
+            let cells = cells.map(str::to_owned);
+            assert_eq!(plain_head_fault(head, &cells), fault, "{head}");
+            assert!(plain_number_column(&cells), "{head}");
+            let page = format!(
+                "| Case | {head} |\n|---|---:|\n| a | {} |\n| b | {} |\n",
+                cells[0], cells[1]
+            );
+            let on_a_page = number_heads(&page);
+            match fault {
+                None => assert!(on_a_page.is_empty(), "{head}: {on_a_page:?}"),
+                Some(fault) => {
+                    assert_eq!(on_a_page.len(), 1, "{head}");
+                    assert_eq!(
+                        on_a_page[0].1,
+                        format!("column 2 (\"{head}\") {}", fault.says()),
+                        "{head}"
+                    );
+                }
+            }
+        }
+        // A column of numbers as a page's check reads one: a word in a cell makes it text, a
+        // blank doesn't count, and a column of blanks alone is none.
+        let column = |cells: [&str; 3]| plain_number_column(&cells.map(str::to_owned));
+        assert!(column(["1.036", "-", "0.0 m/s (0 ft/s)"]));
+        assert!(column(["none", "0.981 to 1.086", ""]));
+        assert!(!column(["0.981 to 1.086 *", "none", "0.9"]));
+        assert!(!column([
+            "5.1 m/s (17 ft/s), airspeed 5.1 m/s",
+            "0.0 m/s",
+            "-"
+        ]));
+        assert!(!column(["-", "none", ""]));
     }
 
     #[test]
