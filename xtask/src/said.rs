@@ -40,6 +40,8 @@ use roxmltree::{Document, Node};
 
 use crate::site::{first_unspelled, iso_dates, joined_pairs, unspelled};
 
+pub(crate) mod tables;
+
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
 /// isn't a JSON value of its own on its line ([`is_json_value`]), each en dash between two
 /// words, and each sentence with two or more colons ([`colon_problems`]).
@@ -272,6 +274,40 @@ pub(crate) fn output(block: &str) -> Vec<String> {
         found.push(format!("line {line}: {}", unspelled(short, full)));
     }
     found
+}
+
+/// What is wrong with the tables in `block`, an example's output whose head lines are `heads`
+/// (line numbers in the block from 0, as [`tables::styled`] finds them): each column of numbers
+/// whose head lacks a label or a unit ([`tables::Table::problems`]), and each line that reads
+/// as a row with no head over it ([`tables::unheaded`]). M0.9g3, #973.
+pub(crate) fn output_tables(block: &str, heads: &[usize]) -> Vec<String> {
+    let mut found: Vec<String> = tables::printed(block, heads)
+        .iter()
+        .flat_map(|table| {
+            table
+                .problems()
+                .into_iter()
+                .map(move |problem| format!("line {}: the table's {problem}", table.line))
+        })
+        .collect();
+    found.extend(tables::unheaded(block, heads));
+    found
+}
+
+/// What is wrong with the tables `svg`, a plot, draws: each column of numbers whose head lacks a
+/// label or a unit ([`tables::drawn`], [`tables::Table::problems`]), each named by its table's
+/// first head. M0.9g3, #973.
+pub(crate) fn figure_tables(svg: &str) -> Vec<String> {
+    tables::drawn(svg)
+        .iter()
+        .flat_map(|table| {
+            let first = table.heads.first().cloned().unwrap_or_default();
+            table
+                .problems()
+                .into_iter()
+                .map(move |problem| format!("the table headed \"{first}\": {problem}"))
+        })
+        .collect()
 }
 
 /// Where the command-line crate's tests keep each command's `--help`, one file a command.
