@@ -93,9 +93,10 @@ fn degrees(rad: f64) -> f64 {
 /// what was flown and why no range is given. The progress line is `hpr mc`'s.
 ///
 /// Only the apogees are used, so each flight stops once its apogee is decided
-/// (`MonteCarlo::sample_apogee_m`): the apogee of the same flight flown to the ground, bit for
-/// bit, in less time (`docs/perf.md`). A test holds the ranges to those of the flights flown to
-/// the ground.
+/// (`MonteCarlo::sample_apogee_m`, decision record ADR-391). That is the apogee of the same
+/// flight flown to the ground, bit for bit, in less time (`docs/perf.md`), and a test holds the
+/// ranges to those of the flights flown to the ground. A flight that would stop with an error
+/// on its way down, past its apogee, counts with the apogee it reached.
 pub(crate) fn fly(
     builder: &FlightBuilder<'_>,
     to: &mut Out<'_>,
@@ -117,11 +118,17 @@ fn scattered(builder: &FlightBuilder<'_>) -> Result<MonteCarlo, String> {
     let inputs = builder
         .inputs()
         .map_err(|error| format!("the scattered flights couldn't be set up ({error})"))?;
-    MonteCarlo::new(inputs, Dispersion::design_file()).map_err(|error| match error {
-        AnalysisError::Unsupported(_) => "this motor's propellant model can't have its impulse                                           scaled, so its impulse and burn time can't be scattered"
+    MonteCarlo::new(inputs, Dispersion::design_file()).map_err(|error| not_set_up(&error))
+}
+
+/// Why a run of scattered flights wasn't set up, as the readout and the JSON document give it.
+fn not_set_up(error: &AnalysisError) -> String {
+    match error {
+        AnalysisError::Unsupported(_) => "this motor's propellant model can't have its impulse \
+                                          scaled, so its impulse and burn time can't be scattered"
             .to_owned(),
         error => format!("the scattered flights couldn't be set up ({error})"),
-    })
+    }
 }
 
 /// The apogee's ranges over a run's apogees, each flight's height in m or `None`
@@ -519,49 +526,27 @@ mod tests {
 
     /// `hpr sim` stops each scattered flight once its apogee is decided. The ranges it prints
     /// are the same to the last digit as those of the same 1,000 flights flown to the ground,
-    /// and so is every flight's apogee, bit for bit: on the guide's Level 1 example, on a Level
-    /// 2 rocket that comes down under a drogue and a main, and on a rocket so heavy for its
-    /// motor that some of its scattered flights never leave the pad and reach no apogee.
+    /// and so is every flight's apogee, bit for bit. Held on five flights: the guide's Level 1
+    /// example; Valetudo, the Monte Carlo guide's Level 2 rocket; a Level 2 rocket that comes
+    /// down under a drogue and a main; a rocket so heavy for its motor that some of its
+    /// scattered flights never leave the pad and reach no apogee; and a two-stage rocket parted
+    /// at a time so soon after its booster's burnout that in some scattered flights the booster
+    /// still burns then, which the simulator refuses: those flights fail.
     #[test]
     fn the_ranges_are_those_of_the_flights_flown_to_the_ground() {
         use clap::Parser;
+        use hpr::hpr_analysis::montecarlo::FlightInputs;
+        use hpr::hpr_sim::{Device, DeviceDrag, Environment, Rail, Separation, Trigger};
         use rayon::prelude::*;
 
-        let fixture = |path: &str| format!("{}/../../{path}", env!("CARGO_MANIFEST_DIR"));
-        let folder = tempfile::tempdir().unwrap();
-        let heavy = folder.path().join("heavy.json");
-        let mut rocket: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(fixture("validation/designs/rocketpy-valetudo.json")).unwrap(),
-        )
-        .unwrap();
-        rocket["stages"][0]["overrides"]["mass_kg"] = 36.0.into();
-        std::fs::write(&heavy, rocket.to_string()).unwrap();
-        let heavy = heavy.to_string_lossy().into_owned();
-        let level_1 = fixture("validation/fixtures/ork/guides/level-1.ork");
-        let level_2 = fixture("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork");
-        let flights: [(&str, Vec<&str>, bool); 3] = [
-            ("the Level 1 example", vec![&level_1], false),
-            (
-                "a Level 2 rocket with two parachutes",
-                vec![&level_2, "--accept-design-errors"],
-                false,
-            ),
-            ("too heavy for its motor", vec![&heavy], true),
-        ];
-        for (name, arguments, some_without) in flights {
-            let mut line = vec!["hpr", "sim", "--offline"];
-            line.extend(arguments);
-            let crate::Command::Sim(args) = crate::Cli::parse_from(line).command else {
-                unreachable!("a sim command line")
-            };
-            let setup = crate::sim::Setup::read(&args.flight).expect(name);
-            let monte_carlo = scattered(&setup.builder(&args.flight)).expect(name);
+        // The run flown both ways: how many of its flights failed, and its spread.
+        let both_ways = |name: &str, monte_carlo: &MonteCarlo| -> (usize, SimApogeeSpread) {
             let stopped: Vec<Option<f64>> = (0..DESIGN_FILE_SAMPLES)
                 .into_par_iter()
                 .map(|index| monte_carlo.sample_apogee_m(SEED, index))
                 .collect();
-            let grounded: Vec<Option<f64>> = monte_carlo
-                .run_parallel(SEED, DESIGN_FILE_SAMPLES)
+            let run = monte_carlo.run_parallel(SEED, DESIGN_FILE_SAMPLES);
+            let grounded: Vec<Option<f64>> = run
                 .samples
                 .iter()
                 .map(|sample| {
@@ -574,18 +559,9 @@ mod tests {
             };
             assert_eq!(bits(&stopped), bits(&grounded), "{name}");
             let (spread, why) = ranges(&stopped);
-            assert_eq!(
-                (&spread, &why),
-                (&ranges(&grounded).0, &ranges(&grounded).1)
-            );
+            assert_eq!((&spread, &why), (&ranges(&grounded).0, &None), "{name}");
             let spread = spread.expect(name);
-            assert_eq!(why, None, "{name}");
             assert_eq!(spread.runs, 1000, "{name}");
-            assert_eq!(
-                spread.without_apogee > 0,
-                some_without,
-                "{name}: {spread:?}"
-            );
             // As printed: both ranges, each end to the readout's digits.
             let printed = |heights: &[Option<f64>]| -> Vec<String> {
                 let (spread, _) = ranges(heights);
@@ -593,7 +569,98 @@ mod tests {
             };
             assert_eq!(printed(&stopped), printed(&grounded), "{name}");
             assert_eq!(printed(&stopped).len(), 2, "{name}");
+            (run.failed().count(), spread)
+        };
+
+        let fixture = |path: &str| format!("{}/../../{path}", env!("CARGO_MANIFEST_DIR"));
+        let valetudo = fixture("validation/designs/rocketpy-valetudo.json");
+        let folder = tempfile::tempdir().unwrap();
+        let heavy = folder.path().join("heavy.json");
+        let mut rocket: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&valetudo).unwrap()).unwrap();
+        rocket["stages"][0]["overrides"]["mass_kg"] = 36.0.into();
+        std::fs::write(&heavy, rocket.to_string()).unwrap();
+        let heavy = heavy.to_string_lossy().into_owned();
+        let level_1 = fixture("validation/fixtures/ork/guides/level-1.ork");
+        let dual_deploy = fixture("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork");
+        let flights: [(&str, Vec<&str>, bool); 4] = [
+            ("the Level 1 example", vec![&level_1], false),
+            ("Valetudo", vec![&valetudo], false),
+            (
+                "a Level 2 rocket with two parachutes",
+                vec![&dual_deploy, "--accept-design-errors"],
+                false,
+            ),
+            ("too heavy for its motor", vec![&heavy], true),
+        ];
+        for (name, arguments, some_without) in flights {
+            let mut line = vec!["hpr", "sim", "--offline"];
+            line.extend(arguments);
+            let crate::Command::Sim(args) = crate::Cli::parse_from(line).command else {
+                unreachable!("a sim command line")
+            };
+            let setup = crate::sim::Setup::read(&args.flight).expect(name);
+            let monte_carlo = scattered(&setup.builder(&args.flight)).expect(name);
+            let (failed, spread) = both_ways(name, &monte_carlo);
+            assert_eq!(failed, 0, "{name}");
+            assert_eq!(
+                spread.without_apogee > 0,
+                some_without,
+                "{name}: {spread:?}"
+            );
         }
+
+        // Two stages parted 3 s after launch, 1.27 s after the booster's burnout as the motor's
+        // file has it. With the burn time scattered by 9.2%, in a few flights in a hundred the
+        // booster still burns at 3 s, and the flight is refused.
+        let two_stage: hpr::hpr_design::Rocket = serde_json::from_str(
+            &std::fs::read_to_string(fixture(
+                "validation/designs/synthetic-two-stage-75mm-54mm.json",
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        let site = hpr::hpr_core::geodesy::Geodetic::from_degrees(32.99, -106.97, 1400.0).unwrap();
+        let mut staged = FlightInputs::new(
+            two_stage,
+            "j760-i175",
+            Environment::standard(site).unwrap(),
+            Rail::vertical(3.0),
+        );
+        let chute = |name: &str, body: usize| {
+            Device::new(name, DeviceDrag::DragArea { cd_s_m2: 0.5 }, Trigger::Apogee).on_body(body)
+        };
+        staged.recovery = vec![chute("nose", 0), chute("booster", 1)];
+        staged.separations = vec![Separation {
+            trigger: Trigger::Time { time_s: 3.0 },
+            after_stage: 0,
+            drops_burning: false,
+        }];
+        let monte_carlo = MonteCarlo::new(staged, Dispersion::design_file()).unwrap();
+        let (failed, spread) = both_ways("parted while some boosters still burn", &monte_carlo);
+        // 17 on the machine this was written on: some, and under the 50 that would leave the
+        // 90% range's low edge on a flight with no apogee.
+        assert!((1..50).contains(&failed), "{failed} failed");
+        assert_eq!(spread.without_apogee, failed as u64);
+    }
+
+    /// The reason given when a motor's impulse can't be scaled is one sentence, with single
+    /// spaces: a literal broken over two lines keeps its words together.
+    #[test]
+    fn the_refusal_of_a_motor_that_cant_be_scattered_reads_as_one_sentence() {
+        assert_eq!(
+            not_set_up(&AnalysisError::Unsupported("a propellant".to_owned())),
+            "this motor's propellant model can't have its impulse scaled, so its impulse and \
+             burn time can't be scattered"
+        );
+        let other = AnalysisError::Domain {
+            what: "a spread",
+            value: -1.0,
+        };
+        assert_eq!(
+            not_set_up(&other),
+            format!("the scattered flights couldn't be set up ({other})")
+        );
     }
 
     /// The spreads read back in `hpr mc`'s units as the whole degrees they were written in.

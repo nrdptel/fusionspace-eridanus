@@ -243,24 +243,29 @@ impl FlightInputs {
         metrics.summary(&result, &self.environment)
     }
 
-    /// The height of the flight's apogee above the ground, m, or `None` for a flight with no
-    /// apogee: the `apogee` of [`FlightInputs::fly`]'s summary, bit for bit, from a flight that
-    /// stops once that apogee is decided instead of going on to the ground.
+    /// The height of the flight's apogee above the ground, m, or `None` if it has none. It is
+    /// the `apogee` of [`FlightInputs::fly`]'s summary, bit for bit, but the flight stops once
+    /// that apogee is decided instead of going on to the ground.
     ///
     /// A summary's apogee is the stack's own whenever the stack reaches one
     /// ([`FlightSummary::apogee`]), and nothing later in the flight changes it. So the flight is
-    /// stopped at the first step after the stack's apogee event, and that event's height is the
-    /// answer. A flight whose stack reaches no apogee (it comes apart on its way up, or never
-    /// climbs) is flown to its end as [`FlightInputs::fly`] flies it, and its summary's apogee
-    /// given.
+    /// stopped at the first integration step after the stack's apogee event, and that event's
+    /// height is the answer. The stack is the rocket while it flies as one vehicle. A flight
+    /// whose stack has no step after an apogee of its own (it comes apart on its way up or at
+    /// its apogee, or never climbs) is flown to its end as [`FlightInputs::fly`] flies it, and
+    /// its summary's apogee given.
     ///
-    /// One difference from flying to the ground: a flight that stops with an error after its
-    /// stack's apogee gives that apogee here, and an error there. The descent isn't flown, so
-    /// its errors aren't met.
+    /// One difference from flying to the ground (the decision record [ADR-391][adr-391]). The
+    /// descent past that step isn't flown, so an error [`FlightInputs::fly`] would meet there,
+    /// or in summing the landed flight up, isn't met: this gives the apogee the flight reached,
+    /// where [`FlightInputs::fly`] gives the error.
+    ///
+    /// [adr-391]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md
     ///
     /// # Errors
     ///
-    /// As [`FlightInputs::fly`], but for an error after the stack's apogee.
+    /// As [`FlightInputs::fly`], but for an error it meets past the first step after the
+    /// stack's apogee.
     pub fn apogee_height_m(&self) -> Result<Option<f64>, SimError> {
         self.apogee_on(self.simulation()?)
     }
@@ -1016,12 +1021,14 @@ impl MonteCarlo {
     /// Draws sample `index` of a run seeded with `seed`, as [`MonteCarlo::sample`] does, and
     /// gives the height of its apogee above the ground, m, from a flight stopped once that apogee
     /// is decided ([`FlightInputs::apogee_height_m`]). `None` is a sample with no apogee to
-    /// give: a draw that makes an input impossible, a flight that stops with an error before its
-    /// stack's apogee, or one that reaches no apogee.
+    /// give. That is a draw that makes an input impossible, a flight that is refused or stops
+    /// with an error before its apogee is decided, or one that reaches no apogee. The reason
+    /// isn't kept: [`MonteCarlo::sample`] gives it.
     ///
-    /// For a run of which only the apogees are wanted. It is the apogee of
-    /// [`MonteCarlo::sample`]'s summary, bit for bit, wherever that sample flies; where that
-    /// sample fails after its stack's apogee, this gives the apogee it reached.
+    /// Use it for a run whose apogees alone are wanted. For every sample that
+    /// [`MonteCarlo::sample`] flies, it is the apogee of that sample's summary, bit for bit.
+    /// Where that sample fails on its way down, past its apogee, this gives the apogee it
+    /// reached ([`FlightInputs::apogee_height_m`] says why).
     pub fn sample_apogee_m(&self, seed: u64, index: u64) -> Option<f64> {
         let draw = self.draw(seed, index);
         let inputs = self.inputs(&draw).ok()?;
@@ -1485,7 +1492,7 @@ pub(crate) mod tests {
     /// same flight flown to the ground ([`MonteCarlo::sample`]), bit for bit, and a sample that
     /// fails or reaches no apogee gives none either way. Over runs that hold every case: all
     /// flown; a flight the simulator refuses (a negative mass); a draw refused before it flies
-    /// (no impulse); a rocket too heavy to leave its pad, which reaches no apogee; and a stack
+    /// (no impulse); a rocket so heavy that some of its flights reach no apogee; and a stack
     /// that comes apart on its way up, whose apogee is the nose's part's and whose flight is
     /// flown to its end, as nothing can stop it sooner.
     #[test]
@@ -1556,28 +1563,13 @@ pub(crate) mod tests {
         // Two stages, both motors lit at launch, parted 1 s after the booster's burnout, on the
         // way up with nothing left to burn: the stack has no apogee of its own, and the summary
         // gives the apogee of the part that keeps the nose.
-        let two_stage: Rocket = serde_json::from_str(include_str!(
-            "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
-        ))
-        .unwrap();
-        let mut staged = FlightInputs::new(
-            two_stage,
-            "j760-i175",
-            nominal().environment,
-            Rail::vertical(3.0),
-        );
-        let chute = |name: &str, body: usize| {
-            Device::new(name, DeviceDrag::DragArea { cd_s_m2: 0.5 }, Trigger::Apogee).on_body(body)
-        };
-        staged.recovery = vec![chute("nose", 0), chute("booster", 1)];
-        staged.separations = vec![Separation {
-            trigger: Trigger::Burnout {
+        let staged = staged(
+            Trigger::Burnout {
                 motor: 0,
                 delay_s: 1.0,
             },
-            after_stage: 0,
-            drops_burning: false,
-        }];
+            Trigger::Apogee,
+        );
         let whole = staged.fly().unwrap();
         assert_eq!(whole.termination, hpr_sim::Termination::Separated);
         let apogee = whole.apogee.as_ref().unwrap();
@@ -1598,18 +1590,112 @@ pub(crate) mod tests {
         assert_eq!(with, 8);
     }
 
+    /// The two-stage rocket of the tests below, both motors lit at launch, parted at `trigger`
+    /// with a parachute at its apogee on the part that keeps the nose, and `booster` on the
+    /// booster.
+    fn staged(trigger: Trigger, booster: Trigger) -> FlightInputs {
+        let two_stage: Rocket = serde_json::from_str(include_str!(
+            "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
+        ))
+        .unwrap();
+        let mut staged = FlightInputs::new(
+            two_stage,
+            "j760-i175",
+            nominal().environment,
+            Rail::vertical(3.0),
+        );
+        let chute = |name: &str, body: usize, trigger: Trigger| {
+            Device::new(name, DeviceDrag::DragArea { cd_s_m2: 0.5 }, trigger).on_body(body)
+        };
+        staged.recovery = vec![
+            chute("nose", 0, Trigger::Apogee),
+            chute("booster", 1, booster),
+        ];
+        staged.separations = vec![Separation {
+            trigger,
+            after_stage: 0,
+            drops_burning: false,
+        }];
+        staged
+    }
+
+    /// The one place the two ways differ, and which way (the decision record ADR-391): a flight
+    /// that stops with an error after its stack's apogee. Here the booster's parachute never
+    /// opens, so the booster reaches the ground with nothing open and the flight is refused
+    /// there. Parted 30 s after the booster's burnout, past the apogee, the flight flown to the
+    /// ground fails and the flight stopped at its apogee gives the apogee it reached. Parted 1 s
+    /// after the burnout, on the way up, the stack has no apogee of its own to stop at: the
+    /// flight is flown to its end and fails both ways.
+    #[test]
+    fn a_flight_that_fails_on_its_way_down_keeps_the_apogee_it_reached() {
+        let never = Trigger::Time { time_s: 5000.0 };
+        let parted = |delay_s: f64| Trigger::Burnout { motor: 0, delay_s };
+        let down = staged(parted(30.0), never);
+        let error = down.fly().unwrap_err();
+        assert!(
+            error.to_string().contains("no device open"),
+            "the flight failed for another reason: {error}"
+        );
+        // The apogee the stack reaches is that of the same rocket with the booster's parachute
+        // opening, which lands: the parachute opens after the split, after the apogee.
+        let lands = staged(parted(30.0), Trigger::Apogee).fly().unwrap();
+        let apogee_m = lands.apogee.unwrap().height_above_ground_m;
+        assert_eq!(
+            down.apogee_height_m().unwrap().map(f64::to_bits),
+            Some(apogee_m.to_bits())
+        );
+        let run = MonteCarlo::new(down, Dispersion::default()).unwrap();
+        assert!(matches!(
+            run.sample(SEED, 0).outcome,
+            Outcome::Failed {
+                at: FailedAt::Flight,
+                ..
+            }
+        ));
+        assert_eq!(run.sample_apogee_m(SEED, 0), Some(apogee_m));
+
+        let up = staged(parted(1.0), never);
+        let error = up.fly().unwrap_err();
+        assert!(error.to_string().contains("no device open"), "{error}");
+        assert_eq!(
+            up.apogee_height_m().unwrap_err().to_string(),
+            error.to_string()
+        );
+        let run = MonteCarlo::new(up, Dispersion::default()).unwrap();
+        assert_eq!(run.sample_apogee_m(SEED, 0), None);
+    }
+
+    /// A stack that parts at its apogee, with nothing left to burn, has its apogee event and no
+    /// step after it: its parts are flown to the ground, and the apogee is the same both ways.
+    #[test]
+    fn a_stack_parted_at_its_apogee_gives_the_same_apogee_both_ways() {
+        let at_apogee = staged(Trigger::Apogee, Trigger::Apogee);
+        let whole = at_apogee.fly().unwrap();
+        assert_eq!(whole.termination, hpr_sim::Termination::Separated);
+        let apogee_m = whole.apogee.unwrap().height_above_ground_m;
+        assert_eq!(
+            at_apogee.apogee_height_m().unwrap().map(f64::to_bits),
+            Some(apogee_m.to_bits())
+        );
+    }
+
     /// The watcher stops the flight: a flight with a descent ahead of it ends at the first step
     /// after its apogee, with the watcher's own stop and the apogee in hand, and the summary's
     /// apogee is that height. Left to run on, the test would see the flight end on the ground.
     #[test]
     fn the_apogee_watcher_stops_a_flight_at_the_first_step_after_its_apogee() {
-        struct Steps<'a>(ToApogee<'a>, u64);
+        // The watcher, the steps it was offered, and how many it had been offered when the
+        // apogee's event came.
+        struct Steps<'a>(ToApogee<'a>, u64, Option<u64>);
         impl Observer for Steps<'_> {
             fn step(&mut self, step: &dyn FlightStep) -> Result<(), SimError> {
                 self.1 += 1;
                 self.0.step(step)
             }
             fn event(&mut self, event: &FlightEvent) {
+                if event.kind == EventKind::Apogee {
+                    self.2 = Some(self.1);
+                }
                 self.0.event(event);
             }
         }
@@ -1622,11 +1708,14 @@ pub(crate) mod tests {
                 stopped: false,
             },
             0,
+            None,
         );
         let stop = inputs.simulation().unwrap().run(&mut watcher);
         assert!(stop.is_err(), "the flight ran on to its end");
         assert!(watcher.0.stopped);
         let (apogee_m, steps_to_apogee) = (watcher.0.apogee_m.unwrap(), watcher.1);
+        // The first step offered after the apogee's event is the one refused.
+        assert_eq!(watcher.2, Some(steps_to_apogee - 1));
 
         let mut whole = FlightMetrics::new();
         let result = inputs.simulation().unwrap().run(&mut whole).unwrap();

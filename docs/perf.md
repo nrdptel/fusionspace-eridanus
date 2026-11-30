@@ -13,45 +13,61 @@ the command, so a later run can be compared like for like.
   descent under its parachutes included.
 - **The change.** Each scattered flight stops at the first integration step after its apogee
   (`FlightInputs::apogee_height_m` and `MonteCarlo::sample_apogee_m` in `hpr-analysis`). The
-  height is read from the same apogee event the flight's summary reads. A flight whose stack
-  comes apart on its way up, or never climbs, has no apogee event of its own to stop at: it is
-  flown to its end, as before. `hpr mc` is unchanged and flies every flight to the ground.
-- **Measured** on an Apple M5 (10 cores), rustc 1.98.1, main 80b7d359 against the change, release
-  builds (`cargo build --release`), by `/usr/bin/time -l target/release/hpr sim <design>`. Each
-  figure is the middle of nine runs; each build was timed twice, in turn, and where the two
-  differ both are given. The Level 1 design is `validation/fixtures/ork/guides/level-1.ork`:
-  apogee 1,065 m (3,494 ft). The Level 2 design is
-  `validation/fixtures/ork/loft-demo/demo-dual-deploy.ork`, flown with `--accept-design-errors`:
-  a K550W, a drogue and a main, apogee 3,299 m (10,824 ft), 233 s to the ground.
+  height is read from the same apogee event the flight's summary reads. A flight whose whole
+  rocket comes apart on its way up or at its apogee, or never climbs, has no step after an apogee
+  of its own to stop at: it is flown to its end, as before. `hpr mc` is unchanged and flies
+  every flight to the ground.
+  [The decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md)
+  has the reasoning.
+- **Measured** on an Apple M5 (10 cores), rustc 1.98.1, main 80b7d359 against this change,
+  release builds (`cargo build --release`), by `/usr/bin/time -l target/release/hpr sim` with
+  the flags below. Each figure is the middle of nine runs. Each build was timed in turn, on
+  two occasions or more, and a figure that differed between them is given as its range. Three
+  designs:
+  - **Level 1:** `validation/fixtures/ork/guides/level-1.ork`, apogee 1,065 m (3,494 ft).
+  - **Valetudo:** `validation/designs/rocketpy-valetudo.json` with `--offline`. It is the Level 2
+    rocket of [the Monte Carlo guide's table](monte-carlo.md#how-long-a-run-takes), and this
+    file flies it with no recovery: apogee 774 m (2,541 ft), 30 s to the ground.
+  - **Dual deploy:** `validation/fixtures/ork/loft-demo/demo-dual-deploy.ork` with
+    `--accept-design-errors`. A Level 2 rocket on a K550W with a drogue and a main: apogee
+    3,299 m (10,824 ft), 233 s to the ground.
 
   | design | measurement | before | after |
   |---|---|--:|--:|
-  | Level 1 | wall time | 0.38 to 0.39 s | 0.27 s (−29% to −31%) |
-  | Level 1 | instructions retired | 44.43 billion | 31.92 to 31.99 billion (−28%) |
-  | Level 1 | peak memory | 15.86 to 15.91 MB | 14.58 MB |
-  | Level 2 | wall time | 1.35 s | 1.26 to 1.27 s (−6% to −7%) |
-  | Level 2 | instructions retired | 64.52 to 64.63 billion | 55.83 billion (−13% to −14%) |
-  | Level 2 | peak memory | 14.86 to 14.93 MB | 13.55 to 13.57 MB |
+  | Level 1 | wall time | 0.38 to 0.39 s | 0.26 to 0.28 s |
+  | Level 1 | instructions retired | 44.35 to 44.43 billion | 31.92 to 32.00 billion (−28%) |
+  | Level 1 | peak memory | 15.8 to 16.0 MB | 14.5 to 14.6 MB |
+  | Valetudo | wall time | 0.28 to 0.30 s | 0.12 s |
+  | Valetudo | instructions retired | 33.65 billion | 13.06 to 13.07 billion (−61%) |
+  | Valetudo | peak memory | 9.9 to 10.0 MB | 8.8 to 8.9 MB |
+  | Dual deploy | wall time | 1.30 to 1.35 s | 1.23 to 1.27 s |
+  | Dual deploy | instructions retired | 64.52 to 64.63 billion | 55.83 to 55.84 billion (−13% to −14%) |
+  | Dual deploy | peak memory | 14.8 to 15.0 MB | 13.5 to 13.7 MB |
 
-  With `--no-spread`, which flies none of the 1,000, the change's build took under 0.01 s on the
-  Level 1 design (0.13 billion instructions) and 0.65 s on the Level 2 design (4.09 billion). So
-  of the Level 2 design's 1.26 s, about half is the one flight the command always flies, which
-  this change doesn't touch. `time -l` gives the wall time to 0.01 s.
-- **What moves.** No output digit on either design: the two builds print the same readout, and
-  the same JSON document on the Level 1 design. Two tests hold it.
+  With `--no-spread`, which flies none of the 1,000, this change's build took less than `time -l`
+  can show (it prints 0.00 s) on the Level 1 design (0.13 billion instructions) and on Valetudo
+  (0.09 billion), and 0.63 to 0.65 s on the dual-deploy design (4.09 billion). So about half of
+  the dual-deploy design's time goes to the flights `hpr sim` flies for the rest of its readout,
+  which this change doesn't touch, and its wall time fell by less than a tenth. `time -l` gives
+  the wall time to 0.01 s.
+- **What moves.** No output digit on any of the three: the two builds print the same JSON
+  document on each. Two tests hold it.
   `the_ranges_are_those_of_the_flights_flown_to_the_ground` (in `crates/hpr-cli/src/spread.rs`)
-  flies the 1,000 scattered flights both ways on the two designs above and on a rocket too heavy
-  for its motor, where some scattered flights reach no apogee. Every flight's apogee is the same
-  bit for bit, and so are the ranges as printed.
+  flies the 1,000 scattered flights both ways on the three designs above, on a rocket too heavy
+  for its motor in some of its flights, and on a two-stage rocket some of whose scattered
+  flights the simulator refuses. Every flight's apogee is the same bit for bit, and so are the
+  ranges as printed.
   `a_flight_stopped_at_its_apogee_gives_the_apogee_of_the_flight_flown_to_the_ground` (in
   `crates/hpr-analysis/src/montecarlo.rs`) does the same over runs with failed flights, and over
   a two-stage rocket that parts on its way up.
-- **One difference, not seen on any design here.** A scattered flight that stops with an error
-  after its apogee, on its way down, now counts with the apogee it reached. Flown to the ground
-  it counted as a flight with no apogee, which widens both ranges. No committed design has such
-  a flight: on all 20 `.ork` fixtures under `validation/fixtures/ork/`, the two builds give the
-  same JSON document. On 18 of them that document holds both ranges, and 2 are refused before
-  any flight.
+- **One difference, not seen on any design here.** A scattered flight that reaches its apogee
+  and then stops with an error on its way down now counts with the apogee it reached. Flown to
+  the ground it counted as a flight with no apogee, which widened both ranges
+  ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md),
+  with the test that pins it). No committed `.ork` design has such a flight: on all 20 `.ork`
+  files under `validation/fixtures/ork/`, the two builds give the same JSON document for
+  `hpr sim --offline --accept-design-errors --json`. On 18 of them that document holds both
+  ranges, and 2 are refused before any flight.
 
 ## The delay line's held flight flown once (2026-11-16, #1343)
 
