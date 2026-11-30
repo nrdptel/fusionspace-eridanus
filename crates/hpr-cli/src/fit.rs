@@ -282,7 +282,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 .unwrap_or_default();
             diagnostics.line(
                 Level::Warning,
-                &format!("{kind}: {}", crate::sim_text::issue_text(issue)),
+                &format!("{kind}, {}", crate::sim_text::issue_text(issue)),
             )?;
         }
         crate::sim_text::issue_help(&document.issues, diagnostics)?;

@@ -84,7 +84,7 @@ pub(crate) fn print(
             IssueKind::Stability => "stability",
             IssueKind::Flight => "flight",
         };
-        diagnostics.line(Level::Warning, &format!("{kind}: {}", issue_text(issue)))?;
+        diagnostics.line(Level::Warning, &format!("{kind}, {}", issue_text(issue)))?;
     }
     issue_help(&flight.issues, diagnostics)?;
     writeln!(out)?;
@@ -271,7 +271,7 @@ pub(crate) fn note_lines(
         } else {
             String::new()
         };
-        diagnostics.line(Level::Warning, &format!("{at}: {message}{times}"))?;
+        diagnostics.line(Level::Warning, &format!("{at}, {message}{times}"))?;
     }
     Ok(())
 }
@@ -506,9 +506,9 @@ fn delay(flight: &SimFlight) -> Option<String> {
             Delay::ZeroOrPlugged => "0 (at burnout, or plugged)".to_owned(),
         };
         let words = if flight.motors.len() == 1 {
-            format!("the motor's set delay: {delay}")
+            format!("the motor's delay is {delay}")
         } else {
-            format!("{designation}'s set delay: {delay}")
+            format!("{designation}'s delay is {delay}")
         };
         // The same motor in two mounts, once.
         if !set.contains(&words) {
@@ -541,8 +541,8 @@ fn delay(flight: &SimFlight) -> Option<String> {
             Some(v) => format!("falling at {}", speed(-v)),
             None => match &band.until_opens {
                 Some(name) if time_s > band.speeds_until_s => format!(
-                    "past {:.2} s, when `{name}` opens as flown (no speed: the flight with the \
-                     charges held leaves it shut)",
+                    "past {:.2} s, when `{name}` opens as flown (no speed, since the flight with \
+                     the charges held leaves it shut)",
                     band.speeds_until_s
                 ),
                 _ if time_s > held.apogee_s => {
@@ -574,7 +574,7 @@ fn delay(flight: &SimFlight) -> Option<String> {
         format!(
             "the delay may fire {tolerance_s:.1} s short or long (NFPA 1125){soonest}: {ends}{}",
             if unbraked {
-                " (no speed: falling with nothing open, a fall HPR Sim doesn't predict)"
+                " (no speed for a fall with nothing open, which HPR Sim doesn't predict)"
             } else {
                 ""
             }

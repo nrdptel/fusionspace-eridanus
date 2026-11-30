@@ -104,7 +104,7 @@ pub(crate) use xtask_voice::markdown::{
 };
 
 pub(crate) use figures::iso_dates;
-pub(crate) use words::joined_pairs;
+pub(crate) use words::{first_unspelled, joined_pairs, unspelled};
 
 mod bundle;
 mod cache;
@@ -1480,9 +1480,11 @@ fn check_readmes(root: &Path) -> Vec<String> {
 /// The writing rules every page of the site and the [`READMES`] keep (#476, ADR-295), as (line,
 /// message), as `renderer` shows the text: no en dash joining two words, no note or table cell
 /// over [`words::MOST_WORDS`] words, a label and a unit over each column of numbers, no figure of
-/// four or more digits ungrouped and no ISO date in prose.
+/// four or more digits ungrouped, no ISO date in prose, and each role's name spelled out where
+/// it is first used (#1681).
 fn word_rules(text: &str, renderer: words::Renderer) -> Vec<(usize, String)> {
     let mut problems = words::joined_words(text, renderer);
+    problems.extend(words::unspelled_roles(text, renderer));
     problems.extend(words::long_blocks(text, renderer));
     problems.extend(numbers::number_heads(text));
     problems.extend(figures::ungrouped_figures(text, renderer));

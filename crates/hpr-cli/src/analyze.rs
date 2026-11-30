@@ -959,7 +959,7 @@ fn withheld_after(reading: &WithheldReading, above: &[(&str, Option<&WithheldRea
         if detail == earlier.detail {
             return format!("withheld, as {name} is");
         }
-        if let Some(head) = detail.strip_suffix(&format!("withheld: {}", earlier.detail)) {
+        if let Some(head) = detail.strip_suffix(&format!("withheld ({})", earlier.detail)) {
             detail = format!("{head}withheld above");
         }
         if let Some(tail) = detail.strip_prefix(&format!("{}; and ", earlier.detail)) {

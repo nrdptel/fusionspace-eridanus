@@ -37,7 +37,7 @@ pub enum AeroError {
     #[error("inconsistent layout: {0}")]
     Layout(String),
     /// An error in one component, with its id.
-    #[error("{id}: {source}")]
+    #[error("{source} (in {id})")]
     InComponent {
         /// The component's id.
         id: String,

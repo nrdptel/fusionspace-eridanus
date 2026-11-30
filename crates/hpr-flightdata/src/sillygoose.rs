@@ -885,7 +885,7 @@ fn decide_accelerometer(
         Some((1.0, STANDARD_GRAVITY_MPS2))
     } else {
         decisions.push(format!(
-            "{names} kept as written: the pad's gravity doesn't settle their unit: {evidence}"
+            "{names} kept as written, since the pad's gravity doesn't settle their unit: {evidence}"
         ));
         None
     };
@@ -1025,7 +1025,7 @@ fn decide_gyroscope(
             "too little turning to tell, under 3 stretches or 0.2 rad"
         };
         decisions.push(format!(
-            "{names} kept as written: the board's turning doesn't settle their unit, {why}: \
+            "{names} kept as written, since the board's turning doesn't settle their unit, {why}: \
              {evidence}"
         ));
         None
@@ -1626,7 +1626,7 @@ mod tests {
         assert!(close(values(&neither, "accelZ")[0], 0.5 * G));
         note(
             &neither,
-            "`accelX`, `accelY` and `accelZ` kept as written: ",
+            "`accelX`, `accelY` and `accelZ` kept as written, since ",
         );
         assert!(
             note(&neither, "`gyroX`, `gyroY` and `gyroZ` kept as written: ")
@@ -1730,7 +1730,7 @@ mod tests {
         .unwrap();
         assert_eq!(quantity(&still, "gyroX"), Quantity::Unrecognized);
         assert!(
-            note(&still, "`gyroX`, `gyroY` and `gyroZ` kept as written: ")
+            note(&still, "`gyroX`, `gyroY` and `gyroZ` kept as written, since ")
                 .contains("too little turning to tell")
         );
 
@@ -1743,7 +1743,7 @@ mod tests {
         .unwrap();
         assert_eq!(quantity(&off, "gyroX"), Quantity::Unrecognized);
         assert!(
-            note(&off, "`gyroX`, `gyroY` and `gyroZ` kept as written: ")
+            note(&off, "`gyroX`, `gyroY` and `gyroZ` kept as written, since ")
                 .contains("in neither unit")
         );
     }
@@ -2023,7 +2023,7 @@ mod tests {
             &log,
             "`unfiltAlt` kept as written: its name states no unit, and ",
         );
-        note(&log, "`gyroX`, `gyroY` and `gyroZ` kept as written: ");
+        note(&log, "`gyroX`, `gyroY` and `gyroZ` kept as written, since ");
         assert!(log.events.is_empty());
     }
 

@@ -99,7 +99,7 @@ def test_a_files_parachute_that_never_opens_is_named(repo, tmp_path):
 
 
 def test_a_files_recovery_hpr_cant_fly_is_refused(repo, tmp_path):
-    with pytest.raises(hpr.HprError, match="the file's recovery can't be flown"):
+    with pytest.raises(hpr.HprError, match="recovery can't be flown"):
         hpr.Rocket.from_file(level_1_with(repo, tmp_path, "somewhen"), recovery=True)
 
 
@@ -319,7 +319,7 @@ def two_stage_ork(repo, tmp_path):
 def test_a_powered_separation_is_refused(repo, tmp_path):
     # hpr sim refuses it too: flown whole, the booster would ride to the ground with the
     # sustainer lit on it.
-    with pytest.raises(hpr.HprError, match="separates: stage 1 drops away at 3.450 s"):
+    with pytest.raises(hpr.HprError, match="separates, and stage 1 drops away at 3.450 s"):
         hpr.Rocket.from_file(two_stage_ork(repo, tmp_path))
 
 

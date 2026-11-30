@@ -62,7 +62,7 @@ Readings, the simulation read as the log is
   top acceleration
     withheld on both: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
   burnout, after liftoff
-    withheld on both: burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose
+    withheld on both: burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 269.4 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)
   flight time
     logged     243.90 s (measured), within 4.95 s, 90% interval 244.56 to 245.80 s
     simulated  245.20 s
@@ -84,7 +84,7 @@ HPR Sim's synthetic flights. They cover rates from 500 to 0.5 samples a second, 
 100 Pa, and air within 15 K of standard. A reading the log can't support is withheld, with the
 reason. The top speed is derived from the heights, and withheld from Mach 0.8, where a barometer's
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
-is the one to log, and the RSO decides.
+is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so its readings' bounds hold only if those are right
@@ -241,4 +241,5 @@ read the log, the speed says why.
 - It fits nothing. [`hpr fit`](fitting-a-flight.md) fits the drag, impulse, wind and mass to the
   log.
 
-For a record or a certification, the altimeter's own reading is the one to log, and the RSO decides.
+For a record or a certification, the altimeter's own reading is the one to log, and the range
+safety officer decides.

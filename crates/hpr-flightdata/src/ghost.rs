@@ -147,7 +147,7 @@ pub enum GhostError {
         what: String,
     },
     /// A ghost read back from outside this crate holds a track no file can draw.
-    #[error("{name}: the track can't be drawn: {what}")]
+    #[error("the track {name} can't be drawn: {what}")]
     BadTrack {
         /// The track.
         name: String,

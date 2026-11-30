@@ -1076,14 +1076,14 @@ fn flight_time(readings: &Readings) -> Reading<FlightTime> {
         (Reading::Withheld(withheld), _) => Reading::withheld(
             withheld.reason,
             format!(
-                "the flight time needs liftoff, which is withheld: {}",
+                "the flight time needs liftoff, which is withheld ({})",
                 withheld.detail
             ),
         ),
         (_, Reading::Withheld(withheld)) => Reading::withheld(
             withheld.reason,
             format!(
-                "the flight time needs landing, which is withheld: {}",
+                "the flight time needs landing, which is withheld ({})",
                 withheld.detail
             ),
         ),

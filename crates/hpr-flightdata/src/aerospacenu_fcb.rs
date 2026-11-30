@@ -930,7 +930,7 @@ fn decide_pressure(column: &mut Column) -> String {
                 (Some(_), None) => "Its values lie on atmospheres' steps".to_owned(),
             };
             format!(
-                "{name} kept as written: its size and its step don't both say atmospheres: \
+                "{name} kept as written, since its size and its step don't both say atmospheres: \
                  {size_says}. {step_says}"
             )
         }
@@ -1296,7 +1296,7 @@ fn decide_imu_accelerometers(columns: &mut [Column], decisions: &mut Vec<String>
                 "they don't read 1 g at rest in the IMUs' unit"
             };
             decisions.push(format!(
-                "{names} kept as written: the pad's gravity and the IMUs don't both bear one unit \
+                "{names} kept as written, since the pad's gravity and the IMUs don't both bear one unit \
                  out: {why}; at rest they read {reading}"
             ));
         }
@@ -1450,7 +1450,7 @@ fn decide_estimate(columns: &mut [Column], flight: &Flight, decisions: &mut Vec<
             ));
         }
         _ => decisions.push(format!(
-            "{names} kept as written: the pad's gravity and the climb don't both bear one unit out: \
+            "{names} kept as written, since the pad's gravity and the climb don't both bear one unit out: \
              {evidence}"
         )),
     }
@@ -1599,7 +1599,7 @@ fn decide_gyroscopes(columns: &mut [Column], flight: &Flight, decisions: &mut Ve
                     None => format!("{factor}, none of the LSM9DS1's counts in either unit"),
                 };
                 decisions.push(format!(
-                    "{names} kept as written: the board's turning and the sensor's scale don't \
+                    "{names} kept as written, since the board's turning and the sensor's scale don't \
                      agree on a unit: {evidence}. {scale_says}"
                 ));
                 inputs.push(None);
@@ -1639,7 +1639,7 @@ fn decide_gyroscopes(columns: &mut [Column], flight: &Flight, decisions: &mut Ve
                 "the turning doesn't bear out the IMUs' unit"
             };
             decisions.push(format!(
-                "{names} kept as written: the board's turning and the IMUs don't both bear one \
+                "{names} kept as written, since the board's turning and the IMUs don't both bear one \
                  unit out: {why}; {evidence}"
             ));
         }
@@ -1751,7 +1751,7 @@ fn decide_lengths(
                 ));
             }
             _ => decisions.push(format!(
-                "{name} kept as written: the pressure's climb and the accelerometer's don't \
+                "{name} kept as written, since the pressure's climb and the accelerometer's don't \
                  agree on a unit: {evidence}"
             )),
         }
@@ -1913,7 +1913,7 @@ fn decide_gps_altitude(
             }
         }
         _ => decisions.push(format!(
-            "{name} kept as written: the pressure's climb and the accelerometer's don't agree on \
+            "{name} kept as written, since the pressure's climb and the accelerometer's don't agree on \
              a unit: {evidence}"
         )),
     }
@@ -1996,7 +1996,7 @@ fn decide_climb(
             ));
         }
         _ => decisions.push(format!(
-            "{name} kept as written: `pos_z` and the accelerometer don't both bear one unit out: \
+            "{name} kept as written, since `pos_z` and the accelerometer don't both bear one unit out: \
              {evidence}"
         )),
     }
@@ -2086,7 +2086,7 @@ fn decide_position(columns: &mut [Column], decisions: &mut Vec<String>) {
         .collect();
     if fixed.is_empty() {
         decisions.push(format!(
-            "{names} kept as written: no row holds a fix: every position is (0, 0), the \
+            "{names} kept as written, since no row holds a fix: every position is (0, 0), the \
              receiver's mark for none, or a gap"
         ));
         keep_mods(decisions);
@@ -2136,7 +2136,7 @@ fn decide_position(columns: &mut [Column], decisions: &mut Vec<String>) {
             (
                 None,
                 format!(
-                    "kept as written: their ranges say degrees and minutes, but their values \
+                    "kept as written, since their ranges say degrees and minutes, but their values \
                      aren't all degrees and minutes: {ranges}. {minutes}{converted}"
                 ),
             )
@@ -2162,7 +2162,7 @@ fn decide_position(columns: &mut [Column], decisions: &mut Vec<String>) {
         (
             None,
             format!(
-                "kept as written: the latitudes' range and the longitudes' don't both bear one \
+                "kept as written, since the latitudes' range and the longitudes' don't both bear one \
                  unit out: {ranges}. Degrees and minutes need most of each to, and degrees none"
             ),
         )

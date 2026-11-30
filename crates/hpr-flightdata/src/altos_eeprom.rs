@@ -641,8 +641,8 @@ fn json_form(text: &str) -> Result<Raw, LogError> {
             return Err(refuse(
                 At::Offset(offset),
                 format!(
-                    "record {} fails its checksum: 0x5A and its bytes sum to 0x{sum:02X}, not 0, \
-                     modulo 256: the record is damaged",
+                    "record {} fails its checksum, so the record is damaged: 0x5A and its bytes sum to \
+                     0x{sum:02X}, not 0, modulo 256",
                     k + 1
                 ),
             ));

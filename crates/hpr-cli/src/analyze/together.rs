@@ -328,7 +328,7 @@ fn text_lines(together: &AnalyzeTogether, side: &SideBySide) -> Vec<String> {
                 time_interval(placed.interval_s.map(interval))
             ),
             Reading::Withheld(withheld) => format!(
-                "       on no timeline: liftoff withheld: {}",
+                "       on no timeline, liftoff withheld: {}",
                 withheld.detail
             ),
         });
@@ -343,7 +343,7 @@ fn text_lines(together: &AnalyzeTogether, side: &SideBySide) -> Vec<String> {
                 seconds_bound(offset.bound_s),
                 time_interval(offset.interval_s)
             ),
-            LogReading::Withheld(withheld) => format!("{name}: withheld: {}", withheld.detail),
+            LogReading::Withheld(withheld) => format!("{name}, withheld: {}", withheld.detail),
         });
     }
     // A reason already given for a log isn't printed again: a log with no track says the same of

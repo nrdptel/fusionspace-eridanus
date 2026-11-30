@@ -1,5 +1,5 @@
-//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1, decision
-//! record ADR-389; issue #973).
+//! What `hpr` says, held to the writing rules the site's pages are held to (M0.9g1 and M0.9g2,
+//! decision records ADR-389 and ADR-390; issues #973 and #1681).
 //!
 //! The site check reads Markdown. `hpr`'s own words are in three other places, and each is read
 //! here:
@@ -15,19 +15,27 @@
 //!   cli` draws ([`figure`]), but the title block, which keeps the ISO form as tables do. The
 //!   terminal figures aren't plots: their words are an example's output, read above.
 //!
-//! Two rules so far, the same two functions the pages' rules use:
+//! Four rules so far. The first two are the functions the pages' rules use:
 //!
 //! - **A date in prose is in words** (`October 4, 2026`), never ISO (`2026-10-04`). Data keeps
 //!   the ISO form: a JSON string that is the date and nothing else, on a line of JSON, and the
 //!   plot's title block. A time of day with its zone (`2025-06-21T15:30:00Z`) is not a date
 //!   alone and isn't matched, as on the pages.
 //! - **No en dash joins two words** (`Clopper–Pearson`); a range of figures keeps its dash.
+//! - **One colon to a sentence** ([`colon_problems`], ADR-389 §4). A diagnostic's label
+//!   (`error:`, `warning:`, `note:`, `help:`) isn't part of its sentence. A clock time's colons,
+//!   an address's and a name's aren't punctuation. The prefix that names an input
+//!   (`flight.csv: line 3: …`) counts. A line of JSON is read by its strings.
+//! - **A role's name spelled out where its short name is first used** (`range safety officer
+//!   (RSO)`; #1681), read in each example's output whole, as a page is
+//!   ([`crate::site::first_unspelled`]). The census and the plots aren't read for it: a message
+//!   or a label is only ever seen inside an output.
 
 use std::path::Path;
 
 use roxmltree::{Document, Node};
 
-use crate::site::{iso_dates, joined_pairs};
+use crate::site::{first_unspelled, iso_dates, joined_pairs, unspelled};
 
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
 /// isn't a JSON value of its own on its line ([`is_json_value`]), and each en dash between two
@@ -54,7 +62,127 @@ pub(crate) fn problems(text: &str) -> Vec<String> {
              (writing.md, Mechanics: an en dash only in ranges)"
         ));
     }
+    problems.extend(colon_problems(text));
     problems
+}
+
+/// The labels a diagnostic opens with. The terminal sets one apart from its sentence in weight
+/// and color, as a table sets a head apart, so its colon isn't the sentence's (ADR-389 §4).
+const LABELS: [&str; 4] = ["error:", "warning:", "note:", "help:"];
+
+/// What is wrong with `text` by the colon rule: each sentence with two or more colons (ADR-389
+/// §4; `writing.md`, *One colon to a sentence*). `text` is read a line at a time, and a line is
+/// read as [`sentences`] gives them. A line of JSON is data: only its strings are read, each as
+/// a line.
+pub(crate) fn colon_problems(text: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    for line in text.lines() {
+        let strings = json_strings(line);
+        let read = if strings.is_empty() {
+            vec![line.to_owned()]
+        } else {
+            strings
+        };
+        for passage in &read {
+            for sentence in sentences(passage) {
+                let colons = colons(sentence);
+                if colons >= 2 {
+                    problems.push(format!(
+                        "\"{}\" has {colons} colons in one sentence: keep one, and make the rest \
+                         a comma, a bracket or a sentence of its own (writing.md, One colon to a \
+                         sentence)",
+                        sentence.trim()
+                    ));
+                }
+            }
+        }
+    }
+    problems
+}
+
+/// The strings of `line` if it is a line of JSON ([`is_json`]), each a passage of its own;
+/// nothing if it isn't one, or holds no string. A key is a name, not a sentence, and isn't
+/// read.
+fn json_strings(line: &str) -> Vec<String> {
+    fn walk(value: &serde_json::Value, found: &mut Vec<String>) {
+        match value {
+            serde_json::Value::String(text) => found.push(text.clone()),
+            serde_json::Value::Array(items) => items.iter().for_each(|item| walk(item, found)),
+            serde_json::Value::Object(members) => members.values().for_each(|v| walk(v, found)),
+            _ => {}
+        }
+    }
+    let trimmed = line.trim();
+    let trimmed = trimmed.strip_suffix(',').unwrap_or(trimmed);
+    let parsed = serde_json::from_str::<serde_json::Value>(trimmed)
+        .or_else(|_| serde_json::from_str::<serde_json::Value>(&format!("{{{trimmed}}}")));
+    let mut found = Vec::new();
+    if let Ok(value) = parsed {
+        // A bare string on its own line (`"a note: one"`) is still a line of JSON, read whole.
+        walk(&value, &mut found);
+    }
+    found
+}
+
+/// The sentences of `line`, by ADR-389 §4's reading: a sentence ends at a line's end or at a
+/// `.`, `?` or `!` with a space after it, and a diagnostic's label ([`LABELS`]) isn't part of the
+/// sentence it opens. A point inside a figure (`0.52 s`) has no space after it and ends nothing.
+/// An abbreviation's point (`e.g. `) ends a sentence here too: that can split a sentence and
+/// miss a colon, never add one.
+fn sentences(line: &str) -> Vec<&str> {
+    let mut line = line.trim_start();
+    if let Some(label) = LABELS.iter().find(|label| line.starts_with(*label)) {
+        line = &line[label.len()..];
+    }
+    let mut found = Vec::new();
+    let mut start = 0;
+    let mut chars = line.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        if matches!(c, '.' | '?' | '!')
+            && chars.peek().is_some_and(|(_, next)| next.is_whitespace())
+        {
+            found.push(&line[start..=at]);
+            start = at + 1;
+        }
+    }
+    found.push(&line[start..]);
+    found.retain(|sentence| !sentence.trim().is_empty());
+    found
+}
+
+/// How many colons in `sentence` are punctuation (ADR-389 §4). These aren't:
+///
+/// - **A clock time's:** a digit on each side (`15:30:00`), or a code word on each side, as the
+///   census reads a time the code formats (`{h:02}:{m:02}`; the census sets each placeholder off
+///   with spaces, [`xtask_voice::voice::CODE`]).
+/// - **An address's or a name's:** a colon with no space after it and a letter, a digit or a
+///   colon against it on each side (`https://`, `arXiv:1109.4448`, `f64::MAX`, `hh:mm:ss`). A
+///   colon that ends a sentence's clause has a space or the line's end after it.
+///
+/// The census can't tell `{h}:{m}` from `{a}: {b}`, so a real colon between two placeholders
+/// passes in a literal (ADR-390 §1); a run's output shows it with its values.
+fn colons(sentence: &str) -> usize {
+    use xtask_voice::voice::CODE;
+    let chars: Vec<char> = sentence.chars().collect();
+    let mut count = 0;
+    for (at, &c) in chars.iter().enumerate() {
+        if c != ':' {
+            continue;
+        }
+        let before = at.checked_sub(1).map(|i| chars[i]);
+        let after = chars.get(at + 1).copied();
+        let digits =
+            before.is_some_and(|b| b.is_ascii_digit()) && after.is_some_and(|a| a.is_ascii_digit());
+        let codes = chars[..at].iter().rev().find(|c| **c != ' ') == Some(&CODE)
+            && chars[at + 1..].iter().find(|c| **c != ' ') == Some(&CODE);
+        let joined =
+            |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == ':' || c == '/');
+        let inside = joined(before) && joined(after);
+        if !(digits || codes || inside) {
+            count += 1;
+        }
+    }
+    count
 }
 
 /// Whether the date of `len` bytes at `at` in `line` is a JSON string that holds the date and
@@ -123,8 +251,12 @@ fn in_census(census: &[xtask_voice::messages::Census]) -> Vec<String> {
 
 /// What is wrong with `block`, an example's output as a terminal shows it: [`problems`] of each
 /// line but the command as typed (`$ hpr …`), each with its line's number in the block.
+///
+/// The block is also read whole for the role names (#1681): an example's output is read on its
+/// own, as a page is, so each spells a role out where it first uses its short name
+/// ([`first_unspelled`]).
 pub(crate) fn output(block: &str) -> Vec<String> {
-    block
+    let mut found: Vec<String> = block
         .lines()
         .enumerate()
         .filter(|(_, line)| !line.starts_with("$ "))
@@ -133,7 +265,18 @@ pub(crate) fn output(block: &str) -> Vec<String> {
                 .into_iter()
                 .map(move |problem| format!("line {}: {problem}", index + 1))
         })
-        .collect()
+        .collect();
+    // The command as typed is blanked, not dropped, so each line keeps its number.
+    let said: Vec<&str> = block
+        .lines()
+        .map(|line| if line.starts_with("$ ") { "" } else { line })
+        .collect();
+    let said = said.join("\n");
+    for (at, short, full) in first_unspelled(&said) {
+        let line = said[..at].matches('\n').count() + 1;
+        found.push(format!("line {line}: {}", unspelled(short, full)));
+    }
+    found
 }
 
 /// The `id` of the group that holds a plot's title block.
@@ -235,7 +378,13 @@ mod tests {
         // A line of JSON is a whole value or an object's members, whole on the line.
         assert!(problems(r#"{"kind": "catalog", "as_of": "2026-10-28"}"#).is_empty());
         assert!(problems(r#"  "source": {"kind": "catalog", "as_of": "2026-10-28"},"#).is_empty());
-        assert_eq!(problems(r#"{"as_of": "2026-10-28", "motors": ["#).len(), 1);
+        // (Not JSON, the line is a sentence, whose two colons the colon rule fails too.)
+        let open = problems(r#"{"as_of": "2026-10-28", "motors": ["#);
+        assert_eq!(
+            open.iter().filter(|p| p.contains("is an ISO date")).count(),
+            1,
+            "{open:?}"
+        );
         // In a passage of several lines, each date is judged on its own line.
         let passage = "as of 2026-10-28\n  \"as_of\": \"2026-10-29\",\nand, \"2026-10-30\",";
         let found = problems(passage);
@@ -305,6 +454,135 @@ mod tests {
         );
         assert_eq!(figure(&described).len(), 1, "{described}");
     }
+
+    #[test]
+    fn a_sentence_with_two_colons_in_what_hpr_says_fails() {
+        let found = problems("drag: issue #67: a cone-like nose's pressure drag reads high");
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("has 2 colons in one sentence"),
+            "{found:?}"
+        );
+        assert!(
+            problems("drag, issue #67: a cone-like nose's pressure drag reads high").is_empty()
+        );
+        // A diagnostic's label isn't part of its sentence; the prefix that names an input is.
+        assert!(problems("error: couldn't read flight.csv: no such file").is_empty());
+        assert_eq!(
+            problems("warning: flight.csv: line 3: a bad value").len(),
+            1
+        );
+        assert_eq!(problems("help: flight.csv: line 3: a bad value").len(), 1);
+        // A clock time's colons, an address's and a name's aren't punctuation.
+        for one in [
+            "the hour: 2025-06-21T15:30:00Z, as `--time` takes it",
+            "the page: https://hpr.fusionspace.co/fly-your-ork.html",
+            "arXiv:1109.4448 gives the bound: 3",
+            "the variable's bound: within f64::MAX/4",
+            "reference time in the file is not hh:mm:ss: it reads 7",
+            "9.12 s: apogee",
+        ] {
+            assert!(problems(one).is_empty(), "{one}");
+        }
+        // Each sentence is judged alone: a point with a space after it ends one, and so does a
+        // line's end.
+        assert!(problems("apogee: 390 m. Burnout: 1.2 s! Why: none? Rail: 2 m.").is_empty());
+        assert!(problems("apogee: 390 m\nburnout: 1.2 s").is_empty());
+        assert_eq!(problems("apogee: 390.1 m: high").len(), 1);
+        // A line of JSON is read by its strings; its keys are names.
+        assert_eq!(problems(r#"  "note": "drag: issue #67: a cone","#).len(), 1);
+        assert!(problems(r#"  "note": "drag, issue #67: a cone","#).is_empty());
+        assert!(problems(r#"{"kind": "catalog", "as_of": "2026-10-28"}"#).is_empty());
+        assert_eq!(problems(r#"["a: b: c", "d"]"#).len(), 1);
+        // The census reads a placeholder as a code word set off with spaces: one on each side of
+        // a colon is a time the code formats; one on a side alone is not.
+        let code = xtask_voice::voice::CODE;
+        assert!(problems(&format!("{code} : {code} : {code} UTC")).is_empty());
+        assert_eq!(
+            problems(&format!("{code} : not a weather profile: {code}")).len(),
+            1
+        );
+    }
+
+    #[test]
+    fn an_example_s_output_holds_one_colon_to_a_sentence_and_spells_a_role_out() {
+        let block = "$ hpr sim a.ork\n\
+                     warning: drag: issue #67: reads high\n\
+                     the altimeter's reading is the one to log, and the RSO decides.\n";
+        let found = output(block);
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(
+            found[0].starts_with("line 2: \"drag: issue #67: reads high\""),
+            "{found:?}"
+        );
+        assert!(
+            found[1].starts_with("line 3: `RSO` is used before"),
+            "{found:?}"
+        );
+        // Spelled out at its first use, the short name may follow; the command as typed isn't
+        // read, nor counted as a first use.
+        let spelled = "$ hpr sim --note RSO a.ork\n\
+                       the range safety officer (RSO) decides.\n\
+                       the RSO decides.\n";
+        assert!(output(spelled).is_empty(), "{:?}", output(spelled));
+        assert!(output("$ hpr sim a.ork\nthe range safety officer decides.\n").is_empty());
+    }
+
+    #[test]
+    fn a_plot_s_words_hold_one_colon_to_a_sentence() {
+        let svg = |tip: &str| {
+            format!(
+                "<svg xmlns=\"http://www.w3.org/2000/svg\"><title>{tip}</title>\
+                 <g id=\"title-block\"><text>MOTOR: H54: FROM THE CATALOG</text></g></svg>"
+            )
+        };
+        assert!(figure(&svg("liftoff at 0.00 s; rail exit at 0.12 s")).is_empty());
+        let found = figure(&svg("0.00 s: liftoff; 0.12 s: rail exit"));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("has 2 colons in one sentence"),
+            "{found:?}"
+        );
+    }
+
+    /// The crates' messages, as the census reads them, hold one colon to a sentence; and a census
+    /// line that held two would be found, with its file and line.
+    #[test]
+    fn the_messages_hold_one_colon_to_a_sentence() {
+        use xtask_voice::messages::{Census, Message};
+
+        let held = Census {
+            messages: vec![Message {
+                file: "crates/hpr-cli/src/sim.rs".to_owned(),
+                line: 820,
+                error: true,
+                lines: vec![
+                    format!("{} : not a weather profile: {}", CODE_WORD, CODE_WORD),
+                    format!("{} is not a weather profile: {}", CODE_WORD, CODE_WORD),
+                ],
+            }],
+            ..Census::default()
+        };
+        let found = in_census(&[held]);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].starts_with("crates/hpr-cli/src/sim.rs:820: \""),
+            "{found:?}"
+        );
+        assert!(found[0].contains("has 2 colons"), "{found:?}");
+        let root = crate::designs::root().unwrap();
+        let colons: Vec<String> = xtask_voice::messages::census(&root)
+            .unwrap()
+            .iter()
+            .flat_map(|held| &held.messages)
+            .flat_map(|message| &message.lines)
+            .flat_map(|line| colon_problems(line))
+            .collect();
+        assert!(colons.is_empty(), "{colons:#?}");
+    }
+
+    /// A placeholder as the census reads it.
+    const CODE_WORD: char = xtask_voice::voice::CODE;
 
     /// The crates' messages, as the census reads them, hold no ISO date and no joined name; and a
     /// census line that held one would be found, with its file and line.

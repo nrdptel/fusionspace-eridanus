@@ -611,7 +611,7 @@ fn conditions_lines(
         SiteFrom::Given => "as given",
         SiteFrom::LogFixesBeforeLiftoff => "from the log's GNSS fixes before liftoff",
         SiteFrom::LogFirstFix => "from the log's first GNSS fix",
-        SiteFrom::Default => "the default: no site was given and the log holds no GNSS fix",
+        SiteFrom::Default => "the default, as no site was given and the log holds no GNSS fix",
     };
     let rail = format!(
         "a {} m rail at {}° above the horizon",
@@ -1049,7 +1049,7 @@ fn text_lines(document: &Compare) -> Vec<String> {
             residual_lines(&mut lines, "speed, up", residuals, speed_signed);
         }
         CompareSpeed::Withheld { detail } => {
-            lines.push(format!("  speed: withheld: {detail}"));
+            lines.push(format!("  speed, withheld: {detail}"));
         }
     }
     if !document.reaches_landing {

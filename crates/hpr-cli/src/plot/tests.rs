@@ -265,11 +265,11 @@ fn a_grouped_event_keeps_its_time() {
     });
     // The markers' tooltips.
     assert!(
-        svg.contains("<title>0.00\u{a0}s: liftoff; 0.27\u{a0}s: rail exit</title>"),
+        svg.contains("<title>liftoff at 0.00\u{a0}s; rail exit at 0.27\u{a0}s</title>"),
         "{svg}"
     );
     assert!(
-        svg.contains("<title>30.00\u{a0}s: apogee, charge for `Main`</title>"),
+        svg.contains("<title>apogee, charge for `Main` at 30.00\u{a0}s</title>"),
         "{svg}"
     );
     assert!(!svg.contains("event-4"), "{svg}");
@@ -1697,7 +1697,7 @@ fn a_number_keeps_its_unit_on_its_line() {
     assert!(
         lines
             .iter()
-            .any(|line| line.starts_with("0.00\u{a0}s: liftoff")),
+            .any(|line| line.starts_with("liftoff at 0.00\u{a0}s")),
         "{lines:?}"
     );
     // The caption and the hatching's note, which give numbers with units.

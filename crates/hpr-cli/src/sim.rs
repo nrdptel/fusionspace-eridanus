@@ -817,7 +817,7 @@ fn weather_profile(path: &str, elevation_m: f64) -> Result<SoundingProfile, Fail
                 --output profile.json`";
     let bytes = crate::read_file(path)?;
     let profile: SoundingProfile = serde_json::from_slice(&bytes).map_err(|error| {
-        Failure::helped(format!("{shown}: not a weather profile: {error}"), help)
+        Failure::helped(format!("{shown} is not a weather profile: {error}"), help)
     })?;
     flyable_profile(profile, elevation_m, &shown, help)
 }
@@ -2571,7 +2571,7 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
         Some("json") => {
             let rocket: hpr_design::Rocket = serde_json::from_slice(&bytes()?).map_err(|error| {
                 Failure::helped(
-                    format!("{path}: not a rocket's JSON: {error}"),
+                    format!("{path} is not a rocket's JSON: {error}"),
                     "a .json design is a rocket as the library writes it; give an HPR design its \
                      .hpr name, or give the design's .ork",
                 )
@@ -3312,7 +3312,7 @@ fn bore_guard(name: &str, bore_m: f64, catalog: &Catalog) -> Result<(), Failure>
     };
     Err(Failure::helped(
         format!(
-            "{name}: in a mount of {bore_mm:.1} mm bore, `{name}` matches several motors: {}",
+            "in a mount of {bore_mm:.1} mm bore, `{name}` matches several motors: {}",
             listed.join(", ")
         ),
         format!(

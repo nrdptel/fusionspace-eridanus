@@ -778,8 +778,8 @@ fn xtra_record(
             return Err(xtra_error(
                 header + 1,
                 format!(
-                    "record {record}: class {class}'s version is {version}, where the sample's \
-                     is {}: its fields may differ",
+                    "in record {record}, class {class}'s version is {version}, where the sample's \
+                     is {}, so its fields may differ",
                     kind.version
                 ),
             ));
