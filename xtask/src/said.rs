@@ -389,7 +389,8 @@ const TITLE_BLOCK: &str = "title-block";
 /// line of its own. Joined with nothing between, a name set in two spans is one word
 /// (`Clopper–` and `Pearson`). Joined with a space, a line that ends in a date is apart from
 /// the line after it: `2026-10-28` and `Apogee` would read `2026-10-28Apogee` joined, and the
-/// letter would hide the date.
+/// letter would hide the date. Neither reading sees a date that is itself split over two spans
+/// and then followed by a line that opens with a letter (`2026-10-`, `28`, `Apogee`).
 pub(crate) fn figure(svg: &str) -> Vec<String> {
     let Ok(doc) = Document::parse(svg) else {
         return Vec::new();
