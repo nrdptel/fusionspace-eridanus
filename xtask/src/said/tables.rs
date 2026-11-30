@@ -779,4 +779,51 @@ mod tests {
         );
         assert!(drawn("not a figure").is_empty());
     }
+
+    /// Text no command prints: stray and half-written escapes, tabs, wide characters, lines of
+    /// spaces, numbers at a float's ends.
+    const ODD: &str = "[\u{1b}\\[\\]01m; \n\t\rAz·²%(),.+-eE\u{1F680}\u{4E2D}\u{301}]{0,120}";
+
+    proptest::proptest! {
+        /// The readers take any text and say something of it: no slice out of range, no
+        /// endless loop, whatever a line holds and wherever a head is said to be.
+        #[test]
+        fn the_readers_take_any_text(text in ODD, heads in proptest::collection::vec(0usize..12, 0..4)) {
+            let (plain, found) = styled(&text);
+            for heads in [found, heads] {
+                let mut heads = heads;
+                heads.sort_unstable();
+                heads.dedup();
+                for table in printed(&plain, &heads) {
+                    let _ = (table.problems(), table.number_columns());
+                }
+                let _ = unheaded(&plain, &heads);
+            }
+            // Taking the styles out keeps every line: a head's number is its line's on the page.
+            proptest::prop_assert_eq!(plain.split('\n').count(), text.split('\n').count());
+        }
+
+        /// A plot's reader takes any coordinates and widths a figure could state.
+        #[test]
+        fn the_plot_s_reader_takes_any_numbers(
+            numbers in proptest::collection::vec("(NaN|inf|-inf|-0|1e300|1e-300|007|2|2\\.0|[0-9]{1,3}|)", 12),
+            words in ODD,
+        ) {
+            let words = words.replace(['<', '&'], "").replace(|c: char| c.is_control(), " ");
+            let n = |at: usize| numbers[at].as_str();
+            let svg = format!(
+                "<svg xmlns=\"http://www.w3.org/2000/svg\"><g>\
+                 <text x=\"{}\" y=\"{}\">{words}</text>\
+                 <text x=\"{}\" y=\"{}\" text-anchor=\"end\">{words}</text>\
+                 <line x1=\"0\" y1=\"{}\" x2=\"9\" y2=\"{}\" stroke-width=\"{}\"/>\
+                 <text x=\"{}\" y=\"{}\">7</text>\
+                 <line x1=\"0\" y1=\"{}\" x2=\"9\" y2=\"{}\" stroke-width=\"{}\"/>\
+                 </g></svg>",
+                n(0), n(1), n(2), n(3), n(4), n(4), n(5), n(6), n(7), n(8), n(8), n(9),
+            );
+            for table in drawn(&svg) {
+                let _ = (table.problems(), table.number_columns());
+            }
+        }
+    }
 }
