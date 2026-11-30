@@ -288,16 +288,20 @@ const HELP_VALUES: &str = "Possible values:";
 /// it, each line read as a line of an example's output is (#1682). Neither the census nor an
 /// example reads the help: it comes from doc comments and attributes, and no example prints it.
 ///
-/// Three things clap sets are code here, as the voice check reads a help (`writing.md`, *The
-/// command-line tool's help*), and the rest of their lines is read:
+/// Three things clap sets are code here. The first two are code to the voice check too
+/// (`xtask_voice::voice`, and `writing.md` where it says how a command's help is held); the
+/// third is this check's own:
 ///
 /// - **A bracketed note at a line's end** (`[default: auto] [possible values: auto, always,
-///   never]`, [`HELP_NOTES`]): an option's values.
-/// - **The name that opens a value's line** in a list of values (`- barometer: A barometer's
-///   reading: …` under `Possible values:`): a name, as an option's is, so its colon isn't the
-///   sentence's.
+///   never]`, [`HELP_NOTES`]): an option's values. The line before the note is read.
 /// - **An example command** (a line that starts `hpr ` under `Examples:`): the reader's input,
-///   as the command as typed is in an example's output.
+///   as the command as typed is in an example's output. The whole line is left out.
+/// - **The name that opens a value's line** in a list of values (`- barometer: A barometer's
+///   reading: …` under `Possible values:`). Clap writes the name and its colon, as it writes an
+///   option's name, so that colon isn't the sentence's. The line after the name is read.
+///
+/// Every other line is read whole: the `Usage:` line, the section titles and the names of
+/// options and commands too, which the voice check leaves out.
 pub(crate) fn help_problems(help: &str) -> Vec<String> {
     let mut section = "";
     let mut values = false;
@@ -330,7 +334,9 @@ pub(crate) fn help_problems(help: &str) -> Vec<String> {
             }
             // A value's name ends at its colon, which clap follows with a space or nothing.
             if value
-                && let Some((name, said)) = text["- ".len()..].split_once(':')
+                && let Some((name, said)) = text
+                    .strip_prefix("- ")
+                    .and_then(|rest| rest.split_once(':'))
                 && !name.contains(char::is_whitespace)
                 && (said.is_empty() || said.starts_with(' '))
             {
@@ -414,16 +420,20 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
                 .collect();
             let joined = spans.concat();
             let apart = spans.join(" ");
-            let mut found: Vec<String> = Vec::new();
-            for words in [&joined, &apart] {
-                for problem in problems(words) {
-                    // A problem both readings find is said once, in the first's words.
-                    if !found.iter().any(|said| said.ends_with(&problem)) {
-                        found.push(format!("\"{}\": {problem}", words.trim()));
-                    }
-                }
-            }
-            found
+            let first = problems(&joined);
+            // A date or a joined name both readings find reads the same in each, and is said
+            // once. A sentence with two colons is quoted in its problem, so one whose words
+            // differ between the readings is said for each.
+            let second: Vec<String> = problems(&apart)
+                .into_iter()
+                .filter(|problem| !first.contains(problem))
+                .collect();
+            let said = |words: &str, problem: &String| format!("\"{}\": {problem}", words.trim());
+            first
+                .iter()
+                .map(|problem| said(&joined, problem))
+                .chain(second.iter().map(|problem| said(&apart, problem)))
+                .collect::<Vec<_>>()
         })
         .collect()
 }
@@ -431,8 +441,15 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
 /// Fails unless the message census under `root` passes [`census`] and the help snapshots pass
 /// [`help`].
 pub(crate) fn check(root: &Path) -> Result<(), String> {
+    check_with(root, root)
+}
+
+/// [`check`], the help snapshots read under `help_root`. Its own function so a test can show
+/// that a snapshot with a wrong word fails the check (#1682): the committed snapshots are
+/// clean, so no run would notice the reading gone.
+fn check_with(root: &Path, help_root: &Path) -> Result<(), String> {
     let mut found = census(root)?;
-    found.extend(help(root)?);
+    found.extend(help(help_root)?);
     if found.is_empty() {
         Ok(())
     } else {
@@ -789,6 +806,14 @@ mod tests {
             found[0].starts_with(&format!("{HELP}/hpr-new.help: line 7: `2026-10-28`")),
             "{found:?}"
         );
+        // The check that `cargo xtask cli --check` runs reads the snapshots: it passes on the
+        // committed ones and fails on this one, by name.
+        check_with(&root, &root).unwrap();
+        let error = check_with(&root, empty.path()).unwrap_err();
+        assert!(
+            error.contains(&format!("{HELP}/hpr-new.help: line 7: `2026-10-28`")),
+            "{error}"
+        );
     }
 
     #[test]
@@ -834,6 +859,9 @@ Examples:
         for (found, start) in found.iter().zip(starts) {
             assert!(found.starts_with(start), "{found}\n  wanted: {start}");
         }
+        // A value's line that is a note alone, or a dash alone, is read without a fault.
+        let bare = "Options:\n      --a <A>\n          Possible values:\n          - [env: X]\n          -\n";
+        assert_eq!(help_problems(bare), Vec::<String>::new());
     }
 
     /// A `tspan` can be a part of a line or a line of its own, so a `text`'s words are read
@@ -861,9 +889,11 @@ Examples:
         let found = figure(&name);
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].contains("`Clopper–Pearson` joins"), "{found:?}");
-        // A problem both readings find is said once.
+        // A date both readings find is said once, and a date written twice is said twice.
         let both = svg("as of <tspan>2026-10-28</tspan> <tspan>it flew</tspan>");
         assert_eq!(figure(&both).len(), 1, "{:?}", figure(&both));
+        let twice = svg("from 2026-10-28 <tspan>to 2026-10-28</tspan>");
+        assert_eq!(figure(&twice).len(), 2, "{:?}", figure(&twice));
         // Clean words pass both ways.
         assert!(figure(&svg("ALTITUDE <tspan>m AGL</tspan>")).is_empty());
     }

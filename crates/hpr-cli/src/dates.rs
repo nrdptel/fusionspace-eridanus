@@ -82,8 +82,8 @@ mod tests {
         assert_eq!(in_words("1999-12-01"), "December 1, 1999");
     }
 
-    /// Each month's last day is a date and the day after isn't, in a leap year and out of one
-    /// (#1682).
+    /// Each month's last day in 2026 is a date and the day after isn't, and February 29 is a
+    /// date in a leap year alone (#1682).
     #[test]
     fn a_day_is_held_to_its_month_s_length() {
         let lengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];

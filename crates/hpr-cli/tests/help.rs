@@ -2,7 +2,8 @@
 //! `tests/help/`, one file a command, named by its path (`hpr-motors-show.help`). A change to a
 //! command's help fails here until its snapshot is written again:
 //! `HPR_BLESS=1 cargo test -p fusionspace-hpr-cli --test help`. `cargo xtask voice` reads the
-//! snapshots and holds each one to the writing guide's voice limits (M0.14d1).
+//! snapshots and holds each one to the writing guide's voice limits (M0.14d1), and `cargo xtask
+//! cli --check` holds each to the rules for what `hpr` says (`xtask/src/said.rs`, #1682).
 
 #![allow(
     clippy::disallowed_methods,
