@@ -76,6 +76,6 @@ short in seven of `hpr`'s trust notes, which every example that ends in a note p
    states both rules.
 
 **Consequences.** A script that matched one of the reworded messages, such as
-`the design can't be written` or `the motor's set delay: 10 s` (now `the motor's delay is 10 s`),
-needs its new words. The pages aren't held to the colon rule; ADR-389 asks it of `hpr`'s words
+`warning: drag: issue #67:` (now `warning: drag, issue #67:`) or `the motor's set delay: 10 s`
+(now `the motor's delay is 10 s`), needs its new words. The pages aren't held to the colon rule; ADR-389 asks it of `hpr`'s words
 only, and a page with two colons in a sentence still passes.
