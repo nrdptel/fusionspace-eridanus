@@ -125,7 +125,9 @@ first two to a failure, and a table with a plain head, the third:
   `LAUNCH DAY` column to its readings. The check draws that plot without it ([#1693][i1693]).
 - **A column a word turns to text.** A cell that reads `unbounded` makes its column text in
   that table, by decision 5, and its head isn't read there. No example prints one today, and
-  the spreads' heads are read in all four that print them.
+  the spreads' heads are read in all four that print them. `hpr compare --plot`'s readings
+  are all such columns: each cell is a value with its interval in words, so that table is read
+  and none of its heads is held to the rule.
 - **Cells the reading can misplace** ([#1693][i1693]). None of these happens in a table
   `hpr` prints today:
   - A line of prose right under a table's rows, with a gap of two spaces in it, is read as a

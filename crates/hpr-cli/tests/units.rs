@@ -159,8 +159,8 @@ fn sim_gives_the_cg_and_cp_of_its_static_margin() {
     assert!(!json.contains("_ft\"") && !json.contains("(ft"), "{json}");
 }
 
-/// `hpr mc`'s spreads give each height and distance a row in feet under its row in meters, and
-/// the landing's center and ellipses give feet in brackets: exactly for flights all flown
+/// `hpr mc`'s spreads give each height and distance in meters and then, in brackets, in feet,
+/// and the landing's center and ellipses give feet in brackets: exactly for flights all flown
 /// nominal in a wind, and cell by cell for scattered ones.
 #[test]
 fn mc_gives_feet_beside_meters() {

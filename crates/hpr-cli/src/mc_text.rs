@@ -1,8 +1,8 @@
 //! `hpr mc`'s text form: the spreads a flyer checks first, the apogee's and the landing's, then
 //! the landing ellipses, what flew, from where, what was scattered, and what failed.
 //!
-//! Heights and distances are SI first, then in feet: the spreads' table gives each quantity a
-//! row in meters and a row in feet, and the landing's lines put feet in brackets
+//! Heights and distances are SI first, then in feet: each cell of the spreads' table gives the
+//! meters and then the feet in brackets, and the landing's lines put feet in brackets
 //! ([`crate::units`]; ADR-164 §6, ADR-210).
 //!
 //! The run goes to standard output; its `warning:`, `note:` and `help:` lines go to standard

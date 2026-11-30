@@ -785,9 +785,10 @@ mod tests {
         assert!(drawn("not a figure").is_empty());
     }
 
-    /// What the reading misplaces today, each on a table `hpr` doesn't print (the decision
-    /// record's *What the check can't see*; #1693). A case that starts to fail here has been
-    /// mended: move it to the test of what it now does.
+    /// What the reading misplaces or leaves unread today: four cases in no table `hpr` prints,
+    /// and a cell `unbounded`, which no example prints (the decision record's *What the check
+    /// can't see*; #1693). A case that starts to fail here has been mended: move it to the test
+    /// of what it now does.
     #[test]
     fn the_reading_s_known_holes_are_these() {
         let head = bold("motor    avg N");
