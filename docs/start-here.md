@@ -12,9 +12,9 @@ rocketeer who knows some physics and some code, but not this project.
 
 > **How far to trust it.** Every number HPR Sim produces is an estimate from a model, not a
 > measurement, and never a go/no-go verdict. Against 60 logged flights of fliers' own designs, its
-> apogee missed the logged one by 12.10% on average, either way. That's the mean absolute miss,
+> apogee missed the logged one by 12.1% on average, either way. That's the mean absolute miss,
 > outside the 5% target ([the register's row on these misses](evidence.md#g24)). With signs kept, it
-> averaged 8.01% above the logged one. It was within 10% on 31 and read low on 15, by at
+> averaged 8.0% above the logged one. It was within 10% on 31 and read low on 15, by at
 > most 20%
 > ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md)),
 > and [Accuracy so far](#accuracy-so-far) gives the rest. Your motor's printed data, your
@@ -62,27 +62,27 @@ Releases come at product boundaries, and I don't promise dates
 [estimates](plan.md#when-each-release-may-come), padded for work running long, and says what each
 one holds and how likely each goal is:
 
-- 0.1, the simulator: the library, the command line and the Python package, with Monte Carlo
+- Release 0.1, the simulator: the library, the command line and the Python package, with Monte Carlo
   dispersion from the command line and Python. It waited on
   [the logged flights' apogees](decisions-and-roadmap.md#m2-3c1) and named fixes
   ([release 0.1](decisions-and-roadmap.md#m10-1)). It shipped with its known limits listed. Among
   them is drag that reads high above Mach 0.8, so the apogee there reads low.
-- 0.2, the flight analyzer: it reads the common altimeters' logs on their own, with no design
+- Release 0.2, the flight analyzer: it reads the common altimeters' logs on their own, with no design
   file. Then it compares a log with its simulation and draws the two together, and fits the
   simulation to the log from the command line and Python. Those work today
   ([Fitting a simulation to a flight](fitting-a-flight.md)). The fit's drag interval fails one
   synthetic test ([how well it holds](physics/flight-fit.md#how-well-it-holds)).
-- 0.3, accuracy and diagnosis: the simulator measured against logged flights and improved, and a
+- Release 0.3, accuracy and diagnosis: the simulator measured against logged flights and improved, and a
   flight's likely faults ranked from its log. It adds a second,
   [Bayesian interval](physics/flight-fit.md#the-bayesian-option) on the fitted drag.
-- 0.4, the competition kit: rules presets for Student Launch, IREC and others, and an optimizer.
+- Release 0.4, the competition kit: rules presets for Student Launch, IREC and others, and an optimizer.
   It adds the numbers a submission asks for, ejection-charge sizing, and RASAero and RocketPy
   files.
-- 0.5, an app preview, on the desktop and in a web browser. Open a design or a log, fly it and
+- Release 0.5, an app preview, on the desktop and in a web browser. Open a design or a log, fly it and
   replay it in 3D, with the simulated flight drawn as a "ghost" beside the real one.
-- 1.0, the app, with its design editor.
+- Release 1.0, the app, with its design editor.
 
-After 1.0, new product lines come one at a time, in an order that may still change. First comes
+After release 1.0, new product lines come one at a time, in an order that may still change. First comes
 designing your own solid motors, then parachutes. Then a pad-day mode on your phone: the day's
 forecast, the best launch hour, drift on the field and a flight card. Then flight computers and
 trackers. Hybrids and liquids come last
@@ -271,7 +271,7 @@ Open-Meteo's archive at the log's own site and time, or from values you enter
 Their [least-squares fit](physics/flight-fit.md) fits the drag, the impulse, a constant wind and the mass to a log. Each has a 90% interval tested on the synthetic
 flights (the wind's on logs with a track), on sets seen while its model was chosen. All pass but one. On the set flown with a model unlike the simulator's own, the true drag falls below its interval too often. There the fitted drag reads high, and a flight predicted with it would come out low ([how well it holds](physics/flight-fit.md#how-well-it-holds)). The command prints that caveat with the interval. No real flight has checked its intervals.
 A [Bayesian option](physics/flight-fit.md#the-bayesian-option) gives a second kind of interval from the same fit; it doesn't pass its test yet, so use the least-squares ones.
-The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +1.2% (forward +1.1%) and NDRT 2020 at −3.6% (forward +10.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 36 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.19% against the forward simulation's 9.37% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), it is 3.53% against 16.76%. Without the flights that deployed something before apogee, it is 3.00% against 10.11% on the calibration half's 8 and 3.04% against 10.41% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
+The library also [predicts apogee from a log cut after burnout](physics/flight-fit.md#apogee-from-the-boost), on a barometer's log whose climb stays under 227.7 m/s (747 ft/s). It is run on 7 of the 12 public flights, those compared along their climb. It predicts 2 of the 7, too few to say whether it beats the forward simulation: Bella Lui at +1.2% (forward +1.1%) and NDRT 2020 at −3.6% (forward +10.4%), both cut after the burn. The other 5 reach that speed before a cut ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)). In the private collection it predicts the 21 flights it can cut and fit, the slower ones: 36 others reach that speed before a cut. It reads each log up to the cut, which the forward simulation doesn't. Its mean absolute apogee error is 3.2% against the forward simulation's 9.4% on the 12 flights of the calibration half. On the 9 held out from later model choices (but not blind), its mean is 3.5% against 16.8%. Without the flights that deployed something before apogee, its mean is 3.0% against 10.1% on the calibration half's 8 and 3.0% against 10.4% on the held-out half's 3, too few for an interval ([the errors](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)). The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists it as `accuracy.from-boost`.
 
 The library reads each format into one record, every column kept on its own clock. The formats
 come from PerfectFlite ([`.pf2` files](format/pf2.md)), AltOS, Featherweight's Raven and Blue Raven, Missile Works' RRC3 and RTx,
@@ -509,8 +509,8 @@ These are left out of a flight, or approximated:
   `hpr.MonteCarlo` returns the same flights to Python as NumPy arrays, but not the ellipses
   ([Python](python.md#monte-carlo)). Morris screening and Sobol' indices rank which inputs matter
   most ([Sensitivity analysis](sensitivity.md)). CMA-ES finds the values of a design's numbers
-  that hit a target. For example, it finds the ballast and body length for a 3,048 m (10,000 ft)
-  apogee with a chosen margin. CMA-ES also chooses a motor and a nose cone within a competition's
+  that hit a target. For example, it finds the ballast and body length for an apogee target of
+  3,048 m (10,000 ft) with a chosen margin. CMA-ES also chooses a motor and a nose cone within a competition's
   limits, and NSGA-II weighs apogee against stability ([Optimization](optimization.md)). Their
   answers are only as good as HPR Sim's flight models. Competition rule files aren't built yet.
   There's no app yet: it's on the [roadmap][roadmap].
@@ -646,7 +646,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   drag is well below the example's for two rockets. It's above it at high speed for Prometheus
   2022, which flies through Mach 1
   ([Accuracy](accuracy.md#whole-flights-with-each-codes-own-drag)).
-- **Against 12 public real flights, HPR Sim's apogees miss by 8.83% on average,** outside the 5%
+- **Against 12 public real flights, HPR Sim's apogees miss by 8.8% on average,** outside the 5%
   target ([the register's row on these misses](evidence.md#g24)). One by one they miss by
   −29.16% to +10.39%. HPR Sim's
   height is read the way each log's barometric altimeter reads the air. Seven of the 12
@@ -657,7 +657,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   ([real flights](accuracy.md#real-flights),
   [report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
 - **Against 60 more real flights, from a private collection, HPR Sim and OpenRocket both
-  over-predict the logged apogee.** HPR Sim does by 8.01% on average and OpenRocket by 6.72%, and
+  over-predict the logged apogee.** HPR Sim reads 8.0% above the logs on average and OpenRocket 6.7%, and
   they agree with each other within 5% on 59 of them. Neither meets the 5% target. Each flight was
   rechecked against the collection's own catalog of its sources
   ([the collection rechecked](decisions-and-roadmap.md#m2-3c5)). On the 68 flights both fly, the
@@ -717,7 +717,7 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
     0.6 to 4.63, against the same wind tunnel, they miss at Mach 0.8, 0.9, 0.95 and 1.2 on the
     short model, and at 0.9, 1.0, 1.2, 1.8 and 2.3 on the long one. Where the center of pressure
     misses up to Mach 1.2, it reads 0.67 to 2.36 calibers aft of the tunnel's, the flattering side
-    for the margin; the short model's miss at 1.2 is on lift alone. At 1.8 and 2.3 the long model's
+    for the margin; the short model's miss at Mach 1.2 is on lift alone. At Mach 1.8 and 2.3 the long model's
     center of pressure reads 0.52 to 0.53 calibers forward, the cautious side. From Mach 2.96 up,
     both are within target.
     [Aerodynamics](physics/aero.md#normal-force-through-mach-1) reports the current comparison and
@@ -731,9 +731,9 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   - HPR Sim's drag is 47% to 50% below Valetudo's example curve. Valetudo is the rocket that
     [Getting started](getting-started.md) flies. Its references disagree with each other, though.
     At Mach 0.3 the example curve gives a [drag coefficient](glossary.md#drag-coefficient) of
-    1.05, 1.44 times the 0.728 in an [OpenRocket](glossary.md#openrocket) file of the same rocket.
-    Given that file's own surface finish and launch lugs, HPR Sim gives 0.714, 1.9% under the
-    file's 0.728 ([Aerodynamics](physics/aero.md#drag-verification)).
+    1.05, 1.44 times the 0.73 in an [OpenRocket](glossary.md#openrocket) file of the same rocket.
+    Given that file's own surface finish and launch lugs, HPR Sim's drag coefficient comes
+    within 1.9% of the file's 0.73 ([Aerodynamics](physics/aero.md#drag-verification)).
   - The Recruiter is a six-fin model rocket that J. S. Barrowman works through in his 1970 report
     Centuri TIR-33. HPR Sim follows his [method](glossary.md#barrowmans-method) for the normal
     force. For the Recruiter, HPR Sim's [normal-force slope](glossary.md#normal-force-slope), how

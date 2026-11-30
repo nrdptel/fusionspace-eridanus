@@ -1,0 +1,11 @@
+# Figures the digits check places one by one (xtask/src/site/digits.rs; docs/writing.md, Digits).
+#
+# Each is a [[figure]] table:
+#   page    the file, from the repository's root
+#   figure  the figure as written, with its unit if it has one
+#   near    words of its sentence, when the page writes the figure more than once
+#   is      a kind's name, or name, count, chosen, constant or worked
+#   why     the reason, in a sentence
+#
+# A line names one figure, never a pattern, and the check fails a line that places nothing.
+# None yet.

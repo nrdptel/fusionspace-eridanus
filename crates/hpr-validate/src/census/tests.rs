@@ -475,7 +475,7 @@ fn the_badge_counts_the_gated_rows_and_turns_to_caution_on_a_failure() {
     }
     let met = badges(&summaries)[1].1.clone();
     assert!(
-        met.contains("4.00% (target 5%, met)") && met.contains(&format!("fill=\"{OK_FILL}\"")),
+        met.contains("4.0% (target 5%, met)") && met.contains(&format!("fill=\"{OK_FILL}\"")),
         "{met}"
     );
     summaries.retain(|summary| summary.group != Group::FlightLogs);

@@ -89,7 +89,7 @@ What the numbers show:
   drifts west: `cg_east_m` is −70.5 m (−231 ft) at apogee.
 - Under the drogue alone it falls at about 27 m/s (89 ft/s), and the wind carries it east.
 - The main slows it from 26.5 m/s (87 ft/s) to 6.4 m/s (21 ft/s) between the row where it opens
-  (40.259) and the next (45.000).
+  (at 40.259 s) and the next (at 45.000 s).
 - It lands at 6.4 m/s (21 ft/s), 113.8 m (373 ft) east of the pad.
 - `cg_north_m` is not exactly zero, though there is no wind from the south. The Earth's rotation
   nudges a moving rocket sideways, to the right of its motion in the northern hemisphere
