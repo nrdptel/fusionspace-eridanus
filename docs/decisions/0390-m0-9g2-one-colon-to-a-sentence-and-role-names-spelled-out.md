@@ -38,8 +38,10 @@ short in seven of `hpr`'s trust notes, which every example that ends in a note p
    with its values in it, so an example's output still shows such a colon. The larger gap is a
    colon a placeholder's value brings (`{name}: {error}`, where the error holds one): the census
    can't see it, and only the paths the examples run show it. A review found two such messages on
-   paths no example runs (a motor name that matches several motors, a design that doesn't hold
-   together), and they are reworded too; [#1684][i1684] tracks the rest.
+   paths no example runs, and both are reworded: a motor name that matches several motors no
+   longer puts the name before the message with a colon, and a design that doesn't hold together
+   gives its error first and the refusal after a comma (`… is outside its domain: -0.5 (in
+   `Booster`), so the design doesn't hold together`). [#1684][i1684] tracks the rest.
 
 2. **A sentence ends at a line's end, or at a `.`, `?` or `!` with a space after it.** A point
    inside a figure has no space after it. An abbreviation's point ends a sentence here too: that
@@ -49,11 +51,11 @@ short in seven of `hpr`'s trust notes, which every example that ends in a note p
 3. **How the messages hold the rule.** Context moves out of a leading colon:
    - an error's part or stage goes in a bracket at its end, `… is outside its domain: -0.03909
      (in 00000000-…)`, in `hpr-design`'s and `hpr-aero`'s errors and in `hpr sim`'s;
-   - a note on a motor in a file, or on a line of it, opens with `in` or `on` and a comma, `in
-     F15, the comments' blank lines … were left out: …`, and so does a design's note on a part,
-     `in openrocket/rocket/…, …`;
-   - a note from the design checks or ThrustCurve.org names its source with a comma after it,
-     the other form the design system gives context (`design checks, …`);
+   - in `hpr convert` and `hpr motors show`, a note on a motor in a file, or on a line of it,
+     opens with `in` or `on` and a comma, `in F15, the comments' blank lines … were left out: …`,
+     and so does `hpr convert`'s note on a part of a design, `in openrocket/rocket/…, …`;
+   - `hpr sim` joins a place to its note with a comma alone, the other form the design system
+     gives context (`design checks, …`, `<file>, line 3, …`);
    - a warning's subject joins its issue with a comma, `drag, issue #67: …`;
    - a reading withheld for another withheld reading gives that one's reason in brackets,
      `needs the top speed, which is withheld (…)`;
@@ -86,7 +88,7 @@ short in seven of `hpr`'s trust notes, which every example that ends in a note p
 **Consequences.** A script that matched one of the reworded messages, such as
 `warning: drag: issue #67:` (now `warning: drag, issue #67:`) or `the motor's set delay: 10 s`
 (now `the motor's delay is 10 s`), needs its new words. The log-import report's table of unit
-decisions keys a note by its words before the first colon, so a note that now gives its reason
+decisions keys a note by its words before its first colon or full stop, so a note that now gives its reason
 there (`kept as written, since …: …`) counts in a row of its own: three rows split in two, with
 their sums unchanged (8 as 1 and 7, 4 as 1 and 3, 2 as 1 and 1). No measured figure moves. The
 pages aren't held to the colon rule; ADR-389 asks it of `hpr`'s words only, and a page with two

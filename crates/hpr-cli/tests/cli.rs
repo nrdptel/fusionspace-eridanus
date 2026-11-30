@@ -3155,6 +3155,9 @@ fn sim_measures_a_motor_against_its_mount() {
             )),
             "{said}"
         );
+        // The motor's name isn't put before the message with a colon, a second one in its
+        // sentence (ADR-390 §3).
+        assert!(!said.contains(&format!("{name}: in a mount")), "{said}");
         // The help offers only the name that flies there and isn't refused in turn.
         assert!(
             said.contains(

@@ -1358,11 +1358,13 @@ fn typed_options(flight: &FlightArgs) -> Vec<String> {
     typed
 }
 
-/// The refusal of a design that doesn't hold together, its parts by name.
+/// The refusal of a design that doesn't hold together, its parts by name. The error comes first
+/// and the refusal after a comma, since an error such as an out-of-domain value holds a colon of
+/// its own (ADR-390 §3).
 fn unheld(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> Failure {
     Failure::helped(
         format!(
-            "the design doesn't hold together: {}",
+            "{}, so the design doesn't hold together",
             design_error(error, name)
         ),
         "open the design in the program that made it, such as OpenRocket for a .ork file, and \
@@ -4253,6 +4255,32 @@ mod tests {
             message: "no radius".to_owned(),
         };
         assert_eq!(design_error(&unknown, &name), "no radius (in c3)");
+    }
+
+    /// The refusal of a design holds one colon when its error holds one, as an out-of-domain
+    /// value's does: the error comes first, the refusal after a comma (ADR-390 §3).
+    #[test]
+    fn a_design_refusal_holds_one_colon() {
+        let name = |id: &str| match id {
+            "a1" => "`Booster`".to_owned(),
+            other => other.to_owned(),
+        };
+        let error = hpr_design::DesignError::InComponent {
+            id: "a1".to_owned(),
+            source: Box::new(hpr_design::DesignError::Domain {
+                what: "mass override (kg)",
+                value: -0.5,
+            }),
+        };
+        let Failure::Helped { message, .. } = unheld(&error, &name) else {
+            panic!("a design refusal is a helped failure");
+        };
+        assert_eq!(
+            message,
+            "mass override (kg) is outside its domain: -0.5 (in `Booster`), so the design \
+             doesn't hold together"
+        );
+        assert_eq!(message.matches(':').count(), 1, "{message}");
     }
 
     /// Each flag has the library's name in the JSON: a flight at Mach 4 and 0.5 rad, with a

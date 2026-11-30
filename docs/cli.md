@@ -1538,8 +1538,8 @@ Failed flights are counted, never dropped. Each reason is printed once, with how
 failed so and the first one's index, its row in the export. The
 [operating envelope](VALIDATION.md#operating-envelope)'s flags, and the flag for a rocket
 [unstable under power](physics/metrics.md#unstable-under-power), are counted over the flights.
-The known issues in the simulator's drag, stability and flight path are the nominal flight's, as
-`hpr sim` prints them (`warning: drag of the nominal flight, issue #18: …`). So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
+The known issues in the simulator's drag, stability and flight path are the nominal flight's, the
+ones `hpr sim` prints, said of it (`warning: drag of the nominal flight, issue #18: …`). So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
 apogee before a device opened, each beginning "the nominal flight:".
 
 A staged flight can fail where its nominal flight flies, and is counted with its reason:
