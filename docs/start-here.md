@@ -732,8 +732,8 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
     [Getting started](getting-started.md) flies. Its references disagree with each other, though.
     At Mach 0.3 the example curve gives a [drag coefficient](glossary.md#drag-coefficient) of
     1.05, 1.44 times the 0.73 in an [OpenRocket](glossary.md#openrocket) file of the same rocket.
-    Given that file's own surface finish and launch lugs, HPR Sim's drag coefficient comes
-    within 1.9% of the file's 0.73 ([Aerodynamics](physics/aero.md#drag-verification)).
+    [Aerodynamics](physics/aero.md#drag-verification) gives HPR Sim's drag coefficient with that
+    file's own surface finish and launch lugs.
   - The Recruiter is a six-fin model rocket that J. S. Barrowman works through in his 1970 report
     Centuri TIR-33. HPR Sim follows his [method](glossary.md#barrowmans-method) for the normal
     force. For the Recruiter, HPR Sim's [normal-force slope](glossary.md#normal-force-slope), how

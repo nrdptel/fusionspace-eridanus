@@ -166,7 +166,7 @@ fn rule_g_allows_two_digits_of_the_uncertainty() {
     assert_eq!(most_decimals(Known::Absolute(36.0), 1.0, 1.0), Some(0));
     // A logged apogee of 2,591 m is known to 0.4%, 10.4 m: whole meters.
     assert_eq!(most_decimals(Known::Relative(0.004), 2591.0, 1.0), Some(0));
-    // A simulated one of 3,412 m to 13.4%, 457 m: tens, the note's "3,410 m".
+    // A simulated one of 3,412 m to 13.3%, 454 m: tens, the note's "3,410 m".
     assert_eq!(most_decimals(Known::Relative(0.134), 3412.0, 1.0), Some(-1));
     // A mean error to 1.7 points: tenths. One flight's to 0.4 point: hundredths.
     assert_eq!(most_decimals(Known::Absolute(1.7), 8.83, 1.0), Some(1));
@@ -190,7 +190,7 @@ fn rule_g_is_applied_in_the_figures_own_unit() {
         most_decimals(Known::Absolute(1.4), 18.0, 1.0 / 3.6),
         Some(1)
     );
-    // 0.8 K is 1.44 °F: tenths of a degree Fahrenheit, hundredths of a kelvin.
+    // 0.9 K is 1.62 °F: tenths of a degree Fahrenheit, hundredths of a kelvin.
     assert_eq!(
         most_decimals(Known::Absolute(0.8), 70.0, 5.0 / 9.0),
         Some(1)
@@ -369,6 +369,12 @@ fn a_figure_past_its_kinds_digits_fails_with_a_unit_or_without() {
             "The stability margin is 1.704 calibers.",
             "1.704 calibers",
             "`1.70 calibers`",
+        ),
+        // A balance is known to 0.7 mm: hundredths of a millimeter at most.
+        (
+            "The rocket balanced with its center of gravity 0.811234 m from the nose.",
+            "0.811234 m",
+            "`0.81123 m`",
         ),
         (
             "The motor's total impulse is 2,772.4 N·s.",
@@ -658,10 +664,12 @@ fn a_g_beside_a_word_for_acceleration_is_gravity() {
 fn a_listed_figure_goes_where_its_line_says() {
     let page = "It came to 4.25 there. Later it came to 4.25 again, and to 7.5 kg.";
     assert_eq!(problems(page).len(), 3);
-    // One line may place every figure written the same; `near` picks one sentence's.
-    let listed = "[[figure]]\npage = \"page.md\"\nfigure = \"4.25\"\nis = \"worked\"\n\
-                  why = \"An example's made-up value, not a result.\"\n\n\
-                  [[figure]]\npage = \"page.md\"\nfigure = \"7.5 kg\"\nnear = \"Later it came\"\n\
+    // A line places one figure: `near` tells a figure from the page's others written the same.
+    let listed = "[[figure]]\npage = \"page.md\"\nfigure = \"4.25\"\nnear = \"there\"\n\
+                  is = \"worked\"\nwhy = \"An example's made-up value, not a result.\"\n\n\
+                  [[figure]]\npage = \"page.md\"\nfigure = \"4.25\"\nnear = \"again\"\n\
+                  is = \"worked\"\nwhy = \"The same made-up value, once more.\"\n\n\
+                  [[figure]]\npage = \"page.md\"\nfigure = \"7.5 kg\"\n\
                   is = \"a weighed mass\"\nwhy = \"The flier weighed it at the pad.\"\n";
     let tally = tally_with(page, listed);
     assert!(tally.problems.is_empty(), "{:?}", tally.problems);
@@ -819,6 +827,29 @@ fn a_line_of_the_list_must_place_a_figure_name_a_kind_and_give_its_reason() {
         "{}",
         stale[0]
     );
+    // A line that would place two figures, so a figure added later and written the same can't
+    // pass on an old line: with no `near`, and with `near` words both sentences have.
+    let twice = "# Page\n\nIt came to 4.25 there. Later it came to 4.25 again.\n";
+    for near in ["", "near = \"came to\"\n"] {
+        let pattern = format!(
+            "[[figure]]\npage = \"docs/page.md\"\nfigure = \"4.25\"\n{near}is = \"worked\"\n\
+             why = \"An example's made-up value.\"\n"
+        );
+        let found = checked(twice, &pattern).unwrap().problems;
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            found[0].contains("`4.25` on docs/page.md")
+                && found[0].contains("places 2 figures, and a line places one"),
+            "{}",
+            found[0]
+        );
+    }
+    let apart = "[[figure]]\npage = \"docs/page.md\"\nfigure = \"4.25\"\nnear = \"there\"\n\
+                 is = \"worked\"\nwhy = \"An example's made-up value.\"\n\n\
+                 [[figure]]\npage = \"docs/page.md\"\nfigure = \"4.25\"\nnear = \"again\"\n\
+                 is = \"worked\"\nwhy = \"The same made-up value, once more.\"\n";
+    let found = checked(twice, apart).unwrap().problems;
+    assert!(found.is_empty(), "{found:?}");
     // No reason, and a place that is no kind's name.
     let bare = checked(page, &line("4.25", "worked", "Exempt."))
         .unwrap()
@@ -1148,6 +1179,9 @@ fn hostile_text_neither_panics_nor_hangs() {
         "| 1 |\n|---|\n| 2 | 3 | 4 |\n",
         "é1é 2é ⌷3⌷ 4 % ° 5′",
         "1e999999999999 m and 1e-999999999999 m",
+        // Powers that parse, at the ends of the type the power is read into.
+        "1.5e-2147483647 m and 100e2147483647 m and 1e-2147483648 m",
+        "0.000001e2147483647 and 1,000,000e-2147483647",
         "İ 5.25 m above İİİİİİİİİİİİİİİİİİİİ",
         // Letters whose lower case is longer or shorter, and curly apostrophes, before a
         // figure whose clause is searched.

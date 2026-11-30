@@ -7,5 +7,6 @@
 #   is      a kind's name, or name, count, chosen, constant or worked
 #   why     the reason, in a sentence
 #
-# A line names one figure, never a pattern, and the check fails a line that places nothing.
+# A line names one figure, never a pattern: the check fails a line that places two figures, and
+# a line that places none.
 # None yet.

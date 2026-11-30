@@ -156,6 +156,10 @@ Rail exit:  16.2 m/s
 Landing:    113.8 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.96 s
 ```
 
+The prose below rounds a figure to the digits its kind is known to. The program prints an apogee
+of `780.0 m (2559 ft)`, and the prose says 780 m (2,560 ft)
+([Digits](writing.md#digits)).
+
 The heights are the center of gravity's, above the launch site. [Flight metrics](physics/metrics.md)
 gives the peaks, the stability margin through the climb, the best ejection delay and the landing's
 latitude and longitude. Its example flies this rocket with one parachute.
@@ -258,15 +262,15 @@ Below the table:
   sideways push on the body that RocketPy leaves out. How much body lift a body makes is itself
   uncertain.
 
-  So this example's apogee drift, 88.7 m (291 ft) upwind, and its landing point are the least
+  So this example's apogee drift, 70.5 m (231 ft) upwind, and its landing point are the least
   trustworthy numbers it prints. Drift and landing haven't been compared with any real flight yet
   ([real flights](accuracy.md#real-flights) compare heights).
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
   RocketPy's example. A motor fired on a test stand near sea level gives somewhat more thrust in
   the thinner air at 1,400 m (4,593 ft). With the simulator's correction for that, which assumes a
-  sea-level test, this flight reached 870 m (2,850 ft).
+  sea-level test, this flight peaks about 12% higher.
 
-  Motor files don't say where the curve was measured, so neither number is certain. Treat the simulated
+  Motor files don't say where the curve was measured, so neither apogee is certain. Treat the simulated
   apogee of 780 m (2,560 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
 - The drag is the largest doubt. HPR Sim computes the
   [drag coefficient](glossary.md#drag-coefficient) from the rocket's shape and surface. For this
@@ -274,9 +278,10 @@ Below the table:
   ([power-off drag](glossary.md#power-on-and-power-off-drag)). That's with rail buttons and a
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
   - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
-  - With that file's rougher finish (60 µm) and its two launch lugs, HPR Sim's drag coefficient
-    comes within 1.9% of the file's. Launch lugs are short tubes on the outside of the body that ride along the rail,
-    like rail buttons.
+  - That file has a rougher finish (60 µm) and two launch lugs, which this design leaves out.
+    [Aerodynamics](physics/aero.md#drag-verification) gives HPR Sim's drag coefficient with the
+    file's own inputs. Launch lugs are short tubes on the outside of the body that ride along the
+    rail, like rail buttons.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
     peaks 10% lower than HPR Sim's on its own drag
@@ -361,8 +366,7 @@ You don't have to take these numbers on trust. Four ways to test them:
   fits the simulation to it ([Fitting a simulation to a flight](fitting-a-flight.md)).
 - To compare with another simulator, by hand, enter the same rocket, motor, rail and wind in
   OpenRocket or RocketPy, and compare the apogee. Give both the same surface finish and rail
-  guides. For this rocket, the OpenRocket file's finish and launch lugs take HPR Sim's drag
-  coefficient from 0.557 to 0.71, as above. HPR Sim reads OpenRocket's `.ork` files
+  guides: this rocket's OpenRocket file has a rougher finish and launch lugs, as above. HPR Sim reads OpenRocket's `.ork` files
   too ([OpenRocket import](decisions-and-roadmap.md#m3-1); [Fly your `.ork`](fly-your-ork.md)).
 
 The project compared whole flights against RocketPy

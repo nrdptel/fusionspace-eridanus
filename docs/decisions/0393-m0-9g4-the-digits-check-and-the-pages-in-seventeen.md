@@ -1,6 +1,6 @@
 # ADR-393: M0.9g4: the digits check, and its pages in seventeen (2026-11-30)
 
-- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; changes what two other checks accept (decision 6)
+- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; adds counts and chosen values to what ADR-389 decision 5 leaves alone (decision 3); changes what two other checks accept (decision 6)
 - **Summary:** The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place.
 
 [m0-9g]: ../decisions-and-roadmap.md#m0-9g
@@ -117,18 +117,22 @@ past their digits. Three more increments can't hold that.
    - **A bracket's conversion** goes where its figure went and is held in its own unit.
    - **One by one.** ADR-389 allowed a line of the list of figures left alone to name them "by a
      pattern a reader can check". The list takes no pattern: a line names one figure as
-     written, on one page, with its reason, and the check fails a line that places nothing. The
-     classes a pattern would have covered (versions, dates, counts, records' numbers) are
-     rules in the code, each counted on every run. The list is empty today.
+     written, on one page, with its reason, and the check fails a line that places two
+     figures or none. The classes a pattern would have covered (versions, dates, counts,
+     records' numbers) are rules in the code, each counted on every run. So is one class
+     ADR-389 didn't name: a value someone chose (a setting, an input, a limit, a target). The
+     list is empty today.
 
 4. **The table's numbers.** Each kind's uncertainty is the [digits note][digits]'s, and the
    balanced center of gravity's and the margin's are the [CG note][cg]'s. Where a note gives a
-   range for one quantity, the table takes the smallest value, so the check never fails a
-   figure the GUM accepts. The simulated apogee takes the 60 flights' 13.4%, as the note's own
-   worked case does, not the 7 public flights' smaller spread: those are two samples, not a
-   range, and the larger sample is the estimate. A code-to-code agreement is counted and not yet held: its rule
-   is M0.9g5's. Nine kinds have no sourced uncertainty; the check prints each with its count,
-   and [#1694][i1694] asks for their sources.
+   range for one quantity, the table takes the smallest value, so the check fails no figure
+   that keeps to the GUM's usual ceiling on any value of the range. The simulated apogee takes
+   the 60 flights' spread, as the note's own worked case does, not the 7 public flights'
+   smaller one: those are two samples, not a range, and the larger sample is the estimate. It
+   is 13.3% by the committed report's mean of +8.01% and RMS of 15.42%, and the note, which
+   had the report of its day's 13.4%, is brought up to it. A code-to-code agreement is counted and not yet held: its rule
+   is M0.9g5's. Nine kinds have no sourced uncertainty; the check prints each one the pages
+   have a figure of, with its count, and [#1694][i1694] asks for their sources.
 
 5. **What the check can't see.** It reads words, not meaning.
    - A sentence that names two quantities places its figure by the nearer word, which can be
@@ -157,9 +161,19 @@ past their digits. Three more increments can't hold that.
    - **The US conversion.** The units check held a bracket's conversion to the SI figure as
      written, so a simulated `770 m` needed `(2,526 ft)`, which is past its kind's digits. A
      whole US figure that ends in zeros may now be the conversion rounded to its last digit
-     that isn't zero, if it keeps at least as many significant digits as the SI figure.
-     `1,400 m (4,600 ft)` now passes, where it failed before. `1,400 m (5,000 ft)` (fewer
-     digits than the meters) and `1,400 m (4,700 ft)` (not the conversion rounded) still fail.
+     that isn't zero, if it is no rougher than the SI figure by two measures: it keeps at
+     least as many significant digits, and the place it is rounded to is no larger than the
+     SI figure's own, converted. `1,400 m (4,600 ft)` now passes, where it failed before.
+     `1,400 m (5,000 ft)` (fewer digits than the meters), `1,400 m (4,700 ft)` (not the
+     conversion rounded) and `500 m (2,000 ft)` (thousands of feet, where hundreds of meters
+     are 328 ft) still fail. The cost: a chosen value that ends in zeros, such as a rail of
+     `30 m`, may take a conversion rounded as far as its own zeros reach.
+   - **The bracket converts the SI figure as written**, as the writing page's rule on US units
+     has it, and not the report's unrounded figure. The digits note asks for one rounding from
+     the full figure (ISO 80000-1 B.4). The page rounds twice here on purpose, so that a
+     reader, and the units check, can set one figure against the other. With both figures at
+     their kind's digits, each rounding moves the US figure by at most a twentieth of the
+     kind's uncertainty, so the two together by at most a tenth.
 
 7. **The census prints its mean to a tenth.** The table `cargo xtask census` writes into the
    README and the accuracy page gave the public flights' mean absolute apogee error as 8.83%.

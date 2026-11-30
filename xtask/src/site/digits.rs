@@ -23,8 +23,8 @@
 //! programs, files and derivations; names and numbers of things (a version, a date, a decision
 //! record, a motor's size); counts; values someone chose (a setting, a limit, a nominal size);
 //! constants and conversions; and the figures [`LISTED`] names one by one, each with its reason.
-//! A kind with no sourced uncertainty can't fail on its digits: the check prints each such kind,
-//! how many figures it holds and the issue that asks for its source.
+//! A kind with no sourced uncertainty can't fail on its digits: the check prints each such kind
+//! the pages have a figure of, how many, and the issue that asks for its source.
 //!
 //! The check reads words, not meaning: a sentence that names two quantities places a figure by
 //! the nearer word, and a figure placed as a setting by its sentence's words is not held to a
@@ -343,13 +343,13 @@ kinds! {
     APOGEE_LOGGED: "a logged apogee or height, from a barometric altimeter",
         Known::Relative(0.004), "0.4% of the height", "dual-altimeter-spread.md";
     APOGEE_SIMULATED: "a simulated apogee or height, as a prediction",
-        Known::Relative(0.134), "13.4% of the height (60 flights)", "figure-digits-by-kind.md";
+        Known::Relative(0.133), "13.3% of the height (60 flights)", "figure-digits-by-kind.md";
     ERROR_MEAN: "a mean, median or RMS apogee error over several flights",
         Known::Absolute(1.7), "1.7 to 2.8 points", "figure-digits-by-kind.md";
     ERROR_FLIGHT: "one flight's apogee error",
         Known::Absolute(0.4), "0.4 point", "dual-altimeter-spread.md";
     SPEED_LOGGED: "a logged speed or Mach number, from an accelerometer",
-        Known::Relative(0.01), "1% of the speed", "accel-scale-at-boost.md";
+        Known::Relative(0.009), "0.9% to 1.1% of the speed", "accel-scale-at-boost.md";
     MASS_WEIGHED: "a weighed mass",
         Known::Relative(0.0033), "0.33% to 0.5% of the mass", "dispersion-sigmas.md";
     MASS_FILE: "a mass from a design file",
@@ -362,11 +362,11 @@ kinds! {
     DRAG_COEFFICIENT: "a whole rocket's drag coefficient, from a code",
         Known::Relative(0.16), "16% of the coefficient", "flight-derived-cd.md";
     IMPULSE: "a motor's total impulse, from one certification test",
-        Known::Relative(0.031), "3.1% to 3.8% of the impulse", "hpr-lot-impulse.md";
+        Known::Relative(0.025), "2.5% to 3.1% of the impulse", "hpr-lot-impulse.md";
     BURN_TIME: "a motor's burn time",
         Known::Relative(0.02), "2.0% to 9.2% of the time", "hpr-burn-time-scatter.md";
     AIR_TEMPERATURE: "an air temperature, measured or from a weather model",
-        Known::Absolute(0.8), "0.8 to 2.0 K", "figure-digits-by-kind.md";
+        Known::Absolute(0.9), "0.9 to 1.35 K", "era5-surface-temperature.md";
     WIND: "a wind speed",
         Known::Absolute(1.4), "1.4 to 1.9 m/s (3.1 to 4.3 mph)", "era5-wind-direction-us.md";
     DESCENT_RATE: "a descent rate under a rated parachute",
@@ -1369,6 +1369,10 @@ fn wordy(c: char) -> bool {
     c.is_alphabetic() || c == '_'
 }
 
+/// The largest power of ten a figure in e-notation is read with. An `f64` ends near 1e308, so a
+/// larger one changes nothing but would overflow the count of the figure's decimals.
+const MOST_POWER: i32 = 400;
+
 /// Every figure in `text`, in order.
 fn figures(text: &str) -> Vec<Figure> {
     let bytes = text.as_bytes();
@@ -1426,7 +1430,11 @@ fn figures(text: &str) -> Vec<Figure> {
                 .count();
             let after = rest[sign_len + digits..].chars().next();
             if digits > 0 && after.is_none_or(|c| !wordy(c)) {
-                let power: i32 = rest[sign_len..sign_len + digits].parse().unwrap_or(0);
+                // A power too long to parse is past any number's range, as 400 is: an `f64`
+                // ends near 1e308, and the cap keeps the arithmetic on the decimals in range.
+                let power = rest[sign_len..sign_len + digits]
+                    .parse::<i32>()
+                    .map_or(MOST_POWER, |power| power.min(MOST_POWER));
                 exponent = if sign_len > 0 && !rest.starts_with('+') {
                     -power
                 } else {
@@ -1495,7 +1503,7 @@ fn figures(text: &str) -> Vec<Figure> {
             at: first,
             end,
             value: sign * magnitude * 10f64.powi(exponent),
-            decimals: decimals - exponent,
+            decimals: decimals.saturating_sub(exponent),
             form,
         });
         at = end.max(at + 1);
@@ -1863,7 +1871,7 @@ struct Listing {
     /// The figure as written, with its unit if it has one: `1.6 milliseconds`.
     figure: String,
     /// Words of the figure's sentence that tell it from the page's other figures written the
-    /// same; empty when it is the only one.
+    /// same; empty when it is the only one. A line that places two figures fails.
     #[serde(default)]
     near: String,
     /// Where it goes: a kind's name, or `name`, `count`, `chosen`, `constant` or `worked`.
@@ -2108,17 +2116,25 @@ pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally
         }
     }
     for listing in &listed.figure {
-        if listing.used.get() == 0 {
+        let near = if listing.near.is_empty() {
+            String::new()
+        } else {
+            format!(" near `{}`", listing.near)
+        };
+        if listing.used.get() > 1 {
             tally.problems.push(format!(
-                "{LISTED}: `{}` on {}{} places no figure: the page no longer holds it, so take \
-                 the line out",
+                "{LISTED}: `{}` on {}{near} places {} figures, and a line places one: give it \
+                 `near` words only one of their sentences has, and the others a line each",
                 listing.figure,
                 listing.page,
-                if listing.near.is_empty() {
-                    String::new()
-                } else {
-                    format!(" near `{}`", listing.near)
-                }
+                listing.used.get()
+            ));
+        }
+        if listing.used.get() == 0 {
+            tally.problems.push(format!(
+                "{LISTED}: `{}` on {}{near} places no figure: the page no longer holds it, so \
+                 take the line out",
+                listing.figure, listing.page
             ));
         }
     }

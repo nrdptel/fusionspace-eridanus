@@ -363,9 +363,12 @@ fn unit_at<'a>(text: &str, units: impl IntoIterator<Item = &'a str>) -> Option<&
 ///
 /// A whole US figure that ends in zeros may also be the conversion rounded to its last digit
 /// that isn't zero (`780 m (2,560 ft)`, `700 m (2,300 ft)`), since a figure held to its kind's
-/// digits is rounded to tens or hundreds in both units (ADR-393). It must then keep at least as
-/// many significant digits as the SI figure, so a conversion is never rougher than what it
-/// converts: `1,400 m (4,600 ft)` passes, `1,400 m (5,000 ft)` and `1,400 m (4,700 ft)` don't.
+/// digits is rounded to tens or hundreds in both units (ADR-393). It is then no rougher than
+/// what it converts, by both measures: it keeps at least as many significant digits as the SI
+/// figure, and the place it is rounded to is no larger than the SI figure's own, converted
+/// (the place of each figure's last digit that isn't zero). So `1,400 m (4,600 ft)` passes:
+/// hundreds of feet, where hundreds of meters are 328 ft. `1,400 m (5,000 ft)`,
+/// `1,400 m (4,700 ft)`, `780 m (2,600 ft)` and `500 m (2,000 ft)` don't.
 fn converts(si: Figure, us: Figure, factor: f64) -> bool {
     let exact = si.value * factor;
     let within = |us_place: f64| {
@@ -376,8 +379,10 @@ fn converts(si: Figure, us: Figure, factor: f64) -> bool {
         return true;
     }
     match (significant(si), significant(us)) {
-        (Some((si_digits, _)), Some((us_digits, us_zeros))) if us_zeros > 0 => {
-            us_digits >= si_digits && within(10f64.powi(us_zeros))
+        (Some((si_digits, si_zeros)), Some((us_digits, us_zeros))) if us_zeros > 0 => {
+            let us_place = 10f64.powi(us_zeros);
+            let si_place = 10f64.powi(si_zeros) * factor.abs();
+            us_digits >= si_digits && us_place <= si_place * (1.0 + 1e-9) && within(us_place)
         }
         _ => false,
     }
@@ -932,12 +937,19 @@ mod tests {
             "3,410 m (11,190 ft)",
             // 1,400 m is 4,593.18 ft: 4,600 is that to hundreds, as the meters are.
             "1,400 m (4,600 ft)",
-            // Two significant digits each.
-            "780 m (2,600 ft)",
+            // 30 m/s is 67.1 mph: tens of each, and ten m/s are 22 mph.
+            "30 m/s (70 mph)",
         ] {
             assert_eq!(messages(run), Vec::<String>::new(), "{run}");
         }
         for run in [
+            // Rounded to a larger place than the SI figure's own, converted: hundreds of feet
+            // where tens of meters are 33 ft, thousands where hundreds of meters are 328 ft,
+            // hundreds where tens of meters are 33 ft. Each keeps as many significant digits.
+            "780 m (2,600 ft)",
+            "500 m (2,000 ft)",
+            "400 m (1,000 ft)",
+            "40 m (100 ft)",
             // Fewer significant digits than the SI figure.
             "1,400 m (5,000 ft)",
             "713 m (2,300 ft)",
