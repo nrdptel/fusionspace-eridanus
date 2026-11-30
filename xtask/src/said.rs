@@ -22,7 +22,7 @@
 //!   plot's title block. A time of day with its zone (`2025-06-21T15:30:00Z`) is not a date
 //!   alone and isn't matched, as on the pages.
 //! - **No en dash joins two words** (`Clopper–Pearson`); a range of figures keeps its dash.
-//! - **One colon to a sentence** ([`colon_problems`], ADR-389 §4). A diagnostic's label
+//! - **One colon to a sentence** ([`colon_problems`], ADR-389 §4, ADR-390 §1 and §2). A diagnostic's label
 //!   (`error:`, `warning:`, `note:`, `help:`) isn't part of its sentence. A clock time's colons,
 //!   an address's and a name's aren't punctuation. The prefix that names an input
 //!   (`flight.csv: line 3: …`) counts. A line of JSON is read by its strings.
@@ -38,8 +38,8 @@ use roxmltree::{Document, Node};
 use crate::site::{first_unspelled, iso_dates, joined_pairs, unspelled};
 
 /// What is wrong with `text`, a line or a passage `hpr` writes for a person: each ISO date that
-/// isn't a JSON value of its own on its line ([`is_json_value`]), and each en dash between two
-/// words.
+/// isn't a JSON value of its own on its line ([`is_json_value`]), each en dash between two
+/// words, and each sentence with two or more colons ([`colon_problems`]).
 pub(crate) fn problems(text: &str) -> Vec<String> {
     let mut problems = Vec::new();
     for (at, date, words) in iso_dates(text) {
@@ -77,12 +77,7 @@ const LABELS: [&str; 4] = ["error:", "warning:", "note:", "help:"];
 pub(crate) fn colon_problems(text: &str) -> Vec<String> {
     let mut problems = Vec::new();
     for line in text.lines() {
-        let strings = json_strings(line);
-        let read = if strings.is_empty() {
-            vec![line.to_owned()]
-        } else {
-            strings
-        };
+        let read = json_strings(line).unwrap_or_else(|| vec![line.to_owned()]);
         for passage in &read {
             for sentence in sentences(passage) {
                 let colons = colons(sentence);
@@ -100,10 +95,10 @@ pub(crate) fn colon_problems(text: &str) -> Vec<String> {
     problems
 }
 
-/// The strings of `line` if it is a line of JSON ([`is_json`]), each a passage of its own;
-/// nothing if it isn't one, or holds no string. A key is a name, not a sentence, and isn't
-/// read.
-fn json_strings(line: &str) -> Vec<String> {
+/// The strings of `line` if it is a line of JSON ([`is_json`]), each a passage of its own, and
+/// none if it holds no string; `None` if it isn't JSON. A key is a name, not a sentence, and
+/// isn't read.
+fn json_strings(line: &str) -> Option<Vec<String>> {
     fn walk(value: &serde_json::Value, found: &mut Vec<String>) {
         match value {
             serde_json::Value::String(text) => found.push(text.clone()),
@@ -116,15 +111,14 @@ fn json_strings(line: &str) -> Vec<String> {
     let trimmed = trimmed.strip_suffix(',').unwrap_or(trimmed);
     let parsed = serde_json::from_str::<serde_json::Value>(trimmed)
         .or_else(|_| serde_json::from_str::<serde_json::Value>(&format!("{{{trimmed}}}")));
+    let value = parsed.ok()?;
+    // A bare string on its own line (`"a note: one"`) is still a line of JSON, read whole.
     let mut found = Vec::new();
-    if let Ok(value) = parsed {
-        // A bare string on its own line (`"a note: one"`) is still a line of JSON, read whole.
-        walk(&value, &mut found);
-    }
-    found
+    walk(&value, &mut found);
+    Some(found)
 }
 
-/// The sentences of `line`, by ADR-389 §4's reading: a sentence ends at a line's end or at a
+/// The sentences of `line`, by ADR-389 §4's and ADR-390 §2's reading: a sentence ends at a line's end or at a
 /// `.`, `?` or `!` with a space after it, and a diagnostic's label ([`LABELS`]) isn't part of the
 /// sentence it opens. A point inside a figure (`0.52 s`) has no space after it and ends nothing.
 /// An abbreviation's point (`e.g. `) ends a sentence here too: that can split a sentence and
@@ -150,7 +144,7 @@ fn sentences(line: &str) -> Vec<&str> {
     found
 }
 
-/// How many colons in `sentence` are punctuation (ADR-389 §4). These aren't:
+/// How many colons in `sentence` are punctuation (ADR-389 §4, ADR-390 §1). These aren't:
 ///
 /// - **A clock time's, an address's or a name's:** a letter, a digit, a colon or a slash right
 ///   against it on each side (`15:30:00`, `https://`, `arXiv:1109.4448`, `f64::MAX`,
@@ -492,6 +486,9 @@ mod tests {
         assert!(problems(r#"  "note": "drag, issue #67: a cone","#).is_empty());
         assert!(problems(r#"{"kind": "catalog", "as_of": "2026-10-28"}"#).is_empty());
         assert_eq!(problems(r#"["a: b: c", "d"]"#).len(), 1);
+        // A line of JSON with no string holds no sentence: its keys' colons aren't read.
+        assert!(problems(r#"{"apogee_m": 390.1, "burnout_s": 1.2}"#).is_empty());
+        assert!(problems(r#"  "apogee_m": 390.1, "burnout_s": 1.2,"#).is_empty());
         // The census reads a placeholder as a code word set off with spaces: one on each side of
         // a colon is a time the code formats; one on a side alone is not.
         let code = xtask_voice::voice::CODE;

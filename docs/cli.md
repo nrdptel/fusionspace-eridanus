@@ -453,7 +453,7 @@ What each part says:
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
-| `warning: drag,`, `warning: stability,`, `warning: flight,` | a known error in the drag (#18, #67, #68, #70, #72, #73 or #222), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #1198 or #1290) or in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own prints no stability warning. |
+| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #70, #72, #73 or #222), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #1198 or #1290) or in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own prints no stability warning. |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
@@ -1539,7 +1539,7 @@ failed so and the first one's index, its row in the export. The
 [operating envelope](VALIDATION.md#operating-envelope)'s flags, and the flag for a rocket
 [unstable under power](physics/metrics.md#unstable-under-power), are counted over the flights.
 The known issues in the simulator's drag, stability and flight path are the nominal flight's, as
-`hpr sim` prints them. So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
+`hpr sim` prints them (`warning: drag of the nominal flight, issue #18: …`). So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
 apogee before a device opened, each beginning "the nominal flight:".
 
 A staged flight can fail where its nominal flight flies, and is counted with its reason:
@@ -1621,7 +1621,7 @@ makers share it:
 
 ```text
 $ hpr sim rocket.ork --motor G80
-error: G80: `G80` matches several motors: 93G80-14A, Roadrunner G80, PML G80T, G80-LW, AeroTech G80T, Estes G80
+error: `G80` matches several motors: 93G80-14A, Roadrunner G80, PML G80T, G80-LW, AeroTech G80T, Estes G80
 help: give --motor one of those names, each of which names one motor alone, such as `--motor 93G80-14A`
 ```
 
@@ -1641,7 +1641,7 @@ lists both, each with its diameter. For a design whose mount has a 54.0 mm (2.13
 
 ```text
 $ hpr sim rocket.ork --motor J360
-error: J360: in a mount of 54.0 mm bore, `J360` matches several motors: J360 (38 mm), 1016J360-15A (54 mm)
+error: in a mount of 54.0 mm bore, `J360` matches several motors: J360 (38 mm), 1016J360-15A (54 mm)
 help: give `--motor 1016J360-15A` for the closest fit; a narrower one of them, flown in an adapter, can be given only by its .eng or .rse file, by its path
 ```
 
@@ -2033,10 +2033,10 @@ file name. Here the Estes F15's `.rse` file, from the catalog's curves, becomes 
 $ hpr convert crates/hpr-motor/data/thrustcurve/curves/5f923edb1bca5800041716ab.rse F15.eng
 read   5f923edb1bca5800041716ab.rse
 wrote  F15.eng: F15
-warning: line 3, in engine "F15", delay 0 in "0,4,6,8" is ambiguous: the RASP spec means an ejection charge at burnout, but files mostly mean plugged. A motor file's delays aren't flown: with none chosen, no motor charge fires, as if plugged. For a charge at burnout, choose a delay of 0 (`hpr sim --delay 0`, or `delay_s=0` in Python)
-warning: F15, a .eng maker is one word, so "Estes Industries, Inc." is written "Estes_Industries,_Inc."
-warning: F15, the comments' blank lines and the spaces that end their lines were left out: a .eng comment is one line of text
-warning: F15, Type, auto-calc-mass, auto-calc-cg, avgThrust, peakThrust, throatDia, exitDia, Itot, burn-time, massFrac, Isp, m, cg were left out: a .eng file has no place for them, and no number HPR Sim works out depends on them. HPR Sim works a motor's mass and center of gravity out from its curve and masses itself
+warning: on line 3, in engine "F15", delay 0 in "0,4,6,8" is ambiguous: the RASP spec means an ejection charge at burnout, but files mostly mean plugged. A motor file's delays aren't flown: with none chosen, no motor charge fires, as if plugged. For a charge at burnout, choose a delay of 0 (`hpr sim --delay 0`, or `delay_s=0` in Python)
+warning: in F15, a .eng maker is one word, so "Estes Industries, Inc." is written "Estes_Industries,_Inc."
+warning: in F15, the comments' blank lines and the spaces that end their lines were left out: a .eng comment is one line of text
+warning: in F15, Type, auto-calc-mass, auto-calc-cg, avgThrust, peakThrust, throatDia, exitDia, Itot, burn-time, massFrac, Isp, m, cg were left out: a .eng file has no place for them, and no number HPR Sim works out depends on them. HPR Sim works a motor's mass and center of gravity out from its curve and masses itself
 ```
 
 <!-- cli: end -->
@@ -2128,8 +2128,8 @@ Here one of the repository's public designs becomes a `.hpr`:
 $ hpr convert validation/fixtures/ork/loft-demo/demo-multi-config.ork demo.hpr
 read   demo-multi-config.ork
 wrote  demo.hpr: "Loft Demo 38mm — motor comparison", 2 motor configurations, HPR design format 0.2
-warning: openrocket/rocket/stage[0]/bodytube[1]/innertube[2], H128W's curve file 5f4294d20002e9000000000d is more than 1% from ThrustCurve.org's figures for it: total impulse +2.82%, average thrust +19.49%, burn time -8.48%
-warning: openrocket/rocket/stage[0]/bodytube[1]/innertube[2], G40W's curve file 5f4294d20002e90000000463 is more than 1% from ThrustCurve.org's figures for it: total impulse +1.94%, average thrust +13.72%, burn time -10.50%
+warning: in openrocket/rocket/stage[0]/bodytube[1]/innertube[2], H128W's curve file 5f4294d20002e9000000000d is more than 1% from ThrustCurve.org's figures for it: total impulse +2.82%, average thrust +19.49%, burn time -8.48%
+warning: in openrocket/rocket/stage[0]/bodytube[1]/innertube[2], G40W's curve file 5f4294d20002e90000000463 is more than 1% from ThrustCurve.org's figures for it: total impulse +1.94%, average thrust +13.72%, burn time -10.50%
 ```
 
 <!-- cli: end -->

@@ -1182,6 +1182,34 @@ fn quantity_words(quantity: Quantity) -> String {
 mod tests {
     use super::*;
 
+    /// A reading withheld for want of one above it points up: the library gives the earlier
+    /// reading's detail in brackets at the end (ADR-390 §3), and that bracket becomes "withheld
+    /// above". A detail the same as one above's is that reading's.
+    #[test]
+    fn a_withheld_reading_points_up_to_the_one_it_needs() {
+        let reading = |detail: &str| WithheldReading {
+            reason: WithheldReason::EndsBeforeLanding,
+            detail: detail.to_owned(),
+        };
+        let landing = reading("the log ends at 40.00 s, 280.8 m above the pad");
+        let time = reading(
+            "the flight time needs landing, which is withheld (the log ends at 40.00 s, 280.8 m \
+             above the pad)",
+        );
+        assert_eq!(
+            withheld_after(&time, &[("landing", Some(&landing))]),
+            "withheld: the flight time needs landing, which is withheld above"
+        );
+        assert_eq!(
+            withheld_after(&landing, &[("landing", Some(&landing))]),
+            "withheld, as landing is"
+        );
+        assert_eq!(
+            withheld_after(&time, &[]),
+            format!("withheld: {}", time.detail)
+        );
+    }
+
     /// A top acceleration reads in g too, standard gravity, in brackets after the m/s² (issue
     /// #392), and its bound rounded up. The reading is set by hand on a log with no
     /// accelerometer, at a value where a rounded 9.81 m/s² would print another tenth and a bound

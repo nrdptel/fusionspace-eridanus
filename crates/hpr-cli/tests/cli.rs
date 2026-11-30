@@ -540,7 +540,7 @@ fn motors_show_gives_a_catalog_motors_mass_warnings() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let err = text(&output.stderr);
     assert!(
-        err.contains("warning: D8, Quest D8 flies a loaded mass of 454.0 g"),
+        err.contains("warning: in D8, Quest D8 flies a loaded mass of 454.0 g"),
         "{err}"
     );
 }
@@ -769,7 +769,7 @@ fn a_file_with_two_motors_shows_both_with_warnings() {
         lines
             .err
             .lines()
-            .any(|line| line.starts_with("warning: T10, ")),
+            .any(|line| line.starts_with("warning: in T10, ")),
         "{}",
         lines.err
     );
@@ -7270,7 +7270,7 @@ fn convert_takes_a_design_through_every_format() {
     assert!(
         shown
             .err
-            .starts_with("warning: flight-1.csv, the .hpr file has no place"),
+            .starts_with("warning: in flight-1.csv, the .hpr file has no place"),
         "{}",
         shown.err
     );

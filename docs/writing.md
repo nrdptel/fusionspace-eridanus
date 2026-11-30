@@ -446,7 +446,7 @@ They don't conflict with the rules above; they add these:
   name keeps the spelling it shipped with, and a quotation or a source's title keeps its own.
 - **No em dashes.** Use a colon, a comma or a period. An en dash only in ranges: 5,100–5,500 ft.
 - **One colon to a sentence** (since [M0.9g2](decisions-and-roadmap.md#m0-9g2), in what `hpr`
-  says). Make the rest a comma, a bracket or a sentence of its own. A sentence ends at a line's
+  says; the pages aren't held to it yet). Make the rest a comma, a bracket or a sentence of its own. A sentence ends at a line's
   end, or at a `.`, `?` or `!` with a space after it. The label a diagnostic opens with
   (`error:`, `warning:`, `note:`, `help:`) isn't part of its sentence: the terminal sets it apart,
   as a table sets its head apart. A clock time's colons (`15:30:00`), an address's (`https://`)
@@ -454,17 +454,18 @@ They don't conflict with the rules above; they add these:
   prefix that names an input too: `flight.csv: line 3: a bad value` has two colons, and
   `flight.csv, line 3: a bad value` has one.
 
-  `cargo xtask cli` fails a sentence with two in three places: every line of the census of
-  `hpr`'s messages, the output of every example it runs, and the words of the plots it draws
-  (`xtask/src/said.rs`). A line of JSON is read by its strings. The help text isn't read, nor a
-  message on a path no example runs. The pages aren't held to this rule yet.
+  `cargo xtask cli --check` fails any sentence with two colons, in three places: every line of
+  the census of `hpr`'s messages, the output of every example it runs, and the words of the plots
+  it draws (`xtask/src/said.rs`). A line of JSON is read by its strings. The help text isn't
+  read, nor a message on a path no example runs. The census reads each placeholder as a code
+  word, so it can't see a colon a placeholder's value brings.
 - **Role names spelled out** (since [M0.9g2](decisions-and-roadmap.md#m0-9g2)). Where a page first
   uses a role's short name, spell it out: `range safety officer (RSO)`, `launch control officer
   (LCO)`. These count too: `(the RSO)`, a possessive (`range safety officer's (RSO's)`), and the
   name in full right after the short one (`RSO (range safety officer)`, `the RSO, the range safety
   officer`). The name in full alone always passes. `cargo xtask site` fails a page of the site or
   a README whose first use isn't spelled out. `cargo xtask cli` fails an example's output the same
-  way, read whole as a page is. Code isn't read. The roles are `ROLES` in
+  way, read whole as a page is. Code isn't read. The roles are those two, `ROLES` in
   `xtask/src/site/words.rs`.
 - **Both are checked.** `cargo xtask spelling` flags each British spelling on its list and names
   the US word to write. Since [M0.6d3](decisions-and-roadmap.md#m0-6d3), that's center, meter,

@@ -592,8 +592,8 @@ fn text_output(
     )?;
     for warning in &document.warnings {
         let at = match (&warning.motor, warning.line) {
-            (Some(motor), _) => format!("{motor}, "),
-            (None, Some(line)) => format!("line {line}, "),
+            (Some(motor), _) => format!("in {motor}, "),
+            (None, Some(line)) => format!("on line {line}, "),
             (None, None) => String::new(),
         };
         diagnostics.line(Level::Warning, &format!("{at}{}", warning.message))?;

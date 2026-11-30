@@ -1370,12 +1370,13 @@ fn unheld(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> Fai
     )
 }
 
-/// A design error in words, the part at fault by `name` rather than its id.
+/// A design error in words, the part at fault by `name` rather than its id, in a bracket at the
+/// end as the library's own errors put it (ADR-390 §3).
 fn design_error(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> String {
     match error {
-        hpr_design::DesignError::Tree { id, message } => format!("{}: {message}", name(id)),
+        hpr_design::DesignError::Tree { id, message } => format!("{message} (in {})", name(id)),
         hpr_design::DesignError::InComponent { id, source } => {
-            format!("{}: {}", name(id), design_error(source, name))
+            format!("{} (in {})", design_error(source, name), name(id))
         }
         other => other.to_string(),
     }
@@ -3543,6 +3544,8 @@ pub(crate) fn catalog_or_fetched(
                 warnings,
             ))
         }
+        // The error names the motor itself, so no `{name}: ` goes before it: one colon to a
+        // sentence (ADR-390).
         Err(error @ hpr::Error::AmbiguousMotor { .. }) => {
             // Each candidate is a name that finds it alone (ADR-302).
             let first = match &error {
@@ -3557,7 +3560,7 @@ pub(crate) fn catalog_or_fetched(
                 first.to_owned()
             };
             Err(Failure::helped(
-                format!("{name}: {error}"),
+                error.to_string(),
                 format!(
                     "give --motor one of those names, each of which names one motor alone, such \
                      as `--motor {}`",
@@ -4243,13 +4246,13 @@ mod tests {
         };
         assert_eq!(
             design_error(&error, &name),
-            "`Booster`: `Fin set`: fins attached to an inner tube"
+            "fins attached to an inner tube (in `Fin set`) (in `Booster`)"
         );
         let unknown = hpr_design::DesignError::Tree {
             id: "c3".to_owned(),
             message: "no radius".to_owned(),
         };
-        assert_eq!(design_error(&unknown, &name), "c3: no radius");
+        assert_eq!(design_error(&unknown, &name), "no radius (in c3)");
     }
 
     /// Each flag has the library's name in the JSON: a flight at Mach 4 and 0.5 rad, with a

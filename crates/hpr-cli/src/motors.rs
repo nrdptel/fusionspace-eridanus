@@ -929,8 +929,8 @@ fn show_text(
     crate::sim_text::trust_lines(&show.trust, out)?;
     for warning in &show.warnings {
         let at = match (&warning.motor, warning.line) {
-            (Some(motor), _) => format!("{motor}, "),
-            (None, Some(line)) => format!("line {line}, "),
+            (Some(motor), _) => format!("in {motor}, "),
+            (None, Some(line)) => format!("on line {line}, "),
             (None, None) => String::new(),
         };
         diagnostics.line(Level::Warning, &format!("{at}{}", warning.message))?;

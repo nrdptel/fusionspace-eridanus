@@ -138,8 +138,8 @@ pub(crate) fn unspelled(short: &str, full: &str) -> String {
 
 /// Each role of [`ROLES`] whose first use in `text` isn't spelled out there, as (the first use's
 /// byte offset, the short name, the name in full). Spelled out is the name in full with the
-/// short one in brackets after it, `the` and a possessive allowed (`range safety officer (the
-/// RSO)`, `range safety officer's (RSO's)`), or the short one with the name in full in brackets
+/// short one in brackets after it, `the`, a possessive and a plural allowed (`range safety
+/// officer (the RSO)`, `range safety officer's (RSO's)`, `range safety officers (RSOs)`), or the short one with the name in full in brackets
 /// or after a comma right after it (`RSO (range safety officer)`, `RSO, the range safety
 /// officer`). The name in full is matched in any case and across a line break; a typographic
 /// apostrophe reads as a straight one.
@@ -192,6 +192,8 @@ fn spelled_out(text: &str, at: usize, short: &str, full: &str) -> bool {
             format!("{full} (the"),
             format!("{full}'s ("),
             format!("{full}'s (the"),
+            format!("{full}s ("),
+            format!("{full}s (the"),
         ]
         .iter()
         .any(|opening| before.ends_with(opening.as_str()));
@@ -381,6 +383,7 @@ mod tests {
                 "That's the range safety officer's (RSO's) call.\n",
                 "That's the range safety officer\u{2019}s (RSO\u{2019}s) call.\n",
                 "Ask the RSO (range safety officer) first.\n",
+                "Two range safety officers (RSOs) decide.\n",
                 "It leaves the call to the RSO, the range safety officer.\n",
                 "> Range safety\n> officer (RSO) decides.\n",
                 "The range safety officer decides.\n",

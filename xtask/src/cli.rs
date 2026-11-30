@@ -330,7 +330,7 @@ fn figure(command: &str, root: &Path) -> Result<String, String> {
         Some(figure) if exit == 0 => figure,
         _ => return Err(format!("`{command}` drew no figure:\n{block}")),
     };
-    // The plot's words are held to the pages' rules for dates and joined names.
+    // The plot's words are held to the writing rules `crate::said` reads.
     let said = crate::said::figure(&figure);
     if !said.is_empty() {
         return Err(format!(
@@ -501,7 +501,7 @@ fn examples_ran(
                  say `exits {code}` after it if that is what it is meant to show"
             ));
         }
-        // What the command says is held to the pages' rules for dates and joined names.
+        // What the command says is held to the writing rules `crate::said` reads.
         let said = crate::said::output(&block);
         if !said.is_empty() {
             return Err(format!(

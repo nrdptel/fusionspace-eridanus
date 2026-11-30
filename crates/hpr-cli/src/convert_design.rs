@@ -288,7 +288,7 @@ fn text_output(
     for warning in &document.warnings {
         diagnostics.line(
             Level::Warning,
-            &format!("{}, {}", warning.at, warning.message),
+            &format!("in {}, {}", warning.at, warning.message),
         )?;
     }
     Ok(())
