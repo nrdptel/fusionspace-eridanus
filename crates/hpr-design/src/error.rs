@@ -36,7 +36,7 @@ pub enum DesignError {
     },
     /// A design tree that doesn't hold together, such as fins attached to an inner tube or an
     /// automatic radius with nothing to take it from.
-    #[error("{id}: {message}")]
+    #[error("{message} (in {id})")]
     Tree {
         /// The id of the stage, component or configuration at fault.
         id: String,
@@ -44,7 +44,7 @@ pub enum DesignError {
         message: String,
     },
     /// An error in one stage or component, with its id.
-    #[error("{id}: {source}")]
+    #[error("{source} (in {id})")]
     InComponent {
         /// The id of the stage or component.
         id: String,

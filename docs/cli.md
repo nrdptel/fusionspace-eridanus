@@ -400,8 +400,8 @@ vertical descent      no recovery device opened, so the fall is not a prediction
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
-warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
-warning: stability: issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
@@ -427,7 +427,7 @@ file. On those 60 flights such a 90% range held the logged apogee on 50 and such
 too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
 flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
 than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the RSO decides.
+this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -453,12 +453,12 @@ What each part says:
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
-| `warning: drag:`, `warning: stability:`, `warning: flight:` | a known error in the drag (#18, #67, #68, #70, #72, #73 or #222), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #1198 or #1290) or in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own prints no stability warning. |
+| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #70, #72, #73 or #222), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #1198 or #1290) or in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own prints no stability warning. |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
 OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay` line:
-`apogee 5.91 s after burnout, with the charges held; the motor's set delay: 5 s; its charge fires
+`apogee 5.91 s after burnout, with the charges held; the motor's delay is 5 s; its charge fires
 0.91 s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing at 25.1 m/s
 (82 ft/s) to falling at 5.7 m/s (19 ft/s)`.
 
@@ -643,8 +643,8 @@ recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the 168H54-10A is 29.0 mm across, 23.4 mm narrower than the 52.4 mm bore of `Booster / motor bay`, and flies centered there with no adapter. An adapter's mass isn't included: it would move the apogee, up or down, and for an adapter aft of the center of gravity the margin reads high without it
 note: the file's 2 recovery devices fly as OpenRocket flies them. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
-warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
-warning: stability: issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
@@ -679,7 +679,7 @@ file. On those 60 flights such a 90% range held the logged apogee on 50 and such
 too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
 flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
 than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the RSO decides.
+this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -944,8 +944,8 @@ vertical descent      no recovery device opened, so the fall is not a prediction
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
 launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 3 m (9.8 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 5 m/s (11 mph) wind from 270° T
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
-warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
-warning: stability: issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
@@ -971,7 +971,7 @@ file. On those 60 flights such a 90% range held the logged apogee on 50 and such
 too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
 flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
 than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the RSO decides.
+this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -1309,8 +1309,8 @@ no flight raised these flags; each could still be up to 1.5% of flights at 95%: 
 below zero under power; a pitching moment that turns it away under power, with no margin; faster
 than any public flight HPR Sim has been checked against; above 15° angle of attack after the
 rail; past Mach 2.5, the core band's top; past Mach 3.5, the envelope's top
-warning: drag, the nominal flight: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
-warning: stability, the nominal flight: issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: drag of the nominal flight, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability of the nominal flight, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 How far to trust it. Simulated from the design file, not measured; the spread above comes from the
@@ -1320,7 +1320,7 @@ ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. 
 was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard
 atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
 --weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
-altimeter's reading is the one to log, and the RSO decides.
+altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -1416,15 +1416,15 @@ motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Mo
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 scattered, one standard deviation each: --mass-sd 0.45
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
-warning: flight 9 failed, up to 4.7% of flights at 95%: 00000000-0000-4000-8000-000000000099: mass override (kg) is outside its domain: -0.03909
-warning: flight 31 failed, up to 4.7% of flights at 95%: 00000000-0000-4000-8000-000000000099: mass override (kg) is outside its domain: -0.1449
+warning: flight 9 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.03909 (in 00000000-0000-4000-8000-000000000099)
+warning: flight 31 failed, up to 4.7% of flights at 95%; mass override (kg) is outside its domain: -0.1449 (in 00000000-0000-4000-8000-000000000099)
 no flight raised these flags; each could still be up to 6.2% of flights at 95%, counting the 2
 that failed: a static margin below zero under power; a pitching moment that turns it away under
 power, with no margin; faster than any public flight HPR Sim has been checked against; above 15°
 angle of attack after the rail; past Mach 2.5, the core band's top; past Mach 3.5, the
 envelope's top
-warning: drag, the nominal flight: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
-warning: stability, the nominal flight: issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: drag of the nominal flight, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability of the nominal flight, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 How far to trust it. Simulated from the design file, not measured; the spread above comes from the
@@ -1434,7 +1434,7 @@ ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. 
 was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard
 atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
 --weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
-altimeter's reading is the one to log, and the RSO decides.
+altimeter's reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -1538,8 +1538,8 @@ Failed flights are counted, never dropped. Each reason is printed once, with how
 failed so and the first one's index, its row in the export. The
 [operating envelope](VALIDATION.md#operating-envelope)'s flags, and the flag for a rocket
 [unstable under power](physics/metrics.md#unstable-under-power), are counted over the flights.
-The known issues in the simulator's drag, stability and flight path are the nominal flight's, as
-`hpr sim` prints them. So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
+The known issues in the simulator's drag, stability and flight path are the nominal flight's, the
+ones `hpr sim` prints, said of it (`warning: drag of the nominal flight, issue #18: …`). So are `hpr sim`'s notes on the flight's own numbers, such as a fall from
 apogee before a device opened, each beginning "the nominal flight:".
 
 A staged flight can fail where its nominal flight flies, and is counted with its reason:
@@ -1621,7 +1621,7 @@ makers share it:
 
 ```text
 $ hpr sim rocket.ork --motor G80
-error: G80: `G80` matches several motors: 93G80-14A, Roadrunner G80, PML G80T, G80-LW, AeroTech G80T, Estes G80
+error: `G80` matches several motors: 93G80-14A, Roadrunner G80, PML G80T, G80-LW, AeroTech G80T, Estes G80
 help: give --motor one of those names, each of which names one motor alone, such as `--motor 93G80-14A`
 ```
 
@@ -1641,7 +1641,7 @@ lists both, each with its diameter. For a design whose mount has a 54.0 mm (2.13
 
 ```text
 $ hpr sim rocket.ork --motor J360
-error: J360: in a mount of 54.0 mm bore, `J360` matches several motors: J360 (38 mm), 1016J360-15A (54 mm)
+error: in a mount of 54.0 mm bore, `J360` matches several motors: J360 (38 mm), 1016J360-15A (54 mm)
 help: give `--motor 1016J360-15A` for the closest fit; a narrower one of them, flown in an adapter, can be given only by its .eng or .rse file, by its path
 ```
 
@@ -1735,7 +1735,7 @@ measured by HPR Sim: the size, masses and delays from the file's header, the imp
 burn time from its curve, which can differ from the maker's rated figures. Each file is checked
 against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not
 against the maker's data: checks of the file, not of the motor. The motor's printed data and its
-maker's instructions come first, and the RSO decides.
+maker's instructions come first, and the range safety officer decides.
 More: https://hpr.fusionspace.co/pick-a-motor.html
 ```
 
@@ -2033,10 +2033,10 @@ file name. Here the Estes F15's `.rse` file, from the catalog's curves, becomes 
 $ hpr convert crates/hpr-motor/data/thrustcurve/curves/5f923edb1bca5800041716ab.rse F15.eng
 read   5f923edb1bca5800041716ab.rse
 wrote  F15.eng: F15
-warning: line 3: engine "F15": delay 0 in "0,4,6,8" is ambiguous: the RASP spec means an ejection charge at burnout, but files mostly mean plugged. A motor file's delays aren't flown: with none chosen, no motor charge fires, as if plugged. For a charge at burnout, choose a delay of 0 (`hpr sim --delay 0`, or `delay_s=0` in Python)
-warning: F15: a .eng maker is one word, so "Estes Industries, Inc." is written "Estes_Industries,_Inc."
-warning: F15: the comments' blank lines and the spaces that end their lines were left out: a .eng comment is one line of text
-warning: F15: Type, auto-calc-mass, auto-calc-cg, avgThrust, peakThrust, throatDia, exitDia, Itot, burn-time, massFrac, Isp, m, cg were left out: a .eng file has no place for them, and no number HPR Sim works out depends on them. HPR Sim works a motor's mass and center of gravity out from its curve and masses itself
+warning: on line 3, in engine "F15", delay 0 in "0,4,6,8" is ambiguous: the RASP spec means an ejection charge at burnout, but files mostly mean plugged. A motor file's delays aren't flown: with none chosen, no motor charge fires, as if plugged. For a charge at burnout, choose a delay of 0 (`hpr sim --delay 0`, or `delay_s=0` in Python)
+warning: in F15, a .eng maker is one word, so "Estes Industries, Inc." is written "Estes_Industries,_Inc."
+warning: in F15, the comments' blank lines and the spaces that end their lines were left out: a .eng comment is one line of text
+warning: in F15, Type, auto-calc-mass, auto-calc-cg, avgThrust, peakThrust, throatDia, exitDia, Itot, burn-time, massFrac, Isp, m, cg were left out: a .eng file has no place for them, and no number HPR Sim works out depends on them. HPR Sim works a motor's mass and center of gravity out from its curve and masses itself
 ```
 
 <!-- cli: end -->
@@ -2128,8 +2128,8 @@ Here one of the repository's public designs becomes a `.hpr`:
 $ hpr convert validation/fixtures/ork/loft-demo/demo-multi-config.ork demo.hpr
 read   demo-multi-config.ork
 wrote  demo.hpr: "Loft Demo 38mm — motor comparison", 2 motor configurations, HPR design format 0.2
-warning: openrocket/rocket/stage[0]/bodytube[1]/innertube[2]: H128W's curve file 5f4294d20002e9000000000d is more than 1% from ThrustCurve.org's figures for it: total impulse +2.82%, average thrust +19.49%, burn time -8.48%
-warning: openrocket/rocket/stage[0]/bodytube[1]/innertube[2]: G40W's curve file 5f4294d20002e90000000463 is more than 1% from ThrustCurve.org's figures for it: total impulse +1.94%, average thrust +13.72%, burn time -10.50%
+warning: in openrocket/rocket/stage[0]/bodytube[1]/innertube[2], H128W's curve file 5f4294d20002e9000000000d is more than 1% from ThrustCurve.org's figures for it: total impulse +2.82%, average thrust +19.49%, burn time -8.48%
+warning: in openrocket/rocket/stage[0]/bodytube[1]/innertube[2], G40W's curve file 5f4294d20002e90000000463 is more than 1% from ThrustCurve.org's figures for it: total impulse +1.94%, average thrust +13.72%, burn time -10.50%
 ```
 
 <!-- cli: end -->
@@ -2360,7 +2360,8 @@ reading states the bound its error stayed within on HPR Sim's synthetic flights.
 from 500 to 0.5 samples a second, steps up to 10 m or 100 Pa, and air within 15 K of standard. A
 reading the log can't support is withheld, with the reason. The top speed is derived from the
 heights, and withheld from Mach 0.8, where a barometer's port may read the flow over the nose. For a
-record or a certification, the altimeter's own reading is the one to log, and the RSO decides.
+record or a certification, the altimeter's own reading is the one to log, and the range safety
+officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 ```
 
@@ -2411,7 +2412,8 @@ reading states the bound its error stayed within on HPR Sim's synthetic flights.
 from 500 to 0.5 samples a second, steps up to 10 m or 100 Pa, and air within 15 K of standard. A
 reading the log can't support is withheld, with the reason. The top speed is derived from the
 heights, and withheld from Mach 0.8, where a barometer's port may read the flow over the nose. For a
-record or a certification, the altimeter's own reading is the one to log, and the RSO decides.
+record or a certification, the altimeter's own reading is the one to log, and the range safety
+officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 ```
 
@@ -2478,7 +2480,8 @@ reading states the bound its error stayed within on HPR Sim's synthetic flights.
 from 500 to 0.5 samples a second, steps up to 10 m or 100 Pa, and air within 15 K of standard. A
 reading the log can't support is withheld, with the reason. The top speed is derived from the
 heights, and withheld from Mach 0.8, where a barometer's port may read the flow over the nose. For a
-record or a certification, the altimeter's own reading is the one to log, and the RSO decides.
+record or a certification, the altimeter's own reading is the one to log, and the range safety
+officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 note: read from the sheet "Second" of an Excel workbook, its cells as stored
 ```
@@ -2575,7 +2578,7 @@ HPR Sim's synthetic flights. They cover rates from 500 to 0.5 samples a second, 
 100 Pa, and air within 15 K of standard. A reading the log can't support is withheld, with the
 reason. The top speed is derived from the heights, and withheld from Mach 0.8, where a barometer's
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
-is the one to log, and the RSO decides.
+is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 ```
 
@@ -2771,7 +2774,7 @@ Profile written to <the scratch folder>/profile.json
 How far to trust it. A weather model's forecast, not a measurement. HPR Sim's profile gives back
 every level it keeps of Open-Meteo's answer to rounding error, checked on recorded answers; the
 forecast itself is not yet checked here against measured winds or a flight's log. On launch day, go
-by the latest forecast and the wind measured at the field; the RSO decides.
+by the latest forecast and the wind measured at the field; the range safety officer decides.
 More: https://hpr.fusionspace.co/weather.html
 ```
 
@@ -2900,7 +2903,7 @@ $ hpr motors show B4-4 --json
     "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"
   },
   "kind": "copied",
-  "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the RSO decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
+  "trust": "How far to trust it. Copied from ThrustCurve.org's curve file, downloaded October 28, 2026, not measured by HPR Sim: the size, masses and delays from the file's header, the impulse, thrusts and burn time from its curve, which can differ from the maker's rated figures. Each file is checked against ThrustCurve.org's figures and OpenRocket's reading of its impulse and peak thrust, not against the maker's data: checks of the file, not of the motor. The motor's printed data and its maker's instructions come first, and the range safety officer decides. More: https://hpr.fusionspace.co/pick-a-motor.html",
   "motors": [
     {
       "name": "B4-4",

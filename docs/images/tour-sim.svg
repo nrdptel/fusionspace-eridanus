@@ -16,10 +16,10 @@
 <text x="52" y="215" xml:space="preserve" fill="#0B0F1C">apogee, 90% range     915.9 to 1281.4 m (3005 to 4205 ft); such a range held the logged apogee on</text>
 <text x="52" y="231" xml:space="preserve" fill="#0B0F1C">    50 of 60 flights</text>
 <text x="52" y="247" xml:space="preserve" fill="#0B0F1C">rail exit speed       26.3 m/s (86 ft/s)</text>
-<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">delay                 apogee 9.48 s after burnout, with the charges held; the motor&apos;s set delay: 10</text>
+<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">delay                 apogee 9.48 s after burnout, with the charges held; the motor&apos;s delay is 10</text>
 <text x="52" y="279" xml:space="preserve" fill="#0B0F1C">    s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125):</text>
-<text x="52" y="295" xml:space="preserve" fill="#0B0F1C">    climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed: falling with nothing open, a</text>
-<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">    fall HPR Sim doesn&apos;t predict)</text>
+<text x="52" y="295" xml:space="preserve" fill="#0B0F1C">    climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open,</text>
+<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">    which HPR Sim doesn&apos;t predict)</text>
 <text x="52" y="327" xml:space="preserve" fill="#0B0F1C">vertical descent      4.4 m/s (15 ft/s) at landing under `Parachute`</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at</text>
 <text x="52" y="375" xml:space="preserve" fill="#0B0F1C">    launch</text>
@@ -29,24 +29,24 @@
 <text x="52" y="439" xml:space="preserve" fill="#0B0F1C">note: the file&apos;s 1 recovery device flies as OpenRocket flies it. Each opens fully at its event,</text>
 <text x="52" y="455" xml:space="preserve" fill="#0B0F1C">    with the file&apos;s drag coefficient or OpenRocket&apos;s own. Once one opens, the rocket descends as a</text>
 <text x="52" y="471" xml:space="preserve" fill="#0B0F1C">    point under the open devices&apos; drag alone</text>
-<text x="52" y="487" xml:space="preserve" fill="#0B0F1C">warning: drag: issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads high from Mach 0.8</text>
+<text x="52" y="487" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads high from Mach 0.8</text>
 <text x="52" y="503" xml:space="preserve" fill="#0B0F1C">    (about twice a measured cone&apos;s at Mach 0.85, still +15% at 1.5). So the apogee, top speed and</text>
 <text x="52" y="519" xml:space="preserve" fill="#0B0F1C">    drift read low, and the flutter margin and largest dynamic pressure look better than they are.</text>
 <text x="52" y="535" xml:space="preserve" fill="#0B0F1C">    This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">warning: drag: issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156</text>
+<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156</text>
 <text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest</text>
 <text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">warning: drag: issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar</text>
+<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar</text>
 <text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    run near the nose lowers it, by 3.6% on RocketPy&apos;s Calisto at Mach 0.3. If this surface is that</text>
 <text x="52" y="631" xml:space="preserve" fill="#0B0F1C">    smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic</text>
 <text x="52" y="647" xml:space="preserve" fill="#0B0F1C">    pressure look better than they are</text>
-<text x="52" y="663" xml:space="preserve" fill="#0B0F1C">warning: stability: issue #172: the static margin read up to 0.1108 calibers above OpenRocket&apos;s on</text>
+<text x="52" y="663" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket&apos;s on</text>
 <text x="52" y="679" xml:space="preserve" fill="#0B0F1C">    four private designs, cause unknown; this flight&apos;s may read high by as much</text>
-<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">warning: stability: issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11</text>
+<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11</text>
 <text x="52" y="711" xml:space="preserve" fill="#0B0F1C">    to 0.92 calibers aft of the tunnel&apos;s at Mach 0.6 and 0.8, as the report&apos;s curve reads; fitted</text>
 <text x="52" y="727" xml:space="preserve" fill="#0B0F1C">    over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This</text>
 <text x="52" y="743" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="759" xml:space="preserve" fill="#0B0F1C">warning: stability: issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind</text>
+<text x="52" y="759" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind</text>
 <text x="52" y="775" xml:space="preserve" fill="#0B0F1C">    tunnel&apos;s on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. This</text>
 <text x="52" y="791" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="807" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
@@ -74,7 +74,7 @@
 <text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">too few for a 50% range; in most misses the logged apogee fell below its range. This flight was</text>
 <text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher</text>
 <text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above</text>
-<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the RSO decides.</text>
+<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
 <text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="131.3" x2="40" y2="131.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="131.3" r="9" fill="#0B0F1C"/><text x="18" y="135.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>

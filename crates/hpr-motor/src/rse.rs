@@ -440,7 +440,7 @@ fn engine(
             line,
             WarningKind::Unusual,
             format!(
-                "engine {code:?}: propellant mass {propellant_mass_g} g is not below the loaded \
+                "engine {code:?}'s propellant mass {propellant_mass_g} g is not below the loaded \
                  mass {initial_mass_g} g"
             ),
         ));
@@ -651,7 +651,7 @@ fn summary_warnings(engine: &RseEngine, line: usize, warnings: &mut Vec<ParseWar
         warnings.push(ParseWarning::new(
             line,
             kind,
-            format!("engine {:?}: {message}", engine.code),
+            format!("in engine {:?}, {message}", engine.code),
         ));
     };
     for warning in engine.delays().warnings {

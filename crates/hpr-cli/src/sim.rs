@@ -817,7 +817,7 @@ fn weather_profile(path: &str, elevation_m: f64) -> Result<SoundingProfile, Fail
                 --output profile.json`";
     let bytes = crate::read_file(path)?;
     let profile: SoundingProfile = serde_json::from_slice(&bytes).map_err(|error| {
-        Failure::helped(format!("{shown}: not a weather profile: {error}"), help)
+        Failure::helped(format!("{shown} is not a weather profile: {error}"), help)
     })?;
     flyable_profile(profile, elevation_m, &shown, help)
 }
@@ -1358,11 +1358,13 @@ fn typed_options(flight: &FlightArgs) -> Vec<String> {
     typed
 }
 
-/// The refusal of a design that doesn't hold together, its parts by name.
+/// The refusal of a design that doesn't hold together, its parts by name. The error comes first
+/// and the refusal after a comma, since an error such as an out-of-domain value holds a colon of
+/// its own (ADR-390 §3).
 fn unheld(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> Failure {
     Failure::helped(
         format!(
-            "the design doesn't hold together: {}",
+            "{}, so the design doesn't hold together",
             design_error(error, name)
         ),
         "open the design in the program that made it, such as OpenRocket for a .ork file, and \
@@ -1370,12 +1372,13 @@ fn unheld(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> Fai
     )
 }
 
-/// A design error in words, the part at fault by `name` rather than its id.
+/// A design error in words, the part at fault by `name` rather than its id, in a bracket at the
+/// end as the library's own errors put it (ADR-390 §3).
 fn design_error(error: &hpr_design::DesignError, name: &dyn Fn(&str) -> String) -> String {
     match error {
-        hpr_design::DesignError::Tree { id, message } => format!("{}: {message}", name(id)),
+        hpr_design::DesignError::Tree { id, message } => format!("{message} (in {})", name(id)),
         hpr_design::DesignError::InComponent { id, source } => {
-            format!("{}: {}", name(id), design_error(source, name))
+            format!("{} (in {})", design_error(source, name), name(id))
         }
         other => other.to_string(),
     }
@@ -2571,7 +2574,7 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
         Some("json") => {
             let rocket: hpr_design::Rocket = serde_json::from_slice(&bytes()?).map_err(|error| {
                 Failure::helped(
-                    format!("{path}: not a rocket's JSON: {error}"),
+                    format!("{path} is not a rocket's JSON: {error}"),
                     "a .json design is a rocket as the library writes it; give an HPR design its \
                      .hpr name, or give the design's .ork",
                 )
@@ -3312,7 +3315,7 @@ fn bore_guard(name: &str, bore_m: f64, catalog: &Catalog) -> Result<(), Failure>
     };
     Err(Failure::helped(
         format!(
-            "{name}: in a mount of {bore_mm:.1} mm bore, `{name}` matches several motors: {}",
+            "in a mount of {bore_mm:.1} mm bore, `{name}` matches several motors: {}",
             listed.join(", ")
         ),
         format!(
@@ -3543,6 +3546,8 @@ pub(crate) fn catalog_or_fetched(
                 warnings,
             ))
         }
+        // The error names the motor itself, so no `{name}: ` goes before it: one colon to a
+        // sentence (ADR-390).
         Err(error @ hpr::Error::AmbiguousMotor { .. }) => {
             // Each candidate is a name that finds it alone (ADR-302).
             let first = match &error {
@@ -3557,7 +3562,7 @@ pub(crate) fn catalog_or_fetched(
                 first.to_owned()
             };
             Err(Failure::helped(
-                format!("{name}: {error}"),
+                error.to_string(),
                 format!(
                     "give --motor one of those names, each of which names one motor alone, such \
                      as `--motor {}`",
@@ -4243,13 +4248,39 @@ mod tests {
         };
         assert_eq!(
             design_error(&error, &name),
-            "`Booster`: `Fin set`: fins attached to an inner tube"
+            "fins attached to an inner tube (in `Fin set`) (in `Booster`)"
         );
         let unknown = hpr_design::DesignError::Tree {
             id: "c3".to_owned(),
             message: "no radius".to_owned(),
         };
-        assert_eq!(design_error(&unknown, &name), "c3: no radius");
+        assert_eq!(design_error(&unknown, &name), "no radius (in c3)");
+    }
+
+    /// The refusal of a design holds one colon when its error holds one, as an out-of-domain
+    /// value's does: the error comes first, the refusal after a comma (ADR-390 §3).
+    #[test]
+    fn a_design_refusal_holds_one_colon() {
+        let name = |id: &str| match id {
+            "a1" => "`Booster`".to_owned(),
+            other => other.to_owned(),
+        };
+        let error = hpr_design::DesignError::InComponent {
+            id: "a1".to_owned(),
+            source: Box::new(hpr_design::DesignError::Domain {
+                what: "mass override (kg)",
+                value: -0.5,
+            }),
+        };
+        let Failure::Helped { message, .. } = unheld(&error, &name) else {
+            panic!("a design refusal is a helped failure");
+        };
+        assert_eq!(
+            message,
+            "mass override (kg) is outside its domain: -0.5 (in `Booster`), so the design \
+             doesn't hold together"
+        );
+        assert_eq!(message.matches(':').count(), 1, "{message}");
     }
 
     /// Each flag has the library's name in the JSON: a flight at Mach 4 and 0.5 rad, with a

@@ -169,7 +169,7 @@ warning covers the side where the drag reads high.
 
 Where an issue leaves a range unmeasured, such as boattails between 10° and 15°, the warning takes
 it in. A flight flown on a drag table or model of your own warns of none, as its drag isn't HPR
-Sim's. `hpr sim` prints a `warning: drag:` line for each and lists them under `issues` in its JSON.
+Sim's. `hpr sim` prints a `warning: drag, issue #N:` line for each and lists them under `issues` in its JSON.
 The library has `Flight::issue_warnings`, and Python `Flight.issue_warnings`.
 
 Barrowman (1967) gives no rule for how rough a surface must be to trip its flow at once. So #18
@@ -204,7 +204,7 @@ threshold, since the margin you need is the range safety officer's (RSO's) and t
 call. #325's rule in OpenRocket is unsized between overlapping roots and a common aft station, so
 the warning takes the wider: roots that overlap or touch.
 
-The stability warnings above print as `warning: stability:` lines, with `kind` `"stability"` in the
+The stability warnings above print as `warning: stability, issue #N:` lines, with `kind` `"stability"` in the
 JSON and in Python. A flight on a drag of your own keeps them, as its normal force is still HPR
 Sim's. A model given a normal-force table of its own prints none, #172 included.
 
@@ -235,7 +235,7 @@ dropped part's printed landing point as rough. Search a wider area than it sugge
 it to clear a boundary.
 
 Both read the flight's parts, not its drag, so a flight on a drag of your own keeps them. They
-print as `warning: drag:` lines and name no parts. `hpr sim` can't meet #354 today, since a `.ork`
+print as `warning: drag, issue #N:` lines and name no parts. `hpr sim` can't meet #354 today, since a `.ork`
 payload's delayed device is refused before the flight. `hpr mc` warns only of its nominal flight's
 issues. So a sample whose [Monte Carlo](glossary.md#monte-carlo) deployment lag leaves a part
 closed at the split isn't warned.
@@ -254,7 +254,7 @@ drift sits near a limit, leave room on both sides, since the warning can't say w
 | [#106](https://github.com/nrdptel/fusionspace-eridanus/issues/106) | where the supersonic [shock-expansion method](physics/aero.md#the-body-faster-than-sound-in-a-flight) hands over from [slender-body theory](glossary.md#slender-body-theory), over 0.3 in Mach number, a body part's pitch and yaw damping is sampled away from its own center of pressure (4.71 calibers apart at Mach 1.3 on the tests' 54 mm (2.1 in) rocket); the margins don't use it, but the apogee and drift can lean either way | the top speed of the rocket, or of a sustainer flying on after a split, past the start of its own handover (Mach 1.2 or later). The message names the handover's span, or every speed past its start where a lip rides partly in a boattail's wake or a part behind a boattail keeps slender-body theory's station |
 | [#8](https://github.com/nrdptel/fusionspace-eridanus/issues/8) | a wind level of 1.5 m/s (4.9 ft/s) or less (light air, whose direction a vane doesn't show) still turns the interpolated direction; where the other levels share one direction, that likely shortens the drift | a wind table interpolated by speed and direction ([`SpeedDirection`](physics/wind.md#models)) whose near-calm level turns by any angle against its neighbor inside the flight's heights; only library flights meet it, as `hpr sim` flies one wind and Python's wind is a function |
 
-They print as `warning: flight:` lines, with `kind` `"flight"` in the JSON and in Python. A flight
+They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python. A flight
 on a drag or a normal-force table of your own keeps them. Three more issues once of unknown sign
 print no wrong number. #104's figure, a body part's own center of pressure, is printed nowhere:
 every one HPR Sim prints is the whole rocket's. The `.ork` reader refuses a file whose surface

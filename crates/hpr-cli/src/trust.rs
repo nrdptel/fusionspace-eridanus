@@ -102,7 +102,7 @@ fn checked_and_instead(air: Air, flown: &str, ranges: &str) -> String {
          weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee was within 10% on \
          {WITHIN_10} and read low on {LOW}, by at most {LOW_AT_MOST_PERCENT:.0}%. {ranges}{standard}Plan \
          a waiver or a field's ceiling with room above this apogee; the altimeter's reading is \
-         the one to log, and the RSO decides.{MORE}{ACCURACY_URL}"
+         the one to log, and the range safety officer decides.{MORE}{ACCURACY_URL}"
     )
 }
 
@@ -136,7 +136,7 @@ pub(crate) fn runs(air: Air) -> String {
 
 /// What `hpr weather`'s notes say to go by instead: the same for every source.
 const WEATHER_INSTEAD: &str = "On launch day, go by the latest forecast and the wind measured at \
-                               the field; the RSO decides.";
+                               the field; the range safety officer decides.";
 
 /// Not checked yet, for every weather source: what its figures would need to be compared with.
 const WEATHER_UNCHECKED: &str = "not yet checked here against measured winds or a flight's log";
@@ -217,7 +217,7 @@ fn readings_checked() -> String {
 pub(crate) fn log() -> String {
     format!(
         "{LABEL} Measured by the logger, read by HPR Sim from its log, not simulated. {} For a \
-         record or a certification, the altimeter's own reading is the one to log, and the RSO \
+         record or a certification, the altimeter's own reading is the one to log, and the range safety officer \
          decides.{MORE}{SITE}reading-a-flight-log.html",
         readings_checked()
     )
@@ -230,7 +230,7 @@ pub(crate) fn logs_together() -> String {
          averaged. A spread says how far apart the logs lie, not which is right: two boards can \
          agree and both be off by the day's air. The clocks are lined up by each log's liftoff; \
          that the logs are of one flight is your word, not checked. {} For a record or a \
-         certification, the altimeter's own reading is the one to log, and the RSO \
+         certification, the altimeter's own reading is the one to log, and the range safety officer \
          decides.{MORE}{SITE}reading-a-flight-log.html",
         readings_checked()
     )
@@ -244,7 +244,7 @@ pub(crate) fn compared() -> String {
          and the lining up of their clocks each got wrong: it can't tell them apart, and it says \
          neither is right. The \
          simulated numbers state no error here. {} For a record or a certification, the \
-         altimeter's own reading is the one to log, and the RSO decides.{MORE}{SITE}\
+         altimeter's own reading is the one to log, and the range safety officer decides.{MORE}{SITE}\
          comparing-a-flight.html",
         readings_checked()
     )
@@ -260,7 +260,7 @@ pub(crate) fn fitted() -> String {
          the scales with nothing to say so. The 90% intervals were tested on synthetic flights \
          only: no real flight has checked them. Don't size a flight to a waiver or a field's \
          ceiling from a fitted scale alone; the altimeter's own reading is the one to log, and \
-         the RSO decides.{MORE}{SITE}fitting-a-flight.html"
+         the range safety officer decides.{MORE}{SITE}fitting-a-flight.html"
     )
 }
 
@@ -285,7 +285,7 @@ const MOTOR_FIGURES: &str = "the size, masses and delays from the file's header,
 
 /// What `hpr motors show`'s notes say to go by instead.
 const MOTOR_INSTEAD: &str = "The motor's printed data and its maker's instructions come first, \
-                             and the RSO decides.";
+                             and the range safety officer decides.";
 
 /// `hpr motors show`'s note on the bundled catalog, its files downloaded on `captured`: each
 /// file is checked against ThrustCurve.org's record of its motor (decision record ADR-298), and
@@ -467,8 +467,11 @@ mod tests {
             let plan = note.find("Plan a waiver").unwrap_or(usize::MAX);
             assert!(low < ranges && ranges < plan, "{note}");
             assert!(note.contains("on 50 and such a 50% range on 18, too few"));
+            // "range safety officer" names a role, not a range.
             assert!(
-                !flight(air, false).contains("range"),
+                !flight(air, false)
+                    .replace("range safety officer", "")
+                    .contains("range"),
                 "{}",
                 flight(air, false)
             );

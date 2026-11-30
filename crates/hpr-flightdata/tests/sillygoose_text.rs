@@ -171,7 +171,7 @@ fn the_layout_with_its_settings_reads_its_extra_columns() {
         "{rate}"
     );
     assert_eq!(layout(&log)[5].1, Quantity::Unrecognized);
-    note(&log, "`gyroX`, `gyroY` and `gyroZ` kept as written: ");
+    note(&log, "`gyroX`, `gyroY` and `gyroZ` kept as written, since ");
     note(
         &log,
         "`velocityMS` read in meters per second, from its name: ",

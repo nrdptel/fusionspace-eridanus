@@ -40,26 +40,26 @@
 <text x="52" y="631" xml:space="preserve" fill="#0B0F1C">below zero under power; a pitching moment that turns it away under power, with no margin; faster</text>
 <text x="52" y="647" xml:space="preserve" fill="#0B0F1C">than any public flight HPR Sim has been checked against; above 15° angle of attack after the</text>
 <text x="52" y="663" xml:space="preserve" fill="#0B0F1C">rail; past Mach 2.5, the core band&apos;s top; past Mach 3.5, the envelope&apos;s top</text>
-<text x="52" y="679" xml:space="preserve" fill="#0B0F1C">warning: drag, the nominal flight: issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads</text>
-<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">    high from Mach 0.8 (about twice a measured cone&apos;s at Mach 0.85, still +15% at 1.5). So the</text>
-<text x="52" y="711" xml:space="preserve" fill="#0B0F1C">    apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look</text>
-<text x="52" y="727" xml:space="preserve" fill="#0B0F1C">    better than they are. This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="743" xml:space="preserve" fill="#0B0F1C">warning: drag, the nominal flight: issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225</text>
+<text x="52" y="679" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag</text>
+<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">    reads high from Mach 0.8 (about twice a measured cone&apos;s at Mach 0.85, still +15% at 1.5). So</text>
+<text x="52" y="711" xml:space="preserve" fill="#0B0F1C">    the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure</text>
+<text x="52" y="727" xml:space="preserve" fill="#0B0F1C">    look better than they are. This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="743" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225</text>
 <text x="52" y="759" xml:space="preserve" fill="#0B0F1C">    against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the</text>
 <text x="52" y="775" xml:space="preserve" fill="#0B0F1C">    flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach</text>
 <text x="52" y="791" xml:space="preserve" fill="#0B0F1C">    0.84 at 1.7 s</text>
-<text x="52" y="807" xml:space="preserve" fill="#0B0F1C">warning: drag, the nominal flight: issue #18: skin friction is taken as fully turbulent; on a</text>
+<text x="52" y="807" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #18: skin friction is taken as fully turbulent; on a</text>
 <text x="52" y="823" xml:space="preserve" fill="#0B0F1C">    smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy&apos;s Calisto at Mach</text>
 <text x="52" y="839" xml:space="preserve" fill="#0B0F1C">    0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter</text>
 <text x="52" y="855" xml:space="preserve" fill="#0B0F1C">    margin and largest dynamic pressure look better than they are</text>
-<text x="52" y="871" xml:space="preserve" fill="#0B0F1C">warning: stability, the nominal flight: issue #172: the static margin read up to 0.1108 calibers</text>
+<text x="52" y="871" xml:space="preserve" fill="#0B0F1C">warning: stability of the nominal flight, issue #172: the static margin read up to 0.1108 calibers</text>
 <text x="52" y="887" xml:space="preserve" fill="#0B0F1C">    above OpenRocket&apos;s on four private designs, cause unknown; this flight&apos;s may read high by as</text>
 <text x="52" y="903" xml:space="preserve" fill="#0B0F1C">    much</text>
-<text x="52" y="919" xml:space="preserve" fill="#0B0F1C">warning: stability, the nominal flight: issue #1290: on one of two wind-tunnel models, the center</text>
+<text x="52" y="919" xml:space="preserve" fill="#0B0F1C">warning: stability of the nominal flight, issue #1290: on one of two wind-tunnel models, the center</text>
 <text x="52" y="935" xml:space="preserve" fill="#0B0F1C">    of pressure sat 0.11 to 0.92 calibers aft of the tunnel&apos;s at Mach 0.6 and 0.8, as the report&apos;s</text>
 <text x="52" y="951" xml:space="preserve" fill="#0B0F1C">    curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may</text>
 <text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    read high. This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">warning: stability, the nominal flight: issue #1198: the center of pressure sat 0.67 to 1.35</text>
+<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">warning: stability of the nominal flight, issue #1198: the center of pressure sat 0.67 to 1.35</text>
 <text x="52" y="999" xml:space="preserve" fill="#0B0F1C">    calibers aft of a wind tunnel&apos;s on two models at Mach 0.9, so past Mach 0.8 the flight margin</text>
 <text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    may read high. This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
@@ -70,7 +70,7 @@
 <text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard</text>
 <text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;</text>
 <text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">--weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the</text>
-<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">altimeter&apos;s reading is the one to log, and the RSO decides.</text>
+<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
 <text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="163.3" x2="40" y2="163.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="163.3" r="9" fill="#0B0F1C"/><text x="18" y="167.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="371.3" x2="40" y2="371.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="371.3" r="9" fill="#0B0F1C"/><text x="18" y="375.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>

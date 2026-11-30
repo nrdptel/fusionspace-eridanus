@@ -299,7 +299,7 @@ pub(super) fn read(
             return withheld(
                 *reason,
                 format!(
-                    "the top acceleration is searched up to apogee, which is withheld: {detail}"
+                    "the top acceleration is searched up to apogee, which is withheld ({detail})"
                 ),
             );
         }
@@ -409,7 +409,10 @@ pub(super) fn read(
         Err(detail) => {
             return withheld(
                 Reason::DirectionUnstated,
-                format!("the accelerometer `{}`: {detail}", channel.column),
+                format!(
+                    "which way up the accelerometer `{}` reads isn't settled, as {detail}",
+                    channel.column
+                ),
             );
         }
     };
@@ -496,7 +499,7 @@ pub(super) fn read(
             return withheld(
                 Reason::GravityUnstated,
                 format!(
-                    "the accelerometer `{}`'s family {family}; {}; {}: within \
+                    "the accelerometer `{}`'s family {family}; {}; {}. Within \
                      {GRAVITY_TOLERANCE_G} g, {verdict}",
                     channel.column,
                     level("pad", pad, "1 g", "0"),
@@ -990,12 +993,12 @@ fn thrust_witness(
     let (lifted_s, lifted_by, alone) = lifted;
     let says = |way: Way, words: String| ThrustWitness {
         way: Some(way),
-        words: format!("its thrust says {}: {words}", way.words()),
+        words: format!("its thrust says {} ({words})", way.words()),
         alone,
     };
     let neither = |words: String| ThrustWitness {
         way: None,
-        words: format!("its thrust says neither: {words}"),
+        words: format!("its thrust says neither ({words})"),
         alone,
     };
     // The span that would say rises by liftoff's latest time, as the thrust that lifts the
@@ -1151,7 +1154,7 @@ fn direction(
             };
             let near = 1.0 - GRAVITY_TOLERANCE_G;
             Err(format!(
-                "{}; {}; {}: {}",
+                "{}; {}; {}; and {}",
                 level(
                     "pad",
                     pad,
@@ -1292,11 +1295,11 @@ fn from_speed(heights: &Readings, why: Option<String>) -> Reading<Burnout> {
             match why {
                 Some(why) => format!(
                     "{why}; and burnout from the speed's peak needs the top speed, which is \
-                     withheld: {detail}"
+                     withheld ({detail})"
                 ),
                 None => format!(
-                    "burnout from the speed's peak needs the top speed, which is withheld: \
-                     {detail}"
+                    "burnout from the speed's peak needs the top speed, which is withheld \
+                     ({detail})"
                 ),
             },
         ),

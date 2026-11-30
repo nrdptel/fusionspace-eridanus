@@ -101,7 +101,7 @@ fn sim_says_its_figures_are_simulated_and_ends_with_how_far_to_trust_them() {
         "This flight was flown in the standard atmosphere. On a day warmer than it at the site, \
          the rocket can climb higher than this apogee; --weather flies the day's air.",
         "Plan a waiver or a field's ceiling with room above this apogee; the altimeter's \
-         reading is the one to log, and the RSO decides.",
+         reading is the one to log, and the range safety officer decides.",
     ];
     let mut from = 0;
     for part in parts {
@@ -185,7 +185,7 @@ fn analyze_says_its_readings_are_measured_and_how_far_to_trust_them() {
              100 Pa, and air within 15 K of standard. A reading the log can't support is \
              withheld, with the reason.",
             "withheld from Mach 0.8,",
-            "the altimeter's own reading is the one to log, and the RSO decides.",
+            "the altimeter's own reading is the one to log, and the range safety officer decides.",
         ],
     );
     let (json, _) = run(&["analyze", &log, "--json"]);
@@ -250,7 +250,7 @@ fn motors_show_says_where_its_figures_come_from() {
             "Each file is checked against ThrustCurve.org's figures and OpenRocket's \
              reading of its impulse and peak thrust, not against the maker's data: checks of the \
              file, not of the motor.",
-            "The motor's printed data and its maker's instructions come first, and the RSO \
+            "The motor's printed data and its maker's instructions come first, and the range safety officer \
              decides.",
         ],
     );

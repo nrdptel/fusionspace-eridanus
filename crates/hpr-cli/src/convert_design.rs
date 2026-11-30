@@ -105,7 +105,7 @@ pub(crate) fn run(args: &ConvertArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     }
     let unwritable = |error: &dyn std::fmt::Display, help: &str| {
         Failure::helped(
-            format!("{output}: the design can't be written: {error}"),
+            format!("the design can't be written to {output}: {error}"),
             help,
         )
     };
@@ -288,7 +288,7 @@ fn text_output(
     for warning in &document.warnings {
         diagnostics.line(
             Level::Warning,
-            &format!("{}: {}", warning.at, warning.message),
+            &format!("in {}, {}", warning.at, warning.message),
         )?;
     }
     Ok(())

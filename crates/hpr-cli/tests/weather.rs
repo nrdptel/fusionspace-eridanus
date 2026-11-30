@@ -902,7 +902,10 @@ fn every_source_ends_with_how_far_to_trust_it() {
             kind == "reanalysis",
             "{name}: {note}"
         );
-        assert!(note.contains("the RSO decides."), "{name}: {note}");
+        assert!(
+            note.contains("the range safety officer decides."),
+            "{name}: {note}"
+        );
         assert!(
             note.ends_with(&format!("More: https://hpr.fusionspace.co/{page}")),
             "{name}: {note}"

@@ -154,7 +154,7 @@ def test_the_tours_python_flies_what_its_command_line_printed(repo, monkeypatch)
     landing = summary_line(printed, "landing")
     assert f" {flight.landing['distance_m']:.1f} m (" in landing
     assert f" at {flight.landing['time_s']:.2f} s," in landing
-    warned = re.findall(r"^warning: (\w+): issue #(\d+):", printed, re.MULTILINE)
+    warned = re.findall(r"^warning: (\w+), issue #(\d+):", printed, re.MULTILINE)
     assert warned == [(w["kind"], str(w["issue"])) for w in flight.issue_warnings]
     assert len(warned) > 0
 

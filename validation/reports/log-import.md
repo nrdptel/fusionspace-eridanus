@@ -832,11 +832,12 @@ Units no header states, as each file's reader decided them, or kept the column a
 | aerospacenu-fcb-csv | `battery_voltage` kept as written | 18 |
 | aerospacenu-fcb-csv | `dynamixel_length_1` kept as written | 2 |
 | aerospacenu-fcb-csv | `dynamixel_length` kept as written | 2 |
-| aerospacenu-fcb-csv | `gps_alt` kept as written | 8 |
+| aerospacenu-fcb-csv | `gps_alt` kept as written | 1 |
+| aerospacenu-fcb-csv | `gps_alt` kept as written, since the pressure's climb and the accelerometer's don't agree on a unit | 7 |
 | aerospacenu-fcb-csv | `gps_alt` read in meters, from the pressure's climb and the accelerometer's | 12 |
 | aerospacenu-fcb-csv | `gps_lat_mod` and `gps_long_mod` kept as written | 4 |
 | aerospacenu-fcb-csv | `gps_lat_mod` and `gps_long_mod` read in degrees, from `gps_lat` and `gps_long` | 16 |
-| aerospacenu-fcb-csv | `gps_lat` and `gps_long` kept as written | 1 |
+| aerospacenu-fcb-csv | `gps_lat` and `gps_long` kept as written, since no row holds a fix | 1 |
 | aerospacenu-fcb-csv | `gps_lat` and `gps_long` read in NMEA 0183's degrees and minutes, ddmm.mmmm, from their ranges and their minutes | 15 |
 | aerospacenu-fcb-csv | `gps_lat` and `gps_long` read in degrees, from the latitudes' range and the longitudes' | 4 |
 | aerospacenu-fcb-csv | `heading` kept as written | 20 |
@@ -845,7 +846,7 @@ Units no header states, as each file's reader decided them, or kept the column a
 | aerospacenu-fcb-csv | `imu1_accel_x_real`, `imu1_accel_y_real` and `imu1_accel_z_real` kept as written | 2 |
 | aerospacenu-fcb-csv | `imu1_accel_x_real`, `imu1_accel_y_real` and `imu1_accel_z_real` read in meters per second squared, from the pad's gravity and the sensor's scale | 18 |
 | aerospacenu-fcb-csv | `imu1_accel_x`, `imu1_accel_y` and `imu1_accel_z` kept as written | 20 |
-| aerospacenu-fcb-csv | `imu1_gyro_x_real`, `imu1_gyro_y_real` and `imu1_gyro_z_real` kept as written | 3 |
+| aerospacenu-fcb-csv | `imu1_gyro_x_real`, `imu1_gyro_y_real` and `imu1_gyro_z_real` kept as written, since the board's turning and the sensor's scale don't agree on a unit | 3 |
 | aerospacenu-fcb-csv | `imu1_gyro_x_real`, `imu1_gyro_y_real` and `imu1_gyro_z_real` read in radians per second, from the board's turning and the sensor's scale | 17 |
 | aerospacenu-fcb-csv | `imu1_gyro_x`, `imu1_gyro_y` and `imu1_gyro_z` kept as written | 20 |
 | aerospacenu-fcb-csv | `imu1_mag_x_real`, `imu1_mag_y_real` and `imu1_mag_z_real` kept as written | 20 |
@@ -853,14 +854,15 @@ Units no header states, as each file's reader decided them, or kept the column a
 | aerospacenu-fcb-csv | `imu2_accel_x_real`, `imu2_accel_y_real` and `imu2_accel_z_real` kept as written | 5 |
 | aerospacenu-fcb-csv | `imu2_accel_x_real`, `imu2_accel_y_real` and `imu2_accel_z_real` read in meters per second squared, from the pad's gravity and the sensor's scale | 13 |
 | aerospacenu-fcb-csv | `imu2_accel_x`, `imu2_accel_y` and `imu2_accel_z` kept as written | 18 |
-| aerospacenu-fcb-csv | `imu2_gyro_x_real`, `imu2_gyro_y_real` and `imu2_gyro_z_real` kept as written | 4 |
+| aerospacenu-fcb-csv | `imu2_gyro_x_real`, `imu2_gyro_y_real` and `imu2_gyro_z_real` kept as written | 1 |
+| aerospacenu-fcb-csv | `imu2_gyro_x_real`, `imu2_gyro_y_real` and `imu2_gyro_z_real` kept as written, since the board's turning and the sensor's scale don't agree on a unit | 3 |
 | aerospacenu-fcb-csv | `imu2_gyro_x_real`, `imu2_gyro_y_real` and `imu2_gyro_z_real` read in radians per second, from the board's turning and the sensor's scale | 14 |
 | aerospacenu-fcb-csv | `imu2_gyro_x`, `imu2_gyro_y` and `imu2_gyro_z` kept as written | 18 |
 | aerospacenu-fcb-csv | `imu2_mag_x_real`, `imu2_mag_y_real` and `imu2_mag_z_real` kept as written | 18 |
 | aerospacenu-fcb-csv | `imu2_mag_x`, `imu2_mag_y` and `imu2_mag_z` kept as written | 18 |
-| aerospacenu-fcb-csv | `imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written | 7 |
+| aerospacenu-fcb-csv | `imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written, since the pad's gravity and the IMUs don't both bear one unit out | 7 |
 | aerospacenu-fcb-csv | `imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` read in meters per second squared, from the pad's gravity and the IMUs | 13 |
-| aerospacenu-fcb-csv | `imu_gyro_x_avg`, `imu_gyro_y_avg` and `imu_gyro_z_avg` kept as written | 4 |
+| aerospacenu-fcb-csv | `imu_gyro_x_avg`, `imu_gyro_y_avg` and `imu_gyro_z_avg` kept as written, since the board's turning and the IMUs don't both bear one unit out | 4 |
 | aerospacenu-fcb-csv | `imu_gyro_x_avg`, `imu_gyro_y_avg` and `imu_gyro_z_avg` read in radians per second, from the board's turning and the IMUs | 16 |
 | aerospacenu-fcb-csv | `imu_mag_x_avg`, `imu_mag_y_avg` and `imu_mag_z_avg` kept as written | 20 |
 | aerospacenu-fcb-csv | `pos_x` kept as written | 20 |
@@ -872,7 +874,8 @@ Units no header states, as each file's reader decided them, or kept the column a
 | aerospacenu-fcb-csv | `timestamp_s` read in seconds, from its spacing and the climb | 2 |
 | aerospacenu-fcb-csv | `vel_x` kept as written | 20 |
 | aerospacenu-fcb-csv | `vel_y` kept as written | 20 |
-| aerospacenu-fcb-csv | `vel_z` kept as written | 2 |
+| aerospacenu-fcb-csv | `vel_z` kept as written | 1 |
+| aerospacenu-fcb-csv | `vel_z` kept as written, since `pos_z` and the accelerometer don't both bear one unit out | 1 |
 | aerospacenu-fcb-csv | `vel_z` read in meters per second, from `pos_z` and the accelerometer | 18 |
 | aerospacenu-fcb-csv | `vtg` kept as written | 20 |
 | aerospacenu-gs-txt | `Alt Info & Cfg.barometer_2_pressure` read in atmospheres, from its size and its step | 4 |
@@ -913,7 +916,7 @@ Units no header states, as each file's reader decided them, or kept the column a
 | aerospacenu-sillygoose-txt | `accelX`, `accelY` and `accelZ` read in standard gravities, × 9.806 65 m/s², from the pad's gravity | 1 |
 | aerospacenu-sillygoose-txt | `altitudeM` read in meters, from its name | 2 |
 | aerospacenu-sillygoose-txt | `angularVelRadS_x`, `angularVelRadS_y` and `angularVelRadS_z` kept as written | 1 |
-| aerospacenu-sillygoose-txt | `gyroX`, `gyroY` and `gyroZ` kept as written | 1 |
+| aerospacenu-sillygoose-txt | `gyroX`, `gyroY` and `gyroZ` kept as written, since the board's turning doesn't settle their unit, too little turning to tell, under 3 stretches or 0.2 rad | 1 |
 | aerospacenu-sillygoose-txt | `gyroX`, `gyroY` and `gyroZ` read in degrees per second, from the board's turning | 2 |
 | aerospacenu-sillygoose-txt | `gyroX`, `gyroY` and `gyroZ` read in radians per second, from the board's turning | 11 |
 | aerospacenu-sillygoose-txt | `imuTemp` kept as written | 2 |

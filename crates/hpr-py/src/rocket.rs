@@ -215,7 +215,7 @@ impl Rocket {
                     many => {
                         let ids: Vec<&str> = many.iter().map(|c| c.id.as_str()).collect();
                         return Err(error(format!(
-                            "{}: name one of the design's {} configurations: {}",
+                            "{} has {} configurations, so name one: {}",
                             path.display(),
                             ids.len(),
                             ids.join(", ")
@@ -775,7 +775,7 @@ fn file_recovery(
     let assembly = design.assemble(configuration).map_err(error)?;
     let recovered = hpr::ork::recovery(stored, design, &assembly).map_err(|refused| {
         error(format!(
-            "{}: the file's recovery can't be flown: {refused}",
+            "{}'s recovery can't be flown: {refused}",
             path.display()
         ))
     })?;
@@ -804,7 +804,7 @@ fn ork_configuration(
     let chosen = match wanted {
         Some(id) => configurations.iter().find(|c| c.id == id).ok_or_else(|| {
             error(format!(
-                "{}: the file has no motor configuration `{id}`; its configurations: {}",
+                "{} has no motor configuration `{id}`; its configurations are {}",
                 path.display(),
                 ids()
             ))
@@ -819,7 +819,7 @@ fn ork_configuration(
             }
             (None, _) => {
                 return Err(error(format!(
-                    "{}: name one of the file's {} motor configurations: {}",
+                    "{} has {} motor configurations, so name one: {}",
                     path.display(),
                     configurations.len(),
                     ids()
@@ -829,7 +829,7 @@ fn ork_configuration(
     };
     if let Some(staging) = chosen.stagings().next() {
         return Err(error(format!(
-            "{}: configuration {} separates: stage {} drops away at {:.3} s, which \
+            "in {}, configuration {} separates, and stage {} drops away at {:.3} s, which \
              the Python package doesn't fly yet; the Rust library does, as its example \
              ork_two_stage shows",
             path.display(),
@@ -840,7 +840,7 @@ fn ork_configuration(
     }
     if let Some(left_out) = &chosen.left_out {
         return Err(error(format!(
-            "{}: configuration {} doesn't fly as written: {}",
+            "in {}, configuration {} doesn't fly as written: {}",
             path.display(),
             chosen.id,
             left_out.message
@@ -873,8 +873,8 @@ fn separation_lit(
         });
     match lit_by_separation {
         Some(motor) => Err(error(format!(
-            "{}: configuration {configuration} lights {} at its stage's separation, which the \
-             Python package doesn't fly yet: flown as one stack, that motor would never light. \
+            "in {}, configuration {configuration} lights {} at its stage's separation, which the \
+             Python package doesn't fly yet. Flown as one stack, that motor would never light. \
              Pass configuration= for a configuration whose motors light without a separation, \
              or change that motor's ignition in the file",
             path.display(),

@@ -99,7 +99,7 @@ def test_a_files_parachute_that_never_opens_is_named(repo, tmp_path):
 
 
 def test_a_files_recovery_hpr_cant_fly_is_refused(repo, tmp_path):
-    with pytest.raises(hpr.HprError, match="the file's recovery can't be flown"):
+    with pytest.raises(hpr.HprError, match="recovery can't be flown"):
         hpr.Rocket.from_file(level_1_with(repo, tmp_path, "somewhen"), recovery=True)
 
 
@@ -319,7 +319,7 @@ def two_stage_ork(repo, tmp_path):
 def test_a_powered_separation_is_refused(repo, tmp_path):
     # hpr sim refuses it too: flown whole, the booster would ride to the ground with the
     # sustainer lit on it.
-    with pytest.raises(hpr.HprError, match="separates: stage 1 drops away at 3.450 s"):
+    with pytest.raises(hpr.HprError, match="separates, and stage 1 drops away at 3.450 s"):
         hpr.Rocket.from_file(two_stage_ork(repo, tmp_path))
 
 
@@ -337,7 +337,7 @@ def test_a_rocket_json_with_a_motor_lit_at_a_separation_is_refused(repo, tmp_pat
     staged = tmp_path / "two-stage-separation.json"
     staged.write_text(json.dumps(design), encoding="utf-8")
     message = (
-        "two-stage-separation.json: configuration j760-i175 lights 411I175-14A at its stage's "
+        "two-stage-separation.json, configuration j760-i175 lights 411I175-14A at its stage's "
         "separation, which the Python package doesn't fly yet"
     )
     with pytest.raises(hpr.HprError, match=re.escape(message)):
@@ -378,7 +378,7 @@ def test_a_rocket_json_with_a_motor_lit_at_a_separation_is_refused(repo, tmp_pat
     edited = tmp_path / "edited.hpr"
     edited.write_text(json.dumps(document), encoding="utf-8")
     refusal = (
-        f"edited.hpr: configuration {configuration['id']} lights {motor['designation']} at its "
+        f"edited.hpr, configuration {configuration['id']} lights {motor['designation']} at its "
         "stage's separation, which the Python package doesn't fly yet"
     )
     with pytest.raises(hpr.HprError, match=re.escape(refusal)):

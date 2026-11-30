@@ -540,7 +540,7 @@ fn motors_show_gives_a_catalog_motors_mass_warnings() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let err = text(&output.stderr);
     assert!(
-        err.contains("warning: D8: Quest D8 flies a loaded mass of 454.0 g"),
+        err.contains("warning: in D8, Quest D8 flies a loaded mass of 454.0 g"),
         "{err}"
     );
 }
@@ -769,7 +769,7 @@ fn a_file_with_two_motors_shows_both_with_warnings() {
         lines
             .err
             .lines()
-            .any(|line| line.starts_with("warning: T10: ")),
+            .any(|line| line.starts_with("warning: in T10, ")),
         "{}",
         lines.err
     );
@@ -1673,13 +1673,13 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
         // the payload's parachute opens at the split, which the held flight leaves shut.
         &format!(
             "apogee {coast_s:.2} s after burnout, with the charges held; the stack comes apart \
-             2.00 s after burnout, before apogee; the motor's set delay: 2 s; its charge fires \
+             2.00 s after burnout, before apogee; the motor's delay is 2 s; its charge fires \
              {:.2} s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing \
              at ",
             coast_s - 2.0
         ),
         &format!(
-            " to past {split_s:.2} s, when `Payload chute` opens as flown (no speed: the flight \
+            " to past {split_s:.2} s, when `Payload chute` opens as flown (no speed, since the flight \
              with the charges held leaves it shut)\n"
         ),
         &format!(
@@ -3155,6 +3155,9 @@ fn sim_measures_a_motor_against_its_mount() {
             )),
             "{said}"
         );
+        // The motor's name isn't put before the message with a colon, a second one in its
+        // sentence (ADR-390 §3).
+        assert!(!said.contains(&format!("{name}: in a mount")), "{said}");
         // The help offers only the name that flies there and isn't refused in turn.
         assert!(
             said.contains(
@@ -3620,7 +3623,7 @@ fn a_fetched_file_lighter_than_its_records_propellant_warns() {
             assert_eq!(
                 printed
                     .err
-                    .contains(&format!("warning: ThrustCurve.org: {warning}")),
+                    .contains(&format!("warning: ThrustCurve.org, {warning}")),
                 warned,
                 "{args:?}: {}",
                 printed.err
@@ -4152,7 +4155,7 @@ fn sim_text_reads_by_name() {
     assert!(!all.contains("{\""), "{all}");
     let warnings = &run.err;
     assert!(
-        warnings.contains("warning: design checks: `")
+        warnings.contains("warning: design checks, `")
             && warnings.contains("a step in the body's outline"),
         "{warnings}"
     );
@@ -4233,7 +4236,7 @@ fn sim_text_reads_by_name() {
     // Set 10 s, the charge fires after apogee; set 3 s, before. The sign is the check.
     let late = format!(
         "\ndelay                 apogee {coast_s:.2} s after burnout, with the charges held; the \
-         motor's set delay: 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
+         motor's delay is 10 s; its charge fires {:.2} s after apogee; the delay may fire 2.0 \
          s short or long (NFPA 1125): ",
         10.0 - coast_s
     );
@@ -4249,7 +4252,7 @@ fn sim_text_reads_by_name() {
     );
     let flown = streams(&["sim", &early]).out;
     let early = format!(
-        "; the motor's set delay: 3 s; its charge fires {:.2} s before apogee; the delay may \
+        "; the motor's delay is 3 s; its charge fires {:.2} s before apogee; the delay may \
          fire 1.5 s short or long (NFPA 1125): climbing at ",
         coast_s - 3.0
     );
@@ -4789,7 +4792,7 @@ fn sim_plots_the_apogees_ranges_as_a_band() {
         &std::fs::read_to_string(document["plot_data"]["meta"].as_str().unwrap()).unwrap(),
     )
     .unwrap();
-    assert!(!meta["trust"].as_str().unwrap().contains("range"), "{meta}");
+    assert!(!names_a_range(meta["trust"].as_str().unwrap()), "{meta}");
 }
 
 /// Without the scattered flights the readout says so in place of the two lines, with the
@@ -4819,7 +4822,7 @@ fn sim_says_why_the_apogee_has_no_ranges() {
         document["apogee_spread_not_given"],
         "--no-spread left out the scattered flights they come from"
     );
-    assert!(!document["trust"].as_str().unwrap().contains("range"));
+    assert!(!names_a_range(document["trust"].as_str().unwrap()));
 
     // Valetudo at 60 kg on its K400C never lifts off: no apogee, no line, and the reason in JSON.
     let stock = repo_file("validation/designs/rocketpy-valetudo.json");
@@ -4944,7 +4947,7 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
         "{without} of the 1000 scattered flights reached no apogee, too many to bound both ranges"
     );
     assert_eq!(document["apogee_spread_not_given"], why.as_str());
-    assert!(!document["trust"].as_str().unwrap().contains("range"));
+    assert!(!names_a_range(document["trust"].as_str().unwrap()));
     let figure = std::fs::read_to_string(&svg).unwrap();
     assert!(!figure.contains("apogee-range-"), "{figure}");
     assert!(
@@ -6213,7 +6216,7 @@ fn analyze_says_why_a_log_sits_on_no_timeline_once() {
     assert_eq!(document["offsets"][0]["reason"], "unstated_sensor");
     let output = hpr(&["analyze", &first, &unstated.to_string_lossy()]);
     let out = text(&output.stdout);
-    assert!(out.contains("on no timeline: liftoff withheld:"), "{out}");
+    assert!(out.contains("on no timeline, liftoff withheld:"), "{out}");
     assert!(out.contains("withheld, as above"), "{out}");
 }
 
@@ -7270,7 +7273,7 @@ fn convert_takes_a_design_through_every_format() {
     assert!(
         shown
             .err
-            .starts_with("warning: flight-1.csv: the .hpr file has no place"),
+            .starts_with("warning: in flight-1.csv, the .hpr file has no place"),
         "{}",
         shown.err
     );
@@ -7697,7 +7700,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         let text = message.strip_suffix(&format!(" ({url})")).unwrap();
         assert!(
             out.contains(&format!(
-                "warning: {}: {text}\n",
+                "warning: {}, {text}\n",
                 issue["kind"].as_str().unwrap()
             )),
             "{out}"
@@ -7726,10 +7729,13 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .collect();
     assert_eq!(numbers, [73, 18, 172, 1290]);
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
-    let drag: Vec<&str> = out.lines().filter(|line| line.contains("drag:")).collect();
+    let drag: Vec<&str> = out
+        .lines()
+        .filter(|line| line.starts_with("warning: drag, "))
+        .collect();
     assert_eq!(drag.len(), 2, "{out}");
-    assert!(drag[0].starts_with("warning: drag: issue #73: "), "{out}");
-    assert!(drag[1].starts_with("warning: drag: issue #18: "), "{out}");
+    assert!(drag[0].starts_with("warning: drag, issue #73: "), "{out}");
+    assert!(drag[1].starts_with("warning: drag, issue #18: "), "{out}");
 }
 
 /// The CSV `hpr mc --export` wrote at `csv`, checked against the library's `run`: the same
@@ -10367,8 +10373,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
         "{line}"
     );
     let past = format!(
-        "to {:.2} s after apogee (no speed: falling with nothing open, a fall HPR Sim doesn't \
-         predict)",
+        "to {:.2} s after apogee (no speed for a fall with nothing open, which HPR Sim \
+         doesn't predict)",
         number(&band["longest_s"]) - apogee_s
     );
     assert!(line.ends_with(&past), "{line}");
@@ -10392,8 +10398,8 @@ fn the_delay_band_gives_no_speed_the_held_flight_doesnt_predict() {
     assert!(
         printed.contains(&format!(
             "the delay may fire 1.6 s short or long (NFPA 1125): past {:.2} s, when `Drogue \
-                 parachute` opens as flown (no speed: the flight with the charges held leaves it \
-                 shut) at either end",
+                 parachute` opens as flown (no speed, since the flight with the charges held leaves \
+                 it shut) at either end",
             number(&drogue["opened_s"])
         )),
         "{printed}"
@@ -10520,7 +10526,7 @@ fn mc_bounds_its_flags_and_shares() {
     assert!(
         shown
             .err
-            .contains("warning: flight 9 failed, up to 4.7% of flights at 95%: "),
+            .contains("warning: flight 9 failed, up to 4.7% of flights at 95%; "),
         "{}",
         shown.err
     );
@@ -10812,7 +10818,7 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
         .unwrap();
     assert!(said >= bound && said - bound < 0.1, "{apogee}");
     assert!(
-        printed.err.contains("warning: stability: issue #172: "),
+        printed.err.contains("warning: stability, issue #172: "),
         "{}",
         printed.err
     );
@@ -10868,7 +10874,7 @@ fn fit_carries_the_warnings_its_flight_meets() {
         );
         let kind = issue["kind"].as_str().unwrap();
         assert!(
-            err.contains(&format!("warning: {kind}: issue #{number}: ")),
+            err.contains(&format!("warning: {kind}, issue #{number}: ")),
             "#{number} in {err}"
         );
     }
@@ -11512,4 +11518,9 @@ fn fit_fits_a_public_flight() {
         ),
         "{out}"
     );
+}
+
+/// Whether a trust note names a range: "range safety officer" names a role, not a range.
+fn names_a_range(note: &str) -> bool {
+    note.replace("range safety officer", "").contains("range")
 }

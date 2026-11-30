@@ -1313,8 +1313,9 @@ pub(crate) fn csv(points: &[Point]) -> Result<String, String> {
     Ok(out)
 }
 
-/// A group's marker's tooltip: its events, each after its own time, the events of one printed
-/// time sharing it: `0.00 s: liftoff; 0.27 s: rail exit`.
+/// A group's marker's tooltip: its events, each before its own time, the events of one printed
+/// time sharing it: `liftoff at 0.00 s; rail exit at 0.27 s`. One colon at most to a sentence
+/// (`writing.md`), so a time is never set off by one.
 fn event_line(group: &Group) -> String {
     let mut parts: Vec<(String, Vec<&str>)> = Vec::new();
     for (time_s, name, _) in &group.events {
@@ -1326,7 +1327,7 @@ fn event_line(group: &Group) -> String {
     }
     parts
         .iter()
-        .map(|(time, names)| format!("{time}: {}", names.join(", ")))
+        .map(|(time, names)| format!("{} at {time}", names.join(", ")))
         .collect::<Vec<_>>()
         .join("; ")
 }

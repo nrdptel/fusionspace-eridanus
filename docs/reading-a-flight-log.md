@@ -415,7 +415,8 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
    move the reading more. The 90% interval isn't validated past 15 K. A waiver, a record or a
    safety figure may rest on the reading. Then move the reading by its bound and by the extra
    share, the way the note gives. That is above the reading on a hot day, below it on a cold one.
-   Show the note with that figure, and leave the call to the RSO and the safety code.
+   Show the note with that figure, and leave the call to the range safety officer (RSO) and the
+   safety code.
 3. **For the descent rates,** the same holds. A hot day's true rate is faster than the reading, a
    cold day's slower. Move the rate by its bound and by the note's extra share, the way the note
    gives: above the reading on a hot day, below it on a cold one. Show the note with that rate,

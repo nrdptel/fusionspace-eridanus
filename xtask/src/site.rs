@@ -104,7 +104,7 @@ pub(crate) use xtask_voice::markdown::{
 };
 
 pub(crate) use figures::iso_dates;
-pub(crate) use words::joined_pairs;
+pub(crate) use words::{first_unspelled, joined_pairs, unspelled};
 
 mod bundle;
 mod cache;
@@ -1480,9 +1480,11 @@ fn check_readmes(root: &Path) -> Vec<String> {
 /// The writing rules every page of the site and the [`READMES`] keep (#476, ADR-295), as (line,
 /// message), as `renderer` shows the text: no en dash joining two words, no note or table cell
 /// over [`words::MOST_WORDS`] words, a label and a unit over each column of numbers, no figure of
-/// four or more digits ungrouped and no ISO date in prose.
+/// four or more digits ungrouped, no ISO date in prose, and each role's name spelled out where
+/// it is first used (#1681).
 fn word_rules(text: &str, renderer: words::Renderer) -> Vec<(usize, String)> {
     let mut problems = words::joined_words(text, renderer);
+    problems.extend(words::unspelled_roles(text, renderer));
     problems.extend(words::long_blocks(text, renderer));
     problems.extend(numbers::number_heads(text));
     problems.extend(figures::ungrouped_figures(text, renderer));
@@ -3553,6 +3555,19 @@ mod tests {
                 problems.iter().any(|(_, message)| message.contains(rule)),
                 "{rule}: {problems:#?}"
             );
+        }
+    }
+
+    /// The pages and the READMEs both read the role rule (#1681): a short name first used
+    /// unspelled fails through [`word_rules`], as each shows the text.
+    #[test]
+    fn the_word_rules_hold_the_role_names() {
+        for renderer in [words::Renderer::Site, words::Renderer::GitHub] {
+            let found = word_rules("Ask first.\n\nThe RSO decides.\n", renderer);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert_eq!(found[0].0, 3, "{found:?}");
+            assert!(found[0].1.contains("`RSO` is used before"), "{found:?}");
+            assert!(word_rules("The range safety officer (RSO) decides.\n", renderer).is_empty());
         }
     }
 

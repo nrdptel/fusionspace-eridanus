@@ -206,16 +206,16 @@ fn the_oldest_layout_reads_its_clock_in_seconds_and_keeps_dead_sensors() {
     assert!(
         note(
             &log,
-            "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written: "
+            "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written, since "
         )
         .contains("aren't all read in one unit")
     );
     note(
         &log,
-        "`imu_gyro_x_avg`, `imu_gyro_y_avg` and `imu_gyro_z_avg` kept as written: ",
+        "`imu_gyro_x_avg`, `imu_gyro_y_avg` and `imu_gyro_z_avg` kept as written, since ",
     );
     // The GPS altitude holds one fix throughout: no climb to check.
-    assert!(note(&log, "`gps_alt` kept as written: ").contains("none, too little to tell"));
+    assert!(note(&log, "`gps_alt` kept as written, since ").contains("none, too little to tell"));
     assert_eq!(quantity(&log, "imu_accel_z_avg"), Quantity::Unrecognized);
     assert_eq!(quantity(&log, "pos_z"), Quantity::AltitudeAboveGround);
     insta::assert_json_snapshot!(condensed(&log));
@@ -238,7 +238,7 @@ fn the_fcbv2_keeps_a_scaled_accelerometer_that_reads_one_and_a_half_g() {
     );
     note(
         &log,
-        "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written: ",
+        "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written, since ",
     );
     note(
         &log,
@@ -289,7 +289,7 @@ fn a_pressure_is_read_in_atmospheres_only_on_both_its_size_and_its_step() {
     assert!(
         note(
             &bars,
-            "`baro1_pres` kept as written: its size and its step don't both say "
+            "`baro1_pres` kept as written, since its size and its step don't both say "
         )
         .contains("Its values lie on bars' steps of 1/100,000, not on atmospheres'")
     );
@@ -298,7 +298,7 @@ fn a_pressure_is_read_in_atmospheres_only_on_both_its_size_and_its_step() {
 
     let pascals = read(&edit(BOARD, &["baro1_pres"], scaled(101_325.0)));
     assert!(
-        note(&pascals, "`baro1_pres` kept as written: ")
+        note(&pascals, "`baro1_pres` kept as written, since ")
             .contains("outside the 0.5 to 1.1 of atmospheres or bars")
     );
 
@@ -306,7 +306,7 @@ fn a_pressure_is_read_in_atmospheres_only_on_both_its_size_and_its_step() {
         format!("{:.5}", cell.parse::<f64>().unwrap())
     }));
     assert!(
-        note(&short, "`baro1_pres` kept as written: ")
+        note(&short, "`baro1_pres` kept as written, since ")
             .contains("Of its cells written precisely enough to test (0)")
     );
 }
@@ -487,7 +487,7 @@ fn an_estimate_off_both_units_is_kept_as_written() {
     assert!(
         note(
             &log,
-            "`acc_x`, `acc_y` and `acc_z` kept as written: the pad's gravity and the climb "
+            "`acc_x`, `acc_y` and `acc_z` kept as written, since the pad's gravity and the climb "
         )
         .contains("at rest they read 19.6")
     );
@@ -509,7 +509,7 @@ fn a_scaled_accelerometer_is_read_on_its_gravity_and_its_count() {
     // The average still holds m/s², while the IMUs are in two units: kept.
     note(
         &log,
-        "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written: ",
+        "`imu_accel_x_avg`, `imu_accel_y_avg` and `imu_accel_z_avg` kept as written, since ",
     );
 
     // One cell off its count's factor: no one factor, kept.
@@ -574,12 +574,12 @@ fn the_altitude_and_the_speed_are_read_in_meters_or_feet() {
     let doubled = read(&edit(BOARD, &["pos_z"], scaled(2.0)));
     note(
         &doubled,
-        "`pos_z` kept as written: the pressure's climb and the accelerometer's ",
+        "`pos_z` kept as written, since the pressure's climb and the accelerometer's ",
     );
     note(&doubled, "the record's primary track is empty: ");
     assert!(doubled.time_s.is_empty() && doubled.vertical_speed_m_s.is_none());
     // `vel_z` has no `pos_z` in meters to check against.
-    assert!(note(&doubled, "`vel_z` kept as written: ").contains("in meters is none"));
+    assert!(note(&doubled, "`vel_z` kept as written, since ").contains("in meters is none"));
 }
 
 /// A column's cells, as numbers.
@@ -707,7 +707,7 @@ fn one_glitch_beyond_90_doesnt_make_degrees_degrees_and_minutes() {
     let both = edit(&latitude, &["gps_long"], at_row_40("-10645.0"));
     for (glitch, longitudes) in [(&latitude, 0), (&both, 1)] {
         let log = read(glitch);
-        let kept = note(&log, "`gps_lat` and `gps_long` kept as written: ");
+        let kept = note(&log, "`gps_lat` and `gps_long` kept as written, since ");
         assert!(
             kept.contains(&format!(
                 "of its 73 fixes, 1 latitudes pass ±90 and {longitudes} longitudes ±180"
@@ -739,7 +739,7 @@ fn one_glitch_beyond_90_doesnt_make_degrees_degrees_and_minutes() {
             }
         });
         let log = read(&text);
-        let kept = note(&log, "`gps_lat` and `gps_long` kept as written: ");
+        let kept = note(&log, "`gps_lat` and `gps_long` kept as written, since ");
         assert!(kept.contains(says), "{kept}");
         assert_eq!(quantity(&log, "gps_lat"), Quantity::Unrecognized);
         note(&log, "`gps_lat_mod` and `gps_long_mod` kept as written: ");
@@ -754,7 +754,7 @@ fn a_position_whose_ranges_disagree_is_kept() {
     let text = edit(&text, &["gps_lat_mod"], |_, _| "0.5".to_owned());
     let log = read(&text);
     assert!(
-        note(&log, "`gps_lat` and `gps_long` kept as written: ")
+        note(&log, "`gps_lat` and `gps_long` kept as written, since ")
             .contains("the latitudes' range and the longitudes' don't both bear one unit out")
     );
 }
@@ -804,7 +804,8 @@ fn a_position_of_zero_zero_is_a_gap() {
     );
     let log = read(&none);
     assert!(
-        note(&log, "`gps_lat` and `gps_long` kept as written: ").contains("no row holds a fix")
+        note(&log, "`gps_lat` and `gps_long` kept as written, since ")
+            .contains("no row holds a fix")
     );
     note(&log, "`gps_lat_mod` and `gps_long_mod` kept as written: ");
 }

@@ -194,7 +194,7 @@ fn motors_show_writes_its_warnings_to_stderr() {
         printed
             .err
             .lines()
-            .any(|line| line.starts_with("warning: T10: delay 0 in \"0-4\" is ambiguous")),
+            .any(|line| line.starts_with("warning: in T10, delay 0 in \"0-4\" is ambiguous")),
         "{}",
         printed.err
     );
@@ -259,7 +259,7 @@ fn convert_writes_a_designs_warnings_to_stderr() {
         printed.out
     );
     assert!(
-        printed.err.starts_with("warning: flight-1.csv: "),
+        printed.err.starts_with("warning: in flight-1.csv, "),
         "{}",
         printed.err
     );
@@ -319,7 +319,7 @@ fn json_output_is_one_document_carrying_the_warnings() {
         }
         for warning in document["warnings"].as_array().unwrap() {
             said.push(format!(
-                "warning: {}: {}",
+                "warning: {}, {}",
                 warning["at"].as_str().unwrap(),
                 warning["message"].as_str().unwrap()
             ));
@@ -330,7 +330,7 @@ fn json_output_is_one_document_carrying_the_warnings() {
             let url = issue["url"].as_str().unwrap();
             let message = issue["message"].as_str().unwrap();
             said.push(format!(
-                "warning: {}: {}",
+                "warning: {}, {}",
                 issue["kind"].as_str().unwrap(),
                 message.strip_suffix(&format!(" ({url})")).unwrap()
             ));

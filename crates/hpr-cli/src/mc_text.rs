@@ -81,7 +81,7 @@ pub(crate) fn print(
         diagnostics.line(
             Level::Warning,
             &format!(
-                "{flights}, up to {} of flights at 95%: {}",
+                "{flights}, up to {} of flights at 95%; {}",
                 percent_up(failure.up_to),
                 crate::printable(&crate::sim::rounded(&failure.reason))
             ),
@@ -118,7 +118,7 @@ pub(crate) fn print(
         };
         diagnostics.line(
             Level::Warning,
-            &format!("{kind}, the nominal flight: {}", issue_text(issue)),
+            &format!("{kind} of the nominal flight, {}", issue_text(issue)),
         )?;
     }
     issue_help(&run.issues, diagnostics)?;

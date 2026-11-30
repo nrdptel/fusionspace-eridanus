@@ -21,6 +21,13 @@
 //!   counts. A table or a quote block written in raw HTML fails: the checks read only
 //!   Markdown's, so one in HTML would pass them unread. A footnote is neither a note nor a cell,
 //!   and isn't read.
+//! - **A role's name spelled out** (*Names*: "Spell out the role names once per page: range
+//!   safety officer (RSO), launch control officer (LCO)"; #1681, ADR-390). [`unspelled_roles`]
+//!   fails a page whose first use of a role's short name ([`ROLES`]) doesn't spell it out right
+//!   there: the name in full with the short one in brackets after it (`range safety officer
+//!   (RSO)`, `(the RSO)`, `officer's (RSO's)`), or the short one with the name in full right
+//!   after it (`RSO (range safety officer)`, `the RSO, the range safety officer`). The name in
+//!   full alone never fails; nor does a page that never uses the short name.
 
 use pulldown_cmark::Options;
 
@@ -93,6 +100,112 @@ pub(crate) fn joined_pairs(text: &str) -> Vec<(usize, String, String)> {
         }
     }
     pairs
+}
+
+/// The roles the design system spells out once a page, as (short name, name in full).
+pub(crate) const ROLES: [(&str, &str); 2] = [
+    ("RSO", "range safety officer"),
+    ("LCO", "launch control officer"),
+];
+
+/// Each role of [`ROLES`] whose first use on a page isn't spelled out there, as (line, message),
+/// as `renderer` shows the page; code isn't read. See [`first_unspelled`] for what spells a
+/// role out.
+pub(super) fn unspelled_roles(text: &str, renderer: Renderer) -> Vec<(usize, String)> {
+    let line = super::line_index(text);
+    let runs = rendered_runs_with(text, renderer.options());
+    let mut problems = Vec::new();
+    for (short, full) in ROLES {
+        let first = runs
+            .iter()
+            .find_map(|run| first_use(&run.text, short).map(|at| (run, at)));
+        if let Some((run, at)) = first
+            && !spelled_out(&run.text, at, short, full)
+        {
+            problems.push((line(run.source(at)), unspelled(short, full)));
+        }
+    }
+    problems
+}
+
+/// The message for a role first used unspelled.
+pub(crate) fn unspelled(short: &str, full: &str) -> String {
+    format!(
+        "`{short}` is used before it is spelled out: write `{full} ({short})` at its first use, \
+         or the name in full alone (writing.md, Names: spell out the role names once per page)"
+    )
+}
+
+/// Each role of [`ROLES`] whose first use in `text` isn't spelled out there, as (the first use's
+/// byte offset, the short name, the name in full). Spelled out is the name in full with the
+/// short one in brackets after it, `the`, a possessive and a plural allowed (`range safety
+/// officer (the RSO)`, `range safety officer's (RSO's)`, `range safety officers (RSOs)`), or the short one with the name in full in brackets
+/// or after a comma right after it (`RSO (range safety officer)`, `RSO, the range safety
+/// officer`). The name in full is matched in any case and across a line break; a typographic
+/// apostrophe reads as a straight one.
+pub(crate) fn first_unspelled(text: &str) -> Vec<(usize, &'static str, &'static str)> {
+    ROLES
+        .iter()
+        .filter_map(|&(short, full)| {
+            first_use(text, short)
+                .filter(|&at| !spelled_out(text, at, short, full))
+                .map(|at| (at, short, full))
+        })
+        .collect()
+}
+
+/// The byte offset of the first use of `short` in `text` as a word of its own: not inside a
+/// longer word, though a plural or a possessive (`RSOs`, `RSO's`) is a use.
+fn first_use(text: &str, short: &str) -> Option<usize> {
+    text.match_indices(short).map(|(at, _)| at).find(|&at| {
+        let before = text[..at].chars().next_back();
+        let rest = &text[at + short.len()..];
+        let rest = rest.strip_prefix('s').unwrap_or(rest);
+        let after = rest.chars().next();
+        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+    })
+}
+
+/// Whether the use of `short` at `at` in `text` spells `full` out ([`first_unspelled`]).
+fn spelled_out(text: &str, at: usize, short: &str, full: &str) -> bool {
+    // Lower case, one space for each run of white space, straight apostrophes: the forms a
+    // name in full can take on a page.
+    let plain = |text: &str| {
+        text.replace('\u{2019}', "'")
+            .to_lowercase()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let before = plain(&text[..at]);
+    let rest = &text[at + short.len()..];
+    let rest = rest
+        .strip_prefix("'s")
+        .or_else(|| rest.strip_prefix("\u{2019}s"))
+        .or_else(|| rest.strip_prefix('s'))
+        .unwrap_or(rest);
+    let after = plain(rest);
+    // `plain` drops the white space at each end, so neither side's patterns end or start in it.
+    let in_brackets_after_full = after.starts_with(')')
+        && [
+            format!("{full} ("),
+            format!("{full} (the"),
+            format!("{full}'s ("),
+            format!("{full}'s (the"),
+            format!("{full}s ("),
+            format!("{full}s (the"),
+        ]
+        .iter()
+        .any(|opening| before.ends_with(opening.as_str()));
+    let full_right_after = [
+        format!("({full}"),
+        format!("(the {full}"),
+        format!(", {full}"),
+        format!(", the {full}"),
+    ]
+    .iter()
+    .any(|apposition| after.starts_with(apposition.as_str()));
+    in_brackets_after_full || full_right_after
 }
 
 /// Each note (a whole quote block) and table cell on a page over [`MOST_WORDS`] words, as
@@ -244,6 +357,72 @@ mod tests {
             .into_iter()
             .map(|(line, message)| format!("{line}: {message}"))
             .collect()
+    }
+
+    #[test]
+    fn a_role_s_short_name_first_used_unspelled_fails() {
+        let roles = |text: &str, renderer: Renderer| {
+            unspelled_roles(text, renderer)
+                .into_iter()
+                .map(|(line, message)| format!("{line}: {message}"))
+                .collect::<Vec<_>>()
+        };
+        for renderer in [Renderer::Site, Renderer::GitHub] {
+            let found = roles("# A guide\n\nAsk first.\nThe RSO decides.\n", renderer);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert!(
+                found[0].starts_with("4: `RSO` is used before it is spelled out")
+                    && found[0].contains("`range safety officer (RSO)`"),
+                "{found:?}"
+            );
+            // Spelled out at its first use, in any of its forms, it passes, and later uses with
+            // it; across a line break and a quote block's marks too.
+            for spelled in [
+                "The range safety officer (RSO) decides. Ask the RSO.\n",
+                "The safety code and the range safety officer (the RSO) decide.\n",
+                "That's the range safety officer's (RSO's) call.\n",
+                "That's the range safety officer\u{2019}s (RSO\u{2019}s) call.\n",
+                "Ask the RSO (range safety officer) first.\n",
+                "Two range safety officers (RSOs) decide.\n",
+                "It leaves the call to the RSO, the range safety officer.\n",
+                "> Range safety\n> officer (RSO) decides.\n",
+                "The range safety officer decides.\n",
+                "No role is named here.\n",
+                // Code isn't read: a span and a block quote files and output.
+                "The flag `--rso` and `RSO` in code.\n\n```text\nthe RSO decides\n```\n",
+            ] {
+                assert!(roles(spelled, renderer).is_empty(), "{spelled}");
+            }
+            // The name in full before, but not beside, the first use doesn't spell it out.
+            assert_eq!(
+                roles(
+                    "The range safety officer decides.\n\nLater, the RSO.\n",
+                    renderer
+                )
+                .len(),
+                1
+            );
+            // A plural or a possessive is a use; a longer word isn't.
+            assert_eq!(roles("Two RSOs decide.\n", renderer).len(), 1);
+            assert_eq!(roles("The RSO's call.\n", renderer).len(), 1);
+            assert!(roles("PRSO and RSOX are other words.\n", renderer).is_empty());
+            // Each role on its own.
+            let found = roles("The range safety officer (RSO) and the LCO.\n", renderer);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert!(
+                found[0].contains("`launch control officer (LCO)`"),
+                "{found:?}"
+            );
+        }
+        // The same rule reads a passage of plain text, as an example's output is.
+        assert_eq!(
+            first_unspelled("note: the LCO calls it; the RSO decides."),
+            vec![
+                (28, "RSO", "range safety officer"),
+                (10, "LCO", "launch control officer")
+            ]
+        );
+        assert!(first_unspelled("the launch control officer (LCO) calls it").is_empty());
     }
 
     #[test]
