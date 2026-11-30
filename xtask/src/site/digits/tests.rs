@@ -559,6 +559,12 @@ fn a_brackets_conversion_goes_where_its_figure_went() {
         found[0]
     );
     assert!(found[0].contains("which allows `2,560 ft`"), "{}", found[0]);
+    // The bracket goes with its figure though another word stands nearer to it: read alone,
+    // `8,501 ft` is nearer to "simulated" and would fail as a simulated height.
+    let both = "The log's apogee of 2,591 m (8,501 ft), simulated 2,790 m (9,200 ft).";
+    assert_eq!(place_of(both, "8,501 ft"), Placed::Kind(&APOGEE_LOGGED));
+    assert_eq!(place_of(both, "9,200 ft"), Placed::Kind(&APOGEE_SIMULATED));
+    assert!(problems(both).is_empty(), "{:?}", problems(both));
     // A setting's conversion is a setting.
     let rail = "It leaves a 3 m (9.8 ft) rail.";
     assert_eq!(place_of(rail, "9.8 ft"), Placed::Left(Left::Chosen));
