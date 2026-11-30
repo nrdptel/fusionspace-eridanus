@@ -337,7 +337,7 @@ def test_a_rocket_json_with_a_motor_lit_at_a_separation_is_refused(repo, tmp_pat
     staged = tmp_path / "two-stage-separation.json"
     staged.write_text(json.dumps(design), encoding="utf-8")
     message = (
-        "two-stage-separation.json: configuration j760-i175 lights 411I175-14A at its stage's "
+        "two-stage-separation.json, configuration j760-i175 lights 411I175-14A at its stage's "
         "separation, which the Python package doesn't fly yet"
     )
     with pytest.raises(hpr.HprError, match=re.escape(message)):
@@ -378,7 +378,7 @@ def test_a_rocket_json_with_a_motor_lit_at_a_separation_is_refused(repo, tmp_pat
     edited = tmp_path / "edited.hpr"
     edited.write_text(json.dumps(document), encoding="utf-8")
     refusal = (
-        f"edited.hpr: configuration {configuration['id']} lights {motor['designation']} at its "
+        f"edited.hpr, configuration {configuration['id']} lights {motor['designation']} at its "
         "stage's separation, which the Python package doesn't fly yet"
     )
     with pytest.raises(hpr.HprError, match=re.escape(refusal)):

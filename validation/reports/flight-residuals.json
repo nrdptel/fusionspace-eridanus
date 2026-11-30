@@ -963,11 +963,11 @@
           "what": "burnout",
           "logged": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told)"
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 227.8 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 227.8 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         },
@@ -975,7 +975,7 @@
           "what": "flight_time",
           "logged": {
             "status": "withheld",
-            "detail": "the flight time needs landing, which is withheld: the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told"
+            "detail": "the flight time needs landing, which is withheld (the track climbs 42.1 m into its top at 26.20 s in 1.00 s. That is more than the 17.5 m a coast slowing at twice gravity climbs. The track falls 17.1 m from it by 26.50 s, more than the 16.8 m a body at rest there can fall. Each is past twice its noise and step. Its top is a spike, such as a charge's, so which is the apogee can't be told)"
           },
           "simulated": {
             "status": "read",
@@ -1160,11 +1160,11 @@
           "what": "burnout",
           "logged": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 307.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 307.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 302.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 302.5 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         }
@@ -1319,11 +1319,11 @@
           "what": "burnout",
           "logged": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 315.6 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 315.6 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 276.2 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 276.2 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         },
@@ -1575,11 +1575,11 @@
           "what": "burnout",
           "logged": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 490.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 490.0 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "simulated": {
             "status": "withheld",
-            "detail": "burnout from the speed's peak needs the top speed, which is withheld: the climb's speed reaches 321.1 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose"
+            "detail": "burnout from the speed's peak needs the top speed, which is withheld (the climb's speed reaches 321.1 m/s, at or above 227.7 m/s, where the barometer's port may read the transonic flow over the nose)"
           },
           "logged_minus_simulated": null
         },
