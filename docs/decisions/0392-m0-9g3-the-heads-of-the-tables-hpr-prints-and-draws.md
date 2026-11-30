@@ -124,5 +124,5 @@ adds when a flight gives no value.
 
 **Consequences.** A script that read `hpr mc`'s table by its rows' names, or a motor table by
 its head, needs the new layout. `--json` is unchanged for every command, and is the form to
-parse. The audit's *Tables* row names the four tests. It stays "not met" because the plots' heads
+parse. The audit's *Tables* row names the five tests. It stays "not met" because the plots' heads
 are still Cascadia Mono capitals where the system now asks for Archivo ([#1443][i1443]).
