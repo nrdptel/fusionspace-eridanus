@@ -102,10 +102,10 @@ place) at a typical size. Project notes are linked; their own primary sources ar
   tenths is the defensible place (**Inference**).
 - **C_D.** Fourteen coast fits put flight C_D at 0.89 to 1.11 of the code's (quartiles), σ ≈ IQR/1.349 ≈ 16%
   (**Inference**): 0.45 ± 0.07 is "0.45".
-- **Impulse and burn time.** Repeat tests of 22 motors moved impulse a median −2.7%, SD 4.4 points of a difference:
-  2.5 to 3.1% per test (**Inference**, ÷√2); re-read curves give 3.8%. A 2.5 s burn is "2.53 s" at most. **Air:** ERA5's
-  per-flight 1σ of 0.9 to 1.35 K moves sound speed (as √T) by about 0.2%. **Sensor temperature:** the datasheet's
-  limits would allow 0.1 °C, but as the air's temperature a bay sensor is off by the climb's cooling, so 1 °C.
+- **Impulse and burn time.** Repeat tests of 22 motors moved impulse a median −2.7%, SD 4.4 points of a difference (3.6
+  less a renamed motor): 3.1% and 2.5% a test (**Inference**, ÷√2); re-read curves, 3.8%. A 2.5 s burn is "2.53 s" at
+  most. **Air:** ERA5's per-flight 1σ of 0.9 to 1.35 K moves sound speed (as √T) by about 0.2%. **Sensor temperature:**
+  the datasheet's limits would allow 0.1 °C, but as air a bay sensor is off by the climb's cooling, so 1 °C.
 
 ## 5. What the site quotes today
 

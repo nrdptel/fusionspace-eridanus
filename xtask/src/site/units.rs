@@ -382,7 +382,10 @@ fn converts(si: Figure, us: Figure, factor: f64) -> bool {
         (Some((si_digits, si_zeros)), Some((us_digits, us_zeros))) if us_zeros > 0 => {
             let us_place = 10f64.powi(us_zeros);
             let si_place = 10f64.powi(si_zeros) * factor.abs();
-            us_digits >= si_digits && us_place <= si_place * (1.0 + 1e-9) && within(us_place)
+            // The conversion rounded to that place and nothing wider: no room for the SI
+            // figure's own half place here, which the place's bound already allows for.
+            let rounded = (us.value - exact).abs() <= 0.5 * us_place * (1.0 + 1e-9) + 1e-12;
+            us_digits >= si_digits && us_place <= si_place * (1.0 + 1e-9) && rounded
         }
         _ => false,
     }
@@ -954,7 +957,10 @@ mod tests {
             "1,400 m (5,000 ft)",
             "713 m (2,300 ft)",
             "3,410 m (11,000 ft)",
-            // Not the conversion, rounded to the place of its last digit that isn't zero.
+            // Not the conversion, rounded to the place of its last digit that isn't zero: 770 m
+            // is 2,526.25 ft, and 300 m is 984.25 ft.
+            "770 m (2,520 ft)",
+            "300 m (990 ft)",
             "1,400 m (4,700 ft)",
             "1,400 m (4,500 ft)",
             "770 m (2,540 ft)",

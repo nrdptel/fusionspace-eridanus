@@ -1,6 +1,6 @@
 # ADR-393: M0.9g4: the digits check, and its pages in seventeen (2026-11-30)
 
-- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; adds counts and chosen values to what ADR-389 decision 5 leaves alone (decision 3); changes what two other checks accept (decision 6)
+- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; adds chosen values to what ADR-389 decision 5 leaves alone (decision 3); changes what two other checks accept (decision 6)
 - **Summary:** The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place.
 
 [m0-9g]: ../decisions-and-roadmap.md#m0-9g
@@ -22,8 +22,8 @@ The check now exists, and `cargo xtask site --digits` reads every page of the co
 While this record was written it printed, for the 73 pages it doesn't hold yet, about 38,000
 figures outside code and math. By the rules as they stand, about 3,900 of them have no kind and
 about 900 are past their kind's digits. Those two counts are the work: each figure needs a
-rule, a reworded sentence or a rounding. Bringing in the nine files M0.9g4 holds took 2,756
-figures read, 918 of them outside code and math, with the check itself to build. The aerodynamics
+rule, a reworded sentence or a rounding. Bringing in the nine files M0.9g4 holds took about
+2,750 figures read, about 900 of them outside code and math, with the check itself to build. The aerodynamics
 page alone holds about 7,600 figures outside code and math, some 1,900 of them not placed or
 past their digits. Three more increments can't hold that.
 
@@ -166,8 +166,8 @@ past their digits. Three more increments can't hold that.
      SI figure's own, converted. `1,400 m (4,600 ft)` now passes, where it failed before.
      `1,400 m (5,000 ft)` (fewer digits than the meters), `1,400 m (4,700 ft)` (not the
      conversion rounded) and `500 m (2,000 ft)` (thousands of feet, where hundreds of meters
-     are 328 ft) still fail. The cost: a chosen value that ends in zeros, such as a rail of
-     `30 m`, may take a conversion rounded as far as its own zeros reach.
+     are 328 ft) still fail. The cost: a figure that ends in zeros may take a conversion
+     rounded to its own place, so `30 m/s (70 mph)` now passes, where the conversion is 67 mph.
    - **The bracket converts the SI figure as written**, as the writing page's rule on US units
      has it, and not the report's unrounded figure. The digits note asks for one rounding from
      the full figure (ISO 80000-1 B.4). The page rounds twice here on purpose, so that a
@@ -181,8 +181,8 @@ past their digits. Three more increments can't hold that.
    report it reads is unchanged.
 
 **Consequences.** The READMEs and the first guides quote a simulated apogee to tens of meters
-(`780 m (2,560 ft)`), a mean apogee error to a tenth of a point, and a drag coefficient to two
-or three decimals. No number the simulator computes changes. `cargo xtask site` prints the
+or to the meter, as its height allows (`780 m (2,560 ft)`, `713 m (2,340 ft)`), a mean apogee
+error to a tenth of a point, and a held drag coefficient to two decimals. No number the simulator computes changes. `cargo xtask site` prints the
 check's counts on every run, and `cargo xtask site --digits` lists every figure it read outside
 code and math with where it put each. A page added to the contents is held from the day it is
 written, unless a line of the check's list names it. Release 0.2 still follows M0.9g, which is

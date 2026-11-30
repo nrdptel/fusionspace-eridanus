@@ -156,8 +156,8 @@ Rail exit:  16.2 m/s
 Landing:    113.8 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.96 s
 ```
 
-The prose below rounds a figure to the digits its kind is known to. The program prints an apogee
-of `780.0 m (2559 ft)`, and the prose says 780 m (2,560 ft)
+The prose below rounds the apogee to the digits a simulated apogee is known to. The program
+prints `780.0 m (2559 ft)`, and the prose says 780 m (2,560 ft)
 ([Digits](writing.md#digits)).
 
 The heights are the center of gravity's, above the launch site. [Flight metrics](physics/metrics.md)
@@ -278,7 +278,7 @@ Below the table:
   ([power-off drag](glossary.md#power-on-and-power-off-drag)). That's with rail buttons and a
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
   - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
-  - That file has a rougher finish (60 µm) and two launch lugs, which this design leaves out.
+  - That file has a rougher finish (60 µm), and two launch lugs where this design has rail buttons.
     [Aerodynamics](physics/aero.md#drag-verification) gives HPR Sim's drag coefficient with the
     file's own inputs. Launch lugs are short tubes on the outside of the body that ride along the
     rail, like rail buttons.

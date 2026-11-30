@@ -724,13 +724,14 @@ Today it holds both READMEs and the first seven pages of the contents, from
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
-Until then a page it doesn't hold may quote a fact to more digits than a held page does.
-For 9 of the table's 25 kinds no uncertainty has a source yet, every simulated speed, time and
-distance among them. The check can't fail such a figure on its digits. It only asks that the
-figure names its quantity.
 
-**The rule.** Take the kind's standard uncertainty u: how far off a figure of the kind
-typically is, as one standard deviation, in the figure's own unit. Let k be the power of ten of
+Until then a page it doesn't hold may quote a fact to more digits than a held page does.
+For 9 of the table's 25 kinds no uncertainty has a source yet, every simulated speed and time
+among them. The check can't fail such a figure on its digits. It only asks that the figure
+names its quantity.
+
+**The rule.** Take the kind's uncertainty u: how far off a figure of the kind typically is, one
+standard deviation where the source gives one, in the figure's own unit. Let k be the power of ten of
 u's first digit, which is the floor of log₁₀ u. A figure with more than 1 − k decimals fails.
 That keeps two digits of the uncertainty. It is the usual ceiling of the GUM, the *Guide to the
 Expression of Uncertainty in Measurement* (JCGM 100:2008, section 7.2.6)
@@ -764,24 +765,24 @@ ceiling on any value of the range.
 | A whole rocket's drag coefficient, from a code | 16% of the coefficient | [`flight-derived-cd.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flight-derived-cd.md) |
 | A motor's total impulse, from one certification test | 2.5% to 3.1% of the impulse | [`hpr-lot-impulse.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hpr-lot-impulse.md) |
 | A motor's burn time | 2.0% to 9.2% of the time | [`hpr-burn-time-scatter.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hpr-burn-time-scatter.md) |
-| An air temperature, measured or from a weather model | 0.9 to 1.35 K | [`era5-surface-temperature.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/era5-surface-temperature.md) |
+| An air temperature, measured or from a weather model | 0.9 to 1.35 K for a weather model's layer mean; whole degrees for a sensor in the bay | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
 | A wind speed | 1.4 to 1.9 m/s (3.1 to 4.3 mph) | [`era5-wind-direction-us.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/era5-wind-direction-us.md) |
 | A descent rate under a rated parachute | 7% of the rate | [`hobby-parachute-cd.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-parachute-cd.md) |
-| A simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure | no flight check yet | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A logged time, distance, acceleration, pressure or angle | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A logged trace's RMS difference, as a share of the apogee | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A pressure, a humidity, a wind direction or a height from a weather file or a sounding | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A ground elevation from a terrain model | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A share, a probability, a spread or a ratio computed from results | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A flutter speed or its margin | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A measurement quoted from a published source | as its source gives it; none found here | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
-| A difference from a tunnel's, a test's or a published figure | none found | none yet ([#1694, which asks for one](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure | no flight check yet | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A logged time, distance, acceleration, pressure or angle | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A logged trace's RMS difference, as a share of the apogee | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A pressure, a humidity, a wind direction or a height from a weather file or a sounding | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A ground elevation from a terrain model | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A share, a probability, a spread or a ratio computed from results | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A flutter speed or its margin | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A measurement quoted from a published source | as its source gives it; none found here | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A difference from a tunnel's, a test's or a published figure | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
 | How far two codes, or two runs of one code, agree | a bound, to one digit | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
 
 A kind whose source is an issue has no sourced uncertainty yet. Its figures can't fail on their
 digits, so on every run the check prints each such kind the pages have a figure of, and how
 many. The last row's own rule, one significant digit, comes with
-[M0.9g5, the validation pages' digits](decisions-and-roadmap.md#m0-9g5).
+[M0.9g5, the code-to-code bounds' rule](decisions-and-roadmap.md#m0-9g5).
 
 **How the check tells a figure's kind.** It reads the words of the figure's own sentence and
 takes the nearest one that names a quantity. In a table it reads the column's head, then the
@@ -802,7 +803,7 @@ its last digit that isn't zero. It must be no rougher than the SI figure. It kee
 many significant digits, and the place it is rounded to is no larger than the SI figure's own,
 converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft)` and
 `500 m (2,000 ft)` fail. A value someone chose, such as a site's elevation of
-`1,400 m (4,593 ft)`, isn't held to a kind and keeps its exact conversion.
+`1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
 
 The check that traces a page's figure to a report accepts the report's figure rounded once,
 with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`.

@@ -12,8 +12,8 @@
 //!   `u` the kind's uncertainty in the figure's own unit and `k = floor(log10(u))`, a figure with
 //!   more than `1 − k` decimals fails ([`most_decimals`]). A whole number's trailing zeros aren't
 //!   counted as digits, so `3,400 m` has −2 decimals. Where a note gives a range for `u`, the
-//!   table takes its smallest value, which allows the most digits, so the check never fails a
-//!   figure the GUM accepts;
+//!   table takes its smallest value, which allows the most digits, so the check fails no
+//!   figure that keeps to the ceiling on any value of the range;
 //! - **a figure whose kind it can't tell.** A figure with a unit, or with decimals, is placed by
 //!   the words of its own sentence ([`RULES`]), or by its column's head and its row's label in a
 //!   table. One that no rule places fails until a rule, a reworded sentence or a line of
@@ -366,7 +366,9 @@ kinds! {
     BURN_TIME: "a motor's burn time",
         Known::Relative(0.02), "2.0% to 9.2% of the time", "hpr-burn-time-scatter.md";
     AIR_TEMPERATURE: "an air temperature, measured or from a weather model",
-        Known::Absolute(0.9), "0.9 to 1.35 K", "era5-surface-temperature.md";
+        Known::Absolute(0.9),
+        "0.9 to 1.35 K for a weather model's layer mean; whole degrees for a sensor in the bay",
+        "figure-digits-by-kind.md";
     WIND: "a wind speed",
         Known::Absolute(1.4), "1.4 to 1.9 m/s (3.1 to 4.3 mph)", "era5-wind-direction-us.md";
     DESCENT_RATE: "a descent rate under a rated parachute",
@@ -1369,8 +1371,9 @@ fn wordy(c: char) -> bool {
     c.is_alphabetic() || c == '_'
 }
 
-/// The largest power of ten a figure in e-notation is read with. An `f64` ends near 1e308, so a
-/// larger one changes nothing but would overflow the count of the figure's decimals.
+/// The largest power of ten a figure in e-notation is read with. An `f64` ends near 1e308, so
+/// for a figure a page could write a larger one reads the same, and it would overflow the count
+/// of the figure's decimals.
 const MOST_POWER: i32 = 400;
 
 /// Every figure in `text`, in order.
@@ -2124,7 +2127,8 @@ pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally
         if listing.used.get() > 1 {
             tally.problems.push(format!(
                 "{LISTED}: `{}` on {}{near} places {} figures, and a line places one: give it \
-                 `near` words only one of their sentences has, and the others a line each",
+                 `near` words only one of their sentences has, and the others a line each (two \
+                 in one sentence: reword the page)",
                 listing.figure,
                 listing.page,
                 listing.used.get()

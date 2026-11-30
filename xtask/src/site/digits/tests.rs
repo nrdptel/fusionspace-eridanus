@@ -167,13 +167,13 @@ fn rule_g_allows_two_digits_of_the_uncertainty() {
     // A logged apogee of 2,591 m is known to 0.4%, 10.4 m: whole meters.
     assert_eq!(most_decimals(Known::Relative(0.004), 2591.0, 1.0), Some(0));
     // A simulated one of 3,412 m to 13.3%, 454 m: tens, the note's "3,410 m".
-    assert_eq!(most_decimals(Known::Relative(0.134), 3412.0, 1.0), Some(-1));
+    assert_eq!(most_decimals(Known::Relative(0.133), 3412.0, 1.0), Some(-1));
     // A mean error to 1.7 points: tenths. One flight's to 0.4 point: hundredths.
     assert_eq!(most_decimals(Known::Absolute(1.7), 8.83, 1.0), Some(1));
     assert_eq!(most_decimals(Known::Absolute(0.4), 10.39, 1.0), Some(2));
     // The sign of the value doesn't matter.
     assert_eq!(
-        most_decimals(Known::Relative(0.134), -3412.0, 1.0),
+        most_decimals(Known::Relative(0.133), -3412.0, 1.0),
         Some(-1)
     );
 }
@@ -192,10 +192,10 @@ fn rule_g_is_applied_in_the_figures_own_unit() {
     );
     // 0.9 K is 1.62 °F: tenths of a degree Fahrenheit, hundredths of a kelvin.
     assert_eq!(
-        most_decimals(Known::Absolute(0.8), 70.0, 5.0 / 9.0),
+        most_decimals(Known::Absolute(0.9), 70.0, 5.0 / 9.0),
         Some(1)
     );
-    assert_eq!(most_decimals(Known::Absolute(0.8), 21.0, 1.0), Some(2));
+    assert_eq!(most_decimals(Known::Absolute(0.9), 21.0, 1.0), Some(2));
 }
 
 #[test]
@@ -1182,6 +1182,8 @@ fn hostile_text_neither_panics_nor_hangs() {
         // Powers that parse, at the ends of the type the power is read into.
         "1.5e-2147483647 m and 100e2147483647 m and 1e-2147483648 m",
         "0.000001e2147483647 and 1,000,000e-2147483647",
+        // At the cap on the power, and one past it each way.
+        "1e400 m, 1e-400 m, 1e401 m, 1e-401 m, 0e400 and 1.25e400 K",
         "İ 5.25 m above İİİİİİİİİİİİİİİİİİİİ",
         // Letters whose lower case is longer or shorter, and curly apostrophes, before a
         // figure whose clause is searched.
