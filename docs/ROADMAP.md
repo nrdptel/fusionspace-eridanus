@@ -112,19 +112,25 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
   device's safe area. From 0.2 on, each release's checklist needs its guide (Phase 8).
 - [ ] **M0.9 One name, one design** (ADR-205). Every surface says FusionSpace
   HPR as ADR-199 §1 has it, and follows the pinned design system rule by rule, each checked.
-  - [ ] **M0.9g The figures' digits and the command line's words** (ADR-296; in seven, ADR-389;
-    met when all seven are). *Done when:* #966
+  - [ ] **M0.9g The figures' digits and the command line's words** (ADR-296; ADR-389, ADR-393;
+    met when all are). *Done when:* #966
     and #973 are closed: a check of the site and both READMEs fails a figure quoted to more
     digits than its kind is known to, and they pass it; a test fails an ISO date in prose, an en
     dash between two words, and a sentence with two or more colons in `hpr`'s messages and the
     plot's words; a test fails a column head without a label and a unit in a table `hpr` prints;
     the command line and the plot pass them; and the audit's rows name the checks.
-    - [ ] **M0.9g4 The digits check, on the READMEs and the guides** (#966). *Done when:* ADR-389
-      decision 1's for M0.9g4.
-    - [ ] **M0.9g5 The digits of the pages that quote the report** (#966). *Done when:* ADR-389
-      decision 1's for M0.9g5.
-    - [ ] **M0.9g6 The digits of the model pages** (#966). *Done when:* ADR-389 decision 1's for
-      M0.9g6.
+    - [ ] **M0.9g5 Digits: code-to-code bounds, the plan, the evidence** *Done when:* ADR-393's.
+    - [ ] **M0.9g8 Digits: the accuracy page** *Done when:* ADR-393's.
+    - [ ] **M0.9g9 Digits: the library and command-line guides** *Done when:* ADR-393's.
+    - [ ] **M0.9g10 Digits: the weather and data guides** *Done when:* ADR-393's.
+    - [ ] **M0.9g11 Digits: the log, simulator, reference pages** *Done when:* ADR-393's.
+    - [ ] **M0.9g6 Digits: the air, Earth, rocket models** *Done when:* ADR-393's.
+    - [ ] **M0.9g12 Digits: the flight models** *Done when:* ADR-393's.
+    - [ ] **M0.9g13 Digits: the log models** *Done when:* ADR-393's.
+    - [ ] **M0.9g14 Digits: aerodynamics, bodies** *Done when:* ADR-393's.
+    - [ ] **M0.9g15 Digits: aerodynamics, fins, drag** *Done when:* ADR-393's.
+    - [ ] **M0.9g16 Digits: aerodynamics, the rest** *Done when:* ADR-393's.
+    - [ ] **M0.9g17 Digits: the `.ork` and log formats** *Done when:* ADR-393's.
     - [ ] **M0.9g7 The digits of the format pages and the records page** (#966). *Done when:*
       ADR-389 decision 1's for M0.9g7.
 - [ ] **M0.13 Awareness and care on the sites** (ADR-275; VISION V53). A thin

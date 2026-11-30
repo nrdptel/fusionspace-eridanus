@@ -421,6 +421,7 @@ until someone rewrites it in plainer words.
 | [ADR-390: M0.9g2: one colon to a sentence, and role names spelled out][adr-390] | What `hpr` says holds one colon to a sentence, in its messages, its examples' output and its plots' words. A role's short name is spelled out where a page, a README or an example's output first uses it. This record gives the readings the checks use beyond [ADR-389][adr-389] §4 and how the messages were brought under the rule. |  |
 | [ADR-391: `hpr sim`'s scattered flights stop at their apogee][adr-391] | `hpr sim` flies 1,000 scattered flights for the apogee's ranges and uses each flight's apogee alone. Each now stops at the first integration step after its apogee, which gives the same apogee bit for bit in less time. One case differs from flying to the ground: a scattered flight that reaches its apogee and would then stop with an error on its way down. It now counts with the apogee it reached, where it counted as a flight with no apogee. |  |
 | [ADR-392: M0.9g3: the heads of the tables `hpr` prints and draws][adr-392] | A column of numbers in a table `hpr` prints or a plot draws is now held to the site's rule for its head, a label and a unit in the head or beside each value, by the function the site's tables go through. A terminal table's head is found by the bold Heading role, a plot's by the 2 px rule under it. `hpr mc`'s table of spreads is turned, so each column holds one quantity. The motor tables gain a line of units under their names, and `hpr fit`'s table a line that says its columns are factors. |  |
+| [ADR-393: M0.9g4: the digits check, and its pages in seventeen][adr-393] | The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -579,10 +580,20 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g1"></a>[M0.9g1][done-0] | Dates in words and no joined names in what `hpr` says | done |
 | <a id="m0-9g2"></a>[M0.9g2][done-0] | One colon to a sentence in what `hpr` says, and role names spelled out | done |
 | <a id="m0-9g3"></a>[M0.9g3][done-0] | The heads of the tables `hpr` prints | done |
-| <a id="m0-9g4"></a>[M0.9g4][phase-0] | The digits check, on the READMEs and the guides | not yet done |
-| <a id="m0-9g5"></a>[M0.9g5][phase-0] | The digits of the pages that quote the report | not yet done |
-| <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages | not yet done |
+| <a id="m0-9g4"></a>[M0.9g4][done-0] | The digits check, on the READMEs and the first guides | done |
+| <a id="m0-9g5"></a>[M0.9g5][phase-0] | The digits of the validation plan and the evidence page, and code-to-code bounds to one digit | not yet done |
+| <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages for the air, the Earth and the rocket | not yet done |
 | <a id="m0-9g7"></a>[M0.9g7][phase-0] | The digits of the format pages and the records page | not yet done |
+| <a id="m0-9g8"></a>[M0.9g8][phase-0] | The digits of the accuracy page | not yet done |
+| <a id="m0-9g9"></a>[M0.9g9][phase-0] | The digits of the library and command-line guides | not yet done |
+| <a id="m0-9g10"></a>[M0.9g10][phase-0] | The digits of the weather and online-data guides | not yet done |
+| <a id="m0-9g11"></a>[M0.9g11][phase-0] | The digits of the log and simulator guides and the reference pages | not yet done |
+| <a id="m0-9g12"></a>[M0.9g12][phase-0] | The digits of the flight's model pages | not yet done |
+| <a id="m0-9g13"></a>[M0.9g13][phase-0] | The digits of the logs' model pages | not yet done |
+| <a id="m0-9g14"></a>[M0.9g14][phase-0] | The digits of the aerodynamics page, through its bodies | not yet done |
+| <a id="m0-9g15"></a>[M0.9g15][phase-0] | The digits of the aerodynamics page's fins and drag | not yet done |
+| <a id="m0-9g16"></a>[M0.9g16][phase-0] | The digits of the rest of the aerodynamics page | not yet done |
+| <a id="m0-9g17"></a>[M0.9g17][phase-0] | The digits of the `.ork` and flight-log format pages | not yet done |
 | <a id="m0-10"></a>[M0.10][done-0] | The scoreboard | done |
 | <a id="m0-11"></a>[M0.11][done-0] | Steps to a first answer | done |
 | <a id="m0-12"></a>[M0.12][done-0] | Typeset equations | done |
@@ -1551,6 +1562,7 @@ is the milestone that added or will add that test.
 [adr-390]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0390-m0-9g2-one-colon-to-a-sentence-and-role-names-spelled-out.md
 [adr-391]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0391-the-ranges-scattered-flights-stop-at-their-apogee.md
 [adr-392]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0392-m0-9g3-the-heads-of-the-tables-hpr-prints-and-draws.md
+[adr-393]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
