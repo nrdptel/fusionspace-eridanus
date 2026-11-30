@@ -1730,8 +1730,11 @@ mod tests {
         .unwrap();
         assert_eq!(quantity(&still, "gyroX"), Quantity::Unrecognized);
         assert!(
-            note(&still, "`gyroX`, `gyroY` and `gyroZ` kept as written, since ")
-                .contains("too little turning to tell")
+            note(
+                &still,
+                "`gyroX`, `gyroY` and `gyroZ` kept as written, since "
+            )
+            .contains("too little turning to tell")
         );
 
         // Rates 10 times the turning's in rad/s, 0.17 times in °/s: in neither unit within a

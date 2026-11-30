@@ -804,7 +804,8 @@ fn a_position_of_zero_zero_is_a_gap() {
     );
     let log = read(&none);
     assert!(
-        note(&log, "`gps_lat` and `gps_long` kept as written, since ").contains("no row holds a fix")
+        note(&log, "`gps_lat` and `gps_long` kept as written, since ")
+            .contains("no row holds a fix")
     );
     note(&log, "`gps_lat_mod` and `gps_long_mod` kept as written: ");
 }
