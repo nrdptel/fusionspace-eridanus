@@ -3558,6 +3558,19 @@ mod tests {
         }
     }
 
+    /// The pages and the READMEs both read the role rule (#1681): a short name first used
+    /// unspelled fails through [`word_rules`], as each shows the text.
+    #[test]
+    fn the_word_rules_hold_the_role_names() {
+        for renderer in [words::Renderer::Site, words::Renderer::GitHub] {
+            let found = word_rules("Ask first.\n\nThe RSO decides.\n", renderer);
+            assert_eq!(found.len(), 1, "{found:?}");
+            assert_eq!(found[0].0, 3, "{found:?}");
+            assert!(found[0].1.contains("`RSO` is used before"), "{found:?}");
+            assert!(word_rules("The range safety officer (RSO) decides.\n", renderer).is_empty());
+        }
+    }
+
     #[test]
     fn the_readmes_pass() {
         // The READMEs keep the site's writing rules (#476, ADR-295).

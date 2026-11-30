@@ -152,12 +152,12 @@ fn sentences(line: &str) -> Vec<&str> {
 
 /// How many colons in `sentence` are punctuation (ADR-389 §4). These aren't:
 ///
-/// - **A clock time's:** a digit on each side (`15:30:00`), or a code word on each side, as the
-///   census reads a time the code formats (`{h:02}:{m:02}`; the census sets each placeholder off
-///   with spaces, [`xtask_voice::voice::CODE`]).
-/// - **An address's or a name's:** a colon with no space after it and a letter, a digit or a
-///   colon against it on each side (`https://`, `arXiv:1109.4448`, `f64::MAX`, `hh:mm:ss`). A
-///   colon that ends a sentence's clause has a space or the line's end after it.
+/// - **A clock time's, an address's or a name's:** a letter, a digit, a colon or a slash right
+///   against it on each side (`15:30:00`, `https://`, `arXiv:1109.4448`, `f64::MAX`,
+///   `hh:mm:ss`). A colon that ends a sentence's clause has a space or the line's end after it.
+/// - **A time the code formats, as the census reads it:** a code word on each side
+///   (`{h:02}:{m:02}`; the census sets each placeholder off with spaces,
+///   [`xtask_voice::voice::CODE`]).
 ///
 /// The census can't tell `{h}:{m}` from `{a}: {b}`, so a real colon between two placeholders
 /// passes in a literal (ADR-390 §1); a run's output shows it with its values.
@@ -171,14 +171,12 @@ fn colons(sentence: &str) -> usize {
         }
         let before = at.checked_sub(1).map(|i| chars[i]);
         let after = chars.get(at + 1).copied();
-        let digits =
-            before.is_some_and(|b| b.is_ascii_digit()) && after.is_some_and(|a| a.is_ascii_digit());
         let codes = chars[..at].iter().rev().find(|c| **c != ' ') == Some(&CODE)
             && chars[at + 1..].iter().find(|c| **c != ' ') == Some(&CODE);
         let joined =
             |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == ':' || c == '/');
         let inside = joined(before) && joined(after);
-        if !(digits || codes || inside) {
+        if !(codes || inside) {
             count += 1;
         }
     }
