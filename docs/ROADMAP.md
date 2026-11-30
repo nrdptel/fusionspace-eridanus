@@ -642,11 +642,14 @@ and at least one capability none of them has, checked against its docs with the 
 waits on outside users: each from 0.2 on has an emulated flyers' pass instead, three flyers with
 three personas and two or three planted defects, void if it catches none (ADR-377 §3).
 
-- [ ] **M10.2 Release 0.2: the flight analyzer.** *Done when:* the checklist holds after M7.1,
+- [ ] **M10.2 Release 0.2: the flight analyzer** (in two, ADR-394; met when both are). *Done
+  when:* the checklist holds after M7.1,
   M7.2, M7.3a, M7.3b, M7.3d, M7.3e, M7.3f, M7.3g (met, or ended with its gap recorded: ADR-385),
   M2.8 and M0.9g (M7.3c is 0.3's, ADR-377); each
   archive's smoke test reads a log with no design file; and a fit or residual of a flight that
   meets a condition on ADR-163 §4's list carries its warning.
+  - [ ] **M10.2a The release's issues** (ADR-394). *Done when:* ADR-394 decision 1's for M10.2a.
+  - [ ] **M10.2b The release** (ADR-394). *Done when:* M10.2's *done when* above, whole.
 - [ ] **M10.3 Release 0.3: accuracy and diagnosis.** *Done when:* the checklist holds after M2.3c2,
   M7.3, M7.4, M7.5; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended by ADR-143's stop
   rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error
