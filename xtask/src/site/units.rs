@@ -15,9 +15,10 @@
 //! - **The figure** is the SI number as written, converted with the exact factors (a foot is
 //!   0.3048 m, a mile 1,609.344 m), to any precision: it may differ from the exact conversion
 //!   by half its own last place, plus what rounding the SI number to its own last place can
-//!   move it. So `1,400 m (4,593 ft)` passes and `(4,600 ft)` doesn't: rounding the SI number
-//!   first is the writer's choice, made in the meters. A range (`5,100–5,500 m`) needs one in
-//!   the bracket, both ends checked.
+//!   move it. So `1,400 m (4,593 ft)` passes. A whole US figure that ends in zeros may also be
+//!   the conversion rounded to its last digit that isn't zero, no rougher than the SI figure
+//!   (`converts`; ADR-393): `(4,600 ft)` passes too, and `(4,700 ft)` and `(5,000 ft)` don't.
+//!   A range (`5,100–5,500 m`) needs one in the bracket, both ends checked.
 //! - **Arithmetic is exempt:** a number joined to an operator (`×`, `·`, `÷`, `/`, `*`, `+`, a
 //!   spaced `−` or `-`, `=`) on either side is a term of a worked calculation, which states its
 //!   terms in the unit it computes in.

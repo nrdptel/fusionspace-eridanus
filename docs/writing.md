@@ -726,9 +726,9 @@ holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
 
 Until then a page it doesn't hold may quote a fact to more digits than a held page does.
-For 9 of the table's 25 kinds no uncertainty has a source yet, every simulated speed and time
-among them. The check can't fail such a figure on its digits. It only asks that the figure
-names its quantity.
+For 9 of the table's 25 kinds no uncertainty has a source yet, among them a simulated drift,
+landing distance and coast time. The check can't fail such a figure on its digits. It only
+asks that the figure names its quantity.
 
 **The rule.** Take the kind's uncertainty u: how far off a figure of the kind typically is, one
 standard deviation where the source gives one, in the figure's own unit. Let k be the power of ten of

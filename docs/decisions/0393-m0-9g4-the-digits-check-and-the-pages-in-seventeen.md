@@ -1,6 +1,6 @@
 # ADR-393: M0.9g4: the digits check, and its pages in seventeen (2026-11-30)
 
-- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; adds chosen values to what ADR-389 decision 5 leaves alone (decision 3); changes what two other checks accept (decision 6)
+- **Status:** accepted; builds [M0.9g4][m0-9g4]'s check; splits M0.9g4, M0.9g5 and M0.9g6 of [ADR-389][adr-389] decision 1 into thirteen increments (M0.9g4 to M0.9g6 and M0.9g8 to M0.9g17), each with its own *done when*, the three *done whens* whole across the increments that take their pages, and plans every remaining increment of M0.9g; M0.9g7 keeps its *done when* and goes last; adds chosen values to what ADR-389 decision 5 leaves alone (decision 3); changes what two other checks accept (decision 6), amending [ADR-219](0219-figures-at-their-size-and-us-units-on-the-guides.md) decision 3's rule on the US figure
 - **Summary:** The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place.
 
 [m0-9g]: ../decisions-and-roadmap.md#m0-9g
@@ -167,7 +167,7 @@ past their digits. Three more increments can't hold that.
      `1,400 m (5,000 ft)` (fewer digits than the meters), `1,400 m (4,700 ft)` (not the
      conversion rounded) and `500 m (2,000 ft)` (thousands of feet, where hundreds of meters
      are 328 ft) still fail. The cost: a figure that ends in zeros may take a conversion
-     rounded to its own place, so `30 m/s (70 mph)` now passes, where the conversion is 67 mph.
+     rounded to its own place, so `30 m/s (70 mph)` now passes, where the conversion is 67.1 mph.
    - **The bracket converts the SI figure as written**, as the writing page's rule on US units
      has it, and not the report's unrounded figure. The digits note asks for one rounding from
      the full figure (ISO 80000-1 B.4). The page rounds twice here on purpose, so that a
