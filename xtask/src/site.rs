@@ -2862,6 +2862,14 @@ const SUPERSCRIPTS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺";
 /// (`M1.8`, `C_D0`, `v1.13.0`), and so is a whole number glued to a [`WORD_SUFFIXES`] after it
 /// (`3D`, `1st`); one glued to its unit (`12.5m`, `3048m`) is a number. A `#` makes an issue's
 /// number (`#39`), which is not quoted.
+/// A bound as a held page writes it: `value` rounded away from zero to its first significant
+/// digit ([`digits::outward`], ADR-396), so a test that pins a page to a report can pin a bound
+/// as the digits check lets the page quote it.
+#[cfg(test)]
+pub(crate) fn bound_outward(value: f64) -> f64 {
+    digits::outward(value)
+}
+
 pub(crate) fn quoted(text: &str) -> Vec<Quoted> {
     let chars: Vec<char> = normalized(text).chars().collect();
     let digit = |at: usize| chars.get(at).is_some_and(char::is_ascii_digit);

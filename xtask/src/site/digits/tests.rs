@@ -287,6 +287,19 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
 
 /// A bound is rounded away from zero, to its first significant digit when [`outward`] rounds
 /// it: never toward the agreement it bounds.
+/// A figure glued to a letter before it is part of a name, in exponent form too: a report's
+/// number such as `RM A52E22` isn't a bound of 52 × 10²².
+#[test]
+fn an_exponent_glued_to_a_word_is_a_name() {
+    let page = "The tables of RM A52E22 give lift and drag.";
+    assert_eq!(place_of(page, "52E22"), Placed::Left(Left::Name));
+    assert!(problems(page).is_empty());
+    assert_eq!(
+        place_of("They agree within 5E-3.", "5E-3"),
+        Placed::Kind(&AGREEMENT)
+    );
+}
+
 #[test]
 fn a_bound_rounds_outward() {
     assert_eq!(rounded_outward(0.25, 1), "0.3");
@@ -1098,7 +1111,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 9);
+    assert_eq!(tally.files, 11);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
@@ -1117,6 +1130,8 @@ fn the_committed_pages_pass() {
 #[test]
 fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     let mut probed = 0;
+    // A figure the list places is held by its line, not by the words probed here.
+    let listed = listings(&root()).unwrap();
     for (file, renderer) in held_files() {
         let text = fs::read_to_string(root().join(&file)).unwrap();
         // Each held figure: where its digits end in the page, the digits, and the extra ones
@@ -1126,6 +1141,13 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
         for passage in &read.passages {
             for (seen, placed) in place_all(passage) {
                 let Placed::Kind(kind) = placed else { continue };
+                if listed.figure.iter().any(|listing| {
+                    listing.page == file
+                        && listing.figure == seen.written
+                        && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+                }) {
+                    continue;
+                }
                 let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
                 let Some(most) = most_decimals(kind.known, seen.figure.value, factor) else {
                     continue;
@@ -1133,31 +1155,37 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
                 let figure = &seen.figure;
                 assert!(figure.decimals <= most, "{file}: {}", seen.written);
                 let digits = passage.text[figure.at..figure.end].to_owned();
-                let extra = if digits.contains('.') {
-                    "1".repeat(usize::try_from(most + 1 - figure.decimals).unwrap())
+                // In exponent form the extra digits go on the mantissa: `1e-9` becomes `1.1e-9`.
+                let mantissa = digits.find(['e', 'E']).unwrap_or(digits.len());
+                let more = usize::try_from(most + 1 - figure.decimals).unwrap();
+                let extra = if digits[..mantissa].contains('.') {
+                    "1".repeat(more)
+                } else if mantissa < digits.len() {
+                    format!(".{}", "1".repeat(more))
                 } else {
                     format!(
                         ".{}",
                         "1".repeat(usize::try_from((most + 1).max(1)).unwrap())
                     )
                 };
-                // The last digit's place in the page, then one past it: a figure's digits are
-                // one run of the page's text.
-                probes.push((passage.source(figure.end - 1) + 1, digits, extra));
+                let wanted = format!("`{}{extra}{}", &digits[..mantissa], &digits[mantissa..]);
+                // The mantissa's last digit's place in the page, then one past it: a figure's
+                // digits are one run of the page's text.
+                let at = passage.source(figure.at + mantissa - 1) + 1;
+                probes.push((at, wanted, extra));
             }
         }
-        for (at, digits, extra) in probes {
+        for (at, wanted, extra) in probes {
             let mut mutated = text.clone();
             mutated.insert_str(at, &extra);
             let mut tally = Tally::default();
             check_text(&file, &mutated, renderer, &[], &mut tally);
-            let wanted = format!("`{digits}{extra}");
             assert!(
                 tally
                     .problems
                     .iter()
                     .any(|problem| problem.contains(&wanted) && problem.contains("has more digits")),
-                "{file}: `{digits}` with `{extra}` after it passes: {:?}",
+                "{file}: {wanted}` passes: {:?}",
                 tally.problems
             );
             probed += 1;

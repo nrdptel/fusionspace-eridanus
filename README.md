@@ -220,7 +220,7 @@ apogees are +8.0% above their logs on average and OpenRocket's +6.7%, both outsi
 
 The census doesn't count three flights against MAPLEAF, a third open-source simulator, either:
 subsonic, straight up in calm air. When both codes fly the same drag and gravity, their apogees
-agree within 0.019&nbsp;m (0.063&nbsp;ft). With each code's own drag they differ by −0.22% to +7.63%.
+agree within 0.02&nbsp;m (0.07&nbsp;ft). With each code's own drag they differ by −0.22% to +7.63%.
 Neither code is the truth: this compares the two, not either with a real flight
 ([MAPLEAF](docs/accuracy.md#three-flights-against-mapleaf)).
 

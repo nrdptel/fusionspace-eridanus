@@ -1527,7 +1527,9 @@ fn figures(text: &str) -> Vec<Figure> {
             Some('-' | ':') => after2.is_some_and(|c| c.is_alphanumeric()),
             _ => false,
         };
-        if form == Form::Number && (joined_before || joined_after) {
+        // A figure glued to a word is part of a name, an exponent's too: `RM A52E22` is a
+        // report's number, not 52 × 10²².
+        if matches!(form, Form::Number | Form::Exponent) && (joined_before || joined_after) {
             form = Form::Name;
         }
         if form == Form::Number && after == Some('/') && after2.is_some_and(|c| c.is_ascii_digit())
