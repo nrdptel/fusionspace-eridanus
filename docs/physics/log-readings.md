@@ -569,9 +569,9 @@ marks it `is_floor`. A top speed withheld, as `transonic` on a fast flight, with
 ### The canopies
 
 Each canopy's descent rate comes from the filtered height track, its legs split where the main
-opens. The opening starts from Debrief's walk back from landing, which stops at the first rate
-past a mark set from the main's own rate (defined below, under *The main's opening*;
-[ADR-283][adr-283] §6). HPR Sim compares rates at the ground's density, smooths them with a
+opens. The opening starts from Debrief's walk back from landing ([ADR-283][adr-283] §6). The
+walk stops at the first rate past a *mark*, a limit set from the main's own descent rate; the
+next paragraph defines both. HPR Sim compares rates at the ground's density, smooths them with a
 running median, and since [ADR-366][adr-366] takes the opening at the likeliest single change of
 the descent, not the walk's first stop.
 
@@ -608,8 +608,8 @@ Hinkley, "Inference about the change-point in a sequence of binomial variables",
 1970, pp. 477–488).
 A side that is all slow or all fast has $\ell = 0$, the most it can be. A side that mixes them
 has less, and the more evenly it mixes, the less. The main's descent starts at the split with the
-greatest $\Lambda$ (the code writes it the same way; [ADR-366][adr-366] writes it $L$). HPR Sim
-adds one condition: the later side must hold the larger share of slow
+greatest $\Lambda$. The code's comments write it $\Lambda$ too; [ADR-366][adr-366] writes it $L$.
+HPR Sim adds one condition: the later side must hold the larger share of slow
 rates, since the main is the slower canopy. Of two splits as likely, the one nearer landing is
 taken.
 
