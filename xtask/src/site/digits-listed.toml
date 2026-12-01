@@ -236,14 +236,21 @@ why = "The wider spread drawn for the wind on each axis of a flight flown in ano
 page = "docs/accuracy.md"
 figure = "4.5°"
 is = "chosen"
-why = "The half-angle of the tunnel model's cone: its nominal geometry."
+why = "The half-angle of the Hermes A-3A's cone, a rocket-propelled model flown free: its nominal geometry."
 
 [[figure]]
 page = "docs/accuracy.md"
 figure = "4.8"
 near = "cone narrowing to a"
 is = "chosen"
-why = "The tunnel model's base diameter in inches: its nominal geometry."
+why = "The Hermes A-3A's base diameter in inches, a rocket-propelled model flown free: its nominal geometry."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.10"
+near = "percentage points"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest change of a flight's apogee error when both apogees are read as heights climbed instead of the standard atmosphere's altitude: two readings of the same flights, set side by side, not one flight's error."
 
 [[figure]]
 page = "docs/accuracy.md"

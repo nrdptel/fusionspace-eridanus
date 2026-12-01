@@ -2478,14 +2478,18 @@ fn rounds_to(reported: &str, written: &str) -> bool {
 }
 
 /// Whether `written`, in a results cell, is the report's figure `reported` rounded to its kind's
-/// place as the digits check holds it (M0.9g8, ADR-393): a percentage rounded half away from
-/// zero to one decimal, the place of an apogee error (`+8.8%` is `+8.83%`, `+0.1%` is
-/// `+0.052%`), or a figure with no sign rounded outward to one significant digit, as a bound
-/// on how far two codes agree is written (`0.02 m` is `0.019 m`, `8e-4` is `7.18e-4`; ADR-396).
-/// The unit after the figure is the same; a rounding to nothing, `+0.0%`, is not a figure.
+/// place as the digits check holds it (M0.9g8, ADR-393). The report's own form gives the kind:
+/// a signed percentage is a difference with its direction, rounded half away from zero to one
+/// decimal, the place of an apogee error (`+8.8%` is `+8.83%`, `+0.1%` is `+0.052%`); a figure
+/// with no sign is a bound on how far two codes agree, rounded outward to one significant digit
+/// (`0.02 m` is `0.019 m`, `8e-4` is `7.18e-4`; ADR-396), never toward agreement. A signed
+/// figure never becomes a bound by losing its sign. The unit after the figure is the same; a
+/// rounding to nothing, `+0.0%`, is not a figure.
 fn rounds_to_kind(reported: &str, written: &str) -> bool {
     let (reported, written) = (normalized(reported), normalized(written));
-    let error = written.trim_end().ends_with('%')
+    let signed = reported.trim_start().starts_with(['+', '-']);
+    let error = signed
+        && written.trim_end().ends_with('%')
         && written
             .split_once('.')
             .is_some_and(|(_, decimals)| decimals.trim_end_matches('%').trim_end().len() == 1)
@@ -2504,11 +2508,9 @@ fn rounds_to_kind(reported: &str, written: &str) -> bool {
                     bound: true,
                     ..page.clone()
                 }
-                .bounds(&Quoted {
-                    sign: None,
-                    ..source.clone()
-                })
-                && source.sign != Some('-')
+                .bounds(source)
+                && source.sign.is_none()
+                && page.sign.is_none()
         }
         _ => false,
     };
@@ -2881,18 +2883,22 @@ impl Quoted {
 
     /// Whether this number is `there` rounded once, half away from zero, to fewer decimals, with
     /// at least one decimal kept or [`KEPT_DIGITS`] significant digits; or, a whole number
-    /// ending in zeros, `there` rounded to those tens, hundreds or more, with at least
-    /// [`KEPT_DIGITS`] digits written (M0.9g8): `3,540` is `3,536.6`, as a simulated apogee is
-    /// known only to its tens, but `90` is not `89.8`. Neither is in exponent form.
+    /// ending in zeros, `there` rounded to its tens or more with at least [`KEPT_DIGITS`] digits
+    /// written ahead of the places dropped (M0.9g8): `3,540` is `3,536.6`, as a simulated apogee
+    /// is known only to its tens, and `1,000` is `996` to its tens, but `4,000` is not `3,536.6`,
+    /// `100` is not `95` and `90` is not `89.8`. Neither is in exponent form.
     fn rounds(&self, there: &Self) -> bool {
         let plain = |digits: &str| digits.chars().all(|c| c.is_ascii_digit() || c == '.');
         if !plain(&self.digits) || !plain(&there.digits) {
             return false;
         }
-        if !self.digits.contains('.') && self.digits.len() >= KEPT_DIGITS {
+        if !self.digits.contains('.') {
             let zeros = self.digits.len() - self.digits.trim_end_matches('0').len();
-            if zeros > 0 && zeros < self.digits.len() {
-                return tens_rounded(&there.digits, zeros).as_deref() == Some(self.digits.as_str());
+            let most = zeros.min(self.digits.len().saturating_sub(KEPT_DIGITS));
+            if (1..=most).any(|places| {
+                tens_rounded(&there.digits, places).as_deref() == Some(self.digits.as_str())
+            }) {
+                return true;
             }
         }
         let kept = self
@@ -4837,8 +4843,9 @@ mod tests {
             ("1,235", "1234.56"),
             // A whole number ending in zeros, to its tens or more, keeping three digits (M0.9g8).
             ("3,540", "3536.6"),
-            ("3,500", "3536.6"),
             ("2,790", "2785.0"),
+            ("12,800", "12783"),
+            ("1,000", "996"),
             ("100", "99.96"),
             ("10,000", "9996"),
             // And its own digits, as before.
@@ -4864,6 +4871,11 @@ mod tests {
             ("3,600", "3536.6", "hundreds rounded up"),
             ("3,000", "3536.6", "thousands rounded down"),
             ("1,000", "99.6", "a digit more than the source's"),
+            ("3,500", "3536.6", "two digits ahead of the places dropped"),
+            ("4,000", "3536.6", "one digit ahead of the places dropped"),
+            ("100", "95.0", "one digit ahead of the place dropped"),
+            ("1,000", "500", "one digit ahead of the places dropped"),
+            ("10,000", "5000", "two digits ahead of the places dropped"),
         ] {
             assert!(
                 !one(page).matches(&one(source)),
@@ -4975,7 +4987,7 @@ mod tests {
             ("0.019 m", "0.02 m"),
             ("0.0897", "0.09"),
             ("7.18e-4", "8e-4"),
-            ("+0.12%", "0.2%"),
+            ("0.12%", "0.2%"),
         ] {
             assert!(
                 rounds_to(reported, written) || rounds_to_kind(reported, written),
@@ -4993,6 +5005,13 @@ mod tests {
             ("0.019 m", "0.025 m", "two digits"),
             ("-0.019 m", "0.02 m", "a negative figure isn't a bound"),
             ("+0.12%", "+0.2%", "a signed figure rounded up"),
+            ("+0.12%", "0.2%", "a signed figure isn't a bound"),
+            ("+8.83%", "9%", "a signed error written as a bound"),
+            ("+1.208%", "2%", "a signed difference written as a bound"),
+            ("+35.350931", "40", "a signed difference written as a bound"),
+            ("-1.208%", "2%", "a negative difference written as a bound"),
+            ("0.12%", "0.1%", "a bound rounded toward agreement"),
+            ("0.12%", "+0.1%", "a bound given a sign"),
         ] {
             assert!(
                 !rounds_to(reported, written) && !rounds_to_kind(reported, written),

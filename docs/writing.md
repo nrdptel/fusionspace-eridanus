@@ -810,8 +810,9 @@ mm` allows only `200 mm`), so write `by as much as 105.0 mm`
 **How the check tells a figure's kind.** It reads the words of the figure's own sentence and
 takes the nearest one that names a quantity. In a table it reads the column's head, then the
 row's label, then the rest of the row, then the passage just before the table. That passage
-often says what every cell is, such as "each figure as HPR Sim's difference from RocketPy". A
-table right after another shares it. A height, a speed, a time or a mass is read as simulated
+often says what every cell is, such as "Every result of the report, as HPR Sim's difference
+from RocketPy". A table right after another shares it; a paragraph between them opens the
+second in its place. A passage that names no quantity places no cell, and the cell fails. A height, a speed, a time or a mass is read as simulated
 unless its sentence says it was logged, measured or weighed. For a height that is the stricter
 kind, so a logged apogee has to say that it was logged. A percentage's kind depends on what it
 is compared with: a flight's log, another code, or a published figure.
@@ -828,20 +829,23 @@ its last digit that isn't zero. It must be no rougher than the SI figure. It kee
 many significant digits, and the place it is rounded to is no larger than the SI figure's own,
 converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft)` and
 `500 m (2,000 ft)` fail. In turn the digits check lets a conversion keep the place of the figure
-it converts, so the two checks agree. A simulated `3,890 m` is written to its tens, and tens of
-meters are 33 ft, so `(12,760 ft)` passes, though feet alone would be held to hundreds. A
+it converts, so the two checks agree. A simulated `3,890 m` is written to its tens. Ten meters
+are 33 ft, and `12,760 ft` is rounded to tens of feet, no coarser than that, so it passes.
+Taken alone, a height of 12,760 ft would be held to its hundreds of feet. A
 value someone chose, such as a site's elevation of
 `1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
 
 The check that traces a page's figure to a report accepts the report's figure rounded once,
 with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`. A whole
-figure may also be rounded to its tens or hundreds, if at least three digits are written:
-`3,540` for a report's `3,536.6`, but not `90` for `89.8`. A bound may also be the report's
+figure may also be rounded to its tens or more, if at least three digits are written ahead of
+the places dropped: `1,460` for a report's `1,457.5`, `12,800` for `12,783`, but not `3,500`
+or `4,000` for `3,536.6`, nor `90` for `89.8`. A bound may also be the report's
 figure rounded outward to one significant digit, `within 0.02 m` for a report's `0.019 m`, or
 `up to 8e-4` for `7.18e-4`. It is never rounded toward agreement: `within 0.1%` doesn't trace
 to `0.12%`. A cell of the accuracy page's results tables may likewise round the report's
-figure to its kind's place: a percentage to 0.1 point, `+8.8%` for `+8.83%`, or a figure with
-no sign outward to one digit, as a bound.
+figure to its kind's place, which the report's sign tells: a signed percentage is a difference,
+rounded to 0.1 point, `+8.8%` for `+8.83%`; a figure the report gives with no sign is a bound,
+rounded outward to one digit. A signed figure never becomes a bound by dropping its sign.
 
 **What the check leaves alone.** It counts each class on every run. A figure is left alone when
 it is:

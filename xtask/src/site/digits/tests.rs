@@ -764,6 +764,11 @@ fn a_conversion_may_keep_the_place_of_the_figure_it_converts() {
     let bound = problems("The two codes' apogees agree within 0.02 m (0.066 ft).");
     assert_eq!(bound.len(), 1, "{bound:?}");
     assert!(problems("The two codes' apogees agree within 0.02 m (0.07 ft).").is_empty());
+    // Tenths of meters are 0.33 ft, which alone would let the feet keep a decimal; a bound's
+    // conversion still keeps one digit.
+    let tenths = problems("The two codes' apogees agree within 0.4 m (1.3 ft).");
+    assert_eq!(tenths.len(), 1, "{tenths:?}");
+    assert!(problems("The two codes' apogees agree within 0.4 m (2 ft).").is_empty());
 }
 
 #[test]
@@ -776,6 +781,12 @@ fn a_table_cell_is_placed_by_the_passage_before_the_table() {
     // A table right after another shares its opening passage.
     let second = format!("{opened}\n| case | top speed, % |\n|---|--:|\n| `alpha` | +0.015% |\n");
     assert_eq!(place_of(&second, "+0.015%"), Placed::Kind(&CODE_DIFFERENCE));
+    // A paragraph between two tables opens the second in its place.
+    let between = format!(
+        "{opened}\nThe next table gives its own figures.\n\n\
+         | case | top speed, % |\n|---|--:|\n| `alpha` | +0.015% |\n"
+    );
+    assert_eq!(place_of(&between, "+0.015%"), Placed::Unknown);
     // It counts last: a cell its own head or row places keeps that place.
     let logged = "The flights, as logged:\n\n| flight | simulated apogee (m) |\n|---|--:|\n\
                   | Valetudo | 780 |\n";
