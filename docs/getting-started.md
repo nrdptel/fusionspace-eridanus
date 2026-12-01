@@ -283,9 +283,10 @@ Below the table:
     Launch lugs are short tubes on the outside of the body that ride along the rail, like rail
     buttons. Its rocket is also 0.27 m (11 in) longer, with a von Kármán nose
     ([Shapes](physics/shapes.md#profiles)) where this design has a
-    [tangent ogive](glossary.md#tangent-ogive). Its fins have fillets, which HPR Sim doesn't model. With the file's finish, lugs and shape, at the same Mach 0.3 with the motor
-    burnt out, HPR Sim's drag coefficient is 0.76, about 4% over the file's 0.73 (the
-    `drag_what_if` program below prints it).
+    [tangent ogive](glossary.md#tangent-ogive), and its fins are a little less swept. With the
+    file's finish, lugs and shape, at the same Mach 0.3 with the motor burnt out, HPR Sim's drag
+    coefficient is 0.76, about 4% over the file's 0.73 (the `drag_what_if` program below prints
+    it). That leaves out the file's fin fillets, which HPR Sim's drag doesn't model.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
     peaks 10% lower than HPR Sim's on its own drag
@@ -318,7 +319,7 @@ Below the table:
 
   as designed: rail buttons, a mirror finish (0 µm)     0.5566
   with the OpenRocket file's two lugs and 60 µm finish  0.7142
-  and the file's shape: 2.43 m long, von Kármán nose    0.7553
+  and the file's nose, length and fin sweep             0.7553
 
   With the thrust corrected for the site's air, as if tested at sea level
 
@@ -383,7 +384,7 @@ You don't have to take these numbers on trust. Four ways to test them:
   fits the simulation to it ([Fitting a simulation to a flight](fitting-a-flight.md)).
 - To compare with another simulator, by hand, enter the same rocket, motor, rail and wind in
   OpenRocket or RocketPy, and compare the apogee. Give both the same surface finish, rail
-  guides, nose and length: this rocket's OpenRocket file differs in all four, as above. HPR Sim reads OpenRocket's `.ork` files
+  guides, nose, length and fins: this rocket's OpenRocket file differs in each, as above. HPR Sim reads OpenRocket's `.ork` files
   too ([OpenRocket import](decisions-and-roadmap.md#m3-1); [Fly your `.ork`](fly-your-ork.md)).
 
 The project compared whole flights against RocketPy

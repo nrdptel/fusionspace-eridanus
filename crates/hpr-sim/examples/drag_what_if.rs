@@ -281,7 +281,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
     println!(
         "{:<52} {:>7.4}",
-        "and the file's shape: 2.43 m long, von Kármán nose",
+        "and the file's nose, length and fin sweep",
         drag_coefficient_at_mach_0_3(&serde_json::from_value(with_the_files_shape_too()?)?)?
     );
 
