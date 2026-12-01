@@ -1216,8 +1216,9 @@ table under the figure lists their nine events. A title block ends the figure.](
 
 `cargo xtask cli` draws this figure with the command above, so it shows what the current `hpr`
 draws. This site shows it at its full 960 px, wider than the text, wherever the window has room.
-In a narrower window it shrinks to fit, and a tap or click opens it at full size in a box that
-scrolls. The arrow keys move it there, and Escape closes it.
+In a narrower window it shrinks to fit, and a tap or click opens it at full size, in a box that
+scrolls if the window is smaller than the figure. The arrow keys move it there, and Escape
+closes it.
 
 ##### The figure's data
 

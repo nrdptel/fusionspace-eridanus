@@ -335,7 +335,8 @@
 
     // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
     // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
-    // wider than the window reads barely larger than on the page; it must lie inside the window; a
+    // wider than a phone's window reads barely larger than on the page; it must lie inside the
+    // window; a
     // copy larger than it must start at its top left corner in a box that scrolls, so every edge
     // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
     // the zoom didn't start under it; the right arrow must move a copy wider than the box and
