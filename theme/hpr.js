@@ -549,10 +549,13 @@ document.addEventListener('click', function (event) {
 // class follows the figure's width, by an observer on the image, and its loading. While a figure
 // is open the arrow keys move it, Page Up and Page Down by most of a window, and Escape closes
 // it: the keyboard's focus stays on the checkbox, outside the box that scrolls, so the arrows
-// would otherwise move the page under it. An open figure larger than its box gets a second class,
+// would otherwise move the page under it, and mdBook's script would turn the page on Left and
+// Right, so a key taken here goes no further. Opening a figure gives its checkbox the focus, as a
+// click on a label doesn't in every browser. An open figure larger than its box gets a second class,
 // and the bar `hpr.css` draws over an open figure then says that it scrolls. The page check opens
 // every shrunk figure at every width and fails one that isn't shown as drawn, can't be scrolled
-// to its edges, has its corner covered, or has no such words under it.
+// to its edges, has its corner covered, lets an arrow key through to the page, or has no such
+// words under it.
 (function () {
     const SHRUNK = 'fs-shrunk';
     const PANS = 'fs-pans';
@@ -562,7 +565,8 @@ document.addEventListener('click', function (event) {
     }
     function settle(label, img) {
         if (!img.isConnected || !laidOut(img) || !(img.naturalWidth > 0) || !(img.clientWidth > 0)) return;
-        label.classList.toggle(SHRUNK, img.clientWidth + 1 < img.naturalWidth);
+        // The page check's own rule for a figure shown smaller than drawn, to half a pixel.
+        label.classList.toggle(SHRUNK, img.getBoundingClientRect().width < img.naturalWidth - 0.5);
     }
     const labels = Array.from(document.querySelectorAll('main label.checkbox-label'));
     // An open figure that doesn't fit its box: the bar over it then says that it scrolls.
@@ -585,7 +589,12 @@ document.addEventListener('click', function (event) {
         settle(label, img);
         img.addEventListener('load', function () { settle(label, img); });
         if (watch) { watch.observe(img); watch.observe(wrapper); }
-        box.addEventListener('change', function () { pans(label, wrapper); });
+        box.addEventListener('change', function () {
+            // A click on a label doesn't give its checkbox the focus in every browser, and the
+            // keys below are read from the checkbox.
+            if (box.checked) box.focus({ preventScroll: true });
+            pans(label, wrapper);
+        });
         box.addEventListener('keydown', function (event) {
             if (!box.checked || event.altKey || event.ctrlKey || event.metaKey) return;
             const page = Math.max(STEP_PX, wrapper.clientHeight - STEP_PX);
@@ -597,7 +606,10 @@ document.addEventListener('click', function (event) {
             if (event.key === 'Escape') box.checked = false;
             else if (move) wrapper.scrollBy(move[0], move[1]);
             else return;
+            // mdBook's own script reads the arrows on the document and turns the page on Left
+            // and Right: a key that moved or closed the figure goes no further.
             event.preventDefault();
+            event.stopPropagation();
         });
     }
 })();

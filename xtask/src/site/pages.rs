@@ -31,8 +31,11 @@
 //!   through mdBook's zoom (a checkbox in the figure's label that shows a copy over the page).
 //!   The check ticks that box at every width (#1698, ADR-394): the copy must be shown as drawn,
 //!   in a box inside the window that scrolls to every edge of it from its top left corner, with
-//!   nothing over that corner, and the label must say under the figure that it opens at its size. mdBook's own zoom holds the
-//!   copy to the window, so a 820 px drawing's 12 px words read at 4 px on a phone, open or not.
+//!   nothing over that corner; the right arrow must move a copy wider than the box and go no
+//!   further, since mdBook's script turns the page on it; and the label must say under the
+//!   figure that it opens at its size. mdBook's own zoom holds the
+//!   copy to the window, so an 820 px drawing's 12 px words read at under 5 px on a phone, open
+//!   or not.
 //!   The column runs to that width and a figure takes the column, as the prose does
 //!   (`theme/fusionspace-mdbook.css`, `theme/hpr.css`). A figure with no size the check can read
 //!   (broken, or an SVG without one) fails.
@@ -222,8 +225,8 @@
 //! `main`, a label cut short by its box, two labels drawn over each other, a figure shown at half
 //! its size with room for all of it, one wider than any window with no zoom, one whose zoom
 //! holds it to the window as mdBook's does, one whose zoom centers it with its left edge out of
-//! reach, one whose zoom reaches past the window, one whose zoom's corner a bar covers, one with
-//! no words that say it opens, a figure
+//! reach, one whose zoom reaches past the window, one whose zoom's corner a bar covers, one whose
+//! zoom lets the arrow keys through to the page, one with no words that say it opens, a figure
 //! reaching past a narrow `main` as the theme lays it out, which must pass, a label moved past the
 //! window's edge from such a `main`, a label off the system's colors, the same only in navy (read
 //! after the switch), the same only with scripts off, and only once a delayed change to it has run,
@@ -1413,7 +1416,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 233] = [
+static CANARIES: [Canary; 234] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -1547,6 +1550,14 @@ static CANARIES: [Canary; 233] = [
         inside: "<style>.checkbox-label:has(> .checkbox-img:checked)::before { \
                  content: \"Close\"; position: fixed; z-index: 1002; top: 0; left: 0; right: 0; \
                  background: #FFFFFF; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-keys.html",
+        what: "a figure wider than any window whose zoom lets the arrow keys through to the \
+               page, where mdBook's script turns the page",
+        expect: &[Kind::Shrunk],
+        inside: "<script>window.hprKeysOff = true;</script>",
         after: "",
     },
     Canary {
@@ -3747,6 +3758,7 @@ m<sup>2</sup>, a drag coefficient C<sub>D</sub>, a formula <math><msub><mi>F</mi
 <div class=\"scroll\"><table>{rows}</table></div>
 <pre><code>{code}</code></pre>
 <p class=\"word\">{word}</p>
+<script>document.addEventListener('keydown', function (event) {{ var box = event.target; if (window.hprKeysOff || !box.matches || !box.matches('.checkbox-img:checked')) return; var step = {{ ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }}[event.key]; if (!step) return; box.parentElement.querySelector('.img-wrapper').scrollBy(step[0], step[1]); event.preventDefault(); event.stopPropagation(); }}, true);</script>
 <p><label class=\"checkbox-label\"><input class=\"checkbox-img\" type=\"checkbox\"><img src=\"{wide}\" alt=\"A wide figure\"><span class=\"img-wrapper\"><img src=\"{wide}\" alt=\"A wide figure\"></span></label></p>
 {inside}
 </main></div>
@@ -5531,6 +5543,7 @@ mod tests {
                 "canary-figure-zoom-centered.html",
                 "canary-figure-zoom-past.html",
                 "canary-figure-zoom-covered.html",
+                "canary-figure-zoom-keys.html",
                 "canary-figure-zoom-unsaid.html"
             ]
         );

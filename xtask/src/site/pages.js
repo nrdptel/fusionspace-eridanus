@@ -335,10 +335,11 @@
 
     // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
     // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
-    // wider than the window reads no larger than on the page; it must lie inside the window; a
+    // wider than the window reads barely larger than on the page; it must lie inside the window; a
     // copy larger than it must start at its top left corner in a box that scrolls, so every edge
     // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
-    // the zoom didn't start under it; and the figure's label must say it opens larger, in an `::after` the theme
+    // the zoom didn't start under it; the right arrow must move a copy wider than the box and
+    // go no further; and the figure's label must say it opens larger, in an `::after` the theme
     // turns on, since a shrunk figure looks like any other. The box is left as it was found.
     function zoomFault(label, box, img, natural) {
       const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
@@ -369,6 +370,18 @@
       const scrolls = function (value) { return value === 'auto' || value === 'scroll'; };
       holder.scrollLeft = 0;
       holder.scrollTop = 0;
+      // The right arrow, as a reader at the keyboard presses it on the open figure: it must move
+      // a figure wider than its box and go no further. mdBook's script reads the arrows on the
+      // document and turns the page on Left and Right; a listener on the body, which the key
+      // reaches first on its way up, sees one that got through and stops it there.
+      let through = false;
+      const seen = function (event) { through = true; event.stopPropagation(); };
+      doc.body.addEventListener('keydown', seen);
+      box.dispatchEvent(new win.KeyboardEvent('keydown',
+        { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      doc.body.removeEventListener('keydown', seen);
+      const moved = holder.scrollLeft > 0;
+      holder.scrollLeft = 0;
       let why = null;
       if (!(shown >= natural - 1)) {
         why = 'a zoom that shows it ' + Math.round(shown) + ' px wide';
@@ -382,6 +395,10 @@
       } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 2, Math.max(c.top, h.top) + 2)
         !== copy) {
         why = 'a zoom whose top left corner something covers';
+      } else if (through) {
+        why = 'a zoom that lets an arrow key through to the page';
+      } else if (c.right > h.left + holder.clientWidth + 1 && !moved) {
+        why = 'a zoom wider than its box that the right arrow doesn\'t move';
       } else if (!words || words === 'none' || words === 'normal' || words === '""') {
         why = 'no words under it that say it opens at its size';
       }
