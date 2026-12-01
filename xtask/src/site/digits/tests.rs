@@ -239,7 +239,8 @@ fn a_bound_keeps_one_significant_digit() {
 }
 
 /// A bound is told from a difference by the words before it (ADR-396): `within`, `at most`,
-/// `up to`, `agrees to`, `no more than`; a signed figure, or one after `by`, is a difference.
+/// `up to`, `agrees to`, `no more than`; a figure with a sign, or with no bound's word right
+/// before it (`by 0.2%`), is a difference.
 #[test]
 fn a_bound_is_told_from_a_difference_by_its_words() {
     // The words alone, as the trace reads them too.
@@ -252,9 +253,9 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
         "by no more than",
         "not greater than",
         "a tolerance of",
-        "agree to ≤",
+        "differ by ≤",
         "differ by <",
-        "agree to ≤ `",
+        "differ by ≤ `",
     ] {
         assert!(bounded(before), "{before}");
     }

@@ -2563,7 +2563,8 @@ fn differs(before: &str, after: &str) -> bool {
 }
 
 /// The words right before a figure that make it a bound on how far two things agree, read as
-/// [`bounded`] reads them; `than` only after [`LESS`]'s words or a denied [`MORE`]'s.
+/// [`bounded`] reads them; `than` only after one of [`LESS`]'s words not denied, or a denied
+/// [`MORE`]'s.
 const BOUND_WORDS: [&str; 5] = ["within", "most", "under", "below", "tolerance"];
 
 /// The words before `to` that make it a bound's: `up to 0.2`, `agrees to 1e-12`.
@@ -2572,8 +2573,8 @@ const BOUND_TO: [&str; 4] = ["up", "agree", "agrees", "agreed"];
 /// Whether the words before a figure (`before`, trimmed at its end) make it a bound, not a
 /// difference (ADR-396): its nearest word is one of [`BOUND_WORDS`] (`within 0.02 m`, `at most
 /// 4e-6`, `under 0.1%`), `to` after one of [`BOUND_TO`] (`up to 4%`, `agrees to 1e-12`), `than`
-/// after an upper bound's word (`less than 1%`, `no more than 1%`, never `more than 1%`), `of`
-/// after `tolerance`, or `≤` or `<`.
+/// after an upper bound's word (`less than 1%`, `no more than 1%`, never `more than 1%` or `no
+/// less than 1%`), `of` after `tolerance`, or `≤` or `<`.
 pub(super) fn bounded(before: &str) -> bool {
     let mut words = before
         .rsplit(char::is_whitespace)
@@ -2612,7 +2613,8 @@ pub(super) fn bounded(before: &str) -> bool {
     }
 }
 
-/// The words before `than` that make an upper bound: `less than 1%`.
+/// The words before `than` that make an upper bound, unless denied: `less than 1%`, not `no less
+/// than 1%`.
 const LESS: [&str; 4] = ["less", "fewer", "smaller", "lower"];
 
 /// The words before `than` that make an upper bound only when denied: `no more than 1%`.

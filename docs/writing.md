@@ -796,8 +796,8 @@ significant digit, rounded outward, never toward the agreement it bounds
 A figure taken against another code is a bound when the word right before it says so:
 `within`, `at most`, `under`, `below`, `tolerance of`, `≤` or `<`; `to` after `up` or `agree`
 (`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than` or `no less
-than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with a sign,
-after `by`, or with none of these words before it is a difference (`differs by −0.22% to
+than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with
+a sign, or with none of these words right before it, is a difference (`differs by −0.22% to
 +7.63%`).
 
 In a range, the first figure's word holds for the second. A difference between two codes'

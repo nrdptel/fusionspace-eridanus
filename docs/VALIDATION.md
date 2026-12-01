@@ -181,7 +181,7 @@ Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges. That co
 before #73, #18, #179, #354 and the four `flight` warnings below joined the list
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)).
 
-Nine more warn where the stability margin reads high
+Nine more warn where the stability margin is wrong (eight read high; #120's reads low)
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)):
 
