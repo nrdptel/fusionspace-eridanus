@@ -188,7 +188,7 @@ Nine more warn where the stability margin reads high
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) | a step in radius takes the whole body off the supersonic shock-expansion method, so slender-body theory puts the center of pressure aft (on the tests' rocket at Mach 3, tilted 4° to the flow, leaving the method changes the normal force by −8.65% and moves the center of pressure 1.03 calibers aft) | a step that stopped the method, past Mach 1.2 |
-| [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | the same, for a lip behind a boattail longer than the boattail's drop in diameter (leaving the method changes the normal force by −33.0% and moves the center of pressure 1.77 calibers forward) | such a lip, past Mach 1.2 |
+| [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | the same, for a lip behind a boattail longer than the boattail's drop in diameter, but it reads less stable (leaving the method changes the normal force by −33.0% and moves the center of pressure 1.77 calibers forward) | such a lip, past Mach 1.2 |
 | [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121) | the same, for a pointed tip steeper than the cone tables' limit of 30° (leaving the method changes the normal force by −7.7% and moves the center of pressure 0.81 calibers aft) | such a tip, past Mach 1.2 |
 | [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) | the static margin read 0.0350 to 0.1108 calibers higher than OpenRocket 24.12's on four private designs, for a reason not yet found | every flight with a static margin |
 | [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) | from Mach 0.8 the fins' normal force is a straight-line join to linear theory; against TN D-4013's two Arcas Robin models the center of pressure sits 0.6794 and 1.343 calibers aft of the tunnel's at Mach 0.9 (0.67 to 1.35, rounded outward), each beyond its reading's uncertainty, so the flight margin reads high; near Mach 1 the error turns both ways (the short model 0.41 calibers forward at Mach 1.0) | every flight with a static margin past Mach 0.8 |
@@ -414,7 +414,7 @@ Some gates are tighter ([the decision that tightened them](https://github.com/nr
   release and body lift; Juno III's thin-plate fins too). All nine read high today (+0.04% to
   +1.21%), the cautious side, and none may read below RocketPy's by more than 0.001%: too low an
   apogee could wrongly clear a waiver. The 0.001% is the largest change in RocketPy's apogee when
-  its solver's tolerance is tightened a hundredfold (under 7e-6 of the value).
+  its solver's tolerance is tightened a hundredfold (under 7e-6 of the value), rounded up.
 - Each rail-exit time: 0.5%. In the same six flights, the apogee time 1%, the burnout height 0.2%,
   and the height and speed traces 1% of RocketPy's apogee and 0.5% of its top speed, rounded down to
   0.1 m (0.33 ft) and 0.01 m/s (0.033 ft/s). The three in wind keep 3% on those four, for the same
@@ -957,7 +957,7 @@ Most of it lives in the RocketPy repo (MIT; its notebooks record each team's per
 | Genesis, Cavour (PoliTo), Camões, Lince | `genesis/`, `polito/`, `camoes/`, `lince/` | |
 | Hedy 2025 (TU Wien) | `hedy/cats_tust/*.csv` | CATS logs with IMU |
 | Valkyrie 2025 | `valkyrie/flightInfo_merged.csv` | |
-| Valetudo, Defiance | apogee only (no time series) | Defiance's simulated apogee is 70 m (230 ft) under the measured 9,308 m (30,540 ft) |
+| Valetudo, Defiance | apogee only (no time series) | RocketPy's simulated apogee for Defiance is 70 m (230 ft) under the measured 9,308 m (30,540 ft) |
 
 Matching ERA5 netCDF files for NDRT, Bella Lui, Spaceport America
 2018/2023 and EuRoC 2022/2023/2025 are in `data/weather/*.nc`, and a NASADEM tile is in

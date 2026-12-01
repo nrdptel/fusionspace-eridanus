@@ -795,14 +795,14 @@ significant digit, rounded outward, never toward the agreement it bounds
 
 A figure taken against another code is a bound when the word right before it says so:
 `within`, `at most`, `under`, `below`, `tolerance of`, `≤` or `<`; `to` after `up` or `agree`
-(`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than`, which
-bounds from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with a sign,
+(`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than` or `no less
+than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with a sign,
 after `by`, or with none of these words before it is a difference (`differs by −0.22% to
 +7.63%`).
 
 In a range, the first figure's word holds for the second. A difference between two codes'
 results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a
-result, not a bound, and its row above has no sourced uncertainty yet. For the largest of
+result, not a bound, and the kind's row in the table above has no sourced uncertainty yet. For the largest of
 several measured differences, "up to" makes a bound and can double the figure (`up to 105.0
 mm` allows only `200 mm`), so write `by as much as 105.0 mm`
 ([ADR-396, bounds and differences between codes](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0396-m0-9g5-a-code-to-code-bound-to-one-digit.md)).

@@ -254,6 +254,7 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
         "a tolerance of",
         "agree to ≤",
         "differ by <",
+        "agree to ≤ `",
     ] {
         assert!(bounded(before), "{before}");
     }
@@ -261,6 +262,8 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
         "by",
         "by more than",
         "greater than",
+        "by no less than",
+        "not fewer than",
         "reads",
         "to",
         "of",

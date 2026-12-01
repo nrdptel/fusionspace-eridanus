@@ -16,7 +16,7 @@ rule: agreement between codes is a verification result, which says the codes com
 how far either is from a flight, so "agrees with OpenRocket within 1e-9 relative" is a bound,
 one significant digit, rounded outward (ISO's rule B.5).
 
-ADR-393 decision 3 placed a difference "taken against another code or run" in the same kind.
+ADR-393 decision 3 placed a difference taken against "another code or run" in the same kind.
 Built that way first, on main's pages before this increment's edits, the rule read 239 figures
 as agreements on the nine files already held and the two this increment brings in, and failed
 65 of them on the nine. Many were not bounds. The README's census table gives the apogee's
@@ -32,7 +32,7 @@ Section 3's rule is for a bound, which outward rounding keeps true.
    word before it is `within`, `most` (`at most`), `under`, `below` or `tolerance`; `to` after
    `up`, `agree`, `agrees` or `agreed` (`up to 4%`, `agrees to 1e-12`); `than` after `less`,
    `fewer`, `smaller` or `lower`, or after a denied `more` or `greater` (`no more than 1%`), but
-   never `more than 1%`, which bounds from below; `of` after `tolerance`; or `≤` or `<`. In a
+   never `more than 1%` or `no less than 1%`, which bound from below; `of` after `tolerance`; or `≤` or `<`. In a
    range the first figure's word carries to the second. A figure in exponent form (`1e-9`) is a
    bound. A figure written with a sign is never one. Every other figure the check places as
    taken against another code is a difference.
@@ -44,8 +44,8 @@ Section 3's rule is for a bound, which outward rounding keeps true.
    codes' or two runs' results, not a bound", with no sourced uncertainty, as the difference
    from a tunnel's or a published figure already is. The check counts and prints it on every
    run, and #1694 asks for its source. A candidate is the GUM's ceiling of two significant
-   digits for a statement of uncertainty (JCGM 100:2008 §7.2.6), since a difference between two
-   models measures how uncertain the model is; no note sizes it yet.
+   digits for a statement of uncertainty (JCGM 100:2008 §7.2.6), since the spread between two
+   models is one indication of how uncertain either is; no note sizes it yet.
 4. **The trace allows the bound's rounding, and only outward.** A page's figure must trace to
    the report its paragraph links. The trace now accepts a bound written as the source's
    figure rounded outward to one significant digit, and it no longer accepts a bound rounded

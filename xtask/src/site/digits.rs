@@ -2582,22 +2582,28 @@ pub(super) fn bounded(before: &str) -> bool {
                 .to_lowercase()
         })
         .filter(|word| !word.is_empty());
-    // `≤ 0.25%` and `< 1e-9` are bounds in symbols.
-    if before.trim_end().ends_with(['≤', '<']) {
+    // `≤ 0.25%` and `< 1e-9` are bounds in symbols, the figure in a code span or not.
+    if before
+        .trim_end_matches(|c: char| c.is_whitespace() || c == '`')
+        .ends_with(['≤', '<'])
+    {
         return true;
     }
     let first = words.next();
     let second = words.next();
     match (first.as_deref(), second.as_deref()) {
         (Some("to"), Some(word)) => BOUND_TO.contains(&word),
-        // `less than 1%` bounds from above; `more than 1%` from below, unless it is denied:
-        // `no more than 1%`.
+        // `less than 1%` bounds from above and `more than 1%` from below; a denial turns
+        // each: `no more than 1%` bounds from above, `no less than 1%` from below.
         (Some("than"), Some(word)) => {
-            LESS.contains(&word)
-                || (MORE.contains(&word)
-                    && words
-                        .next()
-                        .is_some_and(|word| matches!(word.as_str(), "no" | "not")))
+            let denied = words
+                .next()
+                .is_some_and(|word| matches!(word.as_str(), "no" | "not"));
+            if denied {
+                MORE.contains(&word)
+            } else {
+                LESS.contains(&word)
+            }
         }
         // `a tolerance of 3%`.
         (Some("of"), Some("tolerance")) => true,
