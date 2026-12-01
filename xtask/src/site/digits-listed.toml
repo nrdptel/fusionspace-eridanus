@@ -101,3 +101,186 @@ page = "docs/evidence.md"
 figure = "36.1"
 is = "an air temperature, measured or from a weather model"
 why = "A pad temperature quoted as an RRC3 export writes it; the file states no unit, which is the row's point, so none can be written beside it."
+
+# --- docs/accuracy.md ---
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "9,144 m"
+near = "a sphere falling for 30 s"
+is = "chosen"
+why = "NASA check case 1's starting height, 30,000 ft converted: an input of the case, not a simulated apogee."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.175"
+is = "chosen"
+why = "The nose radius of NASA TN D-4865's sphere-cone, in diameters: the tested model's nominal geometry, not a center of pressure."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.178"
+near = "sits 8.4 standard errors"
+is = "constant"
+why = "Slender-body theory's normal-force slope for the lip, a closed form of its areas: a theory's value set against the fit, not a measured or simulated result."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.178"
+near = "it rejects slender-body"
+is = "constant"
+why = "The same slender-body value for the lip, named again in the row's conclusion."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.3"
+near = "carried up over"
+is = "chosen"
+why = "The width in Mach number of the join that carries the slender-body reading up, a setting of the model."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "1.5"
+near = "standard errors on every row"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How many of the tunnel fit's standard errors HPR Sim's slope sits from it: a statistic of the fit, not how far two codes agree."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "−1.373 m"
+is = "chosen"
+why = "Where the Calisto case puts the motor in RocketPy's coordinates: an input of the case."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "−4.50 ft"
+is = "chosen"
+why = "The US conversion of the Calisto case's motor position, an input."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "−1.255 m"
+is = "chosen"
+why = "Where RocketPy's getting-started notebook puts the motor: the other input the page compares the case's with."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "−4.12 ft"
+is = "chosen"
+why = "The US conversion of the notebook's motor position, an input."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.35%"
+near = "six apogees within"
+is = "chosen"
+why = "The gate the same-drag apogees must agree within (ADR-318), a limit set on the comparison, as the sentence's 'must agree' says."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "3,723.8 m"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "RocketPy's apogee with HPR Sim's body lift and rail release, set beside HPR Sim's 3,723.6 to show the two codes agree: its digits carry that comparison, not a prediction of the flight."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "12,217 ft"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The US conversion of the same apogee, kept with it."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "3,723.6"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's apogee for the same flight, set beside RocketPy's 3,723.8 m: its digits carry the comparison."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "5%"
+near = "The five of the seven past"
+is = "chosen"
+why = "The validation plan's 5% apogee target, named as the line the five flights miss past."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "10.37%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The median of the runs' standard deviations, as a share of each run's apogee: a spread of the Monte Carlo runs, not an apogee error."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "8.60%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The smallest run's standard deviation, as a share of its apogee: a spread, not an apogee error."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "17.83%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest run's standard deviation, as a share of its apogee: a spread, not an apogee error."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "1%"
+near = "it exceeds 1% on one flight"
+is = "chosen"
+why = "The 1% line the report counts a part's flights over, named again for the mass part."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "4.47 m/s"
+is = "chosen"
+why = "The wider spread drawn for the wind on each axis of a flight flown in another day's weather: an input of the Monte Carlo run, not a measured wind."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "4.5°"
+is = "chosen"
+why = "The half-angle of the tunnel model's cone: its nominal geometry."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "4.8"
+near = "cone narrowing to a"
+is = "chosen"
+why = "The tunnel model's base diameter in inches: its nominal geometry."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.006"
+near = "within the stated error and the reading together"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The source's stated error and the reading of its plot taken together: an uncertainty, not a coefficient."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.0574"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The mean absolute error of the base-drag rule against the four measured rows before ADR-362: a difference from measurement."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "0.0303"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The same mean absolute error after ADR-362: a difference from measurement."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "16°"
+near = "Boattails of"
+is = "chosen"
+why = "The boattail angle of the tested models: their nominal geometry."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "15°"
+near = "15° boattail puts its forebody"
+is = "chosen"
+why = "The Arcas Robin's boattail angle: its nominal geometry."
+
+[[figure]]
+page = "docs/accuracy.md"
+figure = "2.5%"
+near = "total impulse:"
+is = "chosen"
+why = "The standard deviation the report gives each motor's total impulse, an input its Monte Carlo runs draw from, with its source in the report's section."
