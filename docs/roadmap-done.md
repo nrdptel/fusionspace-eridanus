@@ -725,7 +725,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.9g4 The digits check, on the READMEs and the first guides** (#966). *Done when:*
       ADR-393 decision 1's for M0.9g4.
     - [x] **M0.9g5 Digits: code-to-code bounds, the plan, the evidence** *Done when:* ADR-393's.
-    - [x] **M0.9g8 Digits: the accuracy page** *Done when:* ADR-393's. Done 2026-12-01 (ADR-397).
+    - [x] **M0.9g8 Digits: the accuracy page** *Done when:* ADR-393's.
 - [x] **M0.10 The scoreboard** (ADR-209 §3). *Done when:* `cargo xtask scoreboard` writes
   `validation/reports/scoreboard.md`, HPR Sim against OpenRocket and RocketPy on each axis ADR-209 §3
   names, each number read from a committed report and each unmeasured cell "not measured" with the
