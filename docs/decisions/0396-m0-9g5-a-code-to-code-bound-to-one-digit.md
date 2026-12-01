@@ -1,7 +1,7 @@
 # ADR-396: M0.9g5: a code-to-code bound to one digit, and a difference between codes apart from it (2026-12-01)
 
 - **Status:** accepted; builds [M0.9g5][m0-9g5]'s rule from [ADR-389][adr-389] decision 5 and the [digits note][digits]'s section 3; amends [ADR-393][adr-393] decision 3, which placed every difference taken against another code with the code-to-code agreements; adds a kind with no sourced uncertainty to the table, for [#1694][i1694]
-- **Summary:** A bound on how far two codes, or two runs of one code, agree ("within 0.019 m", "at most 3.5e-6") is now held to one significant digit, rounded outward, as the digits note asks. A signed difference between two codes' results ("apogee −37.93% to +13.80%" against OpenRocket) is not a bound, and rounding it outward to one digit would write +20% for +13.80%. So the check tells the two apart by the words before the figure, holds the bound, and gives the difference a kind of its own with no sourced uncertainty yet.
+- **Summary:** A bound on how far two codes, or two runs of one code, agree ("within 0.019 m (0.062 ft)", "at most 3.5e-6") is now held to one significant digit, rounded outward, as the digits note asks. A signed difference between two codes' results ("apogee −37.93% to +13.80%" against OpenRocket) is not a bound, and rounding it outward to one digit would write +20% for +13.80%. So the check tells the two apart by the words before the figure, holds the bound, and gives the difference a kind of its own with no sourced uncertainty yet.
 
 [m0-9g5]: ../decisions-and-roadmap.md#m0-9g5
 [adr-389]: 0389-m0-9g-in-seven-the-command-lines-words-then-the-digits.md

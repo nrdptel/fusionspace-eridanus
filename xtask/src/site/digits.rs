@@ -1983,10 +1983,10 @@ pub(super) fn outward(value: f64) -> f64 {
     let Some(power) = exponent(value) else {
         return f64::NAN;
     };
-    match rounded_outward(value, -power).replace(',', "").parse() {
-        Ok(rounded) => rounded,
-        Err(_) => f64::NAN,
-    }
+    rounded_outward(value, -power)
+        .replace(',', "")
+        .parse()
+        .unwrap_or(f64::NAN)
 }
 
 /// A bound in exponent form rounded outward to one digit and written as a page writes it:
