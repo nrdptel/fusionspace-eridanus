@@ -902,6 +902,18 @@ Examples:
         // A value's line that is a note alone, or a dash alone, is read without a fault.
         let bare = "Options:\n      --a <A>\n          Possible values:\n          - [env: X]\n          -\n";
         assert_eq!(help_problems(bare), Vec::<String>::new());
+        // The fourth rule, a role's short name before it is spelled out (#1681), reads a help
+        // as it reads an example's output: whole, the first use spelled out (#1689).
+        let role = "Usage: hpr waiver [OPTIONS]\n\nOptions:\n      --note <TEXT>\n          A note the RSO reads\n";
+        let found = help_problems(role);
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert!(
+            found[0].starts_with("line 5: `RSO` is used before"),
+            "{}",
+            found[0]
+        );
+        let spelled = role.replace("the RSO reads", "the range safety officer (RSO) reads");
+        assert_eq!(help_problems(&spelled), Vec::<String>::new());
     }
 
     /// A `tspan` can be a part of a line or a line of its own, so a `text`'s words are read
