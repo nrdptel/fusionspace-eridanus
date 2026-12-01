@@ -1096,8 +1096,8 @@ const RULES: &[Rule] = &[
         to: To::Compared,
     },
     // A length in a small unit that a part's word names is that part's size, as its design or
-    // its maker gives it; last, so a nearer word of any rule above wins. A small length with no
-    // word for it at all can't be told, and fails.
+    // its maker gives it; last, so a word of any rule above that stands as near wins. A small
+    // length with no word for it at all can't be told, and fails.
     Rule {
         dims: &[Dim::Size],
         cues: PARTS,

@@ -41,8 +41,9 @@ was 1,400 px tall, which is why the look saw its zoom at all.
    the window's own scrollbar. An 820 px drawing on a 320 px phone opens with its words at 12 px,
    and the reader scrolls to the rest. A figure that fits under decision 4's bar opens whole.
 2. **The zoom opens over the window at every width.** While a figure is open, the page gives up
-   the layer the theme draws it on under 620 px, and the `transform` by which mdBook moves it
-   aside for an open sidebar there, at once and with no slide; the sidebar stays under the zoom.
+   the layer the theme draws it on under 620 px. It also drops the `transform` mdBook uses there
+   to move the page aside for an open sidebar, at once, with no slide. The sidebar stays under
+   the zoom.
 3. **A shrunk figure says so.** A figure shown smaller than drawn has a line under it: "Shrunk
    to fit. Tap or click the figure to open it at full size." The theme's script
    (`theme/hpr.js`) marks such a figure, since only a script can compare the width an image was
@@ -65,7 +66,7 @@ was 1,400 px tall, which is why the look saw its zoom at all.
    the right arrow through to the page or isn't moved by it, or has no `::after` with content on
    its label, the words under the figure that say it opens (it reads that there are words, not
    what they say, nor the bar's). It then opens the sidebar over the open figure and fails a
-   zoom that then reaches past the window or has its corner covered. Seven canaries, pages built
+   zoom that then reaches past the window or has its corner covered. Eight canaries, pages built
    to fail, each the check's ordinary figure with one of those undone, must fail at every width,
    and the ordinary figure must pass. No canary
    of its own holds a copy that starts at the corner but doesn't scroll, or a copy wider than

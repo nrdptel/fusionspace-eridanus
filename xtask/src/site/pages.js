@@ -333,16 +333,6 @@
       open.push(r);
     }
 
-    // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
-    // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
-    // wider than a phone's window reads barely larger than on the page; it must lie inside the
-    // window; a
-    // copy larger than it must start at its top left corner in a box that scrolls, so every edge
-    // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
-    // the zoom didn't start under it; the right arrow must move a copy wider than the box and
-    // go no further; the figure's label must have an `::after` with content, the words the theme
-    // turns on to say it opens larger, since a shrunk figure looks like any other; and the zoom
-    // must stay over the window with the sidebar open too. The box is left as it was found.
     // What is wrong with an open zoom once the sidebar opens too, or null. Under 620 px mdBook
     // moves the page aside by a `transform` for an open sidebar, which would make the page, not
     // the window, what the zoom is placed in. The page's own slide is held off while the check
@@ -369,6 +359,16 @@
       return why;
     }
 
+    // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
+    // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
+    // wider than a phone's window reads barely larger than on the page; it must lie inside the
+    // window; a
+    // copy larger than it must start at its top left corner in a box that scrolls, so every edge
+    // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
+    // the zoom didn't start under it; the right arrow must move a copy wider than the box and
+    // go no further; the figure's label must have an `::after` with content, the words the theme
+    // turns on to say it opens larger, since a shrunk figure looks like any other; and the zoom
+    // must stay over the window with the sidebar open too. The box is left as it was found.
     function zoomFault(label, box, img, natural) {
       const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
         return other !== img && other.getAttribute('src') === img.getAttribute('src');

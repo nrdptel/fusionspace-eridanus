@@ -229,7 +229,8 @@
 //! holds it to the window as mdBook's does, one whose zoom centers it with its left edge out of
 //! reach, one whose zoom reaches past the window, one whose zoom's corner a bar covers, one whose
 //! zoom lets the arrow keys through to the page, one with no words that say it opens, one whose
-//! zoom an open sidebar moves off the window, a figure
+//! zoom an open sidebar moves off the window, one whose zoom's corner an open sidebar covers, a
+//! figure
 //! reaching past a narrow `main` as the theme lays it out, which must pass, a label moved past the
 //! window's edge from such a `main`, a label off the system's colors, the same only in navy (read
 //! after the switch), the same only with scripts off, and only once a delayed change to it has run,
@@ -1419,7 +1420,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 235] = [
+static CANARIES: [Canary; 236] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -1579,6 +1580,17 @@ static CANARIES: [Canary; 235] = [
         inside: "<input type=\"checkbox\" id=\"mdbook-sidebar-toggle-anchor\" hidden>\
                  <style>main:has(#mdbook-sidebar-toggle-anchor:checked) { \
                  transform: translateX(300px); }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-sidebar-covers.html",
+        what: "a figure wider than any window whose zoom's top left corner an open sidebar covers",
+        expect: &[Kind::Shrunk],
+        inside: "<input type=\"checkbox\" id=\"mdbook-sidebar-toggle-anchor\" hidden>\
+                 <div class=\"canary-cover\"></div><style>.canary-cover { display: none; } \
+                 #mdbook-sidebar-toggle-anchor:checked ~ .canary-cover { display: block; \
+                 position: fixed; top: 0; left: 0; width: 300px; height: 100%; z-index: 1003; \
+                 background: #FFFFFF; }</style>",
         after: "",
     },
     Canary {
@@ -5558,7 +5570,8 @@ mod tests {
                 "canary-figure-zoom-covered.html",
                 "canary-figure-zoom-keys.html",
                 "canary-figure-zoom-unsaid.html",
-                "canary-figure-zoom-sidebar.html"
+                "canary-figure-zoom-sidebar.html",
+                "canary-figure-zoom-sidebar-covers.html"
             ]
         );
         assert!(canary_html(&CANARIES[0]).contains("class=\"checkbox-img\""));

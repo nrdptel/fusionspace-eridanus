@@ -50,7 +50,7 @@ past their digits. Three more increments can't hold that.
      *Done when:* the check fails a code-to-code bound (how far two codes agree, such as "within
      1e-9") quoted to more than one significant digit, on every page it holds; it holds the
      validation plan and the evidence page; every page it holds passes it.
-   - **M0.9g8, the accuracy page** (about 590). *Done when:* the check holds the accuracy page;
+   - **M0.9g8, the accuracy page** (about 600). *Done when:* the check holds the accuracy page;
      a results cell may be the report's figure rounded to its kind's place (0.1 point for an
      error, one digit outward for a code-to-code bound), and a figure rounded that way still
      traces to its report; the page passes. With M0.9g5, this is ADR-389's M0.9g5 whole.
@@ -107,7 +107,8 @@ past their digits. Three more increments can't hold that.
 3. **How the check places a figure.** By words, in this order: the figure's own sentence, then
    in a table the column's head, the row's label and the rest of the row, then the passage. The
    nearest word that names a quantity decides, and a word after the figure counts as half as
-   far again as one before it.
+   far again as one before it. A limit's word counts only in the figure's own sentence and its
+   table's head and row, and "Mach" only before the figure.
    - **Logged or simulated.** A height, a speed, a time, a distance, a mass or a center of
      gravity with no word for either is read as simulated. For a height and a mass that is the
      stricter kind, so a logged apogee has to say that it was logged.
@@ -121,7 +122,7 @@ past their digits. Three more increments can't hold that.
      figures or none. The classes a pattern would have covered (versions, dates, counts,
      records' numbers) are rules in the code, each counted on every run. So is one class
      ADR-389 didn't name: a value someone chose (a setting, an input, a limit, a target). The
-     list is empty today.
+     list holds one figure today, a worked angle.
 
 4. **The table's numbers.** Each kind's uncertainty is the [digits note][digits]'s, and the
    balanced center of gravity's and the margin's are the [CG note][cg]'s. Where a note gives a
