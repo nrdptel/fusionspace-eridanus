@@ -1487,14 +1487,24 @@ mod tests {
         let rail = format!("by up to {cost} and the apogee by up to {apogee_cost}");
         assert!(flight_page.contains(&rail), "{rail}");
 
-        for path in [
-            "docs/VALIDATION.md",
-            "docs/glossary.md",
-            "docs/research/known-risks.md",
-        ] {
+        for path in ["docs/glossary.md", "docs/research/known-risks.md"] {
             assert!(page(path).contains(&cost), "{path} lacks `{cost}`");
         }
-        assert!(page("docs/VALIDATION.md").contains(&format!("by up to {apogee_cost} from")));
+        // The validation plan is held to the digits check, which keeps a bound's first digit,
+        // rounded outward (ADR-396): it quotes the same two largest moves that way.
+        let bound = |percent: f64| format!("{}%", crate::site::bound_outward(percent.abs()));
+        let validation = format!(
+            "by up to {} of the apogee and the apogee by up to {} from",
+            bound(num(
+                &guided["landing_point"],
+                "landing_point_percent_of_apogee"
+            )),
+            bound(num(&guided["apogee"], "apogee_percent"))
+        );
+        assert!(
+            page("docs/VALIDATION.md").contains(&validation),
+            "docs/VALIDATION.md lacks `{validation}`"
+        );
 
         // The decision record's table and its reading of the equations as pinned.
         let record = fs::read_dir(root.join("docs/decisions"))

@@ -165,9 +165,9 @@ run from [Mach](glossary.md#mach-number) 0 to 5. Both are checked against a wind
 0.6 to 4.63, and the drag reads high at most speeds. A part's own drag coefficient, stated in a
 `.ork` file, flies as OpenRocket flies it
 ([A part's stated drag coefficient](physics/aero.md#a-parts-stated-drag-coefficient)). OpenRocket's
-*Base drag hack* example relies on that. With recovery in both programs, it flies within 4.52% of
-OpenRocket's apogee on two of its three motors. On the third it's 7.80% high, which misses the 5%
-bar ([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
+*Base drag hack* example relies on that. With recovery in both programs, it flies inside the 5%
+bar on OpenRocket's apogee on two of its three motors. On the third it's 7.80% high, which misses
+it ([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
 [Aerodynamics](physics/aero.md).
 
 ### Flight
@@ -185,9 +185,10 @@ cases against the histories other flight codes published: a sphere dropped with 
 drag, in still air and in wind, a sphere shot from sea level, and a tumbling brick with and
 without damping. HPR Sim differs from those codes by more than they differ from each other in
 six: by 19.51 mm (0.77 in) of altitude after 30 s, because its gravity model holds terms theirs
-drops; by up to 0.01633 deg/s of turn rate, because its rotational equations leave the Earth's
-rotation out; and by up to 105.0 mm (4.1 in) of a dragged sphere's position, against one code
-whose air is denser than the standard atmosphere. Each named difference, sized on its own, brings its
+drops; by as much as 0.01633 deg/s of turn rate, because its rotational equations leave the
+Earth's rotation out; and by as much as 105.0 mm (4.1 in) of a dragged sphere's position,
+against one code whose air is denser than the standard atmosphere. Each named difference, sized
+on its own, brings its
 difference inside the codes' spread at each code's largest difference; for that one code it does
 so without explaining the gap. The two shots come out inside the spread as flown
 ([A free body against NASA's check cases](physics/flight.md#a-free-body-against-nasas-check-cases)).
@@ -198,7 +199,7 @@ Parachutes, [streamers](glossary.md#streamer) and [tumbling](glossary.md#tumble-
 rocket down, and HPR Sim gives the [drift](glossary.md#drift) they carry it downwind. A rocket can
 [separate](glossary.md#separation) into bodies that each descend on their own. A `.ork` file's
 parachutes and streamers fly as OpenRocket flies them, in `hpr sim` too. HPR Sim's landing speed is
-within 0.021% of OpenRocket's on 50 of its 53 example flights, and within 0.12% on all 53
+within 0.03% of OpenRocket's on 50 of its 53 example flights, and within 0.2% on all 53
 ([Recovery](physics/recovery.md#from-an-openrocket-file)). `hpr sim` also flies a `.ork`'s powered
 separations, one or several, though a dropped booster's landing is rough
 ([powered separation in `hpr sim`](decisions-and-roadmap.md#m4-5g1)). Staged flights and a
@@ -416,7 +417,7 @@ These are left out of a flight, or approximated:
   the real flights it moves each apogee by under 1%. It moves each set's mean error by a tenth of
   a point or less ([what it moves](physics/flight.md#the-tip-off-phase-on-the-real-flights)). The
   landing point can move more. No real flight's landing point is compared yet, but on RocketPy's
-  thirteen example designs, leaving the phase out moves it by up to 3.765% of the apogee
+  thirteen example designs, leaving the phase out moves it by up to 4% of the apogee
   ([what leaving it out costs](physics/flight.md#what-leaving-tip-off-out-costs)). `--no-tip-off` on
   the command line and `tip_off=False` in Python fly without it;
 - thrust misalignment, a motor pushing slightly off the rocket's axis;

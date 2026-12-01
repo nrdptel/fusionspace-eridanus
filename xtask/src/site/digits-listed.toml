@@ -16,3 +16,88 @@ figure = "8.6°"
 near = "That’s about"
 is = "worked"
 why = "The angle the paragraph works out from the wind and the rocket's speed (the tangent 4 / 26.3 = 0.152), an illustration of the rule, not a result; the paragraph's rail and wind would otherwise read it as a setting."
+
+# --- docs/VALIDATION.md ---
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "13,885 m"
+is = "a measurement quoted from a published source"
+why = "A single-stage commercial altitude record as Tripoli's published records table gives it (2016 snapshot), quoted as its source gives it, not a simulated apogee; the paragraph's 'altitude' would otherwise read it as one."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "45,554 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of a Tripoli altitude record, quoted with the record (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "15,614 m"
+is = "a measurement quoted from a published source"
+why = "A single-stage commercial altitude record as Tripoli's published records table gives it (2016 snapshot), quoted as its source gives it, not a simulated apogee; the paragraph's 'altitude' would otherwise read it as one."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "51,228 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of a Tripoli altitude record, quoted with the record (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "20,040 m"
+is = "a measurement quoted from a published source"
+why = "A single-stage commercial altitude record as Tripoli's published records table gives it (2016 snapshot), quoted as its source gives it, not a simulated apogee; the paragraph's 'altitude' would otherwise read it as one."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "65,748 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of a Tripoli altitude record, quoted with the record (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "3.3"
+near = "five drop-test models"
+is = "name"
+why = "The number of a table in the OpenRocket technical documentation, Table 3.3, not a quantity."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "3.3"
+near = "Replaying Table"
+is = "name"
+why = "The number of a table in the OpenRocket technical documentation, Table 3.3, not a quantity."
+
+# --- docs/evidence.md ---
+
+[[figure]]
+page = "docs/evidence.md"
+figure = "4.0"
+near = "CC BY-NC"
+is = "name"
+why = "The version of a Creative Commons license, CC BY-NC 4.0, written as the license names itself."
+
+[[figure]]
+page = "docs/evidence.md"
+figure = "2511.04725"
+is = "name"
+why = "An arXiv paper's identifier, not a quantity."
+
+[[figure]]
+page = "docs/evidence.md"
+figure = "2512.22248"
+is = "name"
+why = "An arXiv paper's identifier, not a quantity."
+
+[[figure]]
+page = "docs/evidence.md"
+figure = "7.96 GPa"
+is = "a measurement quoted from a published source"
+why = "The effective shear modulus the flutter paper itself uses, quoted as the paper gives it; the check has no word for a modulus."
+
+[[figure]]
+page = "docs/evidence.md"
+figure = "36.1"
+is = "an air temperature, measured or from a weather model"
+why = "A pad temperature quoted as an RRC3 export writes it; the file states no unit, which is the row's point, so none can be written beside it."

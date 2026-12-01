@@ -40,7 +40,7 @@ fn problems(text: &str) -> Vec<String> {
 }
 
 /// A sentence for each kind: (the sentence, a figure in it as written, the kind it is).
-const EXAMPLES: [(&str, &str, &Kind); 27] = [
+const EXAMPLES: [(&str, &str, &Kind); 28] = [
     (
         "The altimeter logged an apogee of 2,591 m (8,501 ft).",
         "2,591 m",
@@ -153,6 +153,11 @@ const EXAMPLES: [(&str, &str, &Kind); 27] = [
     (
         "HPR Sim's margin reads 0.0125 calibers above OpenRocket's.",
         "0.0125 calibers",
+        &CODE_DIFFERENCE,
+    ),
+    (
+        "HPR Sim's margin is within 0.02 calibers of OpenRocket's.",
+        "0.02 calibers",
         &AGREEMENT,
     ),
     ("The two runs agree within 1e-9.", "1e-9", &AGREEMENT),
@@ -198,10 +203,165 @@ fn rule_g_is_applied_in_the_figures_own_unit() {
     assert_eq!(most_decimals(Known::Absolute(0.9), 21.0, 1.0), Some(2));
 }
 
+/// A code-to-code bound keeps one significant digit (ADR-389 decision 5, ADR-396): the
+/// digits note's §3, after ISO B.5.
+#[test]
+fn a_bound_keeps_one_significant_digit() {
+    assert_eq!(most_decimals(Known::Bound, 1e-9, 1.0), Some(9));
+    assert_eq!(most_decimals(Known::Bound, 0.019, 1.0), Some(2));
+    assert_eq!(most_decimals(Known::Bound, 0.12, 1.0), Some(1));
+    assert_eq!(most_decimals(Known::Bound, 3.765, 1.0), Some(0));
+    assert_eq!(most_decimals(Known::Bound, 105.0, 1.0), Some(-2));
+    // In its own unit and either sign.
+    assert_eq!(most_decimals(Known::Bound, -0.25, 0.001), Some(1));
+    // On a page: `within 0.02 m` and `1e-9` pass; `within 0.019 m`, `2.5e-9` and `within 0.30
+    // m` don't, and the message gives the bound rounded outward.
+    let page = |figure: &str| format!("The two codes' apogees agree within {figure}.\n");
+    for passes in ["0.02 m", "1e-9", "2%", "0.3 m", "300 m"] {
+        assert_eq!(problems(&page(passes)), Vec::<String>::new(), "{passes}");
+    }
+    for (fails, allowed) in [
+        ("0.019 m", "`0.02 m`"),
+        ("2.5e-9", "`3e-9`"),
+        ("0.30 m", "`0.3 m`"),
+        ("0.21%", "`0.3%`"),
+        ("0.95 m", "`1 m`"),
+        ("0.091 m", "`0.1 m`"),
+        ("105.0 mm", "`200 mm`"),
+    ] {
+        let found = problems(&page(fails));
+        assert_eq!(found.len(), 1, "{fails}: {found:?}");
+        assert!(
+            found[0].contains(&format!("which allows {allowed}")),
+            "{found:?}"
+        );
+    }
+}
+
+/// A bound is told from a difference by the words before it (ADR-396): `within`, `at most`,
+/// `up to`, `agrees to`, `no more than`; a figure with a sign, or with no bound's word right
+/// before it (`by 0.2%`), is a difference.
+#[test]
+fn a_bound_is_told_from_a_difference_by_its_words() {
+    // The words alone, as the trace reads them too.
+    for before in [
+        "agree within",
+        "by at most",
+        "by up to",
+        "agrees to",
+        "by less than",
+        "by no more than",
+        "not greater than",
+        "a tolerance of",
+        "differ by ≤",
+        "differ by <",
+        "differ by ≤ `",
+    ] {
+        assert!(bounded(before), "{before}");
+    }
+    for before in [
+        "by",
+        "by more than",
+        "greater than",
+        "by no less than",
+        "not fewer than",
+        "reads",
+        "to",
+        "of",
+        "",
+    ] {
+        assert!(!bounded(before), "{before}");
+    }
+    for (text, figure) in [
+        (
+            "The two runs' apogees are within 0.25 m of each other.",
+            "0.25 m",
+        ),
+        (
+            "Every metric moves by at most 0.25% between the runs.",
+            "0.25%",
+        ),
+        (
+            "Leaving it out moves the apogee by up to 3.75% of OpenRocket's.",
+            "3.75%",
+        ),
+        ("The volume agrees to 0.25% with OpenRocket's.", "0.25%"),
+        ("The two codes agree within 0.25 to 0.35 m.", "0.35 m"),
+        ("The two codes' drifts agree to ≤ 0.25 m.", "0.25 m"),
+    ] {
+        assert_eq!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
+    }
+    for (text, figure) in [
+        (
+            "HPR Sim's apogee differs from RocketPy's by −0.22% to +7.63%.",
+            "−0.22%",
+        ),
+        (
+            "HPR Sim's apogee differs from RocketPy's by −0.22% to +7.63%.",
+            "+7.63%",
+        ),
+        (
+            "HPR Sim differs from those codes by 19.51 mm of altitude.",
+            "19.51 mm",
+        ),
+        (
+            "The margin is 0.043 to 0.062 calibers further aft than OpenRocket's.",
+            "0.062 calibers",
+        ),
+        // A signed power of ten is a difference.
+        (
+            "HPR Sim's apogee differs from RocketPy's by +3.5e-6.",
+            "+3.5e-6",
+        ),
+    ] {
+        assert_eq!(
+            place_of(text, figure),
+            Placed::Kind(&CODE_DIFFERENCE),
+            "{text}"
+        );
+    }
+}
+
+/// A figure glued to a letter before it is part of a name, in exponent form too: a report's
+/// number such as `RM A52E22` isn't a bound of 52 × 10²².
+#[test]
+fn an_exponent_glued_to_a_word_is_a_name() {
+    let page = "The tables of RM A52E22 give lift and drag.";
+    assert_eq!(place_of(page, "52E22"), Placed::Left(Left::Name));
+    assert!(problems(page).is_empty());
+    assert_eq!(
+        place_of("They agree within 5E-3.", "5E-3"),
+        Placed::Kind(&AGREEMENT)
+    );
+}
+
+/// A bound is rounded away from zero, to its first significant digit when [`outward`] rounds
+/// it: never toward the agreement it bounds.
+#[test]
+fn a_bound_rounds_outward() {
+    assert_eq!(rounded_outward(0.25, 1), "0.3");
+    assert_eq!(rounded_outward(0.21, 1), "0.3");
+    assert_eq!(rounded_outward(0.3, 1), "0.3");
+    assert_eq!(rounded_outward(0.95, 1), "1");
+    assert_eq!(rounded_outward(105.0, -2), "200");
+    assert_eq!(rounded_outward(-0.019, 2), "−0.02");
+    // `0.09 + 0.01` falls just short of `0.1` in binary; the bound is still written `0.1`.
+    assert_eq!(rounded_outward(0.091, 2), "0.1");
+    assert_eq!(rounded_outward(0.0095, 3), "0.01");
+    assert_eq!(outward(0.019), 0.02);
+    assert_eq!(outward(0.12), 0.2);
+    assert_eq!(outward(0.3), 0.3);
+    assert_eq!(outward(0.95), 1.0);
+    assert_eq!(outward(3.765), 4.0);
+    assert_eq!(outward(1_234.0), 2_000.0);
+    assert!(outward(0.0).is_nan() && outward(-1.0).is_nan() && outward(f64::NAN).is_nan());
+}
+
 #[test]
 fn a_kind_with_nothing_to_hold_it_to_allows_any_digits() {
     assert_eq!(most_decimals(Known::Unsourced(UNSOURCED), 1.0, 1.0), None);
-    assert_eq!(most_decimals(Known::Bound("M0.9g5"), 1e-9, 1.0), None);
+    // A bound of zero has no first digit to keep.
+    assert_eq!(most_decimals(Known::Bound, 0.0, 1.0), None);
     // A share of nothing is no uncertainty.
     assert_eq!(most_decimals(Known::Relative(0.01), 0.0, 1.0), None);
     assert_eq!(most_decimals(Known::Absolute(0.0), 1.0, 1.0), None);
@@ -519,8 +679,11 @@ fn an_error_against_logs_is_a_means_or_one_flights() {
 #[test]
 fn a_difference_is_placed_by_what_it_is_taken_against() {
     // Another code.
+    // Another code: a difference between the two results, or a bound on how far they agree.
     let codes = "HPR Sim's apogee is 1.25% above OpenRocket's.";
-    assert_eq!(place_of(codes, "1.25%"), Placed::Kind(&AGREEMENT));
+    assert_eq!(place_of(codes, "1.25%"), Placed::Kind(&CODE_DIFFERENCE));
+    let bound = "HPR Sim's apogee is within 1.25% of OpenRocket's.";
+    assert_eq!(place_of(bound, "1.25%"), Placed::Kind(&AGREEMENT));
     // A log, though two codes are named: each code's error against it.
     let logs = "HPR Sim reads 8.0% above the logs on average and OpenRocket 6.7%.";
     assert_eq!(place_of(logs, "8.0%"), Placed::Kind(&ERROR_MEAN));
@@ -740,9 +903,9 @@ fn the_check_reads_both_readmes_and_the_pages_it_holds() {
     );
     assert!(
         lines[0].ends_with(
-            "1 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 0 bounds \
-             on a code whose one-digit rule a later increment adds, 0 zeros of a kind known to a \
-             share of its value, 2 left alone, none of a kind the check can't tell"
+            "1 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 0 zeros \
+             of a kind known to a share of its value or bounds of zero, 2 left alone, none of a \
+             kind the check can't tell"
         ),
         "{}",
         lines[0]
@@ -783,12 +946,10 @@ fn the_counts_name_each_kind_with_no_sourced_uncertainty_and_its_issue() {
     let page = "# Page\n\nHPR Sim puts burnout at 251.3 m/s (824.5 ft/s). The two runs agree \
                 within 1e-9.\n";
     let lines = checked(page, "").unwrap().lines();
-    // Two of a kind with no sourced uncertainty, and the agreement apart from them: a bound,
-    // whose own rule M0.9g5 adds.
+    // Two of a kind with no sourced uncertainty; the agreement is a bound, held to one digit.
     assert!(
         lines[0].contains(
-            "0 held to their kind's digits, 2 of a kind with no sourced uncertainty yet, 1 bounds \
-             on a code whose one-digit rule a later increment adds, 0 zeros"
+            "1 held to their kind's digits, 2 of a kind with no sourced uncertainty yet, 0 zeros"
         ),
         "{}",
         lines[0]
@@ -797,15 +958,27 @@ fn the_counts_name_each_kind_with_no_sourced_uncertainty_and_its_issue() {
         .iter()
         .filter(|line| line.starts_with("  not held:"))
         .collect();
-    assert_eq!(unheld.len(), 2, "{lines:?}");
+    assert_eq!(unheld.len(), 1, "{lines:?}");
     assert!(unheld.iter().any(|line| {
         line.starts_with("  not held: 2 of the kind \"a simulated speed")
             && line.ends_with("(no sourced uncertainty, #1694)")
     }));
-    assert!(unheld.iter().any(|line| {
-        line.starts_with("  not held: 1 of the kind \"how far two codes")
-            && line.ends_with("(a bound on the code, whose one-digit rule M0.9g5 adds)")
-    }));
+    assert!(
+        lines.contains(
+            &"  held: 1 of the kind \"how far two codes, or two runs of one code, agree\""
+                .to_owned()
+        ),
+        "{lines:?}"
+    );
+    // A difference between two codes' results is a kind of its own with no sourced uncertainty.
+    let page = "# Page\n\nHPR Sim's apogee reads 1.234% above OpenRocket's.\n";
+    let lines = checked(page, "").unwrap().lines();
+    assert!(
+        lines.iter().any(|line| line.starts_with(
+            "  not held: 1 of the kind \"a difference between two codes' or two runs' results"
+        ) && line.ends_with("(no sourced uncertainty, #1694)")),
+        "{lines:?}"
+    );
 }
 
 #[test]
@@ -920,6 +1093,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "stability-for-certification.md",
             "recording-a-trajectory.md",
             "exporting-a-flight.md",
+            "evidence.md",
+            "VALIDATION.md",
         ]
     );
     let roadmap = fs::read_to_string(root().join("docs/ROADMAP.md")).unwrap();
@@ -976,7 +1151,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 9);
+    assert_eq!(tally.files, 11);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
@@ -995,6 +1170,8 @@ fn the_committed_pages_pass() {
 #[test]
 fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     let mut probed = 0;
+    // A figure the list places is held by its line, not by the words probed here.
+    let listed = listings(&root()).unwrap();
     for (file, renderer) in held_files() {
         let text = fs::read_to_string(root().join(&file)).unwrap();
         // Each held figure: where its digits end in the page, the digits, and the extra ones
@@ -1004,6 +1181,13 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
         for passage in &read.passages {
             for (seen, placed) in place_all(passage) {
                 let Placed::Kind(kind) = placed else { continue };
+                if listed.figure.iter().any(|listing| {
+                    listing.page == file
+                        && listing.figure == seen.written
+                        && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+                }) {
+                    continue;
+                }
                 let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
                 let Some(most) = most_decimals(kind.known, seen.figure.value, factor) else {
                     continue;
@@ -1011,31 +1195,37 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
                 let figure = &seen.figure;
                 assert!(figure.decimals <= most, "{file}: {}", seen.written);
                 let digits = passage.text[figure.at..figure.end].to_owned();
-                let extra = if digits.contains('.') {
-                    "1".repeat(usize::try_from(most + 1 - figure.decimals).unwrap())
+                // In exponent form the extra digits go on the mantissa: `1e-9` becomes `1.1e-9`.
+                let mantissa = digits.find(['e', 'E']).unwrap_or(digits.len());
+                let more = usize::try_from(most + 1 - figure.decimals).unwrap();
+                let extra = if digits[..mantissa].contains('.') {
+                    "1".repeat(more)
+                } else if mantissa < digits.len() {
+                    format!(".{}", "1".repeat(more))
                 } else {
                     format!(
                         ".{}",
                         "1".repeat(usize::try_from((most + 1).max(1)).unwrap())
                     )
                 };
-                // The last digit's place in the page, then one past it: a figure's digits are
-                // one run of the page's text.
-                probes.push((passage.source(figure.end - 1) + 1, digits, extra));
+                let wanted = format!("`{}{extra}{}", &digits[..mantissa], &digits[mantissa..]);
+                // The mantissa's last digit's place in the page, then one past it: a figure's
+                // digits are one run of the page's text.
+                let at = passage.source(figure.at + mantissa - 1) + 1;
+                probes.push((at, wanted, extra));
             }
         }
-        for (at, digits, extra) in probes {
+        for (at, wanted, extra) in probes {
             let mut mutated = text.clone();
             mutated.insert_str(at, &extra);
             let mut tally = Tally::default();
             check_text(&file, &mutated, renderer, &[], &mut tally);
-            let wanted = format!("`{digits}{extra}");
             assert!(
                 tally
                     .problems
                     .iter()
                     .any(|problem| problem.contains(&wanted) && problem.contains("has more digits")),
-                "{file}: `{digits}` with `{extra}` after it passes: {:?}",
+                "{file}: {wanted}` passes: {:?}",
                 tally.problems
             );
             probed += 1;
@@ -1215,8 +1405,7 @@ fn a_zero_of_a_kind_known_to_a_share_of_its_value_is_counted_apart() {
     let lines = tally.lines();
     assert!(
         lines[0].contains(
-            "0 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 0 bounds \
-             on a code whose one-digit rule a later increment adds, 1 zeros"
+            "0 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 1 zeros"
         ),
         "{}",
         lines[0]

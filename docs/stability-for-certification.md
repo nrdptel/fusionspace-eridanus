@@ -9,10 +9,10 @@ preparing a certification flight, and the rules it quotes are Level 1's. HPR Sim
 The safety codes ask *you* to check stability, and the range safety officer (RSO) and your
 certifying member decide.
 
-HPR Sim's margin at rod clearance agrees with OpenRocket 24.12's to within 0.016
+HPR Sim's margin at rod clearance agrees with OpenRocket 24.12's to within 0.02
 [calibers](glossary.md#caliber) on 41 of OpenRocket's 53 example flights. But no margin of HPR
-Sim's has been checked against a measured rocket. On OpenRocket's two pod examples it reads 0.07
-calibers above OpenRocket's. Near the speed of sound HPR Sim's flight margin also reads high
+Sim's has been checked against a measured rocket. On OpenRocket's two pod examples it reads 0.070 to
+0.076 calibers above OpenRocket's. Near the speed of sound HPR Sim's flight margin also reads high
 ([accuracy of the margin](#accuracy-of-the-margin)). The outputs on this page are made by running
 each command, and CI checks that they still match what `hpr` prints.
 
@@ -20,11 +20,11 @@ each command, and CI checks that they still match what `hpr` prints.
 > rocket. Both programs start from Barrowman's method, so agreement says HPR Sim computes it as
 > OpenRocket does, not that either is right ([Accuracy](accuracy.md#the-census)).
 >
-> On OpenRocket's examples it is within 0.016 calibers on 41 of 53 flights. It reads up to 0.1108
-> calibers above OpenRocket's on private designs, and high near the speed of sound. That's the
-> flattering side, so leave room for it near any limit. On a design with tube fins, pods or freeform
-> fins, check the margin in both programs. Treat the smaller as the more cautious figure, not a
-> bound.
+> On OpenRocket's examples it is within 0.02 calibers on 41 of 53 flights. On four private designs
+> it reads 0.0350 to 0.1108 calibers above OpenRocket's, and it reads high near the speed of
+> sound. That's the flattering side, so leave room for it near any limit. On a design with tube
+> fins, pods or freeform fins, check the margin in both programs. Treat the smaller as the more
+> cautious figure, not a bound.
 
 The steps:
 
@@ -290,7 +290,7 @@ it twice. The margin then rests on your rocket's measured mass, not the drawing'
 
 The margin's checks, case by case:
 
-- On OpenRocket's examples, HPR Sim's margin is within 0.016 calibers on 41 of 53 flights. For
+- On OpenRocket's examples, HPR Sim's margin is within 0.02 calibers on 41 of 53 flights. For
   this comparison it's taken with the air along the rocket's axis, as OpenRocket's is. The margin
   `hpr sim` prints is the weakest plane's, which on a rocket with a fin set of one or two fins can
   be lower.

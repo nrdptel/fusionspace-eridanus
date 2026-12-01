@@ -424,6 +424,7 @@ until someone rewrites it in plainer words.
 | [ADR-393: M0.9g4: the digits check, and its pages in seventeen][adr-393] | The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place. |  |
 | [ADR-394: A figure's zoom shows it as drawn, and the page says it opens][adr-394] | On a phone a figure wider than the window shrank to the column, and mdBook's zoom showed it barely larger: its 12 px words read at about 4 to 5 px. Under 620 px the zoom also opened at the top of the page, not over the window. A figure's zoom now shows it as drawn, in a box over the window that scrolls to every edge. A shrunk figure says so under it, and an open one has a bar that says how to close it and, when the figure doesn't fit under it, that it scrolls. The page check opens each shrunk figure at every width and fails a zoom that falls short as decision 6 lists. |  |
 | [ADR-395: M10.2 in two: the release's issues, then the release][adr-395] | A review of the open issues on November 30, 2026 asked whether to work the backlog down before release 0.2. Most of the 535 open issues don't touch what 0.2 adds, so the release doesn't wait on them. Nine do, or touch its checklist: files that crash or stall `hpr`, readings that err low on warm days, a top speed read from bad samples, and site checks that pass or fail by the runner. Neer also wants an Intel Mac download in 0.2. [M10.2a](#m10-2a) fixes those ten first, and [M10.2b](#m10-2b) is the release as [M10.2](#m10-2) had it. |  |
+| [ADR-396: M0.9g5: a code-to-code bound to one digit, and a difference between codes apart from it][adr-396] | A bound on how far two codes, or two runs of one code, agree ("within 0.019 m (0.062 ft)", "at most 3.5e-6") is now held to one significant digit, rounded outward, as the digits note asks. A signed difference between two codes' results ("apogee −37.93% to +13.80%" against OpenRocket) is not a bound, and rounding it outward to one digit would write +20% for +13.80%. So the check tells the two apart by the words before the figure, holds the bound, and gives the difference a kind of its own with no sourced uncertainty yet. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -583,7 +584,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g2"></a>[M0.9g2][done-0] | One colon to a sentence in what `hpr` says, and role names spelled out | done |
 | <a id="m0-9g3"></a>[M0.9g3][done-0] | The heads of the tables `hpr` prints | done |
 | <a id="m0-9g4"></a>[M0.9g4][done-0] | The digits check, on the READMEs and the first guides | done |
-| <a id="m0-9g5"></a>[M0.9g5][phase-0] | The digits of the validation plan and the evidence page, and code-to-code bounds to one digit | not yet done |
+| <a id="m0-9g5"></a>[M0.9g5][done-0] | The digits of the validation plan and the evidence page, and code-to-code bounds to one digit | done |
 | <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages for the air, the Earth and the rocket | not yet done |
 | <a id="m0-9g7"></a>[M0.9g7][phase-0] | The digits of the format pages and the records page | not yet done |
 | <a id="m0-9g8"></a>[M0.9g8][phase-0] | The digits of the accuracy page | not yet done |
@@ -1569,6 +1570,7 @@ is the milestone that added or will add that test.
 [adr-393]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md
 [adr-394]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0394-a-figures-zoom-shows-it-as-drawn.md
 [adr-395]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0395-m10-2-in-two-the-releases-issues-then-the-release.md
+[adr-396]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0396-m0-9g5-a-code-to-code-bound-to-one-digit.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

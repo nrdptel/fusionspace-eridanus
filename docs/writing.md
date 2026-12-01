@@ -719,14 +719,15 @@ further. A figure with no uncertainty beside it claims half a unit in its last d
 apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
-Today it holds both READMEs and the first seven pages of the contents, from
-[Start here](start-here.md) to [Exporting a flight](exporting-a-flight.md). Each later increment
+Today it holds both READMEs, the first seven pages of the contents, from
+[Start here](start-here.md) to [Exporting a flight](exporting-a-flight.md), the
+[validation plan](VALIDATION.md) and the [evidence page](evidence.md). Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
 
 Until then a page it doesn't hold may quote a fact to more digits than a held page does.
-For 9 of the table's 25 kinds no uncertainty has a source yet, among them a simulated drift,
+For 10 of the table's 26 kinds no uncertainty has a source yet, among them a simulated drift,
 landing distance and coast time. The check can't fail such a figure on its digits. It only
 asks that the figure names its quantity.
 
@@ -777,12 +778,34 @@ ceiling on any value of the range.
 | A flutter speed or its margin | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
 | A measurement quoted from a published source | as its source gives it; none found here | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
 | A difference from a tunnel's, a test's or a published figure | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A difference between two codes' or two runs' results, not a bound | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
 | How far two codes, or two runs of one code, agree | a bound, to one digit | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
 
 A kind whose source is an issue has no sourced uncertainty yet. Its figures can't fail on their
 digits, so on every run the check prints each such kind the pages have a figure of, and how
-many. The last row's own rule, one significant digit, comes with
-[M0.9g5, the code-to-code bounds' rule](decisions-and-roadmap.md#m0-9g5).
+many.
+
+**A bound on how far two codes agree** has a rule of its own. Agreement between two codes says
+the codes compute alike, not how far either is from a real flight, so a bound gets one
+significant digit, rounded outward, never toward the agreement it bounds
+([the digits note's section 3](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md#3-a-code-to-code-agreement-is-not-a-measurement)).
+`within 0.019 m` fails and `within 0.02 m` passes; `within 0.12%` becomes `within 0.2%`, not
+`0.1%`; `2.5e-9` becomes `3e-9`. If a count rests on the bound (`within 0.02 calibers on 41 of
+53 flights`), count again at the rounded bound.
+
+A figure taken against another code is a bound when the word right before it says so:
+`within`, `at most`, `under`, `below`, `tolerance of`, `≤` or `<`; `to` after `up` or `agree`
+(`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than` or `no less
+than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with
+a sign, or with none of these words right before it, is a difference (`differs by −0.22% to
++7.63%`).
+
+In a range, the first figure's word holds for the second. A difference between two codes'
+results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a
+result, not a bound, and the kind's row in the table above has no sourced uncertainty yet. For the largest of
+several measured differences, "up to" makes a bound and can double the figure (`up to 105.0
+mm` allows only `200 mm`), so write `by as much as 105.0 mm`
+([ADR-396, bounds and differences between codes](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0396-m0-9g5-a-code-to-code-bound-to-one-digit.md)).
 
 **How the check tells a figure's kind.** It reads the words of the figure's own sentence and
 takes the nearest one that names a quantity. In a table it reads the column's head, then the
@@ -806,7 +829,9 @@ converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft
 `1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
 
 The check that traces a page's figure to a report accepts the report's figure rounded once,
-with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`.
+with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`. A bound may
+also be the report's figure rounded outward to one significant digit, `within 0.02 m` for a
+report's `0.019 m`, and is never rounded toward agreement: `within 0.1%` doesn't trace to `0.12%`.
 
 **What the check leaves alone.** It counts each class on every run. A figure is left alone when
 it is:
