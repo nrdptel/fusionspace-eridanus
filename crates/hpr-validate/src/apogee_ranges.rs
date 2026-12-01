@@ -594,7 +594,8 @@ impl Coverage {
         let placed: usize = self.ranks.iter().sum();
         if placed != self.ranked {
             return Err(format!(
-                "the tenths hold {placed} flights, not the {} with a rank",
+                "the tenths hold {placed} {}, not the {} with a rank",
+                flights(placed),
                 self.ranked
             ));
         }
@@ -918,7 +919,7 @@ mod tests {
     }
 
     /// The Valetudo of `validation/designs/rocketpy-valetudo.json` in `configuration`, from a
-    /// 5.2 m rail at Spaceport America in the standard atmosphere: the inputs [`fly`]'s tests
+    /// 5.2 m rail at Spaceport America in the standard atmosphere: the inputs both of [`fly`]'s tests
     /// fly.
     fn valetudo(configuration: &str) -> FlightInputs {
         let rocket = serde_json::from_str(include_str!(
@@ -935,7 +936,9 @@ mod tests {
     }
 
     /// A run that tried no sample is refused, not placed: it would have no rank and no failed
-    /// sample, a run [`Coverage::check`] refuses, so `Coverage::of` can't be handed one.
+    /// sample, a run [`Coverage::check`] refuses, so no run `FlightRanges::of` places breaks that
+    /// rule. (`FlightRanges`' fields are public: a value built by hand still can, and `check`
+    /// refuses it.)
     #[test]
     fn a_run_that_tried_no_sample_is_refused() {
         let nothing = Distribution::new(Vec::new(), 0).unwrap();
@@ -954,7 +957,15 @@ mod tests {
         // One tried, and failed, is placed: no range, no rank, one failed sample.
         let one = FlightRanges::of(&Distribution::new(Vec::new(), 1).unwrap(), 20.0).unwrap();
         assert_eq!((one.attempted, one.failed, one.rank), (1, 1, None));
-        Coverage::of(&[Some(one)]).check().unwrap();
+        let set = Coverage::of(&[Some(one)]);
+        set.check().unwrap();
+        // A set of one flight is counted in the singular.
+        let mut spoiled = set;
+        spoiled.levels[0].held += 1;
+        assert_eq!(
+            spoiled.check().unwrap_err(),
+            "the 0.5 range's counts add up to 2, not the set's 1 flight"
+        );
     }
 
     /// With too many failed an edge has no value or the edges cross, and the flight is a miss at
@@ -1154,6 +1165,14 @@ mod tests {
         placed.runs_failed = 1;
         assert!(placed.check().unwrap_err().contains("more flights placed"));
         let first = good.ranks.iter().position(|&count| count > 0).unwrap();
+        // Tenths that hold one flight, in the singular.
+        let mut one_placed = good.clone();
+        one_placed.ranks.iter_mut().for_each(|count| *count = 0);
+        one_placed.ranks[first] = 1;
+        assert_eq!(
+            one_placed.check().unwrap_err(),
+            "the tenths hold 1 flight, not the 60 with a rank"
+        );
         // Tenths that hold fewer flights than have a rank.
         let mut short = good.clone();
         short.ranks[first] -= 1;

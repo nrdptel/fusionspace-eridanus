@@ -752,8 +752,13 @@ fn write_or_check(
             .collect::<Vec<_>>(),
     )?;
     println!(
-        "apogee-ranges: the {} nominal flights' errors are the collection report's",
-        flights.len()
+        "apogee-ranges: the {} nominal {} errors are the collection report's",
+        flights.len(),
+        if flights.len() == 1 {
+            "flight's"
+        } else {
+            "flights'"
+        }
     );
     let started = Instant::now();
     let flown = fly_all(&flights)?;
@@ -765,9 +770,14 @@ fn write_or_check(
             continue;
         };
         println!(
-            "apogee-ranges: {:<56} {:>2} flights  50% held {:>2} ({:.2}%)  90% held {:>2} ({:.2}%)",
+            "apogee-ranges: {:<56} {:>2} {:<7}  50% held {:>2} ({:.2}%)  90% held {:>2} ({:.2}%)",
             set.name,
             set.coverage.flights,
+            if set.coverage.flights == 1 {
+                "flight"
+            } else {
+                "flights"
+            },
             half.held,
             half.held_percent,
             ninety.held,
