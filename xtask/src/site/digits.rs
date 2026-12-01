@@ -2375,44 +2375,41 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                     seen.written,
                     seen.sentence.trim()
                 )),
-                Placed::Kind(kind) => {
-                    match allowed_decimals(kind, &seen) {
-                        None => {
-                            *tally.unheld.entry(kind.name).or_default() += 1;
-                            if !matches!(kind.known, Known::Unsourced(_)) {
-                                *tally.zeros.entry(kind.name).or_default() += 1;
-                            }
-                        }
-                        Some(most) if seen.figure.decimals <= most => {
-                            *tally.held.entry(kind.name).or_default() += 1;
-                        }
-                        Some(most) => {
-                            let unit = seen.unit.map_or("", |(unit, _, _)| unit);
-                            let space = if matches!(unit, "%" | "°" | "") {
-                                ""
-                            } else {
-                                " "
-                            };
-                            tally.problems.push(format!(
-                                "{file}:{at}: `{}` has more digits than its kind is known to: \
-                                 {} is known to {} ({}), which allows `{}{space}{unit}` \
-                                 (docs/writing.md, *Digits*)",
-                                seen.written,
-                                kind.name,
-                                kind.words,
-                                kind.source,
-                                if kind.known == Known::Bound && seen.figure.form == Form::Exponent
-                                {
-                                    exponent_outward(seen.figure.value)
-                                } else if kind.known == Known::Bound {
-                                    rounded_outward(seen.figure.value, most)
-                                } else {
-                                    rounded(seen.figure.value, most)
-                                },
-                            ));
+                Placed::Kind(kind) => match allowed_decimals(kind, &seen) {
+                    None => {
+                        *tally.unheld.entry(kind.name).or_default() += 1;
+                        if !matches!(kind.known, Known::Unsourced(_)) {
+                            *tally.zeros.entry(kind.name).or_default() += 1;
                         }
                     }
-                }
+                    Some(most) if seen.figure.decimals <= most => {
+                        *tally.held.entry(kind.name).or_default() += 1;
+                    }
+                    Some(most) => {
+                        let unit = seen.unit.map_or("", |(unit, _, _)| unit);
+                        let space = if matches!(unit, "%" | "°" | "") {
+                            ""
+                        } else {
+                            " "
+                        };
+                        tally.problems.push(format!(
+                            "{file}:{at}: `{}` has more digits than its kind is known to: \
+                                 {} is known to {} ({}), which allows `{}{space}{unit}` \
+                                 (docs/writing.md, *Digits*)",
+                            seen.written,
+                            kind.name,
+                            kind.words,
+                            kind.source,
+                            if kind.known == Known::Bound && seen.figure.form == Form::Exponent {
+                                exponent_outward(seen.figure.value)
+                            } else if kind.known == Known::Bound {
+                                rounded_outward(seen.figure.value, most)
+                            } else {
+                                rounded(seen.figure.value, most)
+                            },
+                        ));
+                    }
+                },
             }
         }
     }

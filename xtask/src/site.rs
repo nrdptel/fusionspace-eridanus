@@ -4910,7 +4910,11 @@ mod tests {
                 "a lower bound, false of the source",
             ),
             ("within 2%", "0.019 m", "a percent sign the source lacks"),
-            ("up to 7e-4", "7.18e-4", "a power of ten rounded toward agreement"),
+            (
+                "up to 7e-4",
+                "7.18e-4",
+                "a power of ten rounded toward agreement",
+            ),
             ("up to 7.2e-4", "7.18e-4", "a power of ten with two digits"),
             ("7e-4", "6.3e-4", "no bound's word before it"),
         ] {

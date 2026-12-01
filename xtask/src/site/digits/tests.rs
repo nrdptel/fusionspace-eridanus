@@ -745,10 +745,18 @@ fn a_conversion_may_keep_the_place_of_the_figure_it_converts() {
     // it would be held to hundreds, which the units check refuses for tens of meters (M0.9g8).
     // Tens of meters are 32.8 ft, so the feet may keep their tens, and no more.
     let page = |feet: &str| format!("HPR Sim predicts an apogee of 3,890 m ({feet}).");
-    assert!(problems(&page("12,760 ft")).is_empty(), "{:?}", problems(&page("12,760 ft")));
+    assert!(
+        problems(&page("12,760 ft")).is_empty(),
+        "{:?}",
+        problems(&page("12,760 ft"))
+    );
     let found = problems(&page("12,762 ft"));
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].contains("`12,762 ft` has more digits"), "{}", found[0]);
+    assert!(
+        found[0].contains("`12,762 ft` has more digits"),
+        "{}",
+        found[0]
+    );
     // A figure alone keeps its kind's place in its own unit.
     let alone = problems("HPR Sim predicts an apogee of 12,760 ft.");
     assert_eq!(alone.len(), 1, "{alone:?}");
