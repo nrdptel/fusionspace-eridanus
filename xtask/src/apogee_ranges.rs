@@ -775,8 +775,9 @@ fn write_or_check(
         );
     }
     println!(
-        "apogee-ranges: {} runs of {SAMPLES} flights in {:.0} s",
+        "apogee-ranges: {} {} of {SAMPLES} flights in {:.0} s",
         flown.len(),
+        if flown.len() == 1 { "run" } else { "runs" },
         started.elapsed().as_secs_f64()
     );
     if check {
