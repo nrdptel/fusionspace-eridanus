@@ -426,6 +426,7 @@ until someone rewrites it in plainer words.
 | [ADR-395: M10.2 in two: the release's issues, then the release][adr-395] | A review of the open issues on November 30, 2026 asked whether to work the backlog down before release 0.2. Most of the 535 open issues don't touch what 0.2 adds, so the release doesn't wait on them. Nine do, or touch its checklist: files that crash or stall `hpr`, readings that err low on warm days, a top speed read from bad samples, and site checks that pass or fail by the runner. Neer also wants an Intel Mac download in 0.2. [M10.2a](#m10-2a) fixes those ten first, and [M10.2b](#m10-2b) is the release as [M10.2](#m10-2) had it. |  |
 | [ADR-396: M0.9g5: a code-to-code bound to one digit, and a difference between codes apart from it][adr-396] | A bound on how far two codes, or two runs of one code, agree ("within 0.019 m (0.062 ft)", "at most 3.5e-6") is now held to one significant digit, rounded outward, as the digits note asks. A signed difference between two codes' results ("apogee −37.93% to +13.80%" against OpenRocket) is not a bound, and rounding it outward to one digit would write +20% for +13.80%. So the check tells the two apart by the words before the figure, holds the bound, and gives the difference a kind of its own with no sourced uncertainty yet. |  |
 | [ADR-397: M0.9g8: the accuracy page under the digits check][adr-397] | The digits check now holds the accuracy page, its largest. A cell of a table also reads the passage before the table, which often says what every cell is. A US conversion may keep the place of the figure it converts, as the units check already asks. The report trace accepts a whole figure rounded to its tens, a bound in powers of ten rounded outward, and a results cell rounded to its kind's place. The page then had 661 figures to place or round; every one is now placed, rounded or listed. |  |
+| [ADR-398: The 2026-12-01 review: the pitch wavelength held to the gyro logs, predictions first][adr-398] | A stability margin says where the air pushes. No scoreboard row checks it against a flight. A rocket knocked off its path swings about it, and the height it climbs in one swing depends on its margin, its normal-force slope, its pitch inertia and the air, not on its speed. This record promotes an idea held since 2026-10-03: that height, read from a log's rate gyro and its barometer, set against each program's own, fingerprinted before any error. The rows are `accuracy.pitch-wavelength` and `bias.pitch-wavelength`. At most 32 of the collection's flights carry such a gyro. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -836,6 +837,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-18"></a>[M2.18][phase-1] | The top speed against the logs | not yet done |
 | <a id="m2-18a"></a>[M2.18a][phase-1] | The rule and the predictions | not yet done |
 | <a id="m2-18b"></a>[M2.18b][phase-1] | The errors | not yet done |
+| <a id="m2-19"></a>[M2.19][phase-1] | The pitch wavelength against the gyro logs | not yet done |
+| <a id="m2-19a"></a>[M2.19a][phase-1] | The reading, its check and the predictions | not yet done |
+| <a id="m2-19b"></a>[M2.19b][phase-1] | The errors | not yet done |
 | <a id="m3-1"></a>[M3.1][done-1] | Reading OpenRocket `.ork` design files | done |
 | <a id="m3-1a"></a>[M3.1a][done-1] | The container a `.ork` arrives in, and its design document read whole | done |
 | <a id="m3-1b"></a>[M3.1b][done-1] | The component tree: parts, shapes, materials, finishes and overrides into a design | done |
@@ -1573,6 +1577,7 @@ is the milestone that added or will add that test.
 [adr-395]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0395-m10-2-in-two-the-releases-issues-then-the-release.md
 [adr-396]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0396-m0-9g5-a-code-to-code-bound-to-one-digit.md
 [adr-397]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0397-m0-9g8-the-accuracy-page-under-the-digits-check.md
+[adr-398]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
