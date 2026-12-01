@@ -4,3 +4,12 @@ drag coefficient                             apogee (m)
 hpr's own, from the design                       780.0
 0.728, from the rocket's OpenRocket file         754.5
 1.05, from RocketPy's example curve              712.7
+
+hpr's own drag coefficient at Mach 0.3, motor burnt out, in sea-level air
+
+as designed: rail buttons, a mirror finish (0 µm)     0.5566
+with the OpenRocket file's two lugs and 60 µm finish  0.7142
+
+With the thrust corrected for the site's air, as if tested at sea level
+
+apogee (m), hpr's own drag                       875.0

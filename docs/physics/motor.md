@@ -678,8 +678,9 @@ $$
   The designs transcribed from RocketPy's examples say `None` for that reason
   ([ADR-021][adr-021]). Take the Valetudo of [Getting started](../getting-started.md), at a
   1,400 m (4,593 ft) site. With the sea-level stand-in it carried about 23 N of thrust
-  (15.7 kPa × 1.47e-3 m²) that RocketPy's example never flies. It reached 874 m (2,867 ft), where it now
-  reaches 779 m (2,556 ft). A design must say which it means. The key is required, `null` for none, so
+  (15.7 kPa × 1.47e-3 m²) that RocketPy's example never flies. With it the flight reaches
+  875.0 m (2,870.7 ft); flown as committed, with no correction, 780.0 m (2,559.1 ft)
+  ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints both). A design must say which it means. The key is required, `null` for none, so
   leaving it out is an error rather than a silent choice. The unit test
   `hpr_motor::motor::tests::pressure_correction_uses_the_exit_area` pins both forms and the
   missing key.
