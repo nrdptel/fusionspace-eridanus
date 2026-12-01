@@ -2429,7 +2429,8 @@ fn results_tables(page: &str, report: &str) -> (Vec<(usize, String)>, Vec<String
                 match results.iter().find(|(c, m, _)| c == case && m == metric) {
                     Some((c, m, difference))
                         if normalized(difference) == normalized(written)
-                            || rounds_to(difference, written) =>
+                            || rounds_to(difference, written)
+                            || rounds_to_kind(difference, written) =>
                     {
                         shown.insert((c.as_str(), m.as_str()));
                         cells.push(written.to_owned());
@@ -2439,7 +2440,9 @@ fn results_tables(page: &str, report: &str) -> (Vec<(usize, String)>, Vec<String
                         format!(
                             "`{metric}` of `{case}` is {difference} in {REPORT}, and {written} here \
                              (a cell gives it as written, or rounded half away from zero to fewer \
-                             decimals, keeping {KEPT_DIGITS} significant digits)"
+                             decimals, keeping {KEPT_DIGITS} significant digits; or a percentage \
+                             rounded to 0.1 point, or, with no sign, rounded outward to one \
+                             significant digit as a bound)"
                         ),
                     )),
                     None => {
@@ -2472,6 +2475,44 @@ const KEPT_DIGITS: usize = 3;
 /// (two digits) and `+35.4%` are not. A minus may be `−`, and grouping commas are dropped.
 fn rounds_to(reported: &str, written: &str) -> bool {
     rounds_with(reported, written, KEPT_DIGITS)
+}
+
+/// Whether `written`, in a results cell, is the report's figure `reported` rounded to its kind's
+/// place as the digits check holds it (M0.9g8, ADR-393): a percentage rounded half away from
+/// zero to one decimal, the place of an apogee error (`+8.8%` is `+8.83%`, `+0.1%` is
+/// `+0.052%`), or a figure with no sign rounded outward to one significant digit, as a bound
+/// on how far two codes agree is written (`0.02 m` is `0.019 m`, `8e-4` is `7.18e-4`; ADR-396).
+/// The unit after the figure is the same; a rounding to nothing, `+0.0%`, is not a figure.
+fn rounds_to_kind(reported: &str, written: &str) -> bool {
+    let (reported, written) = (normalized(reported), normalized(written));
+    let error = written.trim_end().ends_with('%')
+        && written
+            .split_once('.')
+            .is_some_and(|(_, decimals)| decimals.trim_end_matches('%').trim_end().len() == 1)
+        && rounds_with(&reported, &written, 1);
+    let unit = |text: &str| {
+        text.trim()
+            .trim_start_matches(|c: char| {
+                c.is_ascii_digit() || matches!(c, '+' | '-' | '.' | 'e' | 'E' | ',')
+            })
+            .to_owned()
+    };
+    let bound = match (quoted(&written).as_slice(), quoted(&reported).as_slice()) {
+        ([page], [source]) => {
+            unit(&written) == unit(&reported)
+                && Quoted {
+                    bound: true,
+                    ..page.clone()
+                }
+                .bounds(&Quoted {
+                    sign: None,
+                    ..source.clone()
+                })
+                && source.sign != Some('-')
+        }
+        _ => false,
+    };
+    error || bound
 }
 
 /// [`rounds_to`], keeping at least `kept_digits` significant digits.
@@ -2799,15 +2840,27 @@ impl Quoted {
     }
 
     /// Whether this number is a bound ([`Quoted::bound`]) of one significant digit that is
-    /// `there` rounded away from zero to its first significant digit. Neither is in exponent
-    /// form, and this one has no sign.
+    /// `there` rounded away from zero to its first significant digit. Either may be written with
+    /// a decimal point or as a power of ten in `e` (`8e-4` is `7.18e-4`, M0.9g8), and this one
+    /// has no sign.
     fn bounds(&self, there: &Self) -> bool {
-        let plain = |digits: &str| digits.chars().all(|c| c.is_ascii_digit() || c == '.');
+        let plain = |digits: &str| {
+            let (mantissa, power) = digits
+                .split_once(['e', 'E'])
+                .map_or((digits, None), |(m, p)| (m, Some(p)));
+            !mantissa.is_empty()
+                && mantissa.chars().all(|c| c.is_ascii_digit() || c == '.')
+                && power.is_none_or(|power| {
+                    let power = power.strip_prefix('-').unwrap_or(power);
+                    !power.is_empty() && power.chars().all(|c| c.is_ascii_digit())
+                })
+        };
         if !self.bound || self.sign.is_some() || !plain(&self.digits) || !plain(&there.digits) {
             return false;
         }
-        let significant: String = self
-            .digits
+        // The significant digits are the mantissa's.
+        let mantissa = self.digits.split(['e', 'E']).next().unwrap_or("");
+        let significant: String = mantissa
             .chars()
             .filter(char::is_ascii_digit)
             .collect::<String>()
@@ -2820,16 +2873,27 @@ impl Quoted {
         if significant.len() != 1 || !(source.is_finite() && source > 0.0) {
             return false;
         }
-        written == digits::outward(source)
+        // `8e-4` and `0.0008` parse to the same double, but the outward rounding is a product of
+        // a power of ten, which can sit an ulp or two off it: equal to a billionth of the bound.
+        let outward = digits::outward(source);
+        (written - outward).abs() <= 1e-9 * outward
     }
 
     /// Whether this number is `there` rounded once, half away from zero, to fewer decimals, with
-    /// at least one decimal kept or [`KEPT_DIGITS`] significant digits. Neither is in exponent
-    /// form.
+    /// at least one decimal kept or [`KEPT_DIGITS`] significant digits; or, a whole number
+    /// ending in zeros, `there` rounded to those tens, hundreds or more, with at least
+    /// [`KEPT_DIGITS`] digits written (M0.9g8): `3,540` is `3,536.6`, as a simulated apogee is
+    /// known only to its tens, but `90` is not `89.8`. Neither is in exponent form.
     fn rounds(&self, there: &Self) -> bool {
         let plain = |digits: &str| digits.chars().all(|c| c.is_ascii_digit() || c == '.');
         if !plain(&self.digits) || !plain(&there.digits) {
             return false;
+        }
+        if !self.digits.contains('.') && self.digits.len() >= KEPT_DIGITS {
+            let zeros = self.digits.len() - self.digits.trim_end_matches('0').len();
+            if zeros > 0 && zeros < self.digits.len() {
+                return tens_rounded(&there.digits, zeros).as_deref() == Some(self.digits.as_str());
+            }
         }
         let kept = self
             .digits
@@ -2841,6 +2905,42 @@ impl Quoted {
             if kept > 0 { 1 } else { KEPT_DIGITS },
         )
     }
+}
+
+/// `digits`, a plain figure, rounded half away from zero to `zeros` places before the point and
+/// written as a whole number: `3536.6` to one place is `3540`, `99.96` to two is `100`. Done on
+/// the digits, so no binary fraction moves a tie.
+fn tens_rounded(digits: &str, zeros: usize) -> Option<String> {
+    let (whole, decimals) = digits.split_once('.').unwrap_or((digits, ""));
+    if whole.is_empty() || !whole.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let whole = whole.trim_start_matches('0');
+    if whole.len() < zeros {
+        return None;
+    }
+    let (kept, dropped) = whole.split_at(whole.len() - zeros);
+    let first_dropped = dropped.bytes().next().or_else(|| decimals.bytes().next());
+    let mut digits: Vec<u8> = kept.bytes().map(|b| b - b'0').collect();
+    if first_dropped.is_some_and(|d| d >= b'5') {
+        let mut at = digits.len();
+        loop {
+            if at == 0 {
+                digits.insert(0, 1);
+                break;
+            }
+            at -= 1;
+            if digits[at] == 9 {
+                digits[at] = 0;
+            } else {
+                digits[at] += 1;
+                break;
+            }
+        }
+    }
+    let kept: String = digits.iter().map(|d| char::from(b'0' + d)).collect();
+    let kept = kept.trim_start_matches('0');
+    (!kept.is_empty()).then(|| format!("{kept}{}", "0".repeat(zeros)))
 }
 
 impl std::fmt::Display for Quoted {
@@ -4735,6 +4835,12 @@ mod tests {
             ("713", "712.7"),
             ("780", "780.0"),
             ("1,235", "1234.56"),
+            // A whole number ending in zeros, to its tens or more, keeping three digits (M0.9g8).
+            ("3,540", "3536.6"),
+            ("3,500", "3536.6"),
+            ("2,790", "2785.0"),
+            ("100", "99.96"),
+            ("10,000", "9996"),
             // And its own digits, as before.
             ("8.83%", "8.83%"),
             ("30", "30"),
@@ -4753,6 +4859,11 @@ mod tests {
             ("+8.8%", "8.83%", "a sign the source lacks"),
             ("1e-6", "1.2e-6", "an exponent isn't rounded"),
             ("9.0", "8.94", "rounded up twice over"),
+            ("90", "89.8", "two digits written, though it ends in a zero"),
+            ("3,530", "3536.6", "tens rounded down"),
+            ("3,600", "3536.6", "hundreds rounded up"),
+            ("3,000", "3536.6", "thousands rounded down"),
+            ("1,000", "99.6", "a digit more than the source's"),
         ] {
             assert!(
                 !one(page).matches(&one(source)),
@@ -4771,6 +4882,12 @@ mod tests {
             ("within 0.019", "0.0186"),
             ("by less than 0.2%", "0.12%"),
             ("by no more than 0.2%", "0.12%"),
+            // In a power of ten too (M0.9g8).
+            ("up to 8e-4", "7.18e-4"),
+            ("within 3e-9", "2.5e-9"),
+            ("within 1e-3", "9.7e-4"),
+            ("within 2e-5", "0.0000146"),
+            ("within 0.0002", "1.5e-4"),
         ] {
             assert!(one(page).matches(&one(source)), "{page} from {source}");
         }
@@ -4793,6 +4910,9 @@ mod tests {
                 "a lower bound, false of the source",
             ),
             ("within 2%", "0.019 m", "a percent sign the source lacks"),
+            ("up to 7e-4", "7.18e-4", "a power of ten rounded toward agreement"),
+            ("up to 7.2e-4", "7.18e-4", "a power of ten with two digits"),
+            ("7e-4", "6.3e-4", "no bound's word before it"),
         ] {
             assert!(
                 !one(page).matches(&one(source)),
@@ -4841,9 +4961,57 @@ mod tests {
     }
 
     #[test]
+    fn a_results_cell_may_be_rounded_to_its_kind_s_place() {
+        // A percentage to 0.1 point, an apogee error's place, or a bound outward to one digit.
+        for (reported, written) in [
+            ("+8.83%", "+8.8%"),
+            ("+0.052%", "+0.1%"),
+            ("-11.17%", "−11.2%"),
+            ("+9.96%", "+10.0%"),
+            ("0.019 m", "0.02 m"),
+            ("0.0897", "0.09"),
+            ("7.18e-4", "8e-4"),
+            ("+0.12%", "0.2%"),
+        ] {
+            assert!(
+                rounds_to(reported, written) || rounds_to_kind(reported, written),
+                "{reported} -> {written}"
+            );
+        }
+        for (reported, written, why) in [
+            ("+8.83%", "+8.9%", "rounded up"),
+            ("+8.83%", "+9%", "no decimal"),
+            ("+0.012%", "+0.0%", "rounded to nothing"),
+            ("+8.83", "+8.8", "not a percentage, and two digits"),
+            ("+8.83%", "−8.8%", "the other sign"),
+            ("0.019 m", "0.01 m", "a bound rounded toward agreement"),
+            ("0.019 m", "0.02", "another unit"),
+            ("0.019 m", "0.025 m", "two digits"),
+            ("-0.019 m", "0.02 m", "a negative figure isn't a bound"),
+            ("+0.12%", "+0.2%", "a signed figure rounded up"),
+        ] {
+            assert!(
+                !rounds_to(reported, written) && !rounds_to_kind(reported, written),
+                "{reported} -> {written}: {why}"
+            );
+        }
+    }
+
+    #[test]
     fn the_accuracy_page_gives_every_result_of_the_report_exactly() {
         assert_eq!(
             accuracy_problems(&format!("# Accuracy\n\n{GRAVITY}{RESULTS}"), &[]),
+            Vec::<String>::new()
+        );
+        // A cell may round the report's figure to its kind's place: an error to 0.1 point.
+        assert_eq!(
+            accuracy_problems(
+                &format!(
+                    "# Accuracy\n\n{GRAVITY}{}",
+                    RESULTS.replace("| +2.865% |", "| +2.9% |")
+                ),
+                &[]
+            ),
             Vec::<String>::new()
         );
         // A cell may round the report's figure, to fewer decimals that keep three digits.
@@ -4862,13 +5030,17 @@ mod tests {
                 RESULTS.replace("| −0.019% |", "| +0.019% |"),
                 "docs/accuracy.md:7: `time_s` of `alpha` is -0.019% in \
                  validation/reports/latest.md, and +0.019% here (a cell gives it as written, or \
-                 rounded half away from zero to fewer decimals, keeping 3 significant digits)",
+                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or \
+                 a percentage rounded to 0.1 point, or, with no sign, rounded outward to one \
+                 significant digit as a bound)",
             ),
             (
                 RESULTS.replace("| +2.865% |", "| +2.86% |"),
                 "docs/accuracy.md:7: `drift_m` of `alpha` is +2.865% in \
                  validation/reports/latest.md, and +2.86% here (a cell gives it as written, or \
-                 rounded half away from zero to fewer decimals, keeping 3 significant digits)",
+                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or \
+                 a percentage rounded to 0.1 point, or, with no sign, rounded outward to one \
+                 significant digit as a bound)",
             ),
             (
                 RESULTS.replace("| [`beta`][report] | +0.075% | |\n", ""),

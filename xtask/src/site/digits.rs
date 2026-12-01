@@ -47,8 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 64] = [
-    ("accuracy.md", "M0.9g8"),
+pub(super) const HELD_LATER: [(&str, &str); 63] = [
     ("the-builder.md", "M0.9g9"),
     ("python.md", "M0.9g9"),
     ("custom-models.md", "M0.9g9"),
@@ -584,10 +583,20 @@ const AGAINST_CODES: &[&str] = &[
     "term",
     "theirs",
     "step",
+    "swap",
+    "part ",
+    "parts ",
 ];
 
 /// The codes HPR Sim is compared with.
-const CODES: [&str; 5] = ["openrocket", "rocketpy", "rasaero", "rocksim", "hpr sim"];
+const CODES: [&str; 6] = [
+    "openrocket",
+    "rocketpy",
+    "rasaero",
+    "rocksim",
+    "mapleaf",
+    "hpr sim",
+];
 
 /// The words before a code's name that make it what a figure is compared with.
 const TOWARD: [&str; 15] = [
@@ -655,6 +664,10 @@ const SET: &[&str] = &[
     "waiver",
     "ceiling",
     "every ",
+    "bound ",
+    "bounds ",
+    "flights within",
+    "flights where",
 ];
 
 const LENGTHS: &[Dim] = &[Dim::Length];
@@ -729,7 +742,7 @@ const RULES: &[Rule] = &[
         cues: &[
             "error", "miss", "apogee", "off ", "differ", "agree", "above", "below", "high", "low",
             "within", "under", "over", "averaged", "average", "read", "drag", "mass", "inertia",
-            "speed", "drift", "landing", "height", "narrower", "by ",
+            "speed", "drift", "landing", "height", "narrower", "by ", "part ", "parts ",
         ],
         to: To::Compared,
     },
@@ -740,7 +753,7 @@ const RULES: &[Rule] = &[
     },
     Rule {
         dims: PERCENT,
-        cues: &["rms height", "trace"],
+        cues: &["rms height", "climb rms", "trace"],
         to: To::Kind(&TRACE_RMS),
     },
     // Heights.
@@ -981,7 +994,7 @@ const RULES: &[Rule] = &[
         cues: &[
             "apogee", "flight", "liftoff", "burnout", "lands", "landing", "ignition", "coast",
             "after", "before", "later", "earlier", "early", "late", "takes", "opens", "row",
-            "time", "short", "past",
+            "time", "short", "past", "peak",
         ],
         to: To::Flown {
             logged: &LOGGED_OTHER,
@@ -1094,10 +1107,10 @@ const RULES: &[Rule] = &[
             simulated: &SIMULATED_OTHER,
         },
     },
-    // A difference in any other unit, by what it is taken against.
+    // A difference in any other unit, by what it is taken against; an RMS is of a difference.
     Rule {
         dims: MEASURES,
-        cues: &["within", "differ", "agree"],
+        cues: &["within", "differ", "agree", "rms"],
         to: To::Compared,
     },
     // A length in a small unit that a part's word names is that part's size, as its design or
@@ -1170,7 +1183,7 @@ const BY_UNIT: [(&str, Left); 14] = [
 
 /// The words right before a figure that make it a thing's number or a version, whatever follows
 /// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
-const NUMBERED: [&str; 36] = [
+const NUMBERED: [&str; 38] = [
     "Level",
     "level",
     "step",
@@ -1207,6 +1220,8 @@ const NUMBERED: [&str; 36] = [
     "WGS",
     "EGM",
     "EPSG",
+    "Table",
+    "table",
 ];
 
 /// The words right after a figure that make it a difference from something, whatever it
@@ -1253,6 +1268,10 @@ struct Passage {
     row: Option<String>,
     /// The whole row, for a cell of a table's body.
     across: Option<String>,
+    /// The passage just before the table, for a cell of a table's body: the paragraph that says
+    /// what its figures are (`Every result of the report, as HPR Sim's difference from
+    /// RocketPy:`).
+    intro: Option<String>,
 }
 
 impl Passage {
@@ -1293,6 +1312,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
     let mut in_code = false;
     // Where the passages of the table row being read start.
     let mut row_from = 0;
+    // The passage just before the table being read.
+    let mut intro: Option<String> = None;
     let flush = |passage: &mut Passage, read: &mut Read| {
         let done = std::mem::take(passage);
         if !done.text.trim().is_empty() {
@@ -1326,6 +1347,12 @@ fn read(text: &str, renderer: Renderer) -> Read {
             ) => {}
             Event::Start(Tag::Table(_)) => {
                 flush(&mut passage, &mut read);
+                // A table right after another shares its introducing passage.
+                if let Some(before) = read.passages.last()
+                    && before.across.is_none()
+                {
+                    intro = Some(before.text.replace(HOLE, " "));
+                }
                 heads.clear();
                 in_table = true;
             }
@@ -1348,6 +1375,7 @@ fn read(text: &str, renderer: Renderer) -> Read {
                     .join("; ");
                 for cell in &mut read.passages[row_from..] {
                     cell.across = Some(across.clone());
+                    cell.intro.clone_from(&intro);
                 }
             }
             Event::End(TagEnd::TableCell) => {
@@ -1642,6 +1670,9 @@ struct Seen<'a> {
     bounded: bool,
     /// Whether `times` follows it, or the last figure of its range: a ratio.
     times: bool,
+    /// For a bracket's conversion, the place of the figure it converts, in base units: `10.0`
+    /// for the tens of meters of `3,890 m (12,760 ft)`.
+    converts: Option<f64>,
 }
 
 /// The start and end of the sentence around the bytes `at..end` of `text`. A sentence ends at a
@@ -2345,8 +2376,7 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                     seen.sentence.trim()
                 )),
                 Placed::Kind(kind) => {
-                    let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
-                    match most_decimals(kind.known, seen.figure.value, factor) {
+                    match allowed_decimals(kind, &seen) {
                         None => {
                             *tally.unheld.entry(kind.name).or_default() += 1;
                             if !matches!(kind.known, Known::Unsourced(_)) {
@@ -2385,6 +2415,29 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                 }
             }
         }
+    }
+}
+
+/// The most decimals a figure placed as `kind` may have: its kind's ([`most_decimals`]); or,
+/// for a bracket's conversion of a kind held to its uncertainty, the place of the figure it
+/// converts, as the units check holds a conversion to (ADR-393; M0.9g8): the largest power of
+/// ten within that place, in the conversion's own unit. So `3,890 m (12,760 ft)` passes, where
+/// the feet alone would be held to hundreds and the units check refuses `12,800 ft` for tens of
+/// meters. A bound's conversion keeps one digit, rounded outward, as the bound does.
+fn allowed_decimals(kind: &Kind, seen: &Seen<'_>) -> Option<i32> {
+    let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
+    let most = most_decimals(kind.known, seen.figure.value, factor);
+    match (most, seen.converts) {
+        (Some(most), Some(place)) if kind.known != Known::Bound => {
+            let own = -(place / factor).log10().floor();
+            // `own` is a whole number of decimals, finite for any place a figure is written to.
+            Some(if own.is_finite() {
+                most.max(own as i32)
+            } else {
+                most
+            })
+        }
+        (most, _) => most,
     }
 }
 
@@ -2496,6 +2549,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             bounded: is_bound,
             times: text[unit_end..].trim_start().starts_with("times"),
             figure,
+            converts: None,
         });
     }
     // A difference's words may stand after the last figure of a range: `0.04 to 0.06 below`.
@@ -2506,7 +2560,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
         }
     }
     let mut placed: Vec<(Seen<'_>, Placed)> = Vec::with_capacity(seen.len());
-    for seen in seen {
+    for mut seen in seen {
         // A bracket's conversion is the figure before it in another unit, and goes where it
         // went: `0.6 m (24 in)`, `−70.5 m (−231 ft)`.
         let converted = placed.last().and_then(|(before, place)| {
@@ -2516,7 +2570,12 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
                 }
                 _ => false,
             };
-            (same && text[before.place.1..seen.place.0].trim() == "(").then_some(*place)
+            let bracket = same && text[before.place.1..seen.place.0].trim() == "(";
+            if bracket {
+                let factor = before.unit.map_or(1.0, |(_, _, factor)| factor);
+                seen.converts = Some(10f64.powi(-before.figure.decimals) * factor);
+            }
+            bracket.then_some(*place)
         });
         let place = converted.unwrap_or_else(|| place(passage, &seen));
         placed.push((seen, place));
@@ -2684,6 +2743,10 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
         contexts.push(Context::new(across, (0, 0), false));
     }
     contexts.push(Context::new(text, seen.place, false));
+    // The table's introducing passage counts last, from its end, where it says what follows.
+    if let Some(intro) = &passage.intro {
+        contexts.push(Context::new(intro, (intro.len(), intro.len()), false));
+    }
     if dim == Dim::Pure && (lead == "Mach" || lead == "mach") {
         return if contexts[0].nearest(MACH_REACHED).is_some() {
             flown(&contexts, &SPEED_LOGGED, &SIMULATED_OTHER)

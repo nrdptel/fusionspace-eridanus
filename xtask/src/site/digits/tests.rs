@@ -740,6 +740,91 @@ fn a_brackets_conversion_goes_where_its_figure_went() {
 }
 
 #[test]
+fn a_conversion_may_keep_the_place_of_the_figure_it_converts() {
+    // 3,890 m is a simulated height known to its hundreds, written to its tens; in feet, alone,
+    // it would be held to hundreds, which the units check refuses for tens of meters (M0.9g8).
+    // Tens of meters are 32.8 ft, so the feet may keep their tens, and no more.
+    let page = |feet: &str| format!("HPR Sim predicts an apogee of 3,890 m ({feet}).");
+    assert!(problems(&page("12,760 ft")).is_empty(), "{:?}", problems(&page("12,760 ft")));
+    let found = problems(&page("12,762 ft"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("`12,762 ft` has more digits"), "{}", found[0]);
+    // A figure alone keeps its kind's place in its own unit.
+    let alone = problems("HPR Sim predicts an apogee of 12,760 ft.");
+    assert_eq!(alone.len(), 1, "{alone:?}");
+    // A bound's conversion keeps one digit, as the bound does.
+    let bound = problems("The two codes' apogees agree within 0.02 m (0.066 ft).");
+    assert_eq!(bound.len(), 1, "{bound:?}");
+    assert!(problems("The two codes' apogees agree within 0.02 m (0.07 ft).").is_empty());
+}
+
+#[test]
+fn a_table_cell_is_placed_by_the_passage_before_the_table() {
+    // The paragraph that opens the table says what its figures are taken against (M0.9g8).
+    let table = "| case | apogee, % |\n|---|--:|\n| `alpha` | +0.052% |\n";
+    assert_eq!(place_of(table, "+0.052%"), Placed::Unknown);
+    let opened = format!("Every result, as HPR Sim's difference from RocketPy:\n\n{table}");
+    assert_eq!(place_of(&opened, "+0.052%"), Placed::Kind(&CODE_DIFFERENCE));
+    // A table right after another shares its opening passage.
+    let second = format!("{opened}\n| case | top speed, % |\n|---|--:|\n| `alpha` | +0.015% |\n");
+    assert_eq!(place_of(&second, "+0.015%"), Placed::Kind(&CODE_DIFFERENCE));
+    // It counts last: a cell its own head or row places keeps that place.
+    let logged = "The flights, as logged:\n\n| flight | simulated apogee (m) |\n|---|--:|\n\
+                  | Valetudo | 780 |\n";
+    assert_eq!(place_of(logged, "780"), Placed::Kind(&APOGEE_SIMULATED));
+}
+
+#[test]
+fn the_accuracy_pages_words_place_their_figures() {
+    // Words the accuracy page brought to the check (M0.9g8), each placing a figure as it means.
+    for (text, written, place) in [
+        // A bound set on a comparison, and a flight count's threshold.
+        (
+            "Its height RMS is about a third of its 110.3 m bound.",
+            "110.3 m",
+            Placed::Left(Left::Chosen),
+        ),
+        (
+            "| over 60 flights | flights within 5% |\n|---|--:|\n| HPR Sim | 12 |\n",
+            "5%",
+            Placed::Left(Left::Chosen),
+        ),
+        // A trace's RMS between two codes is a difference, not a height.
+        (
+            "Against RocketPy, Juno III's height RMS is 14.6 m.",
+            "14.6 m",
+            Placed::Kind(&CODE_DIFFERENCE),
+        ),
+        // A swap's part is taken against the other code.
+        (
+            "Its mean absolute part is 0.94% of the apogee.",
+            "0.94%",
+            Placed::Kind(&CODE_DIFFERENCE),
+        ),
+        // MAPLEAF is a code compared with.
+        (
+            "HPR Sim's apogee differs by 0.22% from MAPLEAF's.",
+            "0.22%",
+            Placed::Kind(&CODE_DIFFERENCE),
+        ),
+        // A peak's time.
+        (
+            "The simulated acceleration peaks at 1.568 s.",
+            "1.568 s",
+            Placed::Kind(&SIMULATED_OTHER),
+        ),
+        // A table's number is its name.
+        (
+            "The values printed in Table 3.5 of the standard.",
+            "3.5",
+            Placed::Left(Left::Name),
+        ),
+    ] {
+        assert_eq!(place_of(text, written), place, "{text}");
+    }
+}
+
+#[test]
 fn a_table_cell_is_placed_by_its_columns_head_and_its_rows_label() {
     let table = |row: &str| {
         format!(
@@ -1093,6 +1178,7 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "stability-for-certification.md",
             "recording-a-trajectory.md",
             "exporting-a-flight.md",
+            "accuracy.md",
             "evidence.md",
             "VALIDATION.md",
         ]
@@ -1122,7 +1208,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         }
     }
     assert!(!held("physics/gravity.md"));
-    assert!(!held("accuracy.md"));
+    assert!(held("accuracy.md"));
+    assert!(!held("cli.md"));
     assert!(!held("format/eng.md"));
     // A page's own line goes before its folder's.
     assert_eq!(brought_in_by("format/ork.md"), Some("M0.9g17"));
@@ -1151,7 +1238,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 11);
+    assert_eq!(tally.files, 12);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
@@ -1188,8 +1275,7 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
                 }) {
                     continue;
                 }
-                let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
-                let Some(most) = most_decimals(kind.known, seen.figure.value, factor) else {
+                let Some(most) = allowed_decimals(kind, &seen) else {
                     continue;
                 };
                 let figure = &seen.figure;
