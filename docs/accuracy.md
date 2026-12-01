@@ -17,12 +17,12 @@ differ from RocketPy's by −7.280% to +10.302% ([report][report]). The larger g
 differs most from the example's.
 
 Against MAPLEAF, a third open-source simulator, on three subsonic flights straight up in calm air,
-HPR Sim's apogees agree within 0.019 m (0.063 ft) when both codes fly the same drag and gravity,
+HPR Sim's apogees agree within 0.02 m (0.07 ft) when both codes fly the same drag and gravity,
 less than MAPLEAF's own apogee moves between its two time steps. With each code's own drag they
 differ by −0.22% to +7.63%. Neither code is the truth: this compares the two, not either with a
 real flight ([MAPLEAF](#three-flights-against-mapleaf), [report][mapleaf-report]).
 
-**Against the logs of 12 public real flights, HPR Sim's apogees miss by 8.83% on average, outside
+**Against the logs of 12 public real flights, HPR Sim's apogees miss by 8.8% on average, outside
 the 5% target ([evidence row G24](evidence.md#g24)). One by one they miss by −29.16% to +10.39%,
 and 7 of the 12 read low** ([real flights](#real-flights), [report][real-report]). Seven were
 compared as soon as they were flown. Of their five misses past 5%, four are consistent with HPR
@@ -31,8 +31,8 @@ Sim's drag, and one with the motor's impulse. Five were
 claimed for them. Seven of the 12 altimeters' kinds are assumed, and none is calibrated
 (evidence rows [G21](evidence.md#g21) and [G39](evidence.md#g39)).
 
-**Against 60 more flights from a private collection, HPR Sim's apogees are +8.01% above the logs on
-average. They miss by 12.10% (mean absolute), also outside the target. OpenRocket's are +6.72%
+**Against 60 more flights from a private collection, HPR Sim's apogees are +8.0% above the logs on
+average. They miss by 12.1% (mean absolute), also outside the target. OpenRocket's are +6.7%
 above** ([private collection](#real-flights-of-the-private-collection), [report][fixture-report]).
 
 **On those 60 flights, with wide input spreads taken from published figures, a Monte Carlo run's
@@ -278,7 +278,7 @@ parachute descents sample. That was part of the descent comparison, and nowhere 
 | [Mass properties](physics/mass.md) | ✓ | no | ✓ OpenRocket, the structure without motors, and the parts of its parts catalog | no |
 | [Solid motors](physics/motor.md) | ✓ | no | ✓ RocketPy, ThrustCurve.org; OpenRocket for a curve file's own numbers | no |
 | [Aerodynamics](physics/aero.md) | ✓ | ✓ Barrowman's examples; MIL-HDBK-762's drag example, fins left out: 6 of 12 within 10%, the body reading 6% to 10% low faster than sound | partial: drag and the normal force against RASAero II to Mach 2, the drag with the fins and finish guessed and 5% to 15% low faster than sound; and in whole flights, against a target | partial: in the seven flights compared first, four of the five apogees past 5% are consistent with its drag ([real flights](#real-flights), [report][real-report]); wind tunnel ✓: normal force, drag and boattails; the Arcas Robin's drag reads high at every speed |
-| [Rigid-body flight](physics/flight.md) | ✓ | no | ✓ RocketPy, with the drag given; and on each code's own drag, against a target; OpenRocket on 53 configurations of its examples ([results](format/ork.md#the-simulators-flights-against-openrockets)); the codes of NASA's check cases 1 to 3 and 6 to 10, on a free body under the cases' damping and drag ([results](physics/flight.md#a-free-body-against-nasas-check-cases)) | partial: 12 public logged flights, as a whole: apogees 8.83% off on average, outside the 5% target ([evidence row G24](evidence.md#g24)) ([real flights](#real-flights), [report][real-report]) |
+| [Rigid-body flight](physics/flight.md) | ✓ | no | ✓ RocketPy, with the drag given; and on each code's own drag, against a target; OpenRocket on 53 configurations of its examples ([results](format/ork.md#the-simulators-flights-against-openrockets)); the codes of NASA's check cases 1 to 3 and 6 to 10, on a free body under the cases' damping and drag ([results](physics/flight.md#a-free-body-against-nasas-check-cases)) | partial: 12 public logged flights, as a whole: apogees 8.8% off on average, outside the 5% target ([evidence row G24](evidence.md#g24)) ([real flights](#real-flights), [report][real-report]) |
 | [Time integration](physics/integration.md) | ✓ | no | partial: NASA's check case 2, together with the rigid-body equations, against the two of its codes that agree with each other | no |
 | [Recovery](physics/recovery.md) | ✓ | ✓ | ✓ RocketPy | no (drop tests ✓) |
 | [Staging](physics/staging.md) | ✓ ignition times, the mass step and momentum, against hand sums | no | ✓ OpenRocket: its two-stage, three-stage, cluster and air-start examples, every flight within 5% (three cluster apogees against OpenRocket's flight with no parachute, because its parachute opened before apogee) ([results](format/ork.md#staged-clustered-and-air-start-flights)) | no |
@@ -306,32 +306,32 @@ its reference and still pass.
 |---|---|---|
 | [Frames](physics/frames.md) | RocketPy's starting attitude, worked out from the launch rail's angles, for 8 rail setups | within 1e-12 rad |
 | [Frames](physics/frames.md) | an exactly solvable spin whose axis sweeps round a cone (coning), over 1e6 integration steps | attitude within 1e-9 rad |
-| [Frames](physics/frames.md) | the codes of NASA's check cases 1 and 2 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]): the height above the ellipsoid read back from the launch frame along a 4.4 km (2.7 mi) fall down the site's vertical on the equator, where the ellipsoid's shape hardly enters, and the Earth's rate turned into the body's axes | with the two named model differences taken off each kept code's largest difference, at most 0.1364 mm (0.0054 in) of altitude and 0.001005 deg/s of inertial rate are left, both inside the codes' spread; read at every sample, the rates are left just past it (the rigid-body flight row); the attitude is not compared |
-| [Frames](physics/frames.md) | NASA's check cases 9 and 10, a sphere with a constant drag coefficient shot from sea level at 1,000 ft/s (305 m/s) up and 1,000 ft/s east or north for 30 s, kilometers downrange, against six codes' published positions, one left out in case 10 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 1,980 and 1,977 mm (78 in) from the farthest kept code, inside the codes' spreads of 1,989 and 1,986 mm (78 in); with the gravity and the codes' own air taken off, 0.03830 mm (0.0015 in) and 0.04217 mm (0.0017 in) from the nearest, but 1,991 and 1,988 mm (78 in) from the farthest, just past the spread, so no cause is claimed |
+| [Frames](physics/frames.md) | the codes of NASA's check cases 1 and 2 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]): the height above the ellipsoid read back from the launch frame along a 4.4 km (2.7 mi) fall down the site's vertical on the equator, where the ellipsoid's shape hardly enters, and the Earth's rate turned into the body's axes | with the two named model differences taken off, the largest difference left in any kept code is 0.1364 mm (0.0054 in) of altitude and 0.001005 deg/s of inertial rate, both inside the codes' spread; read at every sample, the rates are left just past it (the rigid-body flight row); the attitude is not compared |
+| [Frames](physics/frames.md) | NASA's check cases 9 and 10, a sphere with a constant drag coefficient shot from sea level at the cases' chosen 1,000 ft/s (305 m/s) up and as much east or north for 30 s, kilometers downrange, against six codes' published positions, one left out in case 10 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 1,980 and 1,977 mm (78 in) from the farthest kept code, inside the codes' spreads of 1,989 and 1,986 mm (78 in); with the gravity and the codes' own air taken off, 0.03830 mm (0.0015 in) and 0.04217 mm (0.0017 in) from the nearest, but 1,991 and 1,988 mm (78 in) from the farthest, just past the spread, so no cause is claimed |
 | [Geodesy](physics/geodesy.md) | the ellipsoid values printed in Table 3.5 of the [WGS 84](glossary.md#wgs-84) standard | to their printed digits |
 | [Geodesy](physics/geodesy.md#distance-and-bearing-geodesics) | Karney's published test set of 500,000 WGS 84 geodesics, solved both ways | all 500,000 within Karney's 15 nm (nanometers): distance within 11.18 nm, far point within 14.02 nm, heading there within 13.99 nm; the computed bearing and distance, flown forward from the first place, land within 11.26 nm. CI checks every 500th line and the 21 mirror lines; the whole set where downloaded, measured on macOS |
 | [A launch site's elevation from a file](elevation.md#how-the-file-reader-is-checked) | GDAL 3.12.2's reading, through rasterio 1.5.2, of seven GeoTIFF files cut from a USGS tile and of the whole tile ([the tests](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-io/tests/geotiff_rasterio.rs)) | the same corner and pixel size to the last bit, the same sums over all 13 million pixels, and the same pixel and value at all 2,368 of 2,800 places on the seven files (9 of them nodata) and all 1,696 of 2,000 on the tile, the rest off the edge; the whole tile only where downloaded |
 | [Geodesy](physics/geodesy.md) | round trips at random points from −10 km (−6.2 mi) to +1000 km (621 mi): latitude, longitude and height to Earth-centered x, y, z, and back | latitude within 1e-14 rad, height within 2e-8 m |
 | [Gravity](physics/gravity.md) | the WGS 84 formulas, worked to 40 digits by a separate script, at 11 points from the equator to both poles and up to 200 km (124 mi) high | gravity's strength within 2e-14 relative |
 | [Gravity](physics/gravity.md) | RocketPy's gravity formula, at 8 points | under 1e-12 relative |
-| [Gravity](physics/gravity.md) | NASA's check case 1, a sphere falling for 30 s from 30,000 ft (9,144 m) with no drag, against five codes' published histories, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the altitude ends 19.51 mm (0.77 in) lower, 137 times the codes' spread of 0.1424 mm (0.0056 in). The codes' field stops at its second term; the terms normal gravity holds past it account for 19.50 mm (0.77 in), worked out apart from the flight, which leaves at most 0.1364 mm (0.0054 in) of a kept code's largest difference, inside the spread |
-| [The magnetic field](physics/magnetic.md) | NOAA's test values for WMM2025: the report's 12 test points and NCEI's 100 high-precision points | the 12 to their last printed digit; the 100 to their last digit in declination, inclination, the east component and four rates. The north component differs at 97 points by up to 7.18e-4 nT, and the horizontal and total intensities by up to as much with it; the down component, moved by the same residue, by up to 2.2e-6 nT, and the rates of the north, horizontal and total components by up to 1.5e-6 nT a year. A test places the north component's difference in NCEI's file; the rates' difference has no known cause |
+| [Gravity](physics/gravity.md) | NASA's check case 1, a sphere falling for 30 s from 30,000 ft (9,144 m) with no drag, against five codes' published histories, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the altitude ends 19.51 mm (0.77 in) lower, 137 times the codes' spread of 0.1424 mm (0.0056 in). The codes' field stops at its second term; the terms normal gravity holds past it account for 19.50 mm (0.77 in), worked out apart from the flight, which leaves 0.1364 mm (0.0054 in) of a kept code's largest difference, inside the spread |
+| [The magnetic field](physics/magnetic.md) | NOAA's test values for WMM2025: the report's 12 test points and NCEI's 100 high-precision points | the 12 to their last printed digit; the 100 to their last digit in declination, inclination, the east component and four rates. The north component differs at 97 points by up to 8e-4 nT, and the horizontal and total intensities by up to as much with it; the down component, moved by the same residue, by up to 3e-6 nT, and the rates of the north, horizontal and total components by up to 2e-6 nT a year. A test places the north component's difference in NCEI's file; the rates' difference has no known cause |
 | [Atmosphere](physics/atmosphere.md) | the tables of the 1976 [standard atmosphere](glossary.md#standard-atmosphere), at 32 heights from −2 to 86 km (−1.2 to 53 mi) | every value within 0.1% |
 | [Atmosphere](physics/atmosphere.md) | CIPM-2007 (Picard et al., 2008), a published reference formula for the density of humid air that treats air as a real gas, from 15 to 27 °C | humid-air density within 0.047% |
-| [Atmosphere](physics/atmosphere.md) | RocketPy's air density, at the 23 heights its descents sample ([Recovery](physics/recovery.md#against-rocketpy)) | within 3.7e-4 relative |
-| [Atmosphere](physics/atmosphere.md) | NASA's check case 6, a sphere with a constant drag coefficient dropped for 30 s from 30,000 ft (9,144 m) through still air, against five codes' published positions, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 102.6 mm (4.0 in) from the farthest kept code, past the codes' spread of 85.03 mm (3.3 in). The codes don't fly the same air: one's density runs up to 1.35e-3 above the 1976 standard atmosphere's. The gravity past the codes' second term and each code's own density, flown apart from the flight, leave at most 77.57 mm (3.1 in), inside the spread; that code is brought inside, not explained |
+| [Atmosphere](physics/atmosphere.md) | RocketPy's air density, at the 23 heights its descents sample ([Recovery](physics/recovery.md#against-rocketpy)) | within 4e-4 relative |
+| [Atmosphere](physics/atmosphere.md) | NASA's check case 6, a sphere with a constant drag coefficient dropped for 30 s from 30,000 ft (9,144 m) through still air, against five codes' published positions, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 102.6 mm (4.0 in) from the farthest kept code, past the codes' spread of 85.03 mm (3.3 in). The codes don't fly the same air: one's density runs up to 2e-3 above the 1976 standard atmosphere's. The gravity past the codes' second term and each code's own density, flown apart from the flight, leave 77.57 mm (3.1 in) of the farthest kept code's difference, inside the spread; that code is brought inside, not explained |
 | [Wind](physics/wind.md) | RocketPy's wind, at the same heights ([Recovery](physics/recovery.md#against-rocketpy)) | each component within 1e-9 m/s |
-| [Wind](physics/wind.md) | the drift of RocketPy's four descents with wind ([Recovery](physics/recovery.md#against-rocketpy)) | the distance drifted within 0.28% |
-| [Wind](physics/wind.md) | NASA's check cases 7 and 8, case 6's sphere in a steady 20 ft/s (6.1 m/s) wind and in one that grows with height to 70 ft/s (21 m/s) at the start, against five codes' published positions, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 102.8 mm (4.0 in) and 105.0 mm (4.1 in) from the farthest kept code, past the codes' spreads of 85.24 mm (3.4 in) and 87.74 mm (3.5 in); the same model difference as case 6's leaves at most 77.63 and 77.68 mm (3.1 in), inside, bringing SIM 1 inside without explaining it |
+| [Wind](physics/wind.md) | the drift of RocketPy's four descents with wind ([Recovery](physics/recovery.md#against-rocketpy)) | the distance drifted within 0.3% |
+| [Wind](physics/wind.md) | NASA's check cases 7 and 8, case 6's sphere in a steady 20 ft/s (6.1 m/s) wind and in one that grows with height to 70 ft/s (21 m/s) at the start, against five codes' published positions, a sixth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the position ends 102.8 mm (4.0 in) and 105.0 mm (4.1 in) from the farthest kept code, past the codes' spreads of 85.24 mm (3.4 in) and 87.74 mm (3.5 in); the same model difference as case 6's leaves 77.63 and 77.68 mm (3.1 in) of the farthest kept code's differences, inside, bringing SIM 1 inside without explaining it |
 | [Turbulence](physics/turbulence.md) | the [Dryden](glossary.md#turbulence-dryden) gust spectra, published formulas for how gust strength spreads over wavelength, over 2²⁰ random samples (about a million) | within 4 standard errors (the scatter expected by chance) in every octave band (a range of wavelengths spanning a factor of two): ±1–3% in the wide bands. Unvalidated for rockets ([evidence row G12](evidence.md#g12)) |
 | [Design tree](physics/design.md) | a rocket worked by hand, loaded, burning and burnt out | mass within 1e-12 kg, center of mass within 1e-12 m, inertia within 1e-12 relative |
-| [Design tree](physics/design.md) | RocketPy, for twelve cases of its example rockets, at the times its equation solver computed the burning grains (up to 60 per case; the thirteenth case, Prometheus's, has a motor with no such times) | mass, center of mass and inertia within 8.0e-10 relative (the center as a fraction of the rocket's length) |
-| [Design tree](physics/design.md) | RocketPy, for all thirteen cases, at 103 even times through the burn and after it, where RocketPy interpolates between its solver's times | mass within 1.4e-5 relative, inertia within 2.6e-5 relative |
-| [Design tree](physics/design.md) | the propellant mass left in the grains, at both sets of times | within 2.5e-9 of the initial propellant mass at the solver's times, and 6.4e-5 between them |
+| [Design tree](physics/design.md) | RocketPy, for twelve cases of its example rockets, at the times its equation solver computed the burning grains (up to 60 per case; the thirteenth case, Prometheus's, has a motor with no such times) | mass, center of mass and inertia within 8e-10 relative (the center as a fraction of the rocket's length) |
+| [Design tree](physics/design.md) | RocketPy, for all thirteen cases, at 103 even times through the burn and after it, where RocketPy interpolates between its solver's times | mass within 2e-5 relative, inertia within 3e-5 relative |
+| [Design tree](physics/design.md) | the propellant mass left in the grains, at both sets of times | within 3e-9 of the initial propellant mass at the solver's times, and within 7e-5 between them |
 | [Shapes](physics/shapes.md) | exact formulas (closed forms) for filled noses and transitions | within 1e-10 relative |
 | [Shapes](physics/shapes.md) | separately computed high-precision integrals, for 22 noses and transitions | within 1e-12 relative |
 | [Shapes](physics/shapes.md) | the same kind of integrals, for 20 hollow shells of a given wall thickness | within 1e-10 relative |
-| [Shapes](physics/shapes.md) | [OpenRocket](glossary.md#openrocket) 24.12's mass of three walled probe parts: a conical and an ogive nose and a conical transition ([probes](format/ork.md#inside-a-nose-cone-or-a-transition)) | within 3.93e-5 relative (the test holds 5e-5) |
+| [Shapes](physics/shapes.md) | [OpenRocket](glossary.md#openrocket) 24.12's mass of three walled probe parts: a conical and an ogive nose and a conical transition ([probes](format/ork.md#inside-a-nose-cone-or-a-transition)) | within 4e-5 relative (the test holds 5e-5) |
 | [Mass properties](physics/mass.md) | a cone, a tube, four fins and an off-axis payload, added up by hand | within 1e-11 relative |
 | [Mass properties](physics/mass.md) | fin cross-sections, against exact numerical integration | within 1e-13 relative |
 | [Mass properties](physics/mass.md) | material densities, converted from the units their sources print | the sources' values, such as white ash at 678 kg/m³ |
@@ -339,20 +339,20 @@ its reference and still pass.
 | [Mass properties](physics/mass.md) | the same survey, tube fins and airfoil fins | A ring of tube fins departs in both inertias, kept on purpose: OpenRocket's roll inertia for it is more than any mass inside the ring could have, and its pitch inertia leaves out how far the tubes sit from the axis, which accounts for the tube fin example's pitch inertia being 1.98% below OpenRocket's ([tube fins](physics/mass.md#tube-fins)). HPR Sim's airfoil fins are 19.4% lighter than OpenRocket's, a departure kept on purpose ([fins](physics/mass.md#fins-rail-buttons-and-roll-inertia)). |
 | [Mass properties](physics/mass.md) | what a file leaves unsaid (a wall of no thickness, no material) and which override wins, held to OpenRocket's on 32 probe designs, and each fin section and each kind of part alone on 50 more, packed parts among them ([packed parts](physics/mass.md#packed-parts)) | On those that ask what a file leaves unsaid: mass within 0.001%, center of mass within 0.001 mm (0.000039 in), bar an elliptical fin's 0.18%, and an attached tube that writes no thickness (−2.4% on the committed probe; measured in [the `.ork` conventions decision][adr-061]). On the override probes: two rules kept as measured departures, and flags that disagree (4.7 mm (0.19 in)) ([probes](physics/mass.md#what-a-ork-leaves-unsaid-and-overrides)); a stage's override on the lower of two stages, the rocket's inertia across the axis 4.95% and 3.33% over, and 1.6% and 1.1% under with a motor aboard (worked by hand) ([decision][adr-340]) |
 | [Mass properties](physics/mass.md) | fin fillets, on 9 of those probes ([fillets](physics/mass.md#fin-fillets), [decision][adr-101]) | agree to 1e-15 in the fillets' mass and center of mass (the test holds 1e-12), the whole probe's pitch inertia up to 0.64% apart |
-| [Mass properties](physics/mass.md) | an automatic radius inside a nose cone, on 14 more probes (13 of which HPR Sim flies) | puts every part inside but one packed mass component ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)) at OpenRocket's mass to 1e-14 and station to 1e-15, as the test holds them; the nose cones' and the transition's own walls keep their earlier gaps, up to 3.93e-5 of mass and 2.5e-6 m ([the format guide](format/ork.md#inside-a-nose-cone-or-a-transition)) |
+| [Mass properties](physics/mass.md) | an automatic radius inside a nose cone, on 14 more probes (13 of which HPR Sim flies) | puts every part inside but one packed mass component ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)) at OpenRocket's mass to 1e-14 and station to 1e-15, as the test holds them; the nose cones' and the transition's own walls keep their earlier gaps, up to 4e-5 of mass and up to 3e-6 m ([the format guide](format/ork.md#inside-a-nose-cone-or-a-transition)) |
 | [Mass properties](physics/mass.md) | a tube fin set whose radius OpenRocket works out from the body, on 19 more probes | has OpenRocket's radius and wall within 1e-15 and every part's mass within 1e-14 but the one nose cone among those probes, within 5e-5 ([the format guide](format/ork.md#tube-fins-sized-from-the-body)) |
-| [Mass properties](physics/mass.md) | [OpenRocket](glossary.md#openrocket) 24.12's mass and center of mass of the parts in its [parts catalog](format/orc.md) that the builder makes (all 3,449 but four it refuses) ([test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/tests/catalog_openrocket.rs), [The builder](the-builder.md#the-masses-against-openrocket)) | tubes, rings, bulkheads, lugs, parachutes and streamers within 1e-14 of the mass; nose cones and transitions within 1e-3 of the mass, and their center of mass within 1e-3 of the part's length (largest 6.3e-4 and 9.7e-4); but four blunt hollow nose cones, up to 4.8e-3 heavier here and 1.7e-3 of their length apart in center, where the two codes define a wall differently; masses stated in ounces, 8.8 parts in 10 billion apart (OpenRocket's rounded ounce); and one streamer, whose stated mass OpenRocket ignores. A hollow part's shoulder weighs nothing in OpenRocket and has the part's wall here, and is taken out before comparing |
-| [Solid motors](physics/motor.md) | [ThrustCurve.org](glossary.md#thrustcurveorg)'s own statistics code (total impulse, burn time, average and peak thrust), on the 412 files that pass the 1% check; the 1,289 that fail have only that check ([the whole catalog](physics/motor.md#the-whole-catalog)) | within 3e-15 relative, reading two or more samples at the same time as a step. ThrustCurve.org's code averages such samples, and on 6 files that moves total impulse, burn time, average or peak thrust, by up to 6.5% (a peak thrust) ([validation](physics/motor.md#validation)) |
+| [Mass properties](physics/mass.md) | [OpenRocket](glossary.md#openrocket) 24.12's mass and center of mass of the parts in its [parts catalog](format/orc.md) that the builder makes (all 3,449 but four it refuses) ([test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/tests/catalog_openrocket.rs), [The builder](the-builder.md#the-masses-against-openrocket)) | tubes, rings, bulkheads, lugs, parachutes and streamers within 1e-14 of the mass; nose cones and transitions within 1e-3 of the mass, and their center of mass within 1e-3 of the part's length (up to 7e-4 and 1e-3); but four blunt hollow nose cones, up to 5e-3 heavier here and up to 2e-3 of their length apart in center, where the two codes define a wall differently; masses stated in ounces, 8.8 parts in 10 billion apart (OpenRocket's rounded ounce); and one streamer, whose stated mass OpenRocket ignores. A hollow part's shoulder weighs nothing in OpenRocket and has the part's wall here, and is taken out before comparing |
+| [Solid motors](physics/motor.md) | [ThrustCurve.org](glossary.md#thrustcurveorg)'s own statistics code (total impulse, burn time, average and peak thrust), on the 412 files that pass the 1% check; the 1,289 that fail have only that check ([the whole catalog](physics/motor.md#the-whole-catalog)) | within 3e-15 relative, reading two or more samples at the same time as a step. ThrustCurve.org's code averages such samples, and on 6 files that moves total impulse, burn time, average or peak thrust, by up to 7% (a peak thrust) ([validation](physics/motor.md#validation)) |
 | [Solid motors](physics/motor.md#validation) | [OpenRocket](glossary.md#openrocket) 24.12's own reading of the same 32 curve files (total impulse, peak thrust, the 5%-of-peak burn-time window and the curve's duration) | every one bit for bit equal. Its average thrust divides the window's own impulse by the window where HPR Sim divides the whole curve's, so HPR Sim's is +0.0107% to +0.3147% higher (median +0.0965%). Nothing else in the motor model is compared with OpenRocket |
-| [Solid motors](physics/motor.md) | RocketPy's solid-motor model, on three bundled motors, at 203 times each | total mass and inertias within 7.9e-5 relative; the propellant's own mass and inertias within 1e-4 of their values at ignition |
+| [Solid motors](physics/motor.md) | RocketPy's solid-motor model, on three bundled motors, at 203 times each | total mass and inertias within 8e-5 relative; the propellant's own mass and inertias within 1e-4 of their values at ignition |
 | [Aerodynamics](physics/aero.md) | [Barrowman's](glossary.md#barrowmans-method) five worked examples, at Mach 0 (low speed): each rocket's [normal-force slope](glossary.md#normal-force-slope) and [center of pressure](glossary.md#center-of-pressure-cp) | every center of pressure within 1%. Every slope within 1% too, except the six-fin Recruiter's: +2.87% (+3.42% on its fins alone) |
 | [Aerodynamics](physics/aero.md) | drag curves labeled [RASAero](glossary.md#rasaero-ii) in RocketPy's examples, at [Mach](glossary.md#mach-number) 0.3, with the fins and surface finish guessed because the curves don't record them | within 10% in two of seven cases; two boattailed ones −10.3% and −11.5%; −18.3% for Cavour [power-on](glossary.md#power-on-and-power-off-drag) (motor burning), cause open |
 | [Aerodynamics](physics/aero.md) | Valetudo's drag table, which is 1.44 times the drag in the [OpenRocket](glossary.md#openrocket) export for the same rocket | −47.0% power-off and −50.4% power-on. Against the OpenRocket export, HPR Sim is 23.5% under as designed here. With the export's own surface finish and launch lugs it is 1.9% under, and with its shape as well 3.8% over |
 | [Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2) | the same curves every 0.05 from Mach 0.1 to 2.0, as far as each reaches; Calisto's, the one real RASAero II export, to Mach 2 | Calisto within 10% at 15 of 15 subsonic Mach numbers, 5 of 7 transonic and 8 of 17 supersonic, where HPR Sim reads −14.9% to −5.1%, lowest at Mach 2 (−29.8% to −24.4% before the boattail's supersonic wave drag) ([evidence row G26](evidence.md#g26)). Other plausible fins put 14 to 17 of the 17 within 10%, though none puts every row within it, so most of what is left is within the unrecorded inputs; part of it is HPR Sim's body, which reads low faster than sound against MIL-HDBK-762 too |
 | [Aerodynamics](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation) | MIL-HDBK-762's worked drag example, a rocket whose every term the handbook calculates, from Mach 0.5 to 3.2: a calculation with every input known, not a measurement. Its fins are sharp-edged wedges, which HPR Sim can't represent, so their pressure drag is left out on both sides | 6 of 12 within 10%. From Mach 0.9 to 1.2, +12.3% to +31.9%, mostly the nose and the base; from Mach 1.6, −6.0% to −9.6%, friction and the base |
-| [Rigid-body flight](physics/flight.md) | the exact motion of a tumbling, spinning rocket in a vacuum, over 22 s | the center of mass within 1.7e-6 m of the exact parabola |
-| [Rigid-body flight](physics/flight.md) | NASA's check case 2, a brick of three unequal moments of inertia tumbling for 30 s with no aerodynamics, against four codes' published histories, a fifth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the inertial body rates differ by up to 0.01077, 0.01633 and 0.005500 deg/s in roll, pitch and yaw, past the codes' spreads of 0.0008991, 0.001242 and 0.0003532 deg/s. HPR Sim's rotational equations leave the Earth's rate out ([#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521)); that accounts for all but 0.0008818, 0.001005 and 0.0001268 deg/s at each code's largest difference, each inside the spread. Read at every sample instead, what is left is past the spread by up to 0.0000001701 deg/s |
-| [Rigid-body flight](physics/flight.md) | NASA's check case 3, case 2's brick with a constant damping coefficient on each axis, applied by the test, against four codes' published histories, a fifth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the inertial body rates differ by up to 0.004873, 0.005633 and 0.005102 deg/s in roll, pitch and yaw, past the codes' spreads of 0.003609, 0.003792 and 0.003503 deg/s. The Earth's rate left out of the rotational equations, with the same damping on both sets, accounts for all but 0.003176, 0.001123 and 0.0007793 deg/s, each inside the spread; at every sample roll and yaw stay inside and pitch comes to the spread |
+| [Rigid-body flight](physics/flight.md) | the exact motion of a tumbling, spinning rocket in a vacuum, over 22 s | the center of mass within 2e-6 m of the exact parabola |
+| [Rigid-body flight](physics/flight.md) | NASA's check case 2, a brick of three unequal moments of inertia tumbling for 30 s with no aerodynamics, against four codes' published histories, a fifth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the inertial body rates' largest differences are 0.01077, 0.01633 and 0.005500 deg/s in roll, pitch and yaw, past the codes' spreads of 0.0008991, 0.001242 and 0.0003532 deg/s. HPR Sim's rotational equations leave the Earth's rate out ([#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521)); that accounts for all but 0.0008818, 0.001005 and 0.0001268 deg/s at each code's largest difference, each inside the spread. Read at every sample instead, what is left is past the spread by up to 0.0000001701 deg/s |
+| [Rigid-body flight](physics/flight.md) | NASA's check case 3, case 2's brick with a constant damping coefficient on each axis, applied by the test, against four codes' published histories, a fifth left out ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the inertial body rates' largest differences are 0.004873, 0.005633 and 0.005102 deg/s in roll, pitch and yaw, past the codes' spreads of 0.003609, 0.003792 and 0.003503 deg/s. The Earth's rate left out of the rotational equations, with the same damping on both sets, accounts for all but 0.003176, 0.001123 and 0.0007793 deg/s, each inside the spread; at every sample roll and yaw stay inside and pitch comes to the spread |
 | [Aerodynamics](physics/aero.md) | NASA's wind-tunnel tests of the half-scale Arcas Robin and a longer version, Mach 0.6 to 4.63: [normal-force slope](glossary.md#normal-force-slope) and center of pressure, 22 readings at 12 Mach numbers ([fixture][nf-fixture]) | from Mach 1.5, every slope within target: +8.8% to −3.3% (short) and +9.4% to −2.3% (long), since the committed designs fly the shock-expansion method to their base; the center of pressure within 0.53 [calibers](glossary.md#caliber), which misses the half-caliber target on the long model at Mach 1.8 and 2.3, where that model's body alone reads 15% to 19% high (fins off, the short model's reads as much as 38% high at Mach 1.5: the crossflow excess [sized at every speed](decisions-and-roadmap.md#m1-8e6)); from Mach 0.8 to 1.2, 2 of 9 within 15% and half a caliber |
 | [Aerodynamics](physics/aero.md) | RASAero II's normal-force slope and center of pressure for Calisto, Mach 0.1 to 2.0 ([fixture][nf-fixture]) | within 15% and half a caliber at 11 of 15 Mach numbers; HPR Sim's slope rises with Mach through subsonic flow where RASAero II's stays flat (+21.9% at Mach 0.9), and from Mach 1.5, where its von Kármán nose flies the shock-expansion method behind a [Newtonian cap](physics/aero.md#blunt-tips), reads +8.3% to +12.9% |
 | [Aerodynamics](physics/aero.md#checking-the-shock-expansion-method) | the body faster than sound, by a method no flight uses yet: the tables of NACA TN 3527, its source, for 144 cone- and ogive-cylinders at Mach 3 to 6.28, both its authors' own values and their wind-tunnel measurements of the normal-force slope and center of pressure ([fixture][se-fixture]) | against the measurements, 117 of 120 slopes within ±0.2 per radian (−0.278 to +0.251) and 109 of 120 centers of pressure within 0.2 calibers (−0.540 to +0.328); against the authors' values, 102 of 144 slopes within 0.05 (−0.134 to +0.146) and 125 of 144 centers of pressure within 0.1 calibers (−0.670 to +0.257), so the targets are not met, where a separate implementation of the same equations, an uncommitted script, agrees with HPR Sim outside the 12 rows at the method's limit ([#81](https://github.com/nrdptel/fusionspace-eridanus/issues/81)) |
@@ -373,22 +373,22 @@ its reference and still pass.
 | [Aerodynamics](physics/aero.md) | the base drag behind them | within 0.0102 of the measured on the cylinder's area, though behind small bases that is up to about 40% of the base's own drag (8 of the 12 set the ratio below Mach 2.5) |
 | [Aerodynamics](physics/aero.md#tube-fins-against-openrocket) | [OpenRocket](glossary.md#openrocket) 24.12's normal-force slope and center of pressure for tube fins, on 14 probe designs and its *Tube fin rocket*, at Mach 0.05 to 0.75 ([the decision that measured it][adr-102]); a code-to-code comparison. Tube fins as a whole are unvalidated ([evidence row G27](evidence.md#g27)): no measurement of a tube fin's lift or center was found | not within the quarter caliber that [the tube-fin lesson](decisions-and-roadmap.md#l19) asks: HPR Sim's center of pressure is 0.42 to 3.0 calibers forward of OpenRocket's on every probe up to Mach 0.5, and 1.07 on the *Tube fin rocket*. From Mach 0.6, where OpenRocket moves the tubes' center to their leading edge, 5 of 28 are within it. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, and up to Mach 0.5 it puts their center at a quarter of their length, ahead of which HPR Sim's lies. All 70 probe gaps, and the *Tube fin rocket*'s, are pinned by a test |
 | [Rigid-body flight](physics/flight.md) | RocketPy's whole flights from the pad to the ground, for six rockets, one past Mach 1, both codes flying one declared drag coefficient | heights, speeds, times and accelerations within 3% ([below](#whole-flights-against-rocketpy)), the largest +1.783% in the [report][report]; the path too, except the drifts of Juno III, Bella Lui and Prometheus 2022 in wind and NDRT 2020's apogee drift, reported, not scored, as measured differences between the models ([the decision][adr-026]) |
-| [Rigid-body flight](format/ork.md#the-simulators-flights-against-openrockets) | [OpenRocket](glossary.md#openrocket) 24.12's calm flights of the 54 configurations of its examples that HPR Sim flies, each figure by OpenRocket's own definition: apogee, largest speed, and the [stability margin](glossary.md#stability-margin) at rod clearance ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)); a code-to-code comparison, with no target set. OpenRocket aborts one, so the figures are over the other 53, and that one is compared at two points up to the abort ([flights OpenRocket aborted](format/ork.md#flights-openrocket-aborted)) | margin within 0.016 calibers on 41 of 53, taken with the air along the axis as OpenRocket's is; the *Tube fin rocket*'s is 1.08 calibers below OpenRocket's ([tube fins](physics/aero.md#tube-fins)), the three-stage example's three are 0.039 to 0.058 below, cause not yet sized ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)), and the five of *Pods-\-airframes and winglets* are 0.071 to 0.076 above, the flattering side ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) and [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326), two open causes in the fins), and the three of *Pods-\-powered with recovery deployment* are 0.070 above, cause not yet traced. |
+| [Rigid-body flight](format/ork.md#the-simulators-flights-against-openrockets) | [OpenRocket](glossary.md#openrocket) 24.12's calm flights of the 54 configurations of its examples that HPR Sim flies, each figure by OpenRocket's own definition: apogee, largest speed, and the [stability margin](glossary.md#stability-margin) at rod clearance ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md)); a code-to-code comparison, with no target set. OpenRocket aborts one, so the figures are over the other 53, and that one is compared at two points up to the abort ([flights OpenRocket aborted](format/ork.md#flights-openrocket-aborted)) | margin within 0.02 calibers on 41 of 53, taken with the air along the axis as OpenRocket's is; the *Tube fin rocket*'s is 1.08 calibers below OpenRocket's ([tube fins](physics/aero.md#tube-fins)), the three-stage example's three are 0.039 to 0.058 below, cause not yet sized ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)), and the five of *Pods-\-airframes and winglets* are 0.071 to 0.076 above, the flattering side ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) and [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326), two open causes in the fins), and the three of *Pods-\-powered with recovery deployment* are 0.070 above, cause not yet traced. |
 | [Rigid-body flight](format/ork.md) | the same flights, apogee and largest speed | With no named cause, apogee −4.34% to +1.95% (36 flights), and largest speed −0.69% to +6.10% (51 flights). The two-stage, three-stage, cluster, air-start and parallel-booster examples are within 5% in apogee and largest speed on every flight, the bar [the staging milestone](decisions-and-roadmap.md#m1-9c) set before measuring; three cluster apogees and two three-stage ones are compared with OpenRocket's flight with no parachute, since its parachute opened before apogee. |
 | [Rigid-body flight](format/ork.md) | the six apogees one named cause moves by more than 5% | OpenRocket's parachute opening while the rocket still climbs (HPR Sim's flight compared here flies none), up to +13.80%. OpenRocket flying those six again without it brings four within 5% ([sizing the causes](decisions-and-roadmap.md#m2-2e4)). |
-| [Rigid-body flight](format/ork.md) | the other two of those six, *Base drag hack (short-wide)* on a D12-3 and an E12-4 | whose part set to no drag now flies as OpenRocket flies it ([a part's drag override](decisions-and-roadmap.md#m4-5h)): against OpenRocket's flight with nothing deployed they read +5.84% and +8.92%, and within 0.10% when HPR Sim flies OpenRocket's own drag, so their gap is the drag coefficient, by OpenRocket's breakdown the very blunt nose's. With recovery in both, the basis [the E12-4's milestone](decisions-and-roadmap.md#m4-5o) judged, the D12-3 is within 5% (+4.52%) and only the E12-4 is over (+7.80%). HPR Sim keeps a value for that nose read between Hoerner's measured round heads, so the gap stays ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0173-a-blunt-ellipsoid-s-subsonic-pressure-drag-from-hoerner.md), [#177](https://github.com/nrdptel/fusionspace-eridanus/issues/177)). |
+| [Rigid-body flight](format/ork.md) | the other two of those six, *Base drag hack (short-wide)* on a D12-3 and an E12-4 | whose part set to no drag now flies as OpenRocket flies it ([a part's drag override](decisions-and-roadmap.md#m4-5h)): against OpenRocket's flight with nothing deployed they read +5.84% and +8.92%, and within 0.1% when HPR Sim flies OpenRocket's own drag, so their gap is the drag coefficient, by OpenRocket's breakdown the very blunt nose's. With recovery in both, the basis [the E12-4's milestone](decisions-and-roadmap.md#m4-5o) judged, the D12-3 is within 5%, at +4.52%, and only the E12-4 is over, at +7.80%. HPR Sim keeps a value for that nose read between Hoerner's measured round heads, so the gap stays ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0173-a-blunt-ellipsoid-s-subsonic-pressure-drag-from-hoerner.md), [#177](https://github.com/nrdptel/fusionspace-eridanus/issues/177)). |
 | [Rigid-body flight](format/ork.md) | a seventh, the *Tube fin rocket* | reads +6.95%, and within 0.03% when HPR Sim flies OpenRocket's own drag, so the gap is HPR Sim's tube-fin drag, which probably reads low ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). |
 | [Rigid-body flight](format/ork.md) | the flight OpenRocket aborts, *Pods-\-powered with recovery deployment*'s first configuration | within 5% at both points (height −1.17% and −1.18%, speed −0.04% and +4.02%), weaker evidence than an apogee ([its milestone](decisions-and-roadmap.md#m4-5n)) |
 | [Rigid-body flight](format/ork.md#the-simulators-flights-of-the-private-designs) | [OpenRocket](glossary.md#openrocket) 24.12's calm flights of the 35 configurations of 11 private designs that HPR Sim flies, published only as differences under anonymized ids ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-library-flights.md)); a code-to-code comparison, with no target set | covers 11 of the 12 private designs. Apogee −4.84% to +13.60%. One is more than 5% off: the one supersonic flight, `C06/1`, +13.60% in apogee and +7.98% in largest speed, whose cause is the drag coefficient: flown on OpenRocket's own drag, HPR Sim reads +1.11% and +1.04%; the [supersonic pressure drag](glossary.md#wave-drag) (mostly wave drag) and HPR Sim's base drag under power, checked against a measurement only below Mach 0.8, are open ([#222: HPR Sim's supersonic pressure drag is about twice OpenRocket's](https://github.com/nrdptel/fusionspace-eridanus/issues/222)) ([evidence row G14](evidence.md#g14)). The rest: largest speed −0.65% to +2.28%. |
-| [Rigid-body flight](format/ork.md) | the same flights' stability margin ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-library-flights.md)) | −0.0166 to +0.1108 calibers. HPR Sim calls four designs clearly more stable than OpenRocket does: `C09` by 0.0350 to 0.0478 and `C03` by 0.0564 to 0.0730 on every flight, cause not yet traced ([#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172)); `C08`, a two-stage design, by 0.1108, a center-of-mass gap with a lead but no measured cause ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)); and `C06/1` by +0.0604, most of it a center of mass 0.0447 calibers forward of OpenRocket's, with a lead but no measured cause: its airfoil fins, which OpenRocket weighs by a factor of 0.85 (the [mass survey's fin-section cause](physics/mass.md#checked-against-openrocket), sized on the structure alone). |
-| [Rigid-body flight](format/ork.md) | a fifth design, `C12`, launched from a tilted rod: its margin | 0.0125 to 0.0366 calibers, most of it OpenRocket's rocket clearing the rod at an angle of attack: at that angle HPR Sim reads 0.0033 to 0.0074 ([a tilted launch rod](format/ork.md#a-tilted-launch-rod)) |
+| [Rigid-body flight](format/ork.md) | the same flights' stability margin ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-library-flights.md)) | differs by −0.0166 to +0.1108 calibers. HPR Sim calls four designs clearly more stable than OpenRocket does: `C09` by 0.0350 to 0.0478 and `C03` by 0.0564 to 0.0730 on every flight, cause not yet traced ([#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172)); `C08`, a two-stage design, by 0.1108, a center-of-mass gap with a lead but no measured cause ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)); and `C06/1` by +0.0604, most of it a center of mass 0.0447 calibers forward of OpenRocket's, with a lead but no measured cause: its airfoil fins, which OpenRocket weighs by a factor of 0.85 (the [mass survey's fin-section cause](physics/mass.md#checked-against-openrocket), sized on the structure alone). |
+| [Rigid-body flight](format/ork.md) | a fifth design, `C12`, launched from a tilted rod: its margin | differs by 0.0125 to 0.0366 calibers, most of it OpenRocket's rocket clearing the rod at an angle of attack: at that angle the two differ by 0.0033 to 0.0074 ([a tilted launch rod](format/ork.md#a-tilted-launch-rod)) |
 | [Time integration](physics/integration.md) | a separate line-by-line transcription of `DOPRI5`, the published Fortran integrator by Hairer and Wanner that HPR Sim's [Dormand-Prince](glossary.md#dormand-prince-and-rk4) stepper follows, on the problem Hairer's own example program for `DOPRI5` solves: the Arenstorf orbit, the closed, looping path of a small body pulled by two large ones that circle each other | the same step counts |
-| [Time integration](physics/integration.md) | a vertical flight with drag that has an exact solution | apogee, deployment and landing times within 1.5e-8 s |
-| [Time integration](physics/integration.md) | NASA's check case 2 again, the model difference taken off, at the default tolerances and at 1e-12 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the body rates sit 0.0000005866, 0.0000009229 and 0.0000002790 deg/s from the code nearest them at the default tolerances (SIM 1 or SIM 4, which agree with each other; the other two kept codes are up to 0.00004975 and 0.001242 deg/s away), and 0.000000002126, 0.000000003051 and 0.000000001089 deg/s at 1e-12: the first three are step error, read from HPR Sim's own two flights. Not a check of the steps alone |
+| [Time integration](physics/integration.md) | a vertical flight with drag that has an exact solution | apogee, deployment and landing times within 2e-8 s |
+| [Time integration](physics/integration.md) | NASA's check case 2 again, the model difference taken off, at the default tolerances and at 1e-12 ([a free body against them](physics/flight.md#a-free-body-against-nasas-check-cases), [report][check-cases]) | the body rates sit 0.0000005866, 0.0000009229 and 0.0000002790 deg/s from the code nearest them at the default tolerances (SIM 1 or SIM 4, which agree with each other; the other two kept codes are up to 0.00005 and 0.002 deg/s away), and 0.000000002126, 0.000000003051 and 0.000000001089 deg/s at 1e-12: the first three are step error, read from HPR Sim's own two flights. Not a check of the steps alone |
 | [Recovery](physics/recovery.md) | RocketPy's descents under a parachute, for five rockets | every descent metric within 3% ([below](#the-descent-under-a-parachute-against-rocketpy)) |
 | [Recovery](physics/recovery.md) | the same descents: the heights where the later parachutes fire, and the descent rate under the drogue | within 0.17% and 0.01% |
 | [Recovery](physics/recovery.md) | published drop tests of five small models falling with nothing deployed ([tumbling](glossary.md#tumble-recovery)) | descent rate −10 to +19% off |
-| [Recovery](physics/recovery.md) | Kidwell's [streamer](glossary.md#streamer) drop tests (2001) | descent rate +9% fast for his one flat streamer, and +58% fast for one folded into pleats, which HPR Sim doesn't model |
+| [Recovery](physics/recovery.md) | Kidwell's [streamer](glossary.md#streamer) drop tests (2001) | descent rate reads +9% fast for his one flat streamer, and +58% fast for one folded into pleats, which HPR Sim doesn't model |
 | [Interpolation](physics/interpolation.md) | the exact formula of a smooth curve (a spline) through three points, $y = 3x/2 - x^3/2$ | matched |
 | [Interpolation](physics/interpolation.md) | property tests, which check a rule on many randomly generated tables | every table passes exactly through its own points |
 | [Quadrature](physics/quadrature.md) | polynomials, whose integrals are known exactly | exact up to degree 22 |
@@ -461,7 +461,7 @@ Each case is named after the RocketPy example it flies. Three names carry more:
 The Valetudo case flies RocketPy's own example, not the flight on
 [Getting started](getting-started.md). From the shared start, 800 m (2,625 ft) above the ground,
 it falls in still air under the example's one drogue. With RocketPy's drag area of 0.4537 m², it
-lands at 17.627 m/s (57.83 ft/s). Getting started flies the same airframe from the pad. That
+lands at 17.6 m/s (57.8 ft/s). Getting started flies the same airframe from the pad. That
 flight has its own drogue and a main parachute, in a 5 m/s (16 ft/s) wind
 ([case file][valetudo-case], [Recovery](physics/recovery.md#against-rocketpy)).
 
@@ -502,7 +502,7 @@ fly again in calm air. In all nine, the heights, speeds, times and accelerations
 ([report][report]).
 
 *Still air* means an example flown with no wind (Valetudo's). *Calm air* is a windy case flown
-again with its wind switched off. The apogee and landing points agree too, within 2.2%, in every
+again with its wind switched off. The apogee and landing points agree too, within 3%, in every
 flight without wind and for Calisto in wind ([the wind-path decision][adr-026]).
 
 Juno III and Bella Lui leave the rail slowly in the wind, at a steep angle to the airflow. There
@@ -532,7 +532,7 @@ Sim also searches between its own step ends for the true peak. So its number doe
 where its solver happened to step.
 
 That search can only raise a maximum. Against HPR Sim's old step-end readings it raised them by at
-most 6.3e-5 of themselves (NDRT 2020's top speed). How much RocketPy's own step ends miss wasn't
+most 7e-5 of themselves (NDRT 2020's top speed). How much RocketPy's own step ends miss wasn't
 measured. Either way it's far inside the 3% gate
 ([the decision that also sets how peaks are found in both modes][adr-023]).
 
@@ -649,15 +649,15 @@ What the two codes still do differently, and what it moves:
     [rail button](glossary.md#rail-exit-and-rail-exit-velocity) leaves the rail. RocketPy frees it
     at the first.
   - Juno III's example gives its fins an airfoil lift curve, which RocketPy uses and HPR Sim can't
-    model. RocketPy's fin slope is 7.6% steeper than HPR Sim's flat-plate one
+    model. RocketPy's fin slope is 7.6% higher than HPR Sim's flat-plate one
     ([the wind-path decision][adr-026]).
 
-  Juno III's apogee is 245.3 m (805 ft) from the pad in HPR Sim and 396.6 m (1,301 ft) in RocketPy
+  Juno III's apogee drift is 245.3 m (805 ft) from the pad in HPR Sim and 396.6 m (1,301 ft) in RocketPy
   (−38.158%). Adding HPR Sim's choices to RocketPy one at a time moves RocketPy's apogee drift
   ([the wind-path decision][adr-026], measured by
   [`wind_response.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/rocketpy/wind_response.py)).
   It's 360.7 m (1,183 ft) with HPR Sim's rail release and 286.5 m (940 ft) with its body lift
-  too. With its fin slope as well, it's 248.3 m (815 ft). Every windy drift lands within 1.3% of
+  too. With its fin slope as well, it's 248.3 m (815 ft). Every windy drift lands within 2% of
   HPR Sim's the same way. Bella Lui's drifts are −10.195% and −21.686%. Prometheus 2022's are
   −7.292% and +4.505%: within 0.1% of HPR Sim's once RocketPy has its body lift and rail release
   ([case file][prometheus-case]). NDRT 2020's apogee drift is −4.333%, mostly its rail release.
@@ -683,8 +683,8 @@ What the two codes still do differently, and what it moves:
 - **Calisto's two peaks.** Calisto's acceleration peaks twice, 0.9% apart: on the rail at 0.05 s
   and at 1.568 s. The same rail terms make HPR Sim's first peak the higher. So
   `max_acceleration_time_s` moves from one peak to the other (−96.811%), and it's reported but
-  not scored. The peak's size is scored, but its +0.099% compares two instants. At 0.05 s HPR Sim
-  is 1.05% higher ([report][report], [case file][calisto-case]).
+  not scored. The peak's size is scored, but its +0.099% compares two instants. At the first peak, on the rail at
+  0.05 s, HPR Sim is 1.05% higher ([report][report], [case file][calisto-case]).
 - **The main opening.** RocketPy adds the air a canopy drags along
   ([added mass](glossary.md#added-mass)), and HPR Sim has none. So NDRT's peak deceleration as its
   main opens is +83.059% in HPR Sim, and Prometheus 2022's is +19.062%. Both are reported but not
@@ -694,8 +694,8 @@ What the two codes still do differently, and what it moves:
 **Prometheus 2022 flies through Mach 1.** Both flights peak just above Mach 1, HPR Sim's
 0.235% below RocketPy's. Until [the normal force through Mach 1](decisions-and-roadmap.md#m1-8a), HPR
 Sim stopped any flight at Mach 1, and the case was a known gap. Now it flies on its drag table to
-the ground ([Aerodynamics](physics/aero.md#fins-through-mach-1)). Its scored numbers agree within
-1.208% ([report][report]). This flight is a light test of the transonic normal force. No committed
+the ground ([Aerodynamics](physics/aero.md#fins-through-mach-1)). Its largest scored difference is
++1.208% ([report][report]). This flight is a light test of the transonic normal force. No committed
 check measures its angle of attack there. A local probe found it below 0.11 degrees from Mach 0.8
 to 1.2 ([case file][prometheus-case]).
 
@@ -790,8 +790,8 @@ Why the misses, largest first:
 - **HPR Sim's drag here is for the design as transcribed.** Where RocketPy's examples say nothing,
   the designs' fin thickness and edges and their surface finish are placeholders. These results
   compare HPR Sim's drag for those designs, not for the rockets as built. For Valetudo, the
-  rocket's own OpenRocket finish and launch lugs take HPR Sim's drag coefficient from 0.5566 to
-  0.714. The file's body length and nose as well take it to 0.755
+  rocket's own OpenRocket finish and launch lugs take HPR Sim's drag coefficient from 0.557 to
+  0.71. The file's body length and nose as well take it to 0.76
   ([Aerodynamics](physics/aero.md#drag-verification)). So a miss here isn't a gap for HPR Sim to
   close toward the example's drag.
 - **The drifts of Juno III and Bella Lui in wind:** HPR Sim's body lift and rail release, and
@@ -820,7 +820,7 @@ descent or supersonic flight. Neither code is the truth, and nothing here is hel
 ([report][mapleaf-report], [the decision][adr-378]).
 
 **In short: given the same drag and the same gravity, the two codes' apogees agree within
-0.019 m (0.063 ft). With each code's own drag they differ by up to +7.63%**
+0.02 m (0.07 ft). With each code's own drag they differ by up to +7.63%**
 ([report][mapleaf-report]).
 
 Each figure is HPR Sim's value less MAPLEAF's, as a percentage of MAPLEAF's
@@ -840,18 +840,18 @@ Each figure is HPR Sim's value less MAPLEAF's, as a percentage of MAPLEAF's
 - **The same gravity too.** MAPLEAF's gravity is the same at every latitude. HPR Sim's follows
   the site, and at these three it is 0.12% to 0.32% lower. Flown once more with its gravity
   matched to HPR Sim's at the pad (a *gravity-matched* flight), MAPLEAF's apogees come within
-  0.019 m (0.063 ft) of HPR Sim's.
-  Between its two time steps MAPLEAF's own apogee in those flights moves by up to 0.030 m
-  (0.099 ft), so a difference smaller than that is not resolved ([the table][mapleaf-matched]).
+  0.02 m (0.07 ft) of HPR Sim's.
+  Between its two time steps MAPLEAF's own apogee in those flights moves by up to 0.03 m
+  (0.1 ft), so a difference smaller than that is not resolved ([the table][mapleaf-matched]).
 - **A force MAPLEAF leaves out.** Beside the thrust, HPR Sim's equations of motion carry
   [internal-momentum](glossary.md#internal-momentum) terms: the effect of propellant and gas
   moving inside the burning motor. RocketPy's carry them too
   ([flight mechanics](physics/flight.md)). MAPLEAF's motor force is the thrust curve alone. As a
   measurement, MAPLEAF's gravity-matched flights were flown again with those terms added to its
-  thrust as one force. At MAPLEAF's finer time step its apogee then falls by up to 0.104 m
+  thrust as one force. At MAPLEAF's finer time step its apogee then falls by as much as 0.104 m
   (0.342 ft). At that step HPR Sim's apogees are 0.007 to 0.085 m (0.023 to 0.279 ft) above
-  MAPLEAF's, where without the force they were within 0.019 m (0.063 ft). Those flights also move
-  by up to 0.065 m (0.214 ft) between MAPLEAF's two time steps, and whether the force brings the
+  MAPLEAF's, where without the force they were within 0.02 m (0.07 ft). Those flights also move
+  by as much as 0.065 m (0.214 ft) between MAPLEAF's two time steps. Whether the force brings the
   two codes' apogees nearer or parts them depends on the step. So the comparison sizes these terms
   and doesn't settle them ([the table][mapleaf-momentum]).
 - **Each code's own drag.** Each works its aerodynamics out from the same outside shape. HPR
@@ -863,7 +863,7 @@ Each figure is HPR Sim's value less MAPLEAF's, as a percentage of MAPLEAF's
   [turbulent over the whole rocket](physics/aero.md#drag).
 - **Where NDRT 2020's drag difference comes from.** Just after burnout MAPLEAF's drag
   coefficient for NDRT 2020 is 0.1142 above HPR Sim's. Split by term,
-  [base drag](glossary.md#base-drag) is 58.3% of that 0.1142 and skin friction 44.3%, and the
+  [base drag](glossary.md#base-drag) is 58.3% of that difference and skin friction 44.3%, and the
   rail buttons, which only HPR Sim has, take 3.5% back. The two codes share the base drag's
   formula and differ in its area. MAPLEAF charges it on a base as wide as the rocket's largest
   tube. NDRT 2020 ends in a narrower one, so MAPLEAF's base area is 1.715 times HPR Sim's
@@ -887,7 +887,7 @@ Each figure is HPR Sim's value less MAPLEAF's, as a percentage of MAPLEAF's
   ([the measurement][mapleaf-rail]).
 
 What this shows: once the drag and the gravity are shared, the two codes' apogees on these three
-straight-up flights are within 0.019 m (0.063 ft) of each other ([the table][mapleaf-matched]). It
+straight-up flights are within 0.02 m (0.07 ft) of each other ([the table][mapleaf-matched]). It
 doesn't say which code's drag is right. The [real flights](#real-flights) below start to, one
 rocket at a time.
 
@@ -905,18 +905,18 @@ rocket at a time.
 
 **In short: HPR Sim has flown 12 public real flights and compared each with its altitude log.
 Read the way each log's altimeter reads the air, HPR Sim's [apogees](glossary.md#apogee) miss the
-logs' by 8.83% on average. That's outside the 5% target ([evidence row G24](evidence.md#g24)).
-With its sign the mean is −4.61%, and 7 of the 12 read low ([report][real-report]). Each log is
+logs' by 8.8% on average. That's outside the 5% target ([evidence row G24](evidence.md#g24)).
+With its sign the mean is −4.6%, and 7 of the 12 read low ([report][real-report]). Each log is
 compared as logged. Where something is known to make a log read low or high, it is corrected
 only where each miss is held to its band ([the corrections][real-data-part],
 [the band](#the-band)).**
 
 **Seven are RocketPy's [logged flights](decisions-and-roadmap.md#m2-3b), flown in ERA5 weather
-and compared as soon as they were flown ([the decision][adr-082]). Their mean is 5.97%,
-and +0.07% with its sign. Five of them miss by more than 5%. Each has an explanation checked
+and compared as soon as they were flown ([the decision][adr-082]). Their mean is 6.0%,
+and +0.1% with its sign. Five of them miss by more than 5%. Each has an explanation checked
 against the report's numbers: four are consistent with HPR Sim's drag, and one with the motor's
 impulse. The other five flights were [predicted first](#predicted-before-compared). They miss by
-12.82% on average, and no explanation is claimed for them ([report][real-report]).**
+12.8% on average, and no explanation is claimed for them ([report][real-report]).**
 
 Seven of the 12 altimeters' kinds are assumed and none is calibrated (evidence rows
 [G21](evidence.md#g21) and [G39](evidence.md#g39)). In the ten designs built from
@@ -946,7 +946,7 @@ example's ERA5 file, a [reanalysis](glossary.md#reanalysis) of the atmosphere
 Astra, Andromeda and Erebus 11 are no longer left out: they are three of the five
 [predicted first](#predicted-before-compared). Erebus 11 flies a
 [COTS motor](glossary.md#cots-motor), a Cesaroni Pro54 K, most likely the 2437K660. Its thrust
-file gives 2,418 N·s over 3.657 s against that motor's 2,437 N·s and 3.69 s
+file gives a total impulse of 2,418 N·s and a burn of 3.657 s, against that motor's 2,437 N·s and 3.69 s
 ([decision][adr-082]).
 
 Juno III flies its team's own motor too, but its design was already public. HPR Sim flies the
@@ -975,9 +975,9 @@ The kind of four of these seven altimeters is assumed rather than known
 ([evidence row G21](evidence.md#g21)), and so is the kind of the three EuRoC 2022 ones among the
 flights predicted first ([evidence row G39](evidence.md#g39)). Each row of the
 [report][real-report] gives its evidence. Reading all 12 logs as heights would give a mean of
-8.00%, but five logs are known to be barometric. Reading only the seven assumed ones as heights
-gives 8.96%: the target is missed either way. Read that way, among the seven compared first,
-Lince, read as a height at 3,894.0 m (12,776 ft) against its log's 3,587.7 m (11,771 ft), would miss by more than 5% with no checked explanation, and Genesis wouldn't ([report][real-report],
+8.0%, but five logs are known to be barometric. Reading only the seven assumed ones as heights
+gives 9.0%: the target is missed either way. Read that way, among the seven compared first,
+Lince, whose simulated apogee as a height climbed is 3,890 m (12,760 ft) against its log's 3,588 m (11,772 ft), would miss by more than 5% with no checked explanation, and Genesis wouldn't ([report][real-report],
 [decision][adr-082]).
 
 Two logs also carry satellite (GNSS) heights, a geometric reference. Their barometric apogees are
@@ -990,7 +990,7 @@ Four of the seven logs are cut by hand just before a transient at their apogee, 
 III's rises 62 m (203 ft) in 0.3 s as it levels off. The team's reported apogee is that
 spike. At the cut its own velocity column still reads 17.5 m/s (57 ft/s) up. So its apogee may be 10 m (33 ft) to
 20 m (66 ft) low ([report][real-report]). Cavour's is read to its apogee event, just after its
-coast reached its peak of 2,785 m (9,137 ft). Two rows later its filtered height reads 2,789 m (9,150 ft),
+coast reached its logged peak of 2,785 m (9,137 ft). Two rows later the log's filtered height is 2,789 m (9,150 ft),
 the team's official apogee: a rise of 8 m (26 ft) in 0.2 s from a fall of 5 m/s (16 ft/s), which
 the rocket can't fly. It comes about 2 s before the drogue charge most likely fires
 ([decision][adr-293]).
@@ -1011,20 +1011,20 @@ repository. `cargo xtask real-flights` reads them from pinned copies of RocketPy
 
 | flight | log apogee (m) | HPR Sim apogee (m) | apogee error | HPR Sim as a height (m) | climb RMS (m) | error on the team's drag |
 |---|---:|---:|---:|---:|---:|---:|
-| [Bella Lui, EPFL, 2020][real-report] | 459.0 | 464.1 | +1.11% | 464.8 | 3.7 | +0.24% |
-| [NDRT 2020, Notre Dame][real-report] | 1,320.4 | 1,457.5 | **+10.39%** | 1,432.7 | 89.8 | +0.16% |
-| [Prometheus, Western Engineering, 2022][real-report] ¹ | 3,895.8 | 3,536.6 | **−9.22%** | 3,796.4 | 196.2 | +0.09% |
-| [Juno III, Projeto Jupiter, 2023][real-report] | 3,151.5 | 2,976.7 | **−5.55%** | 3,231.4 | 207.4 | −8.24% |
-| [Cavour, Politecnico di Torino, 2023][real-report] | 2,785.0 | 2,945.5 | **+5.76%** | 3,051.6 | 124.2 | −2.17% |
-| [Genesis, EuRoC 2023][real-report] | 2,916.7 | 2,745.2 | **−5.88%** | 2,874.5 | 95.6 | −0.10% |
-| [Lince, EuRoC 2023][real-report] | 3,587.7 | 3,728.0 | +3.91% | 3,894.0 | 68.9 | −12.31% |
+| [Bella Lui, EPFL, 2020][real-report] | 459.0 | 464 | +1.11% | 465 | 3.7 | +0.24% |
+| [NDRT 2020, Notre Dame][real-report] | 1,320.4 | 1,460 | **+10.39%** | 1,430 | 89.8 | +0.16% |
+| [Prometheus, Western Engineering, 2022][real-report] ¹ | 3,896 | 3,540 | **−9.22%** | 3,800 | 196.2 | +0.09% |
+| [Juno III, Projeto Jupiter, 2023][real-report] | 3,152 | 2,980 | **−5.55%** | 3,230 | 207.4 | −8.24% |
+| [Cavour, Politecnico di Torino, 2023][real-report] | 2,785 | 2,950 | **+5.76%** | 3,050 | 124.2 | −2.17% |
+| [Genesis, EuRoC 2023][real-report] | 2,917 | 2,750 | **−5.88%** | 2,870 | 95.6 | −0.10% |
+| [Lince, EuRoC 2023][real-report] | 3,588 | 3,730 | +3.91% | 3,890 | 68.9 | −12.31% |
 
 ¹ Flown in the weather of the same day a year later, 2023, as RocketPy's example flies it. No
 file of the flight's day is available ([report][real-report]).
 
-Over these seven the mean absolute apogee error is 5.97%, and over all 12 it is 8.83%, against
+Over these seven the mean absolute apogee error is 6.0%, and over all 12 it is 8.8%, against
 the 5% target of the [validation plan][plan] ([gate and target](glossary.md#gate-and-target)). The largest climb RMS is
-NDRT 2020's, 6.80% of its apogee ([report][real-report]). No target is set on the climb. The
+NDRT 2020's, 6.8% of its apogee ([report][real-report]). No target is set on the climb. The
 [census](#the-census) counts each climb against a bar of 3% of its apogee, the bound three RocketPy
 comparisons hold a height RMS to. Bella Lui and Lince are within it ([census][census]).
 
@@ -1033,7 +1033,7 @@ example's RocketPy notebook specifies, in place of HPR Sim's. That drag is the t
 table, a curve from RASAero II or a CFD analysis, or a constant given with no source. When the error
 falls inside 5%, the miss is consistent with HPR Sim's drag. Neither drag is the truth. A team may
 have tuned its drag to this very flight. On the teams' drag the seven's mean absolute error is
-3.33% ([report][real-report]).
+3.3% ([report][real-report]).
 
 A notebook can reshape its thrust file to a stated burn time and total impulse, as Juno III's does.
 Where one does, a second diagnostic flies the file as recorded.
@@ -1079,8 +1079,8 @@ simulations saved in that design file, in standard air: no record gives the day'
 predicted [apogees](glossary.md#apogee) were merged, that is, committed to the project's public
 history, before any of them was compared with its log
 ([the predictions][predictions]; decisions: [the three][adr-334], [the two][adr-337]). Against
-their logs they miss by −6.54%, +4.13%, −8.07%, −16.20% and −29.16%. That is 12.82% on average,
-and −11.17% with its sign ([report][real-report], [the decision][adr-342]). Three predictions
+their logs they miss by −6.54%, +4.13%, −8.07%, −16.20% and −29.16%. That is 12.8% on average,
+and −11.2% with its sign ([report][real-report], [the decision][adr-342]). Three predictions
 were revised after they merged: Erebus 11's by a change to the base drag, then Astra's,
 Andromeda's and Erebus 11's when the tip-off phase became the default. Both numbers are kept
 for each.**
@@ -1092,17 +1092,17 @@ predictions went onto `main` first. The comparison came in a later change, which
 prediction below beside its error
 ([twelve public flights, predictions first](decisions-and-roadmap.md#m2-3d)).
 
-| flight | impulse flown (N·s) | merged prediction (m) | flown today (m) | log apogee (m) | apogee error | as a height climbed (m) | every input traced |
+| flight | impulse flown (N·s) | merged prediction (m) | HPR Sim today (m) | log apogee (m) | apogee error | as a height climbed (m) | every input traced |
 |---|---:|---:|---:|---:|---:|---:|---|
-| [Astra][real-report] ([Cesaroni 4263L1350-P][predictions]) | 4,280.2 | 3,037.1 | 3,037.1 | 3,249.5 | **−6.54%** | 3,155.3 | yes |
-| [Andromeda][real-report] ([its team's thrust file][predictions]) | 9,866.7 | 3,581.0 | 3,580.6 | 3,438.5 | +4.13% | 3,729.1 | no |
-| [Erebus 11][real-report] ([a Cesaroni Pro54 K, the example's thrust file][predictions]) | 2,418.2 | 2,714.1 | 2,759.6 | 3,001.8 | **−8.07%** | 2,856.0 | yes |
-| [Macie XL, flight 1][real-report] ([AeroTech I284W][predictions]) | 599.5 | 706.2 | 706.2 | 842.8 | **−16.20%** | 706.3 | no |
-| [Macie XL, flight 2][real-report] ([Cesaroni 601I350-16A][predictions]) | 600.8 | 692.6 | 692.6 | 977.8 | **−29.16%** | 692.7 | no |
+| [Astra][real-report] ([Cesaroni 4263L1350-P][predictions]) | 4,280 | 3,040 | 3,040 | 3,250 | **−6.54%** | 3,160 | yes |
+| [Andromeda][real-report] ([its team's thrust file][predictions]) | 9,870 | 3,580 | 3,580 | 3,439 | +4.13% | 3,730 | no |
+| [Erebus 11][real-report] ([a Cesaroni Pro54 K, the example's thrust file][predictions]) | 2,418 | 2,710 | 2,760 | 3,002 | **−8.07%** | 2,860 | yes |
+| [Macie XL, flight 1][real-report] ([AeroTech I284W][predictions]) | 600 | 706 | 706 | 842.8 | **−16.20%** | 706 | no |
+| [Macie XL, flight 2][real-report] ([Cesaroni 601I350-16A][predictions]) | 601 | 693 | 693 | 977.8 | **−29.16%** | 693 | no |
 
 The error is of the apogee flown today, which for three of the five is the merged prediction to
-the digit printed: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and the two Macie XL
-flights, which have no rail guide. Worked from the printed numbers, their errors are −6.54%,
+the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and the two Macie XL
+flights, which have no rail guide. The report gives the merged predictions' own errors: −6.54%,
 −16.21% and −29.17%. Andromeda flies 0.4 m (1.3 ft) lower than its merged prediction since
 [the tip-off phase became the default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md);
 its merged prediction missed by +4.14%. Erebus 11 flies higher than its merged prediction. It
@@ -1118,9 +1118,9 @@ and Juno III's thrust file as recorded, aren't flown for these five, and their c
 does give is each flight's tags, written before the comparison.
 
 Astra and Erebus 11 are the two tagged as having every input traced. Over those two the mean is
-7.30%, and −7.30% with its sign. The seven compared first carry no tag, because they were compared
+7.3%, and −7.3% with its sign. The seven compared first carry no tag, because they were compared
 before tags existed, so they are counted in neither tagged group. Over
-the 10 flights flown in ERA5 weather the mean is 6.05%, and −0.99% with its sign
+the 10 flights flown in ERA5 weather the mean is 6.1%, and −1.0% with its sign
 ([report][real-report], [the decision][adr-342]).
 
 **How each log is read.** By the rule merged with its prediction, which a test holds the reader
@@ -1137,7 +1137,7 @@ and gives the means over the merged predictions too. Three have been. Erebus 11 
 [ADR-362](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md),
 the base drag behind a boattail. Astra, Andromeda and Erebus 11 were revised when
 [the tip-off phase](physics/flight.md#tip-off) became the default: each has two rail buttons.
-On the predictions as first merged, the 12 flights miss by 8.95% on average, and by −4.74%
+On the predictions as first merged, the 12 flights miss by 9.0% on average, and by −4.7%
 with the sign ([report][real-report]).
 
 The predicted apogee is what a [barometric altimeter](glossary.md#barometric-altimeter) would
@@ -1145,7 +1145,7 @@ read in the air the flight is flown in: the day's for the three EuRoC 2022 fligh
 simulation's standard atmosphere for the two Macie XL flights. Each log is taken to be a
 barometric altimeter's. For the three EuRoC 2022 flights that is assumed: no
 notebook says how its altimeter makes a height ([evidence row G39](evidence.md#g39)). Astra's
-reading is 3,037.1 m (9,964 ft), against a predicted climb of 3,155.3 m (10,352 ft)
+reading is 3,040 m (9,970 ft), against a predicted climb of 3,160 m (10,370 ft)
 ([the predictions][predictions]). The reading is the lower of the two because an altimeter turns
 pressure into height with the standard atmosphere, and the air over the site that day was warmer
 than that
@@ -1169,7 +1169,7 @@ fields' values survived bit for bit ([ERA5 weather files](format/era5.md#convert
 It flew air brakes, and nothing public says whether, when or how far they opened. If they did, a
 flight with none, like this one, reads high by an unknown amount. Its thrust file also holds
 9,866.7 N·s, more than the 8,428.7 N·s on the bundled certified curve of the Cesaroni M2020 it is
-named for. On that curve the same design, at the same mass, is predicted at 3,050.0 m (10,007 ft).
+named for. On that curve the same design, at the same mass, is predicted at 3,050 m (10,010 ft).
 That figure is shown for scale and enters no average of errors. Against the log it reads
 −11.30% ([report][real-report]). The counted prediction is the
 team's file's, as every RocketPy flight here flies its example's own thrust file. It is also the
@@ -1193,12 +1193,12 @@ level.
 ThrustCurve.org can hold several data files for one motor, and HPR Sim bundles them. Each motor's
 thrust comes from the bundled file that the design names by its [digest](glossary.md#digest), the
 file holding the curve OpenRocket flies. For the I284W that is not the first file of the bundle,
-whose thrust is as far from OpenRocket's curve as 0.372989 of that curve's peak thrust
+whose thrust is as far from OpenRocket's curve as 0.373 of that curve's peak thrust
 ([the decision][adr-337]). The I284W's masses stay the bundle's for the motor, as every bundled
-motor's do: 313.6 g of propellant and 555.52 g loaded, where the digest's file and OpenRocket give
-310.016 g and 555.072 g. Both logs are a PerfectFlite altimeter's, which is barometric
+motor's do: 314 g of propellant and 556 g loaded, where the digest's file and OpenRocket give
+310 g and 555 g. Both logs are a PerfectFlite altimeter's, which is barometric
 ([`.pf2` files](format/pf2.md)). At these apogees, in the standard atmosphere, the reading and
-the climb agree within 0.1 m (0.33 ft).
+the climb agree within 0.1 m (0.4 ft).
 
 **Both are tagged not traced** ([the decision][adr-337]). For these two the record is the
 repository: its design file, its page and its logs. It gives no date, weather or rail. Of the
@@ -1206,12 +1206,12 @@ launch site it gives only each log's pad height above sea level, 3.7 m (12 ft) f
 11.3 m (37 ft) for flight 2. The stored simulation's conditions are flown, its sea level among
 them; all nine simulations in the file carry the same ones. Nothing says the rocket was weighed as
 flown. And HPR Sim's `.ork` reader warns on both curve files. The I284W file's impulse is 1.28%
-from ThrustCurve.org's figure for the motor. The 601I350-16A file's loaded mass is 616.3 g,
-against ThrustCurve.org's record of 782.0 g. The file the design names is flown all the same, and
+from ThrustCurve.org's figure for the motor. The 601I350-16A file's loaded mass is 616 g,
+against ThrustCurve.org's record of 782 g. The file the design names is flown all the same, and
 each warning is kept with its prediction.
 
 The design file also keeps the apogees OpenRocket's own runs of the two simulations reached,
-704.6 m (2,312 ft) and 691.6 m (2,269 ft) ([the decision][adr-337]). They are another simulator's
+705 m (2,313 ft) and 692 m (2,270 ft) ([the decision][adr-337]). They are another simulator's
 numbers, not measurements, and are shown beside the predictions without being counted. Where the
 two programs agree, that is one program agreeing with another on the same file. It says nothing
 about how close either is to what flew.
@@ -1270,12 +1270,12 @@ the sensor's noise, the log's resolution (the smallest step it records) and its 
 those are known. The result is the log's part of the validation uncertainty, u_D: one
 [standard deviation](glossary.md#standard-deviation) of the logged apogee
 ([the log's part, M1.14b17](decisions-and-roadmap.md#m1-14b17)). [The decision behind it][adr-375] gives each
-rule and its source. The largest u_D is 10.09 m (33.1 ft), on Prometheus
+rule and its source. The largest u_D is 10.1 m (33.1 ft), on Prometheus
 ([the report's section][real-data-part]).
 
 Where something is known to make a log read low or high, the report corrects the log's apogee
 for it instead of adding it to u_D. A correction is what is added to the log's apogee, so a
-positive one says the log reads low. The largest is on Juno III, +16.32 m (53.5 ft). The report
+positive one says the log reads low. The largest is on Juno III, +16.3 m (53.5 ft). The report
 reads that log only to 24.60 s, while the rocket is still climbing. Juno III's miss, HPR Sim
 less the log, is −174.8 m (−573 ft) on the log as logged. Against its corrected log it is
 −191.1 m (−627 ft). Measured that way, each of the 8 misses is at least 17 times its own u_D
@@ -1297,11 +1297,11 @@ miss fits inside less easily.
 One thing is left out of u_D on purpose. A
 [barometric altimeter](glossary.md#barometric-altimeter) reports the
 [standard atmosphere](glossary.md#standard-atmosphere)'s altitude of the pressure around it. On
-a warm day that is less than the height climbed: by as much as 282.4 m (926 ft) on these
+a warm day that is less than the height climbed: by as much as 282 m (925 ft) on these
 flights. HPR Sim's apogee is read the same way, so that difference is in both numbers. The
-report's table also turns both apogees into heights climbed. A miss then changes by at most
-22.6 m (74.1 ft), and by at most 0.10 percentage points of the apogee
-([the report's table][real-conversion]). That change is the miss itself counted in the day's
+report's table also turns both apogees into heights climbed. A miss then changes by
+as much as 22.6 m (74.1 ft) on one flight. On another it changes by as much as 0.10 percentage
+points of the apogee ([the report's table][real-conversion]). That change is the miss itself counted in the day's
 air, not an error of the log. What this doesn't cover is an error in the air the flight is
 simulated in. That is an input's uncertainty: the air's temperature is one of the five inputs
 below.
@@ -1393,8 +1393,8 @@ These are a private collection's [logged apogees](decisions-and-roadmap.md#m2-3c
 ([the decision][adr-184]), [rechecked](decisions-and-roadmap.md#m2-3c5) against the collection's
 catalog ([the recheck][adr-238]). **In short: HPR Sim and [OpenRocket](glossary.md#openrocket) flew
 60 real flights in the weather of their day. Both over-predict: HPR Sim's
-[apogees](glossary.md#apogee) are +8.01% above the logs on average (mean absolute 12.10%),
-OpenRocket's +6.72% (11.26%). The two codes agree within 5% on 59 of the 60
+[apogees](glossary.md#apogee) are +8.0% above the logs on average (mean absolute 12.1%),
+OpenRocket's +6.7% (11.3%). The two codes agree within 5% on 59 of the 60
 ([report][fixture-report]). Neither meets the 5% target.**
 
 Where the two codes differ from each other, it is mostly in drag: drag is the largest part of
@@ -1409,7 +1409,7 @@ shown here. The flights' owners allow only aggregate statistics, so no flight is
 
 **Held out.** A hash of each flight's id holds out a third in expectation, here 23 of the 60
 ([decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0332-m2-7-in-two-the-halves-and-the-fits-guard-then-predictions-first.md)).
-On them HPR Sim misses by 16.33% (mean absolute) and OpenRocket by 14.98%; on the other 37, 9.46%
+On them HPR Sim misses by 16.3% (mean absolute) and OpenRocket by 15.0%; on the other 37, 9.5%
 and 8.95% ([report][fixture-report]). Fits across flights, the scoreboard's check included, leave
 the 23 out. All 60 were seen before the split, so neither half is blind. A flight added later is
 compared only once its prediction, made with no logged apogee, has its hash merged first.
@@ -1458,10 +1458,10 @@ figure by more than 0.5%, each with its reason recorded ([decision][adr-184]).
 
 | [over 60 flights][fixture-report] | mean | median | mean absolute | flights within 5% | flights within 10% |
 |---|---:|---:|---:|---:|---:|
-| [HPR Sim][fixture-report] | +8.01% | +7.60% | 12.10% | 12 | 31 |
-| [HPR Sim held straight on the rail][fixture-report] | +8.01% | +7.60% | 12.09% | 12 | 31 |
-| [OpenRocket 24.12][fixture-report] | +6.72% | +6.08% | 11.26% | 13 | 31 |
-| [HPR Sim in OpenRocket's air][fixture-report] | +8.15% | +7.60% | 12.19% | 12 | 30 |
+| [HPR Sim][fixture-report] | +8.0% | +7.6% | 12.1% | 12 | 31 |
+| [HPR Sim held straight on the rail][fixture-report] | +8.0% | +7.6% | 12.1% | 12 | 31 |
+| [OpenRocket 24.12][fixture-report] | +6.7% | +6.1% | 11.3% | 13 | 31 |
+| [HPR Sim in OpenRocket's air][fixture-report] | +8.15% | +7.6% | 12.2% | 12 | 30 |
 | [HPR Sim against OpenRocket][fixture-report] | +1.18% | +0.95% | 1.73% | 59 | 60 |
 
 Each error is the simulated apogee less the logged one, over the logged one, in percent. So a
@@ -1526,13 +1526,13 @@ What the misses show:
 
 - **The misses are mostly logs below the range** ([report][ranges-report]). At 50%, the log is below
   the range on 31 of the 60 flights and above it on 11. At 90%, it's below on 9 and above on 1.
-  The logged apogee sits a median 6.76% below its run's median apogee. That is the same lean as
+  The logged apogee sits a median 6.8% below its run's median apogee. That is the same lean as
   the over-prediction in the table above: a run scatters its inputs about the file's values.
 - **How wide the runs are** ([report][ranges-report]). A run's standard deviation is a median
   10.37% of its apogee, from 8.60% to 17.83%. Its 50% range is a median 13.42% of the apogee wide,
   and its 90% range 33.49%.
 - **The held-out half does worse** ([report][ranges-report]): 5 of its 23 flights at 50%, and 18
-  at 90%. Its logs sit a median 10.99% below their runs' medians, against 3.91% in the calibration
+  at 90%. Its logs sit a median 11.0% below their runs' medians, against 3.9% in the calibration
   half.
 - **Without the early deployments** ([report][ranges-report]; *Early deployments*, below), over
   41 flights, the 90% range holds 38 (92.68%). The 50% range still holds only 13 (31.71%).
@@ -1585,7 +1585,7 @@ are pieces of other (the air and the rest) or checks on the parts (the whole, an
 first), so none of them dominates a flight. Of those rows only the rest counts its flights over
 1%, for the reading of the mass swap below.
 
-| [over 68 flights][fixture-report] | mean | median | mean absolute | flights it dominates | flights where it is over 1% |
+| [over 68 flights][fixture-report] | mean | median | mean absolute | flights it dominates | flights where it exceeds 1% |
 |---|---:|---:|---:|---:|---:|
 | [thrust][fixture-report] | +0.00% | +0.00% | 0.00% | 0 | 0 |
 | [mass][fixture-report] | +0.10% | +0.00% | 0.10% | 1 | 1 |
@@ -1610,8 +1610,8 @@ What the rows say:
 - **Thrust is nil.** Both codes fly the same thrust curve for each motor. Swapping in the
   thrust OpenRocket made of it moves the apogee by 0.00% on average, to the report's two
   decimals ([report][fixture-report]).
-- **Mass is small on most flights.** Its median is 0.00%, and it is over 1% on one flight, so
-  its mean, +0.10%, isn't typical of the flights ([report][fixture-report]).
+- **Mass is small on most flights.** Its median part is 0.00%, and it exceeds 1% on one flight, so
+  its mean part, +0.10%, isn't typical of the flights ([report][fixture-report]).
 - **The air is small.** With thrust, mass and drag already OpenRocket's, HPR Sim flies 0.15%
   lower on average in the day's profile than in OpenRocket's air (mean absolute 0.25%,
   [report][fixture-report]).
@@ -1658,17 +1658,17 @@ tangent-ogive noses above Mach 1. And the drag part is split
 
 > **How far to trust it.** The split is code against code. It sizes where the two simulators
 > differ, and says nothing about which is nearer a real flight. Over the 60 compared, each
-> code's mean absolute miss from the logs (12.10% and 11.26%) is about seven times the mean
-> absolute gap between the two (1.73%, [report][fixture-report]). The thrust and mass swaps are
+> code's mean absolute miss from the logs (12.1% and 11.3%) is about seven times the mean
+> absolute gap between the two (1.7%, [report][fixture-report]). The thrust and mass swaps are
 > checked on every flight: flown on its own thrust and mass, sampled at OpenRocket's times, each
-> flight must come back to its own apogee within 0.05%. The largest miss was 0.018%
+> flight must come back to its own apogee within 0.05%. The largest difference was 0.018%
 > ([report][fixture-report]). The split's limits are in the paragraph just before this note.
 
 **Early deployments.** On 19 of the 60, a parachute charge fired or the rocket separated before
 the highest reading, while it was still climbing ([report][fixture-report]). The readers' notes
 put each at under 1.5 s before the peak and a few meters of climb. So the apogee barely moves
-([decision][adr-184]). Without them, over 41 flights, HPR Sim is +3.71% (mean absolute 9.46%) and
-OpenRocket +2.41% (8.81%). The two sets differ in which rockets they hold more than in what the
+([decision][adr-184]). Without them, over 41 flights, HPR Sim is +3.7% (mean absolute 9.5%) and
+OpenRocket +2.4% (8.8%). The two sets differ in which rockets they hold more than in what the
 early charges cost.
 
 **The recheck.** The catalog flagged 68 of the 83 flights where its reading and this
@@ -1695,8 +1695,8 @@ keeps in tier A ([report][fixture-report]):
 
 | [over 49 flights][fixture-report] | mean | median | mean absolute | flights within 5% | flights within 10% |
 |---|---:|---:|---:|---:|---:|
-| [HPR Sim][fixture-report] | +7.30% | +7.10% | 11.59% | 9 | 26 |
-| [OpenRocket 24.12][fixture-report] | +6.09% | +5.84% | 10.84% | 10 | 26 |
+| [HPR Sim][fixture-report] | +7.3% | +7.1% | 11.6% | 9 | 26 |
+| [OpenRocket 24.12][fixture-report] | +6.1% | +5.8% | 10.8% | 10 | 26 |
 
 **What is not flown, and why.** Of the 83, HPR Sim flies 68, and each cause of the rest has an open
 issue ([report][fixture-report]). OpenRocket flies 79, missing the motor in one
@@ -1870,7 +1870,7 @@ split's drag swap. Outside the bands swapped the drag stays HPR Sim's own.
 The three parts sum to the flight's drag part, and the run that writes the report stops on a
 flight where they don't. All 68 flights split are split by band ([report][fixture-report]).
 
-| [over 68 flights][fixture-report] | flights with a part in it | mean | median | mean absolute | mean absolute over those flights | flights it dominates | flights where it is over 1% |
+| [over 68 flights][fixture-report] | flights with a part in it | mean | median | mean absolute | mean absolute over those flights | flights it dominates | flights where it exceeds 1% |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [below Mach 0.8][fixture-report] | 68 | +0.39% | +0.29% | 0.94% | 0.94% | 50 | 24 |
 | [Mach 0.8 to 1.2][fixture-report] | 28 | +0.24% | +0.00% | 0.48% | 1.16% | 11 | 9 |
@@ -1890,8 +1890,8 @@ What the rows say:
   mean absolute part is 1.16% from Mach 0.8 to 1.2 and 2.21% above Mach 1.2
   ([report][fixture-report]). They rank lower over the collection because their swaps change
   fewer flights: 28 and 7.
-- **Below Mach 0.8 the sign varies from flight to flight.** The mean is +0.39% against a mean
-  absolute 0.94% ([report][fixture-report]).
+- **Below Mach 0.8 the sign varies from flight to flight.** The mean part is +0.39% against a mean
+  absolute part of 0.94% ([report][fixture-report]).
 - **Above Mach 1.2 HPR Sim's drag is the lower.** Over the 7 flights with a part in that band,
   its mean and its mean absolute value are both 2.21%, and each of the 7 is over 1%. So its
   part is positive on each of the 7 ([report][fixture-report],
@@ -2009,7 +2009,7 @@ flight below Mach 0.8, to the last digit, so the four parts sum to the band's pa
 run that writes the report stops on a flight where they don't. All 68 flights split by band
 are split by term ([report][fixture-report]).
 
-| [over 68 flights][fixture-report] | flights with a part in it | mean | median | mean absolute | flights it dominates | flights where it is over 1% |
+| [over 68 flights][fixture-report] | flights with a part in it | mean | median | mean absolute | flights it dominates | flights where it exceeds 1% |
 |---|---:|---:|---:|---:|---:|---:|
 | [friction][fixture-report] | 68 | −0.17% | −0.16% | 0.17% | 0 | 0 |
 | [pressure, launch lugs and rail buttons among it][fixture-report] | 68 | −0.64% | −0.11% | 0.66% | 17 | 12 |
@@ -2027,8 +2027,8 @@ What the rows say:
   0.66% for pressure and 0.17% for friction, and it dominates 51 of the 68 flights
   ([report][fixture-report]). It is positive: HPR Sim's base drag is the lower of the two.
 - **Most of the base difference is the base under power.** On a flat base, coasting, the two
-  codes' base drag agree: 0.13170 against 0.13170 at Mach 0.3 on the public test rocket, a test's
-  pinned numbers
+  codes' base drag agree: at Mach 0.3 on the public test rocket both give a base drag
+  coefficient of 0.132, and a test pins both
   ([the tests](https://github.com/nrdptel/fusionspace-eridanus/blob/main/xtask/src/drag_terms/tests.rs),
   `both_codes_terms_are_pinned_at_mach_0_3_and_0_6`). While a motor burns, HPR Sim takes the
   burning motor's cross-section off the base, and OpenRocket 24.12 keeps the whole base. Behind a
@@ -2041,7 +2041,7 @@ What the rows say:
   why the band's mean, +0.39%, is smaller than its mean absolute part, 0.94%
   ([report][fixture-report]).
 - **Friction is small.** Its part never dominates a flight ([report][fixture-report]). On the
-  public test rocket HPR Sim's friction is the higher: 0.30690 against OpenRocket's 0.30310 at
+  public test rocket HPR Sim's friction drag coefficient is the higher: 0.307 against OpenRocket's 0.303 at
   Mach 0.3
   ([the tests](https://github.com/nrdptel/fusionspace-eridanus/blob/main/xtask/src/drag_terms/tests.rs),
   `both_codes_terms_are_pinned_at_mach_0_3_and_0_6`).
@@ -2286,7 +2286,7 @@ rest.
   body makes is itself uncertain. HPR Sim takes it from Jorgensen's crossflow term
   ([Aerodynamics](physics/aero.md#bodies-of-revolution)), whose factor is about 0.9 for these
   rockets at low speed. Flown in RocketPy with HPR Sim's rail release and fins, that puts Juno III's
-  apogee 248.3 m (815 ft) from the pad. HPR Sim's own is 245.3 m (805 ft, [case file][juno-case]). The same
+  apogee drift at 248.3 m (815 ft) from the pad. HPR Sim's own is 245.3 m (805 ft, [case file][juno-case]). The same
   runs set Galejs's constant $K$, which HPR Sim used before, across its source's range. It gives
   240.2 m (788 ft) at 1.0, 231.1 m (758 ft) at 1.1 and 194.1 m (637 ft) at 1.5. With no body lift at
   all, the drift would be 328.0 m (1,076 ft) ([the decision][adr-026]). Only real flights can say
