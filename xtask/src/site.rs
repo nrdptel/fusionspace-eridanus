@@ -2440,9 +2440,9 @@ fn results_tables(page: &str, report: &str) -> (Vec<(usize, String)>, Vec<String
                         format!(
                             "`{metric}` of `{case}` is {difference} in {REPORT}, and {written} here \
                              (a cell gives it as written, or rounded half away from zero to fewer \
-                             decimals, keeping {KEPT_DIGITS} significant digits; or a percentage \
-                             rounded to 0.1 point, or, with no sign, rounded outward to one \
-                             significant digit as a bound)"
+                             decimals, keeping {KEPT_DIGITS} significant digits; or, signed, a \
+                             percentage rounded to 0.1 point, or, with no sign, rounded outward \
+                             to one significant digit as a bound)"
                         ),
                     )),
                     None => {
@@ -5053,17 +5053,17 @@ mod tests {
                 RESULTS.replace("| −0.019% |", "| +0.019% |"),
                 "docs/accuracy.md:7: `time_s` of `alpha` is -0.019% in \
                  validation/reports/latest.md, and +0.019% here (a cell gives it as written, or \
-                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or \
-                 a percentage rounded to 0.1 point, or, with no sign, rounded outward to one \
-                 significant digit as a bound)",
+                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or, \
+                 signed, a percentage rounded to 0.1 point, or, with no sign, rounded outward \
+                 to one significant digit as a bound)",
             ),
             (
                 RESULTS.replace("| +2.865% |", "| +2.86% |"),
                 "docs/accuracy.md:7: `drift_m` of `alpha` is +2.865% in \
                  validation/reports/latest.md, and +2.86% here (a cell gives it as written, or \
-                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or \
-                 a percentage rounded to 0.1 point, or, with no sign, rounded outward to one \
-                 significant digit as a bound)",
+                 rounded half away from zero to fewer decimals, keeping 3 significant digits; or, \
+                 signed, a percentage rounded to 0.1 point, or, with no sign, rounded outward \
+                 to one significant digit as a bound)",
             ),
             (
                 RESULTS.replace("| [`beta`][report] | +0.075% | |\n", ""),

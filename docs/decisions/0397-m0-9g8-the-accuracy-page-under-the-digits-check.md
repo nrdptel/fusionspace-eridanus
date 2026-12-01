@@ -59,15 +59,15 @@ often says that: "Every result of the report, as HPR Sim's difference from Rocke
 
 **Consequences.**
 
-- `cargo xtask site --digits` passes on 12 files. It holds 680 figures to their kinds there,
+- `cargo xtask site --digits` passes on 12 files. It holds 677 figures to their kinds there,
   256 before, and 200 bounds to one digit, 78 before. The page's 29 figures that no word places
   as they mean are listed one by one, each with its reason: inputs, a theory's constant, a
   gate, two codes' apogees set side by side, spreads.
 - The page reads rounder. A mean error is given to 0.1 point (`8.8%`, `+8.0%`), a simulated
-  apogee of a few kilometers to its tens (`3,540`), a mass from a file to the gram. Three
-  places keep a mean error's two decimals. The two tables of drag swaps compare their rows to
-  0.01 point (`11.27%` against `11.26%`), so they and the sentences on them keep the report's
-  digits as differences between runs, placed so by the passage before each table. Two of the
+  apogee of a few kilometers to its tens (`3,540`), a mass from a file to the gram. The two
+  tables of drag swaps compare their rows to 0.01 point (`11.27%` against `11.26%`), so they and
+  the sentences on them keep the report's digits, which the check lets them keep as
+  differences between runs. Two of the
   private collection's means, `+8.15%` and `8.95%`, end in a 5 in the report, which prints two
   decimals and keeps no third, so a rounding to 0.1 point would round twice; they keep the
   report's digits. A comparison the rounding would

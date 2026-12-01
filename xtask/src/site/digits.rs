@@ -2426,7 +2426,7 @@ fn allowed_decimals(kind: &Kind, seen: &Seen<'_>) -> Option<i32> {
     let most = most_decimals(kind.known, seen.figure.value, factor);
     match (most, seen.converts) {
         (Some(most), Some(place)) if kind.known != Known::Bound => {
-            // The quotient of two powers of ten can land one step below one (`1e-6 / 1e-8` is
+            // The quotient of two powers of ten can land one step below one (`1e-7 / 1e-9` is
             // `99.99999999999999`), so it is rounded to twelve digits before its power is read.
             let quotient: Option<f64> = format!("{:.11e}", place / factor).parse().ok();
             Some(

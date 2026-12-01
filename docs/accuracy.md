@@ -1102,7 +1102,7 @@ prediction below beside its error
 
 The error is of the apogee flown today, which for three of the five is the merged prediction to
 the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and the two Macie XL
-flights, which have no rail guide. Worked from the report's unrounded apogees, their errors are −6.54%,
+flights, which have no rail guide. The report gives the merged predictions' own errors: −6.54%,
 −16.21% and −29.17%. Andromeda flies 0.4 m (1.3 ft) lower than its merged prediction since
 [the tip-off phase became the default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md);
 its merged prediction missed by +4.14%. Erebus 11 flies higher than its merged prediction. It
@@ -1300,8 +1300,8 @@ One thing is left out of u_D on purpose. A
 a warm day that is less than the height climbed: by as much as 282 m (925 ft) on these
 flights. HPR Sim's apogee is read the same way, so that difference is in both numbers. The
 report's table also turns both apogees into heights climbed. A miss then changes by
-as much as 22.6 m (74.1 ft), its error by as much as 0.10 percentage points
-([the report's table][real-conversion]). That change is the miss itself counted in the day's
+as much as 22.6 m (74.1 ft) on one flight. On another it changes by as much as 0.10 percentage
+points of the apogee ([the report's table][real-conversion]). That change is the miss itself counted in the day's
 air, not an error of the log. What this doesn't cover is an error in the air the flight is
 simulated in. That is an input's uncertainty: the air's temperature is one of the five inputs
 below.
@@ -1695,8 +1695,8 @@ keeps in tier A ([report][fixture-report]):
 
 | [over 49 flights][fixture-report] | mean | median | mean absolute | flights within 5% | flights within 10% |
 |---|---:|---:|---:|---:|---:|
-| [HPR Sim][fixture-report] | +7.30% | +7.10% | 11.59% | 9 | 26 |
-| [OpenRocket 24.12][fixture-report] | +6.09% | +5.84% | 10.84% | 10 | 26 |
+| [HPR Sim][fixture-report] | +7.3% | +7.1% | 11.6% | 9 | 26 |
+| [OpenRocket 24.12][fixture-report] | +6.1% | +5.8% | 10.8% | 10 | 26 |
 
 **What is not flown, and why.** Of the 83, HPR Sim flies 68, and each cause of the rest has an open
 issue ([report][fixture-report]). OpenRocket flies 79, missing the motor in one
@@ -2027,8 +2027,8 @@ What the rows say:
   0.66% for pressure and 0.17% for friction, and it dominates 51 of the 68 flights
   ([report][fixture-report]). It is positive: HPR Sim's base drag is the lower of the two.
 - **Most of the base difference is the base under power.** On a flat base, coasting, the two
-  codes' base drag agree, 0.132 for both at Mach 0.3 on the public test rocket, to a test's
-  pinned numbers
+  codes' base drag agree: at Mach 0.3 on the public test rocket both give a base drag
+  coefficient of 0.132, and a test pins both
   ([the tests](https://github.com/nrdptel/fusionspace-eridanus/blob/main/xtask/src/drag_terms/tests.rs),
   `both_codes_terms_are_pinned_at_mach_0_3_and_0_6`). While a motor burns, HPR Sim takes the
   burning motor's cross-section off the base, and OpenRocket 24.12 keeps the whole base. Behind a

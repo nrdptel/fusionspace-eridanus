@@ -812,10 +812,11 @@ takes the nearest one that names a quantity. In a table it reads the column's he
 row's label, then the rest of the row, then the passage just before the table. That passage
 often says what every cell is, such as "Every result of the report, as HPR Sim's difference
 from RocketPy". A table right after another shares it; a paragraph between them opens the
-second in its place. A passage that names no quantity places no cell, and the cell fails. A height, a speed, a time or a mass is read as simulated
-unless its sentence says it was logged, measured or weighed. For a height that is the stricter
-kind, so a logged apogee has to say that it was logged. A percentage's kind depends on what it
-is compared with: a flight's log, another code, or a published figure.
+second in its place. A passage that names no quantity places no cell, and the cell fails. A
+height, a speed, a time or a mass is read as simulated unless its sentence says it was logged,
+measured or weighed. For a height that is the stricter kind, so a logged apogee has to say that
+it was logged. A percentage's kind depends on what it is compared with: a flight's log, another
+code, or a published figure.
 
 A figure the check can't place fails. Name the quantity beside it, or place it in
 `xtask/src/site/digits-listed.toml` with the reason. A line there names one figure on one page.
