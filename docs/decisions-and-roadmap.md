@@ -423,6 +423,7 @@ until someone rewrites it in plainer words.
 | [ADR-392: M0.9g3: the heads of the tables `hpr` prints and draws][adr-392] | A column of numbers in a table `hpr` prints or a plot draws is now held to the site's rule for its head, a label and a unit in the head or beside each value, by the function the site's tables go through. A terminal table's head is found by the bold Heading role, a plot's by the 2 px rule under it. `hpr mc`'s table of spreads is turned, so each column holds one quantity. The motor tables gain a line of units under their names, and `hpr fit`'s table a line that says its columns are factors. |  |
 | [ADR-393: M0.9g4: the digits check, and its pages in seventeen][adr-393] | The digits check is built: it places every figure on a page by kind, fails one quoted past its kind's uncertainty and one whose kind it can't tell, and prints what it counted. It holds both READMEs and the first seven guides. Reading every other page with it showed the rest is far bigger than three increments, so the rest is planned here in thirteen, sized by what the check can't place today. A figure rounded to its kind's digits still traces to its report, and its US conversion may be rounded to the same place. |  |
 | [ADR-394: A figure's zoom shows it as drawn, and the page says it opens][adr-394] | On a phone a figure wider than the window shrank to the column, and mdBook's zoom showed it barely larger: its 12 px words read at about 4 to 5 px. Under 620 px the zoom also opened at the top of the page, not over the window. A figure's zoom now shows it as drawn, in a box over the window that scrolls to every edge. A shrunk figure says so under it, and an open one has a bar that says how to close it and, when the figure doesn't fit under it, that it scrolls. The page check opens each shrunk figure at every width and fails a zoom that falls short as decision 6 lists. |  |
+| [ADR-395: M10.2 in two: the release's issues, then the release][adr-395] | A review of the open issues on November 30, 2026 asked whether to work the backlog down before release 0.2. Most of the 535 open issues don't touch what 0.2 adds, so the release doesn't wait on them. Nine do, or touch its checklist: files that crash or stall `hpr`, readings that err low on warm days, a top speed read from bad samples, and site checks that pass or fail by the runner. Neer also wants an Intel Mac download in 0.2. [M10.2a](#m10-2a) fixes those ten first, and [M10.2b](#m10-2b) is the release as [M10.2](#m10-2) had it. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1056,6 +1057,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-1d8"></a>[M10.1d8][done-8] | The new name's URLs | done |
 | <a id="m10-1d9"></a>[M10.1d9][done-8] | FusionSpace HPR | done |
 | <a id="m10-2"></a>[M10.2][phase-8] | Release 0.2: the flight analyzer | not yet done |
+| <a id="m10-2a"></a>[M10.2a][phase-8] | The release's issues | not yet done |
+| <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1565,6 +1568,7 @@ is the milestone that added or will add that test.
 [adr-392]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0392-m0-9g3-the-heads-of-the-tables-hpr-prints-and-draws.md
 [adr-393]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md
 [adr-394]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0394-a-figures-zoom-shows-it-as-drawn.md
+[adr-395]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0395-m10-2-in-two-the-releases-issues-then-the-release.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
