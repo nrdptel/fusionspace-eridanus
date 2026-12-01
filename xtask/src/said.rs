@@ -465,7 +465,10 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
             // once. A sentence with two colons is quoted in its problem, so one whose words
             // differ between the readings is said for each. A problem is said as many times as
             // the reading that finds it more often finds it (#1689): each of the first
-            // reading's problems stands for one of the second's that reads the same.
+            // reading's problems stands for one of the second's that reads the same. The count
+            // can still be low, never zero: a date written twice, one copy split over two spans
+            // and the other followed by a line that opens with a letter, is one problem to
+            // each reading, said once.
             let mut unmatched = first.clone();
             let second: Vec<String> = problems(&apart)
                 .into_iter()
@@ -946,12 +949,9 @@ Examples:
         std::fs::create_dir_all(root.join(HELP)).unwrap();
         std::fs::write(root.join(HELP).join("hpr-new.help"), help).unwrap();
         for args in [&["init", "-q"][..], &["add", "-A"]] {
-            let status = std::process::Command::new("git")
-                .arg("-C")
-                .arg(root)
-                .args(args)
-                .status()
-                .unwrap();
+            // The repository's own git helper, so a `GIT_DIR` or `GIT_INDEX_FILE` a hook
+            // exports can't point `git add` at the real index.
+            let status = crate::refs::tool::git(root).args(args).status().unwrap();
             assert!(status.success(), "git {args:?}");
         }
         dir
