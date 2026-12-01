@@ -83,11 +83,11 @@ use crate::filter::running_median;
 /// share of slow rates. Its logarithm is then
 ///
 /// ```text
-/// L(s) = l(a, s) + l(c, n − s),    l(k, m) = k ln(k/m) + (m − k) ln((m − k)/m)
+/// Λ(s) = l(a, s) + l(c, n − s),    l(k, m) = k ln(k/m) + (m − k) ln((m − k)/m)
 /// ```
 ///
 /// with `a` slow rates before the split and `c` after it, and `0 ln 0 = 0`. A side all slow or
-/// all fast has `l = 0`, its greatest. The split is where `L` is greatest among those whose
+/// all fast has `l = 0`, its greatest. The split is where `Λ` is greatest among those whose
 /// later side holds the larger share of slow rates, since the main is the slower canopy. Of two
 /// as likely, it is the one nearer landing. Where no split is likelier than no change at all,
 /// the whole descent is the main's if at least half its rates are slow (the answer is 0), and
@@ -519,9 +519,9 @@ mod tests {
     }
 
     /// Cases by hand. The main opens, falls fast again for a moment and settles: F20 s4 F6 s20.
-    /// After the fast moment (30), `L = l(4, 30) + l(20, 20)`
+    /// After the fast moment (30), `Λ = l(4, 30) + l(20, 20)`
     /// `= 4 ln(4/30) + 26 ln(26/30) + 0 = −11.780`. At the first slowing (20),
-    /// `L = 0 + l(24, 30) = 24 ln(24/30) + 6 ln(6/30) = −15.012`. The fast moment, 6 rates, is
+    /// `Λ = 0 + l(24, 30) = 24 ln(24/30) + 6 ln(6/30) = −15.012`. The fast moment, 6 rates, is
     /// longer than the 4 slow ones before it, and the later split is the likelier. With the slow
     /// stretch at 12, F20 s12 F6 s20, the earlier is: `l(32, 38) = 32 ln(32/38) + 6 ln(6/38)`
     /// `= −16.574` against `l(12, 38) = 12 ln(12/38) + 26 ln(26/38) = −23.699`.
