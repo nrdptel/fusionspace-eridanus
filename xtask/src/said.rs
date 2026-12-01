@@ -463,10 +463,24 @@ pub(crate) fn figure(svg: &str) -> Vec<String> {
             let first = problems(&joined);
             // A date or a joined name both readings find reads the same in each, and is said
             // once. A sentence with two colons is quoted in its problem, so one whose words
-            // differ between the readings is said for each.
+            // differ between the readings is said for each. A problem is said as many times as
+            // the reading that finds it more often finds it (#1689): each of the first
+            // reading's problems stands for one of the second's that reads the same. The count
+            // can still be low, never zero: a date written twice, one copy split over two spans
+            // and the other followed by a line that opens with a letter, is one problem to
+            // each reading, said once.
+            let mut unmatched = first.clone();
             let second: Vec<String> = problems(&apart)
                 .into_iter()
-                .filter(|problem| !first.contains(problem))
+                .filter(
+                    |problem| match unmatched.iter().position(|said| said == problem) {
+                        Some(at) => {
+                            unmatched.swap_remove(at);
+                            false
+                        }
+                        None => true,
+                    },
+                )
                 .collect();
             let said = |words: &str, problem: &String| format!("\"{}\": {problem}", words.trim());
             first
@@ -493,8 +507,9 @@ fn check_with(root: &Path, help_root: &Path) -> Result<(), String> {
     if found.is_empty() {
         Ok(())
     } else {
+        let places = if found.len() == 1 { "place" } else { "places" };
         Err(format!(
-            "`hpr`'s messages and help break a writing rule in {} places:\n  {}",
+            "`hpr`'s messages and help break a writing rule in {} {places}:\n  {}",
             found.len(),
             found.join("\n  ")
         ))
@@ -902,6 +917,83 @@ Examples:
         // A value's line that is a note alone, or a dash alone, is read without a fault.
         let bare = "Options:\n      --a <A>\n          Possible values:\n          - [env: X]\n          -\n";
         assert_eq!(help_problems(bare), Vec::<String>::new());
+        // The fourth rule, a role's short name before it is spelled out (#1681), reads a help
+        // as it reads an example's output: whole, the first use spelled out (#1689).
+        let role = "Usage: hpr waiver [OPTIONS]\n\nOptions:\n      --note <TEXT>\n          A note the RSO reads\n";
+        let found = help_problems(role);
+        assert_eq!(found.len(), 1, "{found:#?}");
+        assert!(
+            found[0].starts_with("line 5: `RSO` is used before"),
+            "{}",
+            found[0]
+        );
+        let spelled = role.replace("the RSO reads", "the range safety officer (RSO) reads");
+        assert_eq!(help_problems(&spelled), Vec::<String>::new());
+    }
+
+    /// A scratch workspace for the checks' forwarding calls: a git repository whose census
+    /// crates each hold one file with `message` in it, and whose help folder holds one
+    /// snapshot, `help`. The census reads tracked files, so each is added.
+    fn scratch_workspace(message: &str, help: &str) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for name in xtask_voice::messages::CRATES {
+            let src = root.join("crates").join(name).join("src");
+            std::fs::create_dir_all(&src).unwrap();
+            std::fs::write(
+                src.join("lib.rs"),
+                format!("/// Says it.\npub fn say() -> &'static str {{\n    \"{message}\"\n}}\n"),
+            )
+            .unwrap();
+        }
+        std::fs::create_dir_all(root.join(HELP)).unwrap();
+        std::fs::write(root.join(HELP).join("hpr-new.help"), help).unwrap();
+        for args in [&["init", "-q"][..], &["add", "-A"]] {
+            // The repository's own git helper, so a `GIT_DIR` or `GIT_INDEX_FILE` a hook
+            // exports can't point `git add` at the real index.
+            let status = crate::refs::tool::git(root).args(args).status().unwrap();
+            assert!(status.success(), "git {args:?}");
+        }
+        dir
+    }
+
+    /// `said::check` reads the census and the help under the root it is given, and
+    /// `cli::check` runs it first (#1689): dropping either forwarding call fails here, where a
+    /// run on the committed tree, which is clean, would pass.
+    #[test]
+    fn the_checks_forward_to_the_census_and_the_help() {
+        let clean_help = "Does a new thing\n\nUsage: hpr new\n";
+        let wrong_help = "Does a new thing\n\nUsage: hpr new\n\nOptions:\n      --since <DAY>\n          Only files captured since 2026-10-28\n";
+        let clean_message = "Flies the rocket to its apogee.";
+        let wrong_message = "Flies the rocket as of 2026-10-04.";
+        let clean = scratch_workspace(clean_message, clean_help);
+        check(clean.path()).unwrap();
+        let census_wrong = scratch_workspace(wrong_message, clean_help);
+        let error = check(census_wrong.path()).unwrap_err();
+        assert!(
+            error.contains("crates/hpr-cli/src/lib.rs:3: `2026-10-04` is an ISO date"),
+            "{error}"
+        );
+        let help_wrong = scratch_workspace(clean_message, wrong_help);
+        let error = check(help_wrong.path()).unwrap_err();
+        assert!(
+            error.contains(&format!("{HELP}/hpr-new.help: line 7: `2026-10-28`")),
+            "{error}"
+        );
+        // `cargo xtask cli --check` refuses the wrong help by this check's words, before it
+        // reads the examples the scratch workspace doesn't have.
+        let error = crate::cli::check(help_wrong.path()).unwrap_err();
+        assert!(
+            error.starts_with("`hpr`'s messages and help break a writing rule in 1 place:"),
+            "{error}"
+        );
+        assert!(
+            error.contains(&format!("{HELP}/hpr-new.help: line 7: `2026-10-28`")),
+            "{error}"
+        );
+        // On the clean workspace it gets past this check and fails on what it reads next.
+        let error = crate::cli::check(clean.path()).unwrap_err();
+        assert!(!error.contains("break a writing rule"), "{error}");
     }
 
     /// A `tspan` can be a part of a line or a line of its own, so a `text`'s words are read
@@ -934,6 +1026,33 @@ Examples:
         assert_eq!(figure(&both).len(), 1, "{:?}", figure(&both));
         let twice = svg("from 2026-10-28 <tspan>to 2026-10-28</tspan>");
         assert_eq!(figure(&twice).len(), 2, "{:?}", figure(&twice));
+        // The same date twice, one of them hidden from the joined reading by the next line's
+        // first letter: the apart reading finds it twice and the joined once, and both are said
+        // (#1689).
+        let hidden = svg(
+            "<tspan x=\"0\">from 2026-10-28</tspan><tspan x=\"0\" dy=\"12\">Apogee 2026-10-28</tspan>",
+        );
+        assert_eq!(
+            problems("from 2026-10-28Apogee 2026-10-28").len(),
+            1,
+            "the joined reading sees one date"
+        );
+        let found = figure(&hidden);
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(
+            found
+                .iter()
+                .all(|problem| problem.contains("`2026-10-28` is an ISO date"))
+        );
+        // Twice in the joined reading and once apart is said twice too.
+        let joined_twice = svg("2026-10-<tspan>28 and 2026-10-28</tspan>");
+        assert_eq!(problems("2026-10- 28 and 2026-10-28").len(), 1);
+        assert_eq!(
+            figure(&joined_twice).len(),
+            2,
+            "{:?}",
+            figure(&joined_twice)
+        );
         // Clean words pass both ways.
         assert!(figure(&svg("ALTITUDE <tspan>m AGL</tspan>")).is_empty());
     }
