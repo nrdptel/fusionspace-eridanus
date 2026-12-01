@@ -25,7 +25,9 @@ that moving the page aside for the sidebar costs no redraw. A box with that prop
 fixed box inside it is placed in. So on a phone mdBook's zoom opened at the top of the page, one
 window tall, wherever its figure was. With mdBook's rules put back on the plot of the command line
 page, which is far down that page, the zoom's box lay 53,942 px above a 320 px window's top: a tap
-on the plot showed nothing. The flight drawing is near the top of its page and the look's window
+on the plot showed nothing. That figure was read once in a browser while this was built, and no
+test keeps it; what holds the fault from now on is decision 6's check, which fails a zoom that
+reaches past the window and did fail all eight figures before decision 2's rule was written. The flight drawing is near the top of its page and the look's window
 was 1,400 px tall, which is why the look saw its zoom at all.
 
 **Decision.**
