@@ -333,6 +333,110 @@
       open.push(r);
     }
 
+    // What is wrong with an open zoom once the sidebar opens too, or null. Under 620 px mdBook
+    // moves the page aside by a `transform` for an open sidebar, which would make the page, not
+    // the window, what the zoom is placed in. The page's own slide is held off while the check
+    // looks, so it reads where the slide ends; sidebar and page are left as they were found.
+    function sidebarFault(holder, copy) {
+      const anchor = doc.getElementById('mdbook-sidebar-toggle-anchor');
+      const page = doc.querySelector('.page-wrapper');
+      if (!anchor || anchor.checked) return null;
+      const slide = page ? page.style.transition : '';
+      if (page) page.style.transition = 'none';
+      anchor.checked = true;
+      const h = holder.getBoundingClientRect();
+      const c = copy.getBoundingClientRect();
+      let why = null;
+      if (h.left < -1 || h.top < -1 || h.right > win.innerWidth + 1
+        || h.bottom > win.innerHeight + 1) {
+        why = 'a zoom that an open sidebar moves past the window';
+      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 0.5, Math.max(c.top, h.top) + 0.5)
+        !== copy) {
+        why = 'a zoom whose top left corner an open sidebar covers';
+      }
+      anchor.checked = false;
+      if (page) { page.getBoundingClientRect(); page.style.transition = slide; }
+      return why;
+    }
+
+    // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
+    // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
+    // wider than a phone's window reads barely larger than on the page; it must lie inside the
+    // window; a
+    // copy larger than it must start at its top left corner in a box that scrolls, so every edge
+    // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
+    // the zoom didn't start under it; the right arrow must move a copy wider than the box and
+    // go no further; the figure's label must have an `::after` with content, the words the theme
+    // turns on to say it opens larger, since a shrunk figure looks like any other; and the zoom
+    // must stay over the window with the sidebar open too. The box is left as it was found.
+    function zoomFault(label, box, img, natural) {
+      const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
+        return other !== img && other.getAttribute('src') === img.getAttribute('src');
+      });
+      const words = win.getComputedStyle(label, '::after').content;
+      const was = box.checked;
+      // The check draws a box that `content-visibility: auto` would skip with the containment
+      // `auto` keeps on screen, which holds a fixed box inside it. A page may give that up
+      // while a figure in the box is open, as the theme's parts do: the mark comes off around
+      // the open figure, and goes back on each box the page still leaves at `auto`.
+      const marked = [];
+      for (let el = label.parentElement; el; el = el.parentElement) {
+        if (el.hasAttribute(SHOWN)) { marked.push(el); el.removeAttribute(SHOWN); }
+      }
+      box.checked = true;
+      const freed = marked.filter(function (el) {
+        return win.getComputedStyle(el).contentVisibility !== 'auto';
+      });
+      for (const el of marked) if (!freed.includes(el)) el.setAttribute(SHOWN, '');
+      const cs = style(copy);
+      const c = copy.getBoundingClientRect();
+      const shown = c.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      const holder = copy.parentElement;
+      const h = holder.getBoundingClientRect();
+      const hs = style(holder);
+      const scrolls = function (value) { return value === 'auto' || value === 'scroll'; };
+      holder.scrollLeft = 0;
+      holder.scrollTop = 0;
+      // The right arrow, as a reader at the keyboard presses it on the open figure: it must move
+      // a figure wider than its box and go no further. mdBook's script reads the arrows on the
+      // document and turns the page on Left and Right; a listener on the body, which the key
+      // reaches first on its way up, sees one that got through and stops it there.
+      let through = false;
+      const seen = function (event) { through = true; event.stopPropagation(); };
+      doc.body.addEventListener('keydown', seen);
+      box.dispatchEvent(new win.KeyboardEvent('keydown',
+        { key: 'ArrowRight', bubbles: true, cancelable: true }));
+      doc.body.removeEventListener('keydown', seen);
+      const moved = holder.scrollLeft > 0;
+      holder.scrollLeft = 0;
+      let why = null;
+      if (!(shown >= natural - 1)) {
+        why = 'a zoom that shows it ' + Math.round(shown) + ' px wide';
+      } else if (h.left < -1 || h.top < -1 || h.right > win.innerWidth + 1
+        || h.bottom > win.innerHeight + 1) {
+        why = 'a zoom that reaches past the window';
+      } else if (c.left < h.left - 1 || c.top < h.top - 1
+        || (c.right > h.left + holder.clientWidth + 1 && !scrolls(hs.overflowX))
+        || (c.bottom > h.top + holder.clientHeight + 1 && !scrolls(hs.overflowY))) {
+        why = 'a zoom that can\'t be scrolled to all of it';
+      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 0.5, Math.max(c.top, h.top) + 0.5)
+        !== copy) {
+        why = 'a zoom whose top left corner something covers';
+      } else if (through) {
+        why = 'a zoom that lets an arrow key through to the page';
+      } else if (c.right > h.left + holder.clientWidth + 1 && !moved) {
+        why = 'a zoom wider than its box that the right arrow doesn\'t move';
+      } else if (!words || words === 'none' || words === 'normal' || words === '""') {
+        why = 'no words under it that say it opens at its size';
+      } else {
+        why = sidebarFault(holder, copy);
+      }
+      box.checked = was;
+      for (const el of freed) el.setAttribute(SHOWN, '');
+      return why;
+    }
+
     // Figures shown smaller than drawn. A figure's text is drawn at its size, so shown smaller
     // it reads smaller (12 px text in a 960 px figure shown 750 px wide reads at 9.4 px). Where
     // the box holding the page has room for a figure, up to the system's widest content, it must
@@ -371,6 +475,7 @@
           return other !== img && other.getAttribute('src') === src;
         });
         if (!box || !big) why = 'no zoom to see it at its size';
+        else why = zoomFault(label, box, img, natural);
       }
       if (why) {
         shrunk.push({

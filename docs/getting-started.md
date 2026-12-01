@@ -11,13 +11,13 @@ variations. It needs some Rust, but no knowledge of this project.
 > **How far to trust it.** A simulation, not validated
 > ([the evidence register's row on real flights](evidence.md#g24)): this rocket left no flight
 > log to check it against. On 12 public logged flights of other rockets, HPR Sim's apogees missed
-> by 8.83% on average, outside the 5% target ([real flights](accuracy.md#real-flights)). On 60 more
-> from a private collection, they were +8.01% above the logs, and OpenRocket's were +6.72%
+> by 8.8% on average, outside the 5% target ([real flights](accuracy.md#real-flights)). On 60 more
+> from a private collection, they averaged +8.0% above the logs, and OpenRocket's +6.7%
 > ([private collection](accuracy.md#real-flights-of-the-private-collection)).
 >
 > Given the same drag, its heights, speeds and times match RocketPy's. On its own drag it flies this
 > rocket about 10% higher than RocketPy does on the drag table RocketPy's example ships: 770 m
-> (2,526 ft) against 700 m (2,297 ft) ([the validation
+> (2,530 ft) against 700 m (2,300 ft) ([the validation
 > case](accuracy.md#whole-flights-with-each-codes-own-drag)).
 
 The drag and the drift in a wind are the least certain numbers it prints
@@ -51,7 +51,7 @@ yet ([issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438)).
   - **cargo binstall**, with Rust and [cargo-binstall](https://github.com/cargo-bins/cargo-binstall)
     installed: `cargo binstall fusionspace-hpr-cli` downloads the release's archive instead of
     compiling. Where it finds no archive, it compiles the crate, as `cargo install` does. That
-    happens for releases before 0.2, whose crate on crates.io lacks the lines that point it at the
+    happens for releases before release 0.2, whose crate on crates.io lacks the lines that point it at the
     archives. It happens on an Intel Mac too, until [issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438).
   - **By hand.** Download the archive for your system from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
@@ -61,7 +61,7 @@ yet ([issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438)).
     `cargo install fusionspace-hpr-cli --locked` builds it.
 - The Python package installs with `pip install fusionspace-hpr`, and it imports as
   `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves CPython 3.10 and later on
-  each of those systems (3.11 on Windows on ARM, its oldest). Elsewhere pip builds it from
+  each of those systems (CPython 3.11 on Windows on ARM, its oldest). Elsewhere pip builds it from
   source, which needs Rust ([Python](python.md#install-it)).
 - For your own Rust program, `cargo add fusionspace-hpr` adds the library's front-door crate. A
   program uses it as `hpr` (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API reference](api.md#using-it-from-your-own-program)).
@@ -155,6 +155,10 @@ Top speed:  112.3 m/s (Mach 0.34), at 3.0 s
 Rail exit:  16.2 m/s
 Landing:    113.8 m from the pad at a bearing of 90°, falling at 6.4 m/s, at 58.96 s
 ```
+
+The prose below rounds the apogee to the digits a simulated apogee is known to. The program
+prints `780.0 m (2559 ft)`, and the prose says 780 m (2,560 ft)
+([Digits](writing.md#digits)).
 
 The heights are the center of gravity's, above the launch site. [Flight metrics](physics/metrics.md)
 gives the peaks, the stability margin through the climb, the best ejection delay and the landing's
@@ -258,25 +262,26 @@ Below the table:
   sideways push on the body that RocketPy leaves out. How much body lift a body makes is itself
   uncertain.
 
-  So this example's apogee drift, 88.7 m (291 ft) upwind, and its landing point are the least
+  So this example's apogee drift, 70.5 m (231 ft) upwind, and its landing point are the least
   trustworthy numbers it prints. Drift and landing haven't been compared with any real flight yet
   ([real flights](accuracy.md#real-flights) compare heights).
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
   RocketPy's example. A motor fired on a test stand near sea level gives somewhat more thrust in
   the thinner air at 1,400 m (4,593 ft). With the simulator's correction for that, which assumes a
-  sea-level test, this flight reached 874 m (2,867 ft).
+  sea-level test, this flight peaks about 12% higher.
 
-  Motor files don't say where the curve was measured, so neither number is certain. Treat 779 m
-  (2,556 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
+  Motor files don't say where the curve was measured, so neither apogee is certain. Treat the simulated
+  apogee of 780 m (2,560 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
 - The drag is the largest doubt. HPR Sim computes the
   [drag coefficient](glossary.md#drag-coefficient) from the rocket's shape and surface. For this
-  design it's 0.5566 at Mach 0.3, coasting with the motor burnt out
+  design it's 0.557 at Mach 0.3, coasting with the motor burnt out
   ([power-off drag](glossary.md#power-on-and-power-off-drag)). That's with rail buttons and a
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
-  - That's 23.5% under the 0.728 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
-  - With that file's rougher finish (60 µm) and its two launch lugs, HPR Sim gives 0.714, 1.9%
-    under it. Launch lugs are short tubes on the outside of the body that ride along the rail,
-    like rail buttons.
+  - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
+  - That file has a rougher finish (60 µm), and two launch lugs where this design has rail buttons.
+    [Aerodynamics](physics/aero.md#drag-verification) gives HPR Sim's drag coefficient with the
+    file's own inputs. Launch lugs are short tubes on the outside of the body that ride along the
+    rail, like rail buttons.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
     peaks 10% lower than HPR Sim's on its own drag
@@ -303,8 +308,8 @@ Below the table:
   1.05, from RocketPy's example curve              712.7
   ```
 
-  For this rocket, the three drag values on record move the apogee from 780.0 m (2,559 ft) to
-  712.7 m (2,338 ft), 8.6% lower. That's a spread, not a bound:
+  For this rocket, the three drag values on record move the apogee from 780 m (2,560 ft) to
+  713 m (2,340 ft), 8.6% lower. That's a spread, not a bound:
 
   - It shows how much this rocket's apogee depends on its drag. It doesn't say how far the
     simulator's apogee is from the truth.
@@ -315,7 +320,7 @@ Below the table:
     ([Accuracy](accuracy.md#results-by-model)).
   - Another rocket, or this one on another motor, has its own spread.
 
-  So 779 m (2,556 ft) is this design's answer, and with more drag the same design would peak
+  So 780 m (2,560 ft) is this design's answer, and with more drag the same design would peak
   lower. The rocket that flew had a different motor, so none of these is a prediction of its flight.
 - The parachutes are simple. Each opens fully the moment its lines stretch. There's no
   [filling time](glossary.md#inflation-and-filling-time) and no drag overshoot, the canopy's drag
@@ -361,8 +366,7 @@ You don't have to take these numbers on trust. Four ways to test them:
   fits the simulation to it ([Fitting a simulation to a flight](fitting-a-flight.md)).
 - To compare with another simulator, by hand, enter the same rocket, motor, rail and wind in
   OpenRocket or RocketPy, and compare the apogee. Give both the same surface finish and rail
-  guides. For this rocket, the OpenRocket file's finish and launch lugs take HPR Sim's drag
-  coefficient from 0.5566 to 0.714, as above. HPR Sim reads OpenRocket's `.ork` files
+  guides: this rocket's OpenRocket file has a rougher finish and launch lugs, as above. HPR Sim reads OpenRocket's `.ork` files
   too ([OpenRocket import](decisions-and-roadmap.md#m3-1); [Fly your `.ork`](fly-your-ork.md)).
 
 The project compared whole flights against RocketPy

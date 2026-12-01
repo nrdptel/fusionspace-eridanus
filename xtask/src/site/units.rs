@@ -15,9 +15,10 @@
 //! - **The figure** is the SI number as written, converted with the exact factors (a foot is
 //!   0.3048 m, a mile 1,609.344 m), to any precision: it may differ from the exact conversion
 //!   by half its own last place, plus what rounding the SI number to its own last place can
-//!   move it. So `1,400 m (4,593 ft)` passes and `(4,600 ft)` doesn't: rounding the SI number
-//!   first is the writer's choice, made in the meters. A range (`5,100–5,500 m`) needs one in
-//!   the bracket, both ends checked.
+//!   move it. So `1,400 m (4,593 ft)` passes. A whole US figure that ends in zeros may also be
+//!   the conversion rounded to its last digit that isn't zero, no rougher than the SI figure
+//!   (`converts`; ADR-393): `(4,600 ft)` passes too, and `(4,700 ft)` and `(5,000 ft)` don't.
+//!   A range (`5,100–5,500 m`) needs one in the bracket, both ends checked.
 //! - **Arithmetic is exempt:** a number joined to an operator (`×`, `·`, `÷`, `/`, `*`, `+`, a
 //!   spaced `−` or `-`, `=`) on either side is a term of a worked calculation, which states its
 //!   terms in the unit it computes in.
@@ -360,10 +361,63 @@ fn unit_at<'a>(text: &str, units: impl IntoIterator<Item = &'a str>) -> Option<&
 
 /// Whether a US figure is the SI one converted by `factor`: within half the US figure's last
 /// place, plus the SI figure's half place converted (with a little room for binary rounding).
+///
+/// A whole US figure that ends in zeros may also be the conversion rounded to its last digit
+/// that isn't zero (`780 m (2,560 ft)`, `700 m (2,300 ft)`), since a figure held to its kind's
+/// digits is rounded to tens or hundreds in both units (ADR-393). It is then no rougher than
+/// what it converts, by both measures: it keeps at least as many significant digits as the SI
+/// figure, and the place it is rounded to is no larger than the SI figure's own, converted
+/// (the place of each figure's last digit that isn't zero). So `1,400 m (4,600 ft)` passes:
+/// hundreds of feet, where hundreds of meters are 328 ft. `1,400 m (5,000 ft)`,
+/// `1,400 m (4,700 ft)`, `780 m (2,600 ft)` and `500 m (2,000 ft)` don't.
 fn converts(si: Figure, us: Figure, factor: f64) -> bool {
     let exact = si.value * factor;
-    let allowed = 0.5 * us.place + 0.5 * si.place * factor;
-    (us.value - exact).abs() <= allowed * (1.0 + 1e-9) + 1e-12
+    let within = |us_place: f64| {
+        let allowed = 0.5 * us_place + 0.5 * si.place * factor;
+        (us.value - exact).abs() <= allowed * (1.0 + 1e-9) + 1e-12
+    };
+    if within(us.place) {
+        return true;
+    }
+    match (significant(si), significant(us)) {
+        (Some((si_digits, si_zeros)), Some((us_digits, us_zeros))) if us_zeros > 0 => {
+            let us_place = 10f64.powi(us_zeros);
+            let si_place = 10f64.powi(si_zeros) * factor.abs();
+            // The conversion rounded to that place and nothing wider: no room for the SI
+            // figure's own half place here, which the place's bound already allows for.
+            let rounded = (us.value - exact).abs() <= 0.5 * us_place * (1.0 + 1e-9) + 1e-12;
+            us_digits >= si_digits && us_place <= si_place * (1.0 + 1e-9) && rounded
+        }
+        _ => false,
+    }
+}
+
+/// A whole figure's significant digits and the zeros it ends in, the zeros not counted as
+/// significant: `2,560` is (3, 1) and `700` is (1, 2). `None` for a figure with decimals, in
+/// e-notation, zero, or too large to count exactly.
+fn significant(figure: Figure) -> Option<(u32, i32)> {
+    let value = figure.value.abs();
+    #[allow(
+        clippy::float_cmp,
+        reason = "a written figure's place is exactly 1 or it isn't"
+    )]
+    let whole = figure.place == 1.0 && !figure.scientific && value.fract() == 0.0;
+    if !whole || value < 1.0 || value >= 1e15 {
+        return None;
+    }
+    // A whole number below 1e15 is exact in f64 and fits u64.
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a whole number from 1 to under 1e15 is exact in f64 and fits u64"
+    )]
+    let mut digits = value as u64;
+    let mut zeros = 0;
+    while digits.is_multiple_of(10) {
+        digits /= 10;
+        zeros += 1;
+    }
+    Some((digits.ilog10() + 1, zeros))
 }
 
 /// The bracket after a quantity, from its `(`: if it gives the quantity in a US unit, converted
@@ -853,8 +907,8 @@ mod tests {
 
     #[test]
     fn a_wrong_conversion_fails() {
-        // 1,400 m is 4,593.18 ft: 4,600 is the meters rounded after converting.
-        let found = messages("1,400 m (4,600 ft)");
+        // 1,400 m is 4,593.18 ft: 4,700 is not that, rounded to any place.
+        let found = messages("1,400 m (4,700 ft)");
         assert_eq!(found.len(), 1);
         assert!(found[0].contains("aren't it converted"), "{found:?}");
         // Feet for a speed, ft/s for a height, a range against one figure, a bare bracket.
@@ -873,6 +927,65 @@ mod tests {
         assert_eq!(messages("3 m (8.1 ft)").len(), 1);
         assert!(messages("3.0 m (9.7 ft)").is_empty());
         assert_eq!(messages("3.0 m (9.6 ft)").len(), 1);
+    }
+
+    #[test]
+    fn a_conversion_rounded_to_its_last_digit_that_isnt_zero_passes() {
+        // A figure held to its kind's digits is rounded to tens or hundreds in both units
+        // (ADR-393): 780 m is 2,559.06 ft, 770 m is 2,526.25 ft and 3,410 m is 11,187.7 ft.
+        for run in [
+            "780 m (2,560 ft)",
+            "770 m (2,530 ft)",
+            "700 m (2,300 ft)",
+            "870 m (2,850 ft)",
+            "3,410 m (11,190 ft)",
+            // 1,400 m is 4,593.18 ft: 4,600 is that to hundreds, as the meters are.
+            "1,400 m (4,600 ft)",
+            // 30 m/s is 67.1 mph: tens of each, and ten m/s are 22 mph.
+            "30 m/s (70 mph)",
+        ] {
+            assert_eq!(messages(run), Vec::<String>::new(), "{run}");
+        }
+        for run in [
+            // Rounded to a larger place than the SI figure's own, converted: hundreds of feet
+            // where tens of meters are 33 ft, thousands where hundreds of meters are 328 ft,
+            // hundreds where tens of meters are 33 ft. Each keeps as many significant digits.
+            "780 m (2,600 ft)",
+            "500 m (2,000 ft)",
+            "400 m (1,000 ft)",
+            "40 m (100 ft)",
+            // Fewer significant digits than the SI figure.
+            "1,400 m (5,000 ft)",
+            "713 m (2,300 ft)",
+            "3,410 m (11,000 ft)",
+            // Not the conversion, rounded to the place of its last digit that isn't zero: 770 m
+            // is 2,526.25 ft, and 300 m is 984.25 ft.
+            "770 m (2,520 ft)",
+            "300 m (990 ft)",
+            "1,400 m (4,700 ft)",
+            "1,400 m (4,500 ft)",
+            "770 m (2,540 ft)",
+            "770 m (2,510 ft)",
+            "780 m (2,700 ft)",
+            // A figure with decimals is converted as written.
+            "16.2 m/s (50 ft/s)",
+            "0.6 m (20 in)",
+        ] {
+            assert_eq!(messages(run).len(), 1, "{run}");
+        }
+    }
+
+    #[test]
+    fn a_whole_figures_significant_digits_leave_out_the_zeros_it_ends_in() {
+        let read = |text: &str| figures(text).and_then(|(found, _)| significant(found[0]));
+        assert_eq!(read("2,560 ft"), Some((3, 1)));
+        assert_eq!(read("700 m"), Some((1, 2)));
+        assert_eq!(read("713 m"), Some((3, 0)));
+        assert_eq!(read("10,000 ft"), Some((1, 4)));
+        // Not whole, nothing, or in e-notation.
+        assert_eq!(read("16.2 m/s"), None);
+        assert_eq!(read("0 m"), None);
+        assert_eq!(read("1e3 m"), None);
     }
 
     #[test]

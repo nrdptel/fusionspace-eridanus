@@ -29,6 +29,15 @@
 //!   figure, up to the product system's widest content (1,120 px, `foundations.md`, *Width*), it
 //!   must be shown at its size; where it hasn't, the reader must be able to open it at its size,
 //!   through mdBook's zoom (a checkbox in the figure's label that shows a copy over the page).
+//!   The check ticks that box at every width (#1698, ADR-394): the copy must be shown as drawn,
+//!   in a box inside the window that scrolls to every edge of it from its top left corner, with
+//!   nothing over that corner; the right arrow must move a copy wider than the box and go no
+//!   further, since mdBook's script turns the page on it; the zoom must stay so with the sidebar
+//!   opened over it, which under 620 px moves the page by a `transform`; and the label must have
+//!   an `::after` with content, the words under the figure that say it opens at its size (the
+//!   check reads that there are words, not what they say). mdBook's own zoom holds the
+//!   copy to the window, so an 820 px drawing's 12 px words read at under 5 px on a phone, open
+//!   or not.
 //!   The column runs to that width and a figure takes the column, as the prose does
 //!   (`theme/fusionspace-mdbook.css`, `theme/hpr.css`). A figure with no size the check can read
 //!   (broken, or an SVG without one) fails.
@@ -216,8 +225,13 @@
 //! a page, its `main` in a content box that scrolls: a label moved past the right edge, outside
 //! `main`, inside it and inside a box that clips it, a label moved past the left edge inside
 //! `main`, a label cut short by its box, two labels drawn over each other, a figure shown at half
-//! its size with room for all of it, one wider than any window with no zoom, a figure reaching
-//! past a narrow `main` as the theme lays it out, which must pass, a label moved past the
+//! its size with room for all of it, one wider than any window with no zoom, one whose zoom
+//! holds it to the window as mdBook's does, one whose zoom centers it with its left edge out of
+//! reach, one whose zoom reaches past the window, one whose zoom's corner a bar covers, one whose
+//! zoom lets the arrow keys through to the page, one with no words that say it opens, one whose
+//! zoom an open sidebar moves off the window, one whose zoom's corner an open sidebar covers, a
+//! figure
+//! reaching past a narrow `main` as the theme lays it out, which must pass, a label moved past the
 //! window's edge from such a `main`, a label off the system's colors, the same only in navy (read
 //! after the switch), the same only with scripts off, and only once a delayed change to it has run,
 //! a panel in light's rule color only in field,
@@ -295,7 +309,7 @@
 //! whose fade has less room after the last entry than it is deep, one whose fade has no scroll
 //! padding, and one whose entry shows whole, which must pass; and an ordinary page
 //! (wrapping text, a wide table in a box that scrolls, a long line of code that wraps, an unbreakable word
-//! that wraps anywhere, a figure wider than any window with mdBook's zoom, a sidebar drawer put
+//! that wraps anywhere, a figure wider than any window with the theme's zoom, a sidebar drawer put
 //! away off the left edge) that must pass. If one isn't
 //! found as expected at every width, the check itself is broken, and it fails.
 //!
@@ -545,7 +559,8 @@ enum Kind {
     Cut,
     /// Text drawn over other text.
     Overlap,
-    /// A figure shown smaller than drawn, with room to show it at its size or no zoom to.
+    /// A figure shown smaller than drawn, with room to show it at its size or no zoom that
+    /// shows it so, reaches every edge of it and is named under it.
     Shrunk,
     /// A color that is not one of the product system's roles in the page's theme (#383).
     Color,
@@ -1405,7 +1420,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 228] = [
+static CANARIES: [Canary; 236] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -1505,6 +1520,77 @@ static CANARIES: [Canary; 228] = [
             "<p><img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' ",
             "width='4000' height='2000'%3E%3C/svg%3E\" alt=\"A wide figure\"></p>"
         ),
+        after: "",
+    },
+    // The ordinary page's figure, wider than any window, with one thing about its zoom undone.
+    Canary {
+        file: "canary-figure-zoom-held.html",
+        what: "a figure wider than any window whose zoom holds it to the window, as mdBook's \
+               own does",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.checkbox-img:checked ~ .img-wrapper > img { \
+                 max-width: calc(100% - 10px); max-height: calc(100% - 10px); }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-centered.html",
+        what: "a figure wider than any window whose zoom centers it, its left edge out of reach",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.checkbox-img:checked ~ .img-wrapper { justify-content: center; } \
+                 .checkbox-img:checked ~ .img-wrapper > img { margin: 0; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-past.html",
+        what: "a figure wider than any window whose zoom reaches past the window's right edge",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.checkbox-img:checked ~ .img-wrapper { left: 40px; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-covered.html",
+        what: "a figure wider than any window whose zoom has a bar over its top left corner",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.checkbox-label:has(> .checkbox-img:checked)::before { \
+                 content: \"Close\"; position: fixed; z-index: 1002; top: 0; left: 0; right: 0; \
+                 background: #FFFFFF; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-keys.html",
+        what: "a figure wider than any window whose zoom lets the arrow keys through to the \
+               page, where mdBook's script turns the page",
+        expect: &[Kind::Shrunk],
+        inside: "<script>window.hprKeysOff = true;</script>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-unsaid.html",
+        what: "a figure wider than any window with nothing under it that says it opens at its \
+               size",
+        expect: &[Kind::Shrunk],
+        inside: "<style>.checkbox-label::after { content: none; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-sidebar.html",
+        what: "a figure wider than any window whose zoom an open sidebar moves off the window, \
+               as mdBook's `transform` on the page does under 620 px",
+        expect: &[Kind::Shrunk],
+        inside: "<input type=\"checkbox\" id=\"mdbook-sidebar-toggle-anchor\" hidden>\
+                 <style>main:has(#mdbook-sidebar-toggle-anchor:checked) { \
+                 transform: translateX(300px); }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-sidebar-covers.html",
+        what: "a figure wider than any window whose zoom's top left corner an open sidebar covers",
+        expect: &[Kind::Shrunk],
+        inside: "<input type=\"checkbox\" id=\"mdbook-sidebar-toggle-anchor\" hidden>\
+                 <div class=\"canary-cover\"></div><style>.canary-cover { display: none; } \
+                 #mdbook-sidebar-toggle-anchor:checked ~ .canary-cover { display: block; \
+                 position: fixed; top: 0; left: 0; width: 300px; height: 100%; z-index: 1003; \
+                 background: #FFFFFF; }</style>",
         after: "",
     },
     Canary {
@@ -3643,7 +3729,7 @@ fn canary_html(canary: &Canary) -> String {
         .collect();
     let rows: String = (0..4).map(|_| format!("<tr>{cells}</tr>")).collect();
     let word = "Unbreakable".repeat(16);
-    // A figure wider than any window, which mdBook's zoom shows at its size.
+    // A figure wider than any window, which the theme's zoom shows at its size.
     let wide = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4000' \
                 height='2000'%3E%3C/svg%3E";
     let code = "let speed_m_per_s = drag_coefficient * reference_area_m2 * dynamic_pressure_pa \
@@ -3674,6 +3760,10 @@ code, pre {{ font: 14px/20px 'Cascadia Mono', 'Cascadia Mono Fallback', monospac
 img {{ max-width: 100%; }}
 .checkbox-img {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }}
 .checkbox-img:not(:checked) ~ .img-wrapper {{ display: none; }}
+.checkbox-img:checked ~ .img-wrapper {{ position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: flex-start; overflow: auto; z-index: 1001; }}
+.checkbox-img:checked ~ .img-wrapper > img {{ flex: none; max-width: none; max-height: none; margin: auto; }}
+.checkbox-label {{ display: flex; flex-wrap: wrap; }}
+.checkbox-label::after {{ content: \"Shown smaller than drawn. Open it at its size.\"; flex: 0 0 100%; }}
 h1 {{ font: 600 28px/32px 'Cascadia Mono', 'Cascadia Mono Fallback', monospace; }}
 .scroll, pre {{ overflow-x: auto; }}
 pre > code {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
@@ -3693,6 +3783,7 @@ m<sup>2</sup>, a drag coefficient C<sub>D</sub>, a formula <math><msub><mi>F</mi
 <div class=\"scroll\"><table>{rows}</table></div>
 <pre><code>{code}</code></pre>
 <p class=\"word\">{word}</p>
+<script>document.addEventListener('keydown', function (event) {{ var box = event.target; if (window.hprKeysOff || !box.matches || !box.matches('.checkbox-img:checked')) return; var step = {{ ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, -40], ArrowDown: [0, 40] }}[event.key]; if (!step) return; box.parentElement.querySelector('.img-wrapper').scrollBy(step[0], step[1]); event.preventDefault(); event.stopPropagation(); }}, true);</script>
 <p><label class=\"checkbox-label\"><input class=\"checkbox-img\" type=\"checkbox\"><img src=\"{wide}\" alt=\"A wide figure\"><span class=\"img-wrapper\"><img src=\"{wide}\" alt=\"A wide figure\"></span></label></p>
 {inside}
 </main></div>
@@ -4156,7 +4247,7 @@ struct Figure {
     /// Its width as drawn and as shown, in CSS pixels.
     natural: f64,
     shown: f64,
-    /// Why that fails: the room the page has for it, or no zoom.
+    /// Why that fails: the room the page has for it, no zoom, or what its zoom lacks.
     why: String,
 }
 
@@ -5462,7 +5553,7 @@ mod tests {
             "{}",
             problems[0]
         );
-        // The canaries hold both ways the rule fails, and the ordinary page a zoomable figure.
+        // The canaries hold each way the rule fails, and the ordinary page a zoomable figure.
         let shrunk: Vec<&str> = CANARIES
             .iter()
             .filter(|canary| canary.expect == [Kind::Shrunk])
@@ -5470,7 +5561,18 @@ mod tests {
             .collect();
         assert_eq!(
             shrunk,
-            ["canary-figure-room.html", "canary-figure-no-zoom.html"]
+            [
+                "canary-figure-room.html",
+                "canary-figure-no-zoom.html",
+                "canary-figure-zoom-held.html",
+                "canary-figure-zoom-centered.html",
+                "canary-figure-zoom-past.html",
+                "canary-figure-zoom-covered.html",
+                "canary-figure-zoom-keys.html",
+                "canary-figure-zoom-unsaid.html",
+                "canary-figure-zoom-sidebar.html",
+                "canary-figure-zoom-sidebar-covers.html"
+            ]
         );
         assert!(canary_html(&CANARIES[0]).contains("class=\"checkbox-img\""));
     }

@@ -111,6 +111,7 @@ mod bundle;
 mod cache;
 mod cdp;
 mod chrome;
+mod digits;
 mod figures;
 mod frame;
 mod joins;
@@ -129,7 +130,7 @@ mod vitals;
 mod voice_page;
 mod words;
 
-pub const USAGE: &str = "  site [--no-build] [--locked] [--widths K/N] [--cache]
+pub const USAGE: &str = "  site [--no-build] [--locked] [--widths K/N] [--cache] [--digits]
                            Check the documentation site's pages, build the site with
                            mdBook 0.5 into target/site and the workspace's rustdoc into
                            target/site/api, and check the built HTML. --no-build checks the
@@ -142,7 +143,9 @@ pub const USAGE: &str = "  site [--no-build] [--locked] [--widths K/N] [--cache]
                            the checker, Chrome, the part, the operating system or
                            processor, or a built file other than the
                            pages, the search index and api/ changed (delete the folder to
-                           check every page).";
+                           check every page). --digits runs the digits check alone and
+                           lists every figure it read outside code and math, with where
+                           it placed each.";
 
 /// The site's list of pages, relative to [`SOURCE`].
 const SUMMARY: &str = "SUMMARY.md";
@@ -203,8 +206,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
         locked,
         part,
         cache,
+        digits_only,
     } = parse_args(args)?;
     let root = crate::designs::root()?;
+    if digits_only {
+        return check_digits(&root, true);
+    }
     crate::spelling::run(&[])?;
     xtask_voice::voice::check(&root)?;
     let report = check_sources(&root)?;
@@ -219,6 +226,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "site pages: {} pages, {} links ({} to the web, not fetched), no problems",
         report.pages, report.links, report.web
     );
+    check_digits(&root, false)?;
     let parts = parts::part_counts(&report.sheets);
     if !parts.is_empty() {
         return Err(failure("the site's parts", &parts));
@@ -380,7 +388,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     println!(
         "page layout: {} pages{} at {}, in {:.0} s: none wider than \
          the window, no text cut off or over other text, no figure shrunk with room \
-         for it or without a zoom, no color off the system's roles, rounded corner, shadow or \
+         for it or without a zoom that shows it as drawn, no color off the system's roles, rounded corner, shadow or \
          motion off its durations in any theme or with reduced motion, no text off the type \
          scale at the window's reading scale, prose held narrower than its column, column off \
          1,120 px, gutter off the system's or column off center, or code block held narrower \
@@ -587,6 +595,8 @@ struct Args {
     /// Whether the page checks reuse their passing results for pages that didn't change
     /// ([`cache`]).
     cache: bool,
+    /// Whether to run the digits check alone ([`digits`]).
+    digits_only: bool,
 }
 
 /// Reads `site`'s arguments.
@@ -595,12 +605,14 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
     let mut locked = false;
     let mut part = None;
     let mut cache = false;
+    let mut digits_only = false;
     let mut args = args.iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--no-build" => build = false,
             "--locked" => locked = true,
             "--cache" => cache = true,
+            "--digits" => digits_only = true,
             "--widths" if part.is_none() => {
                 let text = args
                     .next()
@@ -628,7 +640,37 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
         locked,
         part,
         cache,
+        digits_only,
     })
+}
+
+/// Runs the digits check ([`digits`]) on both READMEs and the pages of the contents it holds,
+/// and prints what it counted.
+fn check_digits(root: &Path, list: bool) -> Result<(), String> {
+    let tally = digits::check(root, SOURCE, &contents(root)?)?;
+    if list {
+        for line in tally.placed.iter().chain(&tally.later_pages) {
+            println!("{line}");
+        }
+    }
+    if !tally.problems.is_empty() {
+        return Err(failure("the figures' digits", &tally.problems));
+    }
+    for line in tally.lines() {
+        println!("{line}");
+    }
+    Ok(())
+}
+
+/// The pages the site's contents list, each relative to the book's source.
+fn contents(root: &Path) -> Result<Vec<String>, String> {
+    let summary = fs::read_to_string(root.join(SOURCE).join(SUMMARY))
+        .map_err(|err| format!("could not read {SOURCE}/{SUMMARY}: {err}"))?;
+    Ok(read_page(&summary)
+        .links
+        .iter()
+        .filter_map(|(_, dest)| summary_entry(dest))
+        .collect())
 }
 
 /// What the CPU was slowed by for the vitals a run reuses: `; the reused pages measured with the
@@ -2429,6 +2471,11 @@ const KEPT_DIGITS: usize = 3;
 /// the same unit after it: `+35.4` and `+35.35` are `+35.350931`, but `+35.3`, `35.4`, `+35`
 /// (two digits) and `+35.4%` are not. A minus may be `−`, and grouping commas are dropped.
 fn rounds_to(reported: &str, written: &str) -> bool {
+    rounds_with(reported, written, KEPT_DIGITS)
+}
+
+/// [`rounds_to`], keeping at least `kept_digits` significant digits.
+fn rounds_with(reported: &str, written: &str, kept_digits: usize) -> bool {
     /// A figure's sign, whole digits, decimals and what follows them.
     fn parts(text: &str) -> Option<(&str, &str, &str, &str)> {
         let text = text.trim();
@@ -2490,7 +2537,7 @@ fn rounds_to(reported: &str, written: &str) -> bool {
     let significant = format!("{w_whole}{w_decimals}")
         .trim_start_matches('0')
         .len();
-    r_whole == w_whole && r_decimals == w_decimals && significant >= KEPT_DIGITS
+    r_whole == w_whole && r_decimals == w_decimals && significant >= kept_digits
 }
 
 /// The texts of a Markdown file's headings, in order: all of them, or those of one level.
@@ -2721,12 +2768,37 @@ impl Quoted {
     }
 
     /// Whether `there`, in a source, is this number: the same digits, as a whole number, with the
-    /// same sign and percent sign when this one writes them. So `2.8` is not `2.865`, `30%` is
-    /// not "30 metrics", and `−2.865%` is not `+2.865%`.
+    /// same sign and percent sign when this one writes them. So `30%` is not "30 metrics", and
+    /// `−2.865%` is not `+2.865%`.
+    ///
+    /// A page holds a figure to the digits its kind is known to ([`digits`]), so this number may
+    /// also be the source's rounded once, half away from zero, to fewer decimals, keeping at
+    /// least one decimal or [`KEPT_DIGITS`] significant digits (ADR-393): `8.8%` is `8.83%` and
+    /// `0.73` is `0.728`, but `2.8` is not `2.865` (that rounds to `2.9`), and `9%` is not
+    /// `8.83%`.
     fn matches(&self, there: &Self) -> bool {
-        self.digits == there.digits
+        (self.digits == there.digits || self.rounds(there))
             && self.sign.is_none_or(|sign| there.sign == Some(sign))
             && (!self.percent || there.percent)
+    }
+
+    /// Whether this number is `there` rounded once, half away from zero, to fewer decimals, with
+    /// at least one decimal kept or [`KEPT_DIGITS`] significant digits. Neither is in exponent
+    /// form.
+    fn rounds(&self, there: &Self) -> bool {
+        let plain = |digits: &str| digits.chars().all(|c| c.is_ascii_digit() || c == '.');
+        if !plain(&self.digits) || !plain(&there.digits) {
+            return false;
+        }
+        let kept = self
+            .digits
+            .split_once('.')
+            .map_or(0, |(_, decimals)| decimals.len());
+        rounds_with(
+            &there.digits,
+            &self.digits,
+            if kept > 0 { 1 } else { KEPT_DIGITS },
+        )
     }
 }
 
@@ -4587,6 +4659,52 @@ mod tests {
     }
 
     #[test]
+    fn a_pages_number_may_be_its_source_s_rounded_once() {
+        let one = |text: &str| {
+            let mut all = quoted(text);
+            assert_eq!(all.len(), 1, "{text}: {all:?}");
+            all.remove(0)
+        };
+        // A figure held to its kind's digits (ADR-393): a decimal kept, or three digits.
+        for (page, source) in [
+            ("8.8%", "8.83%"),
+            ("8.0%", "8.01%"),
+            ("12.1%", "12.10%"),
+            ("+8.0%", "+8.01%"),
+            ("−9.2%", "-9.22%"),
+            ("0.73", "0.728"),
+            ("0.557", "0.5566"),
+            ("2.9", "2.865"),
+            ("713", "712.7"),
+            ("780", "780.0"),
+            ("1,235", "1234.56"),
+            // And its own digits, as before.
+            ("8.83%", "8.83%"),
+            ("30", "30"),
+        ] {
+            assert!(one(page).matches(&one(source)), "{page} from {source}");
+        }
+        for (page, source, why) in [
+            ("2.8", "2.865", "rounded down"),
+            ("8.9%", "8.83%", "rounded up"),
+            ("9%", "8.83%", "one significant digit and no decimal"),
+            ("88", "87.6", "two significant digits and no decimal"),
+            ("0.0", "0.04", "no significant digit"),
+            ("8.83%", "8.8%", "more decimals than the source"),
+            ("8.8%", "8.83", "a percent sign the source lacks"),
+            ("−8.8%", "+8.83%", "the other sign"),
+            ("+8.8%", "8.83%", "a sign the source lacks"),
+            ("1e-6", "1.2e-6", "an exponent isn't rounded"),
+            ("9.0", "8.94", "rounded up twice over"),
+        ] {
+            assert!(
+                !one(page).matches(&one(source)),
+                "{page} from {source}: {why}"
+            );
+        }
+    }
+
+    #[test]
     fn a_rounded_result_is_the_report_s_figure_rounded_half_away_from_zero() {
         for (reported, written) in [
             ("+35.350931", "+35.4"),
@@ -5563,6 +5681,7 @@ mod tests {
                 locked,
                 part,
                 cache,
+                digits_only: false,
             })
         };
         let whole = pages::Part::WHOLE;
@@ -5588,6 +5707,16 @@ mod tests {
         assert_eq!(
             args(&["--widths", "2/3", "--cache"]),
             read(true, false, two_of_three, true)
+        );
+        assert_eq!(
+            args(&["--digits"]),
+            Ok(Args {
+                build: true,
+                locked: false,
+                part: whole,
+                cache: false,
+                digits_only: true,
+            })
         );
         let err = args(&["--fast"]).unwrap_err();
         assert!(err.starts_with("unexpected argument `--fast`"), "{err}");

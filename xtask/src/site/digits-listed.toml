@@ -1,0 +1,18 @@
+# Figures the digits check places one by one (xtask/src/site/digits.rs; docs/writing.md, Digits).
+#
+# Each is a [[figure]] table:
+#   page    the file, from the repository's root
+#   figure  the figure as written, with its unit if it has one
+#   near    words of its sentence, when the page writes the figure more than once
+#   is      a kind's name, or name, count, chosen, constant or worked
+#   why     the reason, in a sentence
+#
+# A line names one figure, never a pattern: the check fails a line that places two figures, and
+# a line that places none.
+
+[[figure]]
+page = "docs/stability-for-certification.md"
+figure = "8.6°"
+near = "That’s about"
+is = "worked"
+why = "The angle the paragraph works out from the wind and the rocket's speed (the tangent 4 / 26.3 = 0.152), an illustration of the rule, not a result; the paragraph's rail and wind would otherwise read it as a setting."

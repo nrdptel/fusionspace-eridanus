@@ -87,6 +87,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.9g1 Dates in words and no joined names in what `hpr` says ([Phase 0](#phase-0-foundations))
 - M0.9g2 One colon to a sentence in what `hpr` says, and role names spelled out ([Phase 0](#phase-0-foundations))
 - M0.9g3 The heads of the tables `hpr` prints ([Phase 0](#phase-0-foundations))
+- M0.9g4 The digits check, on the READMEs and the first guides ([Phase 0](#phase-0-foundations))
 - M0.10 The scoreboard ([Phase 0](#phase-0-foundations))
 - M0.11 Steps to a first answer ([Phase 0](#phase-0-foundations))
 - M0.8a The simulator's guide ([Phase 0](#phase-0-foundations))
@@ -719,6 +720,8 @@ One line per milestone or increment, in the order it was archived within its pha
       (#973, #1681). *Done when:* ADR-389 decision 1's for M0.9g2.
     - [x] **M0.9g3 The heads of the tables `hpr` prints** (#973; ADR-392). *Done when:* ADR-389
       decision 1's for M0.9g3.
+    - [x] **M0.9g4 The digits check, on the READMEs and the first guides** (#966). *Done when:*
+      ADR-393 decision 1's for M0.9g4.
 - [x] **M0.10 The scoreboard** (ADR-209 §3). *Done when:* `cargo xtask scoreboard` writes
   `validation/reports/scoreboard.md`, HPR Sim against OpenRocket and RocketPy on each axis ADR-209 §3
   names, each number read from a committed report and each unmeasured cell "not measured" with the
