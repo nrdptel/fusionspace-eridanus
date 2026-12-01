@@ -333,6 +333,63 @@
       open.push(r);
     }
 
+    // What is wrong with the zoom of a figure shown smaller than drawn, or null (#1698). Ticked,
+    // the zoom must show its copy as drawn, mdBook's own holds it to the window, where a figure
+    // wider than the window reads no larger than on the page; it must lie inside the window; a
+    // copy larger than it must start at its top left corner in a box that scrolls, so every edge
+    // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
+    // the zoom didn't start under it; and the figure's label must say it opens larger, in an `::after` the theme
+    // turns on, since a shrunk figure looks like any other. The box is left as it was found.
+    function zoomFault(label, box, img, natural) {
+      const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
+        return other !== img && other.getAttribute('src') === img.getAttribute('src');
+      });
+      const words = win.getComputedStyle(label, '::after').content;
+      const was = box.checked;
+      // The check draws a box that `content-visibility: auto` would skip with the containment
+      // `auto` keeps on screen, which holds a fixed box inside it. A page may give that up
+      // while a figure in the box is open, as the theme's parts do: the mark comes off around
+      // the open figure, and goes back on each box the page still leaves at `auto`.
+      const marked = [];
+      for (let el = label.parentElement; el; el = el.parentElement) {
+        if (el.hasAttribute(SHOWN)) { marked.push(el); el.removeAttribute(SHOWN); }
+      }
+      box.checked = true;
+      const freed = marked.filter(function (el) {
+        return win.getComputedStyle(el).contentVisibility !== 'auto';
+      });
+      for (const el of marked) if (!freed.includes(el)) el.setAttribute(SHOWN, '');
+      const cs = style(copy);
+      const c = copy.getBoundingClientRect();
+      const shown = c.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      const holder = copy.parentElement;
+      const h = holder.getBoundingClientRect();
+      const hs = style(holder);
+      const scrolls = function (value) { return value === 'auto' || value === 'scroll'; };
+      holder.scrollLeft = 0;
+      holder.scrollTop = 0;
+      let why = null;
+      if (!(shown >= natural - 1)) {
+        why = 'a zoom that shows it ' + Math.round(shown) + ' px wide';
+      } else if (h.left < -1 || h.top < -1 || h.right > win.innerWidth + 1
+        || h.bottom > win.innerHeight + 1) {
+        why = 'a zoom that reaches past the window';
+      } else if (c.left < h.left - 1 || c.top < h.top - 1
+        || (c.right > h.left + holder.clientWidth + 1 && !scrolls(hs.overflowX))
+        || (c.bottom > h.top + holder.clientHeight + 1 && !scrolls(hs.overflowY))) {
+        why = 'a zoom that can\'t be scrolled to all of it';
+      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 2, Math.max(c.top, h.top) + 2)
+        !== copy) {
+        why = 'a zoom whose top left corner something covers';
+      } else if (!words || words === 'none' || words === 'normal' || words === '""') {
+        why = 'no words under it that say it opens at its size';
+      }
+      box.checked = was;
+      for (const el of freed) el.setAttribute(SHOWN, '');
+      return why;
+    }
+
     // Figures shown smaller than drawn. A figure's text is drawn at its size, so shown smaller
     // it reads smaller (12 px text in a 960 px figure shown 750 px wide reads at 9.4 px). Where
     // the box holding the page has room for a figure, up to the system's widest content, it must
@@ -371,6 +428,7 @@
           return other !== img && other.getAttribute('src') === src;
         });
         if (!box || !big) why = 'no zoom to see it at its size';
+        else why = zoomFault(label, box, img, natural);
       }
       if (why) {
         shrunk.push({

@@ -388,7 +388,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     println!(
         "page layout: {} pages{} at {}, in {:.0} s: none wider than \
          the window, no text cut off or over other text, no figure shrunk with room \
-         for it or without a zoom, no color off the system's roles, rounded corner, shadow or \
+         for it or without a zoom that shows it as drawn, no color off the system's roles, rounded corner, shadow or \
          motion off its durations in any theme or with reduced motion, no text off the type \
          scale at the window's reading scale, prose held narrower than its column, column off \
          1,120 px, gutter off the system's or column off center, or code block held narrower \

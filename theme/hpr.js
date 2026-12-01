@@ -540,3 +540,64 @@ document.addEventListener('click', function (event) {
         document.fonts.addEventListener('loadingdone', again);
     }
 })();
+
+// A figure shown smaller than drawn (#1698, ADR-394). A figure wider than its column shrinks to
+// fit, and its words with it; mdBook's zoom, a checkbox in the figure's label, shows a copy over
+// the page, which `hpr.css` keeps at its size in a box that scrolls. A figure that is shown
+// smaller than drawn gets a class here, and `hpr.css` then says so under it and how to open it:
+// only a script can compare the width an image is drawn at with the width it is shown at. The
+// class follows the figure's width, by an observer on the image, and its loading. While a figure
+// is open the arrow keys move it, Page Up and Page Down by most of a window, and Escape closes
+// it: the keyboard's focus stays on the checkbox, outside the box that scrolls, so the arrows
+// would otherwise move the page under it. An open figure larger than its box gets a second class,
+// and the bar `hpr.css` draws over an open figure then says that it scrolls. The page check opens
+// every shrunk figure at every width and fails one that isn't shown as drawn, can't be scrolled
+// to its edges, has its corner covered, or has no such words under it.
+(function () {
+    const SHRUNK = 'fs-shrunk';
+    const PANS = 'fs-pans';
+    const STEP_PX = 40;
+    function laidOut(box) {
+        return !box.checkVisibility || box.checkVisibility({ contentVisibilityAuto: true });
+    }
+    function settle(label, img) {
+        if (!img.isConnected || !laidOut(img) || !(img.naturalWidth > 0) || !(img.clientWidth > 0)) return;
+        label.classList.toggle(SHRUNK, img.clientWidth + 1 < img.naturalWidth);
+    }
+    const labels = Array.from(document.querySelectorAll('main label.checkbox-label'));
+    // An open figure that doesn't fit its box: the bar over it then says that it scrolls.
+    function pans(label, wrapper) {
+        label.classList.toggle(PANS, wrapper.scrollWidth > wrapper.clientWidth + 1
+            || wrapper.scrollHeight > wrapper.clientHeight + 1);
+    }
+    const watch = window.ResizeObserver ? new ResizeObserver(function (entries) {
+        for (const entry of entries) {
+            const label = entry.target.parentElement;
+            if (entry.target.tagName === 'IMG') settle(label, entry.target);
+            else pans(label, entry.target);
+        }
+    }) : null;
+    for (const label of labels) {
+        const box = label.querySelector(':scope > input.checkbox-img');
+        const img = label.querySelector(':scope > img');
+        const wrapper = label.querySelector(':scope > .img-wrapper');
+        if (!box || !img || !wrapper) continue;
+        settle(label, img);
+        img.addEventListener('load', function () { settle(label, img); });
+        if (watch) { watch.observe(img); watch.observe(wrapper); }
+        box.addEventListener('change', function () { pans(label, wrapper); });
+        box.addEventListener('keydown', function (event) {
+            if (!box.checked || event.altKey || event.ctrlKey || event.metaKey) return;
+            const page = Math.max(STEP_PX, wrapper.clientHeight - STEP_PX);
+            const move = {
+                ArrowLeft: [-STEP_PX, 0], ArrowRight: [STEP_PX, 0],
+                ArrowUp: [0, -STEP_PX], ArrowDown: [0, STEP_PX],
+                PageUp: [0, -page], PageDown: [0, page],
+            }[event.key];
+            if (event.key === 'Escape') box.checked = false;
+            else if (move) wrapper.scrollBy(move[0], move[1]);
+            else return;
+            event.preventDefault();
+        });
+    }
+})();
