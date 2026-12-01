@@ -19,7 +19,7 @@ use hpr_sim::recovery::{Device, DeviceDrag, Inflation};
 use hpr_sim::{CanopyType, Environment, FlightSettings, Rail, Recorder, Simulation, Trigger};
 
 fn benches(c: &mut Criterion) {
-    // Valetudo on a K400C: 9.7 kg, 779 m apogee, 27.5 s to the ground.
+    // Valetudo on a K400C: 9.7 kg, an apogee near 780 m (`examples/drag_what_if.rs` prints it).
     let rocket: Rocket = serde_json::from_str(include_str!(
         "../../../validation/designs/rocketpy-valetudo.json"
     ))

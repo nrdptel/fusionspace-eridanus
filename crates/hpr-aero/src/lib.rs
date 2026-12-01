@@ -598,12 +598,13 @@ mod tests {
         assert_eq!(variants, ["calisto-getting-started-power-off"]);
         // Outside the tolerance (ADR-009): Cavour under power, where the table carries at most
         // 0.001 of relief at Mach 0.3 and hpr's depends on the unrecorded motor diameter; and
-        // Valetudo's table, 1.44 times the OpenRocket export for the same rocket, which hpr
-        // matches to 2% with that file's inputs. Since M1.14i3 relieves a boattailed base below
-        // Mach 0.8 (ADR-362), Calisto's getting-started fins (−11.5%, from −7.3%) and Juno III
-        // (−10.3%, from −6.0%) are outside too, where Calisto's own export comes to +0.2%, from
-        // +4.4%: one code against another, which sizes the difference and doesn't say which is
-        // right.
+        // Valetudo's table, 1.44 times the OpenRocket export for the same rocket (hpr comes to
+        // 1.9% under that export with the file's finish and lugs, and 3.8% over with its shape
+        // as well, as `hpr-sim`'s `drag_what_if` example prints). Since M1.14i3 relieves a
+        // boattailed base below Mach 0.8 (ADR-362), Calisto's getting-started fins (−11.5%, from
+        // −7.3%) and Juno III (−10.3%, from −6.0%) are outside too, where Calisto's own export
+        // comes to +0.2%, from +4.4%: one code against another, which sizes the difference and
+        // doesn't say which is right.
         assert_eq!(
             outside,
             [

@@ -268,7 +268,8 @@ Below the table:
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
   RocketPy's example. A motor fired on a test stand near sea level gives somewhat more thrust in
   the thinner air at 1,400 m (4,593 ft). With the simulator's correction for that, which assumes a
-  sea-level test, this flight peaks about 12% higher.
+  sea-level test, this flight peaks at about 880 m (2,890 ft), about 12% higher (the `drag_what_if`
+  program below prints it).
 
   Motor files don't say where the curve was measured, so neither apogee is certain. Treat the simulated
   apogee of 780 m (2,560 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
@@ -279,9 +280,13 @@ Below the table:
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
   - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
   - That file has a rougher finish (60 µm), and two launch lugs where this design has rail buttons.
-    [Aerodynamics](physics/aero.md#drag-verification) gives HPR Sim's drag coefficient with the
-    file's own inputs. Launch lugs are short tubes on the outside of the body that ride along the
-    rail, like rail buttons.
+    Launch lugs are short tubes on the outside of the body that ride along the rail, like rail
+    buttons. Its rocket is also 0.27 m (11 in) longer, with a von Kármán nose
+    ([Shapes](physics/shapes.md#profiles)) where this design has a
+    [tangent ogive](glossary.md#tangent-ogive), and its fins are a little less swept. With the
+    file's finish, lugs and shape, at the same Mach 0.3 with the motor burnt out, HPR Sim's drag
+    coefficient is 0.76, about 4% over the file's 0.73 (the `drag_what_if` program below prints
+    it). That leaves out the file's fin fillets, which HPR Sim's drag doesn't model.
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
     peaks 10% lower than HPR Sim's on its own drag
@@ -290,7 +295,10 @@ Below the table:
   A second program,
   [`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs),
   flies the same rocket with each of the other two values in place of HPR Sim's drag. Each value
-  is held at every Mach number. Run it the same way:
+  is held at every Mach number. It then gives HPR Sim's drag coefficient at Mach 0.3 in sea-level
+  air, as the drag comparisons take it: as designed, with the OpenRocket file's finish and launch
+  lugs, and with the file's shape as well. Last comes the apogee with the thrust corrected for the
+  site's air, to set beside the first apogee at the top. Run it the same way:
 
   ```bash
   cargo run --example drag_what_if -p fusionspace-hpr-sim
@@ -306,6 +314,16 @@ Below the table:
   hpr's own, from the design                       780.0
   0.728, from the rocket's OpenRocket file         754.5
   1.05, from RocketPy's example curve              712.7
+
+  hpr's own drag coefficient at Mach 0.3, motor burnt out, in sea-level air
+
+  as designed: rail buttons, a mirror finish (0 µm)     0.5566
+  with the OpenRocket file's two lugs and 60 µm finish  0.7142
+  and the file's nose, length and fin sweep             0.7553
+
+  With the thrust corrected for the site's air, as if tested at sea level
+
+  apogee (m), hpr's own drag                       875.0
   ```
 
   For this rocket, the three drag values on record move the apogee from 780 m (2,560 ft) to
@@ -365,8 +383,8 @@ You don't have to take these numbers on trust. Four ways to test them:
   simulation of it ([Comparing a flight with its simulation](comparing-a-flight.md)), and `hpr fit`
   fits the simulation to it ([Fitting a simulation to a flight](fitting-a-flight.md)).
 - To compare with another simulator, by hand, enter the same rocket, motor, rail and wind in
-  OpenRocket or RocketPy, and compare the apogee. Give both the same surface finish and rail
-  guides: this rocket's OpenRocket file has a rougher finish and launch lugs, as above. HPR Sim reads OpenRocket's `.ork` files
+  OpenRocket or RocketPy, and compare the apogee. Give both the same surface finish, rail
+  guides, nose, length and fins: this rocket's OpenRocket file differs in each, as above. HPR Sim reads OpenRocket's `.ork` files
   too ([OpenRocket import](decisions-and-roadmap.md#m3-1); [Fly your `.ork`](fly-your-ork.md)).
 
 The project compared whole flights against RocketPy
