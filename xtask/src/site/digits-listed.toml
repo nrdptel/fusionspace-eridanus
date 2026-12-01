@@ -69,7 +69,7 @@ near = "Replaying Table"
 is = "name"
 why = "The number of a table in the OpenRocket technical documentation, Table 3.3, not a quantity."
 
-# --- docs/evidence.md and the pages held before M0.9g5 ---
+# --- docs/evidence.md ---
 
 [[figure]]
 page = "docs/evidence.md"

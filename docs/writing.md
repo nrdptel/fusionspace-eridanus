@@ -790,11 +790,21 @@ the codes compute alike, not how far either is from a real flight, so a bound ge
 significant digit, rounded outward, never toward the agreement it bounds
 ([the digits note's section 3](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md#3-a-code-to-code-agreement-is-not-a-measurement)).
 `within 0.019 m` fails and `within 0.02 m` passes; `within 0.12%` becomes `within 0.2%`, not
-`0.1%`; `2.5e-9` becomes `3e-9`. A figure is a bound when the word before it says so: `within`,
-`at most`, `up to`, `agrees to`, `under`, `below`, or a power of ten such as
-`1e-9`. A difference with a sign or after `by` (`differs by −0.22% to +7.63%`, `reads 0.07
-calibers above OpenRocket's`) is a result, not a bound. Its row above has no sourced
-uncertainty yet
+`0.1%`; `2.5e-9` becomes `3e-9`. If a count rests on the bound (`within 0.02 calibers on 41 of
+53 flights`), count again at the rounded bound.
+
+A figure taken against another code is a bound when the word right before it says so:
+`within`, `at most`, `under`, `below`, `tolerance of`, `≤` or `<`; `to` after `up` or `agree`
+(`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than`, which
+bounds from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with a sign,
+after `by`, or with none of these words before it is a difference (`differs by −0.22% to
++7.63%`).
+
+In a range, the first figure's word holds for the second. A difference between two codes'
+results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a
+result, not a bound, and its row above has no sourced uncertainty yet. For the largest of
+several measured differences, "up to" makes a bound and can double the figure (`up to 105.0
+mm` allows only `200 mm`), so write `by as much as 105.0 mm`
 ([ADR-396, bounds and differences between codes](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0396-m0-9g5-a-code-to-code-bound-to-one-digit.md)).
 
 **How the check tells a figure's kind.** It reads the words of the figure's own sentence and

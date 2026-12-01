@@ -2,7 +2,7 @@
 //!
 //! A figure on a page claims half a unit in its last digit, so a figure quoted to more digits
 //! than its kind is known to claims more than anyone knows. This check reads every figure in the
-//! text of the pages it holds ([`held`]) and of both READMEs, places each one, and fails two of
+//! text of the pages it holds ([`held`]) and of both READMEs, places each one, and fails three of
 //! them:
 //!
 //! - **a figure of a known kind quoted past it.** [`KINDS`] is the table of kinds, each with its
@@ -14,6 +14,10 @@
 //!   counted as digits, so `3,400 m` has −2 decimals. Where a note gives a range for `u`, the
 //!   table takes its smallest value, which allows the most digits, so the check fails no
 //!   figure that keeps to the ceiling on any value of the range;
+//! - **a code-to-code bound quoted past one significant digit** (`within 0.019 m`; ADR-396): a
+//!   bound on how far two codes, or two runs of one code, agree keeps one digit, rounded
+//!   outward ([`bounded`] tells it from a difference between two codes' results, which is a
+//!   kind with no sourced uncertainty yet);
 //! - **a figure whose kind it can't tell.** A figure with a unit, or with decimals, is placed by
 //!   the words of its own sentence ([`RULES`]), or by its column's head and its row's label in a
 //!   table. One that no rule places fails until a rule, a reworded sentence or a line of
@@ -1963,8 +1967,10 @@ pub(super) fn rounded_outward(value: f64, decimals: i32) -> String {
     } else {
         kept + 10f64.powi(-decimals)
     };
-    // A bound that rounds up to the next power of ten has one digit fewer after the point.
-    let decimals = match exponent(up) {
+    // A bound that rounds up to the next power of ten has one digit fewer after the point. It
+    // is read from `up` as written, since `0.09 + 0.01` falls just short of `0.1` in binary.
+    let written: f64 = rounded(up, decimals).replace(',', "").parse().unwrap_or(up);
+    let decimals = match exponent(written) {
         Some(power) if -power < decimals => -power,
         _ => decimals,
     };
@@ -2557,16 +2563,17 @@ fn differs(before: &str, after: &str) -> bool {
 }
 
 /// The words right before a figure that make it a bound on how far two things agree, read as
-/// [`bounded`] reads them.
-const BOUND_WORDS: [&str; 6] = ["within", "most", "than", "under", "below", "tolerance"];
+/// [`bounded`] reads them; `than` only after [`LESS`]'s words or a denied [`MORE`]'s.
+const BOUND_WORDS: [&str; 5] = ["within", "most", "under", "below", "tolerance"];
 
 /// The words before `to` that make it a bound's: `up to 0.2`, `agrees to 1e-12`.
 const BOUND_TO: [&str; 4] = ["up", "agree", "agrees", "agreed"];
 
 /// Whether the words before a figure (`before`, trimmed at its end) make it a bound, not a
 /// difference (ADR-396): its nearest word is one of [`BOUND_WORDS`] (`within 0.02 m`, `at most
-/// 4e-6`, `no more than 1%`, `under 0.1%`), or `to` after one of [`BOUND_TO`] (`up to 4%`,
-/// `agrees to 1e-12`).
+/// 4e-6`, `under 0.1%`), `to` after one of [`BOUND_TO`] (`up to 4%`, `agrees to 1e-12`), `than`
+/// after an upper bound's word (`less than 1%`, `no more than 1%`, never `more than 1%`), `of`
+/// after `tolerance`, or `≤` or `<`.
 pub(super) fn bounded(before: &str) -> bool {
     let mut words = before
         .rsplit(char::is_whitespace)
@@ -2575,14 +2582,35 @@ pub(super) fn bounded(before: &str) -> bool {
                 .to_lowercase()
         })
         .filter(|word| !word.is_empty());
-    match words.next().as_deref() {
-        Some("to") => words
-            .next()
-            .is_some_and(|word| BOUND_TO.contains(&word.as_str())),
-        Some(word) => BOUND_WORDS.contains(&word),
-        None => false,
+    // `≤ 0.25%` and `< 1e-9` are bounds in symbols.
+    if before.trim_end().ends_with(['≤', '<']) {
+        return true;
+    }
+    let first = words.next();
+    let second = words.next();
+    match (first.as_deref(), second.as_deref()) {
+        (Some("to"), Some(word)) => BOUND_TO.contains(&word),
+        // `less than 1%` bounds from above; `more than 1%` from below, unless it is denied:
+        // `no more than 1%`.
+        (Some("than"), Some(word)) => {
+            LESS.contains(&word)
+                || (MORE.contains(&word)
+                    && words
+                        .next()
+                        .is_some_and(|word| matches!(word.as_str(), "no" | "not")))
+        }
+        // `a tolerance of 3%`.
+        (Some("of"), Some("tolerance")) => true,
+        (Some(word), _) => BOUND_WORDS.contains(&word),
+        (None, _) => false,
     }
 }
+
+/// The words before `than` that make an upper bound: `less than 1%`.
+const LESS: [&str; 4] = ["less", "fewer", "smaller", "lower"];
+
+/// The words before `than` that make an upper bound only when denied: `no more than 1%`.
+const MORE: [&str; 2] = ["more", "greater"];
 
 /// Whether the figure that starts at `at` of `text` is written with a sign, `+` or a minus: a
 /// signed figure is a difference with a direction, never a bound.
@@ -2611,7 +2639,14 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     match figure.form {
         Form::Name => return Placed::Left(Left::Name),
         Form::Ratio => return Placed::Left(Left::Count),
-        Form::Exponent => return Placed::Kind(&AGREEMENT),
+        // A power of ten is a bound, unless it has a sign: `+3.5e-6` is a difference.
+        Form::Exponent => {
+            return Placed::Kind(if signed(text, figure.at) {
+                &CODE_DIFFERENCE
+            } else {
+                &AGREEMENT
+            });
+        }
         Form::Number => {}
     }
     let lead = seen

@@ -165,9 +165,9 @@ run from [Mach](glossary.md#mach-number) 0 to 5. Both are checked against a wind
 0.6 to 4.63, and the drag reads high at most speeds. A part's own drag coefficient, stated in a
 `.ork` file, flies as OpenRocket flies it
 ([A part's stated drag coefficient](physics/aero.md#a-parts-stated-drag-coefficient)). OpenRocket's
-*Base drag hack* example relies on that. With recovery in both programs, it flies within 5% of
-OpenRocket's apogee on two of its three motors. On the third it's 7.80% high, which misses the 5%
-bar ([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
+*Base drag hack* example relies on that. With recovery in both programs, it flies inside the 5%
+bar on OpenRocket's apogee on two of its three motors. On the third it's 7.80% high, which misses
+it ([the table](format/ork.md#the-simulators-flights-against-openrockets)). The detail is in
 [Aerodynamics](physics/aero.md).
 
 ### Flight
@@ -185,8 +185,8 @@ cases against the histories other flight codes published: a sphere dropped with 
 drag, in still air and in wind, a sphere shot from sea level, and a tumbling brick with and
 without damping. HPR Sim differs from those codes by more than they differ from each other in
 six: by 19.51 mm (0.77 in) of altitude after 30 s, because its gravity model holds terms theirs
-drops; by 0.01633 deg/s of turn rate at its largest, because its rotational equations leave the
-Earth's rotation out; and by 105.0 mm (4.1 in) of a dragged sphere's position at its largest,
+drops; by as much as 0.01633 deg/s of turn rate, because its rotational equations leave the
+Earth's rotation out; and by as much as 105.0 mm (4.1 in) of a dragged sphere's position,
 against one code whose air is denser than the standard atmosphere. Each named difference, sized
 on its own, brings its
 difference inside the codes' spread at each code's largest difference; for that one code it does

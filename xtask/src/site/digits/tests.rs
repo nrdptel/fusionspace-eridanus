@@ -226,6 +226,7 @@ fn a_bound_keeps_one_significant_digit() {
         ("0.30 m", "`0.3 m`"),
         ("0.21%", "`0.3%`"),
         ("0.95 m", "`1 m`"),
+        ("0.091 m", "`0.1 m`"),
         ("105.0 mm", "`200 mm`"),
     ] {
         let found = problems(&page(fails));
@@ -241,6 +242,32 @@ fn a_bound_keeps_one_significant_digit() {
 /// `up to`, `agrees to`, `no more than`; a signed figure, or one after `by`, is a difference.
 #[test]
 fn a_bound_is_told_from_a_difference_by_its_words() {
+    // The words alone, as the trace reads them too.
+    for before in [
+        "agree within",
+        "by at most",
+        "by up to",
+        "agrees to",
+        "by less than",
+        "by no more than",
+        "not greater than",
+        "a tolerance of",
+        "agree to ≤",
+        "differ by <",
+    ] {
+        assert!(bounded(before), "{before}");
+    }
+    for before in [
+        "by",
+        "by more than",
+        "greater than",
+        "reads",
+        "to",
+        "of",
+        "",
+    ] {
+        assert!(!bounded(before), "{before}");
+    }
     for (text, figure) in [
         (
             "The two runs' apogees are within 0.25 m of each other.",
@@ -256,6 +283,7 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
         ),
         ("The volume agrees to 0.25% with OpenRocket's.", "0.25%"),
         ("The two codes agree within 0.25 to 0.35 m.", "0.35 m"),
+        ("The two codes' drifts agree to ≤ 0.25 m.", "0.25 m"),
     ] {
         assert_eq!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
     }
@@ -276,6 +304,11 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
             "The margin is 0.043 to 0.062 calibers further aft than OpenRocket's.",
             "0.062 calibers",
         ),
+        // A signed power of ten is a difference.
+        (
+            "HPR Sim's apogee differs from RocketPy's by +3.5e-6.",
+            "+3.5e-6",
+        ),
     ] {
         assert_eq!(
             place_of(text, figure),
@@ -285,8 +318,6 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
     }
 }
 
-/// A bound is rounded away from zero, to its first significant digit when [`outward`] rounds
-/// it: never toward the agreement it bounds.
 /// A figure glued to a letter before it is part of a name, in exponent form too: a report's
 /// number such as `RM A52E22` isn't a bound of 52 × 10²².
 #[test]
@@ -300,6 +331,8 @@ fn an_exponent_glued_to_a_word_is_a_name() {
     );
 }
 
+/// A bound is rounded away from zero, to its first significant digit when [`outward`] rounds
+/// it: never toward the agreement it bounds.
 #[test]
 fn a_bound_rounds_outward() {
     assert_eq!(rounded_outward(0.25, 1), "0.3");
@@ -308,6 +341,9 @@ fn a_bound_rounds_outward() {
     assert_eq!(rounded_outward(0.95, 1), "1");
     assert_eq!(rounded_outward(105.0, -2), "200");
     assert_eq!(rounded_outward(-0.019, 2), "−0.02");
+    // `0.09 + 0.01` falls just short of `0.1` in binary; the bound is still written `0.1`.
+    assert_eq!(rounded_outward(0.091, 2), "0.1");
+    assert_eq!(rounded_outward(0.0095, 3), "0.01");
     assert_eq!(outward(0.019), 0.02);
     assert_eq!(outward(0.12), 0.2);
     assert_eq!(outward(0.3), 0.3);

@@ -11,8 +11,8 @@ certifying member decide.
 
 HPR Sim's margin at rod clearance agrees with OpenRocket 24.12's to within 0.02
 [calibers](glossary.md#caliber) on 41 of OpenRocket's 53 example flights. But no margin of HPR
-Sim's has been checked against a measured rocket. On OpenRocket's two pod examples it reads 0.07
-calibers above OpenRocket's. Near the speed of sound HPR Sim's flight margin also reads high
+Sim's has been checked against a measured rocket. On OpenRocket's two pod examples it reads 0.070 to
+0.076 calibers above OpenRocket's. Near the speed of sound HPR Sim's flight margin also reads high
 ([accuracy of the margin](#accuracy-of-the-margin)). The outputs on this page are made by running
 each command, and CI checks that they still match what `hpr` prints.
 

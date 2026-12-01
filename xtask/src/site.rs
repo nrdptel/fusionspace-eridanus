@@ -2783,8 +2783,8 @@ impl Quoted {
     /// A bound may also be the source's figure rounded outward to one significant digit, as the
     /// digits check writes it (ADR-396): `within 0.02 m` is the report's `0.019 m`, and `within
     /// 0.2%` its `0.12%`. A bound is never rounded toward the agreement it bounds, so `within
-    /// 0.1%` is not `0.12%`, though `0.1%` with no bound's word before it is; and `0.02 m` with
-    /// no bound's word before it is not `0.019 m`.
+    /// 0.1%` is not `0.12%`, though `0.1%` with no bound's word before it is; and `0.2%` with
+    /// no bound's word before it is not `0.12%`.
     fn matches(&self, there: &Self) -> bool {
         let inward = || {
             self.bound
@@ -2858,10 +2858,6 @@ const WORD_SUFFIXES: [&str; 7] = ["D", "DOF", "st", "nd", "rd", "th", "bit"];
 /// The superscripts that write a power of ten, `10⁻¹²`.
 const SUPERSCRIPTS: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺";
 
-/// Every number in `text`, as [`Quoted`]. Digits glued to a word before them are part of it
-/// (`M1.8`, `C_D0`, `v1.13.0`), and so is a whole number glued to a [`WORD_SUFFIXES`] after it
-/// (`3D`, `1st`); one glued to its unit (`12.5m`, `3048m`) is a number. A `#` makes an issue's
-/// number (`#39`), which is not quoted.
 /// A bound as a held page writes it: `value` rounded away from zero to its first significant
 /// digit ([`digits::outward`], ADR-396), so a test that pins a page to a report can pin a bound
 /// as the digits check lets the page quote it.
@@ -2870,6 +2866,10 @@ pub(crate) fn bound_outward(value: f64) -> f64 {
     digits::outward(value)
 }
 
+/// Every number in `text`, as [`Quoted`]. Digits glued to a word before them are part of it
+/// (`M1.8`, `C_D0`, `v1.13.0`), and so is a whole number glued to a [`WORD_SUFFIXES`] after it
+/// (`3D`, `1st`); one glued to its unit (`12.5m`, `3048m`) is a number. A `#` makes an issue's
+/// number (`#39`), which is not quoted.
 pub(crate) fn quoted(text: &str) -> Vec<Quoted> {
     let chars: Vec<char> = normalized(text).chars().collect();
     let digit = |at: usize| chars.get(at).is_some_and(char::is_ascii_digit);
@@ -4769,6 +4769,8 @@ mod tests {
             ("within 1 m", "0.95 m"),
             ("agrees to 0.3", "0.3"),
             ("within 0.019", "0.0186"),
+            ("by less than 0.2%", "0.12%"),
+            ("by no more than 0.2%", "0.12%"),
         ] {
             assert!(one(page).matches(&one(source)), "{page} from {source}");
         }
@@ -4785,6 +4787,11 @@ mod tests {
             ("by 0.2%", "0.12%", "a difference, not a bound"),
             ("within 0.025 m", "0.019 m", "two significant digits"),
             ("within +0.2%", "+0.12%", "a signed figure"),
+            (
+                "by more than 0.2%",
+                "0.12%",
+                "a lower bound, false of the source",
+            ),
             ("within 2%", "0.019 m", "a percent sign the source lacks"),
         ] {
             assert!(
