@@ -919,8 +919,8 @@ mod tests {
     }
 
     /// The Valetudo of `validation/designs/rocketpy-valetudo.json` in `configuration`, from a
-    /// 5.2 m rail at Spaceport America in the standard atmosphere: the inputs both of [`fly`]'s tests
-    /// fly.
+    /// 5.2 m rail at Spaceport America in the standard atmosphere: the inputs both of [`fly`]'s
+    /// tests build.
     fn valetudo(configuration: &str) -> FlightInputs {
         let rocket = serde_json::from_str(include_str!(
             "../../../validation/designs/rocketpy-valetudo.json"
@@ -937,8 +937,9 @@ mod tests {
 
     /// A run that tried no sample is refused, not placed: it would have no rank and no failed
     /// sample, a run [`Coverage::check`] refuses, so no run `FlightRanges::of` places breaks that
-    /// rule. (`FlightRanges`' fields are public: a value built by hand still can, and `check`
-    /// refuses it.)
+    /// rule. (`FlightRanges`' fields are public, so a value built by hand can still break it;
+    /// `check` counts, and sees it only while it leaves more runs with no rank than flights with
+    /// a failed sample.)
     #[test]
     fn a_run_that_tried_no_sample_is_refused() {
         let nothing = Distribution::new(Vec::new(), 0).unwrap();
