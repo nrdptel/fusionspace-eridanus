@@ -509,7 +509,9 @@ real flight checks any of it.
 - `FlightSettings::default()` uses Dormand-Prince 5(4) with `rtol = atol = 1e-8`
   and unit weights, a one-hour cap and 10⁶ steps.
 - Accuracy against cost was measured on Valetudo (K400C) in a 5 m/s (16 ft/s) wind
-  from the west. Each apogee is compared with the one at 1e-11 (873.98272 m (2,867.3974 ft)):
+  from the west. Each apogee is compared with the one at 1e-11, 873.98272 m (2,867.3974 ft) when
+  measured. The designs then carried the sea-level thrust correction that [ADR-021][adr-021]
+  dropped, so the flight is lower now. The errors and times below are of that day:
 
   | tolerance, `rtol = atol` (ratio; state units) | apogee error | run time (release build) |
   |--:|--:|--:|

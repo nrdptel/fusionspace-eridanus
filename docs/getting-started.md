@@ -268,8 +268,8 @@ Below the table:
 - The thrust is likely a little low for this site. HPR Sim flies the curve as measured, to match
   RocketPy's example. A motor fired on a test stand near sea level gives somewhat more thrust in
   the thinner air at 1,400 m (4,593 ft). With the simulator's correction for that, which assumes a
-  sea-level test, this flight peaks at 880 m (2,890 ft), about 12% higher (the second program
-  below prints it).
+  sea-level test, this flight peaks at 880 m (2,890 ft), about 12% higher (the `drag_what_if`
+  program below prints it).
 
   Motor files don't say where the curve was measured, so neither apogee is certain. Treat the simulated
   apogee of 780 m (2,560 ft) as a little low ([Solid motors](physics/motor.md#thrust-at-altitude)).
@@ -280,9 +280,11 @@ Below the table:
   mirror-smooth surface finish (0 µm of roughness; a rougher surface adds skin-friction drag).
   - That drag coefficient is about 24% under the 0.73 in the rocket's own [OpenRocket](glossary.md#openrocket) file.
   - That file has a rougher finish (60 µm), and two launch lugs where this design has rail buttons.
-    With the file's own inputs HPR Sim's drag coefficient is 0.71, about 2% under the file's 0.73
-    (the second program below prints both). Launch lugs are short tubes on the outside of the body
-    that ride along the rail, like rail buttons.
+    Launch lugs are short tubes on the outside of the body that ride along the rail, like rail
+    buttons. Its rocket is also 0.27 m (11 in) longer, with a von Kármán nose where this design
+    has a tangent ogive. With the file's finish, lugs and shape, at the same Mach 0.3 with the motor
+    burnt out, HPR Sim's drag coefficient is 0.76, about 4% over the file's 0.73 (the
+    `drag_what_if` program below prints it).
   - The drag curve in RocketPy's example says 1.05, which the comparison leaves unexplained
     ([Aerodynamics](physics/aero.md#drag-verification)). Flown on that curve, RocketPy's flight
     peaks 10% lower than HPR Sim's on its own drag
@@ -291,9 +293,10 @@ Below the table:
   A second program,
   [`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs),
   flies the same rocket with each of the other two values in place of HPR Sim's drag. Each value
-  is held at every Mach number. It then gives HPR Sim's drag coefficient as designed and with the
-  OpenRocket file's finish and launch lugs, and the apogee with the thrust corrected for the site's
-  air. Run it the same way:
+  is held at every Mach number. It then gives HPR Sim's drag coefficient at Mach 0.3 in sea-level
+  air, as the drag comparisons take it: as designed, with the OpenRocket file's finish and launch
+  lugs, and with the file's shape as well. Last comes the apogee with the thrust corrected for the
+  site's air, to set beside the first apogee at the top. Run it the same way:
 
   ```bash
   cargo run --example drag_what_if -p fusionspace-hpr-sim
@@ -314,6 +317,7 @@ Below the table:
 
   as designed: rail buttons, a mirror finish (0 µm)     0.5566
   with the OpenRocket file's two lugs and 60 µm finish  0.7142
+  and the file's 2.43 m length and von Kármán nose      0.7553
 
   With the thrust corrected for the site's air, as if tested at sea level
 

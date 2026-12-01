@@ -9,6 +9,7 @@ hpr's own drag coefficient at Mach 0.3, motor burnt out, in sea-level air
 
 as designed: rail buttons, a mirror finish (0 µm)     0.5566
 with the OpenRocket file's two lugs and 60 µm finish  0.7142
+and the file's 2.43 m length and von Kármán nose      0.7553
 
 With the thrust corrected for the site's air, as if tested at sea level
 

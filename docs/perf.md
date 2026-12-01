@@ -570,7 +570,7 @@ otherwise runs one thread per core), so the second row caps `RUST_TEST_THREADS` 
     (29 s, apogee 874 m, when measured).
   - Since M2.1b2 the motor gets no pressure-thrust correction at the site, so the same inputs
     reached 779 m and the ground at 27.5 s when that changed; both figures are of that day.
-    `drag_what_if.rs` prints today's apogee (780.0 m). The flight timings here and under Recovery
+    `drag_what_if.rs` prints today's apogee (780 m). The flight timings here and under Recovery
     (M1.7a) above predate that change.
 
 | call | median |
