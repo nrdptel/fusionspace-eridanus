@@ -31,7 +31,7 @@ use hpr_sim::{Environment, EventKind, FlightSettings, Rail, Simulation};
 const DESIGN: &str = include_str!("../../../validation/designs/rocketpy-valetudo.json");
 
 /// The roughness of OpenRocket's "normal" finish, which the rocket's OpenRocket file gives every
-/// part, m (OpenRocket's *regular paint*, 60 µm).
+/// outside part, m (OpenRocket's *regular paint*, 60 µm).
 const NORMAL_FINISH_M: f64 = 60e-6;
 
 /// Sea-level pressure in the standard atmosphere, Pa: the pressure a motor tested near sea level
@@ -160,8 +160,10 @@ fn with_the_files_shape_too() -> Result<serde_json::Value, Box<dyn Error>> {
         "position".into(),
         serde_json::json!({ "from": "absolute", "station_m": 2.321_969 }),
     );
-    object_at(fins, &["part", "fin_set", "planform"])?
-        .insert("sweep_m".into(), serde_json::json!(0.039_330));
+    object_at(fins, &["part", "fin_set", "planform"])?.insert(
+        "sweep_m".into(),
+        serde_json::json!(0.039_330_103_293_379_34),
+    );
     Ok(design)
 }
 
@@ -279,7 +281,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
     println!(
         "{:<52} {:>7.4}",
-        "and the file's 2.43 m length and von Kármán nose",
+        "and the file's shape: 2.43 m long, von Kármán nose",
         drag_coefficient_at_mach_0_3(&serde_json::from_value(with_the_files_shape_too()?)?)?
     );
 

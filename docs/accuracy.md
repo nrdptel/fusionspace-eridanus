@@ -791,8 +791,9 @@ Why the misses, largest first:
   the designs' fin thickness and edges and their surface finish are placeholders. These results
   compare HPR Sim's drag for those designs, not for the rockets as built. For Valetudo, the
   rocket's own OpenRocket finish and launch lugs take HPR Sim's drag coefficient from 0.5566 to
-  0.714. Its shape as well takes it to 0.755 ([Aerodynamics](physics/aero.md#drag-verification)). So a miss here isn't a gap for HPR
-  Sim to close toward the example's drag.
+  0.714. The file's body length and nose as well take it to 0.755
+  ([Aerodynamics](physics/aero.md#drag-verification)). So a miss here isn't a gap for HPR Sim to
+  close toward the example's drag.
 - **The drifts of Juno III and Bella Lui in wind:** HPR Sim's body lift and rail release, and
   Juno III's fin slope. They act as in same-drag mode ([the wind-path decision][adr-026]).
 - **Prometheus 2022 flies low: the drag again, the other way.** Since
