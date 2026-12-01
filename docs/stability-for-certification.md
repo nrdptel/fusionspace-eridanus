@@ -323,7 +323,8 @@ The margin's checks, case by case:
   [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) and
   [#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186) are two of the open causes.
 
-  A fifth, launched from a tilted rod, reads 0.0125 to 0.0366 above, most of it traced to the tilt.
+  A fifth, launched from a tilted rod, reads 0.0125 to 0.0366 calibers above
+  OpenRocket's, most of it traced to the tilt.
   Reading more stable is the flattering side, so leave room for it near any limit.
 - Near the speed of sound, between Mach 0.8 and 1.2, HPR Sim's center of pressure is up to 2.36
   calibers behind NASA's wind-tunnel data ([Known gaps](accuracy.md#known-gaps)). Between those

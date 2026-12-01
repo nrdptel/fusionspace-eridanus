@@ -13,11 +13,11 @@ place, round once. Applied to the uncertainties the notes already hold, most kin
   ±0.05 m; two altimeters on one rocket differ by a median 0.37% (14 m at that height). So "3,892 m" (§2).
 - **Simulated values are known to their model, not to f64.** HPR Sim's apogee errors over 60 flights have an SD of
   about 13% (**Inference**): a prediction gets 2 or 3 significant digits ("3,400 m"), a mean error over 60 one decimal
-  ("+7.8%", standard error 1.7 points), not "+7.76%". A code's C_D, about 16%, gets 2 decimals (§4).
+  ("+8.0%", standard error 1.7 points), not "+8.01%". A code's C_D, about 16%, gets 2 decimals (§4).
 - **A code-to-code agreement is a bound on the code, not digits of the rocket.** Quote "agrees within 1e-9" as a
   tolerance to one significant digit; the value it qualifies keeps its kind's digits (§3).
 - **The five-decimal figures #966 counts are mostly not the problem:** of 236 read one by one, 3 are a physical value
-  past its uncertainty. Over-quoted values sit among shorter figures, and a digit count misses some ("+7.76%") (§5).
+  past its uncertainty. Over-quoted values sit among shorter figures, and a digit count misses some ("+8.01%") (§5).
 - **For the check:** fail a figure with more decimals than 1 − k, k the place of its kind's standard uncertainty's
   first digit (the GUM's ceiling); exempt five classes; report, not fail, a figure of unknown kind (§6).
 
@@ -72,7 +72,7 @@ place) at a typical size. Project notes are linked; their own primary sources ar
 | Kind | Typical uncertainty | Source | Quote to |
 |---|---|---|---|
 | Apogee, logged by a barometric altimeter | ≈0.4% per unit, either sign | [two altimeters][n1] §5 | whole m to ~7 km |
-| Apogee, simulated, as a prediction | SD of errors 13.4% (60 flights), 7.3% (7) | [accuracy][acc] | 2 sig. digits |
+| Apogee, simulated, as a prediction | SD of errors 13.3% (60 flights), 7.3% (7) | [accuracy][acc] | 2 sig. digits |
 | Mean apogee error over n flights | SD/√n: 1.7 points (60), 2.8 points (7) | [accuracy][acc] | 0.1 point |
 | One flight's apogee error | ≈0.4 point, from the log alone | [n1] | 0.1 point |
 | Top speed, accelerometer log | ≈1% after a two-point calibration | [accel scale][n2] | 0.1 m/s below 300 m/s |
@@ -83,7 +83,7 @@ place) at a typical size. Project notes are linked; their own primary sources ar
 | CG position, measured or from a file | none found | none | unsourced |
 | CP and margin, calibers | 0.15 to 0.9 cal on two finned shapes | [dtic finners][n7], [tunnel data][n8] | 0.1 cal |
 | C_D, whole rocket from a code | σ ≈ 16% (coast fits) | [flight-derived-cd][n9] | 2 decimals |
-| Total impulse, one certification test | 3.1% to 3.8% per test | [lot impulse][n10], [n11] | 3 sig. digits |
+| Total impulse, one certification test | 2.5% to 3.8% per test | [lot impulse][n10], [n11] | 3 sig. digits |
 | Burn time | 2.0% (one session) to 9.2% (years apart) | [n11] | 0.01 s |
 | Air temperature, reanalysis layer mean | 0.9 to 1.35 K per flight; bias ±0.5 K | [n3] | 0.1 K |
 | Temperature, altimeter's own sensor | ±0.8 to ±2.0 °C limits; reads the bay | [11], [bay][n12] | 1 °C as air |
@@ -93,7 +93,7 @@ place) at a typical size. Project notes are linked; their own primary sources ar
 
 - **Logged apogee.** Two units on one rocket differ by a median 0.37% over 59 flights, one pair in five over 2%;
   as two independent units, about 0.4% each, with a heavy tail ([n1] §5). At 3,892 m, 0.4% is 16 m: "3,892 m".
-- **Simulated apogee.** The committed 60-flight report's mean error +7.76% and RMS 15.43% give a sample SD of 13.4%;
+- **Simulated apogee.** The committed 60-flight report's mean error +8.01% and RMS 15.42% give a sample SD of 13.3%;
   the 7 public errors, −9.22% to +10.39%, 7.2% (**Inference**, n − 1). As a prediction "3,400 m", not "3,412 m"
   (Rule G in §6, one place looser, would pass "3,410 m"); a per-flight error "+10.4%", not "+10.39%".
 - **CP and margin** is a model error, not a σ: HPR Sim's linear fin terms put two finners' CP 0.15 to 0.22 and 0.7
@@ -102,10 +102,10 @@ place) at a typical size. Project notes are linked; their own primary sources ar
   tenths is the defensible place (**Inference**).
 - **C_D.** Fourteen coast fits put flight C_D at 0.89 to 1.11 of the code's (quartiles), σ ≈ IQR/1.349 ≈ 16%
   (**Inference**): 0.45 ± 0.07 is "0.45".
-- **Impulse and burn time.** Repeat tests of 22 motors moved impulse a median −2.7%, SD 4.4 points of a difference:
-  3.1% per test (**Inference**, ÷√2); re-read curves give 3.8%. A 2.5 s burn is "2.53 s" at most. **Air:** ERA5's
-  per-flight 1σ of 0.9 to 1.35 K moves sound speed (as √T) by about 0.2%. **Sensor temperature:** the datasheet's
-  limits would allow 0.1 °C, but as the air's temperature a bay sensor is off by the climb's cooling, so 1 °C.
+- **Impulse and burn time.** Repeat tests of 22 motors moved impulse a median −2.7%, SD 4.4 points of a difference (3.6
+  less a renamed motor): 3.1% and 2.5% a test (**Inference**, ÷√2); re-read curves, 3.8%. A 2.5 s burn is "2.53 s" at
+  most. **Air:** ERA5's per-flight 1σ of 0.9 to 1.35 K moves sound speed (as √T) by about 0.2%. **Sensor temperature:**
+  the datasheet's limits would allow 0.1 °C, but as air a bay sensor is off by the climb's cooling, so 1 °C.
 
 ## 5. What the site quotes today
 
@@ -128,7 +128,7 @@ decimals or 5 or more significant digits. **2,045 figures on 67 of 79 pages;** 5
   491 with fewer but five or more significant digits ("3,892.1"), 182 with five or more. In a 1-in-31 sample of 40
   read by hand, 9 were a physical value past its uncertainty: 22%, 95% Clopper–Pearson 11% to 39%, some 130 to 480
   figures (**Inference**; the 40 judgments weren't kept). Examples: a logged "3,892.1 m", a simulated C_D "0.5566".
-  A mean error "+7.76%" has too few digits to flag, yet its kind allows one decimal: only a check by kind finds it.
+  A mean error "+8.01%" has too few digits to flag, yet its kind allows one decimal: only a check by kind finds it.
 - **Traced figures.** 82 sit beside a link to a committed report or in `accuracy.md`'s tables (§6).
 
 ## 6. A rule for the check

@@ -1,0 +1,2563 @@
+//! The digits a page may quote for each kind of figure (M0.9g4, #966, ADR-389 decision 5).
+//!
+//! A figure on a page claims half a unit in its last digit, so a figure quoted to more digits
+//! than its kind is known to claims more than anyone knows. This check reads every figure in the
+//! text of the pages it holds ([`held`]) and of both READMEs, places each one, and fails two of
+//! them:
+//!
+//! - **a figure of a known kind quoted past it.** [`KINDS`] is the table of kinds, each with its
+//!   standard uncertainty and the note that sources it (`docs/research/figure-digits-by-kind.md`
+//!   §4 and `docs/research/cg-known-to.md`). The rule is the GUM's ceiling (JCGM 100:2008
+//!   §7.2.6, "at most two significant digits" of an uncertainty; the digits note's Rule G): with
+//!   `u` the kind's uncertainty in the figure's own unit and `k = floor(log10(u))`, a figure with
+//!   more than `1 − k` decimals fails ([`most_decimals`]). A whole number's trailing zeros aren't
+//!   counted as digits, so `3,400 m` has −2 decimals. Where a note gives a range for `u`, the
+//!   table takes its smallest value, which allows the most digits, so the check fails no
+//!   figure that keeps to the ceiling on any value of the range;
+//! - **a figure whose kind it can't tell.** A figure with a unit, or with decimals, is placed by
+//!   the words of its own sentence ([`RULES`]), or by its column's head and its row's label in a
+//!   table. One that no rule places fails until a rule, a reworded sentence or a line of
+//!   [`LISTED`] places it.
+//!
+//! What it leaves alone, each counted and printed ([`Left`]): code and math, which quote
+//! programs, files and derivations; names and numbers of things (a version, a date, a decision
+//! record, a motor's size); counts; values someone chose (a setting, a limit, a nominal size);
+//! constants and conversions; and the figures [`LISTED`] names one by one, each with its reason.
+//! A kind with no sourced uncertainty can't fail on its digits: the check prints each such kind
+//! the pages have a figure of, how many, and the issue that asks for its source.
+//!
+//! The check reads words, not meaning: a sentence that names two quantities places a figure by
+//! the nearer word, and a figure placed as a setting by its sentence's words is not held to a
+//! kind. Reviews hold the rest, as `docs/writing.md` says of every check.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+use pulldown_cmark::{Event, Parser, Tag, TagEnd};
+use serde::Deserialize;
+
+use super::words::Renderer;
+
+/// The pages of the site's contents the check doesn't hold yet, by name or, for a folder's other
+/// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
+/// The aerodynamics page comes in over three increments, a part of its sections each. A line
+/// that names a page goes before its folder's. M0.9g7 empties the list.
+pub(super) const HELD_LATER: [(&str, &str); 66] = [
+    ("VALIDATION.md", "M0.9g5"),
+    ("evidence.md", "M0.9g5"),
+    ("accuracy.md", "M0.9g8"),
+    ("the-builder.md", "M0.9g9"),
+    ("python.md", "M0.9g9"),
+    ("custom-models.md", "M0.9g9"),
+    ("monte-carlo.md", "M0.9g9"),
+    ("sensitivity.md", "M0.9g9"),
+    ("optimization.md", "M0.9g9"),
+    ("cli.md", "M0.9g9"),
+    ("online-data.md", "M0.9g10"),
+    ("weather.md", "M0.9g10"),
+    ("soundings.md", "M0.9g10"),
+    ("nomads.md", "M0.9g10"),
+    ("elevation.md", "M0.9g10"),
+    ("motor-stock.md", "M0.9g10"),
+    ("reading-a-flight-log.md", "M0.9g11"),
+    ("your-own-logger.md", "M0.9g11"),
+    ("comparing-a-flight.md", "M0.9g11"),
+    ("fitting-a-flight.md", "M0.9g11"),
+    ("your-own-rocket.md", "M0.9g11"),
+    ("how-a-flight-is-simulated.md", "M0.9g11"),
+    ("the-simulator.md", "M0.9g11"),
+    ("simulator-tour.md", "M0.9g11"),
+    ("simulator-compared.md", "M0.9g11"),
+    ("trusting-a-simulation.md", "M0.9g11"),
+    ("stability-in-flight.md", "M0.9g11"),
+    ("when-fins-flutter.md", "M0.9g11"),
+    ("drag-through-mach-1.md", "M0.9g11"),
+    ("checking-a-claim.md", "M0.9g11"),
+    ("api.md", "M0.9g11"),
+    ("releasing.md", "M0.9g11"),
+    ("glossary.md", "M0.9g11"),
+    ("writing.md", "M0.9g11"),
+    ("voice-report.md", "M0.9g11"),
+    ("plan.md", "M0.9g11"),
+    ("physics/frames.md", "M0.9g6"),
+    ("physics/geodesy.md", "M0.9g6"),
+    ("physics/gravity.md", "M0.9g6"),
+    ("physics/magnetic.md", "M0.9g6"),
+    ("physics/atmosphere.md", "M0.9g6"),
+    ("physics/wind.md", "M0.9g6"),
+    ("physics/turbulence.md", "M0.9g6"),
+    ("physics/design.md", "M0.9g6"),
+    ("physics/shapes.md", "M0.9g6"),
+    ("physics/mass.md", "M0.9g6"),
+    ("physics/motor.md", "M0.9g6"),
+    ("physics/moving-mass.md", "M0.9g6"),
+    ("physics/released-mass.md", "M0.9g6"),
+    ("physics/flight.md", "M0.9g12"),
+    ("physics/integration.md", "M0.9g12"),
+    ("physics/recovery.md", "M0.9g12"),
+    ("physics/staging.md", "M0.9g12"),
+    ("physics/metrics.md", "M0.9g12"),
+    ("physics/flutter.md", "M0.9g12"),
+    ("physics/interpolation.md", "M0.9g12"),
+    ("physics/quadrature.md", "M0.9g12"),
+    ("physics/log-readings.md", "M0.9g13"),
+    ("physics/synthetic-flights.md", "M0.9g13"),
+    ("physics/smoother.md", "M0.9g13"),
+    ("physics/flight-fit.md", "M0.9g13"),
+    ("physics/aero.md", "M0.9g14 to M0.9g16"),
+    ("format/ork.md", "M0.9g17"),
+    ("format/flight-logs.md", "M0.9g17"),
+    ("format/", "M0.9g7"),
+    ("decisions-and-roadmap.md", "M0.9g7"),
+];
+
+/// The figures placed one by one, from the workspace root: a TOML file of `[[figure]]` tables.
+pub(super) const LISTED: &str = "xtask/src/site/digits-listed.toml";
+
+/// Whether the check holds the page `name` of the site's contents (relative to the book's
+/// source): every page but those [`HELD_LATER`] names.
+pub(super) fn held(name: &str) -> bool {
+    brought_in_by(name).is_none()
+}
+
+/// The increment that brings the page `name` under the check, if the check doesn't hold it yet.
+fn brought_in_by(name: &str) -> Option<&'static str> {
+    HELD_LATER
+        .iter()
+        .find(|(page, _)| name == *page || (page.ends_with('/') && name.starts_with(page)))
+        .map(|(_, increment)| *increment)
+}
+
+/// What a figure measures, as its unit says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Dim {
+    /// No unit: a pure number.
+    Pure,
+    /// A percentage, or percentage points.
+    Percent,
+    /// A length, a height or a distance; base unit the meter.
+    Length,
+    /// A length in a small unit (millimeters, centimeters, micrometers, inches), which gives a
+    /// part's size or a place along the rocket, not a height; base unit the meter.
+    Size,
+    /// A speed; base unit m/s.
+    Speed,
+    /// An acceleration; base unit m/s².
+    Acceleration,
+    /// A mass; base unit the kilogram.
+    Mass,
+    /// A time; base unit the second.
+    Time,
+    /// A temperature or a difference of two; base unit the kelvin.
+    Temperature,
+    /// A pressure; base unit the pascal.
+    Pressure,
+    /// An angle; base unit the degree.
+    Angle,
+    /// Calibers: a length in body diameters.
+    Calibers,
+    /// A force; base unit the newton.
+    Force,
+    /// An impulse; base unit the newton second.
+    Impulse,
+    /// Any other unit the check reads (an area, a density, a frequency, bytes, pixels, money).
+    Other,
+}
+
+/// A unit as written, what it measures and how many base units one is.
+type Unit = (&'static str, Dim, f64);
+
+/// The units the check reads after a figure: as written, what each measures and how many base
+/// units one is. Spelled-out forms are listed beside the symbols.
+const UNITS: [(&str, Dim, f64); 124] = [
+    ("%", Dim::Percent, 1.0),
+    ("percent", Dim::Percent, 1.0),
+    ("point", Dim::Percent, 1.0),
+    ("points", Dim::Percent, 1.0),
+    ("m", Dim::Length, 1.0),
+    ("meter", Dim::Length, 1.0),
+    ("meters", Dim::Length, 1.0),
+    ("km", Dim::Length, 1000.0),
+    ("kilometers", Dim::Length, 1000.0),
+    ("cm", Dim::Size, 0.01),
+    ("mm", Dim::Size, 0.001),
+    ("µm", Dim::Size, 1e-6),
+    ("ft", Dim::Length, 0.3048),
+    ("foot", Dim::Length, 0.3048),
+    ("feet", Dim::Length, 0.3048),
+    ("in", Dim::Size, 0.0254),
+    ("inch", Dim::Size, 0.0254),
+    ("inches", Dim::Size, 0.0254),
+    ("mi", Dim::Length, 1609.344),
+    ("mile", Dim::Length, 1609.344),
+    ("miles", Dim::Length, 1609.344),
+    ("nmi", Dim::Length, 1852.0),
+    ("m/s", Dim::Speed, 1.0),
+    ("ft/s", Dim::Speed, 0.3048),
+    ("km/h", Dim::Speed, 1.0 / 3.6),
+    ("mph", Dim::Speed, 0.44704),
+    ("kt", Dim::Speed, 0.514_444),
+    ("kn", Dim::Speed, 0.514_444),
+    ("knots", Dim::Speed, 0.514_444),
+    ("m/s²", Dim::Acceleration, 1.0),
+    ("ft/s²", Dim::Acceleration, 0.3048),
+    ("g", Dim::Mass, 0.001),
+    ("kg", Dim::Mass, 1.0),
+    ("lb", Dim::Mass, 0.453_592_37),
+    ("lbs", Dim::Mass, 0.453_592_37),
+    ("pounds", Dim::Mass, 0.453_592_37),
+    ("oz", Dim::Mass, 0.028_349_523),
+    ("grams", Dim::Mass, 0.001),
+    ("kilograms", Dim::Mass, 1.0),
+    ("s", Dim::Time, 1.0),
+    ("second", Dim::Time, 1.0),
+    ("seconds", Dim::Time, 1.0),
+    ("ms", Dim::Time, 0.001),
+    ("millisecond", Dim::Time, 0.001),
+    ("milliseconds", Dim::Time, 0.001),
+    ("µs", Dim::Time, 1e-6),
+    ("ns", Dim::Time, 1e-9),
+    ("min", Dim::Time, 60.0),
+    ("minute", Dim::Time, 60.0),
+    ("minutes", Dim::Time, 60.0),
+    ("h", Dim::Time, 3600.0),
+    ("hour", Dim::Time, 3600.0),
+    ("hours", Dim::Time, 3600.0),
+    ("day", Dim::Time, 86_400.0),
+    ("days", Dim::Time, 86_400.0),
+    ("week", Dim::Time, 604_800.0),
+    ("weeks", Dim::Time, 604_800.0),
+    ("month", Dim::Time, 2_629_800.0),
+    ("months", Dim::Time, 2_629_800.0),
+    ("year", Dim::Time, 31_557_600.0),
+    ("years", Dim::Time, 31_557_600.0),
+    ("K", Dim::Temperature, 1.0),
+    ("°C", Dim::Temperature, 1.0),
+    ("°F", Dim::Temperature, 5.0 / 9.0),
+    ("Pa", Dim::Pressure, 1.0),
+    ("hPa", Dim::Pressure, 100.0),
+    ("kPa", Dim::Pressure, 1000.0),
+    ("MPa", Dim::Pressure, 1e6),
+    ("GPa", Dim::Pressure, 1e9),
+    ("mbar", Dim::Pressure, 100.0),
+    ("psi", Dim::Pressure, 6894.757),
+    ("ksi", Dim::Pressure, 6_894_757.0),
+    ("Msi", Dim::Pressure, 6.894_757e9),
+    ("inHg", Dim::Pressure, 3386.389),
+    ("°", Dim::Angle, 1.0),
+    ("deg", Dim::Angle, 1.0),
+    ("degree", Dim::Angle, 1.0),
+    ("degrees", Dim::Angle, 1.0),
+    ("rad", Dim::Angle, 57.295_779_513),
+    ("mrad", Dim::Angle, 0.057_295_779_513),
+    ("′", Dim::Angle, 1.0 / 60.0),
+    ("″", Dim::Angle, 1.0 / 3600.0),
+    ("cal", Dim::Calibers, 1.0),
+    ("caliber", Dim::Calibers, 1.0),
+    ("calibers", Dim::Calibers, 1.0),
+    ("N", Dim::Force, 1.0),
+    ("kN", Dim::Force, 1000.0),
+    ("lbf", Dim::Force, 4.448_221_6),
+    ("newtons", Dim::Force, 1.0),
+    ("N·s", Dim::Impulse, 1.0),
+    ("Ns", Dim::Impulse, 1.0),
+    ("lbf·s", Dim::Impulse, 4.448_221_6),
+    ("m²", Dim::Other, 1.0),
+    ("m³", Dim::Other, 1.0),
+    ("ft²", Dim::Other, 1.0),
+    ("cm²", Dim::Other, 1.0),
+    ("mm²", Dim::Other, 1.0),
+    ("kg/m³", Dim::Other, 1.0),
+    ("g/cm³", Dim::Other, 1.0),
+    ("kg·m²", Dim::Other, 1.0),
+    ("N·m", Dim::Other, 1.0),
+    ("Hz", Dim::Other, 1.0),
+    ("kHz", Dim::Other, 1.0),
+    ("MHz", Dim::Other, 1.0),
+    ("rpm", Dim::Other, 1.0),
+    ("px", Dim::Other, 1.0),
+    ("B", Dim::Other, 1.0),
+    ("kB", Dim::Other, 1.0),
+    ("MB", Dim::Other, 1.0),
+    ("GB", Dim::Other, 1.0),
+    ("KiB", Dim::Other, 1.0),
+    ("MiB", Dim::Other, 1.0),
+    ("GiB", Dim::Other, 1.0),
+    ("bytes", Dim::Other, 1.0),
+    ("bits", Dim::Other, 1.0),
+    ("J", Dim::Other, 1.0),
+    ("W", Dim::Other, 1.0),
+    ("V", Dim::Other, 1.0),
+    ("mV", Dim::Other, 1.0),
+    ("mA", Dim::Other, 1.0),
+    ("mAh", Dim::Other, 1.0),
+    ("K/km", Dim::Other, 1.0),
+    ("USD", Dim::Other, 1.0),
+    ("deg/s", Dim::Other, 1.0),
+];
+
+/// What a kind of figure is known to.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Known {
+    /// A standard uncertainty as a fraction of the value.
+    Relative(f64),
+    /// A standard uncertainty in the kind's base unit ([`Dim`]).
+    Absolute(f64),
+    /// No note sources an uncertainty yet; the open issue that asks for one.
+    Unsourced(u32),
+    /// A code-to-code agreement, whose own rule (one significant digit, rounded outward) the
+    /// named increment adds.
+    Bound(&'static str),
+}
+
+/// A kind of figure: a row of the table `docs/writing.md` shows.
+#[derive(Debug, PartialEq)]
+pub(super) struct Kind {
+    /// The kind's name, as the writing page's table gives it.
+    pub(super) name: &'static str,
+    /// What it is known to.
+    pub(super) known: Known,
+    /// The uncertainty in words, as the writing page's table gives it.
+    pub(super) words: &'static str,
+    /// The research note that sources it, under `docs/research/`, or the issue that will.
+    pub(super) source: &'static str,
+}
+
+/// The issue that asks for the sources of the kinds no note sizes yet.
+const UNSOURCED: u32 = 1694;
+
+macro_rules! kinds {
+    ($($id:ident: $name:literal, $known:expr, $words:literal, $source:literal;)*) => {
+        $(
+            #[doc = concat!("The kind \"", $name, "\".")]
+            pub(super) const $id: Kind =
+                Kind { name: $name, known: $known, words: $words, source: $source };
+        )*
+        /// Every kind of figure the check knows, in the order `docs/writing.md` lists them.
+        pub(super) const KINDS: &[&Kind] = &[$(&$id),*];
+    };
+}
+
+kinds! {
+    APOGEE_LOGGED: "a logged apogee or height, from a barometric altimeter",
+        Known::Relative(0.004), "0.4% of the height", "dual-altimeter-spread.md";
+    APOGEE_SIMULATED: "a simulated apogee or height, as a prediction",
+        Known::Relative(0.133), "13.3% of the height (60 flights)", "figure-digits-by-kind.md";
+    ERROR_MEAN: "a mean, median or RMS apogee error over several flights",
+        Known::Absolute(1.7), "1.7 to 2.8 points", "figure-digits-by-kind.md";
+    ERROR_FLIGHT: "one flight's apogee error",
+        Known::Absolute(0.4), "0.4 point", "dual-altimeter-spread.md";
+    SPEED_LOGGED: "a logged speed or Mach number, from an accelerometer",
+        Known::Relative(0.009), "0.9% to 1.1% of the speed", "accel-scale-at-boost.md";
+    MASS_WEIGHED: "a weighed mass",
+        Known::Relative(0.0033), "0.33% to 0.5% of the mass", "dispersion-sigmas.md";
+    MASS_FILE: "a mass from a design file",
+        Known::Relative(0.11), "11% of the mass", "as-built-mass-growth.md";
+    CG_BALANCED: "a balanced center of gravity, as a length",
+        Known::Absolute(0.0007), "0.7 to 4.3 mm (0.028 to 0.17 in), by the method",
+        "cg-known-to.md";
+    MARGIN: "a center of pressure, a design file's center of gravity or a stability margin, in calibers",
+        Known::Absolute(0.15), "0.15 to 0.95 caliber", "cg-known-to.md";
+    DRAG_COEFFICIENT: "a whole rocket's drag coefficient, from a code",
+        Known::Relative(0.16), "16% of the coefficient", "flight-derived-cd.md";
+    IMPULSE: "a motor's total impulse, from one certification test",
+        Known::Relative(0.025), "2.5% to 3.1% of the impulse", "hpr-lot-impulse.md";
+    BURN_TIME: "a motor's burn time",
+        Known::Relative(0.02), "2.0% to 9.2% of the time", "hpr-burn-time-scatter.md";
+    AIR_TEMPERATURE: "an air temperature, measured or from a weather model",
+        Known::Absolute(0.9),
+        "0.9 to 1.35 K for a weather model's layer mean; whole degrees for a sensor in the bay",
+        "figure-digits-by-kind.md";
+    WIND: "a wind speed",
+        Known::Absolute(1.4), "1.4 to 1.9 m/s (3.1 to 4.3 mph)", "era5-wind-direction-us.md";
+    DESCENT_RATE: "a descent rate under a rated parachute",
+        Known::Relative(0.07), "7% of the rate", "hobby-parachute-cd.md";
+    SIMULATED_OTHER: "a simulated speed, Mach number, acceleration, time, distance, position, angle, \
+                      force or pressure",
+        Known::Unsourced(UNSOURCED), "no flight check yet", "#1694";
+    LOGGED_OTHER: "a logged time, distance, acceleration, pressure or angle",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    TRACE_RMS: "a logged trace's RMS difference, as a share of the apogee",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    WEATHER_OTHER: "a pressure, a humidity, a wind direction or a height from a weather file or a \
+                    sounding",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    TERRAIN: "a ground elevation from a terrain model",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    STATISTIC: "a share, a probability, a spread or a ratio computed from results",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    FLUTTER: "a flutter speed or its margin",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    MEASURED_OTHER: "a measurement quoted from a published source",
+        Known::Unsourced(UNSOURCED), "as its source gives it; none found here", "#1694";
+    DIFFERENCE: "a difference from a tunnel's, a test's or a published figure",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
+    AGREEMENT: "how far two codes, or two runs of one code, agree",
+        Known::Bound("M0.9g5"), "a bound, to one digit", "figure-digits-by-kind.md";
+}
+
+/// Why a figure is left alone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Left {
+    /// In a code span or a code block.
+    Code,
+    /// In typeset math.
+    Math,
+    /// A thing's name or its number.
+    Name,
+    /// A count.
+    Count,
+    /// A value someone chose.
+    Chosen,
+    /// A constant or a conversion.
+    Constant,
+    /// A worked example's term.
+    Worked,
+    /// Listed one by one.
+    Listed,
+}
+
+impl Left {
+    /// Every class, in the order the check prints them.
+    pub(super) const ALL: [Self; 8] = [
+        Self::Code,
+        Self::Math,
+        Self::Name,
+        Self::Count,
+        Self::Chosen,
+        Self::Constant,
+        Self::Worked,
+        Self::Listed,
+    ];
+
+    /// The class in a few words, with why its figures are left alone, as the check prints it and
+    /// the writing page lists it.
+    pub(super) fn why(self) -> &'static str {
+        match self {
+            Self::Code => "in code, which quotes a program, a file or output as written",
+            Self::Math => "in math, a formula's terms or a derivation's",
+            Self::Name => {
+                "a thing's name or its number (a version, a date, a time of day, a record, a \
+                 motor's size, a standard, an order)"
+            }
+            Self::Count => "a count: a whole number with no unit, or a ratio of two",
+            Self::Chosen => {
+                "a value someone chose (a setting, an input, a limit, a target, a nominal size, \
+                 a range's level)"
+            }
+            Self::Constant => "a constant, a definition or a conversion",
+            Self::Worked => "a worked example's term or an illustration, not a result",
+            Self::Listed => "listed one by one, each with its reason",
+        }
+    }
+}
+
+/// Where the check put a figure.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Placed {
+    /// A kind of [`KINDS`].
+    Kind(&'static Kind),
+    /// Left alone.
+    Left(Left),
+    /// No rule places it.
+    Unknown,
+}
+
+/// A rule: a figure of one of `dims` whose nearest cue in its sentence is one of `cues` is
+/// placed at `to`. A cue matches at the start of a word, in any letter case, so `apogee` matches
+/// `apogees`; a cue ending in a space matches the whole word only.
+struct Rule {
+    dims: &'static [Dim],
+    cues: &'static [&'static str],
+    to: To,
+}
+
+/// Where a [`Rule`] places a figure.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum To {
+    /// One kind.
+    Kind(&'static Kind),
+    /// A quantity that is logged or simulated: the nearer of [`LOGGED`]'s and [`SIMULATED`]'s
+    /// words picks. With no word for either, a figure is read as `simulated`: for a height that
+    /// is the stricter kind, so a logged apogee has to say that it was logged.
+    Flown {
+        logged: &'static Kind,
+        simulated: &'static Kind,
+    },
+    /// A difference between two results: what it is compared with picks its kind
+    /// ([`compared`]).
+    Compared,
+    /// Left alone.
+    Left(Left),
+}
+
+/// The words that say a figure was logged in flight or measured.
+const LOGGED: &[&str] = &[
+    "logged",
+    "log ",
+    "logs ",
+    "log's",
+    "logger",
+    "altimeter",
+    "barometer",
+    "barometric",
+    "accelerometer",
+    "measured",
+    "recorded",
+    "flew",
+    "flown",
+    "gps",
+    "tracker",
+    "real flight",
+    "weighed",
+    "scale ",
+    "as built",
+    "balanced",
+];
+
+/// The words that say a figure was computed.
+const SIMULATED: &[&str] = &[
+    "simulat",
+    "predict",
+    "hpr sim",
+    "hpr ",
+    "openrocket",
+    "rocketpy",
+    "rasaero",
+    "rocksim",
+    "comput",
+    "model",
+    "calculat",
+    "estimate",
+    "example",
+    "design",
+    "file",
+    "reads",
+    "gives",
+    "prints",
+    "says",
+    "shows",
+    "run ",
+    "runs ",
+    "monte carlo",
+];
+
+/// What a difference is taken against: a flight's log.
+const AGAINST_LOGS: &[&str] = &[
+    "apogee error",
+    "logged",
+    "log ",
+    "logs ",
+    "log's",
+    "altimeter",
+    "real flight",
+    "public flight",
+    "private flight",
+    "flights of fliers",
+    "logged flight",
+    "truth",
+];
+
+/// What a difference is taken against: another code, or another run of the same one. A code's
+/// name counts only after one of [`TOWARD`]'s words (`of OpenRocket's`, `than RocketPy`), so a
+/// sentence that gives two codes' errors against a log isn't read as comparing the codes.
+const AGAINST_CODES: &[&str] = &[
+    "each other",
+    "agree",
+    "differ",
+    "code",
+    "program",
+    "forward simulation",
+    "leaving",
+    "without",
+    "override",
+    "changes",
+    "move",
+    "adds",
+    "lifts",
+    "term",
+    "theirs",
+    "step",
+];
+
+/// The codes HPR Sim is compared with.
+const CODES: [&str; 5] = ["openrocket", "rocketpy", "rasaero", "rocksim", "hpr sim"];
+
+/// The words before a code's name that make it what a figure is compared with.
+const TOWARD: [&str; 15] = [
+    "of", "than", "from", "below", "above", "with", "against", "to", "under", "over", "behind",
+    "in", "as", "on", "own",
+];
+
+/// What a difference is taken against: a measurement or a figure someone published.
+const AGAINST_REFERENCES: &[&str] = &[
+    "tunnel",
+    "printed",
+    "published",
+    "source",
+    "drop test",
+    "curve",
+    "file's",
+    "nasa",
+    "naca",
+    "barrowman",
+    "handbook",
+    "measure",
+    "thrustcurve",
+    "certif",
+    "test",
+    "era5",
+    "radiosonde",
+    "sounding",
+];
+
+/// The words that make a figure a limit or a level someone set, not a result.
+const SET: &[&str] = &[
+    "target",
+    "tolerance",
+    "bar ",
+    "gate",
+    "limit",
+    "at least",
+    "minimum",
+    "maximum",
+    "not less than",
+    "no more than",
+    "more than",
+    "less than",
+    "asks for",
+    "ask for",
+    "allow",
+    "requires",
+    "require",
+    "whichever",
+    "set their own",
+    "threshold",
+    "interval",
+    "apogee range",
+    "range",
+    "confidence",
+    "percentile",
+    "band",
+    "default",
+    "setting",
+    "choose",
+    "chosen",
+    "for example",
+    "such as",
+    "nominal",
+    "waiver",
+    "ceiling",
+    "every ",
+];
+
+const LENGTHS: &[Dim] = &[Dim::Length];
+const PLACES: &[Dim] = &[Dim::Length, Dim::Size];
+const SPEEDS: &[Dim] = &[Dim::Speed];
+const PERCENT: &[Dim] = &[Dim::Percent];
+const PURE: &[Dim] = &[Dim::Pure];
+const TIMES: &[Dim] = &[Dim::Time];
+const ANGLES: &[Dim] = &[Dim::Angle];
+const MASSES: &[Dim] = &[Dim::Mass];
+const CALIBERS: &[Dim] = &[Dim::Calibers, Dim::Pure];
+const TEMPERATURES: &[Dim] = &[Dim::Temperature];
+const MEASURES: &[Dim] = &[
+    Dim::Length,
+    Dim::Size,
+    Dim::Speed,
+    Dim::Acceleration,
+    Dim::Mass,
+    Dim::Time,
+    Dim::Temperature,
+    Dim::Pressure,
+    Dim::Angle,
+    Dim::Calibers,
+    Dim::Force,
+    Dim::Impulse,
+    Dim::Other,
+];
+const ANY: &[Dim] = &[
+    Dim::Pure,
+    Dim::Percent,
+    Dim::Length,
+    Dim::Size,
+    Dim::Speed,
+    Dim::Acceleration,
+    Dim::Mass,
+    Dim::Time,
+    Dim::Temperature,
+    Dim::Pressure,
+    Dim::Angle,
+    Dim::Calibers,
+    Dim::Force,
+    Dim::Impulse,
+    Dim::Other,
+];
+
+/// The rules, by what a figure measures. The nearest cue in the figure's sentence decides; of
+/// two cues as near, the earlier rule's.
+const RULES: &[Rule] = &[
+    // A limit, a level or a setting, whatever it measures.
+    Rule {
+        dims: ANY,
+        cues: SET,
+        to: To::Left(Left::Chosen),
+    },
+    // A share or a ratio computed from results.
+    Rule {
+        dims: &[Dim::Percent, Dim::Pure],
+        cues: &[
+            "held it",
+            "held the",
+            "hold between",
+            "of the truths",
+            "share",
+            "ratio",
+            "factor",
+        ],
+        to: To::Kind(&STATISTIC),
+    },
+    // Percentages: differences, by what they are taken against.
+    Rule {
+        dims: PERCENT,
+        cues: &[
+            "error", "miss", "apogee", "off ", "differ", "agree", "above", "below", "high", "low",
+            "within", "under", "over", "averaged", "average", "read", "drag", "mass", "inertia",
+            "speed", "drift", "landing", "height", "narrower", "by ",
+        ],
+        to: To::Compared,
+    },
+    Rule {
+        dims: PERCENT,
+        cues: &["humidity"],
+        to: To::Kind(&WEATHER_OTHER),
+    },
+    Rule {
+        dims: PERCENT,
+        cues: &["rms height", "trace"],
+        to: To::Kind(&TRACE_RMS),
+    },
+    // Heights.
+    Rule {
+        dims: LENGTHS,
+        cues: &[
+            "apogee",
+            "altitude",
+            "height",
+            "how high",
+            "peak",
+            "climb",
+            "agl",
+            "above ground",
+            "reached",
+            "reaches",
+            "higher",
+            "flies to",
+            "flew to",
+        ],
+        to: To::Flown {
+            logged: &APOGEE_LOGGED,
+            simulated: &APOGEE_SIMULATED,
+        },
+    },
+    // A center of gravity as a length: balanced, or from a design.
+    Rule {
+        dims: PLACES,
+        cues: &[
+            "center of gravity",
+            "center of mass",
+            "cg ",
+            "balance point",
+            "balances",
+        ],
+        to: To::Flown {
+            logged: &CG_BALANCED,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    Rule {
+        dims: PLACES,
+        cues: &["terrain", "elevation model", "srtm", "3dep"],
+        to: To::Kind(&TERRAIN),
+    },
+    // Distances over the ground and positions along the rocket.
+    Rule {
+        dims: PLACES,
+        cues: &[
+            "drift",
+            "landing",
+            "lands",
+            "landed",
+            "came down",
+            "comes down",
+            "downrange",
+            "from the pad",
+            "east of",
+            "west of",
+            "north of",
+            "south of",
+            "upwind",
+            "downwind",
+            "center of pressure",
+            "apart",
+        ],
+        to: To::Flown {
+            logged: &LOGGED_OTHER,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    // Sizes and settings.
+    Rule {
+        dims: PLACES,
+        cues: &[
+            "rail",
+            "rod ",
+            "the site",
+            "a site",
+            "a field",
+            "sea level",
+            "above the pad",
+            "elevation",
+            "launches from",
+            "diameter",
+            "across",
+            "wide",
+            "thick",
+            "tall",
+            "span",
+            "chord",
+            "tube",
+            "wall",
+            "bore",
+            "mount",
+            "motor case",
+            "the case",
+            "mm motor",
+            "parachute",
+            "drogue",
+            "main's",
+            "canopy",
+            "roughness",
+            "finish",
+            "write them",
+            "written as",
+            "airframe",
+            "ellipsoid",
+            "it starts",
+            "rocket with",
+        ],
+        to: To::Left(Left::Chosen),
+    },
+    Rule {
+        dims: LENGTHS,
+        cues: &["standard atmosphere", "by definition", "defined", "wgs"],
+        to: To::Left(Left::Constant),
+    },
+    Rule {
+        dims: PLACES,
+        cues: &["geoid", "undulation", "curvature"],
+        to: To::Kind(&MEASURED_OTHER),
+    },
+    // Speeds.
+    Rule {
+        dims: SPEEDS,
+        cues: &[
+            "wind",
+            "crosswind",
+            "gust",
+            "breeze",
+            "blows",
+            "calm",
+            "airspeed",
+            "era5",
+        ],
+        to: To::Kind(&WIND),
+    },
+    Rule {
+        dims: SPEEDS,
+        cues: &[
+            "falls",
+            "fall ",
+            "descent",
+            "descend",
+            "lands",
+            "landing",
+            "drogue",
+            "main",
+            "parachute",
+            "canopy",
+            "comes down",
+            "slows",
+        ],
+        to: To::Flown {
+            logged: &DESCENT_RATE,
+            simulated: &DESCENT_RATE,
+        },
+    },
+    Rule {
+        dims: SPEEDS,
+        cues: &[
+            "burnout",
+            "top speed",
+            "max",
+            "leaves the rail",
+            "off the rail",
+            "rail",
+            "rod",
+            "climbing",
+            "climb",
+            "moving",
+            "sideways",
+            "speed",
+            "velocity",
+            "fast",
+        ],
+        to: To::Flown {
+            logged: &SPEED_LOGGED,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    Rule {
+        dims: SPEEDS,
+        cues: &["flutter"],
+        to: To::Kind(&FLUTTER),
+    },
+    // Calibers, and a margin with no unit.
+    Rule {
+        dims: CALIBERS,
+        cues: &[
+            "margin",
+            "stability",
+            "stable",
+            "center of pressure",
+            "center of gravity",
+            "center of mass",
+            "cp ",
+            "cg ",
+        ],
+        to: To::Kind(&MARGIN),
+    },
+    // Pure numbers.
+    Rule {
+        dims: PURE,
+        cues: &["drag coefficient", "drag", "c_d", "curve"],
+        to: To::Kind(&DRAG_COEFFICIENT),
+    },
+    // A Mach number in a list after its first (`Mach 0.8, 0.9 and 1.2`), or named before it:
+    // [`by_rules`] reads [`MACH`] only before the figure, so `0.5566 at Mach 0.3` is the drag
+    // coefficient its sentence names, not the Mach number it is taken at.
+    Rule {
+        dims: PURE,
+        cues: MACH,
+        to: To::Left(Left::Chosen),
+    },
+    Rule {
+        dims: PURE,
+        cues: &["tangent", "sine", "cosine"],
+        to: To::Left(Left::Worked),
+    },
+    // Times.
+    Rule {
+        dims: TIMES,
+        cues: &["burn time", "burns for", "burn of"],
+        to: To::Kind(&BURN_TIME),
+    },
+    Rule {
+        dims: TIMES,
+        cues: &[
+            "delay", "fires", "charge", "label", "sample", "timeout", "wait", "cache", "older",
+            "step", "rate", "window", "long",
+        ],
+        to: To::Left(Left::Chosen),
+    },
+    Rule {
+        dims: TIMES,
+        cues: &[
+            "apogee", "flight", "liftoff", "burnout", "lands", "landing", "ignition", "coast",
+            "after", "before", "later", "earlier", "early", "late", "takes", "opens", "row",
+            "time", "short", "past",
+        ],
+        to: To::Flown {
+            logged: &LOGGED_OTHER,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    // Angles.
+    Rule {
+        dims: ANGLES,
+        cues: &[
+            "tilted",
+            "tilt",
+            "rail",
+            "rod",
+            "launch",
+            "wind",
+            "from the",
+            "latitude",
+            "longitude",
+            "vertical",
+            "lean",
+            "clockwise",
+            "north",
+            "west",
+            "east",
+            "south",
+        ],
+        to: To::Left(Left::Chosen),
+    },
+    Rule {
+        dims: ANGLES,
+        cues: &[
+            "bearing",
+            "attack",
+            "heading",
+            "weathercock",
+            "turn",
+            "angle",
+            "slope",
+        ],
+        to: To::Flown {
+            logged: &LOGGED_OTHER,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    // Masses.
+    Rule {
+        dims: MASSES,
+        cues: &[
+            "mass",
+            "weigh",
+            "weight",
+            "heav",
+            "propellant",
+            "ballast",
+            "light",
+            "rocket",
+        ],
+        to: To::Flown {
+            logged: &MASS_WEIGHED,
+            simulated: &MASS_FILE,
+        },
+    },
+    // Temperatures.
+    Rule {
+        dims: TEMPERATURES,
+        cues: &["warmer", "colder", "offset", "standard", "difference"],
+        to: To::Left(Left::Chosen),
+    },
+    Rule {
+        dims: TEMPERATURES,
+        cues: &["temperature", "air", "day", "morning", "sensor", "bay"],
+        to: To::Kind(&AIR_TEMPERATURE),
+    },
+    // A weather file's or a sounding's pressures, heights and directions, before the rule for
+    // a pressure in flight, so `surface pressure` wins over its own last word.
+    Rule {
+        dims: &[Dim::Pressure, Dim::Length, Dim::Angle],
+        cues: &[
+            "sounding",
+            "radiosonde",
+            "surface pressure",
+            "pressure level",
+            "weather file",
+        ],
+        to: To::Kind(&WEATHER_OTHER),
+    },
+    // Forces, impulses, accelerations and pressures.
+    Rule {
+        dims: &[Dim::Impulse],
+        cues: &["impulse"],
+        to: To::Kind(&IMPULSE),
+    },
+    Rule {
+        dims: &[Dim::Force, Dim::Acceleration, Dim::Pressure, Dim::Other],
+        cues: &[
+            "thrust",
+            "weight",
+            "push",
+            "drag",
+            "force",
+            "accelerat",
+            "pressure",
+            "inertia",
+            "gravity",
+            "turn rate",
+        ],
+        to: To::Flown {
+            logged: &LOGGED_OTHER,
+            simulated: &SIMULATED_OTHER,
+        },
+    },
+    // A difference in any other unit, by what it is taken against.
+    Rule {
+        dims: MEASURES,
+        cues: &["within", "differ", "agree"],
+        to: To::Compared,
+    },
+    // A length in a small unit that a part's word names is that part's size, as its design or
+    // its maker gives it; last, so a word of any rule above that stands as near wins. A small
+    // length with no word for it at all can't be told, and fails.
+    Rule {
+        dims: &[Dim::Size],
+        cues: PARTS,
+        to: To::Left(Left::Chosen),
+    },
+];
+
+/// The word that names a Mach number a check is made at, read only before the figure.
+const MACH: &[&str] = &["mach"];
+
+/// The words for a part of a rocket, a motor or a launcher whose size its design or its maker
+/// gives.
+const PARTS: &[&str] = &[
+    "mount",
+    "motor",
+    "diameter",
+    "bore",
+    "finish",
+    "rough",
+    "thick",
+    "wall",
+    "tube",
+    "airframe",
+    "body",
+    "nose",
+    "fin",
+    "span",
+    "chord",
+    "root",
+    "tip",
+    "rail",
+    "rod",
+    "button",
+    "lug",
+    "coupler",
+    "shoulder",
+    "bulkhead",
+    "ring",
+    "pin",
+    "chute",
+    "parachute",
+    "radius",
+    "wide",
+    "long",
+];
+
+/// The units whose figures are placed whatever their sentence says: a size on a screen is the
+/// design's own, and a file's size counts its bytes.
+const BY_UNIT: [(&str, Left); 14] = [
+    ("px", Left::Chosen),
+    ("Hz", Left::Chosen),
+    ("kHz", Left::Chosen),
+    ("MHz", Left::Chosen),
+    ("B", Left::Count),
+    ("kB", Left::Count),
+    ("MB", Left::Count),
+    ("GB", Left::Count),
+    ("KiB", Left::Count),
+    ("MiB", Left::Count),
+    ("GiB", Left::Count),
+    ("bytes", Left::Count),
+    ("bits", Left::Count),
+    ("USD", Left::Name),
+];
+
+/// The words right before a figure that make it a thing's number or a version, whatever follows
+/// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
+const NUMBERED: [&str; 36] = [
+    "Level",
+    "level",
+    "step",
+    "Step",
+    "release",
+    "Release",
+    "releases",
+    "version",
+    "Version",
+    "OpenRocket",
+    "Node.js",
+    "Python",
+    "CPython",
+    "mdBook",
+    "glibc",
+    "Phase",
+    "Ubuntu",
+    "Debian",
+    "CentOS",
+    "GPX",
+    "KML",
+    "License",
+    "Rust",
+    "macOS",
+    "RockSim",
+    "RASAero",
+    "section",
+    "Section",
+    "page",
+    "pages",
+    "RFC",
+    "ISO",
+    "NFPA",
+    "WGS",
+    "EGM",
+    "EPSG",
+];
+
+/// The words right after a figure that make it a difference from something, whatever it
+/// measures: `0.07 calibers above OpenRocket's`, `1.9% under the file's`.
+const DIFFERS_AFTER: [&str; 17] = [
+    "above",
+    "below",
+    "under",
+    "over",
+    "high",
+    "low",
+    "higher",
+    "lower",
+    "behind",
+    "ahead",
+    "aft",
+    "forward",
+    "further",
+    "off",
+    "rms",
+    "more stable",
+    "less stable",
+];
+
+/// The words before a figure that make it a difference: `within 0.016 calibers`, `by up to 0.2`.
+const DIFFERS_BEFORE: [&str; 2] = ["within", "by"];
+
+/// The words that may stand between [`DIFFERS_BEFORE`]'s and the figure.
+const HEDGES: [&str; 12] = [
+    "about", "roughly", "at", "most", "up", "to", "under", "over", "only", "nearly", "almost",
+    "just",
+];
+
+/// A run of a page's text as it renders, with a mark where each code span or formula stood.
+#[derive(Debug, Default)]
+struct Passage {
+    /// The text. [`HOLE`] stands where a code span, a formula or a tag was.
+    text: String,
+    /// Each piece's start: (byte offset in `text`, byte offset in the page).
+    pieces: Vec<(usize, usize)>,
+    /// The head of the column, for a cell of a table's body.
+    head: Option<String>,
+    /// The first cell of the row, for a later cell of a table's body.
+    row: Option<String>,
+    /// The whole row, for a cell of a table's body.
+    across: Option<String>,
+}
+
+impl Passage {
+    /// The byte offset in the page of the byte at `at` in the passage.
+    fn source(&self, at: usize) -> usize {
+        self.pieces
+            .iter()
+            .rev()
+            .find(|(start, _)| *start <= at)
+            .map_or(0, |(start, source)| source + (at - start))
+    }
+}
+
+/// What stands in a passage's text where a code span or a formula was: a word of its own, so the
+/// sentence around it reads on and no figure joins across it.
+const HOLE: &str = " ⌷ ";
+
+/// A page's passages, and how many figures its code and its math hold.
+#[derive(Debug, Default)]
+struct Read {
+    passages: Vec<Passage>,
+    code: usize,
+    math: usize,
+}
+
+/// Reads a page as `renderer` shows it: its text in passages (a paragraph, a heading, a list
+/// item's text, a table cell or an image's description), its code and its math apart.
+fn read(text: &str, renderer: Renderer) -> Read {
+    let mut read = Read::default();
+    let mut passage = Passage::default();
+    // The heads of the table being read, the column of the cell being read, whether the row is
+    // the head, and the row's first cell.
+    let mut heads: Vec<String> = Vec::new();
+    let mut column = 0;
+    let mut in_head = false;
+    let mut label: Option<String> = None;
+    let mut in_table = false;
+    let mut in_code = false;
+    // Where the passages of the table row being read start.
+    let mut row_from = 0;
+    let flush = |passage: &mut Passage, read: &mut Read| {
+        let done = std::mem::take(passage);
+        if !done.text.trim().is_empty() {
+            read.passages.push(done);
+        }
+    };
+    for (event, range) in Parser::new_ext(text, renderer.options()).into_offset_iter() {
+        match event {
+            Event::Start(Tag::CodeBlock(_)) => {
+                flush(&mut passage, &mut read);
+                in_code = true;
+            }
+            Event::End(TagEnd::CodeBlock) => in_code = false,
+            Event::Text(words) if in_code => read.code += figures(&words).len(),
+            Event::Text(words) => {
+                passage.pieces.push((passage.text.len(), range.start));
+                passage.text.push_str(&words);
+            }
+            Event::Code(code) => {
+                read.code += figures(&code).len();
+                passage.text.push_str(HOLE);
+            }
+            Event::InlineMath(math) | Event::DisplayMath(math) => {
+                read.math += figures(&math).len();
+                passage.text.push_str(HOLE);
+            }
+            Event::SoftBreak | Event::HardBreak | Event::InlineHtml(_) => passage.text.push(' '),
+            Event::Start(Tag::Emphasis | Tag::Strong | Tag::Strikethrough | Tag::Link { .. })
+            | Event::End(
+                TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link,
+            ) => {}
+            Event::Start(Tag::Table(_)) => {
+                flush(&mut passage, &mut read);
+                heads.clear();
+                in_table = true;
+            }
+            Event::End(TagEnd::Table) => in_table = false,
+            Event::Start(Tag::TableHead) => {
+                in_head = true;
+                column = 0;
+            }
+            Event::End(TagEnd::TableHead) => in_head = false,
+            Event::Start(Tag::TableRow) => {
+                column = 0;
+                label = None;
+                row_from = read.passages.len();
+            }
+            Event::End(TagEnd::TableRow) => {
+                let across = read.passages[row_from..]
+                    .iter()
+                    .map(|cell| cell.text.replace(HOLE, " "))
+                    .collect::<Vec<_>>()
+                    .join("; ");
+                for cell in &mut read.passages[row_from..] {
+                    cell.across = Some(across.clone());
+                }
+            }
+            Event::End(TagEnd::TableCell) => {
+                let cell = passage.text.replace(HOLE, " ").trim().to_owned();
+                if in_head {
+                    heads.push(cell);
+                } else {
+                    passage.head = heads.get(column).cloned();
+                    if column == 0 {
+                        label = Some(cell);
+                    } else {
+                        passage.row.clone_from(&label);
+                    }
+                }
+                column += 1;
+                flush(&mut passage, &mut read);
+            }
+            _ => {
+                if !in_table {
+                    flush(&mut passage, &mut read);
+                }
+            }
+        }
+    }
+    flush(&mut passage, &mut read);
+    read
+}
+
+/// A figure in a run of text.
+#[derive(Debug, Clone, PartialEq)]
+struct Figure {
+    /// Where its first character is, its sign included.
+    at: usize,
+    /// Where its digits end.
+    end: usize,
+    /// Its value.
+    value: f64,
+    /// Its decimals: the digits after its point, or minus the trailing zeros of a whole number.
+    decimals: i32,
+    /// What its form alone says it is, if anything.
+    form: Form,
+}
+
+/// What a figure's form says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Form {
+    /// A number.
+    Number,
+    /// A number in exponent form, `1e-9`.
+    Exponent,
+    /// A ratio of two whole numbers, `1/4`: the second is part of it.
+    Ratio,
+    /// Part of a name, a version, a date, a time of day or an order.
+    Name,
+}
+
+/// The months, for a date in words.
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// Whether `c` can be part of a word or a name a figure is written into.
+fn wordy(c: char) -> bool {
+    c.is_alphabetic() || c == '_'
+}
+
+/// The largest power of ten a figure in e-notation is read with. An `f64` ends near 1e308, so
+/// for a figure a page could write a larger one reads the same, and it would overflow the count
+/// of the figure's decimals.
+const MOST_POWER: i32 = 400;
+
+/// Every figure in `text`, in order.
+fn figures(text: &str) -> Vec<Figure> {
+    let bytes = text.as_bytes();
+    let mut found: Vec<Figure> = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        if !bytes[at].is_ascii_digit() {
+            at += text[at..].chars().next().map_or(1, char::len_utf8);
+            continue;
+        }
+        let start = at;
+        // Whole digits, with grouping commas.
+        let mut end = at;
+        while end < bytes.len() && bytes[end].is_ascii_digit() {
+            end += 1;
+        }
+        let grouped = |from: usize| {
+            from + 3 < bytes.len()
+                && bytes[from] == b','
+                && bytes[from + 1..from + 4].iter().all(u8::is_ascii_digit)
+                && bytes.get(from + 4).is_none_or(|b| !b.is_ascii_digit())
+        };
+        if end - start <= 3 {
+            while grouped(end) {
+                end += 4;
+            }
+        }
+        let whole_end = end;
+        // Decimals, and more dotted groups (a version).
+        let mut dots = 0;
+        let mut decimal_end = end;
+        while end + 1 < bytes.len() && bytes[end] == b'.' && bytes[end + 1].is_ascii_digit() {
+            end += 1;
+            while end < bytes.len() && bytes[end].is_ascii_digit() {
+                end += 1;
+            }
+            dots += 1;
+            if dots == 1 {
+                decimal_end = end;
+            }
+        }
+        let mut form = if dots > 1 { Form::Name } else { Form::Number };
+        // An exponent.
+        let mut exponent = 0_i32;
+        if form == Form::Number && end < bytes.len() && matches!(bytes[end], b'e' | b'E') {
+            let rest = &text[end + 1..];
+            let sign_len = rest
+                .chars()
+                .next()
+                .filter(|c| matches!(c, '+' | '-' | '−'))
+                .map_or(0, char::len_utf8);
+            let digits = rest[sign_len..]
+                .bytes()
+                .take_while(u8::is_ascii_digit)
+                .count();
+            let after = rest[sign_len + digits..].chars().next();
+            if digits > 0 && after.is_none_or(|c| !wordy(c)) {
+                // A power too long to parse is past any number's range, as 400 is: an `f64`
+                // ends near 1e308, and the cap keeps the arithmetic on the decimals in range.
+                let power = rest[sign_len..sign_len + digits]
+                    .parse::<i32>()
+                    .map_or(MOST_POWER, |power| power.min(MOST_POWER));
+                exponent = if sign_len > 0 && !rest.starts_with('+') {
+                    -power
+                } else {
+                    power
+                };
+                end += 1 + sign_len + digits;
+                form = Form::Exponent;
+            }
+        }
+        let before = text[..start].chars().next_back();
+        let before2 = before.and_then(|b| text[..start - b.len_utf8()].chars().next_back());
+        let after = text[end..].chars().next();
+        let after2 = after.and_then(|a| text[end + a.len_utf8()..].chars().next());
+        // A sign: a minus or a plus that doesn't join the figure to what is before it.
+        let mut sign = 1.0;
+        let mut first = start;
+        if let Some(b) = before
+            && matches!(b, '-' | '−' | '+')
+            && before2.is_none_or(|c| !(c.is_alphanumeric() || matches!(c, ')' | ']' | '_')))
+        {
+            first = start - b.len_utf8();
+            if b != '+' {
+                sign = -1.0;
+            }
+        }
+        let joined_before = match before {
+            Some(b) if wordy(b) || matches!(b, '#' | '§' | '@' | '^' | '=' | '\\') => true,
+            // `ADR-389`, `x86-64`, `2026-10-04`, `M0.9`: a hyphen, a point, a colon or a slash
+            // after a letter or a digit, with no space, joins a name's parts.
+            Some('-' | '.' | ':' | '/' | '_') => before2.is_some_and(|c| c.is_alphanumeric()),
+            _ => false,
+        };
+        let joined_after = match after {
+            // `17th`, `131G84`, `3D`, `2x`.
+            Some(a) if wordy(a) => true,
+            // `64-bit`, `2026-10-04`, `15:30`, `1/4`.
+            Some('-' | ':') => after2.is_some_and(|c| c.is_alphanumeric()),
+            _ => false,
+        };
+        if form == Form::Number && (joined_before || joined_after) {
+            form = Form::Name;
+        }
+        if form == Form::Number && after == Some('/') && after2.is_some_and(|c| c.is_ascii_digit())
+        {
+            form = Form::Ratio;
+        }
+        let digits: String = text[start..decimal_end]
+            .chars()
+            .filter(|c| *c != ',')
+            .collect();
+        let magnitude: f64 = digits.parse().unwrap_or(0.0);
+        let mut decimals = i32::try_from(decimal_end.saturating_sub(whole_end + 1)).unwrap_or(0);
+        if decimal_end == whole_end {
+            let whole: String = text[start..whole_end]
+                .chars()
+                .filter(|c| *c != ',')
+                .collect();
+            let zeros = whole.len() - whole.trim_end_matches('0').len();
+            decimals = if whole.trim_end_matches('0').is_empty() {
+                0
+            } else {
+                -i32::try_from(zeros).unwrap_or(0)
+            };
+        }
+        found.push(Figure {
+            at: first,
+            end,
+            value: sign * magnitude * 10f64.powi(exponent),
+            decimals: decimals.saturating_sub(exponent),
+            form,
+        });
+        at = end.max(at + 1);
+    }
+    found
+}
+
+/// The unit right after a figure that ends at `end`, if [`UNITS`] has it: the unit as written,
+/// its row, and where it ends. A space, a no-break space or a hyphen may stand between.
+fn unit_after(text: &str, end: usize) -> Option<(&'static str, Dim, f64, usize)> {
+    let rest = &text[end..];
+    let gap = rest
+        .chars()
+        .next()
+        .filter(|c| matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '-'))
+        .map_or(0, char::len_utf8);
+    let rest = &rest[gap..];
+    UNITS
+        .iter()
+        .filter(|(unit, _, _)| {
+            rest.starts_with(unit)
+                && rest[unit.len()..].chars().next().is_none_or(|c| {
+                    !(c.is_alphanumeric() || matches!(c, '/' | '²' | '³' | '·' | '°'))
+                        || (*unit == "°" && !matches!(c, 'C' | 'F'))
+                })
+        })
+        .max_by_key(|(unit, _, _)| unit.len())
+        .map(|(unit, dim, factor)| (*unit, *dim, *factor, end + gap + unit.len()))
+        // `in` is a word far more often than inches: inches only after a figure with a space or
+        // in a bracket's conversion, never before another word that makes it a preposition.
+        .filter(|(unit, _, _, unit_end)| *unit != "in" || !preposition(&text[*unit_end..]))
+}
+
+/// Whether the text after an `in` reads on as a sentence does (`3 in a row`, `2 in every 5`), so
+/// the `in` is a word, not inches: a space and then a letter or a digit.
+fn preposition(after: &str) -> bool {
+    let mut chars = after.chars();
+    chars.next() == Some(' ')
+        && chars
+            .next()
+            .is_some_and(|c| c.is_alphanumeric() || c == '⌷')
+}
+
+/// The unit a table's head gives its column: in brackets, or after its last comma.
+fn head_unit(head: &str) -> Option<Unit> {
+    let candidates = [
+        head.rfind('(').map(|at| &head[at + 1..]),
+        head.rfind(", ").map(|at| &head[at + 2..]),
+        head.rfind(" in ").map(|at| &head[at + 4..]),
+    ];
+    candidates.into_iter().flatten().find_map(|place| {
+        // The unit, as if a figure stood right before it.
+        let text = format!("0 {place}");
+        unit_after(&text, 1).map(|(unit, dim, factor, _)| (unit, dim, factor))
+    })
+}
+
+/// A figure with what the check read around it.
+#[derive(Debug)]
+struct Seen<'a> {
+    figure: Figure,
+    /// Its unit, as written, with what it measures and its size in base units.
+    unit: Option<Unit>,
+    /// The figure as written, with its unit if one follows it.
+    written: String,
+    /// The sentence it is in.
+    sentence: &'a str,
+    /// Where in the sentence it starts and ends (its unit included).
+    span: (usize, usize),
+    /// Where in its passage it starts and ends (its unit included).
+    place: (usize, usize),
+    /// The word before it, or before the first figure of the range or the list it is in.
+    lead: &'a str,
+    /// Whether the words beside it make it a difference from something.
+    differs: bool,
+    /// Whether `times` follows it, or the last figure of its range: a ratio.
+    times: bool,
+}
+
+/// The start and end of the sentence around the bytes `at..end` of `text`. A sentence ends at a
+/// point, a question mark or an exclamation mark before a space and a capital, a bracket, a
+/// quote or the text's end; a point inside a figure or after a short form (`e.g.`) isn't one.
+fn sentence_bounds(text: &str, at: usize, end: usize) -> (usize, usize) {
+    let stops = |index: usize, c: char| -> bool {
+        if !matches!(c, '.' | '?' | '!') {
+            return false;
+        }
+        let mut after = text[index + c.len_utf8()..].chars();
+        let (Some(space), next) = (after.next(), after.next()) else {
+            return true;
+        };
+        let before = &text[..index];
+        space.is_whitespace()
+            && next.is_none_or(|n| n.is_uppercase() || matches!(n, '(' | '[' | '"' | '“' | '⌷'))
+            && ![
+                "e.g", "i.e", " vs", " pp", " p", " No", " approx", " Fig", " Eq", " St",
+            ]
+            .iter()
+            .any(|short| before.ends_with(short))
+    };
+    let start = text[..at]
+        .char_indices()
+        .rev()
+        .find(|(index, c)| stops(*index, *c))
+        .map_or(0, |(index, c)| index + c.len_utf8());
+    let stop = text[end..]
+        .char_indices()
+        .find(|(index, c)| stops(end + index, *c))
+        .map_or(text.len(), |(index, _)| end + index);
+    (start, stop)
+}
+
+/// Words a figure is placed by, in lower case, and where the figure stands in them. `label` is
+/// set for a table's head or a row's label, which name what their cells hold in fewer words.
+struct Context {
+    words: String,
+    span: (usize, usize),
+    label: bool,
+}
+
+impl Context {
+    fn new(words: &str, span: (usize, usize), label: bool) -> Self {
+        // Lower-casing and the straight apostrophe change a text's length, so the words before
+        // the figure, the figure and the words after it are each changed apart, and the span is
+        // where the figure then stands.
+        let plain = |text: &str| text.to_lowercase().replace('’', "'");
+        let boundary = |at: usize| {
+            let mut at = at.min(words.len());
+            while !words.is_char_boundary(at) {
+                at -= 1;
+            }
+            at
+        };
+        let (start, end) = (boundary(span.0), boundary(span.1.max(span.0)));
+        let before = plain(&words[..start]);
+        let figure = plain(&words[start..end]);
+        let span = (before.len(), before.len() + figure.len());
+        Self {
+            words: format!("{before}{figure}{}", plain(&words[end..])),
+            span,
+            label,
+        }
+    }
+
+    /// How far the nearest of `cues` stands from the figure, in bytes, if any is there. A cue
+    /// after the figure counts half as far again as one before it, since a sentence names a
+    /// quantity before its value more often than after.
+    fn nearest(&self, cues: &[&str]) -> Option<usize> {
+        cues.iter()
+            .flat_map(|cue| self.found(cue.trim_end(), cue.ends_with(' ')))
+            .min()
+    }
+
+    /// How far the nearest of `cues` that stands before the figure is from it, if any is there.
+    fn nearest_before(&self, cues: &[&str]) -> Option<usize> {
+        Self {
+            words: self.words[..self.span.0].to_owned(),
+            span: (self.span.0, self.span.0),
+            label: self.label,
+        }
+        .nearest(cues)
+    }
+
+    /// The distances of each place `cue` stands at a word's start; with `whole`, as a whole word.
+    fn found(&self, cue: &str, whole: bool) -> Vec<usize> {
+        let words = self.words.as_str();
+        let mut distances = Vec::new();
+        let mut from = 0;
+        while let Some(found) = words[from..].find(cue) {
+            let start = from + found;
+            let stop = start + cue.len();
+            from = stop;
+            let starts = words[..start].chars().next_back().is_none_or(|c| !wordy(c));
+            let ends = !whole || words[stop..].chars().next().is_none_or(|c| !wordy(c));
+            if starts && ends {
+                distances.push(if stop + 1 >= self.span.0 && stop <= self.span.0 {
+                    // The very word before the figure: `more than 5%`.
+                    0
+                } else if stop <= self.span.0 {
+                    self.span.0 - stop
+                } else if start <= self.span.1 + 1 {
+                    // Inside the figure's own words, or the very next word after it: `0.58 s
+                    // after apogee`, `a 90% interval`.
+                    0
+                } else {
+                    (start - self.span.1) * 3 / 2 + 1
+                });
+            }
+        }
+        distances
+    }
+
+    /// Whether one of [`AVERAGED`]'s words stands in the figure's own clause: the part of these
+    /// words, between semicolons, that holds the figure.
+    fn averaged(&self) -> bool {
+        let start = self.words[..self.span.0].rfind(';').map_or(0, |at| at + 1);
+        let end = self.words[self.span.1..]
+            .find(';')
+            .map_or(self.words.len(), |at| self.span.1 + at);
+        let clause = Self {
+            words: self.words[start..end].to_owned(),
+            span: (self.span.0 - start, self.span.1 - start),
+            label: false,
+        };
+        clause.nearest(AVERAGED).is_some()
+    }
+
+    /// How far the nearest code's name that a figure is compared with stands: any name in a
+    /// label, and in a sentence one right after one of [`TOWARD`]'s words.
+    fn nearest_code(&self) -> Option<usize> {
+        let words = self.words.as_str();
+        let mut best: Option<usize> = None;
+        for code in CODES {
+            let mut from = 0;
+            while let Some(found) = words[from..].find(code) {
+                let start = from + found;
+                from = start + code.len();
+                let toward = words[..start]
+                    .split_whitespace()
+                    .next_back()
+                    .is_some_and(|word| TOWARD.contains(&word));
+                if self.label || toward {
+                    let distance = if from <= self.span.0 {
+                        self.span.0 - from
+                    } else if start >= self.span.1 {
+                        (start - self.span.1) * 3 / 2 + 1
+                    } else {
+                        0
+                    };
+                    best = Some(best.map_or(distance, |b| b.min(distance)));
+                }
+            }
+        }
+        best
+    }
+}
+
+/// The words that make an error against logs a mean's, a median's or an RMS's.
+const AVERAGED: &[&str] = &["average", "mean ", "median", "rms", "typical", "overall"];
+
+/// The kind of a difference, by what the nearest words say it is taken against: a log (an
+/// apogee error, for a percentage), another code or run, or a published figure. The first of
+/// `contexts` that names any of the three decides.
+fn compared(contexts: &[Context], dim: Dim) -> Placed {
+    for context in contexts {
+        let logs = context.nearest(AGAINST_LOGS);
+        let codes = [context.nearest(AGAINST_CODES), context.nearest_code()]
+            .into_iter()
+            .flatten()
+            .min();
+        let references = context.nearest(AGAINST_REFERENCES);
+        let Some(least) = [logs, codes, references].into_iter().flatten().min() else {
+            continue;
+        };
+        // An error against a log is the one percentage with a sourced uncertainty, so a log's
+        // word in the context wins over a word that only hints at another run (`without`,
+        // `moves`); a code's name the figure is compared with still wins if it is nearer.
+        let named = context.nearest_code();
+        let logs_win = logs.is_some() && named.is_none_or(|n| logs.is_some_and(|l| l <= n));
+        return Placed::Kind(if logs_win || logs == Some(least) {
+            if dim != Dim::Percent {
+                &DIFFERENCE
+            } else if contexts.first().is_some_and(Context::averaged) {
+                &ERROR_MEAN
+            } else {
+                &ERROR_FLIGHT
+            }
+        } else if codes == Some(least) {
+            &AGREEMENT
+        } else {
+            &DIFFERENCE
+        });
+    }
+    Placed::Unknown
+}
+
+/// Which of a quantity's two kinds a figure is: the nearer of [`LOGGED`]'s and [`SIMULATED`]'s
+/// words in the first of `contexts` that holds either, and `simulated` if none does.
+fn flown(contexts: &[Context], logged: &'static Kind, simulated: &'static Kind) -> Placed {
+    for context in contexts {
+        match (context.nearest(LOGGED), context.nearest(SIMULATED)) {
+            (Some(l), Some(s)) => return Placed::Kind(if l <= s { logged } else { simulated }),
+            (Some(_), None) => return Placed::Kind(logged),
+            (None, Some(_)) => return Placed::Kind(simulated),
+            (None, None) => {}
+        }
+    }
+    Placed::Kind(simulated)
+}
+
+/// The place [`RULES`] give a figure of `dim`: the rule whose cue is nearest in the first of
+/// `contexts` that holds a cue of any rule for `dim`. The first of `contexts` is the figure's
+/// sentence. [`SET`]'s words count only there and in a table's head or row, which speak of the
+/// figure itself; a limit named elsewhere in the paragraph (`the 5% target`) sets nothing about
+/// a result beside it. [`MACH`] counts only before the figure.
+fn by_rules(contexts: &[Context], dim: Dim) -> Placed {
+    for (index, context) in contexts.iter().enumerate() {
+        let own = index == 0 || context.label;
+        let mut best: Option<(usize, To)> = None;
+        for rule in RULES {
+            let distance = if rule.cues == MACH {
+                context.nearest_before(rule.cues)
+            } else if rule.cues == SET && !own {
+                None
+            } else {
+                context.nearest(rule.cues)
+            };
+            if rule.dims.contains(&dim)
+                && let Some(distance) = distance
+                && best.is_none_or(|(b, _)| distance < b)
+            {
+                best = Some((distance, rule.to));
+            }
+        }
+        if let Some((_, to)) = best {
+            return match to {
+                To::Kind(kind) => Placed::Kind(kind),
+                To::Left(left) => Placed::Left(left),
+                To::Flown { logged, simulated } => flown(contexts, logged, simulated),
+                To::Compared => compared(contexts, dim),
+            };
+        }
+    }
+    Placed::Unknown
+}
+
+/// The most decimals a figure of `value`, in a unit of `factor` base units, may have for a kind
+/// known to `known`: the GUM's ceiling, `1 − floor(log10(u))` with `u` the uncertainty in the
+/// figure's unit. `None` where the kind has no uncertainty to hold it to, or the value is zero
+/// and the uncertainty a share of it.
+pub(super) fn most_decimals(known: Known, value: f64, factor: f64) -> Option<i32> {
+    let u = match known {
+        Known::Relative(share) => share * value.abs(),
+        Known::Absolute(u) => u / factor,
+        Known::Unsourced(_) | Known::Bound(_) => return None,
+    };
+    if !(u.is_finite() && u > 0.0) {
+        return None;
+    }
+    Some(1 - exponent(u)?)
+}
+
+/// The floor of the base-10 logarithm of a positive, finite `u`: the power of ten of its first
+/// significant digit. It is read from the number's shortest decimal form, which is the same on
+/// every platform, where `log10` of a number one step below a power of ten is not.
+fn exponent(u: f64) -> Option<i32> {
+    let written = format!("{u:e}");
+    written
+        .split_once('e')
+        .and_then(|(_, power)| power.parse().ok())
+}
+
+/// `value` rounded half away from zero to `decimals` (negative: to tens, hundreds), as a page
+/// writes it: digits grouped in threes, a real minus sign.
+pub(super) fn rounded(value: f64, decimals: i32) -> String {
+    let scale = 10f64.powi(decimals);
+    let scaled = (value.abs() * scale).round() / scale;
+    let shown = usize::try_from(decimals.max(0)).unwrap_or(0);
+    let plain = format!("{scaled:.shown$}");
+    let (whole, fraction) = plain.split_once('.').unwrap_or((&plain, ""));
+    let mut grouped = String::new();
+    for (index, digit) in whole.chars().enumerate() {
+        if index > 0 && (whole.len() - index).is_multiple_of(3) && whole.len() > 3 {
+            grouped.push(',');
+        }
+        grouped.push(digit);
+    }
+    let sign = if value < 0.0 && scaled != 0.0 {
+        "−"
+    } else {
+        ""
+    };
+    if fraction.is_empty() {
+        format!("{sign}{grouped}")
+    } else {
+        format!("{sign}{grouped}.{fraction}")
+    }
+}
+
+/// One figure placed one by one, a `[[figure]]` table of [`LISTED`].
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Listing {
+    /// The file, from the workspace root.
+    page: String,
+    /// The figure as written, with its unit if it has one: `1.6 milliseconds`.
+    figure: String,
+    /// Words of the figure's sentence that tell it from the page's other figures written the
+    /// same; empty when it is the only one. A line that places two figures fails.
+    #[serde(default)]
+    near: String,
+    /// Where it goes: a kind's name, or `name`, `count`, `chosen`, `constant` or `worked`.
+    is: String,
+    /// Why, in a sentence.
+    why: String,
+    /// How many figures it placed, counted as the check runs.
+    #[serde(skip)]
+    used: std::cell::Cell<usize>,
+}
+
+/// [`LISTED`]'s file.
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Listings {
+    #[serde(default)]
+    figure: Vec<Listing>,
+}
+
+impl Listing {
+    /// Where the listing puts its figure, or what is wrong with its `is`.
+    fn place(&self) -> Result<Placed, String> {
+        let left = match self.is.as_str() {
+            "name" => Some(Left::Name),
+            "count" => Some(Left::Count),
+            "chosen" => Some(Left::Chosen),
+            "constant" => Some(Left::Constant),
+            "worked" => Some(Left::Worked),
+            _ => None,
+        };
+        if left.is_some() {
+            // One by one is its own class in the counts, whatever reason the line gives.
+            return Ok(Placed::Left(Left::Listed));
+        }
+        KINDS
+            .iter()
+            .find(|kind| kind.name == self.is)
+            .map(|kind| Placed::Kind(kind))
+            .ok_or_else(|| {
+                format!(
+                    "{LISTED}: `{}` on {}: `is = \"{}\"` is no kind's name, nor `name`, `count`, \
+                     `chosen`, `constant` or `worked`",
+                    self.figure, self.page, self.is
+                )
+            })
+    }
+}
+
+/// What the pages an increment brings in hold today, read by the rules as they stand.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) struct Later {
+    /// The pages.
+    pub(super) pages: usize,
+    /// Their figures outside code and math.
+    pub(super) figures: usize,
+    /// Those no rule places yet.
+    pub(super) unplaced: usize,
+    /// Those placed in a kind and quoted past it.
+    pub(super) past: usize,
+}
+
+/// What the check counted.
+#[derive(Debug, Default)]
+pub(super) struct Tally {
+    /// The files read.
+    pub(super) files: usize,
+    /// Every figure read, code and math included.
+    pub(super) figures: usize,
+    /// Figures held to a kind with a sourced uncertainty, by the kind's name.
+    pub(super) held: BTreeMap<&'static str, usize>,
+    /// Figures no kind's digits hold, by the kind's name: of a kind with no sourced uncertainty,
+    /// of a bound whose rule a later increment adds, or a zero in [`Tally::zeros`].
+    pub(super) unheld: BTreeMap<&'static str, usize>,
+    /// Of [`Tally::unheld`], the zeros of a kind known to a share of its value, which holds no
+    /// digits of a zero, by the kind's name.
+    pub(super) zeros: BTreeMap<&'static str, usize>,
+    /// Figures left alone, by class.
+    pub(super) left: BTreeMap<Left, usize>,
+    /// The pages of the contents the check doesn't hold yet, by the increment that brings them
+    /// in.
+    pub(super) later: BTreeMap<&'static str, Later>,
+    /// Each page the check doesn't hold yet, as `file: counts`, for `site --digits`.
+    pub(super) later_pages: Vec<String>,
+    /// What is wrong, as `file:line: message`.
+    pub(super) problems: Vec<String>,
+    /// Every figure outside code and math with where it was placed, as `file:line: figure:
+    /// place`, for `site --digits`.
+    pub(super) placed: Vec<String>,
+}
+
+impl Tally {
+    /// The lines the site check prints when the pages pass.
+    pub(super) fn lines(&self) -> Vec<String> {
+        let held: usize = self.held.values().sum();
+        let zeros: usize = self.zeros.values().sum();
+        // The figures no kind's digits hold, by why: their kind's uncertainty is unsourced, or
+        // a bound's whose rule a later increment adds; the rest are the zeros.
+        let unheld = |bound: bool| -> usize {
+            self.unheld
+                .iter()
+                .filter(|(name, _)| {
+                    KINDS.iter().any(|kind| {
+                        kind.name == **name
+                            && match kind.known {
+                                Known::Unsourced(_) => !bound,
+                                Known::Bound(_) => bound,
+                                Known::Relative(_) | Known::Absolute(_) => false,
+                            }
+                    })
+                })
+                .map(|(_, count)| count)
+                .sum()
+        };
+        let (unsourced, bounds) = (unheld(false), unheld(true));
+        let left: usize = self.left.values().sum();
+        let mut lines = vec![format!(
+            "site digits: {} figures read in {} files (both READMEs and every page of the \
+             contents but those a later increment brings in): {held} held to their kind's \
+             digits, {unsourced} of a kind with no sourced uncertainty yet, {bounds} bounds on \
+             a code whose one-digit rule a later increment adds, {zeros} zeros of a kind known \
+             to a share of its value, {left} left alone, none of a kind the check can't tell",
+            self.figures, self.files
+        )];
+        for (name, count) in &self.held {
+            lines.push(format!("  held: {count} of the kind \"{name}\""));
+        }
+        for (name, count) in &self.unheld {
+            let kind = KINDS.iter().find(|kind| kind.name == *name);
+            let why = match kind.map(|kind| kind.known) {
+                Some(Known::Unsourced(issue)) => format!("no sourced uncertainty, #{issue}"),
+                Some(Known::Bound(increment)) => {
+                    format!("a bound on the code, whose one-digit rule {increment} adds")
+                }
+                _ => "zeros, which a share of the value holds to no digits".to_owned(),
+            };
+            lines.push(format!(
+                "  not held: {count} of the kind \"{name}\" ({why})"
+            ));
+        }
+        for class in Left::ALL {
+            let count = self.left.get(&class).copied().unwrap_or(0);
+            lines.push(format!("  left alone: {count} {}", class.why()));
+        }
+        let mut later: Vec<_> = self.later.iter().collect();
+        // By the increment's number: `M0.9g10` after `M0.9g9`.
+        later.sort_by_key(|(increment, _)| {
+            let number: String = increment
+                .split('g')
+                .nth(1)
+                .unwrap_or("")
+                .chars()
+                .take_while(char::is_ascii_digit)
+                .collect();
+            number.parse::<u32>().ok()
+        });
+        let mut all = Later::default();
+        for held in self.later.values() {
+            all.pages += held.pages;
+            all.figures += held.figures;
+            all.unplaced += held.unplaced;
+            all.past += held.past;
+        }
+        if all.pages > 0 {
+            lines.push(format!(
+                "  not held yet, in all: {} of the contents, with {} figures outside code and \
+                 math; read by today's rules, {} of them have no kind and {} are past their \
+                 kind's digits",
+                if all.pages == 1 {
+                    "1 page".to_owned()
+                } else {
+                    format!("{} pages", all.pages)
+                },
+                all.figures,
+                all.unplaced,
+                all.past
+            ));
+        }
+        for (increment, held) in later {
+            lines.push(format!(
+                "  not held yet ({increment}): {} of the contents, with {} figures outside code \
+                 and math; read by today's rules, {} of them have no kind and {} are past their \
+                 kind's digits",
+                if held.pages == 1 {
+                    "1 page".to_owned()
+                } else {
+                    format!("{} pages", held.pages)
+                },
+                held.figures,
+                held.unplaced,
+                held.past
+            ));
+        }
+        lines
+    }
+}
+
+/// Reads [`LISTED`].
+fn listings(root: &Path) -> Result<Listings, String> {
+    let text = fs::read_to_string(root.join(LISTED))
+        .map_err(|err| format!("could not read {LISTED}: {err}"))?;
+    toml::from_str(&text).map_err(|err| format!("{LISTED}: {err}"))
+}
+
+/// Checks the files the digits rule holds: both READMEs and each page of `pages` (the site's
+/// contents, relative to `source`) that [`held`] names.
+pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally, String> {
+    let listed = listings(root)?;
+    let mut tally = Tally::default();
+    for listing in &listed.figure {
+        if let Err(problem) = listing.place() {
+            tally.problems.push(problem);
+        }
+        if listing.why.split_whitespace().count() < 3 {
+            tally.problems.push(format!(
+                "{LISTED}: `{}` on {}: `why` gives no reason",
+                listing.figure, listing.page
+            ));
+        }
+    }
+    let files = super::READMES
+        .iter()
+        .map(|readme| ((*readme).to_owned(), Renderer::GitHub))
+        .chain(
+            pages
+                .iter()
+                .filter(|page| held(page))
+                .map(|page| (format!("{source}/{page}"), Renderer::Site)),
+        );
+    for (file, renderer) in files {
+        let text = fs::read_to_string(root.join(&file))
+            .map_err(|err| format!("could not read {file}: {err}"))?;
+        tally.files += 1;
+        check_text(&file, &text, renderer, &listed.figure, &mut tally);
+    }
+    for page in pages {
+        if let Some(increment) = brought_in_by(page) {
+            let file = format!("{source}/{page}");
+            let text = fs::read_to_string(root.join(&file))
+                .map_err(|err| format!("could not read {file}: {err}"))?;
+            // Read apart from the pages held, so nothing here fails the check or uses a line of
+            // the list.
+            let mut apart = Tally::default();
+            check_text(&file, &text, Renderer::Site, &[], &mut apart);
+            let unplaced = apart
+                .problems
+                .iter()
+                .filter(|problem| problem.contains("can't tell what kind"))
+                .count();
+            let page = Later {
+                pages: 1,
+                figures: apart.placed.len(),
+                unplaced,
+                past: apart.problems.len() - unplaced,
+            };
+            tally.later_pages.push(format!(
+                "{file}: not held until {increment}: {} figures outside code and math, {} with \
+                 no kind, {} past their kind's digits",
+                page.figures, page.unplaced, page.past
+            ));
+            let sum = tally.later.entry(increment).or_default();
+            sum.pages += page.pages;
+            sum.figures += page.figures;
+            sum.unplaced += page.unplaced;
+            sum.past += page.past;
+        }
+    }
+    for listing in &listed.figure {
+        let near = if listing.near.is_empty() {
+            String::new()
+        } else {
+            format!(" near `{}`", listing.near)
+        };
+        if listing.used.get() > 1 {
+            tally.problems.push(format!(
+                "{LISTED}: `{}` on {}{near} places {} figures, and a line places one: give it \
+                 `near` words only one of their sentences has, and the others a line each (two \
+                 in one sentence: reword the page)",
+                listing.figure,
+                listing.page,
+                listing.used.get()
+            ));
+        }
+        if listing.used.get() == 0 {
+            tally.problems.push(format!(
+                "{LISTED}: `{}` on {}{near} places no figure: the page no longer holds it, so \
+                 take the line out",
+                listing.figure, listing.page
+            ));
+        }
+    }
+    Ok(tally)
+}
+
+/// Checks one file's text, adding to `tally`.
+fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], tally: &mut Tally) {
+    let line = super::line_index(text);
+    let read = read(text, renderer);
+    tally.figures += read.code + read.math;
+    *tally.left.entry(Left::Code).or_default() += read.code;
+    *tally.left.entry(Left::Math).or_default() += read.math;
+    for passage in &read.passages {
+        for (seen, placed) in place_all(passage) {
+            tally.figures += 1;
+            let listing = listed.iter().find(|listing| {
+                listing.page == file
+                    && listing.figure == seen.written
+                    && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+            });
+            let placed = match listing {
+                Some(listing) => {
+                    listing.used.set(listing.used.get() + 1);
+                    listing.place().unwrap_or(placed)
+                }
+                None => placed,
+            };
+            let at = line(passage.source(seen.figure.at));
+            tally.placed.push(format!(
+                "{file}:{at}: `{}`: {} | {}",
+                seen.written,
+                match placed {
+                    Placed::Kind(kind) => kind.name,
+                    Placed::Left(left) => left.why(),
+                    Placed::Unknown => "not placed",
+                },
+                around(seen.sentence, seen.span)
+            ));
+            match placed {
+                Placed::Left(left) => *tally.left.entry(left).or_default() += 1,
+                Placed::Unknown => tally.problems.push(format!(
+                    "{file}:{at}: `{}`: the digits check can't tell what kind of figure this is \
+                     from its sentence, `{}`: name the quantity beside it, or place it in \
+                     {LISTED} with the reason (docs/writing.md, *Digits*)",
+                    seen.written,
+                    seen.sentence.trim()
+                )),
+                Placed::Kind(kind) => {
+                    let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
+                    match most_decimals(kind.known, seen.figure.value, factor) {
+                        None => {
+                            *tally.unheld.entry(kind.name).or_default() += 1;
+                            if matches!(kind.known, Known::Relative(_) | Known::Absolute(_)) {
+                                *tally.zeros.entry(kind.name).or_default() += 1;
+                            }
+                        }
+                        Some(most) if seen.figure.decimals <= most => {
+                            *tally.held.entry(kind.name).or_default() += 1;
+                        }
+                        Some(most) => {
+                            let unit = seen.unit.map_or("", |(unit, _, _)| unit);
+                            let space = if matches!(unit, "%" | "°" | "") {
+                                ""
+                            } else {
+                                " "
+                            };
+                            tally.problems.push(format!(
+                                "{file}:{at}: `{}` has more digits than its kind is known to: \
+                                 {} is known to {} ({}), which allows `{}{space}{unit}` \
+                                 (docs/writing.md, *Digits*)",
+                                seen.written,
+                                kind.name,
+                                kind.words,
+                                kind.source,
+                                rounded(seen.figure.value, most),
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The words around a figure in its sentence, for the listing: some forty characters each way.
+fn around(sentence: &str, span: (usize, usize)) -> String {
+    let mut start = span.0.saturating_sub(48);
+    while !sentence.is_char_boundary(start) {
+        start -= 1;
+    }
+    let mut end = (span.1 + 32).min(sentence.len());
+    while !sentence.is_char_boundary(end) {
+        end += 1;
+    }
+    format!(
+        "{}[{}]{}",
+        &sentence[start..span.0],
+        &sentence[span.0..span.1],
+        &sentence[span.1..end]
+    )
+}
+
+/// Every figure of a passage, placed.
+fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
+    let text = passage.text.as_str();
+    let found = figures(text);
+    // Each figure's unit and where it ends, read from the last figure back, so a figure before
+    // a range's or a list's join takes the unit of the figure after it (`10 to 38%`, `3, 5 and
+    // 10 m/s`).
+    let mut units: Vec<(Option<Unit>, usize)> = Vec::with_capacity(found.len());
+    let mut next: Option<(usize, Option<Unit>)> = None;
+    // Whether the figure after this one is itself joined to the one after it: a comma joins a
+    // list only when the list goes on to its `and` or `or` (`5, 9 and 13 s`), so `0.714, 1.9%
+    // under` stays two figures.
+    let mut next_joined = false;
+    // For each figure, whether it is joined to the one after it.
+    let mut joined_to_next: Vec<bool> = Vec::with_capacity(found.len());
+    for figure in found.iter().rev() {
+        let own = unit_after(text, figure.end);
+        let mut unit = own.map(|(unit, dim, factor, _)| (unit, dim, factor));
+        let unit_end = own.map_or(figure.end, |(_, _, _, end)| end);
+        // `1 g at rest`: a `g` beside a word for acceleration is standard gravity, not a gram.
+        if let Some(("g", _, _)) = unit {
+            let (start, stop) = sentence_bounds(text, figure.at, unit_end);
+            let sentence = text[start..stop].to_lowercase();
+            if ["accelerat", "at rest", "zeroed", "g-force"]
+                .iter()
+                .any(|w| sentence.contains(w))
+            {
+                unit = Some(("g", Dim::Acceleration, 9.806_65));
+            }
+        }
+        let mut joined = false;
+        if let Some((next_at, next_unit)) = next {
+            let between = &text[figure.end..next_at];
+            joined = joins(between) && (between.trim() != "," || next_joined);
+            if unit.is_none() && joined {
+                unit = next_unit;
+            }
+        }
+        next_joined = joined;
+        joined_to_next.push(joined);
+        if unit.is_none()
+            && figure.form == Form::Number
+            && let Some(head) = &passage.head
+        {
+            unit = head_unit(head);
+        }
+        next = Some((figure.at, unit));
+        units.push((unit, unit_end));
+    }
+    units.reverse();
+    joined_to_next.reverse();
+    // The word before each figure, and whether the words beside it make it a difference; both
+    // carry along a range or a list.
+    let mut seen: Vec<Seen<'_>> = Vec::with_capacity(found.len());
+    for (index, (figure, (unit, unit_end))) in found.into_iter().zip(units).enumerate() {
+        let before = text[..figure.at].trim_end();
+        let mut lead = before
+            .rsplit(|c: char| c.is_whitespace() || matches!(c, '(' | '[' | '"' | '“'))
+            .next()
+            .unwrap_or("");
+        // A length `above` or `behind` something is a place and an angle `off` vertical a
+        // setting, not a difference: only the words before either (`within`, `by`) make it one.
+        let after = if unit
+            .is_some_and(|(_, dim, _)| matches!(dim, Dim::Length | Dim::Size | Dim::Angle))
+        {
+            ""
+        } else {
+            &text[unit_end..]
+        };
+        let mut differs = differs(before, after);
+        if let Some(previous) = seen.last()
+            && joined_to_next[index - 1]
+        {
+            lead = previous.lead;
+            differs |= previous.differs;
+        }
+        let (start, stop) = sentence_bounds(text, figure.at, unit_end);
+        seen.push(Seen {
+            written: text[figure.at..unit_end].replace('\u{a0}', " "),
+            sentence: &text[start..stop],
+            span: (figure.at - start, unit_end - start),
+            place: (figure.at, unit_end),
+            unit,
+            lead,
+            differs,
+            times: text[unit_end..].trim_start().starts_with("times"),
+            figure,
+        });
+    }
+    // A difference's words may stand after the last figure of a range: `0.04 to 0.06 below`.
+    for index in (1..seen.len()).rev() {
+        if joined_to_next[index - 1] {
+            seen[index - 1].differs |= seen[index].differs;
+            seen[index - 1].times |= seen[index].times;
+        }
+    }
+    let mut placed: Vec<(Seen<'_>, Placed)> = Vec::with_capacity(seen.len());
+    for seen in seen {
+        // A bracket's conversion is the figure before it in another unit, and goes where it
+        // went: `0.6 m (24 in)`, `−70.5 m (−231 ft)`.
+        let converted = placed.last().and_then(|(before, place)| {
+            let same = match (before.unit, seen.unit) {
+                (Some((_, a, _)), Some((_, b, _))) => {
+                    a == b || matches!((a, b), (Dim::Length | Dim::Size, Dim::Length | Dim::Size))
+                }
+                _ => false,
+            };
+            (same && text[before.place.1..seen.place.0].trim() == "(").then_some(*place)
+        });
+        let place = converted.unwrap_or_else(|| place(passage, &seen));
+        placed.push((seen, place));
+    }
+    placed
+}
+
+/// Whether the text between two figures joins them into a range or a list that shares the
+/// second's unit and the first's lead: `to`, an en dash, `±`, `or`, `and`, a comma.
+fn joins(between: &str) -> bool {
+    matches!(
+        between.trim(),
+        "to" | "–" | "-" | "±" | "or" | "and" | "," | ", and" | ", or" | "and the"
+    )
+}
+
+/// Whether the words before a figure (`before`, trimmed at its end) or after its unit make it a
+/// difference from something ([`DIFFERS_BEFORE`], [`DIFFERS_AFTER`]).
+fn differs(before: &str, after: &str) -> bool {
+    let mut words = before
+        .rsplit(|c: char| c.is_whitespace())
+        .map(|word| {
+            word.trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase()
+        })
+        .filter(|word| !word.is_empty());
+    let before = words
+        .by_ref()
+        .take(4)
+        .find(|word| !HEDGES.contains(&word.as_str()))
+        .is_some_and(|word| DIFFERS_BEFORE.contains(&word.as_str()));
+    // A bracket's conversion may stand between: `0.05 m/s (0.2 ft/s) under`.
+    let after = after.trim_start();
+    let after = match after.strip_prefix('(') {
+        Some(rest) => rest.split_once(')').map_or(after, |(_, rest)| rest),
+        None => after,
+    };
+    let next = after.trim_start().to_lowercase();
+    before
+        || DIFFERS_AFTER.iter().any(|words| {
+            next.strip_prefix(words)
+                .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
+        })
+}
+
+/// Whether a sign of arithmetic stands right before a figure or right after it and its unit:
+/// the figure is a term of a sum worked in the text.
+fn worked(before: &str, after: &str) -> bool {
+    let sign = |c: char| matches!(c, '=' | '×' | '÷' | '/');
+    before.trim_end().chars().next_back().is_some_and(sign)
+        || after.trim_start().chars().next().is_some_and(sign)
+}
+
+/// The words that make a Mach number a flight's speed, not the condition a check is made at.
+const MACH_REACHED: &[&str] = &["top speed", "reach", "peak", "fastest", "max"];
+
+/// Places one figure.
+fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
+    let figure = &seen.figure;
+    let text = passage.text.as_str();
+    match figure.form {
+        Form::Name => return Placed::Left(Left::Name),
+        Form::Ratio => return Placed::Left(Left::Count),
+        Form::Exponent => return Placed::Kind(&AGREEMENT),
+        Form::Number => {}
+    }
+    let lead = seen
+        .lead
+        .trim_matches(|c: char| matches!(c, '*' | '_' | ',' | ':' | ')'));
+    // A thing's number has no unit: `OpenRocket 24.12` is a version, `OpenRocket 6.7%` a result.
+    if seen.unit.is_none() && (NUMBERED.contains(&lead) || MONTHS.contains(&lead)) {
+        return Placed::Left(Left::Name);
+    }
+    if let Some((unit, _, _)) = seen.unit
+        && let Some((_, left)) = BY_UNIT.iter().find(|(by, _)| *by == unit)
+    {
+        return Placed::Left(*left);
+    }
+    if worked(&text[..seen.place.0], &text[seen.place.1..]) {
+        return Placed::Left(Left::Worked);
+    }
+    let dim = seen.unit.map_or(Dim::Pure, |(_, dim, _)| dim);
+    let mut contexts = vec![Context::new(seen.sentence, seen.span, false)];
+    if let Some(head) = &passage.head {
+        contexts.push(Context::new(head, (head.len(), head.len()), true));
+    }
+    if let Some(row) = &passage.row {
+        contexts.push(Context::new(row, (row.len(), row.len()), true));
+    }
+    if let Some(across) = &passage.across {
+        contexts.push(Context::new(across, (0, 0), false));
+    }
+    contexts.push(Context::new(text, seen.place, false));
+    if dim == Dim::Pure && (lead == "Mach" || lead == "mach") {
+        return if contexts[0].nearest(MACH_REACHED).is_some() {
+            flown(&contexts, &SPEED_LOGGED, &SIMULATED_OTHER)
+        } else {
+            Placed::Left(Left::Chosen)
+        };
+    }
+    if dim == Dim::Pure && figure.decimals <= 0 {
+        // A year is a name; any other whole number with no unit counts things or orders them.
+        let year = (1600.0..=2100.0).contains(&figure.value)
+            && figure.end - figure.at == 4
+            && !text[figure.at..figure.end].contains(',');
+        return Placed::Left(if year { Left::Name } else { Left::Count });
+    }
+    if seen.times && matches!(dim, Dim::Pure | Dim::Percent) {
+        return Placed::Kind(&STATISTIC);
+    }
+    if seen.differs && dim != Dim::Percent {
+        return compared(&contexts, dim);
+    }
+    by_rules(&contexts, dim)
+}
+
+#[cfg(test)]
+mod tests;

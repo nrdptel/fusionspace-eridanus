@@ -179,6 +179,33 @@ pre > .buttons .fa-svg svg { width: 24px; height: 24px; }
 .fs-titleblock .mark .v { display: flex; gap: 8px; align-items: center; }
 .fs-titleblock .fs-mark { height: 24px; width: auto; flex: none; }
 
+/* A figure's zoom shows it as drawn (#1698, ADR-394). mdBook's zoom holds the copy to the window, so in
+   a phone's window it showed the figure barely larger than the page did: an 820 px drawing's 12 px
+   words at under 5 px. Here the copy keeps its size and the zoom scrolls to all
+   of it, both ways, from its top left corner: auto margins center a copy the window holds and fall
+   to nothing for one it doesn't, where centering would leave its left edge out of reach. The zoom
+   fills the window by percentages, which leave out the window's own scrollbar and follow a phone's
+   toolbars. A figure shown smaller than drawn says so under it, in words `hpr.js` turns on by a
+   class; they are in the figure's label, so a tap on them opens it too. Under 620 px the system's
+   theme draws the page on a layer of its own (`will-change: transform` on `.page-wrapper`), which
+   makes that box, not the window, what a fixed box is placed in: mdBook's zoom opened at the top of
+   the page, a window tall, wherever on the page its figure was. An open sidebar does the same under
+   620 px: it moves the page aside by a `transform`. While a figure is open the page gives up both,
+   at once, with no slide; the id outranks mdBook's rule for the open sidebar. */
+#mdbook-sidebar-toggle-anchor ~ .page-wrapper:has(.checkbox-img:checked) { will-change: auto; transform: none; transition: none; }
+/* An open figure larger than the window is cut by the window's edges, which mustn't read as a page
+   cut off: a bar across the window's top says that it scrolls and how to close it. The bar is the
+   label's own `::before`, fixed to the window over the zoom, two lines tall, where its longer words
+   take little more than one in a 320 px window, and the zoom starts under it, so the bar covers none of the figure. `hpr.js` marks a label
+   whose open figure doesn't fit; one that fits is only told how to close. */
+.content .checkbox-label:has(> .checkbox-img:checked)::before { content: "Tap or click the figure to close it."; position: fixed; z-index: 1002; top: 0; left: 0; right: 0; box-sizing: border-box; min-height: calc(var(--fs-20) * 2 + 17px); padding: 8px 16px; font-size: var(--fs-14); line-height: var(--fs-20); color: var(--fs-ink); background: var(--fs-surface); border-bottom: 1px solid var(--fs-rule-strong); cursor: zoom-out; }
+.content .checkbox-label.fs-pans:has(> .checkbox-img:checked)::before { content: "Scroll to see it all. Tap or click it to close."; }
+.content .checkbox-img:checked ~ .img-wrapper { top: calc(var(--fs-20) * 2 + 17px); width: 100%; height: calc(100% - var(--fs-20) * 2 - 17px); box-sizing: border-box; align-items: flex-start; justify-content: flex-start; overflow: auto; overscroll-behavior: contain; }
+.content .checkbox-img:checked ~ .img-wrapper > img { flex: none; max-width: none; max-height: none; margin: auto; }
+.content .checkbox-label.fs-shrunk { flex-wrap: wrap; cursor: zoom-in; }
+.content .checkbox-label.fs-shrunk::after { content: "Shrunk to fit. Tap or click the figure to open it at full size."; flex: 0 0 100%; margin-top: 4px; font-size: var(--fs-14); line-height: var(--fs-20); color: var(--fs-ink-muted); }
+@media print { .content .checkbox-label.fs-shrunk::after, .content .checkbox-label:has(> .checkbox-img:checked)::before, .content .checkbox-label.fs-pans:has(> .checkbox-img:checked)::before { content: none; } }
+
 /* The intro and the parts (#384, ADR-343; `web.md`, *Page anatomy*, a tool's; `fusionspace.css`,
    `.fs-intro` and `.fs-part`). A docs site is a tool (`principles.md`, *Three levels*): nothing
    stands over the title, and the sections carry no sheet numbers. Under the title, the page's

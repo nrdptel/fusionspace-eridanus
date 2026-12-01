@@ -1127,7 +1127,7 @@ impl Summary {
         }
         if let (Group::FlightLogs, Some(apogee)) = (self.group, self.apogee_percent) {
             parts.push(format!(
-                "mean absolute apogee error {:.2}% (target {APOGEE_TARGET_PERCENT}%, {}); apogee \
+                "mean absolute apogee error {:.1}% (target {APOGEE_TARGET_PERCENT}%, {}); apogee \
                  {} to {}",
                 apogee.mean_absolute,
                 if apogee.mean_absolute <= APOGEE_TARGET_PERCENT {
@@ -1827,7 +1827,7 @@ pub fn badges(summaries: &[Summary]) -> Vec<(&'static str, String)> {
                 badge(
                     &format!("{} real flights", apogee.count),
                     &format!(
-                        "mean absolute apogee error {:.2}% (target {APOGEE_TARGET_PERCENT}%, {})",
+                        "mean absolute apogee error {:.1}% (target {APOGEE_TARGET_PERCENT}%, {})",
                         apogee.mean_absolute,
                         if met { "met" } else { "missed" }
                     ),

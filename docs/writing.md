@@ -20,7 +20,8 @@ its limits. `cargo xtask guides` reads every number in a guide's text from a com
 `cargo xtask site` counts each page's parts and fails one outside two to six. It also fails a
 trust note or an alert off its shape, a hyphen for a minus sign, a column of numbers not
 right-aligned or without a label and a unit, a note or table cell over 120 words, a figure of
-four or more digits without its commas, and an ISO date in prose.
+four or more digits without its commas, an ISO date in prose, and a figure quoted to more
+digits than its kind is known to ([Digits](#digits)).
 
 ## The rules
 
@@ -33,7 +34,8 @@ four or more digits without its commas, and an ISO date in prose.
 4. **Numbers carry their meaning.** Every number has a unit, and says what it is compared with:
    "apogee 1.2% above RocketPy's", not "1.2% error".
 5. **One fact, one precision.** The same fact is written with the same precision everywhere it
-   appears. If one page gives the real-flight apogee error as 9.00%, no other page rounds it to 9%.
+   appears: the digits its kind is known to ([Digits](#digits)). A page the digits check doesn't
+   hold yet may still show more.
 6. **Labels are links.** An internal label, such as a milestone or a decision record, is a link
    with a few words of meaning, never bare. The site's checks enforce this one
    ([the documentation site decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0016-the-documentation-site-mdbook-over-docs-and.md)).
@@ -626,7 +628,7 @@ They don't conflict with the rules above; they add these:
   | a space before the unit, except degrees and percent | `21.5 °C`, `45°`, `7.0%` |
   | on the site, in the READMEs and in SVG figures, that space is non-breaking (U+00A0), so a line never ends between a number and its unit; in terminal, JSON and CSV output it is a plain space, which copying and `grep` need ([`data.md`](https://github.com/nrdptel/fusionspace-design/blob/main/product/data.md#numbers)) | `21.5 °C` in a page's source, which the build joins; `0.2&nbsp;calibers` in a README; `&#160;` in an SVG; `21.5 °C` in `hpr`'s output |
   | commas in groups of three in prose; none in terminal output or anything copied | `5,104 ft`; `1280 ft` |
-  | precision that matches what is known | `5,104 ft` from a barometer, not `5,103.87 ft` |
+  | precision that matches what is known, kind by kind ([Digits](#digits)) | `5,104 ft` from a barometer, not `5,103.87 ft` |
   | heights, distances and speeds in SI, then the US units in brackets, converted from the SI as written: feet for heights, rails and distances, inches for a part's size in millimeters or centimeters, miles for long distances across the ground; ft/s, or mph for the wind. A motor's or a mount's nominal size (the motor size a mount takes) stays in millimeters alone, as motors are named (`a 54 mm motor`), but a measured bore gives inches (`a 28.956 mm (1.140 in) bore`). Exempt: worked arithmetic, e-notation, and SI written as the conversion of a US figure before it (`1.52 in (38 mm)`); the site check fails the rest, on every page ([M0.9c16, US units on the model pages](decisions-and-roadmap.md#m0-9c16), [ADR-219](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0219-figures-at-their-size-and-us-units-on-the-guides.md)) | `1,400 m (4,593 ft)`, `16.2 m/s (53 ft/s)`, `5 m/s (11 mph)`, `0.6 m (24 in)` |
   | dates in prose; in tables and files | October 4, 2026; 2026-10-04 |
 
@@ -703,10 +705,127 @@ the 65 sections that apply to them today, 36 are met and 22 are not.
 Each gap has an issue and the milestone that closes it. The command line, exports and plot came
 first, then the site's look. Then came the spelling, minus signs, number columns and READMEs.
 The rest of the words ([M0.9f](decisions-and-roadmap.md#m0-9f)) came next. What it left, the
-figures' digits and the command line's words ([M0.9g](decisions-and-roadmap.md#m0-9g), in seven
-increments), comes before release 0.2
+figures' digits and the command line's words ([M0.9g](decisions-and-roadmap.md#m0-9g), in
+seventeen increments), comes before release 0.2
 ([ADR-208, the design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0208-the-design-audit.md)).
 None of these rules changes a number the simulator computes.
+
+### Digits
+
+This section says how many significant figures, or decimal places, a number on a page may have,
+and so how far to round it. A figure is quoted to the digits its kind is known to, and no
+further. A figure with no uncertainty beside it claims half a unit in its last digit. So
+`782.4 m` for a simulated apogee claims to be right within 0.05 m (2 in), where a simulated
+apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
+
+`cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
+Today it holds both READMEs and the first seven pages of the contents, from
+[Start here](start-here.md) to [Exporting a flight](exporting-a-flight.md). Each later increment
+of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
+holds every one
+([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
+
+Until then a page it doesn't hold may quote a fact to more digits than a held page does.
+For 9 of the table's 25 kinds no uncertainty has a source yet, among them a simulated drift,
+landing distance and coast time. The check can't fail such a figure on its digits. It only
+asks that the figure names its quantity.
+
+**The rule.** Take the kind's uncertainty u: how far off a figure of the kind typically is, one
+standard deviation where the source gives one, in the figure's own unit. Let k be the power of ten of
+u's first digit, which is the floor of log₁₀ u. A figure with more than 1 − k decimals fails.
+That keeps two digits of the uncertainty. It is the usual ceiling of the GUM, the *Guide to the
+Expression of Uncertainty in Measurement* (JCGM 100:2008, section 7.2.6)
+([the digits note's rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md#6-a-rule-for-the-check)).
+A whole number's trailing zeros count as negative decimals: `780` has −1.
+
+Two worked cases:
+
+- **A simulated apogee written `782 m`.** The kind is known to 13.3% of the height, the standard
+  deviation of the simulated apogee's error over 60 real flights. That is 104 m (341 ft) here.
+  Its first digit is in the hundreds, so k = 2 and the figure may have −1 decimals at most.
+  `780 m` passes and `782 m` fails.
+- **A mean apogee error of 8.83%.** The kind is known to 1.7 points, so k = 0 and one decimal
+  passes. Write `8.8%`.
+
+The table gives each kind and what it is known to. Where a note gives a range, the check takes
+its smallest value, which allows the most digits, so it fails no figure that keeps to the
+ceiling on any value of the range.
+
+| Kind of figure | Known to | Source |
+|---|---|---|
+| A logged apogee or height, from a barometric altimeter | 0.4% of the height | [`dual-altimeter-spread.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dual-altimeter-spread.md) |
+| A simulated apogee or height, as a prediction | 13.3% of the height (60 flights) | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
+| A mean, median or RMS apogee error over several flights | 1.7 to 2.8 points | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
+| One flight's apogee error | 0.4 point | [`dual-altimeter-spread.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dual-altimeter-spread.md) |
+| A logged speed or Mach number, from an accelerometer | 0.9% to 1.1% of the speed | [`accel-scale-at-boost.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/accel-scale-at-boost.md) |
+| A weighed mass | 0.33% to 0.5% of the mass | [`dispersion-sigmas.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dispersion-sigmas.md) |
+| A mass from a design file | 11% of the mass | [`as-built-mass-growth.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/as-built-mass-growth.md) |
+| A balanced center of gravity, as a length | 0.7 to 4.3 mm (0.028 to 0.17 in), by the method | [`cg-known-to.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cg-known-to.md) |
+| A center of pressure, a design file's center of gravity or a stability margin, in calibers | 0.15 to 0.95 caliber | [`cg-known-to.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cg-known-to.md) |
+| A whole rocket's drag coefficient, from a code | 16% of the coefficient | [`flight-derived-cd.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flight-derived-cd.md) |
+| A motor's total impulse, from one certification test | 2.5% to 3.1% of the impulse | [`hpr-lot-impulse.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hpr-lot-impulse.md) |
+| A motor's burn time | 2.0% to 9.2% of the time | [`hpr-burn-time-scatter.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hpr-burn-time-scatter.md) |
+| An air temperature, measured or from a weather model | 0.9 to 1.35 K for a weather model's layer mean; whole degrees for a sensor in the bay | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
+| A wind speed | 1.4 to 1.9 m/s (3.1 to 4.3 mph) | [`era5-wind-direction-us.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/era5-wind-direction-us.md) |
+| A descent rate under a rated parachute | 7% of the rate | [`hobby-parachute-cd.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-parachute-cd.md) |
+| A simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure | no flight check yet | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A logged time, distance, acceleration, pressure or angle | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A logged trace's RMS difference, as a share of the apogee | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A pressure, a humidity, a wind direction or a height from a weather file or a sounding | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A ground elevation from a terrain model | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A share, a probability, a spread or a ratio computed from results | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A flutter speed or its margin | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A measurement quoted from a published source | as its source gives it; none found here | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| A difference from a tunnel's, a test's or a published figure | none found | none yet ([#1694, which asks for a source](https://github.com/nrdptel/fusionspace-eridanus/issues/1694)) |
+| How far two codes, or two runs of one code, agree | a bound, to one digit | [`figure-digits-by-kind.md`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/figure-digits-by-kind.md) |
+
+A kind whose source is an issue has no sourced uncertainty yet. Its figures can't fail on their
+digits, so on every run the check prints each such kind the pages have a figure of, and how
+many. The last row's own rule, one significant digit, comes with
+[M0.9g5, the code-to-code bounds' rule](decisions-and-roadmap.md#m0-9g5).
+
+**How the check tells a figure's kind.** It reads the words of the figure's own sentence and
+takes the nearest one that names a quantity. In a table it reads the column's head, then the
+row's label, then the rest of the row. A height, a speed, a time or a mass is read as simulated
+unless its sentence says it was logged, measured or weighed. For a height that is the stricter
+kind, so a logged apogee has to say that it was logged. A percentage's kind depends on what it
+is compared with: a flight's log, another code, or a published figure.
+
+A figure the check can't place fails. Name the quantity beside it, or place it in
+`xtask/src/site/digits-listed.toml` with the reason. A line there names one figure on one page.
+The check fails a line that places two figures, and a line that no longer places one.
+
+**A figure in US units** is held to its kind in its own unit. A simulated `780 m` takes
+`(2,560 ft)`: the SI figure as written, converted, then rounded to tens of feet, where the
+conversion alone would be `2,559 ft`. A reader can then check one figure against the other. So
+the check on US units accepts a whole US figure that ends in zeros as the conversion rounded to
+its last digit that isn't zero. It must be no rougher than the SI figure. It keeps at least as
+many significant digits, and the place it is rounded to is no larger than the SI figure's own,
+converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft)` and
+`500 m (2,000 ft)` fail. A value someone chose, such as a site's elevation of
+`1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
+
+The check that traces a page's figure to a report accepts the report's figure rounded once,
+with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`.
+
+**What the check leaves alone.** It counts each class on every run. A figure is left alone when
+it is:
+
+- in code, which quotes a program, a file or output as written
+- in math, a formula's terms or a derivation's
+- a thing's name or its number (a version, a date, a time of day, a record, a motor's size, a
+  standard, an order)
+- a count: a whole number with no unit, or a ratio of two
+- a value someone chose (a setting, an input, a limit, a target, a nominal size, a range's level)
+- a constant, a definition or a conversion
+- a worked example's term or an illustration, not a result
+- listed one by one, each with its reason
+
+**Its limits.** The check reads words, not meaning. A sentence that names two quantities places
+its figure by the nearer word, which can be the wrong one. A figure that its sentence's words
+make a setting isn't held to a kind. Reviews hold what the check can't see.
+`cargo xtask site --digits` lists every figure it read outside code and math, with where it put
+each, so a reader can check how it read a page.
 
 ## Four kinds of page
 
