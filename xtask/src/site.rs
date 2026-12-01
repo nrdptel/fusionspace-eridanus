@@ -2757,6 +2757,9 @@ pub(crate) struct Quoted {
     sign: Option<char>,
     /// Whether a `%` follows it.
     percent: bool,
+    /// Whether the words before it make it a bound (`within 0.02 m`; [`digits::bounded`]), which
+    /// the digits check holds to one significant digit, rounded outward (ADR-396).
+    bound: bool,
 }
 
 impl Quoted {
@@ -2776,10 +2779,48 @@ impl Quoted {
     /// least one decimal or [`KEPT_DIGITS`] significant digits (ADR-393): `8.8%` is `8.83%` and
     /// `0.73` is `0.728`, but `2.8` is not `2.865` (that rounds to `2.9`), and `9%` is not
     /// `8.83%`.
+    ///
+    /// A bound may also be the source's figure rounded outward to one significant digit, as the
+    /// digits check writes it (ADR-396): `within 0.02 m` is the report's `0.019 m`, and `within
+    /// 0.2%` its `0.12%`. A bound is never rounded toward the agreement it bounds, so `within
+    /// 0.1%` is not `0.12%`, though `0.1%` with no bound's word before it is; and `0.02 m` with
+    /// no bound's word before it is not `0.019 m`.
     fn matches(&self, there: &Self) -> bool {
-        (self.digits == there.digits || self.rounds(there))
+        let inward = || {
+            self.bound
+                && matches!(
+                    (self.digits.parse::<f64>(), there.digits.parse::<f64>()),
+                    (Ok(written), Ok(source)) if written < source
+                )
+        };
+        (self.digits == there.digits || (self.rounds(there) && !inward()) || self.bounds(there))
             && self.sign.is_none_or(|sign| there.sign == Some(sign))
             && (!self.percent || there.percent)
+    }
+
+    /// Whether this number is a bound ([`Quoted::bound`]) of one significant digit that is
+    /// `there` rounded away from zero to its first significant digit. Neither is in exponent
+    /// form, and this one has no sign.
+    fn bounds(&self, there: &Self) -> bool {
+        let plain = |digits: &str| digits.chars().all(|c| c.is_ascii_digit() || c == '.');
+        if !self.bound || self.sign.is_some() || !plain(&self.digits) || !plain(&there.digits) {
+            return false;
+        }
+        let significant: String = self
+            .digits
+            .chars()
+            .filter(char::is_ascii_digit)
+            .collect::<String>()
+            .trim_matches('0')
+            .to_owned();
+        let (Ok(written), Ok(source)) = (self.digits.parse::<f64>(), there.digits.parse::<f64>())
+        else {
+            return false;
+        };
+        if significant.len() != 1 || !(source.is_finite() && source > 0.0) {
+            return false;
+        }
+        written == digits::outward(source)
     }
 
     /// Whether this number is `there` rounded once, half away from zero, to fewer decimals, with
@@ -2880,10 +2921,18 @@ pub(crate) fn quoted(text: &str) -> Vec<Quoted> {
         }
         // A `-` is a sign only where it doesn't join two words, as in `2026-09-17` or `WGS-84`.
         let joins = at >= 2 && chars[at - 2].is_alphanumeric();
+        let sign = before.filter(|c| matches!(c, '+' | '-') && !joins);
+        // The words before it, for a bound's: some forty characters are enough for the word
+        // before it and the one before that.
+        let words_end = at - usize::from(sign.is_some());
+        let words: String = chars[words_end.saturating_sub(40)..words_end]
+            .iter()
+            .collect();
         found.push(Quoted {
             digits: chars[at..end].iter().collect(),
-            sign: before.filter(|c| matches!(c, '+' | '-') && !joins),
+            sign,
             percent: chars.get(end) == Some(&'%'),
+            bound: digits::bounded(words.trim_end()),
         });
         at = end;
     }
@@ -4696,6 +4745,39 @@ mod tests {
             ("+8.8%", "8.83%", "a sign the source lacks"),
             ("1e-6", "1.2e-6", "an exponent isn't rounded"),
             ("9.0", "8.94", "rounded up twice over"),
+        ] {
+            assert!(
+                !one(page).matches(&one(source)),
+                "{page} from {source}: {why}"
+            );
+        }
+        // A bound may be the source's figure rounded outward to one significant digit, as the
+        // digits check writes it (ADR-396), and only a bound.
+        for (page, source) in [
+            ("within 0.02 m", "0.019 m"),
+            ("within 0.2%", "0.12%"),
+            ("at most 4%", "3.765%"),
+            ("up to 200 mm", "105.0 mm"),
+            ("within 1 m", "0.95 m"),
+            ("agrees to 0.3", "0.3"),
+            ("within 0.019", "0.0186"),
+        ] {
+            assert!(one(page).matches(&one(source)), "{page} from {source}");
+        }
+        for (page, source, why) in [
+            ("within 0.1%", "0.12%", "rounded toward agreement"),
+            ("within 0.04%", "0.021%", "rounded outward by two steps"),
+            ("within 0.019", "0.0194", "rounded once, toward agreement"),
+            (
+                "within 0.2 m",
+                "0.019 m",
+                "rounded outward past its first digit",
+            ),
+            ("0.2%", "0.12%", "no bound's word before it"),
+            ("by 0.2%", "0.12%", "a difference, not a bound"),
+            ("within 0.025 m", "0.019 m", "two significant digits"),
+            ("within +0.2%", "+0.12%", "a signed figure"),
+            ("within 2%", "0.019 m", "a percent sign the source lacks"),
         ] {
             assert!(
                 !one(page).matches(&one(source)),

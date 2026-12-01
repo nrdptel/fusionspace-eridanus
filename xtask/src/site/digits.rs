@@ -43,9 +43,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 66] = [
-    ("VALIDATION.md", "M0.9g5"),
-    ("evidence.md", "M0.9g5"),
+pub(super) const HELD_LATER: [(&str, &str); 64] = [
     ("accuracy.md", "M0.9g8"),
     ("the-builder.md", "M0.9g9"),
     ("python.md", "M0.9g9"),
@@ -306,9 +304,10 @@ pub(super) enum Known {
     Absolute(f64),
     /// No note sources an uncertainty yet; the open issue that asks for one.
     Unsourced(u32),
-    /// A code-to-code agreement, whose own rule (one significant digit, rounded outward) the
-    /// named increment adds.
-    Bound(&'static str),
+    /// A code-to-code agreement: a bound on the code, not digits of the rocket, quoted to one
+    /// significant digit and rounded outward (`docs/research/figure-digits-by-kind.md` §3, after
+    /// ISO B.5; ADR-389 decision 5, ADR-393, M0.9g5).
+    Bound,
 }
 
 /// A kind of figure: a row of the table `docs/writing.md` shows.
@@ -393,8 +392,10 @@ kinds! {
         Known::Unsourced(UNSOURCED), "as its source gives it; none found here", "#1694";
     DIFFERENCE: "a difference from a tunnel's, a test's or a published figure",
         Known::Unsourced(UNSOURCED), "none found", "#1694";
+    CODE_DIFFERENCE: "a difference between two codes' or two runs' results, not a bound",
+        Known::Unsourced(UNSOURCED), "none found", "#1694";
     AGREEMENT: "how far two codes, or two runs of one code, agree",
-        Known::Bound("M0.9g5"), "a bound, to one digit", "figure-digits-by-kind.md";
+        Known::Bound, "a bound, to one digit", "figure-digits-by-kind.md";
 }
 
 /// Why a figure is left alone.
@@ -1631,6 +1632,8 @@ struct Seen<'a> {
     lead: &'a str,
     /// Whether the words beside it make it a difference from something.
     differs: bool,
+    /// Whether the words before it make it a bound ([`bounded`]): `within 1e-9`, `at most 0.2`.
+    bounded: bool,
     /// Whether `times` follows it, or the last figure of its range: a ratio.
     times: bool,
 }
@@ -1884,13 +1887,23 @@ fn by_rules(contexts: &[Context], dim: Dim) -> Placed {
 
 /// The most decimals a figure of `value`, in a unit of `factor` base units, may have for a kind
 /// known to `known`: the GUM's ceiling, `1 − floor(log10(u))` with `u` the uncertainty in the
-/// figure's unit. `None` where the kind has no uncertainty to hold it to, or the value is zero
-/// and the uncertainty a share of it.
+/// figure's unit. A bound ([`Known::Bound`]) keeps one significant digit, `−floor(log10(|value|))`
+/// decimals: `1e-9`, `0.3 m` and `2%` pass, `2.5e-9`, `0.25 m` and `1.25%` don't. `None` where
+/// the kind has no uncertainty to hold it to, or the value is zero and the uncertainty a share of
+/// it or the bound itself.
 pub(super) fn most_decimals(known: Known, value: f64, factor: f64) -> Option<i32> {
     let u = match known {
         Known::Relative(share) => share * value.abs(),
         Known::Absolute(u) => u / factor,
-        Known::Unsourced(_) | Known::Bound(_) => return None,
+        Known::Bound => {
+            let size = value.abs();
+            return if size.is_finite() && size > 0.0 {
+                Some(-exponent(size)?)
+            } else {
+                None
+            };
+        }
+        Known::Unsourced(_) => return None,
     };
     if !(u.is_finite() && u > 0.0) {
         return None;
@@ -1932,6 +1945,59 @@ pub(super) fn rounded(value: f64, decimals: i32) -> String {
         format!("{sign}{grouped}")
     } else {
         format!("{sign}{grouped}.{fraction}")
+    }
+}
+
+/// `value` rounded away from zero to `decimals`, as a bound is (one digit, rounded outward:
+/// `docs/research/figure-digits-by-kind.md` §3), and written as [`rounded`] writes it: `0.25` to
+/// one decimal is `0.3`, `0.21` is `0.3` too, and `0.95` is `1`. A value already at `decimals` is kept: it is read from
+/// its shortest decimal form, so `0.3` isn't pushed to `0.4` by its binary error.
+pub(super) fn rounded_outward(value: f64, decimals: i32) -> String {
+    let size = value.abs();
+    let written = rounded(size, decimals);
+    let kept: f64 = written.replace(',', "").parse().unwrap_or(f64::NAN);
+    let up = if kept >= size {
+        kept
+    } else {
+        kept + 10f64.powi(-decimals)
+    };
+    // A bound that rounds up to the next power of ten has one digit fewer after the point.
+    let decimals = match exponent(up) {
+        Some(power) if -power < decimals => -power,
+        _ => decimals,
+    };
+    let sign = if value < 0.0 { "−" } else { "" };
+    format!("{sign}{}", rounded(up, decimals))
+}
+
+/// A positive `value` rounded away from zero to its first significant digit, as a bound is
+/// written: `0.019` is `0.02`, `0.12` is `0.2`, `0.95` is `1` and `0.3` stays `0.3`. It is read
+/// from the value's shortest decimal form, so a value already at one digit isn't pushed up by
+/// its binary error. `NaN` where `value` isn't positive and finite.
+pub(super) fn outward(value: f64) -> f64 {
+    if !(value.is_finite() && value > 0.0) {
+        return f64::NAN;
+    }
+    let Some(power) = exponent(value) else {
+        return f64::NAN;
+    };
+    match rounded_outward(value, -power).replace(',', "").parse() {
+        Ok(rounded) => rounded,
+        Err(_) => f64::NAN,
+    }
+}
+
+/// A bound in exponent form rounded outward to one digit and written as a page writes it:
+/// `2.5e-9` is `3e-9`, `9.5e-7` is `1e-6`.
+fn exponent_outward(value: f64) -> String {
+    let rounded = outward(value.abs());
+    let sign = if value < 0.0 { "−" } else { "" };
+    match exponent(rounded) {
+        Some(power) => {
+            let mantissa = (rounded / 10f64.powi(power)).round();
+            format!("{sign}{mantissa}e{power}")
+        }
+        None => rounded.to_string(),
     }
 }
 
@@ -2016,10 +2082,10 @@ pub(super) struct Tally {
     /// Figures held to a kind with a sourced uncertainty, by the kind's name.
     pub(super) held: BTreeMap<&'static str, usize>,
     /// Figures no kind's digits hold, by the kind's name: of a kind with no sourced uncertainty,
-    /// of a bound whose rule a later increment adds, or a zero in [`Tally::zeros`].
+    /// or a zero in [`Tally::zeros`].
     pub(super) unheld: BTreeMap<&'static str, usize>,
-    /// Of [`Tally::unheld`], the zeros of a kind known to a share of its value, which holds no
-    /// digits of a zero, by the kind's name.
+    /// Of [`Tally::unheld`], the zeros of a kind known to a share of its value, or of a bound,
+    /// which hold no digits of a zero, by the kind's name.
     pub(super) zeros: BTreeMap<&'static str, usize>,
     /// Figures left alone, by class.
     pub(super) left: BTreeMap<Left, usize>,
@@ -2040,32 +2106,24 @@ impl Tally {
     pub(super) fn lines(&self) -> Vec<String> {
         let held: usize = self.held.values().sum();
         let zeros: usize = self.zeros.values().sum();
-        // The figures no kind's digits hold, by why: their kind's uncertainty is unsourced, or
-        // a bound's whose rule a later increment adds; the rest are the zeros.
-        let unheld = |bound: bool| -> usize {
-            self.unheld
-                .iter()
-                .filter(|(name, _)| {
-                    KINDS.iter().any(|kind| {
-                        kind.name == **name
-                            && match kind.known {
-                                Known::Unsourced(_) => !bound,
-                                Known::Bound(_) => bound,
-                                Known::Relative(_) | Known::Absolute(_) => false,
-                            }
-                    })
-                })
-                .map(|(_, count)| count)
-                .sum()
-        };
-        let (unsourced, bounds) = (unheld(false), unheld(true));
+        // The figures no kind's digits hold, by why: their kind's uncertainty is unsourced; the
+        // rest are the zeros.
+        let unsourced: usize = self
+            .unheld
+            .iter()
+            .filter(|(name, _)| {
+                KINDS
+                    .iter()
+                    .any(|kind| kind.name == **name && matches!(kind.known, Known::Unsourced(_)))
+            })
+            .map(|(_, count)| count)
+            .sum();
         let left: usize = self.left.values().sum();
         let mut lines = vec![format!(
             "site digits: {} figures read in {} files (both READMEs and every page of the \
              contents but those a later increment brings in): {held} held to their kind's \
-             digits, {unsourced} of a kind with no sourced uncertainty yet, {bounds} bounds on \
-             a code whose one-digit rule a later increment adds, {zeros} zeros of a kind known \
-             to a share of its value, {left} left alone, none of a kind the check can't tell",
+             digits, {unsourced} of a kind with no sourced uncertainty yet, {zeros} zeros of a \
+             kind known to a share of its value or bounds of zero, {left} left alone, none of a kind the check can't tell",
             self.figures, self.files
         )];
         for (name, count) in &self.held {
@@ -2075,9 +2133,7 @@ impl Tally {
             let kind = KINDS.iter().find(|kind| kind.name == *name);
             let why = match kind.map(|kind| kind.known) {
                 Some(Known::Unsourced(issue)) => format!("no sourced uncertainty, #{issue}"),
-                Some(Known::Bound(increment)) => {
-                    format!("a bound on the code, whose one-digit rule {increment} adds")
-                }
+                Some(Known::Bound) => "zeros, which a bound's one digit doesn't hold".to_owned(),
                 _ => "zeros, which a share of the value holds to no digits".to_owned(),
             };
             lines.push(format!(
@@ -2285,7 +2341,7 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                     match most_decimals(kind.known, seen.figure.value, factor) {
                         None => {
                             *tally.unheld.entry(kind.name).or_default() += 1;
-                            if matches!(kind.known, Known::Relative(_) | Known::Absolute(_)) {
+                            if !matches!(kind.known, Known::Unsourced(_)) {
                                 *tally.zeros.entry(kind.name).or_default() += 1;
                             }
                         }
@@ -2307,7 +2363,14 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                                 kind.name,
                                 kind.words,
                                 kind.source,
-                                rounded(seen.figure.value, most),
+                                if kind.known == Known::Bound && seen.figure.form == Form::Exponent
+                                {
+                                    exponent_outward(seen.figure.value)
+                                } else if kind.known == Known::Bound {
+                                    rounded_outward(seen.figure.value, most)
+                                } else {
+                                    rounded(seen.figure.value, most)
+                                },
                             ));
                         }
                     }
@@ -2405,11 +2468,13 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             &text[unit_end..]
         };
         let mut differs = differs(before, after);
+        let mut is_bound = bounded(before) && !signed(text, figure.at);
         if let Some(previous) = seen.last()
             && joined_to_next[index - 1]
         {
             lead = previous.lead;
             differs |= previous.differs;
+            is_bound = previous.bounded && !signed(text, figure.at);
         }
         let (start, stop) = sentence_bounds(text, figure.at, unit_end);
         seen.push(Seen {
@@ -2420,6 +2485,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             unit,
             lead,
             differs,
+            bounded: is_bound,
             times: text[unit_end..].trim_start().starts_with("times"),
             figure,
         });
@@ -2488,6 +2554,43 @@ fn differs(before: &str, after: &str) -> bool {
         })
 }
 
+/// The words right before a figure that make it a bound on how far two things agree, read as
+/// [`bounded`] reads them.
+const BOUND_WORDS: [&str; 6] = ["within", "most", "than", "under", "below", "tolerance"];
+
+/// The words before `to` that make it a bound's: `up to 0.2`, `agrees to 1e-12`.
+const BOUND_TO: [&str; 4] = ["up", "agree", "agrees", "agreed"];
+
+/// Whether the words before a figure (`before`, trimmed at its end) make it a bound, not a
+/// difference (ADR-396): its nearest word is one of [`BOUND_WORDS`] (`within 0.02 m`, `at most
+/// 4e-6`, `no more than 1%`, `under 0.1%`), or `to` after one of [`BOUND_TO`] (`up to 4%`,
+/// `agrees to 1e-12`).
+pub(super) fn bounded(before: &str) -> bool {
+    let mut words = before
+        .rsplit(char::is_whitespace)
+        .map(|word| {
+            word.trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase()
+        })
+        .filter(|word| !word.is_empty());
+    match words.next().as_deref() {
+        Some("to") => words
+            .next()
+            .is_some_and(|word| BOUND_TO.contains(&word.as_str())),
+        Some(word) => BOUND_WORDS.contains(&word),
+        None => false,
+    }
+}
+
+/// Whether the figure that starts at `at` of `text` is written with a sign, `+` or a minus: a
+/// signed figure is a difference with a direction, never a bound.
+fn signed(text: &str, at: usize) -> bool {
+    text[at..]
+        .chars()
+        .next()
+        .is_some_and(|c| matches!(c, '+' | '-' | '−'))
+}
+
 /// Whether a sign of arithmetic stands right before a figure or right after it and its unit:
 /// the figure is a term of a sum worked in the text.
 fn worked(before: &str, after: &str) -> bool {
@@ -2553,10 +2656,19 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     if seen.times && matches!(dim, Dim::Pure | Dim::Percent) {
         return Placed::Kind(&STATISTIC);
     }
-    if seen.differs && dim != Dim::Percent {
-        return compared(&contexts, dim);
+    let placed = if seen.differs && dim != Dim::Percent {
+        compared(&contexts, dim)
+    } else {
+        by_rules(&contexts, dim)
+    };
+    // A code-to-code figure is held to a bound's one digit only where its words make it one;
+    // otherwise it is a difference between two results (ADR-396).
+    match placed {
+        Placed::Kind(kind) if std::ptr::eq(kind, &AGREEMENT) && !seen.bounded => {
+            Placed::Kind(&CODE_DIFFERENCE)
+        }
+        other => other,
     }
-    by_rules(&contexts, dim)
 }
 
 #[cfg(test)]
