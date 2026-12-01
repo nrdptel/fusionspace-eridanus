@@ -32,8 +32,10 @@
 //!   The check ticks that box at every width (#1698, ADR-394): the copy must be shown as drawn,
 //!   in a box inside the window that scrolls to every edge of it from its top left corner, with
 //!   nothing over that corner; the right arrow must move a copy wider than the box and go no
-//!   further, since mdBook's script turns the page on it; and the label must say under the
-//!   figure that it opens at its size. mdBook's own zoom holds the
+//!   further, since mdBook's script turns the page on it; the zoom must stay so with the sidebar
+//!   opened over it, which under 620 px moves the page by a `transform`; and the label must have
+//!   an `::after` with content, the words under the figure that say it opens at its size (the
+//!   check reads that there are words, not what they say). mdBook's own zoom holds the
 //!   copy to the window, so an 820 px drawing's 12 px words read at under 5 px on a phone, open
 //!   or not.
 //!   The column runs to that width and a figure takes the column, as the prose does
@@ -226,7 +228,8 @@
 //! its size with room for all of it, one wider than any window with no zoom, one whose zoom
 //! holds it to the window as mdBook's does, one whose zoom centers it with its left edge out of
 //! reach, one whose zoom reaches past the window, one whose zoom's corner a bar covers, one whose
-//! zoom lets the arrow keys through to the page, one with no words that say it opens, a figure
+//! zoom lets the arrow keys through to the page, one with no words that say it opens, one whose
+//! zoom an open sidebar moves off the window, a figure
 //! reaching past a narrow `main` as the theme lays it out, which must pass, a label moved past the
 //! window's edge from such a `main`, a label off the system's colors, the same only in navy (read
 //! after the switch), the same only with scripts off, and only once a delayed change to it has run,
@@ -1416,7 +1419,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 234] = [
+static CANARIES: [Canary; 235] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -1566,6 +1569,16 @@ static CANARIES: [Canary; 234] = [
                size",
         expect: &[Kind::Shrunk],
         inside: "<style>.checkbox-label::after { content: none; }</style>",
+        after: "",
+    },
+    Canary {
+        file: "canary-figure-zoom-sidebar.html",
+        what: "a figure wider than any window whose zoom an open sidebar moves off the window, \
+               as mdBook's `transform` on the page does under 620 px",
+        expect: &[Kind::Shrunk],
+        inside: "<input type=\"checkbox\" id=\"mdbook-sidebar-toggle-anchor\" hidden>\
+                 <style>main:has(#mdbook-sidebar-toggle-anchor:checked) { \
+                 transform: translateX(300px); }</style>",
         after: "",
     },
     Canary {
@@ -5544,7 +5557,8 @@ mod tests {
                 "canary-figure-zoom-past.html",
                 "canary-figure-zoom-covered.html",
                 "canary-figure-zoom-keys.html",
-                "canary-figure-zoom-unsaid.html"
+                "canary-figure-zoom-unsaid.html",
+                "canary-figure-zoom-sidebar.html"
             ]
         );
         assert!(canary_html(&CANARIES[0]).contains("class=\"checkbox-img\""));

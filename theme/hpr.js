@@ -554,8 +554,8 @@ document.addEventListener('click', function (event) {
 // click on a label doesn't in every browser. An open figure larger than its box gets a second class,
 // and the bar `hpr.css` draws over an open figure then says that it scrolls. The page check opens
 // every shrunk figure at every width and fails one that isn't shown as drawn, can't be scrolled
-// to its edges, has its corner covered, lets an arrow key through to the page, or has no such
-// words under it.
+// to its edges, has its corner covered, lets an arrow key through to the page, has no such
+// words under it, or with the sidebar opened over it leaves the window or has its corner covered.
 (function () {
     const SHRUNK = 'fs-shrunk';
     const PANS = 'fs-pans';

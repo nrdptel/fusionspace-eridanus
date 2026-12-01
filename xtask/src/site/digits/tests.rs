@@ -740,8 +740,9 @@ fn the_check_reads_both_readmes_and_the_pages_it_holds() {
     );
     assert!(
         lines[0].ends_with(
-            "1 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 2 left \
-             alone, none of a kind the check can't tell"
+            "1 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 0 bounds \
+             on a code whose one-digit rule a later increment adds, 0 zeros of a kind known to a \
+             share of its value, 2 left alone, none of a kind the check can't tell"
         ),
         "{}",
         lines[0]
@@ -782,7 +783,16 @@ fn the_counts_name_each_kind_with_no_sourced_uncertainty_and_its_issue() {
     let page = "# Page\n\nHPR Sim puts burnout at 251.3 m/s (824.5 ft/s). The two runs agree \
                 within 1e-9.\n";
     let lines = checked(page, "").unwrap().lines();
-    assert!(lines[0].contains("0 held to their kind's digits, 3 of a kind with no sourced"));
+    // Two of a kind with no sourced uncertainty, and the agreement apart from them: a bound,
+    // whose own rule M0.9g5 adds.
+    assert!(
+        lines[0].contains(
+            "0 held to their kind's digits, 2 of a kind with no sourced uncertainty yet, 1 bounds \
+             on a code whose one-digit rule a later increment adds, 0 zeros"
+        ),
+        "{}",
+        lines[0]
+    );
     let unheld: Vec<&String> = lines
         .iter()
         .filter(|line| line.starts_with("  not held:"))
@@ -1192,4 +1202,83 @@ fn hostile_text_neither_panics_nor_hangs() {
     ] {
         let _ = tally_with(text, "");
     }
+}
+
+#[test]
+fn a_zero_of_a_kind_known_to_a_share_of_its_value_is_counted_apart() {
+    // A simulated apogee is known to a share of itself, which holds no digits of a zero: the
+    // zero is neither held nor of a kind with no sourced uncertainty.
+    let page = "# Page\n\nHPR Sim predicts an apogee of 0 m for a motor that never lights.\n";
+    let tally = checked(page, "").unwrap();
+    assert!(tally.problems.is_empty(), "{:?}", tally.problems);
+    assert_eq!(tally.zeros[APOGEE_SIMULATED.name], 1, "{:?}", tally.zeros);
+    let lines = tally.lines();
+    assert!(
+        lines[0].contains(
+            "0 held to their kind's digits, 0 of a kind with no sourced uncertainty yet, 0 bounds \
+             on a code whose one-digit rule a later increment adds, 1 zeros"
+        ),
+        "{}",
+        lines[0]
+    );
+    assert!(
+        lines.iter().any(
+            |line| line.starts_with("  not held: 1 of the kind \"a simulated apogee")
+                && line.ends_with("(zeros, which a share of the value holds to no digits)")
+        ),
+        "{lines:?}"
+    );
+}
+
+#[test]
+fn a_mach_number_after_a_figure_does_not_make_it_chosen() {
+    // The page's text before the check rounded it: the drag coefficient its sentence names,
+    // taken at a Mach number, past the three decimals its kind allows.
+    let text = "The drag coefficient for this design is 0.5566 at Mach 0.3.";
+    assert_eq!(place_of(text, "0.5566"), Placed::Kind(&DRAG_COEFFICIENT));
+    assert_eq!(place_of(text, "0.3"), Placed::Left(Left::Chosen));
+    let found = problems(&format!("# Page\n\n{text}\n"));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("`0.5566` has more digits"),
+        "{}",
+        found[0]
+    );
+}
+
+#[test]
+fn a_limit_elsewhere_in_the_paragraph_sets_nothing_about_a_figure() {
+    // `target` in another sentence of the paragraph: the figure is still not placed.
+    let text = "# Page\n\nThe 5% target is met. It came to 0.437.\n";
+    let found = problems(text);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("`0.437`: the digits check can't tell"),
+        "{}",
+        found[0]
+    );
+    // In the figure's own sentence the word still sets it.
+    assert_eq!(
+        place_of("The target is 0.437.", "0.437"),
+        Placed::Left(Left::Chosen)
+    );
+}
+
+#[test]
+fn a_small_length_is_a_part_s_size_only_where_a_part_is_named() {
+    let found = problems("# Page\n\nIt came to 412.37 mm.\n");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("`412.37 mm`: the digits check can't tell"),
+        "{}",
+        found[0]
+    );
+    assert_eq!(
+        place_of("The fins are 3.175 mm thick.", "3.175 mm"),
+        Placed::Left(Left::Chosen)
+    );
+    assert_eq!(
+        place_of("Loki's 38 mm motors fit it.", "38 mm"),
+        Placed::Left(Left::Chosen)
+    );
 }

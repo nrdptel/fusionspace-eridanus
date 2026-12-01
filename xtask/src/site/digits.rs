@@ -944,10 +944,12 @@ const RULES: &[Rule] = &[
         cues: &["drag coefficient", "drag", "c_d", "curve"],
         to: To::Kind(&DRAG_COEFFICIENT),
     },
-    // A Mach number in a list after its first (`Mach 0.8, 0.9 and 1.2`), or named before it.
+    // A Mach number in a list after its first (`Mach 0.8, 0.9 and 1.2`), or named before it:
+    // [`by_rules`] reads [`MACH`] only before the figure, so `0.5566 at Mach 0.3` is the drag
+    // coefficient its sentence names, not the Mach number it is taken at.
     Rule {
         dims: PURE,
-        cues: &["mach"],
+        cues: MACH,
         to: To::Left(Left::Chosen),
     },
     Rule {
@@ -1093,6 +1095,53 @@ const RULES: &[Rule] = &[
         cues: &["within", "differ", "agree"],
         to: To::Compared,
     },
+    // A length in a small unit that a part's word names is that part's size, as its design or
+    // its maker gives it; last, so a nearer word of any rule above wins. A small length with no
+    // word for it at all can't be told, and fails.
+    Rule {
+        dims: &[Dim::Size],
+        cues: PARTS,
+        to: To::Left(Left::Chosen),
+    },
+];
+
+/// The word that names a Mach number a check is made at, read only before the figure.
+const MACH: &[&str] = &["mach"];
+
+/// The words for a part of a rocket, a motor or a launcher whose size its design or its maker
+/// gives.
+const PARTS: &[&str] = &[
+    "mount",
+    "motor",
+    "diameter",
+    "bore",
+    "finish",
+    "rough",
+    "thick",
+    "wall",
+    "tube",
+    "airframe",
+    "body",
+    "nose",
+    "fin",
+    "span",
+    "chord",
+    "root",
+    "tip",
+    "rail",
+    "rod",
+    "button",
+    "lug",
+    "coupler",
+    "shoulder",
+    "bulkhead",
+    "ring",
+    "pin",
+    "chute",
+    "parachute",
+    "radius",
+    "wide",
+    "long",
 ];
 
 /// The units whose figures are placed whatever their sentence says: a size on a screen is the
@@ -1660,6 +1709,16 @@ impl Context {
             .min()
     }
 
+    /// How far the nearest of `cues` that stands before the figure is from it, if any is there.
+    fn nearest_before(&self, cues: &[&str]) -> Option<usize> {
+        Self {
+            words: self.words[..self.span.0].to_owned(),
+            span: (self.span.0, self.span.0),
+            label: self.label,
+        }
+        .nearest(cues)
+    }
+
     /// The distances of each place `cue` stands at a word's start; with `whole`, as a whole word.
     fn found(&self, cue: &str, whole: bool) -> Vec<usize> {
         let words = self.words.as_str();
@@ -1788,13 +1847,24 @@ fn flown(contexts: &[Context], logged: &'static Kind, simulated: &'static Kind) 
 }
 
 /// The place [`RULES`] give a figure of `dim`: the rule whose cue is nearest in the first of
-/// `contexts` that holds a cue of any rule for `dim`.
+/// `contexts` that holds a cue of any rule for `dim`. The first of `contexts` is the figure's
+/// sentence. [`SET`]'s words count only there and in a table's head or row, which speak of the
+/// figure itself; a limit named elsewhere in the paragraph (`the 5% target`) sets nothing about
+/// a result beside it. [`MACH`] counts only before the figure.
 fn by_rules(contexts: &[Context], dim: Dim) -> Placed {
-    for context in contexts {
+    for (index, context) in contexts.iter().enumerate() {
+        let own = index == 0 || context.label;
         let mut best: Option<(usize, To)> = None;
         for rule in RULES {
+            let distance = if rule.cues == MACH {
+                context.nearest_before(rule.cues)
+            } else if rule.cues == SET && !own {
+                None
+            } else {
+                context.nearest(rule.cues)
+            };
             if rule.dims.contains(&dim)
-                && let Some(distance) = context.nearest(rule.cues)
+                && let Some(distance) = distance
                 && best.is_none_or(|(b, _)| distance < b)
             {
                 best = Some((distance, rule.to));
@@ -1945,9 +2015,12 @@ pub(super) struct Tally {
     pub(super) figures: usize,
     /// Figures held to a kind with a sourced uncertainty, by the kind's name.
     pub(super) held: BTreeMap<&'static str, usize>,
-    /// Figures of a kind with no sourced uncertainty, or whose rule a later increment adds, by
-    /// the kind's name.
+    /// Figures no kind's digits hold, by the kind's name: of a kind with no sourced uncertainty,
+    /// of a bound whose rule a later increment adds, or a zero in [`Tally::zeros`].
     pub(super) unheld: BTreeMap<&'static str, usize>,
+    /// Of [`Tally::unheld`], the zeros of a kind known to a share of its value, which holds no
+    /// digits of a zero, by the kind's name.
+    pub(super) zeros: BTreeMap<&'static str, usize>,
     /// Figures left alone, by class.
     pub(super) left: BTreeMap<Left, usize>,
     /// The pages of the contents the check doesn't hold yet, by the increment that brings them
@@ -1966,13 +2039,33 @@ impl Tally {
     /// The lines the site check prints when the pages pass.
     pub(super) fn lines(&self) -> Vec<String> {
         let held: usize = self.held.values().sum();
-        let unheld: usize = self.unheld.values().sum();
+        let zeros: usize = self.zeros.values().sum();
+        // The figures no kind's digits hold, by why: their kind's uncertainty is unsourced, or
+        // a bound's whose rule a later increment adds; the rest are the zeros.
+        let unheld = |bound: bool| -> usize {
+            self.unheld
+                .iter()
+                .filter(|(name, _)| {
+                    KINDS.iter().any(|kind| {
+                        kind.name == **name
+                            && match kind.known {
+                                Known::Unsourced(_) => !bound,
+                                Known::Bound(_) => bound,
+                                Known::Relative(_) | Known::Absolute(_) => false,
+                            }
+                    })
+                })
+                .map(|(_, count)| count)
+                .sum()
+        };
+        let (unsourced, bounds) = (unheld(false), unheld(true));
         let left: usize = self.left.values().sum();
         let mut lines = vec![format!(
             "site digits: {} figures read in {} files (both READMEs and every page of the \
              contents but those a later increment brings in): {held} held to their kind's \
-             digits, {unheld} of a kind with no sourced uncertainty yet, {left} left alone, \
-             none of a kind the check can't tell",
+             digits, {unsourced} of a kind with no sourced uncertainty yet, {bounds} bounds on \
+             a code whose one-digit rule a later increment adds, {zeros} zeros of a kind known \
+             to a share of its value, {left} left alone, none of a kind the check can't tell",
             self.figures, self.files
         )];
         for (name, count) in &self.held {
@@ -1985,7 +2078,7 @@ impl Tally {
                 Some(Known::Bound(increment)) => {
                     format!("a bound on the code, whose one-digit rule {increment} adds")
                 }
-                _ => String::new(),
+                _ => "zeros, which a share of the value holds to no digits".to_owned(),
             };
             lines.push(format!(
                 "  not held: {count} of the kind \"{name}\" ({why})"
@@ -2190,7 +2283,12 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
                 Placed::Kind(kind) => {
                     let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
                     match most_decimals(kind.known, seen.figure.value, factor) {
-                        None => *tally.unheld.entry(kind.name).or_default() += 1,
+                        None => {
+                            *tally.unheld.entry(kind.name).or_default() += 1;
+                            if matches!(kind.known, Known::Relative(_) | Known::Absolute(_)) {
+                                *tally.zeros.entry(kind.name).or_default() += 1;
+                            }
+                        }
                         Some(most) if seen.figure.decimals <= most => {
                             *tally.held.entry(kind.name).or_default() += 1;
                         }
@@ -2458,12 +2556,7 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     if seen.differs && dim != Dim::Percent {
         return compared(&contexts, dim);
     }
-    match by_rules(&contexts, dim) {
-        // A length in a small unit with no other word for it is a part's size, as its design
-        // or its maker gives it.
-        Placed::Unknown if dim == Dim::Size => Placed::Left(Left::Chosen),
-        placed => placed,
-    }
+    by_rules(&contexts, dim)
 }
 
 #[cfg(test)]

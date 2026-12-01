@@ -1,7 +1,7 @@
 # ADR-394: A figure's zoom shows it as drawn, and the page says it opens (2026-11-30)
 
 - **Status:** accepted; amends [ADR-219][adr-219] decisions 1 and 2 (a figure wider than its column still shrinks to fit, and its zoom now shows it as drawn in a box that scrolls, where mdBook's own showed it "up to the window's"; the page check opens every such figure); closes [#1698][i1698]; lands in [M0.9g4][m0-9g4]'s pull request, whose look at the pages found it
-- **Summary:** On a phone a figure wider than the window was shrunk to the column, and mdBook's zoom showed it barely larger: words drawn at 12 px read at about 4 to 5 px, opened or not. Under 620 px the zoom also opened at the top of the page, not over the window. A figure's zoom now shows it as drawn, in a box over the window that scrolls to every edge of it. A shrunk figure says so under it, and an open one has a bar that says how to close it and that it scrolls. The page check opens each shrunk figure at every width and fails a zoom that falls short of any of this.
+- **Summary:** On a phone a figure wider than the window was shrunk to the column, and mdBook's zoom showed it barely larger: words drawn at 12 px read at about 4 to 5 px, opened or not. Under 620 px the zoom also opened at the top of the page, not over the window. A figure's zoom now shows it as drawn, in a box over the window that scrolls to every edge of it. A shrunk figure says so under it, and an open one has a bar that says how to close it and, when the figure doesn't fit under it, that it scrolls. The page check opens each shrunk figure at every width, with the sidebar shut and open, and fails a zoom that falls short in a way decision 6 lists.
 
 [adr-219]: 0219-figures-at-their-size-and-us-units-on-the-guides.md
 [adr-282]: 0282-the-project-tests-each-ui-milestone-itself.md
@@ -41,7 +41,8 @@ was 1,400 px tall, which is why the look saw its zoom at all.
    the window's own scrollbar. An 820 px drawing on a 320 px phone opens with its words at 12 px,
    and the reader scrolls to the rest. A figure that fits under decision 4's bar opens whole.
 2. **The zoom opens over the window at every width.** While a figure is open, the page gives up
-   the layer the theme draws it on under 620 px.
+   the layer the theme draws it on under 620 px, and the `transform` by which mdBook moves it
+   aside for an open sidebar there, at once and with no slide; the sidebar stays under the zoom.
 3. **A shrunk figure says so.** A figure shown smaller than drawn has a line under it: "Shrunk
    to fit. Tap or click the figure to open it at full size." The theme's script
    (`theme/hpr.js`) marks such a figure, since only a script can compare the width an image was
@@ -61,9 +62,12 @@ was 1,400 px tall, which is why the look saw its zoom at all.
 6. **The page check opens every shrunk figure**, at every width from 320 to 1,920 px. It fails a
    figure whose zoom shows it narrower than drawn, reaches past the window, starts its copy past
    the box's top left corner or doesn't scroll to the rest, has something over that corner, lets
-   the right arrow through to the page or isn't moved by it, or has no words under the figure
-   that say it opens. Six canaries, pages built to fail, each the check's ordinary figure with
-   one of those undone, must fail at every width, and the ordinary figure must pass. No canary
+   the right arrow through to the page or isn't moved by it, or has no `::after` with content on
+   its label, the words under the figure that say it opens (it reads that there are words, not
+   what they say, nor the bar's). It then opens the sidebar over the open figure and fails a
+   zoom that then reaches past the window or has its corner covered. Seven canaries, pages built
+   to fail, each the check's ordinary figure with one of those undone, must fail at every width,
+   and the ordinary figure must pass. No canary
    of its own holds a copy that starts at the corner but doesn't scroll, or a copy wider than
    its box that the right arrow doesn't move, and a canary is told from the others by the kind
    of its failure, not the reason ([#1697][i1697]). The

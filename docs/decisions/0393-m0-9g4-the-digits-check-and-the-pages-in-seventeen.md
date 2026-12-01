@@ -20,11 +20,11 @@ pages, because no tool could yet say what kind a figure was.
 
 The check now exists, and `cargo xtask site --digits` reads every page of the contents with it.
 While this record was written it printed, for the 73 pages it doesn't hold yet, about 38,000
-figures outside code and math. By the rules as they stand, about 3,900 of them have no kind and
+figures outside code and math. By the rules as they stand, about 4,300 of them have no kind and
 about 900 are past their kind's digits. Those two counts are the work: each figure needs a
 rule, a reworded sentence or a rounding. Bringing in the nine files M0.9g4 holds took about
 2,750 figures read, about 900 of them outside code and math, with the check itself to build. The aerodynamics
-page alone holds about 7,600 figures outside code and math, some 1,900 of them not placed or
+page alone holds about 7,600 figures outside code and math, some 2,000 of them not placed or
 past their digits. Three more increments can't hold that.
 
 **Decision.**
@@ -46,7 +46,7 @@ past their digits. Three more increments can't hold that.
      figures it read, how many it left alone and why, how many are of a kind with no sourced
      uncertainty, and how many figures each later increment's pages hold; the writing page
      gives the rule and its table.
-   - **M0.9g5, code-to-code bounds, the validation plan and the evidence page** (about 110).
+   - **M0.9g5, code-to-code bounds, the validation plan and the evidence page** (about 120).
      *Done when:* the check fails a code-to-code bound (how far two codes agree, such as "within
      1e-9") quoted to more than one significant digit, on every page it holds; it holds the
      validation plan and the evidence page; every page it holds passes it.
@@ -54,13 +54,13 @@ past their digits. Three more increments can't hold that.
      a results cell may be the report's figure rounded to its kind's place (0.1 point for an
      error, one digit outward for a code-to-code bound), and a figure rounded that way still
      traces to its report; the page passes. With M0.9g5, this is ADR-389's M0.9g5 whole.
-   - **M0.9g9, the library and command-line guides** (about 180). *Done when:* the check holds
+   - **M0.9g9, the library and command-line guides** (about 200). *Done when:* the check holds
      `the-builder.md`, `python.md`, `custom-models.md`, `monte-carlo.md`, `sensitivity.md`,
      `optimization.md` and `cli.md`, and they pass it.
-   - **M0.9g10, the weather and data guides** (about 210). *Done when:* the check holds
+   - **M0.9g10, the weather and data guides** (about 230). *Done when:* the check holds
      `online-data.md`, `weather.md`, `soundings.md`, `nomads.md`, `elevation.md` and
      `motor-stock.md`, and they pass it.
-   - **M0.9g11, the log, simulator and reference pages** (about 190). *Done when:* the check
+   - **M0.9g11, the log, simulator and reference pages** (about 210). *Done when:* the check
      holds `reading-a-flight-log.md`, `your-own-logger.md`, `comparing-a-flight.md`,
      `fitting-a-flight.md`, `your-own-rocket.md`, `how-a-flight-is-simulated.md`,
      `the-simulator.md`, `simulator-tour.md`, `simulator-compared.md`,
@@ -69,14 +69,14 @@ past their digits. Three more increments can't hold that.
      `writing.md`, `voice-report.md` and `plan.md`, and they pass it; the check then holds every
      page the site's contents list outside `physics/` and `format/` but the records page. With
      M0.9g4, M0.9g9 and M0.9g10, this is ADR-389's M0.9g4 whole.
-   - **M0.9g6, the air, Earth and rocket models** (about 390). *Done when:* the check holds,
+   - **M0.9g6, the air, Earth and rocket models** (about 450). *Done when:* the check holds,
      under `physics/`, `frames.md`, `geodesy.md`, `gravity.md`, `magnetic.md`, `atmosphere.md`,
      `wind.md`, `turbulence.md`, `design.md`, `shapes.md`, `mass.md`, `motor.md`,
      `moving-mass.md` and `released-mass.md`, and they pass it.
-   - **M0.9g12, the flight models** (about 440). *Done when:* the check holds, under `physics/`,
+   - **M0.9g12, the flight models** (about 490). *Done when:* the check holds, under `physics/`,
      `flight.md`, `integration.md`, `recovery.md`, `staging.md`, `metrics.md`, `flutter.md`,
      `interpolation.md` and `quadrature.md`, and they pass it.
-   - **M0.9g13, the log models** (about 200). *Done when:* the check holds, under `physics/`,
+   - **M0.9g13, the log models** (about 260). *Done when:* the check holds, under `physics/`,
      `log-readings.md`, `synthetic-flights.md`, `smoother.md` and `flight-fit.md`, and they pass
      it.
    - **M0.9g14, aerodynamics, bodies.** *Done when:* the check can hold a page from its top
@@ -86,10 +86,10 @@ past their digits. Three more increments can't hold that.
      through its sections *Fins, pods and overrides* and *Drag*, and that part passes it.
    - **M0.9g16, aerodynamics, the rest.** *Done when:* the check holds all of `physics/aero.md`
      and so every page under `physics/`, and they pass it. With M0.9g6 and M0.9g12 to M0.9g15,
-     this is ADR-389's M0.9g6 whole. The page's three increments share about 1,900.
-   - **M0.9g17, the `.ork` and log formats** (about 440). *Done when:* the check holds
+     this is ADR-389's M0.9g6 whole. The page's three increments share about 2,000.
+   - **M0.9g17, the `.ork` and log formats** (about 520). *Done when:* the check holds
      `format/ork.md` and `format/flight-logs.md`, and they pass it.
-   - **M0.9g7, the format pages and the records page** (about 190 on the eight other format
+   - **M0.9g7, the format pages and the records page** (about 200 on the eight other format
      pages and the records page). Its *done when* is ADR-389's, unchanged: #966 is closed; the
      check holds every page the site's contents list and both READMEs, with no page left out
      and no figure's kind untold, and they pass it; the audit's rows that name #966 name the
@@ -182,7 +182,8 @@ past their digits. Three more increments can't hold that.
 
 **Consequences.** The READMEs and the first guides quote a simulated apogee to tens of meters
 or to the meter, as its height allows (`780 m (2,560 ft)`, `713 m (2,340 ft)`), a mean apogee
-error to a tenth of a point, and a held drag coefficient to two decimals. No number the simulator computes changes. `cargo xtask site` prints the
+error to a tenth of a point, and a held drag coefficient to three decimals under 0.625 and two
+from there (`0.557`, `0.73`). No number the simulator computes changes. `cargo xtask site` prints the
 check's counts on every run, and `cargo xtask site --digits` lists every figure it read outside
 code and math with where it put each. A page added to the contents is held from the day it is
 written, unless a line of the check's list names it. Release 0.2 still follows M0.9g, which is

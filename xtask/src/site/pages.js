@@ -340,8 +340,35 @@
     // copy larger than it must start at its top left corner in a box that scrolls, so every edge
     // can be reached; nothing may lie over that corner, as a bar that names the zoom would if
     // the zoom didn't start under it; the right arrow must move a copy wider than the box and
-    // go no further; and the figure's label must say it opens larger, in an `::after` the theme
-    // turns on, since a shrunk figure looks like any other. The box is left as it was found.
+    // go no further; the figure's label must have an `::after` with content, the words the theme
+    // turns on to say it opens larger, since a shrunk figure looks like any other; and the zoom
+    // must stay over the window with the sidebar open too. The box is left as it was found.
+    // What is wrong with an open zoom once the sidebar opens too, or null. Under 620 px mdBook
+    // moves the page aside by a `transform` for an open sidebar, which would make the page, not
+    // the window, what the zoom is placed in. The page's own slide is held off while the check
+    // looks, so it reads where the slide ends; sidebar and page are left as they were found.
+    function sidebarFault(holder, copy) {
+      const anchor = doc.getElementById('mdbook-sidebar-toggle-anchor');
+      const page = doc.querySelector('.page-wrapper');
+      if (!anchor || anchor.checked) return null;
+      const slide = page ? page.style.transition : '';
+      if (page) page.style.transition = 'none';
+      anchor.checked = true;
+      const h = holder.getBoundingClientRect();
+      const c = copy.getBoundingClientRect();
+      let why = null;
+      if (h.left < -1 || h.top < -1 || h.right > win.innerWidth + 1
+        || h.bottom > win.innerHeight + 1) {
+        why = 'a zoom that an open sidebar moves past the window';
+      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 0.5, Math.max(c.top, h.top) + 0.5)
+        !== copy) {
+        why = 'a zoom whose top left corner an open sidebar covers';
+      }
+      anchor.checked = false;
+      if (page) { page.getBoundingClientRect(); page.style.transition = slide; }
+      return why;
+    }
+
     function zoomFault(label, box, img, natural) {
       const copy = Array.from(label.querySelectorAll('img')).find(function (other) {
         return other !== img && other.getAttribute('src') === img.getAttribute('src');
@@ -393,7 +420,7 @@
         || (c.right > h.left + holder.clientWidth + 1 && !scrolls(hs.overflowX))
         || (c.bottom > h.top + holder.clientHeight + 1 && !scrolls(hs.overflowY))) {
         why = 'a zoom that can\'t be scrolled to all of it';
-      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 2, Math.max(c.top, h.top) + 2)
+      } else if (doc.elementFromPoint(Math.max(c.left, h.left) + 0.5, Math.max(c.top, h.top) + 0.5)
         !== copy) {
         why = 'a zoom whose top left corner something covers';
       } else if (through) {
@@ -402,6 +429,8 @@
         why = 'a zoom wider than its box that the right arrow doesn\'t move';
       } else if (!words || words === 'none' || words === 'normal' || words === '""') {
         why = 'no words under it that say it opens at its size';
+      } else {
+        why = sidebarFault(holder, copy);
       }
       box.checked = was;
       for (const el of freed) el.setAttribute(SHOWN, '');
