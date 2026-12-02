@@ -46,14 +46,15 @@ part drifts and lands.
   - Three effects on the [opening load](../glossary.md#opening-load) are left out. One is the drag
     overshoot as a canopy fills. Another is the way a light rocket slows while it fills, when the
     canopy opens at once (the default). The third is the snatch load at
-    [line stretch](../glossary.md#deployment): the cord's pull when the separated sections first
-    take up the slack, before the canopy fills.
+    [line stretch](../glossary.md#deployment): the shock cord's pull when the separated sections
+    first take up the slack, before the canopy fills.
   - The snatch load can exceed the reported peak. It grows with the sections' relative speed, the
     cord's stiffness and the sections' masses (AFFDL-TR-78-151, p. 337). Three public flights of
-    two small rockets on Kevlar cord were logged at 500 Hz. At every drogue event, the acceleration
-    as the cord paid out read 2.3 to 11 times the default `Instant` load
+    two small rockets on Kevlar cord were logged at 500 Hz. At all three drogue events, the
+    acceleration as the cord paid out read 2.3 to 11 times the default `Instant` load
     ([Inflation](#inflation)). At two of three mains it read 1.9 to 4.3 times; the third showed no
-    pulse above the charge's tail. These are 50 ms means of one accelerometer, not cord tensions.
+    pulse above the charge's tail. These are 50 ms means of one accelerometer, not cord tensions,
+    and a mean that long reads a short pulse low.
     That accelerometer can't tell the cord's pull from the tape on its folds breaking
     ([the snatch-load research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-snatch-loads.md),
     §6).
