@@ -1,6 +1,6 @@
 # ADR-395: M10.2 in two: the release's issues, then the release (2026-11-30)
 
-- **Status:** accepted; splits [M10.2][m10-2] into M10.2a and M10.2b, M10.2's own *done when* whole in M10.2b; M10.2a fixes ten open issues before the release, Intel Macs among them
+- **Status:** accepted; splits [M10.2][m10-2] into M10.2a and M10.2b, M10.2's own *done when* whole in M10.2b; M10.2a fixes ten open issues before the release, Intel Macs among them; decisions 1 and 3 amended by [ADR-399, Intel Macs may wait for a later release](0399-intel-macs-may-wait-for-a-later-release.md)
 - **Summary:** A review of the open issues on November 30, 2026 asked whether to work the backlog down before release 0.2. Most of the 535 open issues don't touch what 0.2 adds, so the release doesn't wait on them. Nine do, or touch its checklist: files that crash or stall `hpr`, readings that err low on warm days, a top speed read from bad samples, and site checks that pass or fail by the runner. Neer also wants an Intel Mac download in 0.2. M10.2a fixes those ten first, and M10.2b is the release as M10.2 had it.
 
 [m10-2]: ../decisions-and-roadmap.md#m10-2
@@ -77,7 +77,8 @@ Intel Mac download in 0.2.
      mutation tests their last sections list. If one of the first nine can't be fixed before the
      release, an ADR gives the measurement and the reason, the issue stays open, and M10.2b lists
      it in the CHANGELOG's known gaps, with ADR-162 §2's warning if it errs on the flattering
-     side. #438 has no such way out (decision 3).
+     side. #438 has no such way out (decision 3). *Amended by ADR-399:* #438 has one session once
+     it is the last open, and then drops to a later release.
    - **M10.2b, the release.** *Done when:* M10.2's *done when*, whole.
 
 2. **The rest waits.** The other open issues aren't 0.2's. These stay open, and ADR-162 §2 decides
@@ -89,9 +90,10 @@ Intel Mac download in 0.2.
 
 3. **0.2 adds Intel Macs.** 0.2 ships archives and wheels for all six of ADR-222's platforms.
    [#438][i438]'s *done when* is the measure: `macos-15-intel` back in CI's and the release's
-   matrices with every check green, and the docs listing the Intel Mac archive and wheel. This
-   is Neer's choice for the release, so an ADR can't trade it for a known gap: if #438 can't be
-   done, M10.2a is blocked until he decides.
+   matrices with every check green, and the docs listing the Intel Mac archive and wheel. This is
+   Neer's choice for the release, so an ADR can't trade it for a known gap: if #438 can't be done,
+   M10.2a is blocked until Neer decides. *Amended by ADR-399:* Neer has decided ahead of time; if
+   one session doesn't close #438 once it is the last open, 0.2 ships five platforms.
 
 **Consequences.** The queue keeps one line for M10.2, so M10.2a follows M0.9g, the last of whose
 increments is M0.9g17 ([ADR-393][adr-393]). An issue it names that other work closes first counts
