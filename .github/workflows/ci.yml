@@ -132,8 +132,9 @@ jobs:
   # In three, macos-latest's second part took 1,246 s on main's run at b662d54c, and 625 to
   # 1,125 s on the five runs before it, so macos-latest ran in four. In four, its fourth part took
   # 1,162 s on main's run at e853d57e (302, 699 and 676 s the others); there windows-latest's
-  # fourth of five took 1,349 s, 827 and 915 s on two runs of the same tree, and windows-11-arm's
-  # second of two 1,154 to 1,190 s on the three (issue #1711). So each of the three gains a part.
+  # fourth of five took 1,349 s (827 and 915 s on two other runs of the same tree), and
+  # windows-11-arm's second of two 1,154 to 1,190 s on the three runs (issue #1711). So each of
+  # the three gains a part.
   # With them, on the branch's run 46823068863, the longest part was windows-11-arm's second of
   # three at 1,055 s, then windows-latest's second of six at 1,002 s. One test took 339 s of the
   # first and 241 s of the second: the digits check's probe of every held figure, which checked

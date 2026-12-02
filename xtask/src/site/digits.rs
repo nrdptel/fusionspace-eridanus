@@ -2345,9 +2345,11 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
     }
 }
 
-/// Checks one passage of a file, adding to `tally`. `line` gives the line of a byte offset in
-/// the page. What a passage adds depends on the passage and on `listed` alone, never on the
-/// page's other passages: [`check_text`] is this, passage by passage.
+/// Checks one passage of a file, adding to `tally` and counting each listing it uses. `line`
+/// gives the line of a byte offset in the page. A passage's problems come from what is given
+/// here: the passage as [`read`] made it from the whole page (a table's cell carries its row,
+/// its column's head and the paragraph before the table), the file's name, `line` and `listed`.
+/// [`check_text`] gives a page's problems by calling this on each passage in turn.
 fn check_passage(
     file: &str,
     line: &dyn Fn(usize) -> usize,

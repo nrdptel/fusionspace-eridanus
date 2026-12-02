@@ -1324,11 +1324,13 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
             let mut mutated = text.clone();
             mutated.insert_str(at, &extra);
             // The page is read whole, as the check reads it, and then only the passages whose
-            // text the extra digits changed are checked. The check is `check_passage` over
-            // every passage, and a passage's problems don't depend on the other passages, so
-            // the problems seen here are among those the whole check gives: a probe is no
-            // easier to pass than against the whole page. Checking every passage for every
-            // figure took 339 s in one test on windows-11-arm (issue #1711).
+            // text the extra digits changed are checked (every passage, if their number
+            // changed). The check's problems are `check_passage`'s over every passage, each
+            // from the same passage the whole check would hand it, so the problems seen here
+            // are among those the whole check gives: where this test passes, the same test
+            // against the whole page passes too. Checking every passage for every figure took
+            // 339 s in one test on windows-11-arm (the note on the test parts in
+            // `.github/workflows/ci.yml` names the run).
             let line = crate::site::line_index(&mutated);
             let after = read(&mutated, renderer);
             let changed: Vec<&Passage> = if after.passages.len() == before.passages.len() {
@@ -1346,11 +1348,17 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
             for passage in changed {
                 check_passage(&file, &line, passage, &[], &mut tally);
             }
-            // Each page's first probe goes through the whole check too, which must give every
+            // A page's first probe goes through the whole check too: its problems must be
+            // `check_passage`'s over every passage of the page, in order, and hold every
             // problem the changed passages gave.
             if nth == 0 {
                 let mut whole = Tally::default();
                 check_text(&file, &mutated, renderer, &[], &mut whole);
+                let mut each = Tally::default();
+                for passage in &after.passages {
+                    check_passage(&file, &line, passage, &[], &mut each);
+                }
+                assert_eq!(whole.problems, each.problems, "{file}");
                 for problem in &tally.problems {
                     assert!(whole.problems.contains(problem), "{file}: {problem}");
                 }
