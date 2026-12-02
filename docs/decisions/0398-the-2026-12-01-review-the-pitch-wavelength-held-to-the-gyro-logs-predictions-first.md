@@ -1,7 +1,7 @@
 # ADR-398: The 2026-12-01 review: the pitch wavelength held to the gyro logs, predictions first (2026-12-01)
 
 - **Status:** accepted; promotes [M2.19][m2-19] to the [queue][queue], thirteenth, after [M2.18][m2-18] (the top speed against the logs), in two increments: [M2.19a][m2-19a], the reading, its check and the predictions merged first, then [M2.19b][m2-19b], the errors, for HPR Sim and OpenRocket 24.12; makes the [release estimates][estimates] again, which moves four of the five later (decision 6).
-- **Summary:** A stability margin says where the air pushes. No scoreboard row checks it against a flight. A rocket knocked off its path swings about it, and the distance it flies in one swing depends on its margin, its normal-force slope, its pitch inertia and the air, not on its speed. This record promotes an idea held since 2026-10-03: that distance, read from a log's rate gyro and its barometer, set against each program's own, fingerprinted before any error. The rows are `accuracy.pitch-wavelength` and `bias.pitch-wavelength`. At most 32 of the collection's flights carry such a gyro.
+- **Summary:** A stability margin says where the air pushes. No scoreboard row checks it against a flight. A rocket knocked off its path swings about it, and the distance it flies in one swing depends on its margin, its normal-force slope, its pitch inertia and the air, not on its speed. This record promotes an idea held since 2026-10-03: that distance, read from a log's rate gyro and its barometer, set against each program's own, fingerprinted before any error. The rows are `accuracy.pitch-wavelength` and `bias.pitch-wavelength`. At most 32 flights the collection keeps carry such a gyro.
 
 [m2-19]: ../decisions-and-roadmap.md#m2-19
 [m2-19a]: ../decisions-and-roadmap.md#m2-19a
@@ -97,7 +97,7 @@ Three things exist today.
   axis, over nine windows. The stored OpenRocket run in the same repository gives 43.2 to 46.4 m
   (142 to 152 ft) by the linear model, between the two. Window by window the look scatters from
   32 to 63 m (105 to 208 ft). The log's own tilt column runs from 14° to 63° through those
-  windows, so the height climbed is 4% to 23% short of the distance flown. It is a crude
+  windows, so the height climbed is 3% to 23% short of the distance flown. It is a crude
   spectrum with no interval, on a flight chosen because its files are public.
 
 So the swing is there to read, and a crude reading is far too coarse to score a simulator or
@@ -114,7 +114,7 @@ Nine hazards shape the rule.
 - **The wavelength is a distance flown, and a log gives heights.** A barometer's heights are
   short of the path by the cosine of the climb's tilt, and off by the day's air. On the public
   flight the log's tilt runs from 14° to 63° through the windows looked at, and the stored
-  run's path is 3° to 16° off vertical at the same times. A prediction that flies straighter
+  run's path is 3° to 16° off vertical at nine times in them. A prediction that flies straighter
   than the rocket did would climb more height in each swing and read long, which would hide a
   short one. So each side's distance is built from its own tilt: the log's from its gyro, and
   the prediction's from its own flight. Neither side borrows the other's tilt. The day's air
@@ -127,7 +127,7 @@ Nine hazards shape the rule.
   nears the swing's frequency the two motions couple and the linear model is not the flight, so
   those windows are refused.
 - **The swing is small, damped and driven.** On the public flight it is 1.0 to 2.8 rate units
-  (rms). A swing dies in a few cycles and gusts start it again, so the spectrum's strongest line
+  (rms). A swing is damped, and gusts may start it again, so the spectrum's strongest line
   may be a driven response, off the free frequency. The check below bounds how far, on the
   gusts it names.
 - **Slow loggers.** 15 of the 32 flights log under 30 Hz. A swing at 3 Hz has 3 to 7 samples a
@@ -151,16 +151,18 @@ Nine hazards shape the rule.
        of height, from a barometer's track the analyzer's rules trust there, over the cosine of
        the tilt at that time. The tilt is the angle of the rocket's long axis from vertical,
        from the gyro's three rates integrated from the attitude the log's own accelerometer
-       gives at rest on the pad. The swings are counted from the gyro's two transverse axes
+       gives at rest on the pad, or the logger's own tilt where the log carries one; the
+       record says which. The swings are counted from the gyro's two transverse axes
        taken together, turned back through the measured roll. The window, the tilt, the count
        and the interval follow a rule that reads the log alone.
        The interval carries the clocks' offset where the gyro and the barometer are two
        loggers. [The readings page][reading] gains its row, with the linear model's source
        cited from a document read for it.
-     - **What it refuses.** A flight with no three-axis rate log; a log that gives no attitude
-       at rest on the pad; a coast with no swing above the gyro's noise; a window where the
+     - **What it refuses.** A flight with no three-axis rate log; a log that gives no tilt,
+       having none of its own and no attitude at rest on the pad or no documented unit for the
+       rates to integrate; a coast with no swing above the gyro's noise; a window where the
        roll rate nears the swing's frequency; a swing with too few samples a cycle; a window
-       with no trusted height; a window where the tilt passes a bound; a window where the
+       with no trusted height; a window where the tilt passes a bound set above 20°; a window where the
        barometer's climb rate falls under a bound, as it does near apogee. Each bound is a
        number the rule states, and each refusal gives its cause. No refusal is decided from a prediction or an
        error.
@@ -220,7 +222,8 @@ Nine hazards shape the rule.
        at a matched time, and not the wavelength, fails Stiffness from speed. One that builds
        the prediction on the inertia at liftoff, motor full, fails Zero. One that flips the
        error's sign fails Sign and Stiffness from speed. One that takes the height climbed for
-       the distance flown, on either side, fails Tilt.
+       the distance flown fails Tilt on the log's side and, on the prediction's side only, Zero
+       on the tilted level.
      - **The record.** For each flight in the manifest one record holds: its id; its plan; the
        SHA-256 fingerprint (a hash that changes if one byte does) of its design file, of its
        motor's file and of its ERA5 file; the commit that flew it; the gyro's log and the
@@ -353,7 +356,7 @@ readers and their tests, and by no file of its readings, its smoother or `hpr-fo
 the synthetic logs carry no gyro: [their page][synthetic] names none, and the generator's
 logger is in `hpr-forensics`. That the readout leads with the margin is the opening comment of
 `hpr-cli`'s `sim_text.rs`; that the metrics give the pitch-moment slope is [the metrics
-page][metrics]'s stability section; 1 less the square root of 3/4 is 13.4%. The stop rule's words are
+page][metrics]'s stability section. The stop rule's words are
 [ADR-352's][adr-352] for M2.14b, and the record's and the seal's are [ADR-388's][adr-388]. The
 scoreboard holds no `accuracy.pitch-wavelength` row and the readings page no pitch wavelength,
 so both *done when*s fail today. Decision 6's 1.6 weeks is 9.5 more increments at 11.6 a week,

@@ -90,7 +90,7 @@ end of July 2028. Three things moved them:
 - [The check of the figures' digits](decisions-and-roadmap.md#m0-9g), which comes before 0.2,
   has 11 pieces of work left where the November 28 estimate counted 2 to 4. That adds about 1.6
   weeks to every release.
-- Merges slowed from 12.3 a week to 11.6, counted over November 2 to November 30.
+- Merges slowed from 12.3 a week to 11.6, the later figure counted over November 2 to November 30.
 - A new milestone joined the queue ahead of 0.3: [the pitch wavelength against the gyro
   logs](decisions-and-roadmap.md#m2-19), which checks the simulator's stability against the way
   a flown rocket swings about its path

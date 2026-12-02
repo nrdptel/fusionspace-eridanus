@@ -17,7 +17,7 @@ Trust it as a first look: one flight, a crude spectrum, no interval. Nothing her
 - **A crude reading scatters.** Window by window the look gives 32 to 63 m (105 to 208 ft). A reading fit to score a
   simulator has to be built and checked on synthetic logs first.
 - **The climb's tilt matters.** The log's own tilt runs from 14° to 63° in these windows, so the height climbed is
-  4% to 23% short of the distance flown. A reading has to take the tilt from the log.
+  3% to 23% short of the distance flown. A reading has to take the tilt from the log.
 - **At most 32 flights carry the gyro.** 32 of the private collection's 72 flights that it doesn't exclude have a
   log with a three-axis rate gyro, 16 of them at 100 Hz or more. How many show a swing above the noise is not
   known. Counts only; the logs stay private.
@@ -97,13 +97,14 @@ from 2 s to 13 s, its mean size 2.4.
 as the normal-force coefficient over the angle of attack, is 43.2 to 46.4 m (142 to 152 ft) at the nine samples
 nearest 2.5 s, 3.5 s and so on to 10.5 s. The run's speed there falls from 109.6 m/s to 16.3 m/s (360 to 53 ft/s),
 and the wavelength stays in that band. Its path there is 3° to 16° off vertical, by its vertical speed over its
-total speed, where the log's tilt is 14° to 63°. The look's two medians sit either side of the band, so it doesn't
+total speed; the log's tilt runs from 14° to 63° through the windows. The look's two medians sit either side of the band, so it doesn't
 say whether the stored run's wavelength is long or short.
 
 **What the look can't say.** It is no test of OpenRocket or of HPR Sim. It has no interval, and it is too coarse to
 show the speed dropping out. The window, the 0.5 Hz floor and the clock offset were chosen while looking at this
-flight. The tilt is the logger's own column, taken as given. The stored run is the one the repository calls its
-prediction, at a mass it doesn't give.
+flight. The tilt is the logger's own column, the angle of the rocket's axis from vertical, taken as given and taken
+for the climb's angle. The stored run is the one the repository calls its prediction; the repository doesn't give
+the mass as flown.
 
 ## 3. How many logs carry a rate gyro
 
@@ -148,7 +149,8 @@ so these traces have fed no number the project has published.
 
 - How many of the collection's gyro logs show a swing that stands above the gyro's noise in the coast? This note
   looked at one public flight only.
-- What unit do AltOS's `gyro_*` CSV columns carry? A count of swings doesn't need it. A noise floor does.
+- What unit do AltOS's `gyro_*` CSV columns carry? A count of swings doesn't need it. A noise floor does, and so
+  does a tilt integrated from the rates.
 - How far does turbulence pull the strongest line from the free swing's frequency? Synthetic flights through gusts
   would say.
 - Prometheus's TeleMega file was not looked at beyond its columns' first statistics, which were nearly constant.
