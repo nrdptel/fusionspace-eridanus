@@ -2241,7 +2241,7 @@ rest.
   ([Aerodynamics](physics/aero.md#the-body-faster-than-sound-in-a-flight)). Which way each goes
   depends on the fins and the angle of attack. #120's shape reads more stable with the tests'
   fins, and either way with smaller ones or none
-  ([fins and the angle decide the direction](physics/aero.md#fins-and-the-angle-decide-the-direction)).
+  ([no switch has one direction](physics/aero.md#no-switch-has-one-direction)).
   Inside the core band, below Mach 2.5, that sweep pins the direction and a few sizes. They're first in
   [supersonic accuracy](decisions-and-roadmap.md#m1-14d), and in
   [the extended band](decisions-and-roadmap.md#m1-14h) above Mach 2.5.

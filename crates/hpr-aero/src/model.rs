@@ -6965,11 +6965,11 @@ mod tests {
     ///
     /// The force a body loses, and the station it acts at, are the same with and without fins.
     /// So the center of pressure moves aft when it sits behind that station and forward when it
-    /// sits ahead of it, and the fins and the angle decide which. With three or four fins of
-    /// full size (a span of 1.11 calibers) every switch moves it **aft** at every point, the
-    /// flattering side. With smaller fins or none the long lip goes either way, by its length
-    /// and the angle; the step and the steep tip stay aft down to half-size fins and turn
-    /// forward at 0° below that. The warnings and the guide quote these from here.
+    /// sits ahead of it, and no switch has one direction. With three or four fins of full size
+    /// (a span of 1.11 calibers) every switch moves it **aft** at every point, the flattering
+    /// side, except the steep tip below Mach 2, where nothing moves. With smaller fins or none
+    /// the long lip goes either way; the step and the steep tip stay aft down to half-size fins
+    /// and can turn forward at 0° below that. The warnings and the guide quote these from here.
     #[test]
     fn a_lost_methods_center_of_pressure_moves_by_the_fins_size() {
         const MACHS: [f64; 6] = [1.3, 1.5, 2.0, 2.5, 3.0, 3.5];
@@ -7155,8 +7155,8 @@ mod tests {
         // The full-size fins' span in calibers of the 0.054 m body.
         prints(0.06 / 0.054, 2, "1.11");
 
-        // Full-size fins, three or four: aft at every point, for every switch. Either side of
-        // the steep tip's threshold the two models agree below Mach 2, so nothing moves there.
+        // Full-size fins, three or four: aft at every point, for every switch but the steep
+        // tip below Mach 2, where nothing moves.
         let mut lips_aft = (f64::INFINITY, f64::NEG_INFINITY);
         for fins in FULL {
             for switch in LIPS {

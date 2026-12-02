@@ -648,9 +648,8 @@ impl IssueWarning {
                      pressure aft there, and the margin reads high"
                 )
             }
-            // Its own sentence (issue #1705), with no one-sided rule: which way it moves
-            // follows the fins, the lip's length and the angle of attack, as `hpr_aero`'s
-            // `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
+            // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
+            // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
             KnownIssue::LongLipFallback => format!(
                 "a lip longer than its boattail's drop in diameter takes the whole body off the \
                  shock-expansion method from Mach {SUPERSONIC_SWITCH_MACH}. Slender-body theory \

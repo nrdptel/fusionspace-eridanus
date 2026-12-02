@@ -697,8 +697,8 @@ In the first four rows the center of pressure moves **aft** when the method is l
 slender-body theory. The two lip rows go the other way. Their tails take lift off in a boattail's wake. There slender-body theory puts the center of pressure **forward** of the method's, so losing the method there reads *less* stable. Which way it goes
 depends on the body, its fins and the angle of attack. The table gives each size at Mach 3 and 4°.
 
-<a id="fins-and-the-angle-decide-the-direction"></a>**Fins and the angle decide the direction.** The flare row and the two lip rows are one switch, issue #120's. Each is a widening part behind a boattail, too long for the wake to cover. All three are measured on a body
-with no fins, at Mach 3 and 4°. They disagree about direction because nothing in the switch fixes it.
+<a id="no-switch-has-one-direction"></a>**No switch has one direction.** The flare row and the lip row about length are one switch, issue #120's. Each is a widening part behind a boattail, too long for the wake to cover. Both are measured on a body
+with no fins, at Mach 3 and 4°, and they disagree about direction.
 
 What the switch fixes is the force. Take the lip rising a quarter of the boattail's drop, at Mach 3 and 4°. Slender-body theory gives its body less normal force than the method does, and the force that is lost acts at one station. That station is 8.49 calibers
 from the nose's tip, with or without fins. A center of pressure ahead of that station moves forward when the force is lost. One behind it moves aft. Without fins this body's center of pressure is at 4.88 calibers, so it moves 1.77 calibers forward. Four fins
@@ -981,7 +981,7 @@ moment bounds the share rather than measuring it. The shelter used to be a switc
 family [issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) tracks. It was a large one, because it decides whether the *whole body* flies the method. Since
 [M1.8e10](../decisions-and-roadmap.md#m1-8e10) the rise no longer switches it. On the test rocket
 at Mach 3 and 4°, lips rising 0.2499 and 0.2501 of the boattail's drop now agree to a
-ten-thousandth. What is left is how far apart the models are at one shape. That is 32.9% of the normal force, and the center of pressure 1.77 calibers **forward** on slender-body theory, on a test body with no fins ([fins and the angle decide the direction](#fins-and-the-angle-decide-the-direction)). The difference is spread over the band the wake grades ([above](#a-lip-in-a-boattails-wake)). A narrowing part behind the
+ten-thousandth. What is left is how far apart the models are at one shape. That is 32.9% of the normal force, and the center of pressure 1.77 calibers **forward** on slender-body theory, on a test body with no fins ([no switch has one direction](#no-switch-has-one-direction)). The difference is spread over the band the wake grades ([above](#a-lip-in-a-boattails-wake)). A narrowing part behind the
 run is a boattail the method hasn't covered, not a lip, and keeps slender-body theory's share. A
 widening part behind a boattail that is *too long* for the wake stays a lip as well. It still takes the whole body off the method. The flow reaching its corner is the wake's, which the march
 does not compute, so [A flare through the method](#a-flare-through-the-method) does not apply to
@@ -4866,7 +4866,7 @@ it, the side that overstates stability. At the fifth, a lip longer than its boat
 lies forward on the finless body it was measured on, and aft once that body carries the tests'
 fins. Those are jumps between two of HPR Sim's own methods, not errors against a measurement, so
 which way the center of pressure moves on a given rocket depends on its body, its fins and the
-angle of attack ([fins and the angle decide the direction](#fins-and-the-angle-decide-the-direction)).
+angle of attack ([no switch has one direction](#no-switch-has-one-direction)).
 
 The cause is not found
 ([#1502](https://github.com/nrdptel/fusionspace-eridanus/issues/1502)). The measurement can't say

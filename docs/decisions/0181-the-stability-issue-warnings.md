@@ -43,9 +43,9 @@ shape or Mach condition.
    top Mach number raises it whenever the switch is reported. *Amended 2026-12-02
    ([#1705](https://github.com/nrdptel/fusionspace-eridanus/issues/1705)):* #120's warning says
    its margin can read high or low. A sweep of the tests' rockets put its centre of pressure aft
-   with full-size fins, and either way with smaller fins or none, by the lip's length and the
-   angle of attack (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`). #87's and
-   #121's stayed aft down to fins of half the size, and keep their sentence.
+   with full-size fins, and either way with smaller fins or none
+   (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`). #87's and #121's stayed aft
+   down to fins of half the size, and keep their sentence.
 3. **#172 warns on every flight** flown on hpr's own aerodynamics that reports a smallest static
    margin. The message gives the bound, "may read up to 0.073 calibres high, cause unknown", and
    the issue's address. There is no margin threshold: a threshold would be a verdict, which the
