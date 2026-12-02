@@ -2341,76 +2341,91 @@ fn check_text(file: &str, text: &str, renderer: Renderer, listed: &[Listing], ta
     *tally.left.entry(Left::Code).or_default() += read.code;
     *tally.left.entry(Left::Math).or_default() += read.math;
     for passage in &read.passages {
-        for (seen, placed) in place_all(passage) {
-            tally.figures += 1;
-            let listing = listed.iter().find(|listing| {
-                listing.page == file
-                    && listing.figure == seen.written
-                    && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
-            });
-            let placed = match listing {
-                Some(listing) => {
-                    listing.used.set(listing.used.get() + 1);
-                    listing.place().unwrap_or(placed)
-                }
-                None => placed,
-            };
-            let at = line(passage.source(seen.figure.at));
-            tally.placed.push(format!(
-                "{file}:{at}: `{}`: {} | {}",
-                seen.written,
-                match placed {
-                    Placed::Kind(kind) => kind.name,
-                    Placed::Left(left) => left.why(),
-                    Placed::Unknown => "not placed",
-                },
-                around(seen.sentence, seen.span)
-            ));
+        check_passage(file, &line, passage, listed, tally);
+    }
+}
+
+/// Checks one passage of a file, adding to `tally` and counting each listing it uses. `line`
+/// gives the line of a byte offset in the page. A passage's problems come from what is given
+/// here: the passage as [`read`] made it from the whole page (a table's cell carries its row,
+/// its column's head and the paragraph before the table), the file's name, `line` and `listed`.
+/// [`check_text`] gives a page's problems by calling this on each passage in turn.
+fn check_passage(
+    file: &str,
+    line: &dyn Fn(usize) -> usize,
+    passage: &Passage,
+    listed: &[Listing],
+    tally: &mut Tally,
+) {
+    for (seen, placed) in place_all(passage) {
+        tally.figures += 1;
+        let listing = listed.iter().find(|listing| {
+            listing.page == file
+                && listing.figure == seen.written
+                && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+        });
+        let placed = match listing {
+            Some(listing) => {
+                listing.used.set(listing.used.get() + 1);
+                listing.place().unwrap_or(placed)
+            }
+            None => placed,
+        };
+        let at = line(passage.source(seen.figure.at));
+        tally.placed.push(format!(
+            "{file}:{at}: `{}`: {} | {}",
+            seen.written,
             match placed {
-                Placed::Left(left) => *tally.left.entry(left).or_default() += 1,
-                Placed::Unknown => tally.problems.push(format!(
-                    "{file}:{at}: `{}`: the digits check can't tell what kind of figure this is \
+                Placed::Kind(kind) => kind.name,
+                Placed::Left(left) => left.why(),
+                Placed::Unknown => "not placed",
+            },
+            around(seen.sentence, seen.span)
+        ));
+        match placed {
+            Placed::Left(left) => *tally.left.entry(left).or_default() += 1,
+            Placed::Unknown => tally.problems.push(format!(
+                "{file}:{at}: `{}`: the digits check can't tell what kind of figure this is \
                      from its sentence, `{}`: name the quantity beside it, or place it in \
                      {LISTED} with the reason (docs/writing.md, *Digits*)",
-                    seen.written,
-                    seen.sentence.trim()
-                )),
-                Placed::Kind(kind) => match allowed_decimals(kind, &seen) {
-                    None => {
-                        *tally.unheld.entry(kind.name).or_default() += 1;
-                        if !matches!(kind.known, Known::Unsourced(_)) {
-                            *tally.zeros.entry(kind.name).or_default() += 1;
-                        }
+                seen.written,
+                seen.sentence.trim()
+            )),
+            Placed::Kind(kind) => match allowed_decimals(kind, &seen) {
+                None => {
+                    *tally.unheld.entry(kind.name).or_default() += 1;
+                    if !matches!(kind.known, Known::Unsourced(_)) {
+                        *tally.zeros.entry(kind.name).or_default() += 1;
                     }
-                    Some(most) if seen.figure.decimals <= most => {
-                        *tally.held.entry(kind.name).or_default() += 1;
-                    }
-                    Some(most) => {
-                        let unit = seen.unit.map_or("", |(unit, _, _)| unit);
-                        let space = if matches!(unit, "%" | "°" | "") {
-                            ""
-                        } else {
-                            " "
-                        };
-                        tally.problems.push(format!(
-                            "{file}:{at}: `{}` has more digits than its kind is known to: \
+                }
+                Some(most) if seen.figure.decimals <= most => {
+                    *tally.held.entry(kind.name).or_default() += 1;
+                }
+                Some(most) => {
+                    let unit = seen.unit.map_or("", |(unit, _, _)| unit);
+                    let space = if matches!(unit, "%" | "°" | "") {
+                        ""
+                    } else {
+                        " "
+                    };
+                    tally.problems.push(format!(
+                        "{file}:{at}: `{}` has more digits than its kind is known to: \
                                  {} is known to {} ({}), which allows `{}{space}{unit}` \
                                  (docs/writing.md, *Digits*)",
-                            seen.written,
-                            kind.name,
-                            kind.words,
-                            kind.source,
-                            if kind.known == Known::Bound && seen.figure.form == Form::Exponent {
-                                exponent_outward(seen.figure.value)
-                            } else if kind.known == Known::Bound {
-                                rounded_outward(seen.figure.value, most)
-                            } else {
-                                rounded(seen.figure.value, most)
-                            },
-                        ));
-                    }
-                },
-            }
+                        seen.written,
+                        kind.name,
+                        kind.words,
+                        kind.source,
+                        if kind.known == Known::Bound && seen.figure.form == Form::Exponent {
+                            exponent_outward(seen.figure.value)
+                        } else if kind.known == Known::Bound {
+                            rounded_outward(seen.figure.value, most)
+                        } else {
+                            rounded(seen.figure.value, most)
+                        },
+                    ));
+                }
+            },
         }
     }
 }
