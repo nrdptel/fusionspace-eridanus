@@ -291,3 +291,143 @@ figure = "2.5%"
 near = "total impulse:"
 is = "chosen"
 why = "The standard deviation the report gives each motor's total impulse, an input its Monte Carlo runs draw from, with its source in the report's section."
+
+# --- docs/the-builder.md ---
+
+# --- docs/python.md ---
+
+# --- docs/custom-models.md ---
+
+# --- docs/monte-carlo.md ---
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "2.448"
+near = "than in one to hold"
+is = "constant"
+why = "The number of standard deviations whose ellipse holds 95% of a two-dimensional normal spread, the square root of −2 ln 0.05, a constant of the distribution and not a run's result; the sentence's 'such as' would otherwise read it as a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "1.960"
+is = "constant"
+why = "The number of standard deviations either side of the mean that hold 95% of a one-dimensional normal spread, a constant of the distribution; the sentence's 'such as' would otherwise read it as a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "2.15"
+is = "constant"
+why = "How far above the mean the second largest of 100 normal draws sits on average, in standard deviations, a property of the normal distribution and not a run's result; the sentence's 'percentile' would otherwise read it as a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "1.645"
+is = "constant"
+why = "The number of standard deviations above the mean of a normal spread's 95th percentile, a constant of the distribution; the sentence's 'percentile' would otherwise read it as a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "5.88 s"
+is = "a measurement quoted from a published source"
+why = "The average ejection delay the motor's certification report measured over its firings, quoted as the report gives it; the sentence's 'delay' would otherwise read it as a setting."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "0.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The lowest peak Mach number among the slower rocket's 10,000 simulated flights, a result of the timed run (docs/perf.md gives it to two decimals); the column's head, 'peak Mach', would otherwise read it as the Mach number a check is made at, a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "0.4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The highest peak Mach number among the slower rocket's 10,000 simulated flights, a result of the timed run (docs/perf.md gives it to two decimals); the column's head, 'peak Mach', would otherwise read it as the Mach number a check is made at, a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "1.6"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The lowest peak Mach number among the faster rocket's 10,000 simulated flights, a result of the timed run (docs/perf.md gives it to two decimals); the column's head, 'peak Mach', would otherwise read it as the Mach number a check is made at, a value someone chose."
+
+[[figure]]
+page = "docs/monte-carlo.md"
+figure = "2.0"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The highest peak Mach number among the faster rocket's 10,000 simulated flights, a result of the timed run (docs/perf.md gives it to two decimals); the column's head, 'peak Mach', would otherwise read it as the Mach number a check is made at, a value someone chose."
+
+# --- docs/sensitivity.md ---
+
+# --- docs/optimization.md ---
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "−6,961.81388"
+is = "constant"
+why = "The published minimum of problem g06 of the CEC 2006 benchmark, a defined value of a test problem that tests/constrained.rs holds its own answer to; a pure number in a table's cell, which no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "0.033"
+is = "a measurement quoted from a published source"
+why = "The mean distance on ZDT1 that Deb and co-authors' 2002 paper reports in its Table II, quoted as the paper gives it; a pure number, which no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "0.072"
+is = "a measurement quoted from a published source"
+why = "The mean distance on ZDT2 that Deb and co-authors' 2002 paper reports in its Table II, quoted as the paper gives it; a pure number, which no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "0.115"
+is = "a measurement quoted from a published source"
+why = "The mean distance on ZDT3 that Deb and co-authors' 2002 paper reports in its Table II, quoted as the paper gives it; a pure number, which no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "0.0013"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The least of pymoo's three mean distances over its 20 runs, computed from the committed fixture's results and rounded down as a range's low end; a statistic of the table's own measure, a pure number no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "0.0019"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest of pymoo's three mean distances over its 20 runs, computed from the committed fixture's results and rounded up as a range's high end; a statistic of the table's own measure, a pure number no word places."
+
+[[figure]]
+page = "docs/optimization.md"
+figure = "−3.32237"
+near = "the deepest at"
+is = "constant"
+why = "The least value of Hartmann's six-variable test function, a defined value the code holds as HARTMANN6_MINIMUM; a pure number in a sentence about the function's shape, which no word places."
+
+# --- docs/cli.md ---
+
+[[figure]]
+page = "docs/cli.md"
+figure = "9.80665 m/s²"
+near = "The plot’s right-hand scales"
+is = "constant"
+why = "Standard gravity, the defined value of the unit g on the plot's right-hand scale: a constant, not a simulated acceleration."
+
+[[figure]]
+page = "docs/cli.md"
+figure = "9.80665 m/s²"
+near = "one standard gravity"
+is = "constant"
+why = "Standard gravity again, where the list of the plot's panels names the scale's unit: a constant, not a logged acceleration."
+
+[[figure]]
+page = "docs/cli.md"
+figure = "1%"
+near = "moves each apogee by under"
+is = "how far two codes, or two runs of one code, agree"
+why = "A bound on how far each flight's apogee moves between two runs of the simulator, with tip-off and without; the sentence's 'real flights' would otherwise read it as one flight's error against its log."
+
+[[figure]]
+page = "docs/cli.md"
+figure = "4.0"
+near = "which its data license"
+is = "name"
+why = "The version of a Creative Commons license, CC BY 4.0, written as the license names itself."

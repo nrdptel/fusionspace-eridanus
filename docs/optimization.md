@@ -4,8 +4,8 @@ Search for the design that gives the result you want, such as a target apogee or
 fins, with HPR Sim's optimizers.
 
 Sometimes you know the result you want and need the design that gives it: that's
-[optimization](glossary.md#optimization). That might be a rocket that reaches exactly 3,048 m
-(10,000 ft) for a competition, or the lightest fins that keep it stable. An *optimizer* searches
+[optimization](glossary.md#optimization). That might be a rocket that reaches a competition's target
+of exactly 3,048 m (10,000 ft), or the lightest fins that keep it stable. An *optimizer* searches
 for that design. It tries designs, flies each one, and uses what it learns to choose better ones,
 until it finds the best it can.
 
@@ -32,15 +32,16 @@ What was checked:
   end in that function's known local minimum instead. An *evaluation* is one call of your model:
   here, one flight. Over the 20 seeds, the median number of evaluations is within 25% of
   pycma's, the method's author's own Python implementation run from the same starts. That 25% is
-  the test's bound; measured, they are within 5%. Twelve generations of a three-variable run are
+  the test's bound; measured, they agree within 5%. Twelve generations of a three-variable run are
   recomputed by a separate implementation of the published formulas, and agree to rounding
   ([`tests/optimize.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/optimize.rs)).
   A run is repeated bit for bit from its [seed](glossary.md#seed) (`a_seed_fixes_the_run` in
   [`optimize/cmaes.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/src/optimize/cmaes.rs)).
 - **Checked by re-flying:** the design each of the first two examples finds is flown again from
   scratch. It's flown once more with the flight's numerical integration 100 times stricter
-  ([tolerances](glossary.md#tolerance)). Both examples' designs reach apogee within 0.1 m
-  (0.3 ft) of 3,048 m (10,000 ft); the first example's within 2 mm (0.079 in), measured.
+  ([tolerances](glossary.md#tolerance)). Both examples' designs reach apogee within a
+  tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft); the first example's within
+  2 mm (0.079 in), measured.
 - **Limits** (a minimum stability margin, say): held to three test problems whose answers on
   their limits are known exactly. Each is run from 20 seeds and held to $10^{-10}$
   ([`tests/constrained.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/constrained.rs)).
@@ -49,7 +50,7 @@ What was checked:
 - **Choices** (which motor, which catalog part): held to three test functions mixing
   continuous and whole-number variables, at two sizes, from 20 seeds each. Every run reaches
   the known minimum, with every whole number exactly right. The median evaluations are within
-  25% of an outside implementation's (the test's bound; measured, within 5%;
+  25% of an outside implementation's (the test's bound; measured, they agree within 5%;
   [`tests/mixed.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/mixed.rs)).
   The second example chooses a motor and a nose cone that hit 3,048 m (10,000 ft), checked by
   flying them again ([Choices](#choices-a-motor-a-catalog-part)). It finds *a* design that does; it
@@ -58,15 +59,16 @@ What was checked:
   three test problems whose fronts are known exactly, from 20 seeds each. It's also held to
   pymoo, an outside implementation run with the same settings. Every run's front lies within
   twice pymoo's worst distance from the true front (the test's bound). At the median, HPR Sim's
-  fronts lie 1% to 8% closer to the true front than pymoo's, and cover it as evenly, within 3%.
+  fronts lie closer to the true front than pymoo's, a difference of 1% to 8%, and cover it as
+  evenly, within 3%.
   For the medians, the test allows a factor of 1.25 either way
   ([Trade-offs](#trade-offs-a-pareto-front)). The third example's front designs are flown again
   and give the same apogee and margin to the bit. That shows the result repeats, not that it's
-  right. At 2.5 calibers the front is within 0.5% of the apogee CMA-ES finds alone (the example's
-  check).
+  right. At a margin of 2.5 calibers the front is within the example's tolerance, 0.5%, of the
+  apogee CMA-ES finds alone.
 - **Few evaluations** (EGO): two standard test functions with several local minima, Branin's
   (two variables) and Hartmann's (three), are run from 20 seeds each. They end within 1% of
-  their known minima in 50 evaluations (the test's bound; measured, within 0.12%). Hartmann's
+  their known minima in 50 evaluations (the test's bound; measured, within 0.13%). Hartmann's
   six-variable function needs its values transformed first, as the method's authors did. Then
   all 20 runs end within 1% in 250 evaluations (measured, within 0.29%), against 6 of 20
   without. That check takes minutes in a release build, so the local gate runs it, not CI
@@ -172,9 +174,9 @@ run each function from 20 seeds and check:
   minimum near $(-1, 1, \ldots, 1)$. The test requires at least 17. CMA-ES's authors report 1 to 3
   runs of 20 missing the global one at 4 to 16 variables (Kern, Hansen and Koumoutsakos, 2006). In 1
   of 20 runs, pycma ends in the local minimum. Measured once over seeds 1 to 300, HPR Sim reaches
-  the global minimum in 290 (97%). So 17 of 20 is at the low end of what chance gives.
+  the global minimum in 290, a share of 97%. So 17 of 20 is at the low end of what chance gives.
 - The median number of evaluations is within 25% of pycma's from the same starts (the test's
-  bound). Measured, they're within 5%:
+  bound). Measured, they agree within 5%:
 
 | Function | HPR Sim, median evaluations | pycma 4.5.0, median evaluations |
 |---|--:|--:|
@@ -214,10 +216,10 @@ whose results are committed beside the test.
 The example program
 [`crates/hpr/examples/optimization.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/optimization.rs)
 runs CMA-ES on three of the test functions. Then it takes a 66 mm (2.6 in) rocket on a J760. The
-rocket starts from a 3 m (9.8 ft) rail at 85°, into 5 m/s (11 mph) of wind.
+rocket starts from a 3 m (9.8 ft) rail at 85°, into a wind of 5 m/s (11 mph).
 
-The example finds the nose ballast and body tube length that give the rocket two things at once.
-One is an apogee of 3,048 m (10,000 ft) above the pad. The other is a static margin of 2.20
+The example finds the nose ballast and body tube length that give the rocket two things at once. One
+is an apogee at the target, 3,048 m (10,000 ft) above the pad. The other is a static margin of 2.20
 [calibers](glossary.md#caliber) at launch mass (at Mach 0.3). Run the example from a copy of the
 repository with:
 
@@ -253,7 +255,8 @@ returns infinity, which ranks below every real flight.
 
 Then the example flies the winner twice more. The first flight is from a fresh build, and must
 give the optimizer's result to the last bit. The second has the integrator's tolerances 100 times
-tighter, and must still reach apogee within 0.1 m (0.3 ft) of 3,048 m (10,000 ft).
+tighter, and must still reach apogee within a tolerance of 0.1 m (0.3 ft) of the target, 3,048 m
+(10,000 ft).
 
 The example prints whether each test function reached its minimum, not how many evaluations it
 took. Operating systems round the last bit of `ln` and `exp` differently, and an optimizer's path
@@ -293,7 +296,8 @@ machines, use the run's steps yourself ([`Run`]). `Cmaes::start` draws the first
 
 - **Steps:** about a quarter to a third of the range the answer is likely in, in the variable's
   own units. Steps of very different sizes are fine.
-- **Target:** for a target apogee, the squared miss you accept: `0.1 * 0.1` for 0.1 m (0.3 ft).
+- **Target:** for a target apogee, the squared miss you accept: `0.1 * 0.1` for a tolerance of 0.1 m
+  (0.3 ft).
   Without a target, a run goes on until it converges, which can take many more flights than a hit
   needs.
 - **Evaluations:** a cap on flights, 10,000 by default. The first example's two variables needed
@@ -305,13 +309,13 @@ machines, use the run's steps yourself ([`Run`]). `Cmaes::start` draws the first
   matters: if they agree, the answer isn't luck.
 - **NSGA-II's population and generations:** the number of flights is the population times the
   generations. The defaults, 100 designs for 250 generations, are 25,000 flights, sized for 30
-  variables. The third example's two variables needed 20 designs for 25 generations, 500
-  flights, to pass its 0.5% check. The population is also how many designs the front can hold.
+  variables. The third example's two variables needed 20 designs for 25 generations, 500 flights, to
+  pass its check's 0.5% tolerance. The population is also how many designs the front can hold.
 
 ### Limits on a design
 
 A design usually has limits as well as a goal. It needs a stability margin of at least 1.5
-calibers, say, or at least 15 m/s (49 ft/s) off the rail. The optimizer takes them as
+calibers, say, or a rail-exit speed of at least 15 m/s (49 ft/s). The optimizer takes them as
 constraints, each written as a number $g$ that must not be above zero. A margin of at least 1.5
 calibers is $g = 1.5 - \mathrm{margin}$.
 
@@ -328,9 +332,9 @@ Candidates are ranked by K. Deb's feasibility rules, from Deb's 2000 paper
 | two that break some | the smaller violation |
 
 No penalty weight is needed, because a value is never weighed against a violation. Do scale the
-limits so they count alike. A margin 0.1 caliber short and a rail speed 0.1 m/s (0.3 ft/s) short
-aren't equally bad. So divide each $g$ by a size you care about, such as the 1.5 calibers or the
-15 m/s (49 ft/s).
+limits so they count alike. For example, a margin 0.1 caliber short and a rail speed 0.1 m/s (0.3
+ft/s) short aren't equally bad. So divide each $g$ by a size you care about, such as the 1.5
+calibers or the 15 m/s (49 ft/s).
 
 Candidates that break a limit are kept and ranked, not redrawn. So a run can close in on an answer
 that sits on a limit, as most good designs do. Only a point that keeps every limit counts as
@@ -380,10 +384,10 @@ motor. A list in no order still works, but the search has less to go on.
 
 The example program
 [`crates/hpr/examples/motor_and_nose.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/motor_and_nose.rs)
-builds a 2.6&nbsp;in rocket from Madcow Rocketry's parts in the built-in
+builds a rocket of nominal size 2.6 in, from Madcow Rocketry's parts in the built-in
 [catalog](the-builder.md#parts-from-a-catalog). The parts are a 1.0 m (39 in) fiberglass body
 tube, an 18&nbsp;in motor tube and three fiberglass fins. The example flies the rocket from a 3 m
-(9.8 ft) rail at 85° into 5 m/s (11 mph) of wind. The optimizer chooses four things:
+(9.8 ft) rail at 85° into a wind of 5 m/s (11 mph). The optimizer chooses four things:
 
 | Variable | Kind | Range |
 |---|---|---|
@@ -401,9 +405,9 @@ the rail holds the rocket):
   [calibers](glossary.md#caliber) in flight (§10.3.1 asks for a "dynamic" margin). The example
   takes the *flight margin*, the margin at the flight's own Mach number, as the
   [flight metrics](physics/metrics.md) define it;
-- a *static* margin, the one at Mach 0, of at most 4 calibers, and a flight margin of at most 6.
-  Both keep the rocket from being over-stable (§10.4.1);
-- at least 30 m/s (98 ft/s) off the rail (§10.2.1).
+- a *static* margin, the one at Mach 0, of no more than 4 calibers, and a flight margin of no more
+  than 6. Both keep the rocket from being over-stable (§10.4.1);
+- a rail-exit speed of at least 30 m/s (98 ft/s) (§10.2.1).
 
 The margins change through the flight. The center of mass moves forward as the motor burns, so the
 margin grows, and the flight margin changes with speed. For the lower limit the example uses the
@@ -413,7 +417,7 @@ their ends.
 For the upper limits the example uses the largest static and flight margins seen at the end of
 each integration step. The static margin only grows during the burn and stays put after it, so
 its largest is exact. A peak of the flight margin between two step ends could be missed. The
-winner's largest, 4.83 calibers, is well under its limit of 6.
+winner's largest flight margin, 4.83 calibers, is well under its limit of 6.
 
 The heart of it, abridged from the example. Set a choice's bounds with `within`, then mark it
 `integer`. With limits, use the run's steps yourself ([`Run`]) and give `tell_constrained` an
@@ -479,23 +483,24 @@ Both flights within 0.1 m of 3,048 m and within every limit: yes
 ```
 
 The table counts the designs the run flew with each motor. The total impulse is from the motor's
-thrust curve. The last column is the apogee nearest 3,048 m (10,000 ft) among the designs that
-kept every limit.
+thrust curve. The last column is the apogee nearest the target of 3,048 m (10,000 ft) among the
+designs that kept every limit.
 
 The run tried every motor. Its few J450DM designs that kept the limits fell well short. None of
 its J300LR designs kept them all. It settled on the K400C and stopped once it was within a
 centimeter of the target.
 
 The winner was flown again, with the integrator's tolerances as set and then 100 times tighter.
-Both flights are within 0.1 m (0.3 ft) of 3,048 m (10,000 ft), and keep every limit over the
-whole ascent.
+Both flights are within a tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft), and
+keep every limit over the whole ascent.
 
 Read the table as what this one run saw, not as what each motor can do. A few designs, or a few
 dozen, say little about a motor.
 
 The answer isn't unique. A scan of every motor and nose over the ballast and the fin span was run
-once on the development machine, and not kept. The scan found the J760, the K400C and the K940
-can each hit 3,048 m (10,000 ft) within the limits. Each can do it with any of the four noses.
+once on the development machine, and not kept. The scan found the J760, the K400C and the K940 can
+each hit the target of 3,048 m (10,000 ft) within the limits. Each can do it with any of the four
+noses.
 
 A hit with any of them scores the same, so another seed may settle on another. To prefer one, say so
 in the goal. A small cost for liftoff mass is one way.
@@ -523,13 +528,13 @@ With the length a variable, every design would build its own, and the run would 
 The example shows how to share the table, in its `Flyer::fly`.
 
 The winning plastic nose cone gets no table. The catalog lists it 0.05 mm (0.0020 in) narrower than
-the tube (2.638&nbsp;in against 2.640 in). The method behind the table doesn't yet take a step in the
-body's outline larger than a millionth of its area
+the tube (2.638 in, against the tube's 2.640 in). The method behind the table doesn't yet take a
+step in the body's outline larger than a millionth of its area
 ([issue #87](https://github.com/nrdptel/fusionspace-eridanus/issues/87)).
 
-So the simulator falls back on slender-body theory for the body's normal force, its lift at an
-angle ([Bodies faster than sound](physics/aero.md#bodies-faster-than-sound)). It does so for the
-short stretch of the flight past Mach 1.2 (the rocket's top speed is Mach 1.23). How much that
+So the simulator falls back on slender-body theory for the body's normal force, its lift at an angle
+([Bodies faster than sound](physics/aero.md#bodies-faster-than-sound)). It does so for the short
+stretch of the flight past Mach 1.2 (the rocket's simulated top speed is Mach 1.23). How much that
 moves the apogee hasn't been measured; the flight spends only a moment above Mach 1.2.
 
 ### Checked against
@@ -551,7 +556,8 @@ That script runs the same functions with `cmaes` 0.13.1, an outside implementati
 from the method's authors' code. The script's runs have the active weights off, as HPR Sim's are.
 
 Every run of every case reaches the minimum, with each whole number exactly right. The median
-evaluations are within the test's 25% of the outside implementation's, and measured within 5%:
+evaluations are within the test's 25% of the outside implementation's. Measured, they agree
+within 5%:
 
 | Function | Variables | HPR Sim, median evaluations | Outside `cmaes` 0.13.1, median evaluations |
 |---|--:|--:|--:|
@@ -616,8 +622,8 @@ flown is [`Goals::failed`], behind every other.
 
 The example program
 [`crates/hpr/examples/pareto_front.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/pareto_front.rs)
-takes the 66 mm (2.6 in) rocket on a J760 from [An example](#an-example). The rocket's body is
-fixed at 1.0 m (39 in). The example varies two things, the nose ballast (0 to 0.8 kg) and the
+takes the 66 mm (2.6 in) rocket on a J760 from [An example](#an-example). The rocket's body is fixed
+at 1.0 m (39 in). The example varies two things, the nose ballast (in the range 0 to 0.8 kg) and the
 fins' span, 4–10 cm (1.6–3.9 in).
 
 The two goals are the highest apogee, and the largest static margin at launch mass, at Mach 0.3.
@@ -674,18 +680,18 @@ front designs whose margins bracket it. Two checks back the front up:
 - Every one of its 20 designs is flown again from a fresh build and gives the same apogee and
   margin to the last bit. That shows the result repeats; it doesn't show it's right.
 - At 2.5 calibers, CMA-ES alone is told to find the highest apogee with at least that margin. In
-  200 flights it gets the same 3,050 m (10,007 ft), to the nearest 10 m (33 ft). The front is
-  within 0.5% of that apogee, the example's check.
+  200 flights it gets the same 3,050 m (10,010 ft); the example prints both to the tens of
+  meters. The front is within the example's tolerance, 0.5% of that apogee.
 
-How much that depends on the seed was measured once, on the development machine, and isn't
-checked in CI. From each of the 26 seeds 2020 to 2045, the front came within the 0.5%. The front
-ranged from 0.46% below CMA-ES's apogee to 0.18% above. CMA-ES's own answer in 200 flights
-varies by 0.24% over those seeds.
+How much that depends on the seed was measured once, on the development machine, and isn't checked
+in CI. From each of the 26 seeds 2020 to 2045, the front came within the 0.5% tolerance. The front
+ranged from 0.46% below CMA-ES's apogee to 0.18% above. CMA-ES's own answer in 200 flights varies by
+0.24% over those seeds.
 
 An earlier version of the example missed the check. With 20 designs for 12 generations its front
-fell 0.66% short, and the generations were raised to 25. (Before that, 24 designs over wider
-ranges spread the front from 1.5 to 5.3 calibers, too thinly, and the ranges were narrowed.) The
-0.5% wasn't changed
+fell short of CMA-ES's apogee, a difference of 0.66%, and the generations were raised to 25. (Before
+that, 24 designs over wider ranges spread the front from 1.5 to 5.3 calibers, too thinly, and the
+ranges were narrowed.) The 0.5% wasn't changed
 ([the decision record for trade-offs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0141-several-goals-by-nsga-ii.md)).
 
 ### Checked against
@@ -718,26 +724,27 @@ Both sets of columns below are scored by HPR Sim's measures; the pymoo columns a
 fronts.
 
 The rules were set from pymoo's runs before HPR Sim's were measured. Every HPR Sim run must be
-within twice pymoo's worst. HPR Sim's median must be at most 25% above pymoo's, the margin
+within twice pymoo's worst. HPR Sim's median must be no more than 25% above pymoo's, the margin
 CMA-ES's tests allow against pycma.
 
-Review of the first results added a second rule: the median at most 20% below pymoo's, a factor
+Review of the first results added a second rule: the median no more than 20% below pymoo's, a factor
 of 1.25 either way. On these problems every variable but the first is best at its lower bound. An
 optimizer that drifts toward its bounds would score better than pymoo without being better.
-Both measures are distances in the objectives' own scale, pure numbers with no unit. Measured:
+Both measures are distances in the objectives' own scale, pure numbers with no unit. The table
+gives each in thousandths, so its first figure, 1.07, is a distance of 0.00107. Measured:
 
-| Problem | Measure | HPR Sim median (no unit) | HPR Sim worst (no unit) | pymoo median (no unit) | pymoo worst (no unit) | Bound on every run (no unit) |
+| Problem | Measure, in thousandths | HPR Sim median (no unit) | HPR Sim worst (no unit) | pymoo median (no unit) | pymoo worst (no unit) | Bound on every run (no unit) |
 |---|---|--:|--:|--:|--:|--:|
-| ZDT1 | GD | 1.07e-3 | 1.36e-3 | 1.10e-3 | 1.46e-3 | 2.92e-3 |
-| ZDT1 | IGD | 4.90e-3 | 5.66e-3 | 4.96e-3 | 5.48e-3 | 1.10e-2 |
-| ZDT2 | GD | 9.78e-4 | 1.40e-3 | 9.85e-4 | 1.41e-3 | 2.82e-3 |
-| ZDT2 | IGD | 5.01e-3 | 5.44e-3 | 5.08e-3 | 5.35e-3 | 1.07e-2 |
-| ZDT3 | GD | 4.13e-4 | 7.02e-4 | 4.50e-4 | 6.53e-4 | 1.31e-3 |
-| ZDT3 | IGD | 5.38e-3 | 3.40e-2 | 5.51e-3 | 3.39e-2 | 6.78e-2 |
+| ZDT1 | GD | 1.07 | 1.36 | 1.10 | 1.46 | 2.92 |
+| ZDT1 | IGD | 4.90 | 5.66 | 4.96 | 5.48 | 11.0 |
+| ZDT2 | GD | 0.978 | 1.40 | 0.985 | 1.41 | 2.82 |
+| ZDT2 | IGD | 5.01 | 5.44 | 5.08 | 5.35 | 10.7 |
+| ZDT3 | GD | 0.413 | 0.702 | 0.450 | 0.653 | 1.31 |
+| ZDT3 | IGD | 5.38 | 34.0 | 5.51 | 33.9 | 67.8 |
 
-At the median, HPR Sim's fronts lie 1% to 8% closer to the true front than pymoo's. They cover
-it as evenly (IGD 1.3% to 2.3% smaller). Each problem's worst HPR Sim run is 1.9 to 2.1 times
-inside its bound.
+At the median, HPR Sim's fronts lie closer to the true front than pymoo's, a difference of 1% to
+8%. They cover it as evenly: HPR Sim's IGD is the smaller, a difference of 1.3% to 2.3%. Each
+problem's worst HPR Sim run is 1.9 to 2.1 times inside its bound.
 
 The worst ZDT3 run of each has an IGD six times its median. Each of those runs missed part of the
 front, a known hazard on a front in pieces. The per-run bound on ZDT3's IGD is loose for the same
@@ -749,10 +756,10 @@ The table's numbers come from
 The same test checks HPR Sim's [`generational_distance`] against pymoo's own, on pymoo's fronts
 and 500 reference points, to $10^{-12}$.
 
-Deb and co-authors' own runs (their Table II) report a mean distance of 0.033, 0.072 and 0.115
-on these three problems. They measured it to 500 points of the true front. Their means are 18 to
-87 times pymoo's mean here, to the same 500 points (0.0013 to 0.0019). Why the paper's are so much
-larger wasn't investigated.
+Deb and co-authors' own runs (their Table II) report a mean distance of 0.033, 0.072 and 0.115 on
+these three problems. They measured it to 500 reference points on the true front. Their means are 18
+to 87 times pymoo's mean here, to the same 500 reference points (0.0013 to 0.0019). Why the paper's
+are so much larger wasn't investigated.
 
 Unit tests check the pieces by hand
 ([`optimize/nsga2.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/src/optimize/nsga2.rs)):
@@ -769,7 +776,7 @@ Unit tests check the pieces by hand
 ZDT3's five pieces were solved to 40 digits and are checked against the equations that define
 their ends ([`benchmark.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/src/optimize/benchmark.rs)).
 They agree with pymoo's to its ten digits, except where pymoo prints the second piece's start as
-0.182228780, a digit short of 0.1822287280.
+`0.182228780`, a digit short of `0.1822287280`.
 
 ## Few evaluations: EGO
 
@@ -781,8 +788,8 @@ evaluations, so it needs only tens of them.
 
 It works like this:
 
-1. It evaluates an *initial design*: 10 points per variable, spread evenly over the box the
-   variables' bounds make. The design is a *Latin hypercube*. Each variable's range is cut into
+1. It evaluates an *initial design*: points spread evenly over the box the variables' bounds
+   make, 10 for each variable. The design is a *Latin hypercube*. Each variable's range is cut into
    as many equal slices as there are points, and each slice gets one point.
 2. It fits a *surrogate*: a smooth guess at the model, drawn through every point evaluated so
    far. The surrogate is *kriging* (a Gaussian process). Besides its guess $\hat{y}$ at any point, it
@@ -801,19 +808,19 @@ the budget, and [`Ego::with_target`] stops at a good enough value.
 amount. The amount is in the model's units (with a transform, below, in the transformed units).
 The tolerance is off by default.
 
-Jones and co-authors stop at 1% of the best value's size. That can end a run well short of 1%
-from the minimum. On Hartmann's three-variable function, 8 of 20 runs (seeds 1 to 20) stopped
-more than 1% away, the worst 4.7% (a reviewer's measurement). Use a smaller amount (the paper
-suggests 0.1%) where it matters.
+Jones and co-authors stop at a tolerance of 1% of the best value's size. That can end a run well
+short of 1% from the minimum. On Hartmann's three-variable function, 8 of 20 runs (seeds 1 to 20)
+stopped more than 1% away, the worst 4.7% above the minimum (a reviewer's measurement). Use a
+smaller tolerance (the paper suggests 0.1%) where it matters.
 
 A stop at a share of the best value's size never fires for a goal near zero (a miss): there, give
 an amount. A model that fails at a design returns $+\infty$; EGO fits it as the worst value so far
 and goes on.
 
 A worked example, on Branin's function of two variables: its least value is
-$5/(4\pi) \approx 0.397887$, at three points. The initial design is 20 points, and 30 more follow.
-The `1` is the [seed](glossary.md#seed). This is the example on [`Ego`]'s API page, which runs as a
-test from seed 1; `tests/ego.rs` runs seeds 1 to 20:
+$5/(4\pi) \approx 0.397887$, at three points. The initial design takes 20 evaluations, and 30 more
+follow. The `1` is the [seed](glossary.md#seed). This is the example on [`Ego`]'s API page, which
+runs as a test from seed 1; `tests/ego.rs` runs seeds 1 to 20:
 
 ```rust,ignore
 use hpr_analysis::optimize::Variable;
@@ -834,7 +841,7 @@ assert!(optimum.value < 1.01 * BRANIN_MINIMUM);
 The surrogate assumes the model varies about as much everywhere. Some models don't. Hartmann's
 six-variable function is nearly flat at values near zero over most of its box, then drops into
 narrow wells, the deepest at −3.32237. Fitted to the raw values, the surrogate misjudges how deep
-an unexplored well could be, and EGO settles in the second-deepest, near −3.20.
+an unexplored well could be, and EGO settles in the second-deepest, a local minimum near −3.20.
 
 Jones and co-authors meet this by fitting the surrogate to a transformation of the values. They
 choose the transformation by checking how well the fit predicts points left out of it. They
@@ -850,10 +857,10 @@ Both rise with $y$, so the least $z$ is at the least $y$. The surrogate, its gue
 expected improvement are all on the $z$ scale, as in the paper. The best point, a target and the
 result stay in the model's units.
 
-$-\ln(-y)$ turns −3.32 into −1.20 and −0.01 into 4.6. It pulls the deep wells close together
-and pushes the near-zero plateau far out. So the wells no longer look like narrow spikes against
-a flat floor. Jones and co-authors chose it after checking the fit (§4.2) and give no deeper
-reason; neither does HPR Sim.
+$-\ln(-y)$ turns $y = -3.32$ into $z = -1.20$, and $y = -0.01$ into $z = 4.6$. It pulls the deep
+wells close together and pushes the near-zero plateau far out. So the wells no longer look like
+narrow spikes against a flat floor. Jones and co-authors chose it after checking the fit (§4.2) and
+give no deeper reason; neither does HPR Sim.
 
 A value outside the transform's range (zero or positive under $-\ln(-y)$) is an error, not
 something to fit. The simulator doesn't choose a transform for you: it runs none of the paper's
@@ -861,15 +868,15 @@ checks of the fit.
 
 A worked example: Hartmann's six-variable function from seed 10, in 100 evaluations, the initial
 design's 60 included. Its second-lowest minimum is −3.20316, a well 3.6% above the deepest one.
-With the transform, the run's best value is −3.30740 on macOS, 0.45% above the minimum, so it
-found the deepest well. Without the transform, the same seed ends at −3.20245, inside the
-shallower well.
+With the transform, `tests/ego.rs` prints the run's best value as `-3.30740` on macOS, 0.45% above
+the minimum, so it found the deepest well. Without the transform, it prints `-3.20245` for the same
+seed, inside the shallower well.
 
 How close the run gets inside the deepest well depends on the computer. The same run ended 1.01%
-above the minimum on Linux and 1.47% on Windows. That's most likely because a seeded run
+above the minimum on Linux and 1.47% above it on Windows. That's most likely because a seeded run
 magnifies the last-bit differences between the systems' maths libraries; Rust's arithmetic is the
 same on all three. So the test in `tests/ego.rs` checks only which well the run ends in, a value
-below −3.2032. The test accepts any run up to 3.59% above the minimum:
+below a threshold, −3.2032. The test accepts any run up to 3.59% above the minimum:
 
 ```rust,ignore
 use hpr_analysis::optimize::benchmark::global::hartmann6;
@@ -887,10 +894,10 @@ assert!(optimum.value < -3.2032); // below the second-lowest minimum
 
 [`tests/ego.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/ego.rs)
 runs EGO from seeds 1 to 20 on two test functions. Branin's has three minima of one value, and
-Hartmann's has local minima above its least. The rule is Jones and co-authors' measure of
-success: the best value within 1% of the minimum's size. The budget was set from a probe on
-seeds 1 to 10 at 40 evaluations, where Branin's worst run missed by 1.03%. At 50, the 20 seeds
-gave the gaps below (macOS debug build; print them with
+Hartmann's has local minima above its least. The rule is Jones and co-authors' measure of success:
+the best value within a tolerance of 1% of the minimum's size. The budget was set from a probe on
+seeds 1 to 10 at 40 evaluations, where Branin's worst run missed by 1.03%. At 50, the 20 seeds gave
+the gaps below (macOS debug build; print them with
 `cargo test -p fusionspace-hpr-analysis --test ego -- --nocapture`).
 
 | Function | Variables | Minimum (no unit) | Budget | Worst of 20 runs |
@@ -919,14 +926,14 @@ seeds 1 to 20. That runs in a program of its own,
 [`benches/ego_hartmann6.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/benches/ego_hartmann6.rs)
 (`cargo bench -p fusionspace-hpr-analysis --bench ego_hartmann6`).
 
-Every run ended within 1%. The last got there at evaluation 205. The budget of 250 was set from
-these same runs, with 45 to spare, so treat the 20 of 20 as in-sample. Jones and co-authors needed
-121 evaluations from one run. They used an initial design of 65 points and an exact search for the
-largest expected improvement.
+Every run ended within the rule's 1% limit. The last got there at evaluation 205. The budget of 250
+was set from these same runs, with 45 to spare, so treat the 20 of 20 as in-sample. Jones and
+co-authors needed 121 evaluations from one run. They began from 65 initial points and used an exact
+search for the largest expected improvement.
 
 Without the transform, 14 of the same 20 runs ended at the local minimum near −3.20 after 250
-evaluations. They ended 3.6% to 3.7% above the minimum. The 6 that found the deepest well got
-within 1% by evaluation 78 in 5 of them, and at 241 in the sixth. So the transform is the more
+evaluations. They ended 3.6% to 3.7% above the minimum. The 6 that found the deepest well got within
+the 1% limit by evaluation 78 in 5 of them, and at 241 in the sixth. So the transform is the more
 reliable route, not always the faster one.
 
 The 20 runs take about 3 minutes spread over 10 cores in a release build. CI's tests use a debug
@@ -936,7 +943,7 @@ with and without the transform.
 
 The program's numbers are from macOS; the debug and release builds gave the same runs bit for
 bit there. Nobody has run the 20 on Linux or Windows. A run there may end further from the
-minimum, or even in the shallower well, 3.6% away. The one-seed example's spread above (0.45% to
+minimum, or even in the shallower well, 3.6% above it. The one-seed example's spread above (0.45% to
 1.47%) shows that runs move; it doesn't bound how far.
 
 EGO takes no limits, whole-number variables or noisy outputs yet

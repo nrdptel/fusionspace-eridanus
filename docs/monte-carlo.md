@@ -122,38 +122,37 @@ How to read it:
   south. So the mean landing east is smaller than the mean distance.
 - **Std dev** is the [standard deviation](glossary.md#standard-deviation). If the spread is normal,
   about two values in three lie within one standard deviation of the mean. **5%** and **95%** are
-  [percentiles](glossary.md#percentile): one flight in twenty went lower than the 5% value, one in
-  twenty higher than the 95% value. So nine flights in ten reached between about 1,040 m (3,412 ft)
-  and 1,200 m (3,937 ft).
+  [percentiles](glossary.md#percentile): one flight in twenty went lower than the 5th percentile,
+  one in twenty higher than the 95th. So nine flights in ten reached between about 1,040 m
+  (3,410 ft) and 1,200 m (3,940 ft).
 - **95/95 upper bounds** are what to plan a waiver's ceiling or a field's edge with, not the 95%
-  column. The 95% column is this sample's own percentile: from another seed it moves. It sits
-  below the true 95th percentile of all such flights more often than not, at 100 flights and at
-  200 alike. The 95/95 bound sits
-  above that true percentile with 95% confidence (Wilks's tolerance bound, below). Here it is
-  1,207 m (3,960 ft) for the apogee against the column's 1,199 m (3,934 ft), and 1,072 m
-  (3,517 ft) for the landing distance against 997 m (3,271 ft). It covers only the scatter the
-  run was given, not the model's own error. [Accuracy](accuracy.md) gives the apogee's, against
-  logged flights; the landing distance's hasn't been compared with real flights yet. A waiver
-  needs room for that error too. The landing distance's bound says how far from the pad; the
-  next-flight ellipse below says whether the landings fit the field's shape.
+  column. The 95% column is this sample's own percentile: from another seed it moves. It sits below
+  the true 95th percentile of all such flights more often than not, at 100 flights and at 200 alike.
+  The 95/95 bound sits above that true percentile with 95% confidence (Wilks's tolerance bound,
+  below). Here it is 1,210 m (3,970 ft) for the apogee, which differs from the column's figure by
+  about 8 m (26 ft), and 1,072 m (3,517 ft) for the landing distance against 997 m (3,271 ft). It
+  covers only the scatter the run was given, not the model's own error. [Accuracy](accuracy.md)
+  gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
+  flights yet. A waiver needs room for that error too. The landing distance's bound says how far
+  from the pad; the next-flight ellipse below says whether the landings fit the field's shape.
 - **At least**, beside each ellipse, is a lower bound on the share of all such flights it holds,
   at about 95% confidence: the 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
   The bound would be exact for an ellipse drawn before the run; these are fitted to the same
-  landings they count, so the confidence is a little under 95%.
+  landings they count, so the confidence is a little less than 95%.
 
-**The mean isn't the nominal flight.** The mean apogee is 6.5 m (21 ft) above the nominal one.
-With 200 flights the mean itself is uncertain by about $47.4/\sqrt{200} = 3.4\,\mathrm{m}$ (its
-[standard error](glossary.md#standard-error)). So 6.5 m (21 ft) is 1.9 standard errors, and chance
-can account for most of it.
+**The mean isn't the nominal flight.** The mean apogee is above the nominal one, and the two differ
+by 6.5 m (21 ft). With 200 flights the mean itself is uncertain by about
+$47.4/\sqrt{200} = 3.4\,\mathrm{m}$ (its [standard error](glossary.md#standard-error)). So the
+difference is 1.9 times the standard error, and chance can account for most of it.
 
-Part of the gap is that the apogee doesn't respond evenly to drag. With 5% less drag it gains 29 m
-(95 ft), and with 5% more it loses 27 m (89 ft). So an even spread of drag lifts the mean apogee by
-about 1 m (3.3 ft).
+Part of the gap is that the apogee doesn't respond evenly to drag. With 5% less drag it moves up by
+29 m (95 ft), and with 5% more it moves down by 27 m (89 ft). So an even spread of drag lifts the
+mean apogee by about 1 m (3.3 ft).
 
-**The landing spreads far more than the apogee.** The landing distance's standard deviation is
-209 m (686 ft), about a third of its mean of 660 m (2,165 ft). The apogee's is 47 m (154 ft), 4% of
-1,120 m (3,675 ft). Under the parachute the drift is the wind's speed times the time in the air,
-and the wind's speed is the most uncertain input here.
+**The landing spreads far more than the apogee.** The landing distance's standard deviation is 209 m
+(686 ft), about a third of its mean of 660 m (2,165 ft). The apogee's is 47 m (154 ft), a ratio of
+4% to its mean of 1,120 m (3,670 ft). Under the parachute the drift is the wind's speed times the
+time in the air, and the wind's speed is the most uncertain input here.
 
 ### From the command line
 
@@ -180,14 +179,13 @@ NumPy arrays. Each array is one column of the table `hpr mc --export` writes. Fa
 counted, and their figures are NaN. `hpr.MonteCarlo` takes the same eleven dispersions as `hpr mc`'s
 options, named for their units (`impulse_sd_fraction`, `wind_from_sd_deg`).
 
-A test runs both on 40 flights with every input scattered and finds every number equal, bit for
-bit. That holds on one platform, with both built in release mode
+A test runs both on 40 flights with every input scattered and finds every number equal, bit for bit.
+That holds on one platform, with both built in release mode
 ([`test_a_run_is_hpr_mcs_bit_for_bit`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_montecarlo.py)).
-Landing ellipses aren't in Python yet; NumPy finds them from the landing arrays.
-`run.spread(name)` gives a column's spread, and its 5% and 95% with each failed flight placed past
-that end ([Failed flights are counted](#failed-flights-are-counted)). A
-configuration that drops a stage can't be read from Python yet, so it runs only from Rust and
-`hpr mc`.
+Landing ellipses aren't in Python yet; NumPy finds them from the landing arrays. `run.spread(name)`
+gives a column's spread, and its 5% and 95% percentiles with each failed flight placed past that end
+([Failed flights are counted](#failed-flights-are-counted)). A configuration that drops a stage
+can't be read from Python yet, so it runs only from Rust and `hpr mc`.
 
 ## Landing ellipses
 
@@ -208,9 +206,10 @@ along its long and short directions.
    pad.
 2. The axes come from the landings' [covariance](glossary.md#covariance). It gives the direction
    they spread most, the *major axis*, and the direction across it, the *minor axis*, with a
-   standard deviation along each. Here those are about 214.6 m (704 ft) and 203.0 m (666 ft). The
-   spread is nearly round: the wind's uncertain heading (15°) spreads the landings sideways about as
-   much as its uncertain speed (25%) spreads them downwind.
+   standard deviation along each. Here the landings' standard deviations are about 214.6 m (704 ft)
+   and 203.0 m (666 ft). The spread is nearly round: the wind's uncertain heading (a setting of 15°)
+   spreads the landings sideways about as much as its uncertain speed (a setting of 25%) spreads
+   them downwind.
 3. The size is how many standard deviations, $k$, the ellipse reaches along each axis. If the
    landings follow a two-dimensional [normal distribution](glossary.md#normal-distribution), that
    ellipse holds the share
@@ -226,23 +225,24 @@ along its long and short directions.
    $$
 
 
-   | Level $p$ | Scale factor $k$ |
+   | Chosen level $p$ | Scale factor $k$ |
    |--:|--:|
    | 50% | 1.177 |
    | 90% | 2.146 |
    | 95% | 2.448 |
    | 99% | 3.035 |
 
-   The 95% ellipse's semi-axes are $2.448 \times 214.6\,\mathrm{m} = 525\,\mathrm{m}$ and
-   $2.448 \times 203.0\,\mathrm{m} = 497\,\mathrm{m}$.
+   For example, the 95% ellipse's semi-axes are $2.448 \times 214.6\,\mathrm{m} = 525\,\mathrm{m}$
+   and $2.448 \times 203.0\,\mathrm{m} = 497\,\mathrm{m}$.
 
-In two dimensions it takes more standard deviations to hold 95% than in one: 2.448 against 1.960.
+In two dimensions it takes more standard deviations than in one to hold a share such as 95%: 2.448
+against 1.960.
 That's because a landing can stray in two directions at once.
 
-**Heading** is the major axis's direction, clockwise from north, between 0° and 180°: here 131°,
-running from north-west to south-east. With axes this close to equal the heading means little: a few
-landings more or less could turn it a long way. A circle has no heading; the simulator then reports
-90°, east.
+**Heading** is the major axis's direction, clockwise from north, between 0° and 180°. Here the
+heading is 131°, running from north-west to south-east. With axes this close to equal the heading
+means little: a few landings more or less could turn it a long way. A circle has no heading; the
+simulator then reports 90°, east.
 
 **The next flight.** The mean and covariance of 200 flights are only estimates. So an ellipse
 drawn from them holds a little less than its level of the flights still to come. For normal
@@ -255,19 +255,20 @@ $$
 k^2 = \frac{n^2 - 1}{n}\left[(1 - p)^{-2/(n - 2)} - 1\right]
 $$
 
-With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 ft) against 525 m
-(1,722 ft). With 10 they would be 36% longer.
+With 200 landings the next-flight ellipse's axes are 1.3% longer, the ratio of 532 m (1,745 ft) to
+525 m (1,722 ft). With 10 they would be 36% longer.
 
 **Landings inside** counts the run's landings each ellipse really holds
-([`Scatter::share_inside`]). Here they are 48.0%, 94.5% and 95.5%. Those are within the
+([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the
 [standard error](glossary.md#standard-error) of a share $p$ from a run of 200, $\sqrt{p(1 - p)/200}$:
 about 3.5 percentage points at 50%, 1.5 at 95%. So the landings are consistent with a normal
 spread, though that doesn't prove it.
 
 With few landings the shares run high, because the ellipse is fitted to the same points. With three
-landings, even the 50% ellipse holds all three. If the share is far from the level in a run of
-hundreds of flights, the landings aren't normal. An uncertain wind heading in a strong wind spreads
-them along an arc, and an ellipse is then the wrong shape. Look at the points ([`Scatter::points`]).
+landings, for example, even the 50% ellipse holds all three. If the share is far from the level in a
+run of hundreds of flights, the landings aren't normal. An uncertain wind heading in a strong wind
+spreads them along an arc, and an ellipse is then the wrong shape. Look at the points
+([`Scatter::points`]).
 
 A failed flight has no landing. It counts as outside for the share's `low` and `low_bound`, and
 inside for its `high` and `high_bound`
@@ -281,14 +282,14 @@ inside for its `high` and `high_bound`
 > - The scale matches the NIST/SEMATECH handbook's chi-square table and its closed form.
 > - The axes and heading of turned, stretched covariances come back to 1e-14.
 > - Integrating a normal density over its ellipse gives the level to 1e-12.
-> - 100,000 points drawn from a known normal spread give back its covariance, and land inside each
->   ellipse at its level, within five standard errors.
+> - 100,000 random points drawn from a known normal spread give back its covariance, and land inside
+>   each ellipse at its level, within five standard errors.
 > - A new point lands inside the next-flight ellipse of 3, 5 or 20 others at its level, within
 >   five standard errors. It lands inside the plain ellipse visibly less often.
 
 The tests can catch a wrong ellipse. Take a spread 200 m (656 ft) long and 30 m (98 ft) wide,
-one standard deviation each way. Its 95% ellipse, turned 6° off the spread's axes, holds 90.6%,
-and the test pins that.
+one standard deviation each way. Its 95% ellipse, turned 6° off the spread's axes, holds a share of
+90.6%, and the test pins that.
 
 ## What each dispersion does
 
@@ -314,11 +315,11 @@ separate. Each motor and each parachute gets its own draw.
 
 Five cases need a word:
 
-- A draw that makes an input impossible fails that flight. With a 60% mass spread, a draw of $z$
-  below −1.67 gives a negative mass; a rail drawn below the horizon is another. That flight is
-  kept in the run as failed, with its reason, and counted (next section). The two delays and the
-  wind's speed are the exceptions. A charge can't fire before its event and a wind can't blow at
-  less than calm, so a draw below zero is flown as zero.
+- A draw that makes an input impossible fails that flight. With a mass spread such as 60%, a draw of
+  $z$ below $-1/0.6 = -1.67$ gives a negative mass; a rail drawn below the horizon is another. That
+  flight is kept in the run as failed, with its reason, and counted (next section). The two delays
+  and the wind's speed are the exceptions. A charge can't fire before its event and a wind can't
+  blow at less than calm, so a draw below zero is flown as zero.
 - A [cluster](glossary.md#cluster) is one draw. The simulator holds a cluster as one motor in a
   mount with several tubes, so all its motors get the same impulse and burn time.
 - A vertical rail leans along one line. The elevation is dispersed in the plane of the rail's
@@ -354,18 +355,19 @@ the 95th percentile of all the flights tried is the percentile of the flown ones
 ones counted as infinitely high. The percentile is the straight-line rule NumPy uses by default:
 with $n$ values sorted, the $p$ percentile sits at position $h = (n - 1)p$, counted from 0.
 
-Say 100 flights are tried and 2 fail. The 95th percentile of all 100 sits at position $h = 99
-\times 0.95 = 94.05$. With the 2 failures placed last, positions 94 and 95 are the 95th and 96th
-smallest flown values, so it lies 0.05 of the way from one to the other. Over the 98 flown flights
-alone it sits at $97 \times 0.95 = 92.15$, 1.9 places lower. With 5 or more of the 100 failed,
-position 95 is a failed flight, and the answer can't be bounded.
+Say 100 flights are tried and 2 fail. The 95th percentile of all 100 sits at position
+$h = 99 \times 0.95 = 94.05$. With the 2 failures placed last, positions 94 and 95 are the 95th and
+96th smallest flown values, so it lies $94.05 - 94 = 0.05$ of the way from one to the other. Over
+the 98 flown flights alone it sits at $97 \times 0.95 = 92.15$, which is $94.05 - 92.15 = 1.9$
+places lower. With 5 or more of the 100 failed, position 95 is a failed flight, and the answer can't
+be bounded.
 
 `hpr mc` prints both ends whenever a flight has no value ([its output](cli.md#hpr-mc)), and
 Python's `MonteCarlo.spread` gives the same numbers. From Rust,
 `quantile_counting_missing(0.95, MissingEnd::Above)` gives the 95th percentile's worst case, and
 `MissingEnd::Below` the 5th's; too many failures give [`CountedQuantile::Unbounded`].
 
-A share such as "reached 1,100 m (3,609 ft)" comes from `share_at_least(1100.0)` as four
+A share such as "reached at least 1,100 m (3,609 ft)" comes from `share_at_least(1100.0)` as four
 numbers. Two are the run's own:
 
 - `low` counts a failed flight as not reaching it;
@@ -379,12 +381,12 @@ could be higher or lower than the sample's. So the other two bound it, each at 9
   flight counted as not reaching it;
 - `high_bound`, the upper bound, a failed flight counted as reaching it.
 
-In the example 131 of 200 flights reached 1,100 m (3,609 ft): 65.5%, and the share of all such flights is
-at least 59.5% and at most 71.1%. A count of zero isn't "never": none of 100 still allows up to
-3.0% (1 − 0.05^(1/100) = 2.95%, the rule of three's 3/100 in exact form). That is how `hpr mc`
+In the example 131 of 200 flights reached at least 1,100 m (3,609 ft): 65.5%, and the share of all
+such flights lies between 59.5% and 71.1%. A count of zero isn't "never": none of 100 still allows
+up to 3.0% (1 − 0.05^(1/100) = 2.95%, the rule of three's 3/100 in exact form). That is how `hpr mc`
 gives each envelope flag. A flag raised on 1 of 100 flights, with 3 more failed, is at most 9.0%:
-each failed flight is counted as one that may have raised it. A flag no flight raised is listed
-with its bound too.
+each failed flight is counted as one that may have raised it. A flag no flight raised is listed with
+its bound too.
 
 **The 95/95 bound** (`upper_95_95()`) is Wilks's one-sided tolerance bound. It is the m-th
 largest of the n flights, with m the largest order for which at least m of n flights lie above
@@ -509,7 +511,7 @@ The edition in force today hasn't been checked.
 One set of numbers has been checked against logs. It's for a rocket known only by its design file
 and its motor's published curve, with nothing weighed or measured:
 
-| input | standard deviation | `hpr mc` option |
+| input | chosen standard deviation | `hpr mc` option |
 |---|---:|---|
 | mass without motors | 10.75% | `--mass-sd 0.1075` |
 | drag coefficient | 16.3% | `--drag-sd 0.163` |
@@ -527,10 +529,10 @@ newer ones. The table's figures are for a motor bought
 later than the one its file was measured on: the same motor types tested a second time, years
 apart where the dates are known.
 
-With these, on 60 logged flights, a run's 90% apogee range held the log on 50 and its 50% range on
-18. By that count the 50% range is wrong: it holds too few. The 90% range can't be told from a
-right one, with bounds that reach down to 71%. Most misses were flights that ended below the
-range. On those 60 flights HPR Sim's apogees from a design file run above the logs on average,
+With these, on 60 logged flights, a run's 90% apogee range held the log on 50 and its 50% range
+on 18. By that count the 50% range is wrong: it holds too few. The 90% range can't be told from a
+right one, nor from one that holds a share of only 71%. Most misses were flights that ended below
+the range. On those 60 flights HPR Sim's apogees from a design file run above the logs on average,
 and a run scatters its inputs about the file's values
 ([how often the ranges hold](accuracy.md#how-often-the-apogee-ranges-hold-the-logs)).
 
@@ -538,7 +540,7 @@ Two commands fly this set. `hpr sim` flies it after its own flight and prints bo
 its apogee, each with its count, unless it's told not to or the run can't give both
 ([the apogee's ranges](cli.md#the-apogees-ranges)). Its `--plot` draws them as a band. `hpr mc`
 with the six options and `--runs 1000` flies the same 1,000 flights on its default seed. When
-every one of them reaches an apogee, its 5% and 95% apogees are the 90% range's edges before
+every one of them reaches an apogee, its `5%` and `95%` rows give the 90% range's edges before
 rounding: `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where `hpr sim`
 rounds outward. It doesn't print the 50% range's edges.
 
@@ -548,13 +550,13 @@ apogee as the height climbed. Your run is of the flight you typed, with its reco
 and its wind as you gave them; only the six inputs are scattered. A charge that fires before
 apogee, or the standard atmosphere on a warm day, is in your ranges and wasn't in the count.
 
-A scattered flight can reach no apogee: a rocket heavy for its motor may never leave the pad.
-Such a flight has no height to rank. `hpr sim`'s ranges count it beyond both ends, so each end
-is as far out as those flights could have put it, and it prints how many there were. `hpr mc`
-gives the same two edges as its 5% and 95% "at worst", not as its plain 5% and 95%, and says
-how many of the flights had an apogee; it doesn't count the others as failed. Past about 1
-such flight in 20, an edge of the 90% range falls on one of them, and
-`hpr sim` gives no ranges and says why. None of the count's 60,000 flights was one.
+A scattered flight can reach no apogee: a rocket heavy for its motor may never leave the pad. Such a
+flight has no height to rank. `hpr sim`'s ranges count it beyond both ends, so each end is as far
+out as those flights could have put it, and it prints how many there were. `hpr mc` gives the same
+two edges as its `5%, at worst` and `95%, at worst` rows, not as its plain `5%` and `95%`, and says
+how many of the flights had an apogee; it doesn't count the others as failed. Past about 1 such
+flight in 20, an edge of the 90% range falls on one of them, and `hpr sim` gives no ranges and says
+why. None of the count's 60,000 flights was one.
 
 So these numbers are a place to start for a rocket you haven't weighed. On those 60 flights the
 log ended below the middle of its run more often than above it. No count covers a run on tighter

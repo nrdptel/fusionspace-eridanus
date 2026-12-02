@@ -807,8 +807,9 @@ fn every_catalog_part_weighs_what_openrocket_builds() {
         ],
         "{survey:#?}"
     );
-    // The largest differences, as `docs/the-builder.md` and ADR-133 quote them: the revolved
-    // parts' to two digits, the rest by a bound, their last bits being the platform's.
+    // The largest differences, to two digits as ADR-133 quotes them, the rest by a bound, their
+    // last bits being the platform's. `docs/the-builder.md` gives each as a bound of one digit,
+    // rounded outward from these (`under 3e-4` for `2.0e-4`, which is 2.02e-4 in full).
     let printed = |value: f64| format!("{value:.1e}");
     let quoted = [
         printed(survey.mass["filled revolved"]),
