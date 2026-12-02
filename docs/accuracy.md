@@ -2238,7 +2238,8 @@ rest.
   0.81 and 0.64 calibers aft. So the body reads more stable than it is. The flare's is measured on a
   finless body, so its share is of a body's normal force alone. The other three are on a straight
   rocket with four fins, so the two kinds of share don't compare
-  ([Aerodynamics](physics/aero.md#the-body-faster-than-sound-in-a-flight)). No size inside the core
+  ([Aerodynamics](physics/aero.md#the-body-faster-than-sound-in-a-flight)). A lip too long for
+  its wake reads more stable with large fins, and less stable with small fins or none. No size inside the core
   band, below Mach 2.5, is pinned yet. They're first in
   [supersonic accuracy](decisions-and-roadmap.md#m1-14d), and in
   [the extended band](decisions-and-roadmap.md#m1-14h) above Mach 2.5.
