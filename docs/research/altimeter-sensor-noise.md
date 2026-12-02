@@ -95,9 +95,9 @@ handling and ignition, so they are upper bounds on sensor noise. Logs are from p
   20 Hz [MW1] p. 24: about 2.3 Pa if samples are independent (**Inference**).
 - **Accelerometers at rest.** Blue Raven's 500 Hz axial (its ±32 g parts at rest [F3] p. 24; about 760 samples): σ
   0.007–0.030 g in 0.01 g steps, mean 0.5–1.0% below 1 g. Altus Metrum steps: 0.49 and 0.53 m/s² (TeleMega, TeleMetrum).
-- **Two dual-altimeter pairs** agree on apogee to 0.138% (TeleMetrum 3,904 m, TeleMega 3,898 m) [L5] and 0.085% (Blue
-  Raven 2,852 m, TeleMega 2,854 m) [L2]. Residuals about 2 s quadratic fits on public descents are 0.3–7.5 m robust σ
-  (re-checked: 0.3–7.1 m on 18; the pairs' 1.9–2.1 m): flight noise (swinging, gusts; **Inference**), not sensor noise.
+- **Two dual-altimeter pairs** agree on apogee to 0.138% (TeleMetrum 3,904 m, TeleMega 3,898 m) [L5] and 0.085% (Blue Raven 2,852 m,
+  TeleMega 2,854 m) [L2]. Residuals about 2 s quadratic fits on public descents: 0.3–7.5 m robust σ (re-checked: 0.3–7.1 m on 18
+  StratoLoggerCF, Blue Raven and Altus logs; pairs' own 1.9–2.1 m): flight noise (swinging, gusts; **Inference**), not sensor noise.
 
 ## 4. Accelerometers: what the datasheets state
 
