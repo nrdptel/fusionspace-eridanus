@@ -127,7 +127,7 @@ in the grid's own rows and columns. The four weights add up to 1.
 
 A cut is refused and not saved when its grid steps and projection aren't the model's. GFS's grid
 has steps of 0.25° of latitude and longitude, and RAP's has cells 13,545 m (44,439 ft) across,
-about longitude 265° E.
+on a map whose central meridian is longitude 265° E.
 
 **The ground** is at the model's terrain height at the site. It takes the surface pressure, the
 2 m (6.6 ft) temperature and humidity, and the 10 m (33 ft) wind. Putting the 10 m (33 ft) wind at
@@ -377,7 +377,8 @@ ran it on the same files, and its output is committed as
 through the decoder under test.
 
 Each line gives what was measured, then the bound the test holds it to, or one figure where the
-two are the same to one digit. All the measurements below were made on macOS. CI runs the same
+two are the same to one digit. A bound is written to one digit, rounded up
+([the digits rule](writing.md#digits)). All the measurements below were made on macOS. CI runs the same
 tests with the same bounds on Linux and Windows.
 
 - The cuts hold 147 GFS messages (9 grid points each) and 192 RAP messages (25 grid points each).
@@ -433,7 +434,7 @@ tests with the same bounds on Linux and Windows.
   Its record, with ecCodes' survey of the file, is
   [`gfs-whole-file.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/grib2/gfs-whole-file.json).
   The sums catch a value decoded wrong anywhere in a message. A value off by a single packing step
-  would move a sum at least 15,000 times more than the bound allows.
+  would move a sum far more than the bound allows.
 - Complex packing is checked in CI on the recorded GFS cut, packed again by ecCodes with complex
   packing and both orders of differencing
   ([`repack.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/grib2/repack.py)).

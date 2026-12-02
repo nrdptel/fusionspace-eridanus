@@ -887,6 +887,7 @@ fn names_counts_settings_constants_and_worked_terms_are_left_alone() {
         ("See eqs. 12.15 and 12.16.", "12.16", Left::Name),
         ("These are templates 5.2 and 5.3.", "5.3", Left::Name),
         ("The handbook, issue 5.0, has it.", "5.0", Left::Name),
+        ("GRIB2 calls it template 5.40.", "5.40", Left::Name),
         ("The rocket has 3 fins.", "3", Left::Count),
         ("Run 1/4 of the widths.", "1", Left::Count),
         ("The file is 1.25 MB.", "1.25 MB", Left::Count),
@@ -910,6 +911,24 @@ fn names_counts_settings_constants_and_worked_terms_are_left_alone() {
         assert_eq!(place_of(page, written), Placed::Left(left), "{page}");
         assert!(problems(page).is_empty(), "{page}: {:?}", problems(page));
     }
+}
+
+#[test]
+fn a_numbering_word_names_only_the_figure_right_after_it() {
+    // A comma or a colon between the word and the figure keeps the figure a result.
+    for page in [
+        "In this template, 0.4312 is the rocket's drag coefficient from the code.",
+        "One issue: 0.4312 is the rocket's drag coefficient from the code.",
+    ] {
+        assert_ne!(place_of(page, "0.4312"), Placed::Left(Left::Name), "{page}");
+        assert_eq!(problems(page).len(), 1, "{page}");
+    }
+    // So does a unit after the figure.
+    let unit = "In this issue the simulated apogee is 782.4 m.";
+    assert_ne!(place_of(unit, "782.4 m"), Placed::Left(Left::Name));
+    let after = "The simulated apogee by template 782.4 m is too exact.";
+    assert_ne!(place_of(after, "782.4 m"), Placed::Left(Left::Name));
+    assert_eq!(problems(after).len(), 1);
 }
 
 #[test]

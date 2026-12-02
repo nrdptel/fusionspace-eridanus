@@ -475,6 +475,30 @@ figure = "9.80665 m/s²"
 is = "constant"
 why = "Standard gravity, the defined value that sets the geopotential meter, a term of the hypsometric equation: a constant, not a simulated acceleration."
 
+[[figure]]
+page = "docs/soundings.md"
+figure = "5.678 m/s"
+is = "worked"
+why = "The ground wind's east part as the test works it out by hand from the recorded speed and direction and holds the profile's to within 5e-4 m/s: the test's own pinned value, quoted as the test has it, not a wind someone measured."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "12.70 mph"
+is = "worked"
+why = "The US conversion of the east part the test pins (the figure before it is listed as the test's worked value)."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "0.497 m/s"
+is = "worked"
+why = "The ground wind's north part as the test works it out by hand from the recorded speed and direction and holds the profile's to within 5e-4 m/s: the test's own pinned value, quoted as the test has it, not a wind someone measured."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "1.11 mph"
+is = "worked"
+why = "The US conversion of the north part the test pins (the figure before it is listed as the test's worked value)."
+
 # --- docs/nomads.md ---
 
 [[figure]]
@@ -517,15 +541,15 @@ why = "The US conversion of the Copernicus DEM's stated accuracy, quoted with it
 page = "docs/elevation.md"
 figure = "10 m"
 near = "1 area in 90"
-is = "a measurement quoted from a published source"
-why = "The error the Copernicus DEM's makers say about 1 area in 90 exceeds, as the page's opening note quotes their statement, not a height; no word of the sentence names a published length."
+is = "chosen"
+why = "The limit of the worst accuracy class in the Copernicus DEM handbook's Table 12, areas whose error is more than 10 m, which the sentence counts areas against: a class limit its makers set, not a height."
 
 [[figure]]
 page = "docs/elevation.md"
 figure = "33 ft"
 near = "1 area in 90"
-is = "a measurement quoted from a published source"
-why = "The US conversion of the error the Copernicus DEM's makers say about 1 area in 90 exceeds (the figure before it is listed as a published measurement)."
+is = "chosen"
+why = "The US conversion of the handbook's class limit of 10 m (the figure before it is listed as a limit its makers set)."
 
 [[figure]]
 page = "docs/elevation.md"
@@ -540,6 +564,54 @@ figure = "13%"
 near = "drag coefficient is about"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The same share again: drag at a fixed speed and drag coefficient goes as the air's density, so it falls by the density's share; the sentence's 'drag' would otherwise ask what the figure is compared with."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "32.99°"
+is = "chosen"
+why = "The latitude of Spaceport America as the page's examples give it to the geoid calculator: a place someone picked, with no word beside it that names a setting."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "106.97°"
+is = "chosen"
+why = "The longitude of Spaceport America as the page's examples give it to the geoid calculator: a place someone picked, with no word beside it that names a setting."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "1,376.15 m"
+is = "worked"
+why = "The sum the sentence works out, the example's 1,400 m plus the undulation of −23.85 m, to show how the two heights combine: a worked term, not a simulated height."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "4,514.9 ft"
+is = "worked"
+why = "The US conversion of the worked sum of the example's height and the undulation (the figure before it is listed as a worked term)."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "−107 m"
+is = "a measurement quoted from a published source"
+why = "The low end of the range the geoid undulation takes around the world, a published property of the Earth's gravity models that the sentence quotes, not a value someone chose; the sentence's 'between' would otherwise read it as a range's level."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "−351 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the low end of the range the geoid undulation takes around the world, a published property of the Earth's gravity models that the sentence quotes, not a value someone chose; the sentence's 'between' would otherwise read it as a range's level."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "+86 m"
+is = "a measurement quoted from a published source"
+why = "The high end of the range the geoid undulation takes around the world, a published property of the Earth's gravity models that the sentence quotes, not a value someone chose; the sentence's 'between' would otherwise read it as a range's level."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "+282 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the high end of the range the geoid undulation takes around the world, a published property of the Earth's gravity models that the sentence quotes, not a value someone chose; the sentence's 'between' would otherwise read it as a range's level."
 
 # --- docs/motor-stock.md ---
 

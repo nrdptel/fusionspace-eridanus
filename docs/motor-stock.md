@@ -295,7 +295,9 @@ ThrustCurve.org's record:
 | burn time | 2.28 s | 2.27 s | +0.4% |
 | average thrust | 465.6 N | 465 N | +0.1% |
 
-The average thrust is the total impulse over the burn time.
+The average thrust is the total impulse over the burn time. The table rounds the file's total
+impulse. The difference beside it and the average thrust are worked from the unrounded `1061.6`
+the output above prints.
 
 ## Credit and terms
 

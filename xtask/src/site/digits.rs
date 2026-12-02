@@ -1168,22 +1168,17 @@ const BY_UNIT: [(&str, Left); 14] = [
     ("USD", Left::Name),
 ];
 
-/// The words right before a figure that make it a thing's number or a version, whatever follows
-/// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`, `eq. 12.16`. A license's
-/// version follows its short name (`CC BY 4.0`), and a price its dollar sign (`$38.49`): a price
-/// is the amount as its seller wrote it, as a figure in `USD` is ([`BY_UNIT`]).
-const NUMBERED: [&str; 49] = [
-    "$",
-    "BY",
-    "eq.",
-    "eqs.",
-    "Eq.",
-    "Eqs.",
-    "equation",
-    "equations",
-    "template",
-    "templates",
-    "issue",
+/// The marks and words that number a thing only where they stand right before the figure, with
+/// no comma or colon between, and no unit follows it: a price's dollar sign (`$38.49`), a
+/// license's short name before its version (`CC BY 4.0`), and an equation's, a template's or an
+/// issue's word (`eq. 12.16`, `templates 5.2 and 5.3`, `issue 5.0`). `One issue: 0.43 is the
+/// drag coefficient` keeps its figure a result. A price is an amount of money, as a figure in
+/// `USD` is ([`BY_UNIT`]).
+const NUMBERED_CLOSE: [&str; 7] = ["$", "BY", "eq.", "eqs.", "template", "templates", "issue"];
+
+/// The words right before a figure that make it a thing's number or a version when no unit
+/// follows it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
+const NUMBERED: [&str; 38] = [
     "Level",
     "level",
     "step",
@@ -2737,7 +2732,11 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
         .lead
         .trim_matches(|c: char| matches!(c, '*' | '_' | ',' | ':' | ')'));
     // A thing's number has no unit: `OpenRocket 24.12` is a version, `OpenRocket 6.7%` a result.
-    if seen.unit.is_none() && (NUMBERED.contains(&lead) || MONTHS.contains(&lead)) {
+    if seen.unit.is_none()
+        && (NUMBERED.contains(&lead)
+            || MONTHS.contains(&lead)
+            || NUMBERED_CLOSE.contains(&seen.lead))
+    {
         return Placed::Left(Left::Name);
     }
     if let Some((unit, _, _)) = seen.unit

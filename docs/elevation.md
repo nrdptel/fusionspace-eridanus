@@ -136,19 +136,18 @@ fallen since.
 
 A flight's launch site takes its height above the [WGS 84](glossary.md#wgs-84) ellipsoid instead
 (its [ellipsoidal height](glossary.md#ellipsoidal-height)). The two differ by the *geoid undulation*
-$N$, the height of sea level above the ellipsoid there. Around the world, the undulation $N$ runs
-between about −107 m (−351 ft) and +86 m (+282 ft).
+$N$, the height of sea level above the ellipsoid there. Around the world, $N$ runs between about
+−107 m (−351 ft) and +86 m (+282 ft).
 
 A geoid calculator gives $N$ for a place:
 [GeographicLib's GeoidEval](https://geographiclib.sourceforge.io/cgi-bin/GeoidEval) gives
-EGM2008's −23.85 m (−78.2 ft) at Spaceport America's latitude and longitude
-(32.99° N, 106.97° W). Then:
+EGM2008's −23.85 m (−78.2 ft) at Spaceport America (32.99° N, 106.97° W). Then:
 
 - If you know $N$, place the site with `Geodetic::from_degrees(latitude, longitude, H + N)`,
   where $H$ is the height from this page. Then give the flight's environment $N$ with
   `Environment::standard(site)?.with_geoid_undulation_m(N)`. At Spaceport America,
   $H$ = 1,400 m (4,593 ft) and $N$ = −23.85 m (−78.2 ft), so the site's ellipsoidal height is
-  $H + N$ = 1,376.15 m (4,514.9 ft).
+  1,376.15 m (4,514.9 ft).
 - If you don't, place the site at $H$ and leave $N$ at 0, as the example below does. The
   atmosphere still sees the right height above sea level, so the air, the drag and the flight are
   right. The site's place in space is off by $N$. That offset moves gravity by about
@@ -286,8 +285,8 @@ the United States this way, free and in the public domain, through its
 
 The [API reference](api/hpr_io/geotiff/index.html) shows the same steps as a short program that CI
 compiles and runs. The height is the value of the pixel the place falls in, as GDAL gives it.
-There's no smoothing between pixels, so on a 1-arc-second grid it's the ground at most about
-20 m (66 ft) from the site. A lookup decodes only the tile or strip of the file that holds the place,
+There's no smoothing between pixels, so on a 1-arc-second grid it's the ground about
+20 m (66 ft) at most from the site. A lookup decodes only the tile or strip of the file that holds the place,
 so it adds about one tile's memory to the file's.
 
 | error | from | means |

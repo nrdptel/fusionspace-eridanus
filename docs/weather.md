@@ -170,7 +170,7 @@ That June morning was 24 °C hotter at the pad than the standard atmosphere. The
 higher in it.
 
 Calisto is 155 m (509 ft) south of the pad and 14 m (46 ft) east at apogee, upwind. The wind blows
-from the south-southeast at the ground. It turns to the southwest by the pressure level 600 m
+from the south-southeast at the ground. It turns to the southwest by the pressure level about 600 m
 (1,969 ft) over the pad, the sounding's 2,014 m (6,608 ft) above sea level. A rocket just off the
 rail, still slow, turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.
 

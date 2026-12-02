@@ -348,7 +348,7 @@ test uses the network.
   its height. The worst is 0.071 hPa off. Keeping the first row of each run instead would miss by
   0.093 hPa.
 - The ground's wind is 5.7 m/s (13 mph), from 265° in the sounding. It's checked against its east
-  and north parts worked out by hand: 5.7 m/s (13 mph) east and 0.5 m/s (1.1 mph) north.
+  and north parts worked out by hand: 5.678 m/s (12.70 mph) east and 0.497 m/s (1.11 mph) north.
 - An edited file drops each of these rows:
   - a row with a missing temperature;
   - one with a humidity below zero, a temperature such as −999 °C, a negative wind speed or
@@ -404,8 +404,8 @@ test uses the network.
     Of rows crossing back and forth over the last row kept, the first above it is kept.
   - A BUFR run of three rows at one pressure keeps its first row when its middle is raised
     100 m (328 ft), a chosen error.
-  - A row at the bounds, 0.1 hPa and −150 °C, 55.6 km (182,400 ft) up, fits the row below it and
-    is kept.
+  - A row at the bounds, 0.1 hPa and −150 °C, which the hypsometric equation puts
+    55.6 km (182,400 ft) up, fits the row below it and is kept.
 - Answers refused:
   - A chosen block of 10 rows raised 1 km (3,281 ft) is left out; 11 refuse the answer.
   - In the coded message, the grounds chosen are one at 87.2 hPa (872 with its decimal point
@@ -419,15 +419,16 @@ test uses the network.
   - With only one row after a bad ground, the ground is kept and the row left out. A row with no
     temperature right after a bad ground isn't counted: the refusal names the row after it.
   - Rows after a good ground that beat it. The cases chosen are two BUFR rows raised
-    31 m (102 ft) and four lowered 35 m (115 ft), three rows of the winter coded message raised
-    45 m (148 ft), four of the other raised 50 m (164 ft), and eleven raised 1 km (3,281 ft).
+    31 m (102 ft), four BUFR rows lowered 35 m (115 ft), three rows of the winter coded message
+    raised 45 m (148 ft), four rows of the other coded message raised 50 m (164 ft), and eleven
+    rows raised 1 km (3,281 ft).
   - Two chosen BUFR rows raised 20 m (66 ft) fit the ground and are kept, leaving out the three
     good rows no higher than them. Raised 35 m (115 ft) they are passed by, as are 10 chosen
     coded-message rows raised 1 km (3,281 ft). A chain without the ground may start only at the
     11 rows after it. After 11 rows that fit nothing, the answer is refused for the gap.
 - A row raised within its allowance is kept, and leaves out the good rows just above it, which
-  now lie below it. The tests choose to raise one row, or a block of two or three, 20 m (66 ft)
-  or 35 m (115 ft), and to raise or lower it 50 m (164 ft) or 100 m (328 ft). None of these
+  now lie below it. The tests raise one row, or a block of two or three, by a chosen 20 m (66 ft)
+  or 35 m (115 ft), and raise or lower it by a chosen 50 m (164 ft) or 100 m (328 ft). None of these
   refuses an answer, and a coded message loses at most 2 other levels.
 
   The BUFR file is sampled at every 150th row, to keep the test under a minute. It's also sampled
