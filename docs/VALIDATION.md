@@ -181,14 +181,15 @@ Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges. That co
 before #73, #18, #179, #354 and the four `flight` warnings below joined the list
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)).
 
-<a id="the-stability-warnings"></a>Nine more warn where the stability margin is wrong (eight read high; #120's reads high with large fins and low with small ones or none)
+<a id="the-stability-warnings"></a>Nine more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
-[their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)):
+[their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)).
+Eight read high. #120's reads high with large fins, and low with small ones or none:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87) | a step in radius takes the whole body off the supersonic shock-expansion method, so slender-body theory puts the center of pressure aft (on the tests' rocket at Mach 3, tilted 4° to the flow, leaving the method changes the normal force by −8.65% and moves the center of pressure 1.03 calibers aft) | a step that stopped the method, past Mach 1.2 |
-| [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | the same, for a lip behind a boattail longer than the boattail's drop in diameter, but which way it reads follows the fins' size. On the test body without fins, leaving the method changes the normal force by −33.0% and moves the center of pressure 1.77 calibers forward, which reads less stable. With four full-size fins on that body it changes the normal force by −11.6% and moves the center of pressure 0.53 calibers aft, which reads more stable ([why the fins decide it](physics/aero.md#the-body-faster-than-sound-in-a-flight)) | such a lip, past Mach 1.2 |
+| [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120) | the same, for a lip behind a boattail longer than the boattail's drop in diameter, but which way it reads follows the fins' size. With no fins on the test body, leaving the method changes the normal force by −33.0%. The center of pressure moves 1.77 calibers forward, which reads less stable. With four full-size fins on that body the change is −11.6%. The center of pressure moves 0.53 calibers aft, which reads more stable ([why the fins decide it](physics/aero.md#the-body-faster-than-sound-in-a-flight)) | such a lip, past Mach 1.2 |
 | [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121) | the same, for a pointed tip steeper than the cone tables' limit of 30° (leaving the method changes the normal force by −7.7% and moves the center of pressure 0.81 calibers aft) | such a tip, past Mach 1.2 |
 | [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) | the static margin read 0.0350 to 0.1108 calibers higher than OpenRocket 24.12's on four private designs, for a reason not yet found | every flight with a static margin |
 | [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) | from Mach 0.8 the fins' normal force is a straight-line join to linear theory; against TN D-4013's two Arcas Robin models the center of pressure sits 0.6794 and 1.343 calibers aft of the tunnel's at Mach 0.9 (0.67 to 1.35, rounded outward), each beyond its reading's uncertainty, so the flight margin reads high; near Mach 1 the error turns both ways (the short model 0.41 calibers forward at Mach 1.0) | every flight with a static margin past Mach 0.8 |
