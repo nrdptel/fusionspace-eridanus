@@ -103,7 +103,8 @@ fell short in five places:
     *Corrected 2026-12-02
     ([#1302](https://github.com/nrdptel/fusionspace-eridanus/issues/1302)): the 0.3–7.5 m is
     from public descents of StratoLoggerCF, Blue Raven and Altus Metrum logs, not from the pairs'
-    alone. The two pairs' own descents give 1.9–2.1 m.* A
+    alone. The note's re-check gave 0.3–7.1 m on 18 of those descents, and 1.9–2.1 m on the two
+    pairs' own.* A
     pendulum on 3–15 m of cord and lines has a time constant `√(L/g)` of 0.55–1.24 s; 2 s is taken
     because the quadratic takes part of a correlated error's variance out. In the tests, descents
     swinging by 3–6 m correlated over up to a second keep 91.5–100% of their heights inside the 90%

@@ -130,8 +130,8 @@ impl Profile {
                 relative_gain: MS5607_RELATIVE_GAIN,
                 written: Written::Pressure { step_pa: 1.0 },
             }),
-            // A Bosch BMP-class part, 0.2–6.6 Pa by its setting, relative accuracy 0.03–0.08 hPa
-            // per 100 hPa (sensor noise §2, §6).
+            // A Bosch BMP3xx or an Infineon DPS310-class part, 0.2–6.6 Pa by its setting; the
+            // BMP3xx's relative accuracy is 0.03–0.08 hPa per 100 hPa (sensor noise §2, §6).
             Self::Eggtimer => Some(Barometer {
                 white_pa: (0.2, 6.6),
                 offset_pa: 0.0,

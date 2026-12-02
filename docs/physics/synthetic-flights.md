@@ -185,8 +185,8 @@ the Eggtimer and 500 Hz IMU profiles take a Bosch BMP3xx or an Infineon DPS310-c
 assumption. Its white noise is 0.2 to 6.6 Pa by its setting (§2, §6). Its gain is ±0.08% relative,
 which is the BMP388's ±0.08 hPa for each 100 hPa of change (§2). The DPS310's sheet states its
 relative accuracy another way: a typical ±6 Pa for any change of 1 hPa between 800 and 1,200 hPa,
-at a constant temperature (Infineon's DPS310 data sheet, v1.2, Table 7). So the ±0.08% isn't
-that part's figure. The offset
+at a constant temperature from 20 to 60 °C (68 to 140 °F) (Infineon's DPS310 data sheet, v1.2,
+Table 7). So the ±0.08% isn't that part's figure. The offset
 stays in the logged pressure, but a height zeroed on the pad loses it. What is left after the
 zero is the gain and the drift.
 
