@@ -121,9 +121,10 @@ jobs:
   # The tests run in parts per OS, side by side: part K of N builds the workspace and runs every
   # Nth test from the Kth (nextest's `count:K/N` partition), so every test still runs once on each
   # OS. The doctests run in the first part. Two parts on the Linux platforms; three on
-  # windows-11-arm, five on macos-latest and six on windows-latest. In two, windows-latest's second half took 1,266 and 1,269 s on main's
-  # two runs at e533d0aa, and macos-latest's 1,214 s on one of them, past the 20 minutes a job may
-  # take; the Windows build alone took about 9 minutes (issue #1658). In three, windows-latest's
+  # windows-11-arm, five on macos-latest and six on windows-latest. In two, windows-latest's
+  # second half took 1,266 and 1,269 s on main's two runs at e533d0aa, and macos-latest's
+  # 1,214 s on one of them, past the 20 minutes a job may take; the Windows build alone took
+  # about 9 minutes (issue #1658). In three, windows-latest's
   # parts still ran up to 1,160 s; each part builds every test (5 to 9 minutes on main's runs to
   # 2243398f), so another part trims only its share of the tests. In four, with the flight crates
   # optimized (Cargo.toml), the builds took 8 min 37 s to 11 min 3 s and the parts' tests 104 to
@@ -133,6 +134,10 @@ jobs:
   # 1,162 s on main's run at e853d57e (302, 699 and 676 s the others); there windows-latest's
   # fourth of five took 1,349 s, 827 and 915 s on two runs of the same tree, and windows-11-arm's
   # second of two 1,154 to 1,190 s on the three (issue #1711). So each of the three gains a part.
+  # With them, on the branch's run 46823068863, the longest part was windows-11-arm's second of
+  # three at 1,055 s, then windows-latest's second of six at 1,002 s. One test took 339 s of the
+  # first and 241 s of the second: the digits check's probe of every held figure, which checked
+  # the whole page for each figure. It now checks the passages a figure's extra digits change.
   test-part:
     name: test (${{ matrix.os }}, ${{ matrix.part }})
     strategy:

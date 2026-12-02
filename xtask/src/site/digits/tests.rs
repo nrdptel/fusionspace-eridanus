@@ -1283,8 +1283,8 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
         // Each held figure: where its digits end in the page, the digits, and the extra ones
         // that take it one decimal past what its kind allows.
         let mut probes: Vec<(usize, String, String)> = Vec::new();
-        let read = read(&text, renderer);
-        for passage in &read.passages {
+        let before = read(&text, renderer);
+        for passage in &before.passages {
             for (seen, placed) in place_all(passage) {
                 let Placed::Kind(kind) = placed else { continue };
                 if listed.figure.iter().any(|listing| {
@@ -1320,11 +1320,41 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
                 probes.push((at, wanted, extra));
             }
         }
-        for (at, wanted, extra) in probes {
+        for (nth, (at, wanted, extra)) in probes.into_iter().enumerate() {
             let mut mutated = text.clone();
             mutated.insert_str(at, &extra);
+            // The page is read whole, as the check reads it, and then only the passages whose
+            // text the extra digits changed are checked. The check is `check_passage` over
+            // every passage, and a passage's problems don't depend on the other passages, so
+            // the problems seen here are among those the whole check gives: a probe is no
+            // easier to pass than against the whole page. Checking every passage for every
+            // figure took 339 s in one test on windows-11-arm (issue #1711).
+            let line = crate::site::line_index(&mutated);
+            let after = read(&mutated, renderer);
+            let changed: Vec<&Passage> = if after.passages.len() == before.passages.len() {
+                after
+                    .passages
+                    .iter()
+                    .zip(&before.passages)
+                    .filter(|(new, old)| new.text != old.text)
+                    .map(|(new, _)| new)
+                    .collect()
+            } else {
+                after.passages.iter().collect()
+            };
             let mut tally = Tally::default();
-            check_text(&file, &mutated, renderer, &[], &mut tally);
+            for passage in changed {
+                check_passage(&file, &line, passage, &[], &mut tally);
+            }
+            // Each page's first probe goes through the whole check too, which must give every
+            // problem the changed passages gave.
+            if nth == 0 {
+                let mut whole = Tally::default();
+                check_text(&file, &mutated, renderer, &[], &mut whole);
+                for problem in &tally.problems {
+                    assert!(whole.problems.contains(problem), "{file}: {problem}");
+                }
+            }
             assert!(
                 tally
                     .problems
