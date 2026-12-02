@@ -45,7 +45,7 @@ Here $\rho$ is the air's density. So $\lambda$, the pitch wavelength, holds thre
 rocket's pitch inertia, and the normal-force slope times the distance from the center of mass to the center of
 pressure. That last product is what a stability margin is made of. A margin one caliber larger on a 4 caliber
 margin shortens $\lambda$ by 11%, and on a 2 caliber margin by 18%, the slope held fixed (1 less the square root of
-4/5 and of 2/3). A caliber gained by a larger fin slope shortens it by more, since the slope rises with the margin.
+4/5 and of 2/3). If the extra caliber comes from a larger fin slope, the slope grows too, and the wavelength shortens by more.
 
 $\lambda$ is a distance along the path through the air. A barometer gives height, which is the distance flown
 times the cosine of the climb's angle from vertical.
@@ -96,8 +96,8 @@ from 2 s to 13 s, its mean size 2.4.
 **The stored run beside it.** From the exported run's own columns, the wavelength of section 1, with the slope taken
 as the normal-force coefficient over the angle of attack, is 43.2 to 46.4 m (142 to 152 ft) at the nine samples
 nearest 2.5 s, 3.5 s and so on to 10.5 s. The run's speed there falls from 109.6 m/s to 16.3 m/s (360 to 53 ft/s),
-and the wavelength stays in that band. Its path there is 3° to 16° off vertical, by its vertical speed over its
-total speed; the log's tilt runs from 14° to 63° through the windows. The look's two medians sit either side of the band, so it doesn't
+and the wavelength stays in that band. Its axis there is 4° to 22° off vertical, by its vertical orientation
+column, which is 90° straight up; the log's tilt runs from 14° to 63° through the windows. The look's two medians sit either side of the band, so it doesn't
 say whether the stored run's wavelength is long or short.
 
 **What the look can't say.** It is no test of OpenRocket or of HPR Sim. It has no interval, and it is too coarse to
@@ -131,7 +131,7 @@ so these traces have fed no number the project has published.
 ## What this suggests
 
 - **A reading of the pitch wavelength is worth building**, as distance flown for each swing, since by the linear
-  model that form drops the speed. It needs a rule for the window, the climb's tilt from the gyro, both transverse
+  model that form drops the speed. It needs a rule for the window, the climb's tilt from the log, both transverse
   axes taken together, a way to count swings whose frequency is falling, and an interval. Section 2's crude look
   scatters by tens of percent, so the rule must be checked on synthetic logs with a known answer before any real
   flight is scored.

@@ -8,7 +8,7 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and last made again on December 1, 2026. The outlooks further down are still October 6's.
+and last made again on December 1, 2026.
 
 > **How far to trust it.** Each goal's outlook here is a judgment, from the work done so far. It's
 > based on the roadmap and the validation results as of October 6, 2026. The release estimates are
@@ -71,7 +71,7 @@ These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/
 when its checklist passes, and none is cut short to meet a date. Each estimate counts the
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
 It sizes each by the pieces finished milestones have taken and goes at the pace of the 29 days
-before. That time is then padded by judgment, one stretch between releases at a time. The stretch
+before the estimate. That time is then padded by judgment, one stretch between releases at a time. The stretch
 to 0.2 is doubled, the next two tripled, and the two that hold the app, the newest kind of work,
 quadrupled.
 

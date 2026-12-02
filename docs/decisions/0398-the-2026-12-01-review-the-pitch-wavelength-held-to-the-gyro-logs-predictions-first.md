@@ -72,8 +72,8 @@ $$
 Here $\rho$ is the air's density, $A$ the reference area, $C_{N\alpha i}$ each part's
 normal-force slope and $\ell_i$ its lever arm aft of the center of mass. The sum is the slope
 times the margin's length. A margin one caliber larger shortens the wavelength by 11% on a 4
-caliber margin and by 18% on a 2 caliber margin, the slope held fixed. A caliber gained by a
-larger fin slope shortens it by more, since the slope rises with the margin.
+caliber margin and by 18% on a 2 caliber margin, the slope held fixed. If the extra caliber
+comes from a larger fin slope, the slope grows too, and the wavelength shortens by more.
 
 Three things exist today.
 
@@ -114,9 +114,9 @@ Nine hazards shape the rule.
 - **The wavelength is a distance flown, and a log gives heights.** A barometer's heights are
   short of the path by the cosine of the climb's tilt, and off by the day's air. On the public
   flight the log's tilt runs from 14° to 63° through the windows looked at, and the stored
-  run's path is 3° to 16° off vertical at nine times in them. A prediction that flies straighter
+  run's axis is 4° to 22° off vertical at nine times in them. A prediction that flies straighter
   than the rocket did would climb more height in each swing and read long, which would hide a
-  short one. So each side's distance is built from its own tilt: the log's from its gyro, and
+  short one. So each side's distance is built from its own tilt: the log's from the log, and
   the prediction's from its own flight. Neither side borrows the other's tilt. The day's air
   enters both sides the same way.
 - **Two loggers, two clocks.** The gyro and the barometer may be different loggers. On the
@@ -126,7 +126,7 @@ Nine hazards shape the rule.
   the roll the third axis measures. Where the roll rate
   nears the swing's frequency the two motions couple and the linear model is not the flight, so
   those windows are refused.
-- **The swing is small, damped and driven.** On the public flight it is 1.0 to 2.8 rate units
+- **The swing is small and damped, and may be driven.** On the public flight it is 1.0 to 2.8 rate units
   (rms). A swing is damped, and gusts may start it again, so the spectrum's strongest line
   may be a driven response, off the free frequency. The check below bounds how far, on the
   gusts it names.
@@ -187,15 +187,16 @@ Nine hazards shape the rule.
        short when it is below the log's reading, and short is the flattering side.
      - **The synthetic check.** [The synthetic logs][synthetic] carry no gyro today. They gain a
        rate gyro's three channels: the flight's body rates through a noise, a bias, a logger
-       family's sample rate and a mounting a few degrees off the axes. The flights are flown
+       family's sample rate, a scale error and a mounting a few degrees off the axes. The flights are flown
        through `hpr-atmos`'s Dryden gusts over a range of strengths the record states, so the
-       swing is driven as a real one is. Before any record is written,
+       swing is driven as a real one may be. Before any record is written,
        the comparison is run on these logs with the flight that made each log as its
        prediction, so the true error is zero. The set has at least 300 readings, counted after
        the rule's refusals, and at least 50 readings at each of these levels: sample rates of
        100 Hz or more, of 15 to 30 Hz and under 15 Hz; a roll rate above a tenth of the swing's
-       frequency; the gyro and the barometer on two clocks; and climbs tilted 20° or more in
-       the window. Each interval of a mean below is made by resampling logs. Five lines:
+       frequency; the gyro and the barometer on two clocks; and climbs whose mean tilt over the
+       window is 20° or more. Each interval of a mean below is made by resampling logs, and
+       the set grows until each is as narrow as its line asks. Five lines:
        - *Coverage.* The share of readings whose interval holds the prediction isn't below 90%
          by a one-sided exact binomial test at the 5% level, and each level passes the same
          test. Only a sample-rate level may be refused whole, by a bound the log alone gives;
@@ -297,7 +298,7 @@ Nine hazards shape the rule.
    reading exists only where the rocket swings, nor of the burn, nor of angles of attack past
    the small ones a coast's swing reaches. They are the coast's, at its speeds, below where the
    analyzer withholds a barometer's heights. The distance flown rests on a tilt integrated from
-   the gyro, and on the rocket pointing along its path through the air, which holds only on
+   the gyro or taken from the logger, and on the rocket pointing along its path through the air, which holds only on
    average. The damping is not scored. A prediction inside its
    reading's interval is not shown right. And at most 32 flights carry the gyro, 15 of them
    logged under 30 Hz, so the rows may rest on a dozen flights or fewer for each half.
