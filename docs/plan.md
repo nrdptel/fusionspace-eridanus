@@ -8,14 +8,7 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and made again on November 26, on November 28 and on December 1, 2026. The December 1 update
-moved four of the five later: 0.3 to the end of July 2027, 0.4 to the end of October, 0.5 to the
-end of January 2028 and 1.0, by two months, to the end of July 2028. Three things moved them. The
-check of the figures' digits, ahead of 0.2, has 11 pieces of work left where 2 to 4 were counted.
-The pace of merges over the 29 days before fell from 12.3 a week to 11.6. And a new milestone,
-the pitch wavelength against the gyro logs, joined the queue
-([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)).
-The outlooks further down are still October 6's.
+and last made again on December 1, 2026. The outlooks further down are still October 6's.
 
 > **How far to trust it.** Each goal's outlook here is a judgment, from the work done so far. It's
 > based on the roadmap and the validation results as of October 6, 2026. The release estimates are
@@ -87,6 +80,22 @@ were planned on October 12 as two pieces of work, each shipped on its own, and t
 pieces. Since November 11, planning reviews have added eight milestones to the queue ahead of 0.3.
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
+
+The estimates were made again on November 26, on November 28 and on December 1, 2026. The
+December 1 update left 0.2 at the end of December 2026, though its padded date is December 26,
+so a little more work moves it to January. It moved the other four later: 0.3 to the end of July
+2027, 0.4 to the end of October, 0.5 to the end of January 2028 and 1.0, by two months, to the
+end of July 2028. Three things moved them:
+
+- [The check of the figures' digits](decisions-and-roadmap.md#m0-9g), which comes before 0.2,
+  has 11 pieces of work left where the November 28 estimate counted 2 to 4. That adds about 1.6
+  weeks to every release.
+- Merges slowed from 12.3 a week to 11.6, counted over November 2 to November 30.
+- A new milestone joined the queue ahead of 0.3: [the pitch wavelength against the gyro
+  logs](decisions-and-roadmap.md#m2-19), which checks the simulator's stability against the way
+  a flown rocket swings about its path
+  ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)).
+  It adds about 0.9 week to every release from 0.3 on. On its own it moves only 1.0's month.
 
 ## How feasible each goal is
 

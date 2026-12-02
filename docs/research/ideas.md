@@ -90,16 +90,15 @@ review's three ([ADR-388][adr-388]) went there too; its milestone, the top speed
 Placed with [ADR-398][adr-398], which promotes the first; the other three are SOON.
 
 - PROMOTED ([M2.19][m2-19]): the pitch wavelength against the gyro logs, held in [flight data](ideas-flight-data.md)
-  since 2026-10-03. User: a flyer who reads a stability margin, and will see two tools a caliber apart on one design
-  once OpenRocket's 26.11 is released. Workflow: the height a rocket climbs in one swing of its pitch oscillation is
-  read from a log's rate gyro and barometer in the coast; each program's own is sealed, then set against it. Moves:
+  since 2026-10-03. User: a flyer who reads a stability margin, and may see two tools about a caliber apart on one
+  design once OpenRocket's 26.11 is released. Workflow: the distance a rocket flies in one swing of its pitch
+  oscillation is read from a log's rate gyro and barometer in the coast; each program's own is sealed, then set against it. Moves:
   new rows `accuracy.pitch-wavelength` and `bias.pitch-wavelength`. *Done when:* M2.19's.
 - SOON: your own flight's swing against your design. User: a flyer with a gyro logger who wants to know whether the
   built rocket is as stable as its design file says, before a bigger motor. Workflow: `hpr analyze`, given the log and
   the design, prints the measured pitch wavelength with its interval beside the design's, and the range of margin, in
   calibers at the file's inertia, that would close the gap. It gives no verdict and names the inertia as the other
-  cause. Moves: `features.count`, a capability neither other tool's documentation has, resting on
-  `accuracy.pitch-wavelength`. *Done when:* [M2.19][m2-19]'s errors are published; the printed interval passes M2.19's
+  cause. Moves: `features.count`, resting on `accuracy.pitch-wavelength`. *Done when:* [M2.19][m2-19]'s errors are published; the printed interval passes M2.19's
   coverage line on a synthetic set of its own; a test pins that the margin range it prints errs toward the less stable
   side, with a mutation probe; and its page gives the measured error and how many flights it rests on.
 - SOON: each public flight's inputs, read again from its source. User: a reader rerunning a public flight's

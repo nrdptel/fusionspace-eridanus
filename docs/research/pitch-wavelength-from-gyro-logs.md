@@ -10,13 +10,17 @@ Trust it as a first look: one flight, a crude spectrum, no interval. Nothing her
 
 - **The swing is in the logs.** On one public flight logged at 100 Hz, the pitch and yaw rates swing through the
   whole 11 s of coast looked at, about 1 to 3 of the file's rate units (rms) on a roll that stays under 8.
-- **Its wavelength doesn't need the speed.** The swing's frequency falls with the rocket's speed, from about 2.7 Hz
-  to under 1 Hz. The height climbed in one swing stays near 40 m (130 ft). The flyer's own stored OpenRocket run
-  gives 43 to 46 m (142 to 152 ft) by the linear model, though its speeds sit 20% to 25% under the log's.
-- **A crude reading scatters.** Window by window the look gives 28 to 57 m (91 to 188 ft). A reading fit to score a
+- **By the linear model its wavelength doesn't need the speed.** The swing's frequency falls as the rocket slows,
+  from about 2.7 Hz to under 1 Hz. The distance flown in one swing has a median of 49 m (160 ft) on the pitch axis
+  and 41 m (134 ft) on the yaw axis. The stored OpenRocket run in the same repository gives 43 to 46 m (142 to
+  152 ft) by the linear model, between the two.
+- **A crude reading scatters.** Window by window the look gives 32 to 63 m (105 to 208 ft). A reading fit to score a
   simulator has to be built and checked on synthetic logs first.
-- **About 30 flights could be read.** 32 of the private collection's 72 flights that it doesn't exclude have a log
-  with a three-axis rate gyro, 16 of them at 100 Hz or more. Counts only; the logs stay private.
+- **The climb's tilt matters.** The log's own tilt runs from 14° to 63° in these windows, so the height climbed is
+  4% to 23% short of the distance flown. A reading has to take the tilt from the log.
+- **At most 32 flights carry the gyro.** 32 of the private collection's 72 flights that it doesn't exclude have a
+  log with a three-axis rate gyro, 16 of them at 100 Hz or more. How many show a swing above the noise is not
+  known. Counts only; the logs stay private.
 
 ## 1. What the swing measures
 
@@ -41,7 +45,10 @@ Here $\rho$ is the air's density. So $\lambda$, the pitch wavelength, holds thre
 rocket's pitch inertia, and the normal-force slope times the distance from the center of mass to the center of
 pressure. That last product is what a stability margin is made of. A margin one caliber larger on a 4 caliber
 margin shortens $\lambda$ by 11%, and on a 2 caliber margin by 18%, the slope held fixed (1 less the square root of
-4/5 and of 2/3).
+4/5 and of 2/3). A caliber gained by a larger fin slope shortens it by more, since the slope rises with the margin.
+
+$\lambda$ is a distance along the path through the air. A barometer gives height, which is the distance flown
+times the cosine of the climb's angle from vertical.
 
 The damping lowers the frequency a little, and a rolling rocket's body axes turn with it, so one axis alone shows the
 swing shifted by the roll rate. Neither is handled in the look below.
@@ -53,7 +60,7 @@ The flight is Macie XL's second, from rlhatcher/rocketry-files (MIT; commit 2ddc
 `macie/flights/MRC Summer 26/`:
 
 - `maciexl-2-et.csv`, an EasyTimer's log in AltOS's column layout: 6,174 samples at 100 Hz, with `gyro_roll`,
-  `gyro_pitch`, `gyro_yaw` and `accel_x`. No published document gives the gyro columns' unit, and HPR Sim reads them
+  `gyro_pitch`, `gyro_yaw`, `accel_x` and `tilt`, the logger's own angle from vertical in degrees. No published document gives the gyro columns' unit, and HPR Sim reads them
   as unrecognized. A count of swings needs no unit.
 - `maciexl-2-sl.pf2`, a StratoLogger CF's log: 2,312 heights at 20 Hz.
 - `maciexl-2-or.csv`, the flyer's stored OpenRocket run, exported with its center of pressure, center of mass,
@@ -64,22 +71,24 @@ The flight is Macie XL's second, from rlhatcher/rocketry-files (MIT; commit 2ddc
 two `accel_x` samples after 12.5 s. That is 0.50 s. Nine windows of 3 s start at 2 s, 3 s and so on to 10 s on the
 EasyTimer's clock, all in the coast. In each, a fitted quadratic is taken from each rate column, a Hann window is
 applied, and the strongest line of the spectrum at or above 0.5 Hz is found. The swings in the window are that
-frequency times 3 s. The height climbed is the `.pf2`'s, read at the window's two ends.
+frequency times 3 s. The height climbed is the `.pf2`'s, read at the window's two ends. The distance flown is the
+`.pf2`'s height steps, at 0.01 s, each over the cosine of the `tilt` column at that time.
 
-| window (s) | climbed, m (ft) | pitch line (Hz) | height a swing, m (ft) | yaw line (Hz) | height a swing, m (ft) |
-|---|---:|---:|---:|---:|---:|
-| 2 to 5 | 358 (1,173) | 2.62 | 46 (149) | 3.05 | 39 (128) |
-| 3 to 6 | 312 (1,024) | 2.75 | 38 (124) | 2.65 | 39 (129) |
-| 4 to 7 | 271 (890) | 2.15 | 42 (138) | 2.13 | 43 (140) |
-| 5 to 8 | 233 (765) | 1.35 | 57 (188) | 1.92 | 41 (133) |
-| 6 to 9 | 198 (649) | 1.42 | 47 (153) | 1.96 | 34 (110) |
-| 7 to 10 | 163 (535) | 1.27 | 43 (140) | 1.83 | 30 (97) |
-| 8 to 11 | 132 (432) | 1.00 | 44 (144) | 0.77 | 57 (187) |
-| 9 to 12 | 101 (332) | 0.75 | 45 (148) | 0.94 | 36 (118) |
-| 10 to 13 | 71 (233) | 0.50 | 47 (155) | 0.85 | 28 (91) |
+| window (s) | tilt (°) | climbed, m (ft) | flown, m (ft) | pitch line (Hz) | flown a swing, m (ft) | yaw line (Hz) | flown a swing, m (ft) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 to 5 | 14 to 17 | 358 (1,173) | 370 (1,216) | 2.62 | 47 (155) | 3.05 | 40 (133) |
+| 3 to 6 | 14 to 18 | 312 (1,024) | 325 (1,065) | 2.75 | 39 (129) | 2.65 | 41 (134) |
+| 4 to 7 | 16 to 19 | 271 (890) | 284 (931) | 2.15 | 44 (145) | 2.13 | 44 (146) |
+| 5 to 8 | 16 to 21 | 233 (765) | 246 (805) | 1.35 | 60 (198) | 1.92 | 43 (140) |
+| 6 to 9 | 18 to 24 | 198 (649) | 210 (690) | 1.42 | 50 (162) | 1.96 | 36 (117) |
+| 7 to 10 | 19 to 28 | 163 (535) | 176 (579) | 1.27 | 46 (152) | 1.83 | 32 (105) |
+| 8 to 11 | 21 to 33 | 132 (432) | 146 (480) | 1.00 | 49 (160) | 0.77 | 63 (208) |
+| 9 to 12 | 24 to 45 | 101 (332) | 118 (387) | 0.75 | 52 (172) | 0.94 | 42 (138) |
+| 10 to 13 | 28 to 63 | 71 (233) | 92 (302) | 0.50 | 61 (201) | 0.85 | 36 (118) |
 
-The pitch column's median is 45.0 m (148 ft) and the yaw column's 39.0 m (128 ft). The two axes of a rocket with
-matching fins should swing alike. That they differ window by window is the method's scatter, not the rocket's: a 3 s
+The pitch column's median is 48.8 m (160 ft) and the yaw column's 40.9 m (134 ft). The height climbed is 96.5% of
+the distance flown in the first window and 77.2% in the last. The two axes of a rocket with matching fins should
+swing alike. That they differ window by window may be the method's scatter: a 3 s
 window holds a swing whose frequency is falling, and a peak pick takes one line of it. The rate columns' spread in
 these windows is 1.0 to 2.8 units (rms, after the quadratic is taken out). The roll column stays within 7.3 units
 from 2 s to 13 s, its mean size 2.4.
@@ -87,18 +96,19 @@ from 2 s to 13 s, its mean size 2.4.
 **The stored run beside it.** From the exported run's own columns, the wavelength of section 1, with the slope taken
 as the normal-force coefficient over the angle of attack, is 43.2 to 46.4 m (142 to 152 ft) at the nine samples
 nearest 2.5 s, 3.5 s and so on to 10.5 s. The run's speed there falls from 109.6 m/s to 16.3 m/s (360 to 53 ft/s),
-and the wavelength stays in that band. The run's peak speed is 20% to 25% under the logs'
-([the earlier note](public-flights-2026.md)), so a comparison of frequencies at one time would mostly measure that.
-The heights a swing don't.
+and the wavelength stays in that band. Its path there is 3° to 16° off vertical, by its vertical speed over its
+total speed, where the log's tilt is 14° to 63°. The look's two medians sit either side of the band, so it doesn't
+say whether the stored run's wavelength is long or short.
 
-**What the look can't say.** It is no test of OpenRocket or of HPR Sim. It has no interval. The window, the 0.5 Hz
-floor and the clock offset were chosen while looking at this flight. The stored run was made by the flyer before
-the flight, at a mass the repository doesn't give.
+**What the look can't say.** It is no test of OpenRocket or of HPR Sim. It has no interval, and it is too coarse to
+show the speed dropping out. The window, the 0.5 Hz floor and the clock offset were chosen while looking at this
+flight. The tilt is the logger's own column, taken as given. The stored run is the one the repository calls its
+prediction, at a mass it doesn't give.
 
 ## 3. How many logs carry a rate gyro
 
 Counted on 2026-12-01 from the private collection's manifest and its catalog of logs, by flight. A log counts when
-its list of channels names three gyro axes. Counts only (the logs' owners allow aggregates,
+its list of channels names three gyro or angular-rate axes. Counts only (the logs' owners allow aggregates,
 [ADR-151](../decisions/0151-hpr-sim-fixtures-joins-the-reference-library-as.md)).
 
 | | flights | with a three-axis rate log |
@@ -119,20 +129,20 @@ so these traces have fed no number the project has published.
 
 ## What this suggests
 
-- **A reading of the pitch wavelength is worth building**, as height climbed for each swing, since that form drops
-  the speed, the largest known error in a simulated coast. It needs a rule for the window, both transverse axes
-  taken together, a way to count swings whose frequency is falling, and an interval. Section 2's crude look
+- **A reading of the pitch wavelength is worth building**, as distance flown for each swing, since by the linear
+  model that form drops the speed. It needs a rule for the window, the climb's tilt from the gyro, both transverse
+  axes taken together, a way to count swings whose frequency is falling, and an interval. Section 2's crude look
   scatters by tens of percent, so the rule must be checked on synthetic logs with a known answer before any real
   flight is scored.
 - **It tests the stability model in flight.** OpenRocket's 26.11 beta changed its fin and body interference and its
-  margins rose about a caliber on one reporter's design
+  margins rose about a caliber on a reporter's designs
   ([openrocket#3515](https://github.com/openrocket/openrocket/issues/3515)). HPR Sim and OpenRocket 24.12 both use
   Barrowman's factor. A caliber is 11% to 18% of the wavelength on margins of 4 and 2 calibers (section 1), which a
   reading good to a few percent could tell apart.
 - **It can't name the center of pressure alone.** The wavelength also holds the pitch inertia, which comes from the
   design file's masses and not from the built rocket.
 - **The slow loggers may not serve.** 15 of the 32 flights log under 30 Hz. A swing at 3 Hz has about 3 to 7
-  samples a cycle there.
+  samples a cycle at 10 to 20 Hz.
 
 ## Open questions
 
@@ -148,7 +158,8 @@ so these traces have fed no number the project has published.
 All read 2026-12-01.
 - rlhatcher/rocketry-files, commit 2ddcaf88: the three files named in section 2.
 - [The flight equations](../physics/flight.md), for the linear model and its check, and the test
-  `pitch_oscillation_matches_linear_theory` in `crates/hpr-sim/src/tests.rs`, which states the model.
+  `pitch_oscillation_matches_linear_theory` in `crates/hpr-sim/src/tests.rs`, which states the model. This note
+  read no published source for the model itself.
 - [openrocket#3515](https://github.com/openrocket/openrocket/issues/3515), the report of the margin's change and the
   reply of 2026-11-30.
 - [The aerodynamics page](../physics/aero.md), for the interference factor HPR Sim uses.
