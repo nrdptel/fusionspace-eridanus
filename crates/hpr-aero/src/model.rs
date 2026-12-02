@@ -7049,15 +7049,15 @@ mod tests {
             };
             let (covered, bare) = (model(&covered), model(&bare));
             assert_eq!(covered.supersonic_fallback(), None, "{switch:?} {fins:?}");
-            let named = match (switch, bare.supersonic_fallback()) {
+            let named = matches!(
+                (switch, bare.supersonic_fallback()),
                 (Switch::Step, Some(SupersonicFallback::RadiusStep { .. }))
-                | (
-                    Switch::LongFlare | Switch::QuarterLip | Switch::TenthLip,
-                    Some(SupersonicFallback::LongLip { .. }),
-                )
-                | (Switch::SteepTip, Some(SupersonicFallback::SteepTip)) => true,
-                _ => false,
-            };
+                    | (
+                        Switch::LongFlare | Switch::QuarterLip | Switch::TenthLip,
+                        Some(SupersonicFallback::LongLip { .. }),
+                    )
+                    | (Switch::SteepTip, Some(SupersonicFallback::SteepTip))
+            );
             assert!(
                 named,
                 "{switch:?} {fins:?}: {:?}",
