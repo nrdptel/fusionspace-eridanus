@@ -192,8 +192,8 @@ and check it against the match on every run.
 
 The test that writes the report was added with
 [the milestone for ThrustCurve searches and curves](decisions-and-roadmap.md#m5-4b). The
-[milestone's goal](decisions-and-roadmap.md#m5-4b) was 95% of the motors in stock, and that test
-asserts it too.
+[milestone's goal](decisions-and-roadmap.md#m5-4b) was at least 95% of the motors in stock, and
+that test asserts it too.
 
 **The curve.** A download's file is read by the same readers as a motor file on your disk
 ([Solid motors](physics/motor.md)): `.eng` by `hpr_motor::eng`, `.rse` by `hpr_motor::rse`.
@@ -285,24 +285,26 @@ recorded searches ([above](#matching-motors-to-thrustcurves-records),
 
 J450DM's file is a real answer: the certification test's curve (`source cert`), public domain.
 It's the file the simulator already carries for J450DM ([Solid motors](physics/motor.md)).
-Its curve starts at zero thrust at ignition, then follows the file's 36 points. The simulator works
-its figures out from those points. So they differ from the published figures on ThrustCurve.org's
-record:
+Its curve starts at zero thrust at ignition, then follows the file's 36 data points. The simulator
+works its figures out from those points. So they differ from the published figures on
+ThrustCurve.org's record:
 
-| | from the file | on the record | difference |
+| | from the file | on the record | difference from the published record |
 |---|---:|---:|---:|
-| total impulse | 1,061.6 N·s | 1,055 N·s | +0.6% |
+| total impulse | 1,062 N·s | 1,055 N·s | +0.6% |
 | burn time | 2.28 s | 2.27 s | +0.4% |
 | average thrust | 465.6 N | 465 N | +0.1% |
 
-The average thrust is the total impulse over the burn time.
+The average thrust is the total impulse over the burn time. The table rounds the file's total
+impulse. The difference beside it and the average thrust are worked from the unrounded `1061.6`
+the output above prints.
 
 ## Credit and terms
 
 ### motor.fusionspace.co
 
 The site's terms are on [its API page](https://motor.fusionspace.co/api), under "Data licence".
-The site licenses its API's answers under Creative Commons Attribution 4.0 (CC BY 4.0). It asks
+The site licenses its API's answers under Creative Commons Attribution, version 4.0 (CC BY 4.0). It asks
 for the credit "Motor stock data from motor.fusionspace.co" and allows keeping recorded answers,
 such as the test recordings below. The data is gathered from public vendor listings and from
 ThrustCurve.org, and comes as is, with no warranty.

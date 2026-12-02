@@ -64,14 +64,14 @@ so the tests can use small numbers.
 Here's a worked example with a one-hour TTL (3,600 s), from the tests. Each scenario starts with
 an empty cache and fills it at 1,000 s:
 
-| scenario | time asked (s) | cache holds | answer | fetches made |
+| scenario | time the cache is asked (s) | cache holds | answer | fetches made |
 |---|---|---|---|---|
 | A, online | 1,000 | nothing | `Fetched`, from 1,000 | 1 |
 | A, online | 4,599 | copy from 1,000 (3,599 s old) | `Cached`, from 1,000 | 1 |
 | A, online | 4,600 | copy from 1,000 (3,600 s old) | `Fetched`, from 4,600 | 2 |
-| B, offline | 1,000, before filling | nothing | error: not cached | none |
+| B, offline | 1,000, with the cache not yet filled | nothing | error: not cached | none |
 | B, offline | 1,010 | copy from 1,000 | `Cached`, from 1,000 | none |
-| B, offline | 2,593,000 (30 days after 1,000) | copy from 1,000 | `Stale`, from 1,000 | none |
+| B, offline | 2,593,000 (1,000 plus 30 days) | copy from 1,000 | `Stale`, from 1,000 | none |
 | C, online, network down | 8,200 | copy from 1,000 | `Stale`, from 1,000, with the reason | one failed |
 | C, online, network down | 1,000 | nothing, for another URL | error: the fetch's | one failed |
 
@@ -201,7 +201,7 @@ environment names. They check that:
 
 - No retries: a failed fetch is tried once.
 - Plain, unencrypted `http://` addresses are accepted; nothing forces HTTPS.
-- The 60 s time limit covers the whole transfer, so a large answer on a slow connection can time
+- The 60 s limit covers the whole transfer, so a large answer on a slow connection can time
   out. Raise it in `HttpConfig`.
 - No test makes an encrypted (HTTPS) connection. The test server speaks plain HTTP, since a local
   encrypted server would need certificates made for the test. One manual run on a Mac fetched a

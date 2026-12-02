@@ -798,6 +798,16 @@ fn a_whole_gfs_file_writes_the_profile_of_its_cut() {
     let worst = largest_difference(&whole.profile, &cut.profile);
     assert!(worst < 1.1e-7, "{worst:e}");
     eprintln!("the whole file against its cut: {worst:e}");
+    // The NOAA forecasts page quotes the top of this profile: the 0.01 hPa level, 79.2 km above
+    // sea level.
+    let top = whole.profile.levels().last().unwrap();
+    assert_eq!(top.pressure_pa, Some(1.0));
+    assert!(
+        (top.height_msl_m - 79_200.0).abs() < 50.0,
+        "{}",
+        top.height_msl_m
+    );
+    eprintln!("the whole file's top level: {} m", top.height_msl_m);
 }
 
 /// The note at the end of `text`: the lines from its label to the end, joined as one paragraph,

@@ -47,13 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 56] = [
-    ("online-data.md", "M0.9g10"),
-    ("weather.md", "M0.9g10"),
-    ("soundings.md", "M0.9g10"),
-    ("nomads.md", "M0.9g10"),
-    ("elevation.md", "M0.9g10"),
-    ("motor-stock.md", "M0.9g10"),
+pub(super) const HELD_LATER: [(&str, &str); 50] = [
     ("reading-a-flight-log.md", "M0.9g11"),
     ("your-own-logger.md", "M0.9g11"),
     ("comparing-a-flight.md", "M0.9g11"),
@@ -436,7 +430,7 @@ impl Left {
             Self::Math => "in math, a formula's terms or a derivation's",
             Self::Name => {
                 "a thing's name or its number (a version, a date, a time of day, a record, a \
-                 motor's size, a standard, an order)"
+                 motor's size, a standard, an order, an equation, a price)"
             }
             Self::Count => "a count: a whole number with no unit, or a ratio of two",
             Self::Chosen => {
@@ -1174,8 +1168,16 @@ const BY_UNIT: [(&str, Left); 14] = [
     ("USD", Left::Name),
 ];
 
-/// The words right before a figure that make it a thing's number or a version, whatever follows
-/// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
+/// The marks and words that number a thing only where they stand right before the figure, with
+/// no comma or colon between, and no unit follows it: a price's dollar sign (`$38.49`), a
+/// license's short name before its version (`CC BY 4.0`), and an equation's, a template's or an
+/// issue's word (`eq. 12.16`, `templates 5.2 and 5.3`, `issue 5.0`). `One issue: 0.43 is the
+/// drag coefficient` keeps its figure a result. A price is an amount of money, as a figure in
+/// `USD` is ([`BY_UNIT`]).
+const NUMBERED_CLOSE: [&str; 7] = ["$", "BY", "eq.", "eqs.", "template", "templates", "issue"];
+
+/// The words right before a figure that make it a thing's number or a version when no unit
+/// follows it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
 const NUMBERED: [&str; 38] = [
     "Level",
     "level",
@@ -2730,7 +2732,11 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
         .lead
         .trim_matches(|c: char| matches!(c, '*' | '_' | ',' | ':' | ')'));
     // A thing's number has no unit: `OpenRocket 24.12` is a version, `OpenRocket 6.7%` a result.
-    if seen.unit.is_none() && (NUMBERED.contains(&lead) || MONTHS.contains(&lead)) {
+    if seen.unit.is_none()
+        && (NUMBERED.contains(&lead)
+            || MONTHS.contains(&lead)
+            || NUMBERED_CLOSE.contains(&seen.lead))
+    {
         return Placed::Left(Left::Name);
     }
     if let Some((unit, _, _)) = seen.unit
