@@ -113,7 +113,7 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 /// its issue. On the tests' rockets with full-size fins, a span of 1.11 calibers, each moves the
 /// center of pressure aft or leaves it, which overstates the margin. With fins of half that size
 /// or less the long lip's moves it either way, and without fins the other two turn forward at
-/// no angle of attack (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
+/// an angle of attack of 0° (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
 ///
 /// [adr-181]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

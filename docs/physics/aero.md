@@ -693,11 +693,11 @@ this much. The first four rows use two test bodies. The flare behind a boattail 
 | a lip longer than its boattail's drop in diameter, however little it rises | −32.9% | 1.77 calibers, forward | queued: [M1.14d: supersonic accuracy](../decisions-and-roadmap.md#m1-14d), with the switches above; [issue #120: a lip longer than its wake](https://github.com/nrdptel/fusionspace-eridanus/issues/120) |
 | a near-flat flare, 0.03816° to 0.05882° at the table's top rows, which the march used to refuse | −8.3% | 1.16 calibers | no longer a switch: the element is read by the generalized method, [ADR-050][adr-050] |
 
-In the first four rows the center of pressure moves **aft** when the method is lost. So a rocket that trips one reads *more* stable than one that doesn't. The near-flat-flare row goes the same way: its test pins the center of pressure 1.16 calibers aft on
+In the first four rows the center of pressure moves **aft** when the method is lost. So on these test bodies a rocket that trips one reads *more* stable than one that doesn't. The near-flat-flare row goes the same way: its test pins the center of pressure 1.16 calibers aft on
 slender-body theory. The two lip rows go the other way. Their tails take lift off in a boattail's wake. There slender-body theory puts the center of pressure **forward** of the method's, so losing the method there reads *less* stable. Which way it goes
 depends on the body, its fins and the angle of attack. The table gives each size at Mach 3 and 4°.
 
-<a id="no-switch-has-one-direction"></a>**No switch has one direction.** The flare row and the lip row about length are one switch, issue #120's. Each is a widening part behind a boattail, too long for the wake to cover. Both are measured on a body
+<a id="no-switch-has-one-direction"></a>**No switch that was swept has one direction.** The sweep below ran the step, the steep tip and issue #120's lips, not the vertical tip. The flare row and the lip row about length are one switch, issue #120's. Each is a widening part behind a boattail, too long for the wake to cover. Both are measured on a body
 with no fins, at Mach 3 and 4°, and they disagree about direction.
 
 What the switch fixes is the force. Take the lip rising a quarter of the boattail's drop, at Mach 3 and 4°. Slender-body theory gives its body less normal force than the method does, and the force that is lost acts at one station. That station is 8.49 calibers
@@ -708,7 +708,7 @@ A sweep shows how far each direction holds. It covers Mach 1.3 to 3.5 at angles 
 the boattail's drop.
 
 - **With three or four full-size fins,** the step and all three lips move the center of pressure aft at every point, the lips by 0.03 to 0.69 calibers. The steep tip moves it aft from Mach 2. At Mach 1.3 and 1.5 it moves nothing.
-- **With three fins of half the size,** the step and the steep tip still never move it forward. The lips go either way. At 0° the quarter-rise lip moves it 0.37 calibers aft at Mach 1.5, and 0.71 forward at Mach 3.5.
+- **With three fins of half the size,** the step and the steep tip still never move it forward. The quarter-rise lip goes either way. At 0° it moves it 0.37 calibers aft at Mach 1.5, and 0.71 forward at Mach 3.5.
 - **With three fins a quarter the size, or none,** every lip moves it forward at 0°. At 4° the two short lips still do. The meter-long one moves it aft there at Mach 3, by 0.29 calibers with no fins and 0.44 with the small ones. So small fins don't mean the
   margin reads low.
 - **The step and the steep tip turn too, at 0°.** With no fins they move it forward, by 1.41 and 1.23 calibers at Mach 3. With the quarter-size fins the step turns only at Mach 3.5, by 0.25 calibers. The steep tip turns at Mach 3 and 3.5, by 0.03 and 0.23.
