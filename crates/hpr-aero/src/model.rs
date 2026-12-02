@@ -110,10 +110,10 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 /// Why the shock-expansion method doesn't fly a body faster than sound, so that slender-body
 /// theory flies it whole: the first switch along the body that stopped the run
 /// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the three named switches has
-/// its issue. On the tests' rockets with full-size fins each moves the center of pressure aft,
-/// which overstates the margin. With fins of half that size or less the long lip's moves it
-/// either way, and without fins the other two turn forward at half a degree
-/// (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
+/// its issue. On the tests' rockets with full-size fins, a span of 1.11 calibers, each moves the
+/// center of pressure aft or leaves it, which overstates the margin. With fins of half that size
+/// or less the long lip's moves it either way, and without fins the other two turn forward at
+/// no angle of attack (`a_lost_methods_center_of_pressure_moves_by_the_fins_size`).
 ///
 /// [adr-181]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -6958,19 +6958,22 @@ mod tests {
         }
     }
 
-    /// Which way each named switch moves the center of pressure when the method is lost, by the
-    /// size of the fins (issue #1705): bare over covered, either side of each switch's threshold,
-    /// over Mach 1.3 to 3.5 and 0.5° to 15°.
+    /// Which way each named switch moves the center of pressure when the method is lost (issue
+    /// #1705): bare over covered, either side of each switch's threshold, at Mach 1.3 to 3.5 and
+    /// angles of attack of 0° (the angle the printed margins use), 4° and 15°, with the tests'
+    /// fins at four sizes.
     ///
-    /// With the tests' fins at full size, three or four of them, every switch moves it **aft** at
-    /// every point, so the margin reads high. The step and the steep tip keep that way down to
-    /// fins of half the size. The long lip does not: with half-size fins it goes either way, and
-    /// with quarter-size fins or none it moves **forward**, so the margin reads low. The stability
-    /// warnings and the guide quote the directions and the Mach 3, 4° sizes from here.
+    /// The force a body loses, and the station it acts at, are the same with and without fins.
+    /// So the center of pressure moves aft when it sits behind that station and forward when it
+    /// sits ahead of it, and the fins and the angle decide which. With three or four fins of
+    /// full size (a span of 1.11 calibers) every switch moves it **aft** at every point, the
+    /// flattering side. With smaller fins or none the long lip goes either way, by its length
+    /// and the angle; the step and the steep tip stay aft down to half-size fins and turn
+    /// forward at 0° below that. The warnings and the guide quote these from here.
     #[test]
     fn a_lost_methods_center_of_pressure_moves_by_the_fins_size() {
         const MACHS: [f64; 6] = [1.3, 1.5, 2.0, 2.5, 3.0, 3.5];
-        const ANGLES_DEG: [f64; 4] = [0.5, 4.0, 10.0, 15.0];
+        const ANGLES_DEG: [f64; 3] = [0.0, 4.0, 15.0];
         // The tests' fins (`crate::testing::finned_rocket`), every length scaled.
         let fins = |count: u32, scale: f64| {
             vec![component(
@@ -6987,8 +6990,8 @@ mod tests {
                 Some(Position::Bottom { aft_offset_m: 0.0 }),
             )]
         };
-        // Issue #120's body: the nose, the tube (which carries the fins here, as the lip is too
-        // short to), the boattail and a lip behind it.
+        // Issue #120's body: the nose, the tube (which carries the fins here, so that all three
+        // lips fly the same fins), the boattail and a lip behind it.
         let lipped = |length_m: f64, rise_m: f64, (count, scale): (u32, f64)| {
             let mut rocket = crate::testing::finned_rocket(4);
             rocket.stages[0].components.truncate(3);
@@ -7029,20 +7032,48 @@ mod tests {
         #[derive(Clone, Copy, PartialEq, Debug)]
         enum Switch {
             Step,
-            LongFlare,
+            MeterLip,
             QuarterLip,
             TenthLip,
             SteepTip,
         }
-        // (force, calibers) at every Mach number and angle: the bare side's normal force over the
-        // covered side's less one, and its center of pressure less the covered side's.
-        let moves = |switch: Switch, fins: (u32, f64)| -> Vec<(f64, f64, f64, f64)> {
+        // One point of the sweep: each side's normal-force slope `C_N/α` (the slope itself at
+        // 0°) and its center of pressure in calibers from the nose's tip.
+        #[derive(Clone, Copy, Debug)]
+        struct Row {
+            mach: f64,
+            angle_deg: f64,
+            covered: (f64, f64),
+            bare: (f64, f64),
+        }
+        impl Row {
+            /// The bare side's normal force over the covered side's, less one.
+            fn force(&self) -> f64 {
+                self.bare.0 / self.covered.0 - 1.0
+            }
+            /// How far the center of pressure moves when the method is lost, calibers, aft
+            /// positive.
+            fn shift(&self) -> f64 {
+                self.bare.1 - self.covered.1
+            }
+            /// The force that is lost, as a slope.
+            fn lost(&self) -> f64 {
+                self.covered.0 - self.bare.0
+            }
+            /// Where the lost force acts, calibers from the nose's tip: the difference of the
+            /// two sides' moments over the difference of their forces.
+            fn lost_at(&self) -> f64 {
+                (self.covered.0 * self.covered.1 - self.bare.0 * self.bare.1) / self.lost()
+            }
+        }
+        let sweep = |switch: Switch, fins: (u32, f64)| -> Vec<Row> {
             let (covered, bare) = match switch {
                 Switch::Step => (stepped(1e-12, fins), stepped(1e-9, fins)),
-                // A lip rising a billionth over a meter, as `issue_87s_switches_are_this_big`'s.
-                Switch::LongFlare => (lipped(1.0, 1e-12, fins), lipped(1.0, 1e-9, fins)),
-                // Rising a quarter and a tenth of the boattail's 0.010 m drop in diameter, a hair
-                // shorter and a hair longer than that drop.
+                // A lip rising a billionth over a meter, as `issue_87s_switches_are_this_big`'s
+                // flare behind a boattail.
+                Switch::MeterLip => (lipped(1.0, 1e-12, fins), lipped(1.0, 1e-9, fins)),
+                // Two short lips, rising a quarter and a tenth of the boattail's 0.010 m drop
+                // in diameter: 0.0100 m long, at the drop, and 0.0101 m, past it.
                 Switch::QuarterLip => (lipped(0.01, 0.00125, fins), lipped(0.0101, 0.00125, fins)),
                 Switch::TenthLip => (lipped(0.01, 0.0005, fins), lipped(0.0101, 0.0005, fins)),
                 Switch::SteepTip => (coned(29.999, fins), coned(30.002, fins)),
@@ -7053,7 +7084,7 @@ mod tests {
                 (switch, bare.supersonic_fallback()),
                 (Switch::Step, Some(SupersonicFallback::RadiusStep { .. }))
                     | (
-                        Switch::LongFlare | Switch::QuarterLip | Switch::TenthLip,
+                        Switch::MeterLip | Switch::QuarterLip | Switch::TenthLip,
                         Some(SupersonicFallback::LongLip { .. }),
                     )
                     | (Switch::SteepTip, Some(SupersonicFallback::SteepTip))
@@ -7066,134 +7097,185 @@ mod tests {
             let mut rows = Vec::new();
             for mach in MACHS {
                 for angle_deg in ANGLES_DEG {
-                    let at = |model: &AeroModel| {
+                    let side = |model: &AeroModel| {
                         let force = model
                             .normal_force(&flow(mach, angle_deg.to_radians(), 0.0))
                             .unwrap();
                         (
-                            force.coefficient,
+                            force.slope_per_rad,
                             force.cp_station_m.unwrap() / model.reference_diameter_m(),
                         )
                     };
-                    let (covered, bare) = (at(&covered), at(&bare));
-                    rows.push((
+                    rows.push(Row {
                         mach,
                         angle_deg,
-                        bare.0 / covered.0 - 1.0,
-                        bare.1 - covered.1,
-                    ));
+                        covered: side(&covered),
+                        bare: side(&bare),
+                    });
                 }
             }
             rows
         };
-        let at = |rows: &[(f64, f64, f64, f64)], mach: f64, angle_deg: f64| {
-            let row = rows
+        // Each case is swept once and kept: building its two models is most of the time.
+        type Kept = (Switch, (u32, f64), Vec<Row>);
+        let kept: std::cell::RefCell<Vec<Kept>> = Default::default();
+        let rows = |switch: Switch, fins: (u32, f64)| -> Vec<Row> {
+            let found = kept
+                .borrow()
                 .iter()
-                .find(|row| row.0 == mach && row.1 == angle_deg)
-                .unwrap();
-            (row.2, row.3)
+                .find(|(kept_switch, kept_fins, _)| *kept_switch == switch && *kept_fins == fins)
+                .map(|(_, _, rows)| rows.clone());
+            found.unwrap_or_else(|| {
+                let rows = sweep(switch, fins);
+                kept.borrow_mut().push((switch, fins, rows.clone()));
+                rows
+            })
         };
-        let shifts = |rows: &[(f64, f64, f64, f64)]| -> (f64, f64) {
+        const LIPS: [Switch; 3] = [Switch::MeterLip, Switch::QuarterLip, Switch::TenthLip];
+        const NONE: (u32, f64) = (0, 1.0);
+        const QUARTER_SIZE: (u32, f64) = (3, 0.25);
+        const HALF_SIZE: (u32, f64) = (3, 0.5);
+        const FULL: [(u32, f64); 2] = [(3, 1.0), (4, 1.0)];
+        let at = |rows: &[Row], mach: f64, angle_deg: f64| -> Row {
+            *rows
+                .iter()
+                .find(|row| row.mach == mach && row.angle_deg == angle_deg)
+                .unwrap()
+        };
+        let least = |rows: &[Row]| rows.iter().map(Row::shift).fold(f64::INFINITY, f64::min);
+        let most = |rows: &[Row]| {
             rows.iter()
-                .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), row| {
-                    assert!(row.3.is_finite(), "{row:?}");
-                    (lo.min(row.3), hi.max(row.3))
-                })
+                .map(Row::shift)
+                .fold(f64::NEG_INFINITY, f64::max)
         };
-        let near = |got: (f64, f64), want: (f64, f64)| {
-            (got.0 - want.0).abs() < 5e-4 && (got.1 - want.1).abs() < 5e-4
+        // A figure as the pages print it, so a page's digits can't drift from the model's.
+        let prints = |value: f64, decimals: usize, want: &str| {
+            assert_eq!(format!("{value:.decimals$}"), want, "{value}");
         };
-        const LIPS: [Switch; 3] = [Switch::LongFlare, Switch::QuarterLip, Switch::TenthLip];
+        // The full-size fins' span in calibers of the 0.054 m body.
+        prints(0.06 / 0.054, 2, "1.11");
 
-        // Full-size fins, three or four: aft at every point, for every switch. The steep tip's
-        // body joins the method later than Mach 1.5, so below Mach 2 nothing moves there.
+        // Full-size fins, three or four: aft at every point, for every switch. Either side of
+        // the steep tip's threshold the two models agree below Mach 2, so nothing moves there.
         let mut lips_aft = (f64::INFINITY, f64::NEG_INFINITY);
-        for fins in [(3, 1.0), (4, 1.0)] {
+        for fins in FULL {
             for switch in LIPS {
-                let (lo, hi) = shifts(&moves(switch, fins));
-                lips_aft = (lips_aft.0.min(lo), lips_aft.1.max(hi));
+                let rows = rows(switch, fins);
+                lips_aft = (lips_aft.0.min(least(&rows)), lips_aft.1.max(most(&rows)));
             }
-            let (lo, _) = shifts(&moves(Switch::Step, fins));
-            assert!(lo > 0.06, "a step, {fins:?}: {lo}");
-            let tip = moves(Switch::SteepTip, fins);
-            for row in &tip {
-                if row.0 < 2.0 {
-                    assert!(row.3.abs() < 5e-4, "a steep tip below its join: {row:?}");
+            assert!(least(&rows(Switch::Step, fins)) > 0.06, "a step, {fins:?}");
+            for row in rows(Switch::SteepTip, fins) {
+                if row.mach < 2.0 {
+                    assert!(row.shift().abs() < 5e-4, "a steep tip, {fins:?}: {row:?}");
                 } else {
-                    assert!(row.3 > 0.3, "a steep tip, {fins:?}: {row:?}");
+                    assert!(row.shift() > 0.3, "a steep tip, {fins:?}: {row:?}");
                 }
             }
         }
+        // The lips' range, 0.03 to 0.69 calibers, rounded outward.
         assert!(
-            near(lips_aft, (0.0325, 0.6653)),
+            (0.03..0.035).contains(&lips_aft.0) && lips_aft.1 > 0.68 && lips_aft.1 <= 0.69,
             "the long lips with full-size fins: {lips_aft:?}"
         );
-        // The sizes the guide quotes, at Mach 3 and 4° with the four full-size fins: the short
-        // lip rising a quarter of the drop, and the meter-long one.
-        let four = (4, 1.0);
-        let quarter = at(&moves(Switch::QuarterLip, four), 3.0, 4.0);
-        assert!(near(quarter, (-0.1155, 0.5344)), "{quarter:?}");
-        let flare = at(&moves(Switch::LongFlare, four), 3.0, 4.0);
-        assert!(near(flare, (-0.1149, 0.5883)), "{flare:?}");
 
-        // No fins: both short lips forward at every point (the quarter lip's Mach 3, 4° row is
-        // `a_lip_in_a_boattails_wake_carries_nothing`'s 1.77 calibers), while the meter-long one
-        // stays aft at Mach 3 and 4° (`issue_87s_switches_are_this_big`'s 0.29) and turns
-        // forward at 0.5°. The step and the steep tip turn forward at 0.5° too.
-        let none = (0, 1.0);
-        for switch in [Switch::QuarterLip, Switch::TenthLip] {
-            let (_, hi) = shifts(&moves(switch, none));
-            assert!(hi < -0.01, "{switch:?} without fins: {hi}");
+        // Why: at Mach 3 and 4°, the short lip rising a quarter of the drop loses the same force
+        // at the same station, 8.49 calibers, whatever its fins. Without fins the center of
+        // pressure is ahead of that station (4.88) and moves 1.77 calibers forward; with four
+        // full-size fins it is behind it (12.58) and moves 0.53 aft; with three of a quarter
+        // the size it is still ahead (6.11) and moves 1.01 forward.
+        let bare_body = at(&rows(Switch::QuarterLip, NONE), 3.0, 4.0);
+        let four_fins = at(&rows(Switch::QuarterLip, FULL[1]), 3.0, 4.0);
+        let small_fins = at(&rows(Switch::QuarterLip, QUARTER_SIZE), 3.0, 4.0);
+        prints(bare_body.lost_at(), 2, "8.49");
+        for finned in [four_fins, small_fins] {
+            assert!(
+                (finned.lost_at() - bare_body.lost_at()).abs() < 1e-6,
+                "{finned:?}"
+            );
+            assert!(
+                (finned.lost() - bare_body.lost()).abs() < 1e-6,
+                "{finned:?}"
+            );
         }
-        let bare_quarter = at(&moves(Switch::QuarterLip, none), 3.0, 4.0);
-        assert!(near(bare_quarter, (-0.3295, -1.7737)), "{bare_quarter:?}");
-        let bare_flare = moves(Switch::LongFlare, none);
-        assert!(near(at(&bare_flare, 3.0, 4.0), (-0.2749, 0.2872)));
-        assert!((at(&bare_flare, 3.0, 0.5).1 + 5.0085).abs() < 5e-4);
-        let bare_step = moves(Switch::Step, none);
-        assert!((at(&bare_step, 3.0, 0.5).1 + 0.9443).abs() < 5e-4);
-        assert!((at(&bare_step, 3.0, 4.0).1 - 0.2700).abs() < 5e-4);
-        let bare_tip = moves(Switch::SteepTip, none);
-        assert!((at(&bare_tip, 3.0, 0.5).1 + 0.8843).abs() < 5e-4);
-        assert!((at(&bare_tip, 3.0, 4.0).1 - 0.1235).abs() < 5e-4);
+        prints(bare_body.covered.1, 2, "4.88");
+        prints(100.0 * bare_body.force(), 1, "-32.9");
+        prints(bare_body.shift(), 2, "-1.77");
+        prints(four_fins.covered.1, 2, "12.58");
+        prints(100.0 * four_fins.force(), 1, "-11.6");
+        prints(four_fins.shift(), 2, "0.53");
+        prints(small_fins.covered.1, 2, "6.11");
+        prints(small_fins.shift(), 2, "-1.01");
 
-        // Why the fins decide it: the force the finless body loses acts at one station, the
-        // difference of the two sides' moments over the difference of their forces. That is
-        // 8.49 calibers from the nose's tip here, aft of the finless body's center of pressure
-        // (4.88) and ahead of the fins' root (15.4 calibers, 0.83 m). A center of pressure ahead
-        // of it moves forward when the force is lost, and one behind it moves aft.
-        let side = |length_m: f64| {
-            let model = model(&lipped(length_m, 0.00125, none));
-            let force = model
-                .normal_force(&flow(3.0, 4f64.to_radians(), 0.0))
-                .unwrap();
-            (
-                force.coefficient,
-                force.cp_station_m.unwrap() / model.reference_diameter_m(),
-            )
-        };
-        let (covered, bare) = (side(0.01), side(0.0101));
-        let lost_at = (covered.0 * covered.1 - bare.0 * bare.1) / (covered.0 - bare.0);
-        assert!((lost_at - 8.49).abs() < 5e-3, "{lost_at}");
-        assert!((covered.1 - 4.88).abs() < 5e-3, "{}", covered.1);
-        let root_calibers = (0.25 + 0.7 - 0.12) / 0.054;
-        assert!(covered.1 < lost_at && lost_at < root_calibers);
+        // Three fins of half the size: the step never moves it forward, nor the steep tip
+        // (which moves nothing below Mach 2). The short lip goes either way at 0°: 0.37
+        // calibers aft at Mach 1.5 and 0.71 forward at Mach 3.5.
+        assert!(least(&rows(Switch::Step, HALF_SIZE)) > 0.08);
+        for row in rows(Switch::SteepTip, HALF_SIZE) {
+            if row.mach < 2.0 {
+                assert!(row.shift().abs() < 5e-4, "{row:?}");
+            } else {
+                assert!(row.shift() > 0.29, "{row:?}");
+            }
+        }
+        let half = rows(Switch::QuarterLip, HALF_SIZE);
+        prints(at(&half, 1.5, 0.0).shift(), 2, "0.37");
+        prints(at(&half, 3.5, 0.0).shift(), 2, "-0.71");
 
-        // Three fins of half the size: the step and the steep tip still never move it forward;
-        // the short lip goes either way.
-        let half = (3, 0.5);
-        assert!(shifts(&moves(Switch::Step, half)).0 > 0.08);
-        assert!(shifts(&moves(Switch::SteepTip, half)).0 > -5e-4);
-        let half_quarter = moves(Switch::QuarterLip, half);
-        assert!((at(&half_quarter, 3.5, 0.5).1 + 0.6209).abs() < 5e-4);
-        assert!((at(&half_quarter, 1.5, 0.5).1 - 0.3525).abs() < 5e-4);
+        // Three fins of a quarter the size, or none. At 0° every lip moves it forward at every
+        // Mach number, and at 4° the two short ones still do. The meter-long one moves it aft
+        // at Mach 3 and 4°: 0.29 calibers with no fins (`issue_87s_switches_are_this_big`'s
+        // row) and 0.44 with the small ones. So small fins don't mean the margin reads low.
+        for fins in [NONE, QUARTER_SIZE] {
+            for switch in LIPS {
+                for row in rows(switch, fins) {
+                    let short = switch != Switch::MeterLip;
+                    if row.angle_deg == 0.0 {
+                        assert!(row.shift() < -0.1, "{switch:?} {fins:?}: {row:?}");
+                    } else if row.angle_deg == 4.0 && short {
+                        assert!(row.shift() < -0.04, "{switch:?} {fins:?}: {row:?}");
+                    }
+                }
+            }
+        }
+        prints(
+            at(&rows(Switch::MeterLip, NONE), 3.0, 4.0).shift(),
+            2,
+            "0.29",
+        );
+        prints(
+            at(&rows(Switch::MeterLip, QUARTER_SIZE), 3.0, 4.0).shift(),
+            2,
+            "0.44",
+        );
 
-        // Three fins of a quarter the size: the short lips forward, by a caliber at Mach 3 and
-        // 4° for the one rising a quarter of the drop.
-        let small = (3, 0.25);
-        assert!(shifts(&moves(Switch::TenthLip, small)).1 < -0.03);
-        let small_quarter = at(&moves(Switch::QuarterLip, small), 3.0, 4.0);
-        assert!(near(small_quarter, (-0.2971, -1.0071)), "{small_quarter:?}");
+        // The step and the steep tip turn too, at 0°. Without fins the step moves it forward at
+        // every Mach number (1.41 calibers at Mach 3) and the steep tip from Mach 2 (1.23 at
+        // Mach 3). With the quarter-size fins the step turns only at Mach 3.5 (0.25 calibers
+        // forward), and the steep tip at Mach 3 and 3.5 (0.03 and 0.23).
+        let (step, tip) = (rows(Switch::Step, NONE), rows(Switch::SteepTip, NONE));
+        for mach in MACHS {
+            assert!(at(&step, mach, 0.0).shift() < -0.1, "a step at Mach {mach}");
+            if mach >= 2.0 {
+                assert!(at(&tip, mach, 0.0).shift() < -1.1, "a tip at Mach {mach}");
+            }
+        }
+        prints(at(&step, 3.0, 0.0).shift(), 2, "-1.41");
+        prints(at(&tip, 3.0, 0.0).shift(), 2, "-1.23");
+        let step = rows(Switch::Step, QUARTER_SIZE);
+        let tip = rows(Switch::SteepTip, QUARTER_SIZE);
+        prints(at(&step, 3.5, 0.0).shift(), 2, "-0.25");
+        prints(at(&tip, 3.5, 0.0).shift(), 2, "-0.23");
+        prints(at(&tip, 3.0, 0.0).shift(), 2, "-0.03");
+        for mach in MACHS {
+            assert!(
+                mach == 3.5 || at(&step, mach, 0.0).shift() > 0.0,
+                "a step at Mach {mach}"
+            );
+            assert!(
+                mach >= 3.0 || at(&tip, mach, 0.0).shift() > -5e-4,
+                "a tip at Mach {mach}"
+            );
+        }
     }
 
     #[test]

@@ -21,11 +21,12 @@
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
 //! a forward-swept fin past Mach 1 ([#64][i64]), fin sets sharing a station ([#325][i325]), a
-//! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), the
-//! supersonic switches (#87, #120, #121), #172 on every flight ([ADR-189][adr-189]), and the
+//! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
+//! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
-//! Mach 0.8 ([#1198][i1198]). #120's reads high with large fins and low with small ones or none,
-//! and its warning names both sides.
+//! Mach 0.8 ([#1198][i1198]). The third switch, #120, warns where the margin can read high or
+//! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
+//! none.
 //!
 //! Two more warn where a part flies on its own after a separation, with only its devices' drag
 //! ([`separated_part_issue_warnings`]): a booster ([#179][i179]), and a part that starts with
@@ -295,8 +296,8 @@ pub enum KnownIssue {
     /// body off the shock-expansion method faster than Mach 1.2.
     RadiusStepFallback,
     /// [#120](https://github.com/nrdptel/fusionspace-eridanus/issues/120): a lip longer than its boattail's
-    /// drop in diameter does the same. Its center of pressure moves aft with large fins and
-    /// forward with small ones or none, so its margin can read high or low.
+    /// drop in diameter does the same. Its center of pressure moves either way, so its margin
+    /// can read high or low.
     LongLipFallback,
     /// [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip steeper than the cone
     /// tables' 30° does the same.
@@ -647,14 +648,15 @@ impl IssueWarning {
                      pressure aft there, and the margin reads high"
                 )
             }
-            // Its own sentence (issue #1705): the way it moves follows the fins' size, which
-            // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
+            // Its own sentence (issue #1705), with no one-sided rule: which way it moves
+            // follows the fins, the lip's length and the angle of attack, as `hpr_aero`'s
+            // `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
             KnownIssue::LongLipFallback => format!(
                 "a lip longer than its boattail's drop in diameter takes the whole body off the \
                  shock-expansion method from Mach {SUPERSONIC_SWITCH_MACH}. Slender-body theory \
-                 then moves the center of pressure either way, by the fins' size. On a test \
-                 rocket it sat aft with large fins, where the margin reads high, and forward \
-                 with small fins or none, where it reads low"
+                 then moves the center of pressure either way, so the margin can read high or \
+                 low. On test rockets it read high with fins a caliber in span, and either way \
+                 with smaller fins or none"
             ),
             KnownIssue::MarginReadsHigh => format!(
                 "the static margin read up to {MARGIN_HIGH_BOUND_CAL} calibers above OpenRocket's \
@@ -1817,13 +1819,14 @@ mod tests {
         assert!(stability_issue_warnings(Some(&step), None, None).is_empty());
     }
 
-    /// Issue #1705: the long lip's warning doesn't say the margin reads high whatever the
-    /// rocket. Its center of pressure moves aft with large fins and forward with small ones or
-    /// none (`hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size`), so the
-    /// message names both sides; the step's and the steep tip's, which stay aft down to fins of
+    /// Issue #1705: the long lip's warning states no one-sided direction. Its center of
+    /// pressure moves aft with full-size fins and either way with smaller ones or none
+    /// (`hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size`). So the message
+    /// says the margin can read high or low, names the high side's condition, and never says
+    /// that small fins read low. The step's and the steep tip's, which stay aft down to fins of
     /// half the size, keep theirs.
     #[test]
-    fn the_long_lips_warning_names_both_ways_its_margin_reads() {
+    fn the_long_lips_warning_says_its_margin_reads_either_way() {
         use hpr_aero::SupersonicFallback as Fallback;
         let message = |fallback: &Fallback| {
             let warnings = stability_issue_warnings(Some(fallback), None, at(3.0));
@@ -1834,17 +1837,21 @@ mod tests {
             component: "lip".to_owned(),
         });
         assert!(
-            lip.contains("moves the center of pressure either way"),
+            lip.contains(
+                "moves the center of pressure either way, so the margin can read high or low"
+            ),
             "{lip}"
         );
         assert!(
-            lip.contains("aft with large fins, where the margin reads high"),
+            lip.contains("it read high with fins a caliber in span"),
             "{lip}"
         );
         assert!(
-            lip.contains("forward with small fins or none, where it reads low"),
+            lip.contains("either way with smaller fins or none"),
             "{lip}"
         );
+        // No rule that a rocket reads low: the meter-long lip reads high with small fins too.
+        assert!(!lip.contains("reads low"), "{lip}");
         for fallback in [
             Fallback::RadiusStep {
                 component: "tube".to_owned(),
