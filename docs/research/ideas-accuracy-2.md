@@ -110,6 +110,42 @@ below are SOON.
   [M2.17][m2-17]'s coverage line on a synthetic set of its own; it prints no time where the log's
   burnout is only a lower bound, and says why; its page gives the measured error and its date.
 
+## From the 2026-11-28 planning review ([ADR-388][adr-388])
+
+ADR-388 promoted the first; the other three are SOON.
+
+- PROMOTED ([M2.18][m2-18]): the top speed against the logs. User: a flyer checking a fin's flutter
+  margin, and a team asking whether a high apogee was already high at the end of the boost. Workflow:
+  each program's top speed, read from its own flight as the analyzer reads a barometer's log, is
+  sealed, then set against the log's, on flights read under 227.7 m/s (747 ft/s); faster ones wait
+  on the next entry. Moves: new rows `accuracy.top-speed` and `bias.top-speed`. *Done when:* M2.18's.
+- SOON: the top speed past 227.7 m/s (747 ft/s), from the accelerometer logs. User: a flyer checking
+  a fin's flutter margin on a faster flight, where [M2.18][m2-18]'s barometer reading stops: the 36 of
+  the collection's 64 chosen logs that the boost finder refuses as transonic. Workflow: the analyzer
+  sums an accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
+  [M2.14][m2-14]'s checks of the sensor admit, and the fixture report scores each program's sealed
+  speed at burnout against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the faster flights
+  counted apart. *Done when:* on synthetic logs with a known scale error and tilt the reading's 90%
+  interval holds the true speed at its stated rate, for each logger family; the records are sealed as
+  M2.18's are; and the report gives both programs' errors on those flights, their count and the largest low error.
+- SOON: a range that carries the model's own error. User: a flyer reading `hpr sim`'s 50% apogee
+  range, which held 18 of 60 logged apogees, 30.00% (`uncertainty.range-50`, read 2026-11-28).
+  The run scatters the inputs only. Workflow: `hpr mc` also draws a model term, as wide as the
+  calibration half's apogee errors are about their own mean, so a range widens and its center
+  stays; [the apogee-ranges report][ranges] counts how often the wider ranges hold flights the
+  term never read. Moves: `uncertainty.range-50` and `uncertainty.range-90`, HPR Sim's cells.
+  *Done when:* the term's width is fixed from the calibration half alone and merged before any
+  count; a synthetic set whose model errs by a known spread is held at both levels within its
+  Clopper–Pearson bounds, and a probe that halves the term fails it; and the report gives the
+  held-out half's and the public flights' counts with and without the term.
+- SOON: the ranges on the public flights. User: a reader who can't open the private collection
+  and wants to rerun the count behind "18 of 60". Workflow: `cargo xtask apogee-ranges` also
+  flies the 12 public flights' runs on the same stated spreads, and the report gives how many
+  logged apogees each range held. Moves: `uncertainty.range-50` and `uncertainty.range-90`, a
+  count anyone can reproduce beside the collection's. *Done when:* the counts are predicted in
+  the change's decision record before the first run; the report gives them with Clopper–Pearson
+  bounds; and a test holds each run's nominal flight to the public report's apogee.
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-360]: ../decisions/0360-the-2026-11-19-review-drag-in-the-coast-held-to-accelerometer-logs-predictions-first.md
 [adr-348]: ../decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md
@@ -127,3 +163,7 @@ below are SOON.
 [or-3496]: https://github.com/openrocket/openrocket/issues/3496
 [mc]: ../monte-carlo.md
 [optimum]: ../physics/metrics.md#optimum-ejection-delay
+[adr-388]: ../decisions/0388-the-2026-11-28-review-the-top-speed-held-to-the-logs-predictions-first.md
+[m2-18]: ../decisions-and-roadmap.md#m2-18
+[m2-14]: ../decisions-and-roadmap.md#m2-14
+[ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md

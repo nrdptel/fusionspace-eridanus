@@ -7,7 +7,7 @@ reconstruction, a flight against its simulation, fault diagnosis).
 - SOON: a log-health card, in the style of PX4's Flight Review (PX4 is an open-source drone
   autopilot; Flight Review is its web log checker).
 - SOON: spectrograms (motor chuffing, flutter, roll resonance).
-- SOON: measured stability from the gyro's pitch oscillation.
+- PROMOTED ([M2.19](../decisions-and-roadmap.md#m2-19), [ADR-398](../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)): measured stability from the gyro's pitch oscillation.
 - SOON: system identification of the normal-force slope, pitch and roll damping, with error bars.
 - SOON: drag fitted separately for the burn and the coast.
 - SOON: drag from apogee-only altimeters ([arXiv 2512.22248](https://arxiv.org/abs/2512.22248)).
