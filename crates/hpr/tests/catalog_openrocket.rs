@@ -830,6 +830,28 @@ fn every_catalog_part_weighs_what_openrocket_builds() {
         ],
         "{survey:#?}"
     );
+    // The bounds `docs/the-builder.md` states, each one digit, rounded outward from the above.
+    for (value, bound) in [
+        (survey.mass["filled revolved"], 3e-4),
+        (survey.center["filled revolved"], 7e-5),
+        (survey.mass["hollow revolved"], 7e-4),
+        (survey.center["hollow revolved"], 1e-3),
+        (survey.wall_rule_mass, 3e-4),
+        (survey.wall_rule_center, 2e-4),
+        (survey.wall_departure_mass, 5e-3),
+        (survey.wall_departure_center, 2e-3),
+        ((1.0 - OPENROCKET_OUNCE_KG / OUNCE_KG).abs(), 9e-10),
+    ] {
+        assert!(
+            value < bound,
+            "{value:e} is not under {bound:e}: {survey:#?}"
+        );
+    }
+    // And the fourth departure's center, which the page puts just past the 1e-3 tolerance.
+    assert!(
+        survey.wall_departure_stated_center > 1e-3 && survey.wall_departure_stated_center < 1.1e-3,
+        "{survey:#?}"
+    );
     assert!(survey.mass["other"] <= 1e-14, "{survey:#?}");
     assert!(survey.center["other"] <= 1e-13, "{survey:#?}");
     assert!(survey.mass["stated"] <= 1e-15, "{survey:#?}");
