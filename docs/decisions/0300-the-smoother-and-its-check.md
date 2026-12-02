@@ -99,7 +99,11 @@ fell short in five places:
     less the pad's noise and the fast and slow correlated noise the pad's was taken less of. The
     scatter beyond those is fused as an error correlated over 2 s. Under a canopy, a swinging
     rocket and the gusts on it scatter a barometer's readings by 0.3–7.5 m about two-second fits
-    on public pairs' descents ([the sensor-noise note][noise] §3), far more than a pad shows. A
+    on public pairs' descents ([the sensor-noise note][noise] §3), far more than a pad shows.
+    *Corrected 2026-12-02
+    ([#1302](https://github.com/nrdptel/fusionspace-eridanus/issues/1302)): the 0.3–7.5 m is
+    from public descents of StratoLoggerCF, Blue Raven and Altus Metrum logs, not from the pairs'
+    alone. The two pairs' own descents give 1.9–2.1 m.* A
     pendulum on 3–15 m of cord and lines has a time constant `√(L/g)` of 0.55–1.24 s; 2 s is taken
     because the quadratic takes part of a correlated error's variance out. In the tests, descents
     swinging by 3–6 m correlated over up to a second keep 91.5–100% of their heights inside the 90%

@@ -1342,7 +1342,8 @@ pub const SCATTER_MAX_SAMPLES: usize = 201;
 ///
 /// The pad's scatter measures the sensor; in flight a rocket swinging under its canopy and the
 /// gusts on it add their own, correlated over a second or so: 0.3–7.5 m robust σ about
-/// two-second quadratic fits on two public dual-altimeter pairs' descents
+/// two-second quadratic fits on public descents of StratoLoggerCF, Blue Raven and Altus Metrum
+/// logs, and 1.9–2.1 m on the two public dual-altimeter pairs' own
 /// (`docs/research/altimeter-sensor-noise.md` §3). From the track's top on, past the charge expected
 /// there, where those were measured, the
 /// smoother weighs each sample by the pad's noise and the scatter beyond it, correlated over

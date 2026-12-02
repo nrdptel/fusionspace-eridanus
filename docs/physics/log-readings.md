@@ -853,7 +853,7 @@ is the day's air.
 | the port, while accelerating | a pressure coefficient of 0.02 | the ogive-cylinder's measured −0.02 one caliber behind its shoulder below Mach 0.9 ([the Mach error note][mach] §1–2), the largest the synthetic flights draw |
 | $w$, the fit's width | 0.5 s | HPR Sim's choice; a fit cuts a peak by about $(a_1 + a_2)\, w/8$, and twice that is allowed |
 | the noise in a speed | 5 m/s (16 ft/s) | tuned on the tuning set |
-| $s_A$, the accelerometer's scale | 10% | the ADXL375 accelerometer chip's ±10% sensitivity (its datasheet, p. 3, in the [sensor noise note][noise], read once and not re-read against the sheet), the widest of the synthetic flights' parts ([the acceleration](synthetic-flights.md#the-acceleration)) |
+| $s_A$, the accelerometer's scale | 10% | the ADXL375 accelerometer chip's ±10% sensitivity (Analog Devices' ADXL375 data sheet, Rev. B, Table 1, p. 3; the [sensor noise note][noise], §4), the widest of the synthetic flights' parts ([the acceleration](synthetic-flights.md#the-acceleration)) |
 | $\beta$, the accelerometer's bias | 0.05 g | the bias the synthetic flights leave after the pad's zero, the top of the 0.01 to 0.05 g the [sensor noise note][noise] calls a guess, as no source states one |
 | a tilted rail | 0.06 g, $g(1 - \cos 20^\circ)$ | the 20° from vertical the NAR's and Tripoli's high-power safety codes allow a rail (the NAR's model rocket code allows 30°, 0.13 g): a part that zeroes on the pad takes out $g \cos\theta$ |
 | the accelerometer's noise | 5σ | measured on the log, within 0.5 s of the top, or from the top to a second past the fall through zero for burnout; a normal noise passes it, either way, about once in 1.7 million samples |

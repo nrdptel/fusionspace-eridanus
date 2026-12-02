@@ -132,7 +132,9 @@ pub(super) struct Axial {
 
 /// The axial accelerometer a family writes under `column`, or `None` if the column isn't one.
 /// Each entry is the reader's own account of its family (`docs/format/flight-logs.md`) and the
-/// range its maker states (`docs/research/altimeter-sensor-noise.md`).
+/// range its maker states (`docs/research/altimeter-sensor-noise.md`). The ARTS2's isn't in that
+/// note: its manual names the part and the range, as ADR-266 records
+/// (`docs/decisions/0266-arts2-raw-data-before-the-rest.md`).
 pub(super) fn family(format: LogFormat, column: &str) -> Option<Axial> {
     use Gravity::{In, Out};
     use LogFormat as F;
