@@ -880,6 +880,13 @@ fn names_counts_settings_constants_and_worked_terms_are_left_alone() {
         ("It was read on October 4, 2026.", "2026", Left::Name),
         ("Use OpenRocket 24.12 to check.", "24.12", Left::Name),
         ("It costs 49.99 USD.", "49.99 USD", Left::Name),
+        ("A \\$38.49 two-pack.", "38.49", Left::Name),
+        ("It asks for CC BY 4.0's credit.", "4.0", Left::Name),
+        ("It uses the formula (eq. 12.16).", "12.16", Left::Name),
+        ("See eqs. 12.15 and 12.16.", "12.15", Left::Name),
+        ("See eqs. 12.15 and 12.16.", "12.16", Left::Name),
+        ("These are templates 5.2 and 5.3.", "5.3", Left::Name),
+        ("The handbook, issue 5.0, has it.", "5.0", Left::Name),
         ("The rocket has 3 fins.", "3", Left::Count),
         ("Run 1/4 of the widths.", "1", Left::Count),
         ("The file is 1.25 MB.", "1.25 MB", Left::Count),
@@ -1204,6 +1211,12 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "sensitivity.md",
             "optimization.md",
             "cli.md",
+            "online-data.md",
+            "weather.md",
+            "soundings.md",
+            "nomads.md",
+            "elevation.md",
+            "motor-stock.md",
             "accuracy.md",
             "evidence.md",
             "VALIDATION.md",
@@ -1236,7 +1249,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(!held("physics/gravity.md"));
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
-    assert!(!held("weather.md"));
+    assert!(held("weather.md"));
+    assert!(!held("glossary.md"));
     assert!(!held("format/eng.md"));
     // A page's own line goes before its folder's.
     assert_eq!(brought_in_by("format/ork.md"), Some("M0.9g17"));
@@ -1265,7 +1279,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 19);
+    assert_eq!(tally.files, 25);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

@@ -439,9 +439,107 @@ near = "moves each apogee by under"
 is = "how far two codes, or two runs of one code, agree"
 why = "A bound on how far each flight's apogee moves between two runs of the simulator, with tip-off and without; the sentence's 'real flights' would otherwise read it as one flight's error against its log."
 
+# --- docs/online-data.md ---
+
+# --- docs/weather.md ---
+
 [[figure]]
-page = "docs/cli.md"
-figure = "4.0"
-near = "which its data license"
-is = "name"
-why = "The version of a Creative Commons license, CC BY 4.0, written as the license names itself."
+page = "docs/weather.md"
+figure = "1,013 hPa"
+is = "constant"
+why = "The standard atmosphere's sea-level pressure, 1,013.25 hPa by definition, quoted to explain the unit; the sentence's 'pressure' would otherwise read it as a simulated one."
+
+# --- docs/soundings.md ---
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "130 km"
+is = "worked"
+why = "The distance over the ground from the Santa Teresa station to Spaceport America, worked out from the two places' coordinates to show how far a station can be from a launch site: a fact of the map, not a sounding's value or a simulated result."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "81 mi"
+is = "worked"
+why = "The US conversion of the distance from the Santa Teresa station to Spaceport America (the figure before it is listed as worked out from the map)."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "287.05"
+is = "constant"
+why = "Dry air's gas constant in J/(kg·K), a term of the hypsometric equation above it: a constant, in a unit the check does not read."
+
+[[figure]]
+page = "docs/soundings.md"
+figure = "9.80665 m/s²"
+is = "constant"
+why = "Standard gravity, the defined value that sets the geopotential meter, a term of the hypsometric equation: a constant, not a simulated acceleration."
+
+# --- docs/nomads.md ---
+
+[[figure]]
+page = "docs/nomads.md"
+figure = "1,474.5"
+is = "a pressure, a humidity, a wind direction or a height from a weather file or a sounding"
+why = "The ground's height in geopotential meters as the recorded GFS file gives it at the site; the check doesn't read gpm as a unit, so the figure has none to place it by."
+
+# --- docs/elevation.md ---
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "4 m"
+near = "makers state its accuracy"
+is = "a measurement quoted from a published source"
+why = "The Copernicus DEM's stated vertical accuracy for 90% of points, as its makers' product handbook gives it (Table 1), not a height; no word of the sentence names a published length."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "13 ft"
+near = "makers state its accuracy"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the Copernicus DEM's stated accuracy, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "4 m"
+near = "Its stated accuracy"
+is = "a measurement quoted from a published source"
+why = "The Copernicus DEM's stated vertical accuracy for 90% of points, as its makers' product handbook gives it (Table 1), not a size someone chose; the paragraph's 'across' would otherwise read it as one."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "13 ft"
+near = "Its stated accuracy"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the Copernicus DEM's stated accuracy, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "10 m"
+near = "1 area in 90"
+is = "a measurement quoted from a published source"
+why = "The error the Copernicus DEM's makers say about 1 area in 90 exceeds, as the page's opening note quotes their statement, not a height; no word of the sentence names a published length."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "33 ft"
+near = "1 area in 90"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the error the Copernicus DEM's makers say about 1 area in 90 exceeds (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "13%"
+near = "thinner than at sea level"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How much less dense the standard atmosphere is at the site's elevation than at sea level, the example's printed density ratio of 0.872 turned into a share and rounded; the sentence compares one model's air at two heights, not two codes."
+
+[[figure]]
+page = "docs/elevation.md"
+figure = "13%"
+near = "drag coefficient is about"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The same share again: drag at a fixed speed and drag coefficient goes as the air's density, so it falls by the density's share; the sentence's 'drag' would otherwise ask what the figure is compared with."
+
+# --- docs/motor-stock.md ---
+

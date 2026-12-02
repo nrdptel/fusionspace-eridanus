@@ -47,13 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 56] = [
-    ("online-data.md", "M0.9g10"),
-    ("weather.md", "M0.9g10"),
-    ("soundings.md", "M0.9g10"),
-    ("nomads.md", "M0.9g10"),
-    ("elevation.md", "M0.9g10"),
-    ("motor-stock.md", "M0.9g10"),
+pub(super) const HELD_LATER: [(&str, &str); 50] = [
     ("reading-a-flight-log.md", "M0.9g11"),
     ("your-own-logger.md", "M0.9g11"),
     ("comparing-a-flight.md", "M0.9g11"),
@@ -436,7 +430,7 @@ impl Left {
             Self::Math => "in math, a formula's terms or a derivation's",
             Self::Name => {
                 "a thing's name or its number (a version, a date, a time of day, a record, a \
-                 motor's size, a standard, an order)"
+                 motor's size, a standard, an order, an equation, a price)"
             }
             Self::Count => "a count: a whole number with no unit, or a ratio of two",
             Self::Chosen => {
@@ -1175,8 +1169,21 @@ const BY_UNIT: [(&str, Left); 14] = [
 ];
 
 /// The words right before a figure that make it a thing's number or a version, whatever follows
-/// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`.
-const NUMBERED: [&str; 38] = [
+/// it: `release 0.2`, `OpenRocket 24.12`, `Level 1`, `section 6.1`, `eq. 12.16`. A license's
+/// version follows its short name (`CC BY 4.0`), and a price its dollar sign (`$38.49`): a price
+/// is the amount as its seller wrote it, as a figure in `USD` is ([`BY_UNIT`]).
+const NUMBERED: [&str; 49] = [
+    "$",
+    "BY",
+    "eq.",
+    "eqs.",
+    "Eq.",
+    "Eqs.",
+    "equation",
+    "equations",
+    "template",
+    "templates",
+    "issue",
     "Level",
     "level",
     "step",

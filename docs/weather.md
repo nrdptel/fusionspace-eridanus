@@ -5,7 +5,7 @@ instead of a standard atmosphere.
 
 [Open-Meteo](https://open-meteo.com) is a free weather service. Its weather arrives as a
 [sounding](glossary.md#sounding): temperature, pressure, humidity and wind at a column of heights.
-The column runs from the ground up to about 24 km (79,000 ft). This page is for anyone who wants a
+The sounding runs from the ground up to about 24 km (79,000 ft). This page is for anyone who wants a
 flight in a day's forecast instead of the [standard atmosphere](glossary.md#standard-atmosphere)
 with one wind.
 
@@ -35,11 +35,12 @@ are on [NOAA forecasts: GFS and RAP](nomads.md).
 Open-Meteo has two services with winds above the ground ([its documentation](https://open-meteo.com/en/docs)).
 Both give numerical weather models' output, hour by hour, on 19 *pressure levels*. A pressure level
 is a height named by the air pressure there, in hectopascals (hPa; sea-level pressure is about
-1,013 hPa). The levels run from 1,000 hPa, about sea level, to 30 hPa, about 24 km (79,000 ft) up.
+1,013 hPa). The pressure levels run from 1,000 hPa, about sea level, to 30 hPa, about 24 km
+(79,000 ft) up.
 
-| service | covers | a saved answer stays fresh for |
+| service | covers | a saved answer stays fresh in the cache for |
 |---|---|---|
-| Forecast | about 16 days ahead and 3 months back | 1 hour |
+| Forecast | a range from about 3 months back to the next 16 days | 1 hour |
 | Historical forecast | the same forecasts, archived, for a past launch | 30 days |
 
 The simulator asks for the two whole hours around the launch time, in UTC (universal time, the time
@@ -59,7 +60,8 @@ The simulator writes the site's latitude and longitude to 5 decimal places. That
 turns it back into degrees, which can change its last digits. The rounding absorbs that: a site
 given to 8 decimals or fewer still finds its saved answer.
 
-Open-Meteo's data is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): show the
+Open-Meteo's data is licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): show the
 credit "Weather data by Open-Meteo.com (CC BY 4.0)" wherever you show the weather. Every answer
 carries it. The free service is for non-commercial use, under 10,000 calls a day
 ([Open-Meteo's terms](https://open-meteo.com/en/terms)). A self-hosted Open-Meteo server can stand
@@ -89,7 +91,8 @@ is on the two recorded answers. Air pressure falls with height at a rate set by 
 temperature and humidity (the *hypsometric equation*). That fixes how thick each layer between two
 levels must be, in geopotential meters.
 
-From 500 to 30 hPa, the recorded layers match that to within 0.03% to 0.13% on average. Read as
+Between the 500 and 30 hPa pressure levels, a test finds the recorded layers match that to within
+0.03% to 0.13% on average. Read as
 meters above sea level instead, they'd be 0.58% to 0.68% too thin. So they're geopotential meters.
 
 **Between the two hours** every value is linear in time. The wind is interpolated by its east and
@@ -101,9 +104,10 @@ ask, by its east and north parts, as RocketPy does. Above the top level the stan
 continues, and the air is marked extrapolated.
 
 **Humidity** is taken as relative to liquid water. A model that reports it relative to ice at cold
-levels changes the density there very little. The two differ by at most 27 Pa of water vapor
-(near −12 °C). That moves the density by under 0.03% at 400 hPa. Higher up the air is colder and
-the gap smaller: about 6 Pa at −40 °C, 0.08% even at 30 hPa.
+levels changes the density there very little. The two are at most 27 Pa of vapor pressure apart
+(near −12 °C). That moves the density by under 0.03% at the 400 hPa pressure level. Higher up the
+air is colder and the gap smaller: about 6 Pa of vapor pressure at −40 °C, 0.08% even at the 30 hPa
+pressure level.
 
 ## An example
 
@@ -158,19 +162,20 @@ standard, calm                             2854.5                  -5.3         
 ```
 
 `freshness: Fetched` means the answer came from the transport, not the cache. A second call within
-the hour would say `Cached`. The ground is at 1,400 m (4,593 ft), so the five levels from 1,000 to
-900 hPa are left out.
+the hour would say `Cached`. The answer's ground is at 1,400 m (4,593 ft), so the five pressure
+levels from 1,000 to 900 hPa are left out.
 
-That June morning was 24 °C warmer at the pad than the standard atmosphere. The air was 8% less
-dense there, and 4% less dense 3 km (9,843 ft) up. Calisto climbs 2.1% higher in it.
+That June morning was 24 °C hotter at the pad than the standard atmosphere. The sounding's air was
+8% less dense there, and 4% less dense 3 km (9,843 ft) above the pad. Calisto's apogee is 2.1%
+higher in it.
 
-At apogee it's 155 m (509 ft) south of the pad and 14 m (46 ft) east, upwind. The wind blows from
-the south-southeast at the ground. It turns to the southwest by 600 m (1,969 ft) above the pad,
-2,014 m (6,608 ft) above sea level. A rocket just off the rail, still slow, turns into the wind
-([weathercocking](glossary.md#weathercocking)) and flies that way.
+Calisto is 155 m (509 ft) south of the pad and 14 m (46 ft) east at apogee, upwind. The wind blows
+from the south-southeast at the ground. It turns to the southwest by the pressure level 600 m
+(1,969 ft) over the pad, the sounding's 2,014 m (6,608 ft) above sea level. A rocket just off the
+rail, still slow, turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.
 
-The calm flight's 5.3 m (17 ft) west is Earth's rotation: a climbing rocket is pushed west (the
-Coriolis effect). With the rotation turned off, the calm flight drifts 0.006 m (0.2 in).
+The calm flight's drift of 5.3 m (17 ft) west is Earth's rotation: a climbing rocket is pushed west
+(the Coriolis effect). With the rotation turned off, the calm flight drifts 0.006 m (0.2 in).
 
 ## How it is checked
 
@@ -183,14 +188,15 @@ service (2 October 2026, 18:00 and 19:00 UTC). No test uses the network.
   recorded pressure to a relative 1e-12, the temperature to 1e-9 K and the wind to 1e-9 m/s. It
   also holds the recorded humidity. The test reads the expected values from the recording itself,
   not through the code under test. The ground is checked the same way.
-- Both answers leave out exactly the five levels below the 1,400 m (4,593 ft) ground, and keep 14.
+- Both answers leave out exactly the five pressure levels below their 1,400 m (4,593 ft) ground, and
+  keep 14.
   Each half of the rule (the pressure, the height) leaves a level out on its own, in an edited
   answer.
-- At 10 and 30 minutes past the hour, every value is the weighted average of the two hours. So is
-  each part of the wind. A wind from 350° then 10° is from due north at half past, and a direction
-  never reads 360°.
-- A humidity of 100% at both hours stays 100% at any time between. Above 100%, a level is left out
-  and the ground refused.
+- Sampled at 10 and 30 minutes into the hour, every value is the weighted average of the two hours.
+  So is each part of the wind. A wind from 350° then 10° is from due north at half past, and a
+  direction never reads 360°.
+- A humidity of 100% at both hours stays 100% at any time between. At more than 100%, a level is
+  left out and the ground refused.
 - The request's address is the one recorded, so a replayed answer fills the cache. A second
   request is answered from the cache, and offline mode answers without the network.
   [`tests/http.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/http.rs)
@@ -218,7 +224,7 @@ service (2 October 2026, 18:00 and 19:00 UTC). No test uses the network.
 - The ground takes the 2 m (6.6 ft) temperature and humidity and the 10 m (33 ft) wind. So the
   whole launch rail sees the 10 m (33 ft) wind. A real wind is weaker close to the
   ground. How much that changes a rocket's turn into the wind off the rail isn't measured.
-- A relative humidity above 100% at the ground refuses the answer rather than trimming it.
+- A relative humidity of more than 100% at the ground refuses the answer rather than trimming it.
 - When Open-Meteo refuses a request (a place or date it doesn't cover), the error names the HTTP
   status but not Open-Meteo's reason. That's because the HTTP transport drops the body of a
   failed answer.

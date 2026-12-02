@@ -719,8 +719,9 @@ further. A figure with no uncertainty beside it claims half a unit in its last d
 apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
-Today it holds both READMEs, the first fourteen pages of the contents, from
-[Start here](start-here.md) to [The command line](cli.md), the [accuracy page](accuracy.md), the
+Today it holds both READMEs, the first twenty pages of the contents, from
+[Start here](start-here.md) to [Motor stock and prices](motor-stock.md), the
+[accuracy page](accuracy.md), the
 [validation plan](VALIDATION.md) and the [evidence page](evidence.md). Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
@@ -854,7 +855,7 @@ it is:
 - in code, which quotes a program, a file or output as written
 - in math, a formula's terms or a derivation's
 - a thing's name or its number (a version, a date, a time of day, a record, a motor's size, a
-  standard, an order)
+  standard, an order, an equation, a price)
 - a count: a whole number with no unit, or a ratio of two
 - a value someone chose (a setting, an input, a limit, a target, a nominal size, a range's level)
 - a constant, a definition or a conversion

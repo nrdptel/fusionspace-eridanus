@@ -6,10 +6,10 @@ predict.
 These are the United States weather service's own forecasts. NOAA's National Centers for
 Environmental Prediction (NCEP) run two weather models whose output HPR Sim reads:
 
-- The **Global Forecast System (GFS)** covers the whole Earth on a grid a quarter of a degree
-  apart, about 28 km (17 mi).
+- The **Global Forecast System (GFS)** covers the whole Earth on a grid of cells a quarter of a
+  degree across, about 28 km (17 mi).
 - The **Rapid Refresh (RAP)** covers the contiguous United States and nearby parts of Canada and
-  Mexico, on a grid 13 km (8.1 mi) apart. It's started again every hour.
+  Mexico, on a grid of cells 13 km (8.1 mi) across. It's started again every hour.
 
 The simulator asks NOAA's download server, NOMADS (NOAA Operational Model Archive and Distribution
 System), for a small piece of one forecast around the site. The piece arrives as a
@@ -17,8 +17,8 @@ System), for a small piece of one forecast around the site. The piece arrives as
 on a grid. The simulator reads it with its own decoder.
 
 The result is a [sounding](glossary.md#sounding): temperature, pressure, humidity and wind at a
-column of heights. The column runs from the ground up to about 31 km (102,000 ft) in GFS or 16 km
-(52,000 ft) in RAP. You can also download a whole GFS file and read it offline
+column of heights. The sounding runs from the ground up to about 31 km (102,000 ft) in GFS or
+16 km (52,000 ft) in RAP. You can also download a whole GFS file and read it offline
 ([A whole GFS file](#a-whole-gfs-file)). That file's sounding goes up to about 79 km
 (259,000 ft).
 
@@ -29,25 +29,25 @@ of model is on [Launch-day weather](weather.md), and a weather balloon's measure
 > **How far to trust it.** A weather model's forecast, read as the model wrote it.
 >
 > - HPR Sim's decoder gives every value in the two recorded files that ecCodes, the European weather
->   center's reference decoder, gives. All 6,123 agree within 2.2e-16, relatively ([how it is
+>   center's reference decoder, gives. All 6,123 agree within 3e-16, relatively ([how it is
 >   checked](#how-it-is-checked)).
 > - A whole GFS file reads ([A whole GFS file](#a-whole-gfs-file)): all 746,770,303
->   values of one are within 4.4e-16, relatively, of ecCodes', checked once outside CI.
+>   values of one are within 5e-16, relatively, of ecCodes', checked once outside CI.
 > - Four public RAP fields packed as JPEG 2000 images match ecCodes in CI
 >   ([Files in JPEG 2000](#files-in-jpeg-2000)). No whole RAP file has been tried.
 > - How good a forecast is depends on the model, and nothing here measures that. No forecast has
 >   been compared with a weather balloon or a flight log.
 
-The 2.2e-16 is one rounding in the last binary digit. The profile gives back those values,
-interpolated to the site, at every level it keeps. CI checks
-eight messages of the whole GFS file, and 182,443 points of the four RAP fields, packed as JPEG 2000 images as in RAP's whole files. The whole GFS
-file's profile at Spaceport America is the recorded cut's to 1.04e-7, by a test skipped in CI,
-since CI doesn't have the file. The tests replay two recorded answers. The live connection to
-NOMADS isn't tested in CI.
+In the recorded files, the difference from ecCodes is one rounding in the last binary digit. The
+profile gives back those values, interpolated to the site, at every level it keeps. CI checks
+eight messages of the whole GFS file, and the 182,443 grid points of the four RAP fields, packed
+as JPEG 2000 images as in RAP's whole files. The whole GFS file's profile at Spaceport America is
+the recorded cut's to 2e-7, by a test skipped in CI, since CI doesn't have the file. The tests
+replay two recorded answers. The live connection to NOMADS isn't tested in CI.
 
-The pad sits on the model's smoothed ground: at Spaceport America 1,476 m (4,843 ft) in GFS and
-1,429 m (4,688 ft) in RAP. Open-Meteo gives 1,400 m (4,593 ft), as in
-[Launch-day weather's example](weather.md#an-example).
+The pad sits on the model's smoothed ground. At Spaceport America the two recorded weather files
+put that ground at 1,476 m (4,843 ft) in GFS and 1,429 m (4,688 ft) in RAP. Open-Meteo's sounding
+puts it at 1,400 m (4,593 ft), as in [Launch-day weather's example](weather.md#an-example).
 
 Code: `hpr_net::nomads` ([API reference](api/hpr_net/nomads/index.html)), with the decoder in
 `hpr_io::grib2` ([API reference](api/hpr_io/grib2/index.html)). It was written for
@@ -71,7 +71,7 @@ sea-level pressure is about 1,013 hPa). A *pressure level* is a height named by 
 | model | grid | runs start | forecast hours | pressure levels asked for |
 |---|---|---|---|---|
 | GFS | 0.25° of latitude and longitude, the whole Earth | every 6 hours (00, 06, 12, 18 UTC) | every hour to 120, then every third hour to 384 | 28, from 1,000 to 10 hPa, about 31 km (102,000 ft) |
-| RAP | 13 km (8.1 mi), on a [Lambert conformal](glossary.md#lambert-conformal-projection) map of the contiguous United States and nearby parts of Canada and Mexico (not Alaska or Hawaii) | every hour | every hour to 21; to 51 only from the 03, 09, 15 and 21 UTC runs | 37, from 1,000 to 100 hPa every 25, about 16 km (52,000 ft) |
+| RAP | cells 13 km (8.1 mi) across, on a [Lambert conformal](glossary.md#lambert-conformal-projection) map of the contiguous United States and nearby parts of Canada and Mexico (not Alaska or Hawaii) | every hour | every hour to 21; to 51 only from the 03, 09, 15 and 21 UTC runs | 37, from 1,000 to 100 hPa in steps of 25, about 16 km (52,000 ft) |
 
 `NomadsRequest::new(latitude, longitude, model, cycle, forecast_hour)` says what to ask for, and
 it can't fail. The request's `url()`, and so `nomads::fetch`, refuse a cycle the model doesn't run
@@ -106,8 +106,8 @@ unread.
 
 The answer goes through `hpr-net`'s cache ([Online data and the cache](online-data.md)).
 `nomads::fetch(&client, &request, now)` takes the time now, in Unix seconds, to judge how fresh a
-saved copy is. A run's files don't change once NOAA writes them, so a saved copy stays fresh for
-30 days.
+saved copy is. A run's files don't change once NOAA writes them, so a saved copy stays fresh in
+the cache for 30 days.
 
 NOMADS keeps only recent runs. On September 30, 2026 its grib filters listed 10 days of GFS runs and 2 of
 RAP. So a past launch needs a copy saved while NOMADS still had it. A run appears on NOMADS some
@@ -126,7 +126,8 @@ four around the site and blends them *bilinearly*. Each point's weight grows as 
 in the grid's own rows and columns. The four weights add up to 1.
 
 A cut is refused and not saved when its grid steps and projection aren't the model's. GFS's grid
-has 0.25° steps, and RAP's has 13,545 m (44,439 ft) cells about 265° E.
+has steps of 0.25° of latitude and longitude, and RAP's has cells 13,545 m (44,439 ft) across,
+about longitude 265° E.
 
 **The ground** is at the model's terrain height at the site. It takes the surface pressure, the
 2 m (6.6 ft) temperature and humidity, and the 10 m (33 ft) wind. Putting the 10 m (33 ft) wind at
@@ -138,19 +139,20 @@ stepped at its lowest level). Open-Meteo's page does the same.
 beneath high ground. A level is kept only when its pressure is below the ground's and its height is
 above the ground. A level with a value missing at any of the four grid points is left out too.
 
-At Spaceport America, about 1,400 m (4,593 ft) up, six levels are underground in each model.
-They're 1,000 to 850 hPa in GFS and 1,000 to 875 hPa in RAP. GFS keeps 22 of its 28 levels and RAP
-31 of its 37. The profile lists every level it left out, and why.
+At Spaceport America, a site about 1,400 m (4,593 ft) above sea level, six levels are underground
+in each model. They're the pressure levels from 1,000 to 850 hPa in GFS and 1,000 to 875 hPa in
+RAP. GFS keeps 22 of its 28 levels and RAP 31 of its 37. The profile lists every level it left
+out, and why.
 
 **Heights.** GRIB2 gives heights in geopotential meters. The simulator converts them to heights
 above sea level at the site's latitude. It uses the World Meteorological Organization's formula
 (WMO-No. 8 eq. 12.16, as the [atmosphere page](physics/atmosphere.md) explains).
 
 The model's terrain height is also given in geopotential meters and converted the same way. At
-this latitude that adds about 2 m (6.6 ft): GFS's 1,474.4 gpm becomes 1,476.4 m (4,844 ft).
-Were the model's terrain really a height above sea level, as for
-[Open-Meteo's elevation](weather.md#how-the-answer-becomes-a-sounding), the ground would sit about
-2 m (6.6 ft) too high.
+this latitude that adds about 2 m (6.6 ft): the 1,474.5 gpm from GFS's weather file becomes
+1,476.4 m (4,844 ft). Were the model's terrain really a height above sea level, as for
+[Open-Meteo's elevation](weather.md#how-the-answer-becomes-a-sounding), the ground would sit that
+much too high.
 
 **RAP's winds are turned to east and north.** RAP's map is a cone unrolled flat (a
 [Lambert conformal](glossary.md#lambert-conformal-projection) projection). RAP gives each wind as
@@ -158,7 +160,7 @@ two components along its map's rows and columns, not east and north.
 
 "Up" on that map points true north only along 95° W, one line of longitude. Elsewhere the lines of
 longitude lean towards the map's center. So the map's "up" is turned from true north by an angle
-that grows with the distance from 95° W:
+that grows with the distance from the 95° W line:
 
 $$
 \begin{aligned}
@@ -178,7 +180,8 @@ $$
 \end{aligned}
 $$
 
-so the map's "up" points 5.06° west of true north. The simulator turns the wind by that angle, with
+so the map's "up" points west of true north by an angle of 5.06°. The simulator turns the wind by
+that angle, with
 $u$ and $v$ the components along the map's rows and columns:
 
 $$
@@ -196,7 +199,7 @@ already.
 **Humidity** is taken as relative to liquid water, as for Open-Meteo. If NCEP's models give it
 relative to ice at cold levels, the density there moves by under 0.1%
 ([Launch-day weather](weather.md#how-the-answer-becomes-a-sounding) explains the bound). A
-humidity above 100% is kept in the level as given and taken as 100% in the sounding.
+humidity of more than 100% is kept in the level as given and taken as 100% in the sounding.
 
 **Between levels** the sounding works as for any other: the temperature and humidity are linear,
 and the pressure is hydrostatic. The wind is interpolated by its speed and direction. Pass
@@ -223,7 +226,8 @@ these calls:
    `sounding.wind()` its wind.
 4. `hpr_sim::Environment::new(earth, sounding, wind)` puts both in a flight's environment.
 
-It prints each model's ground and the standard levels 850, 700, 500, 250 and 100 hPa above it.
+It prints each model's ground and, above it, the standard pressure levels 850, 700, 500, 250 and
+100 hPa.
 Heights are in meters above sea level. The wind's direction is where it blows from, clockwise from
 north. Then it prints where Calisto is at apogee: east and north of the pad, negative for west and
 south.
@@ -263,23 +267,23 @@ standard, calm                             2860.0                  -5.3         
 ```
 
 `freshness: Fetched` means the answer came from the transport, not the cache. A second call within
-30 days would say `Cached`. GFS has no 850 hPa row because its ground, at 848 hPa, is above that
-level.
+the cache's 30 days would say `Cached`. GFS has no row for the 850 hPa pressure level because its
+ground, at a surface pressure of 848 hPa, is above that level.
 
-The two models agree closely aloft: at 500 hPa their heights are 2 m (6.6 ft) apart and their
-temperatures 0.9 °C. Near the ground they differ more. GFS's ground is 47 m (154 ft) higher and
-2.4 °C warmer. Its 10 m (33 ft) wind is 1.8 m/s (4.0 mph) stronger.
+The two models agree closely aloft: at the 500 hPa pressure level their heights differ by 2 m
+(6.6 ft) and their temperatures by 0.9 °C. Near the ground they differ more. GFS's ground is higher
+by 47 m (154 ft) and warmer by 2.4 °C. Its wind at the ground is 1.8 m/s (4.0 mph) stronger.
 
 Calisto climbs 14–16 m (46–52 ft) higher in either forecast than in the standard atmosphere with no
 wind. At apogee it's west-southwest of the pad, upwind. The wind at the ground blows from the
-west-southwest (242° and 246°). A rocket just off the rail, still slow, turns into the wind
-([weathercocking](glossary.md#weathercocking)) and flies that way.
+west-southwest. The two soundings put it at 242° and 246°. A rocket just off the rail, still slow,
+turns into the wind ([weathercocking](glossary.md#weathercocking)) and flies that way.
 
 GFS's stronger wind near the ground turns Calisto further into the wind. Calisto ends 46 m (151 ft)
-further west and 47 m (154 ft) further south than in RAP's forecast. How much of that comes from
-the ground's wind and how much from the winds aloft isn't separated.
+further west of the pad and 47 m (154 ft) further south than in RAP's forecast. How much of that
+comes from the ground's wind and how much from the winds aloft isn't separated.
 
-The calm flight's 5.3 m (17 ft) west is Earth's rotation, as on the
+The calm flight's 5.3 m (17 ft) west of the pad is Earth's rotation, as on the
 [Launch-day weather](weather.md#an-example) page. A climbing rocket is pushed west (the Coriolis
 effect). Which model is nearer the air Calisto would have met isn't measured.
 
@@ -301,7 +305,8 @@ https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20260930/00/atmos/gfs.t00z.pgrb2.0
 ```
 
 Here `20260930/00` and `t00z` are the run (00 UTC on 30 September 2026) and `f018` the forecast
-hour. Only the 0.25° files (`pgrb2.0p25`) read. The smaller 0.5° and 1° files are refused. The
+hour. Only the files with a grid point every 0.25° (`pgrb2.0p25`) read. The smaller files, with
+one every 0.5° or 1°, are refused. The
 [command line](cli.md#hpr-weather) reads the file as it reads a saved cut, with the site you want:
 `hpr weather gfs --latitude 32.99 --longitude -106.97 --cycle 2026-09-30T00Z --hour 18 --from
 gfs.t00z.pgrb2.0p25.f018 --output profile.json`. It took about a third of a second on a Mac.
@@ -318,18 +323,18 @@ file also holds 743 [messages](glossary.md#grib2) where a cut holds 147:
 - Values for a layer between two heights, such as the humidity from the ground to mid-air. The
   simulator skips these, because they don't belong to one level.
 - Every pressure level up to 0.01 hPa, so the profile goes on above 10 hPa, where a cut stops. In
-  the profile the simulator writes from this file, the 0.01 hPa level is 79.2 km (259,800 ft) above
-  sea level. The highest levels are near the top of the model, and nothing here checks how good its
-  forecast is there.
+  the profile the simulator writes from this file, the 0.01 hPa pressure level is 79.2 km
+  (259,800 ft) above sea level. The highest levels are near the top of the model, and nothing here
+  checks how good its forecast is there.
 
 The grid runs all the way round the Earth, so the simulator joins its last column to its first. A
 site between 359.75° and 0° of longitude still has four grid points around it. That's checked by
 `a_grid_round_the_earth_wraps_its_columns` in `crates/hpr-net/tests/nomads.rs`.
 
 For that run and hour at Spaceport America, the whole file's profile has the cut's 22 levels. Each
-of their values is within 1.04e-7 of the cut's, relatively, and 13 more levels sit above them. Why
+of their values is within 2e-7 of the cut's, relatively, and 13 more levels sit above them. Why
 they differ at all: NOMADS packs its cuts again in fewer bits. Read with ecCodes, without HPR Sim,
-the two files already differ by up to 2.4e-6, relatively, at the cut's grid points.
+the two files already differ by up to 3e-6, relatively, at the cut's grid points.
 
 ### Files in JPEG 2000
 
@@ -359,8 +364,9 @@ downloaded, only four of its fields ([How it is checked](#how-it-is-checked)).
 
 The tests in [`crates/hpr-net/tests/nomads.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-net/tests/nomads.rs)
 use the two files the example reads. They were recorded unchanged from NOMADS' grib filter on
-30 September 2026 for Spaceport America (32.99° N, 106.97° W). One is GFS's 00 UTC run at hour 18
-(27,586 bytes). The other is RAP's 12 UTC run at hour 6 (40,026 bytes), both for 18 UTC.
+30 September 2026 for Spaceport America (latitude 32.99° N, longitude 106.97° W). One is GFS's
+00 UTC run at hour 18 (27,586 bytes). The other is RAP's 12 UTC run at hour 6 (40,026 bytes), both
+for 18 UTC.
 No test uses the network.
 
 The expected values come from [ecCodes](https://confluence.ecmwf.int/display/ECC) 2.49.0, the European Centre
@@ -370,40 +376,44 @@ ran it on the same files, and its output is committed as
 `crates/hpr-net/tests/fixtures/nomads-eccodes.json`. The tests read that file directly, not
 through the decoder under test.
 
-Each line gives what was measured, then the bound the test holds it to. All the measurements below
-were made on macOS. CI runs the same tests with the same bounds on Linux and Windows.
+Each line gives what was measured, then the bound the test holds it to, or one figure where the
+two are the same to one digit. All the measurements below were made on macOS. CI runs the same
+tests with the same bounds on Linux and Windows.
 
 - The cuts hold 147 GFS messages (9 grid points each) and 192 RAP messages (25 grid points each).
-  Each names the same variable, level and times as ecCodes. All 6,123 values are within 2.2e-16 of
-  ecCodes', relatively (bound 2.5e-16). That's one rounding: ecCodes multiplies by an inexact
+  Each names the same variable, level and times as ecCodes. All 6,123 values are within 3e-16 of
+  ecCodes', relatively. The difference is one rounding: ecCodes multiplies by an inexact
   $10^{-D}$ where HPR Sim divides by an exact $10^{D}$. Decoding a value uses only basic
   arithmetic, which is the same on every platform.
-- Every grid point's position is within 5.7e-14° of ecCodes' (bound 1e-12°, since other
+- Every grid point's position is within 6e-14° of ecCodes' (bound 1e-12°, since other
   platforms' maths libraries can differ in the last digits). The four points' weights add up to 1,
   and the blend of their positions is the site, to 1e-5°.
 - RAP's wind turn is $\sin 25^\circ \times (\lambda - 265^\circ)$, −5.06° at the site. The
   positions ecCodes gives two neighboring grid points show the map's rows bearing
-  $90^\circ + \theta$ from north, to 2.2e-6° (bound 3e-6°). That pins the sign. GFS's winds aren't
+  $90^\circ + \theta$ from north, to 3e-6°. That pins the sign. GFS's winds aren't
   turned.
 - The sounding is sampled at the ground and every kept level's height. It gives back ecCodes'
   values interpolated to the site. The pressure is within a relative 1e-13, the temperature within
   1e-11 K and the wind within 1e-11 m/s. Each level holds the humidity within 1e-14. The six
   underground levels of each model are the ones left out.
-- The heights are geopotential meters. From 500 hPa up, each layer's thickness matches what the
+- The heights are geopotential meters. From the 500 hPa pressure level up, each layer's thickness
+  matches what the
   [hypsometric equation](glossary.md#hypsometric-equation) gives it, with the file's heights read
   as geopotential meters. On average the match is to −0.002% (GFS, 15 layers to 10 hPa) and −0.08%
   (RAP, 16 layers to 100 hPa). Read as meters above sea level, the layers would be 0.63% and 0.51%
   too thin. The test holds each average to those figures as rounded.
-- The two models read alike for the same hour. Their 2 m (6.6 ft) temperatures are within 3 K of
-  each other. Their 500 hPa heights are within 30 m (98 ft), and their 500 hPa winds within 5 m/s
-  (11 mph). That's a guard against a misread file, not a check of either forecast.
+- The two models read alike for the same hour. Their temperatures at the ground differ by less
+  than 3 K, their 500 hPa heights by less than 30 m (98 ft), and their 500 hPa winds by less than
+  5 m/s (11 mph). Those are the test's limits, a guard against a misread file, not a check of
+  either forecast.
 - The request's address is the one recorded, so a replayed answer fills the cache. A second
-  request is answered from the cache. Offline mode answers without the network 40 days later,
-  [marked stale](online-data.md#what-it-promises).
+  request is answered from the cache. Offline mode answers without the network from a cached copy
+  40 days old, [marked stale](online-data.md#what-it-promises).
 - Wrong answers aren't saved. A RAP request answered with a GFS cut is refused. So is a cut of
-  another run or hour than the one asked for. A GFS cut whose steps are changed to 0.5°
+  another run or hour than the one asked for. A GFS cut changed to a grid point every 0.5°
   still reads, but isn't GFS's grid, so it would be refused too.
-- A humidity over 100% is kept in the level and taken as 100% in the sounding (a unit test).
+- A humidity of more than 100% is kept in the level and taken as 100% in the sounding (a unit
+  test).
 - A level whose field has no value at one of the four points around the site is left out as
   missing data. A hostile cut of more than 1,000 fields is refused before it's read (a real one has
   147 or 192).
@@ -412,32 +422,33 @@ were made on macOS. CI runs the same tests with the same bounds on Linux and Win
 
   | check | where it runs | measured | bound |
   |---|---|---|---|
-  | every one of its 746,770,303 values against ecCodes', relatively | a script, run once outside CI | 4.4e-16 | none |
+  | every one of its 746,770,303 values against ecCodes', relatively | a script, run once outside CI | 5e-16 | none |
   | its 24,642,017 grid points without a value are ecCodes' | the same script | all the same | all |
-  | eight whole messages cut from it, one of each kind: which field each is, its points without a value, and every 997th value | CI | 4.4e-16 or less | 4.5e-16 |
-  | the same eight messages: two sums over all their values | CI | within the bound | 1.35e-15 of the terms' sizes |
-  | `hpr weather` writes the cut's profile from it, relatively | a test skipped in CI, which doesn't have the file | 1.04e-7 | 1.1e-7 |
+  | eight whole messages cut from it, one of each kind: which field each is, its points without a value, and every 997th value | CI | within the bound | 5e-16 |
+  | the same eight messages: two sums over all their values | CI | within the bound | 2e-15 of the terms' sizes |
+  | `hpr weather` writes the cut's profile from it, relatively | a test skipped in CI, which doesn't have the file | within the bound | 2e-7 |
 
   The script is
   [`validation/oracles/grib2/whole_file.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/grib2/whole_file.py).
   Its record, with ecCodes' survey of the file, is
   [`gfs-whole-file.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/grib2/gfs-whole-file.json).
   The sums catch a value decoded wrong anywhere in a message. A value off by a single packing step
-  would move a sum at least 23,000 times more than the bound allows.
+  would move a sum at least 15,000 times more than the bound allows.
 - Complex packing is checked in CI on the recorded GFS cut, packed again by ecCodes with complex
   packing and both orders of differencing
   ([`repack.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/grib2/repack.py)).
   The repacked cut goes through every check above. Its 1,323 values match ecCodes' to one rounding
-  (bound 2.5e-16), and its profile matches at every level. From it, `hpr weather` writes a profile
-  within 6.9e-8 of the cut's, relatively (bound 7e-8).
+  (bound 3e-16), and its profile matches at every level. From it, `hpr weather` writes a profile
+  within 7e-8 of the cut's, relatively.
 - JPEG 2000 is checked in CI on four fields cut unchanged from RAP's run of 00 UTC,
-  30 September 2026. Two are the 500 hPa temperature on RAP's 13 km (8.1 mi) grid
-  (151,987 points) and on a coarser one (10,152). The other two are the heights of cloud base and
-  cloud top. They have a value only where there's cloud (6,824 and 434 points of 10,152).
+  30 September 2026. Two are the temperature at the 500 hPa pressure level, on RAP's grid of cells
+  13 km (8.1 mi) across (151,987 grid points) and on a coarser one (10,152). The other two are the
+  heights of cloud base and cloud top. They have a value only where there's cloud (6,824 and 434
+  grid points of 10,152).
 
-  Their 182,443 points match ecCodes' reading: which points have no value, and the plain sum of
-  every value. So do a sum weighted by each point's position, which catches a value in the wrong
-  place, and every 13th value alone. The test is
+  Their 182,443 grid points match ecCodes' reading: which points have no value, and the plain sum
+  of every value. So do a sum weighted by each point's position, which catches a value in the
+  wrong place, and every 13th value alone. The test is
   `rap_messages_in_jpeg2000_decode_to_eccodes_values` in `crates/hpr-io/tests/grib2_gfs.rs`.
   `validation/oracles/grib2/whole_file.py cut-rap` writes ecCodes' reading
   ([the decision record on JPEG 2000 packing](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0124-jpeg-2000-packing-through-hayro-jpeg2000.md)).
@@ -456,20 +467,23 @@ were made on macOS. CI runs the same tests with the same bounds on Linux and Win
   is refused by name. So is a bitmap field of more than 60,000 values
   ([Files in JPEG 2000](#files-in-jpeg-2000)).
 - Whole RAP files' packing is read, but a whole file hasn't been run through `hpr weather`.
-- GFS's coarser 0.5° and 1° files are refused: the simulator checks for the 0.25° grid.
+- GFS's coarser files, with a grid point every 0.5° or 1°, are refused: the simulator checks for
+  one every 0.25°.
 - Nothing here checks a forecast's accuracy against the weather that came.
 - Each request is for one forecast hour, with no interpolation between hours.
-- RAP stops at 100 hPa, about 16 km (52,000 ft), and GFS as asked for here at 10 hPa, about 31 km
-  (102,000 ft). A whole GFS file goes on to 0.01 hPa, about 79 km (259,000 ft). The layer thickness
-  check above stops at 10 hPa.
+- RAP's pressure levels stop at 100 hPa, about 16 km (52,000 ft), and GFS's as asked for here at
+  10 hPa, about 31 km (102,000 ft). A whole GFS file's pressure levels go on to 0.01 hPa, about
+  79 km (259,000 ft). The layer thickness check above stops at the 10 hPa pressure level.
 - Above the top level, the sounding continues as the
   [standard atmosphere](glossary.md#standard-atmosphere), shifted to pass through the top level's
   temperature and pressure. It keeps the top level's share of water vapor, capped where the air
   saturates. The wind holds the top level's wind. The air and wind there are both marked
-  extrapolated. A flight above 16 km (52,000 ft) in RAP's forecast is flying on that guess.
+  extrapolated. A flight above RAP's top pressure level, about 16 km (52,000 ft), is flying on
+  that guess.
 - A kept level is blended from the four grid points even where one of them has that level
-  underground. In the RAP cut, 850 hPa takes 13% of its weight from a point whose ground is at
-  845.8 hPa. The effect here is about 0.02 K, and larger in steep terrain.
+  underground. In the RAP cut, the 850 hPa pressure level takes a 13% share of its weight from a
+  point whose surface pressure is 845.8 hPa. That moves its temperature here by about 0.02 K, and
+  by more in steep terrain.
 - The pad is placed on the model's smoothed terrain, not the site's real height. The simulator
   doesn't shift the profile to the real ground.
 - Whether NCEP gives humidity over ice at cold levels is unsettled here. The difference moves the

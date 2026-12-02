@@ -16,18 +16,20 @@ library.
 > **How far to trust it.** Online, a copied value: HPR Sim gives back Open-Meteo's number
 > unchanged, and the saved copy does offline. That's checked on two recorded answers,
 > below. The number comes from a terrain model whose cells are about 90 m (295 ft) across. It's a
-> *surface* height: over trees or buildings it sits above the bare ground.
+> *surface* height: over trees or buildings it sits above bare ground.
 >
 > The model's makers state its accuracy as better than 4 m (13 ft) for 90% of points, averaged over
-> the world outside Antarctica and Greenland. In about 1 area in 90 it's worse than 10 m (33 ft).
+> the world outside Antarctica and Greenland. In about 1 area in 90 it's worse than 10 m
+> (33 ft).
 > The simulator hasn't measured it.
 >
 > In the standard atmosphere, 10 m (33 ft) of height error changes the air's density by about 0.1%.
 
-The example below shows the air 12.8% thinner over 1,400 m (4,593 ft). The recorded heights are
-whole meters; Open-Meteo doesn't document its rounding. The tests replay two saved answers and never contact Open-Meteo. The live service was contacted
-by hand, over an encrypted (HTTPS) connection, to record them. So a change in Open-Meteo's answers
-would show only when a program runs, as a refused answer.
+The example below shows the air 12.8% thinner at the 1,400 m (4,593 ft) the terrain model gives. The
+recorded heights are whole meters; Open-Meteo doesn't document its rounding. The tests replay two
+saved answers and never contact Open-Meteo. The live service was contacted by hand, over an
+encrypted (HTTPS) connection, to record them. So a change in Open-Meteo's answers would show only
+when a program runs, as a refused answer.
 
 > **How far to trust it.** From a file, a copied value: at a given place, HPR Sim reads the same
 > stored value as GDAL. GDAL is the library most mapping programs read terrain with. That's
@@ -70,9 +72,10 @@ the open Atlantic:
 A request can name another server instead (`ElevationRequest::endpoint`), for a copy of
 Open-Meteo you run yourself.
 
-The simulator writes each coordinate to 5 decimal places, about 1 m (3.3 ft) on the ground. Your
-program keeps a place in radians and turns it back into degrees, which can change its last digits.
-The rounding allows for that: a place given to 8 decimals or fewer still finds its saved answer.
+The simulator writes each coordinate to 5 decimal places, about 1 m (3.3 ft) across on the ground.
+Your program keeps a place in radians and turns it back into degrees, which can change its last
+digits. The rounding allows for that: a place given to 8 decimals or fewer still finds its saved
+answer.
 
 **A saved answer is found again only by the same request:** the same places, in the same order.
 If you look up three club fields in one request at home, a later lookup of one of them alone is a
@@ -99,13 +102,13 @@ place to place. Of the 16,363 tiles there, each about a degree across, 184 (1.1%
 Antarctica and Greenland included.
 
 The ground doesn't move, so a saved answer stays fresh for a year. Open-Meteo's forecast for
-Spaceport America ([Launch-day weather](weather.md)) gives the same ground height,
+Spaceport America ([Launch-day weather](weather.md)) puts the terrain at the same
 1,400 m (4,593 ft).
 
 ### What the simulator refuses
 
 The simulator refuses an answer with another number of heights than places asked for, or with a
-height that isn't a number. It also refuses a height outside −1,000 m (−3,281 ft) to
+height that isn't a number. It also refuses a height outside the range −1,000 m (−3,281 ft) to
 9,000 m (29,528 ft). The lowest land, by the Dead Sea, lies a little over 400 m (1,312 ft) below
 sea level. The highest, Everest's summit, is 8,849 m (29,032 ft) above it. So a height outside the
 simulator's range is a broken answer, such as the value −32,768 that some terrain files use for
@@ -126,28 +129,30 @@ section 1.2.1, page 13). A height above EGM2008 is the
 [height above sea level](glossary.md#height-above-sea-level-msl)
 the atmosphere is looked up by ([Atmosphere: the height datum](physics/atmosphere.md#height-datum)).
 
-The sea has no tiles in the model and reads 0 m (0 ft), so a height of 0 can also mean "no data".
-The Dead Sea reads −427 m (−1,401 ft): its surface when the radar satellites measured it, between
-December 2010 and January 2015 (handbook, page 30). The lake has fallen since.
+The sea has no tiles in the terrain model and reads 0 m (0 ft), so a height of 0 can also mean
+"no data". The terrain model reads the Dead Sea as −427 m (−1,401 ft): its surface when the radar
+satellites measured it, between December 2010 and January 2015 (handbook, page 30). The lake has
+fallen since.
 
 A flight's launch site takes its height above the [WGS 84](glossary.md#wgs-84) ellipsoid instead
 (its [ellipsoidal height](glossary.md#ellipsoidal-height)). The two differ by the *geoid undulation*
-$N$, the height of sea level above the ellipsoid there. Around the world, $N$ runs between about
-−107 m (−351 ft) and +86 m (+282 ft).
+$N$, the height of sea level above the ellipsoid there. Around the world, the undulation $N$ runs
+between about −107 m (−351 ft) and +86 m (+282 ft).
 
 A geoid calculator gives $N$ for a place:
 [GeographicLib's GeoidEval](https://geographiclib.sourceforge.io/cgi-bin/GeoidEval) gives
-EGM2008's −23.85 m (−78.2 ft) at Spaceport America (32.99° N, 106.97° W). Then:
+EGM2008's −23.85 m (−78.2 ft) at Spaceport America's latitude and longitude
+(32.99° N, 106.97° W). Then:
 
 - If you know $N$, place the site with `Geodetic::from_degrees(latitude, longitude, H + N)`,
   where $H$ is the height from this page. Then give the flight's environment $N$ with
   `Environment::standard(site)?.with_geoid_undulation_m(N)`. At Spaceport America,
   $H$ = 1,400 m (4,593 ft) and $N$ = −23.85 m (−78.2 ft), so the site's ellipsoidal height is
-  1,376.15 m (4,514.9 ft).
+  $H + N$ = 1,376.15 m (4,514.9 ft).
 - If you don't, place the site at $H$ and leave $N$ at 0, as the example below does. The
   atmosphere still sees the right height above sea level, so the air, the drag and the flight are
   right. The site's place in space is off by $N$. That offset moves gravity by about
-  3×10⁻⁴ m/s² per 100 m (328 ft), 0.003% (normal gravity's
+  3×10⁻⁴ m/s² for every 100 m (328 ft), 0.003% (normal gravity's
   [height term](physics/gravity.md#formulas)).
 
   A flight exported as KML keeps its heights above sea level, which stay right. The GeoJSON
@@ -195,8 +200,9 @@ Show it wherever the height is shown. The column `density / sea` is the air's de
 fraction of sea level's. `Fetched` and `Cached` say where an answer came from
 ([how long a copy stays fresh](online-data.md#how-long-a-copy-stays-fresh)).
 
-At Spaceport America's 1,400 m (4,593 ft), the standard air is about 13% thinner than at sea
-level. So the drag at the same speed and drag coefficient is about 13% lower.
+At the terrain model's 1,400 m (4,593 ft) for Spaceport America, the standard air is about 13%
+thinner than at sea level. So the drag at the same speed and drag coefficient is about 13%
+lower.
 
 ## How it is checked
 
@@ -215,8 +221,8 @@ themselves, not through the code being tested, and check that:
 - an answer with no heights is refused and not saved, and a later good answer is saved;
 - when an answer that isn't JSON arrives after the year, that good copy comes back, marked stale
   with the reason;
-- a saved copy the simulator would refuse, with a height of −32,768 m (−107,507 ft), is an error
-  offline, naming the height;
+- a saved copy the simulator would refuse, with a height outside its range, −32,768 m (−107,507 ft),
+  is an error offline, naming the height;
 - online, that copy is fetched again and replaced;
 - a place turned into radians and back, which changes its last digits, finds its saved answer
   offline.
@@ -240,27 +246,27 @@ range's edges, and refuses each kind of broken answer above.
   calls the library and passes the height on.
 - There's no geoid model. The height is above sea level, and turning it into a height above the
   ellipsoid needs the undulation $N$, which you give (above).
-- Nothing compares the model's heights with surveyed ones. The 4 m (13 ft) is the makers'
-  statement.
+- Nothing compares the model's heights with surveyed ones. The accuracy quoted above is the
+  makers' statement.
 - The height is a surface's, not the ground's. Over a tree line or buildings it can sit meters
   above the pad. For a pad cut out of forest, use a surveyed height.
-- Each place gets one number: the model's height there, at about 90 m (295 ft) spacing. A pad on a
-  hill or beside a cliff can sit meters off it.
+- Each place gets one number: the model's height there, from cells about 90 m (295 ft) across. A pad
+  on a hill or beside a cliff can sit meters off it.
 
 ## From an elevation file of your own
 
 Most [DEMs](glossary.md#dem-digital-elevation-model) are published as
 [GeoTIFF](glossary.md#geotiff) files: an image whose pixels are heights. Tags in the file say
 where on Earth each pixel lies (the
-[OGC GeoTIFF Standard 1.1](https://docs.ogc.org/is/19-008r4/19-008r4.html)). The USGS publishes
+[OGC GeoTIFF Standard, version 1.1](https://docs.ogc.org/is/19-008r4/19-008r4.html)). The USGS publishes
 the United States this way, free and in the public domain, through its
 [3D Elevation Program](https://www.usgs.gov/3d-elevation-program):
 
-- Its 1-arc-second tiles, with heights about 30 m (98 ft) apart, are what the simulator is tested
+- Its 1-arc-second tiles, with pixels about 30 m (98 ft) across, are what the simulator is tested
   on. Its 1/3- and 1/9-arc-second tiles use the same latitude and longitude grid, but none has been
   tried.
-- Its 1 m (3.3 ft) files are on a map projection (UTM) and are refused. GDAL's free `gdalwarp` tool
-  converts them first.
+- Its files with pixels 1 m (3.3 ft) across are on a map projection (UTM) and are refused. GDAL's
+  free `gdalwarp` tool converts them first.
 - Copernicus and NASA publish the world as GeoTIFFs too; no file of theirs has been tried.
 
 ### Reading your own file
@@ -280,8 +286,8 @@ the United States this way, free and in the public domain, through its
 
 The [API reference](api/hpr_io/geotiff/index.html) shows the same steps as a short program that CI
 compiles and runs. The height is the value of the pixel the place falls in, as GDAL gives it.
-There's no smoothing between pixels, so on a 1-arc-second grid it's the ground within about
-20 m (66 ft) of the site. A lookup decodes only the tile or strip of the file that holds the place,
+There's no smoothing between pixels, so on a 1-arc-second grid it's the ground at most about
+20 m (66 ft) from the site. A lookup decodes only the tile or strip of the file that holds the place,
 so it adds about one tile's memory to the file's.
 
 | error | from | means |
@@ -366,11 +372,11 @@ at 1400.7 m: 855.95 hPa, density 0.872 of sea level's
 - `F32` is 32-bit floating point, and `Meter (stated: false)` says the file states no unit.
 - In the feet file, `EPSG:6360` is NAVD88 in US survey feet, which the file states.
 
-The runway reads 1,400.691 m (4,595.44 ft). Open-Meteo's answer for the same place,
-[above](#an-example), is 1,400 m (4,593 ft). That answer comes from a different terrain model
-whose cells are 90 m (295 ft) across, above EGM2008. The feet file stores 4,595 US survey feet,
-which is 1,400.559 m (4,595.01 ft), 0.132 m (0.43 ft) from the meters file. Rounding to whole feet
-moves a height by up to 0.152 m (0.50 ft).
+The terrain at the runway reads 1,400.691 m (4,595.44 ft). Open-Meteo's terrain model,
+[above](#an-example), gives the same place 1,400 m (4,593 ft). It's a different model, whose cells
+are 90 m (295 ft) across, above EGM2008. The feet file stores the terrain there as 4,595 US survey
+feet, which is 1,400.559 m (4,595.01 ft). That differs from the meters file by 0.132 m (0.43 ft).
+Rounding to whole feet moves a height by up to half a foot, which by definition is 0.152 m (0.50 ft).
 
 ### How the file reader is checked
 
