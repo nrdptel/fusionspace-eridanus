@@ -1197,6 +1197,13 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "stability-for-certification.md",
             "recording-a-trajectory.md",
             "exporting-a-flight.md",
+            "the-builder.md",
+            "python.md",
+            "custom-models.md",
+            "monte-carlo.md",
+            "sensitivity.md",
+            "optimization.md",
+            "cli.md",
             "accuracy.md",
             "evidence.md",
             "VALIDATION.md",
@@ -1228,7 +1235,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     }
     assert!(!held("physics/gravity.md"));
     assert!(held("accuracy.md"));
-    assert!(!held("cli.md"));
+    assert!(held("cli.md"));
+    assert!(!held("weather.md"));
     assert!(!held("format/eng.md"));
     // A page's own line goes before its folder's.
     assert_eq!(brought_in_by("format/ork.md"), Some("M0.9g17"));
@@ -1257,7 +1265,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 12);
+    assert_eq!(tally.files, 19);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

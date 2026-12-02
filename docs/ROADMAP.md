@@ -120,7 +120,6 @@ The order of work after the `P-critical` issues (ADR-144 §2, ADR-162, ADR-163, 
     dash between two words, and a sentence with two or more colons in `hpr`'s messages and the
     plot's words; a test fails a column head without a label and a unit in a table `hpr` prints;
     the command line and the plot pass them; and the audit's rows name the checks.
-    - [ ] **M0.9g9 Digits: the library and command-line guides** *Done when:* ADR-393's.
     - [ ] **M0.9g10 Digits: the weather and data guides** *Done when:* ADR-393's.
     - [ ] **M0.9g11 Digits: the log, simulator, reference pages** *Done when:* ADR-393's.
     - [ ] **M0.9g6 Digits: the air, Earth, rocket models** *Done when:* ADR-393's.

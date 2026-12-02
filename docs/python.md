@@ -78,7 +78,7 @@ says `hpr.Rocket`, `hpr.Flight` and so on. `import fusionspace.hpr as hpr` does 
 This builds a simpler version of the rocket in [Your own rocket](your-own-rocket.md) and
 [The builder](the-builder.md). It's a 54 mm (2.1 in) airframe with an ogive nose, three fins and a
 Cesaroni H54. Its recovery bay here is a point mass, and its nose has no shoulder. It flies from a
-1.8 m (5.9 ft) rail leaning 5° into a 5 m/s (11 mph) west wind. The motor's ejection charge opens a
+1.8 m (5.9 ft) rail leaning 5° into a west wind of 5 m/s (11 mph). The motor's ejection charge opens a
 parachute at the end of its [ejection delay](glossary.md#ejection-delay).
 
 ```python
@@ -156,7 +156,7 @@ The stability margin is the distance from the
 [center of pressure](glossary.md#center-of-pressure-cp), in body diameters
 ([calibers](glossary.md#caliber)). It's 2.12 here and 1.92 in The builder's example.
 
-That example packs its 200 g recovery bay into a 15 cm (5.9 in) cylinder. This moves the bay's
+That example packs its 200 g recovery bay into 15 cm (5.9 in) of the tube. This moves the bay's
 center aft, and with it the rocket's center of gravity: about 0.4 calibers less. It also gives the nose a
 capped shoulder, which adds mass at the front: about 0.2 calibers more. A test holds both steps to
 these sizes
@@ -199,7 +199,7 @@ arrays to any plotting library, for example `matplotlib.pyplot.plot(time_s, heig
 holds its `kind`, the `index` of the parachute or motor it is about, its `time_s`, and the flight's state
 then, `sample`. The kinds are `"liftoff"`, `"rail_exit"`, `"burnout"`, `"apogee"`, `"trigger"` (a
 parachute's charge fires), `"deployment"` (it is open) and `"ground_hit"`. Here the parachute's
-charge fires at 13.5 s, the H54's 3.5 s burn plus its 10 s delay, 0.17 s before apogee.
+charge fires at 13.5 s, the H54's burn time of 3.5 s plus its 10 s delay, 0.17 s before apogee.
 
 `flight.landing` is a dictionary of the landing. It holds its `time_s`, `latitude_deg`,
 `longitude_deg`, `east_m` and `north_m` of the pad, `distance_m`, `ground_hit_speed_m_s` and
@@ -332,8 +332,8 @@ Four options make it RocketPy's flight:
   ([Tip-off](physics/flight.md#tip-off)).
 
 Here is an invented table with less drag while the motor burns. Calisto flies it in calm air,
-as in the section above, to 2,649 m (8,691 ft) above the pad. This short example passes only the
-table. HPR Sim's gravity, its parachutes added together and its tip-off phase stay as they are,
+as in the section above, to an apogee of 2,650 m (8,690 ft) above the pad. This short example
+passes only the table. HPR Sim's gravity, its parachutes added together and its tip-off phase stay as they are,
 so it isn't yet RocketPy's flight. The example file after it, `calisto.py`, sets all four:
 
 ```python
@@ -357,9 +357,9 @@ HPR Sim's own summary does:
 
 - RocketPy follows the rocket's [dry center of mass](glossary.md#center-of-dry-mass), its center
   of mass without propellant, and starts that point at ground level. HPR Sim stands the rocket on
-  its rail, so the same point starts 1.250 m (4.10 ft) up (the first line printed below). The
-  example subtracts 1.250 m (4.10 ft) from every height, and opens the main 1.250 m (4.10 ft) above
-  RocketPy's 800 m (2,625 ft).
+  its rail, so its dry center of mass starts 1.250 m (4.10 ft) up (the first line printed below).
+  The example subtracts that from every height, and opens the main that much above RocketPy's
+  setting of 800 m (2,625 ft).
 - RocketPy's rail exit is when its forward rail button leaves the rail, after 3.745 m (12.29 ft) of
   travel (RocketPy's `effective_1rl`). HPR Sim's is when its aft-most rail guide clears the top of
   the 5.2 m (17 ft) rail, after 4.45 m (14.6 ft) of travel. So the example reads RocketPy's off the
@@ -391,7 +391,7 @@ largest difference 1.26%, within 3%: True
 
 Every metric is within 3% of RocketPy's, the widest of [the suite's
 gates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0289-the-2026-10-24-review-the-rocketpy-speed-and-apogee-gates-tightened.md). These are the suite's numbers. A
-test holds each to within 0.001% of what the suite's report records for the same flight
+test holds each to a tolerance of 0.001% of what the suite's report records for the same flight
 ([`test_calisto.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_calisto.py)).
 
 Because both codes fly the same drag, this says nothing about HPR Sim's own drag, the largest
@@ -433,8 +433,8 @@ Three things about the drag number, as for a Rust drag model:
 The wind's two numbers are the way the air moves, so a wind from the west is `(+speed, 0)`. That's
 the opposite of `wind_from_deg`, which names where the wind comes from.
 
-Here the drag rises through Mach 0.8 to 1.1 and drops 10% under power, and the wind strengthens
-with height:
+Here the drag rises through Mach 0.8 to 1.1 and is a chosen 10% lower under power, and the wind
+strengthens with height:
 
 ```python
 def drag(mach, thrusting):
@@ -477,9 +477,9 @@ True
 LookupError no drag measured past Mach 0.3
 ```
 
-A function that always returns the same number flies as a drag table of that number does. At 0.5
-the two agree to the last digit. At some numbers, 0.3 or 0.45 say, they differ in the eleventh,
-because the table's interpolation rounds its own constant.
+A function that always returns the same number flies as a drag table of that number does. With a
+constant such as 0.5 the two agree to the last digit. With some, such as 0.3 or 0.45, they differ
+in the eleventh, because the table's interpolation rounds its own constant.
 
 A function that raises stops the flight, and `Flight` raises its exception unchanged, with its
 type and traceback. That holds even for an exception at a trial step.
@@ -565,7 +565,7 @@ A failed flight's figures are NaN. `run.spread(name)` takes a column of numbers,
 `"apogee_m"` or `"landing_distance_m"`, and returns a dictionary of its spread over the flights
 that have a value: `attempted`, `count`, `mean`, `standard_deviation`, `min`, `p05`, `p50`, `p95`
 and `max`. NumPy's `nanmean` and `nanpercentile` give the same figures to rounding. Both leave
-the failed flights out, so if those would have flown highest, the 95% reads low.
+the failed flights out, so if those would have flown highest, `p95` reads low.
 
 The dictionary also has `p05_counting_missing` and `p95_counting_missing`: the 5% and 95% with
 each failed flight placed past that end, the worst case they allow

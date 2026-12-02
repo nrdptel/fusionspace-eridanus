@@ -31,10 +31,10 @@ rocket example uses only the Morris screening.
 
 ## Inputs as factors
 
-Each uncertain input is a *factor*: a name and a range, with every value in the range equally
-likely ([`Factor`]). The drag might be anywhere from 10% below its estimate to 10% above, say, or
-the wind anywhere from calm to 8 m/s (18 mph). Factors are independent: a heavier rocket isn't
-also draggier.
+Each uncertain input is a *factor*: a name and a range, with every value in the range equally likely
+([`Factor`]). The drag might be anywhere in a range of 10% either side of its estimate, say, or the
+wind anywhere from calm to 8 m/s (18 mph). Factors are independent: a heavier rocket isn't also
+draggier.
 
 Both methods work the same way. They lay out the points to try (a *design*), you run your model at
 each point in order, and they analyze what came back. The model can be a whole flight, with the
@@ -114,8 +114,8 @@ taken from $B$. Comparing the outputs of the three tables row by row gives both 
 
 The estimates used here are from A. Saltelli and others ("Variance based sensitivity analysis of
 model output", *Computer Physics Communications* 181, 259–270, 2010). They're the best the paper
-compared. The cost is $N(k + 2)$ runs, and the error shrinks as $1/\sqrt{N}$: with $N = 8{,}192$, an
-index comes out to about ±0.01.
+compared. The cost is $N(k + 2)$ runs, and the error shrinks as $1/\sqrt{N}$: with $N = 8{,}192$, a
+factor's index comes out to about ±0.01.
 
 Each index comes with its standard error, found by the
 [delta method](https://en.wikipedia.org/wiki/Delta_method) from how much the rows scatter.
@@ -219,11 +219,11 @@ let apogee = design.analyze(&apogees)?;                  // the same flights, an
 
 The six inputs, with ranges made up for the example:
 
-| Input | Range (factor, m/s, °) | Planned value (factor, m/s, °) | What it is |
+| Input | Range (factor, m/s, °) | Planned (nominal) value (factor, m/s, °) | What it is |
 |---|--:|--:|---|
-| dry mass factor | 0.95 to 1.05 | 1 | the rocket's mass without its motor, ±5% |
-| drag factor | 0.9 to 1.1 | 1 | the zero-lift drag, ±10% |
-| impulse factor | 0.94 to 1.06 | 1 | the motor's total impulse, ±6%; NFPA 1125 caps a motor type's standard deviation at 6.7% |
+| dry mass factor | 0.95 to 1.05 | 1 | the rocket's mass without its motor, a ±5% range |
+| drag factor | 0.9 to 1.1 | 1 | the zero-lift drag, a ±10% range |
+| impulse factor | 0.94 to 1.06 | 1 | the motor's total impulse, a ±6% range; NFPA 1125 caps a motor type's standard deviation at 6.7% |
 | wind speed | 0–8 m/s (0–18 mph) | 4 m/s (8.9 mph) | the wind at every height |
 | wind turn | −30° to 30° | 0° | the wind's direction, turned clockwise from the forecast's (a wind from the west) |
 | rail angle | 80° to 90° | 85° | the rail's angle above the horizon; 90° is vertical |
@@ -278,17 +278,19 @@ How to read it:
   gaps are only about one standard error, so at 100 paths they aren't really ranked. Its
   $\sigma$s are as large as its $\mu^*$s, the sign of a function that bends or whose factors act
   together.
-- The rocket's apogee moves most with the motor's impulse, 118 m (387 ft) across ±6%, and the
-  drag, 113 m (371 ft) across ±10%. Then comes the rail's angle, 68 m (223 ft) across 80° to 90°.
-  Next come the wind's speed, 50 m (164 ft), and the dry mass, 36 m (118 ft) across ±5%. The
-  wind's direction hardly matters, 4 m (13 ft).
+- The rocket's apogee moves most with the motor's impulse, by 118 m (387 ft) across its ±6% range,
+  and the drag, by 113 m (371 ft) across its ±10% range. Then comes the rail's angle, by 68 m
+  (223 ft) across its range of 80° to 90°. Next come the wind's speed, by 50 m (164 ft), and the
+  dry mass, by 36 m (118 ft) across its ±5% range. The wind's direction hardly moves it, by 4 m
+  (13 ft).
 - The apogee's $\sigma$s are small beside its $\mu^*$s: each input acts nearly in a straight line
   and alone. The exception is the wind's direction. Its $\sigma$, 5.4 m (18 ft), exceeds its
   $\mu^*$, 4.4 m (14 ft), so its effects differ in size or sign from path to path. The impulse and
-  the drag are 1.4 combined standard errors apart: ten paths don't settle which comes first.
-- The landing is the wind's: 1,418 m (4,652 ft) across calm to 8 m/s (18 mph), then the rail's
-  angle, 350 m (1,148 ft). Here the $\sigma$s are large, so these effects bend or depend on the
-  other inputs.
+  the drag are 1.4 times their combined standard error apart: ten paths don't settle which comes
+  first.
+- The landing is the wind's: it moves by 1,418 m (4,652 ft) across calm to 8 m/s (18 mph), then by
+  350 m (1,148 ft) with the rail's angle. Here the $\sigma$s are large, so these effects bend or
+  depend on the other inputs.
 
 With your own rocket, use the ranges your measurements support; a factor's effect grows with its
 range.

@@ -590,7 +590,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages for the air, the Earth and the rocket | not yet done |
 | <a id="m0-9g7"></a>[M0.9g7][phase-0] | The digits of the format pages and the records page | not yet done |
 | <a id="m0-9g8"></a>[M0.9g8][done-0] | The digits of the accuracy page | done |
-| <a id="m0-9g9"></a>[M0.9g9][phase-0] | The digits of the library and command-line guides | not yet done |
+| <a id="m0-9g9"></a>[M0.9g9][done-0] | The digits of the library and command-line guides | done |
 | <a id="m0-9g10"></a>[M0.9g10][phase-0] | The digits of the weather and online-data guides | not yet done |
 | <a id="m0-9g11"></a>[M0.9g11][phase-0] | The digits of the log and simulator guides and the reference pages | not yet done |
 | <a id="m0-9g12"></a>[M0.9g12][phase-0] | The digits of the flight's model pages | not yet done |

@@ -31,10 +31,10 @@ Its other commands are registered but not available yet. Each refuses and names 
 >   [test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-cli/tests/cli.rs)
 >   flies the rocket of [the example below](#flying-a-design) through `hpr sim` and the Rust
 >   library, with identical numbers to the last bit.
-> - On a `.ork` file's parachutes and streamers, `hpr sim`'s landing speed is within 0.12% of
+> - On a `.ork` file's parachutes and streamers, `hpr sim`'s landing speed is within 0.2% of
 >   OpenRocket's on all 53 example flights
 >   ([Recovery](physics/recovery.md#from-an-openrocket-file)). A dropped stage's flight
->   is not validated ([evidence row G13](evidence.md#g13)). With no device open within 1 s of
+>   is not validated ([evidence row G13](evidence.md#g13)). Unless a device opens no more than 1 s after
 >   apogee, where and how fast its rocket comes down are not predictions
 >   ([what it leaves out](#what-hpr-sim-doesnt-fly-yet)).
 > - OpenRocket 24.12 opens the 32 first bundled motors `hpr convert` writes, reading 29 like
@@ -46,10 +46,10 @@ Whether RockSim opens the converted motors is not checked. [Accuracy](accuracy.m
 
 `hpr motors show` works out each figure with the code a flight uses. For a catalog motor it also
 prints the warnings `hpr sim --motor` gives for flying the curve file a flight uses: a failing 1%
-check, a light propellant mass, a loaded or burnout mass far from ThrustCurve.org's record, and a
+tolerance check, a light propellant mass, a loaded or burnout mass far from ThrustCurve.org's record, and a
 propellant share outside the span its records give
 ([Solid motors](physics/motor.md#the-whole-catalog)). On the 412 files that pass
-the 1% check, it matches ThrustCurve.org's statistics code to 3e-15, relative. On the 8 files
+the 1% tolerance check, it matches ThrustCurve.org's statistics code to 3e-15, relative. On the 8 files
 with two or more samples at the same time, that code's averaging of them is turned off for this
 comparison ([Solid motors](physics/motor.md#validation)). `hpr` doesn't re-run the
 validation cases. To run the project's automated check, clone the repository and run
@@ -185,7 +185,7 @@ output never has color, whatever the flag or the variables say. To turn color of
 ### Typing numbers, and what a refusal says
 
 A number is read the way you would write it by hand. Spaces around it are dropped. A comma between
-groups of three digits is a thousands separator: `--elevation 1,280` is 1,280 m (4,199 ft). A `note:`
+groups of three digits is a thousands separator: `--elevation 1,280` is an elevation of 1,280 m (4,199 ft). A `note:`
 line says so (`note: --elevation 1,280 read as 1280 m`) before anything else, in case the comma
 meant something else.
 
@@ -193,7 +193,7 @@ That holds for every option that takes a number, negative ones included. `--elev
 −1,280 m (−4,199 ft). `--longitude -106,970` is read as −106,970° (not −106.970°) and refused, as a longitude is at
 most 180° east or west.
 
-Any other comma is refused with a question. `3,9` is 3.9 in much of the world, but it could be a
+Any other comma is refused with a question. `3,9` is `3.9` in much of the world, but it could be a
 typing slip. `0,500` is refused too, as no number grouped in thousands starts with 0. The decimal
 point is always a period.
 
@@ -317,7 +317,7 @@ only the files each command really reads. "Not yet" commands exit with [status 3
 
 - its [stability margin](glossary.md#stability-margin) as it leaves the rail;
 - its [apogee](glossary.md#apogee), and the apogee's
-  [50% and 90% ranges](#the-apogees-ranges);
+  [50% range and 90% range](#the-apogees-ranges);
 - its speed off the rail;
 - how its [ejection delay](glossary.md#ejection-delay) suits the climb;
 - how fast it comes down;
@@ -519,13 +519,13 @@ apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the 
 apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
 ```
 
-- **The 50% range** runs from the 25% point ([percentile](glossary.md#percentile)) of the 1,000
-  apogees to their 75% point: half of them lie inside. **The 90% range** runs from their 5%
+- **The 50% range** runs from the 25% point to the 75% point
+  ([percentiles](glossary.md#percentile)) of the 1,000 apogees: half of them lie inside. **The 90% range** runs from their 5%
   point to their 95% point.
 - **The count** is what keeps a level honest. "90%" is the share of the scattered flights
   inside the range. Were the spreads and the model right, it would be the share of real flights
   too. That share was counted, and it is 50 of 60. Sixty flights can't pin it closely: its 95%
-  bounds run from 71% to 92%, so the 90% range can't be told from a right one. Of its 10 misses,
+  bounds put that share between 71% and 92%, so the 90% range can't be told from a right one. Of its 10 misses,
   the logged apogee fell below the range in 9 and above it in 1. For the 50% range it fell
   below in 31 and above in 11. No range is printed without its count.
 - **The edges are rounded outward,** the low one down and the high one up. A printed range is
@@ -538,9 +538,9 @@ the six inputs are scattered. A charge that fires before apogee, or standard air
 is in your ranges and wasn't in the count.
 
 `hpr mc` flies the same 1,000 flights when it's given the six spreads and `--runs 1000`, on its
-default seed, 0. When every one of them reaches an apogee, its 5% and 95% apogees are the 90%
-range's edges, before rounding. When some don't, its 5% and 95% "at worst" are (the next
-paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
+default seed, 0. When every one of them reaches an apogee, its `5%` and `95%` apogees are the 90%
+range's edges, before rounding. When some don't, its `5%, at worst` and `95%, at worst` are (the
+next paragraph). `hpr mc` rounds to the nearest tenth of a meter and the nearest foot, where
 `hpr sim` rounds outward. So a printed edge can differ by a tenth of a meter or a foot. With
 `--json` both give the edges unrounded, alike to twelve digits. Use `hpr mc` to see the
 landing's spread, or to scatter by figures of your own. No count covers a run on other spreads.
@@ -556,7 +556,8 @@ A line under the ranges says how many such flights there were, here `N`:
 apogee's ranges       N of the 1000 scattered flights reached no apogee; each is counted beyond both ends of a range, so each end is as far out as those flights could have put it
 ```
 
-`hpr mc` gives the same two edges as its 5% and 95% "at worst", rounded to the nearest. It
+`hpr mc` gives the same two edges as its `5%, at worst` and `95%, at worst` rows, rounded to
+the nearest. It
 doesn't count such a flight as failed: under its table it says how many of the flights had an
 apogee.
 
@@ -601,11 +602,11 @@ or `.hprz` converted from a `.ork`. `hpr sim` flies them through
 fully at once, the file's delay after its event. The rocket then comes down under the open devices'
 drag alone.
 
-The landing speed is within 0.021% of OpenRocket's on 50 of its 53 example flights, and within 0.12%
+The landing speed is within 0.03% of OpenRocket's on 50 of its 53 example flights, and within 0.2%
 on all 53 ([Recovery](physics/recovery.md#from-an-openrocket-file)). Those flights are in calm air.
 They check how fast and how long the rocket comes down, not where wind drifts it.
 
-When the first device opens within 1 s of apogee, the landing is no longer marked "not a
+When the first device opens no more than 1 s after apogee, the landing is no longer marked "not a
 prediction". Nor is a peak set once a device is open.
 
 A later first opening, such as a main alone at 150 m (492 ft), keeps the mark. It stays on the
@@ -624,7 +625,7 @@ ejection charge, and no motor of its stage lights". The other devices fly.
 A device the simulator can't fly as written, such as one inside a part it doesn't read, is refused.
 The rocket then flies with none, and a note says why.
 
-This flies the repository's dual-deploy test rocket, a drogue at apogee and a main at 150 m
+This flies the repository's dual-deploy test rocket, a drogue at apogee and the main's opening at 150 m
 (492 ft). It flies the catalog's H54 in place of its own motor. The H54 is a 29 mm (1.14 in)
 motor in a 52.4 mm (2.06 in) bore, so a note says it flies with no adapter. The `vertical
 descent` line gives the speed under the drogue as the main opens, then at landing. The note under
@@ -715,10 +716,10 @@ farther out with it, and off a rail leaning 10° in calm air it lands nearer. So
 with room past both landings, and let the range safety officer decide. The example flies in
 calm air off a vertical rail, so both landings are beside the pad, and the time is what moves.
 
-No note doesn't mean the airframe's drag is in: below 1.1 a steady fall would take under a
-tenth longer. In the JSON the note is `airframe_drag`:
+No note doesn't mean the airframe's drag is in: below the 1.1 threshold a steady fall would take
+under a tenth longer. In the JSON the note is `airframe_drag`:
 `side_area_m2`, `drag_area_m2`, `under`, `open_drag_area_m2`, `descent_time_ratio` and `landing`.
-It is `null` when no part of the descent reaches 1.1, when the landing is not a prediction, and
+It is `null` when no part of the descent reaches the 1.1 threshold, when the landing is not a prediction, and
 when the rocket comes apart with nothing left to burn. Its `landing` is `null` if the second
 flight fails or doesn't reach the ground.
 [The recovery page](physics/recovery.md#airframe-drag) has the model, its sources and a table of
@@ -798,14 +799,14 @@ Part 1, `Booster stage`, drops away at 0.857 s, and part 2, `Booster stage`, at 
 sustainer, part 0, flies on. The output then prints `landing, part 1` and `landing, part 2`, each marked rough like a booster's.
 
 - **Against OpenRocket, on its own thrust curves.** All three configurations separate at
-  OpenRocket's times. Their apogees are within 1.48% and their largest speeds within 1.64% of
+  OpenRocket's times. Their apogees and their largest speeds are within 2% of
   OpenRocket's ([Staging](physics/staging.md#several-separations)).
 - **With the curves `hpr sim` fetches.** The file holds no curves, so `hpr sim` fetches them from
   ThrustCurve.org ([Motors from ThrustCurve.org](#motors-from-thrustcurveorg)), taking the files
-  that hold OpenRocket's own curves. Its largest speeds are within 1.67% of OpenRocket's. The first
-  configuration reads 78.61 m/s (257.9 ft/s) against OpenRocket's 78.37 m/s (257.1 ft/s). With the
-  file's parachutes, its apogees are within 1.37% of OpenRocket's own record, which opens them too.
-  They're within 2.48% of OpenRocket's flight with nothing deployed.
+  that hold OpenRocket's own curves. Its largest speeds are within 2% of OpenRocket's. The first
+  configuration's largest speed reads 78.61 m/s (257.9 ft/s) against OpenRocket's 78.37 m/s
+  (257.1 ft/s). With the file's parachutes, its apogees are within 2% of OpenRocket's own record,
+  which opens them too. They're within 3% of OpenRocket's flight with nothing deployed.
 - **Not validated:** the dropped middle stage's own flight, like the booster's (issue
   [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179))
   ([evidence row G13](evidence.md#g13)).
@@ -821,7 +822,7 @@ I115W at launch. The note begins "the stack comes apart under power at 2.440 s: 
 `Booster Set`, drops away". Boosters with no motor that lights stay on to the landing, as OpenRocket
 flies them.
 
-Both configurations' apogees are within 1.23% of OpenRocket's
+Both configurations' apogees are within 2% of OpenRocket's
 ([Staging: Boosters beside the core](physics/staging.md#boosters-beside-the-core)). The dropped
 boosters' own flight is not validated, like a booster's ([evidence row G13](evidence.md#g13)). The
 [parallel staging milestone](decisions-and-roadmap.md#m4-5m) shipped this. Its
@@ -835,7 +836,7 @@ motors and the impulse its flight leaves out.
 
 The first configuration of OpenRocket's *Pods-\-powered with recovery deployment* is
 `[C6-7; 2× A3-4, B6-0]`. That lists its motors by stage, sustainer first, the stages separated by
-`;`. Its note begins "part 1 drops at 0.860 s with `A3`, `A3` still burning". The impulse it gives,
+`;`. Its note begins with the time of the drop, "part 1 drops at 0.860 s with `A3`, `A3` still burning". The impulse it gives,
 0.509 N·s, is the one the report's
 [*Parts dropped still burning*](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#parts-dropped-still-burning)
 section holds.
@@ -870,7 +871,7 @@ note, "part 1 peaks at … above the flight's apogee". It matters because a waiv
 highest any part reaches.
 
 On OpenRocket's *Deployable payload* and *ARC payload rocket*, all six configurations fly. Two of
-the six separate before apogee. The payload's apogee is within 1.1% of OpenRocket's, and every
+the six separate before apogee. The payload's apogee is within 2% of OpenRocket's, and every
 descent meets the targets. Each deployment is within 0.1 s of OpenRocket's or 2% of its time,
 whichever is larger. The landing speed and flight time are within 5%
 ([Recovery](physics/recovery.md#from-an-openrocket-file)).
@@ -881,8 +882,9 @@ width sets only their own inertia
 ([a packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
 
 - **What the refusal avoids.** Coasting from the split with no drag, the *Deployable payload*'s C6-3
-  payload would reach 268.8 m (882 ft). That's 4.00% above OpenRocket's 258.5 m (848 ft) for the
-  same payload flying on its own airframe.
+  payload would reach an apogee of 269 m (883 ft). That's 4.00% above OpenRocket's apogee of 258 m
+  (846 ft) for the same payload flying on its own airframe, a difference taken from the two
+  unrounded heights.
 - **Not validated:** the booster's flight after the split, as above (issue
   [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179))
   ([evidence row G13](evidence.md#g13)). Nor is a real payload whose parachute opens late, which
@@ -904,8 +906,8 @@ options, the site is at sea level at 0° N, 0° E, and the air is calm. The rail
 them with these options.
 
 **Set `--elevation` for any real field.** The air thins with height, so the same rocket flies higher
-from a high site. From 1,400 m (4,593 ft), the rocket above climbs about 8% higher than from sea
-level. Latitude changes gravity only a little: at 45° N its apogee moves by less than 0.2%. Set
+from a high site. From an elevation of 1,400 m (4,593 ft), the rocket above climbs about 8% higher than from sea
+level. Latitude changes gravity only a little: at 45° N its apogee moves by under 0.2%. Set
 `--latitude` and `--longitude` too before exporting a map, which is drawn where you say the pad is.
 
 | option | what it sets | default |
@@ -926,8 +928,8 @@ stations turns about its last guide once the guide ahead of it has left the rail
 gravity and by a crosswind ([Tip-off](physics/flight.md#tip-off)). That is the default, and no
 flight has checked it: the phase is held to another code's, in still air. On the real flights it
 moves each apogee by under 1%. The landing point can move more. No real flight's landing point
-is compared yet, but on RocketPy's thirteen example designs, leaving the phase out moves it by up
-to 3.765% of the apogee ([what leaving it out costs](physics/flight.md#what-leaving-tip-off-out-costs)). `--no-tip-off` flies
+is compared yet, but on RocketPy's thirteen example designs, leaving the phase out moves it by as
+much as 3.765% of the apogee ([what leaving it out costs](physics/flight.md#what-leaving-tip-off-out-costs)). `--no-tip-off` flies
 without it, to compare with OpenRocket or with an older result. `hpr mc` and `hpr compare` take
 the option too, and the JSON output's `launch.tip_off` says which was flown.
 
@@ -987,8 +989,8 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 <!-- cli: end -->
 
-In this flight the rocket climbs about 4% higher than in the first example, at sea level, not the
-8% the altitude alone gives. The rocket turns into the wind as it climbs, and the rail already leans
+In this flight the rocket climbs about 4% higher than in the first example, at sea level, though
+the altitude alone adds 8%. The rocket turns into the wind as it climbs, and the rail already leans
 that way. So its climb tips away from the vertical. The wind does most of it.
 
 #### The motor and the configuration
@@ -1124,13 +1126,12 @@ the numbers it draws as a CSV file: `sim-plot.plot.csv` for `sim-plot.svg`
   from "The Shape Parameter of a Two-Variable Graph" by W. S. Cleveland, M. E. McGill and R.
   McGill. It's in the *Journal of the American Statistical Association* 83, 1988.
 
-  Heights stay between 120 and 360 px. A climb and a slow descent can't both run at 45°, so the
-  climb draws steeper and the descent flatter. Measured on the drawn figure below, the altitude
-  and speed panels reach the 360 px cap, where their lines average 39° and 38°. The acceleration
-  panel is 252 px, at 45°. When every panel was 180 px, the altitude and the speed lines each
-  averaged 22°.
-- **Not a prediction:** the fall from apogee is hatched and labeled when no recovery device
-  opens within 1 s of apogee. The hatching runs to the first opening, or to the ground. The
+  Heights stay between 120 and 360 px. A climb and a slow descent can't both meet the 45° target, so the
+  climb draws steeper and the descent flatter. On the drawn figure below, the altitude
+  and speed panels reach the 360 px cap. The acceleration panel is 252 px, where its slopes
+  average 45°.
+- **Not a prediction:** the fall from apogee is hatched and labeled unless a recovery device
+  opens no more than 1 s after apogee. The hatching runs to the first opening, or to the ground. The
   summary's "not a prediction" marks follow the same rule, for the reason
   [the landing](#the-landing) gives. The example below has no hatching, as its drogue opens at
   apogee.
@@ -1206,10 +1207,10 @@ $ hpr sim validation/fixtures/ork/loft-demo/demo-dual-deploy.ork --motor H54 --p
 ![The dual-deploy rocket's flight in three panels against time, 0 to 60 s, every line dashed.
 Altitude climbs to 324 m (1,063 ft) at 9.12 s, falls quickly under the drogue to 150 m (492 ft) at
 22.41 s, then slowly under the main to the ground at 53.94 s. A pale band crosses the altitude
-panel from 239.1 to 441.9 m (784 to 1,450 ft), the apogee's 90% range; its darker part, 285.4 to
-370.3 m (936 to 1,215 ft), is the 50% range. Speed peaks at 66 m/s (217 ft/s) near
-2.7 s; the vertical speed settles at −14 m/s (−46 ft/s) under the drogue and −4.7 m/s (−15 ft/s)
-under the main. Acceleration starts near 50 m/s², passes zero at top speed, sits at about −12 to
+panel from 239 to 442 m (784 to 1,450 ft), the apogee's 90% range; its darker part, 285 to
+370 m (935 to 1,214 ft), is the 50% range. Speed peaks at 66 m/s (217 ft/s) near
+2.7 s; the vertical speed settles under the drogue at −14 m/s (−46 ft/s) and under the main at
+−4.7 m/s (−15 ft/s). Acceleration starts near 50 m/s², passes zero at top speed, sits at about −12 to
 −10 m/s² vertically in the coast, and spikes to about 77 m/s² as the main opens. Six numbered
 balloons: liftoff, rail exit, burnout, apogee with the drogue, the main, and the ground hit; the
 table under the figure lists their nine events. A title block ends the figure.](images/sim-plot.svg)
@@ -1386,16 +1387,16 @@ number to size a shock cord from ([The opening load](physics/recovery.md#the-ope
 it to compare designs and delays: its spread shows how the timing moves the load. A flight that
 opened no device has no value, as a failed one has none.
 
-The rows from the mean to the 95% cover only the flights that have a value, so a failed flight
+The rows from the mean to the `95%` cover only the flights that have a value, so a failed flight
 is left out of them. If the failed flights are the ones that would have flown highest or landed
-farthest, the 95% row reads low: with 5% failed, it is about the 90th percentile of all the
-flights tried. If they'd have been the lowest, the 5% row reads high.
+farthest, the `95%` row reads low. With 5% failed, for example, it is about the 90th percentile
+of all the flights tried. If they'd have been the lowest, the `5%` row reads high.
 
 So when some flights have no value for a figure, `hpr mc` says how many have one, and adds two rows
-to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the 5% they're
-placed below every flown flight, and for the 95% above every one. That makes the 5% the lowest and
-the 95% the highest they could be, whatever the failed flights would have done. This run scatters
-the mass by 45%, so now and then a flight draws a negative mass and fails:
+to the table that count the failed flights, `5%, at worst` and `95%, at worst`. For the `5%` they're
+placed below every flown flight, and for the `95%` above every one. That makes the `5%` the lowest
+and the `95%` the highest they could be, whatever the failed flights would have done. This run's
+mass scatter is 45%, chosen so that now and then a flight draws a negative mass and fails:
 
 <!-- cli: example `hpr mc validation/fixtures/ork/pod-flights/pods-none.ork --motor H54 --runs 100 --mass-sd 0.45` -->
 
@@ -1459,12 +1460,12 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 <!-- cli: end -->
 
-Two of the 100 flights failed. The run's first line bounds that count too: two failures in 100
-flights allow up to 6.2% of all such flights to fail, at 95% confidence, and none in 100 still
-allows up to 3.0% (`failed.up_to` in the JSON). Each other count carries its bound the same way:
+Two of the 100 flights failed. The run's first line bounds that count too. At 95% confidence, two failures
+in 100 flights put the share of all such flights that fail at up to 6.2%, and none in 100 still
+puts it at up to 3.0% (`failed.up_to` in the JSON). Each other count carries its bound the same way:
 each reason's `warning:` line (`up_to` on each of `failed.reasons`), the flights with no value
-(`missing_up_to` on each spread) and those that didn't land (`landing.not_landed_up_to`). Counting the two moves the apogee's 5% from 769.9 m (2,526 ft) down
-to 734.1 m (2,408 ft), and its 95% from 851.1 m (2,792 ft) up to 851.4 m (2,793 ft). Plan with the
+(`missing_up_to` on each spread) and those that didn't land (`landing.not_landed_up_to`). Counting the two moves the apogee's `5%` row from 770 m (2,530 ft) down
+to 734 m (2,408 ft). Its `95%` row hardly moves: the table's `851.1` becomes `851.4`. Plan with the
 rows that count them.
 
 A cell in the two rows at worst reads `unbounded` when so many flights failed that the
@@ -1478,18 +1479,18 @@ when every flight has a value. [Failed flights are counted](monte-carlo.md#faile
 shows the arithmetic.
 
 [Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. The
-50% and 95% ellipses hold that share of a normal scatter with the run's mean and spread. The last
-allows for the run's spread being only an estimate, so the next flight lands inside it 95% of the
-time. `flights inside` counts the run's own landings inside each, a failed flight counted
+`50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
+`95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
+lands inside it that often. `flights inside` counts the run's own landings inside each, a failed flight counted
 outside. The figure after `≥` is a lower bound on the share of all such flights each holds, at
 about 95% confidence (`inside_at_least` in the JSON). It would be exact for an ellipse drawn before
-the run; these are fitted to the same landings, so the confidence is a little under 95%.
+the run; these are fitted to the same landings, so the confidence is a little less than 95%.
 
 An [envelope flag](VALIDATION.md#operating-envelope) the flights raise is a `warning:` line with
 how many raised it, and how many more could have, counting each failed flight as one that may
 have raised it before it failed. It ends with the share of all such flights that could raise it,
-at 95% confidence: one of 100 is up to 4.7%. The flags no flight raised follow the ellipses on one
-line with their own bound, since none of 100 still allows up to 3.0%. In the JSON these are
+at 95% confidence. For one of 100 that share is up to 4.7%. The flags no flight raised follow the
+ellipses on one line with their own bound, since none of 100 still leaves a share of up to 3.0%. In the JSON these are
 `flags` and `unraised_flags`, each with its `flights`, `failed` and `up_to`. This rocket has no parachute, so its landings aren't a prediction, and the note says so.
 
 An ellipse's `heading` is the direction of its long axis, in degrees clockwise from true north.
@@ -1507,7 +1508,7 @@ start from, with their sources.
 
 | option | one standard deviation of | the library's field (in radians for an angle) |
 |---|---|---|
-| `--mass-sd FRACTION` | each stage's mass without motors, as a fraction of it (0.02 is 2%) | `dry_mass_sd_fraction` |
+| `--mass-sd FRACTION` | each stage's mass without motors, as a fraction of it (for example, `0.02` for 2%) | `dry_mass_sd_fraction` |
 | `--cg-sd M` | each stage's center of mass along the axis, m | `cg_sd_m` |
 | `--drag-sd FRACTION` | the zero-lift [drag coefficient](glossary.md#drag-coefficient) | `drag_sd_fraction` |
 | `--impulse-sd FRACTION` | each motor's [total impulse](glossary.md#total-impulse), its propellant with it | `impulse_sd_fraction` |
@@ -1600,7 +1601,8 @@ its records show the bundle lacks ([newer motors](#newer-motors-and-the-bundles-
 `hpr motors list` lists the catalog. Three filters narrow it, and each one given must match:
 
 - `--class` takes an [impulse class](glossary.md#impulse-class), such as `J`.
-- `--diameter` takes a casing diameter in millimeters, such as `54`, and matches within 0.5 mm (0.020 in).
+- `--diameter` takes a casing diameter in millimeters, such as `54`, and matches to a tolerance of
+  0.5 mm (0.020 in).
 - `--manufacturer` takes a maker as the `maker` column spells it (`AeroTech`, `Cesaroni`, `Loki`,
   `Estes`, `Quest`, `AMW`) or its full name (`Cesaroni Technology`), in any case.
 
@@ -1705,7 +1707,8 @@ file:
 - The [total impulse](glossary.md#total-impulse) is the area under the curve, with its points
   joined by straight lines. It sets the [impulse class](glossary.md#impulse-class).
 - The [burn time](glossary.md#burn-time) is measured the [NFPA 1125](glossary.md#nfpa-1125) way.
-  It runs from when the thrust first reaches 5% of its peak to when it last falls back to it.
+  It runs from when the thrust first rises past a threshold, 5% of its peak, to when it last falls
+  back to it.
 - The [average thrust](glossary.md#average-thrust) is the total impulse divided by that burn time.
 - The masses and the casing size are the catalog's, or the file's for a file, with ounces or
   pounds and inches in parentheses.
@@ -1727,7 +1730,7 @@ file:
   `131-G84-P` (plugged), isn't read.
 
 For a catalog motor, the last lines give each curve file: its format, who measured it, its license,
-and its [1% check](physics/motor.md#the-bundled-motors) with each figure's gap. `(flown)` marks the
+and its [1% tolerance check](physics/motor.md#the-bundled-motors) with each figure's gap. `(flown)` marks the
 one the motor flies. `hpr motors list` gives its figures, as a
 [test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-cli/tests/cli.rs)
 checks.
@@ -1791,7 +1794,8 @@ the simulator reads it. Five filters narrow the list, and each one given must ma
 
 - `--in-stock` keeps the motors at least one vendor has in stock.
 - `--class` takes an [impulse class](glossary.md#impulse-class), such as `L`.
-- `--diameter` takes a diameter in millimeters, such as `54`, and matches within 0.5 mm (0.020 in).
+- `--diameter` takes a diameter in millimeters, such as `54`, and matches to a tolerance of
+  0.5 mm (0.020 in).
 - `--manufacturer` takes `AeroTech`, `Cesaroni` or `Loki`, or the full name the site uses
   (`Cesaroni Technology`, `Loki Research`), in any case.
 - `--max-price` takes U.S. dollars, such as `150` or `149.99`. It keeps the motors in stock whose
@@ -1890,7 +1894,7 @@ The tests in
 [`crates/hpr-cli/tests/motors_search.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-cli/tests/motors_search.rs)
 run `hpr motors search` offline on the recorded lists, from the file and from the cache. They check every motor
 it lists, and their order, against the recording's own JSON, filtered by the test itself, not by
-the simulator's code. With one L motor's price edited to \$149.99 in a copy, the
+the simulator's code. With one L motor's price edited in a copy to \$149.99, just under the limit, the
 `--max-price 150` search lists exactly that motor.
 
 #### Motors from ThrustCurve.org
@@ -1924,7 +1928,7 @@ motor it can fly, not that its curve is right.
   and its license, as ThrustCurve states them, and ThrustCurve's credit.
 - **OpenRocket's curve for a `.ork` motor.** ThrustCurve can hold several files of one motor with
   different curves. OpenRocket may fly another than the first by that order. The Estes A8's first
-  certification file burns 0.536 s, and the one OpenRocket's examples fly burns 0.73 s.
+  certification file burns for 0.536 s, and the one OpenRocket's examples fly burns for 0.73 s.
 
   A `.ork` records which curve OpenRocket flies by a [digest](glossary.md#digest), a fingerprint
   of the curve. For the motors of OpenRocket's example designs, `hpr sim` keeps a table from
@@ -1978,7 +1982,7 @@ with credit ([the decision record on ThrustCurve.org's records](https://github.c
 #### Newer motors and the bundle's date
 
 `hpr motors update` says what the bundled catalog holds: the date of its ThrustCurve.org
-snapshot, its motors and files, how many files pass [the 1% check](physics/motor.md#the-whole-catalog)
+snapshot, its motors and files, how many files pass [the 1% tolerance check](physics/motor.md#the-whole-catalog)
 against their motor's record (and how many motors have at least one such file), and the bytes
 compiled in.
 ThrustCurve.org listed no motor newer than the bundle on October 29, 2026
@@ -2000,7 +2004,7 @@ commands that find it there are printed:
 - A newer file of a bundled motor is only cached: `hpr sim --motor` keeps flying the bundled
   file, and `hpr motors fetch --file ID` shows the new one.
 - A fetched curve is a contributor's upload, as in [fetching a motor](#motors-from-thrustcurveorg).
-  The simulator checks that it makes a motor it can fly, but neither the 1% check nor the
+  The simulator checks that it makes a motor it can fly, but neither the 1% tolerance check nor the
   comparison with ThrustCurve.org's statistics code covers it.
 
 A file swapped for another under the same motor, with the file count and date unchanged, isn't
@@ -2090,7 +2094,7 @@ ones that don't come back bit for bit; each carries the warning
 ([test](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-motor/src/convert.rs)).
 
 A flight turns a `.rse` file's grams into kilograms by dividing by 1,000, and the catalog's by
-multiplying by 0.001. So the same motor flown from a `.eng` file and from its converted `.rse` can
+multiplying by `0.001`. So the same motor flown from a `.eng` file and from its converted `.rse` can
 differ in a mass's last digit, a part in $10^{16}$.
 
 Some things come back written differently, though they mean the same:
@@ -2225,7 +2229,7 @@ hpr fit flight.pf2 rocket.ork --motor CTI-J350
 
 The launch day's air and wind come from `--launch-time`, `--weather`, or values entered. The wind
 given, averaged over the climb, is what the fit is told of the wind before the log. On a log with
-no latitude and longitude it is raised to 5.16 m/s (16.9 ft/s) if it is slower
+no latitude and longitude it is raised to the minimum, 5.16 m/s (16.9 ft/s), if it is slower
 ([why](fitting-a-flight.md#the-wind-on-a-log-of-height-alone)).
 
 ```text
@@ -2235,7 +2239,7 @@ hpr fit flight.pf2 rocket.ork --motor CTI-J350 --wind 4 --temperature 28
 The drag scale's interval fails one of its tests on synthetic flights, so it prints with a caveat
 that says which way it errs ([the caveat](fitting-a-flight.md#the-caveat)). On a log with latitude
 and longitude the fit scans the wind for a second answer before it settles. Where a search ended
-past the scan's 12 m/s (27 mph) and fits the log better, a caveat says so, and `--json` gives it
+past the scan's limit of 12 m/s (27 mph) and fits the log better, a caveat says so, and `--json` gives it
 as `wind_past_scan`
 ([the wind on a log with a track](fitting-a-flight.md#the-wind-on-a-log-with-a-track)). The warnings of each
 known issue the fitted flight meets follow the result, as `hpr sim` gives them. A fitted value
@@ -2444,8 +2448,8 @@ More: https://hpr.fusionspace.co/reading-a-flight-log.html
 
 <!-- cli: end -->
 
-The top acceleration, 6.7 g, is the specific force, gravity's 1 g in. The rocket itself sped up at
-about 5.7 g. Burnout, 3.45 s within 0.07 s, is where the thrust's fall ends, the end of the
+The top acceleration, 6.7 g, is the specific force, gravity's 1 g in. The rocket's own acceleration
+was about 5.7 g. Burnout, 3.45 s within 0.07 s, is where the thrust's fall ends, the end of the
 motor's burn ([Flight-log readings](physics/log-readings.md#the-accelerometer)).
 
 Liftoff is read at 2.30 s, within 0.67 s, later than the motor's start. So burnout's 1.15 s after liftoff is less
@@ -2474,7 +2478,7 @@ is refused, saying why. A table on a sheet no reader takes is read by a column m
 The invented workbook `two-flights.xlsx` has three sheets, "First", "Notes" and "Second", and the
 first and last read as logs. With no `--sheet`, `hpr analyze` refuses it: "2 of the
 workbook's 3 sheets read as logs, sheets 0 (First), 2 (Second): choose one". `--sheet 2` reads the
-second flight, made to peak at 548.0 m (1,798 ft) above the pad, and a note names the sheet:
+second flight, made to peak at a nominal 548.0 m (1,798 ft) above the pad, and a note names the sheet:
 
 <!-- cli: example `hpr analyze validation/fixtures/logs/several/two-flights.xlsx --sheet 2`; written by `cargo xtask cli`; do not edit -->
 
@@ -2527,7 +2531,7 @@ booster's readings and a sustainer's being of different bodies.
 
 These two logs are invented, their clocks 53.5 s apart ([Reading a flight
 log](reading-a-flight-log.md#two-logs-of-one-flight) has a real pair). "Within" is a bound: no
-reading's error passed it on the synthetic flights, and the clock offset's came to 0.13 of it at
+reading's error passed it on the synthetic flights, and the clock offset's came to 0.13 times it at
 most. The 90% interval is where the truth lay nine times in ten, and it needn't hold the reading:
 liftoff is read late, so its interval lies earlier, and the flight time reads short, so its interval
 lies later
@@ -2815,8 +2819,8 @@ The ground comes first: its height above sea level ([MSL](glossary.md#height-abo
 and its pressure in hectopascals (hPa; 1,013 hPa is sea level's standard). Then come its temperature
 and humidity, and the wind 10 m (33 ft) above it. Each pressure level above the ground follows.
 
-The levels the model gives below the ground are listed as left out. Here the ground is at about
-1,400 m (4,593 ft), and 1,000 to 900 hPa lie beneath it. Where each value comes from, and why levels
+The levels the model gives below the ground are listed as left out. Here the weather file's ground is at about
+1,400 m (4,593 ft), and its pressure levels from 1,000 to 900 hPa lie beneath it. Where each value comes from, and why levels
 are left out, is on the source's page.
 
 #### The profile file
@@ -2829,7 +2833,7 @@ lowest up, each with:
 | `height_msl_m` | meters above sea level |
 | `temperature_k` | kelvin |
 | `pressure_pa` | pascals (100 Pa = 1 hPa) |
-| `relative_humidity` | a fraction: 0.18 is 18%; `null` for ERA5, which the simulator reads as dry air |
+| `relative_humidity` | a fraction: `0.18` is a humidity of 18%; `null` for ERA5, which the simulator reads as dry air |
 | `wind_speed_m_s` | meters per second |
 | `wind_direction_from_rad` | radians clockwise from true north, where the wind comes from |
 
@@ -2851,7 +2855,7 @@ with no winds. The text output and `--json` give the same levels with the direct
 - **Time between forecast hours**, for GFS and RAP: pick the run and hour nearest your launch.
   Open-Meteo and ERA5 blend the two hours around it.
 - **The site's real ground.** A forecast's ground is its model's smoothed terrain, not your pad's
-  height. An ERA5 file has no ground at all: its levels start at 1,000 hPa, which can lie below a
+  height. An ERA5 file has no ground at all: its pressure levels start at 1,000 hPa, which can lie below a
   high site.
 - **Humidity in ERA5.** The simulator doesn't read it yet, so ERA5's profile is dry air.
 - **Above the top level**, the library carries the air on as the standard atmosphere and holds
@@ -2914,7 +2918,7 @@ Units are SI, and each field's name says its unit: `total_impulse_ns` is in newt
 Numbers aren't rounded, so a converted value can end in digits such as `0.0036000000000000003`. A
 motor's figures carry no more precision than its curve file.
 
-FusionSpace HPR is released but not yet at 1.0, so the fields may still change. The schemas are published beside the
+FusionSpace HPR is released but not yet at version 1.0, so the fields may still change. The schemas are published beside the
 code, and a change to a document changes its schema in the same commit.
 
 <!-- cli: example `hpr motors show B4-4 --json`; written by `cargo xtask cli`; do not edit -->

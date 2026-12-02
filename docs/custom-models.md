@@ -74,10 +74,10 @@ cargo run --example custom_drag -p fusionspace-hpr
 ```
 
 This flies the rocket of [The builder](the-builder.md) three times on a Cesaroni H54, from a
-vertical rail in calm air. It flies with the simulator's own drag, with that drag made 10% higher,
-and with a drag curve of invented numbers. The parachute opens at apogee, so only the drag changes
-from one flight to the next. Then it tries a curve that stops short of the rocket's speed. It
-prints this:
+vertical rail in calm air. It flies with the simulator's own drag, with that drag made a chosen 10%
+higher, and with a drag curve of invented numbers. The parachute opens at apogee, so only the drag
+changes from one flight to the next. Then it tries a curve that stops short of the rocket's speed.
+It prints this:
 
 <!-- quote: crates/hpr/examples/custom_drag.output.txt -->
 ```text
@@ -95,10 +95,10 @@ A curve that ends at Mach 0.4 stops the flight: Mach number past the drag curve'
 
 What the lines say:
 
-- 10% more drag costs 53.9 m (177 ft) of [apogee](glossary.md#apogee), 4.7%, and reaches it
-  0.41 s sooner. Flying 10% more drag is a way to see how much a rougher finish, or an uncertain
-  drag, could matter.
-- The curve is invented. Its apogee lands within 2 m (6.6 ft) of the simulator's because of the
+- The extra drag lowers the [apogee](glossary.md#apogee) by 53.9 m (177 ft), 4.7% below the flight
+  without it, and reaches it 0.41 s sooner. Flying more drag than the simulator's own is a way to
+  see how much a rougher finish, or an uncertain drag, could matter.
+- The curve is invented. Its apogee and the simulator's agree within 2 m (7 ft) because of the
   numbers chosen. That says nothing about whether either is right. A curve from your own data
   would put your numbers here.
 - The short curve refuses to guess past its last point. So the flight stops there and says why,
@@ -119,7 +119,7 @@ coefficient:
 - `query.conditions().reynolds_per_m` is the [Reynolds number](glossary.md#reynolds-number) per
   meter, for a model that depends on it.
 - `query.buildup()` is the simulator's own drag at that flow, what the flight would have used
-  without the model. The 10% model multiplies its `zero_lift_coefficient` by 1.1.
+  without the model. The model with more drag multiplies its `zero_lift_coefficient` by `1.1`.
 
 The method returns a `Result`, so a model can refuse a question it can't answer. A refusal stops
 the flight with its error, wrapped to say it came from the drag model. The short curve refuses
@@ -139,9 +139,9 @@ cargo run --example custom_wind -p fusionspace-hpr
 
 The simulator has steady, power-law, log-law and layered winds built in ([Wind](physics/wind.md)),
 and they reach the flight through the same `Wind` trait. This example writes one of its own. Its
-wind grows from 4 m/s (8.9 mph) at the ground to 10 m/s (22 mph) at 1,000 m (3,281 ft). On the way
-up it veers, turning clockwise, from the west (270°) to the north-west (315°). Above 1,000 m
-(3,281 ft) it holds steady.
+wind grows from 4 m/s (8.9 mph) at the ground to 10 m/s (22 mph) at a chosen 1,000 m (3,281 ft)
+above it. On the way up it veers, turning clockwise, from the west (270°) to the north-west
+(315°). Above that height it holds steady.
 
 The example flies the same rocket in that wind and in a steady 4 m/s
 (8.9 mph) west wind:
@@ -176,10 +176,10 @@ The simulator refuses a wind velocity that isn't finite wherever it reads the wi
 returns a NaN (not a number) or an infinity stops the flight with a `SimError::Domain` error. Its
 message names the wind and gives the height above sea level, in meters, where the wind was asked.
 
-Take a test wind that turns to NaN above 1,700 m (5,577 ft). The height in the message is that of
-the first step to ask above 1,700 m (5,577 ft), so its digits depend on the step. The message reads
-"height above sea level, m, at which the wind's velocity is not finite is outside its domain:
-1700.0…".
+Take a test wind that turns to NaN above a threshold of 1,700 m (5,577 ft). The message reads
+"height above sea level, m, at which the wind's velocity is not finite is outside its domain:".
+The height of the first step to ask above the threshold follows it, so its digits depend on the
+step.
 
 This holds while climbing, under a canopy, and for bodies flown apart after a separation
 ([issue #237](https://github.com/nrdptel/fusionspace-eridanus/issues/237), the report that asked for it).
@@ -210,15 +210,15 @@ field and gives the height above sea level, in meters, where the air was asked. 
 field is bad, the first in the order density, pressure, temperature, speed of sound, viscosity is
 the one named.
 
-Take a test atmosphere whose density turns to NaN above 1,700 m (5,577 ft). The message reads
-"height above sea level, m, at which the air's density is negative or not finite is outside its
-domain:". The height of the first step to ask above 1,700 m (5,577 ft) follows it.
+Take a test atmosphere whose density turns to NaN above a threshold of 1,700 m (5,577 ft). The
+message reads "height above sea level, m, at which the air's density is negative or not finite is
+outside its domain:". The height of the first step to ask above the threshold follows it.
 
 This holds while climbing, under a canopy, and for bodies flown apart after a separation
 ([issue #301](https://github.com/nrdptel/fusionspace-eridanus/issues/301), the report that asked for it).
-Before, a density that was NaN or negative turned the drag off with no error. In the tests, a
-rocket climbed about twice as high, and bodies flown apart landed at about 140 m/s (459 ft/s). Tests pin
-each case: [`air_the_flight_cannot_use_stops_the_climb` and
+Before, a density that was NaN or negative turned the drag off with no error. In the tests'
+simulated flights, a rocket climbed about twice as high, and separated bodies landed at about
+140 m/s (459 ft/s). Tests pin each case: [`air_the_flight_cannot_use_stops_the_climb` and
 `air_the_flight_cannot_use_under_a_canopy_stops_the_descent`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/src/tests.rs),
 and
 [`a_separated_body_refuses_air_it_cannot_use`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/src/recovery.rs).

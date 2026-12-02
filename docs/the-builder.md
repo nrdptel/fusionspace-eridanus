@@ -74,7 +74,7 @@ What the lines say:
 - The [rail exit](glossary.md#rail-exit-and-rail-exit-velocity) speed is how fast the rocket
   leaves the rail. The rail leans 5° west, into the wind. The rocket turns further into the wind as
   it climbs, a rocket's usual [weathercocking](glossary.md#weathercocking). The lean and the turn
-  together put its [apogee](glossary.md#apogee) 282 m (925 ft) west of the pad. Under the
+  together carry it 282 m (925 ft) west of the pad by [apogee](glossary.md#apogee). Under the
   parachute the wind carries it back, to land 877 m (2,877 ft) east of the pad.
 - Heights are the height of the rocket's CG above the launch site. The CG starts above the
   ground, sitting on the rail, so the apogee includes that starting height.
@@ -208,18 +208,19 @@ F52C           0.548    3.32       18.5    438.6        106         8.0
 ```
 
 `set_motor` swaps the motor in the tube, so one rocket flies on all three. The H54 reaches
-1,134.6 m (3,722 ft) here, from a vertical rail in the wind. The same rocket reaches 1,144.5 m
-(3,755 ft) on [Your own rocket](your-own-rocket.md), from a vertical rail in calm air. It reaches
-1,106.6 m (3,631 ft) at the top of this page, from a leaning rail. The parachutes open at different
+1,130 m (3,710 ft) here, from a vertical rail in the wind. The same rocket reaches 1,140 m
+(3,740 ft) on [Your own rocket](your-own-rocket.md), from a vertical rail in calm air. It reaches
+1,110 m (3,640 ft) at the top of this page, from a leaning rail. The parachutes open at different
 times too: here at apogee, there at the motor's charge.
 
 The best delay is the time from [burnout](glossary.md#burnout), the end of the thrust curve, to
-apogee, so the charge fires at the top. It's 10.5 s on the H54, near the 10 s delay that motor's
-designation names. The H54 burns out at 3.5 s. So on the leaning rail at the top of this page, its
-10 s delay fires at 13.5 s. That's 0.2 s before its apogee.
+apogee, so the charge fires at the top. In the table's flight the H54 reaches apogee 10.5 s after
+burnout, near the 10 s delay that motor's designation names. The H54 burns for 3.5 s. So on the
+leaning rail at the top of this page, a different flight, its 10 s delay fires at 13.5 s. That's
+0.2 s before its apogee there.
 
-The F52 wants 8 s. The F15 leaves the rail at only 10 m/s (33 ft/s), the slowest of the three. A
-slow rocket's fins have the least air to steer with.
+The F52 reaches apogee 8 s after burnout. The F15 leaves the rail at only 10 m/s (33 ft/s), the
+slowest of the three. A slow rocket's fins have the least air to steer with.
 
 ### Sizing fins
 
@@ -253,12 +254,12 @@ Because a rocket is a value built by a function, a design study is a loop. The e
   CP ahead of the CG, to 3.67 calibers. The usual rule of thumb asks for at least one caliber
   ([stability margin](glossary.md#stability-margin)). So the program doesn't fly the two smallest.
   The example's own fins are the 45 mm (1.8 in) ones.
-- Bigger fins cost height. In calm air the 65 mm (2.6 in) fins reach 38 m (125 ft) less than the
-  45 mm (1.8 in) ones. That's their drag and their extra mass, about 9 g.
+- Bigger fins cost height. In calm air the apogee with the 65 mm (2.6 in) fins is 38 m (125 ft)
+  lower than with the 45 mm (1.8 in) ones. That's their drag and their extra mass, about 9 g.
 
   In the wind they lose 47 m (154 ft), since they also turn the rocket further into it. The apogee
-  drift shows the extra turn: 119 m (390 ft) upwind with the 45 mm (1.8 in) fins. With the 65 mm
-  (2.6 in) fins it's 176 m (577 ft).
+  drift shows the extra turn. With the 45 mm (1.8 in) fins it's 119 m (390 ft) upwind. With the
+  65 mm (2.6 in) fins it's 176 m (577 ft).
 - The landing is closer with bigger fins. It comes 114 m (374 ft) closer from the 45 mm (1.8 in)
   fins to the 65 mm (2.6 in). The parachute opens further upwind, and lower, so it drifts for less
   time.
@@ -302,11 +303,11 @@ Landing:    at 4.6 m/s, at 250.8 s
 Each part is named by its maker and its part number, as the design keeps it. LOC's numbers say
 what the part is and its size in inches:
 
-- `PNC-2.56` is a plastic nose cone for the 2.56&nbsp;in tube.
+- `PNC-2.56` is a plastic nose cone for the 2.56 in (65 mm) tube.
 - `BT-2.56` is the body tube.
 - `MMT-1.52` is the 1.52 in (38 mm) motor tube.
 - `CR-2.56-38mm` is a centering ring between the two.
-- `LP-36-2022` is a 36&nbsp;in parachute.
+- `LP-36-2022` is a 36 in (91 cm) parachute.
 
 *Structure* is all the parts together, without the motor.
 
@@ -319,7 +320,7 @@ what the part is and its size in inches:
 > One is deliberate, and this nose has it. Its [shoulder](glossary.md#shoulder), the short tube
 > that slides into the body, has the nose's own plastic wall here and weighs nothing in
 > OpenRocket. OpenRocket weighs the nose at 61.5 g; here it weighs 87.7 g, 26.1 g of it the
-> shoulder. That's 6% of the structure.
+> shoulder. The shoulder's share of the structure is 6%.
 
 
 Nothing checks the flight itself: the note at the top of this page applies. The top speed is
@@ -385,8 +386,8 @@ A *clipped* transition is cut from a whole nose cone, rather than stretched from
 A molded plastic nose cone's shoulder is a tube of the same plastic, so a shoulder that weighs
 nothing would be wrong. The catalog's stated masses agree. Of the hollow parts with a shoulder,
 74 state their mass. On 46 of them, the file's density weighs nearer the stated mass with
-the shoulder's wall than without it. The median stated mass is 0.97 of the mass with the wall, and
-1.30 of the mass without it.
+the shoulder's wall than without it. The median ratio of the stated mass to the mass the file's
+density weighs is 0.97 with the wall and 1.30 without it.
 
 #### The masses against OpenRocket
 
@@ -398,10 +399,10 @@ records what it builds. I set the tolerances before measuring. Every part is in 
 
 | Parts | Count | Allowed | Largest difference found |
 |---|--:|---|---|
-| Tubes, couplers, rings, bulkheads, lugs, parachutes, streamers | 2,230 | 1e-12 of the mass; center 1e-12 of the length | under 1e-14 of the mass, or 8.8e-10 where it is stated in ounces (below); center under 1e-13 of the length |
-| Filled nose cones and transitions | 1,029 | 1e-3 of the mass; center 1e-3 of the length | 2.0e-4 of the mass, or 8.8e-10 in ounces; center 7.0e-5 of the length |
-| Hollow nose cones and transitions, shoulders taken out | 181 | the same | 6.3e-4 of the mass, or 8.8e-10 in ounces; center 9.7e-4 of the length |
-| Hollow elliptical nose cones whose walls differ | 4 | counted | up to 0.48% heavier here; center up to 1.7e-3 of the length |
+| Tubes, couplers, rings, bulkheads, lugs, parachutes, streamers | 2,230 | 1e-12 of the mass; center 1e-12 of the length | under 1e-14 of the mass, or under 9e-10 where it is stated in ounces (below); center under 1e-13 of the length |
+| Filled nose cones and transitions | 1,029 | 1e-3 of the mass; center 1e-3 of the length | under 3e-4 of the mass, or under 9e-10 in ounces; center under 7e-5 of the length |
+| Hollow nose cones and transitions, shoulders taken out | 181 | the same | under 7e-4 of the mass, or under 9e-10 in ounces; center just under 1e-3 of the length |
+| Hollow elliptical nose cones whose walls differ | 4 | counted | up to 0.5% heavier here; center up to 2e-3 of the length |
 | A streamer that states its mass | 1 | counted | HPR Sim weighs the stated mass; OpenRocket ignores it |
 | Refused by the builder | 4 | counted | OpenRocket weighs each as nothing |
 | **All** | **3,449** | | |
@@ -418,18 +419,18 @@ Where the masses differ, the test checks each cause:
   [station](glossary.md#station) instead. That wall's inner radius is $r - t\sqrt{1 + r'^2}$
   ($r$ the radius, $t$ the thickness, $r'$ the slope). The test works out both on its own.
 
-  All 185 hollow parts' OpenRocket centers agree with the station-wise wall to 1.1e-4 of the
-  length. Their masses agree to 2.5e-4, on the 111 that state no mass (a stated mass is
+  All 185 hollow parts' OpenRocket centers agree with the station-wise wall to 2e-4 of the
+  length. Their masses agree to 3e-4, on the 111 that state no mass (a stated mass is
   OpenRocket's whatever the wall). HPR Sim's 113 hollow conical, tangent-ogive and elliptical nose
   cones agree with integrals of its own wall, in volume and center, to 1e-9. The other 72 hollow
   parts (Haack and parabolic noses, and transitions) have no such integral. They're checked only
   against OpenRocket, within the tolerance.
 
   The two walls differ most on short, blunt nose cones. Four elliptical ones fall outside the
-  tolerance. Three are up to 0.48% heavier here, their centers up to 1.7e-3 of their length apart.
-  The fourth, which states its mass, differs by its center alone, 1.0e-3 of its length.
+  tolerance. Three are up to 0.5% heavier here, their centers up to 2e-3 of their length apart.
+  The fourth, which states its mass, differs by its center alone, just past the tolerance.
 - 185 parts of every kind state their mass in ounces, a different 185 from the hollow parts above.
-  Their masses differ by OpenRocket's rounded ounce, 8.8e-10 of the mass.
+  Their masses differ by OpenRocket's rounded ounce, under 9e-10 of the mass.
 - Of the 4 refused parts, one nose cone names a material its file doesn't define. Three tubes or
   rings have a bore no narrower than their outside.
 
