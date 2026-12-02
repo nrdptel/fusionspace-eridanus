@@ -40,8 +40,7 @@ What was checked:
 - **Checked by re-flying:** the design each of the first two examples finds is flown again from
   scratch. It's flown once more with the flight's numerical integration 100 times stricter
   ([tolerances](glossary.md#tolerance)). Both examples' designs reach apogee within a
-  tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft); the first example's within
-  2 mm (0.079 in), measured.
+  tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft).
 - **Limits** (a minimum stability margin, say): held to three test problems whose answers on
   their limits are known exactly. Each is run from 20 seeds and held to $10^{-10}$
   ([`tests/constrained.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/constrained.rs)).

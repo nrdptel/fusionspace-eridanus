@@ -214,9 +214,10 @@ F52C           0.548    3.32       18.5    438.6        106         8.0
 times too: here at apogee, there at the motor's charge.
 
 The best delay is the time from [burnout](glossary.md#burnout), the end of the thrust curve, to
-apogee, so the charge fires at the top. The H54 reaches apogee 10.5 s after burnout, near the 10 s
-delay that motor's designation names. The H54 burns for 3.5 s. So on the leaning rail at the top of
-this page, its 10 s delay fires at 13.5 s. That's 0.2 s before its apogee.
+apogee, so the charge fires at the top. In the table's flight the H54 reaches apogee 10.5 s after
+burnout, near the 10 s delay that motor's designation names. The H54 burns for 3.5 s. So on the
+leaning rail at the top of this page, a different flight, its 10 s delay fires at 13.5 s. That's
+0.2 s before its apogee there.
 
 The F52 reaches apogee 8 s after burnout. The F15 leaves the rail at only 10 m/s (33 ft/s), the
 slowest of the three. A slow rocket's fins have the least air to steer with.

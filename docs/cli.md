@@ -882,8 +882,9 @@ width sets only their own inertia
 ([a packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
 
 - **What the refusal avoids.** Coasting from the split with no drag, the *Deployable payload*'s C6-3
-  payload would reach 268.8 m (882 ft). The two differ by 4.00%: OpenRocket's is 258.5 m (848 ft),
-  for the same payload flying on its own airframe.
+  payload would reach an apogee of 269 m (883 ft). That's 4.00% above OpenRocket's apogee of 258 m
+  (846 ft) for the same payload flying on its own airframe, a difference taken from the two
+  unrounded heights.
 - **Not validated:** the booster's flight after the split, as above (issue
   [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179))
   ([evidence row G13](evidence.md#g13)). Nor is a real payload whose parachute opens late, which
@@ -1127,11 +1128,10 @@ the numbers it draws as a CSV file: `sim-plot.plot.csv` for `sim-plot.svg`
 
   Heights stay between 120 and 360 px. A climb and a slow descent can't both meet the 45° target, so the
   climb draws steeper and the descent flatter. On the drawn figure below, the altitude
-  and speed panels reach the 360 px cap, where their lines' slopes average 39° and 38°. The
-  acceleration panel is 252 px, where its slopes average 45°. With all panels at 180 px, the altitude and the speed lines' slopes
-  each averaged 22°.
-- **Not a prediction:** the fall from apogee is hatched and labeled when no recovery device
-  opens until more than 1 s after apogee. The hatching runs to the first opening, or to the ground. The
+  and speed panels reach the 360 px cap. The acceleration panel is 252 px, where its slopes
+  average 45°.
+- **Not a prediction:** the fall from apogee is hatched and labeled unless a recovery device
+  opens no more than 1 s after apogee. The hatching runs to the first opening, or to the ground. The
   summary's "not a prediction" marks follow the same rule, for the reason
   [the landing](#the-landing) gives. The example below has no hatching, as its drogue opens at
   apogee.

@@ -150,8 +150,8 @@ Part of the gap is that the apogee doesn't respond evenly to drag. With 5% less 
 mean apogee by about 1 m (3.3 ft).
 
 **The landing spreads far more than the apogee.** The landing distance's standard deviation is 209 m
-(686 ft), about a third of its mean of 660 m (2,165 ft). The apogee's is 47 m (154 ft), a ratio of
-4% to its mean of 1,120 m (3,670 ft). Under the parachute the drift is the wind's speed times the
+(686 ft), about a third of its mean of 660 m (2,165 ft). The apogee's is 47 m (154 ft), a 4%
+share of its mean of 1,120 m (3,670 ft). Under the parachute the drift is the wind's speed times the
 time in the air, and the wind's speed is the most uncertain input here.
 
 ### From the command line
@@ -206,10 +206,10 @@ along its long and short directions.
    pad.
 2. The axes come from the landings' [covariance](glossary.md#covariance). It gives the direction
    they spread most, the *major axis*, and the direction across it, the *minor axis*, with a
-   standard deviation along each. Here the landings' standard deviations are about 214.6 m (704 ft)
-   and 203.0 m (666 ft). The spread is nearly round: the wind's uncertain heading (a setting of 15°)
-   spreads the landings sideways about as much as its uncertain speed (a setting of 25%) spreads
-   them downwind.
+   standard deviation along each. Here the landings' standard deviations are about 215 m (705 ft)
+   and 203 m (666 ft). The spread is nearly round: the wind's uncertain heading (a chosen spread of
+   15°) spreads the landings sideways about as much as its uncertain speed (a chosen spread of 25%)
+   spreads them downwind.
 3. The size is how many standard deviations, $k$, the ellipse reaches along each axis. If the
    landings follow a two-dimensional [normal distribution](glossary.md#normal-distribution), that
    ellipse holds the share
@@ -232,8 +232,8 @@ along its long and short directions.
    | 95% | 2.448 |
    | 99% | 3.035 |
 
-   For example, the 95% ellipse's semi-axes are $2.448 \times 214.6\,\mathrm{m} = 525\,\mathrm{m}$
-   and $2.448 \times 203.0\,\mathrm{m} = 497\,\mathrm{m}$.
+   Take the 95% ellipse, for example. Its semi-axes for these landings are 525 m (1,722 ft) and
+   497 m (1,631 ft), $k = 2.448$ times those standard deviations.
 
 In two dimensions it takes more standard deviations than in one to hold a share such as 95%: 2.448
 against 1.960.
@@ -255,8 +255,8 @@ $$
 k^2 = \frac{n^2 - 1}{n}\left[(1 - p)^{-2/(n - 2)} - 1\right]
 $$
 
-With 200 landings the next-flight ellipse's axes are 1.3% longer, the ratio of 532 m (1,745 ft) to
-525 m (1,722 ft). With 10 they would be 36% longer.
+With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 ft) against 525 m
+(1,722 ft). With 10 they would be 36% longer.
 
 **Landings inside** counts the run's landings each ellipse really holds
 ([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the
