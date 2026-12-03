@@ -545,7 +545,7 @@ burnout. It gives none either if the least lies within $3N$ of zero, too little 
 does it after more than one burn. The tuning set's ten designs each fly one motor in one stage, so
 it holds no bound for the end of a second.
 
-**A worked example.** Take the same trace, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
+**A worked example.** Take the tests' short burn again, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
 through zero to −0.6 g at burnout, 4.1 s. The drag eases to nothing by apogee, 8 s. Averaged
 over seven samples, $N = 5 \times 0.087/\sqrt{7}$, 0.16 m/s². The drag eases by 0.6 g over 3.9 s,
 1.5 m/s² a second. So the samples within $2N$ of the least span about 0.22 s. With an interval
@@ -731,7 +731,7 @@ inversion, air that warms with height, is the exception, as $L$ is negative ther
 ground to its top. The scaling, with $H$ at 7,000 m (22,966 ft), takes out 2.1%. So a rate read there is
 about 1% quicker than near the ground, which is small beside the mark's 1.6.
 
-When the rule was chosen, comparing each rate at its own density named a main on a tuning flight that opened one canopy at
+The rule was chosen because comparing each rate at its own density named a main on a tuning flight that opened one canopy at
 apogee.
 
 **A drogue, or one canopy.** A drogue came before the main only where the descent shows its leg.
@@ -845,7 +845,7 @@ is the day's air.
 | term | size | source |
 |---|---|---|
 | $s_T$, the day's air | 6.92% | a height read by the standard atmosphere is off by $\Delta T/T$ of itself over the layer it spans (the hypsometric equation); $\Delta T$ is the synthetic flights' 15 K range of air ([ADR-280][adr-280] §2), and $T$ no colder than the standard atmosphere's 216.65 K below 20 km (12 mi). Near the ground it is about 0.35% a kelvin |
-| $s_G$, the barometer's gain | 0.25% | an MS5607 barometer chip's ±1.0 mbar over the 400 mbar span its datasheet states it on, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3) |
+| $s_G$, the barometer's gain | 0.25% | the ±1.0 mbar an MS5607 barometer chip's datasheet states, read over a 400 mbar span, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3) |
 | $n$, the noise | 3 m (9.8 ft) | the fast and slow correlated noise, the part's white noise, the pad's median and the port's error at apogee's sideways speed, added and tuned on the tuning set |
 | $d$, the drift | 0.015 m/s (0.049 ft/s) | the synthetic flights' fastest drift, 3 Pa in 30 s ([ADR-280][adr-280] §3), at the density of air 5 km (3.1 mi) up, 0.74 kg/m³ |
 | $\Delta$, a step | the track's step | the rounding of the logger's numbers; a pressure's step at the height it is read at |
@@ -870,8 +870,8 @@ The two tuned terms are the noise's setting, 3 m (9.8 ft), and the speed noise's
 ### A worked example
 
 The invented PerfectFlite log is the one the command line's own example reads
-([`hpr analyze`](../cli.md#hpr-analyze) prints it). HPR Sim reads its logged apogee as 390.1 m (1,280 ft), 10.275 s into the
-log, on a track in one-foot steps sampled 20 times a second. Its filtered track stays within
+([`hpr analyze`](../cli.md#hpr-analyze) prints it). HPR Sim reads the log's apogee as 390.1 m (1,280 ft), 10.275 s into the
+log, on a track in one-foot steps sampled 20 times a second. The log's filtered track stays within
 2.30 m (7.6 ft) of its start for 0.80 s. That is longer than the 0.69 s a rocket at rest would need to
 climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound adds up so:
 
@@ -887,7 +887,7 @@ climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound ad
 | the bound | | 31.83 |
 
 `hpr analyze` prints it rounded up, as it prints every bound: "within 31.9 m (105 ft)". The flight's true apogee is 390.31 m
-(1,280.5 ft), so the reading is 0.2 m (0.7 ft) low. That is under a hundredth of its bound, as it
+(1,280.5 ft), so the reading, before it is rounded, is 0.17 m (0.56 ft) low. That is about a two-hundredth of its bound, as it
 should be on a log written from the true heights with no noise. About 85% of the bound is the day's
 air, which a real log can't rule out.
 
@@ -957,7 +957,7 @@ interval still starts before the reading but runs on to just before the walk's s
 xtask synthetic` fits the points again and fails unless they equal the library's.
 
 **A worked example.** The invented PerfectFlite log's apogee of 390.1 m (1,280 ft) has a bound
-of 31.83 m (104.4 ft) ([above](#a-worked-example)). Its interval runs from 390.144 − 0.637 × 31.83 =
+of 31.83 m (104.4 ft) ([above](#a-worked-example)). Its interval runs from the reading before it is rounded: 390.144 − 0.637 × 31.83 =
 369.87 m to 390.144 + 0.630 × 31.83 = 410.20 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
 log's flight time reads 45.00 s with a bound of 2.91 s, so its interval runs from
@@ -1140,8 +1140,8 @@ a day further off. It is a note beside the readings, not a correction of them, a
 offset measured at the pad holds up the whole climb. It is tested only on invented flights in air
 offset from standard by the same amount at every height (`Ussa76::with_offset`), not on a real log.
 
-Standard air is 15 °C at sea level, less 6.5 °C a kilometer of height. So the 15 K offset from standard is
-reached at these temperatures at the pad:
+Standard air is 15 °C at sea level, less 6.5 °C a kilometer of height. So a pad at the 15 K offset over standard has
+these temperatures:
 
 | Pad's height above sea level | Standard there | Standard plus 15 K |
 |---|---:|---:|

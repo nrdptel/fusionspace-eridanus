@@ -192,8 +192,8 @@ zero is the gain and the drift.
 
 **The fast correlated noise** is a first-order autoregressive process, a red noise: each sample
 keeps part of the one before. On the pads of five Blue Raven logs at 50 Hz the spread is 0.43 to
-0.62 m (1.4 to 2.0 ft). The correlation from one sample to the next is 0.40 to 0.54 across
-six windows of those logs. Those windows are on the pad or at rest
+0.62 m (1.4 to 2.0 ft). The correlation from one sample to the next is as much as 0.54 across
+windows of those logs. Those windows are on the pad or at rest
 ([the sensor noise note][noise] §3). The spreads are upper bounds that mix in wind and handling.
 The model takes 0.5 m (1.6 ft) and 0.5 for every barometer, and adds each part's white noise. It is drawn as an
 Ornstein-Uhlenbeck process, a red noise in continuous time, so the correlation follows the time

@@ -3210,15 +3210,9 @@ why = "The low-g part's full-scale range the 500 Hz IMU profile is set to, a set
 
 [[figure]]
 page = "docs/physics/synthetic-flights.md"
-figure = "0.40"
-is = "a share, a probability, a spread or a ratio computed from results"
-why = "The low end of the sample-to-sample correlation the sensor noise note computes on windows of public Blue Raven logs at rest (§3), a statistic of real logs that sizes the model's setting."
-
-[[figure]]
-page = "docs/physics/synthetic-flights.md"
 figure = "0.54"
 is = "a share, a probability, a spread or a ratio computed from results"
-why = "The high end of the sample-to-sample correlation the sensor noise note computes on windows of public Blue Raven logs at rest (§3), a statistic of real logs that sizes the model's setting."
+why = "The high end of the sample-to-sample correlation the sensor noise note gives for windows of public Blue Raven logs at rest (§3, +0.38 to +0.54), a statistic of real logs that sizes the model's setting."
 
 [[figure]]
 page = "docs/physics/synthetic-flights.md"
@@ -3551,9 +3545,15 @@ why = "The bound's day's-air term, the synthetic flights' 15 K range over the st
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "400 mbar"
+figure = "1.0 mbar"
 is = "a measurement quoted from a published source"
-why = "The pressure span the MS5607 barometer chip's datasheet states its ±1.0 mbar accuracy on, quoted as the datasheet gives it."
+why = "The MS5607's accuracy after the pad zero over 0 to 50 °C, as its datasheet states it (the sensor noise note, p. 4 of the sheet), quoted as its source gives it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "400 mbar"
+is = "chosen"
+why = "The span ADR-280 §3 reads the MS5607's ±1.0 mbar over to make it a gain, a choice of the synthetic flights' model (an inference), not a figure the datasheet states."
 
 [[figure]]
 page = "docs/physics/log-readings.md"

@@ -377,7 +377,7 @@ with 868 to 930. On the wind's 1,497, a tail passes with 49 to 104, and the insi
   states it. Then from 1.06% to 2.41% of truths fell in each tail, where 5% belong. Its median width
   on set A is now 0.383 m/s (1.26 ft/s) east, against least squares' 0.38 m/s (1.25 ft/s). Set
   B's wind leans: 86 and 91 of its truths fall above, near the 104 that pass. Its mean error is
-  negative on both components, by under 0.03 m/s (0.10 ft/s) each. Set B's wind grows with
+  below zero on both components, east and north, each less than 0.03 m/s (0.10 ft/s) in size. Set B's wind grows with
   height, and on a track the posterior's wind doesn't, which may be why; that isn't measured.
   Toward the north it's also close to too narrow. 85 truths fall below as well, and 1,321 fall
   inside, where 1,308 is the fewest that pass. Set A's wind is close to too wide: 1,382
@@ -475,7 +475,7 @@ rocket's mass and the boost's own drag set the climb. On the calibration half th
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
 the larger share on 10 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
 that deployed something before apogee it is +10.5 and +11.9 points. The prediction's own mean error is near zero,
-0.0% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
+−0.0% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
@@ -616,13 +616,13 @@ it. A channel on a clock of its own is cut at its first time past the cut or out
 **A worked example.** NDRT 2020's motor burns 3.43 s. Its barometer's log is cut 6.90 s after
 liftoff, its climb speed at least 10% below its 168.5 m/s (553 ft/s) top for 0.75 s. That top
 is 1.4 s into the coast, a reading above the speed at burnout. So the cut comes about 3.5 s after the burn ends. The fit to the log
-up to there flies on to 1,273 m (4,177 ft), as the barometer reads it. The log's apogee is 1,320 m
+up to there flies on to 1,270 m (4,170 ft), as the barometer reads it. The log's apogee is 1,320 m
 (4,332 ft): the prediction is 3.6% low. The forward simulation, nothing fitted, reads 1,460 m
 (4,790 ft), 10.4% high. ERA5's wind, averaged and held constant with height as the fit holds it,
-moves it down 3.8 points: the rocket reaches 1,407 m (4,616 ft), 6.6% high. Fitting the boost
+moves it down 3.8 points: the rocket reaches 1,410 m (4,630 ft), 6.6% high. Fitting the boost
 moves it down another 10.1 points, past the log, to the 3.6% low. The log up to the cut says
 little of the drag, so the fit leaves it at 0.95, near the 1 it was told. It reads the impulse
-as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. The other flights are in
+as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. Each percentage is the report's, from the heights before they are rounded. The other flights are in
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)).
 
 ## Sources
