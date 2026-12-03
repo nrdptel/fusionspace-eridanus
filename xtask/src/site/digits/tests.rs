@@ -1017,9 +1017,9 @@ fn a_worked_example_runs_over_its_paragraph_or_its_headings_section() {
     assert_ne!(place_of(page, "4.5678 kg"), worked);
     assert_ne!(place_of(page, "6.7891 kg"), worked);
     // Inside one, a flight's or a code's result is still held, and so is a bound: by its words
-    // (`agrees to 1.5e-13`), or as a power of ten with no sign of arithmetic beside it and no
-    // unit or right after `to` (`to 4.3e-7`, `to 1.2e-12 m`). A power of ten in a sum, or with a
-    // unit not after `to`, is the example's.
+    // (`agrees to 1.5e-13`), or as a power of ten with no sign of arithmetic beside it, and either
+    // no unit or a unit right after `to` (`to 4.3e-7`, `to 1.2e-12 m`). A power of ten in a sum,
+    // or with a unit not after `to`, is the example's.
     let page = "**A worked example.** It reaches an apogee of 1,234.5 m, its drag coefficient is \
                 0.6312, and it agrees to 1.5e-13, to 4.3e-7 and to 1.2e-12 m, and within 0.12%. Its inertia is \
                 2 × (2.53675e-4 + 1.6781e-4) ≈ 8.4298e-4 kg m².\n";
@@ -1039,7 +1039,7 @@ fn a_worked_example_runs_over_its_paragraph_or_its_headings_section() {
     // A sentence about several doesn't open one, nor does a list item or a table's cell.
     for page in [
         "Worked examples follow below. It weighs 0.3996 kg.\n",
-        "| case | note |\n|---|---|\n| Worked example | see below |\n\nIt weighs 0.3996 kg.\n",
+        "| case | note |\n|---|---|\n| Worked example | it weighs 0.3996 kg |\n",
         "- A worked example: it weighs 0.3996 kg.\n- It weighs 2.3996 kg.\n",
     ] {
         assert_ne!(place_of(page, "0.3996 kg"), worked, "{page}");
