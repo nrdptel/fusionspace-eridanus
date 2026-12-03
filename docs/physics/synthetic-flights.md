@@ -175,8 +175,8 @@ The sections are those of [the sensor noise note][noise] unless another note is 
 
 A charge adds an eighth, the ejection pulse, at each charge's time.
 
-**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C,
-stated over 700 to 1,100 mbar (§2). Read as a gain, that is ±0.25% of the change from the pad.
+**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C
+(§2). Read as a gain over a 400 mbar span, that is ±0.25% of the change from the pad.
 That is an inference, as the datasheet doesn't say how the error grows with the change.
 PerfectFlite names no part, so its profile takes an MS5607's offset, which is an assumption. It
 takes its maker's stated ±0.1% of the height as a gain (§1). It has no white noise beyond the noise
@@ -193,7 +193,7 @@ zero is the gain and the drift.
 **The fast correlated noise** is a first-order autoregressive process, a red noise: each sample
 keeps part of the one before. On the pads of five Blue Raven logs at 50 Hz the spread is 0.43 to
 0.62 m (1.4 to 2.0 ft). The correlation from one sample to the next is as much as 0.54 across
-windows of those logs. Those windows are on the pad or at rest
+windows of those logs, one that was still settling aside. Those windows are on the pad or at rest
 ([the sensor noise note][noise] §3). The spreads are upper bounds that mix in wind and handling.
 The model takes 0.5 m (1.6 ft) and 0.5 for every barometer, and adds each part's white noise. It is drawn as an
 Ornstein-Uhlenbeck process, a red noise in continuous time, so the correlation follows the time

@@ -620,7 +620,7 @@ up to there flies on to 1,270 m (4,170 ft), as the barometer reads it. The log's
 (4,332 ft): the prediction is 3.6% low. The forward simulation, nothing fitted, reads 1,460 m
 (4,790 ft), 10.4% high. ERA5's wind, averaged and held constant with height as the fit holds it,
 moves it down 3.8 points: the rocket reaches 1,410 m (4,630 ft), 6.6% high. Fitting the boost
-moves it down another 10.1 points, past the log, to the 3.6% low. The log up to the cut says
+moves it down further, past the log, to the 3.6% low. The log up to the cut says
 little of the drag, so the fit leaves it at 0.95, near the 1 it was told. It reads the impulse
 as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. Each percentage is the report's, from the heights before they are rounded. The other flights are in
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)).

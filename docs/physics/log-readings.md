@@ -545,7 +545,7 @@ burnout. It gives none either if the least lies within $3N$ of zero, too little 
 does it after more than one burn. The tuning set's ten designs each fly one motor in one stage, so
 it holds no bound for the end of a second.
 
-**A worked example.** Take the tests' short burn again, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
+**A worked example.** Take the tests' trace again, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
 through zero to −0.6 g at burnout, 4.1 s. The drag eases to nothing by apogee, 8 s. Averaged
 over seven samples, $N = 5 \times 0.087/\sqrt{7}$, 0.16 m/s². The drag eases by 0.6 g over 3.9 s,
 1.5 m/s² a second. So the samples within $2N$ of the least span about 0.22 s. With an interval
