@@ -84,7 +84,7 @@ knowing HPR Sim's model:
 - **The drag** rises differently through Mach 1. The zero-lift drag is multiplied by
   $1 + a\exp(-x^2) + bM$, where $x = (M - 1)/0.2$. Here $a$ is between −0.2 and 0.2 and $b$
   is between −0.05 and 0.05.
-- **The wind** grows with height as a power law, its exponent 0.14 to 0.20, the drawn speed at
+- **The wind** grows with height as a power law, its exponent drawn from the range 0.14 to 0.20, the drawn speed at
   18.3 m (60 ft), after NASA/TM-2008-215633 §2.2.5.2. That report ties the larger exponents to
   lighter winds; here the exponent is drawn on its own. Set A's wind is the same at every height.
 - **The thrust curve** is tilted: its thrust times $1 + \tau(2t/t_b - 1)$, with $\tau$ between
@@ -163,7 +163,7 @@ how well a booster's fall is modeled.
 The logged pressure is the true pressure plus seven terms, then rounded to the logger's step.
 The sections are those of [the sensor noise note][noise] unless another note is named:
 
-| Term | What it is | Drawn per flight | Source |
+| Term | What it is | Setting, drawn per flight | Source |
 |---|---|---|---|
 | offset | the sensor's absolute error, which the pad's zero takes out of the heights | ±100 Pa for an MS5607 and PerfectFlite's; none for a Bosch-class part | §2, §6 |
 | gain | an error proportional to the change from the pad | ±0.25% for an MS5607, ±0.1% for PerfectFlite, ±0.08% for a Bosch-class part | §1, §2, §6 |
@@ -175,8 +175,8 @@ The sections are those of [the sensor noise note][noise] unless another note is 
 
 A charge adds an eighth, the ejection pulse, at each charge's time.
 
-**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C,
-stated over 700 to 1,100 mbar (§2). Read as a gain, that is ±0.25% of the change from the pad.
+**What each profile's part gives.** An MS5607 zeroed on the pad holds ±1.0 mbar from 0 to 50 °C
+(§2). Read as a gain over a 400 mbar span, that is ±0.25% of the change from the pad.
 That is an inference, as the datasheet doesn't say how the error grows with the change.
 PerfectFlite names no part, so its profile takes an MS5607's offset, which is an assumption. It
 takes its maker's stated ±0.1% of the height as a gain (§1). It has no white noise beyond the noise
@@ -192,8 +192,8 @@ zero is the gain and the drift.
 
 **The fast correlated noise** is a first-order autoregressive process, a red noise: each sample
 keeps part of the one before. On the pads of five Blue Raven logs at 50 Hz the spread is 0.43 to
-0.62 m (1.4 to 2.0 ft). The correlation from one sample to the next is 0.40 to 0.54 across
-six windows of those logs. Those windows are on the pad or at rest
+0.62 m (1.4 to 2.0 ft). The correlation from one sample to the next is as much as 0.54 across
+windows of those logs, one that was still settling aside. Those windows are on the pad or at rest
 ([the sensor noise note][noise] §3). The spreads are upper bounds that mix in wind and handling.
 The model takes 0.5 m (1.6 ft) and 0.5 for every barometer, and adds each part's white noise. It is drawn as an
 Ornstein-Uhlenbeck process, a red noise in continuous time, so the correlation follows the time
@@ -203,7 +203,7 @@ $$
 \rho(\Delta t) = e^{-\Delta t/\tau}
 $$
 
-With 0.5 at 0.02 s, $\tau = 0.0289\,\mathrm{s}$. A 20 Hz logger's samples then correlate by 0.177, a
+With a setting of 0.5 at 0.02 s, $\tau = 0.0289\,\mathrm{s}$. A 20 Hz logger's samples then correlate by 0.177, a
 100 Hz logger's by 0.707 and a 500 Hz logger's by 0.933. The spread in pascals is the height's
 times $\rho_\text{pad}\,g$. At a 500 m (1,640 ft) site in standard air, 0.5 m (1.6 ft) is
 5.72 Pa.
@@ -234,7 +234,7 @@ pulses ([evidence row G32](../evidence.md#g32)).
 
 The logged acceleration is the truth's axial specific force times $1 + s$, plus a per-flight bias
 of up to 0.05 g and white noise. It is clipped at the part's range and rounded to its step. No
-source states a bias left after the pad's zero. So the 0.05 g is assumed ([the sensor noise note][noise],
+source states a bias left after the pad's zero. So the 0.05 g limit is assumed ([the sensor noise note][noise],
 *What this suggests*; [evidence row G32](../evidence.md#g32)):
 
 | Part | Noise density | Step (mg, g) | Range, g | Scale $s$, % |
@@ -249,14 +249,14 @@ inference in [the sensor noise note][noise] §4. The AltOS profile's high-g part
 part's filter doesn't change with what the logger writes. Past 32 g the low-g part clips: the high-range part that
 takes over on a real IMU isn't modeled.
 
-The tuning set's 500 Hz IMU flights, 38 of them, are also logged with the low-g part set to ±8 g.
+The tuning set's 500 Hz IMU flights, 38 of them, are also logged with the low-g part's range set to ±8 g.
 The steps are 16/65,536 g. The BMX160 and the MPU-6000 offer that full scale on the same 16 bits,
 as their datasheets state ([the sensor noise note][noise]). The part holds its top value past
 the range. The noise and the clock are the same as on its own log. Of these 38 flights, 28 have a
-true top that reaches 8 g and 10 don't, as the
+true top that reaches that 8 g limit and 10 don't, as the
 [synthetic report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#errors-on-the-tuning-set)
 counts. So the readings' rule for a top clipped at its part's range is held on flights that reach
-it ([Flight-log readings](log-readings.md#checked-against)). At ±32 g none does.
+it ([Flight-log readings](log-readings.md#checked-against)). At a ±32 g range none does.
 
 ### The GNSS fix
 
@@ -267,10 +267,11 @@ $$
 e = a/\omega_n^2
 $$
 
-where $\omega_n$ is the loop's natural frequency, drawn from 0.25 to 1.0 rad/s, with damping
+where $\omega_n$ is the loop's natural frequency, drawn evenly over the range 0.25 to 1.0 rad/s, with damping
 $1/\sqrt{2}$. No receiver's loop has been measured against a truth. About 0.5 rad/s is near the
-0.47 to 0.69 rad/s of the GNSS note's simulated filter. That filter fell 103 to 261 m (338 to 856
-ft) behind in boosts of 5 to 15 g, an inference ([the GNSS note][gnss] §4). One flyer reported a
+0.47 to 0.69 rad/s of the GNSS note's simulated filter, a setting chosen through its
+process noise. That filter fell 103 to 261 m (338 to 856
+ft) behind in boosts accelerating at 5 to 15 g, an inference ([the GNSS note][gnss] §4). One flyer reported a
 440 m (1,444 ft) lag, its acceleration not given. That is larger than any of the simulated lags
 (§3). Drawn evenly, two in three loops lie above 0.5 rad/s and lag less than 0.5 rad/s would.
 So the draws err toward a fix more accurate than a real receiver's. The damping is the usual choice
@@ -341,10 +342,10 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   there is no synthetic flight.
 - **The bay's vent lag.** A bay's pressure lags the outside air through its vent holes. In an
   invented flight, three invented bays vented by the makers' rules moved the
-  apogee by at most 2.1 cm (0.07 ft). They lagged the height by 0.4 to 135 m (1.3 to 443 ft)
+  apogee by as much as 2.1 cm (0.07 ft). They lagged the height by 0.4 to 135 m (1.3 to 443 ft)
   through Mach 0.9 to 1.07. That is an inference ([the Mach error note][mach] §5), and no hobby
   bay's lag has been measured.
-- **A temperature term.** Not drawn. Below 4 km (2.5 mi) above the pad it moves the apogee by up to
+- **A temperature term.** Not drawn. Below 4 km (2.5 mi) above the pad it moves the apogee by as much as
   0.72 m (2.4 ft) on every site and day drawn. The most is at that height above a 1,500 m (4,921 ft)
   pad on a +15 K day. From a sea-level pad on a standard day it is 0.60 m (2.0 ft) there. Both take
   a sensor 0.6 K off its pad value at apogee. No altimeter log that peaked that low moved more than

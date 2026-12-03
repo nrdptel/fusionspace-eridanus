@@ -595,7 +595,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g10"></a>[M0.9g10][done-0] | The digits of the weather and online-data guides | done |
 | <a id="m0-9g11"></a>[M0.9g11][done-0] | The digits of the log and simulator guides and the reference pages | done |
 | <a id="m0-9g12"></a>[M0.9g12][done-0] | The digits of the flight's model pages | done |
-| <a id="m0-9g13"></a>[M0.9g13][phase-0] | The digits of the logs' model pages | not yet done |
+| <a id="m0-9g13"></a>[M0.9g13][done-0] | The digits of the logs' model pages | done |
 | <a id="m0-9g14"></a>[M0.9g14][phase-0] | The digits of the aerodynamics page, through its bodies | not yet done |
 | <a id="m0-9g15"></a>[M0.9g15][phase-0] | The digits of the aerodynamics page's fins and drag | not yet done |
 | <a id="m0-9g16"></a>[M0.9g16][phase-0] | The digits of the rest of the aerodynamics page | not yet done |

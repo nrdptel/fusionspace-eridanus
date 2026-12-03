@@ -95,6 +95,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.9g11 Digits: the log, simulator, reference pages ([Phase 0](#phase-0-foundations))
 - M0.9g6 Digits: the air, Earth, rocket models ([Phase 0](#phase-0-foundations))
 - M0.9g12 Digits: the flight models ([Phase 0](#phase-0-foundations))
+- M0.9g13 Digits: the log models ([Phase 0](#phase-0-foundations))
 - M0.10 The scoreboard ([Phase 0](#phase-0-foundations))
 - M0.11 Steps to a first answer ([Phase 0](#phase-0-foundations))
 - M0.8a The simulator's guide ([Phase 0](#phase-0-foundations))
@@ -736,6 +737,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.9g11 Digits: the log, simulator, reference pages** *Done when:* ADR-393's.
     - [x] **M0.9g6 Digits: the air, Earth, rocket models** *Done when:* ADR-393's.
     - [x] **M0.9g12 Digits: the flight models** *Done when:* ADR-393's.
+    - [x] **M0.9g13 Digits: the log models** *Done when:* ADR-393's.
 - [x] **M0.10 The scoreboard** (ADR-209 §3). *Done when:* `cargo xtask scoreboard` writes
   `validation/reports/scoreboard.md`, HPR Sim against OpenRocket and RocketPy on each axis ADR-209 §3
   names, each number read from a committed report and each unmeasured cell "not measured" with the
