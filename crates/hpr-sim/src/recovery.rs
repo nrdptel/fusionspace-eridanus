@@ -369,8 +369,10 @@ impl DeviceDrag {
     ///
     /// The constants were fitted to 22 m drop tests of five models 44 to 103 mm across and 6.8 to
     /// 160 g, descending at 5.0 to 6.6 m/s, and predict those terminal velocities within 3 to 14%.
-    /// Bodies much larger or faster than that are outside the fit: above a Reynolds number of
-    /// about 3e5 a cylinder's crossflow drag falls by roughly half (`docs/physics/recovery.md`).
+    /// Bodies much larger or faster than that are outside the fit: above its critical Reynolds
+    /// number, about 2e5, a cylinder's crossflow drag coefficient falls from 1.2 to between about
+    /// 0.15 and 0.30 (Jorgensen, NASA TR R-474, 1977, printed p. 15 and Fig. 2, printed p. 76;
+    /// `docs/physics/recovery.md`).
     ///
     /// # Errors
     ///
@@ -1529,9 +1531,10 @@ pub fn terminal_speed_m_s(
 ///
 /// It is the high end taken for an airframe's own drag when it hangs level under a canopy
 /// ([`descent_time_ratio`]), and no bound. A body of finite length sheds some of it around its
-/// ends (TR R-474's Fig. 4, printed p. 77), and past the critical Reynolds number, about 2e5 on
-/// the same page, a cylinder's crossflow drag falls well below it; fins and pods lying across
-/// the air add their own, which this leaves out (`docs/physics/recovery.md`).
+/// ends (TR R-474's Fig. 4, printed p. 77), and past the critical Reynolds number, about 2e5
+/// (printed p. 15, and Fig. 2, printed p. 76), a cylinder's crossflow drag falls well below it;
+/// fins and pods lying across the air add their own, which this leaves out
+/// (`docs/physics/recovery.md`).
 pub const LEVEL_AIRFRAME_DRAG_COEFFICIENT: f64 = 1.2;
 
 /// How many times as long a steady descent takes when the load's own drag is added to the
@@ -1545,8 +1548,12 @@ pub const LEVEL_AIRFRAME_DRAG_COEFFICIENT: f64 = 1.2;
 ///
 /// The descent phase leaves the airframe's drag out (`docs/physics/recovery.md`), so a stretch
 /// of its descent ([`descent_stretches`]) reads short in time by about this ratio once the fall
-/// is steady. A fall that starts from rest takes no more than the ratio: in uniform air its time
-/// through a height `H` is `(v_e/g) arccosh(e^(gH/v_e²))`, which rises by less than `v_e` falls.
+/// is steady. A fall that starts from rest takes less than the ratio longer: in uniform air its
+/// time through a height `H` is `t(v_e) = (v_e/g) arccosh(e^(gH/v_e²))`, and lowering `v_e` by
+/// the ratio `r` raises that time by less than `r`, at every height. With `x = gH/v_e²` and
+/// `f(x) = arccosh(e^x)`, `t = (v_e/g) f(x)`, so the two times' ratio is `f(r²x) / (r f(x))`,
+/// below `r` because `f(x)/x` falls as `x` grows: `f(0) = 0`, and `f` is concave, its slope
+/// `1/√(1 − e^(−2x))` falling.
 /// A stretch that starts faster than its own equilibrium speed, a drogue opened late in a fast
 /// fall or a main opened under a drogue, can take more than the ratio.
 ///
@@ -3714,6 +3721,155 @@ mod tests {
         assert_eq!(stretches[1].drag_area_m2, main_m2 + 0.109);
         assert_eq!(stretches[2].drag_area_m2, main_m2);
         assert_eq!(stretches[2].from_s, released.sample.time_s);
+    }
+
+    /// Issue #1623: the device that names the stretch under way released at the instant another
+    /// opens, in either order, ends that stretch there and hands the next to the new device,
+    /// under it alone. A device opened and released at one instant begins nothing. A device on
+    /// another body (a separated part's) changes no stretch of the flight's own.
+    #[test]
+    fn a_release_at_an_opening_and_another_bodys_device_are_told_apart() {
+        let mut devices = vec![
+            Device::new(
+                "drogue",
+                DeviceDrag::DragArea { cd_s_m2: 0.109 },
+                Trigger::Apogee,
+            ),
+            Device::new(
+                "main",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+                Trigger::Altitude {
+                    height_above_ground_m: 150.0,
+                },
+            ),
+        ];
+        let main_m2 = devices[1].drag.drag_area_m2();
+        let sim = flight(
+            analytic_environment(UniformAir::sea_level(), G),
+            devices.clone(),
+            3600.0,
+        );
+        let flown = sim.run(&mut ()).unwrap();
+        assert_eq!(flown.termination, Termination::GroundHit);
+        let at = |kind: EventKind| {
+            flown
+                .events
+                .iter()
+                .find(|event| event.kind == kind)
+                .unwrap()
+                .sample
+        };
+        let (drogue, main) = (at(EventKind::Deployment(0)), at(EventKind::Deployment(1)));
+        let end_s = flown.final_sample.time_s;
+        // The flight's events with the openings and releases as given, at the flown instants.
+        let with = |changes: &[(EventKind, crate::Sample)]| {
+            let mut result = flown.clone();
+            result.events.retain(|event| {
+                !matches!(event.kind, EventKind::Deployment(_) | EventKind::Release(_))
+            });
+            result.events.extend(
+                changes
+                    .iter()
+                    .map(|&(kind, sample)| crate::flight::FlightEvent { kind, sample }),
+            );
+            result
+                .events
+                .sort_by(|a, b| a.sample.time_s.total_cmp(&b.sample.time_s));
+            result
+        };
+        let summary = |stretches: Vec<DescentStretch>| -> Vec<(usize, f64, f64, f64)> {
+            stretches
+                .iter()
+                .map(|s| (s.opened, s.from_s, s.to_s, s.drag_area_m2))
+                .collect()
+        };
+        let handed_on = [
+            (0, drogue.time_s, main.time_s, 0.109),
+            (1, main.time_s, end_s, main_m2),
+        ];
+        // The main opens and the drogue is released at one instant, in either order.
+        for changes in [
+            [
+                (EventKind::Deployment(0), drogue),
+                (EventKind::Deployment(1), main),
+                (EventKind::Release(0), main),
+            ],
+            [
+                (EventKind::Deployment(0), drogue),
+                (EventKind::Release(0), main),
+                (EventKind::Deployment(1), main),
+            ],
+        ] {
+            let result = with(&changes);
+            assert_eq!(
+                summary(descent_stretches(&devices, &result)),
+                handed_on,
+                "{changes:?}"
+            );
+        }
+        // The main opened and released at one instant: nothing opens a stretch of its own, and
+        // the drogue's goes on to the ground.
+        let result = with(&[
+            (EventKind::Deployment(0), drogue),
+            (EventKind::Deployment(1), main),
+            (EventKind::Release(1), main),
+        ]);
+        let stretches = summary(descent_stretches(&devices, &result));
+        assert!(
+            stretches
+                .iter()
+                .all(|&(opened, _, _, area)| opened == 0 && area == 0.109),
+            "{stretches:?}"
+        );
+        assert_eq!(stretches.last().map(|s| s.2), Some(end_s));
+        // A third device, on a separated part, opening and released in the drogue's stretch:
+        // the flight's own stretches don't change.
+        devices.push(
+            Device::new(
+                "booster chute",
+                DeviceDrag::DragArea { cd_s_m2: 0.5 },
+                Trigger::Apogee,
+            )
+            .on_body(1),
+        );
+        let result = with(&[
+            (EventKind::Deployment(0), drogue),
+            (EventKind::Deployment(2), drogue),
+            (EventKind::Release(2), main),
+            (EventKind::Deployment(1), main),
+            (EventKind::Release(0), main),
+        ]);
+        assert_eq!(summary(descent_stretches(&devices, &result)), handed_on);
+    }
+
+    /// Issue #1623, `descent_time_ratio`'s last case: a stretch that starts faster than its own
+    /// equilibrium speed, as a drogue opened late in a fast fall, can take more than the steady
+    /// ratio longer. In uniform air under drag growing with the speed squared, a fall from
+    /// `v_0` above `v_e` slows as `v² = v_e² + (v_0² − v_e²) e^(−2gz/v_e²)` over a fall `z`; its
+    /// time through 100 m from 60 m/s, at `v_e` = 15 m/s and at 15/1.35 m/s, rises by 1.459
+    /// times, past the ratio 1.35. From rest the same two take less than 1.35 times as long.
+    #[test]
+    fn a_stretch_that_starts_fast_can_take_more_than_the_ratio() {
+        let time_s = |v0: f64, ve: f64, height_m: f64| -> f64 {
+            // The midpoint rule on 0.01 m steps.
+            let steps = 10_000;
+            let dz = height_m / f64::from(steps);
+            (0..steps)
+                .map(|i| {
+                    let z = (f64::from(i) + 0.5) * dz;
+                    let v2 = ve * ve + (v0 * v0 - ve * ve) * (-2.0 * G * z / (ve * ve)).exp();
+                    dz / v2.sqrt()
+                })
+                .sum()
+        };
+        let ratio = 1.35;
+        let fast = time_s(60.0, 15.0 / ratio, 100.0) / time_s(60.0, 15.0, 100.0);
+        assert!((fast - 1.459).abs() < 5e-4, "{fast}");
+        assert!(fast > ratio, "{fast}");
+        // From rest, the closed form's ratio stays under it.
+        let from_rest = |ve: f64| (ve / G) * ((G * 100.0 / (ve * ve)).exp()).acosh();
+        let slow = from_rest(15.0 / ratio) / from_rest(15.0);
+        assert!(slow < ratio && slow > 1.0, "{slow}");
     }
 
     #[test]

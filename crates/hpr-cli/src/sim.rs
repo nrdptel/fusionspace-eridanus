@@ -995,7 +995,8 @@ pub const AIRFRAME_DRAG_FROM_RATIO: f64 = 1.1;
 /// opening came on the way up ([`hpr_sim::airframe_stand_in`]).
 ///
 /// The airframe is the vehicle that came down: the stack, or after a powered separation the
-/// sustainer. `None` where the flight didn't land whole under a device, where its first device
+/// sustainer. `None` where the flight didn't end on the ground as one vehicle under a device
+/// (`hpr_sim::descent_stretches`), where its first device
 /// opened later than [`BRAKED_WITHIN_S`] after its apogee (the landing is then no prediction),
 /// where no stretch of its descent reaches [`AIRFRAME_DRAG_FROM_RATIO`], or where the models
 /// can't be built again.

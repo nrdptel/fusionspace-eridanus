@@ -740,8 +740,10 @@ fn airframe_drag(airframe: &SimAirframeDrag) -> String {
     let landing = airframe.landing.as_ref().map_or_else(
         || "that flight couldn't be flown to the ground".to_owned(),
         |landing| {
+            // Added drag can bring a landing nearer the pad as well as push it out (#1623).
             format!(
-                "the rocket lands {} from the pad at {:.2} s",
+                "the rocket lands {} from the pad at {:.2} s, which can be nearer the pad than \
+                 the landing above or farther",
                 meters(landing.distance_m),
                 landing.time_s
             )
