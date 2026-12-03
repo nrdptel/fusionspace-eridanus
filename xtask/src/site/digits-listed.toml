@@ -615,3 +615,618 @@ why = "The US conversion of the high end of the range the geoid undulation takes
 
 # --- docs/motor-stock.md ---
 
+
+# --- docs/writing.md ---
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.2"
+near = "released October"
+is = "name"
+why = "A release's version number in the README sentence the page quotes as the Before of an example, not a measured figure."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.2"
+near = "came out on"
+is = "name"
+why = "A release's version number in the page's After sample sentence, not a measured figure."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "41%"
+is = "worked"
+why = "A figure in the page's After sample sentence, an illustration of the voice rule; the figure itself is When fins flutter's (Loft's flutter speed reads 41% high), quoted there with its source."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.05 m"
+is = "worked"
+why = "Half a unit in the last digit of the sample figure 782.4 m, the precision that figure claims, worked out to illustrate the rule; not a result."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "104 m"
+near = "which is"
+is = "worked"
+why = "13.3% of the sample figure 782.4 m, the uncertainty of a simulated apogee in meters, worked out to illustrate the rule; not an apogee."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "341 ft"
+near = "which is"
+is = "worked"
+why = "The US conversion of 13.3% of the sample figure 782.4 m, worked out to illustrate the rule; not an apogee."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "104 m"
+near = "That is"
+is = "worked"
+why = "13.3% of the worked case's 782 m, the uncertainty the rule takes as u, a term of the worked case; not a logged apogee."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "341 ft"
+near = "That is"
+is = "worked"
+why = "The US conversion of 13.3% of the worked case's 782 m, a term of the worked case; not a logged apogee."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "2 in"
+is = "worked"
+why = "The US conversion of half a unit in the last digit of the sample figure 782.4 m, worked out to illustrate the rule; not a result."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.067"
+near = "on a Mac or on CI"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest Cumulative Layout Shift the speed check measured, a share of the screen as the list above defines it; a result, not a value someone chose."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.067"
+near = "The largest CLS"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest Cumulative Layout Shift one run of the speed check measured, a share of the screen as the list above defines it."
+
+[[figure]]
+page = "docs/writing.md"
+figure = "0.067"
+near = "the worst CLS"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The worst Cumulative Layout Shift the speed check measured on CI's Linux runners, a share of the screen as the list above defines it."
+
+# --- docs/glossary.md ---
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "7.292115e-5"
+is = "constant"
+why = "The Earth's rotation rate in rad/s as WGS 84 defines it (hpr_core::gravity::WGS84_ANGULAR_VELOCITY_RAD_S), a constant, not a bound; the check reads any power of ten as one."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "5.294 m/s"
+is = "worked"
+why = "The descent rate of the paragraph's worked case (1.1 kg, a 1 m flat canopy, C_D 0.8, 1.225 kg/m³), which hpr_sim::recovery::tests::descent_rate_equals_terminal_velocity pins within 5e-4 m/s; the kind's 5.29 m/s would leave that tolerance."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "7.2e5"
+is = "a measurement quoted from a published source"
+why = "The Reynolds number near which Carruthers and Filippone report a streamer's drag drops, quoted as their paper gives it, not a bound; the check reads any power of ten as one."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "1,866 m/s"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The median exhaust velocity over ThrustCurve.org's motors, computed in docs/research/exhaust-velocity-guard.md, a statistic of the catalog; no word of its sentence names that kind."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "6,122 ft/s"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The US conversion of the median exhaust velocity over ThrustCurve.org's motors (docs/research/exhaust-velocity-guard.md), a statistic of the catalog."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "287.05"
+is = "constant"
+why = "Dry air's gas constant in J/(kg·K), a term of the thickness equation above it: a constant, in a unit the check does not read."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "26 GPa"
+is = "a measurement quoted from a published source"
+why = "Aluminum's shear modulus as MIL-HDBK-5J gives it (26.2 GPa for 6061, 26.9 GPa for 7075, in Fin flutter's table of shear moduli), quoted from a handbook, not a result."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "0.75 GPa"
+is = "a measurement quoted from a published source"
+why = "Birch plywood's panel shear modulus as the Riga Wood Plywood Handbook gives it (Table 4.11, in Fin flutter's table of shear moduli), quoted from a handbook, not a result."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "1.6%"
+is = "worked"
+why = "How far the virtual temperature lies above the temperature, worked out from the formula above at the conditions the sentence picks (30 °C, saturation, sea-level pressure); an illustration of the formula, not a result."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "7.8 m"
+near = "The rise is"
+is = "worked"
+why = "How far the launch frame's flat plane rises above the curved Earth at 10 km, worked out as d²/(2ρ) in Frames; an illustration, not a value someone chose."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "26 ft"
+near = "The rise is"
+is = "worked"
+why = "The US conversion of the flat plane's rise at 10 km, d²/(2ρ) worked out in Frames; an illustration, not a value someone chose."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "7.8 m"
+near = "higher above the ellipsoid"
+is = "worked"
+why = "How far the launch frame's flat plane rises above the ellipsoid at 10 km, worked out as d²/(2ρ) in Frames; geometry, not a simulated apogee."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "26 ft"
+near = "higher above the ellipsoid"
+is = "worked"
+why = "The US conversion of the flat plane's rise at 10 km, d²/(2ρ) worked out in Frames; geometry, not a simulated apogee."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "0.8"
+near = "flat canopy with"
+is = "chosen"
+why = "The canopy's drag coefficient the worked descent takes as an input (the case the test descent_rate_equals_terminal_velocity pins), not a whole rocket's coefficient from a code."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "2.20 s"
+near = "The floor is"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The top speed's time read from the invented PerfectFlite flight's log, as the command line's page prints it; a reading, not a value someone chose, which the sentence's 'bound' would make it."
+
+[[figure]]
+page = "docs/glossary.md"
+figure = "0.88 s"
+near = "The floor is"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The burnout floor the analysis gives for the invented PerfectFlite flight's log (the reading less its bound), as the command line's page prints it; a result, not a value someone chose, which the sentence's 'bound' would make it."
+
+# --- docs/releasing.md ---
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "846.1 m"
+near = "each within a meter"
+is = "worked"
+why = "The apogee the command line's page prints for its example, which scripts/release/smoke-cli.sh requires every release archive to reach within 1 m; a value a test pins, kept as written."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "2,776 ft"
+near = "each within a meter"
+is = "worked"
+why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 1 m, kept with the figure it converts."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "1,118.3 m"
+near = "each within a meter"
+is = "worked"
+why = "The apogee the Python page prints for its first example, which scripts/release/smoke_python.py requires every wheel to reach within 1 m; a value a test pins, kept as written."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "3,669 ft"
+near = "each within a meter"
+is = "worked"
+why = "The US conversion of the apogee scripts/release/smoke_python.py pins within 1 m, kept with the figure it converts."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "846.1 m"
+near = "above the site"
+is = "worked"
+why = "The apogee the command line's page prints for its example, which scripts/release/smoke-cli.sh requires every release archive to reach within 1 m; a value a test pins, kept as written, not a value someone chose."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "2,776 ft"
+near = "above the site"
+is = "worked"
+why = "The US conversion of the apogee scripts/release/smoke-cli.sh pins within 1 m, kept with the figure it converts."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "1,118.3 m"
+near = "as that page prints"
+is = "worked"
+why = "The apogee the Python page prints for its first example, which scripts/release/smoke_python.py requires every wheel to reach within 1 m; a value a test pins, kept as written."
+
+[[figure]]
+page = "docs/releasing.md"
+figure = "3,669 ft"
+near = "as that page prints"
+is = "worked"
+why = "The US conversion of the apogee scripts/release/smoke_python.py pins within 1 m, kept with the figure it converts."
+
+# --- docs/plan.md ---
+
+[[figure]]
+page = "docs/plan.md"
+figure = "12.3"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "Merges a week, a ratio of two counts: 51 merges over the 29 days from October 30 to November 27, as the release-estimates note counts them (51 / 29 × 7 = 12.3)."
+
+[[figure]]
+page = "docs/plan.md"
+figure = "11.6"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "Merges a week, a ratio of two counts: 48 merges over the 29 days from November 2 to November 30, as the release-estimates note counts them (48 / 29 × 7 = 11.6)."
+
+# --- docs/drag-through-mach-1.md ---
+
+[[figure]]
+page = "docs/drag-through-mach-1.md"
+figure = "170 m/s"
+is = "worked"
+why = "The worked example's speed, Mach 0.5 times the speed of sound in sea-level standard air (0.5 × 340.29 m/s), not a flight's result; the guides check holds the sentence to its template, so no word can name it."
+
+[[figure]]
+page = "docs/drag-through-mach-1.md"
+figure = "558 ft/s"
+is = "worked"
+why = "The US conversion of the worked example's speed of 170 m/s (170 / 0.3048 = 557.7 ft/s)."
+
+[[figure]]
+page = "docs/drag-through-mach-1.md"
+figure = "17%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The ratio of two drag coefficients HPR Sim computes for the guides' rocket, at Mach 0.85 and Mach 0.3 (0.7092 / 0.6049 = 1.17 in guide-rocket-drag.json), written as a rise; the guides check holds the sentence to its template."
+
+[[figure]]
+page = "docs/drag-through-mach-1.md"
+figure = "10%"
+is = "chosen"
+why = "The tunnel comparison's target, set before measuring (target_rel 0.1 in drag-vs-mach.json), as the words after it say; the guides check holds the words before it to its template."
+
+# --- docs/when-fins-flutter.md ---
+
+[[figure]]
+page = "docs/when-fins-flutter.md"
+figure = "0.75 GPa"
+is = "a measurement quoted from a published source"
+why = "Birch plywood's mean modulus of rigidity in panel shear, 750 N/mm², as the Riga Wood Plywood Handbook (2022, Table 4.11) gives it and HPR Sim's built-in material takes it; the guides check holds the sentence to its template."
+
+[[figure]]
+page = "docs/when-fins-flutter.md"
+figure = "70 mm"
+is = "chosen"
+why = "The fins' sweep as the guides' rocket's design file sets it (sweep_m 0.07 in guide-rocket-flutter.json), a dimension its designer chose, like the chords and span the page gives before it; the guides check holds the sentence to its template."
+
+[[figure]]
+page = "docs/when-fins-flutter.md"
+figure = "2.76 in"
+is = "chosen"
+why = "The US conversion of the design file's 70 mm fin sweep (70 / 25.4 = 2.756 in)."
+
+[[figure]]
+page = "docs/when-fins-flutter.md"
+figure = "48.5 kPa"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The peak dynamic pressure, max q, of HPR Sim's flight of the guides' rocket on its faster motor (max_dynamic_pressure_pa 48,526.5 in guide-rocket-flutter.json); the guides check holds the sentence to its template, which names it only as max q."
+
+# --- docs/checking-a-claim.md ---
+
+[[figure]]
+page = "docs/checking-a-claim.md"
+figure = "9.7803253359 m/s²"
+near = "as Table 3.6 of the"
+is = "constant"
+why = "Normal gravity at the equator, a constant of the WGS 84 standard as its Table 3.6 prints it, not a simulated acceleration."
+
+[[figure]]
+page = "docs/checking-a-claim.md"
+figure = "9.7803253359 m/s²"
+near = "on the WGS 84 ellipsoid, is"
+is = "constant"
+why = "Normal gravity at the equator, a constant of the WGS 84 standard as its Table 3.6 prints it, not a simulated acceleration."
+
+[[figure]]
+page = "docs/checking-a-claim.md"
+figure = "9.7803253359 m/s²"
+near = "the value at the equator, as"
+is = "constant"
+why = "Normal gravity at the equator, a constant of the WGS 84 standard as its Table 3.6 prints it, not a simulated acceleration."
+
+# --- docs/reading-a-flight-log.md ---
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "1,009 ft"
+is = "a logged apogee or height, from a barometric altimeter"
+why = "The analyzer's reading of the apogee on a real flight's barometric log, as the altimeter states it; the 'above the pad' after it would otherwise read it as a value someone chose."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "390.3 m"
+is = "worked"
+why = "The true apogee of the flight invented for the tests, fixed by its construction (80 m/s at burnout, then a coast with no drag) and the truth its reading is set against, not a logged reading or a prediction."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "1,280.5 ft"
+is = "worked"
+why = "The US conversion of the invented test flight's true apogee (the figure before it is listed as a worked term)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "2,738 m"
+is = "worked"
+why = "The apogee reading in the physics page's worked example with invented numbers, a term of the arithmetic the sentence repeats (3.637% of it is 99.6 m), not a prediction."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "99.6 m"
+is = "worked"
+why = "The product the sentence works out from the physics page's invented example, 3.637% of 2,738 m, an illustration of the extra share, not a prediction."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "0.81 s"
+near = "Liftoff"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the liftoff time on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "31.9 m"
+near = "well within its"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the apogee on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "105 ft"
+near = "well within its"
+is = "worked"
+why = "The US conversion of the apogee's bound `hpr analyze` prints, as it prints it; the figure before it is listed."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "2.11 s"
+near = "Landing"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the landing time on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "2.91 s"
+near = "flight time"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the flight time on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "2.1 m/s"
+near = "mean descent rate"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the mean descent rate on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "6.9 ft/s"
+near = "mean descent rate"
+is = "worked"
+why = "The US conversion of the bound on the mean descent rate `hpr analyze` prints, converted here from the SI figure and rounded to a tenth, where the command rounds it up; the figure before it is listed."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "2.2 m/s"
+near = "drogue’s descent"
+is = "worked"
+why = "The bound `hpr analyze` prints after its reading of the drogue's descent rate on this log, computed from the log, not chosen and not two codes' agreement; quoted to the digits it prints, which crates/hpr-cli/tests/cli.rs (analyze_reads_a_log_with_no_design_file_present) pins."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "7.2 ft/s"
+near = "drogue’s descent"
+is = "worked"
+why = "The US conversion of the bound on the drogue's descent rate `hpr analyze` prints, converted here from the SI figure and rounded to a tenth, where the command rounds it up; the figure before it is listed."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,892.1 m"
+is = "worked"
+why = "The apogee the analyzer read from the TeleMetrum's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,894.7 m"
+is = "worked"
+why = "The apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,985.7 m"
+is = "worked"
+why = "The smoothed apogee the analyzer read from the TeleMetrum's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "4,015.4 m"
+is = "worked"
+why = "The smoothed apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+# --- docs/comparing-a-flight.md ---
+
+[[figure]]
+page = "docs/comparing-a-flight.md"
+figure = "18%"
+is = "worked"
+why = "The ratio the sentence works out between a weather report's 1,013 hPa and the standard's 856 hPa at a 1,400 m field (1,013 / 856 = 1.18), an illustration of why a sea-level pressure is refused, not a result."
+
+[[figure]]
+page = "docs/comparing-a-flight.md"
+figure = "3,892.1 m"
+is = "worked"
+why = "The log's apogee in the worked example, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and from which the sentence's residual of −63.3 m is taken."
+
+[[figure]]
+page = "docs/comparing-a-flight.md"
+figure = "4,052.5 m"
+is = "worked"
+why = "The as-designed simulation's apogee in the worked example, as the log's barometer would read it, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m."
+
+[[figure]]
+page = "docs/comparing-a-flight.md"
+figure = "3,955.4 m"
+is = "worked"
+why = "The launch-day simulation's apogee in the worked example, as the log's barometer would read it, which the test compare_plots_a_public_flight_on_its_logs_own_site_and_day in crates/hpr-cli/tests/cli.rs pins within 0.05 m, and against which the residual of −63.3 m is taken."
+
+# --- docs/your-own-logger.md ---
+
+[[figure]]
+page = "docs/your-own-logger.md"
+figure = "273.5 m"
+is = "worked"
+why = "The peak the invented workbook's flight was made to reach (3 s at 20 m/s² to 90 m and 60 m/s, then a 183.5 m coast), which several_records.rs in crates/hpr-flightdata/tests pins within 0.2 m: a term of the invented example, not a prediction."
+
+# --- docs/fitting-a-flight.md ---
+
+[[figure]]
+page = "docs/fitting-a-flight.md"
+figure = "5.16 m/s"
+near = "The intervals were sized on fits"
+is = "chosen"
+why = "The wind the fit is told on a log of height alone, a setting: the root-mean-square speed of the synthetic flights' chosen range of winds (physics/flight-fit.md), not a measured or fitted wind."
+
+[[figure]]
+page = "docs/fitting-a-flight.md"
+figure = "0.14%"
+near = "but is told that it is"
+is = "chosen"
+why = "The standard deviation the fit is told for a barometer's scale, a setting taken from an MS5607's stated ±0.25% as an even draw (physics/flight-fit.md), not a result."
+
+[[figure]]
+page = "docs/fitting-a-flight.md"
+figure = "0.14%"
+near = "The fit is told a barometer"
+is = "chosen"
+why = "The standard deviation the fit is told for a barometer's scale, a setting taken from an MS5607's stated ±0.25% as an even draw (physics/flight-fit.md), not a result."
+
+# --- docs/your-own-rocket.md ---
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "96.6 g"
+is = "a measurement quoted from a published source"
+why = "The propellant mass the bundled ThrustCurve catalog lists for the Cesaroni 168H54-10A (crates/hpr-motor/data/thrustcurve/catalog.json), quoted as the catalog gives it, not a mass from the design file."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "0.204"
+is = "worked"
+why = "A step of the table's worked sum: the nose's slope times its center of pressure, 2.00 × 0.102, both as the example program prints them; not a margin in calibers."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "5.109"
+is = "worked"
+why = "A step of the table's worked sum: the fins' slope times their center of pressure, 4.82 × 1.060, both as the example program prints them; not a margin in calibers."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "5.313"
+is = "worked"
+why = "The table's worked sum of slope times center of pressure, which the next sentence divides by 6.82 to give the printed 0.779 m; not a margin in calibers."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "0.779"
+near = "At liftoff it’s"
+is = "worked"
+why = "The CP's station in meters, a term of the margin's subtraction worked in the sentence ((0.779 − 0.671) m ÷ 0.0563 m), as the program prints it; the minus sign is no sign the check reads as a sum's."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "0.671"
+near = "At liftoff it’s"
+is = "worked"
+why = "The CG's station in meters at liftoff, a term of the margin's subtraction worked in the sentence, as the program prints it; the minus sign is no sign the check reads as a sum's."
+
+# --- docs/trusting-a-simulation.md ---
+
+[[figure]]
+page = "docs/trusting-a-simulation.md"
+figure = "2,945.5 m"
+is = "worked"
+why = "A term of the page's worked example of a miss: the real-flights report's simulated apogee for Cavour, kept to the tenth so the page's subtraction gives the report's +5.76% (xtask/src/guides.rs quotes it so)."
+
+[[figure]]
+page = "docs/trusting-a-simulation.md"
+figure = "9,664 ft"
+is = "worked"
+why = "The US conversion of the worked example's 2,945.5 m, the real-flights report's simulated apogee for Cavour kept to the tenth for the page's subtraction."
+
+[[figure]]
+page = "docs/trusting-a-simulation.md"
+figure = "2,945.5"
+is = "worked"
+why = "A term of the page's worked subtraction of a miss, (2,945.5 − 2,785) / 2,785 = +5.76%, the real-flights report's simulated apogee for Cavour."
+
+[[figure]]
+page = "docs/trusting-a-simulation.md"
+figure = "2,976.7 m"
+near = "would have read"
+is = "worked"
+why = "Juno III's simulated apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction from the logged apogee gives the 174.8 m the paragraph states."
+
+[[figure]]
+page = "docs/trusting-a-simulation.md"
+figure = "3,151.5 m"
+near = "altimeter read"
+is = "worked"
+why = "Juno III's logged apogee as the report gives it, kept to the tenth, as the guide's template writes it, so that the reader's subtraction of the simulated apogee gives the 174.8 m the paragraph states."
+
+# --- docs/stability-in-flight.md ---
+
+[[figure]]
+page = "docs/stability-in-flight.md"
+figure = "2°"
+near = "center of pressure moves"
+is = "chosen"
+why = "One of the angles of attack the stability report's sweep is set to fly at (its angles are an input of the report, not a result); the center of pressure's shift at that angle is the figure before it."
+
+[[figure]]
+page = "docs/stability-in-flight.md"
+figure = "5°"
+near = "center of pressure moves"
+is = "chosen"
+why = "One of the angles of attack the stability report's sweep is set to fly at (its angles are an input of the report, not a result); the center of pressure's shift at that angle is the figure before it."
+
+[[figure]]
+page = "docs/stability-in-flight.md"
+figure = "10°"
+near = "center of pressure moves"
+is = "chosen"
+why = "One of the angles of attack the stability report's sweep is set to fly at (its angles are an input of the report, not a result); the center of pressure's shift at that angle is the figure before it."
+
+[[figure]]
+page = "docs/stability-in-flight.md"
+figure = "15°"
+near = "center of pressure moves"
+is = "chosen"
+why = "One of the angles of attack the stability report's sweep is set to fly at (its angles are an input of the report, not a result); the center of pressure's shift at that angle is the figure before it."

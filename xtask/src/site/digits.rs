@@ -47,27 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 50] = [
-    ("reading-a-flight-log.md", "M0.9g11"),
-    ("your-own-logger.md", "M0.9g11"),
-    ("comparing-a-flight.md", "M0.9g11"),
-    ("fitting-a-flight.md", "M0.9g11"),
-    ("your-own-rocket.md", "M0.9g11"),
-    ("how-a-flight-is-simulated.md", "M0.9g11"),
-    ("the-simulator.md", "M0.9g11"),
-    ("simulator-tour.md", "M0.9g11"),
-    ("simulator-compared.md", "M0.9g11"),
-    ("trusting-a-simulation.md", "M0.9g11"),
-    ("stability-in-flight.md", "M0.9g11"),
-    ("when-fins-flutter.md", "M0.9g11"),
-    ("drag-through-mach-1.md", "M0.9g11"),
-    ("checking-a-claim.md", "M0.9g11"),
-    ("api.md", "M0.9g11"),
-    ("releasing.md", "M0.9g11"),
-    ("glossary.md", "M0.9g11"),
-    ("writing.md", "M0.9g11"),
-    ("voice-report.md", "M0.9g11"),
-    ("plan.md", "M0.9g11"),
+pub(super) const HELD_LATER: [(&str, &str); 30] = [
     ("physics/frames.md", "M0.9g6"),
     ("physics/geodesy.md", "M0.9g6"),
     ("physics/gravity.md", "M0.9g6"),
@@ -1217,6 +1197,13 @@ const NUMBERED: [&str; 38] = [
     "EPSG",
     "Table",
     "table",
+];
+
+/// The heads of a table's column that make each figure in it with no unit a thing's number:
+/// `0.2 the flight analyzer` under `release`. Only words that number things, never a product's
+/// name, whose column holds its results (`OpenRocket`).
+const NUMBERED_HEADS: [&str; 8] = [
+    "release", "Release", "version", "Version", "section", "Section", "page", "pages",
 ];
 
 /// The words right after a figure that make it a difference from something, whatever it
@@ -2708,6 +2695,16 @@ fn worked(before: &str, after: &str) -> bool {
         || after.trim_start().chars().next().is_some_and(sign)
 }
 
+/// Whether the words right before a figure (`before`) are `known to`: the figure is how far a
+/// kind of figure is known, as the writing page's rule states it.
+fn known_to(before: &str) -> bool {
+    let mut words = before
+        .rsplit(char::is_whitespace)
+        .filter(|word| !word.is_empty())
+        .map(str::to_lowercase);
+    words.next().as_deref() == Some("to") && words.next().as_deref() == Some("known")
+}
+
 /// The words that make a Mach number a flight's speed, not the condition a check is made at.
 const MACH_REACHED: &[&str] = &["top speed", "reach", "peak", "fastest", "max"];
 
@@ -2732,12 +2729,28 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
         .lead
         .trim_matches(|c: char| matches!(c, '*' | '_' | ',' | ':' | ')'));
     // A thing's number has no unit: `OpenRocket 24.12` is a version, `OpenRocket 6.7%` a result.
+    // So is a figure with no unit in a column headed by such a word: `0.2 the flight analyzer`
+    // under `release`.
     if seen.unit.is_none()
         && (NUMBERED.contains(&lead)
             || MONTHS.contains(&lead)
-            || NUMBERED_CLOSE.contains(&seen.lead))
+            || NUMBERED_CLOSE.contains(&seen.lead)
+            || passage
+                .head
+                .as_deref()
+                .is_some_and(|head| NUMBERED_HEADS.contains(&head)))
     {
         return Placed::Left(Left::Name);
+    }
+    // A kind's uncertainty, as the writing page's table and its worked cases state it (`known
+    // to 13.3% of the height`), is the rule's own definition, not a result.
+    if known_to(&text[..seen.place.0])
+        || passage
+            .head
+            .as_deref()
+            .is_some_and(|head| head.eq_ignore_ascii_case("known to"))
+    {
+        return Placed::Left(Left::Constant);
     }
     if let Some((unit, _, _)) = seen.unit
         && let Some((_, left)) = BY_UNIT.iter().find(|(by, _)| *by == unit)

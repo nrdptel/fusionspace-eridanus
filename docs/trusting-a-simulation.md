@@ -50,10 +50,10 @@ have read 2,945.5 m (9,664 ft). The miss is (2,945.5 − 2,785) / 2,785 = +5.76%
 ([report][real-report]). EuRoC is the European Rocketry Challenge. On the public flights, both
 sides of a miss are altimeter readings.
 
-Across 60 logged flights of fliers' own designs, HPR Sim's apogee averaged +8.01% above the logged
+Across 60 logged flights of fliers' own designs, HPR Sim's apogee averaged +8.0% above the logged
 one ([report][fixture-report]). Each flight was flown as drawn in its day's air. Each logged
 apogee there is the altimeter's reading turned into the height climbed in that day's air, so the
-comparison leans on that conversion too. Without their signs, the misses averaged 12.10%, and 31
+comparison leans on that conversion too. Without their signs, the misses averaged 12.1%, and 31
 were within 10% either way. The figure counts them by size.
 
 ![A bar chart of HPR Sim's apogee misses on the logged flights: most bars stand right of zero, the shaded band holds the small misses either way, and the low side is marked as the side that flatters a ceiling.](images/trust-apogee-misses.svg)
@@ -61,8 +61,8 @@ were within 10% either way. The figure counts them by size.
 The misses lean high: 45 of the 60 simulated apogees are above the logged one. And they spread
 wide: the lowest read between 15% and 20% low, the highest past +30% high.
 
-OpenRocket, flying the same files in each day's wind and the pad's air, averaged +6.72% above and
-missed by 11.26% without signs ([report][fixture-report]). The two simulators agreed with each
+OpenRocket, flying the same files in each day's wind and the pad's air, averaged +6.7% above and
+missed by 11.3% without signs ([report][fixture-report]). The two simulators agreed with each
 other within 5% on 59 of the 60 flights. So most of the miss is one they share, and where it comes
 from isn't pinned down. It could be in what both are given (the design file, the motor's curve,
 the logged apogee they're scored against), or in models they have in common. A second simulator
@@ -71,8 +71,8 @@ checks how the first is coded, not what the two share.
 The 12 public flights are university teams' rockets and one other rocket that flew twice
 ([report][real-report]), 10 of them flown in a [reanalysis](glossary.md#reanalysis) of their
 days' weather, one of those in another year's. That rocket's two are flown as the
-simulations stored in its design file, in standard air. HPR Sim's apogee missed them by 8.83% on
-average without signs, from −29.16% to +10.39% one by one. With signs the misses averaged −4.61%,
+simulations stored in its design file, in standard air. HPR Sim's apogee missed them by 8.8% on
+average without signs, from −29.16% to +10.39% one by one. With signs the misses averaged −4.6%,
 low on 7 of the 12. The average without signs is still outside the project's own 5% target
 ([Accuracy](accuracy.md#real-flights)). The note HPR Sim prints with every apogee quotes the 60,
 the larger set and the less flattering one ([the trust note's decision record][adr-211]).

@@ -87,11 +87,11 @@ The claim is about the NDRT 2020 rocket, one of RocketPy's
 the parachute differs from RocketPy's by +2.865%, inside the 3% tolerance its case allows.
 
 1. The [validation report][report] has a row for the case `descent-ndrt-2020-nose-to-tail` and
-   the metric `drift_north_m`. It gives HPR Sim −50.83 m (−166.8 ft) and RocketPy −49.42 m
-   (−162.1 ft). The difference is +2.865%, the tolerance 3.000%, and the verdict *pass*.
+   the metric `drift_north_m`. It gives HPR Sim's north drift as −50.83 m (−166.8 ft) and
+   RocketPy's as −49.42 m (−162.1 ft). The difference is +2.865%, the tolerance 3.000%, and the verdict *pass*.
 2. The case file, [`descent-ndrt-2020-nose-to-tail.toml`][ndrt-case], names the rocket's design
-   and the reference file, and holds each [metric](glossary.md#metric) to 3%
-   (`impact_speed_m_s` to 0.1%). Its opening comment argues why there's no absolute floor, a fixed
+   and the reference file, and holds each [metric](glossary.md#metric) to a
+   tolerance of 3% (`impact_speed_m_s` to 0.1%). Its opening comment argues why there's no absolute floor, a fixed
    allowance in meters that would pass any smaller difference. A floor big enough to excuse a drift component near zero would hide a real error
    in a large one.
 3. The reference values come from [`rocketpy-descent.json`][descent-fixture], which the report
@@ -136,7 +136,8 @@ far stop at apogee, so no descent has been checked against one yet.
     file or a model page outside its *In short*. A guide page such as this one doesn't count, so
     no page can vouch for itself.
   - It must appear there written the same way: the same digits, and the same sign and percent sign
-    where Accuracy writes them. So 2.8 doesn't match 2.865, and −2.865% doesn't match +2.865%.
+    where Accuracy writes them. So `2.8` doesn't match `2.865`, and `−2.865%` doesn't match
+    `+2.865%`.
   - Accuracy's table of the descent results must match the validation report cell by cell, and
     hold every result in it.
   - Every number in a model page's *In short* must appear in the rest of that page, or in a file

@@ -315,14 +315,14 @@ below reads 7.2 ft/s here and 8 ft/s there.
 - **Liftoff**, 0.80 s, within 0.81 s: the last sample before the altitude climbs out of the pad's
   noise allowance. The allowance is at least 2 m (6.6 ft) and a step. The rocket left the pad at
   0.50 s; it took 0.30 s to climb that far.
-- **Apogee**, 390.1 m (1,280 ft) at 10.28 s, which is 10.275 s rounded. The top is flat over
+- **Apogee**, 390.1 m (1,280 ft) from the barometer at 10.28 s, which is 10.275 s rounded. The top is flat over
   several samples, so the analyzer takes their middle as its time. It's the top of the altitude
   after a 0.3 s [running median](glossary.md#running-median). It's 0.17 m (0.56 ft) below the true
   apogee, well within its 31.9 m (105 ft) bound.
-- **The highest sample**, 400.5 m (1,314 ft), a second after apogee, is the ejection charge's
+- **The highest sample** in the log, 400.5 m (1,314 ft), a second after apogee, is the ejection charge's
   pressure pulse, not the rocket. The median sets it aside.
 - **The top speed**, 78.3 m/s (257 ft/s) at 2.20 s, within 20.6 m/s (68 ft/s). It's worked out
-  from the heights, as the steepest slope of a 0.5 s fit, not read from the altimeter's speed
+  from the heights, as the steepest slope of a fit over a 0.5 s window, not read from the altimeter's speed
   column. The true speed at burnout is 80.0 m/s (262.5 ft/s); the fit across the corner at burnout
   reads it a little low.
 - **The top acceleration** is withheld: a PerfectFlite has no accelerometer. HPR Sim doesn't
@@ -338,7 +338,7 @@ below reads 7.2 ft/s here and 8 ft/s there.
   burnout to 0.718 s after it. The floor lies its bound, about 1.3 s, earlier still
   ([Checked against](physics/log-readings.md#checked-against)).
 - **Landing**, 45.80 s, within 2.11 s: the first sample back within the pad's allowance. The
-  rocket touches down 0.34 s later, at 6 m/s (20 ft/s) under its main.
+  rocket touches down 0.34 s later, descending under its main at 6 m/s (20 ft/s).
 - **The flight time**, 45.00 s, within 2.91 s: landing's time less liftoff's. The true flight time
   is 45.64 s: liftoff is read 0.30 s late and landing 0.34 s early.
 - **The mean descent rate**, 10.9 m/s (36 ft/s), within 2.1 m/s (6.9 ft/s). It's the height lost
@@ -347,13 +347,13 @@ below reads 7.2 ft/s here and 8 ft/s there.
   to the main's opening at 21.40 s. It is the mean rate from apogee, as `hpr analyze` says on its
   line: the height lost over the time taken, so the fall from rest there is included. The rocket
   fell under its drogue at 25 m/s (82 ft/s), but started that leg from rest. Over the same span,
-  the leg's true rate is 21.74 m/s (71.3 ft/s).
+  the leg's true rate is 21.7 m/s (71.2 ft/s).
 - **The main's descent**, 6.0 m/s (20 ft/s), within 0.8 m/s (2.6 ft/s), from its opening to
-  landing, as the flight's main truly fell. The opening is at 21.40 s within 1.06 s, 148.4 m
-  (487 ft) up. It's found by walking back from landing until the descent's rate climbs well past
-  the main's. The main truly opened at 21.14 s, 150 m (492 ft) up, so the reading is 0.26 s late.
-  It's late because the rate, a slope fitted over 1 s, still sees some of the drogue's faster fall
-  just after the opening.
+  landing, as the flight's main truly fell. The opening's time is 21.40 s, within 1.06 s, at a
+  height of 148.4 m (487 ft) on the log. It's found by walking back from landing until the
+  descent's rate climbs well past the main's. The main truly opened at 21.14 s, 150 m (492 ft)
+  up, so the reading is 0.26 s late. It's late because the rate, a slope fitted over 1 s, still
+  sees some of the drogue's faster fall just after the opening.
 
 What the file states about itself, such as the altimeter's own apogee of 1,281 ft, is kept in
 `log.stated`. It sits beside the analyzer's readings, never in their place.
@@ -404,8 +404,8 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
 1. **Check the temperature.** A logger's temperature is often the electronics bay's, warmed by the
    sun and the electronics. Take the field's own weather reading at launch time. Subtract the
    standard's at the field's height, 15 °C less 6.5 °C a kilometer: 7.3 °C (45.1 °F) at 1,190 m
-   (3,904 ft). If that is within 15 K, the pad's reading suggests the day's-air part of the bounds
-   holds; the air aloft isn't measured.
+   (3,904 ft). If the difference is no more than 15 K either way, the pad's reading suggests the
+   day's-air part of the bounds holds; the air aloft isn't measured.
 2. **If the air was past 15 K,** the bound may not cover the day. Call the note's share less
    6.92% (if positive) its extra share. If the pad's offset holds up the climb, the extra share is
    the most the day's air may add beyond the bound, on the side the note names. In the example
@@ -434,7 +434,7 @@ no check. `--json`'s `day_air` tells them apart: `null` means no check.
 Beside its bound, a reading may give a 90% interval: where the truth lay nine times in ten on the
 [synthetic flights](physics/synthetic-flights.md). No real flight has checked one
 ([evidence row G34](evidence.md#g34)). The bound is the size every error stayed within on the tuning set, and the one to use for
-a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a "95% lower end" in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither.
+a waiver or a load, unless the reading is a floor, which has no upper figure. A burnout floor or a clipped top acceleration gives a `95% lower end` in its place: about 19 truths in 20 lay above it. An apogee or top speed floor gives neither.
 
 An interval can lie wholly to one side of its reading, as the reading's error leans one way. Liftoff
 is read late, so its interval lies earlier (0.80 s, interval 0.41 to 0.64 s). The flight time, landing

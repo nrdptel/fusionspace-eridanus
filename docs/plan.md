@@ -19,8 +19,8 @@ and last made again on December 1, 2026.
 ## In short
 
 Releases come in this order. A release is out once Neer, the project's owner, publishes it. By
-[the padded estimates](#when-each-release-may-come), 0.2 may come by the end of December 2026 and
-1.0 by the end of July 2028.
+[the padded estimates](#when-each-release-may-come), release 0.2 may come by the end of December
+2026 and release 1.0 by the end of July 2028.
 
 1. Release 0.1, the simulator.
 2. Release 0.2, the flight analyzer.
@@ -30,7 +30,7 @@ Releases come in this order. A release is out once Neer, the project's owner, pu
    [the project's own acceptance pass](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0282-the-project-tests-each-ui-milestone-itself.md)
    is done and any changes it turns up are made.
 6. Release 1.0, the app. It's out, again, once its acceptance pass is done.
-7. Everything else on the roadmap that's software comes after 1.0.
+7. Everything else on the roadmap that's software comes after release 1.0.
 
 The one goal that isn't only software, an avionics board built and flown, follows Neer's build
 and the launch calendar. So it comes in spring 2027 at the earliest.
@@ -47,8 +47,8 @@ and the launch calendar. So it comes in spring 2027 at the earliest.
 | 1.0 the app | [the desktop editor](decisions-and-roadmap.md#m9-1); [the web app that works offline](decisions-and-roadmap.md#m9-3); [the design assistant](decisions-and-roadmap.md#m8-1); [undo and edits](decisions-and-roadmap.md#m8-2); [RockSim files](decisions-and-roadmap.md#m3-4) | its acceptance pass and its emulated flyers' pass, then Neer publishing it |
 | after 1.0 | canards, CAD files, phone apps, accounts, the extended Mach band, motor, parachute and avionics design | see below |
 
-A release is out when Neer publishes it. For 0.5 and 1.0 it also takes the project's own acceptance
-pass, and any changes that pass turns up. No release waits on outside users. From 0.2 on, each has
+A release is out when Neer publishes it. For releases 0.5 and 1.0 it also takes the project's own acceptance
+pass, and any changes that pass turns up. No release waits on outside users. From release 0.2 on, each has
 an emulated flyers' pass instead: three written personas from public sources, each played by a
 reviewer who didn't build the release, try its tasks from its files and guide alone. Two or three
 defects planted in a copy measure how much they catch, and a pass that catches none doesn't count.
@@ -72,43 +72,44 @@ when its checklist passes, and none is cut short to meet a date. Each estimate c
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
 It sizes each by the pieces finished milestones have taken and goes at the pace of the 29 days
 before the estimate. That time is then padded by judgment, one stretch between releases at a time. The stretch
-to 0.2 is doubled, the next two tripled, and the two that hold the app, the newest kind of work,
+to release 0.2 is doubled, the next two tripled, and the two that hold the app, the newest kind of work,
 quadrupled.
 
 The padding is there because work has run long so far. [The log importers](decisions-and-roadmap.md#m7-1)
 were planned on October 12 as two pieces of work, each shipped on its own, and took 27 such
-pieces. Since November 11, planning reviews have added eight milestones to the queue ahead of 0.3.
+pieces. Since November 11, planning reviews have added eight milestones to the queue ahead of release 0.3.
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
 
 The estimates were made again on November 26, on November 28 and on December 1, 2026. The
-December 1 update left 0.2 at the end of December 2026, though its padded date is December 26,
-so a little more work moves it to January. It moved the other four later: 0.3 to the end of July
-2027, 0.4 to the end of October, 0.5 to the end of January 2028 and 1.0, by two months, to the
-end of July 2028. Three things moved them:
+December 1 update left release 0.2 at the end of December 2026, though its padded date is December 26,
+so a little more work moves it to January. It moved the other four later: release 0.3 to the end of July
+2027, release 0.4 to the end of October, release 0.5 to the end of January 2028 and release 1.0,
+by two months, to the end of July 2028. Three things moved them:
 
-- [The check of the figures' digits](decisions-and-roadmap.md#m0-9g), which comes before 0.2,
+- [The check of the figures' digits](decisions-and-roadmap.md#m0-9g) comes before release 0.2. It
   has 11 pieces of work left where the November 28 estimate counted 2 to 4. That adds about 1.6
   weeks to every release.
 - Merges slowed from 12.3 a week to 11.6, the later figure counted over November 2 to November 30.
-- A new milestone joined the queue ahead of 0.3: [the pitch wavelength against the gyro
+- A new milestone joined the queue ahead of release 0.3: [the pitch wavelength against the gyro
   logs](decisions-and-roadmap.md#m2-19), which checks the simulator's stability against the way
   a flown rocket swings about its path
   ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)).
-  It adds about 0.9 week to every release from 0.3 on. On its own it moves only 1.0's month.
+  It adds about 0.9 week to release 0.3 and every release after it. On its own it moves only
+  release 1.0's month.
 
 ## How feasible each goal is
 
 | goal | outlook | why |
 |---|---|---|
 | A simulation library on par with RocketPy | high; mostly done | The physics, staging, pods, Monte Carlo, optimization and Python bindings have shipped. |
-| Accuracy: 5% mean apogee error on real flights, at least as good as OpenRocket | medium | Against 12 public real flights, HPR Sim's apogees miss by 8.83% on average ([Accuracy](accuracy.md#real-flights)). Against 60 more from a private collection, rechecked against its catalog, HPR Sim's apogees miss by 12.10% on average (mean absolute) and OpenRocket's by 11.26%. Signed, HPR Sim's are +8.01% above the logs and OpenRocket's +6.72%. Neither meets 5%, and HPR Sim is close to OpenRocket ([Accuracy](accuracy.md#real-flights-of-the-private-collection)). On real flights, the inputs limit accuracy too: motors vary in impulse, logged masses are off, the weather is uncertain. Matching OpenRocket is likely; the 5% mean may not hold everywhere. If the campaign stalls, its gaps are written down rather than hidden ([the stopping rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0143-the-operating-envelope-and-a-stop-rule-for.md)). |
-| Accuracy above Mach 1 | medium | Few real flights go supersonic. Of the 12 public flights, only Andromeda passes Mach 1, at Mach 1.019 in the simulation. In the project's private collection of flight logs (not published), 5 of the 42 flights that state a top speed reach about Mach 1 or more, and more may show up when the rest of its logs are read. Flights near Mach 2 are rare. |
+| Accuracy: a target of 5% mean apogee error on real flights, at least as good as OpenRocket | medium | Against 12 public real flights, HPR Sim's apogees miss by 8.8% on average ([Accuracy](accuracy.md#real-flights)). Against 60 more real flights from a private collection, rechecked against its catalog, HPR Sim's apogees miss by 12.1% on average (mean absolute) and OpenRocket's by 11.3%. Signed, HPR Sim's are +8.0% above the logs on average and OpenRocket's +6.7%. Neither meets 5%, and HPR Sim is close to OpenRocket ([Accuracy](accuracy.md#real-flights-of-the-private-collection)). On real flights, the inputs limit accuracy too: motors vary in impulse, logged masses are off, the weather is uncertain. Matching OpenRocket is likely; the 5% mean may not hold everywhere. If the campaign stalls, its gaps are written down rather than hidden ([the stopping rule](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0143-the-operating-envelope-and-a-stop-rule-for.md)). |
+| Accuracy above Mach 1 | medium | Few real flights go supersonic. Of the 12 public flights, only Andromeda passes Mach 1, reaching Mach 1.019 in the simulation. In the project's private collection of flight logs (not published), 5 of the 42 flights that state a top speed reach about Mach 1 or more, and more may show up when the rest of its logs are read. Flights near Mach 2 are rare. |
 | File interop: OpenRocket, RockSim, RASAero, RocketPy | high | OpenRocket's files fly today. The others follow known formats and earlier work. |
 | Competition design and submission packs | high | Mostly well-defined calculations from cited models. Testing that each safety number errs the safe way adds work, not risk. |
 | Flight forensics: logs, fits, diagnosis | high; medium for diagnosis | Importers and fits are well defined. Diagnosis must name the right fault first for at least 80% of 200 simulated faulty flights; real anomalous flights depend on finding logs of them. |
 | The app: editor, 3D replay, web app | medium | The code can be built steadily. Whether it is good to use is judged by the project's own acceptance pass on each milestone. |
-| Phone apps and accounts | medium | They need an app-store account and a hosting provider, both Neer's choices. Neither is part of 1.0. |
+| Phone apps and accounts | medium | They need an app-store account and a hosting provider, both Neer's choices. Neither is part of release 1.0. |
 | CAD files | high for meshes and drawings; medium-low for STEP | Few permissively licensed libraries read or write STEP's exact solids. STEP import may need a licensing decision. |
 | Motor design | high for solid motors; medium for hybrids and liquids | Hybrid and liquid design waits first on a decision about US export rules for rocket propulsion. |
 | Parachute design and avionics software | high | Each is checked against closed forms, published tables or exact round trips. |
@@ -117,7 +118,7 @@ end of July 2028. Three things moved them:
 ## What only Neer can do
 
 - Publish each release.
-- See the 0.5 and 1.0 apps before they go out. His look never holds up their milestones.
+- See the apps of releases 0.5 and 1.0 before they go out. His look never holds up their milestones.
 - Choose an app-store account and a hosting provider, when phone apps and accounts come up.
 - Decide how US export rules apply, before hybrid and liquid design.
 - Build and fly the avionics board.
@@ -132,10 +133,10 @@ None of these blocks the work before release 0.5.
 3. Hard milestones growing more than expected. Accuracy, diagnosis and the app are the most
    open-ended.
 
-## What 1.0 includes, and what comes after
+## What release 1.0 includes, and what comes after
 
 Release 1.0 is the simulator, the flight analyzer, the competition kit and the desktop and web app.
-Phone apps, accounts, canards, CAD files and the Mach 2.5–3.5 band come after 1.0. Motor, parachute
+Phone apps, accounts, canards, CAD files and the Mach 2.5–3.5 band come after release 1.0. Motor, parachute
 and avionics design come after that, one at a time ([the suite decision
 record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0162-the-suite-and-its-releases.md)).
-Until 1.0, HPR Sim flies only commercial solid motors.
+Until release 1.0, HPR Sim flies only commercial solid motors.

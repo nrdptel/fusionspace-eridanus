@@ -6,7 +6,7 @@ public type, function and constant.
 **The API reference documents FusionSpace HPR's code: every public type, function and constant,
 generated from the source by rustdoc, Rust's documentation tool.** Use it when you write a program
 with the `hpr` library, as [Getting started](getting-started.md) does. The library is released (0.1.0)
-but not yet at 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
+but not yet at version 1.0, so none of its interface is stable: any of it can change. The simplest way in is the `hpr`
 crate's builder ([The builder](the-builder.md)).
 
 **Where to read it.** On the site, the crate names below open the reference. On GitHub they lead
@@ -94,8 +94,8 @@ Faster than sound, what `hpr_aero` flies depends on the body's shape:
 ### Staging, clusters and parts that leave
 
 - Staging and [air starts](glossary.md#air-start) fly. Tests check them, and so does a comparison
-  with OpenRocket's two-stage, cluster and air-start examples. Each flight is within 5% of OpenRocket's in apogee and
-  largest speed ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c)).
+  with OpenRocket's two-stage, cluster and air-start examples. Each flight is within a tolerance of
+  5% of OpenRocket's in apogee and largest speed ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c)).
   Three cluster apogees are compared with OpenRocket's flight with no parachute, since its
   parachute opened before apogee. The flight of a dropped booster or middle stage after its split
   isn't validated at all ([evidence row G13](evidence.md#g13)).
@@ -224,7 +224,7 @@ and the recovery settings, into the flight:
 Release 0.1.0 is on crates.io, Rust's public package registry. `cargo add fusionspace-hpr` adds
 the front door, which your code calls `hpr` and which re-exports the crates under it. Its features
 `net`, `parquet` and `parallel` add the online data sources, Parquet export and Monte Carlo on
-worker threads ([Install a release](getting-started.md#install-a-release)). Until 1.0, a
+worker threads ([Install a release](getting-started.md#install-a-release)). Until version 1.0, a
 new minor version, such as 0.2, may change the API.
 
 To follow `main` instead of a release, a program outside this repository can depend on a crate

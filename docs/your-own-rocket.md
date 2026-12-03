@@ -165,9 +165,9 @@ The rocket's CP is the average of the parts' CPs, each weighted by its slope:
 | fins | 4.82 | 1.060 | 5.109 |
 | rocket | 6.82 | | 5.313 |
 
-So the CP is 5.313 ÷ 6.82 ≈ 0.779 m (30.7 in). The fins sit far aft and have more than twice the
-nose's slope, so they pull the CP toward the tail. Moving the CP aft (bigger fins, or fins farther
-aft) or the CG forward (a heavier nose) raises the margin.
+So the CP is $5.313 \div 6.82 \approx 0.779\,\text{m}$ (30.7 in). The fins sit far aft and have
+more than twice the nose's slope, so they pull the CP toward the tail. Moving the CP aft (bigger
+fins, or fins farther aft) or the CG forward (a heavier nose) raises the margin.
 
 **How speed moves the CP.** In the simulator, only a fin set's terms change with the Mach number
 ([Aerodynamics](physics/aero.md#your-rockets-center-of-pressure)). The fin set's slope grows as the
@@ -197,7 +197,7 @@ which opens when the motor's ejection charge fires.
 - **Rail exit:** 21.7 m/s (71 ft/s). The design has no rail buttons, so the simulator takes the
   rocket as off the rail when its aft end passes the top
   ([rail exit](glossary.md#rail-exit-and-rail-exit-velocity)).
-- **Apogee:** 1,144.5 m (3,755 ft) above the pad, 13.92 s after ignition
+- **Apogee:** 1,140 m (3,740 ft) above the pad, 13.92 s after ignition
   ([apogee](glossary.md#apogee)).
 - **Top speed:** 187 m/s (614 ft/s), Mach 0.56: the fastest airspeed at the end of any [time
   step](glossary.md#adaptive-time-step). With no wind, the airspeed is also the speed over the
@@ -544,7 +544,7 @@ It has eight steps.
    - <a id="packing"></a>A
      [`MassComponent`](api/hpr_design/parts/struct.MassComponent.html) is a mass and its
      [`Packing`](api/hpr_design/parts/struct.Packing.html): the size of the solid cylinder the
-     simulator spreads the mass through. Here it's 0.15 m (5.9 in) long with `radius_m` 0.025, so
+     simulator spreads the mass through. Here it's 0.15 m (5.9 in) long with `radius_m: 0.025`, so
      50 mm (2.0 in) across, inside the airframe's 54 mm (2.1 in) bore.
      - The length places the mass. Its CG is the cylinder's middle, 0.145 m (5.71 in) below the
        airframe's top, since the cylinder starts 7 cm (2.8 in) down.
