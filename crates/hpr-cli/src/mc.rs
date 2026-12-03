@@ -220,6 +220,12 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .into_iter()
             .map(|note| format!("the nominal flight: {note}")),
     );
+    read.warnings.extend(beyond_profile(
+        &args.flight,
+        &setup.environment,
+        &nominal,
+        &run,
+    ));
     if given == McDispersion::default() {
         read.notes.push(
             "no input is scattered, so every flight is the nominal one: give a standard \
@@ -301,6 +307,70 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         crate::mc_text::print(&document, out, diagnostics)
     })
+}
+
+/// The warnings for where the run's flights went past an end of the `--weather` profile's levels
+/// (#1222), as `hpr sim` gives them for one flight: above the top, the highest of the nominal
+/// flight and the scattered flights flown, and how many of them rose past it. A scattered flight
+/// keeps only its summary, so its apogee stands for its highest point. Every flight starts and
+/// lands on one ground, so below the bottom is said of them all.
+fn beyond_profile(
+    flight: &FlightArgs,
+    environment: &hpr::Environment,
+    nominal: &hpr::Flight,
+    run: &Run,
+) -> Vec<crate::output::InputWarning> {
+    let sim = environment.sim();
+    // Heights above mean sea level, as the profile is read (`hpr::Flight` reads its own so).
+    let ground_msl_m = sim.site().height_m - sim.geoid_undulation_m;
+    let tops_msl_m: Vec<f64> =
+        std::iter::once(hpr::hpr_sim::issues::highest_height_m(nominal.result()))
+            .chain(
+                run.samples
+                    .iter()
+                    .filter_map(|sample| sample.summary()?.apogee)
+                    .map(|apogee| apogee.height_above_ground_m),
+            )
+            .map(|height_m| ground_msl_m + height_m)
+            .collect();
+    // A NaN top counts as past, as the flight's own check counts it.
+    let top_msl_m = tops_msl_m.iter().fold(f64::NEG_INFINITY, |top, &height| {
+        if top.is_nan() || height.is_nan() {
+            f64::NAN
+        } else {
+            top.max(height)
+        }
+    });
+    let (below, above): (Vec<_>, Vec<_>) = sim
+        .beyond_tables([ground_msl_m, top_msl_m])
+        .into_iter()
+        .partition(|end| end.side == hpr::hpr_core::interp::Side::Below);
+    let mut warnings = sim::beyond_profile(flight, &below, "every flight of the run");
+    // The wind's and the air's tops share one message when they share one height, so each
+    // height's count goes with its own message.
+    let mut levels: Vec<f64> = above.iter().map(|end| end.level_msl_m).collect();
+    levels.dedup_by(|a, b| a.to_bits() == b.to_bits());
+    for level_msl_m in levels {
+        let at_level: Vec<_> = above
+            .iter()
+            .filter(|end| end.level_msl_m.to_bits() == level_msl_m.to_bits())
+            .copied()
+            .collect();
+        let past = tops_msl_m
+            .iter()
+            .filter(|&&top| top.is_nan() || top > level_msl_m)
+            .count();
+        for mut warning in
+            sim::beyond_profile(flight, &at_level, "the highest of the run's flights")
+        {
+            warning.message.push_str(&format!(
+                "; {past} of the {} flights flown, the nominal one among them, rose above it",
+                tops_msl_m.len()
+            ));
+            warnings.push(warning);
+        }
+    }
+    warnings
 }
 
 /// How often the progress line is drawn again.

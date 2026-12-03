@@ -55,6 +55,15 @@ pub trait Atmosphere: fmt::Debug + Send + Sync {
     /// [`AtmosError::Domain`] if the height is not finite, or is outside the heights the model
     /// can represent at all (as opposed to heights it extrapolates to, which it flags).
     fn air(&self, height_msl_m: f64) -> Result<AirSample, AtmosError>;
+
+    /// The heights of a tabulated atmosphere's lowest and highest levels, m above mean sea level,
+    /// beyond which it continues as a standard atmosphere ([`crate::SoundingProfile`]); `None`,
+    /// the default, for a model defined at every height it represents. A flight reads them to
+    /// say how far it flew past either end ([issue
+    /// #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)).
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        None
+    }
 }
 
 /// Any of the atmosphere models, tagged by `model` when serialized.
@@ -79,6 +88,13 @@ impl Atmosphere for AtmosphereModel {
         match self {
             AtmosphereModel::Standard(model) => model.sample(height_msl_m),
             AtmosphereModel::Sounding(model) => model.sample(height_msl_m),
+        }
+    }
+
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        match self {
+            AtmosphereModel::Standard(model) => model.table_heights_msl_m(),
+            AtmosphereModel::Sounding(model) => model.table_heights_msl_m(),
         }
     }
 }

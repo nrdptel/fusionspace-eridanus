@@ -6,6 +6,8 @@ use hpr_atmos::{AirState, Atmosphere, AtmosphereModel, ConstantWind, Wind};
 use hpr_core::DVec3;
 use hpr_core::earth::Earth;
 use hpr_core::geodesy::Geodetic;
+use hpr_core::interp::Side;
+use serde::{Deserialize, Serialize};
 
 use crate::error::SimError;
 
@@ -68,6 +70,44 @@ impl Environment {
     pub fn with_wind(mut self, wind: impl Wind + 'static) -> Self {
         self.wind = Arc::new(wind);
         self
+    }
+
+    /// Where a flight whose heights ran from `heights_msl_m[0]` to `heights_msl_m[1]` above mean
+    /// sea level went past an end of the wind's or the air's table
+    /// ([`Wind::table_heights_msl_m`], [`Atmosphere::table_heights_msl_m`]), wind first, then
+    /// air, each below then above. A flight that only reaches an end level is inside the table,
+    /// as the table reads it there. A NaN height counts as past both ends of every table, so a
+    /// broken height can't hide one. A model given at every height has no ends, so none.
+    #[must_use]
+    pub fn beyond_tables(&self, heights_msl_m: [f64; 2]) -> Vec<BeyondTable> {
+        let [lowest_msl_m, highest_msl_m] = heights_msl_m;
+        let tables = [
+            (ProfileTable::Wind, self.wind.table_heights_msl_m()),
+            (ProfileTable::Air, self.atmosphere.table_heights_msl_m()),
+        ];
+        let mut beyond = Vec::new();
+        for (table, ends) in tables {
+            let Some([bottom_msl_m, top_msl_m]) = ends else {
+                continue;
+            };
+            if lowest_msl_m.is_nan() || lowest_msl_m < bottom_msl_m {
+                beyond.push(BeyondTable {
+                    table,
+                    side: Side::Below,
+                    level_msl_m: bottom_msl_m,
+                    reached_msl_m: lowest_msl_m,
+                });
+            }
+            if highest_msl_m.is_nan() || highest_msl_m > top_msl_m {
+                beyond.push(BeyondTable {
+                    table,
+                    side: Side::Above,
+                    level_msl_m: top_msl_m,
+                    reached_msl_m: highest_msl_m,
+                });
+            }
+        }
+        beyond
     }
 
     /// The launch site.
@@ -170,6 +210,114 @@ pub(crate) const AIR_SPEED_OF_SOUND_REFUSED: &str = "height above sea level, m, 
 /// finite; its value is the height above mean sea level, m, at which the air was read.
 pub(crate) const AIR_VISCOSITY_REFUSED: &str = "height above sea level, m, at which the air's \
      viscosity is zero, negative or not finite";
+
+/// Which of a flight's tables it went past an end of ([`BeyondTable`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProfileTable {
+    /// The wind's levels: past an end, the end level's wind is held ([`hpr_atmos::LayeredWind`]).
+    Wind,
+    /// The air's levels: past an end, the air is the standard atmosphere's, continued from the
+    /// end level ([`hpr_atmos::SoundingProfile`]).
+    Air,
+}
+
+/// A flight that went past an end of its wind's or its air's table ([`Environment::beyond_tables`],
+/// [issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)): what it flew there
+/// is no measurement or forecast, but the end level's wind held, or the standard atmosphere's
+/// shape continued from the end level's air.
+///
+/// Which way that errs depends on the day. Above the top, where the real wind grows with height,
+/// as it does up to a jet stream, the held wind is too weak, and the landing reads closer to the
+/// pad than it will be: the flattering side for a range safety officer. A table cut at 500 hPa
+/// (about 5.6 km) under a jet stream of 20, 30 and 38 m/s at 5.6, 7.2 and 9.2 km, flown to
+/// 9.0 km, drifts about 1.3 km short on a 25 m/s drogue between 9.0 and 5.6 km.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct BeyondTable {
+    /// The table.
+    pub table: ProfileTable,
+    /// Which end: below the lowest level or above the highest.
+    pub side: Side,
+    /// That end level's height, m above mean sea level.
+    pub level_msl_m: f64,
+    /// The flight's lowest height (below) or highest (above), m above mean sea level: as far past
+    /// the end as it went.
+    pub reached_msl_m: f64,
+}
+
+impl BeyondTable {
+    /// How far past the end level the flight went, m: positive, or NaN for a NaN height.
+    #[must_use]
+    pub fn past_m(&self) -> f64 {
+        match self.side {
+            Side::Below => self.level_msl_m - self.reached_msl_m,
+            Side::Above => self.reached_msl_m - self.level_msl_m,
+        }
+    }
+}
+
+/// What `beyond` means for `flight` (such as "the flight"), one sentence an end: the wind's and
+/// the air's ends at one height (as a weather profile's are) in one sentence, as "the weather
+/// profile's"; a wind's or an air's alone as that table's. Heights to the meter. In the order of
+/// `beyond`'s first entry at each end.
+#[must_use]
+pub fn beyond_table_messages(beyond: &[BeyondTable], flight: &str) -> Vec<String> {
+    let mut ends: Vec<(BeyondTable, bool, bool)> = Vec::new();
+    for entry in beyond {
+        let same = |(end, _, _): &&mut (BeyondTable, bool, bool)| {
+            end.side == entry.side && end.level_msl_m.to_bits() == entry.level_msl_m.to_bits()
+        };
+        let index = match ends.iter_mut().position(|end| same(&end)) {
+            Some(index) => index,
+            None => {
+                ends.push((*entry, false, false));
+                ends.len() - 1
+            }
+        };
+        match entry.table {
+            ProfileTable::Wind => ends[index].1 = true,
+            ProfileTable::Air => ends[index].2 = true,
+        }
+    }
+    ends.into_iter()
+        .map(|(end, wind, air)| {
+            let (whose, held) = match (wind, air) {
+                (true, true) => (
+                    "the weather profile's",
+                    "the end level's wind is held and the air is the standard atmosphere's, \
+                     continued from that level",
+                ),
+                (true, false) => ("the wind table's", "the end level's wind is held"),
+                _ => (
+                    "the air table's",
+                    "the air is the standard atmosphere's, continued from the end level",
+                ),
+            };
+            let (went, past, beyond, consequence) = match end.side {
+                Side::Below => (
+                    "went down to",
+                    "below",
+                    "lowest",
+                    "what the flight met there is no measurement or forecast",
+                ),
+                Side::Above => (
+                    "rose to",
+                    "above",
+                    "highest",
+                    "where the real wind grows with height above that level, the drift is too \
+                     short and the landing reads closer to the pad than it will be",
+                ),
+            };
+            format!(
+                "{flight} {went} {:.0} m above sea level, {:.0} m {past} {whose} {beyond} \
+                 level at {:.0} m; {past} it, {held}, so {consequence}",
+                end.reached_msl_m,
+                end.past_m(),
+                end.level_msl_m,
+            )
+        })
+        .collect()
+}
 
 #[cfg(test)]
 mod tests {
@@ -328,5 +476,117 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A profile from 1,000 to 5,600 m above sea level with a wind on every level, as a weather
+    /// profile cut at 500 hPa is (issue #1222's worked case).
+    fn cut_profile() -> hpr_atmos::SoundingProfile {
+        let level = |height_msl_m: f64, temperature_k: f64, pressure_pa: Option<f64>| {
+            hpr_atmos::SoundingLevel {
+                height_msl_m,
+                temperature_k,
+                pressure_pa,
+                relative_humidity: None,
+                wind_speed_m_s: Some(20.0),
+                wind_direction_from_rad: Some(4.7),
+            }
+        };
+        hpr_atmos::SoundingProfile::new(
+            vec![
+                level(1000.0, 290.0, Some(90_000.0)),
+                level(5600.0, 260.0, None),
+            ],
+            0.58,
+            hpr_atmos::WindInterpolation::default(),
+        )
+        .unwrap()
+    }
+
+    /// Issue #1222: a flight past the top of its profile, or below its bottom, is told how far,
+    /// for the wind and for the air; one that stays inside, ends included, is told nothing.
+    #[test]
+    fn a_flight_past_its_profiles_ends_is_told_how_far() {
+        use super::{BeyondTable, ProfileTable, beyond_table_messages};
+        use hpr_core::interp::Side;
+        let profile = cut_profile();
+        let mut environment = Environment::standard(site()).unwrap();
+        environment = environment.with_wind(profile.wind().unwrap().clone());
+        environment.atmosphere = Arc::new(profile);
+        // Inside, ends included: nothing.
+        assert!(environment.beyond_tables([1000.0, 5600.0]).is_empty());
+        assert!(environment.beyond_tables([1300.0, 4000.0]).is_empty());
+        // Issue #1222's case: from 1,300 m to 9,000 m, past the top of both.
+        let above = environment.beyond_tables([1300.0, 9000.0]);
+        let expected = |table, side, level_msl_m, reached_msl_m| BeyondTable {
+            table,
+            side,
+            level_msl_m,
+            reached_msl_m,
+        };
+        assert_eq!(
+            above,
+            [
+                expected(ProfileTable::Wind, Side::Above, 5600.0, 9000.0),
+                expected(ProfileTable::Air, Side::Above, 5600.0, 9000.0),
+            ]
+        );
+        assert_eq!(above[0].past_m(), 3400.0);
+        assert_eq!(
+            beyond_table_messages(&above, "the flight"),
+            [
+                "the flight rose to 9000 m above sea level, 3400 m above the weather profile's \
+              highest level at 5600 m; above it, the end level's wind is held and the air is \
+              the standard atmosphere's, continued from that level, so where the real wind \
+              grows with height above that level, the drift is too short and the landing reads \
+              closer to the pad than it will be"
+            ]
+        );
+        // Below the bottom, as only the library can fly (the command line refuses such a site).
+        let below = environment.beyond_tables([800.0, 3000.0]);
+        assert_eq!(
+            below,
+            [
+                expected(ProfileTable::Wind, Side::Below, 1000.0, 800.0),
+                expected(ProfileTable::Air, Side::Below, 1000.0, 800.0),
+            ]
+        );
+        assert_eq!(below[0].past_m(), 200.0);
+        let [message] = &beyond_table_messages(&below, "the flight")[..] else {
+            panic!("{below:?}")
+        };
+        assert!(
+            message.starts_with(
+                "the flight went down to 800 m above sea level, 200 m below the weather \
+                 profile's lowest level at 1000 m; below it,"
+            ),
+            "{message}"
+        );
+        // Both ends at once, and a NaN height counts as past every end.
+        assert_eq!(environment.beyond_tables([800.0, 9000.0]).len(), 4);
+        assert_eq!(environment.beyond_tables([f64::NAN, f64::NAN]).len(), 4);
+        // A wind's table alone, under the standard atmosphere, is named as the wind's.
+        let wind_only = Environment::standard(site())
+            .unwrap()
+            .with_wind(cut_profile().wind().unwrap().clone());
+        let beyond = wind_only.beyond_tables([1300.0, 9000.0]);
+        assert_eq!(
+            beyond,
+            [expected(ProfileTable::Wind, Side::Above, 5600.0, 9000.0)]
+        );
+        assert!(
+            beyond_table_messages(&beyond, "the flight")[0].contains(
+                "above the wind table's highest level at 5600 m; above it, the end \
+                           level's wind is held, so"
+            ),
+            "{beyond:?}"
+        );
+        // Models given at every height have no ends.
+        assert!(
+            Environment::standard(site())
+                .unwrap()
+                .with_wind(ConstantWind::new(5.0, 1.0).unwrap())
+                .beyond_tables([0.0, 30_000.0])
+                .is_empty()
+        );
     }
 }

@@ -406,10 +406,13 @@ impl Flight {
             [ground_msl_m, top_msl_m],
             summary.max_mach,
         ));
+        // The flight's lowest height is the ground it starts from and lands on.
+        let beyond_tables = environment.beyond_tables([ground_msl_m, top_msl_m]);
         Ok(Self {
             result,
             summary,
             issue_warnings,
+            beyond_tables,
         })
     }
 }
@@ -428,6 +431,10 @@ pub struct Flight {
     /// record saved before they were kept.
     #[serde(default)]
     issue_warnings: Vec<IssueWarning>,
+    /// Where it went past an end of its wind's or its air's table; none on a record saved before
+    /// they were kept.
+    #[serde(default)]
+    beyond_tables: Vec<hpr_sim::BeyondTable>,
 }
 
 impl Flight {
@@ -526,5 +533,18 @@ impl Flight {
     #[must_use]
     pub fn issue_warnings(&self) -> &[IssueWarning] {
         &self.issue_warnings
+    }
+
+    /// Where the flight went past an end of its wind's or its air's levels, such as a weather
+    /// profile's top ([`hpr_sim::Environment::beyond_tables`], issue #1222): there it flew the end
+    /// level's wind held, or the standard atmosphere continued from the end level's air, not the
+    /// day's. Each says how far past the flight went: its highest height above the top, its ground
+    /// below the bottom. [`hpr_sim::beyond_table_messages`] puts
+    /// them in words. Empty for a flight
+    /// inside its tables, in a wind and air given at every height, and for a record saved before
+    /// they were kept.
+    #[must_use]
+    pub fn beyond_tables(&self) -> &[hpr_sim::BeyondTable] {
+        &self.beyond_tables
     }
 }

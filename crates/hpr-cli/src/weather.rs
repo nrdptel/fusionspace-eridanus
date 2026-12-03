@@ -203,6 +203,23 @@ pub(crate) fn run(command: &WeatherCommand, to: &mut Out<'_>) -> Result<(), Fail
         ),
         WeatherCommand::Era5(args) => (era5(args)?, &args.output),
     };
+    // The profile keeps the position's longitude beside its latitude, so a flight can say how
+    // far its site lies from where the profile was measured (#1222). A grid may give 0° to 360°
+    // east; the profile keeps −180° to 180°, and a longitude already there exactly as given.
+    let mut read = read;
+    let longitude_deg = read.position.longitude_deg;
+    let longitude_deg = if (-180.0..=180.0).contains(&longitude_deg) {
+        longitude_deg
+    } else {
+        (longitude_deg + 180.0).rem_euclid(360.0) - 180.0
+    };
+    read.sounding = read
+        .sounding
+        .clone()
+        .with_longitude_rad(longitude_deg.to_radians())
+        .map_err(|error| {
+            Failure::helped(format!("the profile's longitude: {error}"), crate::BUG_HELP)
+        })?;
     if let Some(path) = output {
         let (kind, trust) = kind_and_trust(read.source.name);
         std::fs::write(path, profile_json(&read.sounding, kind, &trust)?)

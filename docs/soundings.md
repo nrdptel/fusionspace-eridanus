@@ -237,8 +237,9 @@ In the profile:
   linear, and the pressure is hydrostatic (as the [atmosphere page](physics/atmosphere.md)
   explains). The wind is interpolated by its speed and direction. Pass
   `WindInterpolation::Components` to interpolate its east and north parts instead, as
-  [RocketPy](glossary.md#rocketpy) does. Above the top level the standard atmosphere continues,
-  and the air is marked extrapolated.
+  [RocketPy](glossary.md#rocketpy) does. Above the top level the standard atmosphere continues
+  and the top level's wind is held. A flight records how far it went past either end in
+  `Flight::beyond_tables`, and `hpr sim` and `hpr mc` print that as a warning.
 
 ## An example
 

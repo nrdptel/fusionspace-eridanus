@@ -335,7 +335,15 @@ fn check_written(case: &Case, document: &Value, written: &Path) {
     assert_eq!(dropped, library.dropped, "{name}: the levels left out");
     let text = std::fs::read_to_string(written).unwrap();
     let profile: SoundingProfile = serde_json::from_str(&text).unwrap();
-    assert_eq!(profile, library.profile, "{name}: the written profile");
+    // The library's profile, with the position's longitude kept beside its latitude (#1222).
+    let longitude_rad = library.position.1.to_radians();
+    assert_eq!(profile.longitude_rad(), Some(longitude_rad), "{name}");
+    let expected = library
+        .profile
+        .clone()
+        .with_longitude_rad(longitude_rad)
+        .unwrap();
+    assert_eq!(profile, expected, "{name}: the written profile");
     // It opens with the program that wrote it (ADR-174).
     let file: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
