@@ -887,7 +887,7 @@ climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound ad
 | the bound | | 31.83 |
 
 `hpr analyze` prints it rounded up, as it prints every bound: "within 31.9 m (105 ft)". The flight's true apogee is 390.31 m
-(1,280.5 ft), so the reading, before it is rounded, is 0.17 m (0.56 ft) low. That is about a two-hundredth of its bound, as it
+(1,280.5 ft), so the reading, before it is rounded, is 0.165 m (0.54 ft) low. That is about a two-hundredth of its bound, as it
 should be on a log written from the true heights with no noise. About 85% of the bound is the day's
 air, which a real log can't rule out.
 
