@@ -371,7 +371,7 @@ rocket's own acceleration up on a vertical climb.
 **Which way up, by three witnesses.** A part mounted nose down writes the thrust negative, and its
 readings are turned over. Which way up is settled as gravity is (below), by three witnesses. Each
 is read on the trace as written, before it is turned. Each rests on physics that holds whether
-or not the logger takes gravity out. Each reads within 0.25 g of its level:
+or not the logger takes gravity out. Each reads its level to a tolerance of 0.25 g:
 
 - **the pad,** the steady level before the trace first moves 1 g from it, either way. That counts
   if it comes no later than liftoff's latest time by the heights. At rest a part that holds gravity reads +1 g
@@ -382,8 +382,8 @@ or not the logger takes gravity out. Each reads within 0.25 g of its level:
   after the trace first moves from its pad, and before an apogee the log doesn't end at.
   Coasting, a part reads the drag's pull back, $-D/m$, or $-D/m - 1\,g$ where
   gravity is taken out. It is never above 0 nose up while it coasts, its thrust ended and no canopy
-  open, and the mirror nose down. So 0.75 g or more below
-  0 says nose up, and 0.75 g or more above it says nose down. A drag only pushes the reading further.
+  open, and the mirror nose down. So a reading below 0 by at least
+  0.75 g says nose up, and one above it by at least 0.75 g says nose down. A drag only pushes the reading further.
   Nearer 0 says nothing;
 - **the thrust,** on the cleaned trace, found as the burns are (both below), from liftoff's
   earliest time. The first span, in either sign, that holds past 2 g for 0.5 s says its sign.
@@ -410,7 +410,7 @@ out, both readings are withheld. Three AltOS CSV records of the sample logs are 
 burn comes before a heavy drag. A knock on the pad before liftoff's earliest time
 isn't searched, and a canopy's shock, however large, comes after the thrust.
 
-On the tests' short burn, gravity in, the part reads 40 g for 0.3 s. Then a drag of −8 g eases to
+**A worked example.** On the tests' short burn, gravity in, the part reads 40 g for 0.3 s. Then a drag of −8 g eases to
 nothing by 6 s. The drag's span holds past 2 g for about 1.7 s and the burn's for 0.3 s, but the
 burn's comes first. So the thrust says nothing. The pad's 1 g says nose up, and the top reads 40 g.
 Turned by the drag's span alone, as an earlier rule turned it, the top read 7.9 g. Six sample
@@ -430,8 +430,8 @@ spike narrower than half its window and keeps a step or a steady run as it was. 
 five are HPR Sim's choice. The top acceleration is read off the samples themselves, not the cleaned
 trace.
 
-**Gravity, by three witnesses.** Whether the 1 g is in the readings is settled by three witnesses,
-each within 0.25 g of the level it reads:
+**Gravity, by three witnesses.** Whether gravity is in the readings is settled by three witnesses,
+each reading its level to a tolerance of 0.25 g:
 
 - **the family's word,** where the logger's maker says;
 - **the pad,** read off the accelerometer itself: the steady level before the thrust lifts it by 1
@@ -451,7 +451,7 @@ a rocket still fast at apogee, arcing over, can drag about 1 g, which reads as g
 Putting 1 g back on that log would read its top 1 g high
 ([#806](https://github.com/nrdptel/fusionspace-eridanus/issues/806)). A coast at about 0 still
 settles it alone: without gravity a coasting part reads −1 g or below, drag only pushing it further
-down, so reading within 0.25 g of 0 takes a net push forward, thrust less drag, of between about
+down, so reading 0 within the 0.25 g tolerance takes a net push forward, thrust less drag, of between about
 0.75 and 1.25 g. A motor still burning in the coast's second gives such a push. On a part that
 takes gravity out, with no family word and no pad, that reads gravity in and the top 1 g low,
 outside its bound: a risk left open, and no test pins it ([#1131](https://github.com/nrdptel/fusionspace-eridanus/issues/1131)).
@@ -515,7 +515,7 @@ top, so it may have been clipped. Either way the top may have been higher.
 part. With no end to it, the last burn never falls through zero before the accelerometer's
 samples end or apogee. That happens when the log, or the accelerometer alone, stops while the
 motor still pushes. The top may lie past the samples. Burnout isn't read off such a trace, and comes from
-the top speed instead. With no start, the trace is already past 2 g at its first sample searched,
+the top speed instead. With no start, the trace is already past the 2 g threshold at its first sample searched,
 as when a log starts in the climb. The top may have come before it, as a motor's ignition
 spike can. Either way it is `measured`, its `clip` `null`, and `hpr analyze` says the
 accelerometer holds the thrust only in part. The synthetic report counts this cause apart, as
@@ -545,7 +545,7 @@ burnout. It gives none either if the least lies within $3N$ of zero, too little 
 does it after more than one burn. The tuning set's ten designs each fly one motor in one stage, so
 it holds no bound for the end of a second.
 
-Take the same trace, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
+**A worked example.** Take the same trace, sampled 100 times a second with a noise $\sigma$ of 0.087 m/s². The thrust falls
 through zero to −0.6 g at burnout, 4.1 s. The drag eases to nothing by apogee, 8 s. Averaged
 over seven samples, $N = 5 \times 0.087/\sqrt{7}$, 0.16 m/s². The drag eases by 0.6 g over 3.9 s,
 1.5 m/s² a second. So the samples within $2N$ of the least span about 0.22 s. With an interval
@@ -724,11 +724,14 @@ the bounds allow, the tropopause's 216.65 K less 15 K, $H$ is 7,289 m (23,914 ft
 7,000 m (22,966 ft). Where the air cools with height, as through the standard troposphere, a
 canopy's rate grows by no more than $\exp(h/2H)$ at the least $H$. So the scaling can
 only slow a rate read high up, never quicken it, and one canopy doesn't read as two. A surface
-inversion, air that warms with height, is the exception, as $L$ is negative there and $H$ shrinks. At 260 K, warming by 20 K/km, $H$ is about 4,800 m
+inversion, air that warms with height, is the exception, as $L$ is negative there and $H$ shrinks.
+
+**A worked example.** At 260 K, warming by 20 K/km, $H$ is about 4,800 m
 (15,748 ft). Over an inversion 300 m (984 ft) deep, a canopy's rate then grows by 3.2% from the
 ground to its top. The scaling, with $H$ at 7,000 m (22,966 ft), takes out 2.1%. So a rate read there is
-about 1% quicker than near the ground, which is small beside the mark's 1.6. When the rule was chosen,
-comparing each rate at its own density named a main on a tuning flight that opened one canopy at
+about 1% quicker than near the ground, which is small beside the mark's 1.6.
+
+When the rule was chosen, comparing each rate at its own density named a main on a tuning flight that opened one canopy at
 apogee.
 
 **A drogue, or one canopy.** A drogue came before the main only where the descent shows its leg.
@@ -773,7 +776,7 @@ opening's bound and a canopy's filling time). Where the split is earlier than th
 the bound adds the time between them ([ADR-374][adr-374]). Its two sample intervals are then
 the coarser of the two places'.
 
-On the invented PerfectFlite flight, the main's rate near the ground is 6.0 m/s (20 ft/s), so the
+**A worked example.** On the invented PerfectFlite flight, the main's rate near the ground is 6.0 m/s (20 ft/s), so the
 run's mark is 9.6 m/s (31.5 ft/s). That is 1.6 times the rate, more than 3 m/s (9.8 ft/s) above it. The
 run back from landing starts at 21.40 s, 148.4 m (487 ft) up. There the main's rate is 6.06 m/s
 (19.9 ft/s), the rate near the ground grown by $\exp(148.4/14{,}000)$. From there the main slows
@@ -854,20 +857,20 @@ is the day's air.
 | $w$, the fit's width | 0.5 s | HPR Sim's choice; a fit cuts a peak by about $(a_1 + a_2)\, w/8$, and twice that is allowed |
 | the noise in a speed | 5 m/s (16 ft/s) | tuned on the tuning set |
 | $s_A$, the accelerometer's scale | 10% | the ADXL375 accelerometer chip's ±10% sensitivity (Analog Devices' ADXL375 data sheet, Rev. B, Table 1, p. 3; the [sensor noise note][noise], §4), the widest of the synthetic flights' parts ([the acceleration](synthetic-flights.md#the-acceleration)) |
-| $\beta$, the accelerometer's bias | 0.05 g | the bias the synthetic flights leave after the pad's zero, the top of the 0.01 to 0.05 g the [sensor noise note][noise] calls a guess, as no source states one |
+| $\beta$, the accelerometer's bias | 0.05 g, chosen | the bias the synthetic flights leave after the pad's zero, the top of the range, 0.01 to 0.05 g, the [sensor noise note][noise] calls a guess, as no source states one |
 | a tilted rail | 0.06 g, $g(1 - \cos 20^\circ)$ | the 20° from vertical the NAR's and Tripoli's high-power safety codes allow a rail (the NAR's model rocket code allows 30°, 0.13 g): a part that zeroes on the pad takes out $g \cos\theta$ |
 | the accelerometer's noise | 5σ | measured on the log, within 0.5 s of the top, or from the top to a second past the fall through zero for burnout; a normal noise passes it, either way, about once in 1.7 million samples |
 | gravity's witnesses | 0.25 g | a 20° rail's 0.06 g, a part's zero offset and the small drag near apogee, HPR Sim's choice |
 | the descent's fit | 1 s, widened to hold four steps, at most 10 s | a canopy's rate changes slowly, so a fit twice the climb's averages the noise down; four steps keep a step from reading as a spike, HPR Sim's choice |
 | $H$, the density scale height | 7,000 m (22,966 ft) | the 1976 standard atmosphere's 7,289 m (23,914 ft) at its coldest less 15 K, taken down ([The canopies](#the-canopies)) |
 
-The two tuned terms are the 3 m (9.8 ft) and the 5 m/s (16 ft/s). They were set on the same flights the bounds are held on
+The two tuned terms are the noise's setting, 3 m (9.8 ft), and the speed noise's setting, 5 m/s (16 ft/s). They were set on the same flights the bounds are held on
 ([Checked against](#checked-against)).
 
 ### A worked example
 
 The invented PerfectFlite log is the one the command line's own example reads
-([`hpr analyze`](../cli.md#hpr-analyze) prints it). It reads an apogee of 390.144 m (1,280 ft), 10.275 s into the
+([`hpr analyze`](../cli.md#hpr-analyze) prints it). HPR Sim reads its logged apogee as 390.1 m (1,280 ft), 10.275 s into the
 log, on a track in one-foot steps sampled 20 times a second. Its filtered track stays within
 2.30 m (7.6 ft) of its start for 0.80 s. That is longer than the 0.69 s a rocket at rest would need to
 climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound adds up so:
@@ -884,7 +887,7 @@ climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound ad
 | the bound | | 31.83 |
 
 `hpr analyze` prints it rounded up, as it prints every bound: "within 31.9 m (105 ft)". The flight's true apogee is 390.31 m
-(1,280.5 ft), so the reading is 0.17 m (0.56 ft) low. That is about a two-hundredth of its bound, as it
+(1,280.5 ft), so the reading is 0.2 m (0.7 ft) low. That is under a hundredth of its bound, as it
 should be on a log written from the true heights with no noise. About 85% of the bound is the day's
 air, which a real log can't rule out.
 
@@ -953,7 +956,7 @@ interval still starts before the reading but runs on to just before the walk's s
 ([The canopies](#the-canopies)). `cargo
 xtask synthetic` fits the points again and fails unless they equal the library's.
 
-**A worked example.** The invented PerfectFlite log's apogee of 390.144 m (1,280 ft) has a bound
+**A worked example.** The invented PerfectFlite log's apogee of 390.1 m (1,280 ft) has a bound
 of 31.83 m (104.4 ft) ([above](#a-worked-example)). Its interval runs from 390.144 − 0.637 × 31.83 =
 369.87 m to 390.144 + 0.630 × 31.83 = 410.20 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
@@ -1103,9 +1106,10 @@ So read the lower end as how far the part's own gain can carry a reading above t
 far past the clip the top went. The result rests on the window as well as on the flights. The window's
 edges come from the parts' stated scale errors and the reader's own threshold, but they were set after
 A and B had been read, so these two sets don't hold it apart as they do the other points
-([ADR-308][adr-308]). Probes not in the report show how far it moves: with both parts' window at 1.00
-to 1.10 of the clip, no top lies under it and the 95% point goes to −0.0496, a lower end above the
-reading that the test no longer supports; at 0.90 to 1.10 it is 0.236 against this window's 0.259.
+([ADR-308][adr-308]). Probes not in the report show how far it moves. With both parts' window set
+to the range 1.00 to 1.10 of the clip, no top lies under it, and the 95% point goes to −0.0496 (a share
+of the bound): a lower end above the reading that the test no longer supports. With the range 0.90
+to 1.10, that share is 0.236, against this window's 0.259.
 On A and B the lower end misses less than its 5%, 3 of 181 and 3 of 187, all on the AltOS logs: an
 error to the safe side, and the test's band still holds 5%. It is stated only on a clipped top: a
 floor whose burn the log ends in has none, as an apogee floor has none, since no set reads one to test
@@ -1136,10 +1140,10 @@ a day further off. It is a note beside the readings, not a correction of them, a
 offset measured at the pad holds up the whole climb. It is tested only on invented flights in air
 offset from standard by the same amount at every height (`Ussa76::with_offset`), not on a real log.
 
-Standard air is 15 °C at sea level, less 6.5 °C a kilometer of height. So 15 K over standard is
+Standard air is 15 °C at sea level, less 6.5 °C a kilometer of height. So the 15 K offset from standard is
 reached at these temperatures at the pad:
 
-| Pad's height above sea level | Standard there | 15 K over standard |
+| Pad's height above sea level | Standard there | Standard plus 15 K |
 |---|---:|---:|
 | sea level | 15 °C (59 °F) | 30 °C (86 °F) |
 | 1,000 m (3,281 ft) | 8.5 °C (47.3 °F) | 23.5 °C (74.3 °F) |
@@ -1308,7 +1312,7 @@ into its top faster than the check allows. So a good top that a charge then drop
 withheld. The check only withholds, so it never reads such a top wrong.
 
 On a PerfectFlite logging 20 times a second, twice the noise and step is 6.6 m (22 ft). So a coast
-climbs at most 16.42 m (54 ft) in its last second. In the tests, a step 20 m (66 ft) above a coast's
+climbs no more than 16.42 m (54 ft) in its last second. In the tests, a step 20 m (66 ft) above a coast's
 top is 0.6 s wide. It falls 29.0 m (95 ft) from the filtered top in one sample. A body at rest
 there falls at most 20.9 m (69 ft), so the track is withheld.
 
@@ -1327,7 +1331,7 @@ check. The tests rebuild both shapes with invented numbers.
 
 Another check guards a height that is above the pad only by a word. A column mapping can call a
 column an altitude above the ground, and a column's header can say so, but neither proves it. Such
-a track must start within 19.9 m (65 ft) of its zero (`starts_off_the_pad`). A logger zeroes on the
+a track must start no more than 19.9 m (65 ft) from its zero (`starts_off_the_pad`). A logger zeroes on the
 pad, and its zero moves with the weather and the noise before launch. The 19.9 m (65 ft) is an
 hour on the pad plus the 3 m (9.8 ft) noise. The hour's rate is the National Weather Service's for
 *pressure rising rapidly* or *falling rapidly*, 0.06 inHg (203.2 Pa) an hour. At sea level's density,
@@ -1357,7 +1361,7 @@ reasons:
 | `short_pad` | the first samples can't rule out a rocket already more than 2 m (6.6 ft) up | liftoff, and a top speed at the log's start, on a track with a zero, the logger's own or a word's; all on any other track |
 | `ends_before_landing` | the log ends before the track is back within the pad's allowance and stays down for a second | landing, the flight time and each canopy's descent |
 | `faster_than_free_fall` | the track comes down to the landing sample sooner after apogee than a fall from rest in vacuum could lose that height, $\sqrt{2h/g}$, allowing a step in $h$ and a sample for the apogee's time | landing, the flight time and each canopy's descent |
-| `implausible_speed` | the top speed is above 4,000 m/s (13,123 ft/s), Debrief's ceiling | the top speed, and burnout from its time |
+| `implausible_speed` | the top speed is above 4,000 m/s (13,120 ft/s), Debrief's ceiling | the top speed, and burnout from its time |
 | `noisy_speed` | from liftoff to apogee the speed swings below zero by more than 20% of its top | the top speed, and burnout from its time |
 | `transonic` | the top speed reaches 227.7 m/s (747 ft/s) | the top speed, and burnout from its time |
 | `sampled_too_slowly` | the samples come further apart than 2 s; or, for the top speed, than 0.125 s; or, for the canopies, too far apart for 5 samples in the descent's fit, every 0.25 s for a 1 s fit | all; or the top speed and burnout from its time; or both canopies' descents |
@@ -1376,7 +1380,7 @@ reasons:
 | `no_accelerometer` | the log has no accelerometer | the top acceleration; burnout comes from the top speed's time |
 | `axis_unstated` | the log's accelerometers don't say which lies along the rocket's axis, such as a board's three axes or a table's column read by its header | the top acceleration; burnout comes from the top speed's time |
 | `gravity_unstated` | the axial accelerometer's readings may or may not hold gravity's 1 g, and neither its family, nor its pad, nor its coast to apogee settles which, or they disagree, or only a coast at −1 g says | the top acceleration; burnout comes from the top speed's time |
-| `direction_unstated` | which way up the axial accelerometer reads isn't settled: of its pad (about 1 g nose up, about −1 g nose down), its coast to apogee (−0.75 g or less nose up, 0.75 g or more nose down) and its thrust (the first span past 2 g to hold there for 0.5 s, unless a span the other way comes first), none says or two disagree; or, turned as they settle and gravity put back, the trace never passes 2 g from liftoff's earliest time to apogee, so shows no thrust | the top acceleration and burnout from the accelerometer; burnout comes from the top speed's time |
+| `direction_unstated` | which way up the axial accelerometer reads isn't settled: of its pad (about 1 g nose up, about −1 g nose down), its coast to apogee (below 0 by at least 0.75 g nose up, above it by at least 0.75 g nose down) and its thrust (the first span past the 2 g threshold to hold there for 0.5 s, unless a span the other way comes first), none says or two disagree; or, turned as they settle and gravity put back, the trace never passes the 2 g threshold from liftoff's earliest time to apogee, so shows no thrust | the top acceleration and burnout from the accelerometer; burnout comes from the top speed's time |
 | `one_canopy` | the descent shows no drogue's leg: at the ground's density, its rate in the 2 s before the main's leg never passes the main's mark, 1.6 times the rate near the ground or 3 m/s (9.8 ft/s) more if that is more, or the descent before that leg doesn't fall, on median, faster than 1.4 times that rate. A drogue no faster than the mark reads as one canopy, whatever its ratio to the main, and so does a rocket under one canopy or none | the drogue's descent; the main's is read from apogee, the whole descent's |
 | `short_leg` | a leg of the descent loses no more than 3 m (9.8 ft) or a tenth of its top's height; or the whole descent loses too little, or falls too slowly near the ground, to time a leg by | that leg's descent; or both |
 
@@ -1502,7 +1506,7 @@ and where the split and the walk differ, the time between them.
 
 No tuning flight's true top acceleration reaches the range its own part clips at: the nearest comes
 to 0.492 of it, the report says. So the 500 Hz IMU profile's 38 flights are logged once more with
-the part set to ±8 g. The BMX160 and the MPU-6000 offer that full scale. Of the 38 flights' true tops, 28 reach
+the part's range set to ±8 g. The BMX160 and the MPU-6000 offer that full scale. Of the 38 flights' true tops, 28 reach
 that range, and 10 don't. Of the 32 tops read as floors, 28 are clipped at the range, all on that
 log, each a floor that holds. The floors' mean error, −48.1 m/s², is mostly how far those clipped tops
 lie below their truth, as a floor may by any amount. The other 4 are held flat at their top, all on
@@ -1546,10 +1550,10 @@ reading is known in closed form. The
 hold each within its stated bound, and within a tighter one worked out beside it for this log
 ([evidence row G10](../evidence.md#g10)):
 
-| reading | true | HPR Sim reads | its bound | the test's tighter bound |
+| reading | true | HPR Sim reads off the log | its bound | the test's tighter bound |
 |---|---|---|---:|---|
 | liftoff | 0.50 s | 0.80 s | 0.81 s | from 0.50 s to 0.814 s, once the rocket has climbed 2 m (6.6 ft), a foot and the half foot that rounds it up |
-| apogee | 390.31 m (1,280.5 ft) | 390.14 m (1,280 ft) | 31.9 m (105 ft) | 0.23 m (0.75 ft): half a foot of rounding and the median's 0.077 m (0.25 ft) |
+| apogee | 390.31 m (1,280.5 ft) | 390.1 m (1,280 ft) | 31.9 m (105 ft) | 0.23 m (0.75 ft): half a foot of rounding and the median's 0.077 m (0.25 ft) |
 | apogee time | 10.258 s | 10.275 s | 0.88 s | one sample, 0.05 s: the middle of the flat run at the top |
 | top speed | 80.0 m/s (262 ft/s) at 2.10 s | 78.3 m/s (257 ft/s) at 2.20 s | 20.6 m/s (68 ft/s) | no higher than the truth, and no lower by more than the fit's cut across burnout, 3.7 m/s (12 ft/s), and half a foot a second |
 | landing | 46.14 s, touchdown | 45.80 s | 2.11 s | up to 0.38 s early: 2 m (6.6 ft) at 6 m/s (20 ft/s) is 0.33 s, and a sample more |
@@ -1563,7 +1567,7 @@ hold each within its stated bound, and within a tighter one worked out beside it
 The middle of the flat run at the top falls between two samples here, so the apogee time is
 10.275 s. [`hpr analyze`](../cli.md#hpr-analyze) prints times to two decimals, as 10.28 s and
 9.47 s after liftoff. The first sample of the flat run at the top would read the apogee over 0.2 s
-early. A test shows that too, so the rule of taking the run's middle is pinned. The file's highest
+early. A test shows that too, so the rule of taking the run's middle is pinned. The log's highest
 sample is the pulse's, 400.5 m (1,314 ft). The Hampel filter keeps it, and the median sets it
 aside; a test holds both.
 

@@ -136,7 +136,7 @@ the second pass, and the one with the lowest $\chi^2$ there stands. That pass's 
 track's weight. At the first pass's guess, twice the floor, the wind's stated range could favor
 the wrong low.
 
-An answer found from a low of the scan counts only if its wind lies within 12 m/s (39 ft/s). Past that lie
+An answer found from a low of the scan counts only if its wind lies inside the scan's reach. That limit is 12 m/s (39 ft/s). Past that lie
 lows the scan never saw. One such search is in [the report's slice][slice]: set A's flight 1,305 flew in
 6.5 m/s (15 mph), and its search from a low of the scan ends at 14.0 m/s (31 mph), with a lower
 $\chi^2$ than the answer near the flight's wind ([the decision record][adr-382]). The search
@@ -150,7 +150,7 @@ An answer that rule leaves out isn't dropped in silence. Say a search from a low
 past 12 m/s (39 ft/s) with a lower $\chi^2$ than the answer that stands. The fit then reports it
 with its wind and both values of $\chi^2$ at the last pass. It must lie more than 1.5 m/s
 (4.9 ft/s) from the standing answer's wind. Nearer, it is the same low found twice. The fit
-doesn't choose between the two. Take the 54 mm (2.1 in) design flown in 12.5 m/s (28 mph) and
+doesn't choose between the two. Take the 54 mm (2.1 in) synthetic design flown in 12.5 m/s (28 mph) and
 fitted from calm air. The answer left is the flight's wind, at a $\chi^2$ of about 15 against
 about 128. On the [report's slice][slice], 2 of the 195 fits of a track report one. Both are
 wrong, at 99.7 against 128 and at 221 against 230: each lies more than 3 m/s (9.8 ft/s) from the
@@ -168,10 +168,10 @@ A log with nothing to fit gives back its stated range and says so. That's any of
 - the log has no height channel, or the log reader finds no apogee or pad height in it;
 - its climb, from liftoff (or its first sample) to apogee, isn't positive or would run past
   1,000 s;
-- its climb fills too few 0.25 s bins, as many as the fit's unknowns or fewer;
+- its climb fills too few bins 0.25 s long, as many as the fit's unknowns or fewer;
 - a barometer has too few bins below Mach 0.8;
-- the fit's heights stand far from the log: an RMS residual over 0.1 of the spread of the heights
-  it read;
+- the fit's heights stand far from the log: an RMS residual past a limit of 0.1 of the spread of
+  the heights it read;
 - a simulation can't fly, or the curvature can't be inverted.
 
 On the synthetic flights, every log with nothing to fit has only a GNSS receiver's height. That's
@@ -316,7 +316,7 @@ How it draws:
   barometer's gain and port coefficient each enter the heights linearly. So their part of the
   posterior has a closed form. Seven unknowns are drawn, not eleven; eight with the shear, below.
 - **On height alone, the wind's shear is drawn too.** How fast the wind grows with height is an
-  unknown there. It's an exponent stated anywhere from 0, a constant wind, to 0.2, IEC 61400-1's
+  unknown there. It's an exponent whose stated range runs from 0, a constant wind, to 0.2, IEC 61400-1's
   normal profile. The least-squares fit carries the same doubt in its errors instead.
 - **On a track, the receiver's filter, noise and pad are unknowns too** ([ADR-321][adr-321]). A
   GNSS receiver smooths its raw fixes with a filter. The filter lags behind a hard boost and catches
@@ -326,12 +326,12 @@ How it draws:
   Under a steady acceleration $a$ the lag settles at $a/\omega_n^2$. A 10 g boost leaves a 5 rad/s
   filter 3.9 m (13 ft) behind. A 1 rad/s one would trail by 98 m (322 ft), had the boost lasted
   long enough.
-  - The frequency is anywhere from 0.2 to 5 rad/s, evenly in its logarithm. The synthetic
-    receivers' run from 0.25 to 1 rad/s. The research note's simulation of a boost used 0.47 to
-    0.69 rad/s. The loop speeds of the u-blox, Quectel and SkyTraq parts it read are unpublished,
+  - The frequency's stated range runs from 0.2 to 5 rad/s, evenly in its logarithm. The synthetic
+    receivers' range runs from 0.25 to 1 rad/s. The research note's simulation of a boost used
+    0.47 to 0.69 rad/s, a range set by the process noise it chose. The loop speeds of the u-blox, Quectel and SkyTraq parts it read are unpublished,
     and no consumer receiver's filter lag has been measured against a truth in a real boost.
-  - The track's noise runs on from one bin to the next by a correlation $\varphi$ anywhere from 0
-    to 0.99. That's a first-order autoregression; its exact likelihood is J. D. Hamilton's (*Time
+  - The track's noise runs on from one bin to the next by a correlation $\varphi$ whose stated range
+    runs from 0 to 0.99. That's a first-order autoregression; its exact likelihood is J. D. Hamilton's (*Time
     Series Analysis*, 1994, §5.2). Its size takes Jeffreys' prior $1/\sigma$ and is integrated out in
     closed form (G. E. P. Box and G. C. Tiao, *Bayesian Inference in Statistical Analysis*, 1973,
     §2.4).
@@ -377,7 +377,7 @@ with 868 to 930. On the wind's 1,497, a tail passes with 49 to 104, and the insi
   states it. Then from 1.06% to 2.41% of truths fell in each tail, where 5% belong. Its median width
   on set A is now 0.383 m/s (1.26 ft/s) east, against least squares' 0.38 m/s (1.25 ft/s). Set
   B's wind leans: 86 and 91 of its truths fall above, near the 104 that pass. Its mean error is
-  −0.027 m/s (−0.089 ft/s) east and −0.0245 m/s (−0.080 ft/s) north. Set B's wind grows with
+  negative on both components, by under 0.03 m/s (0.10 ft/s) each. Set B's wind grows with
   height, and on a track the posterior's wind doesn't, which may be why; that isn't measured.
   Toward the north it's also close to too narrow. 85 truths fall below as well, and 1,321 fall
   inside, where 1,308 is the fewest that pass. Set A's wind is close to too wide: 1,382
@@ -401,8 +401,8 @@ with 868 to 930. On the wind's 1,497, a tail passes with 49 to 104, and the insi
   1.25 times pass, at 56 below, 910 inside and 34 above. So by this test they're too narrow on
   set B as they come.
 
-Drag and impulse are identified on set A, at median widths of 0.0916 and 0.039 (least squares:
-0.117 and 0.0403), of 0.36 and 0.108 stated. The mass isn't, at 0.034 of 0.036. On pure noise
+On set A, drag and impulse are identified. Their median widths, as factors, are 0.0916 and 0.039
+(least squares: 0.117 and 0.0403), of 0.36 and 0.108 stated. The mass isn't, at 0.034 of 0.036. On pure noise
 nothing is identified by either method. But the reader or the fit turns away every noise log before a posterior is
 drawn, so that says nothing of the sampler itself.
 
@@ -456,32 +456,32 @@ Of the 26, 21 are predicted. HPR Sim's forward simulation refuses the design of 
 One more has too little up to its cut to fit. The flights are split into two halves by a hash of each flight's id
 ([ADR-322, held-out flights](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0322-the-2026-11-05-progress-review-accuracy-before-reader-facing-work.md)).
 A third is held out in expectation and the rest are the calibration half; neither is blind, as the fixture report's forward errors on its 60 flights were published before the split.
-On the 12 in the calibration half the prediction's mean absolute apogee error is 3.19%, against the forward simulation's
-9.37% on the same flights. On the 9 held out it is 3.53%, against 16.76%. The difference is each flight's absolute
+On the 12 in the calibration half the prediction's mean absolute apogee error is 3.2%, against the forward simulation's
+9.4% on the same flights. On the 9 held out it is 3.5%, against 16.8%. The difference is each flight's absolute
 error from the prediction less the forward simulation's, averaged, in percentage points. Each half's paired bootstrap
 95% interval on it lies below zero: −10.12 to −2.78 and −18.87 to −7.98 points. The numbers are in
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md), and the
 choices behind them in [ADR-329](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0329-m7-3d6-the-collections-errors-by-halves.md).
 Both methods fly nothing deployed, and 10 of the 21 flights deployed something before apogee. Without them (8 and 3
 flights) the difference is −7.1 and −7.4 points. Three flights are too few to resample, and their sign-flip interval
-is unbounded. The fitted impulse scale averages 0.957 in the calibration half: the thrust curve's impulse times 0.957. That
+is unbounded. The fitted impulse scale averages 0.957 in the calibration half, a factor on the thrust curve's impulse. That
 is a fit's factor, not a measured impulse. It may take up some of what the model gets wrong in the boost, as the other
 scales may.
 
 [The same report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
-rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.93 percentage
+rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.9 percentage
 points of the logged apogee: the forward simulation's climb up to the cut put its apogee that much too high. It is
-the larger share on 10 of the 12 flights. On the held-out half it averages +14.32 points and is the larger share on all 9. Without the flights
-that deployed something before apogee it is +10.49 and +11.91 points. The prediction's own mean error is near zero,
-−0.01% and +1.41%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
+the larger share on 10 of the 12 flights. On the held-out half it averages +14.3 points and is the larger share on all 9. Without the flights
+that deployed something before apogee it is +10.5 and +11.9 points. The prediction's own mean error is near zero,
+0.0% and +1.4%, so the share up to the cut is nearly the whole forward error. This is a split of two simulations'
 errors, not a measurement of the motor. The fit also moves the drag, the mass and the wind within what it was told,
 and those carry into the coast.
 
-Each fit is told the motor delivers its rated impulse to a standard deviation of 0.033, and that pulls its impulse
+Each fit is told the motor delivers its rated impulse to a chosen standard deviation of 0.033, and that pulls its impulse
 scale toward 1. So each calibration log is fitted again with that range made 100 times wider, and the log alone
-speaks. The 12 impulse scales then average 0.936, with a standard error of 0.014 on that mean, and all 12 are below 1.
+speaks. The 12 impulse scales then average a factor of 0.936, with a standard error of 0.014 on that mean, and all 12 are below 1.
 That is 12 flights of one half of one collection: it says what these logs show, not what motors deliver. A
 barometer's boost can't tell a motor that delivered less from a rocket built heavier than its files. That scale
 carries both, and whatever the model gets wrong in the boost.
@@ -507,9 +507,9 @@ rounded to two decimals.
 
 Without the flagged flight, the drag's interval holds 1, so the drag stays as the model has it. The impulse scale
 is 0.94: the boosts, on the files' masses, climb as if every motor gave 94% of its rated impulse. That correction
-takes the held-out half's mean absolute error from 16.33% to 10.88%, and its mean error from +13.54% to +6.02%.
-On the 12 public flights it takes the mean absolute error from 8.83% to 11.89%, and the mean error from −4.61%
-to −11.74%. These are the report's figures on the simulator as it is now: the report flies the correction again
+takes the held-out half's mean absolute error from 16.3% to 10.9%, and its mean error from +13.5% to +6.0%.
+On the 12 public flights it takes the mean absolute error from 8.8% to 11.9%, and the mean error from −4.6%
+to −11.7%. These are the report's figures on the simulator as it is now: the report flies the correction again
 whenever the model changes, and the verdict's decision record keeps those of the day it was judged. The rule said the public flights must get no worse, so the verdict is a fail and nothing ships. The fit
 over every calibration flight fails the same way.
 [ADR-348](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md)
@@ -524,7 +524,7 @@ aggregates, figures over several flights, and two figures over sets that differ 
 those flights' own values by subtraction.
 
 The [scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md) lists the
-calibration half's 3.19% as `accuracy.from-boost`, with which flights it counts
+calibration half's mean absolute apogee error, 3.2%, as `accuracy.from-boost`, with which flights it counts
 ([ADR-330](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0330-m7-3d7-the-from-boost-scoreboard-row.md), the row).
 
 **The cut.** The library follows the climb speed: a straight line fitted to each half second of
@@ -580,7 +580,7 @@ burnout. 43 GNSS logs and 106 fast flights were refused. The slowest of those tr
 221.3 m/s (726 ft/s): the fitted speed reads a little above the true one. Five single bad readings were tried, 12 to 100 m (39 to 328 ft) off. They sat at
 the pad, the first sample, or halfway or four fifths through the burn. They moved the cut on 8 of the 255 spiked logs of cut flights (785 in all), none by more than 0.70 s (measured).
 The same five were then tried as two and as three bad readings in a row. Of the 255 logs of cut flights at each length, two in a row
-moved 9 cuts, by up to 0.70 s. Three in a row moved 23, by up to 1.35 s. Three in a row also left 40 of
+moved 9 cuts, by as much as 0.70 s. Three in a row moved 23, by as much as 1.35 s. Three in a row also left 40 of
 those 255 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
 runs still came after the peak and after burnout. Four or more in a row weren't tried. Steps up on
 the pad that stay were tried too, from halfway through it, on the 157 barometer logs of those 200 flights. Steps of 8 m (26 ft), 12 m (39 ft), 30 m (98 ft) and 60 m (197 ft)
@@ -617,12 +617,12 @@ it. A channel on a clock of its own is cut at its first time past the cut or out
 liftoff, its climb speed at least 10% below its 168.5 m/s (553 ft/s) top for 0.75 s. That top
 is 1.4 s into the coast, a reading above the speed at burnout. So the cut comes about 3.5 s after the burn ends. The fit to the log
 up to there flies on to 1,273 m (4,177 ft), as the barometer reads it. The log's apogee is 1,320 m
-(4,332 ft): the prediction is 3.6% low. The forward simulation, nothing fitted, reads 1,458 m
-(4,782 ft), 10.4% high. ERA5's wind, averaged and held constant with height as the fit holds it,
+(4,332 ft): the prediction is 3.6% low. The forward simulation, nothing fitted, reads 1,460 m
+(4,790 ft), 10.4% high. ERA5's wind, averaged and held constant with height as the fit holds it,
 moves it down 3.8 points: the rocket reaches 1,407 m (4,616 ft), 6.6% high. Fitting the boost
 moves it down another 10.1 points, past the log, to the 3.6% low. The log up to the cut says
 little of the drag, so the fit leaves it at 0.95, near the 1 it was told. It reads the impulse
-0.954. The whole log reads the impulse 0.95 and the drag 0.71. The other flights are in
+as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. The other flights are in
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md)).
 
 ## Sources

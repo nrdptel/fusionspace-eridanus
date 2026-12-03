@@ -1385,6 +1385,10 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "physics/released-mass.md",
             "physics/metrics.md",
             "physics/flutter.md",
+            "physics/log-readings.md",
+            "physics/synthetic-flights.md",
+            "physics/smoother.md",
+            "physics/flight-fit.md",
             "physics/interpolation.md",
             "physics/quadrature.md",
             "checking-a-claim.md",
@@ -1399,8 +1403,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         ]
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
-    // page, since M0.9g6 the air, Earth and rocket model pages, and since M0.9g12 the flight
-    // model pages (ADR-393).
+    // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
+    // pages, and since M0.9g13 the log model pages (ADR-393).
     let held_models = [
         "frames",
         "geodesy",
@@ -1421,6 +1425,10 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         "staging",
         "metrics",
         "flutter",
+        "log-readings",
+        "synthetic-flights",
+        "smoother",
+        "flight-fit",
         "interpolation",
         "quadrature",
     ]
@@ -1457,7 +1465,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     }
     assert!(held("physics/gravity.md"));
     assert!(held("physics/flight.md"));
-    assert!(!held("physics/log-readings.md"));
+    assert!(held("physics/log-readings.md"));
+    assert!(!held("physics/aero.md"));
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
@@ -1491,7 +1500,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 66);
+    assert_eq!(tally.files, 70);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
@@ -1510,7 +1519,8 @@ fn the_committed_pages_pass() {
 #[test]
 fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     let mut probed = 0;
-    // A figure the list places is held by its line, not by the words probed here.
+    // A figure the list places is held by its line, not by the words probed here. A line's
+    // `near` matches as the check matches it: words of the sentence, or a cell's row label whole.
     let listed = listings(&root()).unwrap();
     for (file, renderer) in held_files() {
         let text = fs::read_to_string(root().join(&file)).unwrap();
@@ -1524,7 +1534,9 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
                 if listed.figure.iter().any(|listing| {
                     listing.page == file
                         && listing.figure == seen.written
-                        && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+                        && (listing.near.is_empty()
+                            || seen.sentence.contains(&listing.near)
+                            || passage.row.as_deref() == Some(listing.near.as_str()))
                 }) {
                     continue;
                 }

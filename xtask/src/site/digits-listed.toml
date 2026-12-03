@@ -3155,3 +3155,719 @@ page = "docs/physics/recovery.md"
 figure = "1.93e-5 m"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "HPR Sim's north drift for Valetudo under RocketPy's gravity formula, a computed distance from the validation report, not a bound on how far two codes agree."
+
+# --- docs/physics/synthetic-flights.md ---
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "2.5"
+near = "total impulse"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The low end of the spread (1σ) of one certification test's impulse that the dispersion note computes from repeat certifications (§2), quoted to size the draw, not a result of the generator."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "3.1%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The high end of the spread (1σ) of one certification test's impulse that the dispersion note computes from repeat certifications (§2), quoted to size the draw, not a result of the generator."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "3.5%"
+is = "chosen"
+why = "The spread (1σ) of the generator's even impulse draw over ±6%, h/√3 as the sentence under the table gives it: a property of the chosen input, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "10.7%"
+is = "a measurement quoted from a published source"
+why = "The burn-time spread (1σ) a NAR sheet gives over one batch of small black-powder motors, as the dispersion note quotes it (§2)."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "5.8%"
+is = "chosen"
+why = "The spread (1σ) of the generator's even burn-time draw over ±10%, h/√3 as the sentence under the table gives it: a property of the chosen input, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "11.5%"
+is = "chosen"
+why = "The spread (1σ) of the generator's even drag draw over ±20%, h/√3 as the sentence under the table gives it: a property of the chosen input, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "16%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The scatter (1σ) of drag coefficients fitted to real flights' coasts, as the dispersion note gives it (§4), quoted to compare the draw with."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "32 g"
+near = "500 Hz IMU"
+is = "chosen"
+why = "The low-g part's full-scale range the 500 Hz IMU profile is set to, a setting of the profile, as the acceleration table's range column gives it."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.40"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The low end of the sample-to-sample correlation the sensor noise note computes on windows of public Blue Raven logs at rest (§3), a statistic of real logs that sizes the model's setting."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.54"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The high end of the sample-to-sample correlation the sensor noise note computes on windows of public Blue Raven logs at rest (§3), a statistic of real logs that sizes the model's setting."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.177"
+is = "worked"
+why = "The correlation the formula above gives a 20 Hz logger's samples from the setting of 0.5 at 0.02 s (0.5 to the power 0.05/0.02), a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.707"
+is = "worked"
+why = "The correlation the formula above gives a 100 Hz logger's samples from the setting of 0.5 at 0.02 s (0.5 to the power 0.01/0.02), a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.933"
+is = "worked"
+why = "The correlation the formula above gives a 500 Hz logger's samples from the setting of 0.5 at 0.02 s (0.5 to the power 0.002/0.02), a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "5.72 Pa"
+is = "worked"
+why = "The fast noise's 0.5 m setting turned into pascals by the sentence's rule, times the standard atmosphere's density and g at a 500 m site (0.5 × 1.167 × 9.807), a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "49"
+is = "chosen"
+why = "The high-g part's step, 49 mg, as the ADXL375 datasheet states it (the sensor noise note's table), the part's nominal resolution that the profile rounds to."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.16"
+is = "chosen"
+why = "The low end of the noise density the profile draws for a low-g IMU axis, a setting taken from the parts' datasheets (the sensor noise note), not a measurement."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.4"
+near = "low-g IMU axis"
+is = "chosen"
+why = "The high end of the noise density the profile draws for a low-g IMU axis, a setting taken from the parts' datasheets (the sensor noise note), not a measurement."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "44.3"
+is = "worked"
+why = "The high-g part's noise per sample at 100 Hz from the rule the paragraph states, 5 mg/√Hz × √(1.57 × 50), a step of its arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.434 m/s²"
+is = "worked"
+why = "The same 44.3 mg per sample written in m/s² (44.3 × 9.807 / 1000), a step of the paragraph's arithmetic."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "856 ft"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The US conversion of 261 m, the largest lag of the GNSS note's simulated filter (§4): a distance its fix falls behind the rocket, not a height (a length with no word beside it is read as one)."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "440 m"
+is = "a measurement quoted from a published source"
+why = "The lag of a receiver's altitude that one flyer reports in a public post, as the GNSS note quotes it (§3), not a simulated height."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "1,444 ft"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the 440 m lag one flyer reports (the GNSS note §3), quoted as its source gives it, not a simulated height."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.5"
+near = "a steady 50"
+is = "worked"
+why = "The loop's natural frequency the sentence picks to illustrate the lag a/ωn², with 50 m/s² giving 200 m; an illustration, not a result."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "2.1 cm"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest change in apogee the Mach error note computes (§5) between an invented flight with a vented bay and the same flight without one, a difference between two runs, written 'by as much as' (ADR-396)."
+
+[[figure]]
+page = "docs/physics/synthetic-flights.md"
+figure = "0.07 ft"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The US conversion of the vent lag's largest change in apogee, 2.1 cm, a difference between two runs, not a bound."
+
+# --- docs/physics/flight-fit.md ---
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.36"
+near = "drag scale (times the simulator’s drag)"
+is = "chosen"
+why = "The 90% width of the drag scale's stated range, 0.8 to 1.2, a factor worked out from a range the synthetic flights were set to draw from; not a wind speed, which the column's head names only for the wind's row."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.108"
+near = "impulse scale (times the motor’s rated impulse)"
+is = "chosen"
+why = "The 90% width of the impulse scale's stated range, 0.94 to 1.06, a factor worked out from a range the synthetic flights were set to draw from; not a wind speed, which the column's head names only for the wind's row."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.036"
+near = "mass (times the weighed mass)"
+is = "chosen"
+why = "The 90% width of the mass's stated range, 0.98 to 1.02, a factor worked out from a range the synthetic flights were set to draw from; not a wind speed, which the column's head names only for the wind's row."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "1.5 m/s"
+near = "of the first answer"
+is = "chosen"
+why = "The fit's rule for a low of the scan too near its first answer, one step of the scan apart (ADR-382), a value the fit sets, not a wind or a bound on how far two runs agree."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "4.9 ft/s"
+near = "of the first answer"
+is = "chosen"
+why = "The US conversion of the fit's rule for a low of the scan too near its first answer, a value the fit sets."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.38 m/s"
+near = "a wind’s median width"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The median width of the least-squares fit's 90% intervals on the east wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.414 m/s"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The median width of the least-squares fit's 90% intervals on the north wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.383 m/s"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The median width of the Bayesian option's 90% intervals on the east wind on set A, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed set against a measured wind."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.38 m/s"
+near = "against least squares"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The least-squares fit's median width on the east wind on set A again, from the fit-intervals report, a spread of the fit's results on synthetic flights, not a wind speed."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "3,281 ft"
+near = "On height alone"
+is = "chosen"
+why = "The US conversion of ±1,000 m, a noise level the test hands to the fit, kept exact; a value the test chose, not a height."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "3,281 ft"
+near = "With a track of"
+is = "chosen"
+why = "The US conversion of ±1,000 m, a noise level the test hands to the fit, kept exact; a value the test chose, not a height."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "10 g"
+is = "worked"
+why = "The boost of the item's illustration of a two-pole filter's lag, a/ωₙ², an input, not a result."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "3.9 m"
+is = "worked"
+why = "The lag a/ωₙ² works out to for a 10 g boost and a 5 rad/s filter, 98.1 / 25, a step of the item's illustration, not a result."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "13 ft"
+is = "worked"
+why = "The US conversion of the illustration's 3.9 m lag."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "98 m"
+is = "worked"
+why = "The lag a/ωₙ² works out to for a 10 g boost and a 1 rad/s filter, a step of the item's illustration, not a result."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "322 ft"
+is = "worked"
+why = "The US conversion of the illustration's lag of a 1 rad/s filter, 98.1 m, as the formula gives it."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "1 m"
+near = "Doppler shift"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The lag of the GNSS research note's simulated filter when fed Doppler velocity (gnss-in-boost.md), a simulated distance, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "3.3 ft"
+near = "Doppler shift"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The US conversion of the research note's simulated lag with Doppler velocity."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.75 s"
+near = "never drops"
+is = "chosen"
+why = "How long the climb speed must stay down before the boost's cut is made (hpr_forensics::boost), a value the library sets, not a logged time."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.3"
+near = "of the way through the burn"
+is = "chosen"
+why = "Where the test starts a dip, as a share of the burn, a value the test chose."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "0.6"
+near = "of the way through the burn"
+is = "chosen"
+why = "Where the test starts a dip, as a share of the burn, a value the test chose."
+
+# --- docs/physics/smoother.md ---
+
+[[figure]]
+page = "docs/physics/smoother.md"
+figure = "11,186 m/s"
+near = "The smoother withholds"
+is = "constant"
+why = "Earth's escape speed at its surface as NASA's Earth Fact Sheet gives it, 11.186 km/s, the bound a runaway track must pass; a physical constant, not a logged speed."
+
+[[figure]]
+page = "docs/physics/smoother.md"
+figure = "11.186"
+is = "constant"
+why = "Earth's escape speed at its surface in km/s, as NASA's Earth Fact Sheet gives it; a physical constant, not a logged speed."
+
+# --- docs/physics/flight-fit.md ---
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "54 mm"
+near = "fitted from calm air"
+is = "name"
+why = "The nominal size the synthetic design is called by, as in issue #1646, naming the design and not a measured or simulated length."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "2.1 in"
+near = "fitted from calm air"
+is = "name"
+why = "The US conversion of the nominal size the synthetic design is called by."
+
+# --- docs/physics/log-readings.md ---
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2.5"
+near = "At 5 and 2.5 samples a second"
+is = "chosen"
+why = "A logging rate, samples a second, that the tests read the logs at; a setting of the tests, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "98.1 m"
+is = "chosen"
+why = "The true apogee the test the_pad_is_the_last_rest_before_the_climb builds its synthetic log to, 10 g in meters (98.07 m); an input of the test, not a predicted height."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1 g"
+near = "the steady level before the trace first moves"
+is = "chosen"
+why = "The rule's threshold for the end of the pad: the first move of one g from the steady level, either way; a level the rule sets, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1 g"
+near = "So about 1 g says nose up"
+is = "constant"
+why = "Gravity's 1 g, the level a part that holds gravity reads at rest nose up; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "−1 g"
+near = "So about 1 g says nose up"
+is = "constant"
+why = "Gravity's 1 g, read negative by a part that holds gravity at rest nose down; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1 g"
+near = "About 1 g holds gravity"
+is = "constant"
+why = "Gravity's 1 g, the level a part that holds gravity reads at rest on the pad; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "6.5 K/km"
+near = "whose temperature falls by"
+is = "constant"
+why = "The 1976 standard atmosphere's lapse rate in the troposphere, as the standard defines it; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "21.74 m/s"
+near = "Over the same span the true rate"
+is = "chosen"
+why = "The invented PerfectFlite flight's true drogue rate over the reading's span, the truth its log was written from; an input of the example the reading is checked against, not a prediction of a real flight's rate."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "6.92%"
+near = ", the day’s air"
+is = "chosen"
+why = "The bound's day's-air term, the synthetic flights' 15 K range over the standard atmosphere's coldest 216.65 K (15/216.65); a term the bound is set to, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "400 mbar"
+is = "a measurement quoted from a published source"
+why = "The pressure span the MS5607 barometer chip's datasheet states its ±1.0 mbar accuracy on, quoted as the datasheet gives it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3 Pa"
+near = "fastest drift"
+is = "chosen"
+why = "The synthetic flights' fastest barometer drift (ADR-280 §3), a setting of the synthetic flights the bound's drift term is taken from."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.74 kg/m³"
+is = "constant"
+why = "The 1976 standard atmosphere's air density 5 km up (0.736 kg/m³), a tabulated constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.02"
+near = "a pressure coefficient of"
+is = "chosen"
+why = "The size of the bound's port term, the published −0.02 taken as its size; a term the bound is set to, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "−0.02"
+is = "a measurement quoted from a published source"
+why = "The pressure coefficient measured one caliber behind an ogive-cylinder's shoulder below Mach 0.9, as the Mach error note (§1–2) quotes it from its published source."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.7"
+near = "a normal noise passes it"
+is = "constant"
+why = "One in about 1.7 million: the two-sided tail of a normal distribution past 5σ (about 5.7e-7), a property of the distribution, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.25 g"
+near = "gravity’s witnesses"
+is = "chosen"
+why = "The tolerance each of gravity's witnesses reads its level to, HPR Sim's choice as the row's source says; a setting, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.06 g"
+near = "gravity’s witnesses"
+is = "worked"
+why = "g(1 − cos 20°), what a 20° rail takes off a part that zeroes on the pad, worked out in the row above; a step of arithmetic, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "390.31 m"
+near = "The flight’s true apogee is"
+is = "chosen"
+why = "The invented PerfectFlite flight's true apogee, the truth its log was written from; an input of the worked example the reading's error is taken against, not a prediction of a real flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "390.31 m"
+near = "lies inside"
+is = "chosen"
+why = "The invented PerfectFlite flight's true apogee, the truth its log was written from; an input of the worked example the interval is checked against, not a prediction of a real flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "390.31 m"
+near = "390.31 m (1,280.5 ft)"
+is = "chosen"
+why = "The invented PerfectFlite flight's true apogee in the table's true column, the truth its log was written from and the tests hold the reading against; an input of the test, not a prediction of a real flight."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2,738 m"
+is = "worked"
+why = "The apogee reading of the worked example on a hot day, one of its invented numbers (the paragraph opens 'with invented numbers'); an input of its arithmetic, not a prediction."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "255.372 K"
+is = "constant"
+why = "0 °F in kelvin, (0 − 32) × 5/9 + 273.15, a unit's zero by definition, not an air temperature."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "6.5 K/km"
+near = "cools faster than the standard"
+is = "constant"
+why = "The 1976 standard atmosphere's lapse rate in the troposphere, as the standard defines it; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "9.8 K/km"
+near = "It tends toward the dry adiabatic lapse rate"
+is = "constant"
+why = "The dry adiabatic lapse rate, g over air's specific heat at constant pressure, as any meteorology text gives it; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "9.8 K/km"
+near = "tends toward"
+is = "constant"
+why = "The dry adiabatic lapse rate, g over air's specific heat at constant pressure, as the reference cited beside it gives it; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "78.5 m"
+near = "gravity slowing it and drag only adding"
+is = "worked"
+why = "g t²/2 evaluated at the check's 4 s, what a free coast loses before its top; a step of the sentence's arithmetic, not a predicted height."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "78.5 m"
+near = "It isn’t a coast’s"
+is = "worked"
+why = "g t²/2 evaluated at the check's 4 s, the free coast's loss worked out in the item above; a step of arithmetic, not a predicted height."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1 g"
+near = "may or may not hold gravity"
+is = "constant"
+why = "Gravity's 1 g, which an axial accelerometer's readings may or may not hold; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "−1 g"
+near = "may or may not hold gravity"
+is = "constant"
+why = "Gravity's 1 g read negative, the level a coast reads at where a part takes gravity out; a constant, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "19.8"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The ADXL375-class part's noise at 20 samples a second, in milli-g, as the synthetic flights' noise model computes it (ADR-283); a modeled acceleration noise, not a measurement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1,028 ft"
+near = "above the zero, the ejection pulse"
+is = "a logged apogee or height, from a barometric altimeter"
+why = "The highest sample of the public PerfectFlite Pnut log, a height read off a barometric log; the column's 'HPR Sim reads' would otherwise read it as a simulated apogee."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "29.7 m/s"
+near = "(80.4 m/s), within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The bound HPR Sim states for its top speed read off the public Pnut log (from its heights), computed from the log; not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "98 ft/s"
+near = "(80.4 m/s), within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The US conversion of the bound HPR Sim states for its top speed read off the public Pnut log; not two codes' agreement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.98 s"
+near = "0.40 s, within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim states for its liftoff time read off the public Pnut log, computed from the log; not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3.25 s"
+near = "72.70 s, within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim states for its landing time read off the public Pnut log, computed from the log; not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "4 g"
+near = "before a 4 g climb"
+is = "chosen"
+why = "The acceleration of the illustrative climb the limit is worked out for; an input of the illustration, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3.3"
+near = "two samples at 5 and at 3.3"
+is = "chosen"
+why = "A logging rate, samples a second, the limit is stated for; a setting, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2.5"
+near = "and one at 2.5"
+is = "chosen"
+why = "A logging rate, samples a second, the limit is stated for; a setting, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1 g"
+near = "the top then reads 1 g low"
+is = "constant"
+why = "Gravity's 1 g, by which the top reads low where gravity is wrongly taken as in; a constant, not a measured difference."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "10%"
+near = "ADXL375 datasheet"
+is = "a measurement quoted from a published source"
+why = "The ADXL375 accelerometer's sensitivity tolerance as Analog Devices' datasheet states it (p. 3), quoted as it gives it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.643 s"
+near = "0.387 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its liftoff time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "210 m"
+near = "(−495 ft) within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "689 ft"
+near = "(−495 ft) within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The US conversion of the bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.13 s"
+near = "−0.779 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its apogee time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "25.1 m/s"
+near = "(45.3 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The bound HPR Sim stated for its top speed on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "82.3 ft/s"
+near = "(45.3 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The US conversion of the bound HPR Sim stated for its top speed on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "6.8 s"
+near = "−3.89 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its landing time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.43 s"
+near = "−0.731 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its flight time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.95 m/s"
+near = "(−3.8 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "6.4 ft/s"
+near = "(−3.8 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The US conversion of the bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.32 s"
+near = "0.718 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its burnout time (a floor) on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.35 m/s"
+near = "(−3.09 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The bound HPR Sim stated for its drogue rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "4.43 ft/s"
+near = "(−3.09 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The US conversion of the bound HPR Sim stated for its drogue rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.843 s"
+near = "0.539 s within"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The bound HPR Sim stated for its main opening time on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.67 m/s"
+near = "(−3.84 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "5.48 ft/s"
+near = "(−3.84 ft/s) within"
+is = "a logged speed or Mach number, from an accelerometer"
+why = "The US conversion of the bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
