@@ -1711,6 +1711,18 @@ why = "The same computed declination restated as where a rail aimed at compass n
 
 [[figure]]
 page = "docs/physics/mass.md"
+figure = "0.288033"
+is = "worked"
+why = "The second of the airfoil's thickness moments the line works out after its `=`, the first placed as worked by that sign; a formula's terms written in prose so the line wraps at 320 px."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.158919"
+is = "worked"
+why = "The third of the airfoil's thickness moments the line works out after its `=`, the first placed as worked by that sign; a formula's terms written in prose so the line wraps at 320 px."
+
+[[figure]]
+page = "docs/physics/mass.md"
 figure = "0.6851"
 near = "An airfoil fin weighs"
 is = "constant"

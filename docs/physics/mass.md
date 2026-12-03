@@ -197,7 +197,7 @@ These conventions were set in [the decision on component geometry and mass prope
     $$
 
     - Its maximum is $1.0003\,t$ at $\xi = 0.2998$.
-    - Its moments $10\int \xi^k P = 0.685083, 0.288033, 0.158919$ hold term by term, and
+    - Its moments $10\int \xi^k P$ = 0.685083, 0.288033, 0.158919 hold term by term, and
       mpmath gives $0.4728895$ for $1000\int P^3$.
     - An airfoiled fin weighs 68.5% of the square slab, with its centroid at 42% chord.
     - A hand-sanded "airfoil" is between the two. [TD] doesn't define the section.
