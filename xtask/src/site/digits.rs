@@ -1199,6 +1199,13 @@ const NUMBERED: [&str; 38] = [
     "table",
 ];
 
+/// The heads of a table's column that make each figure in it with no unit a thing's number:
+/// `0.2 the flight analyzer` under `release`. Only words that number things, never a product's
+/// name, whose column holds its results (`OpenRocket`).
+const NUMBERED_HEADS: [&str; 8] = [
+    "release", "Release", "version", "Version", "section", "Section", "page", "pages",
+];
+
 /// The words right after a figure that make it a difference from something, whatever it
 /// measures: `0.07 calibers above OpenRocket's`, `1.9% under the file's`.
 const DIFFERS_AFTER: [&str; 17] = [
@@ -2731,7 +2738,7 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
             || passage
                 .head
                 .as_deref()
-                .is_some_and(|head| NUMBERED.contains(&head)))
+                .is_some_and(|head| NUMBERED_HEADS.contains(&head)))
     {
         return Placed::Left(Left::Name);
     }

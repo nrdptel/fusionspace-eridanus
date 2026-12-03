@@ -924,6 +924,9 @@ fn a_numbering_column_names_its_figures_and_known_to_gives_a_kinds_uncertainty()
     // Under another head the same cell's figure has no kind.
     let other = "| what | estimate |\n|---|---|\n| 0.2 the flight analyzer | by December |\n";
     assert_eq!(place_of(other, "0.2"), Placed::Unknown);
+    // A product's name over a column of its results names nothing.
+    let results = "| Mach | HPR Sim | OpenRocket |\n|---|---|---|\n| 0.8 | 0.452 | 0.4617 |\n";
+    assert_ne!(place_of(results, "0.4617"), Placed::Left(Left::Name));
     // A unit keeps the figure a measure, under any head.
     let level = "| level | height |\n|---|---|\n| 850.5 hPa | high |\n";
     assert_ne!(place_of(level, "850.5 hPa"), Placed::Left(Left::Name));

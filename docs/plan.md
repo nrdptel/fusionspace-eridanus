@@ -84,8 +84,8 @@ estimate may move.
 The estimates were made again on November 26, on November 28 and on December 1, 2026. The
 December 1 update left release 0.2 at the end of December 2026, though its padded date is December 26,
 so a little more work moves it to January. It moved the other four later: release 0.3 to the end of July
-2027, release 0.4 to the end of October, 0.5 to the end of January 2028 and 1.0, by two months, to the
-end of July 2028. Three things moved them:
+2027, release 0.4 to the end of October, release 0.5 to the end of January 2028 and release 1.0,
+by two months, to the end of July 2028. Three things moved them:
 
 - [The check of the figures' digits](decisions-and-roadmap.md#m0-9g) comes before release 0.2. It
   has 11 pieces of work left where the November 28 estimate counted 2 to 4. That adds about 1.6

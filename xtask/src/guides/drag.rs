@@ -672,9 +672,9 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "HPR Sim's read {} against the tunnel's at Mach {}. It read {} at Mach {}, the most of the \
-                       readings below the speed of sound. It read {} at Mach {}, the least. Then \
-                       it read more at every faster speed, to {} at Mach {}",
+            template: "HPR Sim's read {} against the tunnel's at Mach {}. It read {} at Mach {}, \
+                       the most of the readings below the speed of sound. It read {} at Mach {}, \
+                       the least. Then it read more at every faster speed, to {} at Mach {}",
             holes: |r| {
                 let rows = r.drawn_rows()?;
                 let first = rows.first().ok_or("no rows")?;
@@ -706,8 +706,8 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "With the fins off, HPR Sim's read {} to {} against the tunnel's on the short model, and up \
-                       to {} on the long one",
+            template: "With the fins off, HPR Sim's read {} to {} against the tunnel's on the short \
+                       model, and up to {} on the long one",
             holes: |r| {
                 let rows = r.drag_rows(TUNNEL_MODEL, false)?;
                 let (low, high) = extremes(&rows)?;

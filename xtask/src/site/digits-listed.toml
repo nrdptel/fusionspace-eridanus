@@ -1030,7 +1030,7 @@ page = "docs/reading-a-flight-log.md"
 figure = "6.9 ft/s"
 near = "mean descent rate"
 is = "worked"
-why = "The US conversion of the bound on the mean descent rate `hpr analyze` prints, converted exactly here as the page says (the command rounds it up); the figure before it is listed."
+why = "The US conversion of the bound on the mean descent rate `hpr analyze` prints, converted here from the SI figure and rounded to a tenth, where the command rounds it up; the figure before it is listed."
 
 [[figure]]
 page = "docs/reading-a-flight-log.md"
@@ -1044,7 +1044,31 @@ page = "docs/reading-a-flight-log.md"
 figure = "7.2 ft/s"
 near = "drogue’s descent"
 is = "worked"
-why = "The US conversion of the bound on the drogue's descent rate `hpr analyze` prints, converted exactly here as the page says (the command rounds it up); the figure before it is listed."
+why = "The US conversion of the bound on the drogue's descent rate `hpr analyze` prints, converted here from the SI figure and rounded to a tenth, where the command rounds it up; the figure before it is listed."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,892.1 m"
+is = "worked"
+why = "The apogee the analyzer read from the TeleMetrum's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,894.7 m"
+is = "worked"
+why = "The apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "3,985.7 m"
+is = "worked"
+why = "The smoothed apogee the analyzer read from the TeleMetrum's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
+
+[[figure]]
+page = "docs/reading-a-flight-log.md"
+figure = "4,015.4 m"
+is = "worked"
+why = "The smoothed apogee the analyzer read from the TeleMega's log of RocketPy's Prometheus flight, kept to the tenth as the table gave it before this check, so that the Spread column beside it is the difference of the two cells; the table's other values have no committed source yet (#1723)."
 
 # --- docs/comparing-a-flight.md ---
 

@@ -592,7 +592,7 @@ fn trust_quotes() -> Vec<Quote> {
     ]
 }
 
-/// A mean miss with the side it lies on: "+8.73% above", "−0.25% below".
+/// A mean miss with the side it lies on, to [`MEAN_DECIMALS`]: "+8.7% above", "−0.2% below".
 fn above(mean: f64) -> String {
     let side = if mean < 0.0 { "below" } else { "above" };
     format!("{} {side}", signed_percent(mean, MEAN_DECIMALS))

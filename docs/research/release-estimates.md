@@ -103,7 +103,7 @@ finished milestones above. The middle is halfway between them. An M-number names
 
 M1.14's rest is b12 1 to 3, c 5 to 15, d 5 to 15, e 3 to 10, f 3 to 8 and g 2 to 5. Its h, the
 Mach 2.5 to 3.5 band, isn't sized: release 0.3 doesn't need it ([M10.3](../ROADMAP.md#phase-8-releases-adr-162)),
-and [the plan](https://hpr.fusionspace.co/plan.html#what-10-includes-and-what-comes-after) puts
+and [the plan](https://hpr.fusionspace.co/plan.html#what-release-10-includes-and-what-comes-after) puts
 that band after 1.0. The roadmap still files it under M1.14, at place 4; worked there, before 0.3,
 it would move 0.3 and every later release.
 

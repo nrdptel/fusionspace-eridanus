@@ -475,8 +475,8 @@ Prometheus flight carried a TeleMetrum and a TeleMega, each with its own GPS rec
 
 | Reading | TeleMetrum | TeleMega | Spread |
 |---|--:|--:|--:|
-| Apogee, above its own pad | 3,892 m (12,769 ft) | 3,895 m (12,779 ft) | 3 m (9.8 ft) |
-| Smoothed apogee | 3,990 m (13,090 ft) | 4,020 m (13,190 ft) | 30 m (98 ft) |
+| Apogee, above its own pad | 3,892.1 m (12,769 ft) | 3,894.7 m (12,778 ft) | 2.6 m (9 ft) |
+| Smoothed apogee | 3,985.7 m (13,076 ft) | 4,015.4 m (13,174 ft) | 29.7 m (98 ft) |
 | Flight time | 223.01 s | 222.83 s | 0.18 s |
 | Under the drogue | 26.5 m/s (87 ft/s) | 26.5 m/s (87 ft/s) | 0.0 m/s (0 ft/s) |
 | Under the main | 6.5 m/s (21 ft/s) | 6.5 m/s (21 ft/s) | 0.0 m/s (0 ft/s) |

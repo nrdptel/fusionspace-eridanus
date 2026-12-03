@@ -3086,7 +3086,7 @@ mod tests {
         // Exact values stay as they are.
         assert!(row(60, 3, 0).starts_with("| `p.md` | 100 | 20.0 | 0% |"));
         assert!(row(0, 0, 0).starts_with("| `p.md` | 100 | 0.0 | 0% |"));
-        // 9.1% of sentences over 25 words shows 10%, not inside "fewer than 10%".
+        // 9.1% of sentences over 25 words shows 10%, not inside "less than 10%".
         assert!(row(220, 11, 1).starts_with("| `p.md` | 100 | 20.0 | 10% |"));
     }
 
