@@ -1129,6 +1129,20 @@ figure = "5.313"
 is = "worked"
 why = "The table's worked sum of slope times center of pressure, which the next sentence divides by 6.82 to give the printed 0.779 m; not a margin in calibers."
 
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "0.779"
+near = "At liftoff it’s"
+is = "worked"
+why = "The CP's station in meters, a term of the margin's subtraction worked in the sentence ((0.779 − 0.671) m ÷ 0.0563 m), as the program prints it; the minus sign is no sign the check reads as a sum's."
+
+[[figure]]
+page = "docs/your-own-rocket.md"
+figure = "0.671"
+near = "At liftoff it’s"
+is = "worked"
+why = "The CG's station in meters at liftoff, a term of the margin's subtraction worked in the sentence, as the program prints it; the minus sign is no sign the check reads as a sum's."
+
 # --- docs/trusting-a-simulation.md ---
 
 [[figure]]

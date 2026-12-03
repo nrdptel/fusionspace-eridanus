@@ -139,11 +139,10 @@ rocket with the motor spent. Its case and nozzle are still aboard.
   [Mach](glossary.md#mach-number) 0.3, with the air straight along the rocket's axis.
 - **Stability margin:** how far the CP lies behind the CG, in
   [calibers](glossary.md#caliber), in body diameters. At liftoff it's
-  $(0.779 - 0.671)\,\text{m} \div 0.0563\,\text{m} \approx 1.9$; the program works from the
-  unrounded values and prints 1.92. At burnout the CG has moved forward, so the margin has grown
-  to 2.99. This program works the margin out by hand. The simulator also gives it from the rail
-  exit to apogee or the first deployment, with an optimum ejection delay, as
-  [Flight metrics](physics/metrics.md) shows.
+  (0.779 − 0.671) m ÷ 0.0563 m ≈ 1.9; the program works from the unrounded values and prints 1.92.
+  At burnout the CG has moved forward, so the margin has grown to 2.99. This program works the
+  margin out by hand. The simulator also gives it from the rail exit to apogee or the first
+  deployment, with an optimum ejection delay, as [Flight metrics](physics/metrics.md) shows.
 
 A positive margin means that when something tips the rocket, the air turns its nose back into the
 oncoming air. That oncoming air is the *relative wind*: the airflow the rocket feels, from its
