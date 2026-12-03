@@ -2860,8 +2860,8 @@ const HELD_IN_EXAMPLES: [&Kind; 8] = [
 /// Places one figure: by its form and its words ([`placed_by_words`]), and then, in a worked
 /// example ([`Span`]), as the example's term, unless the example still holds it: its words make
 /// it a bound (`agrees to 1.5e-13`), its kind is one of [`HELD_IN_EXAMPLES`], or it is a power
-/// of ten no sign of arithmetic stands beside and no unit follows (`pins these to 1e-15`). A
-/// figure a rule leaves alone stays where it was left.
+/// of ten no sign of arithmetic stands beside, with no unit or right after `to` (`pins these to
+/// 1e-15`, `to 1e-12 m`). A figure a rule leaves alone stays where it was left.
 fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     let placed = placed_by_words(passage, seen);
     if !passage.worked || seen.bounded {
