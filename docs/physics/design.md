@@ -352,8 +352,9 @@ tip, with an inertia across the axis of 0.015838 kg·m². The stage starts at th
   axis is $0.015838$ $+\, 0.3996 \times 0.0584^2$ $+\, 2 \times 0.0117^2$
   $= 0.017475\,\mathrm{kg\cdot m^2}.$
 
-OpenRocket 24.12 gives the same numbers for the same stage in both cases, but for the inertia
-with the station, 0.017476 kg·m² (the hand sum above rounds its distances).
+OpenRocket 24.12 gives the same mass, center and inertia as the sums above in both cases, except
+the inertia with the station, which it gives as 0.017476 kg·m² (the hand sum above rounds its
+distances).
 
 **On a parallel stage** the added mass is one point for the whole set of boosters, not one for
 each. With no station it sits at the boosters' center. A station is measured from the parallel
@@ -737,7 +738,7 @@ and 0 by default). It holds two pods 50 mm (2.0 in) from the axis. Each is a 0.3
 
 #### A worked example: two pods
 
-The same two pods sit at 0° and 180° from the body's $x$ axis. Each is a cardboard tube (790 kg/m³,
+The two pods above sit at 0° and 180° from the body's $x$ axis. Each is a cardboard tube (790 kg/m³,
 radius 12 mm (0.47 in), wall 1 mm (0.039 in), 0.3 m (0.98 ft) long). A 50 g mass is added inside
 each, a solid cylinder 0.1 m (0.33 ft) long and 8 mm (0.31 in) in radius. Its top is 0.02 m
 (0.066 ft) below the pod's. The pods hang on the tests' 54 mm (2.1 in) airframe, 27 mm

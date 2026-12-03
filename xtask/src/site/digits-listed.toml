@@ -1698,19 +1698,19 @@ why = "Half a turn, the largest error a direction can have, which the WMM report
 page = "docs/physics/magnetic.md"
 figure = "7.2e-4"
 is = "chosen"
-why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's X, H and F to, set just above the measured worst; a test's chosen limit, not a bound on what was measured."
+why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's X, H and F to, set just above the largest measured, X's; a test's chosen limit, not a bound on what was measured."
 
 [[figure]]
 page = "docs/physics/magnetic.md"
 figure = "2.2e-6"
 is = "chosen"
-why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's Z to, set at the measured worst rounded up; a test's chosen limit, not a bound on what was measured."
+why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's Z to, set at its measured worst rounded up; a test's chosen limit, not a bound on what was measured."
 
 [[figure]]
 page = "docs/physics/magnetic.md"
 figure = "1.5e-6"
 is = "chosen"
-why = "The tolerance in nT a year that ncei_high_precision_test_values holds the rates of NCEI's X, H and F to, set at the measured worst rounded up; a test's chosen limit, not a bound on what was measured."
+why = "The tolerance in nT a year that ncei_high_precision_test_values holds the rates of NCEI's X, H and F to, set at the largest measured, H's, rounded up; a test's chosen limit, not a bound on what was measured."
 
 [[figure]]
 page = "docs/physics/magnetic.md"

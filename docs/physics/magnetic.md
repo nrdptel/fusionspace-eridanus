@@ -206,8 +206,8 @@ The model's checks, and where it stops applying.
 | the report's Table 3b | 1 | $\varphi'$, $r$, the coefficients, $X'$, $Y'$, $Z'$, $X$ … $\dot{D}$, printed to 10 decimals | inside the tolerance, on $X'$ | half the last digit, plus 8 units in the last place |
 | the report's poles (section 1.4) | 2 | $X$, $Y$, $Z$ over each pole at $r = a$ | inside the tolerance | 0.05 nT |
 | NCEI's high-precision file, printed to 1e-6 nT and angles to 0.01° | 100 | $Y$, $D$, $I$, and the rates of $Y$, $Z$, $D$, $I$ | half the last digit | 5e-7 nT, 0.005° |
-| the same file | 100 | $X$, $H$, $F$ | just under the tolerance | 7.2e-4 nT, set just above the measured worst |
-| the same file | 100 | $Z$; the rates of $X$, $H$, $F$ | just under each tolerance | 2.2e-6 nT; 1.5e-6 nT/yr, each set just above the measured worst |
+| the same file | 100 | $X$, $H$, $F$ | under the tolerance | 7.2e-4 nT, set just above the largest measured, on $X$ |
+| the same file | 100 | $Z$; the rates of $X$, $H$, $F$ | under each tolerance | 2.2e-6 nT; 1.5e-6 nT/yr, each set just above its largest measured |
 | the potential, by differences | 100 | HPR Sim's $X'$ and $\dot{X}'$ | 2e-7 nT; $\dot{X}'$ within the rounding allowance (under 1e-9 nT/yr) | 1e-6 nT; 1e-6 nT/yr |
 
 Rows are counted from 0. The north component $X$ in NCEI's file differs from HPR Sim's at 97 of its

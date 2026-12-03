@@ -876,8 +876,8 @@ arithmetic, and is left alone, unless it is one of these, held as anywhere else:
 - a flight's or a code's result: an apogee, an apogee error, a logged speed, a drag
   coefficient, a logged trace's RMS difference or a flutter speed
 - a bound by its words (`agrees to 1.5e-13`)
-- a power of ten with no sign of arithmetic beside it, and either no unit or a unit right after
-  `to` (`pins these to 1e-15`, `to 1e-12 m`)
+- a power of ten with no sign of arithmetic (`=`, `×`, `÷`, `/`, `≈`, `+` or `−`) beside it,
+  and either no unit or a unit right after `to` (`pins these to 1e-15`, `to 1e-12 m`)
 
 A line of `xtask/src/site/digits-listed.toml` names a figure the check can't place by its words.
 Its `near` tells apart two figures written the same: words of the figure's sentence, or, for a
