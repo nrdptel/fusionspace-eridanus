@@ -4045,6 +4045,32 @@ fn sim_event(
 mod tests {
     use super::*;
 
+    /// [`PROFILE_DISTANCE_WARNING_M`]'s margin (#1222): the farthest a 0.25° grid's nearest
+    /// point lies from a site, half a cell's diagonal, is widest at the equator, 19.7 km along
+    /// WGS 84, about a fifth of the threshold.
+    #[test]
+    fn a_grids_nearest_point_lies_well_inside_the_profile_distance() {
+        use hpr::hpr_core::geodesy::{Ellipsoid, Geodetic};
+        let snap_m = Ellipsoid::WGS84
+            .geodesic_inverse(
+                Geodetic::from_degrees(0.0, 0.0, 0.0).unwrap(),
+                Geodetic::from_degrees(0.125, 0.125, 0.0).unwrap(),
+            )
+            .unwrap()
+            .distance_m;
+        assert!((snap_m - 19_660.0).abs() < 50.0, "{snap_m}");
+        assert!(snap_m * 5.0 < PROFILE_DISTANCE_WARNING_M, "{snap_m}");
+        // Farther from the equator a degree of longitude is shorter, so the snap is too.
+        let north = Ellipsoid::WGS84
+            .geodesic_inverse(
+                Geodetic::from_degrees(45.0, 0.0, 0.0).unwrap(),
+                Geodetic::from_degrees(45.125, 0.125, 0.0).unwrap(),
+            )
+            .unwrap()
+            .distance_m;
+        assert!(north < snap_m, "{north} {snap_m}");
+    }
+
     /// The held flight is flown once where the last burnout is known beforehand, a motor lit at
     /// launch (#1343), and the band's two speeds are, to the bit, those of flying it twice: once
     /// for the burnout, once watched at the band's times. A guess that is wrong at either end of

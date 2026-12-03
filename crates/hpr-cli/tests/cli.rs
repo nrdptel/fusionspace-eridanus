@@ -2986,7 +2986,7 @@ fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
         message.contains("only the latitudes are compared"),
         "{message}"
     );
-    // Within 100 km, nothing: half a degree north is about 55 km.
+    // Half a degree north is inside 100 km: nothing.
     assert!(warnings(&sim(written, "33.49")).is_empty());
 }
 

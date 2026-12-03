@@ -502,6 +502,47 @@ mod tests {
         .unwrap()
     }
 
+    /// Issue #1222's worked case, the figure [`BeyondTable`]'s documentation and the pages
+    /// give: a wind of 20, 30 and 38 m/s at 5.6, 7.2 and 9.2 km, held at its 5.6 km value above a
+    /// table cut there, on a drogue falling at 25 m/s from 9.0 km down to 5.6 km, drifts
+    /// 1,299 m less than in the whole wind, about 1.3 km: the held wind is weaker at every height.
+    #[test]
+    fn the_issues_worked_case_drifts_about_1_3_km_short() {
+        use hpr_atmos::{LayeredWind, Wind, WindInterpolation, WindLevel};
+        let level = |height_msl_m: f64, speed_m_s: f64| WindLevel {
+            height_msl_m,
+            speed_m_s,
+            direction_from_rad: 4.7,
+        };
+        let whole = LayeredWind::new(
+            vec![
+                level(5600.0, 20.0),
+                level(7200.0, 30.0),
+                level(9200.0, 38.0),
+            ],
+            WindInterpolation::SpeedDirection,
+        )
+        .unwrap();
+        let cut =
+            LayeredWind::new(vec![level(5600.0, 20.0)], WindInterpolation::SpeedDirection).unwrap();
+        // The drift is the wind's integral over the time to fall: dz / 25 m/s a step, by the
+        // midpoint rule on 1 m steps, exact here to well under a meter as the wind is linear in
+        // height between levels.
+        let drift_m = |wind: &LayeredWind| -> f64 {
+            (0..3400)
+                .map(|step| {
+                    let z = 5600.0 + f64::from(step) + 0.5;
+                    let v = wind.wind(z).unwrap().velocity_enu_m_s;
+                    v.x.hypot(v.y) / 25.0
+                })
+                .sum()
+        };
+        let short_m = drift_m(&whole) - drift_m(&cut);
+        assert!((short_m - 1299.2).abs() < 0.5, "{short_m}");
+        // 136 s of fall, as the issue gives.
+        assert_eq!((9000.0 - 5600.0) / 25.0, 136.0);
+    }
+
     /// Issue #1222: a flight past the top of its profile, or below its bottom, is told how far,
     /// for the wind and for the air; one that stays inside, ends included, is told nothing.
     #[test]
