@@ -20,9 +20,9 @@ burn, mass and ejection delay.
   that pass the [1% check](#the-whole-catalog), once its averaging of two or more samples at the
   same time is turned off on the 8 files that have them. With that averaging on, as
   ThrustCurve.org runs it, 6 of the 412 differ in at least one of total impulse, burn time,
-  average and peak thrust, by up to 6.5% (a peak thrust), and one of them would fail the 1% check
+  average and peak thrust, by as much as 6.5% (a peak thrust), and one of them would fail the 1% check
   ([Validation](#validation)). On three of the 32 curves first bundled, RocketPy's total mass and
-  inertias agree within 7.9e-5 relative, the centers of mass within 5.9e-6 of the motor's length.
+  inertias agree within 8e-5 relative, the centers of mass within 6e-6 of the motor's length.
   The propellant's own mass and inertias agree within 1e-4 of their values at ignition. OpenRocket 24.12 reads the same 32 curve
   files. On each it gets exactly the same total impulse, peak thrust, burn-time
   window and curve duration. Its average thrust differs by definition: HPR Sim's is +0.0107% to
@@ -142,7 +142,7 @@ only ones built in. How those 32 were chosen:
   N3300R). So do 7 propellant masses, from 2.7% lighter (the C5) to 52% heavier (the 26E31-15A).
   So do 6 loaded masses, from 4.0% lighter (the C5) to 2.3% heavier (the D5). For the 26E31-15A
   the header is the likelier: the record's 11.1 g of propellant would need an effective exhaust
-  velocity of 2,350 m/s (7,710 ft/s) for its 26.1 N·s, more than every one of the 32 but the
+  velocity of 2,350 m/s (7,710 ft/s) for its 26.1 N·s of total impulse, more than every one of the 32 but the
   K400C. The delays are the header's too, which often
   lists fewer settings than the maker sells.
 - There were up to three per impulse class, from different manufacturers, none in class A.
@@ -175,8 +175,8 @@ short name and designation; `hpr motors list --json` gives each motor's selector
   default file's own: a passing file where it has one, else the first by format and by who
   measured it. The 80 motors with no file that reads list their record's figures, and can't fly:
   `hpr motors list` names them in a closing note, and `hpr motors show` and `hpr sim --motor` refuse them.
-- Each file is stored with its 1% check, passing or not. 412 of the 1,701 files pass, and 239 of
-  the 924 motors with a file have one that does. The other 685 fly with a warning naming each
+- Each file is stored with the result of its check against the 1% limit, passing or not. 412
+  of the 1,701 files pass, and 239 of the 924 motors with a file have one that does. The other 685 fly with a warning naming each
   failing figure.
 - ThrustCurve.org's statistics code checks the figures of the 412 files that pass
   ([Validation](#validation)). The 1,289 that fail have only the 1% check. The comparison with
@@ -190,9 +190,10 @@ short name and designation; `hpr motors list --json` gives each motor's selector
   - two RockSim files whose times run backwards;
   - three whose header's diameter is more than 10% from the record's, either way: two give
     75 mm (3.0 in) for a 54 mm reload ([Loft lesson L43](../decisions-and-roadmap.md#l43)), and one
-    38 mm (1.5 in) for a 29 mm single-use motor. Every other header sits within 7.3% of its
-    record (four files give a Pro150 reload's 150 mm (5.9 in) where the record gives
-    161 mm (6.3 in)); the three are 31% to 39% off. Sizes closer than 10% apart, such as
+    38 mm (1.5 in) for a 29 mm single-use motor. Every other header's diameter sits within
+    7.3% of its ThrustCurve.org record's (four files give a Pro150 reload's diameter as
+    150 mm (5.9 in) where the record gives 161 mm (6.3 in)); the three headers' diameters are
+    31% to 39% off. Sizes closer than 10% apart, such as
     152 mm (6.0 in) and 161 mm (6.3 in), aren't told apart.
 - 48 motors' default files give a propellant mass more than 5% below their record's, and warn;
   151 more than 5% above it, which alone doesn't
@@ -203,11 +204,12 @@ short name and designation; `hpr motors list --json` gives each motor's selector
   and warn, naming both. The Quest D8's file gives 454 g (16 oz), its record 45.6 g (1.6 oz).
   Either may be wrong; if the record is right, a heavier file gives too low an apogee, a lighter
   one too high a margin. A propellant share outside the records' span, about 11.5% to 75%, warns
-  too (the D8's 4.8%). With the loaded mass within 5%, a burnout mass (loaded less propellant)
-  more than 5% from the record's burnout mass, either way, warns: 208 more. `cargo xtask
+  too (the D8's 4.8%). With the loaded mass no more than 5% from the record's, a burnout mass
+  (loaded less propellant) more than 5% from the record's burnout mass, either way, warns: 208 more. `cargo xtask
   motor-catalog` prints them.
-- What still passes unwarned: a burnout mass (the empty case) up to 5% from the record's, either
-  way, while the loaded mass is within 5%; past that the burnout check doesn't run, and the
+- What still passes unwarned: a burnout mass (the empty case) no more than 5% from the
+  record's, either way, while the loaded mass is no more than 5% from its record's; past that
+  the burnout check doesn't run, and the
   loaded-mass warning fires instead. A light case, aft of the center of gravity as on nearly every
   rocket, moves it forward, so the margin after burnout reads high. On RocketPy's
   Calisto, a case 5% light adds 0.037 [calibers](../glossary.md#caliber); the earlier bound
@@ -275,9 +277,11 @@ check catches it: the exhaust velocity is 1,000 times too small, and the motor i
 check sees only the propellant mass. Forget it only for the loaded mass, and the motor is accepted
 as 1,000 times heavier.
 
-The file here is Loki Research's I377. The program prints what it read, `38 mm by 292 mm` (1.50 by 11.5 in), 560 g
-loaded with 250 g of propellant. From the curve it works out 525.8 N·s, an I motor, averaging
-377.9 N over 1.39 s. Its effective exhaust velocity, 2,103 m/s (6,900 ft/s), is well inside the check's range.
+The file here is Loki Research's I377. The program prints what it read,
+`38 mm by 292 mm` (1.50 by 11.5 in), 560 g loaded with 250 g of propellant. From the curve
+it works out a total impulse of 526 N·s, an I motor, and an average thrust of 377.9 N over a
+burn time of 1.39 s. Its effective exhaust velocity, 2,103 m/s (6,900 ft/s), is well inside the
+check's range.
 
 Three things to know about a motor built from a file:
 
@@ -323,7 +327,7 @@ holding one [`MountedMotor`](../api/hpr_design/config/struct.MountedMotor.html).
 Valetudo's mount is 43 mm (1.7 in) inside, so this 38 mm motor fits. `Simulation::new(&rocket,
 "from-file", ...)` then flies the configuration by its id: straight up from a 3 m (9.8 ft) rail, in calm
 air, with no parachutes. The rocket weighs 8.82 kg at liftoff and leaves the rail at 17.7 m/s
-(58 ft/s). It reaches 151.7 m (498 ft) above the pad at 6.09 s. These flight numbers are not
+(58 ft/s). It reaches 152 m (499 ft) above the pad at 6.09 s. These flight numbers are not
 validated ([evidence row G24](../evidence.md#g24)). See [Accuracy](../accuracy.md) before
 trusting them.
 
@@ -414,10 +418,10 @@ lists it.
   50 µs ([lines 40–91][tc-a-40]). HPR Sim keeps leading zeros and treats equal times as steps.
   On the 412 files that pass the 1% check, the results agree to 3e-15 on all but 6, each with
   repeated times, where the averaging moves at least one of total impulse, burn time, average
-  and peak thrust, by up to 6.5%
+  and peak thrust, by as much as 6.5%
   ([Validation](#validation)).
   A survey on September 17, 2026 read 1,710 of ThrustCurve.org's 1,712 solid-motor files. The
-  two agreed to 1e-9 on all but 17 with repeated times, and on those differed by up to 1.1% in
+  two agreed to 1e-9 on all but 17 with repeated times, and on those differed by as much as 1.1% in
   average thrust. HPR Sim keeps the step because a vertical drop is what the file draws.
 - **Total impulse:** the exact integral of the lines
   ([SP] glossary p. 96: $I = \int F\,\mathrm{d}t$),
@@ -599,7 +603,7 @@ of the propellant mass, not a filter on propellant:
   give it away, and the check refuses it.
 - It can't catch a size in the wrong unit. $c$ doesn't depend on the diameter or the length, and
   the motor accepts any positive size. The example's I377 with its size left in millimeters,
-  `from_envelope(curve, 38.0, 292.0, 0.250, 0.560)`, is accepted, at the same
+  `from_envelope(curve, 38.0, 292.0, 0.250, 0.560)`, is accepted, at the same exhaust velocity,
   2,103 m/s (6,900 ft/s). Only the design checks see a size, and only the one given to the `MountedMotor`
   ([Checks](design.md#checks)). A diameter wider than the mount's bore is an error,
   `motor_wider_than_mount`, and the flight refuses to start unless design errors are accepted
@@ -608,10 +612,11 @@ of the propellant mass, not a filter on propellant:
   mount's top is only a warning, `motor_past_mount_top`, so a length slip alone still flies.
   Nor does $c$ involve the loaded mass, so a loaded mass in grams passes too.
 - It lets through every real motor checked. In an earlier survey, the 1,708 ThrustCurve.org
-  files whose motor's record gives a propellant mass, each taken with that mass, ran from 236 to
-  3,031 m/s (774 to 9,944 ft/s). Their median is 1,866, and 90% of them are between 928 and
+  files whose motor's record gives a propellant mass, each taken with that mass, had an
+  exhaust velocity of 236 to 3,031 m/s (774 to 9,944 ft/s). Their median is 1,866, and 90% of them are between 928 and
   2,210. In the [whole catalog](#the-whole-catalog), the 924 motors' default files, each with
-  its own header's propellant mass, run from **296.83 m/s** (973.9 ft/s, a black-powder A8) to
+  its own header's propellant mass, have an exhaust velocity of **296.83 m/s** (973.9 ft/s, a
+  black-powder A8) to
   **4,128.18 m/s** (13,543.9 ft/s, a J228). That highest is no real motor's: the J228's header
   gives 270 g of propellant, where ThrustCurve.org's record gives 569 g. The guard lets it
   through, and the J228 flies with 270 g. Since
@@ -676,10 +681,10 @@ $$
   then flown as it is at every pressure, which is what RocketPy does by default: its
   `Motor(reference_pressure=None)` makes `pressure_thrust` zero ([`motor.py:1188-1189`][rp-1173]).
   The designs transcribed from RocketPy's examples say `None` for that reason
-  ([ADR-021][adr-021]). Take the Valetudo of [Getting started](../getting-started.md), at a
-  1,400 m (4,593 ft) site. With the sea-level stand-in it carried about 23 N of thrust
-  (15.7 kPa × 1.47e-3 m²) that RocketPy's example never flies. With it the flight reaches
-  about 880 m (2,890 ft); flown as committed, with no correction, 780 m (2,560 ft)
+  ([ADR-021][adr-021]). Take the Valetudo of [Getting started](../getting-started.md), at a site
+  1,400 m (4,593 ft) above sea level. With the sea-level stand-in it carried about 23 N of thrust
+  (15.7 kPa × 0.00147 m²) that RocketPy's example never flies. With it the flight reaches
+  about 880 m (2,890 ft); as committed, with no correction, 780 m (2,560 ft)
   ([`drag_what_if.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/drag_what_if.rs) prints both). A design must say which it means. The key is required, `null` for none, so
   leaving it out is an error rather than a silent choice. The unit test
   `hpr_motor::motor::tests::pressure_correction_uses_the_exit_area` pins both forms and the
@@ -728,8 +733,8 @@ The tests that pin the motor model, and the whole example program.
   results to a
   [fixture](../glossary.md#reference-value-and-fixture),
   [`validation/fixtures/motor/thrustcurve-analyze-stats.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/motor/thrustcurve-analyze-stats.json).
-  HPR Sim's impulse, burn window, burn time, average and peak thrust agree to 3e-15, relative:
-  the largest gap measured is 2.93e-15, and the test fails above 1e-12. A burn window's start under
+  HPR Sim's impulse, burn window, burn time, average and peak thrust agree to 3e-15, relative,
+  and the test fails above 1e-12. A burn window's start under
   1 ms is compared in seconds instead, and agrees to 3e-18 s. So the definitions are checked, not
   only the 1% rule.
   - Two or more samples at the same time are read differently, on purpose
@@ -771,11 +776,11 @@ The tests that pin the motor model, and the whole example program.
   - One definition genuinely differs, and is recorded rather than held ([ADR-066][adr-066]): the
     **average thrust**. Both codes divide by the same 5% window. OpenRocket's numerator is the
     impulse *inside* it, while HPR Sim's, following [TC-A], is the whole curve's. The tails below
-    5% are the difference. So HPR Sim's average is the higher on every one of the 32, by
+    the 5% threshold are the difference. So HPR Sim's average is the higher on every one of the 32, by
     **+0.0107% to +0.3147%** (median +0.0965%). The test prints all three. Carrying an average
     thrust between the two codes means saying which numerator it used.
   - Curves outside this repository are held to the same bound. They are not committed, so
-    `cargo xtask ork` checks them on the machine that has them. It fails if one is outside 0.1%
+    `cargo xtask ork` checks them on the machine that has them. It fails if one is outside its tolerance of 0.1%
     ([M2.2c2](../decisions-and-roadmap.md#m2-2c2), [ADR-067][adr-067]):
     - The curves the reference library's designs embed, which are other people's data. HPR Sim
       parses each file itself, so these are real checks. All 3 agree to the last bit.
@@ -796,15 +801,15 @@ The tests that pin the motor model, and the whole example program.
   writes
   [`validation/fixtures/motor/rocketpy-solid-motor.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/motor/rocketpy-solid-motor.json),
   and regenerates it byte for byte.
-  - On 203 times per motor, total mass, $I_t$ and $I_a$ agree within 7.9e-5 of
-    RocketPy's own values. At the same times the center of mass agrees within 5.9e-6 of the motor
+  - On 203 times per motor, total mass, $I_t$ and $I_a$ agree within 8e-5 of
+    RocketPy's own values. At the same times the center of mass agrees within 6e-6 of the motor
     length.
   - Quantities that go to zero are compared against a fixed scale. Propellant mass and inertias
     use their ignition values, grain height its initial height, and centers the motor length. On
-    that scale they agree within 1e-4. Before burnout the propellant mass differs by up to 69% of
+    that scale they agree within 1e-4. Before burnout the propellant mass differs by as much as 69% of
     RocketPy's own value, where RocketPy holds 6.9 mg in the 38 mm motor. That comes from
     RocketPy's interpolation between the points its ODE solver stored.
-  - The test holds 0.1% on these scales.
+  - The test's tolerance is 0.1% on these scales.
 - **Files:** 1,710 of ThrustCurve's 1,712 solid-motor files read, and write back out and read again
   with every value identical to the last bit. The other two have times that go backwards
   ([`.rse` files](../format/rse.md#checked-against-real-files)).

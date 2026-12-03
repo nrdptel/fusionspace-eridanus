@@ -12,8 +12,8 @@ and measures distance and bearing between places.
   an ellipsoid of revolution* (2011), appendix B. Karney, *Algorithms for geodesics* (2013),
   through the `geographiclib-rs` crate.
 - **How well it is validated:** for the conversions, the derived ellipsoid values reproduce the
-  standard's Table 3.5 to its printed digits. Unit tests make random round trips from −10 km (−6.2 mi)
-  to +1000 km (621 mi). They return latitude within 1e-14 rad and height within 2e-8 m. The
+  standard's Table 3.5 to its printed digits. Unit tests make random round trips over a range from −10 km
+  (−6.2 mi) to +1000 km (621 mi). They return latitude within 1e-14 rad and height within 2e-8 m. The
   conversions are not compared with another library, a simulator or a real flight. For distance
   and bearing, all 500,000 lines of Karney's published test set match within 15 nanometers (nm,
   billionths of a meter). Distance is within 11.18 nm, the far point within 14.02 nm, and the
@@ -51,7 +51,7 @@ The ellipsoid, coordinate conversions and the local axes.
 - These reproduce [NGA] Table 3.5 to its printed digits
   (`wgs84_derived_geometry_matches_table_3_5`):
 
-  | quantity | value (m, or ratio) |
+  | quantity | value in WGS 84 (m, or ratio) |
   |---|--:|
   | $b$ | 6,356,752.3142 m (20,855,486.595 ft) |
   | $e^2$ | 6.694379990141e-3 |
@@ -137,14 +137,15 @@ $$
 
 $\operatorname{ph}$ is the argument, computed with `atan2`; $\lambda = 0$ on the axis.
 
-The closed form fails only in the equatorial plane within $a e^2$ (42.7 km (27 mi)) of the center. There
+The closed form fails only in the equatorial plane within $a e^2$ of the center, which is 42.7 km (27 mi) on WGS 84. There
 the paper needs its limiting forms (B6)–(B7). The code returns `CoreError::Domain` instead.
 
 **Measured accuracy** (property tests, 256 cases each per run):
 
-- geodetic → ECEF → geodetic: latitude within 1e-14 rad and height within 2e-8 m, from
-  −10 km (−6.2 mi) to +1000 km (621 mi);
-- ECEF → geodetic → ECEF: within 1e-7 m per 6,400 km (3,977 mi) of radius, out to 46,000 km (28,583 mi).
+- geodetic → ECEF → geodetic: latitude within 1e-14 rad and height within 2e-8 m, over a
+  range from −10 km (−6.2 mi) to +1000 km (621 mi);
+- ECEF → geodetic → ECEF: within a tolerance of 1e-7 m per 6,400 km (3,977 mi) of radius, over a
+  range out to 46,000 km (28,583 mi).
 
 ### Local ENU axes
 
@@ -168,8 +169,8 @@ same. `hpr_core::geodesic` solves the two classic problems
 - The direct (`Ellipsoid::geodesic_direct`): from a place, a bearing $\alpha_1$ and a distance, the
   latitude and longitude you reach and the azimuth $\alpha_2$ there.
 
-Azimuths are clockwise from true north, in radians from $-\pi$ to $\pi$, so due west is $-\pi/2$. For the 0°
-to 360° a compass uses, take `.to_degrees().rem_euclid(360.0)`. $\alpha_2$ is the direction of travel
+Azimuths are clockwise from true north, in radians from $-\pi$ to $\pi$, so due west is $-\pi/2$. For the range
+0° to 360° a compass uses, take `.to_degrees().rem_euclid(360.0)`. $\alpha_2$ is the direction of travel
 on arrival, so the bearing back to the start is $\alpha_2 \pm \pi$. Over a long path it differs from
 $\alpha_1 \pm \pi$ because meridians converge. Heights are ignored: the path runs on the ellipsoid's
 surface, and the direct problem's end has no height until you give it one.
@@ -187,16 +188,17 @@ series lose accuracy, so the simulator refuses such an ellipsoid; WGS 84's flatt
 The familiar haversine formula treats the Earth as a sphere, which the Earth is not. Vincenty's ellipsoidal method is less accurate than Karney's, and
 its inverse sometimes fails to converge (§7).
 
-**Worked example.** A pad at 32.9904° N, 106.9750° W and a landing at 33.0000° N, 106.9680° W:
+**Worked example.** A pad at latitude 32.9904° N, longitude 106.9750° W and a landing at latitude
+33.0000° N, longitude 106.9680° W:
 
 | quantity | value |
 |---|--:|
 | distance $s_{12}$ | 1,249.614 m (4,099.78 ft) |
-| bearing from the pad $\alpha_1$ | 31.567° |
-| azimuth on arrival $\alpha_2$ | 31.571° |
+| bearing leaving the pad $\alpha_1$ | 31.567° |
+| bearing on arrival $\alpha_2$ | 31.571° |
 
 At this range a flat map gives the same distance if it uses the ellipsoid's curvature at the
-middle latitude: 1,249.614 m (4,099.78 ft) again, to under a millimeter. The other way round,
+middle latitude: 1,249.614 m (4,099.78 ft) again, to under a millimeter. The other way round, for example,
 2 km (1.2 mi) from the same pad on a bearing of 60° reaches 32.999415° N, 106.956466° W, heading
 60.010°. The geodesic matters over long paths, where a flat map's error grows. A unit test,
 `the_guides_worked_example`, holds these numbers.
@@ -237,10 +239,10 @@ nearer to. That error is within 15 nm on all 21. On 4 the nearer pair is the swa
 CI checks every 500th line (1,000 of them) and the 21 mirror lines, which are committed. The
 whole set is checked where `cargo xtask refs fetch` has downloaded it, against the committed
 report. The whole set has been measured only on macOS, by the debug build that wrote the report's
-table. A release build there moves three cells by up to 1.83 nm. On any other build the test
+table. A release build there moves three cells by as much as 1.83 nm. On any other build the test
 holds the 15 nm bound without comparing the table.
 
-**What it leaves out.** Heights: two places at 3,000 m (9,843 ft) are as far apart as the same places at
+**What it leaves out.** Heights: two places at an elevation of 3,000 m (9,843 ft) are as far apart as the same places at
 sea level. Only WGS 84 is measured. On any other ellipsoid up to a flattening of 1/150, the
 accuracy is Karney's claim, not something this project has measured. A distance of many trips
 round the Earth carries its own rounding: one step of `f64` in the distance. That is at least

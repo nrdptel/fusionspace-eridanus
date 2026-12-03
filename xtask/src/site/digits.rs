@@ -47,20 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 30] = [
-    ("physics/frames.md", "M0.9g6"),
-    ("physics/geodesy.md", "M0.9g6"),
-    ("physics/gravity.md", "M0.9g6"),
-    ("physics/magnetic.md", "M0.9g6"),
-    ("physics/atmosphere.md", "M0.9g6"),
-    ("physics/wind.md", "M0.9g6"),
-    ("physics/turbulence.md", "M0.9g6"),
-    ("physics/design.md", "M0.9g6"),
-    ("physics/shapes.md", "M0.9g6"),
-    ("physics/mass.md", "M0.9g6"),
-    ("physics/motor.md", "M0.9g6"),
-    ("physics/moving-mass.md", "M0.9g6"),
-    ("physics/released-mass.md", "M0.9g6"),
+pub(super) const HELD_LATER: [(&str, &str); 17] = [
     ("physics/flight.md", "M0.9g12"),
     ("physics/integration.md", "M0.9g12"),
     ("physics/recovery.md", "M0.9g12"),
@@ -1254,6 +1241,11 @@ struct Passage {
     /// what its figures are (`Every result of the report, as HPR Sim's difference from
     /// RocketPy:`).
     intro: Option<String>,
+    /// Whether it is part of a worked example ([`opens_worked`]).
+    worked: bool,
+    /// Whether it opens with words in bold (`**How well.** Nine probes…`), as a paragraph that
+    /// starts a topic of its own does.
+    bold_lead: bool,
 }
 
 impl Passage {
@@ -1296,19 +1288,50 @@ fn read(text: &str, renderer: Renderer) -> Read {
     let mut row_from = 0;
     // The passage just before the table being read.
     let mut intro: Option<String> = None;
-    let flush = |passage: &mut Passage, read: &mut Read| {
-        let done = std::mem::take(passage);
+    // The worked example being read, if any, whether a heading is being read, and how deep in
+    // list items.
+    let mut span = Span::None;
+    let mut in_heading = false;
+    let mut items = 0_usize;
+    let flush = |passage: &mut Passage, read: &mut Read, span: &mut Span, at: At| {
+        let mut done = std::mem::take(passage);
         if !done.text.trim().is_empty() {
+            *span = span.after(&done, at);
+            done.worked = *span != Span::None;
             read.passages.push(done);
         }
     };
     for (event, range) in Parser::new_ext(text, renderer.options()).into_offset_iter() {
         match event {
             Event::Start(Tag::CodeBlock(_)) => {
-                flush(&mut passage, &mut read);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
                 in_code = true;
             }
             Event::End(TagEnd::CodeBlock) => in_code = false,
+            // A heading ends a worked example, and a heading that names one starts it.
+            Event::Start(Tag::Heading { .. }) => {
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
+                in_heading = true;
+            }
+            Event::End(TagEnd::Heading(_)) => {
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
+                in_heading = false;
+            }
             Event::Text(words) if in_code => read.code += figures(&words).len(),
             Event::Text(words) => {
                 passage.pieces.push((passage.text.len(), range.start));
@@ -1323,12 +1346,38 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 passage.text.push_str(HOLE);
             }
             Event::SoftBreak | Event::HardBreak | Event::InlineHtml(_) => passage.text.push(' '),
-            Event::Start(Tag::Emphasis | Tag::Strong | Tag::Strikethrough | Tag::Link { .. })
+            Event::Start(Tag::Strong) => {
+                passage.bold_lead |= !in_table && passage.text.trim().is_empty();
+            }
+            Event::Start(Tag::Item) => {
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
+                items += 1;
+            }
+            Event::End(TagEnd::Item) => {
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
+                items = items.saturating_sub(1);
+            }
+            Event::Start(Tag::Emphasis | Tag::Strikethrough | Tag::Link { .. })
             | Event::End(
                 TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link,
             ) => {}
             Event::Start(Tag::Table(_)) => {
-                flush(&mut passage, &mut read);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
                 // A table right after another shares its introducing passage.
                 if let Some(before) = read.passages.last()
                     && before.across.is_none()
@@ -1373,17 +1422,101 @@ fn read(text: &str, renderer: Renderer) -> Read {
                     }
                 }
                 column += 1;
-                flush(&mut passage, &mut read);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
             }
             _ => {
                 if !in_table {
-                    flush(&mut passage, &mut read);
+                    flush(
+                        &mut passage,
+                        &mut read,
+                        &mut span,
+                        At::of(in_heading, items, in_table),
+                    );
                 }
             }
         }
     }
-    flush(&mut passage, &mut read);
+    flush(
+        &mut passage,
+        &mut read,
+        &mut span,
+        At::of(in_heading, items, in_table),
+    );
     read
+}
+
+/// What a passage is, for where a worked example ends ([`Span`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum At {
+    /// A heading.
+    Heading,
+    /// A paragraph of its own, outside a list and a table.
+    Paragraph,
+    /// A list item's text or a table's cell.
+    Inside,
+}
+
+impl At {
+    fn of(in_heading: bool, items: usize, in_table: bool) -> Self {
+        if in_heading {
+            Self::Heading
+        } else if items > 0 || in_table {
+            Self::Inside
+        } else {
+            Self::Paragraph
+        }
+    }
+}
+
+/// The worked example a passage is part of, by what opened it ([`opens_worked`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum Span {
+    /// None.
+    #[default]
+    None,
+    /// One a heading opened: it runs to the next heading or the next paragraph that opens with
+    /// words in bold.
+    Heading,
+    /// One a paragraph opened: that paragraph, and the lists, tables and formulas right after it,
+    /// to the next paragraph or heading.
+    Paragraph,
+}
+
+impl Span {
+    /// The span after `passage`, which is `at`, given the span before it.
+    fn after(self, passage: &Passage, at: At) -> Self {
+        let opens = opens_worked(&passage.text);
+        // A paragraph that is only a formula belongs to the passage before it.
+        let only_math = passage.text.replace(HOLE, "").trim().is_empty();
+        match at {
+            At::Heading if opens => Self::Heading,
+            At::Heading => Self::None,
+            At::Paragraph if opens => Self::Paragraph,
+            At::Paragraph if only_math => self,
+            At::Paragraph if self == Self::Heading && !passage.bold_lead => self,
+            At::Paragraph => Self::None,
+            At::Inside => self,
+        }
+    }
+}
+
+/// Whether a passage opens a worked example: its words start with `Worked example` or `A
+/// worked example` (`**A worked example.** An altimeter on a pad…`, a heading `## A worked
+/// example`). A list item or a table's cell doesn't open one. Its figures, and those of the
+/// passages [`Span`] says it runs over, are the example's terms, written to the digits its
+/// arithmetic needs.
+fn opens_worked(text: &str) -> bool {
+    let words = text.trim_start().to_lowercase();
+    let words = words.strip_prefix("a ").unwrap_or(&words);
+    // `Worked examples follow` names several to come, and opens none.
+    words
+        .strip_prefix("worked example")
+        .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
 }
 
 /// A figure in a run of text.
@@ -2031,7 +2164,8 @@ struct Listing {
     /// The figure as written, with its unit if it has one: `1.6 milliseconds`.
     figure: String,
     /// Words of the figure's sentence that tell it from the page's other figures written the
-    /// same; empty when it is the only one. A line that places two figures fails.
+    /// same, or, for a cell of a table's body, its row's first cell whole; empty when it is the
+    /// only one. A line that places two figures fails.
     #[serde(default)]
     near: String,
     /// Where it goes: a kind's name, or `name`, `count`, `chosen`, `constant` or `worked`.
@@ -2344,7 +2478,9 @@ fn check_passage(
         let listing = listed.iter().find(|listing| {
             listing.page == file
                 && listing.figure == seen.written
-                && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+                && (listing.near.is_empty()
+                    || seen.sentence.contains(&listing.near)
+                    || passage.row.as_deref() == Some(listing.near.as_str()))
         });
         let placed = match listing {
             Some(listing) => {
@@ -2708,8 +2844,61 @@ fn known_to(before: &str) -> bool {
 /// The words that make a Mach number a flight's speed, not the condition a check is made at.
 const MACH_REACHED: &[&str] = &["top speed", "reach", "peak", "fastest", "max"];
 
-/// Places one figure.
+/// The kinds a worked example still holds: a flight's or a code's results, which an example may
+/// quote but doesn't work out.
+const HELD_IN_EXAMPLES: [&Kind; 8] = [
+    &APOGEE_LOGGED,
+    &APOGEE_SIMULATED,
+    &ERROR_MEAN,
+    &ERROR_FLIGHT,
+    &SPEED_LOGGED,
+    &DRAG_COEFFICIENT,
+    &TRACE_RMS,
+    &FLUTTER,
+];
+
+/// Places one figure: by its form and its words ([`placed_by_words`]), and then, in a worked
+/// example ([`Span`]), as the example's term, unless the example still holds it: its words make
+/// it a bound (`agrees to 1.5e-13`), its kind is one of [`HELD_IN_EXAMPLES`], or it is a power
+/// of ten no sign of arithmetic stands beside, with no unit or right after `to` (`pins these to
+/// 1e-15`, `to 1e-12 m`). A figure a rule leaves alone stays where it was left.
 fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
+    let placed = placed_by_words(passage, seen);
+    if !passage.worked || seen.bounded {
+        return placed;
+    }
+    let text = passage.text.as_str();
+    let (before, after) = (&text[..seen.place.0], &text[seen.place.1..]);
+    match placed {
+        Placed::Left(_) => placed,
+        Placed::Kind(kind)
+            if HELD_IN_EXAMPLES
+                .iter()
+                .any(|held| std::ptr::eq(*held, kind)) =>
+        {
+            placed
+        }
+        Placed::Kind(_)
+            if seen.figure.form == Form::Exponent
+                && !arithmetic(before, after)
+                && (seen.unit.is_none() || before.trim_end().ends_with(" to")) =>
+        {
+            placed
+        }
+        Placed::Kind(_) | Placed::Unknown => Placed::Left(Left::Worked),
+    }
+}
+
+/// Whether a sign of arithmetic, `≈`, `+` and `−` among them, stands right before a figure or
+/// right after it and its unit: in a worked example, `2 × (2.53675e-4 + 1.6781e-4)`.
+fn arithmetic(before: &str, after: &str) -> bool {
+    let sign = |c: char| matches!(c, '=' | '×' | '÷' | '/' | '≈' | '+' | '−');
+    before.trim_end().chars().next_back().is_some_and(sign)
+        || after.trim_start().chars().next().is_some_and(sign)
+}
+
+/// Places one figure by its form and its words, wherever it stands.
+fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     let figure = &seen.figure;
     let text = passage.text.as_str();
     match figure.form {

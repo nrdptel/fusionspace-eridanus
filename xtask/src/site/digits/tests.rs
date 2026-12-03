@@ -988,6 +988,88 @@ fn a_g_beside_a_word_for_acceleration_is_gravity() {
 }
 
 #[test]
+fn a_worked_example_runs_over_its_paragraph_or_its_headings_section() {
+    let worked = Placed::Left(Left::Worked);
+    // A paragraph opens one: it runs over that paragraph, a formula and a table right after it,
+    // and ends at the next paragraph.
+    let page = "**A worked example.** The parts weigh 0.3996 kg.\n\n$$x = y$$\n\n\
+                | quantity | value |\n|---|---|\n| pitch inertia | 2.53675e-4 kg m² |\n\n\
+                So the stage weighs 2.3996 kg.\n";
+    let all = placed(page);
+    assert_eq!(all[0], ("0.3996 kg".to_owned(), worked), "{all:?}");
+    assert_eq!(all[1], ("2.53675e-4 kg".to_owned(), worked), "{all:?}");
+    assert_ne!(all[2].1, worked, "{all:?}");
+    // A heading that names one opens it to the next heading or the next paragraph that opens
+    // with words in bold; bold elsewhere, a list item's or a cell's, doesn't end it.
+    let page = "## A worked example\n\nIt weighs 0.3996 kg.\n\nThe **total** is 1.2345 kg.\n\n\
+                - **Mass.** 2.3456 kg\n\n| **a** | b |\n|---|---|\n| x | 3.4567 kg |\n\n\
+                **How well.** It weighs 4.5678 kg.\n\n## A worked example\n\nIt weighs 5.6789 kg.\n\n\
+                ## Results\n\nIt weighs 6.7891 kg.\n";
+    for written in [
+        "0.3996 kg",
+        "1.2345 kg",
+        "2.3456 kg",
+        "3.4567 kg",
+        "5.6789 kg",
+    ] {
+        assert_eq!(place_of(page, written), worked, "{written}");
+    }
+    assert_ne!(place_of(page, "4.5678 kg"), worked);
+    assert_ne!(place_of(page, "6.7891 kg"), worked);
+    // Inside one, a flight's or a code's result is still held, and so is a bound: by its words
+    // (`agrees to 1.5e-13`), or as a power of ten with no sign of arithmetic beside it, and either
+    // no unit or a unit right after `to` (`to 4.3e-7`, `to 1.2e-12 m`). A power of ten in a sum,
+    // or with a unit not after `to`, is the example's.
+    let page = "**A worked example.** It reaches an apogee of 1,234.5 m, its drag coefficient is \
+                0.6312, and it agrees to 1.5e-13, to 4.3e-7 and to 1.2e-12 m, and within 0.12%. Its inertia is \
+                2 × (2.53675e-4 + 1.6781e-4) ≈ 8.4298e-4 kg m².\n";
+    assert_eq!(place_of(page, "1,234.5 m"), Placed::Kind(&APOGEE_SIMULATED));
+    assert_eq!(place_of(page, "0.6312"), Placed::Kind(&DRAG_COEFFICIENT));
+    for written in ["1.5e-13", "4.3e-7", "1.2e-12 m", "0.12%"] {
+        assert_eq!(
+            place_of(page, written),
+            Placed::Kind(&AGREEMENT),
+            "{written}"
+        );
+    }
+    for written in ["2.53675e-4", "1.6781e-4", "8.4298e-4 kg"] {
+        assert_eq!(place_of(page, written), worked, "{written}");
+    }
+    assert_eq!(problems(page).len(), 6, "{:?}", problems(page));
+    // A sentence about several doesn't open one, nor does a list item or a table's cell.
+    for page in [
+        "Worked examples follow below. It weighs 0.3996 kg.\n",
+        "| case | note |\n|---|---|\n| Worked example | it weighs 0.3996 kg |\n",
+        "- A worked example: it weighs 0.3996 kg.\n- It weighs 2.3996 kg.\n",
+    ] {
+        assert_ne!(place_of(page, "0.3996 kg"), worked, "{page}");
+    }
+}
+
+#[test]
+fn a_listed_tables_cell_may_be_told_by_its_rows_label() {
+    let page = "The standard atmosphere defines them all:\n\n| base (km) | gradient (K/km) |\n|--:|--:|\n\
+                | 11 | 0 |\n| 47 | 0 |\n| 51 | −2.8 |\n";
+    let line = |near: &str, figure: &str| {
+        format!(
+            "[[figure]]\npage = \"page.md\"\nfigure = \"{figure}\"\nnear = \"{near}\"\n\
+             is = \"constant\"\nwhy = \"The standard's gradient for the layer.\"\n\n"
+        )
+    };
+    let listed = [line("11", "0"), line("47", "0"), line("51", "−2.8")].concat();
+    let tally = tally_with(page, &listed);
+    assert!(tally.problems.is_empty(), "{:?}", tally.problems);
+    assert_eq!(tally.left[&Left::Listed], 3);
+    // The label is matched whole: `1` is not the row `11`'s.
+    let tally = tally_with(page, &line("1", "0"));
+    assert!(
+        !tally.left.contains_key(&Left::Listed),
+        "{:?}",
+        tally.placed
+    );
+}
+
+#[test]
 fn a_listed_figure_goes_where_its_line_says() {
     let page = "It came to 4.25 there. Later it came to 4.25 again, and to 7.5 kg.";
     assert_eq!(problems(page).len(), 3);
@@ -1284,6 +1366,19 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "stability-in-flight.md",
             "when-fins-flutter.md",
             "drag-through-mach-1.md",
+            "physics/frames.md",
+            "physics/geodesy.md",
+            "physics/gravity.md",
+            "physics/magnetic.md",
+            "physics/atmosphere.md",
+            "physics/wind.md",
+            "physics/turbulence.md",
+            "physics/design.md",
+            "physics/shapes.md",
+            "physics/mass.md",
+            "physics/motor.md",
+            "physics/moving-mass.md",
+            "physics/released-mass.md",
             "checking-a-claim.md",
             "evidence.md",
             "VALIDATION.md",
@@ -1296,9 +1391,25 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         ]
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
-    // page (ADR-393).
+    // page, and since M0.9g6 the air, Earth and rocket model pages (ADR-393).
+    let air_earth_rocket = [
+        "frames",
+        "geodesy",
+        "gravity",
+        "magnetic",
+        "atmosphere",
+        "wind",
+        "turbulence",
+        "design",
+        "shapes",
+        "mass",
+        "motor",
+        "moving-mass",
+        "released-mass",
+    ]
+    .map(|name| format!("physics/{name}.md"));
     for page in &pages {
-        let later = page.starts_with("physics/")
+        let later = (page.starts_with("physics/") && !air_earth_rocket.contains(page))
             || page.starts_with("format/")
             || page == "decisions-and-roadmap.md";
         assert_eq!(held(page), !later, "{page}");
@@ -1327,7 +1438,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             );
         }
     }
-    assert!(!held("physics/gravity.md"));
+    assert!(held("physics/gravity.md"));
+    assert!(!held("physics/flight.md"));
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
@@ -1361,7 +1473,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 45);
+    assert_eq!(tally.files, 58);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

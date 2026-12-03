@@ -82,10 +82,10 @@ uses [8785C]'s form and lengths throughout.
   \end{aligned}
   $$
 
-  - The formulas hold from 10 to 1,000 ft. Below 10 ft this code uses the 10 ft values. From 1,000
-    to 2,000 ft the figures give $L = 1000\,\mathrm{ft}$ and equal intensities.
-  - The model covers only up to about 2,000 ft (§3.8.1), so above that the constructor returns an
-    error instead of quietly holding values.
+  - The formulas hold over the range 10 to 1,000 ft. Below 10 ft, the range's floor, this code uses
+    the 10 ft values. In the range 1,000 to 2,000 ft the figures give $L = 1000\,\mathrm{ft}$ and equal intensities.
+  - The model covers only up to about 2,000 ft (§3.8.1), so above that limit the constructor returns
+    an error instead of quietly holding values.
   - Fig. 9 marks $u_{20}$ = 15, 30 and 45 kt for light, moderate and severe turbulence.
   - For aircraft at low altitude, $u$ lies along the horizontal *relative* mean wind and $w$ is
     vertical ([8785C] p. 60).
@@ -93,7 +93,7 @@ uses [8785C]'s form and lengths throughout.
   $L = 1750\,\mathrm{ft}$.
   - The intensity against altitude and exceedance probability is only a graph (Fig. 7), so the
     caller supplies it.
-  - Neither military document says how to blend 1,000–2,000 ft. MATLAB's documentation
+  - Neither military document says how to blend over the range 1,000–2,000 ft. MATLAB's documentation
     interpolates linearly, but that is its own choice.
 - In the gust field's axes, $u$ is the longitudinal component and $v$, $w$ the transverse ones.
   - The longitudinal spectrum belongs to the component along the path through the frozen
@@ -180,7 +180,7 @@ repeatedly and on rejected steps.
 
 - `dryden::tests::dryden_spectrum_matches_theory` is the *done when* of
   [the atmosphere and wind milestone](../decisions-and-roadmap.md#m1-2):
-  - Setup: 2²⁰ samples at 1 m (3.3 ft), with $\sigma = (1.5, 1.2, 0.9)$ m/s and $L = (40, 40, 20)$ m.
+  - Setup: 2²⁰ samples at an interval of 1 m (3.3 ft), with $\sigma = (1.5, 1.2, 0.9)$ m/s and $L = (40, 40, 20)$ m.
   - Estimate: 256 Hann-windowed segments of 4,096 samples, averaged (Bartlett's method).
   - In every octave band from bin 1 to Nyquist, each component's mean ratio to theory is within
     4 standard errors.
@@ -198,9 +198,9 @@ repeatedly and on rejected steps.
     $\rho_2 = 1/6$. The bracket tends to 1.94.
   - The one- and two-bin bands at the bottom are loose (±25%, ±21%); the wide bands (±1–3%) pin
     the spectrum.
-  - Theory is the continuous spectrum sampled at 1 m (3.3 ft), in closed form. Below a tenth of Nyquist it
-    is checked against [8785C]'s formula to 1%.
-  - The variance of the record is within 5% of $\sigma^2$.
+  - Theory is the continuous spectrum sampled at an interval of 1 m (3.3 ft), in closed form. Below a tenth of Nyquist it
+    is checked against [8785C]'s formula to a tolerance of 1%.
+  - The variance of the record is within a tolerance of 5% of $\sigma^2$.
 - The exactness tests:
   - `transition_preserves_the_stationary_covariance`: $\Phi P \Phi^{\mathsf{T}} + Q = P$ to $4\varepsilon$ for steps from $10^{-12}$
     to $10^3$ scale lengths.
@@ -218,15 +218,15 @@ repeatedly and on rejected steps.
   - `transverse_output_has_the_dryden_autocorrelation`.
   - `regularized_gamma_matches_independent_references`.
 - The stepping loop: `quarter_meter_steps_give_the_one_meter_correlation`, to 2e-3.
-  - The sampling error is about 4e-4, so this catches a scale length 10% off.
+  - The sampling error is about 4e-4, so this catches an error of at least 10% in a scale length.
   - It can't tell an exact step from an Euler step (8e-5 apart), which is why the exactness
     tests above exist.
 - The spectra:
   - `spectra_integrate_to_the_variance`
   - `spectra_are_the_cosine_transforms_of_the_autocorrelations`
-- The parameters: `low_altitude_parameters_follow_the_specification`, at 100 ft moderate:
-  $L_u = 505.169\,\mathrm{ft}$ and $\sigma_u/\sigma_w = 1.715849$. It also checks the 10 ft floor, the 1,000–2,000 ft
-  hold, and the refusal above 2,000 ft.
+- The parameters: `low_altitude_parameters_follow_the_specification`, at a chosen 100 ft, moderate:
+  $L_u = 505.169\,\mathrm{ft}$ and $\sigma_u/\sigma_w = 1.715849$. It also checks the 10 ft floor, the hold over the range
+  1,000–2,000 ft, and the refusal above the 2,000 ft limit.
 - Determinism: the same seed gives bit-identical fields, and a serialized generator resumes
   the stream.
 - `hpr_core::random::tests`:

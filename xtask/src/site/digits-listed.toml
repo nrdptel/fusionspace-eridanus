@@ -3,7 +3,8 @@
 # Each is a [[figure]] table:
 #   page    the file, from the repository's root
 #   figure  the figure as written, with its unit if it has one
-#   near    words of its sentence, when the page writes the figure more than once
+#   near    words of its sentence, when the page writes the figure more than once, or a table
+#           cell's row label whole
 #   is      a kind's name, or name, count, chosen, constant or worked
 #   why     the reason, in a sentence
 #
@@ -1230,3 +1231,953 @@ figure = "15°"
 near = "center of pressure moves"
 is = "chosen"
 why = "One of the angles of attack the stability report's sweep is set to fly at (its angles are an input of the report, not a result); the center of pressure's shift at that angle is the figure before it."
+
+# --- docs/physics/motor.md ---
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "0.001"
+near = "multiplies the size"
+is = "constant"
+why = "The factor from millimeters to meters, by definition, that the example applies to a .eng header's size; not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "0.001"
+near = "multiply those"
+is = "constant"
+why = "The factor from grams to kilograms, by definition, that a .rse file's masses need; not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "6.9"
+is = "worked"
+why = "RocketPy's propellant mass in milligrams at the 38 mm motor's largest gap, which hpr_motor's test matches_rocketpy_solid_motor_for_three_bundled_motors pins between 6.9e-6 and 7.0e-6 kg; the check reads no unit in mg."
+
+# --- docs/physics/design.md ---
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.3996 kg"
+near = "of inertia across the axis"
+is = "worked"
+why = "The stage's parts' mass the overrides' worked example starts from, a term of the hand sum right below it (0.3996 kg × (0.0701 m)²); rounding it would break the arithmetic the reader follows."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.3996 kg"
+near = "with an inertia across the axis of"
+is = "worked"
+why = "The stage's parts' mass the added mass's worked example starts from, a term of the sums right below it (2 + 0.3996 and 0.3996 × 0.4701); rounding it would break the arithmetic the reader follows."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.0701 m"
+is = "worked"
+why = "The distance from the parts' center, 0.4701 m, to the center override, 0.4 m, a term of the hand sum it stands in."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "1 s"
+near = "each lit one at"
+is = "chosen"
+why = "The moment in the burn the cluster's worked example is taken at, chosen for the example (the sentence before the table says so)."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.4375 kg"
+is = "worked"
+why = "The loaded motor's mass at 1 s, a term of the worked center-of-mass sum below the table ((0.4375 × 20 − 2 × 0.3332 × 10) mm / 1.584 = 1.32 mm); rounding it would break that sum."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.3332 kg"
+is = "worked"
+why = "Each lit motor's mass at 1 s, a term of the worked center-of-mass sum below the table ((0.4375 × 20 − 2 × 0.3332 × 10) mm / 1.584 = 1.32 mm); rounding it would break that sum."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "1.584 kg"
+is = "worked"
+why = "The rocket's mass at 1 s, the divisor of the worked center-of-mass sum below the table ((0.4375 × 20 − 2 × 0.3332 × 10) mm / 1.584 = 1.32 mm); rounding it would break that sum."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "41.80"
+is = "worked"
+why = "The pitch acceleration M/I_yy in rad/s² that hpr-sim's test cluster_motor_out_produces_pitch_moment pins to 5e-3 rad/s²; the check reads no unit in rad/s²."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.186"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The rocket's angular acceleration in rad/s² with all three motors lit, from the flight's equations in hpr-sim's test cluster_motor_out_produces_pitch_moment; the check reads no unit in rad/s² and took the sentence's center of mass for a margin."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "790 kg/m³"
+is = "chosen"
+why = "The cardboard's density typed into the pods' worked example (the JSON design above it sets kg_m3 to 790.0), an input."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "0.39"
+is = "worked"
+why = "The volume in cm³ of the PETG ring counted twice, worked by hand from the 0.46 mm thickness, the 23.19 mm bore and the 11.4 mm length the paragraph gives; the check reads no unit in cm³."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "1.6e-7 kg"
+is = "worked"
+why = "The result of the hand sum written right before it, 0.0142 × (0.0125² − 0.0105²)/4 in kg m², a worked figure, not a bound, though the check reads every power of ten as one."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "69%"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far high Loft's simulated apogee was for a design flying a motor wider than its mount, as Loft's own records give it (lesson L50), a simulated result against another, not a bound."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "2.5e-4"
+is = "chosen"
+why = "The tolerance hpr-design's test config::tests::matches_rocketpy_example_rockets allows for the grains' propellant mass on the even grid, in the table's tolerance column; the check reads every power of ten as a bound."
+
+[[figure]]
+page = "docs/physics/design.md"
+figure = "1,250 kg/m³"
+is = "chosen"
+why = "The PETG density the OpenRocket file states, an input the hand sum of the doubled ring's mass uses, not a result."
+
+# --- docs/physics/shapes.md ---
+
+[[figure]]
+page = "docs/physics/shapes.md"
+figure = "56°"
+is = "worked"
+why = "The example transition's surface angle to the axis, worked from the radii and length beside it (the arctangent of 22/15), describing the example, not a result."
+
+[[figure]]
+page = "docs/physics/shapes.md"
+figure = "60°"
+is = "worked"
+why = "The example transition's surface angle to the axis, worked from the radii and length beside it (the arctangent of 17.3/10), describing the example, not a result."
+
+[[figure]]
+page = "docs/physics/shapes.md"
+figure = "6.7509e-4 m³"
+is = "worked"
+why = "Loft's tangent-ogive volume for R = 0.04 m and L = 0.25 m, which hpr-design's test shapes::tests::nose_volumes_match_closed_forms pins to 5e-9 m³, a reference value, not a bound."
+
+# --- docs/physics/atmosphere.md ---
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "1,361.8 m"
+is = "worked"
+why = "The altimeter's reading at 86,000 Pa in the page's worked example on pressure altitude, worked by the page's formula to the tenth so the climb below is their difference; a term of the example, not a flight's apogee."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "4,464.4 m"
+is = "worked"
+why = "The altimeter's reading at 58,000 Pa in the same worked example, kept to the tenth so the climb is the difference of the two readings."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "3,102.6 m"
+is = "worked"
+why = "The climb the worked example's altimeter logs, 4,464.4 − 1,361.8 m, the difference of the two readings above it; a term of the example, not a logged flight."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "−6.5"
+near = "0"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 0 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "0"
+near = "11"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 11 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "+1.0"
+near = "20"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 20 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "+2.8"
+near = "32"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 32 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "0"
+near = "47"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 47 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "−2.8"
+near = "51"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 51 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "−2.0"
+near = "71"
+is = "constant"
+why = "The 1976 standard's molecular-scale temperature gradient, in K per km′, for its layer based at 71 km′, as its Table 4 defines it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "−5 km"
+near = "The 1976 standard, −5 km"
+is = "constant"
+why = "The lower end of the 1976 U.S. Standard Atmosphere's range, as the standard defines it, in the section's heading (other pages link to its anchor)."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "−3.1 mi"
+near = "The 1976 standard, −5 km"
+is = "constant"
+why = "The US conversion of the standard atmosphere's defined lower end, in the section's heading."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "86 km"
+near = "The 1976 standard, −5 km"
+is = "constant"
+why = "The upper end of the 1976 U.S. Standard Atmosphere's lower part, where the standard's composition changes, as the standard defines it, in the section's heading."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "53 mi"
+near = "The 1976 standard, −5 km"
+is = "constant"
+why = "The US conversion of the standard atmosphere's defined 86 km, in the section's heading."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "110 K"
+is = "constant"
+why = "Sutherland's constant S as the 1976 standard's Table 2 and p. 4 print it (hpr_atmos::ussa76::SUTHERLAND_S_K's doc comment)."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "110.4 K"
+is = "constant"
+why = "Sutherland's constant S as the 1976 standard's p. 19 gives it and its tables use (hpr_atmos::ussa76::SUTHERLAND_S_K)."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "1.7894e-5"
+is = "constant"
+why = "The 1976 standard's sea-level dynamic viscosity in Pa·s as its Table III prints it, a tabulated value of the standard, not a bound; the test sea_level_viscosity_is_1_7894e_5 pins it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "1.7912e-5"
+is = "worked"
+why = "Sutherland's law (eq. 51) worked with the standard's β and S = 110 K instead of 110.4 K, in Pa·s, a viscosity and not a bound; the test sea_level_viscosity_is_1_7894e_5 pins it to 1e-9."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "216.65 K"
+is = "constant"
+why = "Loft lesson L2: the temperature Loft gave at 11 km, which is the 1976 standard's defined temperature at 11 km geopotential (Table 4's tropopause base); the test geometric_11_km_matches_the_1976_tables pins it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "22,632 Pa"
+is = "constant"
+why = "Loft lesson L2: the pressure Loft gave at 11 km, which is the 1976 standard's pressure at 11 km geopotential (22,632.06 Pa in the test geometric_11_km_matches_the_1976_tables)."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "216.774 K"
+is = "constant"
+why = "The 1976 standard's temperature at 11 km geometric as its Table I prints it; the test geometric_11_km_matches_the_1976_tables pins it to 5e-4 K."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "22,699.96 Pa"
+is = "constant"
+why = "The 1976 standard's pressure at 11 km geometric by its equations (Table I prints 2.2699E+2 mb, within one count); the test geometric_11_km_matches_the_1976_tables pins it to 0.01 Pa."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "70 km"
+is = "chosen"
+why = "The height at which Loft lesson L3 compares Loft's temperature with the standard's, chosen for the lesson, not a simulated height."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "43 mi"
+is = "chosen"
+why = "The US conversion of the 70 km at which Loft lesson L3 is checked."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "335 K"
+is = "worked"
+why = "Loft's temperature at 70 km from its four-layer model, quoted as Loft lesson L3 records it to illustrate that bug (the test fifty_km_is_270_65_k_and_79_779_pa names it); another code's past output, not a result of this model or a measured air temperature."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "219.6 K"
+is = "constant"
+why = "The 1976 standard's temperature at 70 km (219.585 K, which the test fifty_km_is_270_65_k_and_79_779_pa pins to 5e-4 K), as Loft lesson L3 quotes it."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "0.27%"
+is = "worked"
+why = "Worked from the sentence's own figures: (9.780 − 9.80665) / 9.80665 = −0.27% at the equator and (9.832 − 9.80665) / 9.80665 = +0.26% at the poles."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "9.6940E-6"
+is = "constant"
+why = "The 1976 standard's density at 84 km in kg/m³ as its table prints it, a tabulated value of the standard, not a bound."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "9.69387e-6"
+is = "constant"
+why = "The 1976 standard's density at 84 km in kg/m³ by its equations, which the page sets beside the printed 9.6940E-6, not a bound."
+
+# --- docs/physics/frames.md ---
+
+[[figure]]
+page = "docs/physics/frames.md"
+figure = "7.292115e-5"
+near = "in WGS 84"
+is = "constant"
+why = "The Earth's rotation rate in rad/s as WGS 84 (NGA.STND.0036) defines it, the code's own constant, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/frames.md"
+figure = "7.292115e-5"
+near = "at most 7.292115e-5"
+is = "constant"
+why = "The Earth's rotation rate in rad/s as WGS 84 defines it, which is the size of the turning term the body rate leaves out, not a bound on how far two codes agree."
+
+# --- docs/physics/geodesy.md ---
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "6.694379990141e-3"
+is = "constant"
+why = "WGS 84's squared eccentricity as NGA.STND.0036 prints it in Table 3.5, a value the standard derives from its defining parameters, not a bound."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "5.2185400842339e5 m"
+is = "constant"
+why = "WGS 84's linear eccentricity as NGA.STND.0036 prints it in Table 3.5, a value the standard derives from its defining parameters, not a bound."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "11.18"
+near = "Distance is within 11.18"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The summary's copy of the largest inverse-distance error in nanometers against Karney's published GeodTest set, listed first so that the table's cell below gets a line of its own."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "14.02"
+near = "far point within 14.02"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The summary's copy of the largest direct end-point error in nanometers against Karney's published GeodTest set, listed first so that the table's cell below gets a line of its own."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "11.18"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest inverse-distance error in nanometers against Karney's published GeodTest set, from the committed geodesics report; the check reads no unit in nm."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "11.26"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest inverse-landing error in nanometers against Karney's published GeodTest set, from the committed geodesics report; the check reads no unit in nm."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "8.49"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest azimuth error times the reduced length, in nanometers, against Karney's published GeodTest set, from the committed geodesics report; the check reads no unit in nm."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "14.02"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest direct end-point error in nanometers against Karney's published GeodTest set, from the committed geodesics report; the check reads no unit in nm."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "13.99"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest direct heading error times the Earth's radius, in nanometers, against Karney's published GeodTest set, from the committed geodesics report; the check reads no unit in nm."
+
+[[figure]]
+page = "docs/physics/geodesy.md"
+figure = "1.83"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest of three table cells' changes in nanometers between a debug and a release build of the GeodTest check on macOS, as the geodesics report records it; the check reads no unit in nm."
+
+# --- docs/physics/gravity.md ---
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "2.6e-11"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The relative error of a first version's closed-form k against the value Table 3.6 of NGA.STND.0036 prints, a measured difference from a published figure, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "7.334625787083e-5"
+is = "constant"
+why = "WGS 84's q0 as NGA.STND.0036 prints it in eq. B-18, a value of the standard that the code reproduces, not a bound."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "2.688041300461e-3"
+is = "constant"
+why = "WGS 84's q0' as NGA.STND.0036 prints it in eq. B-19, a value of the standard that the code reproduces, not a bound."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "9.7803253359 m/s²"
+is = "constant"
+why = "WGS 84's normal gravity at the equator as NGA.STND.0036 prints it in Table 3.6, a value of the standard that the code reproduces."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "9.8321849379 m/s²"
+is = "constant"
+why = "WGS 84's normal gravity at the poles as NGA.STND.0036 prints it in Table 3.6, a value of the standard that the code reproduces."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "1.931852652458e-3"
+is = "constant"
+why = "WGS 84's normal gravity constant k as NGA.STND.0036 prints it in Table 3.6, a value of the standard that the code reproduces, not a bound."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "3.449786506841e-3"
+is = "constant"
+why = "WGS 84's ratio m as NGA.STND.0036 prints it in Table 3.6, a value of the standard that the code reproduces, not a bound."
+
+[[figure]]
+page = "docs/physics/gravity.md"
+figure = "9.80665"
+is = "constant"
+why = "Standard gravity g0 in m/s², the conventional value the 3rd CGPM (1901) defined, which the code holds as STANDARD_GRAVITY_MPS2."
+
+# --- docs/physics/magnetic.md ---
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "180°"
+is = "constant"
+why = "Half a turn, the largest error a direction can have, which the WMM report's section 1.8 gives for declination in its blackout zones; not a result."
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "7.2e-4"
+is = "chosen"
+why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's X, H and F to, set just above the largest measured, X's; a test's chosen limit, not a bound on what was measured."
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "2.2e-6"
+is = "chosen"
+why = "The tolerance in nT that ncei_high_precision_test_values holds NCEI's Z to, set at its measured worst rounded up; a test's chosen limit, not a bound on what was measured."
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "1.5e-6"
+is = "chosen"
+why = "The tolerance in nT a year that ncei_high_precision_test_values holds the rates of NCEI's X, H and F to, set at the largest measured, H's, rounded up; a test's chosen limit, not a bound on what was measured."
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "+7.75°"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The declination WMM2025 computes at Spaceport America in mid-2026, the worked example program's printed result, not a value someone chose; the sentence's rail and compass north would otherwise read it as a setting."
+
+[[figure]]
+page = "docs/physics/magnetic.md"
+figure = "7.75°"
+near = "points 7.75° east"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The same computed declination restated as where a rail aimed at compass north points, not a value someone chose; the words east and north would otherwise read it as a setting."
+
+# --- docs/physics/mass.md ---
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "79%"
+is = "worked"
+why = "The worked fillet example's share, its section's 4.253 mm² against a flat body's 5.365 mm², worked from the table above it; a term of the example, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "5.365 mm²"
+is = "worked"
+why = "The area the worked fillet example's fillet would have on a flat body, (1 − π/4) r² for its 5 mm radius; a term of the example, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.288033"
+is = "worked"
+why = "The second of the airfoil's thickness moments the line works out after its `=`, the first placed as worked by that sign; a formula's terms written in prose so the line wraps at 320 px."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.158919"
+is = "worked"
+why = "The third of the airfoil's thickness moments the line works out after its `=`, the first placed as worked by that sign; a formula's terms written in prose so the line wraps at 320 px."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.6851"
+near = "An airfoil fin weighs"
+is = "constant"
+why = "The area of NACA's four-digit thickness section as a share of a square slab of the same thickness and chord, the integral of its published polynomial (Abbott and von Doenhoff; 0.685083 on the page's fin-section list), a property of the defined section, not a drag coefficient or a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.85"
+near = "where OpenRocket"
+is = "constant"
+why = "OpenRocket's fixed section factor for an airfoil fin, a number in its model that the page's probes measure (How each fin section is weighed), not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.85"
+near = "times the thickness times"
+is = "constant"
+why = "OpenRocket's fixed section factor for an airfoil fin, a number in its model that the page's probes measure (How each fin section is weighed)."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "68.5%"
+near = "An airfoiled fin weighs"
+is = "worked"
+why = "The section's zeroth moment, 0.685083, which the line above states, written as a share of the square slab."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "42%"
+near = "centroid at"
+is = "worked"
+why = "The section's centroid, the ratio of the two moments the line above states (0.288033 / 0.685083 = 0.420), as a share of the chord."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,580 kg/m³"
+is = "a measurement quoted from a published source"
+why = "Carbon/epoxy's laminate density as Hexcel's HexPly 8552 data sheet gives it (1.58 g/cm³), the source the row names; the table lists the built-in values with their sources."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "8,500 kg/m³"
+is = "a measurement quoted from a published source"
+why = "Brass C36000's density from the Copper Development Association's specific gravity of 8.5, the source the row names."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "680 kg/m³"
+near = "birch plywood"
+is = "a measurement quoted from a published source"
+why = "Birch plywood's density as the Riga Wood Plywood Handbook gives it (680 kg/m³, plus or minus 50), the source the row names."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "755 kg/m³"
+is = "a measurement quoted from a published source"
+why = "Office paper's density derived from HP's data sheet, its published 80 g/m² over its published 106 µm thickness, as the row's basis column says."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "12%"
+near = "moisture is"
+is = "constant"
+why = "The moisture content at which the Wood Handbook defines the specific gravity G₁₂ of its eq. 4-12, a definition, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "678 kg/m³"
+near = "gives 678"
+is = "worked"
+why = "The Wood Handbook's own example worked through its eq. 4-12, which the line states: 1000 × 0.605 × 1.12 = 677.6 kg/m³."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "678 kg/m³"
+near = "Density unit conversions"
+is = "worked"
+why = "The Wood Handbook's own example worked through its eq. 4-12 (1000 × 0.605 × 1.12 = 677.6 kg/m³), as the Materials section shows; a conversion the tests reproduce, not a chosen value."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "678 kg/m³"
+near = "white ash 678"
+is = "worked"
+why = "The Wood Handbook's own example worked through its eq. 4-12 (1000 × 0.605 × 1.12 = 677.6 kg/m³), one of the unit conversions the materials test reproduces."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "337"
+near = "Plywood, aircraft"
+is = "a measurement quoted from a published source"
+why = "The low end of the density range the openrocket-database's 'Plywood, aircraft' material gives, quoted from that database to show it is lite-ply."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "361 kg/m³"
+near = "Plywood, aircraft"
+is = "a measurement quoted from a published source"
+why = "The high end of the density range the openrocket-database's 'Plywood, aircraft' material gives, quoted from that database to show it is lite-ply."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.61575 kg"
+near = "Worked by hand"
+is = "worked"
+why = "The probe tube's mass worked by hand from the sizes and density the paragraph states, π × (0.05² − 0.048²) × 1 × 1000 kg; OpenRocket and HPR Sim match it to 15 digits (the test the_probe_tube_is_the_one_worked_by_hand)."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "3.875e-4 m³"
+is = "worked"
+why = "The shoulder's volume as a solid cylinder, worked in the sentence (π × 0.04928² × 0.0508); a volume, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.3666 kg"
+near = "weighs 0.3666"
+is = "worked"
+why = "The solid shoulder's mass worked in the sentence, 3.875e-4 m³ × 946 kg/m³; ADR-060 gives the same 0.3666 kg as the measured difference."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,000 kg/m³"
+near = "wall of a material at"
+is = "chosen"
+why = "The density the probe design is given, an input of the probe, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.39"
+near = "spans are"
+is = "chosen"
+why = "The smallest fin span as a share of the root chord among Loft's demo designs, a property of their chosen sizes, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.50"
+near = "spans are"
+is = "chosen"
+why = "The largest fin span as a share of the root chord among the five Loft demos that hold to 5e-6 (ADR-062), a property of their chosen sizes, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,000 kg/m³"
+near = "thick, of"
+is = "worked"
+why = "The density the worked example's probe fin is given, an input of the example."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.00375 m²"
+is = "worked"
+why = "One fin's area worked from the example's stated chords and span, (0.1 + 0.05) / 2 × 0.05 m²."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "33.75 g"
+is = "worked"
+why = "The fin set's mass worked from the example's stated area, thickness, density and three fins, 3 × 0.00375 × 0.003 × 1000 kg."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.8284e-4 kg·m²"
+near = "exact integral"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's computed roll inertia of the probe's trapezoid fin set, a moment of inertia, not a bound on how far two codes agree (an unsigned power of ten is read as one)."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "2.6253e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's computed roll inertia of a probe fin set, in the table's kg·m² column, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "2.6250e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed roll inertia of a probe fin set, from its saved answers, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.8284e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's computed roll inertia of a probe fin set, in the table's kg·m² column, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.7854e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed roll inertia of a probe fin set, the figure the worked example above reproduces, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.0314e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's computed roll inertia of a probe fin set, in the table's kg·m² column, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.0540e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed roll inertia of a probe fin set, from its saved answers, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.9199e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's computed roll inertia of a probe fin set, in the table's kg·m² column, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "2.0234e-4"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed roll inertia of a probe fin set, from its saved answers, a moment of inertia, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,420 kg/m³"
+near = "in Delrin at"
+is = "worked"
+why = "The density of the worked screw-head example's Delrin, an input of the example (104.7 mm³ × 1.42 mg/mm³ gives the 0.149 g that follows)."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.049"
+near = "further out"
+is = "worked"
+why = "The gap between the two centroids the sentence states, 4/(3π) − 3/8 = 0.0494 of the screw's height."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.049"
+near = "screw"
+is = "worked"
+why = "The gap between the two centroids worked above, 4/(3π) − 3/8 = 0.0494 of the screw's height."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "3.352e-3 m²"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed pitch inertia per unit of mass for the Tube fin rocket's tube fins, a code's result in m², not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "2.834e-3 m²"
+is = "worked"
+why = "The ceiling (R + 2r)² + (L/2)² that the paragraph states, evaluated on the Tube fin rocket's tube sizes; a geometric limit in m², not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "3.92e-5 kg"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's roll inertia less OpenRocket's on the 3-ring probe (+5.11% of OpenRocket's saved 0.000767 kg·m²), the tubes' spread 3 m d² the sentence names; a difference, not a bound."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,180 kg/m³"
+is = "a measurement quoted from a published source"
+why = "Cured epoxy's density from the West System 105/205 data sheet's specific gravity of 1.18, HPR Sim's built-in value."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "30 g"
+near = "in the probes"
+is = "chosen"
+why = "The mass override the probes are given, an input of the probe designs."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.1"
+near = "oz/yd² = 37.3"
+is = "constant"
+why = "The input of a unit conversion the materials test reproduces (1.1 oz/yd² = 37.3 g/m²), ripstop's specification weight."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,090 kg/m³"
+near = "Quantum"
+is = "a measurement quoted from a published source"
+why = "Quantum tubing's density from Always Ready Rocketry's own material file, the source the row names; the table lists the built-in values with their sources."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1,000 kg/m³"
+near = "one tube of a material"
+is = "chosen"
+why = "The density the probe tube is given, an input of the probe, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.99"
+near = "square, at"
+is = "constant"
+why = "OpenRocket's fixed section factor for a rounded fin, a number in its model that the page's probes measure (How each fin section is weighed), not a stability margin."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "0.85"
+near = "square, at"
+is = "constant"
+why = "OpenRocket's fixed section factor for an airfoil fin, a number in its model that the page's probes measure (How each fin section is weighed), not a stability margin."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "946 kg/m³"
+near = "polypropylene at"
+is = "chosen"
+why = "The density of the material the design file names for the part, an input of the design, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "1.5"
+near = "at scale"
+is = "chosen"
+why = "A cluster scale the probes are given, an input of the probe designs, not a stability margin."
+
+# --- docs/physics/released-mass.md ---
+
+[[figure]]
+page = "docs/physics/released-mass.md"
+figure = "5.0e-3"
+near = "nose tip"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the momentum would be off had the part left at the nose tip's velocity, measured in the free-flight test (its comment); a difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/released-mass.md"
+figure = "3.4e-3"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the momentum would be off had the part left at the rocket center's velocity, measured in the free-flight test (its comment); a difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/released-mass.md"
+figure = "1.5e-3"
+near = "which a point mass drops"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The part's own spin as a share of the rocket's angular momentum, measured in the free-flight test (its comment), not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/released-mass.md"
+figure = "1.5e-3"
+near = "spin is dropped"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The part's own spin as a share of the rocket's angular momentum, measured in the free-flight test (its comment), not a bound on how far two codes agree."
+
+# --- docs/physics/wind.md ---
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "3.57 m/s"
+near = "blowing south"
+is = "worked"
+why = "Worked by hand from the illustration's own inputs: midway between 0.1 m/s from 0° and 10 m/s from 270° is 5.05 m/s from 315°, whose south part is 5.05 × cos 45° = 3.57 m/s; an illustration of issue #8, not a measured wind."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "2 m/s"
+near = "Take a wind that strengthens"
+is = "worked"
+why = "The shear typed into the paragraph's worked example (0.02 × 25 = 0.5 m/s follows from it), an input, not a measured wind."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "4.5 mph"
+near = "Take a wind that strengthens"
+is = "worked"
+why = "The US conversion of the worked example's 2 m/s shear."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "0.05 m/s"
+near = "Under a 5 m/s"
+is = "worked"
+why = "The worked example's arithmetic repeated for a 5 m/s main: a lag of 5 / 9.807 = 0.51 s times 0.02 × 5 = 0.1 m/s per second is 0.05 m/s; derived from the paragraph's inputs, not a result of a run."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "0.1 mph"
+near = "Under a 5 m/s"
+is = "worked"
+why = "The US conversion of the worked example's 0.05 m/s."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "24.071 m/s"
+is = "worked"
+why = "Juno III's descent rate in the one fix the worked reading takes (validation/reports/descent-wind.json, 24.0709 m/s at 124.4 s), the term the next sentence divides (24.071 / 9.807 = 2.455 s); rounding it would break that arithmetic."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "13.033"
+is = "worked"
+why = "Juno III's east ground velocity in m/s at the worked fix (descent-wind.json: 13.0325), the first term of the line's arithmetic 13.033 − 2.455 × 0.552 = 11.678."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "5.153"
+is = "worked"
+why = "Juno III's north ground velocity in m/s at the worked fix (descent-wind.json: 5.1535), the first term of the line's arithmetic 5.153 − 2.455 × 0.166 = 4.745."
+
+[[figure]]
+page = "docs/physics/wind.md"
+figure = "0.95 m/s"
+near = "That is about"
+is = "worked"
+why = "θ√(gL) worked at the sentence's own 10° on 3 m: 0.1745 × √(9.807 × 3) = 0.95 m/s, a swing speed and not a measured wind."
+
+# --- docs/physics/turbulence.md ---
+
+[[figure]]
+page = "docs/physics/turbulence.md"
+figure = "30"
+near = "Fig. 9 marks"
+is = "chosen"
+why = "The 20 ft wind, in knots, that MIL-F-8785C's Fig. 9 sets for moderate turbulence, a level the standard sets, not a measured wind."
+
+[[figure]]
+page = "docs/physics/turbulence.md"
+figure = "45 kt"
+near = "Fig. 9 marks"
+is = "chosen"
+why = "The 20 ft wind that MIL-F-8785C's Fig. 9 sets for severe turbulence, a level the standard sets, not a measured wind."
+
+[[figure]]
+page = "docs/physics/turbulence.md"
+figure = "1.94"
+is = "worked"
+why = "The limit of the bracket above for many bins, worked from the stated correlations: 1 + 2 × (2/3)² + 2 × (1/6)² = 1.94."

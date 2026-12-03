@@ -865,6 +865,24 @@ A figure with no unit in a column headed by a numbering word, such as `release`,
 figure right after `known to`, or in the *Known to* column of the table above, states a kind's
 uncertainty, which is a definition.
 
+A worked example keeps the digits its arithmetic needs, so a reader can follow each step. A
+paragraph that opens with *Worked example* or *A worked example* starts one. It covers that
+paragraph and the formulas, lists and tables right after it, up to the next paragraph. A
+heading that starts with those words starts one that covers its section. That one runs up to
+the next heading or the next paragraph that opens with words in bold. A list item or a table
+cell that begins with them starts none. Inside a worked example, a figure is an input or a step
+of its arithmetic, and is left alone. These are held there as anywhere else:
+
+- a flight's or a code's result: an apogee, an apogee error, a logged speed, a drag
+  coefficient, a logged trace's RMS difference or a flutter speed
+- a bound by its words (`agrees to 1.5e-13`)
+- a power of ten with no sign of arithmetic (`=`, `×`, `÷`, `/`, `≈`, `+` or `−`) beside it,
+  and either no unit or a unit right after `to` (`pins these to 1e-15`, `to 1e-12 m`)
+
+A line of `xtask/src/site/digits-listed.toml` names a figure the check can't place by its words.
+Its `near` tells apart two figures written the same: words of the figure's sentence, or, for a
+table cell, its row's label, written whole.
+
 **Its limits.** The check reads words, not meaning. A sentence that names two quantities places
 its figure by the nearer word, which can be the wrong one. A figure that its sentence's words
 make a setting isn't held to a kind. Reviews hold what the check can't see.

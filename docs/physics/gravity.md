@@ -13,14 +13,14 @@ Coriolis push the spinning Earth gives it.
   their last digit. At 11 points, both poles and heights up to 200 km (124 mi) included, gravity's
   strength matches the published formulas within 2e-14 relative. A reference script evaluates the
   formulas in 40-digit arithmetic. HPR Sim's copy of RocketPy's formula matches RocketPy at 8 points, to under 1e-12
-  relative. On NASA's check case 1, a sphere falling 30 s with no drag, HPR Sim ends 19.51 mm (0.77 in)
+  relative. On NASA's check case 1, a sphere falling 30 s with no drag, HPR Sim's altitude ends 19.51 mm (0.77 in)
   below the codes NASA published, whose field stops at its second term: normal gravity's
-  further terms account for 19.50 mm (0.77 in) of that
+  further terms account for 19.50 mm (0.77 in) of that difference
   ([a free body against NASA's check cases](flight.md#a-free-body-against-nasas-check-cases)).
   No real-flight check.
 - **What it leaves out:** the real Earth's gravity anomalies, typically within ±1e-4 relative.
   RocketPy's formula, an option for like-for-like comparisons, differs from the exact field by
-  1.4e-5 relative at 100 km (62 mi).
+  +1.4e-5 relative at 100 km (62 mi).
 
 ## Code and sources
 
@@ -114,9 +114,8 @@ $$
   $$
 
   RocketPy uses this form. The reference values in
-  `validation/fixtures/earth/wgs84-normal-gravity.json` give its error against the exact field. It is 1e-8 relative at 1.4 km (0.87 mi) and 3e-7 at
-  30 km (19 mi). At 100 km (62 mi) it is 1.4e-5,
-  and at 200 km (124 mi) 1.1e-4.
+  `validation/fixtures/earth/wgs84-normal-gravity.json` give its error against the exact field. Above the ellipsoid it is +1e-8 relative at 1.4 km (0.87 mi), +3e-7 at
+  30 km (19 mi), +1.4e-5 at 100 km (62 mi) and +1.1e-4 at 200 km (124 mi).
 - For the exact field (eqs. 4-5 to 4-13), ellipsoidal-harmonic coordinates $(u, \beta)$ give the components
   $\gamma_u$ and $\gamma_\beta$. The code rotates them into ECEF with $R_1$ (eq. 4-18). Eq. 4-8 is
   used in the equivalent form
@@ -127,8 +126,8 @@ $$
 
   with $s = x^2 + y^2 + z^2 - E^2$, which never divides by $s$.
   - $\beta$ comes from `atan2`, so every quadrant works.
-  - The field is undefined on the focal disc ($u = 0$, the equatorial plane within 522 km (324 mi) of the
-    center). The code returns an error there.
+  - The field is undefined on the focal disc ($u = 0$, the equatorial plane within $E$ of the
+    center, which is 522 km (324 mi) on WGS 84). The code returns an error there.
 - The local components are in the ENU axes at the point. $-\boldsymbol{\gamma} \cdot \hat{\mathbf{u}}$ is the exact normal component $\gamma_h$
   (eq. 4-16), and $\boldsymbol{\gamma} \cdot \hat{\mathbf{n}}$ is $\gamma_\varphi$ (eq. 4-23, positive north). The length is $\lvert \boldsymbol{\gamma}_{\mathrm{total}} \rvert$ (eq. 4-4).
   - Above the ellipsoid, the vector tilts slightly toward the equator: $\gamma_\varphi < 0$ in the northern
@@ -162,7 +161,7 @@ $\boldsymbol{\Omega} = \omega\,(0, \cos\varphi_0, \sin\varphi_0)$, or `ignore`.
 
 **`STANDARD_GRAVITY_MPS2 = 9.80665`** is the conventional $g_0$ (3rd CGPM, 1901; also used by the
 U.S. Standard Atmosphere 1976). It is a unit convention, not a model of local gravity. Loft used it
-as gravity, which put Loft 0.3% off RocketPy at the equator
+as gravity, which put Loft 0.3% away from RocketPy at the equator
 ([Loft's lesson on constant gravity](../decisions-and-roadmap.md#l1)).
 
 ### RocketPy 1.13.0, for like-for-like cases
@@ -174,9 +173,9 @@ Recorded by `validation/oracles/rocketpy/gravity.py` into
 - The formula is Somigliana (4-1) times the Taylor factor (4-3), with Table 3.6 constants
   (`rocketpy/environment/environment.py`, `somigliana_gravity`). It matches
   `NormalGravity::taylor_mps2` to under 1e-12 relative.
-- A flight samples the formula at 100 points between 0 and `max_expected_height` (80 km (50 mi) by
-  default). It holds the last value above that. At 45° and 100 km (62 mi) a flight uses
-  9.563982 m/s², where the formula gives 9.504874.
+- A flight samples the formula at 100 heights between 0 and `max_expected_height` (80 km (50 mi) by
+  default). It holds the last value above that. For example, at latitude 45° and 100 km (62 mi), a flight's gravity is
+  9.563982 m/s², where the formula gives 9.504874 m/s².
 - RocketPy feeds it height above sea level, not above the ellipsoid.
 - With no latitude given, the default of 0 gives equatorial gravity.
 - Coriolis is included as $-2\boldsymbol{\Omega} \times \mathbf{v}$ with $\Omega = 2\pi/(86164.1\,\mathrm{s})$, in the 6-DOF and parachute
@@ -196,7 +195,7 @@ Recorded by `validation/oracles/rocketpy/gravity.py` into
   - The reference values come from `validation/oracles/wgs84/normal_gravity.py`. It evaluates
     the published formulas in 40-digit arithmetic and checks the constants against the tables. It
     also checks the vector against the gradient of the normal potential.
-- `taylor_series_matches_the_rocketpy_oracle`: 8 points against RocketPy's formula.
+- `taylor_series_matches_the_rocketpy_oracle`: 8 test points against RocketPy's formula.
 - `exact_field_reduces_to_somigliana_on_the_ellipsoid`: 37 latitudes, zero horizontal
   component.
 - `q_functions_match_appendix_b`: the printed $q_0$ and $q_0'$, and continuity where the series
@@ -207,11 +206,11 @@ Recorded by `validation/oracles/rocketpy/gravity.py` into
   case 1 against five codes' published histories of a 4.4 km (2.7 mi) fall, a sixth left out. HPR Sim's altitude
   ends 19.51 mm (0.77 in) lower, 137 times the codes' spread of 0.1424 mm (0.0056 in). The codes' gravitation stops
   at $J_2$, the term for the Earth's bulge at the equator, and the terms normal gravity holds past it account for 19.50 mm (0.77 in), which leaves
-  at most 0.1364 mm (0.0054 in) of a kept code's largest difference, inside the spread
+  as much as 0.1364 mm (0.0054 in) of a kept code's largest difference, inside the spread
   ([a free body against NASA's check cases](flight.md#a-free-body-against-nasas-check-cases)).
   The same terms are part of the traces of cases 6 to 8, the dragged sphere, with each code's
   own air.
 - `hpr_sim::free_body::tests::the_coriolis_force_lifts_a_long_fall`: a body dropped over the
   equator is carried east at $\Omega g t^2$ and so ends $\Omega^2 g t^4/6$ higher than with the
-  Earth's rotation off, 7.0 mm (0.28 in) after 30 s; the flown fall matches both within 1%.
+  Earth's rotation off, 7.0 mm (0.28 in) after 30 s; the flown fall matches both to a tolerance of 1%.
 

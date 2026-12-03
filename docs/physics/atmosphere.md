@@ -12,15 +12,15 @@ sounding, and what an altimeter reads.
 - **Sources:** the *U.S. Standard Atmosphere, 1976*; the WMO's *Guide to Instruments and Methods
   of Observation* (WMO-No. 8, 2023); the CIPM-2007 moist-air density formula (Picard et al.,
   2008).
-- **How well it is validated:** every value within 0.1% of the 1976 tables at 32 altitudes from
-  −2 to 86 km (−1.2 to 53 mi). Humid density is within 0.047% of CIPM-2007 over 15–27 °C.
-  Against RocketPy, its density agrees within 3.7e-4 over the 23 heights its parachute descents
+- **How well it is validated:** every value within 0.1% of the 1976 tables at 32 altitudes in the range
+  −2 to 86 km (−1.2 to 53 mi). Humid density is within 0.05% of CIPM-2007 over the formula's range, 15–27 °C.
+  Against RocketPy, its density agrees within 4e-4 over the 23 heights its parachute descents
   sample ([Recovery](recovery.md#against-rocketpy)). Its pressure altitude matches two flight
   logs' own altimeter readings of their pressure, to 0.195 m (0.64 ft) and 1.321 m (4.33 ft)
   ([report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/real-flights.md)).
   The air itself has no real-flight check.
 - **What it leaves out:** a real day's changes aloft. A field-condition offset holds all the way
-  up, so higher flights need a sounding. An offset of +20 K at a 1,400 m (4,593 ft) field puts
+  up, so higher flights need a sounding. An offset of +20 K at a field elevation of 1,400 m (4,593 ft) puts
   density +30% off the standard's at 30 km (19 mi). Viscosity ignores humidity, which lowers it 2.1% at 30 °C and
   saturation.
 
@@ -51,8 +51,9 @@ the range it is defined or tabulated over.
 
 ### The 1976 standard, −5 km (−3.1 mi) to 86 km (53 mi)
 
-Seven layers in geopotential altitude $H$, the last ending at 84.852 geopotential km (52.72 mi), each with a constant gradient of the molecular-scale
-temperature $T_M$ ([USSA] Table 4):
+Seven layers in geopotential altitude $H$, each with a constant gradient of the molecular-scale
+temperature $T_M$. The last ends at 84.852 km (52.72 mi) of geopotential, and the standard atmosphere defines
+them all ([USSA] Table 4):
 
 | base $H_b$ (km′) | $L_{M,b}$ gradient (K/km′) |
 |--:|--:|
@@ -103,18 +104,18 @@ $$
   - $P_0 = 101325\,\mathrm{Pa}$, $T_0 = 288.15\,\mathrm{K}$, $\gamma = 1.40$, $\beta = 1.458\times10^{-6}$.
   - $S = 110.4\,\mathrm{K}$ (p. 19). Table 2 and p. 4 print 110 K, but the tables use 110.4 K: sea-level $\mu$
     is 1.7894e-5 Pa·s with it and 1.7912e-5 with 110.
-- From 80 to 86 km (50 to 53 mi), $M/M_0$ comes from Table 8, interpolated linearly in $Z$. The printed tables
-  leave it out below 86 km (53 mi) and print $T = T_M$ (p. 9). This model follows the equations, so its
+- In the range 80 to 86 km (50 to 53 mi), $M/M_0$ comes from Table 8, interpolated linearly in $Z$. The printed tables
+  leave it out there and print $T = T_M$ (p. 9). This model follows the equations, so its
   kinetic temperature there is up to 0.036%, and its viscosity up to 0.031%, below the print.
-- Below −5 km (−3.1 mi) the first layer continues. Above 86 km (53 mi) the atmosphere is
-  isothermal at 186.87 K. Both are flagged. The real standard is also isothermal from 86 to
-  91 km (53 to 57 mi), then warms. Its composition changes above 86 km (53 mi). Pressure and density there are
-  rough, but tiny.
+- Below the standard's range, under −5 km (−3.1 mi), the first layer continues. Above this model's ceiling
+  of 86 km (53 mi), the atmosphere is isothermal at 186.87 K. Both are flagged. The real standard
+  atmosphere is also isothermal from 86 to 91 km (53 to 57 mi), then warms, and its composition
+  changes above 86 km (53 mi). Pressure and density there are rough, but tiny.
 - Loft got this wrong (Loft lessons [L2](../decisions-and-roadmap.md#l2) to [L4](../decisions-and-roadmap.md#l4)):
-  - It fed geometric altitude to geopotential formulas. At 11 km (6.8 mi) it gave 216.65 K and 22 632 Pa,
-    against 216.774 K and 22 699.96 Pa.
+  - It fed geometric altitude to geopotential formulas. At 11 km (6.8 mi) it gave 216.65 K and 22,632 Pa,
+    against 216.774 K and 22,699.96 Pa.
   - It had only four layers, so at 70 km (43 mi) it gave 335 K against 219.6 K.
-  - Its Sutherland constants gave a sea-level viscosity 1.3% high.
+  - Its Sutherland constants gave a sea-level viscosity 1.3% above the standard's printed one.
 
 ### Offsets and launch-site conditions
 
@@ -129,10 +130,10 @@ aviation convention gives 289.95 K where this gives 288.65 K, and densities 0.38
 height, like a sounding; see [the atmosphere decision][adr-004].
 
 **An anchor's offset holds all the way up,** which a real hot or cold day doesn't. Anchoring
-+20 K at a 1,400 m (4,593 ft) field, at the standard's pressure there, gives these densities against the
++20 K at a field elevation of 1,400 m (4,593 ft), at the standard's pressure there, gives these densities against the
 standard (`conventions.py`):
 
-| height | density against the standard |
+| height | how far the offset moves density off the standard's |
 |--:|--:|
 | 3 km (1.9 mi) | −5.7% |
 | 20 km (12 mi) | +14% |
@@ -210,13 +211,13 @@ $$
 
 - Relative humidity is taken with respect to liquid water at every temperature, as
   radiosondes report it ([WMO] §12.1.2). No enhancement factor is applied. Near the surface it
-  would raise $e$ by about 0.47%. That changes density by at most 0.013% (at 40 °C and
+  would raise $e$ by about 0.47%. That changes density by as much as 0.013% (at 40 °C and
   saturation), and less in cooler or drier air.
 - The moist-air model's accuracy:
   - Density agrees with CIPM-2007 (a real-gas equation) to 0.047% over its range: 15–27 °C,
-    600–1,100 hPa, dry to saturated. Ignoring humidity entirely is 0.4% off at 20 °C and 50% RH.
-  - Water vapor's $C_p$ is taken as $4R^*$, and its real value near 300 K is about 1% higher.
-    That moves $a$ by 0.009% at 30 °C and saturation.
+    600–1,100 hPa, dry to saturated. Ignoring humidity entirely is 0.4% off in air at 20 °C and 50% relative humidity.
+  - Water vapor's $C_p$ is taken as $4R^*$, and its real value in air near 300 K is about 1% higher.
+    In saturated air at 30 °C that moves $a$ by 0.009%.
   - Viscosity stays dry air's Sutherland value. By Wilke's rule with IAPWS R12-08 vapor
     viscosity, saturation at 30 °C lowers it 2.1%, which moves turbulent skin friction about
     0.4%.
@@ -233,7 +234,7 @@ catches hPa entered as Pa.
   gravity is the normal gravity at the site's latitude.
   - Surface gravity runs from 9.780 m/s² at the equator to 9.832 m/s² at the poles, ±0.27%
     around the standard's $g_0$.
-  - Over 2 km (1.2 mi) at 293 K the same sounding's pressure falls 0.12% more at the pole than at the
+  - Over 2 km (1.2 mi) of air at 293 K the same sounding's pressure falls 0.12% more at the pole than at the
     equator.
   - A latitude-free geopotential would leave errors of that size.
 - Between levels, interpolation runs in $Z$:
@@ -256,8 +257,8 @@ catches hPa entered as Pa.
 - Missing pressures above the lowest level are filled hydrostatically, with virtual
   temperature linear in $Z$ ([WMO] eqs. 12.17–12.18).
   - A dry fill agrees with direct integration under WGS 84 normal gravity to 2e-8. The limit is
-    WMO's rounded surface gravity constants, 3–5e-8 low.
-  - A humid fill agrees to 1.1e-5, because vapor pressure is exponential in $T$ and so not
+    WMO's rounded surface gravity constants, 3–6e-8 low.
+  - A humid fill agrees to 2e-5, because vapor pressure is exponential in $T$ and so not
     quite linear across the layer.
 - Beyond the levels, the profile continues as the standard atmosphere anchored at the end
   level, and flags the sample. It evaluates the standard at the same geopotential, so still with
@@ -266,7 +267,7 @@ catches hPa entered as Pa.
   - Above, it holds the vapor mole fraction, capped at saturation, so a humid top doesn't
     carry water into the cold stratosphere.
   - The continued pressure is the dry standard's. It is hydrostatic for dry air. In humid air
-    it falls up to $x_v(1 - M_v/M_0)$ faster (1.6% of the gradient at 30 °C and saturation).
+    it falls up to $x_v(1 - M_v/M_0)$ faster (that share is 1.6% of the gradient at 30 °C and saturation).
 - Soundings (Wyoming's `HGHT`) and forecasts (Open-Meteo's `geopotential_height`) report
   geopotential meters above sea level. Convert them with `geometric_from_wmo_geopotential_m`. At
   30 km (19 mi) that is 29.932 km (18.60 mi) of geopotential at 80° N and 29.7785 km (18.504 mi) at the
@@ -291,13 +292,13 @@ These are findings from reading `refs/rocketpy` for the RocketPy comparison of
 
 - Its standard atmosphere has ISO 2533 layers from −2 to 80 km (−1.2 to 50 mi), with $R = 287.05287$ (the same as
   $R^*/M_0$). Temperature is linear in geometric height between converted layer boundaries.
-  Pressure is sampled at 100 points and splined.
+  Pressure is sampled at 100 altitudes and splined.
 - In its custom profiles:
   - Every quantity, pressure included, is linear in height above sea level, with constant
     extrapolation.
-  - Linear pressure is off hydrostatic by up to 0.06% between 1,000 and 925 hPa, and 1.15%
-    between 700 and 500 hPa (`conventions.py`). Between 50 and 30 hPa it is up to 3.4% off
-    (`conventions.py`).
+  - Linear pressure differs from hydrostatic by as much as 0.06% between the 1,000 and 925 hPa
+    pressure levels, and 1.15% between the 700 and 500 hPa pressure levels (`conventions.py`).
+    Between the 50 and 30 hPa pressure levels it differs by as much as 3.4% (`conventions.py`).
   - [Those comparisons](../decisions-and-roadmap.md#m2-1) need a RocketPy-compatible option or levels dense enough that
     this doesn't matter.
 - Humidity is not used anywhere.
@@ -310,9 +311,9 @@ These are findings from reading `refs/rocketpy` for the RocketPy comparison of
 
 - `ussa76::tests::matches_the_1976_tables_at_32_altitudes` is the *done when* of
   [the atmosphere and wind milestone](../decisions-and-roadmap.md#m1-2):
-  - It covers $T$, $T_M$, $H$, $P$, $\rho$, $a$, $\mu$ and $\nu$ at 32 altitudes from −2 to 86 km (−1.2 to 53 mi).
+  - It covers $T$, $T_M$, $H$, $P$, $\rho$, $a$, $\mu$ and $\nu$ at 32 altitudes in the range −2 to 86 km (−1.2 to 53 mi).
   - Every value is within 0.1%, and within one count of its last printed digit.
-  - The exceptions to the last-digit match are those above (80–85.5 km (50–53 mi), where the printed $T$ equals $T_M$).
+  - The exceptions to the last-digit match are those above (the range 80–85.5 km (50–53 mi), where the printed $T$ equals $T_M$).
     The 84 km (52 mi) density is another. It prints 9.6940E-6 where the equations give 9.69387e-6; the row's
     own $\rho/\rho_0$ agrees with the equations.
   - The fixture was transcribed from the page images and cross-checked by
@@ -336,10 +337,10 @@ These are findings from reading `refs/rocketpy` for the RocketPy comparison of
 - `moist::tests`:
   - WMO 4.B.1 against the formula evaluated separately in mpmath (WMO prints no table of it).
   - Dry air equals the standard.
-  - CIPM-2007 density to 0.05% at 36 points.
+  - CIPM-2007 density, to a tolerance of 0.05% in 36 cases.
 - `profile::tests`:
-  - Standard levels are reproduced at 0°, 45° and 80°.
-  - Dry fills at 0°, 33° and 90°, and a humid fill, match direct integration under WGS 84 normal
+  - Standard levels are reproduced at latitudes 0°, 45° and 80°.
+  - Dry fills at latitudes 0°, 33° and 90°, and a humid fill, match direct integration under WGS 84 normal
     gravity.
   - Pressure falls faster at the pole.
   - The continuation beyond the levels is hydrostatic when dry, with the humid shortfall pinned.

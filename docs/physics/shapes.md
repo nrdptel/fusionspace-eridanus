@@ -13,12 +13,12 @@ of mass, inertia and surface area.
 - **How well it is validated:** by analytic tests, the first of four [kinds of evidence][levels],
   and against another code. Filled shapes match closed forms to 1e-10 (relative). They match
   independent high-precision integrals to 1e-12 on 22 noses and transitions, and 20 walls match to
-  1e-10. HPR Sim weighs three walled probe parts within 3.93e-5 (relative) of OpenRocket's mass
+  1e-10. HPR Sim weighs three walled probe parts within 4e-5 (relative) of OpenRocket's mass
   ([the probes][probes]); the ogive's, the largest, has no traced cause. The parts catalog's noses
   and transitions are compared too ([the masses against OpenRocket][builder-masses]). Not compared
   with weighed parts or a real flight.
 - **What it leaves out:** OpenRocket measures a wall across each station, not square to the
-  surface. The two agree on a cone; on three blunt elliptical catalog noses this model weighs up to
+  surface. The two agree on a cone; on three blunt elliptical catalog noses this model weighs as much as
   0.48% more. HPR Sim also does not cut a steep end square to the axis, as OpenRocket cuts its
   probe transition. A square cut would add 1.28% and 2.29% of the wall in this page's examples
   ([Solids of revolution](#solids-of-revolution)).
@@ -176,13 +176,13 @@ parallel-axis theorem. $S$ excludes the end faces.
     rounds the wall's inner corner. That is the small end of a transition, or the base of a
     bulged ogive.
     - A square cut would add a sliver of $t^2 (\tan\varphi - \varphi)/2$ of section per unit rim
-      length, with $\varphi$ the surface's angle to the axis. That is 3.1e-4 $t^2$ at 7°.
+      length, with $\varphi$ the surface's angle to the axis. That is $3.1 \times 10^{-4}\,t^2$ at 7°.
     - On steep ends it matters, here with $t = 2\,\mathrm{mm}$. Cut square, a transition of
-      radii 27 to 49 mm (1.1 to 1.9 in) over 15 mm (0.59 in, 56°) gains 1.28% of its wall. One of
-      radii 20 to 37.3 mm (0.79 to 1.47 in) over 10 mm (0.39 in, 60°) gains 2.29%. Both are the
+      radii 27 to 49 mm (1.1 to 1.9 in) over 15 mm (0.59 in, 56°) adds 1.28% to its wall. One of
+      radii 20 to 37.3 mm (0.79 to 1.47 in) over 10 mm (0.39 in, 60°) adds 2.29%. Both are the
       sliver integrated around the rim, over this model's wall; no test pins them.
-    - OpenRocket weighs its one probe transition, a shallow cone, heavier than this model by
-      2.85e-6 (relative). That is the sliver a square cut adds ([the probes][probes]). No
+    - OpenRocket weighs its one probe transition, a shallow cone, heavier than this model:
+      +2.85e-6 (relative). That is the sliver a square cut adds ([the probes][probes]). No
       steep end or real part has been compared.
     - The sliver grows without bound only as the end turns vertical. There, a square cut (made by
       extending the surface along its tangent) closes the end with a disc of thickness $t$.
@@ -195,9 +195,9 @@ parallel-axis theorem. $S$ excludes the end faces.
     calibers (base diameters) long.
   - OpenRocket's masses follow a wall measured across each [station](../glossary.md#station),
     inner radius $r - t\sqrt{1 + r'^2}$. On a straight profile that is this model's wall: a probe
-    cone of that shape weighs the same within 5.1e-7 ([the probes][probes]). On a curved one they
-    differ: this model weighs up to 0.48% more on three short elliptical catalog noses ([the masses
-    against OpenRocket][builder-masses]). Whether that is the probe ogive's 3.93e-5 is not traced.
+    cone of that shape weighs the same within 6e-7 ([the probes][probes]). On a curved one they
+    differ: this model weighs as much as 0.48% more on three short elliptical catalog noses ([the masses
+    against OpenRocket][builder-masses]). Whether that is the probe ogive's gap, under 4e-5, is not traced.
 
 ## Verification
 
@@ -219,7 +219,7 @@ parallel-axis theorem. $S$ excludes the end faces.
     ([a lesson from Loft](../decisions-and-roadmap.md#l91)).
 - mpmath references (`solids::tests::filled_solids_match_the_mpmath_references`):
   - 22 noses and transitions of every family, in both directions, clipped and not.
-  - All seven quantities, to 1e-12 relative (worst measured 2.4e-14).
+  - All seven quantities, to 1e-12 relative.
   - Reference: `validation/fixtures/design/shape-integrals.json`, from
     `validation/oracles/design/shapes.py` (40-digit tanh-sinh on the defining formulas, Haack in
     $\theta$, with no code shared with Rust).
@@ -228,7 +228,7 @@ parallel-axis theorem. $S$ excludes the end faces.
 - Walls against mpmath (`solids::tests::walls_match_the_mpmath_references`):
   - 20 walls: 11 noses of every family, and 9 transitions both ways, including unclipped blunt
     ends and clipped ones.
-  - Volume, centroid and both moments to 1e-10 relative (worst measured 5.9e-12).
+  - Volume, centroid and both moments to 1e-10 relative.
   - Reference: `validation/fixtures/design/wall-integrals.json`, from
     `validation/oracles/design/walls.py`, which shares no code with Rust.
     - It finds the envelope from the roots of its derivative, bracketed from the window edges and
@@ -238,7 +238,7 @@ parallel-axis theorem. $S$ excludes the end faces.
   - Reviews found three faults this test now pins:
     - Blunt transition ends failed to converge, or were 5e-6 low, until the end points became
       candidates.
-    - The first version's extensions along finite end tangents made wall mass jump by 8.3%
+    - The first version's extensions along finite end tangents made wall mass jump: it differed by 8.3%
       between shapes whose end slopes rounded to finite and to infinite.
     - The oracle itself first missed minima next to the window edge and left kinks unsplit.
 - Walls by hand:
@@ -263,8 +263,8 @@ parallel-axis theorem. $S$ excludes the end faces.
   - Transitions hit both radii and are monotone both ways, clipped or not
     ([a lesson from Loft](../decisions-and-roadmap.md#l49)). Bulged ogives are
     excluded, because their profile is deliberately not monotone.
-  - Power-series exponents below 0.05 are rejected. Blunter profiles approach a flat face the
-    integrals can't resolve, and unclipped transitions below about 0.038 fail to converge.
+  - Power-series exponents below the minimum, 0.05, are rejected. Blunter profiles approach a flat face the
+    integrals can't resolve, and unclipped transitions fail to converge below about $n = 0.038$.
 
 [adr-002]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0002-the-reference-library-lock-file-fetch-verify-and.md
 [adr-006]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0006-component-geometry-and-mass-properties-frames.md

@@ -588,7 +588,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g3"></a>[M0.9g3][done-0] | The heads of the tables `hpr` prints | done |
 | <a id="m0-9g4"></a>[M0.9g4][done-0] | The digits check, on the READMEs and the first guides | done |
 | <a id="m0-9g5"></a>[M0.9g5][done-0] | The digits of the validation plan and the evidence page, and code-to-code bounds to one digit | done |
-| <a id="m0-9g6"></a>[M0.9g6][phase-0] | The digits of the model pages for the air, the Earth and the rocket | not yet done |
+| <a id="m0-9g6"></a>[M0.9g6][done-0] | The digits of the model pages for the air, the Earth and the rocket | done |
 | <a id="m0-9g7"></a>[M0.9g7][phase-0] | The digits of the format pages and the records page | not yet done |
 | <a id="m0-9g8"></a>[M0.9g8][done-0] | The digits of the accuracy page | done |
 | <a id="m0-9g9"></a>[M0.9g9][done-0] | The digits of the library and command-line guides | done |
