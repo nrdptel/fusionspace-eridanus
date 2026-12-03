@@ -705,9 +705,9 @@ wind's drift short. That is the side that flatters a field's size.
 - `hpr sim` finds the part of the descent with the least drag area open. In the example that
   is the fall under the drogue.
 - It takes the airframe hanging level there: a drag area of 1.2 times its length times its largest
-  diameter. The airframe is the vehicle that comes down: the whole rocket, or after a powered
-  separation the sustainer. That is a high end for the body, not a bound. A rocket that trails nose down adds
-  much less, and fins across the air add more.
+  diameter. That drag area is a high end for the body, not a bound. A rocket that trails nose down
+  adds much less, and fins across the air add more. The airframe is the vehicle that comes down:
+  the whole rocket, or the sustainer if the rocket separates under power.
 - A steady fall is one at the speed where the drag balances the weight. If a steady fall there
   would take at least 1.1 times as long with the airframe's drag added, it flies the flight again
   with that drag added. The drag is added from the first opening, or from apogee if that opening

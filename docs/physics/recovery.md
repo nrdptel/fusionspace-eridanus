@@ -315,8 +315,9 @@ the simulator states.
 - A cylinder's crossflow drag coefficient drops from 1.2 to a low of about 0.15 to 0.30 once the
   [Reynolds number](../glossary.md#reynolds-number) passes about 2e5, then climbs back slowly.
   That drop is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474, 1977:
-  page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm (3.9 in) body reaches that at about 30 m/s (98 ft/s).
-  Valetudo's 80 mm (3.1 in) at 36.4 m/s (119 ft/s) is right at it.
+  page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm
+  (3.9 in) body reaches that at about 30 m/s (98 ft/s). Valetudo's 80 mm (3.1 in) at 36.4 m/s
+  (119 ft/s) is right at it.
 - So a real body that size would descend faster than the simulator says.
 - The simulator does not model that fall, and nothing in the pinned sources covers it.
 
@@ -637,11 +638,11 @@ on (`Device::airframe_beside`): half the high end, 0.105 m², then all of it, 0.
 The landings are distances downwind of the pad. The ratios are of the time under the drogue: the
 steady one from the equation, the flown one from the two flights.
 
-- **From apogee, the fall takes longer by a little less than the steady ratio.** A fall from
+- **From apogee, the fall takes a little less than the steady ratio times as long.** A fall from
   apogee starts near rest. In uniform air a fall from rest takes less than the steady ratio
   times as long, by the closed form of a fall under drag that grows with the speed squared. A
-  stretch that starts faster than its own equilibrium speed can take more, a drogue opened late
-  in a fast fall for one.
+  stretch that starts faster than its own equilibrium speed, such as a drogue opened late in a
+  fast fall, can take more than the steady ratio times as long.
 - **The landing moves by more than the ratio.** A landing is the wind's drift less how far upwind
   the rocket got, and Valetudo reaches apogee flying into the wind. Under the 12 in drogue the
   flight with 0.209 m² lands at 61.8 s, against 48.9 s alone. The wind's 6 m/s (20 ft/s) for

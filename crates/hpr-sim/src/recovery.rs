@@ -1550,12 +1550,12 @@ pub const LEVEL_AIRFRAME_DRAG_COEFFICIENT: f64 = 1.2;
 /// of its descent ([`descent_stretches`]) reads short in time by about this ratio once the fall
 /// is steady. A fall that starts from rest takes less than the ratio times as long: in uniform
 /// air its time through a height `H` is `t(v_e) = (v_e/g) arccosh(e^(gH/v_e²))`, and dividing
-/// `v_e` by the ratio `r > 1` multiplies that time by less than `r`, at every height. With `x = gH/v_e²` and
-/// `f(x) = arccosh(e^x)`, `t = (v_e/g) f(x)`, so the two times' ratio is `f(r²x) / (r f(x))`,
-/// below `r` because `f(x)/x` falls as `x` grows: `f(0) = 0`, and `f` is concave, its slope
-/// `1/√(1 − e^(−2x))` falling.
-/// A stretch that starts faster than its own equilibrium speed, a drogue opened late in a fast
-/// fall for one, can take more than the ratio times as long.
+/// `v_e` by the ratio `r > 1` multiplies that time by less than `r`, at every height. With
+/// `x = gH/v_e²` and `f(x) = arccosh(e^x)`, `t = (v_e/g) f(x)`, so the two times' ratio is
+/// `f(r²x) / (r f(x))`, below `r` because `f(x)/x` falls as `x` grows: `f(0) = 0`, and `f` is
+/// concave, its slope `1/√(1 − e^(−2x))` falling.
+/// A stretch that starts faster than its own equilibrium speed, such as a drogue opened late in a
+/// fast fall, can take more than the ratio times as long.
 ///
 /// The landing does not move by the ratio. It is the wind's drift less how far upwind the rocket
 /// got, and more drag also cuts short the coast a rocket makes after apogee. To size the
@@ -3725,7 +3725,8 @@ mod tests {
 
     /// Issue #1623: the device that names the stretch under way released at the instant another
     /// opens, in either order, ends that stretch there and hands the next to the new device,
-    /// under it alone. A device opened and released at one instant begins nothing. A device on
+    /// under it alone. A device opened and released at one instant begins no stretch of its own:
+    /// the stretch under way is cut in two there, under the same device. A device on
     /// another body (a separated part's) changes no stretch of the flight's own.
     #[test]
     fn a_release_at_an_opening_and_another_bodys_device_are_told_apart() {
@@ -3845,7 +3846,7 @@ mod tests {
 
     /// Issue #1623, `descent_time_ratio`'s last case: a stretch that starts faster than its own
     /// equilibrium speed, as a drogue opened late in a fast fall, can take more than the steady
-    /// ratio longer. In uniform air under drag growing with the speed squared, a fall from
+    /// ratio times as long. In uniform air under drag growing with the speed squared, a fall from
     /// `v_0` above `v_e` slows as `v² = v_e² + (v_0² − v_e²) e^(−2gz/v_e²)` over a fall `z`; its
     /// time through 100 m from 60 m/s, at `v_e` = 15 m/s and at 15/1.35 m/s, rises by 1.459
     /// times, past the ratio 1.35. From rest the same two take less than 1.35 times as long.
