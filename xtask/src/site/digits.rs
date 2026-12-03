@@ -1292,11 +1292,12 @@ fn read(text: &str, renderer: Renderer) -> Read {
     let mut worked = false;
     let mut items = 0_usize;
     // A worked example runs from the paragraph or the heading that opens it to the next heading
-    // or the next paragraph that opens with words in bold; a list item doesn't open one.
-    let flush = |passage: &mut Passage, read: &mut Read, worked: &mut bool, items: usize| {
+    // or the next paragraph that opens with words in bold; a list item or a table's cell doesn't
+    // open one.
+    let flush = |passage: &mut Passage, read: &mut Read, worked: &mut bool, opens_here: bool| {
         let mut done = std::mem::take(passage);
         if !done.text.trim().is_empty() {
-            let opens = items == 0 && opens_worked(&done.text);
+            let opens = opens_here && opens_worked(&done.text);
             if done.bold_lead {
                 *worked = opens;
             } else {
@@ -1309,13 +1310,23 @@ fn read(text: &str, renderer: Renderer) -> Read {
     for (event, range) in Parser::new_ext(text, renderer.options()).into_offset_iter() {
         match event {
             Event::Start(Tag::CodeBlock(_)) => {
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
                 in_code = true;
             }
             Event::End(TagEnd::CodeBlock) => in_code = false,
             // A heading ends a worked example, and a heading that names one starts it.
             Event::Start(Tag::Heading { .. }) => {
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
                 worked = false;
             }
             Event::Text(words) if in_code => read.code += figures(&words).len(),
@@ -1336,11 +1347,21 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 passage.bold_lead |= !in_table && passage.text.trim().is_empty();
             }
             Event::Start(Tag::Item) => {
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
                 items += 1;
             }
             Event::End(TagEnd::Item) => {
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
                 items = items.saturating_sub(1);
             }
             Event::Start(Tag::Emphasis | Tag::Strikethrough | Tag::Link { .. })
@@ -1348,7 +1369,12 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link,
             ) => {}
             Event::Start(Tag::Table(_)) => {
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
                 // A table right after another shares its introducing passage.
                 if let Some(before) = read.passages.last()
                     && before.across.is_none()
@@ -1393,16 +1419,31 @@ fn read(text: &str, renderer: Renderer) -> Read {
                     }
                 }
                 column += 1;
-                flush(&mut passage, &mut read, &mut worked, items);
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut worked,
+                    items == 0 && !in_table,
+                );
             }
             _ => {
                 if !in_table {
-                    flush(&mut passage, &mut read, &mut worked, items);
+                    flush(
+                        &mut passage,
+                        &mut read,
+                        &mut worked,
+                        items == 0 && !in_table,
+                    );
                 }
             }
         }
     }
-    flush(&mut passage, &mut read, &mut worked, items);
+    flush(
+        &mut passage,
+        &mut read,
+        &mut worked,
+        items == 0 && !in_table,
+    );
     read
 }
 
@@ -1414,7 +1455,10 @@ fn read(text: &str, renderer: Renderer) -> Read {
 fn opens_worked(text: &str) -> bool {
     let words = text.trim_start().to_lowercase();
     let words = words.strip_prefix("a ").unwrap_or(&words);
-    words.starts_with("worked example")
+    // `Worked examples follow` names several to come, and opens none.
+    words
+        .strip_prefix("worked example")
+        .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
 }
 
 /// A figure in a run of text.

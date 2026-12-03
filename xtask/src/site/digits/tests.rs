@@ -1018,6 +1018,12 @@ fn a_worked_example_runs_from_its_lead_to_the_next_heading_or_bold_lead() {
     let page = "**A worked example.** It weighs 0.3996 kg, and agrees to 1.5e-13.\n";
     assert_eq!(place_of(page, "0.3996 kg"), worked);
     assert_eq!(place_of(page, "1.5e-13"), Placed::Kind(&AGREEMENT));
+    // Nor does a sentence about several, or a table's cell.
+    let page = "Worked examples follow below.\n\nIt weighs 0.3996 kg.\n";
+    assert_ne!(place_of(page, "0.3996 kg"), worked);
+    let page =
+        "| case | note |\n|---|---|\n| Worked example | see below |\n\nIt weighs 0.3996 kg.\n";
+    assert_ne!(place_of(page, "0.3996 kg"), worked);
     // A list item that names one doesn't open it.
     let page = "- A worked example: it weighs 0.3996 kg.\n- It weighs 2.3996 kg.\n";
     assert_ne!(place_of(page, "2.3996 kg"), worked);
