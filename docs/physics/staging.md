@@ -25,8 +25,8 @@ part to its own landing.
   burn flies under its own parachute from the split. On OpenRocket's two payload examples, its
   apogee differs from OpenRocket's by as much as 1.05% ([A dropped
   payload](#a-payload-dropped-with-nothing-left-to-burn)). Boosters strapped beside the core burn
-  with it and drop at their own separation. OpenRocket's *Parallel booster staging* flies within
-  1.23% of its apogee ([Boosters beside the core](#boosters-beside-the-core)).
+  with it and drop at their own separation. On OpenRocket's *Parallel booster staging*, HPR Sim's
+  apogee differs from OpenRocket's by as much as 1.23% ([Boosters beside the core](#boosters-beside-the-core)).
   Tests pin the bookkeeping. Ignition times hold to 1e-12 s, and the mass step at the split to
   1e-12 of the mass. While the sustainer is not yet burning, the two parts' momenta hold to 1e-9 of
   the stack's.
@@ -393,13 +393,10 @@ separates. This is how OpenRocket flies a descent (its technical documentation v
 
 **A worked example.** OpenRocket's *Deployable payload* on a C6-3 drops its booster at the
 charge, 4.86 s after launch. In HPR Sim's flight, from
-`hpr sim "Deployable payload.ork" --config "[C6-3]"`, the stack is then
-230.4 m (756 ft) up. It is still rising at 27.6 m/s (91 ft/s, OpenRocket's record: 27.9 m/s (92 ft/s)). The payload's 10 in
-(0.254 m) parachute, set to `lowerstageseparation` in the file, opens at that instant. The
-payload climbs 3.3 m (11 ft) more, to 234 m (768 ft) above the site at 5.44 s. That height is the center of
-mass's, which starts 0.4 m (1.3 ft) above the site. From where it starts, as the table below compares, it
-is 233 m (764 ft). Coasting with no drag, it would have risen $27.6^2 / (2 \times 9.81) = 38.8\,\mathrm{m}$ more
-instead.
+`hpr sim "Deployable payload.ork" --config "[C6-3]"`, the stack is still rising then. The
+payload's 10 in (0.254 m) parachute, set to `lowerstageseparation` in the file, opens at that
+instant, so the payload climbs only a little more. The table below compares its apogee with
+OpenRocket's, each measured from where its tool's flight starts.
 
 **Against OpenRocket.** All six configurations of the *Deployable payload* and the *ARC payload
 rocket* separate at OpenRocket's times. The payload's apogee differs from OpenRocket's
@@ -449,10 +446,8 @@ OpenRocket ships, has an I115W in its core and an E12-0 in each of two boosters.
 no thrust curves, so `hpr sim` fetches them from ThrustCurve.org once
 ([Motors from ThrustCurve.org](../cli.md#motors-from-thrustcurveorg)). In configuration 1 both light at launch. From
 `hpr sim "Parallel booster staging.ork" --config 1`, with its defaults (1.5 m (4.9 ft) rail, sea
-level, calm air), the E12s burn out and fire their charges at 2.44 s. The stack is then 290.1 m (952 ft) up at 207.6 m/s (681 ft/s),
-and the boosters drop away. The core burns on to 3.51 s and peaks at 1,140 m (3,740 ft) at 13.01 s; the
-boosters land at 33.0 s. In configuration 2 the boosters hold no motor and stay on: the stack
-peaks at 860 m (2,820 ft). These heights are a little above the table's below. The table flies each
+level, calm air), the E12s burn out and fire their charges at 2.44 s, and the boosters drop away. The core burns
+on to 3.51 s. In configuration 2 the boosters hold no motor and stay on. The table flies each
 configuration under OpenRocket's stored conditions instead (a 1 m (3.3 ft) rod, at its launch site).
 
 **Against OpenRocket.** Under OpenRocket's own stored conditions, from the
@@ -594,7 +589,7 @@ unrounded heights. OpenRocket's apogee is rounded to the digits a simulated apog
 
 | OpenRocket's example | motors | apogee, OpenRocket (m) | $\Delta$ apogee | $\Delta$ largest speed | notes |
 |---|---|---:|---:|---:|---|
-| Two stage high power rocket | H148R-0, then H148R-0 | 679 | −1.79% | −0.54% | separates 1.535 s after launch in both |
+| Two stage high power rocket | H148R-0, then H148R-0 | 678 | −1.79% | −0.54% | separates 1.535 s after launch in both |
 | Two stage high power rocket | I357T-14, then I59WN-P | 1,380 | −0.13% | −0.04% | separates 1.515 s after launch in both |
 | Three stage low power rocket | A8-5, B6-0, B6-0 | 277 | −1.37% | +0.25% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |
 | Three stage low power rocket | C6-5, B6-0, B6-0 | 505 | −0.95% | +1.51% | nothing deployed; separates 0.857 s and 1.714 s after launch in both |

@@ -2945,18 +2945,6 @@ why = "The body rate in rad/s the test gives the stack before it separates, an i
 
 [[figure]]
 page = "docs/physics/recovery.md"
-figure = "31%"
-is = "a share, a probability, a spread or a ratio computed from results"
-why = "The share of the stack's angular momentum the separation test loses with the bodies' own spin, a ratio computed from the test's result, which no word of the sentence names."
-
-[[figure]]
-page = "docs/physics/recovery.md"
-figure = "0.02 J"
-is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
-why = "The rotational energy the separation test loses with the bodies' own spin, a computed result; the check has no word for an energy."
-
-[[figure]]
-page = "docs/physics/recovery.md"
 figure = "1 N·s"
 near = "The example then flies"
 is = "chosen"

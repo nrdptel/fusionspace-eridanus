@@ -84,7 +84,7 @@ part drifts and lands.
   - [Added mass](../glossary.md#added-mass) (air carried along), the swing (the attitude freezes at
     deployment), and streamer pleats (+58% fast against a drop test of a pleated one).
   - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit: Valetudo falls at 36.4 m/s (119 ft/s),
-    against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in its drop tests. A nose cone tumbling on its own is outside it too.
+    against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in the drop tests it was fitted to. A nose cone tumbling on its own is outside it too.
 
 ## Code and sources
 
@@ -695,7 +695,7 @@ This section describes the unpowered case, and the booster's descent after a pow
   which is a test.
 - Their spin is dropped. Each body's center keeps moving round the stack's as it was, but each
   body's spin about its own center is lost. So angular momentum is not conserved. In the test,
-  spinning at 0.6 rad/s, the lost spin is 31% of the angular momentum, and 0.02 J of energy.
+  spinning at 0.6 rad/s, the separation loses angular momentum and energy.
 - Only body 0's devices act before the separation. A device meant for another body has a drag
   area computed for that body (a booster's tumbling area, say). That is not a model of the whole
   stack, so the device waits for its body. With no separation every device is body 0's.
@@ -913,9 +913,9 @@ its own terminal speed, $v_e$ above, for its own mass and canopy in the air at t
 
 | Body | Mass (kg) | Flies on its own from (s) | Lands (s) | At (m/s) | speed $v_e$ (m/s) | East of the pad (m) |
 |---|--:|--:|--:|--:|--:|--:|
-| 0, the nose cone | 0.063 | 16.23 | 562.88 | 3.06 | 3.06 | 2,035.4 |
-| 1, the airframe | 0.556 | 16.23 | 333.54 | 4.54 | 4.54 | 1,115.6 |
-| 2, the payload | 0.250 | 268.05 | 333.14 | 4.57 | 4.57 | 1,114.0 |
+| 0, the nose cone | 0.063 | 16.23 | 562.99 | 3.06 | 3.06 | 2,039.7 |
+| 1, the airframe | 0.556 | 16.23 | 333.60 | 4.54 | 4.54 | 1,119.8 |
+| 2, the payload | 0.250 | 268.11 | 333.20 | 4.57 | 4.57 | 1,118.2 |
 
 The nose cone is light for its canopy, so it stays up 229 s longer and drifts 920 m (3,018 ft) further
 downwind. The airframe's body weighs 0.806 kg until the payload leaves, then 0.556 kg. The
@@ -928,9 +928,9 @@ no canopy and tumbles:
 
 | Body | Mass (kg) | Lands (s) | At (m/s) | speed $v_e$ (m/s) | East of the pad (m) | Moved from the first flight (m) |
 |---|--:|--:|--:|--:|--:|--:|
-| 0, the nose cone, tumbling | 0.063 | 130.93 | 14.8 | 14.8 | 269.6 | 1,765.7 |
-| 1, the airframe | 0.556 | 333.42 | 4.54 | 4.54 | 1,115.6 | 0.0 |
-| 2, the payload | 0.250 | 333.33 | 4.57 | 4.57 | 1,115.3 | 1.3 |
+| 0, the nose cone, tumbling | 0.063 | 130.98 | 14.8 | 14.8 | 273.9 | 1,765.8 |
+| 1, the airframe | 0.556 | 333.47 | 4.54 | 4.54 | 1,119.8 | 0.0 |
+| 2, the payload | 0.250 | 333.39 | 4.57 | 4.57 | 1,119.4 | 1.3 |
 
 Tumbling, the nose cone comes down nearly five times as fast as under its canopy, and lands 1.8 km (1.1 mi)
 nearer the pad. The push barely moves the other two. At 300 m (984 ft) it changes the payload's velocity by

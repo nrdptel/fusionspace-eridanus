@@ -16,7 +16,7 @@ events such as apogee and landing.
   flight. Its
   step counts match an independent transcription of `DOPRI5`, and
   its error shrinks as theory predicts. In an exactly solvable flight with drag, apogee, deployment
-  and landing times are right to 2e-8 s at default tolerances. On NASA's tumbling brick, with
+  and landing times are right within the tests' 1e-6 s. On NASA's tumbling brick, with
   the one named model difference taken off, the default tolerances leave the body rates within
   1e-6 deg/s of the code nearest them over the 30 s. That is one of two codes that
   agree with each other; the other two kept codes are further off
@@ -167,7 +167,7 @@ Sources:
 
 - `rtol = atol = 1e-8`, no maximum step, and a limit of 10⁶ attempted steps.
 - The flight keeps these defaults with unit weights. On Valetudo's flight on a K400C motor they
-  took 1.13 ms to run, in a release build. The apogee came within 2e-6 m of a run at 1e-11
+  took 1.1 ms to run, in a release build. The apogee came within 2e-6 m of a run at 1e-11
   ([Rigid-body flight](flight.md#integration-settings)).
 - A stiff flight phase shows up as `StepTooSmall` or the step limit.
 - A fixed step has to respect the drag's own time scale. Quadratic drag $\dot{v} = -k \lvert v \rvert v$, with
@@ -204,12 +204,11 @@ measured on September 17, 2026.
     give orders of 4.81, 4.97, 4.99, 4.99.
   - RK4, 20 to 160 steps: its ratios give orders of 4.04, 4.02, 4.01. Its Hermite dense
     output's ratios give orders of 3.96, 3.99, 4.00.
-- Over $[0, 10]$ with `rtol = atol` from 1e-4 to 1e-9, the error falls from 3e-5 to 3e-10.
+- Over $[0, 10]$ with `rtol = atol` from 1e-4 to 1e-9, the error falls with the tolerance.
   It is 0.22 to 0.28 of the tolerance throughout (the test's limits are 0.07 to 0.85).
 - A vertical flight with quadratic drag, $v' = -g - kv \lvert v \rvert$, has a closed-form apogee
   (`testing::closed_form_quadratic_drag`, [Loft lesson L21](../decisions-and-roadmap.md#l21)). As the
-  tolerance halves from 1e-5 to 2e-8, the apogee time error falls from 6e-4 s to 2e-8 s. The
-  height error falls from 4e-4 m to 9e-8 m. The fall is not monotone step by step: $v \lvert v \rvert$ has a kink
+  tolerance halves from 1e-5 to 2e-8, the apogee's time and height errors fall. The fall is not monotone step by step: $v \lvert v \rvert$ has a kink
   at apogee. The log-log slope of the height error against the tolerance is 1.36. The worst
   errors are 117·tol (time) and 91·tol (height).
 - In a vacuum with constant thrust, burnout is a stop time ([Loft lesson L23](../decisions-and-roadmap.md#l23)). At burnout
@@ -229,10 +228,9 @@ measured on September 17, 2026.
   checked on their own here: the gravity and rigid-body equations are in the same flight.
 - Events are located within 1e-6 s ([Loft lesson L22](../decisions-and-roadmap.md#l22)):
   - For the quadratic-drag flight, the apogee, a deploy at a chosen 300 m (984 ft) going down, and landing are
-    located against the closed forms. Errors: at most 2e-8 s each at the default
-    tolerances, and 3e-12 to 2e-11 s with RK4 at 0.01 s. $g$ at the stop is below 1e-13.
-  - For $x = \cos t$, falling zeros and extrema over a 20 s window are located to 3e-8 s (Dormand-Prince) and
-    2e-9 s (RK4).
+    located against the closed forms, within that 1e-6 s at the default tolerances and with RK4
+    at 0.01 s. $g$ at the stop is below 1e-13.
+  - For $x = \cos t$, falling zeros and extrema over a 20 s window are located within 1e-6 s too, by both methods.
   - Restarting on an event doesn't report it again.
   - Three coincident events fire together, once per crossing.
   - Three crossings inside one RK4 step come out in time order, to 1e-12 s.

@@ -509,16 +509,14 @@ real flight checks any of it.
 - `FlightSettings::default()` uses Dormand-Prince 5(4) with `rtol = atol = 1e-8`
   and unit weights, a one-hour cap and 10⁶ steps.
 - Accuracy against cost was measured on Valetudo (K400C) in a 5 m/s (16 ft/s) wind
-  from the west. Each apogee is compared with the one flown at 1e-11, about 870 m (2,850 ft) at
-  the time. The designs then carried the sea-level thrust correction that [ADR-021][adr-021]
-  dropped, so the flight is lower now. The errors and times below are of that day:
+  from the west. Each apogee is compared with the one flown at 1e-11. The designs then carried
+  the sea-level thrust correction that [ADR-021][adr-021] dropped, so the flight is lower now.
+  The errors and times below are of that day, as [the flight decision][adr-011] records them:
 
   | tolerance, `rtol = atol` (ratio; state units) | apogee error | run time (release build) |
   |--:|--:|--:|
-  | 1e-4 | 3e-2 m | 0.36 ms |
-  | 1e-6 | 7e-5 m | 0.59 ms |
-  | 1e-8 | 2e-6 m | 1.13 ms |
-  | 1e-10 | 1e-7 m | 2.72 ms |
+  | 1e-6 | 7e-5 m | 0.6 ms |
+  | 1e-8 | 2e-6 m | 1.1 ms |
 
 ### Thrust and mass from another program
 
@@ -680,10 +678,9 @@ default settings. The numbers were measured on September 17, 2026.
   and flown again on those samples. Both are a 60 mm (2.4 in) airframe with a conical nose and
   three fins: `pods-none` on an AeroTech H128W, the control of
   [a tilted launch rod](../format/ork.md#a-tilted-launch-rod), and `mach-probe` on a J570W, made
-  for this test. `pods-none` is a 251-sample flight to Mach 0.76 and an apogee of
-  about 780 m (2,560 ft). Flown again, its apogee differs from the first run's by +0.00022%.
-  `mach-probe` is a 567-sample flight to Mach 1.73 and an apogee of about 2,030 m (6,660 ft),
-  and its apogee differs by −0.00063%. The bound is 0.05%, about a
+  for this test. `pods-none` is a 251-sample flight to Mach 0.76, and
+  `mach-probe` a 567-sample flight to Mach 1.73. Flown again on the samples, each apogee stays
+  inside the test's bound of 0.05%, about a
   thirty-fifth of the 1.73% mean absolute gap between the two programs' apogees on 60 real flights
   ([accuracy](../accuracy.md#real-flights-of-the-private-collection)). On the same
   flights, 5% more thrust raises the apogee by 2.8% and 3.0%, and 20% more mass delays the rail
