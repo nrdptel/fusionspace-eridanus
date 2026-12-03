@@ -1241,6 +1241,11 @@ struct Passage {
     /// what its figures are (`Every result of the report, as HPR Sim's difference from
     /// RocketPy:`).
     intro: Option<String>,
+    /// Whether it is part of a worked example ([`opens_worked`]).
+    worked: bool,
+    /// Whether it opens with words in bold (`**How well.** Nine probes…`), as a paragraph that
+    /// starts a topic of its own does.
+    bold_lead: bool,
 }
 
 impl Passage {
@@ -1283,19 +1288,36 @@ fn read(text: &str, renderer: Renderer) -> Read {
     let mut row_from = 0;
     // The passage just before the table being read.
     let mut intro: Option<String> = None;
-    let flush = |passage: &mut Passage, read: &mut Read| {
-        let done = std::mem::take(passage);
+    // Whether the passages being read are a worked example's, and how deep in list items.
+    let mut worked = false;
+    let mut items = 0_usize;
+    // A worked example runs from the paragraph or the heading that opens it to the next heading
+    // or the next paragraph that opens with words in bold; a list item doesn't open one.
+    let flush = |passage: &mut Passage, read: &mut Read, worked: &mut bool, items: usize| {
+        let mut done = std::mem::take(passage);
         if !done.text.trim().is_empty() {
+            let opens = items == 0 && opens_worked(&done.text);
+            if done.bold_lead {
+                *worked = opens;
+            } else {
+                *worked |= opens;
+            }
+            done.worked = *worked;
             read.passages.push(done);
         }
     };
     for (event, range) in Parser::new_ext(text, renderer.options()).into_offset_iter() {
         match event {
             Event::Start(Tag::CodeBlock(_)) => {
-                flush(&mut passage, &mut read);
+                flush(&mut passage, &mut read, &mut worked, items);
                 in_code = true;
             }
             Event::End(TagEnd::CodeBlock) => in_code = false,
+            // A heading ends a worked example, and a heading that names one starts it.
+            Event::Start(Tag::Heading { .. }) => {
+                flush(&mut passage, &mut read, &mut worked, items);
+                worked = false;
+            }
             Event::Text(words) if in_code => read.code += figures(&words).len(),
             Event::Text(words) => {
                 passage.pieces.push((passage.text.len(), range.start));
@@ -1310,12 +1332,23 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 passage.text.push_str(HOLE);
             }
             Event::SoftBreak | Event::HardBreak | Event::InlineHtml(_) => passage.text.push(' '),
-            Event::Start(Tag::Emphasis | Tag::Strong | Tag::Strikethrough | Tag::Link { .. })
+            Event::Start(Tag::Strong) => {
+                passage.bold_lead |= !in_table && passage.text.trim().is_empty();
+            }
+            Event::Start(Tag::Item) => {
+                flush(&mut passage, &mut read, &mut worked, items);
+                items += 1;
+            }
+            Event::End(TagEnd::Item) => {
+                flush(&mut passage, &mut read, &mut worked, items);
+                items = items.saturating_sub(1);
+            }
+            Event::Start(Tag::Emphasis | Tag::Strikethrough | Tag::Link { .. })
             | Event::End(
                 TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link,
             ) => {}
             Event::Start(Tag::Table(_)) => {
-                flush(&mut passage, &mut read);
+                flush(&mut passage, &mut read, &mut worked, items);
                 // A table right after another shares its introducing passage.
                 if let Some(before) = read.passages.last()
                     && before.across.is_none()
@@ -1360,17 +1393,28 @@ fn read(text: &str, renderer: Renderer) -> Read {
                     }
                 }
                 column += 1;
-                flush(&mut passage, &mut read);
+                flush(&mut passage, &mut read, &mut worked, items);
             }
             _ => {
                 if !in_table {
-                    flush(&mut passage, &mut read);
+                    flush(&mut passage, &mut read, &mut worked, items);
                 }
             }
         }
     }
-    flush(&mut passage, &mut read);
+    flush(&mut passage, &mut read, &mut worked, items);
     read
+}
+
+/// Whether a passage opens a worked example: its words start with `Worked example` or `A
+/// worked example` (`**A worked example.** An altimeter on a pad…`, a heading `## A worked
+/// example`). Its figures and those of the passages after it, to the next heading or the next
+/// paragraph that opens with words in bold, are the example's terms, written to the digits its
+/// arithmetic needs.
+fn opens_worked(text: &str) -> bool {
+    let words = text.trim_start().to_lowercase();
+    let words = words.strip_prefix("a ").unwrap_or(&words);
+    words.starts_with("worked example")
 }
 
 /// A figure in a run of text.
@@ -2018,7 +2062,8 @@ struct Listing {
     /// The figure as written, with its unit if it has one: `1.6 milliseconds`.
     figure: String,
     /// Words of the figure's sentence that tell it from the page's other figures written the
-    /// same; empty when it is the only one. A line that places two figures fails.
+    /// same, or, for a cell of a table's body, its row's first cell whole; empty when it is the
+    /// only one. A line that places two figures fails.
     #[serde(default)]
     near: String,
     /// Where it goes: a kind's name, or `name`, `count`, `chosen`, `constant` or `worked`.
@@ -2331,7 +2376,9 @@ fn check_passage(
         let listing = listed.iter().find(|listing| {
             listing.page == file
                 && listing.figure == seen.written
-                && (listing.near.is_empty() || seen.sentence.contains(&listing.near))
+                && (listing.near.is_empty()
+                    || seen.sentence.contains(&listing.near)
+                    || passage.row.as_deref() == Some(listing.near.as_str()))
         });
         let placed = match listing {
             Some(listing) => {
@@ -2702,6 +2749,11 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     match figure.form {
         Form::Name => return Placed::Left(Left::Name),
         Form::Ratio => return Placed::Left(Left::Count),
+        // A worked example's term, unless its words make it a bound: `pins these to 1e-15` is
+        // the example's, `agrees to 1.5e-13` is held.
+        Form::Exponent | Form::Number if passage.worked && !seen.bounded => {
+            return Placed::Left(Left::Worked);
+        }
         // A power of ten is a bound, unless it has a sign: `+3.5e-6` is a difference.
         Form::Exponent => {
             return Placed::Kind(if signed(text, figure.at) {

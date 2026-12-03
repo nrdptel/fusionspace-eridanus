@@ -21,7 +21,7 @@ rocket's body, attitude and launch angles.
   No real-flight check.
 - **What it leaves out:** heights are above the WGS 84 ellipsoid, not sea level. The two are up
   to about 100 m (328 ft) apart. The attitude equations leave out the Earth's rotation rate,
-  7.3e-5 rad/s, which is tiny next to a rocket's pitch rates
+  7.292115e-5 rad/s in WGS 84, which is tiny next to a rocket's pitch rates
   ([the rigid-body flight decision][adr-011]). On a tumbling brick, NASA's check case 2, what
   that leaves out grows to 0.01633 deg/s within 30 s
   ([a free body against NASA's check cases](flight.md#a-free-body-against-nasas-check-cases),
@@ -55,7 +55,7 @@ The WGS 84 conventional terrestrial frame:
 - origin at the Earth's center of mass;
 - $+Z$ along the rotation axis toward the north pole;
 - $+X$ through the prime meridian at the equator;
-- $+Y$ completes the right-handed set (90° E).
+- $+Y$ completes the right-handed set (toward longitude 90° E).
 
 A **geodetic position** $(\varphi, \lambda, h)$ gives the latitude $\varphi$ (positive north, in $[-\pi/2, \pi/2]$)
 and the longitude $\lambda$ (positive east). The height $h$ is above the ellipsoid, along its
@@ -146,7 +146,7 @@ $$
 - The kinematics are $\dot{q} = \tfrac12\, q \otimes (0, \boldsymbol{\omega}_B)$ (Solà 2017, eq. 200). The integrator renormalizes $q$
   after every step (`attitude::renormalize`).
 - $L$ itself turns at $\boldsymbol{\Omega}$ (above), so $\boldsymbol{\omega}_B$ differs from the inertial rate by $R(q)^{\mathsf{T}} \boldsymbol{\Omega}$, at most
-  7.3e-5 rad/s. The flight engine's rotational equations leave that term out
+  7.292115e-5 rad/s. The flight engine's rotational equations leave that term out
   ([the rigid-body flight decision][adr-011]).
 
 ### Launch angles
@@ -193,14 +193,14 @@ $$
 ## Tests that pin this
 
 - In `hpr_core::geodesy::tests`:
-  - geodetic → ECEF → geodetic, from −10 km (−6.2 mi) to 1,000 km (621 mi);
-  - ECEF → geodetic → ECEF, from 6,250 km (3,884 mi) to 46,000 km (28,583 mi) from the center;
+  - geodetic → ECEF → geodetic, over a range from −10 km (−6.2 mi) to 1,000 km (621 mi);
+  - ECEF → geodetic → ECEF, over a range from 6,250 km (3,884 mi) to 46,000 km (28,583 mi) from the center;
   - axis points, the sphere limit, and the ENU rotation being proper with $\hat{\mathbf{u}}$ normal to the
     ellipsoid.
 - In `hpr_core::frames::tests`:
   - angles → quaternion → angles (off vertical), and quaternion → angles → quaternion (everywhere,
     exactly vertical included);
-  - ENU ↔ ECEF ↔ geodetic round trips for sites anywhere, within 2,000 km (1,243 mi) and up to 1,000 km (621 mi) high;
+  - ENU ↔ ECEF ↔ geodetic round trips for sites anywhere, over a range of points up to 2,000 km (1,243 mi) from the site and 1,000 km (621 mi) high;
   - named attitudes, and the tangent-plane rise $d^2/(2\rho)$ due east, $\rho$ there being the
     radius [Geodesy](geodesy.md) calls $N$, plus the site's height.
 - In `hpr_core::attitude::tests`: the kinematic equation checked against a closed-form coning
@@ -213,7 +213,7 @@ $$
   launch frame along a 4.4 km (2.7 mi) fall, down the site's vertical on the equator, where the
   ellipsoid's shape hardly enters. The Earth's rate is turned from the launch frame
   into the body's axes to give inertial rates. In cases 1 and 2, with the two named model
-  differences taken off each kept code's largest difference, at most 0.1364 mm (0.0054 in) of
+  differences taken off each kept code's largest difference, as much as 0.1364 mm (0.0054 in) of
   altitude and 0.001005 deg/s of body rate are left, both inside the codes' spread; read at every
   sample, case 2's rates are left just past it. Case 3's rates and the sphere's positions in
   cases 6 to 8 are traced to inside the spread, and cases 9 and 10 come out inside it as flown;

@@ -19,18 +19,18 @@ measured overrides, mounts motors and flags impossible designs.
   [kinds of evidence][levels]. A hand-worked rocket agrees to 1e-12 through the burn. Thirteen cases
   of [RocketPy](../glossary.md#rocketpy)'s [example rockets](../glossary.md#example-rockets) are
   compared, each a given structure with its motor placed. At the times RocketPy computed, mass,
-  center and inertia agree within 8.0e-10 (relative). Between those times, mass agrees within
-  1.4e-5 and inertia within 2.6e-5. The propellant grains' mass agrees within 2.5e-9 at those times and 6.4e-5 between them, of
+  center and inertia agree within 8e-10 (relative). Between those times, mass agrees within
+  2e-5 and inertia within 3e-5. The propellant grains' mass agrees within 3e-9 at those times and 7e-5 between them, of
   its initial value. Placement, automatic radii and overrides are checked by hand. On 71 designs
   compared with OpenRocket, the whole structure is within 1% in mass on 70 and in center of mass
   on 70 ([mass properties](mass.md#checked-against-openrocket)). Body radii are checked against
   OpenRocket in the `.ork` import ([`.ork` design files](../format/ork.md)). A
   [cluster](../glossary.md#cluster)'s tubes sit where OpenRocket puts them, to 1e-15 m. A motor
-  out turns the rocket as the hand calculation says, to 3.7e-7 ([below](#clusters)). A
+  out turns the rocket as the hand calculation says, to 4e-7 ([below](#clusters)). A
   [pod](../glossary.md#pod)'s mass, center and inertia match the hand-worked parallel-axis sum to
   1e-15 ([Pods](#pods)). They match OpenRocket's on eighteen probe designs
   ([`.ork`: Pods](../format/ork.md#pods)). On whole flights, six probe designs, five with pods of
-  bodies, fins and motors, are within 0.92% of OpenRocket's apogee. Their launch masses are within
+  bodies, fins and motors, are within 1% of OpenRocket's apogee. Their launch masses are within
   0.0001% ([aerodynamics: Pods](aero.md#pods)). OpenRocket's cluster example flies within 5% of
   OpenRocket's apogee and largest speed. Its parachute opened before apogee, so three of its
   apogees are compared with OpenRocket's flight with no parachute
@@ -139,7 +139,7 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
   the surface (`FinSet::ROOT_ON_SURFACE_M`). With $r(x)$ the body's radius $x$ along it and
   $x_{\mathrm{LE}}$ the root's leading edge, a point $[x, h]$ is on the surface when
   $h = r(x_{\mathrm{LE}} + x) - r(x_{\mathrm{LE}})$. The straight
-  pieces between the points may cut off or add at most 0.1% of the fin's area
+  pieces between the points may cut off or add no more than 0.1% of the fin's area
   (`FinSet::ROOT_SLIVER_SHARE`). The set must stay on the body's length and carry no tab or
   fillet. Its body radius is $r(x_{\mathrm{LE}})$. Anything else there is
   `DesignError::Geometry`, and on a body tube a fin's root must be level. Lugs, buttons and tube
@@ -278,7 +278,7 @@ whatever the mass override. The inertia about the axis is the parts', unless the
 the axis. An [added mass](#a-stages-added-mass) with no station sits at $c$ too.
 
 **A worked example.** A stage's parts weigh 0.3996 kg, centered 0.4701 m (1.542 ft) aft of the
-tip, with 0.015838 kg·m² across the axis. Its center override is 0.4 m (1.3 ft).
+tip, with 0.015838 kg·m² of inertia across the axis. Its center override is 0.4 m (1.3 ft).
 
 - `parts_in_place`: 0.015838 kg·m² plus 0.3996 kg × (0.0701 m)² is 0.017802 kg·m², OpenRocket 24.12's
   0.017803 kg·m² (the hand sum rounds the distance). A 2 kg mass override beside it leaves the
@@ -305,7 +305,7 @@ covers the parts beside an added mass, and on the lower of two stages, the inert
 axis doesn't ([below](#a-stages-added-mass-leaves-out)). On a
 [parallel stage](#parallel-stages), 25 more probes match for the stage alone. Where its
 override covers the boosters, the override adds less to the whole rocket's inertia across the
-axis than it does in OpenRocket, by up to 4.673% of OpenRocket's inertia for that rocket.
+axis than it does in OpenRocket, by as much as 4.673% of OpenRocket's inertia for that rocket.
 
 A finished rocket weighs more than its parts: glue, paint, wiring. A stage can carry that as an
 [`AddedMass`](../api/hpr_design/tree/struct.AddedMass.html): a point mass $m_a$ added to the
@@ -345,15 +345,15 @@ stage's center.
 **A worked example.** A stage's parts weigh 0.3996 kg, centered 0.4701 m (1.542 ft) aft of the
 tip, with an inertia across the axis of 0.015838 kg·m². The stage starts at the tip, so $x_0 = 0$.
 
-- Add 2 kg with no station. The stage weighs 2.3996 kg. Its center stays where the parts' is, and
+- Add 2 kg with no station. The stage weighs 2 + 0.3996 = 2.3996 kg. Its center stays where the parts' is, and
   its inertia at 0.015838 kg·m².
-- Add 2 kg at a station of 0.4 m (1.3 ft). The stage weighs 2.3996 kg. Its center is at
+- Add 2 kg at a station of 0.4 m (1.3 ft). The stage weighs 2 + 0.3996 = 2.3996 kg. Its center is at
   $(0.3996 \times 0.4701 + 2 \times 0.4)$ $/\, 2.3996$ $= 0.4117\,\mathrm{m}$ (1.351 ft). Its inertia across the
   axis is $0.015838$ $+\, 0.3996 \times 0.0584^2$ $+\, 2 \times 0.0117^2$
   $= 0.017475\,\mathrm{kg\cdot m^2}.$
 
-Both are OpenRocket 24.12's numbers for the same stage (2.3996 kg at 0.4117 m (1.351 ft),
-0.017476 kg·m²; the hand sum above rounds its distances).
+Both are OpenRocket 24.12's numbers for the same stage, except that its inertia at the station
+is 0.017476 kg·m² (the hand sum above rounds its distances).
 
 **On a parallel stage** the added mass is one point for the whole set of boosters, not one for
 each. With no station it sits at the boosters' center. A station is measured from the parallel
@@ -364,12 +364,12 @@ mass away when they drop.
 For example, three boosters weigh 0.0605 kg together, centered 0.6199 m (2.034 ft) aft of the
 tip and on the axis, with an inertia across the axis of 0.000487 kg·m². Their forward end is
 0.45 m (1.48 ft) aft of the tip. Add 2 kg at a station of 0.1 m (0.33 ft), so at 0.55 m (1.80 ft). The
-parallel stage weighs 2.0605 kg. Its center is at $(0.0605 \times 0.6199 + 2 \times 0.55)$
+parallel stage weighs 2 + 0.0605 = 2.0605 kg. Its center is at $(0.0605 \times 0.6199 + 2 \times 0.55)$
 $/\, 2.0605$ $= 0.5521\,\mathrm{m}$ (1.811 ft). The boosters' center is
 $0.6199 - 0.5521$ $= 0.0678\,\mathrm{m}$ (2.67 in) from it, and the added mass
 $0.5521 - 0.55$ $= 0.0021\,\mathrm{m}$ (0.083 in). Its inertia across the axis is $0.000487$
 $+\, 0.0605 \times 0.0678^2$ $+\, 2 \times 0.0021^2$ $= 0.000774\,\mathrm{kg\cdot m^2}.$
-OpenRocket 24.12 gives 2.0605 kg at 0.5521 m (1.811 ft) and 0.000774 kg·m² for those boosters alone.
+OpenRocket 24.12 gives the same mass, center and inertia for those boosters alone.
 
 **On the stage a parallel stage hangs on,** an added mass at a station is a point among that
 stage's own parts, the boosters not counted. Two cases there are refused, in
@@ -399,9 +399,9 @@ with OpenRocket 24.12, and by hand.
   On each, the inertia the override adds to that airframe's is within 1e-9 kg·m² of what it adds
   in OpenRocket (0.00059 kg·m² across the axis for the mass at a station, and 0.00070 kg·m² for
   the mass beside a center that covers the parts).
-- The other six carry pods. With three pods round the tube, the parts' center is 3.7 cm
+- The other six carry pods. With three pods round the tube, the parts' center of mass is 3.7 cm
   (1.5 in) aft of the airframe's with none, and OpenRocket's added mass leaves it there: a
-  stage's pods are among its parts. With one pod, the parts' center is 2.7 mm (0.11 in) off the
+  stage's pods are among its parts. With one pod, the parts' center of mass is 2.7 mm (0.11 in) off the
   axis, and OpenRocket's center stays that far off it under each of the three overrides probed
   (the mass alone, the mass at a station, and the mass beside a center that covers the parts):
   a station moves the added mass along the axis only. HPR Sim's mass and center match on all
@@ -491,8 +491,8 @@ with OpenRocket 24.12, and by hand.
   center.
   [M2.3d12, an added mass on parts that weigh nothing](../decisions-and-roadmap.md#m2-3d12)
   settles both.
-- Off the axis, two designs are all there is: one pod, where the stage's parts' center is
-  2.7 mm (0.11 in) off, and one booster, whose own center is 52 mm (2.0 in) off.
+- Off the axis, two designs are all there is: one pod, where the stage's parts' center of mass is
+  2.7 mm (0.11 in) off, and one booster, whose own center of mass is 52 mm (2.0 in) off.
 - A flight refuses a mass that moves, a mass that is released, or a parting through a stage,
   where that stage carries an added mass
   ([M2.3d13, flights that move, release or part](../decisions-and-roadmap.md#m2-3d13)).
@@ -606,7 +606,7 @@ has its mount made a ring of three tubes, with a Cesaroni 411I175-14A in each. T
 $A = 0.02\,\mathrm{m}$ from the axis, at 0°, 120° and 240°. The angles are measured from the body's $x$
 axis toward its $y$ axis, as in [frames](frames.md). It is an equation check, not a buildable
 rocket. Three 38 mm motors don't fit a 54 mm (2.1 in) body, and the design checks say so. It is
-held at rest in a vacuum, so no air and no motion add anything to the motors' push. With the motor at 0° out, 1 s into the burn:
+held at rest in a vacuum, so no air and no motion add anything to the motors' push. With the motor at 0° out, at a chosen 1 s into the burn:
 
 | quantity | value |
 |---|--:|
@@ -615,7 +615,7 @@ held at rest in a vacuum, so no air and no motion add anything to the motors' pu
 | the rocket's mass $m$ | 1.584 kg |
 | center of mass across the axis, $c_x$ (the loaded motor pulls it toward itself) | 1.33 mm (0.052 in) |
 | pitch moment $M = T(A + 2c_x)$ about the center of mass | 4.396 N m |
-| pitch inertia $I_{yy}$ about the center of mass | 0.1052 kg m² |
+| pitch inertia $I_{yy}$ about the center of mass | 0.1052 kg·m² |
 | pitch acceleration $M/I_{yy}$, at rest | 41.80 rad/s² |
 
 The center of mass moves toward the loaded motor:
@@ -631,7 +631,7 @@ $$
 is 1.32 mm (0.052 in). The structure's own center, 0.10 mm (0.0039 in) off the axis from its rail
 buttons, adds the rest. The two lit motors sit at $x = -A/2$ each, so about the center of mass
 their thrust has the lever $A/2 + c_x$ twice. The flight's equations give the same angular
-acceleration to 3.7e-7. There the full inertia tensor, not only $I_{yy}$, turns the moment into a turn. The 3.7e-7 difference is the
+acceleration to 4e-7. There the full inertia tensor, not only $I_{yy}$, turns the moment into a turn. The difference is the
 mass-flow terms: the center of mass moving as two motors burn and one doesn't, and the jets. With
 all three lit, the thrusts balance. The rocket then turns 225 times slower (0.186 rad/s²), from
 its center of mass sitting 0.033 mm (0.0013 in) off the axis. The numbers are pinned by the test
@@ -735,7 +735,7 @@ and 0 by default). It holds two pods 50 mm (2.0 in) from the axis. Each is a 0.3
 }
 ```
 
-**Worked example.** The same two pods sit at 0° and 180°. Each is a cardboard tube (790 kg/m³,
+**Worked example.** The same two pods sit at 0° and 180° from the body's $x$ axis. Each is a cardboard tube (790 kg/m³,
 radius 12 mm (0.47 in), wall 1 mm (0.039 in), 0.3 m (0.98 ft) long). A 50 g mass is added inside
 each, a solid cylinder 0.1 m (0.33 ft) long and 8 mm (0.31 in) in radius. Its top is 0.02 m
 (0.066 ft) below the pod's. The pods hang on the tests' 54 mm (2.1 in) airframe, 27 mm
@@ -766,7 +766,7 @@ $x$ axis, so they add nothing about it. About the $y$ and $z$ axes they add $m d
 
 The pods' roll inertia is 44 times what it would be with both on the axis: nearly all of it is the
 parallel-axis term. The test `a_pod_is_its_stack_repeated_with_its_parallel_axis_term` in
-`hpr-design` pins these to 1e-15. It also pins a single pod at 90° ($y = d$), with its center at
+`hpr-design` pins these to 1e-15. It also pins a single pod at 90° from the $x$ axis ($y = d$), with its center at
 $z = -0.39041\,\mathrm{m}$. About the nose tip, the pod's
 [product of inertia](../glossary.md#product-of-inertia) is $I_{yz} = -m y z$ = 0.067125 × 0.05 ×
 0.39041 = 1.3103e-3 kg m².
@@ -902,9 +902,9 @@ counts twice. How much wider is the *fit tolerance*
 ([`fit_tolerance_m`](../api/hpr_design/checks/fn.fit_tolerance_m.html)): the general tolerance
 ISO 2768-1 sets for a dimension of the bore's diameter, in its coarse class:
 
-- ±0.5 mm (0.020 in) for 6 to 30 mm (0.24 to 1.2 in);
-- ±0.8 mm (0.031 in) for 30 to 120 mm (1.2 to 4.7 in);
-- ±1.2 mm (0.047 in) for 120 to 400 mm (4.7 to 16 in).
+- a tolerance of ±0.5 mm (0.020 in) for nominal sizes 6 to 30 mm (0.24 to 1.2 in);
+- a tolerance of ±0.8 mm (0.031 in) for nominal sizes 30 to 120 mm (1.2 to 4.7 in);
+- a tolerance of ±1.2 mm (0.047 in) for nominal sizes 120 to 400 mm (4.7 to 16 in).
 
 A bore made at its upper limit and a part made at its lower one close a radial overlap of that
 much. The standard is for machined parts. No standard covers hobby airframes, so the simulator
@@ -916,9 +916,9 @@ usual slip.
 
 - OpenRocket's *3D printable nose cone and fins* has a coupler 24.10 mm (0.95 in) across. It sits
   11.4 mm (0.45 in) deep in a printed fin can with a 23.19 mm (0.91 in) bore. The coupler's wall
-  reaches 0.46 mm (0.018 in) past the bore. That's within the 0.5 mm (0.020 in) of a 23 mm
+  reaches 0.46 mm (0.018 in) past the bore. That's less than the 0.5 mm (0.020 in) tolerance of a 23 mm
   (0.91 in) bore, so it warns. The ring of PETG where they cross is 0.46 mm (0.018 in) thick and
-  11.4 mm (0.45 in) long. It's 0.39 cm³, 0.48 g at the file's 1,250 kg/m³, counted twice.
+  11.4 mm (0.45 in) long. It's 0.39 cm³, a mass of 0.48 g at the file's 1,250 kg/m³, counted twice.
 - A **cap** is a centering ring or bulkhead on its parent's axis that covers one of its parent's
   end faces, not both. It can sit inside or outside the end. It can be glued against the end, so
   it needs room in what holds its parent instead: that holder's bore, with the same tolerance. It
@@ -1031,15 +1031,15 @@ parachute 25 mm (0.98 in) across into a 21 mm (0.83 in) bore. Each reaches 12.5 
 the axis, with 10.5 mm (0.41 in) of room. Packing the payload into its room would take
 $0.0142 \times (0.0125^2 - 0.0105^2)/4$ = 1.6e-7 kg m² off the rocket's inertia across its axis.
 The parachute adds a term of its own. The file was flown both ways, with both parts narrowed in a
-copy. The five configurations' apogees differ by 12 µm at most, 7.5e-8 of the apogee. Their
+copy. The five configurations' apogees differ by 12 µm at most, 8e-8 of the apogee. Their
 landing times agree to 1 ms ([the packed-part decision's table][adr-170]).
 
 #### A nominal motor in its matching tube
 
 A motor's diameter in the simulator is its nominal size, as ThrustCurve.org and RASP files give
 it. So every 29 mm motor is flown as a 29 mm case. The cases are not all that wide. AeroTech's RMS
-dimensional drawings give the case's outside to ±0.005 in. It's 0.698&nbsp;in for 18 mm motors,
-0.938&nbsp;in for 24 mm motors and 1.125&nbsp;in for 29 mm motors. So a "29 mm" case is at most 1.130 in
+dimensional drawings give the case's outside to ±0.005 in. For 18 mm motors it's 0.698&nbsp;in,
+for 24 mm motors 0.938&nbsp;in, and for 29 mm motors 1.125&nbsp;in. So a "29 mm" case is at most 1.130 in
 (28.702 mm) across. A size whose case is narrower than its name gets that difference as slack
 ([`motor_fit_slack_m`](../api/hpr_design/checks/fn.motor_fit_slack_m.html)). That's 0.144 mm
 (0.0057 in) for an 18 mm motor and 0.048 mm (0.0019 in) for a 24 mm motor. For a 29 mm motor it's
@@ -1162,15 +1162,15 @@ unless the caller sets
 
     | quantity | worst | tolerance, ratio |
     |---|---|--:|
-    | dry mass, center, `I_11`, `I_33`; initial and column propellant mass | 3.5e-16 | 1e-12 |
+    | dry mass, center, `I_11`, `I_33`; initial and column propellant mass | 4e-16 | 1e-12 |
     | products of inertia (of `I_11`) | 0 | 1e-15 |
-    | at LSODA knots: total mass, center (of length), `I_11`, `I_33` | 8.0e-10 | 1e-8 |
-    | at LSODA knots: grain propellant mass (of initial) | 2.5e-9 | 1e-8 |
-    | even grid: total mass | 1.4e-5 (Lince) | 5e-5 |
-    | even grid: center of mass (of the rocket's length) | 4.0e-6 (Erebus 11) | 2e-5 |
-    | even grid: `I_11` about the dry center and about the center of mass | 2.6e-5 | 1e-4 |
-    | even grid: `I_33` | 1.5e-5 | 1e-4 |
-    | even grid: grain propellant mass (of initial) | 6.4e-5 (Erebus 11) | 2.5e-4 |
+    | at LSODA knots: total mass, center (of length), `I_11`, `I_33` | 8e-10 | 1e-8 |
+    | at LSODA knots: grain propellant mass (of initial) | 3e-9 | 1e-8 |
+    | even grid: total mass | 2e-5 (Lince) | 5e-5 |
+    | even grid: center of mass (of the rocket's length) | 4e-6 (Erebus 11) | 2e-5 |
+    | even grid: `I_11` about the dry center and about the center of mass | 3e-5 | 1e-4 |
+    | even grid: `I_33` | 2e-5 | 1e-4 |
+    | even grid: grain propellant mass (of initial) | 7e-5 (Erebus 11) | 2.5e-4 |
 
   - At RocketPy's knots, agreement is the ODE solver's own accuracy (rtol 1e-11).
   - Between knots, the residual is RocketPy's resampling: it interpolates grain volumes linearly

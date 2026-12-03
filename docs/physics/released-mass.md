@@ -19,7 +19,7 @@ part lands.
   been compared with it. The mass properties after a release match a hand calculation, and the
   design built without the part. The tests' bound is 1e-15 (kg, m, kg·m²). In free flight with
   nothing acting on the rocket, the rest and the part together keep the rocket's momentum to a
-  relative error of 1.5e-13. They keep its angular momentum to 7.3e-12.
+  relative error of 2e-13. They keep its angular momentum to 8e-12.
 - **What it leaves out:** a push that throws the part out, parachutes on the part, and the part's
   own spin once it is out. A release can't come in a flight that also separates, ejects pieces or
   moves a mass, or before the rocket leaves the rail. Where and how fast the part lands depends on
@@ -183,8 +183,8 @@ mass, the one it pitches about. What the example prints:
 
 | time (s) | mass (kg) | center of mass (m aft of the nose tip) | transverse inertia (kg·m²) |
 |---:|---:|---:|---:|
-| 4.00 | 0.8188 | 0.6681 | 0.09556 |
-| 6.00 | 0.6188 | 0.7628 | 0.07277 |
+| `4.00` | `0.8188` | `0.6681` | `0.09556` |
+| `6.00` | `0.6188` | `0.7628` | `0.07277` |
 
 By hand, the rest's center is at
 
@@ -196,19 +196,19 @@ $$
 \end{aligned}
 $$
 
-aft of the tip. It moves 0.09474 m (0.3108 ft) aft, because the ballast sat forward of the center. The static margin
-falls by $0.09474 / 0.05630 = 1.683\,\mathrm{calibers}$ (the body's diameter is 0.05630 m (0.1847 ft)), from 4.297 to
-2.615: still stable.
+aft of the tip. The center of mass moves 0.09474 m (0.3108 ft) aft, because the ballast sat forward of it. The
+static margin falls by $0.09474 / 0.05630 = 1.683\,\mathrm{calibers}$ (the body's diameter is 0.05630 m (0.1847 ft)), from `4.297` to
+`2.615`: still stable.
 
-At the release the rocket carries 131.5839 kg·m/s of upward momentum. Every point of the airframe
-moves at $\mathbf{v}_O + \boldsymbol{\omega} \times \mathbf{r}$, so the momentum divides between the rest, 99.4433, and the ballast, 32.1406.
+At the release the rocket carries `131.5839` kg·m/s of upward momentum. Every point of the airframe
+moves at $\mathbf{v}_O + \boldsymbol{\omega} \times \mathbf{r}$, so the momentum divides between the rest, `99.4433`, and the ballast, `32.1406`.
 The free-flight test below checks that the flight keeps it so.
 
 | | apogee (m) | lands at (s after launch) | landing speed (m/s) |
 |---|---:|---:|---:|
-| the rocket, ballast dropped | 1,670.0 | 276.3 | 6.15 |
-| the ballast | 1,496.5 | 40.0 | 66.74 |
-| the rocket, ballast kept | 1,749.9 | 253.5 | 7.07 |
+| the rocket, ballast dropped | 1,670 | 276.3 | 6.15 |
+| the ballast | 1,500 | 40.0 | 66.74 |
+| the rocket, ballast kept | 1,750 | 253.5 | 7.07 |
 
 - The rocket climbs 80 m (262 ft) less without its ballast. The same drag slows a lighter rocket more.
 - It comes down more slowly under the same drogue, and so lands later. A terminal speed goes
@@ -240,14 +240,14 @@ test measured, where its comments record one, and in brackets the bound it holds
 |---|---|---|
 | `a_part_taken_out_of_a_body_leaves_the_hand_computed_rest` | a box taken out of a cube leaves the cube's mass, center and inertia, and putting it back gives the whole | (1e-15) |
 | `mass_properties_after_a_release_match_the_hand_calculation` | the example's rocket, with the ballast 1 cm (0.39 in) off the axis, before and after the release, against the two-body formula and the design built without the ballast; every step flies the rest's mass and center; the part leaves from its place with $\mathbf{v}_O + \boldsymbol{\omega} \times \mathbf{c}$ | (1e-15 m, kg and kg·m²; 1e-12 m and m/s) |
-| `a_release_conserves_mass_and_momentum_in_free_space` | no air or gravity, the motor spent, the rocket turning about all three axes: the rest and the part keep the rocket's mass, momentum, and angular momentum about their common center of mass | momentum 1.5e-13 (1e-12), angular momentum 7.3e-12 (1e-10) |
+| `a_release_conserves_mass_and_momentum_in_free_space` | no air or gravity, the motor spent, the rocket turning about all three axes: the rest and the part keep the rocket's mass, momentum, and angular momentum about their common center of mass | momentum 2e-13 (1e-12), angular momentum 8e-12 (1e-10) |
 | `two_releases_leave_the_design_without_both_parts` | two parts released at different times: between them only the first is gone, after both the rocket is the design built without either | (1e-15) |
 | `a_payload_let_go_under_the_drogue_lands_slower_and_falls_at_its_own_speed` | in uniform air, under a drogue, a release at 150 m (492 ft) on the way down: the rest lands at the lighter rocket's terminal speed, the part at its own | (1e-6 m/s) |
 | `a_release_comes_at_apogee_and_a_part_let_go_climbing_has_its_own` | a release at apogee comes at the rocket's apogee; a part let go climbing records its own apogee, then its landing | (1e-6 m/s at its apogee) |
 | `a_release_at_apogee_on_a_tilted_rail_leaves_one_apogee` | off a rail 5° from vertical, in wind, with and without a drogue, the flight records one apogee | exactly one |
 | `a_part_let_go_just_before_apogee_can_make_the_apogee_there` | a release that leaves the rest already falling makes the apogee, and fires the drogue, at the release; a part waiting for the apogee, listed before or after, leaves there too | exactly one, at the release |
 | `parts_waiting_for_the_apogee_all_leave_at_it` | two parts let go at apogee off the tilted rail, listed either way round, both leave at the flight's one apogee | exactly one |
-| `a_main_set_above_the_apogee_opens_there_whatever_leaves` | off the tilted rail, in wind, a main set 1,600 m (5,249 ft) up, above the 1,533 m (5,030 ft) apogee, opens at the apogee with a part let go there, and a part set to 1,600 m (5,249 ft) leaves there too, listed either way round | at the apogee; landing under 10 m/s (33 ft/s) |
+| `a_main_set_above_the_apogee_opens_there_whatever_leaves` | off the tilted rail, in wind, a main set 1,600 m (5,249 ft) up, above the 1,530 m (5,020 ft) apogee, opens at the apogee with a part let go there, and a part set to the same height leaves there too, listed either way round | at the apogee; landing under 10 m/s (33 ft/s) |
 | `a_release_that_puts_the_rest_on_the_ground_lands_it` | under a drogue, a release 5 cm (2.0 in) above the ground steps the rest's center 9.5 cm (3.7 in) down, below it: the rocket lands at the release; climbing, the release is refused | 1e-8 m, 1e-15 kg |
 | `the_optimum_delay_holds_a_release_on_the_motor_s_charge` | a release or a mass shift fired by the motor's ejection charge is held with the charge when the simulator works out the [optimum delay](metrics.md#optimum-ejection-delay) (the delay that fires the charge at apogee), so the answer doesn't depend on the delay flown | equal |
 | `a_release_and_its_flight_read_back_as_written` | a release, and a flight with a released part, write to JSON and read back unchanged | equal |
@@ -255,7 +255,7 @@ test measured, where its comments record one, and in brackets the bound it holds
 
 In the free-flight test the ballast leaves 0.146 m/s (0.48 ft/s) away from the rocket center's velocity,
 because the rocket turns. Had it left at the nose tip's velocity, the momentum would be off by
-5.0e-3 of itself; at the rocket center's, by 3.4e-3. The flight keeps it to 1.5e-13. The part's
+5.0e-3 of itself; at the rocket center's, by 3.4e-3. The flight keeps it to 2e-13. The part's
 own spin, which a point mass drops, is 1.5e-3 of the rocket's angular momentum there.
 
 Every refusal has a test that checks which rule fired, in `releases_that_cannot_be_made_are_refused`,

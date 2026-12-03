@@ -18,8 +18,8 @@ of mass, stability margin and flight.
 - **How well it is validated:** against exact answers only. No other simulator or real flight has
   been compared with it. The mass properties match a hand calculation to 1e-15, and the static
   margin to 1e-12 [calibers](../glossary.md#caliber). In free flight with nothing acting
-  on the rocket, its angular momentum is kept to 6.9e-12 of itself and its center's velocity to
-  2.6e-12 m/s.
+  on the rocket, its angular momentum is kept to 7e-12 of itself and its center's velocity to
+  3e-12 m/s.
 - **What it leaves out:** a mass that leaves the rocket, which is
   [Released mass](released-mass.md). A shift can't come in a flight that also separates, ejects
   pieces or releases a mass, or before the rocket leaves the rail. A part can't move across the
@@ -41,7 +41,7 @@ A `MassShift` names the part, how far it moves, how long it takes, and when it s
 | `travel_m` | how far along the axis, in meters: positive toward the tail, negative toward the nose |
 | `duration_s` | how long the move takes, in seconds: at least 0.01 s |
 
-In code, this slides a part with the id `ballast` 0.3 m (0.98 ft) toward the tail over 1 s,
+For example, this code slides a part with the id `ballast` 0.3 m (0.98 ft) toward the tail over 1 s,
 starting 5 s after launch:
 
 ```rust,ignore
@@ -172,7 +172,7 @@ name the equations (from RocketPy's documentation) give the sum of the moments a
 $\mathbf{T}_{21}$ subtracts $\boldsymbol{\omega} \times \mathbf{h} + \mathbf{h}'$.
 
 The simulator works out how fast the center of mass and the inertia change exactly, from the
-cycloid. For a burning motor it still estimates them from points 0.1 ms apart. The two add, so a
+cycloid. For a burning motor it still estimates them by differences over a 0.1 ms step. The two add, so a
 part can move while the motor burns:
 
 $$
@@ -210,7 +210,7 @@ the rocket through its center of mass, the one it pitches about):
 | 5.75 | 0.8188 | 0.7347 | 0.07483 |
 | 7.00 | 0.8188 | 0.7414 | 0.07399 |
 
-By hand, the center of mass moves $0.2 \times 0.3 / 0.8188 = 0.0733\,\mathrm{m}$ aft. At 5.5 s, halfway through
+By hand, the center of mass moves $0.2 \times 0.3 / 0.8188 = 0.0733\,\mathrm{m}$ aft. At the 5.5 s sample, halfway through
 the move, it has gone exactly half of that. The transverse inertia falls because the ballast ends
 up near the center of mass. The two-body check gives the change too:
 
@@ -239,9 +239,10 @@ up near the center of mass. The two-body check gives the change too:
 
   as the table shows.
 
-The static margin falls from 4.297 calibers to 2.996, a change of −1.302 from the unrounded
-values. By hand it is $-0.0733 / 0.0563 = -1.302$, with $d = 0.0563\,\mathrm{m}$. The apogee barely moves:
-1,749.8 m (5,741 ft) with the ballast moving, 1,749.9 m (5,741 ft) with it held still.
+The example prints the static margin as `4.297 cal before, 2.996 after, a change of -1.302`, the
+change taken from the unrounded values. By hand it is $-0.0733 / 0.0563 = -1.302$, with $d = 0.0563\,\mathrm{m}$.
+The apogee barely moves, about 1,750 m (5,740 ft) either way: the example prints
+`1749.8 m with the ballast moving, 1749.9 m held still`.
 
 ## Checks, limits and sources
 
@@ -257,21 +258,21 @@ measured, where it records it, and in brackets the bound it holds the code to.
 | `a_part_moved_inside_a_body_gives_the_hand_computed_whole` | a point moved inside a cube matches a hand calculation, and the whole rebuilt with the point moved | exact (1e-15) |
 | `mass_properties_before_during_and_after_a_shift_match_the_hand_calculation` | the example's rocket before, halfway and after, against the two-body formula | (1e-15 m and kg·m²) |
 | `a_moving_mass_shifts_the_static_margin_by_the_hand_calculation` | the static margin at every coast sample of the flight equals $-m\,\Delta\,s(\tau)/(M d)$ from its start | (1e-12 calibers) |
-| `a_part_moving_off_the_axis_keeps_both_momenta_in_free_space` | no air or gravity, the rocket turning about all three axes, the ballast 1 cm (0.39 in) off the axis: the angular momentum about the center and the center's velocity stay constant | 6.9e-12 of the angular momentum (1e-10), 2.6e-12 m/s (1e-10) |
+| `a_part_moving_off_the_axis_keeps_both_momenta_in_free_space` | no air or gravity, the rocket turning about all three axes, the ballast mounted 1 cm (0.39 in) off the axis: the angular momentum about the center and the center's velocity stay constant | 7e-12 of the angular momentum (1e-10), 3e-12 m/s (1e-10) |
 | `a_shift_s_rates_are_the_derivatives_of_its_mass_properties` | the exact rates against differences of the mass properties, during the burn and after it | $\mathbf{r}'$ 2e-11 m/s (1e-9), $\mathbf{r}''$ 3e-8 of itself (1e-7) |
-| `a_fixed_step_follows_a_short_shift_in_its_stops` | the free-flight case with RK4 at 10 ms steps and a 10 ms move: 16 steps across it | 1.2e-4 m/s (3e-4) |
+| `a_fixed_step_follows_a_short_shift_in_its_stops` | the free-flight case with RK4 at 10 ms steps and a 10 ms move: 16 steps across it | 2e-4 m/s (3e-4) |
 | `a_canopy_that_opens_while_the_ballast_moves_keeps_the_center_s_velocity` | in a vacuum, a drogue opening halfway through a move keeps the center's velocity, and from then on the center falls freely while the ballast finishes its move | (1e-12 m/s at the opening, 1e-9 m/s after) |
 | `a_shift_the_flight_starts_gets_its_stops_too` | a move started at apogee gets its 16 stop times when it starts | exactly 16 steps |
 | `a_shift_starts_at_apogee_or_at_its_height_on_the_way_down` | the triggers the flight watches for start the move at the apogee, and at 200 m (656 ft) on the way down | (1e-6 m) |
 
 The free-flight test is the one that checks the new term. Without $\boldsymbol{\omega} \times \mathbf{h} + \mathbf{h}'$, its error would be
 the size of the ballast's own angular momentum relative to the airframe. That peaks at 1.8% of
-the rocket's angular momentum. It measures 6.9e-12.
+the rocket's angular momentum. It measures under 7e-12.
 
-A first version took the part's rates from differences 0.1 ms apart, as the motor's are. In free flight it kept the
+A first version took the part's rates from differences over a 0.1 ms step, as the motor's are. In free flight it kept the
 center's velocity only to 1e-8 m/s, the error of the difference itself, so the rates were made
 exact. A check with RK4 taking a 10 ms move in a single step found the center's
-velocity off by 0.071 m/s (0.23 ft/s). The 16 stop times across each move bring it to 1.2e-4.
+velocity off by 0.071 m/s (0.23 ft/s). The 16 stop times across each move bring it under 2e-4.
 
 Every refusal has a test that checks which rule fired, in `shifts_that_cannot_be_made_are_refused`,
 `refusals_that_need_a_design_of_their_own` and

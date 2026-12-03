@@ -20,7 +20,7 @@ sums them for the rocket.
   71 compared designs, the mass is within 1% on 70. The center of mass is within 1% of the
   rocket's length on 70. The one file outside either has a named cause: airfoil fins, which
   OpenRocket weighs by a factor. Fin fillets agree with OpenRocket's to 1e-15 in mass and center of
-  mass on nine probe designs. The probes' pitch inertia is up to 0.638% apart
+  mass on nine probe designs. The probes' pitch inertia is as much as 0.638% apart
   ([below](#fin-fillets)). The roll inertia is a median 1.619% apart, and that is explained.
   OpenRocket takes a shortcut for fins that HPR Sim does not. HPR Sim's figure is the exact one for
   the fin as drawn ([below](#fins-rail-buttons-and-roll-inertia)). On the four files with a
@@ -197,7 +197,7 @@ These conventions were set in [the decision on component geometry and mass prope
     $$
 
     - Its maximum is $1.0003\,t$ at $\xi = 0.2998$.
-    - Its moments $10\int \xi^k P$ = 0.685083, 0.288033, 0.158919 hold term by term, and
+    - Its moments $10\int \xi^k P = 0.685083, 0.288033, 0.158919$ hold term by term, and
       mpmath gives $0.4728895$ for $1000\int P^3$.
     - An airfoiled fin weighs 68.5% of the square slab, with its centroid at 42% chord.
     - A hand-sanded "airfoil" is between the two. [TD] doesn't define the section.
@@ -259,7 +259,7 @@ the URL it was read from, and a basis:
 | metals | Al 6061 2,700, Al 7075 2,800, steel 7,850, Ti-6Al-4V 4,430, brass 8,500 kg/m³ | Kaiser Aluminum, MIL-HDBK-5J, TIMET, Copper Development Association | published |
 | woods | balsa 180; basswood, yellow birch, Sitka spruce, eastern white pine, sugar maple, northern red oak from $G_{12}$; birch plywood 680 kg/m³ | Wood Handbook FPL-GTR-190 (pinned as `fpl-gtr-190-wood-handbook`), p. 2-21 and Table 5-3a; Riga Wood Plywood Handbook | published; derived |
 | plastics | PLA 1,240, ABS 1,040, PETG 1,270, nylon 6/6 1,140, PC 1,200, PMMA 1,190, acetal 1,420, PS 1,040, PVC 1,400, HDPE 955, epoxy 1,180, Depron 40, paper 755 kg/m³ | manufacturers' data sheets (NatureWorks, SABIC, Eastman, Celanese, Covestro, Röhm, AmSty, Charlotte Pipe, Chevron Phillips, West System, Depron, HP) | published (paper derived) |
-| fabrics | ripstop 1.1 and 1.6 oz/yd², Mylar and LDPE film at 1 mil, paper 80 g/m², Nomex cloth, silnylon | MIL-C-7020H, DuPont Teijin, Dow, HP, MIL-C-83429B; a seller for silnylon | maximum, derived, published, vendor |
+| fabrics | ripstop of 1.1 and 1.6 oz/yd² maximum, Mylar and LDPE film at 1 mil, paper 80 g/m², Nomex cloth, silnylon | MIL-C-7020H, DuPont Teijin, Dow, HP, MIL-C-83429B; a seller for silnylon | maximum, derived, published, vendor |
 | cords | nylon cord types I and III, tubular nylon ½", 9/16", 1", ⅛" and ¼" Kevlar, ¼" bungee, Tex 80 Kevlar thread | MIL-C-5040H, MIL-W-5625K, MIL-C-5651D, A-A-55220; Giant Leap Rocketry's measurements for Kevlar | maximum, vendor, published |
 
 - Wood at 12% moisture is $\rho = 1000\,G_{12}\,(1.12)$ (Wood Handbook eq. 4-12). The handbook's own
@@ -267,7 +267,7 @@ the URL it was read from, and a basis:
 - Specification maxima overstate typical cloth and webbing. Giant Leap's measured 9/16"
   tubular nylon is 12% under MIL-W-5625K's limit.
 - The openrocket-database (Apache-2.0) was used only as a cross-check. Two problems turned up in it:
-  - Its ripstop weights use 31 g/m² per oz/yd² (the factor is 33.906), so they are 8.6% low.
+  - Its ripstop weights use 31 g/m² per oz/yd² (the factor is 33.906), so they are 8.6% below the published weights.
   - Its "Plywood, aircraft" at 337–361 kg/m³ is lite-ply, not birch.
 
 ## Compared with OpenRocket
@@ -322,7 +322,7 @@ design outside either needs a written reason, not a pass.
 **The results**, as `cargo xtask ork` printed them on November 11, 2026, after a `.ork` stage's
 overrides [left its parts in place](design.md#overrides).
 
-| | within 0.1% | within 1% | median |
+| | within a 0.1% band | within a 1% band | median |
 |---|---|---|--:|
 | mass | 64 of 71 | 70 of 71 | 0.001% |
 | center of mass (share of length) | 67 of 71 | 70 of 71 | 0.000% |
@@ -366,17 +366,17 @@ Fin fillets, which HPR Sim left out, went when it [weighed them](../decisions-an
 ([below](#clusters-and-fillets)). Tube fins, which the simulator left out when OpenRocket sizes
 them from the body, went when it [read them](../decisions-and-roadmap.md#m2-2e8)
 ([below](#tube-fins)). OpenRocket's *Tube fin rocket*, the one design with them, is now within
-5.0e-6 of OpenRocket's mass. Its center of mass is within 2.4e-6 of its length. Parallel stages,
+6e-6 of OpenRocket's mass. Its center of mass is within 3e-6 of its length. Parallel stages,
 which the simulator kept unread, went when it [read them](../decisions-and-roadmap.md#m4-5m)
 ([Parallel stages](design.md#parallel-stages)). OpenRocket's *Parallel booster staging*, in the
-jar and in the library's copy, is now within 3.3e-6 of OpenRocket's mass. Its center of mass is
-within 1.3e-6 of its length. `cargo xtask ork` prints the file outside with the parts that differ
+jar and in the library's copy, is now within 4e-6 of OpenRocket's mass. Its center of mass is
+within 2e-6 of its length. `cargo xtask ork` prints the file outside with the parts that differ
 most, by id, or by name in an older file that writes no ids. A private design is named only by the
 start of its file's hash.
 
 **A worked example, now settled.** In [the first comparison](../decisions-and-roadmap.md#m2-2a)
-the OpenRocket jar's *Two stage high power rocket* was 18.74% heavier in HPR Sim. It was 1.956 kg
-in OpenRocket, and 0.3666 kg more in HPR Sim. All of it was the nose cone. Its shoulder is written
+the OpenRocket jar's *Two stage high power rocket* was 18.7% heavier in HPR Sim. It was 1.96 kg
+in OpenRocket, and 0.367 kg more in HPR Sim. All of it was the nose cone. Its shoulder is written
 with a radius of 49.28 mm (1.9 in), a length of 50.8 mm (2.0 in) and a wall thickness of 0. HPR Sim read that as solid: a
 cylinder of $\pi \times 0.04928^2 \times 0.0508$ = 3.875e-4 m³ of the file's own material, polypropylene at 946 kg/m³,
 weighs 0.3666 kg. OpenRocket gives the same shoulder no mass, and so has HPR Sim since it
@@ -424,7 +424,7 @@ less the spread of the clusters' own tubes, is within 1% of OpenRocket's. The tw
 The pitch inertia is within 1% on 63 of 71. Two of the 8 outside are the two copies of OpenRocket's
 *Tube fin rocket*, 1.98% below. OpenRocket's pitch rule for tube fins accounts for that gap
 ([below](#tube-fins)). The other 6 have no named cause yet, and no bound is known. On the fin
-probes below, pitch differs by up to 0.41% where the fins weigh the same.
+probes below, pitch differs by as much as 0.41% where the fins weigh the same.
 
 **What it leaves out.** Motors: this is the structure alone, and a motor's mass is left to
 [the milestone on the motors OpenRocket flies](../decisions-and-roadmap.md#m2-2c). Only the design's selected
@@ -474,7 +474,7 @@ HPR Sim keeps a rule of its own, the test pins how far apart the two are. The de
 
 **Read as OpenRocket reads it.** On every probe of the readings in this table, HPR Sim's mass is
 OpenRocket's within 0.001%, part by part as well as whole. The worst, a transition, is 0.0003%
-apart. HPR Sim's center of mass is OpenRocket's within 0.001 mm (0.000039 in). Where no fin, rail button or
+apart. HPR Sim's center of mass is OpenRocket's within 0.001 mm (0.00004 in). Where no fin, rail button or
 recovery part is in the probe, the inertias agree within 0.001% too. One gap is pinned rather than
 hidden, and described below: an elliptical fin set weighs 0.18% more. None of these readings
 raises a warning. Where the file writes no value, or a wall of 0, HPR Sim takes what
@@ -489,15 +489,15 @@ written. It's taken as filled, as a stated wall that thick fills it.
 | a shoulder with a wall of 0, or none written | nothing, whether or not the file closes its end with a cap, on a hollow nose or a filled one |
 | a filled nose cone with a walled shoulder | the solid cone plus the shoulder's own wall |
 | a nose cone, transition or body tube with no thickness written | a 2 mm (0.079 in) wall, whatever its radius past that (measured on a nose cone and a tube at 50 mm (2.0 in) and at 30 mm (1.2 in), and on a transition) |
-| a part weighed by its volume (a nose, transition, tube, coupler, engine block, fin set, ring or lug) with no material | cardboard, 680 kg/m³ |
-| a canopy or streamer with no material | ripstop nylon, 0.067 kg/m² |
-| shroud lines or a shock cord with no material | a 2 mm (0.079 in) elastic cord, 0.0018 kg/m |
-| a rail button with no material | Delrin, 1,420 kg/m³ |
+| a part weighed by its volume (a nose, transition, tube, coupler, engine block, fin set, ring or lug) with no material | the default cardboard, 680 kg/m³ |
+| a canopy or streamer with no material | the default ripstop nylon, 0.067 kg/m² |
+| shroud lines or a shock cord with no material | the default 2 mm (0.079 in) elastic cord, 0.0018 kg/m |
+| a rail button with no material | the default Delrin, 1,420 kg/m³ |
 
 A worked example with the probe's numbers: a conical nose cone 0.3 m (0.98 ft) long on a 50 mm (2.0 in) base. It has a
-2 mm (0.079 in) wall of a material at 1,000 kg/m³, and weighs 0.091726 kg. With a shoulder 100 mm (3.9 in) long, 48 mm (1.9 in) in
-radius and a 2 mm (0.079 in) wall, it weighs 0.150787 kg. With the same shoulder written with a wall of 0, it
-weighs 0.091726 kg again in both programs. That's the probe *a nose whose shoulder has no wall*.
+2 mm (0.079 in) wall of a material at 1,000 kg/m³, and weighs 0.092 kg. With a shoulder 100 mm (3.9 in) long, 48 mm (1.9 in) in
+radius and a 2 mm (0.079 in) wall, it weighs 0.151 kg. With the same shoulder written with a wall of 0, it
+weighs 0.092 kg again in both programs. That's the probe *a nose whose shoulder has no wall*.
 Before this step HPR Sim read that shoulder as solid, and would have added $\pi \times 0.048^2 \times 0.1 \times 1000$ =
 0.724 kg.
 
@@ -553,8 +553,8 @@ center's override is the covering one. The center agrees when the mass's is, wit
 
 **Two gaps the probes found** were both [settled later](../decisions-and-roadmap.md#m2-2b2)
 ([next section](#fins-rail-buttons-and-roll-inertia)). A rail button sat 5 mm (0.20 in) further aft in HPR Sim
-than in OpenRocket, and is now where OpenRocket puts it. OpenRocket's elliptical fin weighs 0.18%
-less than HPR Sim's exact ellipse. OpenRocket's matches, to 13 digits, a 30-sided polygon drawn
+than in OpenRocket, and is now where OpenRocket puts it. OpenRocket's elliptical fin has 0.18%
+less mass than HPR Sim's exact ellipse. OpenRocket's matches, to 13 digits, a 30-sided polygon drawn
 inside the ellipse at equal angles. The simulator keeps the ellipse.
 
 **What it leaves out.** An inner tube, coupler or lug that writes no thickness at all is read as
@@ -644,13 +644,13 @@ OpenRocket's figure is the larger there.
 
 | probe fin set | HPR Sim's roll inertia, kg·m² | OpenRocket's, kg·m² | HPR Sim vs OpenRocket |
 |---|--:|--:|---|
-| rectangular, 100 mm (3.9 in) by 50 mm (2.0 in) | 2.6253e-4 | 2.6250e-4 | +0.013% (the thickness) |
+| rectangular, 100 mm (3.9 in) root, 50 mm (2.0 in) span | 2.6253e-4 | 2.6250e-4 | +0.013% (the thickness) |
 | the trapezoid above | 1.8284e-4 | 1.7854e-4 | +2.41% |
 | triangular, 100 mm (3.9 in) root, 50 mm (2.0 in) span | 1.0314e-4 | 1.0540e-4 | −2.14% |
-| the trapezoid with a tab 50 mm (2.0 in) by 10 mm (0.39 in) | 1.9199e-4 | 2.0234e-4 | −5.12% |
+| the trapezoid with a tab 50 mm (2.0 in) long and 10 mm (0.39 in) deep | 1.9199e-4 | 2.0234e-4 | −5.12% |
 
 The shortcut doesn't match two fin probes to 1e-12. One is an elliptical fin set (its polygon,
-below). The other is a canted one, by 2.66e-5 of the probe's roll inertia, not traced.
+below). The other is a canted one, by −2.66e-5 of the probe's roll inertia, not traced.
 `hpr_validate::openrocket::openrocket_fin_set_roll_kg_m2` states the shortcut. The survey uses it
 for the second roll row of the table [above](#checked-against-openrocket). The test `each_part_alone_is_openrocket_s_or_pinned` holds every probe of this section to OpenRocket's,
 or pins how far apart they are.
@@ -696,8 +696,8 @@ $$
 
 or 0.149 g, its center
 0.75 mm (0.030 in) above the flange. OpenRocket 24.12 was probed with screws of 0, 1, 2 and 5 mm (0.20 in). It gives the
-same volume to 2e-16 once its single-precision $2/3$ is used. HPR Sim's double-precision $2/3$ gives
-1.1e-8 of the volume more at a 5 mm (0.20 in) screw. Two things differ, both pinned by the test
+same volume to 2e-16 once its single-precision $2/3$ is used. At a 5 mm (0.20 in) screw, HPR Sim's
+double-precision $2/3$ gives a volume that differs by −1.1e-8 of itself. Two things differ, both pinned by the test
 `a_rail_buttons_screw_head_is_half_an_ellipsoid`:
 
 - OpenRocket puts the head's center $4h/(3\pi)$ above the flange, a flat half-disc's centroid.
@@ -710,14 +710,14 @@ OpenRocket, and HPR Sim gives it no drag either.
 
 **What is left, each pinned by a test.**
 
-- Fin fillets' pitch inertia: −0.008% to −0.638% on the eight probes with more than one fin,
+- Fin fillets' pitch inertia: −0.008% to −0.638% on the eight probes of several fins,
   and +0.425% on a single fin ([below](#clusters-and-fillets)). Their mass and center agree.
 - Small and not traced:
-  - a canted fin set's mass, −0.004%;
-  - fins' pitch inertia, up to 0.41% where the fins weigh the same, on a single fin, and up to
-    0.11% on the other probes;
-  - a launch lug's pitch inertia, 0.03%;
-  - a rail button's inertias, up to 0.05%.
+  - a canted fin set's mass differs by −0.004%;
+  - fins' pitch inertia differs by as much as 0.41% where the fins weigh the same, on a single
+    fin, and by as much as 0.11% on the other probes;
+  - a launch lug's pitch inertia differs by 0.03%;
+  - a rail button's inertias differ by up to 0.05%.
 - A rail button's screw head: its center, 0.049 of the screw's height nearer the body in HPR Sim
   than in OpenRocket (above).
 
@@ -743,7 +743,7 @@ a `.ork` tube fin set whose radius OpenRocket works out from the body
 
 **Mass and center agree.** On 19 OpenRocket [probe designs](../glossary.md#probe-design), each tube
 fin set's mass is within 1e-14 of OpenRocket's and its center within 1e-15 m. OpenRocket's *Tube
-fin rocket* example is within 5.0e-6 of OpenRocket's mass and 2.4e-6 of its length in center of
+fin rocket* example is within 6e-6 of OpenRocket's mass and 3e-6 of its length in center of
 mass. Its two inertias are not: each is a *departure*, a difference HPR Sim keeps on purpose,
 measured and pinned by a test.
 
@@ -804,8 +804,8 @@ It weighs a cluster's tubes as if stacked on the cluster's axis. A 3-ring at sca
 sits. HPR Sim does not copy the stacking, since the tubes are not on the axis.
 
 The fixed 3-ring probe is a tube and a 200 mm (7.9 in) inner tube, three of them 23.09 mm (0.91 in) from the axis. Each
-inner tube has a 20 mm (0.79 in) outer radius and 1 mm (0.039 in) wall. OpenRocket's saved structure is 0.3813893481458014 kg, with
-center 0.24036243822075784 m (0.788590676577 ft), roll 0.0007674901427941916 kg m² and pitch 0.007191233036548777
+inner tube has a 20 mm (0.79 in) outer radius and 1 mm (0.039 in) wall. OpenRocket's saved structure is `0.3813893481458014` kg, with
+center `0.24036243822075784` m (0.788590676577 ft), roll `0.0007674901427941916` kg m² and pitch `0.007191233036548777`
 kg m². HPR Sim's mass and center are the same. Its roll inertia is +5.11% apart and its pitch
 +0.273%: the spread of the tubes, and half of it. The spread is $3\,m d^2$, 3.92e-5 kg m², for each
 tube's mass $m$ at $d$ = 23.09 mm from the axis. On every cluster probe on the body's axis the difference is exactly
@@ -830,7 +830,7 @@ circle of the fillet's radius that touches both. Its section is bounded by three
 circle, the fin's plane and that circle. As in OpenRocket, the fin is taken as having no thickness
 there, so the section starts at the fin's middle plane, not its face. Two fillets run along each
 fin, one each side, as long as the root chord. So each is a prism of that section. It is made of the
-file's `filletmaterial`. A file that names none gets OpenRocket's cardboard, 680 kg/m³. Most
+file's `filletmaterial`. A file that names none gets OpenRocket's default, cardboard at 680 kg/m³. Most
 fillets are epoxy, which is heavier (HPR Sim's `epoxy` is 1,180 kg/m³). So set `filletmaterial` in
 OpenRocket, or the fillet's material in HPR Sim, to what you used.
 
@@ -876,11 +876,11 @@ $6 \times 4.253\,\mathrm{mm^2} \times 100\,\mathrm{mm}$ = 2,552 mm³ = 2.55 cm³
 $2.552\,\mathrm{cm^3} \times 0.680\,\mathrm{g/cm^3}$ = 1.735 g. A unit test pins these numbers
 (`the_worked_fillet_example_is_the_docs` in `hpr_design::fins`).
 
-**How well.** Nine probe designs measure it: the 5 mm (0.20 in) and 10 mm (0.39 in) probes of
-[the earlier fillets step](../decisions-and-roadmap.md#m2-2b4), and seven
-[new ones](../decisions-and-roadmap.md#m2-2e7):
+**How well.** Nine probe designs measure it: the two of
+[the earlier fillets step](../decisions-and-roadmap.md#m2-2b4), with fillets of 5 mm (0.20 in) and
+10 mm (0.39 in) radius, and seven [new ones](../decisions-and-roadmap.md#m2-2e7):
 
-- fillets of 30 mm (1.2 in);
+- fillets of 30 mm (1.2 in) radius;
 - fillets in their own material;
 - fillets naming no material;
 - a single fin;
@@ -889,7 +889,7 @@ $2.552\,\mathrm{cm^3} \times 0.680\,\mathrm{g/cm^3}$ = 1.735 g. A unit test pins
 - a wider tube.
 
 On every one the fillets' mass and center of mass are OpenRocket's to 1e-15, and the test holds
-them to 1e-12. On the rounded-section probe the whole fin set's mass is 1.79e-4 apart. That's from
+them to 1e-12. On the rounded-section probe the whole fin set's mass differs by +1.79e-4. That's from
 the fin section's factor ([above](#fins-rail-buttons-and-roll-inertia)), not from the fillets. The whole
 probe's pitch inertia is apart by −0.0077% to −0.638% on the eight with more than one fin, growing
 with the fillets' mass. On the single fin it is +0.425%, near the +0.406% a single fin reads

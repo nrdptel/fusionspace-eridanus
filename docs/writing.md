@@ -865,6 +865,13 @@ A figure with no unit in a column headed by a numbering word, such as `release`,
 figure right after `known to`, or in the *Known to* column of the table above, states a kind's
 uncertainty, which is a definition.
 
+A worked example keeps the digits its arithmetic needs, so a reader can follow each step. It
+starts at a paragraph that opens with *Worked example* or *A worked example*, or at a heading
+that names one, and it runs to the next heading or the next paragraph that opens with words in
+bold. A list item doesn't start one. Inside it, a figure is a term of the example, unless its
+words make it a bound (`agrees to 1.5e-13`), which is held as anywhere else. A listing's `near`
+may give a table cell's row label, whole, to tell two cells written the same apart.
+
 **Its limits.** The check reads words, not meaning. A sentence that names two quantities places
 its figure by the nearer word, which can be the wrong one. A figure that its sentence's words
 make a setting isn't held to a kind. Reviews hold what the check can't see.

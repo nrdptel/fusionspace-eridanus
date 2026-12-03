@@ -18,8 +18,8 @@ read from a forecast's table of levels.
   to 1e-9 m/s (in [scientific notation](../glossary.md#scientific-notation): a
   billionth of a meter per second). That includes the wind of NDRT 2020, one of the
   [example rockets](../glossary.md#example-rockets), which changes with height. In the four
-  descents with wind, the total [drift](../glossary.md#drift) agrees within 0.28%, and each east or
-  north part within 2.9% ([Recovery](recovery.md#against-rocketpy)). Ten real flights have been
+  descents with wind, the total [drift](../glossary.md#drift) agrees within 0.3%, and each east or
+  north part within 3% ([Recovery](recovery.md#against-rocketpy)). Ten real flights have been
   flown in ERA5 winds, nine of them in their own day's. Only their heights are compared, not their drift
   ([Accuracy: real flights](../accuracy.md#real-flights)). A wind read back from a GPS-tracked
   descent is pinned on synthetic descents. It is set beside ERA5 on five public flights
@@ -93,14 +93,14 @@ station. Each law blows from one direction at every height.
   - $\alpha$ is the exponent: the larger it is, the faster the wind grows with height.
   - [TM] eq. 2.1 gives the law for peak winds below 150 m (492 ft), with $z_{\mathrm{ref}} = 18.3\,\mathrm{m}$. A peak wind is
     the strongest speed over a period, gusts included, not the steady mean wind the simulator flies.
-  - [TM] Table 2-1: $\alpha = 0.2$ for 7–22 m/s (23–72 ft/s) and 0.14 above 22 m/s (72 ft/s). Eq. 2.22 gives $1/7$ with
-    $z_{\mathrm{ref}} = 10\,\mathrm{m}$ for strong 10 m (33 ft) winds.
+  - [TM] Table 2-1: $\alpha = 0.2$ for 7–22 m/s (23–72 ft/s) and $\alpha = 0.14$ above 22 m/s (72 ft/s). [TM] eq. 2.22 gives $1/7$ with
+    $z_{\mathrm{ref}} = 10\,\mathrm{m}$, for strong winds at that height.
   - Those exponents describe profiles of peak winds, and of strong 10 m (33 ft) winds. No single value
     fits mean winds everywhere, so treat any exponent as a starting point, not a measurement of
     your field.
-  - [The example](#an-example-of-each) uses $\alpha = 1/7$ (about 0.14) with a 10 m (33 ft) reference height,
+  - [The example](#an-example-of-each) uses $\alpha = 1/7 \approx 0.14$ with a 10 m (33 ft) reference height,
     the pairing of [TM] eq. 2.22. Its *power law* column shows what that does to a 5.0 m/s (16 ft/s) wind at
-    10 m (33 ft). The wind is 4.0 m/s (13 ft/s) at 2 m (6.6 ft) and 6.9 m/s (23 ft/s) at 100 m (328 ft). At 2,000 m (6,562 ft) it is
+    10 m (33 ft). The wind is 4.0 m/s (13 ft/s) at 2 m (6.6 ft) and 6.9 m/s (23 ft/s) at 100 m (328 ft). At 2,000 m (6,560 ft) it is
     10.7 m/s (35 ft/s), and still growing.
   - The law describes the surface layer, the air nearest the ground. There friction with the
     ground sets how fast the wind grows with height ([TM] fits it below 150 m (492 ft)). Above that layer the
@@ -137,20 +137,20 @@ station. Each law blows from one direction at every height.
     reports give calm as "0 from 0°". Without that rule a wind growing out of calm would swing
     through a meaningless direction and create a crosswind neither level has.
   - A near-calm level that isn't exactly 0 still turns the direction
-    ([issue #8](https://github.com/nrdptel/fusionspace-eridanus/issues/8)). Take 0.1 m/s (0.33 ft/s) from 0° under 10 m/s (33 ft/s)
+    ([issue #8](https://github.com/nrdptel/fusionspace-eridanus/issues/8)). Take, for example, 0.1 m/s (0.3 ft/s) from 0° under 10 m/s (33 ft/s)
     from 270°. At the midpoint that gives (3.57, −3.57) m/s: 3.57 m/s (11.7 ft/s) blowing south. The levels
-    blow 0.1 m/s (0.33 ft/s) and nothing that way. Where
+    blow 0.1 m/s (0.3 ft/s) and nothing that way. Where
     the other levels share one direction the swing likely shortens the drift. Where they turn it
     can lengthen it. A flight through such a span warns of it
     ([the flight-path warnings](../VALIDATION.md#the-flight-path-warnings)). The warning is for a
     level at or below 1.5 m/s (4.9 ft/s) turning by any angle against its neighbor. 1.5 m/s (4.9 ft/s) is the top of
-    Beaufort force 1, light air. Force 1 spans 0.3 to 1.5 m/s (0.98 to 4.9 ft/s) in
+    Beaufort force 1, light air. Force 1's band is 0.3 to 1.5 m/s (0.98 to 4.9 ft/s) in
     [MeteoSwiss's Beaufort table](https://www.meteoswiss.admin.ch/dam/jcr:c1064242-4a6e-4df2-8d21-96e68d1def7a/Beaufort_Tabelle_en.pdf),
     and 1 to 3 knots in the [Met Office's scale](https://weather.metoffice.gov.uk/guides/coast-and-sea/beaufort-scale).
     Light air's direction is "shown by smoke drift, but not by wind vanes" in the
     [Hong Kong Observatory's land criteria](https://my.weather.gov.hk/en/education/weather/wind-and-pressure/00112a-Beaufort_Land_Sea_Criterion.html).
   - `Components` interpolates the east and north parts linearly, as RocketPy does. Between levels
-    90° apart the speed dips by up to 29%.
+    90° apart the speed dips by up to 30%.
   - Beyond the end levels the end wind is held and the sample is flagged.
   - Put the surface wind (for example the 10 m (33 ft) observation) in as the lowest level, so the
     profile blends up from it.
@@ -285,10 +285,10 @@ Reading it:
 - Each law passes through its reference wind, 5.0 m/s (16 ft/s) at 10 m (33 ft), and blows from 270° at every
   height.
 - The power and log laws agree near their reference height and part away from it. At 2 m (6.6 ft)
-  they give 4.0 against 3.6 m/s (12 ft/s). At 2,000 m (6,562 ft) they give 10.7 against 9.6 m/s (31 ft/s). Both keep growing far above the surface
+  they give winds of 4.0 m/s (13 ft/s) against 3.6 m/s (12 ft/s). At 2,000 m (6,560 ft) they give winds of 10.7 m/s (35 ft/s) against 9.6 m/s (31 ft/s). Both keep growing far above the surface
   layer they describe, which is why winds aloft should come from a table.
 - The layered wind blends up from 5.0 m/s (16 ft/s) from 270° at 10 m (33 ft), turning with height. At 500 m (1,640 ft) it
-  reaches 8.0 m/s (26 ft/s) from 280°. At 2 m (6.6 ft), below its lowest level, it holds the 10 m (33 ft) wind. At 2,000 m (6,562 ft), above
+  reaches 8.0 m/s (26 ft/s) from 280°. At 2 m (6.6 ft), below its lowest level, it holds the 10 m (33 ft) wind. At 2,000 m (6,560 ft), above
   its top level, it holds 12.0 m/s (39 ft/s) from 300°. The star marks both as flagged.
 - The *wrong datum* column is the same table with its heights entered above the ground by
   mistake ([Which height?](#which-height)).
@@ -497,7 +497,7 @@ lowers the ground velocity, and the wind was:
 - north: 5.153 − 2.455 × 0.166 = 4.745 m/s.
 
 That is 12.605 m/s (28.2 mph), against a ground speed of 14.01 m/s (31.3 mph). ERA5's wind there
-was 14.74 m/s (33.0 mph).
+was 14.7 m/s (32.9 mph).
 
 ### Against ERA5
 
@@ -511,11 +511,12 @@ and RIT's Testbed 2 (a Featherweight GPS) in the
 [smoother-truth note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/smoother-truth-flights.md).
 A log not published, or not found, is not here.
 
-- **Compared:** Juno III, under its drogue from 3,210 m (10,531 ft) down to 421 m (1,381 ft) above
-  the pad. Genesis, under its main below 666 m (2,185 ft); its receiver once went 79 s without a
-  new fix. Camões, under its drogue from 2,677 m (8,783 ft) down. Halcyon, under its main from
-  3,336 m (10,945 ft) down, at 1,951 fixes. Itzamna, under its drogue and main from 2,731 m
-  (8,960 ft) down to 24 m (79 ft). Its GPS log dates the launch 30 March, but its Blue Raven
+- **Compared:** Juno III, under its drogue, at logged heights from 3,210 m (10,531 ft) down to
+  421 m (1,381 ft) above its pad. Genesis, under its main, at logged heights below 666 m
+  (2,185 ft); its receiver once went 79 s without a new fix. Camões, under its drogue, at logged
+  heights from 2,677 m (8,783 ft) down. Halcyon, under its main: 1,951 fixes at logged heights
+  from 3,336 m (10,945 ft) down. Itzamna, under its drogue and main, at logged heights from
+  2,731 m (8,960 ft) down to 24 m (79 ft). Its GPS log dates the launch 30 March, but its Blue Raven
   altimeter's summary gives 29 March. ERA5's pressure at the pad's height agrees with the 29th:
   it is 20 Pa from the 97,119 Pa the team's flight computer logged on the pad, against 406.5 Pa on
   the 30th. The comparison uses the 29th (the report's note on the flight).
@@ -528,7 +529,7 @@ A log not published, or not found, is not here.
   slowed it. Eight more logged no position.
 
 Over the five compared flights and 2,558 fixes, the reconstructed speed is 0.81 m/s (1.8 mph)
-below ERA5's on average. Root-mean-square, it is 3.49 m/s (7.8 mph) from it. Each flight alone
+below ERA5's on average. Root-mean-square, it is 3.5 m/s (7.8 mph) from it. Each flight alone
 differs on average by 0.6 to 1.5 m/s (1.4 to 3.4 mph): above ERA5's on four, below it on
 Halcyon. Halcyon gives three fixes in four, so the pooled mean is mostly its own. ERA5 misses
 soundings by 1.4 to 1.9 m/s (3.1 to 4.3 mph) RMS in speed through the lowest 3 km (1.9 mi)
@@ -583,7 +584,7 @@ other fields are that model's inputs:
 | `log_law` | `reference_speed_m_s`, `reference_height_agl_m`, `roughness_length_m`, `direction_from_rad`, `ground_msl_m` |
 | `layered` | `levels`, each with `height_msl_m`, `speed_m_s` and `direction_from_rad`; and `interpolation`, `speed_direction` (the default if left out) or `components` |
 
-- Directions are in radians, the direction the wind blows from: 270° is 4.71238898038469, as the
+- Directions are in radians, the direction the wind blows from: 270° is `4.71238898038469`, as the
   example's JSON shows.
 - Reading a file checks it as the model's constructor does: a negative speed, or a field the model
   doesn't have, is an error.
@@ -619,21 +620,21 @@ levels aloft. How to join them isn't decided yet
   - At every height its parachute descents sample, HPR Sim's wind matches RocketPy's within 1e-9 m/s
     in its east and north parts.
   - Four of the five descents fly in wind: Calisto, NDRT 2020, Prometheus and Juno III. Their total
-    drift agrees within 0.28%, and each east or north part within 2.9%. The largest gap is the
+    drift agrees within 0.3%, and each east or north part within 3%. The largest gap is the
     north part of NDRT 2020's drift, +2.865% (the
     [validation report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md)).
 - The example above, which CI runs and compares with its committed output.
 - The wind from a GPS-tracked descent, in `descent_wind::tests`:
   - `the_lagged_reading_recovers_the_wind_and_the_ground_velocity_misses_it_under_a_drogue`. A
     body with quadratic drag falls at 5 m/s (16 ft/s), 25 m/s (82 ft/s) and 33 m/s (108 ft/s), sampled once a
-    second. Its wind strengthens by 2 m/s (4.5 mph) every 100 m (328 ft). The method recovers it
-    within 0.3 m/s (0.7 mph) RMS at each. The ground velocity alone misses it by the worked
-    example's lag, within 10%: past 0.3 m/s (0.7 mph) at the two faster descents.
-  - `the_lagged_reading_is_near_exact_on_a_noiseless_track`: within 0.05 m/s (0.1 mph).
-  - `the_lagged_reading_holds_the_line_with_receiver_noise`. Each fix gets 0.5 m (1.6 ft) of noise
-    east and north and 1 m (3.3 ft) up; the method holds 0.3 m/s (0.7 mph) on each of 200 seeds.
-  - `the_window_cuts_a_swing_on_the_shock_cord`: a 0.95 m/s (2.1 mph) swing of 2 to 5 s period,
-    a fix a second, leaves under 0.15 m/s (0.3 mph) RMS at 5 m/s (16 ft/s) and 25 m/s (82 ft/s).
+    second. Its wind gains 2 m/s (4.5 mph) every 100 m (328 ft). At each, the method recovers it
+    with an RMS error under the test's tolerance of 0.3 m/s (0.7 mph). The ground velocity alone misses it by the worked
+    example's lag, within a tolerance of 10%, and past the 0.3 m/s (0.7 mph) threshold at the two faster descents.
+  - `the_lagged_reading_is_near_exact_on_a_noiseless_track`: within a tolerance of 0.05 m/s (0.1 mph).
+  - `the_lagged_reading_holds_the_line_with_receiver_noise`. Each fix gets a chosen 0.5 m (1.6 ft) of noise
+    east and north and 1 m (3.3 ft) up; the method holds the 0.3 m/s (0.7 mph) tolerance on each of 200 seeds.
+  - `the_window_cuts_a_swing_on_the_shock_cord`: a chosen 0.95 m/s (2.1 mph) swing of 2 to 5 s period,
+    a fix a second, leaves an RMS of less than 0.15 m/s (0.3 mph) at 5 m/s (16 ft/s) and 25 m/s (82 ft/s).
   - `the_steady_fall_rule_drops_an_opening_and_the_landing`, `a_fix_beside_a_gap_is_not_read`,
     and the refusals of a bad track or setting.
 - `cargo xtask descent-wind --check`, in the gate's `refs` step, reproduces the report from the
