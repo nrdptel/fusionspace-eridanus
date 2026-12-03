@@ -1330,7 +1330,7 @@ mod tests {
             format!("The largest share is {cost}"),
             with_feet(num(&guided["landing_point"], "landing_point_m"), 1, 0),
             format!(
-                "The largest distance is {}",
+                "The landing point moves farthest for Juno III in the crosswind by {}",
                 with_feet(
                     largest(&|wind| num(&wind["moved_from_guided"], "landing_point_m")),
                     1,
@@ -1354,7 +1354,7 @@ mod tests {
                 )
             },
             format!(
-                "turning at up to {} deg/s",
+                "at a turn rate of as much as {} deg/s",
                 fixed(
                     largest(&|wind| at(&wind["phase_on"], "pitch_rate_deg_s")),
                     2
@@ -1372,7 +1372,7 @@ mod tests {
                 count(off_reading, "landing_point_past_the_bar")
             ),
             format!(
-                "by up to {}%",
+                "by as much as {}%",
                 fixed(
                     num(&off["landing_point"], "landing_point_percent_of_apogee"),
                     3
@@ -1383,11 +1383,11 @@ mod tests {
                 signed(num(&off["apogee"], "apogee_percent"), 3)
             ),
             format!(
-                "at {} deg/s by the time",
+                "its turn rate into the wind is {} deg/s",
                 fixed(at(&bella["phase_off"], "pitch_rate_deg_s"), 2)
             ),
             format!(
-                "it turns at {} deg/s",
+                "With the phase on its turn rate is {} deg/s",
                 fixed(at(&bella["phase_on"], "pitch_rate_deg_s"), 2)
             ),
             format!(
@@ -1416,14 +1416,16 @@ mod tests {
                 "{}° off the rail's line",
                 fixed(at(&juno["phase_on"], "nose_down_deg"), 3)
             ),
-            format!(
-                "Guided it reaches {}",
-                with_feet(num(&juno["guided_to_lower_button"], "apogee_agl_m"), 1, 0)
-            ),
-            format!(
-                "it reaches {}",
-                with_feet(num(&juno["phase_on"], "apogee_agl_m"), 1, 0)
-            ),
+            // A simulated apogee, written to its tens (docs/writing.md, Digits).
+            {
+                let tens = |value: f64| (value / 10.0).round() * 10.0;
+                let apogee_m = tens(num(&juno["phase_on"], "apogee_agl_m"));
+                format!(
+                    "it reaches {} m ({} ft)",
+                    fixed(apogee_m, 0),
+                    fixed(tens(apogee_m / 0.3048), 0)
+                )
+            },
             format!(
                 "lands {}",
                 with_feet(num(&juno["moved_from_guided"], "landing_range_m"), 1, 0)
@@ -1470,7 +1472,7 @@ mod tests {
                 "guided it isn't turning".to_owned()
             },
             format!(
-                "unrounded the apogee moves down by {}",
+                "Against the guided flight the apogee moves down by {}",
                 with_feet(-num(&juno["moved_from_guided"], "apogee_m"), 2, 1)
             ),
         ];
@@ -1484,7 +1486,7 @@ mod tests {
         // geometry and in the section itself.
         let both = format!("{cost} in the landing point and {apogee_cost} in the apogee");
         assert_eq!(flight_page.matches(&both).count(), 2, "{both}");
-        let rail = format!("by up to {cost} and the apogee by up to {apogee_cost}");
+        let rail = format!("by as much as {cost} and the apogee by as much as {apogee_cost}");
         assert!(flight_page.contains(&rail), "{rail}");
 
         for path in ["docs/glossary.md", "docs/research/known-risks.md"] {
@@ -2133,8 +2135,11 @@ mod tests {
         let (apogee_mm, landing_mm) = (most("apogee_m") * 1000.0, most("landing_point_m") * 1000.0);
         let farthest_mm = apogee_mm.max(landing_mm);
         let flight_page = words("docs/physics/flight.md");
+        // The flight page holds the bound to one digit, rounded outward (docs/writing.md, Digits);
+        // the decision record keeps the report's six decimals.
+        let rate_bound = crate::site::bound_outward(most("turning_rate_deg_s"));
         for fragment in [
-            format!("moved by at most {rate} deg/s"),
+            format!("moved by at most {rate_bound} deg/s"),
             format!(
                 "by more than {} mm ({} in)",
                 at_most(farthest_mm, 2),
