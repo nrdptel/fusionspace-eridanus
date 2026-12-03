@@ -866,12 +866,12 @@ figure right after `known to`, or in the *Known to* column of the table above, s
 uncertainty, which is a definition.
 
 A worked example keeps the digits its arithmetic needs, so a reader can follow each step. A
-paragraph that opens with *Worked example* or *A worked example* starts one, and it covers that
+paragraph that opens with *Worked example* or *A worked example* starts one. It covers that
 paragraph and the formulas, lists and tables right after it, up to the next paragraph. A
-heading that starts with those words starts one that covers its section, up to the next heading
-or the next paragraph that opens with words in bold. A list item or a table cell that begins
-with them starts none. Inside a worked example, a figure is an input or a step of its
-arithmetic, and is left alone, unless it is one of these, held as anywhere else:
+heading that starts with those words starts one that covers its section. That one runs up to
+the next heading or the next paragraph that opens with words in bold. A list item or a table
+cell that begins with them starts none. Inside a worked example, a figure is an input or a step
+of its arithmetic, and is left alone. These are held there as anywhere else:
 
 - a flight's or a code's result: an apogee, an apogee error, a logged speed, a drag
   coefficient, a logged trace's RMS difference or a flutter speed
