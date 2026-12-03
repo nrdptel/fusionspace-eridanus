@@ -195,7 +195,7 @@ its inverse sometimes fails to converge (§7).
 |---|--:|
 | distance $s_{12}$ | 1,249.614 m (4,099.78 ft) |
 | bearing leaving the pad $\alpha_1$ | 31.567° |
-| heading on arrival $\alpha_2$ | 31.571° |
+| bearing on arrival $\alpha_2$ | 31.571° |
 
 At this range a flat map gives the same distance if it uses the ellipsoid's curvature at the
 middle latitude: 1,249.614 m (4,099.78 ft) again, to under a millimeter. The other way round, for example,

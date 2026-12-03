@@ -369,14 +369,13 @@ them from the body, went when it [read them](../decisions-and-roadmap.md#m2-2e8)
 6e-6 of OpenRocket's mass. Its center of mass is within 3e-6 of its length. Parallel stages,
 which the simulator kept unread, went when it [read them](../decisions-and-roadmap.md#m4-5m)
 ([Parallel stages](design.md#parallel-stages)). OpenRocket's *Parallel booster staging*, in the
-jar and in the library's copy, is now within 4e-6 of OpenRocket's mass. Its center of mass is
-within 2e-6 of its length. `cargo xtask ork` prints the file outside with the parts that differ
+jar and in the library's copy, is read too. `cargo xtask ork` prints the file outside with the parts that differ
 most, by id, or by name in an older file that writes no ids. A private design is named only by the
 start of its file's hash.
 
 **A worked example, now settled.** In [the first comparison](../decisions-and-roadmap.md#m2-2a)
-the OpenRocket jar's *Two stage high power rocket* was 18.7% heavier in HPR Sim. It was 1.96 kg
-in OpenRocket, and 0.367 kg more in HPR Sim. All of it was the nose cone. Its shoulder is written
+the OpenRocket jar's *Two stage high power rocket* was 0.367 kg heavier in HPR Sim than in
+OpenRocket. All of it was the nose cone. Its shoulder is written
 with a radius of 49.28 mm (1.9 in), a length of 50.8 mm (2.0 in) and a wall thickness of 0. HPR Sim read that as solid: a
 cylinder of $\pi \times 0.04928^2 \times 0.0508$ = 3.875e-4 m³ of the file's own material, polypropylene at 946 kg/m³,
 weighs 0.3666 kg. OpenRocket gives the same shoulder no mass, and so has HPR Sim since it
@@ -586,8 +585,8 @@ rail button sits. The decisions are in [the decision on fins and rail buttons][a
 
 > **How far to trust it.** The shortcut is inferred from OpenRocket's output. Its source is GPL, so
 > the project does not read it. It matches every fin probe but two to 1e-12, and those two are
-> explained below. Every tapered probe has a span half its root chord. Loft's demos, whose spans
-> are 0.39 to 0.50 of the root, hold to 0.0005% as well.
+> explained below. Every tapered probe has a span half its root chord. Five of Loft's six demos,
+> whose spans are 0.39 to 0.50 of the root, hold to 0.0005% as well.
 
 **The other parts agree, bar a rail button.** A bulkhead, centering ring, inner tube, mass
 component, parachute, shock cord and streamer each have OpenRocket's mass, center of mass and both
@@ -697,7 +696,7 @@ $$
 or 0.149 g, its center
 0.75 mm (0.030 in) above the flange. OpenRocket 24.12 was probed with screws of 0, 1, 2 and 5 mm (0.20 in). It gives the
 same volume to 2e-16 once its single-precision $2/3$ is used. At a 5 mm (0.20 in) screw, HPR Sim's
-double-precision $2/3$ gives a volume that differs by −1.1e-8 of itself. Two things differ, both pinned by the test
+double-precision $2/3$ gives the smaller volume: its difference from OpenRocket's is −1.1e-8 of the volume. Two things differ, both pinned by the test
 `a_rail_buttons_screw_head_is_half_an_ellipsoid`:
 
 - OpenRocket puts the head's center $4h/(3\pi)$ above the flange, a flat half-disc's centroid.
@@ -710,7 +709,7 @@ OpenRocket, and HPR Sim gives it no drag either.
 
 **What is left, each pinned by a test.**
 
-- Fin fillets' pitch inertia: −0.008% to −0.638% on the eight probes of several fins,
+- Fin fillets' pitch inertia: −0.008% to −0.638% on the eight probes with several fins,
   and +0.425% on a single fin ([below](#clusters-and-fillets)). Their mass and center agree.
 - Small and not traced:
   - a canted fin set's mass differs by −0.004%;
@@ -889,7 +888,7 @@ $2.552\,\mathrm{cm^3} \times 0.680\,\mathrm{g/cm^3}$ = 1.735 g. A unit test pins
 - a wider tube.
 
 On every one the fillets' mass and center of mass are OpenRocket's to 1e-15, and the test holds
-them to 1e-12. On the rounded-section probe the whole fin set's mass differs by +1.79e-4. That's from
+them to 1e-12. On the rounded-section probe the whole probe's mass differs by +1.79e-4. That's from
 the fin section's factor ([above](#fins-rail-buttons-and-roll-inertia)), not from the fillets. The whole
 probe's pitch inertia is apart by −0.0077% to −0.638% on the eight with more than one fin, growing
 with the fillets' mass. On the single fin it is +0.425%, near the +0.406% a single fin reads

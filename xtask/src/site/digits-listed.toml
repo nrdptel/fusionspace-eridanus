@@ -1373,6 +1373,24 @@ why = "Loft's tangent-ogive volume for R = 0.04 m and L = 0.25 m, which hpr-desi
 
 [[figure]]
 page = "docs/physics/atmosphere.md"
+figure = "1,361.8 m"
+is = "worked"
+why = "The altimeter's reading at 86,000 Pa in the page's worked example on pressure altitude, worked by the page's formula to the tenth so the climb below is their difference; a term of the example, not a flight's apogee."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "4,464.4 m"
+is = "worked"
+why = "The altimeter's reading at 58,000 Pa in the same worked example, kept to the tenth so the climb is the difference of the two readings."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
+figure = "3,102.6 m"
+is = "worked"
+why = "The climb the worked example's altimeter logs, 4,464.4 − 1,361.8 m, the difference of the two readings above it; a term of the example, not a logged flight."
+
+[[figure]]
+page = "docs/physics/atmosphere.md"
 figure = "−6.5"
 near = "0"
 is = "constant"
@@ -1711,6 +1729,18 @@ why = "The same computed declination restated as where a rail aimed at compass n
 
 [[figure]]
 page = "docs/physics/mass.md"
+figure = "79%"
+is = "worked"
+why = "The worked fillet example's share, its section's 4.253 mm² against a flat body's 5.365 mm², worked from the table above it; a term of the example, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
+figure = "5.365 mm²"
+is = "worked"
+why = "The area the worked fillet example's fillet would have on a flat body, (1 − π/4) r² for its 5 mm radius; a term of the example, not a result."
+
+[[figure]]
+page = "docs/physics/mass.md"
 figure = "0.288033"
 is = "worked"
 why = "The second of the airfoil's thickness moments the line works out after its `=`, the first placed as worked by that sign; a formula's terms written in prose so the line wraps at 320 px."
@@ -1862,7 +1892,7 @@ page = "docs/physics/mass.md"
 figure = "0.50"
 near = "spans are"
 is = "chosen"
-why = "The largest fin span as a share of the root chord among Loft's demo designs, a property of their chosen sizes, not a result."
+why = "The largest fin span as a share of the root chord among the five Loft demos that hold to 5e-6 (ADR-062), a property of their chosen sizes, not a result."
 
 [[figure]]
 page = "docs/physics/mass.md"

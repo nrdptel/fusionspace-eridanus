@@ -219,7 +219,7 @@ parallel-axis theorem. $S$ excludes the end faces.
     ([a lesson from Loft](../decisions-and-roadmap.md#l91)).
 - mpmath references (`solids::tests::filled_solids_match_the_mpmath_references`):
   - 22 noses and transitions of every family, in both directions, clipped and not.
-  - All seven quantities, to 1e-12 relative (the worst measured is under 3e-14).
+  - All seven quantities, to 1e-12 relative.
   - Reference: `validation/fixtures/design/shape-integrals.json`, from
     `validation/oracles/design/shapes.py` (40-digit tanh-sinh on the defining formulas, Haack in
     $\theta$, with no code shared with Rust).
@@ -228,7 +228,7 @@ parallel-axis theorem. $S$ excludes the end faces.
 - Walls against mpmath (`solids::tests::walls_match_the_mpmath_references`):
   - 20 walls: 11 noses of every family, and 9 transitions both ways, including unclipped blunt
     ends and clipped ones.
-  - Volume, centroid and both moments to 1e-10 relative (the worst measured is under 6e-12).
+  - Volume, centroid and both moments to 1e-10 relative.
   - Reference: `validation/fixtures/design/wall-integrals.json`, from
     `validation/oracles/design/walls.py`, which shares no code with Rust.
     - It finds the envelope from the roots of its derivative, bracketed from the window edges and

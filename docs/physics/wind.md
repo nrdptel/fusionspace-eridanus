@@ -629,7 +629,7 @@ levels aloft. How to join them isn't decided yet
     body with quadratic drag falls at 5 m/s (16 ft/s), 25 m/s (82 ft/s) and 33 m/s (108 ft/s), sampled once a
     second. Its wind gains 2 m/s (4.5 mph) every 100 m (328 ft). At each, the method recovers it
     with an RMS error under the test's tolerance of 0.3 m/s (0.7 mph). The ground velocity alone misses it by the worked
-    example's lag, within a tolerance of 10%, and past the 0.3 m/s (0.7 mph) threshold at the two faster descents.
+    example's lag, to within a tolerance of 10% of the lag, and by more than the 0.3 m/s (0.7 mph) threshold at the two faster descents.
   - `the_lagged_reading_is_near_exact_on_a_noiseless_track`: within a tolerance of 0.05 m/s (0.1 mph).
   - `the_lagged_reading_holds_the_line_with_receiver_noise`. Each fix gets a chosen 0.5 m (1.6 ft) of noise
     east and north and 1 m (3.3 ft) up; the method holds the 0.3 m/s (0.7 mph) tolerance on each of 200 seeds.

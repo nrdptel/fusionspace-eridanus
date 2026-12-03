@@ -1288,22 +1288,16 @@ fn read(text: &str, renderer: Renderer) -> Read {
     let mut row_from = 0;
     // The passage just before the table being read.
     let mut intro: Option<String> = None;
-    // Whether the passages being read are a worked example's, and how deep in list items.
-    let mut worked = false;
+    // The worked example being read, if any, whether a heading is being read, and how deep in
+    // list items.
+    let mut span = Span::None;
+    let mut in_heading = false;
     let mut items = 0_usize;
-    // A worked example runs from the paragraph or the heading that opens it to the next heading
-    // or the next paragraph that opens with words in bold; a list item or a table's cell doesn't
-    // open one.
-    let flush = |passage: &mut Passage, read: &mut Read, worked: &mut bool, opens_here: bool| {
+    let flush = |passage: &mut Passage, read: &mut Read, span: &mut Span, at: At| {
         let mut done = std::mem::take(passage);
         if !done.text.trim().is_empty() {
-            let opens = opens_here && opens_worked(&done.text);
-            if done.bold_lead {
-                *worked = opens;
-            } else {
-                *worked |= opens;
-            }
-            done.worked = *worked;
+            *span = span.after(&done, at);
+            done.worked = *span != Span::None;
             read.passages.push(done);
         }
     };
@@ -1313,8 +1307,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
                 in_code = true;
             }
@@ -1324,10 +1318,19 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
-                worked = false;
+                in_heading = true;
+            }
+            Event::End(TagEnd::Heading(_)) => {
+                flush(
+                    &mut passage,
+                    &mut read,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
+                );
+                in_heading = false;
             }
             Event::Text(words) if in_code => read.code += figures(&words).len(),
             Event::Text(words) => {
@@ -1350,8 +1353,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
                 items += 1;
             }
@@ -1359,8 +1362,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
                 items = items.saturating_sub(1);
             }
@@ -1372,8 +1375,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
                 // A table right after another shares its introducing passage.
                 if let Some(before) = read.passages.last()
@@ -1422,8 +1425,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                 flush(
                     &mut passage,
                     &mut read,
-                    &mut worked,
-                    items == 0 && !in_table,
+                    &mut span,
+                    At::of(in_heading, items, in_table),
                 );
             }
             _ => {
@@ -1431,8 +1434,8 @@ fn read(text: &str, renderer: Renderer) -> Read {
                     flush(
                         &mut passage,
                         &mut read,
-                        &mut worked,
-                        items == 0 && !in_table,
+                        &mut span,
+                        At::of(in_heading, items, in_table),
                     );
                 }
             }
@@ -1441,16 +1444,71 @@ fn read(text: &str, renderer: Renderer) -> Read {
     flush(
         &mut passage,
         &mut read,
-        &mut worked,
-        items == 0 && !in_table,
+        &mut span,
+        At::of(in_heading, items, in_table),
     );
     read
 }
 
+/// What a passage is, for where a worked example ends ([`Span`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum At {
+    /// A heading.
+    Heading,
+    /// A paragraph of its own, outside a list and a table.
+    Paragraph,
+    /// A list item's text or a table's cell.
+    Inside,
+}
+
+impl At {
+    fn of(in_heading: bool, items: usize, in_table: bool) -> Self {
+        if in_heading {
+            Self::Heading
+        } else if items > 0 || in_table {
+            Self::Inside
+        } else {
+            Self::Paragraph
+        }
+    }
+}
+
+/// The worked example a passage is part of, by what opened it ([`opens_worked`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+enum Span {
+    /// None.
+    #[default]
+    None,
+    /// One a heading opened: it runs to the next heading or the next paragraph that opens with
+    /// words in bold.
+    Heading,
+    /// One a paragraph opened: that paragraph, and the lists, tables and formulas right after it,
+    /// to the next paragraph or heading.
+    Paragraph,
+}
+
+impl Span {
+    /// The span after `passage`, which is `at`, given the span before it.
+    fn after(self, passage: &Passage, at: At) -> Self {
+        let opens = opens_worked(&passage.text);
+        // A paragraph that is only a formula belongs to the passage before it.
+        let only_math = passage.text.replace(HOLE, "").trim().is_empty();
+        match at {
+            At::Heading if opens => Self::Heading,
+            At::Heading => Self::None,
+            At::Paragraph if opens => Self::Paragraph,
+            At::Paragraph if only_math => self,
+            At::Paragraph if self == Self::Heading && !passage.bold_lead => self,
+            At::Paragraph => Self::None,
+            At::Inside => self,
+        }
+    }
+}
+
 /// Whether a passage opens a worked example: its words start with `Worked example` or `A
 /// worked example` (`**A worked example.** An altimeter on a pad…`, a heading `## A worked
-/// example`). Its figures and those of the passages after it, to the next heading or the next
-/// paragraph that opens with words in bold, are the example's terms, written to the digits its
+/// example`). A list item or a table's cell doesn't open one. Its figures, and those of the
+/// passages [`Span`] says it runs over, are the example's terms, written to the digits its
 /// arithmetic needs.
 fn opens_worked(text: &str) -> bool {
     let words = text.trim_start().to_lowercase();
@@ -2786,18 +2844,66 @@ fn known_to(before: &str) -> bool {
 /// The words that make a Mach number a flight's speed, not the condition a check is made at.
 const MACH_REACHED: &[&str] = &["top speed", "reach", "peak", "fastest", "max"];
 
-/// Places one figure.
+/// The kinds a worked example still holds: a flight's or a code's results, which an example may
+/// quote but doesn't work out.
+const HELD_IN_EXAMPLES: [&Kind; 8] = [
+    &APOGEE_LOGGED,
+    &APOGEE_SIMULATED,
+    &ERROR_MEAN,
+    &ERROR_FLIGHT,
+    &SPEED_LOGGED,
+    &DRAG_COEFFICIENT,
+    &TRACE_RMS,
+    &FLUTTER,
+];
+
+/// Places one figure: by its form and its words ([`placed_by_words`]), and then, in a worked
+/// example ([`Span`]), as the example's term, unless the example still holds it: its words make
+/// it a bound (`agrees to 1.5e-13`), its kind is one of [`HELD_IN_EXAMPLES`], or it is a power
+/// of ten no sign of arithmetic stands beside and no unit follows (`pins these to 1e-15`). A
+/// figure a rule leaves alone stays where it was left.
 fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
+    let placed = placed_by_words(passage, seen);
+    if !passage.worked || seen.bounded {
+        return placed;
+    }
+    let text = passage.text.as_str();
+    let (before, after) = (&text[..seen.place.0], &text[seen.place.1..]);
+    match placed {
+        Placed::Left(_) => placed,
+        Placed::Kind(kind)
+            if HELD_IN_EXAMPLES
+                .iter()
+                .any(|held| std::ptr::eq(*held, kind)) =>
+        {
+            placed
+        }
+        Placed::Kind(_)
+            if seen.figure.form == Form::Exponent
+                && !arithmetic(before, after)
+                && (seen.unit.is_none() || before.trim_end().ends_with(" to")) =>
+        {
+            placed
+        }
+        Placed::Kind(_) | Placed::Unknown => Placed::Left(Left::Worked),
+    }
+}
+
+/// Whether a sign of arithmetic, `≈`, `+` and `−` among them, stands right before a figure or
+/// right after it and its unit: in a worked example, `2 × (2.53675e-4 + 1.6781e-4)`.
+fn arithmetic(before: &str, after: &str) -> bool {
+    let sign = |c: char| matches!(c, '=' | '×' | '÷' | '/' | '≈' | '+' | '−');
+    before.trim_end().chars().next_back().is_some_and(sign)
+        || after.trim_start().chars().next().is_some_and(sign)
+}
+
+/// Places one figure by its form and its words, wherever it stands.
+fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     let figure = &seen.figure;
     let text = passage.text.as_str();
     match figure.form {
         Form::Name => return Placed::Left(Left::Name),
         Form::Ratio => return Placed::Left(Left::Count),
-        // A worked example's term, unless its words make it a bound: `pins these to 1e-15` is
-        // the example's, `agrees to 1.5e-13` is held.
-        Form::Exponent | Form::Number if passage.worked && !seen.bounded => {
-            return Placed::Left(Left::Worked);
-        }
         // A power of ten is a bound, unless it has a sign: `+3.5e-6` is a difference.
         Form::Exponent => {
             return Placed::Kind(if signed(text, figure.at) {

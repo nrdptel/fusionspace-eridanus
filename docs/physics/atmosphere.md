@@ -107,7 +107,7 @@ $$
 - In the range 80 to 86 km (50 to 53 mi), $M/M_0$ comes from Table 8, interpolated linearly in $Z$. The printed tables
   leave it out there and print $T = T_M$ (p. 9). This model follows the equations, so its
   kinetic temperature there is up to 0.036%, and its viscosity up to 0.031%, below the print.
-- Below the standard's range, under −5 km (−3.1 mi), the first layer continues. Above its ceiling
+- Below the standard's range, under −5 km (−3.1 mi), the first layer continues. Above this model's ceiling
   of 86 km (53 mi), the atmosphere is isothermal at 186.87 K. Both are flagged. The real standard
   atmosphere is also isothermal from 86 to 91 km (53 to 57 mi), then warms, and its composition
   changes above 86 km (53 mi). Pressure and density there are rough, but tiny.

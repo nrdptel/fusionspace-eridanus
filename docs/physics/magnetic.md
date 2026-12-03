@@ -203,11 +203,11 @@ The model's checks, and where it stops applying.
 |---|---|---|---|---|
 | the coefficient table | 90 rows | every coefficient against `WMM2025.COF` | none | equal |
 | the report's Table 6 | 12 | $X$, $Y$, $Z$, $H$, $F$, their rates; $I$, $D$, grid variation, their rates | half the last digit | 0.05 nT, 0.005° |
-| the report's Table 3b | 1 | $\varphi'$, $r$, the coefficients, $X'$, $Y'$, $Z'$, $X$ … $\dot{D}$, printed to 10 decimals | 6e-11 nT on $X'$ | half the last digit, plus 8 units in the last place |
+| the report's Table 3b | 1 | $\varphi'$, $r$, the coefficients, $X'$, $Y'$, $Z'$, $X$ … $\dot{D}$, printed to 10 decimals | inside the tolerance, on $X'$ | half the last digit, plus 8 units in the last place |
 | the report's poles (section 1.4) | 2 | $X$, $Y$, $Z$ over each pole at $r = a$ | inside the tolerance | 0.05 nT |
 | NCEI's high-precision file, printed to 1e-6 nT and angles to 0.01° | 100 | $Y$, $D$, $I$, and the rates of $Y$, $Z$, $D$, $I$ | half the last digit | 5e-7 nT, 0.005° |
-| the same file | 100 | $X$, $H$, $F$ | under 8e-4 nT | 7.2e-4 nT, the measured worst |
-| the same file | 100 | $Z$; the rates of $X$, $H$, $F$ | under 3e-6 nT; under 2e-6 nT/yr | 2.2e-6 nT; 1.5e-6 nT/yr, the measured worst |
+| the same file | 100 | $X$, $H$, $F$ | just under the tolerance | 7.2e-4 nT, set just above the measured worst |
+| the same file | 100 | $Z$; the rates of $X$, $H$, $F$ | just under each tolerance | 2.2e-6 nT; 1.5e-6 nT/yr, each set just above the measured worst |
 | the potential, by differences | 100 | HPR Sim's $X'$ and $\dot{X}'$ | 2e-7 nT; $\dot{X}'$ within the rounding allowance (under 1e-9 nT/yr) | 1e-6 nT; 1e-6 nT/yr |
 
 Rows are counted from 0. The north component $X$ in NCEI's file differs from HPR Sim's at 97 of its
@@ -223,7 +223,7 @@ The tests show where the difference comes from:
   printing.
 - HPR Sim's $X'$ is right. The tests take the potential's derivative in latitude by differences,
   independently of HPR Sim's formula for it. HPR Sim's $X'$ matches that to 2e-7 nT at all 100
-  points. The report's own ten-decimal $X'$ (Table 3b) matches to 6e-11 nT.
+  points. The report's own ten-decimal $X'$ (Table 3b) matches inside the test's tolerance.
 - A second program agrees with HPR Sim: pygeomag 1.1.0 (MIT), a port of NOAA's own `geomag`
   program. Run once by hand on two of the points (rows 3 and 35, not in CI), it gives HPR Sim's $X$
   to 7e-7 nT. So it differs from the file by the same amount.
@@ -234,7 +234,7 @@ follow from $X$ and its rate.
 
 So the file's $X$, $H$, $F$ and $Z$ are held to the measured differences, not to the file's
 printing. So are the rates of $X$, $H$ and $F$. [The WMM2025 decision][adr-125] records the choice. For a flight
-the difference is immaterial: under 8e-4 nT, it turns the declination by about a millionth of a degree.
+the difference is immaterial: a difference under 8e-4 nT turns the declination by about a millionth of a degree.
 
 Every comparison with Table 6 and NCEI's file first allows 64 units in the last place of the
 point's total field, about 7e-10 nT. The allowance covers the rounding in both programs' sums and is

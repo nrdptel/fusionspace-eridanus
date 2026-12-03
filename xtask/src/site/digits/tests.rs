@@ -988,46 +988,61 @@ fn a_g_beside_a_word_for_acceleration_is_gravity() {
 }
 
 #[test]
-fn a_worked_example_runs_from_its_lead_to_the_next_heading_or_bold_lead() {
+fn a_worked_example_runs_over_its_paragraph_or_its_headings_section() {
     let worked = Placed::Left(Left::Worked);
-    // A paragraph that opens one: its figures and the next passages' are the example's terms.
-    let page = "**A worked example.** The parts weigh 0.3996 kg.\n\n\
+    // A paragraph opens one: it runs over that paragraph, a formula and a table right after it,
+    // and ends at the next paragraph.
+    let page = "**A worked example.** The parts weigh 0.3996 kg.\n\n$$x = y$$\n\n\
                 | quantity | value |\n|---|---|\n| pitch inertia | 2.53675e-4 kg m² |\n\n\
-                So the stage weighs 2.3996 kg.\n\n\
-                **How well.** The masses agree with OpenRocket's 2.3996 kg to 1.2345e-9.\n";
+                So the stage weighs 2.3996 kg.\n";
     let all = placed(page);
     assert_eq!(all[0], ("0.3996 kg".to_owned(), worked), "{all:?}");
     assert_eq!(all[1], ("2.53675e-4 kg".to_owned(), worked), "{all:?}");
-    assert_eq!(all[2], ("2.3996 kg".to_owned(), worked), "{all:?}");
-    // A paragraph with its own bold lead ends it, and its figures are held again.
-    assert_ne!(all[3].1, worked, "{all:?}");
-    let found = problems(page);
-    assert_eq!(found.len(), 1, "{found:?}");
-    assert!(
-        found[0].contains("`1.2345e-9` has more digits"),
-        "{}",
-        found[0]
-    );
-    // So does a heading, and a heading that names one starts it.
-    let page = "**Worked example.** It weighs 0.3996 kg.\n\n## Results\n\nIt weighs 2.3996 kg.\n\n\
-                ## A worked example\n\nIt weighs 0.6188 kg.\n";
-    assert_eq!(place_of(page, "0.3996 kg"), worked);
-    assert_ne!(place_of(page, "2.3996 kg"), worked);
-    assert_eq!(place_of(page, "0.6188 kg"), worked);
-    // Inside one, a figure its words make a bound is still held: `agrees to 1.5e-13`.
-    let page = "**A worked example.** It weighs 0.3996 kg, and agrees to 1.5e-13.\n";
-    assert_eq!(place_of(page, "0.3996 kg"), worked);
-    assert_eq!(place_of(page, "1.5e-13"), Placed::Kind(&AGREEMENT));
-    // Nor does a sentence about several, or a table's cell.
-    let page = "Worked examples follow below.\n\nIt weighs 0.3996 kg.\n";
-    assert_ne!(place_of(page, "0.3996 kg"), worked);
-    let page =
-        "| case | note |\n|---|---|\n| Worked example | see below |\n\nIt weighs 0.3996 kg.\n";
-    assert_ne!(place_of(page, "0.3996 kg"), worked);
-    // A list item that names one doesn't open it.
-    let page = "- A worked example: it weighs 0.3996 kg.\n- It weighs 2.3996 kg.\n";
-    assert_ne!(place_of(page, "2.3996 kg"), worked);
-    assert_ne!(place_of(page, "0.3996 kg"), worked);
+    assert_ne!(all[2].1, worked, "{all:?}");
+    // A heading that names one opens it to the next heading or the next paragraph that opens
+    // with words in bold; bold elsewhere, a list item's or a cell's, doesn't end it.
+    let page = "## A worked example\n\nIt weighs 0.3996 kg.\n\nThe **total** is 1.2345 kg.\n\n\
+                - **Mass.** 2.3456 kg\n\n| **a** | b |\n|---|---|\n| x | 3.4567 kg |\n\n\
+                **How well.** It weighs 4.5678 kg.\n\n## A worked example\n\nIt weighs 5.6789 kg.\n\n\
+                ## Results\n\nIt weighs 6.7891 kg.\n";
+    for written in [
+        "0.3996 kg",
+        "1.2345 kg",
+        "2.3456 kg",
+        "3.4567 kg",
+        "5.6789 kg",
+    ] {
+        assert_eq!(place_of(page, written), worked, "{written}");
+    }
+    assert_ne!(place_of(page, "4.5678 kg"), worked);
+    assert_ne!(place_of(page, "6.7891 kg"), worked);
+    // Inside one, a flight's or a code's result is still held, and so is a bound: by its words
+    // (`agrees to 1.5e-13`), or as a power of ten with no unit and no sign of arithmetic beside
+    // it (`to 4.3e-7`). A power of ten in a sum, or with a unit, is the example's.
+    let page = "**A worked example.** It reaches an apogee of 1,234.5 m, its drag coefficient is \
+                0.6312, and it agrees to 1.5e-13, to 4.3e-7 and to 1.2e-12 m, and within 0.12%. Its inertia is \
+                2 × (2.53675e-4 + 1.6781e-4) ≈ 8.4298e-4 kg m².\n";
+    assert_eq!(place_of(page, "1,234.5 m"), Placed::Kind(&APOGEE_SIMULATED));
+    assert_eq!(place_of(page, "0.6312"), Placed::Kind(&DRAG_COEFFICIENT));
+    for written in ["1.5e-13", "4.3e-7", "1.2e-12 m", "0.12%"] {
+        assert_eq!(
+            place_of(page, written),
+            Placed::Kind(&AGREEMENT),
+            "{written}"
+        );
+    }
+    for written in ["2.53675e-4", "1.6781e-4", "8.4298e-4 kg"] {
+        assert_eq!(place_of(page, written), worked, "{written}");
+    }
+    assert_eq!(problems(page).len(), 6, "{:?}", problems(page));
+    // A sentence about several doesn't open one, nor does a list item or a table's cell.
+    for page in [
+        "Worked examples follow below.\n\nIt weighs 0.3996 kg.\n",
+        "| case | note |\n|---|---|\n| Worked example | see below |\n\nIt weighs 0.3996 kg.\n",
+        "- A worked example: it weighs 0.3996 kg.\n- It weighs 2.3996 kg.\n",
+    ] {
+        assert_ne!(place_of(page, "0.3996 kg"), worked, "{page}");
+    }
 }
 
 #[test]
