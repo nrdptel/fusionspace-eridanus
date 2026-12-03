@@ -317,8 +317,8 @@ below reads 7.2 ft/s here and 8 ft/s there.
   0.50 s; it took 0.30 s to climb that far.
 - **Apogee**, 390.1 m (1,280 ft) from the barometer at 10.28 s, which is 10.275 s rounded. The top is flat over
   several samples, so the analyzer takes their middle as its time. It's the top of the altitude
-  after a 0.3 s [running median](glossary.md#running-median). It's 0.17 m (0.56 ft) below the true
-  apogee, well within its 31.9 m (105 ft) bound.
+  after a 0.3 s [running median](glossary.md#running-median). Unrounded, the reading is 0.165 m (0.54 ft) below the true
+  apogee ([the worked example](physics/log-readings.md#a-worked-example) gives both), well within its 31.9 m (105 ft) bound.
 - **The highest sample** in the log, 400.5 m (1,314 ft), a second after apogee, is the ejection charge's
   pressure pulse, not the rocket. The median sets it aside.
 - **The top speed**, 78.3 m/s (257 ft/s) at 2.20 s, within 20.6 m/s (68 ft/s). It's worked out
