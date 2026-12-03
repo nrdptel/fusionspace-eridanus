@@ -2860,19 +2860,22 @@ with no winds. The text output and `--json` give the same levels with the direct
   high site.
 - **Humidity in ERA5.** The simulator doesn't read it yet, so ERA5's profile is dry air.
 - **Above the top level**, the library carries the air on as the standard atmosphere and holds
-  the top wind. Each source's page gives its top: `hpr weather`'s fetches reach from about 16 km
-  (RAP) to 31 km (GFS), but a balloon sounding can end early, and an ERA5 file stopped at
-  500 hPa ends at about 5.6 km, under many apogees. A flight that rises past the top gets a warning at the profile's
-  file: how high it went, how far above the top level, and that the top's wind was held.
-  `hpr mc` also counts how many of its flights went past. Where the real wind grows with height,
-  as under a jet stream, the held wind is too weak and the landing reads too close to the pad:
-  in [issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)'s worked case,
-  about 1.3 km too close from a 9.0 km apogee over a profile topped at 5.6 km.
-- **The site's distance from the profile.** `hpr sim` and `hpr mc` warn when the site given by `--latitude` and `--longitude` lies more than 100 km from where the
-  profile was measured, along the ground. A grid's nearest point to the site is at most about
-  20 km away on a 0.25° grid, so a profile fetched for the site doesn't warn. A balloon sounding
-  is measured at its station, which may be farther. A profile without a longitude is compared
-  by latitude alone.
+  the top wind. Each source's page gives its top: `hpr weather`'s fetches reach from about
+  16 km (9.9 mi) for RAP to 31 km (19 mi) for GFS, but a balloon sounding can end early, and an
+  ERA5 file stopped at 500 hPa ends at about 5.6 km (3.5 mi), under many apogees. A flight that
+  rises past the top gets a warning at the profile's file: how high it went, how far above the
+  top level, and that the top's wind was held. `hpr mc` also counts how many of its flights went
+  past. Where the real wind grows with height, as under a jet stream, the held wind is too weak
+  and the landing reads too close to the pad: in
+  [issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)'s worked case,
+  about 1.3 km (0.81 mi) too close from a 9.0 km (5.6 mi) apogee over a profile topped at 5.6 km
+  (3.5 mi).
+- **The site's distance from the profile.** `hpr sim` and `hpr mc` warn when the site given by
+  `--latitude` and `--longitude` lies more than 100 km (62 mi) from where the profile was
+  measured, along the ground. A grid's nearest point to the site is at most about 20 km (12 mi)
+  away on a 0.25° grid, so a profile fetched for the site doesn't warn. A balloon sounding is
+  measured at its station, which may be farther. A profile without a longitude is compared by
+  latitude alone.
 
 ## Scripting and shells
 
