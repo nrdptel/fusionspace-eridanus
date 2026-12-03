@@ -2951,13 +2951,15 @@ fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
     assert_eq!(at, "cut.json");
     assert!(
         message.starts_with("the highest of the run's flights rose to ")
-            && message
-                .ends_with("; 3 of the 3 flights flown, the nominal one among them, rose above it"),
+            && message.ends_with(
+                "; the nominal flight rose above it, and 2 of the 2 scattered flights with an \
+                 apogee did"
+            ),
         "{message}"
     );
 
-    // A site 2° north of the profile, about 222 km, is warned of; the whole profile is still
-    // flown, so that is the only warning.
+    // A site about 2° north of the profile's grid point, 221 km, is warned of; the whole profile
+    // is still flown, so that is the only warning.
     let far = sim(written, "34.99");
     let [(at, message)] = &warnings(&far)[..] else {
         panic!("{:?}", warnings(&far))
@@ -2967,7 +2969,10 @@ fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
         message.contains("km from the site at 34.99°, -106.97°: more than 100 km away"),
         "{message}"
     );
-    assert!(message.contains("° longitude, 22"), "{message}");
+    assert!(
+        message.contains("° longitude, 221 km from the site"),
+        "{message}"
+    );
     // A file without a longitude, as older builds wrote, is compared by latitude alone.
     let mut older: Value =
         serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();

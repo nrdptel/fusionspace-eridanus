@@ -248,7 +248,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let braked = braked(&recovery, apogee_s);
     read.notes.extend(flight_notes(&recovery, &flight));
     read.warnings.extend(beyond_profile(
-        &args.flight,
+        args.flight.weather.as_deref(),
         flight.beyond_tables(),
         "the flight",
     ));
@@ -877,11 +877,12 @@ pub(crate) fn flyable_profile(
     Ok(profile)
 }
 
-/// How far a `--weather` profile's position may lie from the site, m, before `hpr sim` warns
-/// (#1222): 100 km. Each of `hpr weather`'s gridded sources snaps the site to its nearest grid
-/// point, which on a 0.25° grid (GFS, ERA5) can be up to half a cell's diagonal away, about
-/// 20 km at the equator, so a profile fetched for the site never warns. A balloon sounding is
-/// measured at its station, which may be farther: the warning then says how far.
+/// How far a `--weather` profile's position may lie from the site, m, before `hpr sim` and
+/// `hpr mc` warn (#1222): 100 km, a judgment, not a measured limit. `hpr weather`'s GFS, RAP and
+/// ERA5 profiles are interpolated to the site itself. Open-Meteo answers for its model's grid
+/// point nearest the site, which on a 0.25° grid is at most half a cell's diagonal away, 19.6 km
+/// at the equator, about a fifth of the threshold. A balloon sounding is measured at its station,
+/// which may be farther: the warning then says how far.
 pub const PROFILE_DISTANCE_WARNING_M: f64 = 100_000.0;
 
 /// A warning, at the profile's file, when the site lies more than [`PROFILE_DISTANCE_WARNING_M`]
@@ -939,15 +940,15 @@ fn profile_far_from_site(
     })
 }
 
-/// The warnings for where `flight`, named so in the message, went past an end of its `--weather`
-/// profile's levels (#1222), each at the profile's file; none without `--weather`, where the wind
-/// and the air are given at every height.
+/// The warnings for where a flight, `named` so in the message, went past an end of its
+/// `--weather` profile's levels (#1222), each at the profile's file `weather`; none without
+/// `--weather`, where the wind and the air are given at every height.
 pub(crate) fn beyond_profile(
-    flight: &FlightArgs,
+    weather: Option<&str>,
     beyond: &[hpr_sim::BeyondTable],
     named: &str,
 ) -> Vec<InputWarning> {
-    let Some(path) = &flight.weather else {
+    let Some(path) = weather else {
         return Vec::new();
     };
     hpr_sim::beyond_table_messages(beyond, named)
@@ -4046,7 +4047,7 @@ mod tests {
     use super::*;
 
     /// [`PROFILE_DISTANCE_WARNING_M`]'s margin (#1222): the farthest a 0.25° grid's nearest
-    /// point lies from a site, half a cell's diagonal, is widest at the equator, 19.7 km along
+    /// point lies from a site, half a cell's diagonal, is widest at the equator, 19.6 km along
     /// WGS 84, about a fifth of the threshold.
     #[test]
     fn a_grids_nearest_point_lies_well_inside_the_profile_distance() {
@@ -4058,7 +4059,7 @@ mod tests {
             )
             .unwrap()
             .distance_m;
-        assert!((snap_m - 19_660.0).abs() < 50.0, "{snap_m}");
+        assert!((snap_m - 19_613.0).abs() < 1.0, "{snap_m}");
         assert!(snap_m * 5.0 < PROFILE_DISTANCE_WARNING_M, "{snap_m}");
         // Farther from the equator a degree of longitude is shorter, so the snap is too.
         let north = Ellipsoid::WGS84

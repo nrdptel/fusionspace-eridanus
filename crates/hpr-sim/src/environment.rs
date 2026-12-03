@@ -214,6 +214,7 @@ pub(crate) const AIR_VISCOSITY_REFUSED: &str = "height above sea level, m, at wh
 /// Which of a flight's tables it went past an end of ([`BeyondTable`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum ProfileTable {
     /// The wind's levels: past an end, the end level's wind is held ([`hpr_atmos::LayeredWind`]).
     Wind,
@@ -227,12 +228,17 @@ pub enum ProfileTable {
 /// is no measurement or forecast, but the end level's wind held, or the standard atmosphere's
 /// shape continued from the end level's air.
 ///
-/// Which way that errs depends on the day. Above the top, where the real wind grows with height,
-/// as it does up to a jet stream, the held wind is too weak, and the landing reads closer to the
-/// pad than it will be: the flattering side for a range safety officer. A table cut at 500 hPa
-/// (about 5.6 km) under a jet stream of 20, 30 and 38 m/s at 5.6, 7.2 and 9.2 km, flown to
-/// 9.0 km, drifts about 1.3 km short on a 25 m/s drogue between 9.0 and 5.6 km.
+/// Which way that errs depends on the day. Above the top, where the real wind keeps its direction
+/// and grows with height, as it does up to a jet stream, the held wind is too weak: the drift
+/// there is too short, and the landing reads too far upwind, which for a flight that drifts
+/// downwind of the pad is too close to it, the flattering side for a range safety officer. A
+/// table cut at 500 hPa (about 5.6 km above sea level) under a jet stream of 20, 30 and 38 m/s at
+/// 5.6, 7.2 and 9.2 km, flown to 9.0 km, drifts about 1.3 km short on a drogue falling at 25 m/s
+/// between 9.0 and 5.6 km alone (`the_issues_worked_case_drifts_about_1_3_km_short`).
+///
+/// A NaN height ([`Environment::beyond_tables`]) writes as `null` in JSON and doesn't read back.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct BeyondTable {
     /// The table.
     pub table: ProfileTable,
@@ -293,20 +299,19 @@ pub fn beyond_table_messages(beyond: &[BeyondTable], flight: &str) -> Vec<String
                     "the air is the standard atmosphere's, continued from the end level",
                 ),
             };
+            // Only a held wind makes the drift short; the air alone is just no measurement.
+            let unmeasured = "what the flight met there is no measurement or forecast";
             let (went, past, beyond, consequence) = match end.side {
-                Side::Below => (
-                    "went down to",
-                    "below",
-                    "lowest",
-                    "what the flight met there is no measurement or forecast",
-                ),
-                Side::Above => (
+                Side::Below => ("went down to", "below", "lowest", unmeasured),
+                Side::Above if wind => (
                     "rose to",
                     "above",
                     "highest",
-                    "where the real wind grows with height above that level, the drift is too \
-                     short and the landing reads closer to the pad than it will be",
+                    "where the real wind keeps its direction and grows with height above that \
+                     level, the drift there is too short: the landing reads too far upwind, \
+                     which for a flight that drifts downwind of the pad is too close to it",
                 ),
+                Side::Above => ("rose to", "above", "highest", unmeasured),
             };
             format!(
                 "{flight} {went} {:.0} m above sea level, {:.0} m {past} {whose} {beyond} \
@@ -578,8 +583,9 @@ mod tests {
                 "the flight rose to 9000 m above sea level, 3400 m above the weather profile's \
               highest level at 5600 m; above it, the end level's wind is held and the air is \
               the standard atmosphere's, continued from that level, so where the real wind \
-              grows with height above that level, the drift is too short and the landing reads \
-              closer to the pad than it will be"
+              keeps its direction and grows with height above that level, the drift there is \
+              too short: the landing reads too far upwind, which for a flight that drifts \
+              downwind of the pad is too close to it"
             ]
         );
         // Below the bottom, as only the library can fly (the command line refuses such a site).
@@ -620,6 +626,25 @@ mod tests {
                            level's wind is held, so"
             ),
             "{beyond:?}"
+        );
+        // An air table alone says nothing of the drift.
+        let mut air_only = Environment::standard(site()).unwrap();
+        air_only.atmosphere = Arc::new(cut_profile());
+        let beyond = air_only.beyond_tables([1300.0, 9000.0]);
+        assert_eq!(
+            beyond,
+            [expected(ProfileTable::Air, Side::Above, 5600.0, 9000.0)]
+        );
+        let [message] = &beyond_table_messages(&beyond, "the flight")[..] else {
+            panic!("{beyond:?}")
+        };
+        assert!(
+            message.ends_with(
+                "above the air table's highest level at 5600 m; above it, the air is the \
+                 standard atmosphere's, continued from the end level, so what the flight met \
+                 there is no measurement or forecast"
+            ),
+            "{message}"
         );
         // Models given at every height have no ends.
         assert!(

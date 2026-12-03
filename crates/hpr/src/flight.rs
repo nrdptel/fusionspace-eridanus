@@ -538,11 +538,11 @@ impl Flight {
     /// Where the flight went past an end of its wind's or its air's levels, such as a weather
     /// profile's top ([`hpr_sim::Environment::beyond_tables`], issue #1222): there it flew the end
     /// level's wind held, or the standard atmosphere continued from the end level's air, not the
-    /// day's. Each says how far past the flight went: its highest height above the top, its ground
-    /// below the bottom. [`hpr_sim::beyond_table_messages`] puts
-    /// them in words. Empty for a flight
-    /// inside its tables, in a wind and air given at every height, and for a record saved before
-    /// they were kept.
+    /// day's. Each says how far past the flight went: its highest height above the top, its
+    /// ground below the bottom. [`hpr_sim::beyond_table_messages`] puts them in words.
+    ///
+    /// Empty for a flight inside its tables, in a wind and air given at every height, and for a
+    /// record saved before they were kept.
     #[must_use]
     pub fn beyond_tables(&self) -> &[hpr_sim::BeyondTable] {
         &self.beyond_tables

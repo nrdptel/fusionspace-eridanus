@@ -2361,7 +2361,7 @@ fn a_geoid_undulation_moves_the_flights_heights_for_its_wind() {
 fn a_flight_records_how_far_it_went_past_its_winds_levels() {
     use hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
     use hpr_core::interp::Side;
-    use hpr_sim::{BeyondTable, ProfileTable};
+    use hpr_sim::ProfileTable;
     let rocket = built();
     let fly = |bottom_msl_m: f64, top_msl_m: f64| {
         let level = |height_msl_m: f64| WindLevel {
@@ -2389,21 +2389,22 @@ fn a_flight_records_how_far_it_went_past_its_winds_levels() {
     // The same wind cut 100 m under the flight's top, and starting 50 m over its ground.
     let cut = fly(1450.0, top_msl_m - 100.0);
     let reached_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(cut.result());
+    // Each end as (table, side, level, reached): the record's fields.
+    let ends: Vec<_> = cut
+        .beyond_tables()
+        .iter()
+        .map(|end| (end.table, end.side, end.level_msl_m, end.reached_msl_m))
+        .collect();
     assert_eq!(
-        cut.beyond_tables(),
+        ends,
         [
-            BeyondTable {
-                table: ProfileTable::Wind,
-                side: Side::Below,
-                level_msl_m: 1450.0,
-                reached_msl_m: 1400.0,
-            },
-            BeyondTable {
-                table: ProfileTable::Wind,
-                side: Side::Above,
-                level_msl_m: top_msl_m - 100.0,
-                reached_msl_m,
-            },
+            (ProfileTable::Wind, Side::Below, 1450.0, 1400.0),
+            (
+                ProfileTable::Wind,
+                Side::Above,
+                top_msl_m - 100.0,
+                reached_msl_m
+            ),
         ]
     );
     assert!(

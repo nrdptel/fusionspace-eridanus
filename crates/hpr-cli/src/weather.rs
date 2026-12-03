@@ -204,15 +204,9 @@ pub(crate) fn run(command: &WeatherCommand, to: &mut Out<'_>) -> Result<(), Fail
         WeatherCommand::Era5(args) => (era5(args)?, &args.output),
     };
     // The profile keeps the position's longitude beside its latitude, so a flight can say how
-    // far its site lies from where the profile was measured (#1222). A grid may give 0° to 360°
-    // east; the profile keeps −180° to 180°, and a longitude already there exactly as given.
+    // far its site lies from where the profile was measured (#1222).
     let mut read = read;
-    let longitude_deg = read.position.longitude_deg;
-    let longitude_deg = if (-180.0..=180.0).contains(&longitude_deg) {
-        longitude_deg
-    } else {
-        (longitude_deg + 180.0).rem_euclid(360.0) - 180.0
-    };
+    let longitude_deg = profile_longitude_deg(read.position.longitude_deg);
     read.sounding = read
         .sounding
         .clone()
@@ -231,6 +225,16 @@ pub(crate) fn run(command: &WeatherCommand, to: &mut Out<'_>) -> Result<(), Fail
         out.lines(&lines, &headings)?;
         crate::sim_text::trust_lines(&document.trust, out)
     })
+}
+
+/// `longitude_deg` as a profile keeps it, −180° to 180° east: a grid may give 0° to 360°. A
+/// longitude already in range is kept exactly as given.
+fn profile_longitude_deg(longitude_deg: f64) -> f64 {
+    if (-180.0..=180.0).contains(&longitude_deg) {
+        longitude_deg
+    } else {
+        (longitude_deg + 180.0).rem_euclid(360.0) - 180.0
+    }
 }
 
 /// A saved profile: the kind of figures it holds and how far to trust them, as `hpr weather`'s
@@ -1167,6 +1171,32 @@ pub(crate) fn format_utc(unix_s: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A profile keeps its longitude from −180° to 180° (#1222): one already there exactly, one a
+    /// grid gives from 0° to 360°, or past, brought into range.
+    #[test]
+    fn a_profile_keeps_its_longitude_within_180_degrees() {
+        for kept in [-180.0, -106.96947, 0.0, 9.0034, 180.0] {
+            assert_eq!(
+                profile_longitude_deg(kept).to_bits(),
+                f64::to_bits(kept),
+                "{kept}"
+            );
+        }
+        assert_eq!(profile_longitude_deg(253.25), -106.75);
+        assert_eq!(profile_longitude_deg(360.0), 0.0);
+        assert_eq!(profile_longitude_deg(540.0), -180.0);
+        assert_eq!(profile_longitude_deg(-190.0), 170.0);
+        // Each is one a profile takes.
+        for given in [253.25, 540.0, -190.0, 720.5] {
+            let wrapped = profile_longitude_deg(given);
+            assert!((-180.0..=180.0).contains(&wrapped), "{given} {wrapped}");
+            assert!(
+                wrapped.to_radians().abs() <= std::f64::consts::PI,
+                "{given}"
+            );
+        }
+    }
 
     /// A source that refuses a request by its status gets the command's own line for it, such
     /// as NOMADS keeping only recent runs; a dropped connection still gets the network's.

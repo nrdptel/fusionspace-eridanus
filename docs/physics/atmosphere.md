@@ -55,8 +55,9 @@ levels of a tabulated wind and air (`Wind::table_heights_msl_m`, `Atmosphere::ta
 and records each end it went past, and by how much, in `hpr::Flight::beyond_tables`. `hpr sim`
 and `hpr mc` print each as a warning at the profile's file
 ([issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)). Past the top, the
-wind is the top level's held, so where the real wind keeps growing with height the drift reads
-short and the landing too close to the pad: the flattering side for a range safety officer. The
+wind is the top level's held, so where the real wind keeps its direction and grows with height,
+the drift there reads short and the landing too far upwind, which for a flight that drifts
+downwind of the pad is too close to it: the flattering side for a range safety officer. The
 issue's worked case: a profile cut at the 500 hPa pressure level, its top about 5.6 km (3.5 mi)
 up, under a jet stream whose wind grows from 20 m/s (66 ft/s) at the top level to 30 m/s
 (98 ft/s) at 7.2 km (4.5 mi) and 38 m/s (125 ft/s) at 9.2 km (5.7 mi). A flight to 9.0 km
