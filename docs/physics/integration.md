@@ -229,7 +229,7 @@ measured on September 17, 2026.
 - Events are located within 1e-6 s ([Loft lesson L22](../decisions-and-roadmap.md#l22)):
   - For the quadratic-drag flight, the apogee, a deploy at a chosen 300 m (984 ft) going down, and landing are
     located against the closed forms, within that 1e-6 s at the default tolerances and with RK4
-    at 0.01 s. $g$ at the stop is below 1e-13.
+    at 0.01 s. $g$ at the stop is below the test's 1e-5.
   - For $x = \cos t$, falling zeros and extrema over a 20 s window are located within 1e-6 s too, by both methods.
   - Restarting on an event doesn't report it again.
   - Three coincident events fire together, once per crossing.
