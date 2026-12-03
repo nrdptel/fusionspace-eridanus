@@ -2181,3 +2181,989 @@ page = "docs/physics/turbulence.md"
 figure = "1.94"
 is = "worked"
 why = "The limit of the bracket above for many bins, worked from the stated correlations: 1 + 2 × (2/3)² + 2 × (1/6)² = 1.94."
+
+# --- docs/physics/staging.md ---
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.039"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much shorter HPR Sim's stability margin at rod clearance is than OpenRocket's on the three-stage example's flights (the report's margin column), a difference between two codes' results, not a margin itself."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.058 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The other end of the range of HPR Sim's margin less OpenRocket's on the three-stage example's flights, a difference between two codes' results, not a margin itself."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.043"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much further aft HPR Sim's center of mass sits than OpenRocket's at rod clearance on the three-stage example's flights, a difference between two codes' results, not a center of mass itself."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.062 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The other end of the range of HPR Sim's center of mass less OpenRocket's on the three-stage example's flights, a difference between two codes' results, not a center of mass itself."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.003 caliber"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far HPR Sim's and OpenRocket's static margins at rod clearance agree on Parallel booster staging (the report's differences are 0.0013 and 0.0025 calibers), a bound already at one digit, not a margin itself."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "0.509 N·s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The impulse the booster's still-burning motors had left at the split, as HPR Sim works it from their curves and the split's time (the report's Parts dropped still burning), a code's result in force times time, not a certification test's total impulse."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "+9.43%"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's apogee less OpenRocket's own record for 4× C6-3, in per cent, where OpenRocket's parachute opened early (the report's Δ), a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "1 s"
+near = "the three I211W lit at"
+is = "chosen"
+why = "The ignition time OpenRocket's Airstart timing example sets for its three I211W in this configuration (named Airstart @1s), an input of the design, not a result."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "2 s"
+is = "chosen"
+why = "The ignition time OpenRocket's Airstart timing example sets for its three I211W in this configuration (named Airstart @2s), an input of the design, not a result."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "4 s"
+is = "chosen"
+why = "The ignition time OpenRocket's Airstart timing example sets for its three I211W in this configuration (named airstart @4s), an input of the design, not a result."
+
+[[figure]]
+page = "docs/physics/staging.md"
+figure = "6 s"
+is = "chosen"
+why = "The ignition time OpenRocket's Airstart timing example sets for its three I211W in this configuration (named airstart @6s), an input of the design, not a result."
+
+# --- docs/physics/metrics.md ---
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "1.08 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's margin at rod clearance in the 0° plane sits below OpenRocket's on the Tube fin rocket, a difference between two codes' results, not a margin itself."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.039"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's margin at rod clearance less OpenRocket's on the three-stage example's flights, one end of the range, a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.058"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's margin at rod clearance less OpenRocket's on the three-stage example's flights, the other end of the range, a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.071"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's margin at rod clearance less OpenRocket's on Pods--airframes and winglets, one end of the range, a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.076"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's margin at rod clearance less OpenRocket's on Pods--airframes and winglets, the other end of the range, a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.070"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's margin at rod clearance less OpenRocket's on Pods--powered with recovery deployment, a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.017"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The lowest of HPR Sim's margin at rod clearance less OpenRocket's on the private designs' flights, one end of a range of differences between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.11"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The highest of HPR Sim's margin at rod clearance less OpenRocket's on the private designs' flights, the other end of a range of differences between two codes' results."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0°"
+near = "Each root and the"
+is = "name"
+why = "Names the direction along the fins' reference plane, which the margin's search always evaluates, not a measured angle."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "300 m"
+is = "chosen"
+why = "The height above the site of the wind layer the high-angle test sets for Valetudo (site height + 300 m in metrics.rs), an input, not a simulated height."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "984 ft"
+is = "chosen"
+why = "The US conversion of the test's chosen wind-layer height of 300 m, a set value that may keep its exact conversion."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0°"
+near = "All 13 validation designs keep their margin"
+is = "chosen"
+why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "5°"
+near = "All 13 validation designs keep their margin"
+is = "chosen"
+why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "10°"
+near = "All 13 validation designs keep their margin"
+is = "chosen"
+why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "20°"
+near = "All 13 validation designs keep their margin"
+is = "chosen"
+why = "One of the angles of attack the test ordinary_rockets_keep_their_margin sets, an input, not a result."
+
+[[figure]]
+page = "docs/physics/metrics.md"
+figure = "0.01%"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far a 1 ms record's best row comes to the refined max q and top Mach in the test peaks_are_refined_inside_steps, a bound between two readings of one run, already at one digit."
+
+# --- docs/physics/flight.md ---
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "7.292115e-5"
+is = "constant"
+why = "The Earth's rotation rate in rad/s as WGS 84 defines it, by which the launch-frame body rate differs from the inertial one; a constant, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "1.5%"
+near = "nothing changes"
+is = "worked"
+why = "How much smaller sin α is than α at 0.3 rad (1 − sin 0.3 / 0.3), arithmetic that illustrates why small angles are unchanged, not a result of a flight or a code."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "35.9"
+is = "worked"
+why = "The worked example's 0.627 rad/s² turned into deg/s², a step of the example's arithmetic in the paragraph right after its formulas."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "0.07 s"
+is = "worked"
+why = "The worked example's assumed time on the last guide alone, an input to its arithmetic (about Juno III's 0.071 s), not a result."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "2.5 deg/s"
+near = "leaves turning nose-down"
+is = "worked"
+why = "The worked example's 35.9 deg/s² held for 0.07 s, the last step of its arithmetic, not a flight's result."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "−0.12"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "A unit test's simulated direction: the east component of the rocket's unit axis at burnout (the sine of its lean east), a flight's result with no sourced uncertainty."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "14.59 kg"
+is = "constant"
+why = "The conversion of NASA's check case's stated 1 slug into kilograms."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "4.34e-5 m/s²"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much harder the gravity model with every term pulls at the equator than the codes' field cut after J2 (the J4 term), a difference between two models' accelerations that a test works by hand, not a bound on how far they agree."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "1.35e-3"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest measured amount by which SIM 1's density is denser than HPR Sim's standard atmosphere, a signed difference between two codes' air read from the check-case report, not a bound on how far they agree."
+
+[[figure]]
+page = "docs/physics/flight.md"
+figure = "8.94 m/s"
+is = "chosen"
+why = "The tip-off comparison's chosen crosswind, 20 mph exactly, with its exact conversion."
+
+# --- docs/physics/flutter.md ---
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "445.6"
+is = "name"
+why = "The name of a tunnel wing, AGARD wing 445.6, not a quantity."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.24"
+near = "weakened model"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "Eq. 18's flutter speed over the tunnel's measured onset for AGARD wing 445.6's weakened model, the low end of a range, a comparison with a tunnel's figure (measured flutter onsets, section 5)."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.50"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "Eq. 18's flutter speed over the tunnel's measured onset for AGARD wing 445.6's weakened model, the high end of a range, a comparison with a tunnel's figure (measured flutter onsets, section 5)."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.25"
+near = "at mid-chord"
+is = "constant"
+why = "The fixed value of Martin's mass-position term in eq. 18, the section's mass at mid-chord, a quarter chord behind the quarter chord; a constant of the model."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "39.3"
+near = "which he rounds to"
+is = "constant"
+why = "Martin's constant of eq. 19 in psi as he prints it, the 39.29 worked above rounded, a constant of the model."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "4%"
+near = "untapered and ground-launched"
+is = "worked"
+why = "The thickness ratio of the wing in Martin's first worked example (pp. 6-7), an input he chose, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "45°"
+near = "layup of it would be stiffer"
+is = "chosen"
+why = "The ply angle that names a ±45° carbon layup, a nominal design value, not a measured angle."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "45°"
+near = "raise it several times"
+is = "chosen"
+why = "The ply angle that names ±45° plies in a laminate, a nominal design value, not a measured angle."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.5"
+near = "figure 4 covers"
+is = "chosen"
+why = "The low end of the aspect ratios Martin's figure 4 is drawn over, a range's limit as he set it, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1%"
+near = "figure 4 covers"
+is = "chosen"
+why = "The low end of the thickness ratios Martin's figure 4 is drawn over, a range's limit as he set it, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "10%"
+near = "figure 4 covers"
+is = "chosen"
+why = "The high end of the thickness ratios Martin's figure 4 is drawn over, a range's limit as he set it, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.667"
+near = "is inside"
+is = "chosen"
+why = "The example fins' aspect ratio, 2 × 70 / (150 + 60), fixed by the sizes the design sets, an input to eq. 18, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1,000 psi"
+is = "constant"
+why = "The definition of a ksi, a conversion."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1 Msi"
+is = "constant"
+why = "One Msi, the unit the conversion that follows is stated for, a conversion."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "6.895 GPa"
+is = "constant"
+why = "One Msi in GPa, a unit conversion."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "26.2"
+near = "Aluminum 6061"
+is = "a measurement quoted from a published source"
+why = "Aluminum 6061's shear modulus as MIL-HDBK-5J states it (3.8 × 10³ ksi), converted to GPa, a handbook value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "26.9"
+near = "Aluminum 7075"
+is = "a measurement quoted from a published source"
+why = "Aluminum 7075's shear modulus as MIL-HDBK-5J states it (3.9 × 10³ ksi), converted to GPa, a handbook value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "75.8"
+near = "Steel (plain carbon)"
+is = "a measurement quoted from a published source"
+why = "Plain carbon steel's shear modulus as MIL-HDBK-5J states it (11.0 × 10³ ksi), converted to GPa, a handbook value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "42.7"
+near = "Titanium Ti-6Al-4V"
+is = "a measurement quoted from a published source"
+why = "Ti-6Al-4V's shear modulus as MIL-HDBK-5J states it (6.2 × 10³ ksi), converted to GPa, a handbook value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "6.2"
+near = "TIMET"
+is = "a measurement quoted from a published source"
+why = "The lower of TIMET's two published shear moduli for Ti-6Al-4V, in Msi, quoted as its source gives it."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "6.66 Msi"
+is = "a measurement quoted from a published source"
+why = "The higher of TIMET's two published shear moduli for Ti-6Al-4V, quoted as its source gives it."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "4.83"
+near = "Carbon fiber/epoxy"
+is = "a measurement quoted from a published source"
+why = "The in-plane shear modulus G12 of Hexcel 8552 AS4 tape as the NCAMP report gives it (0.70 Msi), converted to GPa, a published value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.70 Msi"
+is = "a measurement quoted from a published source"
+why = "The in-plane shear modulus G12 of Hexcel 8552 AS4 tape as the NCAMP report gives it, quoted as its source gives it."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.750"
+near = "Birch plywood"
+is = "a measurement quoted from a published source"
+why = "Birch plywood's panel shear modulus as the Riga Wood Plywood Handbook's Table 4.11 states it, a handbook value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.04"
+near = "Birch (yellow)"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.11"
+near = "Oak (northern red)"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.873"
+near = "Maple (sugar)"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.725"
+near = "Spruce (Sitka)"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.511"
+near = "Basswood"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.138"
+near = "Balsa"
+is = "constant"
+why = "The built-in shear modulus derived from the Wood Handbook's published G/E ratio and bending modulus (× 1.10), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.06"
+near = "Acetal (Delrin)"
+is = "constant"
+why = "The built-in shear modulus derived from the data sheet's published E and Poisson's ratio as E/(2(1 + ν)), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.490"
+near = "Nylon 6/6"
+is = "constant"
+why = "The built-in shear modulus derived from the data sheet's published conditioned E and Poisson's ratio as E/(2(1 + ν)), a fixed table value, not a result."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.48"
+is = "a measurement quoted from a published source"
+why = "The low end of Martin's mark for solid wood on his figure 3 (0.070 × 10⁶ psi), converted to GPa, a published value."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "0.83 GPa"
+is = "a measurement quoted from a published source"
+why = "The high end of Martin's mark for solid wood on his figure 3 (0.120 × 10⁶ psi), converted to GPa, a published value."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "3%"
+near = "as much as 47%"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far Martin's taper factor (λ + 1)/2 and the exact 1/(f1² f2²) are apart at λ = 0 in the test, a difference between two forms of one factor, not a bound."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "47%"
+near = "against"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest amount Martin's taper factor (λ + 1)/2 exceeds the exact 1/(f1² f2²), at λ = 0.308, as the test taper_factor_against_the_frequency_factors finds it (1.469), a difference between two forms of one factor, not a bound."
+
+# --- docs/physics/recovery.md ---
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "7.2e5"
+is = "a measurement quoted from a published source"
+why = "The Reynolds number at which Carruthers and Filippone's tunnel tests found a drag crisis at their largest area, quoted as the paper gives it; not a bound on how far two codes agree (an unsigned power of ten is read as one)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.01"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The narrowest streamer width the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.09 m"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The widest streamer width the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.033"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the narrowest width of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.30 ft"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the widest width of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.2"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The shortest streamer length the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.0 m"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The longest streamer length the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.66"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the shortest length of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "3.3 ft"
+near = "The fit covers"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the longest length of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "6"
+near = "It covers 10 to 80"
+is = "a measurement quoted from a published source"
+why = "The lowest speed the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "12 m/s"
+near = "It covers 10 to 80"
+is = "a measurement quoted from a published source"
+why = "The highest speed the OpenRocket technical documentation's streamer fit was made on (Appendix C), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "20"
+near = "It covers 10 to 80"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the lowest speed of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "39 ft/s"
+near = "It covers 10 to 80"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the highest speed of the published streamer fit's range, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "5 g"
+near = "at one corner"
+is = "a measurement quoted from a published source"
+why = "The weight Kidwell's NARAM-43 report says each test streamer carried at one corner, quoted as it gives it; part of the published test's setup, not a mass from a design file."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "20.1 m"
+near = "sixteen"
+is = "a measurement quoted from a published source"
+why = "The height Kidwell's NARAM-43 streamers were dropped from, as his report gives it; part of the published test's setup, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "66 ft"
+near = "sixteen"
+is = "a measurement quoted from a published source"
+why = "The US conversion of Kidwell's published drop height, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "20.1 m"
+near = "drop averages"
+is = "a measurement quoted from a published source"
+why = "Kidwell's published drop height again, the input of the sentence's illustration of how far an average over the drop falls short of terminal speed; no word of the sentence names it."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "66 ft"
+near = "drop averages"
+is = "a measurement quoted from a published source"
+why = "The US conversion of Kidwell's published drop height, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.97"
+near = "drop averages"
+is = "worked"
+why = "The closed-form fall's average speed over a 20.1 m drop as a share of terminal speed, for a terminal speed of 2.8 m/s: an illustration of why Kidwell's rates are averages, not a result."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.89"
+near = "drop averages"
+is = "worked"
+why = "The closed-form fall's average speed over a 20.1 m drop as a share of terminal speed, for a terminal speed of 5.9 m/s: an illustration of why Kidwell's rates are averages, not a result."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "5.000 g"
+is = "chosen"
+why = "The notional weight Kidwell scaled every rate to, a reference he chose for the normalization and that the test takes as its mass; not a mass from a design file."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.1032 m²"
+near = "a little outside both fits"
+is = "chosen"
+why = "The planform area of Kidwell's 4 in × 40 in test streamers, their nominal size multiplied out (0.1016 m × 1.016 m); a test article's size, not a result, which no word places as an area."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.075 m²"
+near = "a little outside both fits"
+is = "chosen"
+why = "The largest of the three nominal planform areas of Filippone's tunnel streamers (the table above), a test article's size, not a result; no word places an area."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.016 m"
+near = "wide by"
+is = "chosen"
+why = "The length of Kidwell's test streamers, their nominal 40 in converted exactly; a test article's size, not a result, which the sentence's 'long' doesn't place for a length in meters."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "3.33 ft"
+near = "wide by"
+is = "chosen"
+why = "The US conversion of the test streamers' nominal length, quoted with it (the figure before it is listed as a nominal size)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.075 m²"
+near = "clamp holds"
+is = "chosen"
+why = "The largest nominal planform area of Filippone's tunnel streamers, which the simulator takes as the limit above which it holds that area's curve; a limit, not a result."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.1032 m²"
+near = "Extrapolated"
+is = "chosen"
+why = "The planform area of Kidwell's 4 in × 40 in test streamers again, their nominal size multiplied out; a test article's size, not a result, which no word places as an area."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.225 m²"
+near = "anywhere near"
+is = "chosen"
+why = "The planform area of the 1.5 m by 0.15 m streamer one of the simulator's tests flies, the test's input multiplied out; not a result, and no word places an area."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.5 m"
+near = "flies on the clamp"
+is = "chosen"
+why = "The length of the streamer one of the simulator's tests flies, an input of the test; the sentence's 'by' joins it to the width but no word names a length."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "4.9 ft"
+near = "flies on the clamp"
+is = "chosen"
+why = "The US conversion of a test streamer's length, quoted with it (the figure before it is listed as a test input)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.0111 m²"
+near = "tangent ogive that was"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The side-profile area the simulator computed for Valetudo's nose cone from its end diameters before M1.11b, a computed area, which no word of the sentence places."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.0148 m²"
+near = "tangent ogive that was"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The side-profile area the simulator computes for Valetudo's nose cone by integrating its curve, a computed area, which no word of the sentence places."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "44"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The smallest body diameter among the drop-test models the OpenRocket technical documentation's tumble fit was made on (Table 3.3), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "103 mm"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The largest body diameter among the drop-test models the OpenRocket technical documentation's tumble fit was made on (Table 3.3), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.7"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the smallest published drop-test body diameter, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "4.1 in"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the largest published drop-test body diameter, quoted with it (the figure before it is listed as a published measurement)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "6.8"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The lightest of the drop-test models the OpenRocket technical documentation's tumble fit was made on (Table 3.3), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "160 g"
+near = "bodies of"
+is = "a measurement quoted from a published source"
+why = "The heaviest of the drop-test models the OpenRocket technical documentation's tumble fit was made on (Table 3.3), quoted as it gives it; a published fit's range, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.02"
+near = "as low as"
+is = "worked"
+why = "The slowing factor X1 read from Knacke's Figure 5-48 for an invented hobby main with a low canopy loading (docs/research/canopy-opening-loads.md, section 2): an illustration of how low the factor goes, not a result."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.6"
+near = "spinning at"
+is = "chosen"
+why = "The body rate in rad/s the test gives the stack before it separates, an input of the test; the check reads no unit in rad/s."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "31%"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The share of the stack's angular momentum the separation test loses with the bodies' own spin, a ratio computed from the test's result, which no word of the sentence names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.02 J"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The rotational energy the separation test loses with the bodies' own spin, a computed result; the check has no word for an energy."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1 N·s"
+near = "The example then flies"
+is = "chosen"
+why = "The push the example program gives each parting, an input of the example, not an impulse a motor or a test measured."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.1 kg"
+near = "a case from Loft"
+is = "chosen"
+why = "The mass of the Loft case the test replays, an input of the test, which no word of the cell names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.8"
+near = "a case from Loft"
+is = "chosen"
+why = "The drag coefficient of the Loft case's flat canopy, an input of the test; its name is written in math, so no word of the cell names it."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.225"
+near = "a case from Loft"
+is = "constant"
+why = "The air density in kg/m³ the Loft case flies in, the standard atmosphere's sea-level value; its name is written in math."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "5.294 m/s"
+is = "worked"
+why = "Knacke's terminal speed for the Loft case as Loft printed it, which the test recovery.rs pins hpr's formula to within 5e-4 m/s: a reference value, quoted as Loft has it, not a flown descent rate."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "8 kg"
+near = "by hand"
+is = "chosen"
+why = "The mass of the hand-worked steady-descent case, an input of the test, which no word of the cell names."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "36.175 m/s"
+is = "worked"
+why = "The steady descent speed under the drogue alone, worked by hand from the cell's inputs, √(2 × 8 × 9.80665/(1.10 × 0.109)), which the test pins the code to within 5e-4 m/s: a reference value, not a flown descent rate."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "20.363 m/s"
+is = "worked"
+why = "The steady descent speed with the airframe's drag kept, worked by hand from the cell's inputs, √(2 × 8 × 9.80665/(1.10 × 0.344)), which the test pins the code to within 5e-4 m/s: a reference value, not a flown descent rate."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "4,593 ft"
+near = "the test asks for"
+is = "chosen"
+why = "The US conversion of the 1,400 m height the test asks each body's apogee to pass, a limit the test sets, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.6"
+near = "with wind and a"
+is = "chosen"
+why = "The body rate in rad/s the test gives the rocket, an input of the test; the check reads no unit in rad/s."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.6"
+near = "turning at"
+is = "chosen"
+why = "The body rate in rad/s the test gives the stack, an input of the test; the check reads no unit in rad/s."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "984 ft"
+near = "would fall from apogee"
+is = "chosen"
+why = "The US conversion of the 300 m height the illustration's nose cone is set to be ejected at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "984 ft"
+near = "forward joint waits for"
+is = "chosen"
+why = "The US conversion of the 300 m height a test's joint is set to part at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "984 ft"
+near = "only a tumble since apogee"
+is = "chosen"
+why = "The US conversion of the 300 m height a test's nose cone is set to be pushed off at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "984 ft"
+near = "released by a main that opens at"
+is = "chosen"
+why = "The US conversion of the 300 m height a test's main is set to open at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "984 ft"
+near = "cut away at"
+is = "chosen"
+why = "The US conversion of the 300 m height a test's nose cone is set to be pushed off at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1,969 ft"
+near = "cut away at"
+is = "chosen"
+why = "The US conversion of the 600 m height a test's drogue is set to be cut away at, a trigger's setting, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "2.1e-3"
+near = "The one larger entry"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far Valetudo's north drift moves between the oracle's runs at 1e-8 and 1e-6, the fixture's one entry above the bound the sentence before gives; a measured change between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "800.07 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The height RocketPy reports at Calisto's 800 m main trigger, from the committed fixture, quoted to show it sits just above its setting; a code's reading of its own trigger, not a prediction of a real flight's height."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "167.93 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The height RocketPy reports at NDRT's 167.6 m main trigger, from the committed fixture, quoted to show it sits just above its setting; a code's reading of its own trigger, not a prediction of a real flight's height."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "457.26 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The height RocketPy reports at Prometheus's 457.2 m main trigger, from the committed fixture, quoted to show it sits just above its setting; a code's reading of its own trigger, not a prediction of a real flight's height."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "4.0e-6 m/s²"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The sideways part of HPR Sim's normal-gravity vector at Valetudo's site at ground level, a computed acceleration, not a bound on how far two codes agree (an unsigned power of ten is read as one)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "8.7e-6 m/s²"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The sideways part of HPR Sim's normal-gravity vector where Valetudo's descent starts, a computed acceleration, not a bound on how far two codes agree (an unsigned power of ten is read as one)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1,168 m"
+is = "chosen"
+why = "The fixture's top gravity sample for Valetudo, 500 m above its 668 m site, a height the oracle chose to sample at, not a predicted height."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "14,436 ft"
+is = "chosen"
+why = "The US conversion of the fixture's top gravity sample for Calisto, 3,000 m above its 1,400 m site, a height the oracle chose to sample at, kept exact."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "2.1e-3 m/s²"
+is = "worked"
+why = "The turn of the vertical, g × d/R, worked out for Calisto's 1.4 km of drift from the formula the sentence before gives; a step of the paragraph's arithmetic, not a bound."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "2.0e-5 m"
+is = "worked"
+why = "Valetudo's north drift as the item's approximate formula gives it, integrated over the descent; the expected size the item works out, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.9653e-5 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "RocketPy's north drift for Valetudo, from the committed fixture, a code's computed distance, not a bound on how far two codes agree (an unsigned power of ten is read as one)."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "5.51e-4 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's first north drift for Valetudo under its default gravity (issue #27), a computed distance, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.55 mm"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's first north drift for Valetudo written in millimeters, the same computed distance, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "0.022 in"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The US conversion of HPR Sim's first north drift for Valetudo, the same computed distance, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "5.2e-4 m"
+is = "worked"
+why = "The integral the sentence writes out, the gravity tilt integrated down the 800 m of descent, evaluated; a step of the paragraph's arithmetic that accounts for the difference, not a bound."
+
+[[figure]]
+page = "docs/physics/recovery.md"
+figure = "1.93e-5 m"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's north drift for Valetudo under RocketPy's gravity formula, a computed distance from the validation report, not a bound on how far two codes agree."

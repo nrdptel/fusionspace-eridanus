@@ -35,8 +35,8 @@ part drifts and lands.
   - Against measured drop tests, tumbling is −10 to +19% off, and the default streamer model
     predicts a descent +9% faster than Kidwell's one flat streamer.
   - A `.ork` file's parachutes and streamers fly as [OpenRocket](../glossary.md#openrocket) flies
-    them. The landing speed is within 0.021% of OpenRocket's on 50 of its 53 example flights and
-    within 0.12% on all 53. Of the 51 with no named cause for an apogee gap, drop the *Base drag
+    them. The landing speed is within 0.03% of OpenRocket's on 50 of its 53 example flights and
+    within 0.2% on all 53. Of the 51 with no named cause for an apogee gap, drop the *Base drag
     hack*'s three. The flight time of the other 48 is −1.57% to +3.16% off
     ([From an OpenRocket file](#from-an-openrocket-file)).
   - Ejected pieces are a nose cone or payload that lands on its own
@@ -82,9 +82,9 @@ part drifts and lands.
   - The push of a separation's charge on the two stages (an ejection's is modeled, a
     separation's is not).
   - [Added mass](../glossary.md#added-mass) (air carried along), the swing (the attitude freezes at
-    deployment), and streamer pleats (+58% fast on a pleated one).
-  - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit: 36.4 m/s (119 ft/s) for Valetudo,
-    against 5.0 to 6.6 m/s (16 to 22 ft/s). A nose cone tumbling on its own is outside it too.
+    deployment), and streamer pleats (+58% fast against a drop test of a pleated one).
+  - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit: Valetudo falls at 36.4 m/s (119 ft/s),
+    against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in its drop tests. A nose cone tumbling on its own is outside it too.
 
 ## Code and sources
 
@@ -162,7 +162,7 @@ correlation, the curve fitted to measurements that gives its drag coefficient:
   **clamped at the leading edge**. The tests ran at $\mathrm{AR}$ 3.3 to 30 and 6 to 18.9 m/s (20 to 62 ft/s). The paper fits one power curve per
   planform area, and prints all three:
 
-  | planform area | curve | where |
+  | nominal planform area | curve | where |
   |--:|---|---|
   | 0.025 m² | $C_D = 0.561\, \mathrm{AR}^{-0.480}$ | eq. 2 (Figure 2's trend reads $0.561\, \mathrm{AR}^{-0.4795}$) |
   | 0.05 m² | $C_D = 0.6514\, \mathrm{AR}^{-0.6075}$ | the trend line on Figure 3; the text does not repeat it |
@@ -171,8 +171,8 @@ correlation, the curve fitted to measurements that gives its drag coefficient:
   The simulator interpolates between *neighboring* curves, linearly in the logarithm of the
   area ($\ln S$). Outside the fitted areas it holds the end curve. Both are the simulator's choice,
   not the paper's. All three curves are needed, because $C_D$ is far from linear in $\ln S$. At
-  $\mathrm{AR} = 3.3$, the middle area's $C_D$ (0.3154) sits 0.3% *below* the smallest area's (0.3163), not
-  partway down to the largest's (0.2245). A straight line in $\ln S$ would put it 63% of the way
+  $\mathrm{AR} = 3.3$, the middle area's $C_D$ (0.315) sits 0.3% *below* the smallest area's (0.316), not
+  partway down to the largest's (0.225). A straight line in $\ln S$ would put it 63% of the way
   there. Blending only the two end curves would read 18% low there.
 
   Three of the paper's own findings bear on how to read it, and none is in its curves:
@@ -216,9 +216,9 @@ Two details of his method decide how to compare, and both were got wrong here be
   give.
 
 `streamer_models_against_kidwells_drop_tests` uses the notional mass and compares the same
-average, from the [closed-form](../glossary.md#closed-form) fall:
+average, from the [closed-form](../glossary.md#closed-form) fall. Each model's speed has its difference from the drop test beside it:
 
-| case | measured | implied $C_D$ (coefficient), on $S$ | `Filippone` speed | `OpenRocket` speed |
+| case | measured | implied drag coefficient $C_D$, on $S$ | `Filippone` speed | `OpenRocket` speed |
 |---|--:|--:|--:|--:|
 | crêpe paper, 32 g/m², **unpleated** | 2.80 m/s (9.2 ft/s) | 0.155 | 3.05 m/s (10.0 ft/s, +9%) | 5.28 m/s (17.3 ft/s, +88%) |
 | Micafilm, 42 g/m², pleated | 2.04 m/s (6.7 ft/s) | 0.338 | 3.21 m/s (10.5 ft/s, +58%) | 5.19 m/s (17.0 ft/s, +154%) |
@@ -226,7 +226,7 @@ average, from the [closed-form](../glossary.md#closed-form) fall:
 What the table shows:
 
 - Kidwell's crêpe streamer is the one he left flat, and a flat correlation
-  predicts it to 9%. Appendix C reads 88% fast.
+  predicts its speed 9% high against his drop test. Appendix C reads 88% high.
 - His other materials were folded in ¾ in pleats, which more than doubles the
   drag again. **The simulator models no pleats**, so it predicts a faster descent for a pleated
   streamer, which is the safe direction for a landing.
@@ -242,7 +242,7 @@ above it, so his drops test the clamp, and the evidence pulls two ways:
 - The paper's trend says the clamp reads high. Its $C_D$ falls as the area grows. The two end
   curves at $\mathrm{AR} = 10$ imply $C_D \propto S^{-0.326}$. Extrapolated to Kidwell's 0.1032 m², that would give
   $C_D = 0.117$ where the clamp gives 0.130. The steeper inner pair, $S^{-0.53}$, would give 0.110.
-- The drop says it reads low. The drop itself implies 0.155, higher than any of them.
+- The drop says it reads low. The drop itself implies a drag coefficient of 0.155, higher than any of them.
 - The simulator holds the end curve rather than extrapolating, because that is the
   closer of the two to the one free-drop measurement in hand. It says so here rather than claiming
   the trend.
@@ -301,7 +301,7 @@ $$
 | #4 | none | 5.4 m/s (18 ft/s) | 6.43 (**+19.0%**) |
 | #5 | fins only | 5.0 m/s (16 ft/s) | 4.50 (−10.0%) |
 
-So the spread is −10 to +19%. The finless tube is the outlier: it wants a body coefficient
+So HPR Sim's speed is −10 to +19% off the drop tests. The finless tube is the outlier: it wants a body drag coefficient
 near 0.79 where the model prints 0.56.
 
 The text pins neither the body-profile nor the fin-area convention (exactly which areas to
@@ -907,7 +907,7 @@ as the example below does.
 **A worked example.** The example
 [`ejected_pieces.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/ejected_pieces.rs)
 flies the 54 mm (2.1 in) test rocket on an I175 with a 250 g payload in its airframe. The wind is
-4 m/s (13 ft/s) from the west. The nose cone leaves at apogee (16.23 s, 1,747 m (5,732 ft)) under a 0.45 m (1.5 ft) canopy. The airframe
+4 m/s (13 ft/s) from the west. The nose cone leaves at apogee (16.23 s, 1,750 m (5,740 ft)) under a 0.45 m (1.5 ft) canopy. The airframe
 comes down under a 0.9 m (3.0 ft) one. It lets the payload out at 300 m (984 ft) under a 0.6 m (2.0 ft) one. Each lands at
 its own terminal speed, $v_e$ above, for its own mass and canopy in the air at the ground:
 
@@ -928,7 +928,7 @@ no canopy and tumbles:
 
 | Body | Mass (kg) | Lands (s) | At (m/s) | speed $v_e$ (m/s) | East of the pad (m) | Moved from the first flight (m) |
 |---|--:|--:|--:|--:|--:|--:|
-| 0, the nose cone, tumbling | 0.063 | 130.93 | 14.82 | 14.82 | 269.6 | 1,765.7 |
+| 0, the nose cone, tumbling | 0.063 | 130.93 | 14.8 | 14.8 | 269.6 | 1,765.7 |
 | 1, the airframe | 0.556 | 333.42 | 4.54 | 4.54 | 1,115.6 | 0.0 |
 | 2, the payload | 0.250 | 333.33 | 4.57 | 4.57 | 1,115.3 | 1.3 |
 
@@ -962,7 +962,7 @@ How a `.ork` file's recovery is read and flown, and the tests and comparisons th
 ### From an OpenRocket file
 
 **A `.ork` file's parachutes and streamers fly as OpenRocket flies them. They land at OpenRocket's
-speed to within 0.021% on 50 of its 53 example flights, and within 0.12% on all 53.** The function
+speed to within 0.03% on 50 of its 53 example flights, and within 0.2% on all 53.** The function
 [`hpr::ork::recovery`](../api/hpr/ork/fn.recovery.html) turns each parachute and streamer of the
 configuration flown into one of the devices above. [`hpr sim`](../cli.md#hpr-sim) flies a
 `.ork` file's devices through it. The model is OpenRocket's, not Knacke's, as the file's author
@@ -1032,8 +1032,8 @@ left to burn, it is the payload's. In each, it is the branch OpenRocket's record
   parachutes open at launch + 5.35 s in both programs, and the flight time is −1.02% off.
 - 40 of those 48 meet every target as written. The other 8 miss only on a deployment's time.
   All 8 reach an apogee 0.63% to 4.34% below OpenRocket's, a climb gap the same report shows. And
-  OpenRocket opens a device set to a height at the end of its time step. That is 0.06 to 12.64 m (0.20 to 41.5 ft) below
-  that height over the 15 such deployments. It is 0.36 to 11.15 m (1.2 to 36.6 ft) on the 8 that miss. With those two taken out, every deployment is within its target; the largest left
+  OpenRocket opens a device set to a height at the end of its time step. That is 0.06 to 12.6 m (0.20 to 41.3 ft) below
+  that height over the 15 such deployments. It is 0.36 to 11.2 m (1.2 to 36.7 ft) on the 8 that miss. With those two taken out, every deployment is within its target; the largest left
   is 0.33 s. That is what "met once sized" means in the report: each deployment that misses is
   held instead by what is left of it. For a device opened at apogee this holds by construction,
   as it takes out the apogee's own time. The evidence on the descent itself is the landing speed.
@@ -1085,7 +1085,7 @@ name the [oracle](../glossary.md#oracle):
 | What | Result |
 |---|---|
 | Knacke's $v_e$ against a case from Loft, this project's predecessor (1.1 kg, 1 m (3.3 ft) flat canopy, $C_D$ 0.8, $\rho$ 1.225) | 5.294 m/s (17.37 ft/s), as Loft printed |
-| A descent from rest against the closed-form fall under quadratic drag (2 km (1.2 mi), uniform air, constant gravity) | 2.1e-8 of the terminal speed $v_t$ over the whole descent; the landing time within 1e-5 s of the closed form's 204 s |
+| A descent from rest against the closed-form fall under quadratic drag (2 km (1.2 mi), uniform air, constant gravity) | within 3e-8 of the terminal speed $v_t$ over the whole descent; the landing time within 1e-5 s of the closed form's 204 s |
 | Drift in a steady wind, entered drifting with the air, no Earth rotation | exactly the wind times the time of flight (1e-8); the fall itself within 1e-4 of the closed form |
 | The steady descent with the load's drag kept, by hand (8 kg, a 0.109 m² drogue, 0.235 m² more for the airframe, $\rho$ 1.10) | 36.175 m/s (118.68 ft/s) falls to 20.363 m/s (66.81 ft/s), a ratio of 1.7765 |
 | Valetudo under three drogues with the airframe's drag beside them ([the table above](#airframe-drag)) | every figure of the table; the flown ratio above 1 and no more than the steady one; the landing farther downwind each time |
@@ -1093,7 +1093,7 @@ name the [oracle](../glossary.md#oracle):
 | The airframe's stand-in beside a drogue that opens on a timer, on the way up | it waits for apogee and leaves the apogee where it was; opened with the drogue it cuts the apogee by more than 30 m (98 ft) and ends the fall more than 2 s sooner |
 | The Coriolis drift of a 3 km (1.9 mi) descent, Earth rotation on | 0.3666 m (1.203 ft) east against the steady prediction $2\Omega \cos\varphi \cdot v_t^2/g \cdot T$ = 0.3685 m, 0.52% apart, and 29 µm north |
 | Knacke's filling law, $t_f = n D_0/v$ and $(t/t_f)^j$ | the recorded drag area to 1e-9 of $(C_D S)_0$ |
-| Inflation against instant opening (deployed at 60 m/s (197 ft/s) under a 1.5 m (4.9 ft) flat circular canopy) | peak load 1,615 N against 3,020 N instant (0.53 of it), between the closed-form 1,527 N without gravity and 1,670 N with it |
+| Inflation against instant opening (deployed at 60 m/s (197 ft/s) under a 1.5 m (4.9 ft) flat circular canopy) | peak load 1,615 N against 3,020 N instant (a ratio of 0.53), between the closed-form 1,527 N without gravity and 1,670 N with it |
 | An oversized canopy (5 m (16 ft)) opening at 100 m/s (328 ft/s), 10 km (6.2 mi) of descent at 2.95 m/s (9.7 ft/s) | lands in 3,392 s in 6,914 accepted steps and 2 rejected (a mean step of 0.49 s, where Loft's explicit [RK4](../glossary.md#dormand-prince-and-rk4) needed a 2e-4 s floor) |
 | A deployment with a 0.7 rad/s body rate, and another inside the burn in a crosswind | the center of mass keeps its velocity across the handover to 1e-12, and the nose tip's moves by exactly $\boldsymbol{\omega} \times \mathbf{r}_{\mathrm{cg}}$, turned into the launch frame |
 | A whole flight: drogue at apogee with a lag, main at 300 m (984 ft), drogue released | events in order; each stage settles within 2% of its own $v_e$ |
@@ -1103,10 +1103,10 @@ name the [oracle](../glossary.md#oracle):
 | An apogee charge on a flight that starts descending | it fires at the first step (there is no apogee event to find), and a climbing start still waits for the apogee |
 | Two user events and an altitude device on one flight | the user events keep their numbers and fire during the descent, in height order |
 | The same recovered flight flown twice | bit-identical rows, events, final sample and step counts ([Loft lesson L24](../decisions-and-roadmap.md#l24): a run does not mutate the simulation) |
-| A separation at apogee of the two-stage test design, canopy on the sustainer and tumble on the booster | both bodies land: the 0.550 kg sustainer at 729.0 s and 2.11 m/s (6.9 ft/s) under its 1.8 m (5.9 ft) canopy, the 1.125 kg booster at 107.5 s and 16.74 m/s (54.9 ft/s) tumbling; the masses add to the 1.675 kg stack to 1e-12 and each lands within 0.1% of its own $v_e$ |
+| A separation at apogee of the two-stage test design, canopy on the sustainer and tumble on the booster | both bodies land: the 0.550 kg sustainer at 729.0 s and 2.11 m/s (6.9 ft/s) under its 1.8 m (5.9 ft) canopy, the 1.13 kg booster at 107.5 s and 16.7 m/s (54.8 ft/s) tumbling; the masses add to the 1.68 kg stack to 1e-12 and each lands within 0.1% of its own $v_e$ |
 | The linear momenta of the bodies at a separation with a 0.6 rad/s body rate | add to the stack's to 1e-9, and each body starts at its own center of mass to 1e-12 (0.817 m (2.68 ft) apart on this design) |
 | A separation while the booster's motor burns | refused in flight, with the booster's burnout time in the error |
-| A separation while still climbing at 100 m/s (328 ft/s) | both bodies find their own apogee above 1,400 m (4,593 ft), fire there, and land within 1% of their own $v_e$ |
+| A separation while still climbing at 100 m/s (328 ft/s) | both bodies find their own apogee, above the 1,400 m (4,593 ft) the test asks for, fire there, and land within 1% of their own $v_e$ |
 | A timed separation, and a height separation | fire at their own time to 1e-9 s and at their own height to 1e-6 m, rather than at the next boundary that happens to exist (found in review: one fired 186 s late, another never) |
 | A body that runs out of time | says `TimeCap` in its own `BodyFlight`; `FlightResult::bodies_landed` is false and `landings()` is short |
 | A body whose device never fires (a timer set after it lands) | refused in flight, naming the body, rather than landed at the speed of a fall with no drag |
@@ -1123,7 +1123,7 @@ The ejected pieces' tests are in `crates/hpr-sim/src/pieces.rs`, also analytic:
 | Each piece's landing in uniform air | within 0.1% of its own $v_e$, the airframe's at its mass after the payload left |
 | An ejection with a separation (the two-stage test design, both at apogee) | the booster is body 1 and the airframe body 2; the booster's mass is its stage's and motor's, and the three add to the stack's, to 1e-12 |
 | A payload whose trigger comes after the landing | never leaves: its airframe lands with both pieces, and the two bodies add to the rocket's mass |
-| Two partings firing in one pass on the way down (the two-stage design, three joints), given in either order | each piece counted once: the four bodies add to the stack's mass to 1e-12, and the nose cone and the interstage are their own components (found in review: the interstage was counted twice, 1.7651 kg landed from 1.6752 kg) |
+| Two partings firing in one pass on the way down (the two-stage design, three joints), given in either order | each piece counted once: the four bodies add to the stack's mass to 1e-12, and the nose cone and the interstage are their own components (found in review: the interstage was counted twice, 1.77 kg landed from 1.68 kg) |
 | An airframe whose own mass is overridden, but not what it holds | still divides: the payload is its own mass, and the pieces add to the rocket's, to 1e-12 |
 | A powered separation with ejections, an ejection ahead of a separation that lights a motor, an ejection timed from a motor with no ignition | each refused with its own reason |
 | Partings the design can't make: an unknown id, a joint aft of an internal part or of the tail, a body component or an external part as a payload, a payload inside another, two at one joint, one payload twice, an overridden stage or covering override | each refused with its own reason, naming the component |
@@ -1142,7 +1142,7 @@ The ejected pieces' tests are in `crates/hpr-sim/src/pieces.rs`, also analytic:
 | A pushed payload in the booster, behind a separation, with the builders in either order | accepted both ways, and every piece lands; without the separation it is in the nose's piece and refused at the start, and so is one in the sustainer's airframe with it |
 | A drogue since apogee cut away at 600 m (1,969 ft) by a tumble, the nose cone pushed off at 300 m (984 ft) | hung from nothing by then: along the velocity through the air, to 1e-9 |
 | A parting on the way down with no push | the body after it has the same point and velocity, and its mass without the piece; only partings record a body after |
-| A nose cone tumbling on its own after apogee, in uniform sea-level air | its drag area is 0.56 times its tangent ogive's closed-form side area, to 1e-12; it lands at 13.849 m/s (45.44 ft/s), its model's $v_e$ to 1e-6 (the example's 14.82 m/s (48.6 ft/s) is in its own, thinner air at 1,400 m (4,593 ft)) |
+| A nose cone tumbling on its own after apogee, in uniform sea-level air | its drag area is 0.56 times its tangent ogive's closed-form side area, to 1e-12; it lands at 13.85 m/s (45.44 ft/s), its model's $v_e$ to 1e-6 (the example's 14.8 m/s (48.6 ft/s) is in its own, thinner air at 1,400 m (4,593 ft)) |
 | The tumbling drag areas of an airframe cut into a nose cone and the rest | add to the whole airframe's to 1e-12; a payload or a piece not made is refused |
 | A push that is negative, NaN or infinite | refused when the ejections are given; one on a payload in the nose's own section when the flight starts |
 
@@ -1159,7 +1159,7 @@ gaps, in order:
   isolated it yet.
 - Valetudo's north drift: −1.77%. That drift is 19 µm, from the Earth's rotation alone, so a
   tiny difference is a large fraction ([its own section](#valetudos-north-drift) below).
-- Valetudo's whole drift: −0.89%, of 0.19 m (0.62 ft), also from the Earth's rotation alone.
+- Valetudo's whole drift: −0.89% from RocketPy's, of 0.19 m (0.62 ft), also from the Earth's rotation alone.
 - NDRT 2020's descent time: +0.71% longer in HPR Sim, likely the same added mass.
 
 **How the comparison is run:**
@@ -1178,19 +1178,19 @@ gaps, in order:
 - The oracle runs at `rtol = atol = 1e-8`: its relative and absolute
   [tolerances](../glossary.md#tolerance), how much error each step may make, both 1e-8
   ([scientific notation](../glossary.md#scientific-notation) for 0.00000001). Run again at 1e-6,
-  it moves every compared metric by at most 3.5e-6 relative (the fixture's
+  it moves every compared metric by at most 4e-6 relative (the fixture's
   `solver.relative_change_from_loose`), far below the gaps. The one larger entry, 2.1e-3, is
   Valetudo's north drift of 19 µm, which has [its own section](#valetudos-north-drift) below.
 
-**The results.** Measured (HPR Sim against RocketPy, September 17, 2026):
+**The results.** Measured as HPR Sim's difference from RocketPy, with HPR Sim's own figure in brackets (September 17, 2026):
 
-| case | descent time | descent rate under the drogue | impact descent rate | drift | worst drift component |
+| case, with its settings | descent time | descent rate under the drogue | impact descent rate | drift | worst drift component |
 |---|--:|--:|--:|---|---|
-| Calisto (drogue 1.0 m², main 10 m² at 800 m (2,625 ft), wind 5 E / 2 N) | +0.08% (257.27 s) | −0.01% (17.967 m/s (58.95 ft/s)) | −0.03% (5.454 m/s (17.89 ft/s)) | +0.08% (1,386.0 m (4,547 ft)) | +0.08% |
-| Valetudo (drogue 0.4537 m², no wind) | −0.02% (45.76 s) | n/a | +0.00% (17.627 m/s (57.83 ft/s)) | −0.89% (0.19 m (0.62 ft), Coriolis only) | −1.77% (north, 19 µm; +2704% under HPR Sim's own gravity, [issue #27](https://github.com/nrdptel/fusionspace-eridanus/issues/27)) |
-| NDRT 2020 (drogue 0.438 m², main 16.05 m² at 167.6 m (550 ft), sheared wind) | +0.71% (61.60 s) | +0.01% (28.156 m/s (92.38 ft/s)) | +0.01% (4.604 m/s (15.10 ft/s)) | +0.28% (327.9 m (1,076 ft)) | +2.86% (north, −50.8 m (−167 ft)) |
-| Prometheus 2022 (drogue 0.467 m², main 5.78 m² at 457.2 m (1,500 ft)) | +0.08% (153.50 s) | −0.01% (26.400 m/s (86.61 ft/s)) | −0.03% (7.323 m/s (24.03 ft/s)) | +0.08% (1,237.1 m (4,059 ft)) | +0.09% |
-| Juno III (drogue 0.885 m²) | −0.02% (53.56 s) | n/a | −0.01% (22.431 m/s (73.59 ft/s)) | −0.02% (457.9 m (1,502 ft)) | −0.02% |
+| Calisto (drogue 1.0 m², main 10 m² at 800 m (2,625 ft), wind 5 E / 2 N) | +0.08% (257.27 s) | −0.01% (18.0 m/s (59.1 ft/s)) | −0.03% (5.45 m/s (17.88 ft/s)) | +0.08% (1,386.0 m (4,547 ft)) | +0.08% |
+| Valetudo (drogue 0.4537 m², no wind) | −0.02% (45.76 s) | n/a | +0.00% (17.6 m/s (57.7 ft/s)) | −0.89% (0.19 m (0.62 ft), Coriolis only) | −1.77% (north, 19 µm; +2704% under HPR Sim's own gravity, [issue #27](https://github.com/nrdptel/fusionspace-eridanus/issues/27)) |
+| NDRT 2020 (drogue 0.438 m², main 16.05 m² at 167.6 m (550 ft), sheared wind) | +0.71% (61.60 s) | +0.01% (28.2 m/s (92.5 ft/s)) | +0.01% (4.60 m/s (15.09 ft/s)) | +0.28% (327.9 m (1,076 ft)) | +2.86% (north, −50.8 m (−167 ft)) |
+| Prometheus 2022 (drogue 0.467 m², main 5.78 m² at 457.2 m (1,500 ft)) | +0.08% (153.50 s) | −0.01% (26.4 m/s (86.6 ft/s)) | −0.03% (7.32 m/s (24.02 ft/s)) | +0.08% (1,237.1 m (4,059 ft)) | +0.09% |
+| Juno III (drogue 0.885 m²) | −0.02% (53.56 s) | n/a | −0.01% (22.4 m/s (73.5 ft/s)) | −0.02% (457.9 m (1,502 ft)) | −0.02% |
 
 - Every metric is inside the 3% that the parachute milestone
   ([M1.7a](../decisions-and-roadmap.md#m1-7a)) set. The descent rate under the drogue, where a
@@ -1245,11 +1245,11 @@ gaps, in order:
   sheared profile included.
 - **Atmosphere.** HPR Sim evaluates the 1976
   [standard atmosphere](../glossary.md#standard-atmosphere); RocketPy interpolates a 100-point
-  pressure table over 0 to 80 km (0.0 to 50 mi). Over the fixture's 23 samples they differ by at most 3.7e-4 in
+  pressure table over 0 to 80 km (0.0 to 50 mi). Over the fixture's 23 samples they differ by at most 4e-4 in
   density, which the test gates at 5e-4.
 - **Gravity: the same size, a different direction.** RocketPy's "Somigliana" formula is
   [WGS 84](../glossary.md#wgs-84) [normal gravity](../glossary.md#normal-gravity), and HPR Sim's
-  agrees with the fixture's samples to 1e-8 (the worst of 23 is 4.7e-9 relative). The two point it
+  agrees with the fixture's samples to 1e-8 (the worst of 23 is within 5e-9 relative). The two point it
   differently, and for a long time this page compared only the size.
   - RocketPy applies gravity to the vertical axis alone (`Flight.u_dot_parachute`, `flight.py:2777`,
     where only `az` carries a gravity term).
@@ -1269,7 +1269,7 @@ gaps, in order:
     like-for-like comparisons. Both check the gravity **vector**, not its length.
 - **Geometry.** HPR Sim flies over the curved ellipsoid and measures heights along its perpendicular
   ([ellipsoidal height](../glossary.md#ellipsoidal-height)); RocketPy's height $z$ is measured in a
-  flat frame. Over Calisto's 1.4 km (0.87 mi) of drift the curvature is 0.15 m (0.49 ft) of height, 0.03 s of descent.
+  flat frame. Over Calisto's 1.4 km (0.87 mi) of drift the curvature is 0.15 m (0.49 ft) of height, 0.03 s of descent time.
 
 ##### Valetudo's north drift
 

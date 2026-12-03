@@ -12,10 +12,10 @@ as its motor burns.
   The RocketPy paper (Ceotto et al., 2021) is cited but was not fetched.
 - **How well it is validated:** by analytic and unit tests, against RocketPy, and on eight of
   NASA's check cases. In a vacuum, a tumbling rocket's center of mass stays on the exact parabola
-  to 1.7e-6 m over 22 s. On six of the check cases, a free body on the same equations differs
+  to 2e-6 m over 22 s. On six of the check cases, a free body on the same equations differs
   from the codes NASA published by more than they differ from each other. It ends 19.51 mm
-  (0.77 in) lower after a 4.4 km (2.7 mi) fall, turns up to 0.01633 deg/s apart, and puts a
-  dragged sphere up to 105.0 mm (4.1 in) away. A named difference between the models brings each
+  (0.77 in) lower after a 4.4 km (2.7 mi) fall, turns as much as 0.01633 deg/s apart, and puts a
+  dragged sphere as much as 105.0 mm (4.1 in) away. A named difference between the models brings each
   inside the codes' spread at each code's largest difference. For one code in the sphere's cases
   it does so without explaining the gap. Read at every sample, case 2's tumbling brick's rates
   are left just past the spread. Two shots from sea level come out inside it as flown. There the
@@ -45,13 +45,13 @@ as its motor burns.
   flown by default for a design with two or more rail guides at different stations
   ([Tip-off](#tip-off)). That phase is held
   to RocketPy's on RocketPy's normal force, and on HPR Sim's own in still air only. RocketPy's
-  tip-off phase puts the pivot's size at up to 3.765% of the apogee in the landing point and
+  tip-off phase puts the pivot's size at as much as 3.765% of the apogee in the landing point and
   0.414% in the apogee, one code against another with no flight to check it
   ([below](#what-leaving-tip-off-out-costs)). HPR Sim's
   small-angle aerodynamics are used at every angle of attack (the angle between the rocket's axis
   and its path through the air), with no stall. A flight that reaches Mach 5, the top of the
   aerodynamic models, stops with an error. The rotational equations leave out the Earth's rate;
-  on NASA's tumbling brick that moves a body rate by up to 0.01633 deg/s within 30 s
+  on NASA's tumbling brick that moves a body rate by as much as 0.01633 deg/s over 30 s
   ([#1521][i-1521]).
 
 ## About the model
@@ -239,10 +239,10 @@ $$
     The form is exact for the [RP-EOM] model, not for a measured curve.
   - The size of the double count on Valetudo: it lifts off at 1.56 ms with 73 N of thrust against
     95 N of weight. At liftoff 21 N comes from $\ddot{m}(\mathbf{n} - \mathbf{r})$. The double count changes the burnout
-    speed by at most 0.05 m/s (0.16 ft/s).
+    speed by at most 0.05 m/s (0.2 ft/s).
 - Earth's rotation enters only through the Coriolis force. The rotational equations use
-  $\boldsymbol{\omega}$ relative to $L$, which differs from the inertial rate by at most 7.3e-5 rad/s
-  ([Frames](frames.md) and [the flight decision][adr-011]). On a tumbling body of three unequal
+  $\boldsymbol{\omega}$ relative to $L$. That differs from the inertial rate by the Earth's rate,
+  7.292115e-5 rad/s in WGS 84 ([Frames](frames.md) and [the flight decision][adr-011]). On a tumbling body of three unequal
   moments the effect of leaving it out grows past that:
   [NASA's check cases 2 and 3](#a-free-body-against-nasas-check-cases) measure it.
 
@@ -360,7 +360,7 @@ $$
     at different stations ([Tip-off](#tip-off)). With one guide, or with the phase turned off, the rocket leaves the
     rail with no angular velocity. On thirteen
     example designs, RocketPy's tip-off phase moves the
-    landing point by up to 3.765% of the apogee and the apogee by up to 0.414%, one code
+    landing point by as much as 3.765% of the apogee and the apogee by as much as 0.414%, one code
     against another ([what leaving tip-off out costs](#what-leaving-tip-off-out-costs)).
   - Friction is Coulomb friction: a user coefficient times the net reaction $\lvert \sum N \rvert$, the force
     pressing the guides onto the rail. With a moment across two buttons (a crosswind at low
@@ -393,7 +393,7 @@ with those two codes here fly with the phase off, and their reports say so.
 > example designs the phase agrees with RocketPy's when both fly RocketPy's normal force. The
 > turning rate where the last guide leaves is within 0.003 deg/s on all 26 flights. On HPR Sim's
 > own normal force the 13 still-air flights agree as well. The 13 crosswind flights do not, by
-> up to 4.010 deg/s, and that is open
+> as much as 4.010 deg/s, and that is open
 > ([the tip-off phase against RocketPy's](#the-tip-off-phase-against-rocketpys)). A flight you
 > run flies HPR Sim's own normal force, unless you give it a table of another
 > (`Simulation::with_normal_force_table`). On HPR Sim's own, a crosswind tip-off is not held to
@@ -509,15 +509,15 @@ real flight checks any of it.
 - `FlightSettings::default()` uses Dormand-Prince 5(4) with `rtol = atol = 1e-8`
   and unit weights, a one-hour cap and 10⁶ steps.
 - Accuracy against cost was measured on Valetudo (K400C) in a 5 m/s (16 ft/s) wind
-  from the west. Each apogee is compared with the one at 1e-11, 873.98272 m (2,867.3974 ft) when
-  measured. The designs then carried the sea-level thrust correction that [ADR-021][adr-021]
+  from the west. Each apogee is compared with the one flown at 1e-11, about 870 m (2,850 ft) at
+  the time. The designs then carried the sea-level thrust correction that [ADR-021][adr-021]
   dropped, so the flight is lower now. The errors and times below are of that day:
 
   | tolerance, `rtol = atol` (ratio; state units) | apogee error | run time (release build) |
   |--:|--:|--:|
-  | 1e-4 | 2.3e-2 m | 0.36 ms |
-  | 1e-6 | 6.8e-5 m | 0.59 ms |
-  | 1e-8 | 1.1e-6 m | 1.13 ms |
+  | 1e-4 | 3e-2 m | 0.36 ms |
+  | 1e-6 | 7e-5 m | 0.59 ms |
+  | 1e-8 | 2e-6 m | 1.13 ms |
   | 1e-10 | 1e-7 m | 2.72 ms |
 
 ### Thrust and mass from another program
@@ -593,26 +593,26 @@ command, Python call or file option takes a history.
 Unit tests in `hpr_sim::tests`, `hpr_sim::dynamics::tests` and `hpr_sim::rail::tests`, at the
 default settings. The numbers were measured on September 17, 2026.
 
-- A tumbling, spinning Valetudo in a vacuum starts from the nose tip at 500 m (1,640 ft) with
-  $\mathbf{v} = (30, -20, 80)$ m/s.
-  - The center of mass stays on the closed-form parabola to 1.7e-6 m over 22 s.
-  - The angular momentum stays constant to 7.8e-7 (relative).
-  - Apogee and ground contact are within 4.7e-7 s and 1.1e-8 s of the parabola's. Those times are
+- A tumbling, spinning Valetudo flies in a vacuum. It starts with its nose tip at 500 m
+  (1,640 ft) and $\mathbf{v} = (30, -20, 80)$ m/s.
+  - The center of mass stays on the closed-form parabola to 2e-6 m over its 22 s flight.
+  - The angular momentum stays constant to 8e-7 (relative).
+  - Apogee and ground contact are within 5e-7 s and 2e-8 s of the parabola's. Those times are
     located (root-found) on the exact ellipsoidal height.
 - Falling nose down through uniform air with $C_D = 0.5$, the speed follows $v_t \tanh(g t/v_t)$
-  to 5.5e-9 $v_t$. It is the terminal velocity $v_t$ to 1e-5 after 150 s.
+  to 6e-9 $v_t$. It is the terminal velocity $v_t$ to 1e-5 after 150 s.
 - Torque-free precession is the wobble of a spinning body with no torque on it. Valetudo
   ($I_a/I_t$ = 0.0019) spinning at 25 rad/s with a transverse rate turns in body axes at
-  $\Omega = (I_a - I_t)\, \omega_z/I_t$ = −24.95 rad/s. The rate matches to 4.7e-7 rad/s over 3 s, and the
-  angular momentum in $L$ holds to 1.5e-6.
+  $\Omega = (I_a - I_t)\, \omega_z/I_t$ = −24.95 rad/s. The rate matches to 5e-7 rad/s over 3 s, and the
+  angular momentum in $L$ holds to 2e-6.
 - The pitch oscillation is checked against linear theory at 100 m/s (328 ft/s), with no drag or
   gravity. The two-state linear model (path turning, restoring moment $K_1$, rotational damping
   $K_2$) predicts a 1.44954 s period. The flight measures 1.44965 s (8e-5), and the decay per half period is within
   0.2% of the model's.
 - The flight equations give the classical jet damping to 1e-6. The mass rate equals the motor's
   $-F/c$ to 1e-6, including stencils clipped by an interval's end.
-- A powered vertical climb in vacuum runs from 0.5 s to 3.0 s. It ends at the speed of the axial
-  equation, integrated independently from the motor and the assembly, to 4.3e-8 m/s.
+- A powered vertical climb in vacuum is flown over the window from 0.5 s to 3.0 s. It ends at the speed of the axial
+  equation, integrated independently from the motor and the assembly, to 5e-8 m/s.
 - On a rail at 60°, friction with $\mu = 0.3$ removes exactly $\mu g \cos E$ from the acceleration along the
   rail.
 - Valetudo weathercocks ([Loft lesson L20](../decisions-and-roadmap.md#l20)). In a 5 m/s (16 ft/s)
@@ -620,8 +620,8 @@ default settings. The numbers were measured on September 17, 2026.
   rotation) in calm air.
 - In a calm vertical flight with no Earth rotation, the rocket falls tail first after apogee and
   still lands, in under 20,000 evaluations.
-- RK4 at 2, 1 and 0.5 ms gives the same apogee as Dormand-Prince to 1.2e-5 m
-  and 2.1e-7 s.
+- RK4 at 2, 1 and 0.5 ms gives the same apogee as Dormand-Prince to 2e-5 m
+  and 3e-7 s.
 - A user event on the thrust fires at burnout, and burnout is still
   recorded once.
 - A 2,000 m (6,562 ft) rail gives `StalledOnRail`, with only liftoff and burnout recorded.
@@ -638,7 +638,7 @@ default settings. The numbers were measured on September 17, 2026.
   The rail exit comes at the last button's travel to 1e-6 m. Across the rail the rocket stays within 1e-9 m, with no rotation.
   Friction ($\mu = 0.3$) delays the exit and slows it.
 - From a 1 m (3.3 ft) rod tilted 5 to 20 degrees, HPR Sim's rocket is on OpenRocket's bearing at
-  apogee to within 0.03 degrees. It loses the same apogee to within 0.27 percentage points
+  apogee to within 0.03 degrees. It loses the same apogee to within 0.3 percentage points
   ([`.ork`: a tilted launch rod](../format/ork.md#a-tilted-launch-rod)).
 - Events come in order: liftoff, rail exit, burnout, apogee, ground hit.
   Apogee's vertical speed is below 1e-6 m/s and ground contact's height below 1e-6 m. Recorder rows
@@ -680,10 +680,10 @@ default settings. The numbers were measured on September 17, 2026.
   and flown again on those samples. Both are a 60 mm (2.4 in) airframe with a conical nose and
   three fins: `pods-none` on an AeroTech H128W, the control of
   [a tilted launch rod](../format/ork.md#a-tilted-launch-rod), and `mach-probe` on a J570W, made
-  for this test. On `pods-none`, a 251-sample flight to Mach 0.76, the apogee
-  goes from 782.7197 m (2,567.978 ft) to 782.7214 m (2,567.984 ft), +0.00022%. On `mach-probe`, a
-  567-sample flight to Mach 1.73, it goes from 2,030.4623 m (6,661.622 ft) to 2,030.4496 m
-  (6,661.580 ft), −0.00063%. The bound is 0.05%, about a
+  for this test. `pods-none` is a 251-sample flight to Mach 0.76 and an apogee of
+  about 780 m (2,560 ft). Flown again, its apogee differs from the first run's by +0.00022%.
+  `mach-probe` is a 567-sample flight to Mach 1.73 and an apogee of about 2,030 m (6,660 ft),
+  and its apogee differs by −0.00063%. The bound is 0.05%, about a
   thirty-fifth of the 1.73% mean absolute gap between the two programs' apogees on 60 real flights
   ([accuracy](../accuracy.md#real-flights-of-the-private-collection)). On the same
   flights, 5% more thrust raises the apogee by 2.8% and 3.0%, and 20% more mass delays the rail
@@ -709,9 +709,9 @@ and the velocity through the air. A test
 integrates, and the free body of that rocket's mass and inertia at the same state: the two
 agree to rounding.
 
-- **Case 1, the dragless sphere.** A sphere of 1 slug (14.59 kg) is dropped from 30,000 ft
-  (9,144 m) over 0° N, 0° E, at rest relative to the Earth, and falls for 30 s with no drag.
-  Its altitude is compared.
+- **Case 1, the dragless sphere.** A sphere of 1 slug (14.59 kg) falls with no drag. It starts
+  at rest relative to the Earth at 30,000 ft (9,144 m), at latitude 0° and longitude 0°. The
+  case is 30 s long. Its altitude is compared.
 - **Case 2, the tumbling brick.** A brick with three unequal moments of inertia starts at the
   same place, turning at 10, 20 and 30 deg/s about its three axes relative to the stars, with
   no aerodynamics. Its three body rates relative to the stars (inertial rates) are compared
@@ -783,20 +783,21 @@ Cases 9 and 10 come out inside it as flown.
   frame, which turns with the Earth, and add the Earth's rate back only when an inertial rate
   is read out. The rates the two sets of equations turn start one Earth's rate apart, 0.0042
   deg/s, and the inertial rates read out start the same. On a tumbling body of three unequal
-  moments the inertial rates then drift apart, by up to 0.01633 deg/s in pitch within the
+  moments the inertial rates then drift apart, by as much as 0.01633 deg/s in pitch over the
   30 s, 3.9 times the Earth's rate. Integrating both sets of equations apart from the flight
   gives the differences in the table. What the missing term costs a rocket's flight is not measured: that, and whether
   to carry the Earth's rate in the rotational equations, is [#1521][i-1521].
 - **Case 3 is the Earth's rate again.** The same two sets of equations are damped alike, on
-  the rate relative to the stars, along the same fall. They leave at most 0.003176, 0.001123
-  and 0.0007793 deg/s, each inside the spread. Read at every sample, roll and yaw stay inside.
-  Pitch comes to the spread itself, 0.003791 against 0.003792 deg/s. Against SIM 4, which damps as the test does, at most 0.0002691 deg/s
-  is left. Read at every sample, the most is left in roll and pitch against SIM 5 and SIM 6.
+  the rate relative to the stars, along the same fall. The differences they leave are as much as
+  0.003176 deg/s, 0.001123 deg/s and 0.0007793 deg/s, each inside the spread. Read at every sample, roll and yaw stay inside.
+  In pitch the difference comes to the spread itself, 0.003791 deg/s against 0.003792 deg/s.
+  Against SIM 4, which damps as the test does, the difference left is as much as
+  0.0002691 deg/s. Read at every sample, the most is left in roll and pitch against SIM 5 and SIM 6.
   Those damp the rate relative to the Earth. In yaw the most is left against SIM 2.
-- **Cases 6 to 8 are the gravity and the codes' own air.** HPR Sim's sphere ends within 21 mm
-  (0.8 in) of three codes and 102.6 to 105.0 mm (4.0 to 4.1 in) from SIM 1. The codes don't fly
+- **Cases 6 to 8 are the gravity and the codes' own air.** HPR Sim's sphere ends as much as 21 mm
+  (0.8 in) from three codes. It ends 102.6 to 105.0 mm (4.0 to 4.1 in) from SIM 1. The codes don't fly
   the same air. Set against HPR Sim's 1976 standard atmosphere, SIM 4's density is within
-  4.1e-7 of it. SIM 1's is up to 1.35e-3 denser: more drag, so its sphere falls less. The model
+  5e-7 of it. SIM 1's is as much as 1.35e-3 denser: more drag, so its sphere falls less. The model
   difference flies a point mass twice. Once it falls in the codes' gravity through the code's
   own density, read from its file; once in HPR Sim's gravity and atmosphere. Less that, HPR Sim
   sits 0.004812 to 0.01569 mm (0.00019 to 0.00062 in) from the nearest code. It sits 77.57 to 77.68 mm (3.05 to 3.06 in) from
@@ -859,7 +860,7 @@ and motor, and a declared wind.
 | height, speed, time, acceleration | all scored, all within 3% of RocketPy's |
 | largest of those | +1.783%, Bella Lui's peak acceleration, on the rail |
 | largest in apogee | +1.208%, Prometheus 2022; RocketPy flown with HPR Sim's body lift and rail release comes within 0.01% ([case file](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/cases/flight-prometheus-2022-generic-motor.toml)) |
-| path without wind (drift of apogee and landing) | all scored, within 1.9% (largest −1.811%, Valetudo's landing, in still air) |
+| path without wind (drift of apogee and landing) | all scored, within 2% (largest −1.811%, Valetudo's landing, in still air) |
 | path in wind | Calisto's scored (largest +1.257%), and NDRT 2020's landing; Juno III's, Bella Lui's and Prometheus 2022's, and NDRT 2020's apogee drift, differ by 4.3 to 38% and are reported, not scored: HPR Sim's body lift and rail release, and Juno III's fin slope ([ADR-026][adr-026]) |
 
 What the two codes still do differently, and how much it moves:
@@ -868,11 +869,11 @@ What the two codes still do differently, and how much it moves:
   Juno III, at 18 m/s (59 ft/s) in an 8.5 m/s (28 ft/s) wind, is 26° off the airflow. There HPR Sim's normal force includes
   body lift ([Aerodynamics](aero.md#bodies-of-revolution)), which RocketPy's leaves out. Much of
   it acts ahead of the center of mass, the nose's above all. So it moves the center of pressure
-  forward and weakens the turn into the wind. HPR Sim turns into it less: Juno III's apogee is
+  forward and weakens the turn into the wind. HPR Sim turns into it less: Juno III's apogee drifts
   245.3 m (805 ft) from the pad, against 396.6 m (1,301 ft) in RocketPy. HPR Sim cannot model the
   airfoil lift curve Juno III's example gives its fins, so it flies a flat-plate fin slope. Given
-  HPR Sim's body lift, its rail release and that fin slope, RocketPy puts Juno III's apogee
-  248.3 m (815 ft) out. Every windy drift then comes within 1.3% of HPR Sim's ([ADR-026][adr-026]).
+  HPR Sim's body lift, its rail release and that fin slope, RocketPy puts Juno III
+  248.3 m (815 ft) from the pad at apogee. Every windy drift then comes within 2% of HPR Sim's ([ADR-026][adr-026]).
   HPR Sim's growth of drag with the angle of attack moves no drift by more than 0.1%.
 - **RocketPy's equations, corrected.** HPR Sim's equations of motion follow RocketPy's technical
   documentation, which measures the center of mass from the
@@ -893,7 +894,7 @@ What the two codes still do differently, and how much it moves:
   to 1.3 m/s² higher. HPR Sim also guides the rocket until its last rail button leaves, where
   RocketPy frees it at the first.
 - **Calisto's two peaks.** Its acceleration peaks twice, 0.9% apart, and the rail terms make
-  HPR Sim's maximum the other peak. So the time of the peak (−96.8%) is reported but not scored.
+  HPR Sim's maximum the other peak. So the time of the peak, which differs by −96.8%, is reported but not scored.
 - **The parachutes.** RocketPy counts the air a canopy drags along (added mass). HPR Sim has none. So
   the peak deceleration as NDRT 2020's main opens is 83% higher in HPR Sim, and that number is
   reported but not scored. The speeds at landing agree within 0.03%.
@@ -907,7 +908,7 @@ its tolerances. [Accuracy][accuracy] gives every result.
 ### What leaving tip-off out costs
 
 A flight with tip-off turned off, or flown by a code with no such phase, leaves the pivot out
-([Tip-off](#tip-off)). RocketPy's tip-off phase puts the cost at up to 3.765% of the apogee in
+([Tip-off](#tip-off)). RocketPy's tip-off phase puts the cost at as much as 3.765% of the apogee in
 the landing point and 0.414% in the apogee. RocketPy flew thirteen example designs. Both are measured
 from a rocket held straight to its last guide, as HPR Sim holds it with the phase off. The landing point moves
 farther from the pad in most flights, and the largest apogee move is down. That is one code
@@ -948,35 +949,34 @@ frees it with no turning rate.
     the 26 apogees moves by 1%.
   - The landing point moves by more than 1% of the apogee in 6 of the 26 flights. They are on
     three rockets: Valetudo, Juno III and Prometheus 2022. The largest share is 3.765% of the apogee,
-    28.5 m (93 ft) for Valetudo in the crosswind. The largest distance is 92.0 m (302 ft), for
-    Juno III in the crosswind.
+    28.5 m (93 ft) for Valetudo in the crosswind. The landing point moves farthest for Juno III in
+    the crosswind, by 92.0 m (302 ft).
   - With the phase on, the rocket lands farther from the pad in 23 of the 26 flights. One of
     them, the vertical rail's in still air, moves by 6 mm (0.2 in), which the report's table
     rounds to zero. In those 23, a rocket guided to its last button lands nearer the pad than
     one that pivots. For a landing-area estimate that understates how far the rocket travels:
     the flattering side. In the other three, all in the crosswind, the guided rocket lands
     0.3 to 3.6 m (1 to 12 ft) farther from the pad.
-- **The pivot itself is small.** With the phase on, a rocket leaves its last button turning
-  at up to 2.38 deg/s, its axis at most 0.083° off the rail's.
+- **The pivot itself is small.** With the phase on, a rocket leaves its last button at a turn
+  rate of as much as 2.38 deg/s. Its axis is at most 0.083° off the rail's.
 - **[The plan's rule][adr-351]** set the phase on against the phase off. That moves 9 of the 26 landing
-  points by more than 1% of the apogee, by up to 4.585%, and one apogee by +1.165%. Part of
-  that is RocketPy's early release and not the pivot. Bella Lui, freed at its forward button
-  in the crosswind, has turned into the wind at 15.78 deg/s by the time its last button
-  leaves. With the phase on it turns at 0.60 deg/s.
+  points by more than 1% of the apogee, by as much as 4.585%, and one apogee by +1.165%. Part of
+  that is RocketPy's early release and not the pivot. Bella Lui is freed at its forward button
+  in the crosswind. By the time its last button leaves, its turn rate into the wind is
+  15.78 deg/s. With the phase on its turn rate is 0.60 deg/s.
 - **A worked example.** Juno III leaves a 5.20 m (17.1 ft) rail at 85°, its buttons 1.410 m
   (4.63 ft) apart. In still air its last button leaves at 21.53 m/s (70.6 ft/s), 0.071 s
   after the forward one. With the phase on, gravity has it turning nose-down at 2.26 deg/s
-  by then, its axis 0.079° off the rail's line; guided, it isn't turning. Guided, it reaches
-  2,623.9 m (8,609 ft). With the phase on it reaches 2,613.1 m (8,573 ft) and lands 91.3 m
-  (300 ft) farther from the pad. Each figure is rounded on its own; unrounded, the apogee moves
-  down by 10.86 m (35.6 ft).
+  by then, its axis 0.079° off the rail's line; guided, it isn't turning. With the phase
+  on it reaches 2,610 m (8,560 ft) and lands 91.3 m (300 ft) farther from the pad. Against the
+  guided flight, the apogee moves down by 10.86 m (35.6 ft).
 - **The reference moved once.** The report flies one fixed commit of RocketPy's source. At
   first that was the merge of RocketPy's
   [pull request #920](https://github.com/RocketPy-Team/RocketPy/pull/920), which added the
   phase. RocketPy then rewrote the phase ([RP-TIP] says what changed), and the report now
   flies the rewrite ([the decision record][adr-363]). No figure quoted on this page changed.
   Between the two commits, a turning rate where the last button leaves moved by at most
-  0.000020 deg/s, and no flight's apogee or landing point by more than 1.04 mm (0.041 in).
+  0.00002 deg/s, and no flight's apogee or landing point by more than 1.04 mm (0.041 in).
   Each of the four differences HPR Sim's phase is held to is under a hundredth of the bar it
   is held to. The flights without the phase moved as far as those with it, so these are
   differences between two commits of RocketPy, not the measured effect of the rewrite: the
@@ -1023,10 +1023,10 @@ held and what stays open.
   0.0001° against 0.0083°. In the apogee move it is 0.002% of the apogee, and in the
   landing-point move 0.029%.
 - **On its own normal force, 13 of 26 are:** all 13 in still air, none in the crosswind.
-  - All 13 crosswind flights are past the turning rate's bar, by up to 4.010 deg/s against a
-    bar of 0.100 deg/s. 10 are past the angle's, by up to 0.0671°. 3 are past the apogee
-    move's, by up to 0.379% of the apogee. 4 are past the landing-point move's, by up to
-    4.082%.
+  - All 13 crosswind flights are past the turning rate's bar, by as much as 4.010 deg/s against a
+    bar of 0.100 deg/s. 10 are past the angle's, by as much as 0.0671°. 3 are past the apogee
+    move's, by as much as 0.379% of the apogee. 4 are past the landing-point move's, by as much
+    as 4.082%.
   - The cause is the normal force. In the crosswind the air meets the rocket at 9.7° to 25.6°
     as the last guide leaves. There HPR Sim's own normal-force coefficient is 1.23 to 2.71
     times RocketPy's, and its moment about the last guide 0.35 to 15.20 times. The turn
@@ -1044,7 +1044,7 @@ held and what stays open.
   *What leaving tip-off out costs* includes the vertical rail's still-air flight, which moves 6 mm (0.2 in). For a landing-area
   estimate, a flight without the phase lands nearer the pad than one with it in most of these.
 - **A worked example.** Juno III in still air, on HPR Sim's own normal force, leaves its last
-  guide at 21.5 m/s (70.7 ft/s), turning nose-down at 2.254 deg/s. RocketPy's turns at
+  guide at 21.5 m/s (70.5 ft/s), turning nose-down at 2.254 deg/s. RocketPy's turns at
   2.255 deg/s. Its axis is 0.0788° below the rail's line, and RocketPy's 0.0789°. The phase
   lowers HPR Sim's apogee by 11.33 m (37.2 ft) and RocketPy's by 10.86 m (35.6 ft). It lands
   HPR Sim's rocket 95.4 m (313 ft) farther from the pad, and RocketPy's 91.3 m (300 ft).
@@ -1062,7 +1062,7 @@ phase. It moves each real flight's apogee by under 1%, and each set's mean error
 logs by a tenth of a percentage point or less. The *compared first* flights are the seven public
 flights compared as soon as they were flown; the *predicted first* are the five whose
 predictions were published before their comparison. On the seven compared first the phase brings
-the mean absolute apogee error down from 6.065% to 5.974%. On the five predicted first, and on
+the mean absolute apogee error down by 0.0909 percentage points, from 6.1% to 6.0%. On the five predicted first, and on
 the private collection's 60 logged flights, it raises it by 0.0014 and 0.0033 percentage points.
 No real flight's landing point is compared yet, so this measures apogees only. On this
 measurement the phase became [the default](../decisions-and-roadmap.md#m1-14b15), so the
@@ -1087,16 +1087,16 @@ record][adr-364]); the gate holds it (`--check`).
   Juno III in that comparison's crosswind, HPR Sim's phase raises the apogee and RocketPy's lowers
   it.
 - **Why two errors rise.** Of the predicted flights, the phase lowers Erebus 11, which HPR Sim
-  already flies 8.05% low. On the collection it raises the mean signed error from +8.007% to
-  +8.015%, on a set HPR Sim flies 8.0% high on average, and moves 14 of the 23 flights with two
+  already flies 8.05% low. On the collection, a set HPR Sim flies 8.0% high on average, it raises the mean
+  signed error by under a hundredth of a point, and moves 14 of the 23 flights with two
   guides away from their logs and 9 toward them. How many it raises is held back, so that no figure
   gives a few flights' own moves. Both rises are smaller than the hundredth of a point the reports
   print. The decision record traces each to its flights and let the phase become the default;
   the fall over the compared-first flights rests on Juno III's rise, so it is not
   counted for the phase.
-- **A worked example.** Juno III's log reads 3,151.5 m (10,340 ft). Guided, HPR Sim's apogee reads
-  2,950.2 m (9,679 ft), 6.39% low. With the phase it reads 2,976.7 m (9,766 ft), 5.55% low: 26.5 m
-  (87 ft) higher. In still air the phase lowers it by 16.7 m (55 ft). That is more than the 11.33 m
+- **A worked example.** Juno III's logged apogee is 3,152 m (10,341 ft). Guided, HPR Sim's apogee reads
+  2,950 m (9,680 ft), 6.39% low. With the phase it reads 2,980 m (9,780 ft), 5.55% low. Each apogee is rounded on its own;
+  unrounded, the phase raises it by 26.5 m (87 ft). In still air the phase lowers it by 16.7 m (55 ft). That is more than the 11.33 m
   (37.2 ft) of [the comparison with RocketPy](#the-tip-off-phase-against-rocketpys), which flies
   Juno III on one drag coefficient, not on the real-flight report's drag and launch-day air; how
   much of the gap that explains is not measured. Taking out the wind changes the guided flight too,
