@@ -58,10 +58,10 @@ and `hpr mc` print each as a warning at the profile's file
 wind is the top level's held, so where the real wind keeps growing with height the drift reads
 short and the landing too close to the pad: the flattering side for a range safety officer. The
 issue's worked case: a profile cut at the 500 hPa pressure level, its top about 5.6 km (3.5 mi)
-up, under a jet stream whose wind grows from 20 m/s (66 ft/s) at the top level to 30 m/s (98 ft/s) at 7.2 km
-(4.5 mi) and 38 m/s (125 ft/s) at 9.2 km (5.7 mi).
-A flight to 9.0 km (5.6 mi) on a drogue falling at 25 m/s (82 ft/s) drifts about 1.3 km
-(0.81 mi) short on the way down to the top level alone.
+up, under a jet stream whose wind grows from 20 m/s (66 ft/s) at the top level to 30 m/s
+(98 ft/s) at 7.2 km (4.5 mi) and 38 m/s (125 ft/s) at 9.2 km (5.7 mi). A flight to 9.0 km
+(5.6 mi) on a drogue falling at 25 m/s (82 ft/s) drifts about 1.3 km (0.81 mi) short on the way
+down to the top level alone.
 
 ### The 1976 standard, −5 km (−3.1 mi) to 86 km (53 mi)
 
