@@ -391,7 +391,7 @@ separates. This is how OpenRocket flies a descent (its technical documentation v
   payload. `hpr sim` says so in a note, as a waiver's height is the highest any part
   reaches.
 
-**A worked example.** OpenRocket's *Deployable payload* on a C6-3 drops its booster at the
+**An example run.** OpenRocket's *Deployable payload* on a C6-3 drops its booster at the
 charge, 4.86 s after launch. In HPR Sim's flight, from
 `hpr sim "Deployable payload.ork" --config "[C6-3]"`, the stack is still rising then. The
 payload's 10 in (0.254 m) parachute, set to `lowerstageseparation` in the file, opens at that
@@ -441,7 +441,7 @@ and landing are likely too low and too close to the pad
   burnout or at the charge never comes. They ride to apogee and land with the core, as
   OpenRocket flies them.
 
-**A worked example.** OpenRocket's *Parallel booster staging*, one of the example designs
+**An example run.** OpenRocket's *Parallel booster staging*, one of the example designs
 OpenRocket ships, has an I115W in its core and an E12-0 in each of two boosters. The file holds
 no thrust curves, so `hpr sim` fetches them from ThrustCurve.org once
 ([Motors from ThrustCurve.org](../cli.md#motors-from-thrustcurveorg)). In configuration 1 both light at launch. From

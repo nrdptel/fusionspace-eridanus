@@ -511,7 +511,8 @@ real flight checks any of it.
 - Accuracy against cost was measured on Valetudo (K400C) in a 5 m/s (16 ft/s) wind
   from the west. Each apogee is compared with the one flown at 1e-11. The designs then carried
   the sea-level thrust correction that [ADR-021][adr-021] dropped, so the flight is lower now.
-  The errors and times below are of that day, as [the flight decision][adr-011] records them:
+  [The flight decision][adr-011] records two tolerances from that day, below. Each apogee error
+  is its bound there, rounded outward to one digit ([Digits](../writing.md#digits)):
 
   | tolerance, `rtol = atol` (ratio; state units) | apogee error | run time (release build) |
   |--:|--:|--:|
