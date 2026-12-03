@@ -1377,8 +1377,16 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "physics/shapes.md",
             "physics/mass.md",
             "physics/motor.md",
+            "physics/flight.md",
+            "physics/integration.md",
+            "physics/recovery.md",
+            "physics/staging.md",
             "physics/moving-mass.md",
             "physics/released-mass.md",
+            "physics/metrics.md",
+            "physics/flutter.md",
+            "physics/interpolation.md",
+            "physics/quadrature.md",
             "checking-a-claim.md",
             "evidence.md",
             "VALIDATION.md",
@@ -1391,8 +1399,9 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         ]
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
-    // page, and since M0.9g6 the air, Earth and rocket model pages (ADR-393).
-    let air_earth_rocket = [
+    // page, since M0.9g6 the air, Earth and rocket model pages, and since M0.9g12 the flight
+    // model pages (ADR-393).
+    let held_models = [
         "frames",
         "geodesy",
         "gravity",
@@ -1406,10 +1415,18 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         "motor",
         "moving-mass",
         "released-mass",
+        "flight",
+        "integration",
+        "recovery",
+        "staging",
+        "metrics",
+        "flutter",
+        "interpolation",
+        "quadrature",
     ]
     .map(|name| format!("physics/{name}.md"));
     for page in &pages {
-        let later = (page.starts_with("physics/") && !air_earth_rocket.contains(page))
+        let later = (page.starts_with("physics/") && !held_models.contains(page))
             || page.starts_with("format/")
             || page == "decisions-and-roadmap.md";
         assert_eq!(held(page), !later, "{page}");
@@ -1439,7 +1456,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         }
     }
     assert!(held("physics/gravity.md"));
-    assert!(!held("physics/flight.md"));
+    assert!(held("physics/flight.md"));
+    assert!(!held("physics/log-readings.md"));
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
@@ -1473,7 +1491,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 58);
+    assert_eq!(tally.files, 66);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

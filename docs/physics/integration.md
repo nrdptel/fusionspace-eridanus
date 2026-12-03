@@ -16,9 +16,9 @@ events such as apogee and landing.
   flight. Its
   step counts match an independent transcription of `DOPRI5`, and
   its error shrinks as theory predicts. In an exactly solvable flight with drag, apogee, deployment
-  and landing times are right to 1.5e-8 s at default tolerances. On NASA's tumbling brick, with
+  and landing times are right within the tests' 1e-6 s. On NASA's tumbling brick, with
   the one named model difference taken off, the default tolerances leave the body rates within
-  0.0000009229 deg/s of the code nearest them over the 30 s. That is one of two codes that
+  1e-6 deg/s of the code nearest them over the 30 s. That is one of two codes that
   agree with each other; the other two kept codes are further off
   ([a free body against NASA's check cases](flight.md#a-free-body-against-nasas-check-cases)).
 - **What it leaves out:** it can't detect a stiff problem, where very fast, heavily damped motion
@@ -122,7 +122,7 @@ Sources:
 ### Stop times and discontinuities
 
 - `Integrator::advance(system, t_stop)` never steps past `t_stop`. Like `DOPRI5`, it stretches the
-  last step up to 1% to land on it exactly (never past `max_step_s`). Then `time_s()` equals
+  last step to land on it exactly, up to a limit of 1% (never past `max_step_s`). Then `time_s()` equals
   `t_stop` bit for bit.
 - The system is one `OdeSystem<N>`: the derivative, optional tolerance weights, optional events
   (`event_count`, `event_direction`, `event_value`), and `accept_step`. `accept_step` sees every
@@ -167,7 +167,7 @@ Sources:
 
 - `rtol = atol = 1e-8`, no maximum step, and a limit of 10⁶ attempted steps.
 - The flight keeps these defaults with unit weights. On Valetudo's flight on a K400C motor they
-  took 1.13 ms to run, in a release build. The apogee came within 1.1e-6 m of a run at 1e-11
+  took 1.1 ms to run, in a release build. The apogee came within 2e-6 m of a run at 1e-11
   ([Rigid-body flight](flight.md#integration-settings)).
 - A stiff flight phase shows up as `StepTooSmall` or the step limit.
 - A fixed step has to respect the drag's own time scale. Quadratic drag $\dot{v} = -k \lvert v \rvert v$, with
@@ -189,7 +189,7 @@ measured on September 17, 2026.
 - In the tableau, rows sum to $c$. The fifth-order weights satisfy all 17 order conditions to
   order 5 ([HNW] table 2.2) to 1e-14. The embedded weights satisfy orders 1–4 and miss at least one
   fifth-order condition by more than 1e-4. The dense output's weights $b(\theta)$ satisfy the conditions
-  to order 4 at $\theta$ = 0.1 to 0.9, which pins `D1`–`D7`.
+  to order 4 over the range $\theta$ = 0.1 to 0.9, which pins `D1`–`D7`.
 - The port matches `DOPRI5` on Hairer's driver problem, the Arenstorf orbit, at
   `rtol = atol` = 1e-4, 1e-7 and 1e-10. The evaluations (494, 1,442 and 5,060) and attempted steps
   (82, 240 and 843) equal those of an independent line-by-line transcription of `DOPCOR` and `HINIT`.
@@ -198,44 +198,44 @@ measured on September 17, 2026.
 - Step-halving convergence on the nonlinear, non-autonomous $y' = -2ty^2$, $y = 1/(1 + t^2)$ on
   $[0, 2]$, driven through `advance`:
   - Dormand-Prince runs at a fixed step $h$, its first and largest, with tolerances too loose to
-    reject. Over 10 to 160 steps its orders are 5.88, 5.53, 5.31, 5.17, falling toward 5.
-    At 320 steps the error, 6e-15, reaches rounding. The dense output at $\theta$ = ¼, ½, ¾ gives
-    4.81, 4.97, 4.99, 4.99.
-  - RK4, 20 to 160 steps: orders 4.04, 4.02, 4.01. Its Hermite dense output gives 3.96, 3.99, 4.00.
-- Over $[0, 10]$ with `rtol = atol` from 1e-4 to 1e-9, the error falls from 2.7e-5 to 2.2e-10.
-  It is 0.22 to 0.28 of the tolerance throughout (asserted within 0.07 to 0.85).
+    reject. An order is the base-2 log of the ratio of two errors as the step halves.
+    Over 10 to 160 steps these ratios give orders of 5.88, 5.53, 5.31, 5.17, falling toward 5.
+    At 320 steps the error, 6e-15, reaches rounding. The dense output's ratios at $\theta$ = ¼, ½, ¾
+    give orders of 4.81, 4.97, 4.99, 4.99.
+  - RK4, 20 to 160 steps: its ratios give orders of 4.04, 4.02, 4.01. Its Hermite dense
+    output's ratios give orders of 3.96, 3.99, 4.00.
+- Over $[0, 10]$ with `rtol = atol` from 1e-4 to 1e-9, the error falls with the tolerance.
+  It is 0.22 to 0.28 of the tolerance throughout (the test's limits are 0.07 to 0.85).
 - A vertical flight with quadratic drag, $v' = -g - kv \lvert v \rvert$, has a closed-form apogee
   (`testing::closed_form_quadratic_drag`, [Loft lesson L21](../decisions-and-roadmap.md#l21)). As the
-  tolerance halves from 1e-5 to 2e-8, the apogee time error falls from 5.7e-4 s to 1.2e-8 s. The
-  height error falls from 3.4e-4 m to 8.3e-8 m. The fall is not monotone step by step: $v \lvert v \rvert$ has a kink
+  tolerance halves from 1e-5 to 2e-8, the apogee's time and height errors fall. The fall is not monotone step by step: $v \lvert v \rvert$ has a kink
   at apogee. The log-log slope of the height error against the tolerance is 1.36. The worst
   errors are 117·tol (time) and 91·tol (height).
 - In a vacuum with constant thrust, burnout is a stop time ([Loft lesson L23](../decisions-and-roadmap.md#l23)). At burnout
   the state matches Tsiolkovsky's equation with gravity loss to 1e-9 relative, for both methods.
-  The coast apogee is within 6.3e-9 s and 5.2e-6 m of 48.8 km (30 mi) with Dormand-Prince (20
-  steps). RK4 (0.01 s) comes within 4e-11 s and 1.6e-8 m. Integrated straight through the
+  The coast apogee is within 7e-9 s and 6e-6 m of 48.8 km (30 mi) with Dormand-Prince (20
+  steps). RK4 (0.01 s) comes within 4e-11 s and 2e-8 m. Integrated straight through the
   jump, RK4 misses the velocity by 0.56 m/s (1.8 ft/s). With the stop time the miss is 1e-12 m/s.
 - `cargo xtask check-cases`, held by the gate where the codes' files are fetched: NASA's check
   case 2, a brick of three unequal moments tumbling for 30 s
   ([a free body against NASA's check cases](flight.md#a-free-body-against-nasas-check-cases)).
   With the named model difference taken off, the flight at the default tolerances (1e-8) sits
   0.0000005866, 0.0000009229 and 0.0000002790 deg/s from the code nearest it in roll, pitch and
-  yaw rate. That code is SIM 1 or SIM 4, which agree with each other; the other two kept codes
-  are up to 0.00004975 and 0.001242 deg/s away. At tolerances of 1e-12 the first three fall to
+  yaw rate. That code is SIM 1 or SIM 4, which agree with each other. The flight differs from the
+  other two kept codes by as much as 0.00004975 and 0.001242 deg/s. At tolerances of 1e-12 the first three fall to
   0.000000002126, 0.000000003051 and 0.000000001089 deg/s. So they are the default tolerances'
   step error, read from HPR Sim's own two flights and not from the codes. The steps are not
   checked on their own here: the gravity and rigid-body equations are in the same flight.
 - Events are located within 1e-6 s ([Loft lesson L22](../decisions-and-roadmap.md#l22)):
-  - For the quadratic-drag flight, the apogee, a 300 m (984 ft) descending deploy and landing are all
-    located against the closed forms. Errors: 1.2e-8, 1.5e-8 and 1.4e-8 s at the default
-    tolerances, and 3e-12 to 1.3e-11 s with RK4 at 0.01 s. $g$ at the stop is below 1e-13.
-  - For $x = \cos t$, falling zeros and extrema over 20 s are located to 3e-8 s (Dormand-Prince) and
-    1.6e-9 s (RK4).
+  - For the quadratic-drag flight, the apogee, a deploy at a chosen 300 m (984 ft) going down, and landing are
+    located against the closed forms, within that 1e-6 s at the default tolerances and with RK4
+    at 0.01 s. $g$ at the stop is below the test's 1e-5.
+  - For $x = \cos t$, falling zeros and extrema over a 20 s window are located within 1e-6 s too, by both methods.
   - Restarting on an event doesn't report it again.
   - Three coincident events fire together, once per crossing.
   - Three crossings inside one RK4 step come out in time order, to 1e-12 s.
   - Where the dense output is exact ($y' = 1$), nonlinear event functions stop between 0 and
-    2.5e-12 s past their roots, on the far side.
+    3e-12 s past their roots, on the far side.
 - Brent's method is checked on:
   - a smooth root, to 1e-14;
   - a triple root;

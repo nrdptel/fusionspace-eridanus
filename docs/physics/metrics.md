@@ -104,15 +104,16 @@ Optimum delay:        10.6 s after burnout at 3.26 s (flown: 6.0 s), for an apog
 Landing:              32.990000° N, 106.967084° W: 272.6 m east and 0.0 m north of the site, at 11.6 m/s, at 78.67 s
 ```
 
-The 6 s delay is too short:
+The prose rounds each apogee to the digits a simulated apogee is known to
+([Digits](../writing.md#digits)). The 6 s delay is too short:
 
-- The charge fires at 9.26 s, and the canopy opens at 9.76 s: about 4 s (13.83 − 9.76) before
+- The charge fires at 9.26 s, and the canopy opens at 9.76 s: about 4 s ($13.83 - 9.76$) before
   the apogee it would have reached.
-- The rocket still rises 1.4 s more, to an apogee of 714.0 m (2,343 ft).
-- With the charge held, it would have coasted to 778.7 m (2,555 ft) at 13.83 s. That is the apogee of the
+- The rocket still rises 1.4 s more, to an apogee of 714 m (2,343 ft).
+- With the charge held, it would have coasted to 780 m (2,560 ft) at 13.83 s. That is the apogee of the
   [Getting started](../getting-started.md) flight, whose drogue fires at apogee.
-- So the optimum delay is 10.6 s. The opening shock, 144.0 m/s², is three times the boost's
-  47.2 m/s², and it is not counted as the boost's peak.
+- So the optimum delay is 10.6 s. The opening shock, 144.0 m/s², is three times the boost's peak
+  acceleration of 47.2 m/s², and it is not counted as the boost's peak.
 - Don't size a shock cord from the 144.0 m/s²; it is no bound either way. The canopy reaches
   full drag at line stretch, 0.5 s after the charge. It has no filling time (the simulator's default),
   so the rocket doesn't slow while it fills. The shock reads high. The simulator also leaves out a
@@ -133,8 +134,8 @@ Every height is of the center of mass: its
 a flight's `height_above_ground_m`. The center of mass starts above the site, because the rocket
 stands on the rail: 0.94 m (3.1 ft) for Valetudo. So the summary gives both:
 
-- `apogee.height_above_ground_m`: 714.0 m (2,343 ft), above the site.
-- `apogee.gain_m`: 713.0 m (2,339 ft), the climb from where the center of mass stood at launch. OpenRocket's
+- `apogee.height_above_ground_m`: 714 m (2,343 ft), above the site.
+- `apogee.gain_m`: 713 m (2,339 ft), the climb from where the center of mass stood at launch. OpenRocket's
   altitude counts this way. A flight started in the air (`Simulation::run_free`) has no launch
   height, and no climb: `None`.
 
@@ -242,7 +243,7 @@ RocketPy's `min_stability_margin` takes the least over its whole flight, on the 
 descent too. It reads it at its solver's steps, so it can differ from HPR Sim's least below. No
 page compares HPR Sim's margins with RocketPy's yet.
 
-Against OpenRocket, HPR Sim's margin at the flight's Mach number is within 0.016 calibers on 41 of
+Against OpenRocket, HPR Sim's margin at the flight's Mach number is within 0.02 calibers on 41 of
 the 53 flights of OpenRocket's own examples. That is in calm air at rod clearance, where a rocket
 is still slow. HPR Sim's margin in this comparison has the air along the rocket's axis (the 0°
 plane), as OpenRocket's does. It isn't the margin in HPR Sim's weakest plane (below). On
@@ -291,7 +292,7 @@ the booster drops. The sustainer's own motor is just lit and still full, and the
 is a later instant, at Mach 0.2. In the conditions of OpenRocket's record, both programs' flights of
 that configuration turn over before apogee. OpenRocket's record has its site at 28.61° N, where the Earth's rotation tips
 HPR Sim's flight. HPR Sim's angle of attack passes 90° at 2.25 s. At `hpr sim`'s default site, on the
-equator, nothing tips HPR Sim's flight: it stays upright and reaches 251.3 m (824 ft)
+equator, nothing tips HPR Sim's flight: it stays upright and reaches 251 m (823 ft)
 ([the format guide](../format/ork.md#the-simulators-flights-against-openrockets)).
 
 The simulator finds the least in closed form, not by a scan
@@ -386,7 +387,7 @@ $$
 
 A negative $C_{m\alpha}$ turns the nose back into the wind. With a margin defined, $C_{m\alpha} = -C_{N\alpha} \cdot \text{margin}$.
 
-A worked case, with no fins, pinned by a test:
+A worked example, with no fins, pinned by a test:
 
 - The rocket has a conical nose 0.3 m (0.98 ft) long of radius $R$ = 0.05 m, then a 0.5 m (1.6 ft) tube. Last comes a conical
   boattail 0.4 m (1.3 ft) long, narrowing to a radius $r$. So $d$ = 0.1 m.

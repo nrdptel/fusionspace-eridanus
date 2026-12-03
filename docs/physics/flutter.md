@@ -230,8 +230,8 @@ The columns `V_f 0 m` and `V_f 3 km` are eq. 18's flutter speed in standard air 
   rocket flies at under a third of $V_f$. A ratio below the band is no guarantee on its own:
   Langley's D2 wing, its stiffness inboard, sat below it at 0.17 to 0.18 and fluttered from about
   Mach 1.69 ([fin flutter tests][tests-note], §2).
-- **Carbon fiber** at 3.175 mm (0.125 in) has $V_f/V$ of 1.46. But its figure 3 ratio, 0.45, is above
-  the band, where most of Martin's wings fluttered or failed: not shown to be safe. Its
+- **Carbon fiber** fins 3.175 mm (0.125 in) thick have $V_f/V$ of 1.46. But their figure 3 ratio, 0.45, is above
+  the band, where most of Martin's wings fluttered or failed: not shown to be safe. The
   modulus is a unidirectional ply's of one aerospace prepreg. A ±45° layup of it would be stiffer,
   but wet-laid or woven hobby sheet may be softer.
 - **Plywood, basswood and balsa** fins of this size fail both: at max q the rocket flies at 1.75
@@ -276,8 +276,8 @@ an airfoiled fin's modulus, and a booster's max q.
 - **Martin's taper factor.** His derivation carries a factor $1/(f_1^2 f_2^2)$. Here $f_1$ corrects the
   twisting frequency for taper (his eq. 8) and $f_2$ gives the chord three-quarters of the way out
   (his eq. 14). He replaces the factor with $(\lambda + 1)/2$. The two agree at $\lambda = 1$ and are 3% apart
-  at $\lambda = 0$. Between, $(\lambda + 1)/2$ is up to 47% larger (at $\lambda \approx 0.31$), which lowers $V_f$ there by
-  up to 17.5%. The simulator keeps his form, since his figure 3 was drawn with it.
+  at $\lambda = 0$. Between, $(\lambda + 1)/2$ is as much as 47% larger (at $\lambda \approx 0.31$), which lowers $V_f$ there by
+  as much as 17.5%. The simulator keeps his form, since his figure 3 was drawn with it.
 - **Every fin set sees the whole flight's max q.** A booster's fins leave at the separation, so the
   flight's max q can come after they are gone. Their true $V_f/V$ is then at least the one given.
   That holds as long as the booster's own dynamic pressure after the separation stays below the
@@ -296,7 +296,7 @@ range, the lower value is kept. Metals are given in ksi (1,000 psi) and Msi (10�
 | Aluminum 6061 | 26.2 | MIL-HDBK-5J, Table 3.6.2.0(b1): 3.8 × 10³ ksi | stated |
 | Aluminum 7075 | 26.9 | MIL-HDBK-5J, Table 3.7.6.0(b1): 3.9 × 10³ ksi | stated |
 | Steel (plain carbon) | 75.8 | MIL-HDBK-5J, Table 2.2.1.0(b): 11.0 × 10³ ksi | stated |
-| Titanium Ti-6Al-4V | 42.7 | MIL-HDBK-5J, Table 5.4.1.0(b): 6.2 × 10³ ksi (TIMET: 6.2 and 6.66 Msi) | stated |
+| Titanium Ti-6Al-4V | 42.7 | MIL-HDBK-5J, Table 5.4.1.0(b): 6.2 × 10³ ksi. TIMET gives 6.2 and 6.66 Msi | stated |
 | Carbon fiber/epoxy | 4.83 | NCAMP (a composite-material qualification program) report on Hexcel 8552 AS4 tape: in-plane $G_{12}$ 0.70 Msi, room temperature | stated |
 | Birch plywood | 0.750 | Riga Wood *Plywood Handbook*, Table 4.11: panel shear | stated |
 | Birch (yellow) | 1.04 | Wood Handbook ratio × bending modulus × 1.10 | derived |
@@ -341,7 +341,7 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `martins_worked_examples` | Both of Martin's examples on his grid, and his three verdicts and his titanium design against the band, through `figure_3_ratio` (the tables above) |
 | `scaling_laws_in_thickness_shear_modulus_and_pressure` | $V_f$ as $(t/c)^{1.5}$, $\sqrt{G_E}$, $1/\sqrt{p}$ and $a$, to 1e-12; $q_f$ the same in three atmospheres |
 | `the_halved_constant_reads_a_higher_flutter_speed` | The halved constant printed in *Peak of Flight* #291 and #411, and Loft's, reads $\sqrt{2}$ above eq. 18's flutter speed on three panels in two airs, and $V_f/V$ higher by the same factor: the flattering side, which [When fins flutter](../when-fins-flutter.md) marks |
-| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, at most 47% at $\lambda = 0.308$ |
+| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$ |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
 | `hpr_design::materials::tests::shear_moduli_reproduce_the_sources` | Each built-in modulus against its source's numbers |
