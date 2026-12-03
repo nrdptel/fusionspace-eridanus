@@ -2348,7 +2348,7 @@ fn sim_says_what_the_airframes_own_drag_could_do_to_the_landing() {
          drift short. Hanging level under `Drogue parachute` it could add {drag_m2:.3} m² to the \
          {open_m2:.3} m² open, and a steady fall there would take {ratio:.2} times as long. \
          Flown with that drag added, the rocket lands {:.1} m ({:.0} ft) from the pad at {:.2} \
-         s. That is one model's high end for the body, not a bound, and no logged descent has \
+         s, which can be nearer the pad than the landing above or farther. That is one model's high end for the body, not a bound, and no logged descent has \
          checked it: https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)",
         with_airframe.distance_m,
         with_airframe.distance_m / FOOT_M,
