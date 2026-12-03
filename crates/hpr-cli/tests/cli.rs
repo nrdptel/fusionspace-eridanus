@@ -2162,13 +2162,12 @@ fn sim_flies_a_powered_separation_as_the_library_does() {
     // airframe's drag (#1623), and the airframe is the sustainer that came down: its nose and
     // tube, 0.60 m long and 33 mm across, a side area of 0.0198 m², not the stack's 0.0297.
     let small = folder.path().join("two-stage-small-chute.ork");
+    let file = std::fs::read_to_string(&path).unwrap();
+    // The sustainer's chute is the file's only 0.45 m one, so the swap can't miss or hit another.
+    assert_eq!(file.matches("<diameter>0.45</diameter>").count(), 1);
     std::fs::write(
         &small,
-        std::fs::read_to_string(&path).unwrap().replacen(
-            "<diameter>0.45</diameter>",
-            "<diameter>0.3</diameter>",
-            1,
-        ),
+        file.replacen("<diameter>0.45</diameter>", "<diameter>0.3</diameter>", 1),
     )
     .unwrap();
     let small = small.to_string_lossy().into_owned();
@@ -2348,7 +2347,8 @@ fn sim_says_what_the_airframes_own_drag_could_do_to_the_landing() {
          drift short. Hanging level under `Drogue parachute` it could add {drag_m2:.3} m² to the \
          {open_m2:.3} m² open, and a steady fall there would take {ratio:.2} times as long. \
          Flown with that drag added, the rocket lands {:.1} m ({:.0} ft) from the pad at {:.2} \
-         s, which can be nearer the pad than the landing above or farther. That is one model's high end for the body, not a bound, and no logged descent has \
+         s. That landing can be nearer the pad than the one above, or farther. That is \
+         one model's high end for the body, not a bound, and no logged descent has \
          checked it: https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)",
         with_airframe.distance_m,
         with_airframe.distance_m / FOOT_M,

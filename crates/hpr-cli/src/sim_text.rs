@@ -742,8 +742,8 @@ fn airframe_drag(airframe: &SimAirframeDrag) -> String {
         |landing| {
             // Added drag can bring a landing nearer the pad as well as push it out (#1623).
             format!(
-                "the rocket lands {} from the pad at {:.2} s, which can be nearer the pad than \
-                 the landing above or farther",
+                "the rocket lands {} from the pad at {:.2} s. That landing can be nearer the pad \
+                 than the one above, or farther",
                 meters(landing.distance_m),
                 landing.time_s
             )

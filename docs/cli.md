@@ -678,7 +678,7 @@ landing               0.4 m (1 ft) from the pad at 53.94 s, at 4.7 m/s (15 ft/s)
 (the descent leaves out the airframe's own drag, so the fall reads fast and a wind's drift short.
 Hanging level under `Drogue parachute` it could add 0.108 m² to the 0.133 m² open, and a steady fall
 there would take 1.35 times as long. Flown with that drag added, the rocket lands 0.3 m (1 ft) from
-the pad at 59.47 s, which can be nearer the pad than the landing above or farther. That is one
+the pad at 59.47 s. That landing can be nearer the pad than the one above, or farther. That is one
 model's high end for the body, not a bound, and no logged descent has checked it:
 https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)
 
@@ -705,9 +705,11 @@ wind's drift short. That is the side that flatters a field's size.
 - `hpr sim` finds the part of the descent with the least drag area open. In the example that
   is the fall under the drogue.
 - It takes the airframe hanging level there: a drag area of 1.2 times its length times its largest
-  diameter. That is a high end for the body, not a bound. A rocket that trails nose down adds
+  diameter. The airframe is the vehicle that comes down: the whole rocket, or after a powered
+  separation the sustainer. That is a high end for the body, not a bound. A rocket that trails nose down adds
   much less, and fins across the air add more.
-- If a steady fall there would then take at least 1.1 times as long, it flies the flight again
+- A steady fall is one at the speed where the drag balances the weight. If a steady fall there
+  would take at least 1.1 times as long with the airframe's drag added, it flies the flight again
   with that drag added. The drag is added from the first opening, or from apogee if that opening
   came on the way up. The note gives where that flight lands.
 
@@ -718,15 +720,21 @@ farther out with it, and off a rail leaning 10° in calm air it lands nearer. So
 with room past both landings, and let the range safety officer decide. The example flies in
 calm air off a vertical rail, so both landings are beside the pad, and the time is what moves.
 
-No note doesn't mean the airframe's drag is in: below the 1.1 threshold a steady fall, one at
-the speed where the drag balances the weight, would take under a tenth longer. In the JSON the
-note is `airframe_drag`: `side_area_m2`, the airframe's side area (its length times its largest
-diameter, in m²); `drag_area_m2`, 1.2 times that; `under`, the device of the stretch with the
-least drag area open; `open_drag_area_m2`, that drag area; `descent_time_ratio`, how many times as
-long a steady fall there would take; and `landing`, where the second flight lands.
-It is `null` when no part of the descent reaches the 1.1 threshold, when the landing is not a prediction, and
-when the rocket comes apart with nothing left to burn. Its `landing` is `null` if the second
-flight fails or doesn't reach the ground.
+No note doesn't mean the airframe's drag is in: below the 1.1 threshold a steady fall would take
+under a tenth longer with it. In the JSON the note is `airframe_drag`:
+
+- `side_area_m2`: the airframe's side area, its length times its largest diameter, in m².
+- `drag_area_m2`: 1.2 times that.
+- `under`: the device whose opening began the part of the descent with the least drag area open.
+- `open_drag_area_m2`: the drag area open in that part.
+- `descent_time_ratio`: how many times as long a steady fall there would take with the airframe's
+  drag added as without it.
+- `landing`: where the second flight lands.
+
+It is `null` when no part of the descent reaches the 1.1 threshold, when the landing is not a
+prediction, and when the flight didn't end on the ground as one vehicle under a device, as when
+the rocket comes apart with nothing left to burn. Its `landing` is `null` if the second flight
+fails or doesn't reach the ground.
 [The recovery page](physics/recovery.md#airframe-drag) has the model, its sources and a table of
 sizes.
 
