@@ -1003,7 +1003,11 @@ fn a_worked_example_runs_from_its_lead_to_the_next_heading_or_bold_lead() {
     assert_ne!(all[3].1, worked, "{all:?}");
     let found = problems(page);
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].contains("`1.2345e-9` has more digits"), "{}", found[0]);
+    assert!(
+        found[0].contains("`1.2345e-9` has more digits"),
+        "{}",
+        found[0]
+    );
     // So does a heading, and a heading that names one starts it.
     let page = "**Worked example.** It weighs 0.3996 kg.\n\n## Results\n\nIt weighs 2.3996 kg.\n\n\
                 ## A worked example\n\nIt weighs 0.6188 kg.\n";
@@ -1036,7 +1040,11 @@ fn a_listed_tables_cell_may_be_told_by_its_rows_label() {
     assert_eq!(tally.left[&Left::Listed], 3);
     // The label is matched whole: `1` is not the row `11`'s.
     let tally = tally_with(page, &line("1", "0"));
-    assert!(!tally.left.contains_key(&Left::Listed), "{:?}", tally.placed);
+    assert!(
+        !tally.left.contains_key(&Left::Listed),
+        "{:?}",
+        tally.placed
+    );
 }
 
 #[test]
@@ -1800,4 +1808,3 @@ fn a_small_length_is_a_part_s_size_only_where_a_part_is_named() {
         Placed::Left(Left::Chosen)
     );
 }
-
