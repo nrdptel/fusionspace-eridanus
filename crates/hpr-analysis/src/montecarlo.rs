@@ -1211,6 +1211,11 @@ impl Wind for DispersedWind {
             })
             .collect()
     }
+
+    /// The base model's: scaling and turning a wind keeps the heights of its levels.
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        self.base.table_heights_msl_m()
+    }
 }
 
 #[cfg(test)]
@@ -2089,6 +2094,10 @@ pub(crate) mod tests {
         assert!((flown - 1.8).abs() < 1e-12, "{flown}");
         let turns = scaled.direction_turns();
         assert_eq!(turns[0].lower.speed_m_s, 1.2);
+        // Scaled and turned, it keeps its base's levels, so a flight is told where it went past
+        // them (#1222); a model given at every height has none.
+        assert_eq!(scaled.table_heights_msl_m(), Some([1400.0, 1700.0]));
+        assert_eq!(calm.table_heights_msl_m(), None);
         let warnings = hpr_sim::issues::wind_issue_warnings(
             &turns,
             [1400.0, 2000.0],

@@ -478,9 +478,9 @@ tests with the same bounds on Linux and Windows.
 - Above the top level, the sounding continues as the
   [standard atmosphere](glossary.md#standard-atmosphere), shifted to pass through the top level's
   temperature and pressure. It keeps the top level's share of water vapor, capped where the air
-  saturates. The wind holds the top level's wind. The air and wind there are both marked
-  extrapolated. A flight above RAP's top pressure level, about 16 km (52,000 ft), is flying on
-  that guess.
+  saturates. The wind holds the top level's wind. A flight above RAP's top pressure level, about
+  16 km (52,000 ft), is flying on that guess, and `hpr sim` and `hpr mc` print a warning that says
+  how far above the top it went.
 - A kept level is blended from the four grid points even where one of them has that level
   underground. In the RAP cut, the 850 hPa pressure level takes a 13% share of its weight from a
   point whose surface pressure is 845.8 hPa. That moves its temperature here by about 0.02 K, and

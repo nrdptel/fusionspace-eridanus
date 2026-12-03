@@ -80,13 +80,16 @@ pub struct SoundingLevel {
 
 /// An atmosphere built from a sounding or a forecast profile.
 ///
-/// It serializes as its levels as given, its latitude and its wind interpolation, and rebuilds
-/// (and re-checks) everything else when deserialized.
+/// It serializes as its levels as given, its latitude, its longitude if it has one, and its wind
+/// interpolation, and rebuilds (and re-checks) everything else when deserialized.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(try_from = "SoundingProfileData", into = "SoundingProfileData")]
 pub struct SoundingProfile {
     levels: Vec<SoundingLevel>,
     latitude_rad: f64,
+    /// The longitude the profile was measured at, rad east; `None` when not given, as in files
+    /// written before it was kept (#1222).
+    longitude_rad: Option<f64>,
     wind_interpolation: WindInterpolation,
     /// `γ_s(φ)/γ₄₅` and `R(φ)` of WMO-No. 8 eq. 12.16 at the profile's latitude.
     gravity_ratio: f64,
@@ -110,6 +113,10 @@ pub struct SoundingProfile {
 struct SoundingProfileData {
     levels: Vec<SoundingLevel>,
     latitude_rad: f64,
+    /// Left out when not given, so a profile without one writes as older builds wrote it, and
+    /// they, which refuse a key they don't know, still read it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    longitude_rad: Option<f64>,
     #[serde(default)]
     wind_interpolation: WindInterpolation,
     /// The program that wrote the file, which `hpr weather --output` names beside the profile
@@ -142,7 +149,12 @@ impl TryFrom<SoundingProfileData> for SoundingProfile {
     type Error = AtmosError;
 
     fn try_from(data: SoundingProfileData) -> Result<Self, AtmosError> {
-        SoundingProfile::new(data.levels, data.latitude_rad, data.wind_interpolation)
+        let profile =
+            SoundingProfile::new(data.levels, data.latitude_rad, data.wind_interpolation)?;
+        match data.longitude_rad {
+            Some(longitude_rad) => profile.with_longitude_rad(longitude_rad),
+            None => Ok(profile),
+        }
     }
 }
 
@@ -151,6 +163,7 @@ impl From<SoundingProfile> for SoundingProfileData {
         SoundingProfileData {
             levels: profile.levels,
             latitude_rad: profile.latitude_rad,
+            longitude_rad: profile.longitude_rad,
             wind_interpolation: profile.wind_interpolation,
             tool: None,
             kind: None,
@@ -313,6 +326,7 @@ impl SoundingProfile {
         Ok(SoundingProfile {
             levels,
             latitude_rad,
+            longitude_rad: None,
             wind_interpolation,
             gravity_ratio,
             radius_m,
@@ -336,6 +350,30 @@ impl SoundingProfile {
     /// The geodetic latitude the profile was measured at, rad.
     pub fn latitude_rad(&self) -> f64 {
         self.latitude_rad
+    }
+
+    /// The same profile, measured at longitude `longitude_rad` (east positive), which a flight
+    /// compares with its site's ([`SoundingProfile::longitude_rad`]).
+    ///
+    /// # Errors
+    ///
+    /// [`AtmosError::Domain`] for a longitude beyond ±180° (±π) or not finite.
+    pub fn with_longitude_rad(mut self, longitude_rad: f64) -> Result<Self, AtmosError> {
+        let longitude_rad = finite("longitude (rad)", longitude_rad)?;
+        if longitude_rad.abs() > std::f64::consts::PI {
+            return Err(AtmosError::Domain {
+                what: "longitude (rad)",
+                value: longitude_rad,
+            });
+        }
+        self.longitude_rad = Some(longitude_rad);
+        Ok(self)
+    }
+
+    /// The longitude the profile was measured at, rad east; `None` if it wasn't given, as in a
+    /// file an older `hpr weather` wrote.
+    pub fn longitude_rad(&self) -> Option<f64> {
+        self.longitude_rad
     }
 
     /// The pressure at each level, Pa, with omitted ones filled in.
@@ -419,6 +457,11 @@ impl SoundingProfile {
 impl Atmosphere for SoundingProfile {
     fn air(&self, height_msl_m: f64) -> Result<AirSample, AtmosError> {
         self.sample(height_msl_m)
+    }
+
+    /// The lowest and highest levels' heights.
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        Some([*self.heights_m.first()?, *self.heights_m.last()?])
     }
 }
 
@@ -906,6 +949,52 @@ mod tests {
         let no_latitude =
             r#"{"levels":[{"height_msl_m":0.0,"temperature_k":300.0,"pressure_pa":1e5}]}"#;
         assert!(serde_json::from_str::<SoundingProfile>(no_latitude).is_err());
+    }
+
+    /// A profile keeps a longitude when given one (#1222), writes it after its latitude, and
+    /// leaves the key out when it has none, so a file without one, as older builds wrote, reads
+    /// and writes back as it was. A longitude past ±π or not finite is refused. Its levels are
+    /// its table's ends, for the wind and the air alike.
+    #[test]
+    fn a_profile_keeps_its_longitude_when_given_one() {
+        let bare = r#"{"latitude_rad":0.5758,"levels":[
+            {"height_msl_m":1400.0,"temperature_k":300.0,"pressure_pa":86000.0,
+             "wind_speed_m_s":4.0,"wind_direction_from_rad":3.0},
+            {"height_msl_m":3000.0,"temperature_k":290.0,
+             "wind_speed_m_s":10.0,"wind_direction_from_rad":3.5}
+        ]}"#;
+        let profile: SoundingProfile = serde_json::from_str(bare).unwrap();
+        assert_eq!(profile.longitude_rad(), None);
+        assert!(
+            !serde_json::to_string(&profile)
+                .unwrap()
+                .contains("longitude")
+        );
+        let placed = profile.clone().with_longitude_rad(-1.867).unwrap();
+        assert_eq!(placed.longitude_rad(), Some(-1.867));
+        let json = serde_json::to_string(&placed).unwrap();
+        assert!(
+            json.contains(r#""latitude_rad":0.5758,"longitude_rad":-1.867,"#),
+            "{json}"
+        );
+        assert_eq!(
+            serde_json::from_str::<SoundingProfile>(&json).unwrap(),
+            placed
+        );
+        for wrong in [3.2, -3.2, f64::NAN, f64::INFINITY] {
+            assert!(
+                profile.clone().with_longitude_rad(wrong).is_err(),
+                "{wrong}"
+            );
+        }
+        let past = bare.replacen('{', r#"{"longitude_rad":4.0,"#, 1);
+        assert!(serde_json::from_str::<SoundingProfile>(&past).is_err());
+        assert_eq!(profile.table_heights_msl_m(), Some([1400.0, 3000.0]));
+        assert_eq!(
+            crate::Wind::table_heights_msl_m(profile.wind().unwrap()),
+            Some([1400.0, 3000.0])
+        );
+        assert_eq!(Ussa76::standard().table_heights_msl_m(), None);
     }
 
     /// A profile `hpr weather --output` wrote opens with the program that wrote it, which reading

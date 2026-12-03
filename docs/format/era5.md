@@ -42,8 +42,10 @@ Service information"). You accept it once on the dataset's page before the first
    **V-component of wind**.
 3. Choose the pressure levels that cover the flight. Air pressure halves about every 5.5 km (3.4 mi), so
    1,000 hPa down to 500 hPa covers the lowest 5.5 km (3.4 mi). Include a level below the pad too (ERA5
-   continues its levels beneath high ground), so the pad lies between two levels. Below the
-   lowest level the simulator continues the standard atmosphere and marks the air as extrapolated.
+   continues its levels beneath high ground), so the pad lies between two levels. `hpr sim`
+   refuses a pad below the lowest level. Above the top level the simulator holds the top
+   level's wind, so choose levels that reach past your apogee: when a flight rises past the top,
+   `hpr sim` and `hpr mc` print a warning that says how far.
 4. Choose the day and every hour around the launch, in UTC, not every third or sixth hour. The
    simulator blends the two file times on either side of the launch, however far apart they are.
    So a file with gaps blends weather hours apart.

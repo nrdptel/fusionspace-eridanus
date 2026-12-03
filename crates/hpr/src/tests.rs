@@ -2354,6 +2354,78 @@ fn a_geoid_undulation_moves_the_flights_heights_for_its_wind() {
     assert!(!numbers(&above).contains(&8), "{:?}", numbers(&above));
 }
 
+/// Issue #1222: a flight records how far it went past its wind table's ends, read above mean
+/// sea level as the wind is: its highest point above the top level, its ground below the bottom.
+/// A table that covers the whole flight records nothing.
+#[test]
+fn a_flight_records_how_far_it_went_past_its_winds_levels() {
+    use hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
+    use hpr_core::interp::Side;
+    use hpr_sim::ProfileTable;
+    let rocket = built();
+    let fly = |bottom_msl_m: f64, top_msl_m: f64| {
+        let level = |height_msl_m: f64| WindLevel {
+            height_msl_m,
+            speed_m_s: 4.0,
+            direction_from_rad: 1.5 * std::f64::consts::PI,
+        };
+        let wind = LayeredWind::new(
+            vec![level(bottom_msl_m), level(top_msl_m)],
+            WindInterpolation::SpeedDirection,
+        )
+        .unwrap();
+        let environment = Environment::new(32.99, -106.97, 1400.0)
+            .unwrap()
+            .with_wind(wind);
+        Flight::builder(&rocket, &environment, 1.8).fly().unwrap()
+    };
+    let covered = fly(1400.0, 20_000.0);
+    assert!(
+        covered.beyond_tables().is_empty(),
+        "{:?}",
+        covered.beyond_tables()
+    );
+    let top_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(covered.result());
+    // The same wind cut 100 m under the flight's top, and starting 50 m over its ground.
+    let cut = fly(1450.0, top_msl_m - 100.0);
+    let reached_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(cut.result());
+    // Each end as (table, side, level, reached): the record's fields.
+    let ends: Vec<_> = cut
+        .beyond_tables()
+        .iter()
+        .map(|end| (end.table, end.side, end.level_msl_m, end.reached_msl_m))
+        .collect();
+    assert_eq!(
+        ends,
+        [
+            (ProfileTable::Wind, Side::Below, 1450.0, 1400.0),
+            (
+                ProfileTable::Wind,
+                Side::Above,
+                top_msl_m - 100.0,
+                reached_msl_m
+            ),
+        ]
+    );
+    assert!(
+        (cut.beyond_tables()[1].past_m() - 100.0).abs() < 5.0,
+        "{:?}",
+        cut.beyond_tables()
+    );
+    // A record keeps them; one saved before they were kept reads back with none.
+    let json = serde_json::to_value(&cut).unwrap();
+    let back: Flight = serde_json::from_value(json.clone()).unwrap();
+    assert_eq!(back.beyond_tables(), cut.beyond_tables());
+    let mut older = json;
+    older
+        .as_object_mut()
+        .unwrap()
+        .remove("beyond_tables")
+        .unwrap();
+    let older: Flight = serde_json::from_value(older).unwrap();
+    assert!(older.beyond_tables().is_empty());
+}
+
 /// Issue #1294: a motor's burnout mass [`hpr_motor::catalog::BURNOUT_MASS_BOUND`] from its
 /// record's, the most the burnout-mass check passes, moves the static margin after burnout of
 /// RocketPy's Calisto (its getting-started design: RocketPy's 1.815 kg case and five grains, 4.771 kg

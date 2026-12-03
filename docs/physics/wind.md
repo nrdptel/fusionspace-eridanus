@@ -71,10 +71,12 @@ where to download it and its SHA-256 hash:
     `Some(Side::Above)` when flagged.
   - The power and log laws are not flagged high above the ground, although they describe only
     the air near it.
-  - **A flight doesn't read the flag yet** ([issue #45](https://github.com/nrdptel/fusionspace-eridanus/issues/45)).
-    A rocket that climbs above a table's top level flies on the held wind, and nothing in its
-    result says so. Ask the model yourself before flying a table, as
-    [the example](#an-example-of-each) does: it marks each flagged answer with a star.
+  - **A flight doesn't read the flag sample by sample.** It compares its lowest and highest
+    heights with a table's end levels instead, and records each end it went past, and by how
+    much, in `Flight::beyond_tables`; `hpr sim` and `hpr mc` print each as a warning
+    ([issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)). To see which
+    heights a table holds, ask the model yourself, as [the example](#an-example-of-each) does: it
+    marks each flagged answer with a star.
 
 ## Wind models
 
@@ -224,9 +226,10 @@ Three more things to watch:
   you also pass it to `with_wind`: the atmosphere and the wind are separate parts of
   `Environment`.
 - A table flags a height below or above its levels, and a law flags one below the ground.
-  [Conventions](#conventions) says how to read a flag. A flight doesn't report flags yet
-  ([issue #45](https://github.com/nrdptel/fusionspace-eridanus/issues/45)), so ask the model yourself before
-  flying a table, as the example does.
+  [Conventions](#conventions) says how to read a flag. A flight says how far it went past a
+  table's ends in `Flight::beyond_tables`, not sample by sample
+  ([issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)); ask the model
+  yourself to see its answers at each height, as the example does.
 
 ### An example of each
 

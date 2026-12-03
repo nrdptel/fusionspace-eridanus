@@ -247,6 +247,11 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let apogee_s = flight.summary().apogee.map(|apogee| apogee.time_s);
     let braked = braked(&recovery, apogee_s);
     read.notes.extend(flight_notes(&recovery, &flight));
+    read.warnings.extend(beyond_profile(
+        args.flight.weather.as_deref(),
+        flight.beyond_tables(),
+        "the flight",
+    ));
     let mut written = Vec::new();
     let name = format!("{design_name}, {configuration_label}");
     let catalog_as_of = crate::motors::catalog_as_of()?;
@@ -644,6 +649,8 @@ impl Setup {
         }
         if let Some(path) = &flight.weather {
             let profile = weather_profile(path, flight.elevation)?;
+            read.warnings
+                .extend(profile_far_from_site(&profile, flight, path));
             // `weather_profile` refuses a profile with no winds.
             if let Some(wind) = profile.wind() {
                 environment = environment.with_wind(wind.clone());
@@ -868,6 +875,90 @@ pub(crate) fn flyable_profile(
         ));
     }
     Ok(profile)
+}
+
+/// How far a `--weather` profile's position may lie from the site, m, before `hpr sim` and
+/// `hpr mc` warn (#1222): 100 km, a judgment, not a measured limit. `hpr weather`'s GFS, RAP and
+/// ERA5 profiles are interpolated to the site itself. Open-Meteo answers for its model's grid
+/// point nearest the site, which on a 0.25° grid is at most half a cell's diagonal away, 19.6 km
+/// at the equator, about a fifth of the threshold. A balloon sounding is measured at its station,
+/// which may be farther: the warning then says how far.
+pub const PROFILE_DISTANCE_WARNING_M: f64 = 100_000.0;
+
+/// A warning, at the profile's file, when the site lies more than [`PROFILE_DISTANCE_WARNING_M`]
+/// from where `profile` was measured, along the WGS 84 ellipsoid (Karney's geodesic). A profile
+/// that keeps no longitude, as files written before #1222 don't, is measured on the site's
+/// meridian, so only the latitudes' difference counts; the warning then says so.
+fn profile_far_from_site(
+    profile: &SoundingProfile,
+    flight: &FlightArgs,
+    path: &str,
+) -> Option<InputWarning> {
+    use hpr::hpr_core::geodesy::{Ellipsoid, Geodetic};
+    let site_latitude_rad = flight.latitude.to_radians();
+    let site_longitude_rad = flight.longitude.to_radians();
+    let profile_longitude_rad = profile.longitude_rad().unwrap_or(site_longitude_rad);
+    let point = |latitude_rad, longitude_rad| Geodetic {
+        latitude_rad,
+        longitude_rad,
+        height_m: 0.0,
+    };
+    // Both places passed their checks: the site's on the command line, the profile's when read.
+    let distance_m = Ellipsoid::WGS84
+        .geodesic_inverse(
+            point(profile.latitude_rad(), profile_longitude_rad),
+            point(site_latitude_rad, site_longitude_rad),
+        )
+        .map_or(f64::NAN, |geodesic| geodesic.distance_m);
+    if distance_m <= PROFILE_DISTANCE_WARNING_M {
+        return None;
+    }
+    let position = match profile.longitude_rad() {
+        Some(longitude_rad) => format!(
+            "{:.2}° latitude, {:.2}° longitude",
+            profile.latitude_rad().to_degrees(),
+            longitude_rad.to_degrees()
+        ),
+        None => format!(
+            "{:.2}° latitude (it keeps no longitude, as files an older `hpr weather` wrote \
+             don't, so only the latitudes are compared)",
+            profile.latitude_rad().to_degrees()
+        ),
+    };
+    Some(InputWarning {
+        at: file_name(path),
+        kind: WarningKind::Unusual,
+        message: format!(
+            "the profile was measured at {position}, {:.0} km from the site at {:.2}°, {:.2}°: \
+             more than {:.0} km away, its air and winds may not be the site's. Give the site's \
+             --latitude and --longitude, or a profile fetched for the site",
+            distance_m / 1000.0,
+            flight.latitude,
+            flight.longitude,
+            PROFILE_DISTANCE_WARNING_M / 1000.0,
+        ),
+    })
+}
+
+/// The warnings for where a flight, `named` so in the message, went past an end of its
+/// `--weather` profile's levels (#1222), each at the profile's file `weather`; none without
+/// `--weather`, where the wind and the air are given at every height.
+pub(crate) fn beyond_profile(
+    weather: Option<&str>,
+    beyond: &[hpr_sim::BeyondTable],
+    named: &str,
+) -> Vec<InputWarning> {
+    let Some(path) = weather else {
+        return Vec::new();
+    };
+    hpr_sim::beyond_table_messages(beyond, named)
+        .into_iter()
+        .map(|message| InputWarning {
+            at: file_name(path),
+            kind: WarningKind::Unusual,
+            message,
+        })
+        .collect()
 }
 
 /// A library error, as the command reports it: the design passed its checks, so what the
@@ -3954,6 +4045,32 @@ fn sim_event(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`PROFILE_DISTANCE_WARNING_M`]'s margin (#1222): the farthest a 0.25° grid's nearest
+    /// point lies from a site, half a cell's diagonal, is widest at the equator, 19.6 km along
+    /// WGS 84, about a fifth of the threshold.
+    #[test]
+    fn a_grids_nearest_point_lies_well_inside_the_profile_distance() {
+        use hpr::hpr_core::geodesy::{Ellipsoid, Geodetic};
+        let snap_m = Ellipsoid::WGS84
+            .geodesic_inverse(
+                Geodetic::from_degrees(0.0, 0.0, 0.0).unwrap(),
+                Geodetic::from_degrees(0.125, 0.125, 0.0).unwrap(),
+            )
+            .unwrap()
+            .distance_m;
+        assert!((snap_m - 19_613.0).abs() < 1.0, "{snap_m}");
+        assert!(snap_m * 5.0 < PROFILE_DISTANCE_WARNING_M, "{snap_m}");
+        // Farther from the equator a degree of longitude is shorter, so the snap is too.
+        let north = Ellipsoid::WGS84
+            .geodesic_inverse(
+                Geodetic::from_degrees(45.0, 0.0, 0.0).unwrap(),
+                Geodetic::from_degrees(45.125, 0.125, 0.0).unwrap(),
+            )
+            .unwrap()
+            .distance_m;
+        assert!(north < snap_m, "{north} {snap_m}");
+    }
 
     /// The held flight is flown once where the last burnout is known beforehand, a motor lit at
     /// launch (#1343), and the band's two speeds are, to the bit, those of flying it twice: once

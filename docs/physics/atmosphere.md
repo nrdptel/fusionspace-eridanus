@@ -49,6 +49,21 @@ core's heights are ellipsoidal ([Frames](frames.md)), so the flight engine subtr
 first: $H_{\mathrm{msl}} = h - N$. Samples carry an `extrapolated` flag, set whenever a model answers outside
 the range it is defined or tabulated over.
 
+A flight doesn't collect that flag sample by sample. It compares its own lowest and highest
+heights above mean sea level (the ground, and the highest point any body reached) with the end
+levels of a tabulated wind and air (`Wind::table_heights_msl_m`, `Atmosphere::table_heights_msl_m`),
+and records each end it went past, and by how much, in `hpr::Flight::beyond_tables`. `hpr sim`
+and `hpr mc` print each as a warning at the profile's file
+([issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)). Past the top, the
+wind is the top level's held, so where the real wind keeps its direction and grows with height,
+the drift there reads short and the landing too far upwind, which for a flight that drifts
+downwind of the pad is too close to it: the flattering side for a range safety officer. The
+issue's worked case: a profile cut at the 500 hPa pressure level, its top about 5.6 km (3.5 mi)
+up, under a jet stream whose wind grows from 20 m/s (66 ft/s) at the top level to 30 m/s
+(98 ft/s) at 7.2 km (4.5 mi) and 38 m/s (125 ft/s) at 9.2 km (5.7 mi). A flight to 9.0 km
+(5.6 mi) on a drogue falling at 25 m/s (82 ft/s) drifts about 1.3 km (0.81 mi) short on the way
+down to the top level alone.
+
 ### The 1976 standard, −5 km (−3.1 mi) to 86 km (53 mi)
 
 Seven layers in geopotential altitude $H$, each with a constant gradient of the molecular-scale

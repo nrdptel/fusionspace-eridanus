@@ -58,6 +58,18 @@ pub trait Wind: fmt::Debug + Send + Sync {
     fn direction_turns(&self) -> Vec<DirectionTurn> {
         Vec::new()
     }
+
+    /// The heights of a tabulated wind's lowest and highest levels, m above mean sea level,
+    /// beyond which it holds the end level's wind ([`LayeredWind::wind`]); `None`, the default,
+    /// for a model given at every height. A model that wraps another reports the other's, as it
+    /// holds the same levels.
+    ///
+    /// A flight reads them to say how far it flew past either end ([issue
+    /// #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)): above the top, a
+    /// held wind is no measurement, and a drift through it can read short.
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        None
+    }
 }
 
 /// Two adjacent levels of a tabulated wind between which its direction is interpolated from the
@@ -638,6 +650,14 @@ impl Wind for LayeredWind {
             })
             .collect()
     }
+
+    /// The first and last levels' heights.
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        Some([
+            self.levels.first()?.height_msl_m,
+            self.levels.last()?.height_msl_m,
+        ])
+    }
 }
 
 /// Any of the mean wind models, tagged by `model` when serialized.
@@ -671,6 +691,15 @@ impl Wind for WindModel {
             WindModel::PowerLaw(w) => w.direction_turns(),
             WindModel::LogLaw(w) => w.direction_turns(),
             WindModel::Layered(w) => w.direction_turns(),
+        }
+    }
+
+    fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
+        match self {
+            WindModel::Constant(w) => w.table_heights_msl_m(),
+            WindModel::PowerLaw(w) => w.table_heights_msl_m(),
+            WindModel::LogLaw(w) => w.table_heights_msl_m(),
+            WindModel::Layered(w) => w.table_heights_msl_m(),
         }
     }
 }

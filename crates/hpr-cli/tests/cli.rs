@@ -2840,6 +2840,161 @@ fn sim_flies_the_profile_hpr_weather_writes() {
     );
 }
 
+/// Issue #1222: a flight that rises past its `--weather` profile's top level is warned, at the
+/// profile's file, how far past and that the top's wind was held, by `hpr sim` and, counting its
+/// flights, by `hpr mc`; inside the profile, nothing. `hpr weather` keeps the profile's longitude,
+/// and a site more than 100 km from where the profile was measured is warned too, by latitude
+/// alone for a file that keeps none.
+#[test]
+fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
+    let scratch = tempfile::tempdir().unwrap();
+    let written = scratch.path().join("profile.json");
+    let written = written.to_str().unwrap();
+    let recording = repo_file("crates/hpr-net/tests/fixtures/replay/open-meteo-historical.json");
+    let fetched = hpr(&[
+        "weather",
+        "open-meteo",
+        "--time",
+        "2025-06-21T15:30Z",
+        "--from",
+        &recording,
+        "--output",
+        written,
+    ]);
+    assert_eq!(fetched.status.code(), Some(0));
+    let mut saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    // The answer's grid point, kept beside its latitude.
+    let longitude_deg = saved["longitude_rad"].as_f64().unwrap().to_degrees();
+    assert!((longitude_deg + 106.97).abs() < 0.2, "{longitude_deg}");
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let site = |latitude: &'static str| {
+        [
+            "--latitude",
+            latitude,
+            "--longitude",
+            "-106.97",
+            "--elevation",
+            "1400",
+        ]
+    };
+    let sim = |profile: &str, latitude: &'static str| {
+        let mut args = vec!["sim", path.as_str(), "--no-spread", "--weather", profile];
+        args.extend(site(latitude));
+        args.push("--json");
+        let output = hpr(&args);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()
+    };
+    let warnings = |document: &Value| -> Vec<(String, String)> {
+        document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| {
+                (
+                    w["at"].as_str().unwrap().to_owned(),
+                    w["message"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    // The whole profile reaches 24 km and was fetched for this site: no warning.
+    let whole = sim(written, "32.99");
+    assert!(warnings(&whole).is_empty(), "{:?}", warnings(&whole));
+    let apogee_m = whole["summary"]["apogee"]["height_above_ground_m"]
+        .as_f64()
+        .unwrap();
+    // The same profile cut at its last level under half the apogee, above the site.
+    let top_msl_m = 1400.0 + apogee_m / 2.0;
+    let levels = saved["levels"].as_array_mut().unwrap();
+    levels.retain(|level| level["height_msl_m"].as_f64().unwrap() <= top_msl_m);
+    assert!(levels.len() >= 2, "{levels:?}");
+    let cut_top_m = levels.last().unwrap()["height_msl_m"].as_f64().unwrap();
+    let cut = scratch.path().join("cut.json");
+    std::fs::write(&cut, saved.to_string()).unwrap();
+    let cut = cut.to_str().unwrap();
+    let document = sim(cut, "32.99");
+    let [(at, message)] = &warnings(&document)[..] else {
+        panic!("{:?}", warnings(&document))
+    };
+    assert_eq!(at, "cut.json");
+    let past_m = document["summary"]["apogee"]["height_above_ground_m"]
+        .as_f64()
+        .unwrap()
+        + 1400.0
+        - cut_top_m;
+    assert!(past_m > apogee_m / 3.0, "{past_m} {apogee_m}");
+    // Whole meters as the message gives them; the apogee is the rocket's highest point here.
+    let said = format!(
+        "{past_m:.0} m above the weather profile's highest level at {cut_top_m:.0} m; above it, \
+         the end level's wind is held and the air is the standard atmosphere's"
+    );
+    assert!(message.contains(&said), "{message}\n{said}");
+    assert!(message.starts_with("the flight rose to "), "{message}");
+    // The text gives it as a warning at the file.
+    let mut text_args = vec!["sim", path.as_str(), "--no-spread", "--weather", cut];
+    text_args.extend(site("32.99"));
+    let text = String::from_utf8(hpr(&text_args).stderr).unwrap();
+    assert!(text.contains("cut.json, the flight rose to"), "{text}");
+    // `hpr mc` counts its flights past the top: the nominal one and both scattered ones.
+    let mut runs = vec!["mc", path.as_str(), "--runs", "2", "--seed", "1"];
+    runs.extend(["--weather", cut]);
+    runs.extend(site("32.99"));
+    runs.push("--json");
+    let output = hpr(&runs);
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let run: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let [(at, message)] = &warnings(&run)[..] else {
+        panic!("{:?}", warnings(&run))
+    };
+    assert_eq!(at, "cut.json");
+    assert!(
+        message.starts_with("the highest of the run's flights rose to ")
+            && message.ends_with(
+                "; the nominal flight rose above it, and 2 of the 2 scattered flights with an \
+                 apogee did"
+            ),
+        "{message}"
+    );
+
+    // A site about 2° north of the profile's grid point, 221 km, is warned of; the whole profile
+    // is still flown, so that is the only warning.
+    let far = sim(written, "34.99");
+    let [(at, message)] = &warnings(&far)[..] else {
+        panic!("{:?}", warnings(&far))
+    };
+    assert_eq!(at, "profile.json");
+    assert!(
+        message.contains("km from the site at 34.99°, -106.97°: more than 100 km away"),
+        "{message}"
+    );
+    assert!(
+        message.contains("° longitude, 221 km from the site"),
+        "{message}"
+    );
+    // A file without a longitude, as older builds wrote, is compared by latitude alone.
+    let mut older: Value =
+        serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    older
+        .as_object_mut()
+        .unwrap()
+        .remove("longitude_rad")
+        .unwrap();
+    let older_path = scratch.path().join("older.json");
+    std::fs::write(&older_path, older.to_string()).unwrap();
+    let older = sim(older_path.to_str().unwrap(), "34.99");
+    let [(_, message)] = &warnings(&older)[..] else {
+        panic!("{:?}", warnings(&older))
+    };
+    assert!(
+        message.contains("only the latitudes are compared"),
+        "{message}"
+    );
+    // Half a degree north is inside 100 km: nothing.
+    assert!(warnings(&sim(written, "33.49")).is_empty());
+}
+
 /// An hpr design file flies with its own motor, from a site, a leaning rail and a wind given on
 /// the command line, as the library flies it with the same.
 #[test]

@@ -65,7 +65,7 @@ pub mod state;
 
 pub use dynamics::Phase;
 pub use envelope::EnvelopeFlag;
-pub use environment::Environment;
+pub use environment::{BeyondTable, Environment, ProfileTable, beyond_table_messages};
 pub use error::SimError;
 pub use events::{Direction, EVENT_TIME_RESOLUTION_S, RootError, find_root};
 pub use export::TrackPoint;

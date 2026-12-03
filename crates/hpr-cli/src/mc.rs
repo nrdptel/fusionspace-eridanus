@@ -220,6 +220,12 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .into_iter()
             .map(|note| format!("the nominal flight: {note}")),
     );
+    read.warnings.extend(beyond_profile(
+        &args.flight,
+        &setup.environment,
+        &nominal,
+        &run,
+    ));
     if given == McDispersion::default() {
         read.notes.push(
             "no input is scattered, so every flight is the nominal one: give a standard \
@@ -301,6 +307,103 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         crate::mc_text::print(&document, out, diagnostics)
     })
+}
+
+/// The warnings for where the run's flights went past an end of the `--weather` profile's levels
+/// (#1222), as `hpr sim` gives them for one flight ([`beyond_profile_in_run`]). The nominal flight's
+/// top is its highest point ([`hpr::hpr_sim::issues::highest_height_m`]); a scattered flight keeps
+/// only its summary, so its apogee stands for its highest point, and one without an apogee (failed,
+/// or flown without reaching one) is counted as unread.
+fn beyond_profile(
+    flight: &FlightArgs,
+    environment: &hpr::Environment,
+    nominal: &hpr::Flight,
+    run: &Run,
+) -> Vec<crate::output::InputWarning> {
+    let scattered_tops_m: Vec<f64> = run
+        .samples
+        .iter()
+        .filter_map(|sample| sample.summary()?.apogee)
+        .map(|apogee| apogee.height_above_ground_m)
+        .collect();
+    beyond_profile_in_run(
+        flight.weather.as_deref(),
+        environment.sim(),
+        hpr::hpr_sim::issues::highest_height_m(nominal.result()),
+        &scattered_tops_m,
+        run.samples.len() - scattered_tops_m.len(),
+    )
+}
+
+/// The warnings for a run flown from `environment`'s site with the profile `weather`, whose
+/// nominal flight's highest point was `nominal_top_m` and whose scattered flights' were
+/// `scattered_tops_m`, m above the site, `unread` more scattered flights having none to read.
+/// Above the top: the highest of them all, whether the nominal flight rose past, and how many of
+/// the scattered ones did. Every flight starts and lands on one ground, so below the bottom is
+/// said of them all.
+fn beyond_profile_in_run(
+    weather: Option<&str>,
+    environment: &hpr::hpr_sim::Environment,
+    nominal_top_m: f64,
+    scattered_tops_m: &[f64],
+    unread: usize,
+) -> Vec<crate::output::InputWarning> {
+    // Heights above mean sea level, as the profile is read (`hpr::Flight` reads its own so).
+    let ground_msl_m = environment.site().height_m - environment.geoid_undulation_m;
+    let msl = |height_m: f64| ground_msl_m + height_m;
+    // A NaN top counts as past, as the flight's own check counts it.
+    let top_msl_m = std::iter::once(nominal_top_m)
+        .chain(scattered_tops_m.iter().copied())
+        .map(msl)
+        .fold(f64::NEG_INFINITY, |top, height| {
+            if top.is_nan() || height.is_nan() {
+                f64::NAN
+            } else {
+                top.max(height)
+            }
+        });
+    let (below, above): (Vec<_>, Vec<_>) = environment
+        .beyond_tables([ground_msl_m, top_msl_m])
+        .into_iter()
+        .partition(|end| end.side == hpr::hpr_core::interp::Side::Below);
+    let mut warnings = sim::beyond_profile(weather, &below, "every flight of the run");
+    // The wind's and the air's tops share one message when they share one height, so each
+    // height's count goes with its own message.
+    let mut levels: Vec<f64> = above.iter().map(|end| end.level_msl_m).collect();
+    levels.dedup_by(|a, b| a.to_bits() == b.to_bits());
+    for level_msl_m in levels {
+        let at_level: Vec<_> = above
+            .iter()
+            .filter(|end| end.level_msl_m.to_bits() == level_msl_m.to_bits())
+            .copied()
+            .collect();
+        let past = |height_m: f64| {
+            let height_msl_m = msl(height_m);
+            height_msl_m.is_nan() || height_msl_m > level_msl_m
+        };
+        let nominal = if past(nominal_top_m) {
+            "the nominal flight rose above it"
+        } else {
+            "the nominal flight stayed below it"
+        };
+        let scattered = scattered_tops_m.iter().filter(|&&top| past(top)).count();
+        let unread = if unread > 0 {
+            format!(", and {unread} more reached none, so their heights went unread")
+        } else {
+            String::new()
+        };
+        for mut warning in
+            sim::beyond_profile(weather, &at_level, "the highest of the run's flights")
+        {
+            warning.message.push_str(&format!(
+                "; {nominal}, and {scattered} of the {} scattered flights with an apogee \
+                 did{unread}",
+                scattered_tops_m.len()
+            ));
+            warnings.push(warning);
+        }
+    }
+    warnings
 }
 
 /// How often the progress line is drawn again.
@@ -539,4 +642,79 @@ fn flags(run: &Run, raised: bool) -> Vec<McFlag> {
             up_to: Share::of(flights, failed, tried).map_or(1.0, |share| share.high_bound),
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use hpr::hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
+    use hpr::hpr_core::geodesy::Geodetic;
+
+    use super::*;
+
+    /// A run's warning past the top (#1222) gives the highest of its flights, says whether the
+    /// nominal one rose past, counts the scattered ones that did, and names those it couldn't
+    /// read. A run inside the table, or without a profile, gets none.
+    #[test]
+    fn a_runs_warning_past_the_top_counts_its_flights() {
+        let level = |height_msl_m: f64| WindLevel {
+            height_msl_m,
+            speed_m_s: 6.0,
+            direction_from_rad: 1.0,
+        };
+        let site = Geodetic::from_degrees(32.99, -106.97, 1400.0).unwrap();
+        let environment = hpr::hpr_sim::Environment::standard(site)
+            .unwrap()
+            .with_wind(
+                LayeredWind::new(
+                    vec![level(1400.0), level(3000.0)],
+                    WindInterpolation::default(),
+                )
+                .unwrap(),
+            );
+        // Above the site: the nominal flight to 2,400 m above sea level, under the top; the
+        // scattered ones to 3,100, 2,900 and 2,600 m, one past it; one more without an apogee.
+        let warnings = beyond_profile_in_run(
+            Some("profile.json"),
+            &environment,
+            1000.0,
+            &[1700.0, 1500.0, 1200.0],
+            1,
+        );
+        let [warning] = &warnings[..] else {
+            panic!("{warnings:?}")
+        };
+        assert_eq!(warning.at, "profile.json");
+        assert!(
+            warning.message.starts_with(
+                "the highest of the run's flights rose to 3100 m above sea level, 100 m above \
+                 the wind table's highest level at 3000 m;"
+            ),
+            "{}",
+            warning.message
+        );
+        assert!(
+            warning.message.ends_with(
+                "; the nominal flight stayed below it, and 1 of the 3 scattered flights with an \
+                 apogee did, and 1 more reached none, so their heights went unread"
+            ),
+            "{}",
+            warning.message
+        );
+        // The nominal flight past it too, and every flight read.
+        let warnings =
+            beyond_profile_in_run(Some("profile.json"), &environment, 1650.0, &[1700.0], 0);
+        assert!(
+            warnings[0].message.ends_with(
+                "; the nominal flight rose above it, and 1 of the 1 scattered flights with an \
+                 apogee did"
+            ),
+            "{:?}",
+            warnings
+        );
+        // Inside the table, ends included, or without a profile: nothing.
+        assert!(
+            beyond_profile_in_run(Some("p.json"), &environment, 1600.0, &[1500.0], 0).is_empty()
+        );
+        assert!(beyond_profile_in_run(None, &environment, 1700.0, &[1700.0], 0).is_empty());
+    }
 }

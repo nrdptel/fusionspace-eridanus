@@ -451,6 +451,7 @@ What each part says:
 | `launched at ...` | the site, the rail and the wind, [below](#the-launch) |
 | `note:` | what the flight leaves out of the design, and which numbers that spoils |
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
+| `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or the site lies more than 100 km (62 mi) from where the profile was measured ([what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
 | `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #70, #72, #73 or #222), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #1198 or #1290) or in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own prints no stability warning. |
@@ -2843,9 +2844,11 @@ Then comes `trust`, the note the printed result ends with, so a saved profile ke
 trust it. Nothing checks or uses these three keys. The library reads past them, and reads a profile
 saved before they were written too.
 
-After them come the `levels` above, then `latitude_rad`, the latitude the profile was measured or
-forecast at, in radians. Last is `wind_interpolation`, how the wind is blended between levels
-(`speed_direction`). The Rust library reads the file back as a
+After them come the `levels` above, then `latitude_rad` and `longitude_rad`, the latitude and
+longitude the profile was measured or forecast at, in radians (east positive). Last is
+`wind_interpolation`, how the wind is blended between levels (`speed_direction`). A profile saved
+by an older `hpr weather` has no `longitude_rad`, and still reads; an older `hpr`, which refuses a
+key it doesn't know, refuses a profile that has one. The Rust library reads the file back as a
 [`SoundingProfile`](api/hpr_atmos/profile/struct.SoundingProfile.html), with the same checks.
 `hpr sim --weather FILE` flies it, from an `--elevation` within its levels, and refuses a profile
 with no winds. The text output and `--json` give the same levels with the direction in degrees.
@@ -2859,7 +2862,31 @@ with no winds. The text output and `--json` give the same levels with the direct
   high site.
 - **Humidity in ERA5.** The simulator doesn't read it yet, so ERA5's profile is dry air.
 - **Above the top level**, the library carries the air on as the standard atmosphere and holds
-  the top wind. Each source's page gives its top.
+  the top wind. Each source's page gives its top. GFS's and RAP's fetches reach about 31 km
+  (19 mi) and 16 km (9.9 mi); a balloon sounding can end early; an ERA5 file's top is the highest
+  level you asked for, about 5.6 km (3.5 mi) above sea level at 500 hPa, under many apogees. A
+  flight that rises past the top prints a warning naming the profile's file, such as
+  `warning: profile.json, the flight rose to 9000 m above sea level, 3400 m above the weather
+  profile's highest level at 5600 m; above it, the end level's wind is held and ...` (the worked
+  case below, as the library's test gives it). `hpr mc`
+  gives its highest flight and counts how many went past. The run goes on; fetch or ask for
+  levels that reach past your apogee to clear it.
+- **How much the held wind can matter.** Where the real wind keeps its direction and grows with
+  height above the top, as under a jet stream, the held wind is too weak: the drift there is too
+  short, and the landing reads too far upwind, which for a flight that drifts downwind of the
+  pad is too close to it. In
+  [issue #1222](https://github.com/nrdptel/fusionspace-eridanus/issues/1222)'s worked case, a
+  profile topped at 5.6 km (3.5 mi) above sea level under a jet stream, a flight to 9.0 km
+  (5.6 mi) above sea level on a drogue falling at 25 m/s (82 ft/s) drifts about 1.3 km (0.81 mi)
+  short on the way down to the top level alone; the climb adds more. That is one case, not a
+  bound.
+- **The site's distance from the profile.** `hpr sim` and `hpr mc` warn when the site given by
+  `--latitude` and `--longitude` lies more than 100 km (62 mi) from where the profile was
+  measured, along the ground. The distance is a judgment, not a measured limit. GFS, RAP and
+  ERA5 profiles are interpolated to the site itself, and Open-Meteo answers for its model's grid
+  point nearest the site, at most about 20 km (12 mi) away on a 0.25° grid. A balloon sounding
+  is measured at its station, which may be farther. A profile without a longitude is compared by
+  latitude alone.
 
 ## Scripting and shells
 
