@@ -47,20 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// The aerodynamics page comes in over three increments, a part of its sections each. A line
 /// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 30] = [
-    ("physics/frames.md", "M0.9g6"),
-    ("physics/geodesy.md", "M0.9g6"),
-    ("physics/gravity.md", "M0.9g6"),
-    ("physics/magnetic.md", "M0.9g6"),
-    ("physics/atmosphere.md", "M0.9g6"),
-    ("physics/wind.md", "M0.9g6"),
-    ("physics/turbulence.md", "M0.9g6"),
-    ("physics/design.md", "M0.9g6"),
-    ("physics/shapes.md", "M0.9g6"),
-    ("physics/mass.md", "M0.9g6"),
-    ("physics/motor.md", "M0.9g6"),
-    ("physics/moving-mass.md", "M0.9g6"),
-    ("physics/released-mass.md", "M0.9g6"),
+pub(super) const HELD_LATER: [(&str, &str); 17] = [
     ("physics/flight.md", "M0.9g12"),
     ("physics/integration.md", "M0.9g12"),
     ("physics/recovery.md", "M0.9g12"),
