@@ -312,10 +312,12 @@ the simulator states.
 **Where it stops being true.** The fit covers 44 to 103 mm (1.7 to 4.1 in) bodies of 6.8 to 160 g. They descend at
 5.0 to 6.6 m/s (16 to 22 ft/s). A high-power booster is far outside it: Valetudo tumbling comes out at 36.4 m/s (119 ft/s).
 
-- A cylinder's crossflow drag falls by roughly half above a
-  [Reynolds number](../glossary.md#reynolds-number) near 2e5, its
-  [drag crisis](../glossary.md#drag-crisis). A 100 mm (3.9 in) body reaches that at about 30 m/s (98 ft/s).
-  Valetudo's 80 mm (3.1 in) at 36.4 m/s (119 ft/s) is right at it.
+- A cylinder's crossflow drag coefficient drops from 1.2 to a low of about 0.15 to 0.30 once the
+  [Reynolds number](../glossary.md#reynolds-number) passes about 2e5, then climbs back slowly.
+  That drop is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474, 1977:
+  page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm
+  (3.9 in) body reaches that at about 30 m/s (98 ft/s). Valetudo's 80 mm (3.1 in) at 36.4 m/s
+  (119 ft/s) is right at it.
 - So a real body that size would descend faster than the simulator says.
 - The simulator does not model that fall, and nothing in the pinned sources covers it.
 
@@ -613,8 +615,9 @@ How much drag the airframe adds depends on how it hangs, and nothing here models
 - Hanging level, the high end taken is a long cylinder's drag across the air: 1.2 on its side
   area, its length times its largest diameter (Jorgensen, NASA TR R-474, 1977, printed page 15).
   The code names it `recovery::LEVEL_AIRFRAME_DRAG_COEFFICIENT`.
-- That high end is no bound. A body of finite length sheds some of the drag around its ends. Past
-  the critical [Reynolds number](../glossary.md#reynolds-number), about 2e5 on the same page, a
+- That high end is no bound. A body of finite length sheds some of the drag around its ends
+  (TR R-474's Fig. 4, printed page 77). Past the critical
+  [Reynolds number](../glossary.md#reynolds-number), about 2e5 (printed page 15), a
   cylinder's drag across the air falls well below 1.2. Fins and pods lying across the air add
   their own, and they are left out.
 
@@ -635,15 +638,15 @@ on (`Device::airframe_beside`): half the high end, 0.105 m², then all of it, 0.
 The landings are distances downwind of the pad. The ratios are of the time under the drogue: the
 steady one from the equation, the flown one from the two flights.
 
-- **From apogee, the fall takes longer by a little less than the steady ratio.** A fall from
+- **From apogee, the fall takes a little less than the steady ratio times as long.** A fall from
   apogee starts near rest. In uniform air a fall from rest takes less than the steady ratio
-  longer, by the closed form of a fall under drag that grows with the speed squared. A stretch
-  that starts faster than its own equilibrium speed can take more: a drogue opened late in a
-  fast fall, or a main opened under a drogue.
+  times as long, by the closed form of a fall under drag that grows with the speed squared. A
+  stretch that starts faster than its own equilibrium speed, such as a drogue opened late in a
+  fast fall, can take more than the steady ratio times as long.
 - **The landing moves by more than the ratio.** A landing is the wind's drift less how far upwind
   the rocket got, and Valetudo reaches apogee flying into the wind. Under the 12 in drogue the
   flight with 0.209 m² lands at 61.8 s, against 48.9 s alone. The wind's 6 m/s (20 ft/s) for
-  those 12.9 s is 77 m (253 ft) of the 104 m (341 ft) move. The rest is the upwind coast after apogee, which more drag cuts
+  those 12.9 s is about 77 m (253 ft) of the 104 m (341 ft) move. The rest is the upwind coast after apogee, which more drag cuts
   short. So the size of the move comes from flying the flight again, not from scaling its drift.
 - **A larger drogue is not clear of it.** The 24 in drogue's drag area is 2.5 times the airframe's
   side area, and the landing still moves by a quarter, from 223 m (732 ft) to 280 m (919 ft).
@@ -1086,7 +1089,7 @@ name the [oracle](../glossary.md#oracle):
 | Drift in a steady wind, entered drifting with the air, no Earth rotation | exactly the wind times the time of flight (1e-8); the fall itself within 1e-4 of the closed form |
 | The steady descent with the load's drag kept, by hand (8 kg, a 0.109 m² drogue, 0.235 m² more for the airframe, $\rho$ 1.10) | 36.175 m/s (118.68 ft/s) falls to 20.363 m/s (66.81 ft/s), a ratio of 1.7765 |
 | Valetudo under three drogues with the airframe's drag beside them ([the table above](#airframe-drag)) | every figure of the table; the flown ratio above 1 and no more than the steady one; the landing farther downwind each time |
-| A descent's stretches, with the main's opening releasing the drogue or not | each stretch's open drag area and its ends; none for a flight that didn't land whole |
+| A descent's stretches, with the main's opening releasing the drogue or not | each stretch's open drag area and its ends; none for a flight that didn't end on the ground as one vehicle |
 | The airframe's stand-in beside a drogue that opens on a timer, on the way up | it waits for apogee and leaves the apogee where it was; opened with the drogue it cuts the apogee by more than 30 m (98 ft) and ends the fall more than 2 s sooner |
 | The Coriolis drift of a 3 km (1.9 mi) descent, Earth rotation on | 0.3666 m (1.203 ft) east against the steady prediction $2\Omega \cos\varphi \cdot v_t^2/g \cdot T$ = 0.3685 m, 0.52% apart, and 29 µm north |
 | Knacke's filling law, $t_f = n D_0/v$ and $(t/t_f)^j$ | the recorded drag area to 1e-9 of $(C_D S)_0$ |

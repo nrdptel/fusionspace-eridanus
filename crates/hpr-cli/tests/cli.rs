@@ -1708,6 +1708,10 @@ fn sim_flies_a_payload_dropped_with_nothing_left_to_burn_as_the_library_does() {
     std::fs::write(&path, ork).unwrap();
     let path = path.to_string_lossy().into_owned();
     let document = json(&["sim", &path], 0, "sim.schema.json");
+    // Come apart with nothing left to burn, the flight didn't end on the ground as one vehicle:
+    // no note on the airframe's drag (#1623).
+    assert_eq!(document["summary"]["termination"], "separated");
+    assert!(document["airframe_drag"].is_null(), "{document:#}");
     let (flight, devices) = library_staged_flight(&path);
     let result = flight.result();
     assert_eq!(result.termination, hpr::hpr_sim::Termination::Separated);
@@ -2154,6 +2158,26 @@ fn sim_flies_a_powered_separation_as_the_library_does() {
     let apogee_s = flight.apogee_time_s().unwrap();
     assert_eq!(recovery[0]["opened_s"], apogee_s);
 
+    // With a smaller parachute the sustainer's descent is long enough to get the note on the
+    // airframe's drag (#1623), and the airframe is the sustainer that came down: its nose and
+    // tube, 0.60 m long and 33 mm across, a side area of 0.0198 m², not the stack's 0.0297.
+    let small = folder.path().join("two-stage-small-chute.ork");
+    let file = std::fs::read_to_string(&path).unwrap();
+    // The sustainer's chute is the file's only 0.45 m one, so the swap can't miss or hit another.
+    assert_eq!(file.matches("<diameter>0.45</diameter>").count(), 1);
+    std::fs::write(
+        &small,
+        file.replacen("<diameter>0.45</diameter>", "<diameter>0.3</diameter>", 1),
+    )
+    .unwrap();
+    let small = small.to_string_lossy().into_owned();
+    let small_document = json(&["sim", &small], 0, "sim.schema.json");
+    let airframe = &small_document["airframe_drag"];
+    assert_eq!(airframe["under"], "Sustainer chute", "{small_document:#}");
+    let side_area_m2 = airframe["side_area_m2"].as_f64().unwrap();
+    assert!((side_area_m2 - 0.60 * 0.033).abs() < 1e-9, "{side_area_m2}");
+    assert!(airframe["descent_time_ratio"].as_f64().unwrap() >= 1.1);
+
     let text = streams(&["sim", &path]);
     assert!(
         text.err
@@ -2323,7 +2347,8 @@ fn sim_says_what_the_airframes_own_drag_could_do_to_the_landing() {
          drift short. Hanging level under `Drogue parachute` it could add {drag_m2:.3} m² to the \
          {open_m2:.3} m² open, and a steady fall there would take {ratio:.2} times as long. \
          Flown with that drag added, the rocket lands {:.1} m ({:.0} ft) from the pad at {:.2} \
-         s. That is one model's high end for the body, not a bound, and no logged descent has \
+         s. That landing can be nearer the pad than the one above, or farther. That is \
+         one model's high end for the body, not a bound, and no logged descent has \
          checked it: https://hpr.fusionspace.co/physics/recovery.html#airframe-drag)",
         with_airframe.distance_m,
         with_airframe.distance_m / FOOT_M,
