@@ -385,7 +385,10 @@ fn trust_quotes() -> Vec<Quote> {
             template: "misses averaged {}, and {} were within 10% either way",
             holes: |r| {
                 Ok(vec![
-                    percent(set_number(r, "hpr", "mean_absolute_percent")?, 2),
+                    percent(
+                        set_number(r, "hpr", "mean_absolute_percent")?,
+                        MEAN_DECIMALS,
+                    ),
                     set_count(r, "hpr", "within_10_percent")?.to_string(),
                 ])
             },
@@ -409,7 +412,10 @@ fn trust_quotes() -> Vec<Quote> {
             holes: |r| {
                 Ok(vec![
                     above(set_number(r, "openrocket", "mean_percent")?),
-                    percent(set_number(r, "openrocket", "mean_absolute_percent")?, 2),
+                    percent(
+                        set_number(r, "openrocket", "mean_absolute_percent")?,
+                        MEAN_DECIMALS,
+                    ),
                 ])
             },
         },
@@ -479,10 +485,10 @@ fn trust_quotes() -> Vec<Quote> {
                     ));
                 }
                 Ok(vec![
-                    percent(unsigned, 2),
+                    percent(unsigned, MEAN_DECIMALS),
                     signed_percent(least, 2),
                     signed_percent(most, 2),
-                    signed_percent(signed, 2),
+                    signed_percent(signed, MEAN_DECIMALS),
                     low.to_string(),
                     misses.len().to_string(),
                 ])
@@ -589,8 +595,12 @@ fn trust_quotes() -> Vec<Quote> {
 /// A mean miss with the side it lies on: "+8.73% above", "−0.25% below".
 fn above(mean: f64) -> String {
     let side = if mean < 0.0 { "below" } else { "above" };
-    format!("{} {side}", signed_percent(mean, 2))
+    format!("{} {side}", signed_percent(mean, MEAN_DECIMALS))
 }
+
+/// The decimals of a mean apogee error over several flights: the kind is known to 1.7 points
+/// (`docs/writing.md`, *Digits*), so one decimal.
+const MEAN_DECIMALS: usize = 1;
 
 /// Which way a mean miss leans: "high" or "low".
 fn lean(mean: f64) -> &'static str {
@@ -1334,7 +1344,7 @@ fn draw_misses(reports: &Reports) -> Result<String, String> {
     if histogram.iter().sum::<usize>() != flights {
         return Err(format!("the histogram doesn't hold the {flights} flights"));
     }
-    let mean = signed_percent(set_number(reports, "hpr", "mean_percent")?, 2);
+    let mean = signed_percent(set_number(reports, "hpr", "mean_percent")?, MEAN_DECIMALS);
     let within = set_count(reports, "hpr", "within_10_percent")?;
     let low = low_count(reports)?;
     let width = BINS_PERCENT[1] - BINS_PERCENT[0];

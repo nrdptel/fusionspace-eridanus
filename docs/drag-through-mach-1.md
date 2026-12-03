@@ -133,13 +133,13 @@ Each of the tunnel's points was read off the reports' plots to within 0.002 to 0
 coefficient either way. That's the band drawn round its dot, and most bands are smaller than the
 dot.
 
-HPR Sim's read +12.9% at Mach 0.6. It read +51.0% at Mach 0.9, the most of the readings
+HPR Sim's read +12.9% against the tunnel's at Mach 0.6. It read +51.0% at Mach 0.9, the most of the readings
 below the speed of sound. It read +7.1% at Mach 1, the least. Then it read more at every faster
 speed, to +154.0% at Mach 4.63, and at the faster speeds most of that is the fins. HPR Sim gives a
 fin's front edge the drag of a rounded edge, which grows with speed, where a thin, sharp fin's
 falls.
 
-With the fins off, HPR Sim's read +12.0% to +44.6% high on the short model, and up to +54.2% on
+With the fins off, HPR Sim's read +12.0% to +44.6% against the tunnel's on the short model, and up to +54.2% on
 the long one. Most of that comes from the boattail, which HPR Sim's rule over-predicts at these
 speeds.
 
@@ -171,7 +171,7 @@ show that. On the Arcas Robin, HPR Sim's forebody drag read high at every speed.
 of that shape, with thin, sharp fins and a boattail, read its apogee as possibly low.
 
 The tunnel's rocket isn't a hobby rocket, though. On the logged hobby flights of
-[Trusting a simulation](trusting-a-simulation.md), HPR Sim's apogee averaged +8.01% above the
+[Trusting a simulation](trusting-a-simulation.md), HPR Sim's apogee averaged +8.0% above the
 logged one on the 60 flights.
 
 On those rockets something leans the other way. Drag that reads low

@@ -19,8 +19,8 @@ This page uses plain words. Read it before the model pages it links.
 ![A rocket's flight seen from the side. It lifts off the pad, leaves the rail, burns out, and coasts to apogee west of the pad, into the wind. It then drifts east under a drogue and a main parachute, and lands east of the pad. Seven numbered points mark the events: liftoff, rail exit, burnout, apogee, the drogue opening, the main opening, and landing.](images/flight-phases.svg)
 
 The drawing is the shape of the [Getting started](getting-started.md) example's flight, not to
-scale. Its apogee is 780 m (2,560 ft) up and 70.5 m (231 ft) west of the pad. It lands
-113.8 m (373 ft) east of the pad.
+scale. Its simulated apogee is 780 m (2,560 ft) up and 70.5 m (231 ft) west of the pad. It
+lands 113.8 m (373 ft) east of the pad.
 
 ## What goes in
 

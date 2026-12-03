@@ -122,7 +122,7 @@ way, the band drawn around its dot. At Mach 0.6, HPR Sim's sat 0.12 calibers aft
 just outside that band. At Mach 0.8, still on its subsonic fin method, HPR Sim's sat 0.91
 calibers aft of the tunnel's. In the join the tunnel's center of pressure moved aft later and more
 steeply than the straight line between Mach 0.8 and 1.2 puts it. HPR Sim's didn't follow it there
-either: it sat up to 1.35 calibers aft, at Mach 0.9.
+either: it sat up to 1.35 calibers aft of the tunnel's, at Mach 0.9.
 
 From Mach 1.2 up, HPR Sim's stayed within 0.35 calibers of the tunnel's. On the model drawn, 9 of
 the 12 speeds are within 0.50 calibers, the target the comparison set before measuring. On the

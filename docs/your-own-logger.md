@@ -42,7 +42,7 @@ The samples are other people's, so CI reads this page's only.
 The logger's examples read one made-up flight, as a home-built logger might record it. The
 logger records a clock in milliseconds and its altitude above the pad in feet. It records the
 air pressure in pascals, and an accelerometer along the rocket's axis in g. The rocket peaks at
-about 1,345.7 ft, 10.8 s after the logger starts; its highest sample, 10.6 s in, reads
+about 1,345.7 ft, 10.8 s after the logger starts; its highest logged sample, 10.6 s in, is
 1,345.2 ft. The logger writes the same samples three ways, each in
 [`validation/fixtures/logs/own-logger/`](https://github.com/nrdptel/fusionspace-eridanus/tree/main/validation/fixtures/logs/own-logger),
 written by its `make.py`:
@@ -118,7 +118,7 @@ why. A column it can't read stays in the record, its numbers unconverted.
 Save the printed mapping to a file, `hpr analyze flight.csv --print-mapping > flight.mapping.json`,
 and give `Alt` what the header leaves out: its quantity, `altitude_above_ground`, and its unit,
 `ft`. Then mark it as the primary track, `"primary": 1`, its column counted from 0. A mapping or
-layout file may be UTF-8, or UTF-16 with its byte-order mark, as Windows PowerShell 5.1 saves what
+layout file may be UTF-8, or UTF-16 with its byte-order mark, as Windows PowerShell version 5.1 saves what
 `>` sends it. The file the folder holds:
 
 <!-- quote: validation/fixtures/logs/own-logger/flight.mapping.json -->

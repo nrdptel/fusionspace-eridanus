@@ -93,7 +93,7 @@ build does. It notes any formula long enough to risk a phone's column.
   `e^{-x^2/2}`.
 - **Numbers:** a value tied to a symbol goes in the math, its unit upright,
   $g = 9.81\,\mathrm{m/s^2}$. A value in a sentence stays in words and plain units, as every other
-  number does. A power of ten is $10^{-6}$ in math, and 1e-6 only where a program reads or prints
+  number does. A power of ten is $10^{-6}$ in math, and `1e-6` only where a program reads or prints
   it.
 - **Never in a heading** or an image's description: the build refuses math there.
 - **Not math:** code, field names, file names, command lines and program output stay in code,
@@ -276,7 +276,7 @@ I"). It still counts a symbol I before another word ("the current I flowing").
 A quotation inside one sentence isn't read for hedges, minimizers, signposts, first person or who's
 talking, though the stock list reads it.
 
-The sentence limit comes from the target this guide already set. That's fewer than 10% of
+The sentence limit comes from the target this guide already set. That's less than 10% of
 sentences over 25 words, at about 20 words a sentence, or 0.5 per 100 words. On a page of
 shorter sentences the limit is stricter than 10%. On a page with many words in headings and
 tables it's looser, since those words count but hold no sentences. So the report prints each
@@ -286,7 +286,7 @@ A bold-label limit of 0.5 still allows a list of ten options on a 2,000-word pag
 allow a bold label on every item of every list. Labels get one every 200 words, because each one
 sends the reader off to look it up.
 
-Hedges get 1.0, because a single hedge is often the honest word. That's about the top of the
+Hedges get a limit of 1.0, because a single hedge is often the honest word. That's about the top of the
 range the survey measured on one writer's blog: 2.2 to 11.9 per 1,000 words. That count used a
 mostly different list of hedges.
 
@@ -303,9 +303,9 @@ Who's talking (the report's register) has no limit of its own, since the right a
 the kind of page. Only first person on a reference page is held to one, above. The report prints
 it per page: "I", "we", "you" and contractions per 100 words.
 
-For scale, the survey found 1.0 to 3.5 contractions per 100 words on most personal pages. On
-reference pages it found 0 to 0.25. One author wrote about 3 "I" per 100 words on a blog and
-none on the project's reference pages.
+For scale, the survey found a ratio of 1.0 to 3.5 contractions per 100 words on most personal
+pages. On reference pages the ratio was 0 to 0.25. One author wrote about 3 "I" per 100 words on
+a blog and none on the project's reference pages.
 
 ### The check
 
@@ -437,7 +437,7 @@ count those four labels as bold-label items. A box the site refuses keeps them i
 any other bold label on a model page counts.
 A cap of about 150 words on the box was planned and isn't built yet.
 
-The targets for user pages are at most 20 words a sentence on average and fewer than 10% of
+The targets for user pages are at most 20 words a sentence on average and less than 10% of
 sentences over 25 words. The report prints both for every page.
 
 ## The FusionSpace rules
@@ -645,7 +645,7 @@ They don't conflict with the rules above; they add these:
     `$x = 4593$ ft`. A line can end between an equation and the space after it, even a no-break
     one, so the build fails a unit left after an equation that ends in a number.
   - **An inch with a word after it is yours to join.** The build can't tell `2.6 in rocket` from
-    "0.5 in both", so write `2.6&nbsp;in rocket`. Nothing fails if you forget.
+    `0.5 in both`, so write `2.6&nbsp;in rocket`. Nothing fails if you forget.
   - **In a README, write `&nbsp;` yourself** between every figure and its unit symbol, and
     between the groups of a figure written with spaces (`22&nbsp;632&nbsp;Pa`), because GitHub,
     crates.io and PyPI show the file as written. `cargo xtask site` fails a README figure split
@@ -719,10 +719,9 @@ further. A figure with no uncertainty beside it claims half a unit in its last d
 apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
-Today it holds both READMEs, the first twenty pages of the contents, from
-[Start here](start-here.md) to [Motor stock and prices](motor-stock.md), the
-[accuracy page](accuracy.md), the
-[validation plan](VALIDATION.md) and the [evidence page](evidence.md). Each later increment
+Today it holds both READMEs and every page of the contents but three groups: the
+[records page](decisions-and-roadmap.md), the models' pages under `physics/` and the file
+formats' pages under `format/`. Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
@@ -746,7 +745,7 @@ Two worked cases:
   deviation of the simulated apogee's error over 60 real flights. That is 104 m (341 ft) here.
   Its first digit is in the hundreds, so k = 2 and the figure may have −1 decimals at most.
   `780 m` passes and `782 m` fails.
-- **A mean apogee error of 8.83%.** The kind is known to 1.7 points, so k = 0 and one decimal
+- **A mean apogee error of `8.83%`.** The kind is known to 1.7 points, so k = 0 and one decimal
   passes. Write `8.8%`.
 
 The table gives each kind and what it is known to. Where a note gives a range, the check takes
@@ -833,7 +832,7 @@ converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft
 `500 m (2,000 ft)` fail. In turn the digits check lets a conversion keep the place of the figure
 it converts, so the two checks agree. A simulated `3,890 m` is written to its tens. Ten meters
 are 33 ft, and `12,760 ft` is rounded to tens of feet, no coarser than that, so it passes.
-Taken alone, a height of 12,760 ft would be held to its hundreds of feet. A
+Taken alone, a height of `12,760 ft` would be held to its hundreds of feet. A
 value someone chose, such as a site's elevation of
 `1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
 
@@ -861,6 +860,10 @@ it is:
 - a constant, a definition or a conversion
 - a worked example's term or an illustration, not a result
 - listed one by one, each with its reason
+
+A figure with no unit in a column headed by a numbering word, such as `release`, is a name. A
+figure right after `known to`, or in the *Known to* column of the table above, states a kind's
+uncertainty, which is a definition.
 
 **Its limits.** The check reads words, not meaning. A sentence that names two quantities places
 its figure by the nearer word, which can be the wrong one. A figure that its sentence's words
@@ -1049,8 +1052,8 @@ sidebar. Gutters off 16 or 32 px fail it too
 and so do:
 
 - text under the contrast that WCAG 2.2 AA asks for against the background it is drawn on. WCAG
-  is the W3C's Web Content Accessibility Guidelines, and AA its level. The contrast is 4.5 : 1, or
-  3 : 1 for text of 24 px and over (18.66 px in bold). It's measured after any opacity between
+  is the W3C's Web Content Accessibility Guidelines, and AA its level. The contrast required is
+  4.5 : 1, or 3 : 1 for text of 24 px and over (18.66 px in bold). It's measured after any opacity between
   the text and that background fades the text;
 - one control of each kind the keyboard reaches without the system's focus ring. That's the
   outline drawn round a link or button when Tab reaches it. It's 2 px wide in the action color
@@ -1092,7 +1095,7 @@ and so do:
 - an icon that isn't square at one of the system's icon sizes, 16, 20 or 24 px. That covers the
   icons in the menu bar, the page arrows, the search field and a code block's buttons. The site
   draws them at 16, 20 and 24 px. A note's icon, 14 px as the system's note draws it, isn't read;
-- selected text not drawn on the action color at 22 % opacity.
+- selected text not drawn on the action color at the system's setting, 22 % opacity.
 
 A file check fails a page whose head doesn't declare light and dark color schemes. It fails one
 that doesn't set the browser bar to the system's light canvas (`#F3F4F7`) on a light system. The
@@ -1322,12 +1325,12 @@ which the layout check leaves out too. It measures Google's three
 sets, Google's "good":
 
 - **Largest Contentful Paint (LCP)**, when the largest text or picture on the first screen is
-  drawn: at most 2.5 s;
+  drawn: no more than 2.5 s;
 - **Cumulative Layout Shift (CLS)**, how far what is drawn moves afterwards, as a share of the
-  screen: at most 0.1;
+  screen: no more than 0.1;
 - **Interaction to Next Paint (INP)**, how long the page takes to answer a key or a tap. The
   check presses Tab and taps the menu button twice; search, scrolling and the other buttons
-  aren't tried. The slowest of these must take at most 200 ms.
+  aren't tried. The slowest of these must take no more than 200 ms.
 
 The phone and the network are the ones Google's
 [Lighthouse](https://developer.chrome.com/docs/lighthouse) uses for a phone. That's a screen 412

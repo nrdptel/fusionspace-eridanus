@@ -476,8 +476,8 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "HPR Sim's didn't follow it there either: it sat up to {} calibers aft, at \
-                       Mach {}",
+            template: "HPR Sim's didn't follow it there either: it sat up to {} calibers aft of \
+                       the tunnel's, at Mach {}",
             holes: |r| {
                 let rows = r.tunnel_rows()?;
                 let join: Vec<TunnelRow> = rows

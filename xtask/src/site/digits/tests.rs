@@ -914,6 +914,37 @@ fn names_counts_settings_constants_and_worked_terms_are_left_alone() {
 }
 
 #[test]
+fn a_numbering_column_names_its_figures_and_known_to_gives_a_kinds_uncertainty() {
+    // A figure with no unit under a numbering word's head is a name, wherever the cell has it.
+    let releases = "| release | estimate |\n|---|---|\n| 0.2 the flight analyzer | by December \
+                    |\n| after 1.0 | later |\n";
+    assert_eq!(place_of(releases, "0.2"), Placed::Left(Left::Name));
+    assert_eq!(place_of(releases, "1.0"), Placed::Left(Left::Name));
+    assert!(problems(releases).is_empty(), "{:?}", problems(releases));
+    // Under another head the same cell's figure has no kind.
+    let other = "| what | estimate |\n|---|---|\n| 0.2 the flight analyzer | by December |\n";
+    assert_eq!(place_of(other, "0.2"), Placed::Unknown);
+    // A unit keeps the figure a measure, under any head.
+    let level = "| level | height |\n|---|---|\n| 850.5 hPa | high |\n";
+    assert_ne!(place_of(level, "850.5 hPa"), Placed::Left(Left::Name));
+    // `known to` right before a figure, or a `Known to` column, gives a kind's uncertainty: the
+    // rule's definition, any digits.
+    let rule = "A simulated apogee is known to 13.3% of its height.";
+    assert_eq!(place_of(rule, "13.3%"), Placed::Left(Left::Constant));
+    let table = "| Kind | Known to |\n|---|---|\n| A weighed mass | 0.33% to 0.5% of the mass |\n";
+    assert_eq!(place_of(table, "0.33%"), Placed::Left(Left::Constant));
+    assert_eq!(place_of(table, "0.5%"), Placed::Left(Left::Constant));
+    assert!(problems(table).is_empty(), "{:?}", problems(table));
+    // Either word alone doesn't: a result after `to` stays a result.
+    for page in [
+        "The mean apogee error over 12 flights fell to 8.83% after the fix.",
+        "The mean apogee error over 12 flights is known, at 8.83%.",
+    ] {
+        assert_eq!(place_of(page, "8.83%"), Placed::Kind(&ERROR_MEAN), "{page}");
+    }
+}
+
+#[test]
 fn a_numbering_word_names_only_the_figure_right_after_it() {
     // A comma or a colon between the word and the figure keeps the figure a result.
     for page in [
@@ -1236,11 +1267,39 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "nomads.md",
             "elevation.md",
             "motor-stock.md",
+            "reading-a-flight-log.md",
+            "your-own-logger.md",
+            "comparing-a-flight.md",
+            "fitting-a-flight.md",
+            "your-own-rocket.md",
+            "how-a-flight-is-simulated.md",
             "accuracy.md",
+            "the-simulator.md",
+            "simulator-tour.md",
+            "simulator-compared.md",
+            "trusting-a-simulation.md",
+            "stability-in-flight.md",
+            "when-fins-flutter.md",
+            "drag-through-mach-1.md",
+            "checking-a-claim.md",
             "evidence.md",
             "VALIDATION.md",
+            "api.md",
+            "releasing.md",
+            "glossary.md",
+            "writing.md",
+            "voice-report.md",
+            "plan.md",
         ]
     );
+    // Since M0.9g11 it holds every page outside the model and format folders but the records
+    // page (ADR-393).
+    for page in &pages {
+        let later = page.starts_with("physics/")
+            || page.starts_with("format/")
+            || page == "decisions-and-roadmap.md";
+        assert_eq!(held(page), !later, "{page}");
+    }
     let roadmap = fs::read_to_string(root().join("docs/ROADMAP.md")).unwrap();
     for (page, increment) in HELD_LATER {
         // Each line names a page, or a folder, of the contents, and no two the same.
@@ -1269,7 +1328,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
-    assert!(!held("glossary.md"));
+    assert!(held("glossary.md"));
+    assert!(!held("decisions-and-roadmap.md"));
     assert!(!held("format/eng.md"));
     // A page's own line goes before its folder's.
     assert_eq!(brought_in_by("format/ork.md"), Some("M0.9g17"));
@@ -1298,7 +1358,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 25);
+    assert_eq!(tally.files, 45);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

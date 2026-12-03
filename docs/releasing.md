@@ -34,10 +34,10 @@ entry: what it holds, what works, how far to trust it, and its known gaps.
 | `fusionspace-hpr-<version>-aarch64-apple-darwin.tar.gz` | the command line for Macs with Apple silicon | the GitHub release |
 | `fusionspace-hpr-<version>-x86_64-pc-windows-msvc.zip` | the command line for Windows on x86-64 | the GitHub release |
 | `fusionspace-hpr-<version>-aarch64-pc-windows-msvc.zip` | the command line for Windows on ARM | the GitHub release |
-| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr` | PyPI, as `fusionspace-hpr`, and the GitHub release |
+| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (CPython 3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr` | PyPI, as `fusionspace-hpr`, and the GitHub release |
 | `fusionspace_hpr-<version>.tar.gz` | the Python package's source; installing it compiles it, so it needs Rust | PyPI and the GitHub release |
-| `fusionspace-hpr.rb` | the Homebrew formula for the Mac and Linux archives, from release 0.2; 0.1's was written afterwards by the same script and put in the tap by hand | the GitHub release, then [the tap](https://github.com/nrdptel/homebrew-tap) |
-| `fusionspace-hpr.json` | the Scoop manifest for the Windows archives, from release 0.2; 0.1's was written afterwards by the same script and put in the bucket by hand | the GitHub release, then [the bucket](https://github.com/nrdptel/scoop-bucket) |
+| `fusionspace-hpr.rb` | the Homebrew formula for the Mac and Linux archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the tap by hand | the GitHub release, then [the tap](https://github.com/nrdptel/homebrew-tap) |
+| `fusionspace-hpr.json` | the Scoop manifest for the Windows archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the bucket by hand | the GitHub release, then [the bucket](https://github.com/nrdptel/scoop-bucket) |
 | 14 crates | `fusionspace-hpr`, the library's front door, the 12 `fusionspace-hpr-*` crates under it, and `fusionspace-hpr-cli`, the command line | crates.io |
 
 Each file is built and tested on the platform it's for, on that platform's own CPU
@@ -97,9 +97,9 @@ the repository provides the example design:
   `hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54` must reach 846.1 m
   (2,776 ft) above the site, within a meter. That's the apogee [the command line's page](cli.md)
   prints for that example.
-- **A wheel or the source package** is installed into fresh environments on Python 3.10 (3.11 on
-  Windows on ARM) and 3.13. It must carry the four license files and the release's version, with
-  the texts naming `pyo3`, the crate that binds Rust to Python. The first example on the
+- **A wheel or the source package** is installed into fresh environments on Python 3.10
+  (Python 3.11 on Windows on ARM) and Python 3.13. It must carry the four license files and the
+  release's version, with the texts naming `pyo3`, the crate that binds Rust to Python. The first example on the
   [Python](python.md) page must reach 1,118.3 m (3,669 ft), within a meter, as that page prints.
 - **The Windows archive's `hpr.exe`** must need no Visual C++ runtime, which a clean Windows may
   lack. `scripts/release/check_windows_runtime.py` reads the program's import tables. It fails if

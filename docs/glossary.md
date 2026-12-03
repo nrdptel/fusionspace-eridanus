@@ -35,7 +35,7 @@ holds a number to where it was, not to the truth. See [Accuracy: the census](acc
 A time step the integrator (the part that steps the equations forward in time) chooses for itself.
 It estimates each step's error, and shrinks or grows the next step to keep that error within a
 [tolerance](#tolerance). HPR Sim's default method, Dormand-Prince 5(4) at `rtol = atol = 1e-8`, puts
-Valetudo's apogee (one of RocketPy's example rockets) within 1.1e-6 m of a far tighter run. See
+Valetudo's apogee (one of RocketPy's example rockets) within 2e-6 m of a far tighter run. See
 [Time integration and events](physics/integration.md#methods).
 
 ### Added mass
@@ -259,7 +259,7 @@ The covariance matrix adaptation evolution strategy, N. Hansen's [optimization](
 Flying the same rocket or the same part of a flight in HPR Sim and another simulator, from the same
 inputs, and comparing the numbers. It is the third of four [kinds of evidence][levels], and it
 shows that two codes agree, not that either matches a real flight. HPR Sim's parachute descents
-match RocketPy's within 3% on all 30 numbers compared. Whole flights are in
+agree with RocketPy's within 3% on all 30 numbers compared. Whole flights are in
 [Accuracy](accuracy.md#whole-flights-against-rocketpy). See
 [Recovery](physics/recovery.md#against-rocketpy).
 
@@ -272,8 +272,8 @@ One choice of motors for a rocket design, at most one in each motor mount, named
 The sideways acceleration that anything moving over the rotating Earth appears to have, $-2\boldsymbol{\Omega} \times \mathbf{v}$.
 Here $\boldsymbol{\Omega}$ is the Earth's rotation (7.292115e-5 rad/s) and $\mathbf{v}$ the velocity in the Earth-fixed launch
 frame. It is the only rotating-Earth term HPR Sim adds, since the centrifugal part is already inside
-[normal gravity](#normal-gravity), and it is on by default. It is small: in one test it moves the
-landing point of a 3 km (9,843 ft) parachute descent 0.37 m (1.2 ft) east. See
+[normal gravity](#normal-gravity), and it is on by default. It is small: in one test it moves a
+3 km (9,843 ft) parachute descent's landing point 0.37 m (1.2 ft) east. See
 [Gravity](physics/gravity.md#what-normal-gravity-is).
 
 ### COTS motor
@@ -424,8 +424,8 @@ ellipsoid. See [Frames](physics/frames.md#earth-centered-earth-fixed-ecef) and
 
 A motor's thrust divided by its propellant mass flow, $c = F/\dot{m}$, in m/s. HPR Sim holds it constant
 through the burn, $c = I/m_p$ (total impulse over propellant mass), so propellant burns in
-proportion to the impulse delivered. It also refuses a motor whose $c$ falls outside 200 to
-5,000 m/s (656 to 16,404 ft/s). That catches a propellant mass given in the wrong unit, such as grams for
+proportion to the impulse delivered. It also refuses a motor whose $c$ lies outside the range of 200
+to 5,000 m/s (656 to 16,404 ft/s). That catches a propellant mass given in the wrong unit, such as grams for
 kilograms. ThrustCurve.org's catalog has a median of 1,866 m/s (6,122 ft/s). See
 [Solid motors](physics/motor.md#propellant-consumption).
 
@@ -536,7 +536,7 @@ that its element is *reduced* is read by the older generalized method instead:
 Air leaving a surface it can't follow, such as the aft end of a steep [boattail](#boattail), and
 leaving a slow, recirculating region behind it. There the pressure is about the base's, not what
 the attached flow would give. HPR Sim blends a boattail's drag toward that value between 16° and
-30°, where measured boattails separate. Not the same as a [separation](#separation) of stages or
+30°, the band where measured boattails separate. Not the same as a [separation](#separation) of stages or
 recovery bodies. See [Boattails faster than sound](physics/aero.md#boattails-faster-than-sound).
 
 ### Flight log
@@ -555,7 +555,7 @@ tighter **lower end**, the figure the truth stayed above in about 19 of 20 synth
 or after it), and may lie beyond it by any amount. Take burnout from the top speed on the
 invented PerfectFlite flight. The reading is the top speed's time, 2.20 s, which the JSON gives as
 `time_s`. The floor is 2.20 s less its 1.32 s bound, 0.88 s, which `hpr analyze` prints as
-"no sooner than 0.88 s". The errors the tuning set reports for a floor are the reading's, not the
+`no sooner than 0.88 s`. The errors the tuning set reports for a floor are the reading's, not the
 floor's. `hpr analyze` gives a floor where the log can't show the other side:
 
 - a top acceleration clipped at the part's range or held flat at its top, or one whose thrust the
@@ -628,7 +628,7 @@ it into height above sea level with the site's own gravity. See
 
 ### GeoTIFF
 
-A TIFF image whose tags say where on Earth its pixels lie (the OGC GeoTIFF Standard 1.1). In a
+A TIFF image whose tags say where on Earth its pixels lie (version 1.1 of the OGC GeoTIFF Standard). In a
 [DEM](#dem-digital-elevation-model) each pixel is a height. See
 [A launch site's elevation](elevation.md#from-an-elevation-file-of-your-own).
 
@@ -703,7 +703,7 @@ must be turned to east and north. See
 
 ### Landing ellipse
 
-An ellipse on the ground drawn around the landings of a [Monte Carlo](#monte-carlo) run so that it holds a chosen share of them, its *level*. A 95% ellipse holds about 19 landings in 20. It is centered on their mean, and its axes lie along the directions the landings spread most and least. Its size comes from the [normal distribution](#normal-distribution). It is used to judge how likely a rocket is to come down inside a field. See [Monte Carlo dispersion](monte-carlo.md#landing-ellipses).
+An ellipse on the ground drawn around the landings of a [Monte Carlo](#monte-carlo) run so that it holds a chosen share of them, its *level*. Choose 95%, and the ellipse holds about 19 landings in 20. It is centered on their mean, and its axes lie along the directions the landings spread most and least. Its size comes from the [normal distribution](#normal-distribution). It is used to judge how likely a rocket is to come down inside a field. See [Monte Carlo dispersion](monte-carlo.md#landing-ellipses).
 
 ### Launch frame (ENU)
 
@@ -994,7 +994,7 @@ button or launch lug passes the top of the rail. RocketPy stops guiding it at th
 with two or more guides at different stations leaves turning slightly, since it pivots on its last guide once the other has left
 ([tip-off](#tip-off)). With one guide, or with tip-off turned off, it leaves with no rotation.
 Against RocketPy's tip-off phase, leaving tip-off
-out moves the landing point by up to 3.765% of the apogee
+out moves the landing point by as much as 3.765% of the apogee
 ([what leaving tip-off out costs](physics/flight.md#what-leaving-tip-off-out-costs)). The slower the exit in a
 crosswind, the larger the [angle of attack](#angle-of-attack) just after it, where HPR Sim's models
 are least trustworthy. See [Rigid-body flight](physics/flight.md#phases).
@@ -1094,7 +1094,7 @@ known to be right, so those results are held to a [target, not a gate](#gate-and
 
 ### Scientific notation
 
-Writing a very small or very large number as a power of ten, the way programs print it. The number after the `e` says how many places the decimal point moves, to the left when it is negative. So 1e-12 is a millionth of a millionth, and 1e6 is a million. $2^{20}$ is 2 multiplied by itself 20 times, about a million. See [Accuracy](accuracy.md#how-to-read-the-numbers).
+Writing a very small or very large number as a power of ten, the way programs print it. The number after the `e` says how many places the decimal point moves, to the left when it is negative. So `1e-12` is a millionth of a millionth, and `1e6` is a million. $2^{20}$ is 2 multiplied by itself 20 times, about a million. See [Accuracy](accuracy.md#how-to-read-the-numbers).
 
 ### Seed
 
@@ -1301,7 +1301,7 @@ The unwanted turn a rocket picks up as it is let go. Leaving a launch rail, it p
 guide, the aft-most rail button or launch lug. The recovery page uses the word for a separation too. HPR Sim
 models the first by default, for a rocket with two or more guides at different stations, and not the second: a separated body
 starts with no spin of its own. RocketPy's
-tip-off phase puts the cost of leaving the first out at up to 3.765% of the apogee in the
+tip-off phase puts the cost of leaving the first out at as much as 3.765% of the apogee in the
 landing point. That is one code against another, and no flight checks it
 ([what leaving tip-off out costs](physics/flight.md#what-leaving-tip-off-out-costs)). HPR Sim's
 [tip-off phase](physics/flight.md#tip-off) is held to RocketPy's in still air, and in a
@@ -1453,7 +1453,7 @@ is where it blows *toward*, 180° from this. The wind itself is the air's veloci
 
 The model of the Earth's main magnetic field that NOAA and the British Geological Survey publish
 every five years. GPS receivers and phones use it to give compass headings. HPR Sim bundles
-WMM2025, valid from 2025.0 to 2030.0, and gives the field's strength, dip and
+WMM2025, valid from the start of 2025 to the start of 2030, and gives the field's strength, dip and
 [declination](#declination-magnetic) anywhere in that time. See
 [The magnetic field](physics/magnetic.md).
 

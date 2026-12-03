@@ -135,7 +135,7 @@ The first run with `--launch-time` fetches the weather, so it needs a network. A
 Entered air is the standard atmosphere shifted to pass through your temperature and pressure at the
 pad ([the standard atmosphere](physics/atmosphere.md)). Leave one out and it is the standard's at
 `--elevation`. The pressure is the station's own, not one reduced to sea level as a weather report
-gives it. At a 1,400 m (4,593 ft) field the standard pressure is 856 hPa, and a weather report's
+gives it. At a field elevation of 1,400 m (4,593 ft), the standard pressure is 856 hPa, and a weather report's
 1,013 hPa is about 18% higher. A pressure more than 15% from the standard's at the pad's height is
 refused, so that one is.
 

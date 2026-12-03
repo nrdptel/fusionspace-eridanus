@@ -29,7 +29,8 @@ Give the log, then the design, its motor and the launch, as `hpr sim` takes them
 ([the command line](cli.md#hpr-fit)). A log that is a plain table needs `--mapping`, the file that
 says which column is which ([Reading a flight log](reading-a-flight-log.md#from-the-command-line)).
 This example's log is invented. It is the repository's Level 1
-guide rocket flown in a 6 m/s (13 mph) wind. Its heights are read 4% low and rounded to a foot
+guide rocket flown in a 6 m/s (13 mph) wind. Its heights are read low by a chosen 4% and rounded
+to a foot
 ([how it is made](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/compare/make.py)).
 The fit is told the day's wind. It also solves for a barometer's scale
 ([the method](physics/flight-fit.md#how-it-works)), but is told that it is 1 give or take 0.14%,
@@ -102,7 +103,7 @@ note: the fit flies the climb with nothing open: a flight whose parachute opened
 <!-- cli: end -->
 
 The fitted flight passes through the log: its heights miss by 0.8 m (3 ft) RMS. It got there with
-an impulse scale of 0.955 and a drag scale of 1.036. Neither is what happened. The motor gave its
+an impulse scale of `0.955` and a drag scale of `1.036`. Neither is what happened. The motor gave its
 whole impulse and the logger read low. A close fit shows that some set of scales explains the log.
 It doesn't show that those scales are the cause.
 
@@ -142,8 +143,8 @@ on each one. Each printed end is rounded outward, so the interval never claims l
 deviation. Those ranges are the ones the intervals were sized with, so the command has no option to
 change them. Compare each fitted value with it. A scale that lands several of those deviations away
 is a sign that the design, the motor or the log isn't the flight's. In the example the impulse
-scale sits more than one deviation low. In this invented log that comes from the heights read 4%
-low, not from the motor.
+scale sits more than one deviation low. In this invented log that comes from the heights read low
+by the chosen 4%, not from the motor.
 
 **The fitted flight** gives the heights' residual, the fitted flight's apogee beside the apogee as
 stated, and how many simulations the fit flew. Both apogees are the climb's as the fit flies it,
@@ -218,8 +219,8 @@ given `--weather` or `--launch-time` prints the caveat without its last line of 
 place of that option. The refit then flies without that option's air.
 
 The fitted wind on that flight blew more than 4 m/s (9 mph) the other way, and its interval
-missed the flight's wind. Fitted again with those two options, the fit ends within 0.5 m/s
-(1.6 ft/s) of the flight's wind and says no second answer
+missed the flight's wind. Fitted again with those two options, the fitted wind agrees with the
+flight's to within 0.5 m/s (2 ft/s), and the fit says no second answer
 (`fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach`, which also holds the block
 above to a run). Its interval can still miss
 by a little, as the fitted wind reads slow
@@ -228,9 +229,9 @@ by a little, as the fitted wind reads slow
 The caveat doesn't say which answer is the flight's. On the fit report's slice of
 [synthetic flights](physics/synthetic-flights.md), 2 of the 195 fits of a track print it
 (`the_slice_says_a_second_answer_twice_and_both_are_wrong`). Both times the second answer is the
-wrong one: it lies more than 3 m/s (9.8 ft/s) from the report's true wind. The fitted wind is
-within 1 m/s (3.3 ft/s) of that true wind. The slice can't show a second answer that is right, as none of its fits of a track
-has a true wind past the scan's reach; the flight in 12.5 m/s (28 mph) above does. So where the caveat prints, check it against the wind on the field that day. If
+wrong one: it lies more than 3 m/s (9.8 ft/s) from the report's true wind. The fitted wind agrees
+with that true wind to within 1 m/s (4 ft/s). The slice can't show a second answer that is right, as none of its fits of a track
+has a true wind past the scan's reach; the flight above, in a wind of 12.5 m/s (28 mph), does. So where the caveat prints, check it against the wind on the field that day. If
 that was near the second answer, fit again from it. If it was near the fitted wind, the fitted
 wind stands. With no record of the day's wind, take the fitted wind and the scales as unsettled.
 The caveat isn't counted over all the synthetic flights yet
@@ -241,11 +242,11 @@ The caveat isn't counted over all the synthetic flights yet
 The intervals were tested on [synthetic flights](physics/synthetic-flights.md) whose true values
 were drawn from fixed ranges:
 
-- the drag scale, from 0.8 to 1.2;
-- the impulse scale, from 0.94 to 1.06;
-- the burn time scale, from 0.9 to 1.1;
-- the structure's mass, within 2% of the weighed one;
-- the wind, up to 8.9 m/s (29 ft/s).
+- the drag scale, a range of 0.8 to 1.2;
+- the impulse scale, a range of 0.94 to 1.06;
+- the burn time scale, a range of 0.9 to 1.1;
+- the structure's mass, a range of 2% either side of the weighed one;
+- the wind, a range up to 8.9 m/s (29 ft/s).
 
 A fitted value outside its range prints with a **†**, and a line under the
 table names the range. No test covers the fit's intervals out there, that parameter's or another's.
@@ -276,7 +277,7 @@ Without weather options the fit flies the 1976 standard atmosphere. Give the lau
 wind with the options `hpr sim` takes: `--wind` and `--wind-from`, `--temperature`, `--pressure`, a
 `--weather` file, or `--launch-time` for Open-Meteo's archive at the site
 ([Launch-day weather](weather.md)). The air is flown as given. The wind, averaged over the climb,
-becomes what the fit is told before the log. On a log of height alone a wind slower than 5.16 m/s
+becomes what the fit is told before the log. On a log of height alone a wind of less than 5.16 m/s
 (16.9 ft/s) is raised to that ([why](#the-wind-on-a-log-of-height-alone)):
 
 ```text
@@ -364,7 +365,7 @@ the log, with each `source` and `provenance`. `wind_past_scan` is `None`, or
   One past 12 m/s (27 mph) is said only where a search from the scan ended there
   ([the scan](#the-wind-on-a-log-with-a-track)).
 - A logger that reads far low or high. The fit is told a barometer's scale is 1 give or take
-  0.14%, and the example's 4% error shows up in the other scales.
+  0.14%, and the example's chosen 4% error shows up in the other scales.
 - A flight that separates in the air, which is refused.
 - A check on a real flight's fitted values against something measured apart from the log, such as a
   weighed mass or a static test's impulse. I have no such flight yet

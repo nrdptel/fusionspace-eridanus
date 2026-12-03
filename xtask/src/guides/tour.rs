@@ -104,9 +104,12 @@ pub(super) fn landing_quotes() -> Vec<Quote> {
                     public_flights(r)?.to_string(),
                     percent(
                         r.number(REAL, "/summary/mean_absolute_apogee_error_percent")?,
-                        2,
+                        super::MEAN_DECIMALS,
                     ),
-                    signed_percent(r.number(REAL, "/summary/mean_apogee_error_percent")?, 2),
+                    signed_percent(
+                        r.number(REAL, "/summary/mean_apogee_error_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
                     percent(r.number(REAL, "/summary/target_percent")?, 0),
                 ])
             },
@@ -117,7 +120,10 @@ pub(super) fn landing_quotes() -> Vec<Quote> {
             holes: |r| {
                 Ok(vec![
                     super::flights(r)?.to_string(),
-                    percent(set_number(r, "hpr", "mean_absolute_percent")?, 2),
+                    percent(
+                        set_number(r, "hpr", "mean_absolute_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
                     above(set_number(r, "hpr", "mean_percent")?),
                 ])
             },
@@ -126,7 +132,10 @@ pub(super) fn landing_quotes() -> Vec<Quote> {
             template: "OpenRocket, flying the same files, missed by {} without signs and averaged {}",
             holes: |r| {
                 Ok(vec![
-                    percent(set_number(r, "openrocket", "mean_absolute_percent")?, 2),
+                    percent(
+                        set_number(r, "openrocket", "mean_absolute_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
                     above(set_number(r, "openrocket", "mean_percent")?),
                 ])
             },
@@ -160,7 +169,7 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                     public_flights(r)?.to_string(),
                     percent(
                         r.number(REAL, "/summary/mean_absolute_apogee_error_percent")?,
-                        2,
+                        super::MEAN_DECIMALS,
                     ),
                 ])
             },
@@ -260,9 +269,12 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                     signed_percent(most, 2),
                     percent(
                         r.number(REAL, "/summary/mean_absolute_apogee_error_percent")?,
-                        2,
+                        super::MEAN_DECIMALS,
                     ),
-                    signed_percent(r.number(REAL, "/summary/mean_apogee_error_percent")?, 2),
+                    signed_percent(
+                        r.number(REAL, "/summary/mean_apogee_error_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
                 ])
             },
         },

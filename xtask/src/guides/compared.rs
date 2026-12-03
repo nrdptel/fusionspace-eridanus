@@ -64,8 +64,14 @@ pub(super) fn quotes() -> Vec<Quote> {
             holes: |r| {
                 Ok(vec![
                     set_count(r, "hpr", "n")?.to_string(),
-                    percent(set_number(r, "hpr", "mean_absolute_percent")?, 2),
-                    percent(set_number(r, "openrocket", "mean_absolute_percent")?, 2),
+                    percent(
+                        set_number(r, "hpr", "mean_absolute_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
+                    percent(
+                        set_number(r, "openrocket", "mean_absolute_percent")?,
+                        super::MEAN_DECIMALS,
+                    ),
                 ])
             },
         },
@@ -98,7 +104,7 @@ pub(super) fn quotes() -> Vec<Quote> {
                     r.count(REAL, "/summary/flights")?.to_string(),
                     percent(
                         r.number(REAL, "/summary/mean_absolute_apogee_error_percent")?,
-                        2,
+                        super::MEAN_DECIMALS,
                     ),
                     percent(r.number(REAL, "/summary/target_percent")?, 0),
                 ])
