@@ -3038,6 +3038,20 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     }
 }
 
+/// The words that make a sentence compare two runs of a code: [`compares_codes`].
+const RUNS_AGREE: [&str; 4] = ["agree", "each other", "two runs", "both runs"];
+
+/// Whether `sentence` compares two codes or two runs, for a bound written with no unit
+/// ([`placed_by_words`]): it names a code ([`CODES`]) or has one of [`RUNS_AGREE`]'s words, and
+/// no word that takes a difference against a log or a published figure ([`AGAINST_LOGS`],
+/// [`AGAINST_REFERENCES`]), which would make the figure a result's error, not two codes'
+/// agreement.
+fn compares_codes(sentence: &str) -> bool {
+    let words = sentence.to_lowercase();
+    let has = |cues: &[&str]| cues.iter().any(|cue| words.contains(cue));
+    (has(&CODES) || has(&RUNS_AGREE)) && !has(AGAINST_LOGS) && !has(AGAINST_REFERENCES)
+}
+
 /// Whether a sign of arithmetic, `≈`, `+` and `−` among them, stands right before a figure or
 /// right after it and its unit: in a worked example, `2 × (2.53675e-4 + 1.6781e-4)`.
 fn arithmetic(before: &str, after: &str) -> bool {
@@ -3130,6 +3144,15 @@ fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     }
     if seen.times && matches!(dim, Dim::Pure | Dim::Percent) {
         return Placed::Kind(&STATISTIC);
+    }
+    // A figure with no unit right after a bound's words, in a sentence that compares two codes
+    // or two runs, is a code-to-code bound (ADR-396; #1739): `the lugs, up to 0.08, HPR Sim's
+    // own drag being higher`, `agrees to 0.4 percentage points` (`percentage points` is no unit
+    // the check reads). No rule for a measure places a pure number by `agree` or `within`, so
+    // such a figure would take the nearest other cue (a margin's, a drag coefficient's) and
+    // that kind's digits.
+    if seen.bounded && dim == Dim::Pure && compares_codes(seen.sentence) {
+        return Placed::Kind(&AGREEMENT);
     }
     let placed = if seen.differs && dim != Dim::Percent {
         compared(&contexts, dim)

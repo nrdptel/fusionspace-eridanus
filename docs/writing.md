@@ -799,7 +799,9 @@ A figure taken against another code is a bound when the word right before it say
 (`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than` or `no less
 than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with
 a sign, or with none of these words right before it, is a difference (`differs by −0.22% to
-+7.63%`).
++7.63%`). A bound with no unit (`up to 0.08` of a drag coefficient, or `agrees to 0.4 percentage
+points`, as the check reads no unit in `percentage points`) is held as one when its sentence names
+a code or says `agree`, `each other` or `two runs`, and names no log or published figure.
 
 In a range, the first figure's word holds for the second. A difference between two codes'
 results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a
