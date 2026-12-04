@@ -81,7 +81,7 @@ pieces. Since November 11, planning reviews have added nine milestones to the qu
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
 
-The estimates were made again on November 28, on December 1 and on December 4, 2026. The
+The estimates were made again on November 26, November 28, December 1 and December 4, 2026. The
 December 1 update moved four releases later: release 0.3 to the end of July 2027, release 0.4 to
 the end of October, release 0.5 to the end of January 2028 and release 1.0, by two months, to the
 end of July 2028. Release 0.2 stayed at the end of December 2026.
@@ -89,8 +89,8 @@ end of July 2028. Release 0.2 stayed at the end of December 2026.
 The December 4 update found every date earlier and moved none of the months:
 
 - Merges sped up from 11.6 a week to 12.8, counted over November 5 to December 3. Most of the
-  rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g). Its pieces are
-  small, a group of pages each, and nine merged in the window's last three days. Seven merged
+  rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g). Its pieces after
+  the check's first are small, a group of pages each, and nine merged in the window's last three days. Seven merged
   after the December 1 estimate, so the check has 4 pieces left where that estimate counted 11.
   Each padded date came out one to eight weeks earlier than on December 1 ([the
   estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).

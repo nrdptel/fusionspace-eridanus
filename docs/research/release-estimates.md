@@ -152,8 +152,8 @@ earlier (as on this day, so the month posted on December 1 stays).
   for 0.4, December 3, 2027 for 0.5 and May 8, 2028 for 1.0.
 - **A milestone grew, then ran fast.** M0.9g, sized at 2 to 4 before its check counted the
   figures, was planned in seventeen ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md));
-  13 have merged; nine merged in the window's last three days (December 1 to 3, UTC), each a
-  group of pages.
+  13 have merged; nine merged in the window's last three days (December 1 to 3, UTC), each after
+  the check's first (M0.9g4) a group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
   48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on today's queue, the
   padded dates are December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,

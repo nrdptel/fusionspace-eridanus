@@ -73,12 +73,12 @@ and M2.18's records, so it queues after both.
    - **M2.20a, the reading, its check and the predictions.** *Done when:* a pull request of its
      own merges them, and computes no error.
      - **The reading.** The boost's top speed: the largest of the speeds summed from liftoff,
-       each step the logged [specific force][sf] along the rocket's axis less gravity's share
-       along the axis at the tilt the rule assumes, on the channels M2.14's rule admits, with
-       the accelerometer's offset set on the pad, where it reads gravity alone, as M2.14's
-       reading sets it. Before a reading
-       counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
-       by M2.14's check, at a tolerance the rule states with its source; a flight that fails
+       on the channels M2.14's rule admits. Each step is the logged [specific force][sf] along
+       the rocket's axis, less its mean on the pad as M2.14's reading takes it (which removes
+       gravity's share at the rail's tilt), less the change in gravity's share along the axis
+       from the rail's tilt to the tilt the rule assumes; gravity is taken out once. Before a
+       reading counts, the log's accelerometer is held to its barometer over the boost below
+       227.7 m/s by M2.14's check, at a tolerance the rule states with its source; a flight that fails
        is left out under that cause, and the report gives each logger family's ratio of the
        two speeds there. The rule names its liftoff, its tilt and the fast flights' rule
        (above) before any record is written, and gives a 90% interval with each reading. A
@@ -149,8 +149,8 @@ and M2.18's records, so it queues after both.
 - The review's new ideas are in [the backlog][ideas], under its date.
 
 **How it was checked.** The 36 of 64, the 21 flights predicted, the +8.93 and +14.32 points and
-the halves' +8.92% and +15.73% are [the collection-boost report][boost]'s table rows; the 91% is
-14.32 over 15.73. The 48 of 83 and 43 are
+the halves' +8.92% and +15.73% are [the collection-boost report][boost]'s table rows, and the 227.7 m/s
+(747 ft/s) is its transonic limit; the 91% is 14.32 over 15.73. The 48 of 83 and 43 are
 [ADR-352][adr-352]'s count. The 0.936 to 0.957 is [ADR-388][adr-388]'s decision 3, and its about 26
 flights its context's count. The 12.10% and 11.26% are [the scoreboard][score]'s
 `accuracy.collection` cells and the +6.72% its `bias.collection` cell; the 12.07% is
