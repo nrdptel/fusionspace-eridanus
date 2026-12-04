@@ -1,10 +1,11 @@
 # ADR-383: A branch's own run repairs the jobs' budget (2026-11-27)
 
-- **Status:** accepted; fixes [issue #1658][i1658]; amends [ADR-149][adr-149] §1's check, as [ADR-365][adr-365] decision 6 amended its §3
+- **Status:** accepted; fixes [issue #1658][i1658]; amends [ADR-149][adr-149] §1's check, as [ADR-365][adr-365] decision 6 amended its §3; decision 3's layout of the test jobs replaced by [ADR-400][adr-400], which builds the tests once a platform
 - **Summary:** When main's last run of a pull request's checks has a job over the 20 minutes, the budget check before a pull request now takes a passing run started by hand on the branch's own head, without `full`, in main's place, and holds its jobs to the same 20 minutes. Without it the pull request that splits a slow job could not open. CI's slowest jobs are split in the same change: the tests in three parts on `windows-latest` and `macos-latest`, the fit's slice in four on `ubuntu-latest`, and the site's checks in four.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-365]: 0365-a-smoothed-track-past-earths-escape-speed-is-withheld-as-diverged.md
+[adr-400]: 0400-the-tests-are-built-once-a-platform.md
 [i1658]: https://github.com/nrdptel/fusionspace-eridanus/issues/1658
 [i1646]: https://github.com/nrdptel/fusionspace-eridanus/issues/1646
 
