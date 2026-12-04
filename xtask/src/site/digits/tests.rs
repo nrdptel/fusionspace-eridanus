@@ -646,6 +646,11 @@ fn a_slope_per_radian_is_measured_or_a_codes() {
         place_of("It came to 4.25 per radius.", "4.25"),
         Placed::Kind(&SIMULATED_OTHER)
     );
+    // The short form ends at any mark, not only a space.
+    assert_eq!(
+        place_of("Its slope came to 4.25 per rad.", "4.25"),
+        Placed::Kind(&SIMULATED_OTHER)
+    );
 }
 
 /// `aft of the tip` measures a station from the tip, not a difference: a center of pressure
@@ -658,8 +663,21 @@ fn a_station_aft_of_the_tip_is_not_a_difference() {
     assert!(
         problems("That share's center of pressure is 1.38 calibers aft of the tip.").is_empty()
     );
-    let differs = "Its center of pressure is 0.074 calibers aft of OpenRocket's.";
-    assert_ne!(place_of(differs, "0.074 calibers"), Placed::Kind(&MARGIN));
+    for differs in [
+        "Its center of pressure is 0.074 calibers aft of OpenRocket's.",
+        "Its center of pressure is 0.074 calibers aft of the nose's own reading.",
+        "Its center of pressure is 0.074 calibers aft of the tipped one's.",
+    ] {
+        assert_ne!(
+            place_of(differs, "0.074 calibers"),
+            Placed::Kind(&MARGIN),
+            "{differs}"
+        );
+    }
+    assert!(station(" of the nose tip"));
+    assert!(!station(" of the nosecone's"));
+    assert!(!differs("", "aft of the tip"));
+    assert!(differs("", "over the tip"));
 }
 
 #[test]

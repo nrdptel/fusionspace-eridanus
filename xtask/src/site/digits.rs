@@ -74,9 +74,9 @@ pub(super) type Split<'a> = (String, Option<(&'a str, &'static str)>);
 /// whole).
 ///
 /// The part held keeps the page's lines above the heading, so its line numbers are the page's,
-/// and then the link definitions (`[name]: target`) of the lines below, outside fenced code: a link above may use
-/// one, and a definition renders nothing. A footnote's definition (`[^name]:`) renders its words,
-/// so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
+/// and then the link definitions (`[name]: target`) of the lines below, outside fenced code: a
+/// link above may use one, and a definition renders nothing. A footnote's definition
+/// (`[^name]:`) renders its words, so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
 /// more than one, so a renamed heading can't move where the part held stops.
 pub(super) fn held_part<'a>(name: &str, text: &'a str) -> Result<Split<'a>, String> {
     let Some((_, heading, increment)) = HELD_FROM.iter().find(|(page, _, _)| *page == name) else {
@@ -2872,16 +2872,33 @@ fn differs(before: &str, after: &str) -> bool {
         || DIFFERS_AFTER.iter().any(|words| {
             next.strip_prefix(words).is_some_and(|rest| {
                 rest.chars().next().is_none_or(|c| !c.is_alphanumeric())
-                    && !STATIONS
-                        .iter()
-                        .any(|station| rest.trim_start().starts_with(station))
+                    && !(ALONG.contains(words) && station(rest))
             })
         })
 }
 
-/// The words after [`DIFFERS_AFTER`]'s that make a figure a station measured from a fixed
-/// point, not a difference: `1.38 calibers aft of the tip` is a center of pressure.
+/// The words of [`DIFFERS_AFTER`] that may measure a station along the body rather than a
+/// difference, when [`STATIONS`]'s words follow.
+const ALONG: [&str; 4] = ["aft", "forward", "behind", "ahead"];
+
+/// The words after one of [`ALONG`]'s that make a figure a station measured from a fixed point,
+/// not a difference: `1.38 calibers aft of the tip` is a center of pressure.
 const STATIONS: [&str; 2] = ["of the tip", "of the nose"];
+
+/// Whether `rest`, the words after one of [`ALONG`]'s, names one of [`STATIONS`] as a whole
+/// word and not as a possessive: `of the nose tip` does, `of the nose's own` and `of the tipped
+/// one` don't.
+fn station(rest: &str) -> bool {
+    let rest = rest.trim_start();
+    STATIONS.iter().any(|station| {
+        rest.strip_prefix(station).is_some_and(|after| {
+            after
+                .chars()
+                .next()
+                .is_none_or(|c| !c.is_alphanumeric() && c != '\'' && c != '’')
+        })
+    })
+}
 
 /// The words right before a figure that make it a bound on how far two things agree, read as
 /// [`bounded`] reads them; `than` only after one of [`LESS`]'s words not denied, or a denied

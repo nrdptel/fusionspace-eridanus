@@ -4181,10 +4181,10 @@ why = "HPR Sim's normal-force coefficient for the body at the worked example's p
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "1.630"
-near = "the tunnel measured 1.630"
+figure = "1.63"
+near = "the tunnel measured 1.63"
 is = "a measurement quoted from a published source"
-why = "The normal-force coefficient the Arcas Robin wind tunnel measured at that point (TN D-4014, measured_c_n 1.63 in arcas-robin-crossflow.json), quoted as read from the report."
+why = "The normal-force coefficient the Arcas Robin wind tunnel measured at that point (TN D-4014, measured_c_n 1.63 in arcas-robin-crossflow.json), as the fixture holds it."
 
 [[figure]]
 page = "docs/physics/aero.md"

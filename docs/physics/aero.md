@@ -486,7 +486,7 @@ $$
 $$
 
 Adding the attached-flow part (the method's slope at small
-angles, without crossflow), HPR Sim's body gives $C_N$ 1.632 there; the tunnel measured 1.630. This point happens to agree closely; across the 62 points the spread is −22.3% to +31.7% (table below).
+angles, without crossflow), HPR Sim's body gives $C_N$ 1.632 there; the tunnel measured 1.63. This point happens to agree closely; across the 62 points the spread is −22.3% to +31.7% (table below).
 
 **What changes in a flight.** At the low crossflow speeds of most flights $\eta C_{dn}$ is $1.2\,\eta_4(f)$:
 0.82 at fineness 10, 0.90 at 20, 0.95 at 30, against Galejs's 1.1. A slow rocket leaving the rail
@@ -1248,7 +1248,7 @@ already uses it faster than sound, not because it is known to be closer.
   number, a switch worth −8.3% and 1.16 calibers.
   [A near-flat flare](#a-near-flat-flare) below solves for where the region is at each Mach
   number and says what the change was worth. It also gives the one step that is left: +0.129% and 0.0051
-  calibers on this rocket. On the two bodies with a short shoulder it is as much as +4.34% and 0.251 calibers.
+  calibers on this rocket. On the two bodies with a short shoulder it is as much as +4.34% and 0.251 calibers, each the larger of the two.
 - **The march ends at the flare, and nothing behind it may carry lift.** Anything behind the flare
   takes slender-body theory's share, which for a tube is nothing. But a part that carries a share
   of its own, such as a small tail cone, takes the *whole rocket* off the method
@@ -1479,8 +1479,8 @@ rule itself would be in both and pass.
   method reads it high where the flare separates. HPR Sim's supersonic drag is a different model
   with its own [checks](#drag-verification); this milestone did not touch it.
 - **The drawing is 1% inconsistent and one closure had to be chosen.** The spread over the three
-  closures is small: as much as 0.76 points and 0.0043 calibers, and the flare's own angle is
-  inside it. It is
+  closures is small: as much as 0.76 points and 0.0043 calibers. The flare's own angle is
+  inside that spread. The spread is
   the drawing's disagreement with itself, not an error bar on the measurement.
 - **No target was set, and none is met or missed here.**
   [M1.8e18](../decisions-and-roadmap.md#m1-8e18) asked what a marched flare is worth, not that it
@@ -2034,7 +2034,7 @@ model's cylinder, nothing aft. The values are $C_{N\alpha}$ per radian on its cr
 | 4.63 | 3.030 | 3.034 (2 of 160 reduced) | 3.047 (5 of 10 reduced, 2 crossings) | 3.260 (109 of 160 reduced, 2 crossings) |
 | 5 | 2.980 | 2.984 (2 of 160 reduced) | 3.400 (9 of 10 reduced, 1 crossing) | 3.454 (145 of 160 reduced, 1 crossing) |
 
-Through Mach 3.96, cutting the nose into sixteen times as many elements moves the answer by under 0.01 per radian under the flown cap. Under the 30° cap it moves by under 0.02. Both are taken from the fixture's six-decimal figures and rounded up. So the answer is the model's, not the mesh's. Above Mach 3.96 the 30° cap's march crosses its tangent cone, twice at Mach 4.63 and once at Mach 5. It reduces most of the nose too: 5 of 10 elements at Mach 4.63 and 9 of 10 at Mach 5. The 10-element counts are what HPR Sim would fly; at 160 they are 109 and 145. The answer follows the element count instead, and not even in order. It is 3.05 at 10 elements, 2.93 at the 40 the fixture also holds, and 3.26 at 160. That is a spread of 0.33 per radian, 11%, where the flown cap moves by 0.1%. The crossing is the cause and the
+Through Mach 3.96, cutting the nose into sixteen times as many elements moves the answer by under 0.01 per radian under the flown cap. Under the 30° cap it moves by under 0.02. Both bounds are taken from the fixture's six-decimal figures and rounded up. So the answer is the model's, not the mesh's. Above Mach 3.96 the 30° cap's march crosses its tangent cone, twice at Mach 4.63 and once at Mach 5. It reduces most of the nose too: 5 of 10 elements at Mach 4.63 and 9 of 10 at Mach 5. The 10-element counts are what HPR Sim would fly; at 160 they are 109 and 145. The answer follows the element count instead, and not even in order. It is 3.05 at 10 elements, 2.93 at the 40 the fixture also holds, and 3.26 at 160. That is a spread of 0.33 per radian, 11%, where the flown cap moves by 0.1%. The crossing is the cause and the
 reductions travel with it, which the next section takes apart.
 
 ##### What a crossing is, and what it costs
@@ -2162,7 +2162,7 @@ the committed nose and the short model's cylinder, nothing aft:
 | 4.63 | 3.030 | 3.031 (1 of 40 reduced) | fails | fails |
 | 5 | 2.980 | 2.982 (1 of 40 reduced) | fails | fails |
 
-**What it means for a rocket.** Mostly more force. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto that raises the whole rocket's normal-force slope between Mach 1.5 and 2 ([Normal force through Mach 1](#normal-force-through-mach-1) gives the figures). The force that holds the rocket into the wind grows by about a quarter.
+**What it means for a rocket.** Mostly more force. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto that raises the whole rocket's normal-force slope between Mach 1.5 and 2 ([Normal force through Mach 1](#normal-force-through-mach-1) compares it with RASAero II's before and after).
 
 **What it leaves out.**
 

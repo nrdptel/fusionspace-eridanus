@@ -2226,8 +2226,8 @@ rest.
   either. It leaves a step where the corner's pressure crosses its tangent cone's
   ([Aerodynamics](physics/aero.md#a-near-flat-flare)). On a body with a short shoulder that crossing
   isn't near-flat at all (its turn is 1.4° and 0.7° on the two such bodies there). On those two bodies the step
-  is as much as +4.34% of the body's normal force and 0.251 calibers. Its exact size for any
-  conical flare is on that page.
+  is as much as +4.34% of the body's normal force and 0.251 calibers, each the larger of the
+  two. Its exact size for any conical flare is on that page.
 - **Some shapes fall back to [slender-body theory](glossary.md#slender-body-theory) faster than
   sound, and read more stable.** Past Mach 1.2, four shapes keep slender-body theory for the whole
   body. Two are a step in a body's radius ([#87](https://github.com/nrdptel/fusionspace-eridanus/issues/87))
