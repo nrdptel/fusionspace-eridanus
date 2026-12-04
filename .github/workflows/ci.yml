@@ -270,6 +270,36 @@ jobs:
     runs-on: windows-11-arm
     steps: *test-part-steps
 
+  measure-windows:
+    name: measure (${{ matrix.variant }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: base, debug: line-tables-only, flags: "-D warnings" }
+          - { variant: no-debug, debug: none, flags: "-D warnings" }
+          - { variant: no-debug-lld, debug: none, flags: "-D warnings -C linker=lld-link" }
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: ${{ matrix.flags }}
+      CARGO_PROFILE_DEV_DEBUG: ${{ matrix.debug }}
+      CARGO_PROFILE_TEST_DEBUG: ${{ matrix.debug }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - run: cargo fetch --locked
+      - run: cargo nextest archive --workspace --all-features --locked --archive-file target/nextest/tests.tar.zst --timings
+      - run: ls -l target/nextest/ target/cargo-timings/
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: timings-${{ matrix.variant }}
+          path: target/cargo-timings/cargo-timing.html
+          retention-days: 1
+
   # The checks branch protection requires are `test (<os>)`: each passes only when every build and
   # every part passed on every OS, so a failing one shows by name above and fails these too. A part
   # whose build failed is skipped, which is no pass here.
