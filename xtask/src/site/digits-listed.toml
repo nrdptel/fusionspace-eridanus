@@ -5447,3 +5447,410 @@ figure = "1.270"
 near = "3.95"
 is = "a measurement quoted from a published source"
 why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 3.95, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+# --- docs/physics/aero.md (Fins, pods and overrides; Drag) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.3%"
+near = "trapezoid"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far Loft's equal-area trapezoid put an elliptical fin's normal-force slope below the ellipse's own (Loft lesson L10): a difference between two runs' results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "31.5%"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's normal-force slope for the cockpit's fin is above OpenRocket's at Mach 0.3: a difference between two codes' results, which 'more' doesn't place."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "OpenRocket takes its margin"
+is = "chosen"
+why = "The roll angle at which OpenRocket takes its margin, a setting of its method."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.948"
+is = "constant"
+why = "[TD] eq. 3.54's fin-count factor for five fins, a constant of the published method, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.913"
+is = "constant"
+why = "[TD] eq. 3.54's fin-count factor for six fins, a constant of the published method, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.854"
+is = "constant"
+why = "[TD] eq. 3.54's fin-count factor for seven fins, a constant of the published method, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.810"
+is = "constant"
+why = "[TD] eq. 3.54's fin-count factor for eight fins, a constant of the published method, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0550"
+near = "0.8"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 0.8: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0550"
+near = "0"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 0: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0632"
+near = "1.0"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 1.0: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0747"
+near = "1.2806"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 1.2806: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0753"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 1.5: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0758"
+near = "2.0"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 2.0: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0761"
+near = "3.0"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 3.0: a code's computed position, which the column's head names only as CP."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−34.21"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The roll-damping coefficient Barrowman's own method computed for the Basic Finner at Mach 0.07, as his Fig. 5-7 draws it ([B67]): a computed coefficient, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "13%"
+near = "roll effectiveness"
+is = "a measurement quoted from a published source"
+why = "How much the measured roll effectiveness changes between 0° and ±4° angle of attack, as TN D-4014's Fig. 14 gives it: a published measurement, not a bound on two codes."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "11.7%"
+near = "Clark Y"
+is = "constant"
+why = "The Clark Y section's thickness, 11.7% of its chord, a property of the named airfoil that Fletcher's rings used."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.11"
+near = "takes Fletcher"
+is = "a measurement quoted from a published source"
+why = "Fletcher's measured aerodynamic center for the thick ring, A = 1/3, as a fraction of its chord aft of the leading edge (NACA TN 4117; the table above), not calibers: the sentence's margin would otherwise place it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.18"
+near = "The tube fins take"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The tube fins' share of OpenRocket's zero-lift drag coefficient, read through its public API and not kept as a record: a code's coefficient for a part, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.05"
+near = "The tube fins take"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The tube fins' share of HPR Sim's zero-lift drag coefficient: a code's coefficient for a part, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.3"
+near = "closes 2.3"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How many percentage points of HPR Sim's apogee gap to OpenRocket keeping the whole base while the motor burns closes: a difference between two runs' results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "6.95 points"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's apogee above OpenRocket's on the Tube fin rocket, in percentage points (6.95% two sentences before): a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.005"
+near = "An estimate is taken"
+is = "chosen"
+why = "The gap from the body, in tube radii, at which the estimate of #234 is taken, a setting of the estimate."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.65"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The estimate's lift for six tubes, taken closer and carried on to contact, as a multiple of the long-ring limit of isolated rings (#234): a ratio computed from results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.4815"
+near = "Together they make"
+is = "worked"
+why = "The normal-force coefficient the worked continuation to 10° adds up to, a step of its arithmetic, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.81813"
+near = "scaled the whole"
+is = "worked"
+why = "The table's 4° normal-force coefficient as the first draft scaled it, a step of the worked arithmetic, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.0366"
+near = "That gave"
+is = "worked"
+why = "The normal-force coefficient the first draft's scaling gave at 10°, a step of the worked arithmetic, not a margin in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "columns at"
+is = "chosen"
+why = "One of the three angles of attack the export's columns are taken at, a setting of RASAero II's export."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2°"
+near = "columns at"
+is = "chosen"
+why = "One of the three angles of attack the export's columns are taken at, a setting of RASAero II's export."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "columns at"
+is = "chosen"
+why = "One of the three angles of attack the export's columns are taken at, a setting of RASAero II's export."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "column at 15 Mach numbers"
+is = "chosen"
+why = "The angle of attack of the export's column checked against M1.8a's reading, a setting of the export."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "applies the same"
+is = "chosen"
+why = "The angle of attack of the column the rule reads, a setting of the export."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "5%"
+near = "laminar runs"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far [N09]'s runs with a laminar boundary layer agreed with fully turbulent ones on apogee (p. 43), a bound as its source gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.00419"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's skin-friction coefficient just below the jump at the critical Reynolds number, for 60 µm on a 1 m rocket: a code's coefficient for friction, not a whole rocket's drag."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.00458"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's skin-friction coefficient just above the jump at the critical Reynolds number, for 60 µm on a 1 m rocket: a code's coefficient for friction, not a whole rocket's drag."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0653"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "A 5:1 cone's wave drag coefficient at Mach 1.5 by eq. B.4, a step the test the_guides_worked_example pins: a nose's coefficient, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5 calibers"
+is = "constant"
+why = "A hemisphere's length, half a caliber by its shape."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.01"
+near = "A hemisphere"
+is = "a measurement quoted from a published source"
+why = "Hoerner's measured forebody pressure drag coefficient for a hemisphere head on a cylinder at low speed ([H65] p. 3-12, Fig. 20)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.05"
+near = "round head about one caliber"
+is = "a measurement quoted from a published source"
+why = "Hoerner's measured forebody pressure drag coefficient for a round head about one caliber long at low speed ([H65] p. 3-12, Fig. 20)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.85"
+near = "between the flat face"
+is = "constant"
+why = "The flat face's pressure drag coefficient at Mach 0, where the stagnation-pressure ratio is 1 in [N09]'s 0.85 q_stag/q: a constant of the published formula."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.4 calibers"
+is = "chosen"
+why = "A round head's length the passage supposes in place of one caliber, an input of the what-if."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.005"
+near = "would give this nose"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The pressure drag coefficient HPR Sim's line would give this nose were the round head 1.4 calibers long: a code's what-if coefficient for a nose, not a whole rocket's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "half-way by about"
+is = "chosen"
+why = "The boattail angle of Compton's tested model ([C72]), a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.683"
+is = "worked"
+why = "The worked example's base-relief factor k after the blend, a step of its arithmetic, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "reads Cubbage"
+is = "chosen"
+why = "The boattail angle of Cubbage's tested models ([C57]), a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "sits in one thicker"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "8°"
+near = "MIL-HDBK-762 advises"
+is = "chosen"
+why = "The boattail angle under which MIL-HDBK-762 advises staying to avoid separation ([762] p. 5-12), a limit."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "come from one report"
+is = "chosen"
+why = "The start of the model's separation blend, set from Cubbage's report ([C57] pp. 6, 8): a setting of the model."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "come from one report"
+is = "chosen"
+why = "The end of the model's separation blend, set from Cubbage's report ([C57] pp. 6, 8): a setting of the model."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "no attached boattail was measured"
+is = "chosen"
+why = "The low end of the range of boattail angles the sentence names, a range's level."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "no attached boattail was measured"
+is = "chosen"
+why = "The high end of the range of boattail angles the sentence names, a range's level."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "12°"
+near = "So a boattail of"
+is = "chosen"
+why = "The low end of the range of boattail angles the sentence names, a range's level."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "20°"
+near = "least-validated"
+is = "chosen"
+why = "The high end of the range of boattail angles the sentence names, a range's level."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "18.4°"
+near = "rests on the least-validated"
+is = "chosen"
+why = "Calisto's boattail angle, from its design's dimensions."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3°"
+near = "that shape the merge"
+is = "chosen"
+why = "The turn between parts below which a boattail merges with the one before, a judgment of the model, as the sentence says."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "that shape the merge"
+is = "chosen"
+why = "The turn between parts above which a boattail drags on its own, a judgment of the model, as the sentence says."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.944"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The share of the base's relief the model keeps behind the Arcas Robin's 1.3 mm lip: a share computed from the model."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "6%"
+near = "from Mach 1.6"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "from Mach 1.6"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "over-predicts"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, a size of its design."

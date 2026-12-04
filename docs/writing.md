@@ -721,7 +721,7 @@ apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
 Today it holds both READMEs and every page of the contents but three groups: the
 [records page](decisions-and-roadmap.md), the [aerodynamics page](physics/aero.md) from its
-section *Fins, pods and overrides* onward, and the file formats' pages under `format/`. A page can
+section *Limits and verification* onward, and the file formats' pages under `format/`. A page can
 be held from its top down to a heading, and the rest of it later. Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
