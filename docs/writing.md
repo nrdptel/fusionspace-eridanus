@@ -799,9 +799,14 @@ A figure taken against another code is a bound when the word right before it say
 (`up to 4%`, `agrees to 1e-12`); `less than` or `no more than`, but never `more than` or `no less
 than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound too. A figure with
 a sign, or with none of these words right before it, is a difference (`differs by −0.22% to
-+7.63%`). A bound with no unit (`up to 0.08` of a drag coefficient, or `agrees to 0.4 percentage
-points`, as the check reads no unit in `percentage points`) is held as one when its sentence names
-a code or says `agree`, `each other` or `two runs`, and names no log or published figure.
++7.63%`).
+
+A bound with no unit, such as `up to 0.08` or `agrees to 0.4 percentage points` (the check reads
+no unit in `percentage points`), keeps one digit too when its sentence compares codes. Its sentence
+then names a code (OpenRocket, RocketPy, RASAero, RockSim, MapleAF or HPR Sim) or says `agree`,
+`each other`, `two runs` or `both runs`. It also has no word of a log, a measurement or a published
+source, such as `logged`, `altimeter`, `tunnel` or `measured`. A Mach number a check is made at,
+or a tolerance someone set, stays a setting.
 
 In a range, the first figure's word holds for the second. A difference between two codes'
 results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a

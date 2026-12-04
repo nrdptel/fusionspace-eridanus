@@ -354,9 +354,10 @@ fn a_bound_with_no_unit_between_two_codes_keeps_one_digit() {
     }
     // One digit passes.
     assert!(problems("What the pods change agrees to 0.4 percentage points of apogee.").is_empty());
-    // A bound in a sentence that compares no codes, or compares a code with a log, keeps the
-    // kind its words give, and a figure in percentage points with no bound's word is a
-    // difference, not a bound.
+    // A bound in a sentence that compares no codes, or compares a code with a log, a
+    // measurement or a published figure (a log's word at the sentence's end too), keeps the kind
+    // its words give, and a figure in percentage points with no bound's word is a difference,
+    // not a bound.
     for (text, figure) in [
         (
             "The fins' drag coefficient is up to 0.072 at Mach 2.",
@@ -367,11 +368,39 @@ fn a_bound_with_no_unit_between_two_codes_keeps_one_digit() {
             "0.072",
         ),
         (
+            "HPR Sim's fitted drag coefficient is within 0.072 of the flight's log.",
+            "0.072",
+        ),
+        (
+            "HPR Sim's drag coefficient is within 0.072 of the tunnel's.",
+            "0.072",
+        ),
+        (
             "Switching the drag to OpenRocket's raises the apogee by 11.8 percentage points.",
             "11.8",
         ),
     ] {
         assert_ne!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
+    }
+    // A figure the rules leave alone stays left, a bound's words and a code's name beside it
+    // or not: the aerodynamics page's Mach number a check is made at, and a tolerance someone
+    // set.
+    for (text, figure) in [
+        (
+            "Against Calisto's, the one real RASAero II export, HPR Sim is within 10% at every \
+             Mach number up to 0.8.",
+            "0.8",
+        ),
+        (
+            "Against Calisto's, HPR Sim is within 10% at every Mach number up to 0.85.",
+            "0.85",
+        ),
+        (
+            "The comparison with OpenRocket uses a tolerance of 0.015 on the drag coefficient.",
+            "0.015",
+        ),
+    ] {
+        assert_eq!(place_of(text, figure), Placed::Left(Left::Chosen), "{text}");
     }
 }
 

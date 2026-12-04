@@ -164,7 +164,7 @@ fn brought_in_by(name: &str) -> Option<&'static str> {
 pub(super) enum Dim {
     /// No unit: a pure number.
     Pure,
-    /// A percentage, or percentage points.
+    /// A percentage, or points of one written `points` (`percentage points` is read as no unit).
     Percent,
     /// A length, a height or a distance; base unit the meter.
     Length,
@@ -3041,14 +3041,14 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
 /// The words that make a sentence compare two runs of a code: [`compares_codes`].
 const RUNS_AGREE: [&str; 4] = ["agree", "each other", "two runs", "both runs"];
 
-/// Whether `sentence` compares two codes or two runs, for a bound written with no unit
-/// ([`placed_by_words`]): it names a code ([`CODES`]) or has one of [`RUNS_AGREE`]'s words, and
-/// no word that takes a difference against a log or a published figure ([`AGAINST_LOGS`],
-/// [`AGAINST_REFERENCES`]), which would make the figure a result's error, not two codes'
-/// agreement.
-fn compares_codes(sentence: &str) -> bool {
-    let words = sentence.to_lowercase();
-    let has = |cues: &[&str]| cues.iter().any(|cue| words.contains(cue));
+/// Whether `sentence`, a figure's sentence as a [`Context`], compares codes or runs, for a bound
+/// written with no unit ([`placed_by_words`]): it names a code ([`CODES`]) or has one of
+/// [`RUNS_AGREE`]'s words, and no word that takes a difference against a log or a measured or
+/// published figure ([`AGAINST_LOGS`], [`AGAINST_REFERENCES`]), which would make the figure a
+/// result's error, not two codes' agreement. Words are found as [`compared`] finds them: at a
+/// word's start, and whole where a cue ends in a space.
+fn compares_codes(sentence: &Context) -> bool {
+    let has = |cues: &[&str]| sentence.nearest(cues).is_some();
     (has(&CODES) || has(&RUNS_AGREE)) && !has(AGAINST_LOGS) && !has(AGAINST_REFERENCES)
 }
 
@@ -3145,20 +3145,25 @@ fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     if seen.times && matches!(dim, Dim::Pure | Dim::Percent) {
         return Placed::Kind(&STATISTIC);
     }
-    // A figure with no unit right after a bound's words, in a sentence that compares two codes
-    // or two runs, is a code-to-code bound (ADR-396; #1739): `the lugs, up to 0.08, HPR Sim's
-    // own drag being higher`, `agrees to 0.4 percentage points` (`percentage points` is no unit
-    // the check reads). No rule for a measure places a pure number by `agree` or `within`, so
-    // such a figure would take the nearest other cue (a margin's, a drag coefficient's) and
-    // that kind's digits.
-    if seen.bounded && dim == Dim::Pure && compares_codes(seen.sentence) {
-        return Placed::Kind(&AGREEMENT);
-    }
     let placed = if seen.differs && dim != Dim::Percent {
         compared(&contexts, dim)
     } else {
         by_rules(&contexts, dim)
     };
+    // A figure with no unit right after a bound's words, in a sentence that compares codes or
+    // runs, is a code-to-code bound (ADR-396; #1739): `the lugs, up to 0.08, HPR Sim's own drag
+    // being higher`, `agrees to 0.4 percentage points` (`percentage points` is no unit the check
+    // reads). No rule for a measure places a pure number by `agree`, `within` or `up to`, so
+    // such a figure took the nearest other cue (a margin's, a drag coefficient's) and that
+    // kind's digits. A figure the rules leave alone stays left: a Mach number a check is made at
+    // (`at every Mach number up to 0.8`), a tolerance someone set.
+    if seen.bounded
+        && dim == Dim::Pure
+        && !matches!(placed, Placed::Left(_))
+        && compares_codes(&contexts[0])
+    {
+        return Placed::Kind(&AGREEMENT);
+    }
     // A code-to-code figure is held to a bound's one digit only where its words make it one;
     // otherwise it is a difference between two results (ADR-396).
     match placed {
