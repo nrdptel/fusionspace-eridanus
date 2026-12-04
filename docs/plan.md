@@ -90,8 +90,8 @@ The December 4 update found every date earlier and moved none of the months:
 
 - Merges sped up from 11.6 a week to 12.8, counted over November 5 to December 3. Most of the
   rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g). Its pieces after
-  the check's first are small, a group of pages each, and nine merged in the window's last three days. Seven merged
-  after the December 1 estimate, so the check has 4 pieces left where that estimate counted 11.
+  the check's first are smaller, a page or a group of pages each, and nine merged in the
+  window's last three days. Seven merged after the December 1 estimate, so the check has 4 pieces left where that estimate counted 11.
   Each padded date came out one to eight weeks earlier than on December 1 ([the
   estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
   The work after release 0.2 won't go as fast. At the slower pace every date falls inside the

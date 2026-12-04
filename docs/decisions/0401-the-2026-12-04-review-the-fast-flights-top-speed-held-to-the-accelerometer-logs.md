@@ -76,12 +76,14 @@ and M2.18's records, so it queues after both.
        on the channels M2.14's rule admits. Each step is the logged [specific force][sf] along
        the rocket's axis, less its mean on the pad as M2.14's reading takes it (which removes
        gravity's share at the rail's tilt), less the change in gravity's share along the axis
-       from the rail's tilt to the tilt the rule assumes; gravity is taken out once. Before a
-       reading counts, the log's accelerometer is held to its barometer over the boost below
-       227.7 m/s by M2.14's check, at a tolerance the rule states with its source; a flight that fails
-       is left out under that cause, and the report gives each logger family's ratio of the
-       two speeds there. The rule names its liftoff, its tilt and the fast flights' rule
-       (above) before any record is written, and gives a 90% interval with each reading. A
+       from the rail's tilt to the tilt the rule assumes; gravity is taken out once. The rail's
+       tilt is the plan's rail angle, since the pad mean can't give it. Before a reading
+       counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
+       by M2.14's check, at a tolerance the rule states with its source; a flight that fails is
+       left out under that cause, and the report gives each logger family's ratio of the two
+       speeds there. The rule names its liftoff, the rail's tilt it takes, its assumed tilt and
+       the fast flights' rule (above) before any record is written, and gives a 90% interval
+       with each reading, which allows for the largest of a noisy sum reading high. A
        flight M2.18 reads is read here too and counted apart.
      - **The predictions.** Each program's flight, flown as M2.18 flies it, turned into the
        trace the log's sensor would record (the specific force along the axis at the log's
@@ -98,8 +100,10 @@ and M2.18's records, so it queues after both.
        one-sided [Clopper–Pearson bound][cp] at 95%. *Zero:* over all the logs, the mean of
        each prediction's reading less its log's, with its 95% interval, holds zero, within a
        half-width the rule fixes beforehand. Each line is shown able to fail: a probe that
-       doubles the scale error's range fails coverage on the family with the widest range,
-       and a prediction trace that leaves out gravity's share fails the zero line.
+       doubles the scale error's range fails coverage on the family with the widest range, a
+       reading that leaves out the tilt fails coverage on the tilted logs, and a prediction
+       trace whose boost leaves out gravity's share, its pad samples keeping it, fails the zero
+       line.
    - **M2.20b, the errors.** *Done when:* the fixture report gives, for each program, on the
      fast flights apart from M2.18's: the count read, the fast flights not read counted by
      cause, and for each half the mean absolute and the mean signed error of the top speed,
@@ -131,9 +135,9 @@ and M2.18's records, so it queues after both.
    September 22, 2027 for 0.4, December 9, 2027 for 0.5 and May 13, 2028 for 1.0. M2.20, sized
    at 2 to 5 increments, adds about 0.8 week to every release from 0.3 on. Each date is earlier
    than the one posted. [The plan][plan] keeps its posted months (December 2026, July 2027,
-   October 2027, January 2028 and July 2028): most of the rise in pace is [M0.9g][m0-9g]'s small
-   increments, nine merged in the window's last three days, which the work after 0.2 won't
-   share, so a month moves earlier only when two rechecks in a row find it earlier.
+   October 2027, January 2028 and July 2028): most of the rise in pace is [M0.9g][m0-9g]'s
+   mostly small increments, nine merged in the window's last three days, which the work after
+   0.2 won't share, so a month moves earlier only when two rechecks in a row find it earlier.
 6. **Nothing else moves.** No tolerance changes, no queued milestone's *done when* changes, no
    check is added today (M2.20b's cells are held only once it lands), and the analyzer's
    readings don't change.
