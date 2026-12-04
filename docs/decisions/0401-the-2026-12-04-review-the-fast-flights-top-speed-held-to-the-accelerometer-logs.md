@@ -77,9 +77,9 @@ and M2.18's records, so it queues after both.
        the rocket's axis, less its mean on the pad as M2.14's reading takes it (which removes
        gravity's share at the rail's tilt), less the change in gravity's share along the axis
        from the rail's tilt to the tilt the rule assumes; gravity is taken out once. The rail's
-       tilt off vertical is 90° less the rail angle in the flight's plan (the simulation's
-       input, which gives the angle above the horizon), since the pad mean can't give it.
-       Before a reading counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
+       tilt off vertical is the rail's angle from vertical in the flight's plan (its
+       `rail_from_vertical_deg`; the simulation takes the angle above the horizon, 90° less
+       it), since the pad mean can't give it. Before a reading counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
        by M2.14's check, at a tolerance the rule states with its source; a flight that fails is
        left out under that cause, and the report gives each logger family's ratio of the two
        speeds there. The rule names its liftoff, the rail's tilt it takes, its assumed tilt and
