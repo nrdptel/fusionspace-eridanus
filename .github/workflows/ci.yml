@@ -121,7 +121,7 @@ jobs:
   # The tests are built once per OS and run in parts (ADR-400, issue #1711). `test (<os>, build)`
   # builds every test of the workspace, packs the test programs into one archive (cargo-nextest's
   # `archive`), hands it on as an artifact, and runs the doctests, which nextest doesn't run.
-  # `test (<os>, K/N)` unpacks that OS's archive into a fresh checkout and runs every Nth test from
+  # `test (<os>, K/N)` unpacks that OS's archive and runs every Nth test from
   # the Kth (nextest's `count:K/N` partition), so every test runs once on each OS and no part
   # builds. Before, each part built every test for itself, most of each windows-latest part
   # (ADR-400), so another part trimmed only its share of the tests and the parts stayed
