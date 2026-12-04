@@ -278,9 +278,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { variant: base, debug: line-tables-only, flags: "-D warnings" }
-          - { variant: no-debug, debug: none, flags: "-D warnings" }
-          - { variant: no-debug-lld, debug: none, flags: "-D warnings -C linker=lld-link" }
+          - { variant: base-a, debug: line-tables-only, flags: "-D warnings" }
+          - { variant: base-b, debug: line-tables-only, flags: "-D warnings" }
+          - { variant: base-c, debug: line-tables-only, flags: "-D warnings" }
+          - { variant: lld-a, debug: line-tables-only, flags: "-D warnings -C linker=lld-link" }
+          - { variant: lld-b, debug: line-tables-only, flags: "-D warnings -C linker=lld-link" }
+          - { variant: lld-c, debug: line-tables-only, flags: "-D warnings -C linker=lld-link" }
     runs-on: windows-latest
     env:
       RUSTFLAGS: ${{ matrix.flags }}
