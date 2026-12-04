@@ -2,8 +2,8 @@
 //!
 //! A figure on a page claims half a unit in its last digit, so a figure quoted to more digits
 //! than its kind is known to claims more than anyone knows. This check reads every figure in the
-//! text of the pages it holds ([`held`]) and of both READMEs, places each one, and fails three of
-//! them:
+//! text of the pages it holds (all but [`HELD_LATER`]'s, in part [`HELD_FROM`]'s) and of both
+//! READMEs, places each one, and fails three of them:
 //!
 //! - **a figure of a known kind quoted past it.** [`KINDS`] is the table of kinds, each with its
 //!   standard uncertainty and the note that sources it (`docs/research/figure-digits-by-kind.md`
@@ -65,6 +65,10 @@ pub(super) const HELD_FROM: [(&str, &str, &str); 1] = [(
     "M0.9g15 to M0.9g16",
 )];
 
+/// A page's text as [`held_part`] splits it: the part the check holds, and the part held later
+/// with the increment that brings it in.
+pub(super) type Split<'a> = (String, Option<(&'a str, &'static str)>);
+
 /// A page's `text` split where [`HELD_FROM`] says the part held later starts: the part the check
 /// holds, and the part held later with the increment that brings it in (`None` for a page held
 /// whole).
@@ -74,10 +78,7 @@ pub(super) const HELD_FROM: [(&str, &str, &str); 1] = [(
 /// one, and a definition renders nothing. A footnote's definition (`[^name]:`) renders its words,
 /// so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
 /// more than one, so a renamed heading can't move where the part held stops.
-pub(super) fn held_part<'a>(
-    name: &str,
-    text: &'a str,
-) -> Result<(String, Option<(&'a str, &'static str)>), String> {
+pub(super) fn held_part<'a>(name: &str, text: &'a str) -> Result<Split<'a>, String> {
     let Some((_, heading, increment)) = HELD_FROM.iter().find(|(page, _, _)| *page == name) else {
         return Ok((text.to_owned(), None));
     };
@@ -2490,7 +2491,8 @@ fn listings(root: &Path) -> Result<Listings, String> {
 }
 
 /// Checks the files the digits rule holds: both READMEs and each page of `pages` (the site's
-/// contents, relative to `source`) that [`held`] names.
+/// contents, relative to `source`) that [`HELD_LATER`] doesn't name, of a page [`HELD_FROM`]
+/// names only its part held.
 pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally, String> {
     let listed = listings(root)?;
     let mut tally = Tally::default();
