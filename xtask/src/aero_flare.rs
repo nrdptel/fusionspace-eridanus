@@ -1212,7 +1212,9 @@ mod tests {
                     "| {mach} | {measured} | {} | {} | {cp} | {} | {} |",
                     num(f(r, "/hpr/fitted_c_n_alpha"), 3),
                     pct(f(r, "/hpr/fitted_c_n_alpha_error")),
-                    num(f(r, "/hpr/cp_calibers"), 3),
+                    // A center of pressure in calibers is held to two decimals (docs/writing.md,
+                    // *Digits*); the last column stays the unrounded difference.
+                    num(f(r, "/hpr/cp_calibers"), 2),
                     num(f(r, "/hpr/cp_error_calibers"), 3),
                 )
             });
@@ -1337,8 +1339,8 @@ mod tests {
             format!("{:.1}%", 100.0 * shares[0]),
             format!("{:.1}%", 100.0 * shares[shares.len() - 1]),
             format!("{:.1}%", 100.0 * least),
-            num(stations.iter().copied().fold(f64::INFINITY, f64::min), 3),
-            num(stations.iter().copied().fold(0.0_f64, f64::max), 3),
+            num(stations.iter().copied().fold(f64::INFINITY, f64::min), 2),
+            num(stations.iter().copied().fold(0.0_f64, f64::max), 2),
         ]);
         for number in quoted {
             assert!(

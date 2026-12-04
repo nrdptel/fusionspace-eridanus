@@ -720,8 +720,9 @@ apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
 Today it holds both READMEs and every page of the contents but three groups: the
-[records page](decisions-and-roadmap.md), the [aerodynamics page](physics/aero.md) and the file
-formats' pages under `format/`. Each later increment
+[records page](decisions-and-roadmap.md), the [aerodynamics page](physics/aero.md) from its
+section *Fins, pods and overrides* onward, and the file formats' pages under `format/`. A page can
+be held from its top down to a heading, and the rest of it later. Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
@@ -816,7 +817,10 @@ second in its place. A passage that names no quantity places no cell, and the ce
 height, a speed, a time or a mass is read as simulated unless its sentence says it was logged,
 measured or weighed. For a height that is the stricter kind, so a logged apogee has to say that
 it was logged. A percentage's kind depends on what it is compared with: a flight's log, another
-code, or a published figure.
+code, or a published figure. A number with no unit in a sentence or column that says per radian,
+such as a normal force's slope, is a measurement when its words say it was measured, and a
+code's result otherwise. A figure aft of the tip or the nose is a station measured from it, not a
+difference.
 
 A figure the check can't place fails. Name the quantity beside it, or place it in
 `xtask/src/site/digits-listed.toml` with the reason. A line there names one figure on one page.
