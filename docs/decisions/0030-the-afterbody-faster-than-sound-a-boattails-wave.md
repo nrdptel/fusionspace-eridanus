@@ -218,5 +218,5 @@ weren't kept. `drag::tests::a_cone_behind_a_steeper_part_drags_less_in_short_par
 8° cone behind a 14° part, a turn of 6°, on two committed geometries and pins the gap in the
 whole rocket's `C_D0` (a 0.2 m ogive nose and 0.8 m of 98 mm tube ahead): parts read the same as
 the whole cone while they are long, and lower once they are short. With the cone ending at 44 mm
-the rocket reads 5.0% lower in 512 parts, at Mach 1.0. Neither geometry is the fourth round's,
-whose figures it doesn't reproduce. The aerodynamics page quotes the test.
+the rocket reads 5.0% lower in 512 parts, at Mach 1.0. Its figures don't reproduce the fourth round's,
+whose sizes weren't kept. The aerodynamics page quotes the test.
