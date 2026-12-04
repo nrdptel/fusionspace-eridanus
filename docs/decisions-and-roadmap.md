@@ -429,6 +429,7 @@ until someone rewrites it in plainer words.
 | [ADR-398: The 2026-12-01 review: the pitch wavelength held to the gyro logs, predictions first][adr-398] | A stability margin says where the air pushes. No scoreboard row checks it against a flight. A rocket knocked off its path swings about it, and the distance it flies in one swing depends on its margin, its normal-force slope, its pitch inertia and the air, not on its speed. This record promotes an idea held since 2026-10-03: that distance, read from a log's rate gyro and its barometer, set against each program's own, fingerprinted before any error. The rows are `accuracy.pitch-wavelength` and `bias.pitch-wavelength`. At most 32 flights the collection keeps carry such a gyro. |  |
 | [ADR-399: Intel Macs may wait for a later release][adr-399] | [ADR-395][adr-395] put Intel Macs in release 0.2 with no way out: if #438 couldn't be done, [M10.2a](#m10-2a) would wait on Neer. Neer wants the Intel Mac download, but not at the cost of a long delay. So #438 now has a limit. Once it is the last of [M10.2a](#m10-2a)'s issues still open, it gets one session of its own. If that session doesn't close it, it drops: an ADR records what failed, the issue stays open, and 0.2 ships the five platforms the release builds, with the CHANGELOG and the install page saying the Intel Mac download comes in a later release. |  |
 | [ADR-400: The tests are built once a platform, and the jobs' budget still reads one run][adr-400] | Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: another part would have trimmed only its share of the tests. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several. |  |
+| [ADR-401: The 2026-12-04 review: the fast flights' top speed held to the accelerometer logs, predictions first][adr-401] | A fin's flutter margin is its flutter speed over the flight's speed at its highest dynamic pressure, so a simulator whose boost comes out slow flatters the margin. The queued top-speed measurement reads the barometer, which isn't trusted past 227.7 m/s (747 ft/s), and 36 of the 64 logs the boost report chooses from the private collection pass that speed before its cut. This record promotes the backlog's next entry: on those flights the top speed is read from the accelerometer, summed along the rocket's axis, and each program's, read the same way from its own flight, is sealed before any error. The fast flights are counted apart. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -842,6 +843,9 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m2-19"></a>[M2.19][phase-1] | The pitch wavelength against the gyro logs | not yet done |
 | <a id="m2-19a"></a>[M2.19a][phase-1] | The reading, its check and the predictions | not yet done |
 | <a id="m2-19b"></a>[M2.19b][phase-1] | The errors | not yet done |
+| <a id="m2-20"></a>[M2.20][phase-1] | The fast flights' top speed against the accelerometer logs | not yet done |
+| <a id="m2-20a"></a>[M2.20a][phase-1] | The reading, its check and the predictions | not yet done |
+| <a id="m2-20b"></a>[M2.20b][phase-1] | The errors | not yet done |
 | <a id="m3-1"></a>[M3.1][done-1] | Reading OpenRocket `.ork` design files | done |
 | <a id="m3-1a"></a>[M3.1a][done-1] | The container a `.ork` arrives in, and its design document read whole | done |
 | <a id="m3-1b"></a>[M3.1b][done-1] | The component tree: parts, shapes, materials, finishes and overrides into a design | done |
@@ -1582,6 +1586,7 @@ is the milestone that added or will add that test.
 [adr-398]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [adr-399]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0399-intel-macs-may-wait-for-a-later-release.md
 [adr-400]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0400-the-tests-are-built-once-a-platform.md
+[adr-401]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

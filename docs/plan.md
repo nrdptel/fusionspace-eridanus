@@ -8,11 +8,11 @@ date as work ships or the roadmap changes. Releases come at product boundaries, 
 The release rows and the paragraph under them were brought up to date on November 24, 2026, when
 releases stopped waiting on outside users ([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0377-no-release-waits-on-users-and-release-0-2-comes-next.md)).
 [Estimates of when each release may come](#when-each-release-may-come) were added the same day
-and last made again on December 1, 2026.
+and last made again on December 4, 2026.
 
 > **How far to trust it.** Each goal's outlook here is a judgment, from the work done so far. It's
 > based on the roadmap and the validation results as of October 6, 2026. The release estimates are
-> guesses from December 1, 2026, padded because work has run long, and not promises. For what
+> guesses from December 4, 2026, padded because work has run long, and not promises. For what
 > comes next and in what order, rely on [the roadmap](decisions-and-roadmap.md) instead, and for
 > what's done, on a published release.
 
@@ -67,7 +67,7 @@ whether flyers want the tool ([the decision record](https://github.com/nrdptel/f
 | 0.5 the app preview | by the end of January 2028 |
 | 1.0 the app | by the end of July 2028 |
 
-These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 1, 2026, and not promises. A release still comes out only
+These are [estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md), made on December 4, 2026, and not promises. A release still comes out only
 when its checklist passes, and none is cut short to meet a date. Each estimate counts the
 milestones ahead of its release in [the roadmap's queue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md#queue).
 It sizes each by the pieces finished milestones have taken and goes at the pace of the 29 days
@@ -77,26 +77,31 @@ quadrupled.
 
 The padding is there because work has run long so far. [The log importers](decisions-and-roadmap.md#m7-1)
 were planned on October 12 as two pieces of work, each shipped on its own, and took 27 such
-pieces. Since November 11, planning reviews have added eight milestones to the queue ahead of release 0.3.
+pieces. Since November 11, planning reviews have added nine milestones to the queue ahead of release 0.3.
 A release that slips moves every later one with it, and the later a release, the more its
 estimate may move.
 
-The estimates were made again on November 26, on November 28 and on December 1, 2026. The
-December 1 update left release 0.2 at the end of December 2026, though its padded date is December 26,
-so a little more work moves it to January. It moved the other four later: release 0.3 to the end of July
-2027, release 0.4 to the end of October, release 0.5 to the end of January 2028 and release 1.0,
-by two months, to the end of July 2028. Three things moved them:
+The estimates were made again on November 26, November 28, December 1 and December 4, 2026. The
+December 1 update moved four releases later: release 0.3 to the end of July 2027, release 0.4 to
+the end of October, release 0.5 to the end of January 2028 and release 1.0, by two months, to the
+end of July 2028. Release 0.2 stayed at the end of December 2026.
 
-- [The check of the figures' digits](decisions-and-roadmap.md#m0-9g) comes before release 0.2. It
-  has 11 pieces of work left where the November 28 estimate counted 2 to 4. That adds about 1.6
-  weeks to every release.
-- Merges slowed from 12.3 a week to 11.6, the later figure counted over November 2 to November 30.
-- A new milestone joined the queue ahead of release 0.3: [the pitch wavelength against the gyro
-  logs](decisions-and-roadmap.md#m2-19), which checks the simulator's stability against the way
-  a flown rocket swings about its path
-  ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)).
-  It adds about 0.9 week to release 0.3 and every release after it. On its own it moves only
-  release 1.0's month.
+The December 4 update found every date earlier and moved none of the months:
+
+- Merges sped up from 11.6 a week to 12.8, counted over November 5 to December 3. Most of the
+  rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g). Its pieces after
+  the check's first are smaller, a page or a group of pages each, and nine merged in the
+  window's last three days. Seven merged after the December 1 estimate, so the check has 4
+  pieces left where that estimate counted 11.
+  Each padded date came out one to eight weeks earlier than on December 1 ([the
+  estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
+  The work after release 0.2 won't go as fast. At the slower pace every date falls inside the
+  month posted. So a month moves earlier only when two rechecks in a row find it earlier.
+- A new milestone joined the queue ahead of release 0.3: [the top speed of the fast flights
+  against the accelerometer logs](decisions-and-roadmap.md#m2-20). It checks how fast each
+  simulator says a rocket flies past 227.7 m/s (747 ft/s). Above that speed a barometer can't
+  be trusted to log the climb, and a fin's flutter margin rests on it ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md)).
+  It adds about 0.8 week to release 0.3 and every release after it.
 
 ## How feasible each goal is
 

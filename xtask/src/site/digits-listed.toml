@@ -874,9 +874,9 @@ why = "The US conversion of the apogee scripts/release/smoke_python.py pins with
 
 [[figure]]
 page = "docs/plan.md"
-figure = "12.3"
+figure = "12.8"
 is = "a share, a probability, a spread or a ratio computed from results"
-why = "Merges a week, a ratio of two counts: 51 merges over the 29 days from October 30 to November 27, as the release-estimates note counts them (51 / 29 × 7 = 12.3)."
+why = "Merges a week, a ratio of two counts: 53 merges over the 29 days from November 5 to December 3, as the release-estimates note counts them (53 / 29 × 7 = 12.8)."
 
 [[figure]]
 page = "docs/plan.md"
