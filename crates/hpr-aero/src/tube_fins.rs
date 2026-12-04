@@ -35,9 +35,10 @@
 //! revolution (p. 4). HPR Sim infers, beyond his text, that its thick section (a Clark Y 11.7% of a
 //! chord three bores long, outside a straight bore, so walls 0.35 of the bore thick) is what
 //! makes it so, that a paper tube's center lies aft of it, and that his thinner-walled rings may
-//! carry the same forward bias in smaller measure. Holding his point below `A = 1/3` instead put
-//! OpenRocket's *Tube fin rocket* at a margin of 0.29 calibers rather than 0.79, in a one-off run
-//! not kept in the report. No thin tube's center is measured. Rings shorter than a third of their
+//! carry the same forward bias in smaller measure. Holding his point below `A = 1/3` instead puts
+//! OpenRocket's *Tube fin rocket* at a margin of 0.29 calibers rather than 0.79 at rod clearance
+//! (`hpr-validate`'s `tube_fin_rocket_margin_with_fletchers_low_ring_center`, which rebuilds the
+//! rocket from the committed records). No thin tube's center is measured. Rings shorter than a third of their
 //! diameter, past `A = 3`, are refused.
 //!
 //! **The set.** `N` tubes add `N` times one tube's slope, with no interference from the body or

@@ -3991,6 +3991,112 @@ mod tests {
         close(gap, -1.0747, "the Tube fin rocket at rod clearance");
     }
 
+    /// The *Tube fin rocket*'s margin at rod clearance with Fletcher's `A = 1/3` ring's center
+    /// held below `A = 1/3`, against HPR Sim's line to the leading edge (#1738; ADR-099;
+    /// `tube_fins.rs`). The design file isn't in the repository (THIRD-PARTY-NOTICES.md), so the
+    /// rocket is rebuilt from committed records: its tubes from the probe record's example, the
+    /// rest of the rocket (nose and body) as OpenRocket gives it, which is within 0.005 per
+    /// radian of hpr's on the probes (`tube_fins_seen`), and hpr's center of gravity, reference
+    /// and Mach number from the flight record. The rebuilt center must land on the flight
+    /// record's before the other center rule is read from it. The aerodynamics page quotes the
+    /// margins this prints (`-- --nocapture`).
+    #[test]
+    fn tube_fin_rocket_margin_with_fletchers_low_ring_center() {
+        let record = tube_fin_record();
+        let flights: Value = serde_json::from_str(include_str!(
+            "../../../validation/reports/openrocket-flights.json"
+        ))
+        .expect("the flight record");
+        let flight = flights["flights"]
+            .as_array()
+            .and_then(|all| all.iter().find(|f| f["design"] == "Tube fin rocket"))
+            .expect("the Tube fin rocket's flight");
+        let number = |value: &Value| value.as_f64().expect("a number");
+        let at = &flight["at_rod_clearance"];
+        let mach = number(&at["mach"]);
+        let (cp, cg, cal) = (
+            number(&at["hpr"]["cp_from_nose_m"]),
+            number(&at["hpr"]["cg_from_nose_m"]),
+            number(&at["hpr"]["reference_length_m"]),
+        );
+        let components = record["example"]["machs"][0]["components"]
+            .as_object()
+            .expect("the example's components");
+        let class = |name: &str| {
+            components
+                .values()
+                .find(|c| c["class"] == name)
+                .unwrap_or_else(|| panic!("the example's {name}"))
+        };
+        let tubes = class("TubeFinSet");
+        let (count, outer, inner, length, leading) = (
+            number(&tubes["count"]),
+            number(&tubes["outer_radius_m"]),
+            number(&tubes["inner_radius_m"]),
+            number(&tubes["length_m"]),
+            number(&tubes["leading_edge_x_m"]),
+        );
+        // hpr's ring as `TubeFinSetAero::loading_at` takes it, which a test outside the crate
+        // can't call on a rocket it can't lay out: Weissinger's slope on `d L` at `L/(β d)`, `d`
+        // the tube's mean diameter, and the center at `β d / L` of the chord. A slip in this copy
+        // would move the rebuilt center off the flight record's, which the check below catches
+        // past 0.005 calibers.
+        let beta = (1.0 - mach * mach).sqrt();
+        let diameter = outer + inner;
+        let reference_area = std::f64::consts::PI * (cal / 2.0).powi(2);
+        let slope = count
+            * hpr_aero::tube_fins::ring_lift_slope(length / (diameter * beta))
+                .expect("hpr's ring slope at L/(β d)")
+            / beta
+            * diameter
+            * length
+            / reference_area;
+        let aspect = beta * diameter / length;
+        let ours = hpr_aero::tube_fins::ring_center_fraction(aspect)
+            .expect("hpr's ring center at β d / L");
+        // The ring is below `A = 1/3`, where the two rules part: there Fletcher's `A = 1/3`
+        // ring's center, held, is his −0.11 of the chord.
+        let fletcher = hpr_aero::tube_fins::FLETCHER_AERODYNAMIC_CENTER;
+        assert!(aspect < fletcher[0].0, "{aspect}");
+        let held = fletcher[0].1;
+        let (nose, body) = (class("NoseCone"), class("BodyTube"));
+        let rest = number(&nose["cna_per_rad"]) + number(&body["cna_per_rad"]);
+        let rest_moment = number(&nose["cna_per_rad"]) * number(&nose["cp_x_m"])
+            + number(&body["cna_per_rad"]) * number(&body["cp_x_m"]);
+        let center =
+            |fraction: f64| (rest_moment + slope * (leading + fraction * length)) / (rest + slope);
+        eprintln!(
+            "A = {aspect:.4}, slope {slope:.3}, rest {rest:.4}; hpr's fraction {ours:+.4}, held {held:+.4}"
+        );
+        eprintln!(
+            "rebuilt cp {:.6} m against the record's {cp:.6} m ({:+.4} cal)",
+            center(ours),
+            (center(ours) - cp) / cal
+        );
+        let margin = |fraction: f64| (center(fraction) - cg) / cal;
+        eprintln!(
+            "margin at rod clearance: {:.4} cal with hpr's line (the record's {:.4}), {:.4} cal \
+             with Fletcher's A = 1/3 center held below it",
+            margin(ours),
+            number(&flight["metrics"]["rod_clearance_margin_cal"]["hpr"]),
+            margin(held)
+        );
+        // The rebuilt rocket is the flight record's: its center within 0.005 calibers.
+        assert!((center(ours) - cp).abs() <= 0.005 * cal, "{}", center(ours));
+        let close = |found: f64, pinned: f64, what: &str| {
+            assert!(
+                (found - pinned).abs() <= 5e-4,
+                "{what}: {found} against {pinned}"
+            );
+        };
+        close(margin(ours), 0.7937, "the margin with hpr's line");
+        close(
+            margin(held),
+            0.2884,
+            "the margin with Fletcher's center held",
+        );
+    }
+
     /// `openrocket-drag-override.json`, held to the scripts that wrote it.
     fn drag_override_record() -> Value {
         let text = include_str!("../../../validation/fixtures/ork/openrocket-drag-override.json");

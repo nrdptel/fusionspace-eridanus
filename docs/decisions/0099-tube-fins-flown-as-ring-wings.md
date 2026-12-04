@@ -116,3 +116,9 @@ its method is known only from its pull requests' prose.
 - A flight on a drag or normal-force override table (ADR-009, ADR-032) still stops at Mach 0.8
   when it holds tube fins: it takes the components' stations and the roll from the model, which
   refuse past it.
+
+**Amended 2026-12-04 ([#1738](https://github.com/nrdptel/fusionspace-eridanus/issues/1738)).**
+Decision 3's 0.29 calibres, first from a one-off run, is now printed by `hpr-validate`'s
+`tube_fin_rocket_margin_with_fletchers_low_ring_center`. The test rebuilds the *Tube fin rocket*
+from the committed records, its center with the line within 0.005 calibres of the flight
+record's, and pins 0.29 with his −0.11 held and 0.79 with the line.
