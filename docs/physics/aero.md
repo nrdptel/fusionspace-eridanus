@@ -2023,16 +2023,16 @@ differ and how far either one can be trusted
 Here are two of the four caps on the Arcas Robin's committed power-series nose and the short
 model's cylinder, nothing aft. The values are $C_{N\alpha}$ per radian on its cross-section at $\alpha \to 0$, read with the flown 10 elements per curve and with 160:
 
-| Mach | 24° cap, 10 elements, per rad | 24°, 160 | 30°, 10 elements | 30°, 160 |
+| Mach | 24° cap, 10 elements, per rad | 24°, 160, per rad | 30°, 10 elements, per rad | 30°, 160, per rad |
 |--:|--:|---|---|---|
-| 1.5 | 2.53 | 2.53 | 2.53 | 2.53 |
-| 1.8 | 2.70 | 2.70 | 2.70 | 2.70 |
-| 2.3 | 2.87 | 2.88 | 2.85 | 2.86 |
-| 2.96 | 3.02 | 3.03 | 2.94 | 2.95 |
-| 3.5 | 3.07 | 3.08 | 2.95 | 2.96 |
-| 3.96 | 3.07 | 3.08 (1 of 160 reduced) | 2.92 | 2.93 (1 of 160 reduced) |
-| 4.63 | 3.03 | 3.03 (2 of 160 reduced) | 3.05 (5 of 10 reduced, 2 crossings) | 3.26 (109 of 160 reduced, 2 crossings) |
-| 5 | 2.98 | 2.98 (2 of 160 reduced) | 3.40 (9 of 10 reduced, 1 crossing) | 3.45 (145 of 160 reduced, 1 crossing) |
+| 1.5 | 2.531 | 2.532 | 2.531 | 2.532 |
+| 1.8 | 2.697 | 2.702 | 2.697 | 2.702 |
+| 2.3 | 2.873 | 2.881 | 2.851 | 2.862 |
+| 2.96 | 3.021 | 3.029 | 2.943 | 2.955 |
+| 3.5 | 3.071 | 3.079 | 2.953 | 2.964 |
+| 3.96 | 3.073 | 3.080 (1 of 160 reduced) | 2.919 | 2.927 (1 of 160 reduced) |
+| 4.63 | 3.030 | 3.034 (2 of 160 reduced) | 3.047 (5 of 10 reduced, 2 crossings) | 3.260 (109 of 160 reduced, 2 crossings) |
+| 5 | 2.980 | 2.984 (2 of 160 reduced) | 3.400 (9 of 10 reduced, 1 crossing) | 3.454 (145 of 160 reduced, 1 crossing) |
 
 Through Mach 3.96, cutting the nose into sixteen times as many elements moves the answer by under 0.01 per radian under the flown cap. Under the 30° cap it moves by under 0.02. Both are taken from the fixture's unrounded figures. So the answer is the model's, not the mesh's. Above Mach 3.96 the 30° cap's march crosses its tangent cone, twice at Mach 4.63 and once at Mach 5. It reduces most of the nose too: 5 of 10 elements at Mach 4.63 and 9 of 10 at Mach 5. The 10-element counts are what HPR Sim would fly; at 160 they are 109 and 145. The answer follows the element count instead, and not even in order. It is 3.05 at 10 elements, 2.93 at the 40 the fixture also holds, and 3.26 at 160. That is a spread of 0.33 per radian, 11%, where the flown cap moves by 0.1%. The crossing is the cause and the
 reductions travel with it, which the next section takes apart.
@@ -2108,12 +2108,12 @@ The break is not at 30°, and it is not orderly. It sits between the flown cap a
 and 28° is the worst of the four. At Mach 5 its answer moves 0.69 per radian over the element
 count, twelve times the 30° cap's 0.055. No cap above the flown one holds its answer to Mach 5:
 
-| cap setting | Mach 4.63, 10 elements | 160 elements | Mach 5, 10 elements | 160 elements |
+| cap setting | Mach 4.63, 10 elements, per rad | 160 elements, per rad | Mach 5, 10 elements, per rad | 160 elements, per rad |
 |---|---|---|---|---|
-| 24°, as flown | 3.03 | 3.03 (2 of 160 reduced) | 2.98 | 2.98 (2 of 160 reduced) |
-| 26° | 2.96 | 2.97 (2 of 160 reduced) | 2.90 | 2.95 (40 of 160 reduced, 2 crossings) |
-| 28° | 2.89 | 2.93 (33 of 160 reduced, 2 crossings) | 2.92 (4 of 10 reduced, 2 crossings) | 3.61 (140 of 160 reduced, 1 crossing) |
-| 30° | 3.05 (5 of 10 reduced, 2 crossings) | 3.26 (109 of 160 reduced, 2 crossings) | 3.40 (9 of 10 reduced, 1 crossing) | 3.45 (145 of 160 reduced, 1 crossing) |
+| 24°, as flown | 3.030 | 3.034 (2 of 160 reduced) | 2.980 | 2.984 (2 of 160 reduced) |
+| 26° | 2.961 | 2.965 (2 of 160 reduced) | 2.900 | 2.946 (40 of 160 reduced, 2 crossings) |
+| 28° | 2.892 | 2.926 (33 of 160 reduced, 2 crossings) | 2.923 (4 of 10 reduced, 2 crossings) | 3.612 (140 of 160 reduced, 1 crossing) |
+| 30° | 3.047 (5 of 10 reduced, 2 crossings) | 3.260 (109 of 160 reduced, 2 crossings) | 3.400 (9 of 10 reduced, 1 crossing) | 3.454 (145 of 160 reduced, 1 crossing) |
 
 Below Mach 4 the four agree to 0.02 per radian, so nothing here says a cap between the two ends
 is a middle ground.
@@ -2133,7 +2133,7 @@ as beyond the [operating envelope](../VALIDATION.md#operating-envelope), since t
 All three tables are held to
 [`blunt-tips.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/aero/blunt-tips.json)
 by a test, cell by cell. The second shows the two ends of the sweep, and the fixture holds 26° and
-28° and a 40-element reading too. Its numbers are stored to six decimals, four more than the slope tables quote. Where most of the nose is reduced the march is not reproducible past about 1e-11 from one machine's maths library to another's. So pinning more would only break the build
+28° and a 40-element reading too. Its numbers are stored to six decimals, three more than the tables quote. Where most of the nose is reduced the march is not reproducible past about 1e-11 from one machine's maths library to another's. So pinning more would only break the build
 ([ADR-043][adr-043]).
 
 #### The two starts
@@ -2144,7 +2144,7 @@ the Arcas Robin's nose from Mach 3.96. There the march *reduces* the element at 
 down, so that failure would leave such a rocket no method at all. The tangent cone's start holds to Mach 5 and settles. The Arcas nose moves under 0.01 per radian from 10 elements to 40. A five-caliber elliptical or von Kármán nose moves under 0.02 from 10 to 160. On the report's sphere-cone, against the
 measured slope at $\alpha \to 0$, the report's start reads closer than HPR Sim's at Mach 1.9, 3.95 and
 4.63. It reads about the same at 2.96 and further at 2.3, and 95% high at Mach 1.5. That last is HPR Sim's
-reading of the report's start at $\alpha \to 0$, not the report's method, which reads 1.84 there at its own angles. The two differ because the handover sits 0.6° above the cone, so its linear range is that small. HPR Sim
+reading of the report's start at $\alpha \to 0$, not the report's method, which reads 1.844 there at its own angles. The two differ because the handover sits 0.6° above the cone, so its linear range is that small. HPR Sim
 takes the start that holds and settles everywhere over one that fits one body better where it
 holds. Both are kept:
 [`HandoverStart`](../api/hpr_aero/shock_expansion/enum.HandoverStart.html) selects the report's
@@ -2153,16 +2153,16 @@ the committed nose and the short model's cylinder, nothing aft:
 
 | Mach | the tangent cone's start, 10 elements, per rad | 40 elements | the report's start, 10 elements | 40 elements |
 |--:|--:|---|---|---|
-| 1.5 | 2.53 | 2.53 | 2.87 | 2.77 |
-| 1.8 | 2.70 | 2.70 | 2.68 | 2.64 |
-| 2.3 | 2.87 | 2.88 | 2.64 | 2.63 |
-| 2.96 | 3.02 | 3.03 | 2.54 | 2.58 (6 of 40 reduced) |
-| 3.5 | 3.07 | 3.08 | 3.36 (9 of 10 reduced) | 3.42 (39 of 40 reduced) |
-| 3.96 | 3.07 | 3.08 | fails | fails |
-| 4.63 | 3.03 | 3.03 (1 of 40 reduced) | fails | fails |
-| 5 | 2.98 | 2.98 (1 of 40 reduced) | fails | fails |
+| 1.5 | 2.531 | 2.532 | 2.866 | 2.770 |
+| 1.8 | 2.697 | 2.701 | 2.676 | 2.635 |
+| 2.3 | 2.873 | 2.880 | 2.641 | 2.635 |
+| 2.96 | 3.021 | 3.028 | 2.544 | 2.583 (6 of 40 reduced) |
+| 3.5 | 3.071 | 3.078 | 3.361 (9 of 10 reduced) | 3.418 (39 of 40 reduced) |
+| 3.96 | 3.073 | 3.080 | fails | fails |
+| 4.63 | 3.030 | 3.031 (1 of 40 reduced) | fails | fails |
+| 5 | 2.980 | 2.982 (1 of 40 reduced) | fails | fails |
 
-**What it means for a rocket.** Mostly more force, barely any change of balance. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto the whole rocket's normal-force slope rises 17% to 31% from Mach 1.5 to 2 ([Normal force through Mach 1](#normal-force-through-mach-1)). The rocket's center of pressure moves by under a sixth of a caliber (forward at Mach 1.5, aft at Mach 2), and so does its stability margin. The force that holds the rocket into the wind grows by about a quarter.
+**What it means for a rocket.** Mostly more force, barely any change of balance. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto the whole rocket's normal-force slope rises 17% to 31% from Mach 1.5 to 2 ([Normal force through Mach 1](#normal-force-through-mach-1)). The rocket's center of pressure moves only a little (forward at Mach 1.5, aft at Mach 2), and so does its stability margin. The force that holds the rocket into the wind grows by about a quarter.
 
 **What it leaves out.**
 

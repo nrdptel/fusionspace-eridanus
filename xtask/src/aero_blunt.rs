@@ -1075,11 +1075,10 @@ mod tests {
                     let plural = if crossings == 1 { "" } else { "s" };
                     notes.push(format!("{crossings} crossing{plural}"));
                 }
-                // A slope to two decimals, its kind's digits (docs/writing.md, *Digits*).
                 if notes.is_empty() {
-                    num(slope, 2)
+                    num(slope, 3)
                 } else {
-                    format!("{} ({})", num(slope, 2), notes.join(", "))
+                    format!("{} ({})", num(slope, 3), notes.join(", "))
                 }
             }
         };
