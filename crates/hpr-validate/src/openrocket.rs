@@ -4036,31 +4036,29 @@ mod tests {
             number(&tubes["length_m"]),
             number(&tubes["leading_edge_x_m"]),
         );
-        // hpr's ring (`TubeFinSetAero::loading_at`): Weissinger's slope on `d L` at `L/(β d)`,
-        // `d` the tube's mean diameter, and the center at `β d / L` of the chord.
+        // hpr's ring as `TubeFinSetAero::loading_at` takes it, which a test outside the crate
+        // can't call on a rocket it can't lay out: Weissinger's slope on `d L` at `L/(β d)`, `d`
+        // the tube's mean diameter, and the center at `β d / L` of the chord. A slip in this copy
+        // would move the rebuilt center off the flight record's, which the check below catches
+        // past 0.005 calibers.
         let beta = (1.0 - mach * mach).sqrt();
         let diameter = outer + inner;
         let reference_area = std::f64::consts::PI * (cal / 2.0).powi(2);
         let slope = count
-            * hpr_aero::tube_fins::ring_lift_slope(length / (diameter * beta)).unwrap()
+            * hpr_aero::tube_fins::ring_lift_slope(length / (diameter * beta))
+                .expect("hpr's ring slope at L/(β d)")
             / beta
             * diameter
             * length
             / reference_area;
         let aspect = beta * diameter / length;
-        let ours = hpr_aero::tube_fins::ring_center_fraction(aspect).unwrap();
-        // Fletcher's measured points with his `A = 1/3` ring's center held below it.
+        let ours = hpr_aero::tube_fins::ring_center_fraction(aspect)
+            .expect("hpr's ring center at β d / L");
+        // The ring is below `A = 1/3`, where the two rules part: there Fletcher's `A = 1/3`
+        // ring's center, held, is his −0.11 of the chord.
         let fletcher = hpr_aero::tube_fins::FLETCHER_AERODYNAMIC_CENTER;
-        let held = if aspect <= fletcher[0].0 {
-            fletcher[0].1
-        } else {
-            let pair = fletcher
-                .windows(2)
-                .find(|pair| aspect <= pair[1].0)
-                .expect("within Fletcher's rings");
-            let [(a0, x0), (a1, x1)] = [pair[0], pair[1]];
-            x0 + (x1 - x0) * (aspect - a0) / (a1 - a0)
-        };
+        assert!(aspect < fletcher[0].0, "{aspect}");
+        let held = fletcher[0].1;
         let (nose, body) = (class("NoseCone"), class("BodyTube"));
         let rest = number(&nose["cna_per_rad"]) + number(&body["cna_per_rad"]);
         let rest_moment = number(&nose["cna_per_rad"]) * number(&nose["cp_x_m"])
@@ -4083,8 +4081,6 @@ mod tests {
             number(&flight["metrics"]["rod_clearance_margin_cal"]["hpr"]),
             margin(held)
         );
-        // The ring is below `A = 1/3`, where the two rules part.
-        assert!(aspect < fletcher[0].0, "{aspect}");
         // The rebuilt rocket is the flight record's: its center within 0.005 calibers.
         assert!((center(ours) - cp).abs() <= 0.005 * cal, "{}", center(ours));
         let close = |found: f64, pinned: f64, what: &str| {

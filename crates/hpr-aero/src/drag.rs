@@ -3215,14 +3215,17 @@ mod tests {
         }
     }
 
-    /// An 8° cone behind a 14° part, which it merges with only in part, drawn in parts (#1738;
-    /// ADR-030's fourth round): its parts drag as the one cone while they are long, and less once
-    /// they are short, the old tail's unmerged share taking a second chance at a later part. On a
-    /// 98 mm (3.86 in) body, the 14° part 20 mm (0.79 in) long, the cone ends at 44 mm (1.73 in)
-    /// or at 80 mm (3.15 in) across. Each is flown whole and in 2 to 512 parts from Mach 0.3 to
-    /// 2 in steps of 0.05; the lowest `C_D0` of the parts' against the whole cone's, and the Mach
-    /// number where it is lowest, are pinned. No part count reads above the whole cone. The
-    /// aerodynamics page quotes the table this prints (`-- --nocapture`).
+    /// An 8° cone behind a 14° part, a turn of 6° it merges with only in part, drawn in parts
+    /// (#1738; ADR-030's fourth round): on these two cones its parts drag as the one cone while
+    /// they are long, and less once they are short. The rocket is a 0.2 m (0.66 ft) ogive nose and
+    /// 0.8 m (2.6 ft) of 98 mm (3.86 in) tube, then the 14° part 20 mm (0.79 in) long; the cone
+    /// ends at 44 mm (1.73 in) across, flown whole and in 2 to 512 parts, or at 80 mm (3.15 in),
+    /// whole and in 2, 4, 8 and 512. Each is flown from Mach 0.3 to 2 in steps of 0.05, and the
+    /// figure is the whole rocket's `C_D0` with the cone in parts over the one with the cone
+    /// whole, less one. No count of parts reads above the whole cone; where the parts read the
+    /// same, the figure stays within 1e-12 of 0 at every Mach number; where they read lower, it is
+    /// pinned at the Mach number where it is lowest, and no other Mach number reads lower by more
+    /// than the pin's 1e-5. The aerodynamics page quotes what this prints (`-- --nocapture`).
     #[test]
     fn a_cone_behind_a_steeper_part_drags_less_in_short_parts() {
         let conditions = DragConditions::coasting(RE_PER_M);
@@ -3231,8 +3234,8 @@ mod tests {
         let first = 0.02;
         let mid = big - first * steep.tan();
         let machs: Vec<f64> = (6..=40).map(|k| f64::from(k) * 0.05).collect();
-        // The cone's aft radius, then for each count of parts the lowest share of the whole
-        // cone's `C_D0` less one and its Mach number; `None` where the parts read the same.
+        // The cone's aft radius, then for each count of parts the figure where it is lowest and
+        // that Mach number; `None` where the parts read the same.
         type Pinned = (usize, Option<(f64, f64)>);
         let cases: [(f64, &[Pinned]); 2] = [
             (
@@ -3303,21 +3306,44 @@ mod tests {
                         lowest = (gap, mach);
                     }
                 }
+                let read = if lowest.0 >= -1e-12 {
+                    "the same as the whole cone".to_owned()
+                } else {
+                    format!("lowest {:+.4}% at Mach {:.2}", 100.0 * lowest.0, lowest.1)
+                };
                 eprintln!(
-                    "cone to {:.0} mm, {:.1} mm long, in {parts} parts of {:.2} mm: lowest \
-                     {:+.4}% at Mach {:.2}",
+                    "cone to {:.0} mm, {:.1} mm long, in {parts} parts of {:.2} mm: {read}",
                     2000.0 * end,
                     1000.0 * length,
                     1000.0 * length / parts as f64,
-                    100.0 * lowest.0,
-                    lowest.1
                 );
                 let what = format!("{:.0} mm cone in {parts}", 2000.0 * end);
                 match pinned {
                     None => assert!(lowest.0 >= -1e-12, "{what}: {:+e}", lowest.0),
                     Some((gap, mach)) => {
-                        assert!((lowest.0 - gap).abs() < 1e-5, "{what}: {:+e}", lowest.0);
-                        assert!((lowest.1 - mach).abs() < 1e-9, "{what}: Mach {}", lowest.1);
+                        // The minimum can be flat across Mach numbers, so the figure is pinned
+                        // at its Mach number and the others held above it, not the place of
+                        // the minimum itself.
+                        let at = machs
+                            .iter()
+                            .position(|m| (m - mach).abs() < 1e-9)
+                            .expect("a pinned Mach number on the grid");
+                        let there = split
+                            .drag(&Flow::axial(mach), &conditions)
+                            .unwrap()
+                            .zero_lift_coefficient
+                            / whole[at]
+                            - 1.0;
+                        assert!(
+                            (there - gap).abs() < 1e-5,
+                            "{what} at Mach {mach}: {there:+e}"
+                        );
+                        assert!(
+                            lowest.0 >= gap - 1e-5,
+                            "{what}: {:+e} at Mach {}",
+                            lowest.0,
+                            lowest.1
+                        );
                     }
                 }
             }

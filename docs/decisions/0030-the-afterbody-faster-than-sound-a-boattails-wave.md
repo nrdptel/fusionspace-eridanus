@@ -215,6 +215,8 @@ What the sources give (all NACA and NASA reports are U.S. Government works; pinn
 **Amended 2026-12-04 ([#1738](https://github.com/nrdptel/fusionspace-eridanus/issues/1738)).**
 The fourth round's −0.45% in 8 parts and −2.24% in 512 came from a Mach scan whose cone sizes
 weren't kept. `drag::tests::a_cone_behind_a_steeper_part_drags_less_in_short_parts` now flies an
-8° cone behind a 14° part on two committed geometries and pins the gap: parts read the same as
-the whole cone while they are long, and lower once they are short. The cone ending at 44 mm reads
-5.0% lower in 512 parts, worst at Mach 1.0. The aerodynamics page quotes the test.
+8° cone behind a 14° part, a turn of 6°, on two committed geometries and pins the gap in the
+whole rocket's `C_D0` (a 0.2 m ogive nose and 0.8 m of 98 mm tube ahead): parts read the same as
+the whole cone while they are long, and lower once they are short. With the cone ending at 44 mm
+the rocket reads 5.0% lower in 512 parts, at Mach 1.0. Neither geometry is the fourth round's,
+whose figures it doesn't reproduce. The aerodynamics page quotes the test.
