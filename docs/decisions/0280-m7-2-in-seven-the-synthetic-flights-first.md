@@ -156,5 +156,4 @@ on a barometer through Mach 1 unseen.
 states ±1.0 mbar at 0 to 50 °C over 300 to 1,100 mbar, and ±0.5 mbar at 25 °C over 700 to
 1,100 mbar ([sensor noise][noise] §2, note †). The 400 mbar span is the model's own choice for
 reading that error as a gain. Read over the datasheet's 800 mbar span the gain would be ±0.125%,
-so the chosen ±0.25% errs wide, the safe side for a bound. No number the simulator computes
-changes.
+half the chosen ±0.25%. No number the simulator computes changes.

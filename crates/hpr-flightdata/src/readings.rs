@@ -208,7 +208,7 @@ pub const AIR_TEMPERATURE_SPREAD_K: f64 = 15.0;
 pub const TEMPERATURE_SHARE: f64 = AIR_TEMPERATURE_SPREAD_K / 216.65;
 /// The share of a height a barometer's gain can be off after its pad zero: an MS5607's ±1.0 mbar
 /// read over a 400 mbar span (an inference; the span is the model's choice, where the datasheet
-/// states the ±1.0 mbar over 300–1100 mbar), the widest of the synthetic flights' parts
+/// states the ±1.0 mbar at 0–50 °C over 300–1100 mbar), the widest of the synthetic flights' parts
 /// ([ADR-280] §3).
 ///
 /// [ADR-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md

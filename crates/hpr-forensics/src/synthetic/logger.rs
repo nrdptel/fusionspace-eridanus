@@ -279,7 +279,7 @@ pub const LOWER_RANGE_G: f64 = 8.0;
 /// The MS5607's error after a zero at one pressure, ±1.0 mbar over 0–50 °C, which its datasheet
 /// states over 300–1100 mbar (sensor noise §2 note †, §6), read as a gain on the pressure's change
 /// from the pad over a 400 mbar span. The span is the model's choice, not the datasheet's, and the
-/// gain an inference: over the datasheet's 800 mbar it would be ±0.125%, so ±0.25% errs wide.
+/// gain an inference: over the datasheet's 800 mbar it would be ±0.125%, half this one.
 pub const MS5607_RELATIVE_GAIN: f64 = 100.0 / 40_000.0;
 /// The fast correlated barometer noise: 0.5 m at 50 Hz, lag-one correlation 0.5, as on the pads of
 /// five Blue Raven logs (sensor noise §3, §6).
