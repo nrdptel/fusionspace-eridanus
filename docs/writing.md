@@ -801,6 +801,13 @@ than`, which bound from below. A power of ten with no sign (`1e-9`) is a bound t
 a sign, or with none of these words right before it, is a difference (`differs by −0.22% to
 +7.63%`).
 
+A bound with no unit, such as `up to 0.08` or `agrees to 0.4 percentage points` (the check reads
+no unit in `percentage points`), keeps one digit too when its sentence compares codes. Its sentence
+then names a code (OpenRocket, RocketPy, RASAero, RockSim, MapleAF or HPR Sim) or says `agree`,
+`each other`, `two runs` or `both runs`. It also has no word of a log, a measurement or a published
+source, such as `logged`, `altimeter`, `tunnel` or `measured`. A Mach number a check is made at,
+or a tolerance someone set, stays a setting.
+
 In a range, the first figure's word holds for the second. A difference between two codes'
 results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a
 result, not a bound, and the kind's row in the table above has no sourced uncertainty yet. For the largest of

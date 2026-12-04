@@ -164,7 +164,7 @@ fn brought_in_by(name: &str) -> Option<&'static str> {
 pub(super) enum Dim {
     /// No unit: a pure number.
     Pure,
-    /// A percentage, or percentage points.
+    /// A percentage, or points of one written `points` (`percentage points` is read as no unit).
     Percent,
     /// A length, a height or a distance; base unit the meter.
     Length,
@@ -2271,6 +2271,18 @@ struct Listings {
 }
 
 impl Listing {
+    /// Whether this line places `seen`, a figure of `passage` on `file`: the same page, the
+    /// figure as written, and `near` empty, words of the figure's sentence, or a table cell's
+    /// row label whole. The check and its probe test both ask this, so the test skips exactly
+    /// the figures the check places by a line (#1732).
+    fn places(&self, file: &str, passage: &Passage, seen: &Seen<'_>) -> bool {
+        self.page == file
+            && self.figure == seen.written
+            && (self.near.is_empty()
+                || seen.sentence.contains(&self.near)
+                || passage.row.as_deref() == Some(self.near.as_str()))
+    }
+
     /// Where the listing puts its figure, or what is wrong with its `is`.
     fn place(&self) -> Result<Placed, String> {
         let left = match self.is.as_str() {
@@ -2591,13 +2603,9 @@ fn check_passage(
 ) {
     for (seen, placed) in place_all(passage) {
         tally.figures += 1;
-        let listing = listed.iter().find(|listing| {
-            listing.page == file
-                && listing.figure == seen.written
-                && (listing.near.is_empty()
-                    || seen.sentence.contains(&listing.near)
-                    || passage.row.as_deref() == Some(listing.near.as_str()))
-        });
+        let listing = listed
+            .iter()
+            .find(|listing| listing.places(file, passage, &seen));
         let placed = match listing {
             Some(listing) => {
                 listing.used.set(listing.used.get() + 1);
@@ -3030,6 +3038,20 @@ fn place(passage: &Passage, seen: &Seen<'_>) -> Placed {
     }
 }
 
+/// The words that make a sentence compare two runs of a code: [`compares_codes`].
+const RUNS_AGREE: [&str; 4] = ["agree", "each other", "two runs", "both runs"];
+
+/// Whether `sentence`, a figure's sentence as a [`Context`], compares codes or runs, for a bound
+/// written with no unit ([`placed_by_words`]): it names a code ([`CODES`]) or has one of
+/// [`RUNS_AGREE`]'s words, and no word that takes a difference against a log or a measured or
+/// published figure ([`AGAINST_LOGS`], [`AGAINST_REFERENCES`]), which would make the figure a
+/// result's error, not two codes' agreement. Words are found as [`compared`] finds them: at a
+/// word's start, and whole where a cue ends in a space.
+fn compares_codes(sentence: &Context) -> bool {
+    let has = |cues: &[&str]| sentence.nearest(cues).is_some();
+    (has(&CODES) || has(&RUNS_AGREE)) && !has(AGAINST_LOGS) && !has(AGAINST_REFERENCES)
+}
+
 /// Whether a sign of arithmetic, `≈`, `+` and `−` among them, stands right before a figure or
 /// right after it and its unit: in a worked example, `2 × (2.53675e-4 + 1.6781e-4)`.
 fn arithmetic(before: &str, after: &str) -> bool {
@@ -3128,6 +3150,20 @@ fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     } else {
         by_rules(&contexts, dim)
     };
+    // A figure with no unit right after a bound's words, in a sentence that compares codes or
+    // runs, is a code-to-code bound (ADR-396; #1739): `the lugs, up to 0.08, HPR Sim's own drag
+    // being higher`, `agrees to 0.4 percentage points` (`percentage points` is no unit the check
+    // reads). No rule for a measure places a pure number by `agree`, `within` or `up to`, so
+    // such a figure took the nearest other cue (a margin's, a drag coefficient's) and that
+    // kind's digits. A figure the rules leave alone stays left: a Mach number a check is made at
+    // (`at every Mach number up to 0.8`), a tolerance someone set.
+    if seen.bounded
+        && dim == Dim::Pure
+        && !matches!(placed, Placed::Left(_))
+        && compares_codes(&contexts[0])
+    {
+        return Placed::Kind(&AGREEMENT);
+    }
     // A code-to-code figure is held to a bound's one digit only where its words make it one;
     // otherwise it is a difference between two results (ADR-396).
     match placed {

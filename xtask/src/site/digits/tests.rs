@@ -322,6 +322,88 @@ fn a_bound_is_told_from_a_difference_by_its_words() {
     }
 }
 
+/// A figure with no unit, or in percentage points (no unit the check reads), right after a
+/// bound's words in a sentence that compares two codes or runs, is a code-to-code bound and
+/// keeps one digit (ADR-396; #1739). The two sentences are the aerodynamics page's before
+/// M0.9g15 rounded them by hand: read as a margin in calibers and as a whole rocket's drag
+/// coefficient, they had passed.
+#[test]
+fn a_bound_with_no_unit_between_two_codes_keeps_one_digit() {
+    for (text, figure, allowed) in [
+        (
+            "HPR Sim's stability margin is within 0.002 calibers of OpenRocket's. What the pods \
+             change agrees to 0.32 percentage points of apogee (table below).",
+            "0.32",
+            "`0.4`",
+        ),
+        (
+            "The change it makes to the rocket's drag is within 0.006 of OpenRocket's. The \
+             exceptions are lugs and buttons, up to 0.072, HPR Sim's own lug and button drag \
+             being higher.",
+            "0.072",
+            "`0.08`",
+        ),
+    ] {
+        assert_eq!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
+        let found = problems(text);
+        assert_eq!(found.len(), 1, "{text}: {found:?}");
+        assert!(
+            found[0].contains(&format!("which allows {allowed}")),
+            "{found:?}"
+        );
+    }
+    // One digit passes.
+    assert!(problems("What the pods change agrees to 0.4 percentage points of apogee.").is_empty());
+    // A bound in a sentence that compares no codes, or compares a code with a log, a
+    // measurement or a published figure (a log's word at the sentence's end too), keeps the kind
+    // its words give, and a figure in percentage points with no bound's word is a difference,
+    // not a bound.
+    for (text, figure) in [
+        (
+            "The fins' drag coefficient is up to 0.072 at Mach 2.",
+            "0.072",
+        ),
+        (
+            "HPR Sim's fitted drag coefficient is within 0.072 of the altimeter's.",
+            "0.072",
+        ),
+        (
+            "HPR Sim's fitted drag coefficient is within 0.072 of the flight's log.",
+            "0.072",
+        ),
+        (
+            "HPR Sim's drag coefficient is within 0.072 of the tunnel's.",
+            "0.072",
+        ),
+        (
+            "Switching the drag to OpenRocket's raises the apogee by 11.8 percentage points.",
+            "11.8",
+        ),
+    ] {
+        assert_ne!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
+    }
+    // A figure the rules leave alone stays left, a bound's words and a code's name beside it
+    // or not: the aerodynamics page's Mach number a check is made at, and a tolerance someone
+    // set.
+    for (text, figure) in [
+        (
+            "Against Calisto's, the one real RASAero II export, HPR Sim is within 10% at every \
+             Mach number up to 0.8.",
+            "0.8",
+        ),
+        (
+            "Against Calisto's, HPR Sim is within 10% at every Mach number up to 0.85.",
+            "0.85",
+        ),
+        (
+            "The comparison with OpenRocket uses a tolerance of 0.015 on the drag coefficient.",
+            "0.015",
+        ),
+    ] {
+        assert_eq!(place_of(text, figure), Placed::Left(Left::Chosen), "{text}");
+    }
+}
+
 /// A figure glued to a letter before it is part of a name, in exponent form too: a report's
 /// number such as `RM A52E22` isn't a bound of 52 × 10²².
 #[test]
@@ -1691,8 +1773,8 @@ fn the_committed_pages_pass() {
 #[test]
 fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     let mut probed = 0;
-    // A figure the list places is held by its line, not by the words probed here. A line's
-    // `near` matches as the check matches it: words of the sentence, or a cell's row label whole.
+    // A figure the list places is held by its line, not by the words probed here: the test asks
+    // `Listing::places`, the check's own match (#1732).
     let listed = listings(&root()).unwrap();
     for (file, renderer, text) in held_files() {
         // Each held figure: where its digits end in the page, the digits, and the extra ones
@@ -1702,13 +1784,11 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
         for passage in &before.passages {
             for (seen, placed) in place_all(passage) {
                 let Placed::Kind(kind) = placed else { continue };
-                if listed.figure.iter().any(|listing| {
-                    listing.page == file
-                        && listing.figure == seen.written
-                        && (listing.near.is_empty()
-                            || seen.sentence.contains(&listing.near)
-                            || passage.row.as_deref() == Some(listing.near.as_str()))
-                }) {
+                if listed
+                    .figure
+                    .iter()
+                    .any(|listing| listing.places(&file, passage, &seen))
+                {
                     continue;
                 }
                 let Some(most) = allowed_decimals(kind, &seen) else {
