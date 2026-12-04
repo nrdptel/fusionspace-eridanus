@@ -1691,8 +1691,8 @@ fn the_committed_pages_pass() {
 #[test]
 fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     let mut probed = 0;
-    // A figure the list places is held by its line, not by the words probed here. A line's
-    // `near` matches as the check matches it: words of the sentence, or a cell's row label whole.
+    // A figure the list places is held by its line, not by the words probed here: the test asks
+    // `Listing::places`, the check's own match (#1732).
     let listed = listings(&root()).unwrap();
     for (file, renderer, text) in held_files() {
         // Each held figure: where its digits end in the page, the digits, and the extra ones
@@ -1702,13 +1702,11 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
         for passage in &before.passages {
             for (seen, placed) in place_all(passage) {
                 let Placed::Kind(kind) = placed else { continue };
-                if listed.figure.iter().any(|listing| {
-                    listing.page == file
-                        && listing.figure == seen.written
-                        && (listing.near.is_empty()
-                            || seen.sentence.contains(&listing.near)
-                            || passage.row.as_deref() == Some(listing.near.as_str()))
-                }) {
+                if listed
+                    .figure
+                    .iter()
+                    .any(|listing| listing.places(&file, passage, &seen))
+                {
                     continue;
                 }
                 let Some(most) = allowed_decimals(kind, &seen) else {

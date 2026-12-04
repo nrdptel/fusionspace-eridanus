@@ -2271,6 +2271,18 @@ struct Listings {
 }
 
 impl Listing {
+    /// Whether this line places `seen`, a figure of `passage` on `file`: the same page, the
+    /// figure as written, and `near` empty, words of the figure's sentence, or a table cell's
+    /// row label whole. The check and its probe test both ask this, so the test skips exactly
+    /// the figures the check places by a line (#1732).
+    fn places(&self, file: &str, passage: &Passage, seen: &Seen<'_>) -> bool {
+        self.page == file
+            && self.figure == seen.written
+            && (self.near.is_empty()
+                || seen.sentence.contains(&self.near)
+                || passage.row.as_deref() == Some(self.near.as_str()))
+    }
+
     /// Where the listing puts its figure, or what is wrong with its `is`.
     fn place(&self) -> Result<Placed, String> {
         let left = match self.is.as_str() {
@@ -2591,13 +2603,9 @@ fn check_passage(
 ) {
     for (seen, placed) in place_all(passage) {
         tally.figures += 1;
-        let listing = listed.iter().find(|listing| {
-            listing.page == file
-                && listing.figure == seen.written
-                && (listing.near.is_empty()
-                    || seen.sentence.contains(&listing.near)
-                    || passage.row.as_deref() == Some(listing.near.as_str()))
-        });
+        let listing = listed
+            .iter()
+            .find(|listing| listing.places(file, passage, &seen));
         let placed = match listing {
             Some(listing) => {
                 listing.used.set(listing.used.get() + 1);
