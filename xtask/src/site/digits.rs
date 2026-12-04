@@ -45,21 +45,103 @@ use super::words::Renderer;
 
 /// The pages of the site's contents the check doesn't hold yet, by name or, for a folder's other
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
-/// The aerodynamics page comes in over three increments, a part of its sections each. A line
-/// that names a page goes before its folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 5] = [
-    ("physics/aero.md", "M0.9g14 to M0.9g16"),
+/// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
+/// folder's. M0.9g7 empties the list.
+pub(super) const HELD_LATER: [(&str, &str); 4] = [
     ("format/ork.md", "M0.9g17"),
     ("format/flight-logs.md", "M0.9g17"),
     ("format/", "M0.9g7"),
     ("decisions-and-roadmap.md", "M0.9g7"),
 ];
 
+/// The pages of the site's contents the check holds in part, from their top down to a heading:
+/// each page, the heading's words where the part held later starts (as written after its `#`s),
+/// and the increment that brings that part in. The aerodynamics page comes in over three
+/// increments, a part of its sections each (ADR-393 decision 1): since M0.9g14 the check holds
+/// it through *Bodies of revolution*.
+pub(super) const HELD_FROM: [(&str, &str, &str); 1] = [(
+    "physics/aero.md",
+    "Fins, pods and overrides",
+    "M0.9g15 to M0.9g16",
+)];
+
+/// A page's `text` split where [`HELD_FROM`] says the part held later starts: the part the check
+/// holds, and the part held later with the increment that brings it in (`None` for a page held
+/// whole).
+///
+/// The part held keeps the page's lines above the heading, so its line numbers are the page's,
+/// and then the link definitions (`[name]: target`) of the lines below: a link above may use
+/// one, and a definition renders nothing. A footnote's definition (`[^name]:`) renders its words,
+/// so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
+/// more than one, so a renamed heading can't move where the part held stops.
+pub(super) fn held_part<'a>(
+    name: &str,
+    text: &'a str,
+) -> Result<(String, Option<(&'a str, &'static str)>), String> {
+    let Some((_, heading, increment)) = HELD_FROM.iter().find(|(page, _, _)| *page == name) else {
+        return Ok((text.to_owned(), None));
+    };
+    let mut fenced = false;
+    let mut starts = Vec::new();
+    let mut at = 0;
+    for line in text.split_inclusive('\n') {
+        let trimmed = line.trim();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fenced = !fenced;
+        } else if !fenced && is_heading(trimmed, heading) {
+            starts.push(at);
+        }
+        at += line.len();
+    }
+    let [start] = starts[..] else {
+        return Err(format!(
+            "{name}: the digits check holds it down to its heading `{heading}` (HELD_FROM), and \
+             the page has {} such headings, not one",
+            starts.len()
+        ));
+    };
+    let (above, below) = text.split_at(start);
+    let mut held = above.to_owned();
+    if !held.ends_with('\n') {
+        held.push('\n');
+    }
+    held.push('\n');
+    for line in below.lines().filter(|line| is_link_definition(line)) {
+        held.push_str(line);
+        held.push('\n');
+    }
+    Ok((held, Some((below, increment))))
+}
+
+/// Whether the trimmed line `line` is an ATX heading whose words are `words`: `#`s, a space,
+/// then the words, with any closing `#`s left off.
+fn is_heading(line: &str, words: &str) -> bool {
+    let rest = line.trim_start_matches('#');
+    let level = line.len() - rest.len();
+    (1..=6).contains(&level)
+        && rest.starts_with(' ')
+        && rest.trim().trim_end_matches('#').trim_end() == words
+}
+
+/// Whether `line` defines a link, `[name]: target`, with up to three spaces before it, and isn't
+/// a footnote's definition.
+fn is_link_definition(line: &str) -> bool {
+    let indent = line.len() - line.trim_start_matches(' ').len();
+    let line = line.trim_start_matches(' ');
+    indent <= 3
+        && line.starts_with('[')
+        && !line.starts_with("[^")
+        && line
+            .find("]:")
+            .is_some_and(|end| end > 1 && !line[1..end].contains(['[', ']']))
+}
+
 /// The figures placed one by one, from the workspace root: a TOML file of `[[figure]]` tables.
 pub(super) const LISTED: &str = "xtask/src/site/digits-listed.toml";
 
 /// Whether the check holds the page `name` of the site's contents (relative to the book's
-/// source): every page but those [`HELD_LATER`] names.
+/// source), whole or in part ([`HELD_FROM`]): every page but those [`HELD_LATER`] names.
+#[cfg(test)]
 pub(super) fn held(name: &str) -> bool {
     brought_in_by(name).is_none()
 }
@@ -663,6 +745,16 @@ const RULES: &[Rule] = &[
         dims: ANY,
         cues: SET,
         to: To::Left(Left::Chosen),
+    },
+    // A normal force's slope or coefficient, per radian (a column's `per rad`): a tunnel's or a
+    // paper's when its words say it was measured, else a code's.
+    Rule {
+        dims: PURE,
+        cues: &["per rad"],
+        to: To::Flown {
+            logged: &MEASURED_OTHER,
+            simulated: &SIMULATED_OTHER,
+        },
     },
     // A share or a ratio computed from results.
     Rule {
@@ -2205,14 +2297,33 @@ impl Listing {
 /// What the pages an increment brings in hold today, read by the rules as they stand.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Later {
-    /// The pages.
+    /// The pages, whole or in part.
     pub(super) pages: usize,
+    /// Of those, the pages whose part from a heading on is all that is held later
+    /// ([`HELD_FROM`]).
+    pub(super) parts: usize,
     /// Their figures outside code and math.
     pub(super) figures: usize,
     /// Those no rule places yet.
     pub(super) unplaced: usize,
     /// Those placed in a kind and quoted past it.
     pub(super) past: usize,
+}
+
+impl Later {
+    /// The pages in words: `1 page`, `9 pages`, `part of 1 page`, `10 pages, 1 of them in part`.
+    fn pages_words(&self) -> String {
+        let pages = if self.pages == 1 {
+            "1 page".to_owned()
+        } else {
+            format!("{} pages", self.pages)
+        };
+        match self.parts {
+            0 => pages,
+            parts if parts == self.pages => format!("part of {pages}"),
+            parts => format!("{pages}, {parts} of them in part"),
+        }
+    }
 }
 
 /// What the check counted.
@@ -2302,6 +2413,7 @@ impl Tally {
         let mut all = Later::default();
         for held in self.later.values() {
             all.pages += held.pages;
+            all.parts += held.parts;
             all.figures += held.figures;
             all.unplaced += held.unplaced;
             all.past += held.past;
@@ -2311,11 +2423,7 @@ impl Tally {
                 "  not held yet, in all: {} of the contents, with {} figures outside code and \
                  math; read by today's rules, {} of them have no kind and {} are past their \
                  kind's digits",
-                if all.pages == 1 {
-                    "1 page".to_owned()
-                } else {
-                    format!("{} pages", all.pages)
-                },
+                all.pages_words(),
                 all.figures,
                 all.unplaced,
                 all.past
@@ -2326,11 +2434,7 @@ impl Tally {
                 "  not held yet ({increment}): {} of the contents, with {} figures outside code \
                  and math; read by today's rules, {} of them have no kind and {} are past their \
                  kind's digits",
-                if held.pages == 1 {
-                    "1 page".to_owned()
-                } else {
-                    format!("{} pages", held.pages)
-                },
+                held.pages_words(),
                 held.figures,
                 held.unplaced,
                 held.past
@@ -2338,6 +2442,44 @@ impl Tally {
         }
         lines
     }
+}
+
+/// Reads `text`, a page or the part of one (`part`) the check doesn't hold yet, apart from the
+/// pages held, so nothing in it fails the check or uses a line of the list, and adds what it
+/// holds to `tally`'s count for `increment`.
+fn later(file: &str, text: &str, increment: &'static str, part: bool, tally: &mut Tally) {
+    let mut apart = Tally::default();
+    check_text(file, text, Renderer::Site, &[], &mut apart);
+    let unplaced = apart
+        .problems
+        .iter()
+        .filter(|problem| problem.contains("can't tell what kind"))
+        .count();
+    let page = Later {
+        pages: 1,
+        parts: usize::from(part),
+        figures: apart.placed.len(),
+        unplaced,
+        past: apart.problems.len() - unplaced,
+    };
+    tally.later_pages.push(format!(
+        "{file}: {}not held until {increment}: {} figures outside code and math, {} with no \
+         kind, {} past their kind's digits",
+        if part {
+            "its part from a heading on "
+        } else {
+            ""
+        },
+        page.figures,
+        page.unplaced,
+        page.past
+    ));
+    let sum = tally.later.entry(increment).or_default();
+    sum.pages += page.pages;
+    sum.parts += page.parts;
+    sum.figures += page.figures;
+    sum.unplaced += page.unplaced;
+    sum.past += page.past;
 }
 
 /// Reads [`LISTED`].
@@ -2363,51 +2505,31 @@ pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally
             ));
         }
     }
-    let files = super::READMES
-        .iter()
-        .map(|readme| ((*readme).to_owned(), Renderer::GitHub))
-        .chain(
-            pages
-                .iter()
-                .filter(|page| held(page))
-                .map(|page| (format!("{source}/{page}"), Renderer::Site)),
-        );
-    for (file, renderer) in files {
-        let text = fs::read_to_string(root.join(&file))
-            .map_err(|err| format!("could not read {file}: {err}"))?;
+    for readme in super::READMES {
+        let text = fs::read_to_string(root.join(readme))
+            .map_err(|err| format!("could not read {readme}: {err}"))?;
         tally.files += 1;
-        check_text(&file, &text, renderer, &listed.figure, &mut tally);
+        check_text(readme, &text, Renderer::GitHub, &listed.figure, &mut tally);
     }
     for page in pages {
+        let file = format!("{source}/{page}");
+        let text = fs::read_to_string(root.join(&file))
+            .map_err(|err| format!("could not read {file}: {err}"))?;
         if let Some(increment) = brought_in_by(page) {
-            let file = format!("{source}/{page}");
-            let text = fs::read_to_string(root.join(&file))
-                .map_err(|err| format!("could not read {file}: {err}"))?;
-            // Read apart from the pages held, so nothing here fails the check or uses a line of
-            // the list.
-            let mut apart = Tally::default();
-            check_text(&file, &text, Renderer::Site, &[], &mut apart);
-            let unplaced = apart
-                .problems
-                .iter()
-                .filter(|problem| problem.contains("can't tell what kind"))
-                .count();
-            let page = Later {
-                pages: 1,
-                figures: apart.placed.len(),
-                unplaced,
-                past: apart.problems.len() - unplaced,
-            };
-            tally.later_pages.push(format!(
-                "{file}: not held until {increment}: {} figures outside code and math, {} with \
-                 no kind, {} past their kind's digits",
-                page.figures, page.unplaced, page.past
-            ));
-            let sum = tally.later.entry(increment).or_default();
-            sum.pages += page.pages;
-            sum.figures += page.figures;
-            sum.unplaced += page.unplaced;
-            sum.past += page.past;
+            later(&file, &text, increment, false, &mut tally);
+            continue;
+        }
+        let (part, rest) = match held_part(page, &text) {
+            Ok(split) => split,
+            Err(problem) => {
+                tally.problems.push(problem);
+                continue;
+            }
+        };
+        tally.files += 1;
+        check_text(&file, &part, Renderer::Site, &listed.figure, &mut tally);
+        if let Some((rest, increment)) = rest {
+            later(&file, rest, increment, true, &mut tally);
         }
     }
     for listing in &listed.figure {

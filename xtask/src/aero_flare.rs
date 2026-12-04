@@ -1212,7 +1212,9 @@ mod tests {
                     "| {mach} | {measured} | {} | {} | {cp} | {} | {} |",
                     num(f(r, "/hpr/fitted_c_n_alpha"), 3),
                     pct(f(r, "/hpr/fitted_c_n_alpha_error")),
-                    num(f(r, "/hpr/cp_calibers"), 3),
+                    // A center of pressure in calibers is held to two decimals (docs/writing.md,
+                    // *Digits*); the last column stays the unrounded difference.
+                    num(f(r, "/hpr/cp_calibers"), 2),
                     num(f(r, "/hpr/cp_error_calibers"), 3),
                 )
             });

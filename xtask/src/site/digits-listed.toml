@@ -3871,3 +3871,1558 @@ figure = "5.48 ft/s"
 near = "(−3.84 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
+
+# --- docs/physics/aero.md (What the cap is worth) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24°"
+near = "error with a 24° cap, as flown"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "26°"
+near = "with 26°"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "28°"
+near = "with 28°"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "with 30°"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24°"
+near = "24° cap, 10 elements"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24°"
+near = "24°, 160"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "30°, 10 elements"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "30°, 160"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "march under the 30° cap"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "the 30° and 28° caps"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "28°"
+near = "the 30° and 28° caps"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "26°"
+near = "and the 26° cap at Mach 5"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "26°"
+near = "Neither the 26° cap"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "28°"
+near = "nor the 28° cap"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24°"
+near = "flown 24° cap without"
+is = "chosen"
+why = "The handover cap HPR Sim flies, a setting of the method, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "The break is not at 30°"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "28°"
+near = "and 28° is the worst"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "twelve times the 30°"
+is = "chosen"
+why = "A setting of the blunt tip's handover cap, one of the four the sweep picks to compare; the method's parameter, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "12%"
+near = "12% less"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much less normal-force slope one run (the near-cone power-series nose) gives than another (the cone it nearly is), 1 − 1.21/1.37: a difference between two runs of HPR Sim, not a bound."
+
+# --- docs/physics/aero.md (What a marched flare is worth) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3429960"
+near = "Nose, cone and flare come to"
+is = "worked"
+why = "The nose's length, in base diameters, as a term of the sum that checks the drawing's lengths close on its printed 1.609."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.743"
+near = "Nose, cone and flare come to"
+is = "worked"
+why = "The drawing's printed cone length, in base diameters, as a term of the sum that checks the drawing's lengths close."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.657"
+near = "against the printed"
+is = "worked"
+why = "The drawing's printed juncture diameter, which the cone's closure just worked out (0.65737) is set against."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.000"
+near = "against a base that is"
+is = "constant"
+why = "Model 2's base diameter in its own unit, base diameters: 1 by definition."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.0084"
+near = "against a base that is"
+is = "worked"
+why = "Where the flare's closure carries the base with the nose taken from its three radii: the same sum as the formula above, worked with the derived nose diameter."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.586"
+near = "rather than from its printed"
+is = "worked"
+why = "The drawing's printed nose diameter, the input of the closure worked out above."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.523"
+near = "So either the flare is shorter than"
+is = "worked"
+why = "The drawing's printed flare length, an input of the closure just worked out, named as what would have to give."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "18.5°"
+near = "So either the flare is shorter than"
+is = "worked"
+why = "The report's flare half-angle, an input of the closure just worked out, named as what would have to give."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.609"
+near = "along with the nose, the length"
+is = "chosen"
+why = "Model 2's length in base diameters as the report states it: the tested model's nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.000"
+near = "along with the nose, the length"
+is = "chosen"
+why = "Model 2's base diameter in base diameters as the report states it: the tested model's nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7576199"
+near = "What gives is the split"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The cone length HPR Sim solves for so the body closes on the report's angles, length and base (marched-flare.json, closed_on_the_base), pinned by the_guide_quotes_the_fixture: computed geometry, in base diameters."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5083841"
+near = "What gives is the split"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The flare length HPR Sim solves for so the body closes on the report's angles, length and base (marched-flare.json, closed_on_the_base), pinned by the_guide_quotes_the_fixture: computed geometry, in base diameters."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0146"
+near = "That puts the juncture"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far aft of the drawing's printed juncture the closed body puts it, in base diameters (the_body_is_the_drawings pins 0.0146172): a difference from the published drawing."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6598"
+near = "That puts the juncture"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The juncture diameter of the closed body, in base diameters (marched-flare.json, closed_on_the_base), pinned by the_guide_quotes_the_fixture: computed geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.657"
+near = "at diameter 0.6598 against"
+is = "chosen"
+why = "The drawing's printed juncture diameter, in base diameters: the tested model's nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.000"
+near = "scaling the whole body to a"
+is = "chosen"
+why = "The base diameter a closure scales the body to, in base diameters: a setting of that closure, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0043 calibers"
+near = "Over all three the results differ"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest difference in HPR Sim's center of pressure between its three closures of the drawing, over the five Mach numbers it reads (marched-flare.json): three runs of one code, written 'as much as' (ADR-396), not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0043 calibers"
+near = "The spread over the three closures"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The same largest difference in HPR Sim's center of pressure between the three closures, quoted again in What it leaves out."
+
+# --- docs/physics/aero.md (Aerodynamics) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.02"
+near = "body reads 3.02 to 3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the short Arcas Robin model's body, fitted like for like at Mach 1.5 (fitted_c_n_alpha 3.0174 in arcas-robin-body-gap.json): a code's computed force coefficient, which no word of the sentence places."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.95"
+near = "body reads 3.02 to 3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The top of HPR Sim's like-for-like normal-force slope per radian for the short Arcas Robin model's body (fitted_c_n_alpha 3.9495 in arcas-robin-body-gap.json): a code's computed force coefficient, which no word of the sentence places."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.632"
+near = "body gives"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force coefficient for the body at the worked example's point, Mach 2.3 and 12.56° (current_c_n 1.6316 in arcas-robin-crossflow.json): a code's computed force coefficient, named only by the formula beside it, which the check can't read."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.630"
+near = "the tunnel measured 1.630"
+is = "a measurement quoted from a published source"
+why = "The normal-force coefficient the Arcas Robin wind tunnel measured at that point (TN D-4014, measured_c_n 1.63 in arcas-robin-crossflow.json), quoted as read from the report."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.82"
+near = "0.82 at fineness 10"
+is = "chosen"
+why = "The body-lift factor the model takes at low crossflow speeds for a body of fineness 10, 1.2 times Jorgensen's Fig. 4 reading: a value of the model's tables, not a flight's result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.90"
+near = "0.82 at fineness 10"
+is = "chosen"
+why = "The body-lift factor the model takes at low crossflow speeds for a body of fineness 20, 1.2 times Jorgensen's Fig. 4 reading: a value of the model's tables, not a flight's result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.95"
+near = "0.82 at fineness 10"
+is = "chosen"
+why = "The body-lift factor the model takes at low crossflow speeds for a body of fineness 30, 1.2 times Jorgensen's Fig. 4 reading: a value of the model's tables, not a flight's result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.1"
+near = "against Galejs"
+is = "chosen"
+why = "Galejs's constant K, the body-lift factor his model uses at every speed and fineness: a value a model picks, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.45"
+near = "(1.45 to 1.61)"
+is = "chosen"
+why = "The lowest body-lift factor the model's tables give at the tunnel points where the air crosses faster than sound (current_factor in arcas-robin-crossflow.json): a value of the model's tables, not a flight's result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.61"
+near = "(1.45 to 1.61)"
+is = "chosen"
+why = "The highest body-lift factor the model's tables give at the tunnel points where the air crosses faster than sound (current_factor in arcas-robin-crossflow.json): a value of the model's tables, not a flight's result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.26"
+near = "points need (1.26 to 1.54)"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The lowest factor a tunnel point where the air crosses faster than sound needs for HPR Sim's body to match it (needed_factor in arcas-robin-crossflow.json), computed from the measured and simulated normal force."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.54"
+near = "points need (1.26 to 1.54)"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The highest factor a tunnel point where the air crosses faster than sound needs for HPR Sim's body to match it (needed_factor in arcas-robin-crossflow.json), computed from the measured and simulated normal force."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.55"
+near = "cylinder, 2.55 to 3.40"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The shock-expansion method's normal-force slope per radian for the Arcas Robin's nose and cylinder (nose_and_cylinder_c_n_alpha in arcas-robin-gap.json, which aero_crossflow's test pins): a code's computed force coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.40"
+near = "cylinder, 2.55 to 3.40"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The top of the shock-expansion method's normal-force slope per radian for the Arcas Robin's nose and cylinder (nose_and_cylinder_c_n_alpha in arcas-robin-gap.json, which aero_crossflow's test pins): a code's computed force coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.1"
+near = "cites Hoerner"
+is = "a measurement quoted from a published source"
+why = "The low end of Hoerner's crossflow drag coefficients for a cylinder, as Galejs's article cites them, quoted as the source gives them."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.5"
+near = "cites Hoerner"
+is = "a measurement quoted from a published source"
+why = "The high end of Hoerner's crossflow drag coefficients for a cylinder, as Galejs's article cites them, quoted as the source gives them."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.0"
+near = "cites Hoerner"
+is = "a measurement quoted from a published source"
+why = "The constant Galejs fitted to his own measurements, as his article gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.9"
+near = "body alone at 3.9 per radian"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian NASA's wind tunnel measured on the Arcas Robin's body alone at Mach 3.96 (TN D-4014), quoted from the report."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "At 0° it moves"
+is = "chosen"
+why = "The angle of attack the sweep sets for its printed margins, a setting of the test, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "At 4° the two short lips"
+is = "chosen"
+why = "One of the angles of attack the sweep sets, a setting of the test, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0051 calibers"
+near = "where it used to switch"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The step in center of pressure left at the corner's crossing on the tests' rocket: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.635"
+near = "passing it at an argument"
+is = "a measurement quoted from a published source"
+why = "The argument at which Washington and Pettis's Fig. 5 curve, as read by hand into the model's table, crosses Munk's line (supersonic_boattail.rs gives it): a reading of the published figure, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "boattail to 0.6 of the radius"
+is = "chosen"
+why = "The angle of the example boattail the sentence picks to show the long branch, a shape chosen for the example, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "18.4°"
+near = "The steepest is"
+is = "chosen"
+why = "Calisto's boattail angle, from its committed design: a design's geometry, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.308"
+near = "narrows from 2.25"
+is = "chosen"
+why = "The base diameter in inches of TN D-4014's Arcas Robin boattail, the tested model's nominal geometry and an input of the worked example; the non-breaking space before its unit hides the unit from the check."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.01263"
+near = "the curve reads"
+is = "worked"
+why = "A step of the worked example: Washington and Pettis's Fig. 5 read at the argument 2.652, per degree, a normal-force slope the example goes on to multiply, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.7237"
+near = "the curve reads"
+is = "worked"
+why = "The worked example's previous step converted from per degree to per radian, a step of its arithmetic, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.662"
+near = "Times 0.662"
+is = "constant"
+why = "One minus the square of the Arcas Robin boattail's diameter ratio, a geometry ratio the worked example works out just before and multiplies by, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−1.324"
+near = "Slender-body theory gives"
+is = "constant"
+why = "Slender-body theory's normal-force slope for the Arcas Robin's boattail, 2[(D_B/D)² − 1], a closed form of its areas: a theory's value, not a code's drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "Their models were conical boattails"
+is = "chosen"
+why = "The shallowest of Washington and Pettis's tested boattails, the tested models' nominal geometry, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "9.5°"
+near = "Their models were conical boattails"
+is = "chosen"
+why = "The steepest of Washington and Pettis's tested boattails, the tested models' nominal geometry, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "is steeper (15°)"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, the tested model's nominal geometry in TN D-4014, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "20°"
+near = "the same for the 20° cone"
+is = "chosen"
+why = "The half-angle of the test's cone, a shape the test picks, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "20.5°"
+near = "and the 20.5° cone"
+is = "chosen"
+why = "The half-angle of the test's steeper cone, a shape the test picks, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.7e-8"
+near = "millionth of a degree"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the join's start moved when the test steepened the cone by a millionth of a degree, as measured (the comment in hpr-aero's the_joins_start_moves_with_the_nose_not_in_steps): a difference between two runs, not a bound; the bound is the 1e-7 before it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3"
+near = "On that rocket, at Mach 3"
+is = "chosen"
+why = "The Mach number the table below is taken at, a setting of the comparison."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "On that rocket, at Mach 3"
+is = "chosen"
+why = "The angle of attack the table below is taken at, a setting of the comparison."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "90°"
+near = "ramp will invariably"
+is = "constant"
+why = "A right angle, the ramp of the sentence quoted from Seiff: a geometry, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "57°"
+near = "stands about 57°"
+is = "chosen"
+why = "The angle of the Arcas Robin lip's face to the axis, from the tested model's geometry: a nominal shape, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "behind a 15° expansion"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, the turn the flow expands through ahead of the lip: the tested model's nominal geometry, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.256"
+near = "It runs from"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The lip's share per radian that would put HPR Sim's center of pressure on the tunnel's, short model at Mach 1.5 (implied_share_per_rad in arcas-robin-lip.json, which aero_lip's test pins): a figure fitted from the measured moment, with its standard error after it, not a center of pressure in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.068"
+near = "It runs from"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The standard error of that implied share, from the tunnel's scatter (arcas-robin-lip.json): a spread, not a center of pressure in calibers."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.178"
+near = "from slender-body theory"
+is = "constant"
+why = "Slender-body theory's normal-force slope for the lip, a closed form of its areas, which the table's column measures each fit against: a theory's value, not a measured or simulated result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.178"
+near = "at the base is too much"
+is = "constant"
+why = "The same slender-body value for the lip, named again in the paragraph's conclusion: a theory's value, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1 caliber"
+near = "1 caliber"
+is = "chosen"
+why = "A tube length the comparison sets, a setting of the sweep, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.5 calibers"
+near = "2.5 calibers"
+is = "chosen"
+why = "A tube length the comparison sets, a setting of the sweep, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "5 calibers"
+near = "5 calibers (the table above)"
+is = "chosen"
+why = "The tube length of the table above's body, a setting of the sweep, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.75°"
+near = "cone and tube of"
+is = "chosen"
+why = "The half-angle of the cone of the section above's test body, TN D-4865 model 2's: a shape the test picks, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.527e-11"
+near = "±1e-9°"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the normal-force slope differs, as a fraction, between flares 1e-9° either side of the detachment boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.527e-9"
+near = "±1e-7°"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the normal-force slope differs, as a fraction, between flares 1e-7° either side of the detachment boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.527e-7"
+near = "±1e-5°"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the normal-force slope differs, as a fraction, between flares 1e-5° either side of the detachment boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.622e-10"
+near = "Probing the"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the flare's share differs, as a fraction, between Mach numbers 1e-9 either side of the boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.622e-8"
+near = "Probing the"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the flare's share differs, as a fraction, between Mach numbers 1e-7 either side of the boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.622e-6"
+near = "Probing the"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the flare's share differs, as a fraction, between Mach numbers 1e-5 either side of the boundary (hpr-aero's nothing_jumps_where_the_flares_shock_detaches pins it to 1%): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "8.5e-10"
+near = "of itself"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far a ±1e-9 probe at the join's start moves the slope, as a fraction of itself (8.54736e-10 in hpr-aero's model.rs test of the flared rocket's join): a measured difference between two runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0051 calibers"
+near = "the one step that is left"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The step in center of pressure left at the corner's crossing on the tests' rocket: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.19 calibers"
+near = "short shoulder"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest step in center of pressure at the corner's crossing on a body with a short shoulder: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
+
+# --- docs/physics/aero.md (A step in radius) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.8e−11 m"
+near = "the first size past the threshold"
+is = "chosen"
+why = "The step size the test a_step_takes_the_whole_body_off_the_method sets, the first past the 2.7e-11 m threshold: an input of the test, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.8e−11 m"
+near = "up 2.8e−11 m, at any joint"
+is = "chosen"
+why = "The step size the test a_step_takes_the_whole_body_off_the_method sets for a step up, the first past the 2.7e-11 m threshold: an input of the test, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.7e−11 m"
+near = "1e−9 × 27 mm"
+is = "worked"
+why = "The product the cell works out, the march's merge tolerance of a billionth of the radius times the 27 mm radius: a step of the cell's arithmetic (which the test bisects to), not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.3e−13 m"
+near = "× 0.1 ="
+is = "worked"
+why = "The product the cell works out, the corner-ordering tolerance of 1e-12 times the body's 1.3 m length times its 0.1 change of slope: a step of the cell's arithmetic (which the test bisects to), not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.3e−13 m"
+near = "corner ordering that refuses the body"
+is = "chosen"
+why = "The corner-ordering limit at a boattail's joint, worked out in the threshold table above (1e-12 × 1.3 m × 0.1): a limit of the march, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.75°"
+near = "blended into a 2.75° cone"
+is = "chosen"
+why = "The half-angle of TN D-4865 model 2's cone, the tested model's nominal geometry as the report's text gives it, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "38.3°"
+near = "The sphere is still at"
+is = "constant"
+why = "The slope of model 2's sphere where its blending arc takes over, a property of the model's published geometry, not a result; the sentence's 'limit' would otherwise read it as a setting."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.700"
+near = "that is 0.700"
+is = "worked"
+why = "The worked example's integral of the cap's loading, sin⁴θ/2 at θ = 90° − 12.11°, on the sphere's own cross-section: a step of its arithmetic."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.086"
+near = "on the base"
+is = "worked"
+why = "The worked example's cap loading of 0.700 put on the base's area, times 0.35 squared: a step of its arithmetic."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.595"
+near = "carries the other"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The share of HPR Sim's normal-force slope per radian the marched cone carries on the sphere-cone at Mach 1.5 (1.681 less the cap's 0.086), a code's force result; the paragraph after the worked example's formula isn't part of the example."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.681"
+near = "carries the other"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 1.5, as the table below gives it (blunt-tips.json): a code's force result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.908"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian TN D-4865's tunnel measured on its sphere-cone at Mach 1.5, a straight-line fit to the points read from its Fig. 8(a) (blunt-tips.json); not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.885"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian on TN D-4865's sphere-cone at Mach 1.5, fitted at the plotted angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.844"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 1.5, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.964"
+near = "1.9"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 1.9, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.833"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian TN D-4865's tunnel measured on its sphere-cone at Mach 2.3, a straight-line fit to the points read from its Fig. 8(a) (blunt-tips.json); not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.971"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian on TN D-4865's sphere-cone at Mach 2.3, fitted at the plotted angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.989"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 2.3, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.786"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian TN D-4865's tunnel measured on its sphere-cone at Mach 2.96, a straight-line fit to the points read from its Fig. 8(a) (blunt-tips.json); not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.009"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian on TN D-4865's sphere-cone at Mach 2.96, fitted at the plotted angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.878"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 2.96, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.618"
+near = "3.95"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian TN D-4865's tunnel measured on its sphere-cone at Mach 3.95, a straight-line fit to the points read from its Fig. 8(a) (blunt-tips.json); not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.099"
+near = "3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian on TN D-4865's sphere-cone at Mach 3.95, fitted at the plotted angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.800"
+near = "3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 3.95, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.550"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian TN D-4865's tunnel measured on its sphere-cone at Mach 4.63, a straight-line fit to the points read from its Fig. 8(a) (blunt-tips.json); not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.048"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian on TN D-4865's sphere-cone at Mach 4.63, fitted at the plotted angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.762"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The normal-force slope per radian the report's own method gives its sphere-cone at Mach 4.63, a computed result read from its Fig. 8(a) (blunt-tips.json); not a measurement nor a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.741"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 1.5, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.810"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 1.5, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.681"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 1.5 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.392"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 1.5, its march started from the report's Newtonian pressure (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.979"
+near = "1.9"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 1.9, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.952"
+near = "1.9"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 1.9, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.711"
+near = "1.9"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 1.9 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.657"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 2.3, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.717"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 2.3, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.713"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 2.3 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.792"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 2.3, its march started from the report's Newtonian pressure (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.646"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 2.96, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.684"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 2.96, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.702"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 2.96 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.700"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 2.96, its march started from the report's Newtonian pressure (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.433"
+near = "3.95"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 3.95, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.484"
+near = "3.95"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 3.95, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.678"
+near = "3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 3.95 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.625"
+near = "3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 3.95, its march started from the report's Newtonian pressure (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.339"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 4.63, from TN D-4865's tunnel points fitted with an alpha-times-|alpha| term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.419"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The sphere-cone's measured normal-force slope per radian at zero angle at Mach 4.63, from TN D-4865's tunnel points fitted with an alpha-cubed term (ADR-036; blunt-tips.json); not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.613"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 4.63 (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.484"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian at zero angle on the sphere-cone at Mach 4.63, its march started from the report's Newtonian pressure (blunt-tips.json); a code's force result, not a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.007"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 1.5, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.090"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 1.5 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.289"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 1.8, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.312"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 1.8 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.597"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 2.3, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.651"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 2.3 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.837"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 2.96, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.936"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 2.96 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.944"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 3.96, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.168"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 3.96 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.948"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with its committed nose at Mach 4.63, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.288"
+near = "short"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's short model with the secant ogive fitted to its nose at Mach 4.63 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.769"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with its committed nose at Mach 1.8, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.792"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with the secant ogive fitted to its nose at Mach 1.8 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.070"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with its committed nose at Mach 2.3, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.124"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with the secant ogive fitted to its nose at Mach 2.3 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.398"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with its committed nose at Mach 2.96, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.497"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with the secant ogive fitted to its nose at Mach 2.96 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.426"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with its committed nose at Mach 3.96, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.655"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with the secant ogive fitted to its nose at Mach 3.96 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.424"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with its committed nose at Mach 4.63, fitted at the tunnel's angles (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.777"
+near = "long"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for the Arcas Robin's long model with the secant ogive fitted to its nose at Mach 4.63 (blunt-tips.json); a code's force result, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.650"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 1.5, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.810"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 1.5, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.800"
+near = "1.9"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 1.9, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.766"
+near = "1.9"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for model 2 at Mach 1.9 (marched-flare.json): a force coefficient from the code, which no kind in the digits table sources an uncertainty for; not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.888"
+near = "1.9"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 1.9, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.046"
+near = "1.9"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's center of pressure less the tunnel's for model 2 at Mach 1.9, in calibers, from the unrounded figures (marched-flare.json): a difference from a published measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.667"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 2.3, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.784"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for model 2 at Mach 2.3 (marched-flare.json): a force coefficient from the code, which no kind in the digits table sources an uncertainty for; not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.921"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 2.3, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.005"
+near = "2.3"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's center of pressure less the tunnel's for model 2 at Mach 2.3, in calibers, from the unrounded figures (marched-flare.json): a difference from a published measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.594"
+near = "itself falls away"
+is = "a measurement quoted from a published source"
+why = "The tunnel's normal-force slope for model 2 at Mach 2.96, quoted in the prose from the table above it (tn-d-4865-flared-cone.json): a published measurement, not a setting. Listed before the table's own line, whose row label the prose's sentence also holds."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.807"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for model 2 at Mach 2.96 (marched-flare.json): a force coefficient from the code, which no kind in the digits table sources an uncertainty for; not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.948"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 2.96, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.013"
+near = "2.96"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's center of pressure less the tunnel's for model 2 at Mach 2.96, in calibers, from the unrounded figures (marched-flare.json): a difference from a published measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.270"
+near = "itself falls away"
+is = "a measurement quoted from a published source"
+why = "The tunnel's normal-force slope for model 2 at Mach 3.95, quoted in the prose from the table above it (tn-d-4865-flared-cone.json): a published measurement, not a setting. Listed before the table's own line, whose row label the prose's sentence also holds."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.923"
+near = "3.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for model 2 at Mach 3.95 (marched-flare.json): a force coefficient from the code, which no kind in the digits table sources an uncertainty for; not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.046"
+near = "3.95"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 3.95, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.088"
+near = "3.95"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's center of pressure less the tunnel's for model 2 at Mach 3.95, in calibers, from the unrounded figures (marched-flare.json): a difference from a published measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.303"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 4.63, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.960"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's normal-force slope per radian for model 2 at Mach 4.63 (marched-flare.json): a force coefficient from the code, which no kind in the digits table sources an uncertainty for; not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.998"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The center of pressure, in calibers aft of the tip, of the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 4.63, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not HPR Sim's."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.023"
+near = "4.63"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "HPR Sim's center of pressure less the tunnel's for model 2 at Mach 4.63, in calibers, from the unrounded figures (marched-flare.json): a difference from a published measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.755"
+near = "1.755 diameters long"
+is = "chosen"
+why = "Model 1's length in base diameters: the tested model's nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.609"
+near = "1.609 long"
+is = "chosen"
+why = "Model 2's length in base diameters: the tested model's nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.75°"
+near = "That body is a pointed"
+is = "chosen"
+why = "The cone half-angle of the body Where a flare's march stops uses: its nominal geometry."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3 m"
+near = "a flare between them rises"
+is = "chosen"
+why = "The flare length the table's last column illustrates the two turns with: a length chosen for the illustration."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.98 ft"
+near = "a flare between them rises"
+is = "chosen"
+why = "The US conversion of the flare length the table's last column illustrates the turns with."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.1"
+near = "2.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 2.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.4 µm"
+near = "2.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 2.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.7"
+near = "2.20"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 2.20 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "5.5 µm"
+near = "2.20"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 2.20 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "35"
+near = "3.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 3.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "43 µm"
+near = "3.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 3.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.12"
+near = "4.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 4.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.15 mm"
+near = "4.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 4.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0047"
+near = "4.00"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 4.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0059 in"
+near = "4.00"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 4.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.20"
+near = "4.70"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 4.70 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.26 mm"
+near = "4.70"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 4.70 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0079"
+near = "4.70"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 4.70 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.010 in"
+near = "4.70"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 4.70 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.23"
+near = "5.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 5.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.31 mm"
+near = "5.00"
+is = "worked"
+why = "how far a 0.3 m flare rises at the Mach 5.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0091"
+near = "5.00"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 5.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.012 in"
+near = "5.00"
+is = "worked"
+why = "The US conversion of how far a 0.3 m flare rises at the Mach 5.00 row's turns, 0.3 m × tan θ: an illustration of how small the angles are, worked from them, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.6e-10°"
+near = "the band"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The spread of the band's lower edge over the three operating systems CI runs, as the bisection gave it (ADR-047, ADR-050): a measured difference between runs, not a bound."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.00090182°"
+near = "which lifted the table"
+is = "chosen"
+why = "The flare angle the switch was measured at, the crossing issue #117 quoted at Mach 2.20: an input of the measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2"
+near = "which lifted the table"
+is = "chosen"
+why = "The Mach number the switch was measured at: a condition of the measurement, which the angle after it would otherwise read as an angle."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "which lifted the table"
+is = "chosen"
+why = "The angle of attack the switch was measured at: a condition of the measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2 m"
+near = "the same, with a"
+is = "chosen"
+why = "The flare length of the row's body: a geometry chosen for the test."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "6.6 ft"
+near = "the same, with a"
+is = "chosen"
+why = "The US conversion of the flare length of the row's body, a geometry chosen for the test."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "cone and a 0.3 m"
+is = "chosen"
+why = "The cone half-angle of the row's body: a geometry chosen for the test."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "6.116195e-4"
+near = "that gap is"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The loading gap Λ2 − Λc that flare_reduction_turns_rad returns for the tests' rocket's body at Mach 5, which the test what_the_crossing_costs_is_the_loading_gap_times_the_element_that_holds_it pins: the difference between the method's two readings either side of the crossing, a computed value, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.594"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 2.96, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.270"
+near = "3.95"
+is = "a measurement quoted from a published source"
+why = "The normal-force slope per radian fitted to the circles NASA TN D-4865's Fig. 8(b) plots for model 2 at Mach 3.95, read off its scan (tn-d-4865-flared-cone.json): the tunnel's measurement, not a center of pressure."

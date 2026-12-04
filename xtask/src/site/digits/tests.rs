@@ -615,6 +615,34 @@ fn a_figure_at_its_kinds_digits_passes() {
     }
 }
 
+/// A pure number per radian is a normal force's slope or coefficient: a tunnel's or a paper's
+/// where its words say it was measured, else a code's, in a sentence or under a column's head.
+/// Before the rule a table of slopes read as a center of pressure, or not at all.
+#[test]
+fn a_slope_per_radian_is_measured_or_a_codes() {
+    assert_eq!(
+        place_of("At the rail exit its net slope is 0.59 per radian.", "0.59"),
+        Placed::Kind(&SIMULATED_OTHER)
+    );
+    assert_eq!(
+        place_of("The tunnel measured a slope of 1.908 per radian.", "1.908"),
+        Placed::Kind(&MEASURED_OTHER)
+    );
+    let table = "| Mach | measured, per rad | HPR Sim, per rad | CP measured, diameters |\n\
+                 |--:|--:|--:|--:|\n| 1.5 | 1.908 | 1.885 | 1.00 |\n";
+    assert_eq!(place_of(table, "1.908"), Placed::Kind(&MEASURED_OTHER));
+    assert_eq!(place_of(table, "1.885"), Placed::Kind(&SIMULATED_OTHER));
+    // Neither kind has a sourced uncertainty, so the slopes' digits pass; a center of pressure
+    // beside them is still held to its own.
+    assert!(problems(table).is_empty(), "{:?}", problems(table));
+    assert_ne!(place_of(table, "1.00"), Placed::Kind(&MEASURED_OTHER));
+    // A figure with a unit, or one whose words name no radian, is not one.
+    assert_ne!(
+        place_of("The simulated apogee is 780 m per run.", "780 m"),
+        Placed::Kind(&MEASURED_OTHER)
+    );
+}
+
 #[test]
 fn a_figure_whose_kind_the_check_cant_tell_fails() {
     for (page, figure) in [
@@ -1377,6 +1405,7 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "physics/shapes.md",
             "physics/mass.md",
             "physics/motor.md",
+            "physics/aero.md",
             "physics/flight.md",
             "physics/integration.md",
             "physics/recovery.md",
@@ -1404,7 +1433,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
     // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, and since M0.9g13 the log model pages (ADR-393).
+    // pages, since M0.9g13 the log model pages, and since M0.9g14 the aerodynamics page down to
+    // its section *Fins, pods and overrides* (ADR-393).
     let held_models = [
         "frames",
         "geodesy",
@@ -1417,6 +1447,7 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
         "shapes",
         "mass",
         "motor",
+        "aero",
         "moving-mass",
         "released-mass",
         "flight",
@@ -1463,10 +1494,44 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             );
         }
     }
+    for (page, heading, increment) in HELD_FROM {
+        // Each line names a page of the contents held in part, no page twice nor on the list of
+        // pages held later, and a heading the page has once.
+        assert!(
+            pages.iter().any(|name| name == page),
+            "{page} is no page of the contents"
+        );
+        assert!(held(page), "{page}");
+        assert_eq!(
+            HELD_FROM
+                .iter()
+                .filter(|(other, _, _)| other == &page)
+                .count(),
+            1
+        );
+        let text = fs::read_to_string(root().join(crate::site::SOURCE).join(page)).unwrap();
+        let (_, rest) = held_part(page, &text).unwrap();
+        let (later, from) = rest.unwrap();
+        assert!(
+            later
+                .lines()
+                .next()
+                .is_some_and(|line| is_heading(line.trim(), heading))
+        );
+        assert_eq!(from, increment);
+        for increment in increment.split(" to ") {
+            assert!(
+                roadmap.contains(&format!("- [ ] **{increment} ")),
+                "{increment}, for {page} from `{heading}`, has no entry in docs/ROADMAP.md"
+            );
+        }
+    }
     assert!(held("physics/gravity.md"));
     assert!(held("physics/flight.md"));
     assert!(held("physics/log-readings.md"));
-    assert!(!held("physics/aero.md"));
+    // Since M0.9g14 the aerodynamics page in part, through *Bodies of revolution*.
+    assert!(held("physics/aero.md"));
+    assert_eq!(HELD_FROM.len(), 1);
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
@@ -1481,15 +1546,78 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("physics.md"));
 }
 
-/// The files the check holds, from the workspace's root, each with how it renders.
-fn held_files() -> Vec<(String, Renderer)> {
-    let mut files: Vec<(String, Renderer)> = crate::site::READMES
+/// A page held in part: the check holds its lines above the heading [`HELD_FROM`] names, with
+/// the link definitions below, and counts the rest for the increment that brings it in.
+#[test]
+fn a_page_held_in_part_is_held_down_to_its_heading() {
+    let (page, heading, increment) = HELD_FROM[0];
+    let text = format!(
+        "# A model\n\nThe simulated apogee is [780 m][run] (2,560 ft).\n\n```text\n## {heading}\n```\n\n\
+         ## {heading}\n\nThe simulated apogee is 782.4 m.\n\n[^note]: A note of 1.234 m.\n\n\
+         [run]: https://example.org/run\n"
+    );
+    let (held, rest) = held_part(page, &text).unwrap();
+    // The lines above, at their own line numbers, and the link definition from below; not the
+    // heading inside the fence, which is code, nor the footnote's words.
+    assert!(text.starts_with(held.lines().next().unwrap()));
+    assert!(held.contains("[780 m][run] (2,560 ft)"));
+    assert!(held.ends_with("[run]: https://example.org/run\n"));
+    assert!(!held.contains("782.4 m"));
+    assert!(!held.contains("1.234 m"));
+    let (later, from) = rest.unwrap();
+    assert!(later.starts_with(&format!("## {heading}\n")));
+    assert_eq!(from, increment);
+    // The part held passes, the link rendered as its words; the part held later would fail.
+    assert!(problems(&held).is_empty(), "{:?}", problems(&held));
+    assert!(!problems(later).is_empty());
+    // A page no line names is held whole.
+    let (whole, none) = held_part("physics/flight.md", &text).unwrap();
+    assert_eq!(whole, text);
+    assert!(none.is_none());
+}
+
+/// A page held in part whose heading is gone, or written twice, fails rather than move where
+/// the part held stops; a heading only alike in its words doesn't count.
+#[test]
+fn a_page_held_in_part_needs_its_heading_once() {
+    let (page, heading, _) = HELD_FROM[0];
+    let none = format!("# A model\n\n## {heading} and more\n\nText.\n");
+    assert!(
+        held_part(page, &none)
+            .unwrap_err()
+            .contains("0 such headings")
+    );
+    let twice = format!("## {heading}\n\nText.\n\n### {heading} ##\n\nText.\n");
+    assert!(
+        held_part(page, &twice)
+            .unwrap_err()
+            .contains("2 such headings")
+    );
+    assert!(is_heading(&format!("#### {heading}"), heading));
+    assert!(!is_heading(&format!("####### {heading}"), heading));
+    assert!(!is_heading(&format!("#{heading}"), heading));
+    assert!(is_link_definition("   [adr-280]: ../decisions/0280.md"));
+    assert!(!is_link_definition("    [adr-280]: ../decisions/0280.md"));
+    assert!(!is_link_definition("[^1]: A footnote."));
+    assert!(!is_link_definition("[a link](x): not one"));
+}
+
+/// The files the check holds, from the workspace's root, each with how it renders and the text
+/// the check holds of it: the whole file, or for a page held in part ([`HELD_FROM`]) that part.
+fn held_files() -> Vec<(String, Renderer, String)> {
+    let mut files: Vec<(String, Renderer, String)> = crate::site::READMES
         .iter()
-        .map(|readme| ((*readme).to_owned(), Renderer::GitHub))
+        .map(|readme| {
+            let text = fs::read_to_string(root().join(readme)).unwrap();
+            ((*readme).to_owned(), Renderer::GitHub, text)
+        })
         .collect();
     for page in crate::site::contents(&root()).unwrap() {
         if held(&page) {
-            files.push((format!("{}/{page}", crate::site::SOURCE), Renderer::Site));
+            let file = format!("{}/{page}", crate::site::SOURCE);
+            let text = fs::read_to_string(root().join(&file)).unwrap();
+            let (part, _) = held_part(&page, &text).unwrap();
+            files.push((file, Renderer::Site, part));
         }
     }
     files
@@ -1500,7 +1628,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 70);
+    assert_eq!(tally.files, 71);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
@@ -1522,8 +1650,7 @@ fn one_more_digit_on_any_held_figure_of_the_committed_pages_fails() {
     // A figure the list places is held by its line, not by the words probed here. A line's
     // `near` matches as the check matches it: words of the sentence, or a cell's row label whole.
     let listed = listings(&root()).unwrap();
-    for (file, renderer) in held_files() {
-        let text = fs::read_to_string(root().join(&file)).unwrap();
+    for (file, renderer, text) in held_files() {
         // Each held figure: where its digits end in the page, the digits, and the extra ones
         // that take it one decimal past what its kind allows.
         let mut probes: Vec<(usize, String, String)> = Vec::new();

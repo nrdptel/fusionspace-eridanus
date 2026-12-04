@@ -388,7 +388,7 @@ mod tests {
         let (lo, hi) = range(&fitted);
         assert!(joined.contains(&format!("reads {} to {}", pct(lo), pct(hi))));
         assert!(joined.contains(&format!("At its {count} angles from")));
-        assert!(joined.contains(&format!("{within} are within 15%")));
+        assert!(joined.contains(&format!("{within} are within the 15% target")));
         let (a, b) = range(&high);
         assert!(joined.contains(&format!("from {a:.1}° to {b:.1}°")));
         for (band, name) in bands
