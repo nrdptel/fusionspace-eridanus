@@ -13,6 +13,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -30,7 +33,7 @@ fn repo(path: &str) -> String {
 /// Runs `hpr` with `args` from `folder`, offline with `folder`'s `cache` as its cache, and none
 /// of the variables that ask for color.
 fn hpr(args: &[String], folder: &Path) -> Output {
-    assert_cmd::cargo::cargo_bin_cmd!("hpr")
+    bin::hpr_command()
         .args(args)
         .current_dir(folder)
         .env("HPR_CACHE_DIR", folder.join("cache"))

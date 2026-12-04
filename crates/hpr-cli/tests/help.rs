@@ -15,6 +15,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -56,7 +59,7 @@ fn file_name(path: &[String]) -> String {
 
 /// What `hpr <path> --help` prints, piped, so with no color whatever the environment says.
 fn help(path: &[String]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_hpr"))
+    let output = Command::new(bin::hpr_path())
         .args(path)
         .arg("--help")
         .env("NO_COLOR", "1")

@@ -14,6 +14,8 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
 #[path = "support/dates.rs"]
 mod dates;
 
@@ -48,7 +50,7 @@ fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
 /// Runs `hpr` offline with an empty cache, its streams piped.
 fn run(args: &[&str]) -> Output {
     let cache = tempfile::tempdir().unwrap();
-    let output = assert_cmd::cargo::cargo_bin_cmd!("hpr")
+    let output = bin::hpr_command()
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())
         .env("HPR_OFFLINE", "1")

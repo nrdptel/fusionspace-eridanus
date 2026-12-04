@@ -13,6 +13,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -57,7 +60,7 @@ fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
 /// other color variable cleared.
 fn run(args: &[&str], variables: &[(&str, &str)]) -> Output {
     let cache = tempfile::tempdir().unwrap();
-    let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+    let mut command = bin::hpr_command();
     command
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())

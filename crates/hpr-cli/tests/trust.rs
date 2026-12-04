@@ -13,6 +13,8 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
 #[path = "support/dates.rs"]
 mod dates;
 
@@ -50,7 +52,7 @@ fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
 /// returns standard output and standard error.
 fn run(args: &[&str]) -> (String, String) {
     let cache = tempfile::tempdir().unwrap();
-    let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+    let mut command = bin::hpr_command();
     command
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())

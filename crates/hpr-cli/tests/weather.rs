@@ -13,6 +13,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::path::{Path, PathBuf};
 use std::process::Output;
 
@@ -65,7 +68,7 @@ fn era5_file(name: &str) -> String {
 
 /// Runs `hpr` with `args` and `HPR_CACHE_DIR` set to `cache`.
 fn hpr(args: &[&str], cache: &Path) -> Output {
-    assert_cmd::cargo::cargo_bin_cmd!("hpr")
+    bin::hpr_command()
         .args(args)
         .env("HPR_CACHE_DIR", cache)
         .env_remove("NO_COLOR")
