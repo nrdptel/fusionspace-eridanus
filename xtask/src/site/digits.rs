@@ -59,11 +59,8 @@ pub(super) const HELD_LATER: [(&str, &str); 4] = [
 /// and the increment that brings that part in. The aerodynamics page comes in over three
 /// increments, a part of its sections each (ADR-393 decision 1): since M0.9g15 the check holds
 /// it through *Drag*.
-pub(super) const HELD_FROM: [(&str, &str, &str); 1] = [(
-    "physics/aero.md",
-    "Limits and verification",
-    "M0.9g16",
-)];
+pub(super) const HELD_FROM: [(&str, &str, &str); 1] =
+    [("physics/aero.md", "Limits and verification", "M0.9g16")];
 
 /// A page's text as [`held_part`] splits it: the part the check holds, and the part held later
 /// with the increment that brings it in.
