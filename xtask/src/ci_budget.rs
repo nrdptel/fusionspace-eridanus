@@ -1432,7 +1432,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         // The build packs every test and runs the doctests; a part runs its share of the archive
         // its own platform's build handed on, and builds nothing.
         let build = workflow_job(&ci, "test-build-ubuntu");
-        let archive = "target/nextest/tests.tar.zst";
+        let archive = "${{ runner.temp }}/tests.tar.zst";
         let artifact = "          name: tests-${{ runner.os }}-${{ runner.arch }}\n";
         assert!(build.contains(&format!(
             "      - run: cargo nextest archive --workspace --all-features --locked \
@@ -1448,7 +1448,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         let part = workflow_job(&ci, "test-part-ubuntu");
         assert!(part.contains(&format!(
             "      - uses: actions/download-artifact@v8\n        with:\n{artifact}          path: \
-             target/nextest\n"
+             ${{{{ runner.temp }}}}\n"
         )));
         assert!(part.contains(&format!(
             "      - run: cargo nextest run --archive-file {archive} --workspace-remap . \

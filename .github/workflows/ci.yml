@@ -149,13 +149,15 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-      - run: cargo nextest archive --workspace --all-features --locked --archive-file target/nextest/tests.tar.zst
+      # Into the runner's own scratch folder, which is there already (nextest doesn't make the
+      # archive's folder) and outside the build directory the cache step packs.
+      - run: cargo nextest archive --workspace --all-features --locked --archive-file ${{ runner.temp }}/tests.tar.zst
       # The archive is zstd already, so the upload doesn't compress it again. A day is enough: only
       # this run's parts read it, and a part run again later than that says the archive is gone.
       - uses: actions/upload-artifact@v7
         with:
           name: tests-${{ runner.os }}-${{ runner.arch }}
-          path: target/nextest/tests.tar.zst
+          path: ${{ runner.temp }}/tests.tar.zst
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -200,11 +202,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: tests-${{ runner.os }}-${{ runner.arch }}
-          path: target/nextest
+          path: ${{ runner.temp }}
       # The archive holds the build's options, so none is repeated. The tests read the checkout
       # at the path the build job had it, which is this job's path too on the same OS;
       # `--workspace-remap` tells nextest so outright.
-      - run: cargo nextest run --archive-file target/nextest/tests.tar.zst --workspace-remap . --no-fail-fast --partition count:${{ matrix.part }}
+      - run: cargo nextest run --archive-file ${{ runner.temp }}/tests.tar.zst --workspace-remap . --no-fail-fast --partition count:${{ matrix.part }}
 
   test-build-ubuntu-arm:
     name: test (ubuntu-24.04-arm, build)
