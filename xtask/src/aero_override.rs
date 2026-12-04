@@ -492,9 +492,9 @@ mod tests {
         assert!(moved.abs() > 1.0, "{moved}");
     }
 
-    /// `docs/physics/aero.md`'s row on the Calisto flights quotes the fixture: the apogees on
-    /// the export and on hpr's own normal force, how much further into the wind the export puts
-    /// it, how little hpr's own as a table moves it, and the time past 4°.
+    /// `docs/physics/aero.md`'s row on the Calisto flights quotes the fixture: how far the
+    /// export's apogee is below hpr's own, the ten meters both round to, how much further into
+    /// the wind the export puts it, how little hpr's own as a table moves it, and the time past 4°.
     #[test]
     fn the_guide_quotes_the_flights() {
         let fixture = fixture(super::FIXTURE);
@@ -519,9 +519,16 @@ mod tests {
         // Both apogees to their kind's tens of meters (a simulated apogee, docs/writing.md,
         // *Digits*), where they agree; the export's gap below HPR Sim's own to the centimeter.
         let tens = |x: f64| (x / 10.0).round() as i64 * 10;
-        assert_eq!(tens(f(export, "apogee_m")), tens(f(own, "apogee_m")));
+        assert_eq!(
+            tens(f(export, "apogee_m")),
+            tens(f(own, "apogee_m")),
+            "the two apogees round to different tens of meters: reword the page's row"
+        );
         let near = tens(f(own, "apogee_m"));
         let below = f(own, "apogee_m") - f(export, "apogee_m");
+        // The row says `below` and writes the tens with one thousands comma.
+        assert!(below > 0.0, "{below}");
+        assert!((1_000..1_000_000).contains(&near), "{near}");
         let row = format!(
             "the export: apogee {below:.2} m below HPR Sim's own, both near {},{:03} m, and \
              {upwind:.1} m further into the wind. HPR Sim's own as a table moves it {moved:.2} m: \

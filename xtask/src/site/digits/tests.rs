@@ -1570,6 +1570,10 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     // *Bodies of revolution*).
     assert!(held("physics/aero.md"));
     assert_eq!(HELD_FROM.len(), 1);
+    assert_eq!(
+        HELD_FROM,
+        [("physics/aero.md", "Limits and verification", "M0.9g16")]
+    );
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));

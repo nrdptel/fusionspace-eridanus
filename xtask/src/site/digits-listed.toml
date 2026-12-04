@@ -5473,24 +5473,28 @@ why = "The roll angle at which OpenRocket takes its margin, a setting of its met
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.948"
+near = "then 0.948"
 is = "constant"
 why = "[TD] eq. 3.54's fin-count factor for five fins, a constant of the published method, not a margin in calibers."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.913"
+near = "then 0.948"
 is = "constant"
 why = "[TD] eq. 3.54's fin-count factor for six fins, a constant of the published method, not a margin in calibers."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.854"
+near = "then 0.948"
 is = "constant"
 why = "[TD] eq. 3.54's fin-count factor for seven fins, a constant of the published method, not a margin in calibers."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.810"
+near = "then 0.948"
 is = "constant"
 why = "[TD] eq. 3.54's fin-count factor for eight fins, a constant of the published method, not a margin in calibers."
 
@@ -5506,7 +5510,7 @@ page = "docs/physics/aero.md"
 figure = "0.0550"
 near = "0"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
-why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 0: a code's computed position, which the column's head names only as CP."
+why = "HPR Sim's center of pressure for one fin of the example, in meters from the root's leading edge, at Mach 0: a code's computed position, which the column's head names only as CP. The near `0` is in the Mach 0.8 row's cell too, so that row's line goes first."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -5546,6 +5550,7 @@ why = "HPR Sim's center of pressure for one fin of the example, in meters from t
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "−34.21"
+near = "His own computed curve"
 is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
 why = "The roll-damping coefficient Barrowman's own method computed for the Basic Finner at Mach 0.07, as his Fig. 5-7 draws it ([B67]): a computed coefficient, not a drag coefficient."
 
@@ -5566,9 +5571,9 @@ why = "The Clark Y section's thickness, 11.7% of its chord, a property of the na
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "−0.11"
-near = "takes Fletcher"
+near = "holds Fletcher"
 is = "a measurement quoted from a published source"
-why = "Fletcher's measured aerodynamic center for the thick ring, A = 1/3, as a fraction of its chord aft of the leading edge (NACA TN 4117; the table above), not calibers: the sentence's margin would otherwise place it."
+why = "Fletcher's measured aerodynamic center for the thick ring, A = 1/3, as a fraction of its chord aft of the leading edge (NACA TN 4117; the table above), not calibers."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -5595,7 +5600,7 @@ why = "How many percentage points of HPR Sim's apogee gap to OpenRocket keeping 
 page = "docs/physics/aero.md"
 figure = "6.95 points"
 is = "a difference between two codes' or two runs' results, not a bound"
-why = "HPR Sim's apogee above OpenRocket's on the Tube fin rocket, in percentage points (6.95% two sentences before): a difference between two codes' results."
+why = "HPR Sim's apogee above OpenRocket's on the Tube fin rocket, in percentage points (the 6.95% above): a difference between two codes' results."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -5694,6 +5699,7 @@ why = "A 5:1 cone's wave drag coefficient at Mach 1.5 by eq. B.4, a step the tes
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "0.5 calibers"
+near = "A hemisphere ("
 is = "constant"
 why = "A hemisphere's length, half a caliber by its shape."
 
@@ -5837,20 +5843,27 @@ why = "The share of the base's relief the model keeps behind the Arcas Robin's 1
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "6%"
-near = "from Mach 1.6"
+near = "low from Mach 1.6 (friction"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "10%"
-near = "from Mach 1.6"
+near = "low from Mach 1.6 (friction"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's body drag falls below MIL-HDBK-762's sample calculation from Mach 1.6, a difference from a published figure (the section the sentence links)."
 
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "15°"
-near = "over-predicts"
+near = "gives long boattails nothing"
 is = "chosen"
 why = "The Arcas Robin's boattail angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.29"
+near = "holds Fletcher"
+is = "a center of pressure, a design file's center of gravity or a stability margin, in calibers"
+why = "The Tube fin rocket's margin with Fletcher's A = 1/3 center held below it, the table's first row just above: a margin in calibers, which the sentence's words don't name (its run isn't kept, #1738)."

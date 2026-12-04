@@ -2388,7 +2388,7 @@ where $\Gamma_L$ and $\Gamma_T$ are the leading- and trailing-edge sweeps and $c
 - $\beta \ge c_t/(2s)$, so the mirror fin's tip cone stays off this fin's tip, which matters for a tip
   chord longer than the fin's average.
 
-$M_s$ is Mach 1.2806 for Calisto's fins, set by their leading edge, and Mach 1.2 for the Arcas Robin's.
+$M_s$ is Mach 1.2806 for Calisto's fins, set by their leading edge, and Mach 1.2, the bottom of the supersonic region, for the Arcas Robin's.
 
 **The transonic join.** From Mach 0.8 to $M_s$, the slope and the CP are each a straight line in
 $M$ between their values at the two ends. No source gives this region in closed form. MIL-HDBK-762
@@ -2410,7 +2410,7 @@ $$
 
 HPR Sim gives, per fin:
 
-| Mach | slope $(C_{N\alpha})_1$, per rad | CP from the root leading edge, m |
+| Mach | slope $(C_{N\alpha})_1$, per rad | CP aft of the root leading edge, m |
 |--:|--:|--:|
 | 0 | 1.853 | 0.0550 |
 | 0.8 | 2.170 | 0.0550 |
@@ -2568,7 +2568,7 @@ Why these choices:
   moment about the fin's root. HPR Sim takes it about the axis, $\xi = r_t + y$, as his subsonic eq.
   3-27 and 3-35 do. About the root the Arcas Robin's forcing would be about half. Its load sits
   25 mm (0.98 in) from the root and 53 mm (2.1 in) from the axis.
-- *Limits on the input.* HPR Sim's limit on a cant is 15°: past it a fin stalls and the linear model
+- *Limits on the input.* HPR Sim refuses a cant past its limit of 15°, where a fin stalls and the linear model
   means nothing. It also refuses a cant on a single fin, whose sideways push it doesn't carry.
 - *Pitch and yaw keep the local-flow damping.* A flight's pitch and yaw damping come from each
   part's own local flow ([ADR-011][adr-011]); coefficients would count it twice.
@@ -2596,7 +2596,7 @@ The formulas are checked against hand-worked numbers. They are also checked agai
 24.12 on six *probe designs*, small designs written only to test pods ([pod designs against OpenRocket](../decisions-and-roadmap.md#m1-13c2)). Five carry pods of bodies, fins, a tail cone, winglets or motors, and one is the same airframe without pods. Below Mach
 0.81, HPR Sim's apogee is within 1% of OpenRocket's, and its
 [stability margin](../glossary.md#stability-margin) within 0.002
-[calibers](../glossary.md#caliber). What the pods change agrees to 0.32 percentage points
+[calibers](../glossary.md#caliber). What the pods change agrees to 0.4 percentage points
 of apogee (table below). That shows the two codes compute the same thing, not that either is right. Both leave out how the pods and the body disturb each other's flow, whose size is given
 below. Faster than sound a pod keeps slender-body theory's slope, which nothing checks.
 
@@ -2652,7 +2652,7 @@ Reynolds number $5 \times 10^6$ per meter:
 One cone's slope is $2(10/27)^2$ per radian and its center of pressure $0.35 + \tfrac23 \cdot 0.05\,\mathrm{m}$. The pods' share of drag is the cones' friction and pressure, then the tubes' friction and base. Their share of roll damping is $-2 \cdot 0.2743 \cdot 3 \cdot 0.04^2/0.054^2$.
 
 The pods move the center of pressure about 43 mm (1.7 in), 0.79 [calibers](../glossary.md#caliber),
-forward, and add 26% to the drag. The test `the_aero_page_s_pod_example` holds this table to the
+forward, and add 26% to the drag, by the unrounded coefficients. The test `the_aero_page_s_pod_example` holds this table to the
 digits printed, and its zero-lift drag coefficients to four decimals. The tests `a_pod_adds_its_bodies_slopes_once_per_pod`,
 `a_pod_s_body_lift_takes_its_own_fineness`, `a_pod_drags_once_per_pod`,
 `a_pod_s_base_takes_its_own_motors_area`, `a_pod_s_bodies_damp_the_roll`,
@@ -2682,7 +2682,7 @@ own share in each code:
 | `pods-motors-2` | two: a cone, a tube, three fins and an H128W each | 880 m (2,890 ft) | +0.53% | +12.98% | +12.66% | 2.99 cal | 2.99 cal |
 
 `pods-motors-2` flies an H128W in each of its two pods and none in the airframe, twice the impulse. It has 0.35 kg of nose ballast instead of 0.15 kg, so its change is not its pods' alone. HPR Sim's
-largest speed is 0.73% to 1.24% above OpenRocket's, its margin 0.0011 to 0.0014 calibers above OpenRocket's. The pods' change of margin agrees to 0.0004 calibers. The launch masses agree within 0.0001%.
+largest speed is 0.73% to 1.24% above OpenRocket's, its margin 0.0011 to 0.0014 calibers above OpenRocket's, which the table's two decimals don't show. The pods' change of margin agrees to 0.0004 calibers. The launch masses agree within 0.0001%.
 The test `pod_designs_are_within_5_percent_of_openrocket` holds every probe within 5% of
 OpenRocket's apogee and largest speed, the bar every flight against OpenRocket is held to
 ([ADR-076][adr-076]). It also holds each margin within 0.005 calibers, and the pods' change within
@@ -2825,7 +2825,7 @@ the worked example below, the margin at rod clearance is:
 | the line to the leading edge (HPR Sim's) | 0.79 |
 | OpenRocket | 1.87 |
 
-The margin of 0.29 calibers takes Fletcher's center, −0.11 of the chord aft of the leading edge, below $A = 1/3$, as the model's first version did; it comes from a one-off run, not kept in the report.
+The 0.29 holds Fletcher's −0.11 below $A = 1/3$, as the model's first version did; it comes from a one-off run, not kept in the report.
 
 **The drag.** Friction takes the inside and the outside of every tube, $2\pi L\,(r_o + r_i)$ per
 tube,
@@ -2867,7 +2867,7 @@ above.
 
 **Against OpenRocket.** The *Tube fin rocket* is in the
 [flight report](../format/ork.md#the-simulators-flights-against-openrockets). Flown on HPR Sim's own drag, its
-apogee is 6.95% above OpenRocket's, 303 m (994 ft) against 283 m (928 ft). On OpenRocket's recorded drag,
+apogee is 302 m (991 ft) against OpenRocket's 283 m (928 ft), 6.95% above it by the unrounded apogees. On OpenRocket's recorded drag,
 HPR Sim's apogee is within 0.03% of OpenRocket's ([ADR-097][adr-097]). So the net gap is the drag's,
 though parts of it could cancel, and the rest of the flight agrees. OpenRocket's per-component
 drag, read through its public API but not kept as a record, points to where. These are leads
@@ -3122,7 +3122,7 @@ gives no side force: RASAero II's rockets are symmetric.
 
 | check | result | where the numbers are |
 |---|---|---|
-| Calisto's export, every row at 2° and 4° read again apart from the library | 4,999 rows; `CN` within 3e-16 relative, `CP` exact; columns at 0°, 2° and 4° of 2,500, 2,500 and 2,499 Mach numbers, from Mach 0.01 to 25 (to 24.99 in the last) | [`normal-force-override.json`][override-fixture] |
+| Calisto's export, every row at 2° and 4° read again apart from the library | 4,999 rows; `CN` within 3e-16 relative, `CP` exact; columns at 0°, 2° and 4° of 2,500, 2,500 and 2,499 Mach numbers, from Mach 0.01 to 25 (to 24.99 in the last column) | [`normal-force-override.json`][override-fixture] |
 | The 0° column at 15 Mach numbers against the reading of the export made for [M1.8a](../decisions-and-roadmap.md#m1-8a), the normal force through Mach 1, which [`normal-force-vs-mach.json`][mach-fixture] holds | the same to 1e-12 relative. That reading applies the same 0° rule, so this checks the reading, not the rule | both files |
 | [Valetudo](../glossary.md#example-rockets) at 100 m/s (328 ft/s) on a table of 1.5 times HPR Sim's slope with the center of pressure 5 cm (2.0 in) further aft, against the small-angle equations of motion, in pitch and in yaw | period 1.104077 s against 1.104073 s, within the test's 3e-5 (1.44965 s on HPR Sim's own); the decay within 0.03%, the test's bound 1% | `hpr_sim::tests::pitch_oscillation_follows_a_normal_force_table` |
 | Tables of HPR Sim's own normal force flown in a crosswind: every 0.5° and every Mach 0.01, and at 0°, 2° and 4° only, where the flight uses the continuation past 4° | apogee within 1 cm (0.4 in) and 6 cm (3 in) of HPR Sim's own flight, the test's bounds 5 cm (2.0 in) and 10 cm (3.9 in) | `hpr_sim::tests::a_table_of_hpr_s_own_normal_force_flies_as_hpr_does` |
@@ -3356,7 +3356,7 @@ $$
 
 **A part's or stage's stated drag coefficient flies as OpenRocket 24.12 flies it.** The change it
 makes to the rocket's drag is within 0.006 of OpenRocket's on 25 probe designs. The exceptions are lugs and
-buttons, up to 0.072, HPR Sim's own lug and button drag being higher. Faster than Mach 0.6, a
+buttons, up to 0.08, HPR Sim's own lug and button drag being higher. Faster than Mach 0.6, a
 nose or a boattail is an exception too. This checks the rule, not the rocket's whole drag, and the stated number
 itself is the designer's.
 
@@ -3770,7 +3770,7 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
   makes the longer cone drag less than the shorter: extending the boattail lowers its drag. The
   one exception is a cone behind a boattail that it only partly merges with (a turn of 3° to 10°). Its
   parts may drag a little less than the whole. An 8° cone behind a 14° part reads the same in 2
-  or 4 parts. It reads up to 0.5% lower in 8, and up to 3% lower drawn in hundreds, worst near Mach 1.
+  or 4 parts. It reads a little lower in 8, and lower still drawn in hundreds, worst near Mach 1 ([#1738](https://github.com/nrdptel/fusionspace-eridanus/issues/1738)).
 - The 1° limit below which a part merges only in part, and the fade of a step's corner over one drop in
   diameter, are judgments too. Flow behind a backward-facing step reattaches farther downstream, so the fade likely
   understates a lip's shelter.
