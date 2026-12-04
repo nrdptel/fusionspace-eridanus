@@ -74,7 +74,7 @@ pub(super) type Split<'a> = (String, Option<(&'a str, &'static str)>);
 /// whole).
 ///
 /// The part held keeps the page's lines above the heading, so its line numbers are the page's,
-/// and then the link definitions (`[name]: target`) of the lines below: a link above may use
+/// and then the link definitions (`[name]: target`) of the lines below, outside fenced code: a link above may use
 /// one, and a definition renders nothing. A footnote's definition (`[^name]:`) renders its words,
 /// so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
 /// more than one, so a renamed heading can't move where the part held stops.
@@ -107,9 +107,16 @@ pub(super) fn held_part<'a>(name: &str, text: &'a str) -> Result<Split<'a>, Stri
         held.push('\n');
     }
     held.push('\n');
-    for line in below.lines().filter(|line| is_link_definition(line)) {
-        held.push_str(line);
-        held.push('\n');
+    // The heading stands outside any fence, so the part below starts unfenced.
+    let mut fenced = false;
+    for line in below.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fenced = !fenced;
+        } else if !fenced && is_link_definition(line) {
+            held.push_str(line);
+            held.push('\n');
+        }
     }
     Ok((held, Some((below, increment))))
 }
@@ -751,7 +758,7 @@ const RULES: &[Rule] = &[
     // paper's when its words say it was measured, else a code's.
     Rule {
         dims: PURE,
-        cues: &["per rad"],
+        cues: &["per radian", "per rad "],
         to: To::Flown {
             logged: &MEASURED_OTHER,
             simulated: &SIMULATED_OTHER,
@@ -2863,10 +2870,18 @@ fn differs(before: &str, after: &str) -> bool {
     let next = after.trim_start().to_lowercase();
     before
         || DIFFERS_AFTER.iter().any(|words| {
-            next.strip_prefix(words)
-                .is_some_and(|rest| rest.chars().next().is_none_or(|c| !c.is_alphanumeric()))
+            next.strip_prefix(words).is_some_and(|rest| {
+                rest.chars().next().is_none_or(|c| !c.is_alphanumeric())
+                    && !STATIONS
+                        .iter()
+                        .any(|station| rest.trim_start().starts_with(station))
+            })
         })
 }
+
+/// The words after [`DIFFERS_AFTER`]'s that make a figure a station measured from a fixed
+/// point, not a difference: `1.38 calibers aft of the tip` is a center of pressure.
+const STATIONS: [&str; 2] = ["of the tip", "of the nose"];
 
 /// The words right before a figure that make it a bound on how far two things agree, read as
 /// [`bounded`] reads them; `than` only after one of [`LESS`]'s words not denied, or a denied

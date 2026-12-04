@@ -635,12 +635,31 @@ fn a_slope_per_radian_is_measured_or_a_codes() {
     // Neither kind has a sourced uncertainty, so the slopes' digits pass; a center of pressure
     // beside them is still held to its own.
     assert!(problems(table).is_empty(), "{:?}", problems(table));
-    assert_ne!(place_of(table, "1.00"), Placed::Kind(&MEASURED_OTHER));
-    // A figure with a unit, or one whose words name no radian, is not one.
+    assert_eq!(place_of(table, "1.00"), Placed::Kind(&MARGIN));
+    // A figure with a unit is not one, nor is a pure number beside a word that only starts
+    // with the cue.
     assert_ne!(
-        place_of("The simulated apogee is 780 m per run.", "780 m"),
-        Placed::Kind(&MEASURED_OTHER)
+        place_of("The simulated apogee is 780 m per radian.", "780 m"),
+        Placed::Kind(&SIMULATED_OTHER)
     );
+    assert_ne!(
+        place_of("It came to 4.25 per radius.", "4.25"),
+        Placed::Kind(&SIMULATED_OTHER)
+    );
+}
+
+/// `aft of the tip` measures a station from the tip, not a difference: a center of pressure
+/// there is held to its kind's digits. `aft of` anything else is still a difference.
+#[test]
+fn a_station_aft_of_the_tip_is_not_a_difference() {
+    let text = "That share's center of pressure is 1.382 calibers aft of the tip.";
+    assert_eq!(place_of(text, "1.382 calibers"), Placed::Kind(&MARGIN));
+    assert!(!problems(text).is_empty());
+    assert!(
+        problems("That share's center of pressure is 1.38 calibers aft of the tip.").is_empty()
+    );
+    let differs = "Its center of pressure is 0.074 calibers aft of OpenRocket's.";
+    assert_ne!(place_of(differs, "0.074 calibers"), Placed::Kind(&MARGIN));
 }
 
 #[test]
@@ -1554,12 +1573,14 @@ fn a_page_held_in_part_is_held_down_to_its_heading() {
     let text = format!(
         "# A model\n\nThe simulated apogee is [780 m][run] (2,560 ft).\n\n```text\n## {heading}\n```\n\n\
          ## {heading}\n\nThe simulated apogee is 782.4 m.\n\n[^note]: A note of 1.234 m.\n\n\
-         [run]: https://example.org/run\n"
+         ```text\n[code]: 1.2345 m\n```\n\n[run]: https://example.org/run\n"
     );
     let (held, rest) = held_part(page, &text).unwrap();
-    // The lines above, at their own line numbers, and the link definition from below; not the
-    // heading inside the fence, which is code, nor the footnote's words.
-    assert!(text.starts_with(held.lines().next().unwrap()));
+    // The lines above, whole, so at their own line numbers, and the link definition from below;
+    // not the heading inside the fence, which is code, nor the footnote's words, nor a line
+    // inside a fence below that looks like a definition.
+    let above = &text[..=text.rfind(&format!("\n## {heading}\n")).unwrap()];
+    assert_eq!(held, format!("{above}\n[run]: https://example.org/run\n"));
     assert!(held.contains("[780 m][run] (2,560 ft)"));
     assert!(held.ends_with("[run]: https://example.org/run\n"));
     assert!(!held.contains("782.4 m"));

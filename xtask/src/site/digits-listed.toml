@@ -107,6 +107,13 @@ why = "A pad temperature quoted as an RRC3 export writes it; the file states no 
 
 [[figure]]
 page = "docs/accuracy.md"
+figure = "0.251 calibers"
+near = "normal force and"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The larger of the two steps in center of pressure at the corner's crossing on the bodies with a short shoulder, as the aerodynamics page's table quotes it (A near-flat flare): the difference between the readings either side of it, not a center of pressure."
+
+[[figure]]
+page = "docs/accuracy.md"
 figure = "9,144 m"
 near = "a sphere falling for 30 s"
 is = "chosen"
@@ -3876,6 +3883,20 @@ why = "The US conversion of the bound HPR Sim stated for its main rate on the sy
 
 [[figure]]
 page = "docs/physics/aero.md"
+figure = "17%"
+near = "slope rises"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much Calisto's whole normal-force slope rises at Mach 1.5 with the cap against without it: HPR Sim before and after, its result at Normal force through Mach 1."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "31%"
+near = "slope rises"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much Calisto's whole normal-force slope rises at Mach 2 with the cap against without it: HPR Sim before and after, its result at Normal force through Mach 1."
+
+[[figure]]
+page = "docs/physics/aero.md"
 figure = "24°"
 near = "error with a 24° cap, as flown"
 is = "chosen"
@@ -4008,6 +4029,20 @@ is = "a difference between two codes' or two runs' results, not a bound"
 why = "How much less normal-force slope one run (the near-cone power-series nose) gives than another (the cone it nearly is), 1 − 1.21/1.37: a difference between two runs of HPR Sim, not a bound."
 
 # --- docs/physics/aero.md (What a marched flare is worth) ---
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.101"
+near = "runs from"
+is = "chosen"
+why = "Where the flare starts on TN D-4865's model 2, in calibers from the tip, derived from the drawing's printed dimensions (marched-flare.json's juncture_at): the tested body's geometry, an input, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.609"
+near = "runs from"
+is = "chosen"
+why = "Where the flare ends on TN D-4865's model 2, in calibers from the tip: the drawing's printed total length (marched-flare.json's length), an input, not a center of pressure."
 
 [[figure]]
 page = "docs/physics/aero.md"
@@ -4531,10 +4566,10 @@ why = "The step in center of pressure left at the corner's crossing on the tests
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "0.19 calibers"
+figure = "0.251 calibers"
 near = "short shoulder"
 is = "a difference between two codes' or two runs' results, not a bound"
-why = "The largest step in center of pressure at the corner's crossing on a body with a short shoulder: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
+why = "The larger of the two steps in center of pressure at the corner's crossing on the bodies with a short shoulder (the table's fourth row, quoted as it reads): the difference between the readings either side of it (A near-flat flare), not a center of pressure."
 
 # --- docs/physics/aero.md (A step in radius) ---
 
