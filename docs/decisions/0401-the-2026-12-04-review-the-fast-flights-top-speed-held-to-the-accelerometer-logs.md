@@ -46,7 +46,7 @@ from the part before the cut. Two of its counts frame this record:
   held-out half (+14.32 of +15.73%). Whether the fast flights' error is made by burnout too,
   nothing measures.
 
-The flights past 227.7 m/s are the collection's fastest, where a fin's flutter matters most
+The flights past 227.7 m/s are the chosen logs' fastest, where a fin's flutter matters most
 ([the flutter page][flutter]): the margin is the flutter speed over the flight's speed at its
 highest [dynamic pressure][q], so a predicted speed below the flown one is the flattering side, the
 worst class of error ([ADR-144][adr-144]'s guardrails). The collection's catalog lists 48 of
@@ -54,8 +54,8 @@ its 83 flights with an acceleration column, 43 sampled at 100 Hz or faster
 ([ADR-352][adr-352], counted from the catalog's columns, no log opened); not every such column
 is a sensor's. The fast flights are fixed by a rule on the log alone, before any prediction:
 the chosen logs whose barometric top speed M2.18 refuses or keeps out of its cells at the
-transonic limit. The boost report's 36 are today's best count; fewer will be read once the
-sensor's checks have run, and [M2.20a][m2-20a] states its own count.
+transonic limit. Of the boost report's 36, fewer will be read once the sensor's checks have
+run, and [M2.20a][m2-20a] states its own count.
 
 The idea has been in [the backlog][idea] since the 2026-11-28 review, with its user, workflow
 and *done when*. It needs [M2.14][m2-14]'s rule for which accelerometer channels the analyzer
@@ -75,7 +75,8 @@ and M2.18's records, so it queues after both.
      - **The reading.** The boost's top speed: the largest of the speeds summed from liftoff,
        each step the logged [specific force][sf] along the rocket's axis less gravity's share
        along the axis at the tilt the rule assumes, on the channels M2.14's rule admits, with
-       the accelerometer zeroed on the pad as M2.14's reading zeroes it. Before a reading
+       the accelerometer's offset set on the pad, where it reads gravity alone, as M2.14's
+       reading sets it. Before a reading
        counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
        by M2.14's check, at a tolerance the rule states with its source; a flight that fails
        is left out under that cause, and the report gives each logger family's ratio of the
@@ -147,9 +148,13 @@ and M2.18's records, so it queues after both.
   started; the posted months stay (decision 5).
 - The review's new ideas are in [the backlog][ideas], under its date.
 
-**How it was checked.** The 36 of 64, the 21 flights predicted and the +8.93 and +14.32 points
-are [the collection-boost report][boost]'s table rows. The 48 of 83 and 43 are
-[ADR-352][adr-352]'s count. The 0.936 to 0.957 is [ADR-388][adr-388]'s decision 3. The 12.10%
-and 11.26% are [the scoreboard][score]'s `accuracy.collection` cells. The pace is
+**How it was checked.** The 36 of 64, the 21 flights predicted, the +8.93 and +14.32 points and
+the halves' +8.92% and +15.73% are [the collection-boost report][boost]'s table rows; the 91% is
+14.32 over 15.73. The 48 of 83 and 43 are
+[ADR-352][adr-352]'s count. The 0.936 to 0.957 is [ADR-388][adr-388]'s decision 3, and its about 26
+flights its context's count. The 12.10% and 11.26% are [the scoreboard][score]'s
+`accuracy.collection` cells and the +6.72% its `bias.collection` cell; the 12.07% is
+[ADR-322][adr-322]'s. The pace is
 `TZ=UTC git log 1540cd42 --since=2026-11-05T00:00 --until=2026-12-04T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`,
-which prints 53.
+which prints 53, and the same command over `--since=2026-12-01T00:00` with
+`grep -c '^M0\.9g'` prints the nine.

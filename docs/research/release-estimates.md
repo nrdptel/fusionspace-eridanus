@@ -12,8 +12,9 @@ tripled before 0.3 and before 0.4, and quadrupled before 0.5 and before 1.0, the
 hold the app, the newest kind of work. The factors are judgments, largest for the app. The
 stretches add up, so a release that slips moves every later one with it. The padded dates are
 December 19, 2026 for 0.2, June 20, 2027 for 0.3, September 22, 2027 for 0.4, December 9, 2027 for
-0.5 and May 13, 2028 for 1.0, each earlier than the padded date of December 1: the pace rose from 11.6
-increments a week to 12.8, and the check of the figures' digits (M0.9g) has 4 increments left where
+0.5 and May 13, 2028 for 1.0, each earlier than its padded date of December 1 (December 26,
+2026, July 10, 2027, October 22, 2027, January 16, 2028 and July 6, 2028): the pace rose from
+11.6 increments a week to 12.8, and the check of the figures' digits (M0.9g) has 4 increments left where
 this note counted 11. A ninth measurement against the logs joined the queue ahead of 0.3. The plan
 keeps the months it posted on December 1 (0.2 by the end of December 2026, 0.3 by the end of July
 2027, 0.4 by the end of October 2027, 0.5 by the end of January 2028, 1.0 by the end of July
@@ -46,7 +47,8 @@ earlier. They are estimates, not promises: a release comes out only when its che
    `TZ=UTC git log 1540cd42 --since=2026-11-05T00:00 --until=2026-12-04T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`.
    It counts a follow-up or a merge landed again too, and misses an increment whose title names
    its milestone later on, so it stands for the increments merged only roughly. Three days earlier
-   the same count over November 2 to November 30 was 48, 11.6 a week.
+   the same count over November 2 to November 30 was 48, 11.6 a week. Over December 1 to 3,
+   `--since=2026-12-01T00:00` with `grep -c '^M0\.9g'` prints 9, the digits check's.
 
 ## Each entry's size
 
@@ -150,8 +152,8 @@ earlier (as on this day, so the month posted on December 1 stays).
   for 0.4, December 3, 2027 for 0.5 and May 8, 2028 for 1.0.
 - **A milestone grew, then ran fast.** M0.9g, sized at 2 to 4 before its check counted the
   figures, was planned in seventeen ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md));
-  13 had merged by the window's end, nine of them in its last three days (December 1 to 3, UTC),
-  each a group of pages.
+  13 have merged; nine merged in the window's last three days (December 1 to 3, UTC), each a
+  group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
   48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on today's queue, the
   padded dates are December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,

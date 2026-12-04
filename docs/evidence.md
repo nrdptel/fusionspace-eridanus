@@ -427,7 +427,7 @@ The register holds 41 rows, as of December 4, 2026.
   - ThrustCurve.org's plain-text guide for programs and swagger.json (v1.0.4)
   - the commit lists of JohnCoker/thrustcurve3 and openrocket/motor-database since October 28, 2026
 
-  It found no license for the motor records: swagger.json still names ISC for the API only. Its plain-text guide for programs (rewritten November 19, 2026) asks callers to cache answers 24 hours or more, stay under one request a second and quote `source_url`, and says its HTML pages sit behind Cloudflare's bot protection. None of the commits adds a license for the records: thrustcurve3's change the site and its API, motor-database's are its weekly cache updates.
+  It found no license for the motor records: swagger.json still names ISC for the API only. Its plain-text guide for programs (rewritten November 19, 2026) asks callers to cache answers 24 hours or more, stay under one request a second and quote `source_url`, and says its HTML pages sit behind Cloudflare's bot protection. No commit title names a license for the records: thrustcurve3's change the site and its API, motor-database's are its weekly cache updates.
 - [G24](#g24), October 17, 2026, looked at:
   - public pairs of a design and a log not yet used
   - CATS's EuRoC 2021 team data (github.com/catsystems/euroc21-team-data, GPL-3.0)

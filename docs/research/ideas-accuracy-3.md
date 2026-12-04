@@ -1,7 +1,7 @@
 # Ideas: accuracy against real flights, a third part
 
 Part of the [ideas backlog](ideas.md); it carries on [the first accuracy note](ideas-accuracy.md)
-and [its continuation](ideas-accuracy-2.md), which reached their length. Ideas whose measure is one
+and [its continuation](ideas-accuracy-2.md), which have no room for another review's section. Ideas whose measure is one
 of the [scoreboard][score]'s rows against logged flights. Each has its tier, its user, its
 workflow, the row it moves and a *done when*.
 

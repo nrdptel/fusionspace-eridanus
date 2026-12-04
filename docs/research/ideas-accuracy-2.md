@@ -123,9 +123,9 @@ ADR-388 promoted the first and ADR-401 the second; the other two are SOON.
   accelerometer logs. User: a flyer checking
   a fin's flutter margin on a faster flight, where [M2.18][m2-18]'s barometer reading stops: the 36 of
   the collection's 64 chosen logs that the boost finder refuses as transonic. Workflow: the analyzer
-  sums an accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
+  sums an accelerometer's trace along the rocket's axis from liftoff, on the logs
   [M2.14][m2-14]'s checks of the sensor admit, and the fixture report scores each program's sealed
-  speed at burnout against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the faster flights
+  boost top speed against it. Moves: `accuracy.top-speed` and `bias.top-speed`, the faster flights
   counted apart. *Done when:* on synthetic logs with a known scale error and tilt the reading's 90%
   interval holds the true speed at its stated rate, for each logger family; the records are sealed as
   M2.18's are; and the report gives both programs' errors on those flights, their count and the largest low error.
