@@ -1466,7 +1466,6 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         )));
     }
 
-    /// `git <args>` in `dir`, as a committer with a name.
     /// Every `.rs` file under `folder`, build directories left out.
     fn rust_sources(folder: &Path, found: &mut Vec<PathBuf>) {
         for entry in std::fs::read_dir(folder).unwrap() {
@@ -1485,8 +1484,8 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     /// that takes a program's path from compile time (`env!` of the variable cargo names the
     /// program in, which `assert_cmd`'s two `cargo_bin` macros read) passes here and finds nothing
     /// there (ADR-400). The CLI's tests take the path at run time from one place,
-    /// `support/bin.rs`: no other file may name the variable or use the macros, in any spelling
-    /// (`option_env!`, a space after the bracket, a line break).
+    /// `support/bin.rs`: no other file may name the variable or use the macros, in the spellings
+    /// it reads (`option_env!`, a space after the bracket, a line break).
     #[test]
     fn no_test_takes_a_programs_path_from_compile_time() {
         let root = crate::designs::root().unwrap();
@@ -1514,6 +1513,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(bin.contains(&format!("std::env::var_os(\"{variable}hpr\")")));
     }
 
+    /// `git <args>` in `dir`, as a committer with a name.
     fn scratch_git(dir: &Path, args: &[&str]) -> String {
         let mut all = vec!["-c", "user.name=test", "-c", "user.email=test@example.com"];
         all.extend_from_slice(args);

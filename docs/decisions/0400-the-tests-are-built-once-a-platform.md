@@ -1,7 +1,7 @@
 # ADR-400: The tests are built once a platform, and the jobs' budget still reads one run (2026-12-03)
 
 - **Status:** accepted; fixes [issue #1711][i1711]; replaces [ADR-383][adr-383] decision 3's layout of the test jobs; keeps [ADR-149][adr-149]'s budget and ADR-383's repair as they are
-- **Summary:** Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: splitting further could not bring the parts under the line. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several.
+- **Summary:** Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: another part would have trimmed only its share of the tests. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-383]: 0383-a-branchs-own-run-repairs-the-jobs-budget.md
@@ -52,16 +52,14 @@ would have taken about 20 s of tests off each part and nothing off its build.
    directory: the `hpr` program is where the archive was unpacked, and nextest names the place
    in `CARGO_BIN_EXE_hpr` when it runs the test. The CLI's tests took the path cargo gave when
    it compiled them (`assert_cmd`'s `cargo_bin_cmd!`), which exists only in the job that built.
-   They now read the variable at run time and fall back to the compile-time path, which is what
-   `cargo test` without nextest still needs. A test fails any other use of the compile-time
-   path.
+   They now read the variable at run time and fall back to the compile-time path when it is
+   unset. A test fails any other use of the compile-time path.
 6. **The budget still reads one run.** The question was whether one run is too noisy a
    measure: the same tree gave one part 827 s, 915 s and 1,349 s. Of main's 45 passing runs of
    a pull request's checks from 2026-11-26 to 2026-12-03, a job passed 1,200 s on four.
    Two were a real slowdown (both runs at e533d0aa, which ADR-383 answered). Two were noise:
    a `macos-latest` test part at 1,246 s that had taken 625 to 1,125 s on the five runs before,
-   and the `windows-latest` part at 1,349 s. Both were test parts that sat near the line because
-   of their builds. A median of the last three runs would have passed both, but it would also
+   and the `windows-latest` part at 1,349 s. A median of the last three runs would have passed both, but it would also
    pass a job that breaks the budget on one run in three, which is a pull request in three
    waiting past the 20 minutes the budget exists to hold, and it would need each job matched by
    name across a change of layout such as this one. The cheaper answer to noise is distance from
@@ -106,7 +104,7 @@ the builds read above (382 to 854 s on `windows-latest`) the longest build job w
 about 930 s. That is under the issue's 1,000 s but not far under it on the slowest runner:
 whether ten runs of main in a row hold is read on main after the merge, on the issue.
 
-The same run timed the `windows-latest` build six more times from an empty cache, three with
+The same run timed the `windows-latest` build job six more times from an empty cache, three with
 the toolchain's own linker and three with LLVM's `lld-link`: 511, 836 and 609 s against 530, 818
 and 605 s. The linker makes no difference that shows, and two identical jobs on two runners
 differed by 325 s. An earlier run's single pair had read 2 minutes in the other linker's favor,

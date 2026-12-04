@@ -123,8 +123,8 @@ jobs:
   # `archive`), hands it on as an artifact, and runs the doctests, which nextest doesn't run.
   # `test (<os>, K/N)` unpacks that OS's archive into a fresh checkout and runs every Nth test from
   # the Kth (nextest's `count:K/N` partition), so every test runs once on each OS and no part
-  # builds. Before, each part built every test for itself: 7 to 11.5 minutes of each
-  # windows-latest part, so another part trimmed only its share of the tests and the parts stayed
+  # builds. Before, each part built every test for itself, most of each windows-latest part
+  # (ADR-400), so another part trimmed only its share of the tests and the parts stayed
   # near the 20 minutes a job may take. An OS's parts wait for that OS's build alone, so each OS
   # has a build job and a parts job of its own; the steps are written once and shared by YAML
   # anchors. Three parts on ubuntu-latest, macos-latest and windows-11-arm, two on
@@ -153,7 +153,7 @@ jobs:
       # archive's folder) and outside the build directory the cache step packs.
       - run: cargo nextest archive --workspace --all-features --locked --archive-file ${{ runner.temp }}/tests.tar.zst
       # The archive is zstd already, so the upload doesn't compress it again. A day is enough: only
-      # this run's parts read it, and a part run again later than that says the archive is gone.
+      # this run's parts read it.
       - uses: actions/upload-artifact@v7
         with:
           name: tests-${{ runner.os }}-${{ runner.arch }}
@@ -395,8 +395,8 @@ jobs:
       # setup-uv publishes no moving major tag, so it is pinned to a release's commit.
       - if: env.RUN == 'true'
         uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
-      # NDRT 2020's public log for `FlightLog.fit`'s test of that flight, fetched as in `test-part`
-      # but alone.
+      # NDRT 2020's public log for `FlightLog.fit`'s test of that flight, fetched as in the test parts'
+      # jobs but alone.
       - if: env.RUN == 'true' && startsWith(matrix.os, 'ubuntu')
         run: |
           python3 scripts/fetch-rocketpy-logs.py target/rocketpy-rockets NDRT_2020/ndrt_2020_flight_data.csv
