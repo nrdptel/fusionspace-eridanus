@@ -2670,7 +2670,8 @@ them straight up in calm air, and HPR Sim flies the same files
 such a flight the apogee and the largest speed test the drag and the mass. The normal force enters
 only through the margin, which both codes take as the rocket leaves the rod. *Pods'
 change* is the difference from `pods-none`, the same airframe with no pods, so it shows the pods'
-own share in each code:
+own share in each code. Each percentage is worked from the flight report's unrounded apogees, not the
+rounded ones in the table:
 
 | probe | its pods | apogee, OpenRocket | HPR Sim's apogee, % from OpenRocket | pods' change of apogee in OpenRocket, % | pods' change of apogee in HPR Sim, % | margin, OpenRocket | margin, HPR Sim |
 |---|---|---:|---:|---:|---:|---:|---:|
