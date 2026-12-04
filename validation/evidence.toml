@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-11-22"
+as_of = "2026-12-04"
 
 [[row]]
 id = "G1"
@@ -727,6 +727,13 @@ looked = [
 ]
 found = "the three answers, of 307, 296 and 60 records, now committed unchanged as published facts with ThrustCurve.org's credit. Each solid motor's record is the same, field for field, as in the October 28 snapshot `hpr-motor` ships; AeroTech's seven hybrids are not in that snapshot, which holds solid motors only"
 
+[[row.searched]]
+on = "2026-12-04"
+looked = [
+  "ThrustCurve.org's plain-text guide for programs and swagger.json (v1.0.4)",
+  "the commit lists of JohnCoker/thrustcurve3 and openrocket/motor-database since October 28, 2026",
+]
+found = "no license for the motor records: swagger.json still names ISC for the API only. Its plain-text guide for programs (rewritten November 19, 2026) asks callers to cache answers 24 hours or more, stay under one request a second and quote `source_url`, and says its HTML pages answer 403."
 [[row]]
 id = "G24"
 surface = "Accuracy against real flights"
@@ -1311,6 +1318,12 @@ looked = [
 ]
 found = "no other program's CZML or glTF of a real rocket flight to set beside a ghost file. The CZML hits are Cesium demos and satellite orbits. A look in Cesium still needs a person"
 
+[[row.searched]]
+on = "2026-12-04"
+looked = [
+  "RocketPy's `data/` commits since November 2, 2026 and its 18 rocket folders",
+]
+found = "no new log: RocketPy's `data/` has no commits since November 2, 2026."
 [[row]]
 id = "G38"
 surface = "The least-squares fit"

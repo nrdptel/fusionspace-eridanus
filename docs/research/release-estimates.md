@@ -3,26 +3,28 @@
 This note shows how the plan's release estimates were made. Trust them as padded guesses, not
 promises.
 
-**Bottom line:** on December 1, 2026, each release's estimate on [the
-plan](https://hpr.fusionspace.co/plan.html#when-each-release-may-come) was made from three inputs:
-the roadmap's queue, how many increments finished milestones took, and the pace of merges on `main`.
-At that pace alone, release 0.2 would come about December 13, 2026 and 1.0 about May 27, 2027. Work
-here has run long, so each stretch of the queue is padded: its time doubled before 0.2, tripled
-before 0.3 and before 0.4, and quadrupled before 0.5 and before 1.0, the stretches that hold the
-app, the newest kind of work. The factors are judgments, largest for the app. The stretches add up,
-so a release that slips moves every later one with it. That puts 0.2 by the end of December 2026,
-0.3 by the end of July 2027, 0.4 by the end of October 2027, 0.5 by the end of January 2028 and
-1.0 by the end of July 2028. Four of the five moved later on this day, 1.0 by two months. The
-check of the figures' digits (M0.9g) has 11 increments left where this note counted 2 to 4, the
-pace fell from 12.3 increments a week to 11.6, and an eighth measurement against the logs joined
-the queue ahead of 0.3. 0.2's padded date is December 26, in its month's last week, so a little
-more work moves it to January. They are estimates, not
-promises: a release comes out only when its checklist passes.
+**Bottom line:** on December 4, 2026, each release's estimate on [the
+plan](https://hpr.fusionspace.co/plan.html#when-each-release-may-come) was made again from three
+inputs: the roadmap's queue, how many increments finished milestones took, and the pace of merges
+on `main`. At that pace alone, release 0.2 would come about December 11, 2026 and 1.0 about May 11,
+2027. Work here has run long, so each stretch of the queue is padded: its time doubled before 0.2,
+tripled before 0.3 and before 0.4, and quadrupled before 0.5 and before 1.0, the stretches that
+hold the app, the newest kind of work. The factors are judgments, largest for the app. The
+stretches add up, so a release that slips moves every later one with it. The padded dates are
+December 19, 2026 for 0.2, June 20, 2027 for 0.3, September 22, 2027 for 0.4, December 9, 2027 for
+0.5 and May 13, 2028 for 1.0, each earlier than three days before: the pace rose from 11.6
+increments a week to 12.8, and the check of the figures' digits (M0.9g) has 4 increments left where
+this note counted 11. A ninth measurement against the logs joined the queue ahead of 0.3. The plan
+keeps the months it posted on December 1 (0.2 by the end of December 2026, 0.3 by the end of July
+2027, 0.4 by the end of October 2027, 0.5 by the end of January 2028, 1.0 by the end of July
+2028): most of the rise in pace is M0.9g's small increments, seven merged in three days, which the
+work after 0.2 won't share, so a month moves earlier only when two rechecks in a row find it
+earlier. They are estimates, not promises: a release comes out only when its checklist passes.
 
 ## The inputs
 
-1. **The queue.** On December 1, 2026, [the roadmap's queue](../ROADMAP.md#queue) put release
-   0.2 at place 2, 0.3 at 20, 0.4 at 33, 0.5 at 37 and 1.0 at 48. The queue is worked in
+1. **The queue.** On December 4, 2026, [the roadmap's queue](../ROADMAP.md#queue) put release
+   0.2 at place 2, 0.3 at 21, 0.4 at 34, 0.5 at 38 and 1.0 at 49. The queue is worked in
    order, so a release comes after the entries ahead of it, not only those its checklist names.
 2. **What a milestone takes.** An entry is split into increments as it is worked, each merged on
    its own. Counted in [the finished roadmap](../roadmap-done.md) as increments with no parts of
@@ -37,14 +39,14 @@ promises: a release comes out only when its checklist passes.
    ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).
    One ran long: the figures' digits and the command line's words (M0.9g), sized here at 2 to 4,
    was planned in seventeen once its check counted the figures
-   ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)); six are
-   merged and the roadmap lists 11 more.
-3. **The pace.** From November 2 to November 30, 2026 (UTC), 29 days, 48 merges whose title starts with
-   a milestone id landed on `main`: 11.6 a week. This command prints the count:
-   `TZ=UTC git log b662d54c --since=2026-11-02T00:00 --until=2026-12-01T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`.
+   ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)); thirteen are
+   merged and the roadmap lists 4 more.
+3. **The pace.** From November 5 to December 3, 2026 (UTC), 29 days, 53 merges whose title starts with
+   a milestone id landed on `main`: 12.8 a week. This command prints the count:
+   `TZ=UTC git log 1540cd42 --since=2026-11-05T00:00 --until=2026-12-04T00:00 --format=%s | grep -cE '^M[0-9]+\.[0-9]+'`.
    It counts a follow-up or a merge landed again too, and misses an increment whose title names
    its milestone later on, so it stands for the increments merged only roughly. Three days earlier
-   the same count over October 30 to November 27 was 51, 12.3 a week.
+   the same count over November 2 to November 30 was 48, 11.6 a week.
 
 ## Each entry's size
 
@@ -54,51 +56,51 @@ finished milestones above. The middle is halfway between them. An M-number names
 
 | place | entry | low | high | middle |
 |---|---|---|---|---|
-| 1 | M0.9g the figures' digits and the command line's words | 11 | 14 | 12.5 |
+| 1 | M0.9g the figures' digits and the command line's words | 4 | 7 | 5.5 |
 | 2 | M10.2 release 0.2 | 5 | 12 | 8.5 |
-| | **before 0.2** | 16 | 26 | 21 |
+| | **before 0.2** | 9 | 19 | 14 |
 | 3 | M0.13 awareness and care on the sites | 2 | 5 | 3.5 |
 | 4 | M1.14 the rest: b12, c, d, e, f, g | 19 | 56 | 37.5 |
 | 5 | M2.3c2 logged traces | 1 | 3 | 2 |
-| 6 to 13 | M2.12 to M2.19, eight measurements against the logs | 16 | 40 | 28 |
-| 14 | M2.3d4 a stage's override that adds to its parts | 2 | 4 | 3 |
-| 15 | M2.3c9 every flight OpenRocket flies | 2 | 5 | 3.5 |
-| 16 | M7.3 the Bayesian fit's last two parts | 2 | 4 | 3 |
-| 17 | M2.3c3 OpenRocket's newest release | 1 | 3 | 2 |
-| 18 | M2.6 an open benchmark | 3 | 6 | 4.5 |
-| 19 | M7.4 fault diagnosis | 8 | 20 | 14 |
-| 20 | M10.3 release 0.3 | 4 | 10 | 7 |
-| | **from 0.2 to 0.3** | 60 | 156 | 108 |
-| 21 | M2.11 fin flutter held to measurement | 3 | 6 | 4.5 |
-| 22 | M2.3c7 faster than sound: published flights | 2 | 5 | 3.5 |
-| 23 | M6.3 challenge specs and presets | 3 | 8 | 5.5 |
-| 24 | M6.4 airbrakes | 3 | 8 | 5.5 |
-| 25 | M6.2e robust mode | 2 | 4 | 3 |
-| 26 | M6.6 submission packs | 3 | 8 | 5.5 |
-| 27 | M6.7 ejection charges | 3 | 6 | 4.5 |
-| 28 | M3.5 RASAero files | 3 | 6 | 4.5 |
-| 29 | M3.6 RocketPy files | 2 | 5 | 3.5 |
-| 30 | M2.9 the other tools' cells | 2 | 4 | 3 |
-| 31 | M6.8 the field kit | 3 | 6 | 4.5 |
-| 32 | M0.7b rocketry explained: recovery, wind and motors | 2 | 4 | 3 |
-| 33 | M10.4 release 0.4 | 4 | 10 | 7 |
+| 6 to 14 | M2.12 to M2.20, nine measurements against the logs | 18 | 45 | 31.5 |
+| 15 | M2.3d4 a stage's override that adds to its parts | 2 | 4 | 3 |
+| 16 | M2.3c9 every flight OpenRocket flies | 2 | 5 | 3.5 |
+| 17 | M7.3 the Bayesian fit's last two parts | 2 | 4 | 3 |
+| 18 | M2.3c3 OpenRocket's newest release | 1 | 3 | 2 |
+| 19 | M2.6 an open benchmark | 3 | 6 | 4.5 |
+| 20 | M7.4 fault diagnosis | 8 | 20 | 14 |
+| 21 | M10.3 release 0.3 | 4 | 10 | 7 |
+| | **from 0.2 to 0.3** | 62 | 161 | 111.5 |
+| 22 | M2.11 fin flutter held to measurement | 3 | 6 | 4.5 |
+| 23 | M2.3c7 faster than sound: published flights | 2 | 5 | 3.5 |
+| 24 | M6.3 challenge specs and presets | 3 | 8 | 5.5 |
+| 25 | M6.4 airbrakes | 3 | 8 | 5.5 |
+| 26 | M6.2e robust mode | 2 | 4 | 3 |
+| 27 | M6.6 submission packs | 3 | 8 | 5.5 |
+| 28 | M6.7 ejection charges | 3 | 6 | 4.5 |
+| 29 | M3.5 RASAero files | 3 | 6 | 4.5 |
+| 30 | M3.6 RocketPy files | 2 | 5 | 3.5 |
+| 31 | M2.9 the other tools' cells | 2 | 4 | 3 |
+| 32 | M6.8 the field kit | 3 | 6 | 4.5 |
+| 33 | M0.7b rocketry explained: recovery, wind and motors | 2 | 4 | 3 |
+| 34 | M10.4 release 0.4 | 4 | 10 | 7 |
 | | **from 0.3 to 0.4** | 35 | 80 | 57.5 |
-| 34 | M4.4 C and WebAssembly bindings | 3 | 6 | 4.5 |
-| 35 | M9.0 the user-interface choice | 2 | 5 | 3.5 |
-| 36 | M9.2 3D replay with the ghost | 5 | 15 | 10 |
-| 37 | M10.5 release 0.5, the app preview | 10 | 25 | 17.5 |
+| 35 | M4.4 C and WebAssembly bindings | 3 | 6 | 4.5 |
+| 36 | M9.0 the user-interface choice | 2 | 5 | 3.5 |
+| 37 | M9.2 3D replay with the ghost | 5 | 15 | 10 |
+| 38 | M10.5 release 0.5, the app preview | 10 | 25 | 17.5 |
 | | **from 0.4 to 0.5** | 20 | 51 | 35.5 |
-| 38 | M0.7c rocketry explained: live figures | 2 | 4 | 3 |
-| 39 | M5.6a a catalog of HPR Sim's own | 2 | 5 | 3.5 |
-| 40 | M8.2 the edit model | 3 | 8 | 5.5 |
-| 41 | M9.1 the desktop app | 10 | 25 | 17.5 |
-| 42 | M5.6b parachutes and recovery hardware | 2 | 5 | 3.5 |
-| 43 | M8.1 the design assistant | 5 | 12 | 8.5 |
-| 44 | M5.6c motor hardware and rail buttons | 2 | 5 | 3.5 |
-| 45 | M5.6d more makers and electronics | 2 | 5 | 3.5 |
-| 46 | M3.4 RockSim files | 3 | 6 | 4.5 |
-| 47 | M9.3 the web app | 5 | 15 | 10 |
-| 48 | M10.6 release 1.0 | 5 | 12 | 8.5 |
+| 39 | M0.7c rocketry explained: live figures | 2 | 4 | 3 |
+| 40 | M5.6a a catalog of HPR Sim's own | 2 | 5 | 3.5 |
+| 41 | M8.2 the edit model | 3 | 8 | 5.5 |
+| 42 | M9.1 the desktop app | 10 | 25 | 17.5 |
+| 43 | M5.6b parachutes and recovery hardware | 2 | 5 | 3.5 |
+| 44 | M8.1 the design assistant | 5 | 12 | 8.5 |
+| 45 | M5.6c motor hardware and rail buttons | 2 | 5 | 3.5 |
+| 46 | M5.6d more makers and electronics | 2 | 5 | 3.5 |
+| 47 | M3.4 RockSim files | 3 | 6 | 4.5 |
+| 48 | M9.3 the web app | 5 | 15 | 10 |
+| 49 | M10.6 release 1.0 | 5 | 12 | 8.5 |
 | | **from 0.5 to 1.0** | 41 | 102 | 71.5 |
 
 M1.14's rest is b12 1 to 3, c 5 to 15, d 5 to 15, e 3 to 10, f 3 to 8 and g 2 to 5. Its h, the
@@ -107,27 +109,28 @@ and [the plan](https://hpr.fusionspace.co/plan.html#what-release-10-includes-and
 that band after 1.0. The roadmap still files it under M1.14, at place 4; worked there, before 0.3,
 it would move 0.3 and every later release.
 
-M0.9g's 11 to 14 is the 11 increments the roadmap lists, each merged as one, with room for the
+M0.9g's 4 to 7 is the 4 increments the roadmap lists, each merged as one, with room for the
 two that open issues propose and one split.
 
 ## The arithmetic
 
-Each stretch's middle, at 11.6 increments a week (48 over 29 days, unrounded), then padded, then
-added up from December 1, 2026, in whole days, a part of a day dropped. The last column rounds the
-padded date up to the end of its month.
+Each stretch's middle, at 12.8 increments a week (53 over 29 days, unrounded), then padded, then
+added up from December 4, 2026, in whole days, a part of a day dropped. The last column is the plan's
+month: the padded date rounded up to the end of its month, unless two rechecks in a row find it
+earlier (as on this day, so the month posted on December 1 stays).
 
 | release | weeks at the pace | at the pace alone | padding | padded weeks, summed | padded date | posted |
 |---|---|---|---|---|---|---|
-| 0.2 | 1.81 | December 13, 2026 | 2 times | 3.62 | December 26, 2026 | end of December 2026 |
-| 0.3 | 9.32 | February 16, 2027 | 3 times | 31.59 | July 10, 2027 | end of July 2027 |
-| 0.4 | 4.96 | March 23, 2027 | 3 times | 46.48 | October 22, 2027 | end of October 2027 |
-| 0.5 | 3.06 | April 14, 2027 | 4 times | 58.73 | January 16, 2028 | end of January 2028 |
-| 1.0 | 6.17 | May 27, 2027 | 4 times | 83.42 | July 6, 2028 | end of July 2028 |
+| 0.2 | 1.09 | December 11, 2026 | 2 times | 2.19 | December 19, 2026 | end of December 2026 |
+| 0.3 | 8.72 | February 10, 2027 | 3 times | 28.34 | June 20, 2027 | end of July 2027 |
+| 0.4 | 4.49 | March 14, 2027 | 3 times | 41.82 | September 22, 2027 | end of October 2027 |
+| 0.5 | 2.77 | April 2, 2027 | 4 times | 52.92 | December 9, 2027 | end of January 2028 |
+| 1.0 | 5.59 | May 11, 2027 | 4 times | 75.27 | May 13, 2028 | end of July 2028 |
 
 ## Why padded this much
 
 - **Milestones grow.** The log importers took 27 increments where two were planned.
-- **The queue grows.** Since November 11, planning reviews have added eight milestones ahead of
+- **The queue grows.** Since November 11, planning reviews have added nine milestones ahead of
   0.3: descent rates ([ADR-338](../decisions/0338-the-2026-11-11-review-descent-rates-held-to-the-logs-predictions-first.md)),
   landing points ([ADR-347](../decisions/0347-the-2026-11-14-review-landing-points-held-to-tracked-landings-predictions-first.md)),
   speed off the rail ([ADR-352](../decisions/0352-the-2026-11-16-review-speed-off-the-rail-held-to-accelerometer-logs-predictions-first.md)),
@@ -138,18 +141,22 @@ padded date up to the end of its month.
   ([ADR-380](../decisions/0380-the-2026-11-26-review-time-to-apogee-held-to-the-logs-predictions-first.md)),
   the top speed
   ([ADR-388](../decisions/0388-the-2026-11-28-review-the-top-speed-held-to-the-logs-predictions-first.md))
-  and the pitch wavelength
-  ([ADR-398](../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md)).
-  That last one, 2 to 5 increments ahead of 0.3 and so tripled, adds about 0.9 week to every
-  release from 0.3 on. Without it the same arithmetic gives July 3, 2027 for 0.3, October 16 for
-  0.4, January 9, 2028 for 0.5 and June 30, 2028 for 1.0: only 1.0's month moves with it.
-- **A milestone grew.** M0.9g's 9.5 more increments, doubled, add about 1.6 weeks to every
-  release. Sized at the old 2 to 4, with the rest as it is today, the padded dates would be
-  December 14, 2026, June 28, 2027, October 10, 2027, January 4, 2028 and June 25, 2028.
-- **The pace moves.** Between November 28 and December 1 the count of the 29 days before fell
-  from 51 merges to 48, 12.3 a week to 11.6. At 12.3 a week, on today's queue, the padded dates
-  are December 24, 2026, June 27, 2027, October 3, 2027, December 23, 2027 and June 3, 2028. So
-  a posted month can move back as easily as it moved on.
+  the pitch wavelength
+  ([ADR-398](../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md))
+  and the fast flights' top speed
+  ([ADR-401](../decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md)).
+  That last one, 2 to 5 increments ahead of 0.3 and so tripled, adds about 0.8 week to every
+  release from 0.3 on. Without it the same arithmetic gives June 14, 2027 for 0.3, September 16
+  for 0.4, December 3, 2027 for 0.5 and May 8, 2028 for 1.0.
+- **A milestone grew, then ran fast.** M0.9g, sized at 2 to 4 before its check counted the
+  figures, was planned in seventeen ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md));
+  13 had merged by December 4, seven of them in the three days before, each a page or two of
+  figures.
+- **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
+  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At 11.6 a week, on today's queue, the
+  padded dates are December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,
+  2028, each inside the month the plan posts. So the posted months stand until a second recheck
+  finds them earlier.
 - **Some targets may not be met.** The fit's intervals (M7.3g) didn't pass their test again: M7.3g
   ended with its gap recorded, and release 0.2 goes ahead without it
   ([ADR-385](../decisions/0385-m7-3g2-a-second-rule-passes-every-row-and-fails-a-class.md)).

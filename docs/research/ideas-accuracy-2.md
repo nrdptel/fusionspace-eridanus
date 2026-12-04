@@ -119,7 +119,8 @@ ADR-388 promoted the first; the other three are SOON.
   each program's top speed, read from its own flight as the analyzer reads a barometer's log, is
   sealed, then set against the log's, on flights read under 227.7 m/s (747 ft/s); faster ones wait
   on the next entry. Moves: new rows `accuracy.top-speed` and `bias.top-speed`. *Done when:* M2.18's.
-- SOON: the top speed past 227.7 m/s (747 ft/s), from the accelerometer logs. User: a flyer checking
+- PROMOTED ([M2.20][m2-20], [ADR-401][adr-401]): the top speed past 227.7 m/s (747 ft/s), from the
+  accelerometer logs. User: a flyer checking
   a fin's flutter margin on a faster flight, where [M2.18][m2-18]'s barometer reading stops: the 36 of
   the collection's 64 chosen logs that the boost finder refuses as transonic. Workflow: the analyzer
   sums an accelerometer's trace along the rocket's axis from liftoff to burnout, on the logs
@@ -146,6 +147,7 @@ ADR-388 promoted the first; the other three are SOON.
   the change's decision record before the first run; the report gives them with Clopper–Pearson
   bounds; and a test holds each run's nominal flight to the public report's apogee.
 
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-360]: ../decisions/0360-the-2026-11-19-review-drag-in-the-coast-held-to-accelerometer-logs-predictions-first.md
 [adr-348]: ../decisions/0348-m7-5b-the-correction-fails-on-the-public-flights.md
@@ -167,3 +169,5 @@ ADR-388 promoted the first; the other three are SOON.
 [m2-18]: ../decisions-and-roadmap.md#m2-18
 [m2-14]: ../decisions-and-roadmap.md#m2-14
 [ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
+[adr-401]: ../decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
+[m2-20]: ../decisions-and-roadmap.md#m2-20
