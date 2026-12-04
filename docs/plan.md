@@ -89,15 +89,17 @@ end of July 2028. Release 0.2 stayed at the end of December 2026.
 The December 4 update found every date earlier and moved none of the months:
 
 - Merges sped up from 11.6 a week to 12.8, counted over November 5 to December 3. Most of the
-  rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g), which has 4 pieces
-  of work left where the December 1 estimate counted 11. Its pieces are small, a page or two of
-  figures each, and the work after release 0.2 won't go as fast. At the slower pace every date
-  falls inside the month posted, so a month moves earlier only when two updates in a row find it
-  earlier.
+  rise is [the check of the figures' digits](decisions-and-roadmap.md#m0-9g). Its pieces are
+  small, a group of pages each, and nine merged in the window's last three days. They also
+  shortened the queue: the check has 4 pieces left where the December 1 estimate counted 11.
+  Each padded date came out one to eight weeks earlier than on December 1 ([the
+  estimates](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/release-estimates.md)).
+  The work after release 0.2 won't go as fast. At the slower pace every date falls inside the
+  month posted. So a month moves earlier only when two updates in a row find it earlier.
 - A new milestone joined the queue ahead of release 0.3: [the top speed of the fast flights
-  against the accelerometer logs](decisions-and-roadmap.md#m2-20), which checks how fast each
-  simulator says a rocket flies past 227.7 m/s (747 ft/s), the speed a fin's flutter margin rests
-  on ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md)).
+  against the accelerometer logs](decisions-and-roadmap.md#m2-20). It checks how fast each
+  simulator says a rocket flies past 227.7 m/s (747 ft/s). Above that speed a barometer can't
+  be trusted to log the climb, and a fin's flutter margin rests on it ([why it was added](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md)).
   It adds about 0.8 week to release 0.3 and every release after it.
 
 ## How feasible each goal is

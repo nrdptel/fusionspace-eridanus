@@ -96,22 +96,22 @@ Placed with [ADR-401][adr-401], which promotes [M2.20][m2-20] from [the backlog]
   of the 64 logs it chooses at that mark, so the method says nothing of the fast flights. Workflow: on a log with an
   accelerometer channel [M2.14][m2-14]'s rule admits, the boost finder takes the climb speed from the accelerometer,
   cuts after burnout, and the fit reads the barometer only below the mark. Moves: `accuracy.from-boost`, 3.19% over
-  12 flights (read 2026-12-04), by the flights it can predict. *Done when:* the count it can predict, in each half,
+  12 flights (read December 4, 2026), by the flights it can predict. *Done when:* the count it can predict, in each half,
   is stated in its decision record before the first run; on synthetic fast logs the prediction's interval holds the
   true apogee at its stated rate; and the report gives the fast flights' errors apart, beside the forward
-  simulation's, with the exact sign-flip interval.
+  simulation's, with the exact sign-flip interval (the report's row of that name).
 - SOON: the normal force at angle, held to a measured finned body. User: a flyer reading a margin at rail exit in
-  wind, where the angle of attack reaches several degrees. An issue filed on OpenRocket's tracker on 2026-12-03 sets
+  wind, where the angle of attack reaches several degrees. An issue filed on OpenRocket's tracker on December 3, 2026 sets
   its 26.11 beta beside a CFD run: from 2° to 4° its center of pressure moves forward where the CFD's moves 12.5 mm
   aft ([openrocket#3529][or-3529]). Workflow: the check cases set HPR Sim's and OpenRocket 24.12's normal-force
-  coefficient and center of pressure beside the finned Arcas Robin's tunnel tables (NASA TN D-4013, Mach 0.60 to
+  coefficient and center of pressure beside the finned Arcas Robin's plotted tunnel data (NASA TN D-4013, Mach 0.60 to
   1.20, which the project already holds at small angles), at each plotted angle up to 15°. Moves: a check-cases row
   for the margin's error at angle, and on swings past a few degrees [M2.19][m2-19]'s `accuracy.pitch-wavelength`.
-  *Done when:* each table's figure and page are cited; the report gives each program's center-of-pressure error at
+  *Done when:* each figure and page read are cited; the report gives each program's center-of-pressure error at
   each angle and Mach number; and a test pins which side HPR Sim errs on at each angle (a center of pressure too far
   aft flatters the margin), with a mutation probe that moves it.
 - SOON: a flight record shared on the flyer's say-so. User: a club flyer who wants a flight counted in the public
-  accuracy number, which rests on 12 flights (`accuracy.public`, 8.83%, read 2026-12-04). Workflow: `hpr compare`
+  accuracy number, which rests on 12 flights (`accuracy.public`, 8.83%, read December 4, 2026). Workflow: `hpr compare`
   writes, when asked, one folder: the design file, the motor's designation, the log, and a license the flyer picks
   (CC BY 4.0 or CC0); the flyer may open a pull request adding it to a public flights folder; the real-flights
   report flies each accepted record predicted first, its prediction merged before its log is read, as

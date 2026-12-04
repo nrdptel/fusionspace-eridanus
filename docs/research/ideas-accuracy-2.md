@@ -112,7 +112,7 @@ below are SOON.
 
 ## From the 2026-11-28 planning review ([ADR-388][adr-388])
 
-ADR-388 promoted the first; the other three are SOON.
+ADR-388 promoted the first and ADR-401 the second; the other two are SOON.
 
 - PROMOTED ([M2.18][m2-18]): the top speed against the logs. User: a flyer checking a fin's flutter
   margin, and a team asking whether a high apogee was already high at the end of the boost. Workflow:

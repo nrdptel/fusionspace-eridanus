@@ -12,12 +12,12 @@ tripled before 0.3 and before 0.4, and quadrupled before 0.5 and before 1.0, the
 hold the app, the newest kind of work. The factors are judgments, largest for the app. The
 stretches add up, so a release that slips moves every later one with it. The padded dates are
 December 19, 2026 for 0.2, June 20, 2027 for 0.3, September 22, 2027 for 0.4, December 9, 2027 for
-0.5 and May 13, 2028 for 1.0, each earlier than three days before: the pace rose from 11.6
+0.5 and May 13, 2028 for 1.0, each earlier than the padded date of December 1: the pace rose from 11.6
 increments a week to 12.8, and the check of the figures' digits (M0.9g) has 4 increments left where
 this note counted 11. A ninth measurement against the logs joined the queue ahead of 0.3. The plan
 keeps the months it posted on December 1 (0.2 by the end of December 2026, 0.3 by the end of July
 2027, 0.4 by the end of October 2027, 0.5 by the end of January 2028, 1.0 by the end of July
-2028): most of the rise in pace is M0.9g's small increments, seven merged in three days, which the
+2028): most of the rise in pace is M0.9g's small increments, nine merged in the window's last three days, which the
 work after 0.2 won't share, so a month moves earlier only when two rechecks in a row find it
 earlier. They are estimates, not promises: a release comes out only when its checklist passes.
 
@@ -109,8 +109,8 @@ and [the plan](https://hpr.fusionspace.co/plan.html#what-release-10-includes-and
 that band after 1.0. The roadmap still files it under M1.14, at place 4; worked there, before 0.3,
 it would move 0.3 and every later release.
 
-M0.9g's 4 to 7 is the 4 increments the roadmap lists, each merged as one, with room for the
-two that open issues propose and one split.
+M0.9g's 4 to 7 is the 4 increments the roadmap lists, each merged as one, with room for what the
+open digits issues propose and one split.
 
 ## The arithmetic
 
@@ -150,10 +150,10 @@ earlier (as on this day, so the month posted on December 1 stays).
   for 0.4, December 3, 2027 for 0.5 and May 8, 2028 for 1.0.
 - **A milestone grew, then ran fast.** M0.9g, sized at 2 to 4 before its check counted the
   figures, was planned in seventeen ([ADR-393](../decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md));
-  13 had merged by December 4, seven of them in the three days before, each a page or two of
-  figures.
+  13 had merged by the window's end, nine of them in its last three days (December 1 to 3, UTC),
+  each a group of pages.
 - **The pace moves.** Between December 1 and December 4 the count of the 29 days before rose from
-  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At 11.6 a week, on today's queue, the
+  48 merges to 53, 11.6 a week to 12.8, most of it M0.9g's. At the earlier pace (48 in 29 days), on today's queue, the
   padded dates are December 20, 2026, July 11, 2027, October 23, 2027, January 17, 2028 and July 7,
   2028, each inside the month the plan posts. So the posted months stand until a second recheck
   finds them earlier.
