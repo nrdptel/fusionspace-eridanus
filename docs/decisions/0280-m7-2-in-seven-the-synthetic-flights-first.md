@@ -113,7 +113,7 @@ checked on them.
      which a reading averaged over a second keeps. White noise alone flatters a 90% interval
      ([smoothing methods][smoothing] §6). The pad's zero takes the offset out of the heights, so
      the error left after it is the gain and the drift: an MS5607's ±1.0 mbar after the zero,
-     over the 400 mbar its datasheet states it on, is read as a gain of ±0.25% (an inference),
+     over a 400 mbar span the model chooses (amended below), is read as a gain of ±0.25% (an inference),
      PerfectFlite's stated ±0.1% of the height as a gain of 0.1%, and a Bosch-class part's
      relative accuracy as ±0.08% ([sensor noise][noise] §1–2). The port sits 1–5 calibers behind the nose's shoulder and reads Cp·q off true by the
      ogive-cylinder's measured Cp against Mach number ([Mach error][mach] §1–2). Each charge
@@ -150,3 +150,10 @@ tuned, so no check can be fitted to the flights it is judged on. The readings re
 only once the tuning set shows they hold at that logger's rate and step. The transonic port error,
 which [M7.4][m7-4]'s fault models will name, is in the noise from the start, so no reading can lean
 on a barometer through Mach 1 unseen.
+
+**Amended 2026-12-04 ([#1731](https://github.com/nrdptel/fusionspace-eridanus/issues/1731)).**
+§3 first said the MS5607's datasheet states its ±1.0 mbar over a 400 mbar span. It doesn't: it
+states ±1.0 mbar at 0 to 50 °C over 300 to 1,100 mbar, and ±0.5 mbar at 25 °C over 700 to
+1,100 mbar ([sensor noise][noise] §2, note †). The 400 mbar span is the model's own choice for
+reading that error as a gain. Read over the datasheet's 800 mbar span the gain would be ±0.125%,
+half the chosen ±0.25%. No number the simulator computes changes.

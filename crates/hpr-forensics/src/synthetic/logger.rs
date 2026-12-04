@@ -114,8 +114,9 @@ impl Profile {
                 written: Written::Altitude { step_m: FOOT_M },
             }),
             // An MS5607 at 2.3 Pa, logged in 10 Pa steps (sensor noise §6). Its ±1.0 mbar after
-            // the pad's zero, over the 400 mbar the datasheet states it on (700–1100 mbar, §2
-            // note †), is read as a gain of ±0.25% on the change from the pad (an inference).
+            // the pad's zero (0–50 °C, stated over 300–1100 mbar, §2 note †), read over a 400 mbar
+            // span the model chooses, not the datasheet's, is a gain of ±0.25% on the change
+            // from the pad (an inference; the datasheet's 800 mbar would give ±0.125%).
             Self::Rrc3 => Some(Barometer {
                 white_pa: (2.3, 2.3),
                 offset_pa: 100.0,
@@ -275,9 +276,10 @@ struct Accelerometer {
 /// [`hpr_flightdata::readings::SYNTHETIC_LOWER_RANGE_COLUMN`], whose family states it.
 pub const LOWER_RANGE_G: f64 = 8.0;
 
-/// The MS5607's error after a zero at one pressure, ±1.0 mbar over 0–50 °C, read over the
-/// 400 mbar (700–1100 mbar) its datasheet states the figure on as a gain on the pressure's change
-/// from the pad (sensor noise §2 note †, §6; an inference).
+/// The MS5607's error after a zero at one pressure, ±1.0 mbar over 0–50 °C, which its datasheet
+/// states over 300–1100 mbar (sensor noise §2 note †, §6), read as a gain on the pressure's change
+/// from the pad over a 400 mbar span. The span is the model's choice, not the datasheet's, and the
+/// gain an inference: over the datasheet's 800 mbar it would be ±0.125%, half this one.
 pub const MS5607_RELATIVE_GAIN: f64 = 100.0 / 40_000.0;
 /// The fast correlated barometer noise: 0.5 m at 50 Hz, lag-one correlation 0.5, as on the pads of
 /// five Blue Raven logs (sensor noise §3, §6).
