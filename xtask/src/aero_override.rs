@@ -492,9 +492,9 @@ mod tests {
         assert!(moved.abs() > 1.0, "{moved}");
     }
 
-    /// `docs/physics/aero.md`'s row on the Calisto flights quotes the fixture: the apogees on
-    /// the export and on hpr's own normal force, how much further into the wind the export puts
-    /// it, how little hpr's own as a table moves it, and the time past 4°.
+    /// `docs/physics/aero.md`'s row on the Calisto flights quotes the fixture: how far the
+    /// export's apogee is below hpr's own, the ten meters both round to, how much further into
+    /// the wind the export puts it, how little hpr's own as a table moves it, and the time past 4°.
     #[test]
     fn the_guide_quotes_the_flights() {
         let fixture = fixture(super::FIXTURE);
@@ -509,12 +509,6 @@ mod tests {
         let table = find("hpr's own as a table at the export's angles and Mach numbers");
         let export = find("the RASAero II export");
         let f = |flight: &Value, key: &str| flight[key].as_f64().unwrap();
-        // Meters to two decimals with a thousands comma, rounded once so that .995 carries.
-        let comma = |x: f64| {
-            let cents = (x * 100.0).round() as i64;
-            let whole = cents / 100;
-            format!("{},{:03}.{:02}", whole / 1000, whole % 1000, cents % 100)
-        };
         let upwind = f(own, "apogee_east_m") - f(export, "apogee_east_m");
         let moved = (f(table, "apogee_east_m") - f(own, "apogee_east_m"))
             .hypot(f(table, "apogee_north_m") - f(own, "apogee_north_m"));
@@ -522,12 +516,26 @@ mod tests {
         let (lo, hi) = past
             .iter()
             .fold((f64::MAX, f64::MIN), |(a, b), &p| (a.min(p), b.max(p)));
+        // Both apogees to their kind's tens of meters (a simulated apogee, docs/writing.md,
+        // *Digits*), where they agree; the export's gap below HPR Sim's own to the centimeter.
+        let tens = |x: f64| (x / 10.0).round() as i64 * 10;
+        assert_eq!(
+            tens(f(export, "apogee_m")),
+            tens(f(own, "apogee_m")),
+            "the two apogees round to different tens of meters: reword the page's row"
+        );
+        let near = tens(f(own, "apogee_m"));
+        let below = f(own, "apogee_m") - f(export, "apogee_m");
+        // The row says `below` and writes the tens with one thousands comma.
+        assert!(below > 0.0, "{below}");
+        assert!((1_000..1_000_000).contains(&near), "{near}");
         let row = format!(
-            "the export: apogee {} m against {} m, {upwind:.1} m further into the wind. HPR Sim's own \
-             as a table moves it {moved:.2} m: the table's method, apart from its numbers. Each \
-             flight spends {lo:.1} to {hi:.1} s past 4° before apogee",
-            comma(f(export, "apogee_m")),
-            comma(f(own, "apogee_m")),
+            "the export: apogee {below:.2} m below HPR Sim's own, both near {},{:03} m, and \
+             {upwind:.1} m further into the wind. HPR Sim's own as a table moves it {moved:.2} m: \
+             the table's method, apart from its numbers. Each flight spends {lo:.1} to {hi:.1} s \
+             past 4° before apogee",
+            near / 1000,
+            near % 1000,
         );
         let root = crate::designs::root().unwrap();
         let guide = std::fs::read_to_string(root.join("docs/physics/aero.md")).unwrap();

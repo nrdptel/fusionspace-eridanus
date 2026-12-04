@@ -3502,7 +3502,8 @@ mod tests {
     }
 
     /// The aero page's worked example (`docs/physics/aero.md`, *Pods*): three pods on the tests'
-    /// rocket at Mach 0.3 and 5e6 per meter, to the digits the page prints.
+    /// rocket at Mach 0.3 and 5e6 per meter, to the digits the page prints, and the zero-lift drag
+    /// coefficients, which the page rounds to their kind's digits, to four decimals.
     #[test]
     fn the_aero_page_s_pod_example() {
         let (bare, pods) = (model(&finned_rocket(4)), model(&podded_rocket(3)));

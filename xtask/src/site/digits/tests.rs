@@ -1470,8 +1470,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
     // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, since M0.9g13 the log model pages, and since M0.9g14 the aerodynamics page down to
-    // its section *Fins, pods and overrides* (ADR-393).
+    // pages, since M0.9g13 the log model pages, and since M0.9g15 the aerodynamics page down to
+    // its section *Limits and verification* (M0.9g14 held its bodies; ADR-393).
     let held_models = [
         "frames",
         "geodesy",
@@ -1566,9 +1566,14 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("physics/gravity.md"));
     assert!(held("physics/flight.md"));
     assert!(held("physics/log-readings.md"));
-    // Since M0.9g14 the aerodynamics page in part, through *Bodies of revolution*.
+    // Since M0.9g15 the aerodynamics page in part, through *Drag* (since M0.9g14 through
+    // *Bodies of revolution*).
     assert!(held("physics/aero.md"));
     assert_eq!(HELD_FROM.len(), 1);
+    assert_eq!(
+        HELD_FROM,
+        [("physics/aero.md", "Limits and verification", "M0.9g16")]
+    );
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
