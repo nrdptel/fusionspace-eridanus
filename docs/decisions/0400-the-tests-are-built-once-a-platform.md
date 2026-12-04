@@ -99,7 +99,8 @@ would have taken about 20 s of tests off each part and nothing off its build.
 | `windows-11-arm` | 523 s | 418 s | 239, 391, 247 s | 189 to 327 s | 4,724 |
 
 The parts of a platform add up to the same count on both Linux platforms and on both Windows
-ones, six fewer on Windows as before the change (tests that Windows passes over). A build job is
+ones, six fewer on Windows (tests that Windows passes over). Main's run at 1540cd42, before the
+change, ran 4,729 and 4,723: the branch adds one test, and none is lost. A build job is
 its build and 56 to 105 s more (setup, the archive, the upload and the doctests), so with
 the builds read above (382 to 854 s on `windows-latest`) the longest build job would have run
 about 930 s. That is under the issue's 1,000 s but not far under it on the slowest runner:

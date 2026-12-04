@@ -1482,10 +1482,11 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     }
 
     /// CI's test parts run from an archive in a checkout that has no build directory, so a test
-    /// that takes a program's path from compile time (`env!` of `CARGO_BIN_EXE_<name>`, which
-    /// `assert_cmd`'s two `cargo_bin` macros read) passes here and finds nothing there (ADR-400).
-    /// The CLI's tests take the path at run time from one place, `support/bin.rs`, whose
-    /// fallback is the one `env!` let through.
+    /// that takes a program's path from compile time (`env!` of the variable cargo names the
+    /// program in, which `assert_cmd`'s two `cargo_bin` macros read) passes here and finds nothing
+    /// there (ADR-400). The CLI's tests take the path at run time from one place,
+    /// `support/bin.rs`: no other file may name the variable or use the macros, in any spelling
+    /// (`option_env!`, a space after the bracket, a line break).
     #[test]
     fn no_test_takes_a_programs_path_from_compile_time() {
         let root = crate::designs::root().unwrap();
@@ -1495,24 +1496,22 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(sources.len() > 100, "{}", sources.len());
         let one_place = Path::new("crates/hpr-cli/tests/support/bin.rs");
         // Spelled in pieces, so this file doesn't hold what it looks for.
-        let compile_time = [
-            concat!("env!(\"CARGO_BIN", "_EXE_"),
-            concat!("cargo_bin", "!("),
-            concat!("cargo_bin", "_cmd!("),
-        ];
+        let variable = concat!("CARGO_BIN", "_EXE_");
+        let macros = [concat!("cargo_bin", "!"), concat!("cargo_bin", "_cmd!")];
         let mut found = Vec::new();
         for path in &sources {
             let text = std::fs::read_to_string(path).unwrap();
             let relative = path.strip_prefix(&root).unwrap();
             for (n, line) in text.lines().enumerate() {
-                if compile_time.iter().any(|way| line.contains(way)) && relative != one_place {
+                let named = line.contains(variable) && relative != one_place;
+                if named || macros.iter().any(|name| line.contains(name)) {
                     found.push(format!("{}:{}", relative.display(), n + 1));
                 }
             }
         }
         assert!(found.is_empty(), "{found:?}");
         let bin = std::fs::read_to_string(root.join(one_place)).unwrap();
-        assert!(bin.contains("std::env::var_os(\"CARGO_BIN_EXE_hpr\")"));
+        assert!(bin.contains(&format!("std::env::var_os(\"{variable}hpr\")")));
     }
 
     fn scratch_git(dir: &Path, args: &[&str]) -> String {
