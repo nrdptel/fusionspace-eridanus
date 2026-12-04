@@ -24,9 +24,9 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
 - A blunt tip's cap (M1.8e7) is checked only on a sphere-cone (#101); a boattail past 16° is worth
   0.67 to 1.35 calibers of doubt.
 - A marched flare (M1.8e18) reads +51.5% and +50.4% at Mach 3.95 and 4.63; a near-flat flare leaves
-  the crossing's pole: +0.129% on the tests' rocket, +4.3% on a short shoulder (#108); a step in
-  radius takes the body off the method past 2.7e-11 m tube to tube or 1.3e-13 m at a boattail:
-  −8.65% to −11.34% (#87).
+  the crossing's pole: +0.129% on the tests' rocket, as much as +4.34% on the two short-shouldered
+  bodies (#108); a step in radius takes the body off the method past 2.7e-11 m tube to tube or
+  1.3e-13 m at a boattail: −8.65% to −11.34% (#87).
 - Four switches (a step #87, a long flare behind a boattail #120, a tip past 30° #121, a vertical
   tip past the cap) read more stable: −7.0% to −27.5%, 0.29 to 1.03 cal aft at Mach 3; M1.14d, h.
 - `.ork` (M3.1): `hpr sim` flies 136 of 170 configurations offline after one fetch, 145 with

@@ -3883,20 +3883,6 @@ why = "The US conversion of the bound HPR Sim stated for its main rate on the sy
 
 [[figure]]
 page = "docs/physics/aero.md"
-figure = "17%"
-near = "slope rises"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How much Calisto's whole normal-force slope rises at Mach 1.5 with the cap against without it: HPR Sim before and after, its result at Normal force through Mach 1."
-
-[[figure]]
-page = "docs/physics/aero.md"
-figure = "31%"
-near = "slope rises"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How much Calisto's whole normal-force slope rises at Mach 2 with the cap against without it: HPR Sim before and after, its result at Normal force through Mach 1."
-
-[[figure]]
-page = "docs/physics/aero.md"
 figure = "24°"
 near = "error with a 24° cap, as flown"
 is = "chosen"

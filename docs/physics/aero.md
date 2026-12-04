@@ -1830,7 +1830,7 @@ how each was measured and where the prototype lives.
 
 - **What is behind the step.** [ADR-034][adr-034], the decision that the method covers a body or
   nothing, rejected mixing the two models on a measured case. A step's remainder is supposed to be
-  a plain tube, but "the run stopped at a step" does not make it one. With a boattail behind the step, the mixture's center of pressure lands at 16.72 calibers, **slightly forward of both** pure models. These are the method's 16.73 and slender-body theory's 17.82. A reading outside the envelope of
+  a plain tube, but "the run stopped at a step" does not make it one. With a boattail behind the step, the mixture's center of pressure lands at 16.72 calibers, **forward of both** pure models. These are the method's 16.73 and slender-body theory's 17.82. A reading outside the envelope of
   both models it is made of is the pathology [ADR-034][adr-034] measured.
 - **It does not close the band it was meant to close.** The prototype removes the step's switch at a tube-to-tube joint. At a joint whose slope changes, it is the corner ordering that refuses the body, at 1.3e−13 m. So a boattailed rocket still loses the method: its normal force differs from the flush rocket's
   by −11.34%, and its center of pressure by 1.10 calibers. The commonest shape it was supposed to help is the one it does not.
@@ -2162,7 +2162,7 @@ the committed nose and the short model's cylinder, nothing aft:
 | 4.63 | 3.030 | 3.031 (1 of 40 reduced) | fails | fails |
 | 5 | 2.980 | 2.982 (1 of 40 reduced) | fails | fails |
 
-**What it means for a rocket.** Mostly more force. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto the whole rocket's normal-force slope rises 17% to 31% from Mach 1.5 to 2 ([Normal force through Mach 1](#normal-force-through-mach-1)). The force that holds the rocket into the wind grows by about a quarter.
+**What it means for a rocket.** Mostly more force. Calisto's von Kármán nose now takes the method past Mach 1.2. On Calisto that raises the whole rocket's normal-force slope between Mach 1.5 and 2 ([Normal force through Mach 1](#normal-force-through-mach-1) gives the figures). The force that holds the rocket into the wind grows by about a quarter.
 
 **What it leaves out.**
 
