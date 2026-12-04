@@ -1,6 +1,6 @@
 # ADR-400: The tests are built once a platform, and the jobs' budget still reads one run (2026-12-03)
 
-- **Status:** accepted; fixes [issue #1711][i1711]; replaces [ADR-383][adr-383] decision 3's layout of the test jobs; keeps [ADR-149][adr-149]'s budget and ADR-383's repair as they are
+- **Status:** accepted; addresses [issue #1711][i1711], whose ten runs of main are read after the merge; replaces [ADR-383][adr-383] decision 3's layout of the test jobs; keeps [ADR-149][adr-149]'s budget and ADR-383's repair as they are
 - **Summary:** Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: another part would have trimmed only its share of the tests. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md

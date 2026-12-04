@@ -1373,10 +1373,34 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     /// The job ids' endings for [`CI_PLATFORMS`], in its order: a job id takes no dot.
     const TEST_JOB_IDS: [&str; 5] = ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
 
-    /// The job `id` of `ci.yml`: from its own line to the blank line that ends it.
+    /// The job `id` of `ci.yml`: from its own line to the next line indented two spaces or less
+    /// (the next job, the comment over it, or a key of the file's own), blank lines and all, so
+    /// a key after a blank line is still read as the job's.
     fn workflow_job<'a>(ci: &'a str, id: &str) -> &'a str {
         let job = &ci[ci.find(&format!("\n  {id}:\n")).unwrap() + 1..];
-        &job[..job.find("\n\n").unwrap() + 1]
+        let mut at = job.find('\n').map_or(job.len(), |end| end + 1);
+        while at < job.len() {
+            let line = job[at..].split('\n').next().unwrap_or_default();
+            let indent = line.len() - line.trim_start_matches(' ').len();
+            if !line.trim().is_empty() && indent <= 2 {
+                return &job[..at];
+            }
+            at += line.len() + 1;
+        }
+        job
+    }
+
+    /// A job's key after a blank line is still the job's: `continue-on-error` there would pass
+    /// every part whatever its tests did, and the layout's test must see it.
+    #[test]
+    fn a_workflow_job_reads_past_its_blank_lines() {
+        let ci = "jobs:\n  a:\n    steps:\n      - run: x\n\n        continue-on-error: true\n\n  \
+                  # b's\n  b:\n    runs-on: y\n";
+        assert_eq!(
+            workflow_job(ci, "a"),
+            "  a:\n    steps:\n      - run: x\n\n        continue-on-error: true\n\n"
+        );
+        assert_eq!(workflow_job(ci, "b"), "  b:\n    runs-on: y\n");
     }
 
     /// Each platform builds its tests once, in a job that runs the doctests too, and runs them
@@ -1399,17 +1423,21 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             assert!(part.contains(&format!("    needs: test-build-{id}\n")));
             assert!(part.contains("      fail-fast: false\n"), "{os}");
             // The first platform's jobs spell the steps out; the others take the same lists.
-            let (build_steps, part_steps) = if at == 0 {
+            let (build_env, build_steps, part_steps) = if at == 0 {
                 (
+                    "    env: &test-env\n",
                     "    steps: &test-build-steps\n",
                     "    steps: &test-part-steps\n",
                 )
             } else {
                 (
+                    "    env: *test-env\n",
                     "    steps: *test-build-steps\n",
                     "    steps: *test-part-steps\n",
                 )
             };
+            // Warnings fail the build on every platform, Windows' own among them.
+            assert!(build.contains(build_env), "{os}");
             assert!(build.contains(build_steps), "{os}");
             assert!(part.contains(part_steps), "{os}");
             let split = part.split_once("        part: [").unwrap().1;
