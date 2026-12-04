@@ -77,8 +77,9 @@ and M2.18's records, so it queues after both.
        the rocket's axis, less its mean on the pad as M2.14's reading takes it (which removes
        gravity's share at the rail's tilt), less the change in gravity's share along the axis
        from the rail's tilt to the tilt the rule assumes; gravity is taken out once. The rail's
-       tilt is the plan's rail angle, since the pad mean can't give it. Before a reading
-       counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
+       tilt off vertical is 90° less the rail angle in the flight's plan (the simulation's
+       input, which gives the angle above the horizon), since the pad mean can't give it.
+       Before a reading counts, the log's accelerometer is held to its barometer over the boost below 227.7 m/s
        by M2.14's check, at a tolerance the rule states with its source; a flight that fails is
        left out under that cause, and the report gives each logger family's ratio of the two
        speeds there. The rule names its liftoff, the rail's tilt it takes, its assumed tilt and
@@ -101,7 +102,9 @@ and M2.18's records, so it queues after both.
        each prediction's reading less its log's, with its 95% interval, holds zero, within a
        half-width the rule fixes beforehand. Each line is shown able to fail: a probe that
        doubles the scale error's range fails coverage on the family with the widest range, a
-       reading that leaves out the tilt fails coverage on the tilted logs, and a prediction
+       reading that leaves out the change in gravity's share from the rail's tilt to the
+       assumed tilt fails coverage on the logs tilted most, in a range the rule names
+       beforehand, and a prediction
        trace whose boost leaves out gravity's share, its pad samples keeping it, fails the zero
        line.
    - **M2.20b, the errors.** *Done when:* the fixture report gives, for each program, on the
