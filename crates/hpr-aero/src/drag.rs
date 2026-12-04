@@ -3215,6 +3215,115 @@ mod tests {
         }
     }
 
+    /// An 8° cone behind a 14° part, which it merges with only in part, drawn in parts (#1738;
+    /// ADR-030's fourth round): its parts drag as the one cone while they are long, and less once
+    /// they are short, the old tail's unmerged share taking a second chance at a later part. On a
+    /// 98 mm (3.86 in) body, the 14° part 20 mm (0.79 in) long, the cone ends at 44 mm (1.73 in)
+    /// or at 80 mm (3.15 in) across. Each is flown whole and in 2 to 512 parts from Mach 0.3 to
+    /// 2 in steps of 0.05; the lowest `C_D0` of the parts' against the whole cone's, and the Mach
+    /// number where it is lowest, are pinned. No part count reads above the whole cone. The
+    /// aerodynamics page quotes the table this prints (`-- --nocapture`).
+    #[test]
+    fn a_cone_behind_a_steeper_part_drags_less_in_short_parts() {
+        let conditions = DragConditions::coasting(RE_PER_M);
+        let big = 0.049;
+        let (steep, shallow) = (14f64.to_radians(), 8f64.to_radians());
+        let first = 0.02;
+        let mid = big - first * steep.tan();
+        let machs: Vec<f64> = (6..=40).map(|k| f64::from(k) * 0.05).collect();
+        // The cone's aft radius, then for each count of parts the lowest share of the whole
+        // cone's `C_D0` less one and its Mach number; `None` where the parts read the same.
+        type Pinned = (usize, Option<(f64, f64)>);
+        let cases: [(f64, &[Pinned]); 2] = [
+            (
+                0.022,
+                &[
+                    (2, None),
+                    (4, None),
+                    (8, None),
+                    (16, None),
+                    (32, Some((-1.035_128e-2, 1.0))),
+                    (64, Some((-2.536_568e-2, 1.0))),
+                    (512, Some((-5.047_306e-2, 1.0))),
+                ],
+            ),
+            (
+                0.040,
+                &[
+                    (2, None),
+                    (4, Some((-1.099_075e-3, 0.65))),
+                    (8, Some((-8.661_752e-3, 0.65))),
+                    (512, Some((-2.888_601e-2, 0.65))),
+                ],
+            ),
+        ];
+        for (end, counts) in cases {
+            let length = (mid - end) / shallow.tan();
+            let rocket = |parts: usize| {
+                let mut components = vec![
+                    component(
+                        "nose",
+                        nose(NoseShape::Ogive { radius_ratio: 1.0 }, 0.2, big),
+                        None,
+                    ),
+                    component("tube", body_part(0.8, big, big), None),
+                    component("steep", body_part(first, big, mid), None),
+                ];
+                let at = |k: usize| mid - (mid - end) * k as f64 / parts as f64;
+                for k in 0..parts {
+                    components.push(component(
+                        &format!("c{k}"),
+                        body_part(length / parts as f64, at(k), at(k + 1)),
+                        None,
+                    ));
+                }
+                model(&one_stage(components, ReferenceDiameter::Maximum {}))
+            };
+            let one = rocket(1);
+            let whole: Vec<f64> = machs
+                .iter()
+                .map(|&mach| {
+                    one.drag(&Flow::axial(mach), &conditions)
+                        .unwrap()
+                        .zero_lift_coefficient
+                })
+                .collect();
+            for &(parts, pinned) in counts {
+                let split = rocket(parts);
+                let mut lowest = (f64::INFINITY, 0.0);
+                for (&mach, &a) in machs.iter().zip(&whole) {
+                    let b = split
+                        .drag(&Flow::axial(mach), &conditions)
+                        .unwrap()
+                        .zero_lift_coefficient;
+                    let gap = b / a - 1.0;
+                    let what = format!("{:.0} mm cone in {parts} at Mach {mach}", 2000.0 * end);
+                    assert!(gap <= 1e-12, "{what}: {gap:+e} above the whole cone");
+                    if gap < lowest.0 {
+                        lowest = (gap, mach);
+                    }
+                }
+                eprintln!(
+                    "cone to {:.0} mm, {:.1} mm long, in {parts} parts of {:.2} mm: lowest \
+                     {:+.4}% at Mach {:.2}",
+                    2000.0 * end,
+                    1000.0 * length,
+                    1000.0 * length / parts as f64,
+                    100.0 * lowest.0,
+                    lowest.1
+                );
+                let what = format!("{:.0} mm cone in {parts}", 2000.0 * end);
+                match pinned {
+                    None => assert!(lowest.0 >= -1e-12, "{what}: {:+e}", lowest.0),
+                    Some((gap, mach)) => {
+                        assert!((lowest.0 - gap).abs() < 1e-5, "{what}: {:+e}", lowest.0);
+                        assert!((lowest.1 - mach).abs() < 1e-9, "{what}: Mach {}", lowest.1);
+                    }
+                }
+            }
+        }
+    }
+
     /// The tails stay few (code review): a boattail drawn as 40 parts turning 7° each way, each a
     /// partial merge with the one before, holds at most two tails per part at once, keeps at most
     /// one merge per earlier part and one base source per pair of parts, and drags.

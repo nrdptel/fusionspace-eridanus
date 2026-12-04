@@ -2826,7 +2826,11 @@ the worked example below, the margin at rod clearance is:
 | the line to the leading edge (HPR Sim's) | 0.79 |
 | OpenRocket | 1.87 |
 
-The 0.29 holds Fletcher's −0.11 below $A = 1/3$, as the model's first version did; it comes from a one-off run, not kept in the report.
+The 0.29 holds Fletcher's −0.11 below $A = 1/3$, as the model's first version did. The design
+file isn't in the repository, so a test rebuilds the rocket from the committed records and prints
+both margins (`tube_fin_rocket_margin_with_fletchers_low_ring_center`). It takes the tubes from
+the probe record's entry for this rocket, and the nose and body as OpenRocket gives them. Its center with HPR Sim's line
+must land within 0.005 calibers of the flight record's before the other rule is read.
 
 **The drag.** Friction takes the inside and the outside of every tube, $2\pi L\,(r_o + r_i)$ per
 tube,
@@ -3770,8 +3774,12 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
 - A straight cone drawn in parts drags as one cone. A part's share can be below 0, where the chart
   makes the longer cone drag less than the shorter: extending the boattail lowers its drag. The
   one exception is a cone behind a boattail that it only partly merges with (a turn of 3° to 10°). Its
-  parts may drag a little less than the whole. An 8° cone behind a 14° part reads the same in 2
-  or 4 parts. It reads a little lower in 8, and lower still drawn in hundreds, worst near Mach 1 ([#1738](https://github.com/nrdptel/fusionspace-eridanus/issues/1738)).
+  parts drag less than the whole once they are short. On a 98 mm (3.86 in) body, take an 8° cone
+  behind a 14° part 20 mm (0.79 in) long. Ending at 44 mm (1.73 in) across, it reads the same in 2
+  to 16 parts, 1.0% lower in 32 parts of 4.9 mm (0.19 in), and 5.0% lower in 512, worst at Mach
+  1.0. Ending at 80 mm (3.15 in), 29 mm (1.1 in) long, it reads 0.11% lower in 4 parts, 0.87% in
+  8 and 2.9% in 512, worst at Mach 0.65. A test flies both from Mach 0.3 to 2
+  (`a_cone_behind_a_steeper_part_drags_less_in_short_parts`).
 - The 1° limit below which a part merges only in part, and the fade of a step's corner over one drop in
   diameter, are judgments too. Flow behind a backward-facing step reattaches farther downstream, so the fade likely
   understates a lip's shelter.
@@ -4385,7 +4393,7 @@ readings' half a caliber. The largest are the short model at Mach 1.5 (+1.59), w
   - The base-pressure ratio on Fig. 5-141's line, and $d_B/d_1$ to Mach 0.8.
   - Every boattail from 1° to 89° finite and non-negative to Mach 5.
   - The comparison with measured boattails and Jack's theory is `tests::boattails_against_measurements`.
-- **Boattails in parts, wakes and gaps** (`drag::tests`): a boattail split in two drags as one (`a_boattail_split_in_two_drags_as_one`). So does a straight cone of 0.5° to 7° in 2, 4 or 8 parts, where a part's share is below 0 too (`a_straight_cone_in_parts_is_one_cone`). A corner keeps two parts apart and the merge is continuous in the turn (`a_sharp_corner_keeps_its_boattails_apart`). A pair drags between its two limits (`soft_merges_stay_between_their_limits`). A partial merge shares the flow (`a_partial_merge_shares_the_flow`). A change of $\varepsilon$ in any radius or length behind 2° to 14° boattails moves the drag in proportion to $\varepsilon$ (`a_part_narrowing_by_nothing_is_a_tube_and_one_of_no_length_a_step`). A lip's wake is tested by its rise and its gaps (`a_lip_in_a_boattails_wake_fades_with_its_rise`, `a_lip_drawn_as_a_step_up_is_a_lip`, `a_hairline_step_before_a_lip_changes_nothing`). A retainer behind a step down is in its wake (`a_retainer_behind_a_step_down_is_in_its_wake`). A 40-part zigzag keeps its tails few (`a_zigzag_boattail_keeps_its_tails_few`).
+- **Boattails in parts, wakes and gaps** (`drag::tests`): a boattail split in two drags as one (`a_boattail_split_in_two_drags_as_one`). So does a straight cone of 0.5° to 7° in 2, 4 or 8 parts, where a part's share is below 0 too (`a_straight_cone_in_parts_is_one_cone`). An 8° cone behind a 14° part, merged only in part, drags less in short parts, by as much as [Boattails faster than sound](#boattails-faster-than-sound)'s *What it leaves out* gives (`a_cone_behind_a_steeper_part_drags_less_in_short_parts`). A corner keeps two parts apart and the merge is continuous in the turn (`a_sharp_corner_keeps_its_boattails_apart`). A pair drags between its two limits (`soft_merges_stay_between_their_limits`). A partial merge shares the flow (`a_partial_merge_shares_the_flow`). A change of $\varepsilon$ in any radius or length behind 2° to 14° boattails moves the drag in proportion to $\varepsilon$ (`a_part_narrowing_by_nothing_is_a_tube_and_one_of_no_length_a_step`). A lip's wake is tested by its rise and its gaps (`a_lip_in_a_boattails_wake_fades_with_its_rise`, `a_lip_drawn_as_a_step_up_is_a_lip`, `a_hairline_step_before_a_lip_changes_nothing`). A retainer behind a step down is in its wake (`a_retainer_behind_a_step_down_is_in_its_wake`). A 40-part zigzag keeps its tails few (`a_zigzag_boattail_keeps_its_tails_few`).
 - **Tables** (`table::tests`): the tests parse RocketPy's quirks (`\r\n`, `01.05`, a repeated row), a byte-order mark, quoted fields and trailing commas. They parse RASAero II's header with rows at 2° and 4° skipped. They report malformed text (a bad first row, repeated or unsorted Mach numbers, `nan`) by line.
 
 #### Base drag under power against the Hermes A-3A's flight

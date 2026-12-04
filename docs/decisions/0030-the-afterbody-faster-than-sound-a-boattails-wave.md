@@ -211,3 +211,10 @@ What the sources give (all NACA and NASA reports are U.S. Government works; pinn
   Fleeman's value.
 - M1.8b's done-when is carried: M1.8's drag bullet recorded not met here and in ADR-029, the
   Arcas Robin compared, predicted Prometheus flying.
+
+**Amended 2026-12-04 ([#1738](https://github.com/nrdptel/fusionspace-eridanus/issues/1738)).**
+The fourth round's −0.45% in 8 parts and −2.24% in 512 came from a Mach scan whose cone sizes
+weren't kept. `drag::tests::a_cone_behind_a_steeper_part_drags_less_in_short_parts` now flies an
+8° cone behind a 14° part on two committed geometries and pins the gap: parts read the same as
+the whole cone while they are long, and lower once they are short. The cone ending at 44 mm reads
+5.0% lower in 512 parts, worst at Mach 1.0. The aerodynamics page quotes the test.
