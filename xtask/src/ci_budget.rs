@@ -1370,60 +1370,151 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         "windows-11-arm",
     ];
 
-    /// Each platform's test parts are 1 to n of one split, the doctests in the first part alone,
-    /// and nextest takes the part as `count:K/N`, so every test runs once on each platform.
+    /// The job ids' endings for [`CI_PLATFORMS`], in its order: a job id takes no dot.
+    const TEST_JOB_IDS: [&str; 5] = ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
+
+    /// The job `id` of `ci.yml`: from its own line to the blank line that ends it.
+    fn workflow_job<'a>(ci: &'a str, id: &str) -> &'a str {
+        let job = &ci[ci.find(&format!("\n  {id}:\n")).unwrap() + 1..];
+        &job[..job.find("\n\n").unwrap() + 1]
+    }
+
+    /// Each platform builds its tests once, in a job that runs the doctests too, and runs them
+    /// from that build's archive in parts 1 to n of one split, which nextest takes as
+    /// `count:K/N`: so every test runs once on each platform, and no part passes without its
+    /// platform's build (ADR-400).
     #[test]
     fn every_platforms_test_parts_cover_its_tests_once() {
         let root = crate::designs::root().unwrap();
         let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
         let ci = ci.replace("\r\n", "\n");
-        let job = &ci[ci.find("\n  test-part:\n").unwrap()..];
-        let job = &job[..=job[1..].find("\n  # ").unwrap()];
-        let mut parts: std::collections::BTreeMap<&str, Vec<(usize, usize)>> =
-            std::collections::BTreeMap::new();
-        for line in job
-            .lines()
-            .filter(|l| l.trim_start().starts_with("- { os: "))
-        {
-            let line = line
-                .trim()
-                .trim_start_matches("- { os: ")
-                .trim_end_matches(" }");
-            let (os, part) = line.split_once(", part: ").unwrap();
-            let (k, n) = part.split_once('/').unwrap();
-            parts
-                .entry(os)
-                .or_default()
-                .push((k.parse().unwrap(), n.parse().unwrap()));
+        let mut needs = String::new();
+        for (at, (os, id)) in CI_PLATFORMS.iter().zip(TEST_JOB_IDS).enumerate() {
+            let build = workflow_job(&ci, &format!("test-build-{id}"));
+            let part = workflow_job(&ci, &format!("test-part-{id}"));
+            assert!(build.contains(&format!("    name: test ({os}, build)\n")));
+            assert!(build.contains(&format!("    runs-on: {os}\n")), "{os}");
+            assert!(part.contains(&format!("    name: test ({os}, ${{{{ matrix.part }}}})\n")));
+            assert!(part.contains(&format!("    runs-on: {os}\n")), "{os}");
+            assert!(part.contains(&format!("    needs: test-build-{id}\n")));
+            assert!(part.contains("      fail-fast: false\n"), "{os}");
+            // The first platform's jobs spell the steps out; the others take the same lists.
+            let (build_steps, part_steps) = if at == 0 {
+                (
+                    "    steps: &test-build-steps\n",
+                    "    steps: &test-part-steps\n",
+                )
+            } else {
+                (
+                    "    steps: *test-build-steps\n",
+                    "    steps: *test-part-steps\n",
+                )
+            };
+            assert!(build.contains(build_steps), "{os}");
+            assert!(part.contains(part_steps), "{os}");
+            let split = part.split_once("        part: [").unwrap().1;
+            let split: Vec<&str> = split.split_once("]\n").unwrap().0.split(", ").collect();
+            let of = split.len();
+            assert!(of >= 2, "{os}");
+            let whole: Vec<String> = (1..=of).map(|k| format!("{k}/{of}")).collect();
+            assert_eq!(split, whole, "{os}");
+            for unseen in ["continue-on-error", "exclude:", "    if:"] {
+                assert!(!build.contains(unseen), "{os}: {unseen}");
+                assert!(!part.contains(unseen), "{os}: {unseen}");
+            }
+            needs.push_str(&format!(
+                "      - test-build-{id}\n      - test-part-{id}\n"
+            ));
         }
-        let platforms: Vec<&str> = parts.keys().copied().collect();
-        for (os, split) in &parts {
-            let of = split[0].1;
-            assert!(of >= 2 && split.iter().all(|p| p.1 == of), "{os}");
-            let numbers: Vec<usize> = split.iter().map(|p| p.0).collect();
-            assert_eq!(numbers, (1..=of).collect::<Vec<_>>(), "{os}");
-        }
-        assert!(job.contains("    name: test (${{ matrix.os }}, ${{ matrix.part }})\n"));
-        assert!(job.contains("    runs-on: ${{ matrix.os }}\n"));
-        assert!(job.contains("--partition count:${{ matrix.part }}\n"));
-        assert!(job.contains(
-            "      - if: startsWith(matrix.part, '1/')\n        run: cargo test --workspace \
-             --all-features --locked --doc\n"
-        ));
-        for unseen in ["continue-on-error", "exclude:", "    if:"] {
-            assert!(!job.contains(unseen), "{unseen}");
-        }
-        // The checks branch protection requires, one a platform, pass only when every part did.
-        let all = &ci[ci.find("\n  test:\n").unwrap()..];
-        let all = &all[..=all[1..].find("\n  # ").unwrap()];
-        assert!(all.contains("    needs: test-part\n    if: always()\n"));
+        // No platform's jobs but these five's.
+        assert_eq!(ci.matches("\n  test-build-").count(), CI_PLATFORMS.len());
+        assert_eq!(ci.matches("\n  test-part-").count(), CI_PLATFORMS.len());
+        // The build packs every test and runs the doctests; a part runs its share of the archive
+        // its own platform's build handed on, and builds nothing.
+        let build = workflow_job(&ci, "test-build-ubuntu");
+        let archive = "target/nextest/tests.tar.zst";
+        let artifact = "          name: tests-${{ runner.os }}-${{ runner.arch }}\n";
+        assert!(build.contains(&format!(
+            "      - run: cargo nextest archive --workspace --all-features --locked \
+             --archive-file {archive}\n"
+        )));
+        assert!(build.contains(&format!(
+            "      - uses: actions/upload-artifact@v7\n        with:\n{artifact}          path: \
+             {archive}\n          if-no-files-found: error\n"
+        )));
+        assert!(
+            build.contains("      - run: cargo test --workspace --all-features --locked --doc\n")
+        );
+        let part = workflow_job(&ci, "test-part-ubuntu");
+        assert!(part.contains(&format!(
+            "      - uses: actions/download-artifact@v8\n        with:\n{artifact}          path: \
+             target/nextest\n"
+        )));
+        assert!(part.contains(&format!(
+            "      - run: cargo nextest run --archive-file {archive} --workspace-remap . \
+             --no-fail-fast --partition count:${{{{ matrix.part }}}}\n"
+        )));
+        assert!(!part.contains("cargo test") && !part.contains("cargo build"));
+        // The checks branch protection requires, one a platform, pass only when every build and
+        // every part did: a skipped part, whose build failed, is no pass.
+        let all = workflow_job(&ci, "test");
+        assert!(all.contains(&format!("    needs:\n{needs}    if: always()\n")));
         assert!(all.contains(&format!("        os: [{}]\n", CI_PLATFORMS.join(", "))));
-        let mut required = CI_PLATFORMS.to_vec();
-        required.sort_unstable();
-        assert_eq!(platforms, required);
+        let passed = vec!["success"; 2 * CI_PLATFORMS.len()].join(" ");
+        assert!(all.contains(&format!(
+            "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
+        )));
     }
 
     /// `git <args>` in `dir`, as a committer with a name.
+    /// Every `.rs` file under `folder`, build directories left out.
+    fn rust_sources(folder: &Path, found: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                if path.file_name().is_some_and(|name| name != "target") {
+                    rust_sources(&path, found);
+                }
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                found.push(path);
+            }
+        }
+    }
+
+    /// CI's test parts run from an archive in a checkout that has no build directory, so a test
+    /// that takes a program's path from compile time (`env!` of `CARGO_BIN_EXE_<name>`, which
+    /// `assert_cmd`'s two `cargo_bin` macros read) passes here and finds nothing there (ADR-400).
+    /// The CLI's tests take the path at run time from one place, `support/bin.rs`, whose
+    /// fallback is the one `env!` let through.
+    #[test]
+    fn no_test_takes_a_programs_path_from_compile_time() {
+        let root = crate::designs::root().unwrap();
+        let mut sources = Vec::new();
+        rust_sources(&root.join("crates"), &mut sources);
+        rust_sources(&root.join("xtask"), &mut sources);
+        assert!(sources.len() > 100, "{}", sources.len());
+        let one_place = Path::new("crates/hpr-cli/tests/support/bin.rs");
+        // Spelled in pieces, so this file doesn't hold what it looks for.
+        let compile_time = [
+            concat!("env!(\"CARGO_BIN", "_EXE_"),
+            concat!("cargo_bin", "!("),
+            concat!("cargo_bin", "_cmd!("),
+        ];
+        let mut found = Vec::new();
+        for path in &sources {
+            let text = std::fs::read_to_string(path).unwrap();
+            let relative = path.strip_prefix(&root).unwrap();
+            for (n, line) in text.lines().enumerate() {
+                if compile_time.iter().any(|way| line.contains(way)) && relative != one_place {
+                    found.push(format!("{}:{}", relative.display(), n + 1));
+                }
+            }
+        }
+        assert!(found.is_empty(), "{found:?}");
+        let bin = std::fs::read_to_string(root.join(one_place)).unwrap();
+        assert!(bin.contains("std::env::var_os(\"CARGO_BIN_EXE_hpr\")"));
+    }
+
     fn scratch_git(dir: &Path, args: &[&str]) -> String {
         let mut all = vec!["-c", "user.name=test", "-c", "user.email=test@example.com"];
         all.extend_from_slice(args);

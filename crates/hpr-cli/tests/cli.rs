@@ -11,6 +11,8 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
 #[path = "support/dates.rs"]
 mod dates;
 
@@ -77,7 +79,7 @@ fn hpr_whole(args: &[&str]) -> Output {
 
 /// Runs `hpr` with exactly `args`.
 fn spawned(args: &[&str], cache: &Path) -> Output {
-    assert_cmd::cargo::cargo_bin_cmd!("hpr")
+    bin::hpr_command()
         .args(args)
         .env("HPR_CACHE_DIR", cache)
         .env("HPR_OFFLINE", "1")
@@ -4126,7 +4128,7 @@ fn a_digest_two_motors_share_flies_and_names_one_fetched_curve() {
 #[test]
 fn sim_offline_flag_alone_reads_the_cache_only() {
     let cache = tempfile::tempdir().unwrap();
-    let output = assert_cmd::cargo::cargo_bin_cmd!("hpr")
+    let output = bin::hpr_command()
         .args([
             "sim",
             &repo_file(PROBE),
@@ -5970,7 +5972,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         .collect();
     assert_eq!(files, ["flight.pf2"]);
     let run = |json: bool| {
-        let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+        let mut command = bin::hpr_command();
         command
             .current_dir(folder.path())
             .args(["analyze", "flight.pf2"]);
@@ -6104,7 +6106,7 @@ fn analyze_reads_an_axial_accelerometer() {
 
     const AXIAL_LOG: &str = "validation/fixtures/logs/accelerometer/axial.csv";
     let run = |json: bool| {
-        let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+        let mut command = bin::hpr_command();
         command.current_dir(root()).args(["analyze", AXIAL_LOG]);
         if json {
             command.arg("--json");

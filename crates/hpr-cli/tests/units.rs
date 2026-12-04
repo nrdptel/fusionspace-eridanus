@@ -16,6 +16,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -51,7 +54,7 @@ fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
 /// returns standard output.
 fn out(args: &[&str]) -> String {
     let cache = tempfile::tempdir().unwrap();
-    let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+    let mut command = bin::hpr_command();
     command
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())
@@ -67,7 +70,7 @@ fn out(args: &[&str]) -> String {
 /// Runs `hpr` as [`out`] does and returns standard error, where the notes and warnings go.
 fn err(args: &[&str]) -> String {
     let cache = tempfile::tempdir().unwrap();
-    let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+    let mut command = bin::hpr_command();
     command
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache.path())

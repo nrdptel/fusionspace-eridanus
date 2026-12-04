@@ -15,6 +15,9 @@
     reason = "the helpers stop at the failure, as `#[test]` functions may (clippy.toml)"
 )]
 
+#[path = "support/bin.rs"]
+mod bin;
+
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -84,7 +87,7 @@ fn no_spread<'a>(args: &[&'a str]) -> Vec<&'a str> {
 /// Runs `hpr` with `args`, offline with `cache` as its cache and no color variable set, expects
 /// success, and returns both streams.
 fn run_cached(args: &[&str], cache: &Path) -> Printed {
-    let mut command = assert_cmd::cargo::cargo_bin_cmd!("hpr");
+    let mut command = bin::hpr_command();
     command
         .args(no_spread(args))
         .env("HPR_CACHE_DIR", cache)
