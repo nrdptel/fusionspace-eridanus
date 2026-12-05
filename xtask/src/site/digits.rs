@@ -165,8 +165,9 @@ fn brought_in_by(name: &str) -> Option<&'static str> {
     brought_in_by_in(&HELD_LATER, name)
 }
 
-/// [`brought_in_by`] with `held_later` in place of [`HELD_LATER`], so a test can hold a page
-/// later on a list of its own while [`HELD_LATER`] itself is empty.
+/// The increment that brings the page `name` under the check, read from `held_later` in place
+/// of [`HELD_LATER`], so a test can hold a page later on a list of its own while [`HELD_LATER`]
+/// itself is empty.
 fn brought_in_by_in(held_later: &[(&str, &'static str)], name: &str) -> Option<&'static str> {
     held_later
         .iter()
