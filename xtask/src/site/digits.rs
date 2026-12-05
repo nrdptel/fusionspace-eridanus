@@ -47,17 +47,7 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
 /// folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 9] = [
-    ("format/hpr.md", "M0.9g7"),
-    ("format/orc.md", "M0.9g7"),
-    ("format/eng.md", "M0.9g7"),
-    ("format/rse.md", "M0.9g7"),
-    ("format/era5.md", "M0.9g7"),
-    ("format/pf2.md", "M0.9g7"),
-    ("format/ghost-files.md", "M0.9g7"),
-    ("format/damaged-files.md", "M0.9g7"),
-    ("decisions-and-roadmap.md", "M0.9g7"),
-];
+pub(super) const HELD_LATER: [(&str, &str); 0] = [];
 
 /// The pages of the site's contents the check holds in part, from their top down to a heading:
 /// each page, the heading's words where the part held later starts (as written after its `#`s),
