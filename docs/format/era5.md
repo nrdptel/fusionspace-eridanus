@@ -16,7 +16,7 @@ up to a few kilometers or more.
 > measured yet: the pressure between levels, and the air above the file's top level. Ten
 > real flights were flown in ERA5 weather and compared with their logs
 > ([real flights](../accuracy.md#real-flights), milestones
-> [M2.3b](../decisions-and-roadmap.md#m2-3b) and [M2.3d2](../decisions-and-roadmap.md#m2-3d2)). Their apogees miss by 6.05% on average, outside the
+> [M2.3b](../decisions-and-roadmap.md#m2-3b) and [M2.3d2](../decisions-and-roadmap.md#m2-3d2)). Their apogees miss by 6.1% on average, outside the
 > 5% target ([evidence row G24](../evidence.md#g24)). Humidity isn't
 > read yet, so the air is taken as dry.
 
@@ -146,7 +146,7 @@ This design flies a stand-in motor; Bella Lui's real flight, on its own K828FJ, 
 compared on the accuracy page.
 ```
 
-The 1,000 hPa level lies at 240 m (787 ft), below the pad. ERA5 continues its levels beneath the ground,
+The 1,000 hPa pressure level lies at 240 m (787 ft), below the pad. ERA5 continues its levels beneath the ground,
 so the pad sits between two of them. That day was warm for February, and the pressure was high:
 the air at the pad was 1.2% denser than the standard's. The wind was light at the pad and grew to
 10 m/s (33 ft/s) by 2 km (1.2 mi).
@@ -173,7 +173,7 @@ and hour.
 
 - At the site, each value is interpolated between the four grid points around it. That is
   "bilinear" interpolation, in degrees: first along one side, then the other. This is how RocketPy
-  1.13 does it, and HPR Sim follows its formula (RocketPy is MIT-licensed).
+  version 1.13 does it, and HPR Sim follows its formula (RocketPy is MIT-licensed).
 - At the launch time, HPR Sim weighs the two hours on either side by how close each is. At 13:12
   it takes 80% of 13:00 and 20% of 14:00; on the hour it takes that hour alone.
 - For heights, geopotential divided by $g_0 = 9.80665\,\mathrm{m/s^2}$ is geopotential height. HPR Sim turns
@@ -190,10 +190,10 @@ and hour.
 
 ### Against RocketPy
 
-The tests read RocketPy's two ERA5 files for Bella Lui (47.2° N) and NDRT 2020 (41.8° N), plus
-NDRT's day from today's Data Store. RocketPy 1.13 reads the same files.
+The tests read RocketPy's two ERA5 files for Bella Lui (latitude 47.2° N) and NDRT 2020 (latitude 41.8° N), plus
+NDRT's day from today's Data Store. RocketPy version 1.13 reads the same files.
 
-| | HPR Sim | RocketPy 1.13 | measured difference |
+| | HPR Sim | RocketPy version 1.13 | measured difference |
 |---|---|---|---|
 | Temperature, wind and geopotential at each level, on the hour | bilinear | bilinear | the same to 12 digits (5 readings, 14 or 37 levels each) |
 | Height of a level | WMO's formula, with gravity at the site's latitude | ECMWF's formula, with $g_0$ at every latitude | −0.0158% at Bella Lui, 47.21° N (−0.69 m (−2.3 ft) at 4.4 km (2.7 mi)); +0.0343% at NDRT, 41.78° N (+1.45 m (4.8 ft) at 4.2 km (2.6 mi)) |

@@ -54,7 +54,7 @@ takes as many of the folders above it as tell it apart from the others, such as 
 
 Why the log's altitude and not [the smoother's](../physics/smoother.md): on a barometer alone the
 smoother can run far from the log through a sudden swing. On RocketPy's Lince flight, as its
-recovery fires, it runs to 10,205 m (33,481 ft), 6,618 m (21,713 ft) past the flight card
+recovery fires, it runs to 10,200 m (33,500 ft), 6,620 m (21,720 ft) past the flight card
 ([#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073)). `hpr analyze`'s health card
 says to go by the reading there, and a file for a viewer has no card. So a barometer's smaller
 spikes stay in the height, and a receiver's lag on the climb stays in east and north.
@@ -88,11 +88,11 @@ geoid, within about 110 m (361 ft). Up isn't affected: it is measured from the r
 Each track counts what it leaves out, in `fixes`, `heights_too_fast`, `heights_below_pad` and
 `moments_left_out`. CZML and glTF say how many rows went. A fix goes when any of these holds:
 
-- it is empty, out of range, or within 0.01° of 0°N 0°E, which is a receiver's way of saying no fix;
+- it is empty, out of range, or within 0.01° of latitude 0° and longitude 0°, which is a receiver's way of saying no fix;
 - its clock didn't go forward;
 - it lies more than 200 km (124 mi) from the track's median (taken across the 180° meridian as
   [the pad's](#the-pad) is), as a longitude with its sign flipped does;
-- reaching it from the last fix kept would take over 1,500 m/s (4,921 ft/s), plus 200 m (656 ft) for a receiver's scatter.
+- reaching it from the last fix kept would take more than 1,500 m/s (4,921 ft/s), plus 200 m (656 ft) allowed for a receiver's scatter.
 
 A height goes on the same speed, plus 50 m (164 ft). The first kept is the first that agrees with the
 middle of the log's first 9 usable rows, so one bad first row can't shut out the flight. That catches a logger's garbage rows, such as the last
@@ -127,7 +127,7 @@ where a log can't say, and each track's own text says what it drew:
 |---|---|
 | No fix yet, or no longer | The nearest fix. A log with no fixes is a straight vertical line over the pad. |
 | No height in the whole track | 0 |
-| No place for the pad | CZML: 0°N 0°E. glTF has no globe, so it needs none. |
+| No place for the pad | CZML: latitude 0°, longitude 0°. glTF has no globe, so it needs none. |
 | No height for the pad | CZML: the path starts on the ellipsoid, which can be far under or over the ground. glTF needs none. |
 
 Each also has a limit of its own:
@@ -153,11 +153,11 @@ hpr analyze \
   --ghost prometheus.json
 ```
 
-The TeleMetrum's liftoff, at 0.23 s on its clock, is 0 in the file. It holds 5,710 moments. Its height
+The TeleMetrum's liftoff, at 0.23 s on its clock, is 0 in the file. It holds 5,710 moments. Its logged height
 peaks at 3,904 m (12,808 ft), the apogee RocketPy's notebook states from the same column. It kept 5,712 of its
 7,081 fixes, which is normal: the other 1,369 rows repeat the time of the row before them. The fixes put the rocket at
 most 1,170 m (3,839 ft) from the pad, and the fixes before liftoff put the pad at 1,390 m (4,560 ft) above sea level. The
-TeleMega's track sits on the same clock and in the same frame, and peaks at 3,898 m (12,789 ft).
+TeleMega's logged track sits on the same clock and in the same frame, and peaks at 3,898 m (12,789 ft).
 
 ## How it's checked
 
@@ -166,9 +166,9 @@ readers this project didn't write. CI runs the same on two invented flights, as 
 
 - Ajv, a JSON Schema checker, holds the JSON to the schema.
 - Cesium's own `CzmlDataSource` loads the CZML. Cesium's own transform takes each position to the
-  pad's frame, where it comes within 1 cm (0.39 in) of the JSON's at every moment. The file's count of
+  pad's frame, where it comes within 1 cm (0.4 in) of the JSON's at every moment. The file's count of
   them matches.
-- Khronos's glTF-Validator finds no error in the glTF. glTF-Transform's animation comes within 1 cm (0.39 in)
+- Khronos's glTF-Validator finds no error in the glTF. glTF-Transform's animation comes within 1 cm (0.4 in)
   and 1 ms of the JSON's at every moment, none missing. Its path's line holds the same places.
 
 So the formats agree with each other. What ties them to the log is pinned apart from that:
