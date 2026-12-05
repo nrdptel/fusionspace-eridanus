@@ -766,7 +766,8 @@ altitude above the pad in feet. On the pad the pressure reads 97,000 Pa, inside 
 Had the file written 970 hPa and the mapping stated Pa, the pad would read 970 Pa, below 50 kPa,
 and fail. At apogee the altitude reads 3,281 ft and the pressure 85,951 Pa. The standard
 atmosphere puts 97,000 Pa at 366.4 m (1,202 ft) and 85,951 Pa at 1,366.4 m (4,483 ft). That is a
-rise of 1,000.0 m (3,281 ft), so the altitude's reading over that rise is 1.000. Mapped in
+rise of 1,000.0 m (3,281 ft), so the altitude's climb, read in feet and converted, is 1.000 times
+that rise. Mapped in
 meters, the altitude would rise 3,281 m (10,764 ft), a ratio of 3.28, and fail. The climb takes
 15 s, and √(2 × 1,000 m / 9.807 m/s²) is 14.28 s, a ratio of 1.05. A clock in seconds mapped as
 milliseconds would give 0.001.
@@ -3427,7 +3428,7 @@ same climb ratios:
 | 2 | 1.032 | 3.1 | −0.42 | +0.02 |
 | 3 | 1.145 | 3.3 | −0.44 | +0.11 |
 
-Two exports' `pAlt` lies within 3.3 m (11 ft) of the standard atmosphere. Flight 1's departs by up
+Two exports' `pAlt` lies within 4 m (14 ft) of the standard atmosphere. Flight 1's departs by up
 to 151.2 m (496 ft), worked by some other formula.
 
 The ARTS2's pad pressure reads 0.42 to 1.08 kPa below the AltOS board's. Near sea level that is

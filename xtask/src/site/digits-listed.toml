@@ -7513,6 +7513,20 @@ why = "An illustration of a floating-point sum that doesn't read back as 0.3, no
 
 [[figure]]
 page = "docs/format/flight-logs.md"
+figure = "4 m"
+near = "lies within"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far two exports' altitude lies, at most, from the standard atmosphere's height of their pressure: a bound between two computations of one height, rounded outward to one digit from the log-import report's worst export, 3.33 m."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "14 ft"
+near = "lies within"
+is = "how far two codes, or two runs of one code, agree"
+why = "The US conversion of the 4 m bound before it, rounded up to whole feet, the place the units check holds it to (ADR-402)."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
 figure = "0"
 near = "reading of an input from"
 is = "chosen"
@@ -8582,18 +8596,6 @@ figure = "0.08"
 near = "0.08 of a count"
 is = "how far two codes, or two runs of one code, agree"
 why = "How far the reader's acceleration and the interpreted export's agree, at most, over the sample files: a bound between two codes, to one digit."
-
-[[figure]]
-page = "docs/format/flight-logs.md"
-figure = "3.3 m"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "How far two exports' altitude lies from the standard atmosphere's height of their pressure, at most: a difference between two computations."
-
-[[figure]]
-page = "docs/format/flight-logs.md"
-figure = "11 ft"
-is = "a difference between two codes' or two runs' results, not a bound"
-why = "The US conversion of a difference between two computations."
 
 [[figure]]
 page = "docs/format/flight-logs.md"

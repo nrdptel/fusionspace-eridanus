@@ -359,6 +359,17 @@ fn unit_at<'a>(text: &str, units: impl IntoIterator<Item = &'a str>) -> Option<&
     })
 }
 
+/// Whether the figure written `us` is the one written `si` converted by `factor`, as this check
+/// holds a bracket's conversion ([`converts`]); `false` where either doesn't read as one figure.
+/// The digits check asks it which roundings of a bound's conversion this check accepts.
+pub(super) fn converts_written(si: &str, us: &str, factor: f64) -> bool {
+    let whole = |text: &str| figure(text).filter(|(_, len)| *len == text.len());
+    match (whole(si), whole(us)) {
+        (Some((si, _)), Some((us, _))) => converts(si, us, factor),
+        _ => false,
+    }
+}
+
 /// Whether a US figure is the SI one converted by `factor`: within half the US figure's last
 /// place, plus the SI figure's half place converted (with a little room for binary rounding).
 ///

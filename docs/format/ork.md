@@ -1192,7 +1192,7 @@ OpenRocket's answers are in `validation/fixtures/ork/openrocket-conventions.json
 | each part's center of mass, along the airframe | within 1e-15 m; that nose cone within 5e-6 m |
 
 OpenRocket's *Tube fin rocket* example is the only design in the reference library with tube
-fins, in two copies. It now reads with its tube fins. Its mass is within 5e-6 of OpenRocket's, and
+fins, in two copies. It now reads with its tube fins. Its mass is within 6e-6 of OpenRocket's, and
 its center of mass is within 3e-6 of its length
 ([Mass properties](../physics/mass.md#tube-fins)).
 
@@ -1438,7 +1438,7 @@ OpenRocket on every probe:
 | quantity | how close to OpenRocket |
 | --- | --- |
 | each tube, fin set and lug in a pod: mass and center | 2 parts in $10^{15}$ |
-| a pod's nose cone: mass, center | 9 parts in $10^8$, 4 parts in $10^9$ |
+| a pod's nose cone: mass, center | 9 parts in $10^8$, 5 parts in $10^9$ |
 | the whole rocket: mass | 2 parts in $10^7$ |
 | the whole rocket: center of mass | 1.10 parts in $10^7$ with pods that have a length, 1.13 parts in $10^7$ with pods of no length |
 | roll inertia, with OpenRocket's fin shortcut in place of HPR Sim's | 2 parts in $10^9$ |
@@ -1678,8 +1678,7 @@ tube](../physics/design.md#wider-than-its-parent)):
 
 These come from the committed comparison ([HPR Sim's flights against
 OpenRocket's](#the-simulators-flights-against-openrockets)), each difference worked from the
-unrounded apogees. The cockpit's drag counts: without it
-the [C6-5] would reach an apogee of 204 m (669 ft).
+unrounded apogees. The cockpit's drag counts: without it the [C6-5] would fly higher.
 
 **What disagrees.**
 
@@ -3044,7 +3043,8 @@ its causes taken out.
   short motor delay, OpenRocket's parachute opens while the rocket is still climbing,
   and stops it lower. Take the *A simple model rocket* example with a C6-3. Its parachute opens
   2.99 s before the apogee the same flight reaches with nothing deployed. OpenRocket's apogee is
-  280 m (920 ft), and HPR Sim's, with no parachute, is 319 m (1,047 ft): +13.80%. Flown again
+  280 m (920 ft), and HPR Sim's, with no parachute, is 319 m (1,047 ft): +13.80%, worked from the
+  unrounded apogees. Flown again
   with nothing deployed, OpenRocket climbs to 322 m (1,056 ft), and against that HPR Sim reads
   −1.08%. On the *3D printable nose cone and fins* example the same pair reads +12.18% and
   −0.16%, and on the *Clustered motors* example +9.43% and −0.72%.
@@ -3119,9 +3119,10 @@ holds the numbers. [The decision record][adr-173] holds the measurement and the 
 
 **The margin, part by part.** The report also lists the parts of each margin at rod clearance.
 They are the mass, the center of mass, the center of pressure and the reference diameter. The reference
-diameters agree exactly, and the centers of pressure within 0.3 mm (0.012 in) on every flight but two
+diameters agree exactly, and the centers of pressure within 0.3 mm (0.012 in) on every flight but three
 examples'. The *Tube fin rocket*'s tube fins put HPR Sim's 26.6 mm (1.0 in) forward of OpenRocket's.
-On *Pods-\-airframes and winglets* HPR Sim's is 2.6 mm (0.10 in) aft. Apart from those two and the
+On *Pods-\-airframes and winglets* HPR Sim's is 2.6 mm (0.10 in) aft, and on *Pods-\-powered with
+recovery deployment* it is aft too. Apart from those three and the
 three-stage example's (above), the largest margin gaps are on the *Dual parachute deployment*
 example, 0.0097 to 0.0151 calibers below OpenRocket's. HPR Sim's center of mass is 0.6
 to 0.9 mm (0.024 to 0.035 in) aft of OpenRocket's there. Mass times that gap, from the report's JSON figures, stays
@@ -3525,7 +3526,8 @@ and part on the coast, where drag matters most.
   OpenRocket's, and the CG accounts for the rest. `C09` reads about +0.04, half from its CP (+0.020)
   and half from its CG. HPR Sim puts that CG forward of OpenRocket's by 0.0145 to 0.0273 calibers.
   The reference diameters agree on all 35 flights, so the calibers are the same. On the public
-  designs the margin gap is at most 0.02 calibers. The largest (−0.0151) has HPR Sim calling the
+  designs other than the tube fin, pod and three-stage examples, the margin gap is at most 0.02
+  calibers. The largest (−0.0151) has HPR Sim calling the
   rocket *less* stable. No milestone covers it yet: it is
   [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172).
   A third design, `C08`, is a two-stage rocket flown since

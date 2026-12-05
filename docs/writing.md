@@ -844,13 +844,15 @@ converted. `1,400 m (4,600 ft)` passes. `1,400 m (5,000 ft)`, `1,400 m (4,700 ft
 it converts, so the two checks agree. A simulated `3,890 m` is written to its tens. Ten meters
 are 33 ft, and `12,760 ft` is rounded to tens of feet, no coarser than that, so it passes.
 Taken alone, a height of `12,760 ft` would be held to its hundreds of feet. A
-bound's conversion keeps one digit, rounded outward, as the bound does: `within 0.02 m
-(0.07 ft)`. Where that digit is too far from the bound for the check on US units, it keeps the
-place of the figure it converts instead, still rounded outward. `3 mm` is 0.118 in, so
-`0.2 in` is too far off and `0.1 in` is inside the bound: write `3 mm (0.12 in)`. A bound's
-conversion written below the bound fails ([ADR-402](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0402-m0-9g17-a-bounds-conversion-where-one-digit-wont-convert.md)). A
 value someone chose, such as a site's elevation of
 `1,400 m (4,593 ft)`, isn't held to a kind and may keep its exact conversion.
+
+**A bound's conversion** keeps one digit, rounded outward, as the bound does: `within 0.02 m
+(0.07 ft)`. Sometimes that digit is too far from the exact conversion for the check on US units
+to accept. `3 mm` is 0.118 in, so the check on US units refuses `0.2 in`, and `0.1 in`
+is inside the bound, which no bound may be. Then keep the fewest digits that check accepts,
+still rounded outward: `3 mm (0.12 in)`. A bound's conversion written below the bound fails
+([ADR-402](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0402-m0-9g17-a-bounds-conversion-where-one-digit-wont-convert.md)).
 
 The check that traces a page's figure to a report accepts the report's figure rounded once,
 with one decimal or three significant digits kept: `8.8%` for a report's `8.83%`. A whole

@@ -957,6 +957,40 @@ fn a_conversion_may_keep_the_place_of_the_figure_it_converts() {
     let feet = problems("The two codes' apogees agree within 0.4 m (1 ft).");
     assert_eq!(feet.len(), 1, "{feet:?}");
     assert!(feet[0].contains("write `1.4 ft`"), "{}", feet[0]);
+    // Whole figures take the units check's own reading: 50 m is 164.0 ft, where `200 ft` and
+    // `170 ft` are refused, so `165 ft`; 300 m is 984.3 ft, so `985 ft`.
+    let whole = |text: &str| problems(&format!("The two codes' apogees agree within {text}."));
+    assert!(
+        whole("50 m (165 ft)").is_empty(),
+        "{:?}",
+        whole("50 m (165 ft)")
+    );
+    assert!(
+        whole("300 m (985 ft)").is_empty(),
+        "{:?}",
+        whole("300 m (985 ft)")
+    );
+    for (inward, want) in [
+        ("50 m (164 ft)", "`165 ft`"),
+        ("300 m (984 ft)", "`985 ft`"),
+    ] {
+        let found = whole(inward);
+        assert_eq!(found.len(), 1, "{inward}: {found:?}");
+        assert!(found[0].contains(want), "{}", found[0]);
+    }
+    // The figure to write is one the check passes: 0.3 m is 0.984 ft, so `1 ft`, not `1.0 ft`.
+    let found = whole("0.3 m (0.9 ft)");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("allows `1 ft`"), "{}", found[0]);
+    assert!(
+        whole("0.3 m (1 ft)").is_empty(),
+        "{:?}",
+        whole("0.3 m (1 ft)")
+    );
+    // A range's conversion pairs its ends with the SI range's, which the figure before the
+    // bracket alone doesn't give, so it isn't checked for rounding inward.
+    let range = whole("0.3–0.5 m (1–2 ft)");
+    assert!(range.is_empty(), "{range:?}");
     // A difference's conversion isn't a bound, and may round either way.
     assert!(problems("The vertical rail's flight moves by 6 mm (0.2 in).").is_empty());
 }
@@ -1195,6 +1229,11 @@ fn a_g_beside_a_word_for_acceleration_is_gravity() {
     ] {
         assert_eq!(dim(text, written), Some(Dim::Acceleration), "{text}");
     }
+    // A signed change in a mass stays grams.
+    assert_eq!(
+        dim("The finished rocket came out +12.3 g heavier.", "+12.3 g"),
+        Some(Dim::Mass)
+    );
     // A center of gravity is a place, and a weighed part beside it still weighs grams.
     let ballast = "A 12.5 g weight moves the center of gravity aft.";
     assert_eq!(dim(ballast, "12.5 g"), Some(Dim::Mass));
