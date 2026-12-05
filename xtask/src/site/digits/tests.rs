@@ -1296,7 +1296,7 @@ fn workspace(page: &str, listed: &str) -> tempfile::TempDir {
             "# B\n\nIt ships in release 0.2.\n",
         ),
         ("docs/page.md", page),
-        ("docs/format/later.md", "It came to 4.25 there.\n"),
+        ("docs/format/eng.md", "It came to 4.25 there.\n"),
         (LISTED, listed),
     ];
     for (path, text) in files {
@@ -1310,7 +1310,7 @@ fn workspace(page: &str, listed: &str) -> tempfile::TempDir {
 /// What [`check`] finds in a [`workspace`].
 fn checked(page: &str, listed: &str) -> Result<Tally, String> {
     let dir = workspace(page, listed);
-    let pages = ["page.md".to_owned(), "format/later.md".to_owned()];
+    let pages = ["page.md".to_owned(), "format/eng.md".to_owned()];
     check(dir.path(), "docs", &pages)
 }
 
@@ -1355,7 +1355,7 @@ fn the_check_reads_both_readmes_and_the_pages_it_holds() {
     assert_eq!(
         tally.later_pages,
         [
-            "docs/format/later.md: not held until M0.9g7: 1 figures outside code and math, 1 with \
+            "docs/format/eng.md: not held until M0.9g7: 1 figures outside code and math, 1 with \
              no kind, 0 past their kind's digits"
         ]
     );
@@ -1575,6 +1575,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             "physics/flight-fit.md",
             "physics/interpolation.md",
             "physics/quadrature.md",
+            "format/ork.md",
+            "format/flight-logs.md",
             "checking-a-claim.md",
             "evidence.md",
             "VALIDATION.md",
@@ -1588,8 +1590,9 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
     // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, since M0.9g13 the log model pages, and since M0.9g16 the aerodynamics page whole
-    // (M0.9g14 held its bodies, M0.9g15 its fins and drag; ADR-393).
+    // pages, since M0.9g13 the log model pages, since M0.9g16 the aerodynamics page whole
+    // (M0.9g14 held its bodies, M0.9g15 its fins and drag; ADR-393), and since M0.9g17 the `.ork`
+    // and log format pages.
     let held_models = [
         "frames",
         "geodesy",
@@ -1621,7 +1624,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     .map(|name| format!("physics/{name}.md"));
     for page in &pages {
         let later = (page.starts_with("physics/") && !held_models.contains(page))
-            || page.starts_with("format/")
+            || (page.starts_with("format/")
+                && !["format/ork.md", "format/flight-logs.md"].contains(&page.as_str()))
             || page == "decisions-and-roadmap.md";
         assert_eq!(held(page), !later, "{page}");
     }
@@ -1698,10 +1702,11 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("weather.md"));
     assert!(held("glossary.md"));
     assert!(!held("decisions-and-roadmap.md"));
+    assert!(held("format/ork.md"));
+    assert!(held("format/flight-logs.md"));
     assert!(!held("format/eng.md"));
-    // A page's own line goes before its folder's.
-    assert_eq!(brought_in_by("format/ork.md"), Some("M0.9g17"));
     assert_eq!(brought_in_by("format/eng.md"), Some("M0.9g7"));
+    assert_eq!(brought_in_by("format/ork.md"), None);
     // A page no line names is held from the day it is written.
     assert!(held("physics/a-new-model.md"));
     assert!(held("physics.md"));
