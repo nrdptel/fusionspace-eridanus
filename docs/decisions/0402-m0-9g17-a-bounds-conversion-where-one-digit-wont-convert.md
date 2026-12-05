@@ -23,7 +23,7 @@ Two of the failures were the check's, not the pages'.
   figure's place, converted. For `up to 3 mm`, 0.118 in, the one digit outward is `0.2 in`,
   0.082 in off where 0.070 in is allowed, so the units check refuses it. The only one-digit
   form both checks passed was `0.1 in`, inside the bound: a closer agreement than the source
-  shows, which ADR-396 decision 4 forbids for the bound itself. The `.ork` page held two such
+  shows, which [ADR-396][adr-396] decision 4 forbids for the bound itself. The `.ork` page held two such
   bounds, `3 mm` and `0.3 mm`.
 - **A `g`.** The check read `g` as a gram unless its sentence named an acceleration, said "at
   rest" or "zeroed", or wrote "g-force". "The 10 accelerometer checks read 0.9600 to 1.0531 g"
@@ -68,7 +68,7 @@ Two of the failures were the check's, not the pages'.
 **Consequences.**
 
 - The two checks agree on every bound's conversion, and neither lets one flatter the bound.
-- `docs/writing.md` *Digits* gives the rule with the `3 mm` example.
+- [`docs/writing.md` *Digits*][writing] gives the rule with the `3 mm` example.
 - Left for later: a table column headed only by a code's name ("HPR Sim's (m)") isn't placed by
   the quantity its neighbor's head names; a figure with digits grouped by spaces
   (`9.806 65`) is read as two; a sentence about a coast slowing or liftoff alone doesn't make
