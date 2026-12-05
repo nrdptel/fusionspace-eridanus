@@ -161,7 +161,13 @@ pub(super) fn held(name: &str) -> bool {
 
 /// The increment that brings the page `name` under the check, if the check doesn't hold it yet.
 fn brought_in_by(name: &str) -> Option<&'static str> {
-    HELD_LATER
+    brought_in_by_in(&HELD_LATER, name)
+}
+
+/// [`brought_in_by`] with `held_later` in place of [`HELD_LATER`], so a test can hold a page
+/// later on a list of its own while [`HELD_LATER`] itself is empty.
+fn brought_in_by_in(held_later: &[(&str, &'static str)], name: &str) -> Option<&'static str> {
+    held_later
         .iter()
         .find(|(page, _)| name == *page || (page.ends_with('/') && name.starts_with(page)))
         .map(|(_, increment)| *increment)
@@ -2403,9 +2409,13 @@ impl Tally {
             .map(|(_, count)| count)
             .sum();
         let left: usize = self.left.values().sum();
+        let scope = if self.later_pages.is_empty() {
+            "both READMEs and every page of the contents"
+        } else {
+            "both READMEs and every page of the contents but those a later increment brings in"
+        };
         let mut lines = vec![format!(
-            "site digits: {} figures read in {} files (both READMEs and every page of the \
-             contents but those a later increment brings in): {held} held to their kind's \
+            "site digits: {} figures read in {} files ({scope}): {held} held to their kind's \
              digits, {unsourced} of a kind with no sourced uncertainty yet, {zeros} zeros of a \
              kind known to a share of its value or bounds of zero, {left} left alone, none of a kind the check can't tell",
             self.figures, self.files
@@ -2523,6 +2533,16 @@ fn listings(root: &Path) -> Result<Listings, String> {
 /// contents, relative to `source`) that [`HELD_LATER`] doesn't name, of a page [`HELD_FROM`]
 /// names only its part held.
 pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally, String> {
+    check_in(root, source, pages, &HELD_LATER)
+}
+
+/// [`check`] with `held_later` in place of [`HELD_LATER`], so a test can count a page held later.
+pub(super) fn check_in(
+    root: &Path,
+    source: &str,
+    pages: &[String],
+    held_later: &[(&str, &'static str)],
+) -> Result<Tally, String> {
     let listed = listings(root)?;
     let mut tally = Tally::default();
     for listing in &listed.figure {
@@ -2546,7 +2566,7 @@ pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally
         let file = format!("{source}/{page}");
         let text = fs::read_to_string(root.join(&file))
             .map_err(|err| format!("could not read {file}: {err}"))?;
-        if let Some(increment) = brought_in_by(page) {
+        if let Some(increment) = brought_in_by_in(held_later, page) {
             later(&file, &text, increment, false, &mut tally);
             continue;
         }

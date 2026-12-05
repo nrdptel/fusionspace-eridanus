@@ -1376,18 +1376,31 @@ fn workspace(page: &str, listed: &str) -> tempfile::TempDir {
     dir
 }
 
-/// What [`check`] finds in a [`workspace`].
+/// What [`check`] finds in a [`workspace`]'s page.
 fn checked(page: &str, listed: &str) -> Result<Tally, String> {
     let dir = workspace(page, listed);
-    let pages = ["page.md".to_owned(), "format/eng.md".to_owned()];
+    let pages = ["page.md".to_owned()];
     check(dir.path(), "docs", &pages)
+}
+
+/// A list of pages held later for the tests of [`check_in`], as [`HELD_LATER`] read while
+/// M0.9g7 was open: [`HELD_LATER`] itself is empty since.
+const HELD_LATER_ONCE: [(&str, &str); 1] = [("format/eng.md", "M0.9g7")];
+
+/// What [`check_in`] finds in a [`workspace`]'s page and its page under `format/`, held later
+/// by [`HELD_LATER_ONCE`].
+fn checked_with_a_page_held_later(page: &str, listed: &str) -> Result<Tally, String> {
+    let dir = workspace(page, listed);
+    let pages = ["page.md".to_owned(), "format/eng.md".to_owned()];
+    check_in(dir.path(), "docs", &pages, &HELD_LATER_ONCE)
 }
 
 #[test]
 fn the_check_reads_both_readmes_and_the_pages_it_holds() {
-    let tally = checked("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
+    let tally =
+        checked_with_a_page_held_later("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
     assert!(tally.problems.is_empty(), "{:?}", tally.problems);
-    // Not the page under `format/`, which a later increment brings in.
+    // Not the page under `format/`, which the list holds later.
     assert_eq!(tally.files, 3);
     assert_eq!(tally.figures, 3);
     assert_eq!(tally.held[DRAG_COEFFICIENT.name], 1);
@@ -1427,6 +1440,22 @@ fn the_check_reads_both_readmes_and_the_pages_it_holds() {
             "docs/format/eng.md: not held until M0.9g7: 1 figures outside code and math, 1 with \
              no kind, 0 past their kind's digits"
         ]
+    );
+    assert!(
+        lines[0].contains("(both READMEs and every page of the contents but those a later"),
+        "{}",
+        lines[0]
+    );
+    // With no page held later, every page is read and the summary says so.
+    let all = checked("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
+    assert!(all.later_pages.is_empty());
+    assert!(
+        all.lines()[0].starts_with(
+            "site digits: 3 figures read in 3 files (both READMEs and every page of the \
+             contents): "
+        ),
+        "{}",
+        all.lines()[0]
     );
     let found = checked("# Page\n\nThe drag coefficient is 0.5573.\n", "")
         .unwrap()
@@ -1746,7 +1775,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 73);
+    assert_eq!(tally.files, 82);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);
