@@ -2391,10 +2391,10 @@ drogue descent    21.7 m/s (71 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4
 main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
-smoothed apogee   390.3 m (1280 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
+smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
 health card       pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
-                  barometer: 984 samples, 981 fused, 1 rejected, 2 not weighed, 0 resets; 99.8% inside the gate; mean NIS 0.0252; largest test ratio 4.95 at 11.2 s, Mach 0.03
-                  barometer de-weighted: charge 11.3–11.9 s
+                  barometer: 984 samples, 982 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.0199; largest test ratio 0.0152 at 21.7 s, Mach 0.06
+                  barometer de-weighted: charge 10.9–11.9 s
                   pass back: every step smoothed
 
 How far to trust it. Measured by the logger, read by HPR Sim from its log, not simulated. Each
