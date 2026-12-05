@@ -2,8 +2,9 @@
 //!
 //! A figure on a page claims half a unit in its last digit, so a figure quoted to more digits
 //! than its kind is known to claims more than anyone knows. This check reads every figure in the
-//! text of the pages it holds (all but [`HELD_LATER`]'s, in part [`HELD_FROM`]'s) and of both
-//! READMEs, places each one, and fails three of them:
+//! text of every page of the site's contents (since M0.9g7; a page added to [`HELD_LATER`] or
+//! [`HELD_FROM`] would be held later, or in part) and of both READMEs, places each one, and fails
+//! three of them:
 //!
 //! - **a figure of a known kind quoted past it.** [`KINDS`] is the table of kinds, each with its
 //!   standard uncertainty and the note that sources it (`docs/research/figure-digits-by-kind.md`
@@ -44,9 +45,10 @@ use serde::Deserialize;
 use super::words::Renderer;
 
 /// The pages of the site's contents the check doesn't hold yet, by name or, for a folder's other
-/// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
-/// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
-/// folder's. M0.9g7 empties the list.
+/// pages, by prefix, each with the increment that brings it in. A page held in part is in
+/// [`HELD_FROM`] instead. A line that names a page goes before its folder's. Since M0.9g7 the
+/// check holds every page and the list is empty (ADR-389, ADR-393); it stays for a page brought
+/// in later the same way, and a test fails a line whose increment has no open roadmap entry.
 pub(super) const HELD_LATER: [(&str, &str); 0] = [];
 
 /// The pages of the site's contents the check holds in part, from their top down to a heading:

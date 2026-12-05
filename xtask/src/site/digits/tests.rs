@@ -1574,129 +1574,24 @@ fn root() -> PathBuf {
 }
 
 #[test]
-fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page() {
+fn the_check_holds_every_page_of_the_contents() {
+    // Since M0.9g7 it holds every page of the site's contents, whole: the first guides came in
+    // with M0.9g4, the rest group by group to M0.9g17, and the last format pages and the records
+    // page with M0.9g7 (ADR-389, ADR-393). The lists of pages held later or in part stay for a
+    // page brought in the same way, and each line they hold must still name a page and an open
+    // increment.
     let pages = crate::site::contents(&root()).unwrap();
-    let held_now: Vec<&str> = pages
-        .iter()
-        .map(String::as_str)
-        .filter(|page| held(page))
-        .collect();
-    assert_eq!(
-        held_now,
-        [
-            "start-here.md",
-            "getting-started.md",
-            "fly-your-ork.md",
-            "pick-a-motor.md",
-            "stability-for-certification.md",
-            "recording-a-trajectory.md",
-            "exporting-a-flight.md",
-            "the-builder.md",
-            "python.md",
-            "custom-models.md",
-            "monte-carlo.md",
-            "sensitivity.md",
-            "optimization.md",
-            "cli.md",
-            "online-data.md",
-            "weather.md",
-            "soundings.md",
-            "nomads.md",
-            "elevation.md",
-            "motor-stock.md",
-            "reading-a-flight-log.md",
-            "your-own-logger.md",
-            "comparing-a-flight.md",
-            "fitting-a-flight.md",
-            "your-own-rocket.md",
-            "how-a-flight-is-simulated.md",
-            "accuracy.md",
-            "the-simulator.md",
-            "simulator-tour.md",
-            "simulator-compared.md",
-            "trusting-a-simulation.md",
-            "stability-in-flight.md",
-            "when-fins-flutter.md",
-            "drag-through-mach-1.md",
-            "physics/frames.md",
-            "physics/geodesy.md",
-            "physics/gravity.md",
-            "physics/magnetic.md",
-            "physics/atmosphere.md",
-            "physics/wind.md",
-            "physics/turbulence.md",
-            "physics/design.md",
-            "physics/shapes.md",
-            "physics/mass.md",
-            "physics/motor.md",
-            "physics/aero.md",
-            "physics/flight.md",
-            "physics/integration.md",
-            "physics/recovery.md",
-            "physics/staging.md",
-            "physics/moving-mass.md",
-            "physics/released-mass.md",
-            "physics/metrics.md",
-            "physics/flutter.md",
-            "physics/log-readings.md",
-            "physics/synthetic-flights.md",
-            "physics/smoother.md",
-            "physics/flight-fit.md",
-            "physics/interpolation.md",
-            "physics/quadrature.md",
-            "format/ork.md",
-            "format/flight-logs.md",
-            "checking-a-claim.md",
-            "evidence.md",
-            "VALIDATION.md",
-            "api.md",
-            "releasing.md",
-            "glossary.md",
-            "writing.md",
-            "voice-report.md",
-            "plan.md",
-        ]
-    );
-    // Since M0.9g11 it holds every page outside the model and format folders but the records
-    // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, since M0.9g13 the log model pages, since M0.9g16 the aerodynamics page whole
-    // (M0.9g14 held its bodies, M0.9g15 its fins and drag; ADR-393), and since M0.9g17 the `.ork`
-    // and log format pages.
-    let held_models = [
-        "frames",
-        "geodesy",
-        "gravity",
-        "magnetic",
-        "atmosphere",
-        "wind",
-        "turbulence",
-        "design",
-        "shapes",
-        "mass",
-        "motor",
-        "aero",
-        "moving-mass",
-        "released-mass",
-        "flight",
-        "integration",
-        "recovery",
-        "staging",
-        "metrics",
-        "flutter",
-        "log-readings",
-        "synthetic-flights",
-        "smoother",
-        "flight-fit",
-        "interpolation",
-        "quadrature",
-    ]
-    .map(|name| format!("physics/{name}.md"));
+    assert!(pages.len() >= 80, "{}", pages.len());
+    let unheld: Vec<&String> = pages.iter().filter(|page| !held(page)).collect();
+    assert!(unheld.is_empty(), "{unheld:?}");
+    assert!(HELD_LATER.is_empty());
+    assert!(HELD_FROM.is_empty());
     for page in &pages {
-        let later = (page.starts_with("physics/") && !held_models.contains(page))
-            || (page.starts_with("format/")
-                && !["format/ork.md", "format/flight-logs.md"].contains(&page.as_str()))
-            || page == "decisions-and-roadmap.md";
-        assert_eq!(held(page), !later, "{page}");
+        assert_eq!(brought_in_by(page), None, "{page}");
+        let text = fs::read_to_string(root().join(crate::site::SOURCE).join(page)).unwrap();
+        let (part, later) = held_part(page, &text).unwrap();
+        assert_eq!(part, text, "{page}");
+        assert!(later.is_none(), "{page}");
     }
     let roadmap = fs::read_to_string(root().join("docs/ROADMAP.md")).unwrap();
     for (page, increment) in HELD_LATER {
@@ -1754,28 +1649,9 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             );
         }
     }
-    assert!(held("physics/gravity.md"));
-    assert!(held("physics/flight.md"));
-    assert!(held("physics/log-readings.md"));
-    // Since M0.9g16 the aerodynamics page whole (since M0.9g14 through *Bodies of revolution*,
-    // since M0.9g15 through *Drag*), and no page in part.
-    assert!(held("physics/aero.md"));
-    assert!(HELD_FROM.is_empty());
-    assert!(
-        HELD_LATER
-            .iter()
-            .all(|(page, _)| !page.starts_with("physics/"))
-    );
-    assert!(held("accuracy.md"));
-    assert!(held("cli.md"));
-    assert!(held("weather.md"));
-    assert!(held("glossary.md"));
-    assert!(!held("decisions-and-roadmap.md"));
-    assert!(held("format/ork.md"));
-    assert!(held("format/flight-logs.md"));
-    assert!(!held("format/eng.md"));
-    assert_eq!(brought_in_by("format/eng.md"), Some("M0.9g7"));
-    assert_eq!(brought_in_by("format/ork.md"), None);
+    for page in ["decisions-and-roadmap.md", "format/eng.md", "format/hpr.md", "format/ork.md"] {
+        assert!(held(page), "{page}");
+    }
     // A page no line names is held from the day it is written.
     assert!(held("physics/a-new-model.md"));
     assert!(held("physics.md"));
