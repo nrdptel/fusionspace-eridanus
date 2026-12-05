@@ -8720,15 +8720,15 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 171,
-            "below": 1,
-            "above": 9,
-            "coverage": 0.942,
+            "below": 0,
+            "above": 0,
+            "coverage": 1.0,
             "lowest_miss_share": [
-              2.92e-6,
-              0.0132
+              0.0,
+              0.0
             ],
             "holds": true,
-            "median_sd": 1.16,
+            "median_sd": 1.43,
             "largest_sd": 2.06
           },
           {
@@ -8758,7 +8758,7 @@
               0.000187
             ],
             "holds": true,
-            "median_sd": 0.993,
+            "median_sd": 0.992,
             "largest_sd": 90.3
           }
         ],
@@ -8966,14 +8966,14 @@
               "state": "speed",
               "flights": 39,
               "below": 0,
-              "above": 1,
-              "coverage": 0.974,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.0000128
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.21,
+              "median_sd": 1.41,
               "largest_sd": 2.02
             },
             {
@@ -9095,8 +9095,8 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 0.749,
-              "largest_sd": 1.31
+              "median_sd": 0.762,
+              "largest_sd": 1.27
             },
             {
               "moment": "drawn",
@@ -9209,15 +9209,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 31,
-              "below": 1,
-              "above": 2,
-              "coverage": 0.903,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.0000161,
-                0.00105
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.14,
+              "median_sd": 1.5,
               "largest_sd": 2.06
             },
             {
@@ -9332,14 +9332,14 @@
               "state": "speed",
               "flights": 30,
               "below": 0,
-              "above": 6,
-              "coverage": 0.8,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.0346
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.17,
+              "median_sd": 1.45,
               "largest_sd": 2.01
             },
             {
@@ -9395,10 +9395,10 @@
             "barometer": {
               "logs": 171,
               "samples": 4880000,
-              "rejected": 4430,
+              "rejected": 3910,
               "unweighed": 0,
               "resets": 9,
-              "logs_rejecting": 62
+              "logs_rejecting": 31
             }
           },
           "transonic_spans": 107,
@@ -9441,7 +9441,7 @@
             0.0162
           ],
           "holds": true,
-          "median_sd": 12.1,
+          "median_sd": 12.2,
           "largest_sd": 467.0
         },
         {
@@ -9493,15 +9493,15 @@
           "moment": "apogee",
           "state": "speed",
           "flights": 170,
-          "below": 5,
-          "above": 11,
-          "coverage": 0.906,
+          "below": 4,
+          "above": 2,
+          "coverage": 0.965,
           "lowest_miss_share": [
-            0.00376,
-            0.0192
+            0.00211,
+            0.000189
           ],
           "holds": true,
-          "median_sd": 1.16,
+          "median_sd": 1.39,
           "largest_sd": 487.0
         },
         {
@@ -9531,7 +9531,7 @@
             0.000885
           ],
           "holds": true,
-          "median_sd": 1.01,
+          "median_sd": 0.999,
           "largest_sd": 499.0
         }
       ],
@@ -9620,16 +9620,16 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 171,
-            "below": 1,
-            "above": 9,
-            "coverage": 0.942,
+            "below": 0,
+            "above": 0,
+            "coverage": 1.0,
             "lowest_miss_share": [
-              2.92e-6,
-              0.0132
+              0.0,
+              0.0
             ],
             "holds": true,
-            "median_sd": 1.3,
-            "largest_sd": 2.4
+            "median_sd": 1.5,
+            "largest_sd": 2.3
           },
           {
             "moment": "drawn",
@@ -9866,14 +9866,14 @@
               "state": "speed",
               "flights": 39,
               "below": 0,
-              "above": 2,
-              "coverage": 0.949,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.00083
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.4,
               "largest_sd": 2.0
             },
             {
@@ -9996,7 +9996,7 @@
               ],
               "holds": true,
               "median_sd": 1.4,
-              "largest_sd": 2.4
+              "largest_sd": 2.1
             },
             {
               "moment": "drawn",
@@ -10109,15 +10109,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 31,
-              "below": 1,
-              "above": 2,
-              "coverage": 0.903,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.0000161,
-                0.00105
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.1,
+              "median_sd": 1.5,
               "largest_sd": 2.1
             },
             {
@@ -10232,14 +10232,14 @@
               "state": "speed",
               "flights": 30,
               "below": 0,
-              "above": 5,
-              "coverage": 0.833,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.0224
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.5,
               "largest_sd": 2.0
             },
             {
@@ -10287,10 +10287,10 @@
             "barometer": {
               "logs": 171,
               "samples": 4700000,
-              "rejected": 580,
+              "rejected": 59,
               "unweighed": 340,
               "resets": 0,
-              "logs_rejecting": 53
+              "logs_rejecting": 15
             }
           },
           "transonic_spans": 107,
@@ -10391,15 +10391,15 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 820,
-            "below": 8,
-            "above": 25,
-            "coverage": 0.96,
+            "below": 1,
+            "above": 2,
+            "coverage": 0.996,
             "lowest_miss_share": [
-              0.00216,
-              0.0144
+              6.1e-7,
+              0.000039
             ],
             "holds": true,
-            "median_sd": 1.23,
+            "median_sd": 1.42,
             "largest_sd": 2.28
           },
           {
@@ -10636,15 +10636,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 181,
-              "below": 4,
-              "above": 6,
-              "coverage": 0.945,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.00198,
-                0.0054
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.17,
+              "median_sd": 1.42,
               "largest_sd": 2.23
             },
             {
@@ -10758,16 +10758,16 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 171,
-              "below": 1,
-              "above": 13,
-              "coverage": 0.918,
+              "below": 0,
+              "above": 2,
+              "coverage": 0.988,
               "lowest_miss_share": [
-                2.92e-6,
-                0.0255
+                0.0,
+                0.000187
               ],
               "holds": true,
-              "median_sd": 0.684,
-              "largest_sd": 1.25
+              "median_sd": 0.728,
+              "largest_sd": 1.03
             },
             {
               "moment": "drawn",
@@ -10873,22 +10873,22 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 92.9,
+              "median_sd": 93.0,
               "largest_sd": 144.0
             },
             {
               "moment": "apogee",
               "state": "speed",
               "flights": 144,
-              "below": 1,
-              "above": 2,
-              "coverage": 0.979,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                3.47e-6,
-                0.000223
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.23,
+              "median_sd": 1.42,
               "largest_sd": 2.2
             },
             {
@@ -11002,15 +11002,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 139,
-              "below": 1,
-              "above": 4,
-              "coverage": 0.964,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                3.6e-6,
-                0.00258
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.22,
+              "median_sd": 1.41,
               "largest_sd": 2.28
             },
             {
@@ -11066,10 +11066,10 @@
             "barometer": {
               "logs": 820,
               "samples": 20700000,
-              "rejected": 13800,
+              "rejected": 11300,
               "unweighed": 0,
               "resets": 27,
-              "logs_rejecting": 321
+              "logs_rejecting": 109
             }
           },
           "transonic_spans": 478,
@@ -11164,15 +11164,15 @@
           "moment": "apogee",
           "state": "speed",
           "flights": 812,
-          "below": 18,
-          "above": 29,
-          "coverage": 0.942,
+          "below": 11,
+          "above": 6,
+          "coverage": 0.979,
           "lowest_miss_share": [
-            0.00892,
-            0.018
+            0.00396,
+            0.00119
           ],
           "holds": true,
-          "median_sd": 1.22,
+          "median_sd": 1.37,
           "largest_sd": 227.0
         },
         {
@@ -11291,16 +11291,16 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 820,
-            "below": 8,
-            "above": 21,
-            "coverage": 0.965,
+            "below": 2,
+            "above": 0,
+            "coverage": 0.998,
             "lowest_miss_share": [
-              0.00216,
-              0.0112
+              0.000039,
+              0.0
             ],
             "holds": true,
-            "median_sd": 1.3,
-            "largest_sd": 2.5
+            "median_sd": 1.5,
+            "largest_sd": 2.4
           },
           {
             "moment": "drawn",
@@ -11536,15 +11536,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 181,
-              "below": 4,
-              "above": 6,
-              "coverage": 0.945,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.00198,
-                0.0054
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.4,
               "largest_sd": 2.3
             },
             {
@@ -11659,15 +11659,15 @@
               "state": "speed",
               "flights": 171,
               "below": 0,
-              "above": 4,
-              "coverage": 0.977,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.00209
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
-              "largest_sd": 2.5
+              "median_sd": 1.4,
+              "largest_sd": 2.1
             },
             {
               "moment": "drawn",
@@ -11780,15 +11780,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 144,
-              "below": 1,
-              "above": 2,
-              "coverage": 0.979,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                3.47e-6,
-                0.000223
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.4,
               "largest_sd": 2.2
             },
             {
@@ -11902,15 +11902,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 139,
-              "below": 1,
-              "above": 9,
-              "coverage": 0.928,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                3.6e-6,
-                0.0163
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.4,
               "largest_sd": 2.3
             },
             {
@@ -11958,10 +11958,10 @@
             "barometer": {
               "logs": 820,
               "samples": 20000000,
-              "rejected": 3200,
+              "rejected": 660,
               "unweighed": 1600,
               "resets": 1,
-              "logs_rejecting": 294
+              "logs_rejecting": 57
             }
           },
           "transonic_spans": 480,
@@ -12062,16 +12062,16 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 845,
-            "below": 5,
-            "above": 29,
-            "coverage": 0.96,
+            "below": 0,
+            "above": 0,
+            "coverage": 1.0,
             "lowest_miss_share": [
-              0.00075,
-              0.0173
+              0.0,
+              0.0
             ],
             "holds": true,
-            "median_sd": 1.24,
-            "largest_sd": 2.59
+            "median_sd": 1.42,
+            "largest_sd": 2.2
           },
           {
             "moment": "drawn",
@@ -12092,11 +12092,11 @@
             "moment": "drawn",
             "state": "speed",
             "flights": 845,
-            "below": 11,
+            "below": 12,
             "above": 10,
-            "coverage": 0.975,
+            "coverage": 0.974,
             "lowest_miss_share": [
-              0.0038,
+              0.00443,
               0.00321
             ],
             "holds": true,
@@ -12307,16 +12307,16 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 169,
-              "below": 3,
-              "above": 9,
-              "coverage": 0.929,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.000891,
-                0.0134
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.18,
-              "largest_sd": 2.59
+              "median_sd": 1.43,
+              "largest_sd": 2.1
             },
             {
               "moment": "drawn",
@@ -12363,7 +12363,7 @@
               ],
               "holds": true,
               "median_sd": 59.9,
-              "largest_sd": 171.0
+              "largest_sd": 172.0
             },
             {
               "moment": "burnout",
@@ -12393,7 +12393,7 @@
               ],
               "holds": true,
               "median_sd": 61.9,
-              "largest_sd": 158.0
+              "largest_sd": 159.0
             },
             {
               "moment": "top-speed",
@@ -12408,7 +12408,7 @@
               ],
               "holds": true,
               "median_sd": 8.48,
-              "largest_sd": 45.8
+              "largest_sd": 45.9
             },
             {
               "moment": "apogee",
@@ -12422,7 +12422,7 @@
                 0.0
               ],
               "holds": true,
-              "median_sd": 90.4,
+              "median_sd": 90.5,
               "largest_sd": 156.0
             },
             {
@@ -12430,15 +12430,15 @@
               "state": "speed",
               "flights": 182,
               "below": 0,
-              "above": 6,
-              "coverage": 0.967,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.00537
+                0.0
               ],
               "holds": true,
-              "median_sd": 0.745,
-              "largest_sd": 1.61
+              "median_sd": 0.737,
+              "largest_sd": 1.34
             },
             {
               "moment": "drawn",
@@ -12459,11 +12459,11 @@
               "moment": "drawn",
               "state": "speed",
               "flights": 182,
-              "below": 1,
+              "below": 2,
               "above": 2,
-              "coverage": 0.984,
+              "coverage": 0.978,
               "lowest_miss_share": [
-                2.75e-6,
+                0.000176,
                 0.000176
               ],
               "holds": true,
@@ -12551,15 +12551,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 132,
-              "below": 2,
-              "above": 9,
-              "coverage": 0.917,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.000243,
-                0.0172
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.23,
+              "median_sd": 1.42,
               "largest_sd": 2.09
             },
             {
@@ -12589,7 +12589,7 @@
                 0.000243
               ],
               "holds": true,
-              "median_sd": 0.932,
+              "median_sd": 0.94,
               "largest_sd": 260.0
             }
           ],
@@ -12674,15 +12674,15 @@
               "state": "speed",
               "flights": 176,
               "below": 0,
-              "above": 5,
-              "coverage": 0.972,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                0.00363
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.24,
-              "largest_sd": 2.32
+              "median_sd": 1.44,
+              "largest_sd": 2.2
             },
             {
               "moment": "drawn",
@@ -12737,10 +12737,10 @@
             "barometer": {
               "logs": 845,
               "samples": 20700000,
-              "rejected": 13500,
+              "rejected": 10500,
               "unweighed": 0,
               "resets": 37,
-              "logs_rejecting": 341
+              "logs_rejecting": 127
             }
           },
           "transonic_spans": 510,
@@ -12828,22 +12828,22 @@
             0.000424
           ],
           "holds": false,
-          "median_sd": 84.9,
+          "median_sd": 85.0,
           "largest_sd": 548.0
         },
         {
           "moment": "apogee",
           "state": "speed",
           "flights": 839,
-          "below": 15,
-          "above": 38,
-          "coverage": 0.937,
+          "below": 10,
+          "above": 9,
+          "coverage": 0.977,
           "lowest_miss_share": [
-            0.00647,
-            0.0252
+            0.00323,
+            0.00265
           ],
           "holds": true,
-          "median_sd": 1.23,
+          "median_sd": 1.38,
           "largest_sd": 935.0
         },
         {
@@ -12865,11 +12865,11 @@
           "moment": "drawn",
           "state": "speed",
           "flights": 839,
-          "below": 19,
+          "below": 20,
           "above": 18,
-          "coverage": 0.956,
+          "coverage": 0.955,
           "lowest_miss_share": [
-            0.00938,
+            0.0101,
             0.00863
           ],
           "holds": true,
@@ -12948,11 +12948,11 @@
             "state": "height",
             "flights": 845,
             "below": 11,
-            "above": 4,
-            "coverage": 0.982,
+            "above": 3,
+            "coverage": 0.983,
             "lowest_miss_share": [
               0.0038,
-              0.000421
+              0.000177
             ],
             "holds": true,
             "median_sd": 85.0,
@@ -12962,16 +12962,16 @@
             "moment": "apogee",
             "state": "speed",
             "flights": 845,
-            "below": 9,
-            "above": 36,
-            "coverage": 0.947,
+            "below": 2,
+            "above": 0,
+            "coverage": 0.998,
             "lowest_miss_share": [
-              0.00264,
-              0.0232
+              0.0000378,
+              0.0
             ],
             "holds": true,
-            "median_sd": 1.3,
-            "largest_sd": 2.8
+            "median_sd": 1.5,
+            "largest_sd": 2.3
           },
           {
             "moment": "drawn",
@@ -13207,16 +13207,16 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 169,
-              "below": 2,
-              "above": 12,
-              "coverage": 0.917,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.00019,
-                0.0225
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
-              "largest_sd": 2.4
+              "median_sd": 1.4,
+              "largest_sd": 2.2
             },
             {
               "moment": "drawn",
@@ -13315,11 +13315,11 @@
               "state": "height",
               "flights": 182,
               "below": 0,
-              "above": 1,
-              "coverage": 0.995,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
                 0.0,
-                2.75e-6
+                0.0
               ],
               "holds": true,
               "median_sd": 90.0,
@@ -13330,15 +13330,15 @@
               "state": "speed",
               "flights": 182,
               "below": 1,
-              "above": 4,
-              "coverage": 0.973,
+              "above": 0,
+              "coverage": 0.995,
               "lowest_miss_share": [
                 2.75e-6,
-                0.00197
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.3,
-              "largest_sd": 2.8
+              "median_sd": 1.4,
+              "largest_sd": 2.2
             },
             {
               "moment": "drawn",
@@ -13451,15 +13451,15 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 132,
-              "below": 2,
-              "above": 10,
-              "coverage": 0.909,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.000243,
-                0.021
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
+              "median_sd": 1.4,
               "largest_sd": 2.1
             },
             {
@@ -13573,16 +13573,16 @@
               "moment": "apogee",
               "state": "speed",
               "flights": 176,
-              "below": 3,
-              "above": 10,
-              "coverage": 0.926,
+              "below": 0,
+              "above": 0,
+              "coverage": 1.0,
               "lowest_miss_share": [
-                0.000855,
-                0.0156
+                0.0,
+                0.0
               ],
               "holds": true,
-              "median_sd": 1.2,
-              "largest_sd": 2.3
+              "median_sd": 1.5,
+              "largest_sd": 2.2
             },
             {
               "moment": "drawn",
@@ -13629,10 +13629,10 @@
             "barometer": {
               "logs": 845,
               "samples": 20000000,
-              "rejected": 3400,
+              "rejected": 450,
               "unweighed": 1700,
               "resets": 6,
-              "logs_rejecting": 319
+              "logs_rejecting": 73
             }
           },
           "transonic_spans": 510,
@@ -13651,7 +13651,7 @@
     {
       "logger": "perfectflite",
       "flight": 16,
-      "card": "barometer: 10755 samples, 10754 fused, 1 rejected, 0 not weighed, 0 resets; 99.9% inside the gate; mean NIS 0.709; largest test ratio 2.39 at 31.9 s, Mach 0.00\nbarometer de-weighted: transonic 7.40–14.2 s, charge 32.0–32.6 s\npass back: every step smoothed\n"
+      "card": "barometer: 10755 samples, 10755 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.708; largest test ratio 0.677 at 266 s, Mach 0.02\nbarometer de-weighted: transonic 7.40–14.2 s, charge 31.6–32.6 s\npass back: every step smoothed\n"
     },
     {
       "logger": "rrc3",
@@ -13661,7 +13661,7 @@
     {
       "logger": "eggtimer",
       "flight": 9,
-      "card": "barometer: 3069 samples, 3069 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.697; largest test ratio 0.510 at 47.5 s, Mach 0.10\nbarometer de-weighted: charge 27.6–28.1 s\npass back: every step smoothed\n"
+      "card": "barometer: 3069 samples, 3069 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.695; largest test ratio 0.510 at 47.5 s, Mach 0.10\nbarometer de-weighted: charge 27.1–28.1 s\npass back: every step smoothed\n"
     },
     {
       "logger": "altos",
