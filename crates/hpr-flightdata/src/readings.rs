@@ -213,6 +213,44 @@ pub const TEMPERATURE_SHARE: f64 = AIR_TEMPERATURE_SPREAD_K / 216.65;
 ///
 /// [ADR-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
 pub const BAROMETER_GAIN: f64 = 0.0025;
+/// The pressure scale height `R T/g₀` at the 1976 standard atmosphere's coldest below 20 km,
+/// 216.65 K, m: 6,341.6 m, the least over the heights the standard reads below 20 km.
+pub const BAROMETER_SCALE_HEIGHT_M: f64 =
+    hpr_atmos::ussa76::DRY_AIR_GAS_CONSTANT_J_PER_KG_K * 216.65 / STANDARD_GRAVITY_MPS2;
+
+/// The share of a height read off the pad that a barometer's gain [`BAROMETER_GAIN`] can move it
+/// by, at a height `h` read above the pad, m: `G (e^x − 1)/x` with `x = h/H`, `H` the
+/// [`BAROMETER_SCALE_HEIGHT_M`] (#1741). It is `G` at the pad and grows with the height.
+///
+/// A gain `G` scales the pressure's change from the pad, `p_pad − p`. A height read by the
+/// standard atmosphere moves by that change times `dh/dp = −H(p)/p`, so by
+/// `G (p_pad/p − 1) H(p)`, `H(p)` the standard's scale height where `p` is read. A height is read
+/// on the standard's scale whatever the day's air, so `p_pad/p = exp(∫dz/H)` over the height
+/// read. The standard is no warmer higher up below 20 km, so `H` is no larger over the climb than
+/// at its top, and no smaller than at 216.65 K: the error is at most `G H (e^{h/H} − 1)`. The
+/// hypsometric equation; U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), eq. 33a. It holds
+/// to a top 20 km above sea level, as [`TEMPERATURE_SHARE`] does; above it the standard warms
+/// and the share can pass this. The synthetic MS5607's gain, which is on the pressure's change, is
+/// held under it at pads from 0 to 3,000 m and days 15 K either side of the standard, up to 15 km
+/// above the pad (`hpr_forensics`'s synthetic logger tests). With the pad at sea level it is
+/// 0.26% of the height 1 km up, 0.29% to 0.30% at 3 km and 0.41% to 0.45% at 9 km, against
+/// 0.27%, 0.32% and 0.53% to 0.58% here, and the flat 0.25% it replaces.
+#[must_use]
+pub fn barometer_gain_share(height_m: f64) -> f64 {
+    let x = height_m.abs() / BAROMETER_SCALE_HEIGHT_M;
+    // (e^x − 1)/x, taken as its limit 1 at the pad; exp_m1 keeps it exact for small x.
+    let growth = if x > 0.0 { x.exp_m1() / x } else { 1.0 };
+    BAROMETER_GAIN * growth
+}
+
+/// How fast a barometer's gain error grows with the height read, at a height `h` read above the
+/// pad, m per m: `G e^{h/H}`, the slope of [`barometer_gain_share`]'s error `G H (e^{h/H} − 1)`
+/// (#1741). A speed read off the heights is off by this share of itself, and a leg of the descent
+/// by this share, at its top, of the height it loses, as the slope grows with the height.
+#[must_use]
+pub fn barometer_gain_slope(height_m: f64) -> f64 {
+    BAROMETER_GAIN * (height_m.abs() / BAROMETER_SCALE_HEIGHT_M).exp()
+}
 /// The barometer's noise at a reading, m: what the fast and slow correlated noise, the part's
 /// white noise, the pad's own median and the port's error at apogee's sideways speed add to a
 /// height read off the filtered track, tuned on the tuning set.
@@ -640,7 +678,8 @@ pub struct Apogee {
     /// possible error the bound holds.
     pub height_m: f64,
     /// The bound on the height's error, m: the day's air ([`TEMPERATURE_SHARE`]) and the
-    /// barometer's gain ([`BAROMETER_GAIN`]) as shares of the height, then its noise
+    /// barometer's gain ([`barometer_gain_share`], growing with the height) as shares of the
+    /// height, then its noise
     /// ([`NOISE_M`]), drift ([`DRIFT_M_PER_S`]) since the log began, a step at the pad and one
     /// at the peak, and the median's [`peak_bound_m`].
     pub bound_m: f64,
@@ -678,7 +717,8 @@ pub struct Sample {
 pub struct MaxSpeed {
     /// The speed, m/s, up.
     pub speed_m_s: f64,
-    /// The bound on its error, m/s: the day's air and the barometer's gain as shares of it; the
+    /// The bound on its error, m/s: the day's air and the barometer's gain
+    /// ([`barometer_gain_slope`] at the height of the top) as shares of it; the
     /// port's error while the rocket accelerates, [`PORT_PRESSURE_COEFFICIENT`] `v a/g`; the fit
     /// cutting the peak, `(a₁ + a₂) w/4`, the climb's change of speed before and after it
     /// measured on the fits; and [`SPEED_NOISE_M_S`].
@@ -811,8 +851,8 @@ pub struct Descent {
     /// The mean rate of descent over the leg, m/s, down positive: the filtered height lost over
     /// the time taken.
     pub rate_m_s: f64,
-    /// The bound on the rate's error, m/s: the day's air and the barometer's gain as shares of
-    /// the height lost, the noise and a step at either end, the drift over the leg, and from
+    /// The bound on the rate's error, m/s: the day's air and the barometer's gain
+    /// ([`barometer_gain_slope`] at the leg's top) as shares of the height lost, the noise and a step at either end, the drift over the leg, and from
     /// apogee the median's [`peak_bound_m`], over the leg's time.
     pub bound_m_s: f64,
     /// Its 90% interval, m/s ([`interval::DROGUE_RATE_SHARES`] on a drogue's leg,
@@ -1605,7 +1645,7 @@ fn heights(log: &FlightLog) -> Readings {
     }
     let highest = arg_max(heights).unwrap_or(apogee_index);
     let top_step = track.step_at(top);
-    let height_bound = (TEMPERATURE_SHARE + BAROMETER_GAIN) * height.abs()
+    let height_bound = (TEMPERATURE_SHARE + barometer_gain_share(height)) * height.abs()
         + NOISE_M
         + pad_error_m
         + DRIFT_M_PER_S * (apogee_s - time[0])
@@ -2090,7 +2130,7 @@ fn max_speed(
     };
     let rising = ((top - at(time[index] - SPEED_WINDOW_S)) / SPEED_WINDOW_S).max(0.0);
     let falling = ((top - at(time[index] + SPEED_WINDOW_S)) / SPEED_WINDOW_S).max(0.0);
-    let bound_m_s = (TEMPERATURE_SHARE + BAROMETER_GAIN) * top
+    let bound_m_s = (TEMPERATURE_SHARE + barometer_gain_slope(filtered[index] - pad)) * top
         + PORT_PRESSURE_COEFFICIENT * top * rising / STANDARD_GRAVITY_MPS2
         + 0.25 * (rising + falling) * SPEED_WINDOW_S
         + SPEED_NOISE_M_S;
@@ -3696,6 +3736,30 @@ mod tests {
         let sound = (1.4 * 287.05 * (216.65 - AIR_TEMPERATURE_SPREAD_K)).sqrt();
         assert!((TRANSONIC_SPEED_M_S - TRANSONIC_MACH * sound).abs() < 1e-9);
         assert!((TEMPERATURE_SHARE - 0.069_236).abs() < 1e-6);
+    }
+
+    /// The barometer's gain share is the gain at the pad and grows as `(e^x − 1)/x`, its slope as
+    /// `e^x`, `x` the height over 6,341.6 m (#1741); a reading's bounds take them, not the flat
+    /// gain, which the synthetic MS5607 passes 9 km up.
+    #[test]
+    fn the_barometers_gain_share_grows_with_the_height() {
+        assert!((BAROMETER_SCALE_HEIGHT_M - 6_341.6).abs() < 0.1);
+        assert_eq!(barometer_gain_share(0.0).to_bits(), BAROMETER_GAIN.to_bits());
+        assert_eq!(barometer_gain_slope(0.0).to_bits(), BAROMETER_GAIN.to_bits());
+        let e = std::f64::consts::E;
+        let one = BAROMETER_SCALE_HEIGHT_M;
+        assert!((barometer_gain_share(one) - BAROMETER_GAIN * (e - 1.0)).abs() < 1e-15);
+        assert!((barometer_gain_slope(one) - BAROMETER_GAIN * e).abs() < 1e-15);
+        // Below the pad, as above it; and near it, the limit without a jump.
+        assert_eq!(barometer_gain_share(-one), barometer_gain_share(one));
+        assert!((barometer_gain_share(1e-9) - BAROMETER_GAIN).abs() < 1e-15);
+        let mut last = (BAROMETER_GAIN, BAROMETER_GAIN);
+        for k in 1..=200 {
+            let h = 100.0 * f64::from(k);
+            let (share, slope) = (barometer_gain_share(h), barometer_gain_slope(h));
+            assert!(share > last.0 && slope > last.1 && slope > share, "{h}");
+            last = (share, slope);
+        }
     }
 
     proptest::proptest! {

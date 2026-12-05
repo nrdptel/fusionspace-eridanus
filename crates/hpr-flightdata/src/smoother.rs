@@ -2061,6 +2061,13 @@ fn run(
     // same size, so an estimate of it from them walks off by many of its own standard deviations.
     // Only a GNSS receiver's geometric heights measure it; without one it is held at its prior
     // and its spread carried into the output.
+    // The gain's part falls short higher up (#1741): a gain on the pressure's change from the pad
+    // moves a height by `G H (e^{h/H} − 1)` (`readings::barometer_gain_share`), which grows faster
+    // than `G ψ(h)`. With the pad at sea level `G ψ` is 0.25% of the height 1 km up, 0.26% at
+    // 3 km and 0.28% at 9 km (`the_gains_part_of_the_air_prior_falls_short_higher_up`); the
+    // synthetic MS5607's gain moves the height by 0.26%, 0.29% and 0.43% on a standard day
+    // (`hpr_forensics`'s synthetic logger tests). So on a high flight with no GNSS track the
+    // prior's range leaves out about 0.15% of the height at 9 km.
     p[AIR][AIR] = air_sd * air_sd;
     if inputs.assumed_pad {
         // Nothing holds the rocket still at the first sample: it may be moving and under thrust,
@@ -2630,6 +2637,28 @@ fn inertial_gap(inputs: &Inputs, apogee_s: f64) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The air prior carries the barometer's gain as `G ψ(h)`, which falls short of the share a
+    /// gain on the pressure's change reaches higher up, the readings' `barometer_gain_share`
+    /// (#1741). Printed with the pad at sea level, and the direction pinned.
+    #[test]
+    fn the_gains_part_of_the_air_prior_falls_short_higher_up() {
+        use crate::readings::barometer_gain_share;
+        println!("The gain's part of the air prior against the readings' bound, pad at sea level:");
+        for h in [1_000.0, 3_000.0, 9_000.0] {
+            let prior = BAROMETER_GAIN * air_regressor(h, 0.0) / h;
+            let bound = barometer_gain_share(h);
+            println!(
+                "  {:.0} km: {:.3}% of the height, bound {:.3}%",
+                h / 1_000.0,
+                100.0 * prior,
+                100.0 * bound
+            );
+            assert!(prior < bound, "{h}");
+        }
+        let short = |h: f64| barometer_gain_share(h) - BAROMETER_GAIN * air_regressor(h, 0.0) / h;
+        assert!(short(9_000.0) > 0.002 && short(9_000.0) < 0.003, "{}", short(9_000.0));
+    }
     use crate::log::{LogFormat, Stated};
 
     const DT: f64 = 0.05;

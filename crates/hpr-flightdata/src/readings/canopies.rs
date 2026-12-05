@@ -64,11 +64,11 @@
 
 use super::interval::{self, Interval, Shares};
 use super::{
-    Apex, BAROMETER_GAIN, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S,
-    DESCENT_TAIL_S, DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent,
-    LEG_LEAST_M, LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method,
-    NOISE_M, Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
-    local_interval, median, slope_over,
+    Apex, DENSITY_SCALE_HEIGHT_M, DESCENT_FIT_STEPS, DESCENT_GUARD_S, DESCENT_TAIL_S,
+    DESCENT_WINDOW_MAX_S, DESCENT_WINDOW_S, DRIFT_M_PER_S, DROGUE_RATIO, Descent, LEG_LEAST_M,
+    LEG_LEAST_SHARE, MAIN_TOLERANCE_M_S, MAIN_TOLERANCE_SHARE, MIN_INTERVAL_S, Method, NOISE_M,
+    Opening, Provenance, Reading, Reason, STANDARD_GRAVITY_MPS2, TEMPERATURE_SHARE, Track,
+    barometer_gain_slope, local_interval, median, slope_over,
 };
 use crate::filter::running_median;
 
@@ -431,7 +431,7 @@ fn descent(
     } else {
         0.0
     };
-    let bound_m = (TEMPERATURE_SHARE + BAROMETER_GAIN) * drop
+    let bound_m = (TEMPERATURE_SHARE + barometer_gain_slope(top)) * drop
         + 2.0 * NOISE_M
         + DRIFT_M_PER_S * span
         + track.step_at(filtered[leg.from])

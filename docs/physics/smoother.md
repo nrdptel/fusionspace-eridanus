@@ -48,7 +48,13 @@ Three things a log can't settle are carried into each interval instead of guesse
 
 - The day's air. A barometer reads height through the standard atmosphere. On a day 10 K warmer,
   every height it gives is about 3.5% short, and nothing else in the log can tell. Only a GNSS
-  receiver's heights measure it.
+  receiver's heights measure it. The barometer's gain is carried with it, as a scale on the same
+  shape. That shape falls short higher up, since a gain on the pressure's change from the pad
+  grows faster with the height. With the pad at sea level the scale carries 0.28% of the height
+  9 km (5.6 mi) up, where the synthetic MS5607's gain reads 0.43% off on a standard day. So
+  without a GNSS track, a high flight's interval leaves out about 0.15% of its height
+  ([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)). The
+  [readings' bounds](log-readings.md#what-each-bound-holds) take the full growth.
 - The static port's error. A port reads the flow as well as the air: its pressure coefficient
   times the dynamic pressure. The log is smoothed twice, the coefficient a standard deviation
   apart, and each interval is widened by the difference.

@@ -801,13 +801,13 @@ Each reading states the bound its error stays within. A bound is a sum of terms,
 one error the synthetic flights draw, or measured on the log itself. Most of an apogee's bound
 is the day's air.
 
-- **Apogee height.** The day's air and the barometer's gain as shares of the height $h$. The
-  noise, the pad's error and the drift since the log began. Last, a step at the pad and one at the
+- **Apogee height.** The day's air and the barometer's gain as shares of the height $h$, the
+  gain's share growing with the height. The noise, the pad's error and the drift since the log began. Last, a step at the pad and one at the
   peak, and the median's peak bound:
 
   $$
   \begin{aligned}
-  b_h &= (s_T + s_G)\, h + n + e_{\mathrm{pad}} \\
+  b_h &= \bigl(s_T + s_G(h)\bigr)\, h + n + e_{\mathrm{pad}} \\
   &\quad + d\, t_a + \Delta_0 + \Delta_a + b_{\mathrm{med}}
   \end{aligned}
   $$
@@ -817,7 +817,8 @@ is the day's air.
 - **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
   either side of the sample, twice.
-- **Top speed.** The day's air and the gain as shares of the speed $v$. The port's error (the
+- **Top speed.** The day's air and the gain as shares of the speed $v$, the gain's at its
+  slope $G e^{h/H}$ at the height $h$ of the top speed. The port's error (the
   port is the hole that lets the outside air in to the barometer) while the rocket accelerates at
   $a_1$, $0.02\, v a_1/g$. The fit cutting the peak, $(a_1 + a_2)\, w/4$. Here $a_1$ and $a_2$ are
   the climb's change of speed before and after it, measured on the fits. Last, the noise in a speed.
@@ -836,7 +837,7 @@ is the day's air.
   Add an interval and the averaging window, or two intervals if that is more. From the top speed, a
   floor: $2 \times 5\,\mathrm{m/s}/g$, half the fit and an interval.
 - **Each canopy's rate.** The day's air and the barometer's gain as shares of the height the leg
-  loses. The noise at either end, the drift over the leg and a step at either end. For a leg from
+  loses, the gain's at its slope $G e^{h/H}$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
   apogee, add the median's peak bound. All of it is over the leg's time.
 - **The main's opening.** The time the main takes to slow the fall to the run's mark, half the
   1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
@@ -845,7 +846,7 @@ is the day's air.
 | term | size | source |
 |---|---|---|
 | $s_T$, the day's air | 6.92% | a height read by the standard atmosphere is off by $\Delta T/T$ of itself over the layer it spans (the hypsometric equation); $\Delta T$ is the synthetic flights' 15 K range of air ([ADR-280][adr-280] §2), and $T$ no colder than the standard atmosphere's 216.65 K below 20 km (12 mi). Near the ground it is about 0.35% a kelvin |
-| $s_G$, the barometer's gain | 0.25% | the ±1.0 mbar an MS5607 barometer chip's datasheet states, read over a 400 mbar span, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3) |
+| $s_G(h)$, the barometer's gain | $G (e^x - 1)/x$, $x = h/H$: 0.27% at 1 km (0.62 mi), 0.32% at 3 km (1.9 mi), 0.55% at 9 km (5.6 mi) | $G$ = 0.25%, the ±1.0 mbar an MS5607 barometer chip's datasheet states, read over a 400 mbar span, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3). The gain is on the pressure's change from the pad, so its share of the height grows with the height: by the hypsometric equation it moves a height by at most $G H (e^{h/H} - 1)$, $H$ = 6,342 m (20,806 ft), air's scale height at the standard atmosphere's coldest, 216.65 K, to a top 20 km (12 mi) above sea level. With the pad at sea level the synthetic MS5607 reads 0.26%, 0.29% and 0.43% off at those heights on a standard day ([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)) |
 | $n$, the noise | 3 m (9.8 ft) | the fast and slow correlated noise, the part's white noise, the pad's median and the port's error at apogee's sideways speed, added and tuned on the tuning set |
 | $d$, the drift | 0.015 m/s (0.049 ft/s) | the synthetic flights' fastest drift, 3 Pa in 30 s ([ADR-280][adr-280] §3), at the density of air 5 km (3.1 mi) up, 0.74 kg/m³ |
 | $\Delta$, a step | the track's step | the rounding of the logger's numbers; a pressure's step at the height it is read at |
