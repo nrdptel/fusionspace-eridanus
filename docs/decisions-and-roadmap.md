@@ -430,6 +430,7 @@ until someone rewrites it in plainer words.
 | [ADR-399: Intel Macs may wait for a later release][adr-399] | [ADR-395][adr-395] put Intel Macs in release 0.2 with no way out: if #438 couldn't be done, [M10.2a](#m10-2a) would wait on Neer. Neer wants the Intel Mac download, but not at the cost of a long delay. So #438 now has a limit. Once it is the last of [M10.2a](#m10-2a)'s issues still open, it gets one session of its own. If that session doesn't close it, it drops: an ADR records what failed, the issue stays open, and 0.2 ships the five platforms the release builds, with the CHANGELOG and the install page saying the Intel Mac download comes in a later release. |  |
 | [ADR-400: The tests are built once a platform, and the jobs' budget still reads one run][adr-400] | Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: another part would have trimmed only its share of the tests. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several. |  |
 | [ADR-401: The 2026-12-04 review: the fast flights' top speed held to the accelerometer logs, predictions first][adr-401] | A fin's flutter margin is its flutter speed over the flight's speed at its highest dynamic pressure, so a simulator whose boost comes out slow flatters the margin. The queued top-speed measurement reads the barometer, which isn't trusted past 227.7 m/s (747 ft/s), and 36 of the 64 logs the boost report chooses from the private collection pass that speed before its cut. This record promotes the backlog's next entry: on those flights the top speed is read from the accelerometer, summed along the rocket's axis, and each program's, read the same way from its own flight, is sealed before any error. The fast flights are counted apart. |  |
+| [ADR-402: M0.9g17: a bound's conversion where one digit won't convert, and a g read as gravity][adr-402] | The digits check now holds the `.ork` and flight-log format pages. Two rules changed on the way. A bound's US conversion kept one digit, rounded outward, which the US-units check refuses where that digit is far from the bound: `3 mm` is 0.118 in, and `0.2 in` is too far off. Such a conversion now keeps the place of the figure it converts, still rounded outward (`3 mm (0.12 in)`), and a bound's conversion written below the bound fails. A `g` in a sentence that names an accelerometer or gravity, or that gives the figure in m/s² or with a sign, is now read as standard gravity, not a gram. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -601,7 +602,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g14"></a>[M0.9g14][done-0] | The digits of the aerodynamics page, through its bodies | done |
 | <a id="m0-9g15"></a>[M0.9g15][done-0] | The digits of the aerodynamics page's fins and drag | done |
 | <a id="m0-9g16"></a>[M0.9g16][done-0] | The digits of the rest of the aerodynamics page | done |
-| <a id="m0-9g17"></a>[M0.9g17][phase-0] | The digits of the `.ork` and flight-log format pages | not yet done |
+| <a id="m0-9g17"></a>[M0.9g17][done-0] | The digits of the `.ork` and flight-log format pages | done |
 | <a id="m0-10"></a>[M0.10][done-0] | The scoreboard | done |
 | <a id="m0-11"></a>[M0.11][done-0] | Steps to a first answer | done |
 | <a id="m0-12"></a>[M0.12][done-0] | Typeset equations | done |
@@ -1587,6 +1588,7 @@ is the milestone that added or will add that test.
 [adr-399]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0399-intel-macs-may-wait-for-a-later-release.md
 [adr-400]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0400-the-tests-are-built-once-a-platform.md
 [adr-401]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
+[adr-402]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0402-m0-9g17-a-bounds-conversion-where-one-digit-wont-convert.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
