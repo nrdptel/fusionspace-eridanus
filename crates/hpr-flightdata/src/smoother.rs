@@ -2657,7 +2657,11 @@ mod tests {
             assert!(prior < bound, "{h}");
         }
         let short = |h: f64| barometer_gain_share(h) - BAROMETER_GAIN * air_regressor(h, 0.0) / h;
-        assert!(short(9_000.0) > 0.002 && short(9_000.0) < 0.003, "{}", short(9_000.0));
+        assert!(
+            short(9_000.0) > 0.002 && short(9_000.0) < 0.003,
+            "{}",
+            short(9_000.0)
+        );
     }
     use crate::log::{LogFormat, Stated};
 

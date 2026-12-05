@@ -3744,8 +3744,14 @@ mod tests {
     #[test]
     fn the_barometers_gain_share_grows_with_the_height() {
         assert!((BAROMETER_SCALE_HEIGHT_M - 6_341.6).abs() < 0.1);
-        assert_eq!(barometer_gain_share(0.0).to_bits(), BAROMETER_GAIN.to_bits());
-        assert_eq!(barometer_gain_slope(0.0).to_bits(), BAROMETER_GAIN.to_bits());
+        assert_eq!(
+            barometer_gain_share(0.0).to_bits(),
+            BAROMETER_GAIN.to_bits()
+        );
+        assert_eq!(
+            barometer_gain_slope(0.0).to_bits(),
+            BAROMETER_GAIN.to_bits()
+        );
         let e = std::f64::consts::E;
         let one = BAROMETER_SCALE_HEIGHT_M;
         assert!((barometer_gain_share(one) - BAROMETER_GAIN * (e - 1.0)).abs() < 1e-15);
