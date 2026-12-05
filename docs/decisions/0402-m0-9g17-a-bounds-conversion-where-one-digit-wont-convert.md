@@ -69,8 +69,8 @@ Two of the failures were the check's, not the pages'.
 
 **Consequences.**
 
-- On a bound's conversion of one figure, the digits check allows what the units check accepts
-  and fails one below the bound.
+- On a bound's conversion of one figure, the digits check allows the fewest decimals at which
+  the units check accepts the conversion rounded outward, and fails one below the bound.
 - [`docs/writing.md` *Digits*][writing] gives the rule with the `3 mm` example.
 - Left for later: a table column headed only by a code's name ("HPR Sim's (m)") isn't placed by
   the quantity its neighbor's head names; a figure with digits grouped by spaces
