@@ -47,10 +47,15 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
 /// folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 4] = [
-    ("format/ork.md", "M0.9g17"),
-    ("format/flight-logs.md", "M0.9g17"),
-    ("format/", "M0.9g7"),
+pub(super) const HELD_LATER: [(&str, &str); 9] = [
+    ("format/hpr.md", "M0.9g7"),
+    ("format/orc.md", "M0.9g7"),
+    ("format/eng.md", "M0.9g7"),
+    ("format/rse.md", "M0.9g7"),
+    ("format/era5.md", "M0.9g7"),
+    ("format/pf2.md", "M0.9g7"),
+    ("format/ghost-files.md", "M0.9g7"),
+    ("format/damaged-files.md", "M0.9g7"),
     ("decisions-and-roadmap.md", "M0.9g7"),
 ];
 
@@ -1885,6 +1890,10 @@ struct Seen<'a> {
     /// For a bracket's conversion, the place of the figure it converts, in base units: `10.0`
     /// for the tens of meters of `3,890 m (12,760 ft)`.
     converts: Option<f64>,
+    /// For a bracket's conversion of one figure (not a range's or a list's), the figure it
+    /// converts: its value in base units (`3,890.0` there), as written with no sign, and its
+    /// unit's size in base units.
+    converted: Option<(f64, &'a str, f64)>,
 }
 
 /// The start and end of the sentence around the bytes `at..end` of `text`. A sentence ends at a
@@ -2653,7 +2662,18 @@ fn check_passage(
                     }
                 }
                 Some(most) if seen.figure.decimals <= most => {
-                    *tally.held.entry(kind.name).or_default() += 1;
+                    match inward_conversion(kind, &seen, most) {
+                        Some(want) => {
+                            let unit = seen.unit.map_or("", |(unit, _, _)| unit);
+                            tally.problems.push(format!(
+                                "{file}:{at}: `{}` converts a bound inward: a bound is never \
+                                 rounded toward agreement, in another unit either, so write \
+                                 `{want} {unit}` (ADR-402; docs/writing.md, *Digits*)",
+                                seen.written
+                            ));
+                        }
+                        None => *tally.held.entry(kind.name).or_default() += 1,
+                    }
                 }
                 Some(most) => {
                     let unit = seen.unit.map_or("", |(unit, _, _)| unit);
@@ -2689,27 +2709,71 @@ fn check_passage(
 /// converts, as the units check holds a conversion to (ADR-393; M0.9g8): the largest power of
 /// ten within that place, in the conversion's own unit. So `3,890 m (12,760 ft)` passes, where
 /// the feet alone would be held to hundreds and the units check refuses `12,800 ft` for tens of
-/// meters. A bound's conversion keeps one digit, rounded outward, as the bound does.
+/// meters. A bound's conversion keeps the fewest decimals at which the units check accepts it
+/// rounded outward ([`bound_conversion_decimals`]): one digit where that converts, more where
+/// it doesn't, so `3 mm (0.12 in)` passes where `0.2 in` is refused and `0.1 in` is inside the
+/// bound (ADR-402).
 fn allowed_decimals(kind: &Kind, seen: &Seen<'_>) -> Option<i32> {
     let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
     let most = most_decimals(kind.known, seen.figure.value, factor);
     match (most, seen.converts) {
-        (Some(most), Some(place)) if kind.known != Known::Bound => {
-            // The quotient of two powers of ten can land one step below one (`1e-7 / 1e-9` is
-            // `99.99999999999999`), so it is rounded to twelve digits before its power is read.
-            let quotient: Option<f64> = format!("{:.11e}", place / factor).parse().ok();
-            Some(
-                match quotient
-                    .filter(|q| q.is_finite() && *q > 0.0)
-                    .and_then(exponent)
-                {
-                    Some(power) => most.max(-power),
-                    None => most,
-                },
-            )
+        (Some(most), Some(_)) if kind.known == Known::Bound => {
+            Some(seen.converted.map_or(most, |(value, written, si)| {
+                bound_conversion_decimals(most, (value / factor).abs(), written, si / factor)
+            }))
         }
+        (Some(most), Some(place)) => Some(keeps_place(most, place, factor)),
         (most, _) => most,
     }
+}
+
+/// `most` decimals, or more where the figure a conversion converts has a finer place, `place`
+/// in base units: the largest power of ten within it, in the conversion's unit (`factor`).
+fn keeps_place(most: i32, place: f64, factor: f64) -> i32 {
+    // The quotient of two powers of ten can land one step below one (`1e-7 / 1e-9` is
+    // `99.99999999999999`), so it is rounded to twelve digits before its power is read.
+    let quotient: Option<f64> = format!("{:.11e}", place / factor).parse().ok();
+    match quotient
+        .filter(|q| q.is_finite() && *q > 0.0)
+        .and_then(exponent)
+    {
+        Some(power) => most.max(-power),
+        None => most,
+    }
+}
+
+/// The decimals a bound's conversion keeps (ADR-402): the fewest, from the one digit of the
+/// bound converted on, at which the bound converted and rounded up there is one the units check
+/// accepts for the figure it converts (`written`, by `factor` into the conversion's unit). `3 mm`
+/// is 0.118 in: `0.2 in` is refused and `0.12 in` accepted, so hundredths; `50 m` is 164.0 ft:
+/// `200 ft` and `170 ft` are refused, `165 ft` accepted, so ones. `most`, where the conversion is
+/// zero or no place within twelve more is accepted.
+fn bound_conversion_decimals(most: i32, exact: f64, written: &str, factor: f64) -> i32 {
+    let Some(one) = exponent(outward(exact)).map(|power| -power) else {
+        return most;
+    };
+    (one..=one + 12)
+        .find(|&decimals| super::units::converts_written(written, &up_at(exact, decimals), factor))
+        .unwrap_or(most)
+}
+
+/// A positive `value` rounded up at `decimals`, whatever digit that is, and written as
+/// [`rounded`] writes it: `0.118` at two decimals is `0.12`, `164.04` at none is `165`. A value
+/// already at `decimals` is kept, with room for its binary error.
+fn up_at(value: f64, decimals: i32) -> String {
+    let scale = 10f64.powi(decimals);
+    rounded((value * scale * (1.0 - 1e-12)).ceil() / scale, decimals)
+}
+
+/// For a bound's bracketed conversion written smaller than the figure it converts, what to
+/// write: the bound converted and rounded up at the decimals allowed (`allowed`). A bound is
+/// never rounded toward agreement, in its own unit or another (ADR-402).
+fn inward_conversion(kind: &Kind, seen: &Seen<'_>, allowed: i32) -> Option<String> {
+    let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
+    let (value, _, _) = seen.converted?;
+    let exact = (value / factor).abs();
+    (kind.known == Known::Bound && seen.figure.value.abs() < exact * (1.0 - 1e-9))
+        .then(|| up_at(exact, allowed))
 }
 
 /// The words around a figure in its sentence, for the listing: some forty characters each way.
@@ -2749,11 +2813,31 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
         let own = unit_after(text, figure.end);
         let mut unit = own.map(|(unit, dim, factor, _)| (unit, dim, factor));
         let unit_end = own.map_or(figure.end, |(_, _, _, end)| end);
-        // `1 g at rest`: a `g` beside a word for acceleration is standard gravity, not a gram.
+        // `1 g at rest`: a `g` beside a word for acceleration, an accelerometer or gravity (not
+        // a center of gravity) is standard gravity, not a gram, as is one a sentence also gives
+        // in m/s², or a signed one (`±50 g`, `−1 g`) in a sentence with no word for a mass: a
+        // mass is never negative, but a change in one is (`+12.3 g heavier`).
         if let Some(("g", _, _)) = unit {
             let (start, stop) = sentence_bounds(text, figure.at, unit_end);
-            let sentence = text[start..stop].to_lowercase();
-            if ["accelerat", "at rest", "zeroed", "g-force"]
+            // A center of gravity is a place, often beside a mass in grams.
+            let sentence = text[start..stop]
+                .to_lowercase()
+                .replace("center of gravity", "");
+            let signed = (text[..figure.at].ends_with(['±', '−', '+'])
+                || text[figure.at..].starts_with(['−', '+']))
+                && !["mass", "weigh", "heavier", "lighter"]
+                    .iter()
+                    .any(|w| sentence.contains(w));
+            if signed
+                || [
+                    "accelerat",
+                    "accelerometer",
+                    "gravity",
+                    "at rest",
+                    "zeroed",
+                    "g-force",
+                    "m/s²",
+                ]
                 .iter()
                 .any(|w| sentence.contains(w))
             {
@@ -2821,6 +2905,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             times: text[unit_end..].trim_start().starts_with("times"),
             figure,
             converts: None,
+            converted: None,
         });
     }
     // A difference's words may stand after the last figure of a range: `0.04 to 0.06 below`.
@@ -2845,6 +2930,15 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             if bracket {
                 let factor = before.unit.map_or(1.0, |(_, _, factor)| factor);
                 seen.converts = Some(10f64.powi(-before.figure.decimals) * factor);
+                // A range's or a list's conversion pairs its ends with the SI figures' ends,
+                // which the figure before the bracket alone doesn't give.
+                let index = placed.len();
+                let one = !(index >= 2 && joined_to_next[index - 2]) && !joined_to_next[index];
+                if one {
+                    let written = text[before.figure.at..before.figure.end]
+                        .trim_start_matches(['−', '-', '+']);
+                    seen.converted = Some((before.figure.value * factor, written, factor));
+                }
             }
             bracket.then_some(*place)
         });

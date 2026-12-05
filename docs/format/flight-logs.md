@@ -375,8 +375,9 @@ sample logs hold the raw export only: 54 files from a college course's flights i
 telemetry records.
 
 The raw file opens with a summary of the configuration, then a table of counts. Each count is a
-10-bit converter's whole-number reading of 0 to 5 V, 0 to 1,023, a step 4.883 mV. The counts are
-to be converted "with the calibration values" (p. 14). The file holds none:
+10-bit converter's whole-number reading of an input from 0 to 5 V. It runs 0 to 1,023, a step
+4.883 mV. The counts are to be converted "with the calibration values" (p. 14). The file holds
+none:
 
 - **`Time`** counts seconds from liftoff (the manual's figure 2.2, p. 10); every sample file
   starts at −2.000. The seconds rest on the configuration's `Data is sampled at N Hz.`: the
@@ -470,7 +471,7 @@ CRC is noise and is left out, counted: 13.6% and 4.1% of the two files' packets
   export's.
 - **The temperature**, in hundredths of a °C, agrees with the export within 0.05 K, half its
   print step. **GPS** positions, in ten-millionths of a degree, agree within 0.000 06° at the 39
-  values compared, and altitudes within 3 m (9.8 ft). The survey fails a file past 0.01° or
+  values compared, and altitudes within 3 m (10 ft). The survey fails a file past 0.01° or
   100 m (328 ft). A GPS packet without its valid bit holds no fix, and its position is a gap.
 - **Kept as written:** the converters' counts (raw accelerometer, battery, continuity,
   calibration), which the document gives no conversion for, and the GPS fields nothing checks.
@@ -765,7 +766,8 @@ altitude above the pad in feet. On the pad the pressure reads 97,000 Pa, inside 
 Had the file written 970 hPa and the mapping stated Pa, the pad would read 970 Pa, below 50 kPa,
 and fail. At apogee the altitude reads 3,281 ft and the pressure 85,951 Pa. The standard
 atmosphere puts 97,000 Pa at 366.4 m (1,202 ft) and 85,951 Pa at 1,366.4 m (4,483 ft). That is a
-rise of 1,000.0 m (3,281 ft), so the altitude's 3,281 ft over that rise is 1.000. Mapped in
+rise of 1,000.0 m (3,281 ft), so the altitude's climb, read in feet and converted, is 1.000 times
+that rise. Mapped in
 meters, the altitude would rise 3,281 m (10,764 ft), a ratio of 3.28, and fail. The climb takes
 15 s, and √(2 × 1,000 m / 9.807 m/s²) is 14.28 s, a ratio of 1.05. A clock in seconds mapped as
 milliseconds would give 0.001.
@@ -1052,8 +1054,8 @@ So a file holding both kinds of record is refused, and so is one in which no rec
 
 | Record or group | The manual's fields, in its order | Read as |
 |---|---|---|
-| high-rate record | gyro X, Y and Z in deg/s × 100; acceleration X, Y and Z in g × 100; the quaternion's X, Y and Z terms and its magnitude term, each × 30,000 | `Gyro X`, `Gyro Y`, `Gyro Z` in degrees per second; `Accel X`, `Accel Y`, `Accel Z` in m/s², 1 g being 9.806 65 m/s²; `Quaternion X`, `Quaternion Y`, `Quaternion Z`, `Quaternion magnitude` as numbers with no unit |
-| `Bo:` | the baro sensor's temperature; the pressure in atm × 50,000 | `Bo: temperature` kept as written; `Bo: pressure` in Pa, 1 atm being 101 325 Pa |
+| high-rate record | gyro X, Y and Z in deg/s × 100; acceleration X, Y and Z in g × 100; the quaternion's X, Y and Z terms and its magnitude term, each × 30,000 | `Gyro X`, `Gyro Y`, `Gyro Z` in degrees per second; `Accel X`, `Accel Y`, `Accel Z` in m/s², 1 g being 9.80665 m/s²; `Quaternion X`, `Quaternion Y`, `Quaternion Z`, `Quaternion magnitude` as numbers with no unit |
+| `Bo:` | the baro sensor's temperature; the pressure in atm × 50,000 | `Bo: temperature` kept as written; `Bo: pressure` in Pa, 1 atm being 101,325 Pa |
 | `V:` | the battery's and the Apo, Main, 3rd and 4th outputs' voltages, mV; the outputs' current, mA | `V: battery`, `V: Apo`, `V: Main`, `V: 3rd`, `V: 4th` in V; `V: current` in A |
 | `Vel:` | upward, down-range and cross-range velocity, ft/s | `Vel: up`, `Vel: down-range`, `Vel: cross-range` in m/s |
 | `Pos:` | inertial altitude, down-range and cross-range position, ft | `Pos: altitude`, an inertial altitude, and `Pos: down-range`, `Pos: cross-range`, distances, in m |
@@ -1209,13 +1211,13 @@ in SI only because physical checks confirm them:
 
 | Values | Read as | Why |
 |---|---|---|
-| `A 1` to `A 3` | acceleration, m/s², as written | their magnitude is within 3% of 1 g, 9.806 65 m/s², on the pad and after landing |
+| `A 1` to `A 3` | acceleration, m/s², as written | their magnitude is within 3% of 1 g, 9.80665 m/s², on the pad and after landing |
 | `Alt P` | pressure, Pa, as written | `Alt MSL` follows from it by the BMP180's formula to within 0.0103 m (0.41 in), below |
 | `Alt MSL` | a pressure altitude, m, as written | it is 44,330 × (1 − (P / 101,325)^(1/5.255)), the altitude formula in the data sheet of the Bosch BMP180 barometer, on every line |
 
 `Alt MSL` is a pressure altitude: the height at which the standard atmosphere's pressure equals
 the one measured, counted from where it would be 101,325 Pa. It isn't a height above the sea. In
-the line above, 95,000 Pa gives 540.4176 m (1,773.02 ft) by the formula, written as 540.42.
+the line above, 95,000 Pa gives 540.4176 m (1,773.02 ft) by the formula, written as `540.42`.
 
 The rest is kept as written, as a number with no unit:
 
@@ -1274,7 +1276,7 @@ in the older layout and 1 in the newer, a 100 s cut from a longer recording. The
 that failed one would be counted as unread. The four checks are:
 
 - **`Alt MSL` against the BMP180's formula,** worked out from `Alt P` in 64-bit floats. On all
-  305,340 `Alt` lines it differs by at most 0.0054 m (0.21 in). The check allows 0.0103 m
+  305,340 `Alt` lines it differs by at most 0.006 m (0.3 in). The check allows 0.0103 m
   (0.41 in). That is half the hundredth of a meter `MSL` is written to, plus an allowance.
   The allowance is 44,330 × 2⁻²³ m, 5.3 mm (0.21 in), for the logger's own rounding of the formula. On
   21,540 lines the gap is more than the half step alone. It is greatest at the same pressure in
@@ -1505,8 +1507,8 @@ The derived channels, in each sheet:
   times the formula's slope, and the altitude's own. Half the spread is under 0.004 m (0.013 ft) and
   0.020 m (0.066 ft).
 - `[Altitude (Baro-Ft-AGL)]` is that less one constant, the pad's. It is within both printed half
-  steps (half the spread under 0.0016 m (0.0053 ft) in each). Its first sample, on the pad, is
-  within 3 m (9.8 ft) of 0: 0.20 m (0.65 ft) and 0.72 m (2.4 ft). Were the two altitudes' names
+  steps (half the spread under 0.002 m (0.007 ft) in each). Its first sample, on the pad, is
+  within 3 m (10 ft) of 0: 0.20 m (0.65 ft) and 0.72 m (2.4 ft). Were the two altitudes' names
   swapped, the pad would read its height in the standard atmosphere. That is more than 3 m (9.8 ft)
   except where the pad's pressure is within about 36 Pa (0.005 psi) of 101,325 Pa.
 - `[Velocity (Accel-MPH)]` is `[Velocity (Accel-Ft/Sec)]`, both in m/s, within both printed half
@@ -1534,7 +1536,7 @@ names it.
 > **How far to trust it.** The one sample file is read cell for cell. The survey's own decoding and
 > xlrd 2.0.2, an independent Python reader, agree with the text on all 278,685 cells. No manual
 > describes the columns, so the reading is held to physics. Each height follows its pressure by the
-> standard atmosphere's formula to within 4.5 mm (0.18 in). The clock, the accelerometer and its sum
+> standard atmosphere's formula to within 5 mm (0.2 in). The clock, the accelerometer and its sum
 > are held to the flight. The pressure columns say `[hpa]` but hold pascals, and are read so. The
 > voltages are kept as stated, unchecked ([evidence row G30](../evidence.md#g30)).
 
@@ -1601,7 +1603,7 @@ stated units, but the pressures in pascals. Then, on the flight:
 
 - **The heights.** Each of the 50,668 heights, filtered and raw, matches the standard atmosphere's
   height of its pressure in pascals, less one offset for the file. That height is 44,330.77 × (1 −
-  (P / 101,325)^0.190263) m (U.S. Standard Atmosphere, 1976). The match is to within 0.0045 m (0.015
+  (P / 101,325)^0.190263) m (U.S. Standard Atmosphere, 1976). The match is to within 0.005 m (0.02
   ft). The check allows 44,330.77 × 2⁻²³ = 0.0053 m (0.017 ft) for the software's own working of the
   formula. No document gives the form of that working. The offset is the pad's height in that
   atmosphere. It isn't written, as it gives the site's elevation. Read in hectopascals, the heights
@@ -1654,7 +1656,7 @@ values of the ground barometric and sensor readings" (*MARSA4 User Manual*, Vers
   its example, p. 12);
 - the acceleration in g, its reading at rest taken out, so about 0 on the pad.
 
-The example's last row reads 0.1 s, −29.0 ft (−29.0 × 0.3048 = −8.84 m) and 8.65 g (8.65 × 9.806 65
+The example's last row reads 0.1 s, −29.0 ft (−29.0 × 0.3048 = −8.84 m) and 8.65 g (8.65 × 9.80665
 = 84.8 m/s²). The altitude is the record's [primary track](#the-record). It is a height above the
 logger's own zero, which isn't its reading on the pad. In both sample files the pad reads three
 counts below that zero, −87 ft (−27 m). The altitude moves by its barometer's count, about 29 ft (9
@@ -1868,13 +1870,13 @@ A channel's unit follows from what it measures:
 | distance | m | `pad_dist` (the distance from the pad) |
 | a number with no unit | none | a count of satellites, a signal strength, a state code |
 
-A foot is 0.3048 m (1.000 ft), a g 9.806 65 m/s² and an atmosphere 101 325 Pa, each exactly. A
+A foot is 0.3048 m (1.000 ft), a g 9.80665 m/s² and an atmosphere 101,325 Pa, each exactly. A
 cell the file leaves empty, or fills with something that isn't a number, is a gap. A gap is `NaN`
 ("not a number") in the record, and `null` in its JSON, which reads back as a gap. A channel's time
 is a gap in the same way where the file gives a sample no time, as a KML path without times does.
 
 A cell can be a valid number and still overflow when it is converted to SI. `1.7e308` read as g
-becomes 1.7e308 × 9.806 65. That is more than the largest value a 64-bit floating-point number
+becomes 1.7e308 × 9.80665. That is more than the largest value a 64-bit floating-point number
 holds, about 1.8e308. The reader then refuses the whole file and names the line. So a bad cell
 never reaches a channel as an infinite value. Every reader applies this rule, so a channel holds SI
 values or gaps and nothing else ([ADR-258, the rule for infinite values](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0258-aerospacenus-board-and-a-phone-apps-csv-before-the-rest.md),
@@ -2057,7 +2059,7 @@ decisions over the sample logs:
     milliseconds. First, the time comes after the highest altitude. Second, the log's altitude there
     is the summary's landing height within 0.01 m (0.033 ft). Read in milliseconds, the time must
     fail at least one of them. The manual's *Flight info page* gives the landing as "when it landed, and the height it came to rest at". In all 7, the two agree
-    within 0.001 m (0.0033 ft). Read in milliseconds, the time falls on the climb, more than a
+    within 0.001 m (0.004 ft). Read in milliseconds, the time falls on the climb, more than a
     meter from the landing height. A time the altitude doesn't bear out is left out, with a note
     saying why.
   - *Kept as written:* the Mercury's air density, predicted apogee, target altitude and
@@ -2696,7 +2698,7 @@ GPX, the GPS Exchange Format, is the XML file GPS receivers, phone apps and mapp
 tracks in. Topografix publishes its two versions as schemas,
 [GPX 1.0](https://www.topografix.com/GPX/1/0/gpx.xsd) and
 [GPX 1.1](https://www.topografix.com/GPX/1/1/gpx.xsd), with
-[a manual for 1.0](https://www.topografix.com/gpx_manual.asp). HPR Sim reads both since
+[a manual for the first](https://www.topografix.com/gpx_manual.asp). HPR Sim reads both since
 [M7.1d1](../decisions-and-roadmap.md#m7-1d1), by `hpr_flightdata::gpx`. The reader was written
 from those documents.
 
@@ -2893,7 +2895,7 @@ calibration to check. The sections have the rest:
 
 - [AltOS's `.eeprom`](#altoss-eeprom): the TeleMetrum v1's pressure assumes its converter's
   reference is the sensor's supply, which no document states. The TeleMega v4's IMU isn't read.
-- [The ARTS2's raw data](#the-arts2s-raw-data): the exports' acceleration agrees within 0.080 of a
+- [The ARTS2's raw data](#the-arts2s-raw-data): the exports' acceleration agrees within 0.08 of a
   count on every record after the first. The raw CSVs hold the same 48,614 records word for word.
 - [The AltiMAX's `.ALS`](#the-altimaxs-als): pressures, event codes and voltage numbers equal the
   export's bit for bit; the rest match to 15 digits once the two rules are applied. The rules are shown consistent with the one file,
@@ -2944,7 +2946,7 @@ $$
 where $a$ is the count. The settings block gives the gain X1, the zero Z1, and the offset F3 in
 hundredths of a g. The function trunc drops the fraction. Take a gain of 8,200, a zero of 1,000
 counts and an offset of 5 hundredths. A count of 1,025 is 25 above the zero. The FIP works
-$\mathrm{X1}/1000$ in double-precision floating point. There 8.2 is stored a hair below 8.2, so
+$\mathrm{X1}/1000$ in double-precision floating point. There 8.2 is stored a hair low, so
 $8.2 \times 25$ comes to 204.999… and truncates to 204. Adding the offset gives 209 hundredths:
 2.09 g, or 20.50 m/s². Exact whole-number arithmetic would give 205 and 2.10 g. The reader works as
 the FIP does.
@@ -3234,7 +3236,7 @@ so its counts are kept as written.
 >
 > - **Checked:** all 3 sample `.odf` files. Their raw CSVs hold the same 48,614 records word for
 >   word, 0.02 s apart. Against DataAnalyzer's interpreted exports, the acceleration agrees within
->   0.080 of a count on all 48,611 records after the first.
+>   0.08 of a count on all 48,611 records after the first.
 > - **Assumed:** the rate, 50 records a second, which DataAnalyzer gives all three files ([evidence
 >   row G5](../evidence.md#g5)). The pressure is the sensor's nominal conversion, with an error
 >   band of ±1.5 kPa.
@@ -3392,7 +3394,7 @@ DataAnalyzer's interpreted export holds four columns beside `MET`
 
 Only `Acc` and `pAlt` are checked. HPR Sim's reader for the export turns `Acc` into m/s², from g
 or from the file's speed unit per second. The check divides its difference from the `.odf`'s
-acceleration by a count's worth, $g_0/k$. Here $g_0$ is standard gravity, 9.806 65 m/s², and $k$
+acceleration by a count's worth, $g_0/k$. Here $g_0$ is standard gravity, 9.80665 m/s², and $k$
 the counts a g. On every record after the first, that must be within half a count.
 
 Both `Acc` and `pAlt` must read zero at the export's first row, which holds the pad's baselines,
@@ -3410,7 +3412,7 @@ that. No row's `pAlt` may be missing. For the 3 `.odf` files, the results are:
 | Compared | Files | Values | Result |
 |---|---:|---:|---|
 | Records, against the raw CSV | 3 | 48,614 | every word equal |
-| `Acc`, against the interpreted export | 3 | 48,611 | within 0.080 of a count |
+| `Acc`, against the interpreted export | 3 | 48,611 | within 0.08 of a count |
 | `pAlt`'s order, against the pressure | 3 | 48,611 | no pressure meeting two values; none out of order; no gap |
 | The climb check | 3 | | ratios 0.754, 1.032 and 1.145 |
 
@@ -3426,7 +3428,7 @@ same climb ratios:
 | 2 | 1.032 | 3.1 | −0.42 | +0.02 |
 | 3 | 1.145 | 3.3 | −0.44 | +0.11 |
 
-Two exports' `pAlt` lies within 3.3 m (11 ft) of the standard atmosphere. Flight 1's departs by up
+Two exports' `pAlt` lies within 4 m (14 ft) of the standard atmosphere. Flight 1's departs by up
 to 151.2 m (496 ft), worked by some other formula.
 
 The ARTS2's pad pressure reads 0.42 to 1.08 kPa below the AltOS board's. Near sea level that is
@@ -3490,7 +3492,7 @@ this file:
 | The clock, 5 ms or 25 ms a record summed in 64-bit floats | 25,334 | every one equal |
 | The speed before apogee, the counts summed from liftoff | 8,373 | every one equal |
 | The events | 21 | the same names, in the same order |
-| Each height, filtered (25,334) and raw (25,334), against the standard atmosphere from the zero pressure | 50,668 | within 8.7 mm (0.34 in); the check allows 41.9 mm (1.65 in), the height of half a pascal at the zero pressure |
+| Each height, filtered (25,334) and raw (25,334), against the standard atmosphere from the zero pressure | 50,668 | within 9 mm (0.4 in); the check allows 41.9 mm (1.65 in), the height of half a pascal at the zero pressure |
 
 The [survey's report](#how-it-was-checked) prints these under the files' anonymized ids.
 
@@ -3510,7 +3512,7 @@ row of the 25,334 is what tells it from plainer rules (below). In three steps, t
 1. guesses the value's power of ten from its power of two: the power of two's exponent times log₁₀
    2, rounded down. The guess is one too low from each power of ten up to the next power of two.
    That holds from 10 to under 16, 100 to under 128 and 1,000 to under 1,024, for example. It also
-   holds from 0.001 to under 2⁻⁹, 0.001 953 125;
+   holds from 0.001 to under $2^{-9} = 0.001\,953\,125$;
 2. scales the value by that power of ten to 18 digits. It rounds that to 64 bits, the nearest number
    whose significant part fits 64 bits. Where the guess was low, that makes 19 digits. The model
    then divides them by 10, rounded to 64 bits again;
@@ -3519,20 +3521,21 @@ row of the 25,334 is what tells it from plainer rules (below). In three steps, t
 
 A clock summed from 5 ms steps in doubles can land just under halfway between two 15-digit values.
 It can land close enough that the 18 digits land on halfway, which then rounds up. For example, 347
-steps make 1.734 999 999 999 984 998 7 s. The model writes that 1.734 999 999 999 99. Rounding once
-gives 1.734 999 999 999 98.
+steps make $1.734\,999\,999\,999\,984\,998\,7\,\mathrm{s}$. The model writes that
+$1.734\,999\,999\,999\,99$. Rounding once gives $1.734\,999\,999\,999\,98$.
 
-The file's clock at 122.005 s is where the guess shows. Its value is 122.005 000 000 015 499 495 s.
+The file's clock at 122.005 s is where the guess shows. Its value is
+$122.005\,000\,000\,015\,499\,495\,\mathrm{s}$.
 Its power of two is 2⁶, so the guess is 10¹, where 10² is right. Each line of this table is one
 step, as a whole number at the scale it works at:
 
 | Step | With the power of ten exact, 10² | With the guess, 10¹ |
 |---|---|---|
-| Scaled | 122 005 000 000 015 499.495, 18 digits | 1 220 050 000 000 154 994.95, 19 digits |
-| Rounded to 64 bits | …015 499.492 | …154 995 |
-| Divided by 10 | not needed | …015 499.5 |
-| Rounded to a whole number, half to even | …015 499 | …015 500 |
-| To 15 digits, half up | 122.005 000 000 015 | 122.005 000 000 016, as the export writes it |
+| Scaled | $122\,005\,000\,000\,015\,499.495$, 18 digits | $1\,220\,050\,000\,000\,154\,994.95$, 19 digits |
+| Rounded to 64 bits | …$015\,499.492$ | …$154\,995$ |
+| Divided by 10 | not needed | …$015\,499.5$ |
+| Rounded to a whole number, half to even | …$015\,499$ | …$015\,500$ |
+| To 15 digits, half up | $122.005\,000\,000\,015$ | $122.005\,000\,000\,016$, as the export writes it |
 
 The other choices in the model can't change a value, so no file can test them. Half up instead of
 half to even in step 3 gives the same 15 digits, as …499.5 goes to …500 either way. The second
@@ -3623,9 +3626,9 @@ The magnetometer and the attitude quaternion are kept as written. Each change of
 event, `state 1` to `state 3`. So is each output's firing, such as `C on`. The values are converted
 as the software converts them, in 32-bit floats (single precision, about 7 significant digits), so
 the two readers' channels are equal. A raw battery record `04 80 00`, for example, holds the count
-2,048 in its top 12 bits. The count is then multiplied by 3.3 V × 133/33, a factor of 13.299 999 2 V
-taken in 32-bit floats, and divided by 4,096. The result reads 6.649 999 6 V, one step of a 32-bit
-float below 6.65 V, as the software writes it to the `.xtra`. Neither file holds an altitude, so the
+2,048 in its top 12 bits. The count is then multiplied by 3.3 V × 133/33, a factor of
+$13.299\,999\,2\,\mathrm{V}$ taken in 32-bit floats, and divided by 4,096. The result reads
+$6.649\,999\,6\,\mathrm{V}$, one step of a 32-bit float below 6.65 V, as the software writes it to the `.xtra`. Neither file holds an altitude, so the
 record's primary track is empty, as for the `.ALS`.
 
 **The clock.** The dump's ticks are read as milliseconds, as the software reads them. The `.xtra`'s

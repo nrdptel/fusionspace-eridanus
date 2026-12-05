@@ -7033,3 +7033,1750 @@ figure = "30.4%"
 near = "From Mach 2.5 to 3.5 the drag reads"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement."
+
+# --- docs/format/ork.md ---
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "16.4"
+near = "parts in a million"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The 1e-9 kg·m² bound as a share of the 0.000061 kg·m² addition the sentence names, worked from those two figures."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.0"
+near = "two non-zero cants"
+is = "chosen"
+why = "A fin cant as the corpus's design files write it, in degrees, an input its designer chose."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−3.98"
+near = "two non-zero cants"
+is = "chosen"
+why = "A fin cant as the corpus's design files write it, in degrees, an input its designer chose."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.36"
+near = "Regular paint"
+is = "a measurement quoted from a published source"
+why = "The roughness OpenRocket's user guide prints for its regular paint finish, quoted as the guide gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "grid"
+is = "constant"
+why = "The spacing of OpenRocket's 9-grid cluster pattern, in tube diameters, a definition of the pattern (hpr_io's cluster patterns use the same 1.4)."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "eight on a ring of radius"
+is = "constant"
+why = "The ring radius of OpenRocket's 9-star cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "rows and columns"
+is = "constant"
+why = "The spacing of OpenRocket's 9-grid cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "from its center tube"
+is = "constant"
+why = "The ring radius of OpenRocket's 9-star cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "90°"
+near = "two fins at 90°"
+is = "chosen"
+why = "The angle between a probe design's two fins, a geometry the probe was written with."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "5.1"
+near = "own nose, on the airframe"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's mass of the probes' nose cone is from OpenRocket's, relative, as the pod probe test pins it (5.10e-7): a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.17"
+near = "puts the bare airframe"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's mass of the bare airframe is from OpenRocket's, relative, as the pod probe test pins it (1.17e-7): a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.6"
+near = "the pitch gap is only pinned"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The smallest of the pitch-inertia gaps between HPR Sim and OpenRocket where the pods hold fins, each pinned by the pod probe test: a difference between two codes' results, not a bound."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "3.4"
+near = "the pitch gap is only pinned"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest of the pitch-inertia gaps between HPR Sim and OpenRocket where the pods hold fins, each pinned by the pod probe test: a difference between two codes' results, not a bound."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "63 points"
+is = "count"
+why = "How many points the root is drawn through, a count (the word points here is not percentage points)."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.44954e-4 m²"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed fin area for the cockpit, quoted to the six digits OpenRocket printed, which HPR Sim's test matches: a code's result, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "25 mm"
+near = "Why 25 mm"
+is = "chosen"
+why = "The radius an automatic radius with nothing fixed on its chain takes, a default the section explains, not a result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.98 in"
+near = "Why 25 mm"
+is = "chosen"
+why = "The US conversion of the 25 mm default radius beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−1 m"
+near = "OpenRocket gives it"
+is = "constant"
+why = "The value OpenRocket gives a nose cone's base or a transition's end that looks at another automatic radius, a sentinel of its code, not a measurement."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−3.3 ft"
+near = "OpenRocket gives it"
+is = "constant"
+why = "The US conversion of OpenRocket's −1 m sentinel radius beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.1792 kg"
+is = "a measurement quoted from a published source"
+why = "The booster motor's propellant mass as its motor data give it, quoted as the data hold it, not a design file's mass."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "10.1"
+near = "effective exhaust velocity"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "One motor's total impulse over its propellant mass, in km/s, worked from OpenRocket's database, a ratio of two of its figures."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "6.5 mm"
+is = "a measurement quoted from a published source"
+why = "The largest offset of a motor's center of mass from mid-case among the designs' motors, as OpenRocket's motor database holds it, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.26 in"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the 6.5 mm offset in OpenRocket's motor database beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1,029.9 m"
+is = "worked"
+why = "The pad's 1,000 m plus the 29.9 m opening height, a sum worked in the sentence to show the height is above the ground, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.8"
+near = "is reported as 0.8 for a parachute"
+is = "constant"
+why = "OpenRocket's default drag coefficient for a parachute, as its technical documentation (section 4.2.5) gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.089"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.060"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.050"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "20%"
+near = "accuracy at about 20%"
+is = "a measurement quoted from a published source"
+why = "The accuracy OpenRocket's technical documentation states for its streamer drag estimate, quoted as it gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.5"
+near = "streamer"
+is = "a measurement quoted from a published source"
+why = "A streamer's width as the user's report on OpenRocket's issue tracker gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.06"
+near = "streamer"
+is = "a measurement quoted from a published source"
+why = "The streamer drag coefficient the user's report on OpenRocket's issue tracker quotes from OpenRocket."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.5"
+near = "the wind blows from a bearing of"
+is = "chosen"
+why = "The wind direction a design file sets, an input, in radians."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "287.857 K"
+is = "worked"
+why = "An illustration of a value as a file stores it, rounded to three decimal places, not a measured or modeled temperature."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "100.05 m"
+is = "worked"
+why = "An illustration of the comparison's screen on a 100 m stored apogee, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "100.2 m"
+is = "worked"
+why = "An illustration of the comparison's screen on a 100 m stored apogee, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "14.231 m/s"
+near = "the last deployment"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's stored deployment velocity as the example file holds it, quoted to its digits to show which step it is: a code's result, not a descent rate under a rated parachute."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6575 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's speed at one recorded step, as the example file holds it, quoted to show the interpolation: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6330 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's speed at one recorded step, as the example file holds it, quoted to show the interpolation: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6477 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's reported deployment velocity, interpolated between two steps, as the example file holds it: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−1.0768 cal"
+near = "is the Tube fin rocket"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0706"
+near = "Its five flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0764 cal"
+near = "Its five flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0695"
+near = "recovery deployment flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0702 cal"
+near = "recovery deployment flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0624 cal"
+near = "So the flight at"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance on one flight, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.0580 cal"
+near = "whose margin is"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.010"
+near = "Dual parachute deployment flights are"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.016 cal"
+near = "Dual parachute deployment flights are"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.005"
+near = "to 0.005 from OpenRocket"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's margin, taken at OpenRocket's angle of attack, is from OpenRocket's on the 20° tilted-rod probe: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.001%"
+near = "apogees by under"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far taking the recorded rod direction moved the public flights' apogees, a bound on two runs of one code, already at one digit."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6851"
+near = "HPR Sim at 0.6851"
+is = "constant"
+why = "The area of NACA's four-digit thickness section as a share of a square slab of the same thickness and chord, as the mass page lists it: a property of the defined section."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6851"
+near = "HPR Sim weighs it at"
+is = "constant"
+why = "The area of NACA's four-digit thickness section as a share of a square slab of the same thickness and chord, as the mass page lists it: a property of the defined section."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.056"
+near = "reads +0.056 to"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.073 calibers"
+near = "reads +0.056 to"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.020"
+near = "half from its CP"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The part of one design's margin difference that comes from HPR Sim's center of pressure less OpenRocket's, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0151"
+near = "The largest ("
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.1108 calibers"
+near = "because HPR Sim puts its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0113"
+near = "nearly all from its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0111 calibers"
+near = "nearly all from its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The part of one flight's margin difference that comes from HPR Sim's center of mass less OpenRocket's, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0604 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0540"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0166"
+near = "and +0.0025 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0025 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.0198 calibers"
+near = "further aft"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance on one flight, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0125"
+near = "launched from a tilted rod"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0366 calibers"
+near = "launched from a tilted rod"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0033"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0074"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "11.16"
+near = "the nose column adds"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "Percentage points of apogee the nose column adds between two runs of HPR Sim, worked by subtraction from the committed runs: a difference between two runs' results, not a drag coefficient."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.1"
+near = "A length of 0.1 + 0.2 meters"
+is = "worked"
+why = "An illustration of a floating-point sum that doesn't read back as 0.3, not a measured length."
+
+# --- docs/format/flight-logs.md ---
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4 m"
+near = "lies within"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far two exports' altitude lies, at most, from the standard atmosphere's height of their pressure: a bound between two computations of one height, rounded outward to one digit from the log-import report's worst export, 3.33 m."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "14 ft"
+near = "lies within"
+is = "how far two codes, or two runs of one code, agree"
+why = "The US conversion of the 4 m bound before it, rounded up to whole feet, the place the units check holds it to (ADR-402)."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0"
+near = "reading of an input from"
+is = "chosen"
+why = "The low end of the R-DAS converter's input range, a design value of the board the manual gives, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "5 V"
+near = "of an input from 0 to"
+is = "chosen"
+why = "The top of the R-DAS converter's input range, a design value of the board the manual gives, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4.883 mV"
+is = "worked"
+why = "The converter's step, 5 V over its 1,024 counts, worked from the sentence's own figures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.25 s"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "How soon after the zero the sample files' word changes, read from their logged clock: a logged time."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.56 s"
+is = "worked"
+why = "The example packet's tick, 256 counts of 10 ms, worked into seconds."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.27"
+is = "name"
+why = "The example packet's configuration version, a version number."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "150 km"
+near = "within 150 km"
+is = "chosen"
+why = "A limit the values' check sets on a length, chosen to catch a unit far off."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "93 mi"
+near = "within 150 km ("
+is = "chosen"
+why = "The US conversion of a limit the values' check sets on a length."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3,000 m/s"
+is = "chosen"
+why = "A limit the values' check sets on a speed, chosen to catch a unit far off."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9,843 ft/s"
+is = "chosen"
+why = "The US conversion of a limit the values' check sets on a speed."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "90°"
+near = "within 90°, 180°"
+is = "chosen"
+why = "The values' check's limit on a latitude, the largest a latitude can be."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "180°"
+near = "within 90°, 180°"
+is = "chosen"
+why = "The values' check's limit on a longitude, the largest a longitude can be."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "110 kPa"
+near = "Two headed in pascals read above"
+is = "chosen"
+why = "The values' check's limit on a pressure on the pad, chosen to catch a unit far off."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "150 km"
+near = "110 kPa or a length beyond"
+is = "chosen"
+why = "A limit the values' check sets on a length, chosen to catch a unit far off."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "93 mi"
+near = "a length beyond 150 km ("
+is = "chosen"
+why = "The US conversion of a limit the values' check sets on a length."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.28"
+near = "for m/s², 9.8 times off; ft/s²"
+is = "constant"
+why = "The ratio of a meter to a foot, rounded: the factor a unit mistaken for another would show."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3,281 ft"
+near = "At apogee the altitude reads"
+is = "worked"
+why = "An invented altitude of the worked example, 1,000 m written in feet: the example's term, not a flight's height."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1,000.0 m"
+is = "worked"
+why = "The worked example's rise, worked from its two invented pressures by the standard atmosphere."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3,281 m"
+is = "worked"
+why = "What the worked example's invented altitude would read if mapped in meters: the example's term."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9709"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The ratio the one vertical-speed check gives over the survey's 20 files: a ratio computed from logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9925 g"
+near = "checks of a track’s own speed"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "How fast the club's GPS track slows before its highest fix, fitted from its logged fixes: a logged acceleration in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.998"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The share of the longer span two files' clocks overlap, computed from their logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.000"
+near = "beside another file’s, overlapping 0.998 to"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The share of the longer span two files' clocks overlap, computed from their logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.0589 g"
+is = "worked"
+why = "The fit's standard error per meter of noise, worked from the bound in the sentence before: 2 × √(1/12) s⁻² over 9.80665 m/s²."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.0"
+near = "in feet stated as meters read"
+is = "worked"
+why = "How far past the band's top the paragraph's fixes would read in the wrong unit, in standard errors, worked from its own figures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.031 g"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The parabola's reading of a simulated coast straight up, which the test a_coast_with_drag_reads_inside_the_band pins: a simulated acceleration in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.135 g"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The parabola's reading of a simulated coast carrying 100 m/s across, which the test a_coast_with_drag_reads_inside_the_band pins: a simulated acceleration in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "122.58 m"
+is = "worked"
+why = "A term of the worked example: an invented fix's height, ½gτ² at 5 s."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "402.2 ft"
+is = "worked"
+why = "The US conversion of a term of the worked example."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4.90 m"
+is = "worked"
+why = "A term of the worked example: an invented fix's height, ½gτ² at 1 s."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "16.1 ft"
+is = "worked"
+why = "The US conversion of a term of the worked example."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9.807 m/s²"
+near = "= −4.903 m/s², so −2c is"
+is = "worked"
+why = "The worked example's fitted curvature, −2c, from its invented fixes."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.000 g"
+is = "worked"
+why = "The worked example's fitted curvature in g, from its invented fixes."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.281 g"
+is = "worked"
+why = "What the worked example's invented fixes read in the wrong unit, worked from them."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.305 g"
+is = "worked"
+why = "What the worked example's invented fixes read in the wrong unit, worked from them."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "101.3"
+is = "worked"
+why = "The decimal the float was nearest, as a careless reader would print it: an illustration of widening a float."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "29,998.25"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The least norm of the sample file's quaternions, computed from the values it logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "30,000.00"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The greatest norm of the sample file's quaternions, computed from the values it logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9977"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The ratio of the board's pad pressure to the other board's, computed from the two logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.68 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest mean of the download's logged acceleration over any 1 s: a logged acceleration in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.773"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the other board's pressure falls, as a share of its pad pressure, computed from its log."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3%"
+near = "their magnitude is within"
+is = "chosen"
+why = "The tolerance the check allows a logged acceleration at rest, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "their magnitude is within 3% of"
+is = "constant"
+why = "Standard gravity, what an accelerometer at rest reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9.80665 m/s²"
+near = "is within 3% of 1 g"
+is = "constant"
+why = "Standard gravity, a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.0103 m"
+near = "by the BMP180’s formula to within"
+is = "chosen"
+why = "The tolerance the check allows the altitude against the data sheet's formula, set out below the table: a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.41 in"
+near = "formula to within 0.0103 m ("
+is = "chosen"
+why = "The US conversion of a tolerance the check allows."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.4788"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The step between the logged high-g values if they were read as m/s²: a logged acceleration's step."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.025"
+is = "a measurement quoted from a published source"
+why = "The low end of Earth's magnetic field at the surface, a general published figure quoted only to size a unit, not a reading of the file."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.065"
+is = "a measurement quoted from a published source"
+why = "The high end of Earth's magnetic field at the surface, a general published figure quoted only to size a unit, not a reading of the file."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.983"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least of the files' logged acceleration magnitudes on the pad, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.989 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest of the files' logged acceleration magnitudes on the pad, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.997"
+near = "2 s, after landing, it is"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least of the files' logged acceleration magnitudes after landing, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.008 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest of the files' logged acceleration magnitudes after landing, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.034"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least logged acceleration magnitude of three files while the logger was handled, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.048 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest logged acceleration magnitude of three files while the logger was handled, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "49.7 days"
+is = "worked"
+why = "A clock of 2³² ms, worked into days."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 hPa"
+is = "chosen"
+why = "The pressure drop the reader takes as liftoff, a threshold chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "1 g before liftoff, within 15 %"
+is = "constant"
+why = "Standard gravity, what an accelerometer at rest reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "15 %"
+near = "1 g before liftoff, within"
+is = "chosen"
+why = "The tolerance the check allows a logged acceleration at rest, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.005 m"
+near = "The match is to within"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the file's heights and the standard atmosphere's height of their pressure agree, at most, rounded outward: a bound between two computations, to one digit."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.02 ft"
+is = "how far two codes, or two runs of one code, agree"
+why = "The US conversion of a bound between two computations, rounded outward."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3 g"
+near = "’s first magnitude above"
+is = "chosen"
+why = "The acceleration the reader takes as liftoff, a threshold chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.940 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The file's logged acceleration before liftoff, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9"
+near = "’s change is"
+is = "chosen"
+why = "The low end of the band the check allows the speed's change against the acceleration, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.1"
+near = "inside 0.9 to"
+is = "chosen"
+why = "The high end of the band the check allows the speed's change against the acceleration, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "898 ft"
+is = "a measurement quoted from a published source"
+why = "The height the MARSA54L manual's example display reads, quoted as the manual prints it, not a flight's result."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.5 g"
+is = "chosen"
+why = "The tolerance the check allows the acceleration at rest with gravity taken out, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "of 0, nearer 0 than the"
+is = "constant"
+why = "Standard gravity, what an accelerometer at rest with gravity left in reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "6 m"
+near = "The row reads 402.94 s"
+is = "worked"
+why = "A value of the invented example row above, as the reader reads it: an illustration of the layout, not a flight's result."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "20 ft"
+near = "reads 402.94 s, 6 m ("
+is = "worked"
+why = "The US conversion of a value of the invented example row."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "62.25 m/s²"
+is = "worked"
+why = "A value of the invented example row above, as the reader reads it: an illustration of the layout, not a flight's result."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "27.375 m/s"
+is = "worked"
+why = "A value of the invented example row above, as the reader reads it: an illustration of the layout, not a flight's result."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "89.81 ft/s"
+is = "worked"
+why = "The US conversion of a value of the invented example row."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4.1 V"
+is = "worked"
+why = "The battery voltage of the invented example row, a single lithium-polymer cell's: an illustration, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "10 ms"
+near = "feet or a tick in its"
+is = "constant"
+why = "The packet's tick, as the AltOS telemetry document defines it."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4.09"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least battery voltage the sample file logs: a logged reading, of the kind with no sourced uncertainty that holds logged values."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4.10 V"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest battery voltage the sample file logs: a logged reading, of the kind with no sourced uncertainty that holds logged values."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.5"
+is = "chosen"
+why = "The low end of the battery voltage the check allows, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "5 V"
+near = "That is within the 2.5 to"
+is = "chosen"
+why = "The high end of the battery voltage the check allows, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.3"
+near = "An altitude in feet would give"
+is = "constant"
+why = "The ratio of a meter to a foot, rounded: the factor an altitude in feet would show."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.3048 m"
+is = "constant"
+why = "The foot, exactly, by definition."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.000 ft"
+is = "constant"
+why = "The US side of the foot's definition."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9.80665 m/s²"
+near = "0.3048 m (1.000 ft), a g"
+is = "constant"
+why = "Standard gravity, a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "101,325 Pa"
+near = "g 9.80665 m/s² and an atmosphere"
+is = "constant"
+why = "The standard atmosphere, a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.7e308"
+is = "worked"
+why = "The sentence's own example of an overflowing cell, as the cell before writes it: an illustration, not a result."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.71"
+near = "it applies (mDACS User Manual, rev."
+is = "name"
+why = "The mDACS manual's revision number."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.03"
+is = "worked"
+why = "The step of the manuals' fastest rate, 1/33 s, worked from the sentence's own rates."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.05"
+near = "for 0.05"
+is = "worked"
+why = "The number a decimal comma's example stands for: an illustration of the form."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.5"
+near = "The batteries the manual names are"
+is = "chosen"
+why = "The low end of the batteries the AIM manual names (p10), nominal values its maker chose."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "10 V"
+is = "chosen"
+why = "The high end of the batteries the AIM manual names (p10), nominal values its maker chose."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "300 m"
+is = "chosen"
+why = "The window the reader allows the GPS altitude against the pressure altitude, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "984 ft"
+is = "chosen"
+why = "The US conversion of a window chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "30 m/s"
+is = "chosen"
+why = "The speed the AIM keeps above to detect launch, its maker's setting (manual, p36)."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "98 ft/s"
+is = "chosen"
+why = "The US conversion of the AIM's launch-detect setting."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "or hanging under a parachute reads"
+is = "constant"
+why = "Standard gravity, what a board at rest reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "unit in which the board reads"
+is = "constant"
+why = "Standard gravity, what a board at rest reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "10%"
+near = "the board reads 1 g, within"
+is = "chosen"
+why = "The tolerance the reader allows a board at rest, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "While the board reads about"
+is = "constant"
+why = "Standard gravity, what a board at rest reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "233.15"
+is = "chosen"
+why = "The low end of the range the project takes for an electronics bay's temperature."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "333.15 K"
+is = "chosen"
+why = "The high end of the range the project takes for an electronics bay's temperature."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "−40"
+near = "within 233.15 to 333.15 K ("
+is = "chosen"
+why = "The low end of the range the project takes for an electronics bay's temperature, in °C."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "60 °C"
+is = "chosen"
+why = "The high end of the range the project takes for an electronics bay's temperature, in °C."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "of what the pressure gives"
+is = "chosen"
+why = "The tolerance the reader allows the logged heights' climb, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "the altitude’s rate of climb, within"
+is = "chosen"
+why = "The tolerance the reader allows the logged speed, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.28"
+near = "In feet the slope would be"
+is = "constant"
+why = "The ratio of a meter to a foot, rounded: the slope feet would show."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9.81"
+is = "constant"
+why = "Standard gravity in m/s², rounded: how fast a velocity falls at apogee."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "32.17"
+is = "constant"
+why = "Standard gravity in ft/s², rounded: how fast a velocity falls at apogee."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "10%"
+near = "the boost the velocity’s rise, within"
+is = "chosen"
+why = "The tolerance the reader allows the acceleration's integral, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "’s peak must be within"
+is = "chosen"
+why = "The tolerance the reader allows the barometric altitude's peak, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "is checked by the pad’s"
+is = "constant"
+why = "Standard gravity, what a board at rest on the pad reads: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "the other heights must climb within"
+is = "chosen"
+why = "The tolerance the reader allows the heights' climb, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "the record’s altitude: its climb within"
+is = "chosen"
+why = "The tolerance the reader allows the altitude's climb, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "1 g, where feet would read"
+is = "constant"
+why = "Standard gravity, which a coast slows at near apogee: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.28 g"
+is = "worked"
+why = "What a coast slowing at 1 g would read in feet, worked from the foot's factor."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.08"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least slowing of the sample files' logged coasts, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.28 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest slowing of the sample files' logged coasts, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "25%"
+near = "integral over the barometer’s ascent within"
+is = "chosen"
+why = "The tolerance the reader allows the vertical speed's integral, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "within a factor of 1.8 of"
+is = "constant"
+why = "Standard gravity, which a coast slows at near apogee: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.00"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least slowing of the sample files' logged coasts, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.47 g"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest slowing of the sample files' logged coasts, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1 g"
+near = "force along the pad’s direction less"
+is = "constant"
+why = "Standard gravity, which the board reads on the pad: a defined constant."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.6"
+near = "a fraction of a degree of"
+is = "constant"
+why = "Sixty minutes as a share of a hundred: the fraction degrees and minutes run together can't reach, by definition."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "545.4 m"
+is = "worked"
+why = "The altitude of the example sentence above, as it writes it: an illustration of the layout, not a flight's height."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.31"
+is = "name"
+why = "The firmware version the RTx/GPS manual covers."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.71"
+near = "and KML (mDACS User Manual, revision"
+is = "name"
+why = "The mDACS manual's revision number."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.3"
+near = "and feet a second would give"
+is = "constant"
+why = "The ratio of a meter to a foot, rounded: the factor feet a second would show."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "90°"
+near = "too, as does a value beyond"
+is = "constant"
+why = "The largest a latitude can be, by definition."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "180°"
+near = "does a value beyond 90° or"
+is = "constant"
+why = "The largest a longitude can be, by definition."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "4,593 ft"
+is = "worked"
+why = "The US conversion of the worked fix's altitude word, 1,400 m: the example's term, not a flight's height."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.94"
+near = "in feet, among the matched exports’"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The least ratio of the matched exports' climb to a fall in vacuum, computed from the logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.05"
+near = "among the matched exports’ 0.94 to"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The greatest ratio of the matched exports' climb to a fall in vacuum, computed from the logs."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.10"
+is = "name"
+why = "The DataCap release whose help is quoted."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9 %"
+near = "slow against the GPS’s clock by"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the dump's clock runs slow against the GPS's in flight, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.1 %"
+near = "by 0.9 % in flight and"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the dump's clock runs slow against the GPS's on the pad, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.8 %"
+near = "32-bit floats, run slow by about"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the .xtra's times run slow over the climb, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "8.2"
+is = "worked"
+why = "A term of the worked arithmetic, the gain over 1,000."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "204.999"
+is = "worked"
+why = "A term of the worked arithmetic, as double precision works it."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.09 g"
+is = "worked"
+why = "The worked arithmetic's result in g, as the FIP gives it: an illustration of the reader's rule."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "20.50 m/s²"
+is = "worked"
+why = "The worked arithmetic's result in m/s²: an illustration of the reader's rule."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "205"
+is = "worked"
+why = "A term of the worked arithmetic, as whole numbers would give it."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.10 g"
+is = "worked"
+why = "The worked arithmetic's result as whole numbers would give it: an illustration of the reader's rule."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "10%"
+near = "do at 20 a second, within"
+is = "chosen"
+why = "The tolerance the reader allows the once-a-second pairs, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.0"
+near = "Firmware before"
+is = "name"
+why = "A firmware version number."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "5.1"
+is = "name"
+why = "The MP3H6115A data sheet's revision number."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "+1 g"
+near = "a calibration of 16,000 counts at"
+is = "worked"
+why = "A term of the invented calibration: the counts at +1 g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "−1 g"
+near = "at +1 g and 16,800 at"
+is = "worked"
+why = "A term of the invented calibration: the counts at −1 g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "110,002 Pa"
+is = "worked"
+why = "The result of the MS5607 data sheet's own worked example, which a test pins: an illustration, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "20.00 °C"
+is = "worked"
+why = "The temperature of the MS5607 data sheet's own worked example, which a test pins: an illustration, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2 s"
+near = "is the climb over the first"
+is = "chosen"
+why = "The window the climb check reads, chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.67"
+near = "catch only a time step below"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The least time step the climb check is sure to catch, as a share of the true one, computed from the sample files."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.42"
+near = "each flight reads a pad pressure"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least logged difference between two boards' pad pressures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.08 kPa"
+near = "reads a pad pressure 0.42 to"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest logged difference between two boards' pad pressures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "50 g"
+near = "Devices, 2010, p. 3, for ±"
+is = "chosen"
+why = "The range the accelerometer is set for, as its data sheet gives it: a part's rating, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "36.1"
+is = "chosen"
+why = "The low end of the band the reader allows a g, from the data sheet: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "39.9 mV"
+is = "chosen"
+why = "The high end of the band the reader allows a g, from the data sheet: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "7.39"
+near = "be from 36.1 to 39.9 mV"
+is = "chosen"
+why = "The low end of the band the reader allows a g, in counts: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "8.17"
+near = "36.1 to 39.9 mV, 7.39 to"
+is = "chosen"
+why = "The high end of the band the reader allows a g, in counts: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "5 V"
+near = "to 8.17 counts on the board’s"
+is = "chosen"
+why = "The board's supply voltage, a design value, not a reading."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "150 mV"
+is = "chosen"
+why = "The window the reader allows the side's reading, a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "30.72"
+near = "reading must lie within 150 mV"
+is = "chosen"
+why = "The window the reader allows the side's reading, in counts: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.5 kPa"
+near = "The sensor’s error band is ±"
+is = "a measurement quoted from a published source"
+why = "The pressure sensor's error band as its data sheet gives it (p. 6)."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "30.72"
+is = "chosen"
+why = "The window the reader allows the side's reading, in counts: a limit chosen for the reader."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.08"
+near = "on every record after the first"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the exports' acceleration and the reader's agree, at most, over the sample files: a bound between two codes, to one digit."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.08"
+near = "on all 48,611 records"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the interpreted exports' acceleration and the reader's agree, at most, over the sample files: a bound between two codes, to one digit."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.08"
+near = "0.08 of a count"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the reader's acceleration and the interpreted export's agree, at most, over the sample files: a bound between two codes, to one digit."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "151.2 m"
+near = "Flight 1’s departs by up to"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far one export's altitude departs from the standard atmosphere's height of its pressure, at most: a difference between two computations."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "496 ft"
+near = "by up to 151.2 m ("
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The US conversion of a difference between two computations."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.42"
+near = "The ARTS2’s pad pressure reads"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The least logged difference between two boards' pad pressures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.08 kPa"
+near = "ARTS2’s pad pressure reads 0.42 to"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The greatest logged difference between two boards' pad pressures."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.48 kPa"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The logged difference between two boards' least pressures, one way."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.11 kPa"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The logged difference between two boards' least pressures, the other way."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "9 mm"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the file's heights and the standard atmosphere's height of their pressure agree, at most, rounded outward: a bound between two computations, to one digit."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.4 in"
+is = "how far two codes, or two runs of one code, agree"
+why = "The US conversion of a bound between two computations, rounded outward."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.001"
+near = "It also holds from"
+is = "worked"
+why = "The low end of a range the guessing step's rule holds over, an illustration of the rule."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "498.5"
+is = "worked"
+why = "An illustration of rounding half to even."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "499.5"
+near = "even neighbor: …498.5 to …498, …"
+is = "worked"
+why = "An illustration of rounding half to even."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "499.5"
+near = "the same 15 digits, as …"
+is = "worked"
+why = "An illustration of rounding half to even and half up."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "6.65 V"
+is = "worked"
+why = "The decimal the float result lies one step below, worked from the sentence's arithmetic."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.40 s"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "How far the .xtra's summed times fall behind the logged ticks by the end of the recording: a logged time."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9 %"
+near = "end of the recording, and by"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the .xtra's times fall behind over the climb, as a share of its time, computed from the log."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9 %"
+near = "So the dump’s times run"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the dump's clock runs short against the GPS's in flight, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "2.1 %"
+near = "0.9 % short in flight and"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the dump's clock runs short against the GPS's on the pad, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.8 %"
+near = "They are about"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the .xtra's times run short over the climb, computed from the logged ticks and times of week."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.9910"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The .xtra's times as a share of the ticks' time over the climb, computed from the log."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.982"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The .xtra's times as a share of the GPS's over the climb, computed from the log."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.965 g"
+near = "0.965 g, inside 0.85 to 1.15"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The median of the three accelerometers' logged magnitude on the pad, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.85"
+near = "0.965 g, inside"
+is = "chosen"
+why = "The low end of the band the check allows an accelerometer at rest, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.15"
+near = "0.965 g, inside 0.85 to"
+is = "chosen"
+why = "The high end of the band the check allows an accelerometer at rest, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "1.064"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The ratio of the logged time to apogee to √(2h/g), computed from the log."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.5"
+near = "1.064, inside"
+is = "chosen"
+why = "The low end of the band the check allows the time to apogee, a limit chosen for the check."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.965 g"
+near = "On the pad the accelerometer reads"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The accelerometers' logged magnitude on the pad, in g, not a mass."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "0.961"
+is = "a logged time, distance, acceleration, pressure or angle"
+why = "The logged acceleration on the pad along the rocket alone, in g."
+
+[[figure]]
+page = "docs/format/flight-logs.md"
+figure = "3.5 %"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "How far the accelerometer reads low against 1 g on the pad, computed from the log."

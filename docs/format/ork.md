@@ -31,7 +31,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
 > **How far to trust it.** The airframe's key geometry is within the survey's 1-in-$10^9$ tolerance
 > of OpenRocket's for all 1,171 numbers over 71 designs. With the file's own curves and HPR Sim's bundled
 > catalog, 154 of the 170 motor configurations fly, and 161 with OpenRocket's motor database. On all
-> 53 of OpenRocket's example flights, HPR Sim lands within 0.12% of OpenRocket's landing speed; 45
+> 53 of OpenRocket's example flights, HPR Sim lands within 0.2% of OpenRocket's landing speed; 45
 > apogees are within 5% of OpenRocket's, and the other 8 each have a named cause, from −37.93% to
 > +13.80%. One private flight, the supersonic one, is off by +13.60%. The pod examples' stability margin reads 0.070 to 0.076 calibers above OpenRocket's, the flattering side. A written file
 > reaches its original's apogee in OpenRocket within 0.002%.
@@ -59,8 +59,8 @@ can't fly as written, such as a payload that would coast with no drag after its 
   caches it, as [motors from ThrustCurve.org](../cli.md#motors-from-thrustcurveorg) describes.
   With those curves `hpr sim` flies **136** of the 170 as saved, and 25 more with
   `--accept-design-errors` ([the count](#how-many-configurations-hpr-sim-flies)).
-- **Parachutes and streamers fly as OpenRocket flies them.** HPR Sim lands within 0.021% of
-  OpenRocket's landing speed on 50 of its 53 example flights and within 0.12% on all 53. Take the
+- **Parachutes and streamers fly as OpenRocket flies them.** HPR Sim lands within 0.03% of
+  OpenRocket's landing speed on 50 of its 53 example flights and within 0.2% on all 53. Take the
   51 with no named cause for an apogee gap, less the *Base drag hack*'s three. On these, HPR Sim's
   flight time is −1.57% to +3.16% off
   ([flown as OpenRocket flies them](#flown-as-openrocket-flies-them)). Stage separations are flown as
@@ -75,7 +75,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   separation can only come after apogee as one stack, with a note.
 - **Whole flights are compared with OpenRocket's on its own examples.** Both programs fly 53
   configurations of OpenRocket's examples to the end. On 41 of them the stability margin off the
-  rod agrees within 0.016 calibers, taken with the air along the rocket's axis as OpenRocket's is. On the *Tube fin rocket* it is 1.08 calibers below
+  rod agrees within 0.02 calibers, taken with the air along the rocket's axis as OpenRocket's is. On the *Tube fin rocket* it is 1.08 calibers below
   OpenRocket's ([tube fins](../physics/aero.md#tube-fins)), on the three-stage example's three
   configurations 0.039 to 0.058 below, and on the five flights of *Pods-\-airframes and winglets*
   0.071 to 0.076 above, the flattering side
@@ -100,7 +100,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   the flattering side ([below](#fins-on-a-nose-cone-or-a-transition)).
 - **Parallel stages are read and flown on a rocket of one stage on the axis**
   ([Parallel stages](#parallel-stages)). OpenRocket's *Parallel booster staging* flies both its
-  configurations within 1.3% of OpenRocket's apogee. A parallel stage HPR Sim can't read, such as
+  configurations within 2% of OpenRocket's apogee. A parallel stage HPR Sim can't read, such as
   one on a rocket of several stages, is kept whole. The design is marked *reduced*
   ([what HPR Sim keeps](#what-the-simulator-keeps-for-writing-the-file-back)).
 - **Some parts are left out.** A part HPR Sim cannot give an honest shape, such as a launch lug on a
@@ -212,21 +212,21 @@ too, so an export can put them back.
 ### The schema version
 
 The root element carries it: `<openrocket version="1.10" creator="OpenRocket 24.12">`. Version 1.9
-is OpenRocket 23.09, and 1.10 is 24.12. Version 1.11 (26.xx, documented but not yet released) adds
+is OpenRocket 23.09, and 1.10 is OpenRocket 24.12. Version 1.11 (26.xx, documented but not yet released) adds
 embedded `.rse` curves, CSV lookup tables, a gravity model and `preview.png`.
 
 **Observed**, across the corpus:
 
-| schema version | files | written by |
+| version | files | written by |
 |---|--:|---|
-| 1.4 | 2 | OpenRocket 13.05, 15.03 |
+| 1.4 | 2 | OpenRocket 13.05 and 15.03 |
 | 1.5 | 9 | OpenRocket 15.03 |
 | 1.8 | 5 | OpenRocket 22.02 |
 | 1.9 | 3 | OpenRocket 23.09 |
 | 1.10 | 53 | OpenRocket 24.12, and hand-written fixtures |
 | 1.11 | 1 | an OpenRocket 26.xx snapshot |
 
-**Policy.** A version past 1.11 is read anyway, with a warning. A newer file is mostly an older file
+**Policy.** A schema newer than version 1.11 is read anyway, with a warning. A newer file is mostly an older file
 with tags added, and refusing it outright would help nobody. A version that is not `major.minor` is
 an error.
 
@@ -1101,9 +1101,9 @@ pinned apart:
   OpenRocket's. OpenRocket shortens its packed length to keep its volume, and HPR Sim keeps the
   written length
   ([#186: OpenRocket repacks a part that does not fit](https://github.com/nrdptel/fusionspace-eridanus/issues/186)).
-- The nose cones' and the transition's own walls keep the gaps they already had. These are up to 3.93e-5 of
-  the mass and 2.5e-6 m in the center. The ogive's 3.93e-5 has no traced cause; the test
-  holds all three to 5e-5 of mass. The transition's 2.85e-6 is the sliver OpenRocket's square-cut end adds
+- The nose cones' and the transition's own walls keep the gaps they already had. These are up to 4e-5 of
+  the mass and 3e-6 m in the center. The ogive's gap, under 4e-5, has no traced cause; the test
+  holds all three to 5e-5 of mass. The transition's gap, under 3e-6, is the sliver OpenRocket's square-cut end adds
   ([Nose cones, transitions and solids of revolution](../physics/shapes.md#solids-of-revolution)).
 - The coupler at the tip is the 14th probe. HPR Sim refuses it, and OpenRocket weighs it as nothing.
 
@@ -1192,8 +1192,8 @@ OpenRocket's answers are in `validation/fixtures/ork/openrocket-conventions.json
 | each part's center of mass, along the airframe | within 1e-15 m; that nose cone within 5e-6 m |
 
 OpenRocket's *Tube fin rocket* example is the only design in the reference library with tube
-fins, in two copies. It now reads with its tube fins. Its mass is within 5.0e-6 of OpenRocket's, and
-its center of mass is within 2.4e-6 of its length
+fins, in two copies. It now reads with its tube fins. Its mass is within 6e-6 of OpenRocket's, and
+its center of mass is within 3e-6 of its length
 ([Mass properties](../physics/mass.md#tube-fins)).
 
 **What differs: the roll and pitch inertia.** HPR Sim keeps its own figure for both, each a
@@ -1260,7 +1260,7 @@ documentation][techdoc] (version 13.05, p. 44) reprints the table as its Table 3
 could reasonably have moved it.
 
 Rocketry-forum posts from 2023 onward list nine OpenRocket finishes rather than five, and neither
-the 23.09 nor the 24.12 release notes mention a change. This page links none of those posts, so
+the release notes of OpenRocket 23.09 nor those of OpenRocket 24.12 mention a change. This page links none of those posts, so
 take the count as unconfirmed here. That OpenRocket's list has grown is firmer: newer files, none
 of them in this page's corpus, carry finish words beyond the five, `finishpolished` and
 `roughunfinished` among them. HPR Sim does not read those yet ([issue #360][issue-360]).
@@ -1312,7 +1312,7 @@ Each pattern is a figure of points $\mathbf{p}_k$, one per tube, in units of $2R
 
 The unit is $2Rs$, for the tube's outer radius $R$ and the scale $s$. At scale 1 neighboring
 tubes touch, except in `9-grid` and `9-star`. The rows and columns of `9-grid` are 1.4 diameters
-apart, and the ring of `9-star` is 1.4 diameters from its center tube. The pattern is
+apart. The ring of `9-star` is 1.4 diameters from its center tube. The pattern is
 turned by the tube's roll angle $\theta$ less the rotation $\rho$ ($\mathrm{Rot}$ turns a point by that angle):
 
 $$
@@ -1360,14 +1360,14 @@ cones, body tubes and transitions written inside the `podset`, with everything o
 [M1.13c1](../decisions-and-roadmap.md#m1-13c1), each pod's parts with their own normal force and
 drag ([aerodynamics: Pods](../physics/aero.md#pods)).
 
-Five probe designs with pods fly within 0.92% of OpenRocket's apogee, and so does the same airframe
+Five probe designs with pods fly within 1% of OpenRocket's apogee, and so does the same airframe
 without pods ([a pod design against OpenRocket](../decisions-and-roadmap.md#m1-13c2)). The pods
 hold bodies, fins, a tail cone, winglets and motors. The probes are
 listed apart from the designs, at the end of
 [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#pod-probes).
 
 The one private design with pods, `C02`, has only a launch lug on each. So its flights, within
-2.2% of OpenRocket's apogee
+3% of OpenRocket's apogee
 ([HPR Sim's flights of the private designs](#the-simulators-flights-of-the-private-designs)), check
 the pods' placement and weight, not their aerodynamics. Of OpenRocket's own two pod examples,
 *Pods-\-airframes and winglets* flies since [M4.5g4](#fins-on-a-nose-cone-or-a-transition), the
@@ -1438,11 +1438,11 @@ OpenRocket on every probe:
 | quantity | how close to OpenRocket |
 | --- | --- |
 | each tube, fin set and lug in a pod: mass and center | 2 parts in $10^{15}$ |
-| a pod's nose cone: mass, center | 8.3 parts in $10^8$, 4.0 parts in $10^9$ |
-| the whole rocket: mass | 1.2 parts in $10^7$ |
+| a pod's nose cone: mass, center | 9 parts in $10^8$, 5 parts in $10^9$ |
+| the whole rocket: mass | 2 parts in $10^7$ |
 | the whole rocket: center of mass | 1.10 parts in $10^7$ with pods that have a length, 1.13 parts in $10^7$ with pods of no length |
 | roll inertia, with OpenRocket's fin shortcut in place of HPR Sim's | 2 parts in $10^9$ |
-| pitch inertia about $x_B$, with no fins in the pods | 6.1 parts in $10^7$ |
+| pitch inertia about $x_B$, with no fins in the pods | 7 parts in $10^7$ |
 
 OpenRocket weighs a nose cone a little differently from HPR Sim. The probes' own nose, on the
 airframe, is 5.1 parts in $10^7$ apart in mass. That alone puts the bare airframe 1.17 parts in
@@ -1668,17 +1668,17 @@ area than the file's. All five configurations of the example fly in `hpr sim` as
 centering rings wrap its 18 mm motor tube and fit the airframe around it ([a ring around its
 tube](../physics/design.md#wider-than-its-parent)):
 
-| configuration | OpenRocket's apogee (m) | HPR Sim's (m) | difference |
+| configuration | OpenRocket's apogee (m) | HPR Sim's apogee (m) | difference |
 |---|---:|---:|---:|
 | [A8-3] | 32.3 | 32.3 | −0.13% |
-| [B6-4] | 90.5 | 90.7 | +0.18% |
-| [C6-5] | 199.7 | 200.7 | +0.48% |
-| [C12-6] | 207.5 | 207.7 | +0.10% |
-| [D16-6] | 245.7 | 246.0 | +0.10% |
+| [B6-4] | 91 | 91 | +0.18% |
+| [C6-5] | 200 | 201 | +0.48% |
+| [C12-6] | 208 | 208 | +0.10% |
+| [D16-6] | 246 | 246 | +0.10% |
 
 These come from the committed comparison ([HPR Sim's flights against
-OpenRocket's](#the-simulators-flights-against-openrockets)). The cockpit's drag counts: without it
-the [C6-5] would reach 204.4 m (671 ft).
+OpenRocket's](#the-simulators-flights-against-openrockets)), each difference worked from the
+unrounded apogees. The cockpit's drag counts: without it the [C6-5] would fly higher.
 
 **What disagrees.**
 
@@ -1756,7 +1756,7 @@ it read. A tube that says `auto 0.04` and has nothing to take is saved again as 
 also ignores the number when it opens a file ([below](#when-an-automatic-radius-has-nothing-to-take)).
 One older statement disagrees. The 2021 change that started writing the number,
 [OpenRocket PR #998](https://github.com/openrocket/openrocket/pull/998), calls it the "manual
-value", the last one typed in. So a file saved by some release between then and 24.12 may cache a
+value", the last one typed in. So a file saved by some release between then and OpenRocket 24.12 may cache a
 hand-typed number rather than an answer. Which releases wrote which is not settled. That is one
 more reason HPR Sim never reads the number as a radius.
 
@@ -2529,7 +2529,7 @@ The same probe measures three things the words do not say:
 #### Flown as OpenRocket flies them
 
 **A configuration's parachutes and streamers fly as OpenRocket flies them. They land at
-OpenRocket's speed to within 0.021% on 50 of its 53 example flights, and within 0.12% on all 53.**
+OpenRocket's speed to within 0.03% on 50 of its 53 example flights, and within 0.2% on all 53.**
 [`hpr::ork::recovery`](../api/hpr/ork/fn.recovery.html) turns each one into a flight device, and
 [`hpr sim`](../cli.md#hpr-sim) flies them through it, so its numbers are the library's. This is
 checked against OpenRocket alone, not against a real flight. [Recovery](../physics/recovery.md#from-an-openrocket-file)
@@ -2628,7 +2628,7 @@ conditions through its public setters, saves, loads them again and flies them. I
 `validation/fixtures/ork/openrocket-conditions.json`, and the test
 `hpr_io::ork::tests::wind_direction_is_not_rod_direction` holds HPR Sim's reader to them.
 
-| the file says | it means | HPR Sim gives |
+| the file says | it means | HPR Sim's setting |
 |---|---|---|
 | `<launchrodangle>5.0</launchrodangle>` | the rod tilts 5 degrees from vertical | `rod_angle_rad`, 0.0873 |
 | `<launchroddirection>45.0</launchroddirection>` | toward a compass bearing of 45 degrees, clockwise from north | `rod_direction_rad`, 0.785 |
@@ -2649,7 +2649,7 @@ directions mean:
   wind from bearing 90 (east) lands the rocket 48.4 m (159 ft) west. The same wind from bearing 0
   lands it 48.4 m (159 ft) south.
 - **`<launchintowind>` rewrites the rod.** With it true, OpenRocket overwrites the rod's direction
-  with the wind's bearing, in degrees. A wind from 0.5 radians is written as a rod direction of
+  with the wind's bearing, in degrees. For example, a wind from 0.5 radians is written as a rod direction of
   28.648.
 
 All of this is measured on OpenRocket 24.12. A file written by a much older version may have meant
@@ -2805,19 +2805,19 @@ the same as agreeing with real flights. Use it to judge how closely HPR Sim's fl
 OpenRocket's on ordinary hobby rockets.
 
 - The [stability margin](../glossary.md#stability-margin) as the rocket leaves the rod agrees
-  within 0.016 [calibers](../glossary.md#caliber) on 41 of the 53. HPR Sim's margin here is
+  within 0.02 [calibers](../glossary.md#caliber) on 41 of the 53. HPR Sim's margin here is
   taken with the air along the rocket's axis (the 0° plane), as OpenRocket's is, not in HPR Sim's
   weakest plane. On `[C6-7; B6-0]` of *Pods-\-powered with recovery deployment* it is +3.74
   calibers along the axis. There `hpr sim` prints a least margin of −4.21 calibers in the weakest
   plane. The *Tube fin rocket*'s margin
   is 1.08 calibers short of OpenRocket's. The two codes' tube fins differ
   ([Tube fins](../physics/aero.md#tube-fins)). The three-stage example's three are 0.039 to 0.058
-  calibers short, about as much as HPR Sim's center of mass sits further aft there. The
-  *Pods-\-airframes and winglets* example's five are 0.071 to 0.076 calibers long, the flattering
+  calibers below OpenRocket's, about as much as HPR Sim's center of mass sits further aft there. The
+  *Pods-\-airframes and winglets* example's five are 0.071 to 0.076 calibers above OpenRocket's, the flattering
   side. HPR Sim's center of pressure sits 2.6 mm (0.10 in) aft of OpenRocket's there
   ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325), fin-fin interference;
   [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326), a kinked fin's center of pressure). The
-  *Pods-\-powered with recovery deployment* example's three are 0.070 calibers long, the same side.
+  *Pods-\-powered with recovery deployment* example's three are 0.070 calibers above OpenRocket's, the same side.
   HPR Sim's center of pressure sits 2.4 mm (0.094 in) aft of OpenRocket's there, a gap not yet traced.
 - *Pods-\-airframes and winglets* flies since the milestone that
   [reads its cockpit fin on the nose cone](../decisions-and-roadmap.md#m4-5g4)
@@ -2838,22 +2838,22 @@ OpenRocket's on ordinary hobby rockets.
   ([a ring around its tube](../physics/design.md#wider-than-its-parent)). One fits the booster's
   airframe. The other, in a coupler, reaches 0.76 mm (0.030 in) past the coupler's bore and warns as
   a fit to sand.
-- The mass at launch agrees within 0.21% on all 53. The
+- The mass at launch agrees within 0.3% on all 53. The
   [center of mass (CG)](../glossary.md#center-of-gravity-cg) as the rocket leaves the rod agrees
-  within 0.016 calibers on all but the three-stage example's three. Those are 0.043 to 0.062
+  within 0.02 calibers on all but the three-stage example's three. Those are 0.043 to 0.062
   calibers further aft ([mass and center of mass](../decisions-and-roadmap.md#m2-2e1)). That is
   where OpenRocket's recorded mass falls as if every motor of the booster's type burned from
   launch ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). Whether that
   accounts for the gap is not sized.
-- On the 36 flights with no named cause, HPR Sim's apogee is from 4.34% low to 1.95% high. Only 14
+- On the 36 flights with no named cause, HPR Sim's apogee is from 4.34% low to 1.95% high against OpenRocket's. Only 14
   read high:
   - the five *Airstart timing* flights
   - the *ARC payload rocket*
   - the *Deployable payload* on an A8-3
   - four of the five *Pods-\-airframes and winglets* flights
-  - both *Parallel booster staging* flights (+1.23% and +0.68%, [Parallel stages](#parallel-stages))
+  - both *Parallel booster staging* flights (+1.23% and +0.68% high against OpenRocket's, [Parallel stages](#parallel-stages))
   - *Base drag hack (short-wide)*, the highest
-- On the six *Dual parachute deployment* flights, HPR Sim's apogee is 0.63% to 4.34% low. The cause
+- On the six *Dual parachute deployment* flights, HPR Sim's apogee is 0.63% to 4.34% low against OpenRocket's. The cause
   is not traced.
 - A two-stage design, a three-stage design, a cluster, an air start and boosters beside the core
   fly. Every flight of each is within 5% of OpenRocket's apogee and largest speed, the bar
@@ -2862,8 +2862,8 @@ OpenRocket's on ordinary hobby rockets.
   early ([staged, clustered and air-start flights](#staged-clustered-and-air-start-flights),
   below).
 - Six probe designs, five with pods and one without, are not counted among the 53. They were written
-  for [a pod design against OpenRocket](../decisions-and-roadmap.md#m1-13c2). They fly within 0.92%
-  of OpenRocket's apogee and 1.24% of its largest speed, and their margins are within 0.0014
+  for [a pod design against OpenRocket](../decisions-and-roadmap.md#m1-13c2). They fly within 1%
+  of OpenRocket's apogee and 2% of its largest speed, and their margins are within 0.002
   calibers ([aerodynamics: Pods](../physics/aero.md#pods)).
 - The bar, set for the whole corpus ([OpenRocket comparisons](../decisions-and-roadmap.md#m2-2)),
   is that every apogee more than 5% off has a written cause. Eight apogees are
@@ -2876,7 +2876,7 @@ OpenRocket's on ordinary hobby rockets.
 
   The two of the six still over 5% are the *Base drag hack* on a D12-3 and an E12-4. With
   nothing deployed in OpenRocket either, HPR Sim reads 5.84% and 8.92% high. Flown on OpenRocket's
-  own drag along that flight, HPR Sim comes within 0.10%. So what is left is the drag coefficient.
+  own drag along that flight, HPR Sim comes within 0.1%. So what is left is the drag coefficient.
   By OpenRocket's part-by-part breakdown, the gap is in the nose's drag
   ([#177](https://github.com/nrdptel/fusionspace-eridanus/issues/177), a very blunt nose's drag; see
   [below](#a-part-set-to-no-drag)).
@@ -2968,7 +2968,7 @@ the record's, and that every outcome, summary and table follows from HPR Sim's f
 
 **Results** (HPR Sim less OpenRocket):
 
-| metric | named cause | flights | median | range |
+| metric | named cause | flights | median difference | range of differences |
 |---|---|---:|---:|--:|
 | apogee | none | 36 | −0.18% | −4.34% to +1.95% |
 | apogee | OpenRocket's parachute opened before apogee | 15 | +0.10% | −1.24% to +13.80% |
@@ -2990,7 +2990,7 @@ same side. The other 44 flights' margins are within −0.0580 to +0.0045 cal. Be
 
 The rocket's mass and center of mass, over the same 53 flights (HPR Sim less OpenRocket):
 
-| quantity | flights | median | range |
+| quantity | flights | median difference | range of differences |
 |---|---:|---:|--:|
 | mass at launch | 53 | +0.008% | −0.016% to +0.209% |
 | mass as the rocket leaves the rod | 53 | +0.012% | −0.030% to +3.257% |
@@ -3020,7 +3020,7 @@ on an A8-5, is also the one whose margin is 0.0580 cal short.
   all of those flights' margin difference. That design overrides a part's mass, covering
   everything inside it, which HPR Sim applies as OpenRocket does. So its launch masses match
   exactly, and the matched mass says nothing about HPR Sim's own mass model there. Every other
-  flight is within 0.0054 cal, the most the *Pods-\-airframes and winglets* example on a D16-6.
+  flight is within 0.006 cal, the largest being the *Pods-\-airframes and winglets* example's on a D16-6.
 
 An early parachute can move only the apogee, which is why more flights count toward the largest
 speed than toward the apogee. The early-parachute group's median means little. On a rocket whose
@@ -3043,8 +3043,9 @@ its causes taken out.
   short motor delay, OpenRocket's parachute opens while the rocket is still climbing,
   and stops it lower. Take the *A simple model rocket* example with a C6-3. Its parachute opens
   2.99 s before the apogee the same flight reaches with nothing deployed. OpenRocket's apogee is
-  280.2 m (919 ft), and HPR Sim's, with no parachute, is 318.9 m (1,046 ft): +13.80%. Flown again
-  with nothing deployed, OpenRocket climbs to 322.4 m (1,058 ft), and against that HPR Sim reads
+  280 m (920 ft), and HPR Sim's, with no parachute, is 319 m (1,047 ft): +13.80%, worked from the
+  unrounded apogees. Flown again
+  with nothing deployed, OpenRocket climbs to 322 m (1,056 ft), and against that HPR Sim reads
   −1.08%. On the *3D printable nose cone and fins* example the same pair reads +12.18% and
   −0.16%, and on the *Clustered motors* example +9.43% and −0.72%.
 - **The check both ways.** A test (`a_parachute_moves_openrockets_apogee_only_when_it_opens_before_it`
@@ -3080,7 +3081,7 @@ its causes taken out.
   OpenRocket's parachute opens 1.80 s and 1.24 s before apogee, while HPR Sim's flight in the "now"
   column flies none. That early parachute is the named cause of +12.96% and +10.79%. With it held
   in OpenRocket too, the D12-3 and E12-4 still read 5.84% and 8.92% high, more than 5% off.
-  Flown on OpenRocket's own drag along that flight, HPR Sim comes within 0.10% of it. So what is
+  Flown on OpenRocket's own drag along that flight, HPR Sim comes within 0.1% of it. So what is
   left is the drag coefficient, not the setting.
 
 **What the causes leave.** On the three C6-3 flights, what is left is −0.16%, −1.08% and −0.72%,
@@ -3118,11 +3119,12 @@ holds the numbers. [The decision record][adr-173] holds the measurement and the 
 
 **The margin, part by part.** The report also lists the parts of each margin at rod clearance.
 They are the mass, the center of mass, the center of pressure and the reference diameter. The reference
-diameters agree exactly, and the centers of pressure within 0.25 mm (0.0098 in) on every flight but two
+diameters agree exactly, and the centers of pressure within 0.3 mm (0.012 in) on every flight but three
 examples'. The *Tube fin rocket*'s tube fins put HPR Sim's 26.6 mm (1.0 in) forward of OpenRocket's.
-On *Pods-\-airframes and winglets* HPR Sim's is 2.6 mm (0.10 in) aft. Apart from those two and the
+On *Pods-\-airframes and winglets* HPR Sim's is 2.6 mm (0.10 in) aft, and on *Pods-\-powered with
+recovery deployment* it is aft too. Apart from those three and the
 three-stage example's (above), the largest margin gaps are on the *Dual parachute deployment*
-example, −0.0097 to −0.0151 calibers. HPR Sim's center of mass is 0.6
+example, 0.0097 to 0.0151 calibers below OpenRocket's. HPR Sim's center of mass is 0.6
 to 0.9 mm (0.024 to 0.035 in) aft of OpenRocket's there. Mass times that gap, from the report's JSON figures, stays
 between 1.1 and 1.35 g·m on all six motors. Over those motors the rocket's mass runs from 1.49 to
 2.18 kg. So the gap is probably in the airframe, not the motors, but it is not traced yet.
@@ -3277,7 +3279,7 @@ from OpenRocket's default vertical rod (`pods-none`) is the control. From the
 [public report's table](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/openrocket-flights.md#tilted-rod-probes)
 (September 27, 2026):
 
-| rod | apogee lost to the tilt, OpenRocket | HPR Sim | where the rocket is at apogee, OpenRocket | HPR Sim |
+| rod | apogee lost to the tilt, OpenRocket | apogee lost, HPR Sim | the rocket's position at its highest, OpenRocket | HPR Sim |
 |---|---:|---:|---|---|
 | 5° toward north | 0.65% | 0.63% | 99.2 m (325 ft) north | 98.5 m (323 ft) north |
 | 10° toward east | 2.60% | 2.52% | 195.0 m (640 ft) east | 194.3 m (637 ft) east |
@@ -3285,7 +3287,7 @@ from OpenRocket's default vertical rod (`pods-none`) is the control. From the
 | 20° toward east | 10.09% | 9.82% | 370.6 m (1,216 ft) east | 369.6 m (1,213 ft) east |
 
 At apogee both rockets are on the same bearing from the pad to within 0.03 degrees. HPR Sim's is
-at most 0.64% nearer. In calm air, the direction of the tilt changes only where the rocket goes,
+at most 0.7% nearer. In calm air, the direction of the tilt changes only where the rocket goes,
 not how high: the two 10° rods lose the same apogee. The test
 `tilted_rods_fly_as_openrocket_flies_them` (in `xtask/src/ork_flights.rs`) holds each probe to
 three bounds. The bearing must agree within 0.1 degrees of OpenRocket's, the distance within 1%, and
@@ -3297,7 +3299,7 @@ goes the other way and has no measured cause.
 **What differs: the margin.** OpenRocket's rocket reaches its first step past the rod's end
 ([rail exit](../glossary.md#rail-exit-and-rail-exit-velocity)) at a small
 [angle of attack](../glossary.md#angle-of-attack). The angle grows with the tilt: none from the
-vertical rod, 0.116 degrees at 10 and 0.228 at 20. Its center of pressure moves forward with the angle, so
+vertical rod, 0.116 degrees at 10 and 0.228 degrees at 20. Its center of pressure moves forward with the angle, so
 its stability margin falls, by 0.016 calibers at 20 degrees. HPR Sim takes the margin at no angle of
 attack, so there the margins part by 0.017 calibers. Taken at OpenRocket's angle, HPR Sim's margin
 falls by 0.012 calibers, to 0.005 from OpenRocket's. So most of the gap is the angle at which each
@@ -3484,7 +3486,7 @@ as recorded, as in [A tilted launch rod](#a-tilted-launch-rod).
 
 The 35 flights (from the committed report):
 
-| metric | flights | median | from | to |
+| metric | flights | median difference | lowest difference | highest difference |
 |---|---:|---:|---:|---:|
 | apogee, no named cause | 28 | −0.25% | −4.84% | +1.17% |
 | apogee, OpenRocket's parachute open before apogee | 6 | −0.32% | −3.09% | +2.15% |
@@ -3511,7 +3513,7 @@ and part on the coast, where drag matters most.
   `C07`, `C08` and `C11` read high. So does `C04/1`, flown since a motor that never lights
   flies. `C01`, flown since fillets are weighed, reads once each way. `C02`, flown since pods fly,
   reads high once and low four times. `C05`, flown since the old override flag is read as
-  OpenRocket reads it, reads high four times and low once, all within 0.26%. `C12`, flown since a
+  OpenRocket reads it, reads high four times and low once, all within 0.3%. `C12`, flown since a
   tilted rod flies, reads high once and low twice. Most of the public report's flights with no
   named cause read low as well (22 of 36). Every public flight launches at sea level: its
   [record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-flights.json)
@@ -3524,7 +3526,8 @@ and part on the coast, where drag matters most.
   OpenRocket's, and the CG accounts for the rest. `C09` reads about +0.04, half from its CP (+0.020)
   and half from its CG. HPR Sim puts that CG forward of OpenRocket's by 0.0145 to 0.0273 calibers.
   The reference diameters agree on all 35 flights, so the calibers are the same. On the public
-  designs the margin gap is at most 0.0151 calibers. The largest (−0.0151) has HPR Sim calling the
+  designs other than the tube fin, pod and three-stage examples, the margin gap is at most 0.02
+  calibers. The largest (−0.0151) has HPR Sim calling the
   rocket *less* stable. No milestone covers it yet: it is
   [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172).
   A third design, `C08`, is a two-stage rocket flown since
@@ -3536,8 +3539,8 @@ and part on the coast, where drag matters most.
   airfoil fin set, a departure HPR Sim keeps on purpose ([the fin decision][adr-062]). The other is
   packed parachutes whose automatic radius OpenRocket may meet by stretching the packed length
   ([#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186)).
-- `C05` reads within 0.0007 calibers on four flights. On `C05/2` it reads +0.0113, nearly all
-  from its CG (−0.0111 calibers), with the mass there within 0.005%. Not traced.
+- `C05` reads within 0.0007 calibers of OpenRocket's on four flights. On `C05/2` it reads +0.0113, nearly all
+  from its CG (−0.0111 calibers), with the mass there within 0.005% of OpenRocket's. Not traced.
 - `C06/1` reads +0.0604 calibers, +0.0540 at OpenRocket's angle of attack. Most of it is its CG,
   0.0447 calibers forward of OpenRocket's, with HPR Sim's mass at launch 0.770% below OpenRocket's.
   The mass survey names a sized cause for this design: its airfoil fins. OpenRocket weighs an
@@ -3557,7 +3560,7 @@ and part on the coast, where drag matters most.
   than the fit tolerance. On `C06/1` a motor's case can't fit its mount. On `C08/1` a fin is off
   its body tube. On all of `C03`'s flights the inner part is within the tolerance, so it only
   warns ([the decision on which fits warn][adr-155]). Such a part puts mass in a slightly
-  different place, not lift, so it cannot move the CP. `C03`'s CG agrees within 0.013 calibers.
+  different place, not lift, so it cannot move the CP. `C03`'s CG agrees within 0.02 calibers.
 - The one design HPR Sim does not fly waits on stages HPR Sim can't separate as written. In that
   design, a separation comes while a motor behind it still burns. The report lists each
   configuration with its coarse reason. The breakdown is in
@@ -3580,7 +3583,7 @@ cargo xtask ork-flights --library --check   # compares with the committed one
 #### A supersonic flight, and a cause in the drag
 
 `C06/1` is the first supersonic flight in either OpenRocket report. HPR Sim's apogee is 13.60% above
-OpenRocket's, and its largest speed 7.98% above. The mass at launch is within 0.77%, and the
+OpenRocket's, and its largest speed 7.98% above. The mass at launch is within 0.8%, and the
 difference builds during the burn. No parachute opens early, and no part states its own drag
 coefficient. [The work on causes for apogees more than 5% off](../decisions-and-roadmap.md#m2-2e4)
 asks for a written cause with a size, not just a candidate.
@@ -3836,7 +3839,7 @@ HPR Sim keeps whole when it opens a file ([the whole-document decision][adr-051]
 ### Writing a `.ork` back out
 
 **In short.** `hpr_io::ork::export` writes a design as a `.ork` file for OpenRocket 24.12. The file
-uses schema 1.10 (the file-format version OpenRocket 24.12 writes), and is zipped with the design
+uses schema version 1.10 (the file-format version OpenRocket 24.12 writes), and is zipped with the design
 as `rocket.ork`, as OpenRocket packs one. It writes from HPR Sim's design alone, not from a copy of
 the file it came from. So a design built in HPR Sim is written the same way. One exception: a value
 kept from the original file is written as the file had it, even after the design is edited. Read
