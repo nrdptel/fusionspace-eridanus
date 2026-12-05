@@ -16,7 +16,7 @@ GPS track of the descent and set beside ERA5 by height band. The [research note]
 method and its bounds but no settings: how the velocity and its rate are taken from fixes, which
 fixes are a steady fall, and what a log's repeated fixes mean.
 
-The sixteen flights are the seven the real-flights report flies, the five predicted
+The report's sixteen flights are the seven the real-flights report flies, the five predicted
 before their logs were compared (three EuRoC 2022 flights and two Macie XL flights), and four
 more example logs in RocketPy's checkout whose rockets HPR Sim doesn't fly: Camões and Halcyon
 (EuRoC 2023), Hedy (EuRoC 2025) and Valkyrie (2025). The notebooks give Camões's, Halcyon's and

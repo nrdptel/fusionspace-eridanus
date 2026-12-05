@@ -137,13 +137,13 @@ That makes 264 flights with an official apogee and a report.
 
 ### DOFPro: a college course's flight archive
 
-The Harvey Mudd College high-power course archive ([DOFPro flight data](https://dofpro.org/RCK/fltdata/FlightData.html))
-links 7 OpenRocket designs and 89 data files, 2017 to 2023. 39 barometric flights (a CATO left out) on 6 of the designs
-(Raven FIP CSV, Entacore AIM CSV, a Teensy logger's raw pressure) and 10 GPS-only ones pair with a design, all on COTS C
-to J motors. HPR Sim flies 3 designs as written and 3 more only past its fit checks, and refuses one whose mass and CG
-overrides disagree; it has read all three log formats since M7.1. The site calls its resources Creative Commons without
-naming a license; its course page says the original course sites are not CC-licensed. The project's private collection
-already holds 59 flights from this course, so a license would make flights public rather than add new ones.
+The Harvey Mudd College high-power course archive ([DOFPro flight data](https://dofpro.org/RCK/fltdata/FlightData.html)) links 7 OpenRocket designs
+and 89 data files, 2017 to 2023. 39 barometric flights (a CATO left out) on 6 of the designs (Raven FIP CSV, Entacore AIM CSV, a Teensy logger's raw
+pressure) and 10 GPS-only ones pair with a design, all on COTS C to J motors. HPR Sim flies 3 designs as written and 3 more only past its fit checks,
+and refuses one whose mass and CG overrides disagree; it has read all three log formats since M7.1. The site calls its resources Creative Commons
+without naming a license; its course page says the original course sites are not CC-licensed. The project's private collection already holds 59
+flights from this course, so a license would make flights public rather than add new ones. Two GPS files track a whole descent (Adventurer, J510W and
+J530, 2021-04-17: 231 and 208 fixes, no gap over 3 s); the license keeps them out of the descent-wind report.
 
 ## Searched, nothing usable
 

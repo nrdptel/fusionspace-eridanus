@@ -512,7 +512,10 @@ of public repositories found: Hyperion-II's (a TeleMega) and Itzamna's (UTRGV's,
 GPS) in the [public-flights note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/public-flights.md),
 and RIT's Testbed 2 (a Featherweight GPS) in the
 [smoother-truth note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/smoother-truth-flights.md).
-A log not published, or not found, is not here.
+A log not published, or not found, is not here. A college course's flight archive (DOFPro, in
+the public-flights note) holds two more descents a Featherweight GPS tracked whole, 231 and 208
+fixes with no gap over 3 s; it names no license, so they can't be committed for CI to read, and
+they are left out.
 
 - **Compared:** Juno III, under its drogue, at logged heights from 3,210 m (10,531 ft) down to
   421 m (1,381 ft) above its pad. Genesis, under its main, at logged heights below 666 m
