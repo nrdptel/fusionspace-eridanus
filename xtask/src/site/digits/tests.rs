@@ -924,11 +924,41 @@ fn a_conversion_may_keep_the_place_of_the_figure_it_converts() {
     let bound = problems("The two codes' apogees agree within 0.02 m (0.066 ft).");
     assert_eq!(bound.len(), 1, "{bound:?}");
     assert!(problems("The two codes' apogees agree within 0.02 m (0.07 ft).").is_empty());
-    // Tenths of meters are 0.33 ft, which alone would let the feet keep a decimal; a bound's
-    // conversion still keeps one digit.
+    // 0.4 m is 1.312 ft. Its one digit outward, 2 ft, is 0.688 ft off, past the 0.5 ft and
+    // 0.164 ft the units check allows, so the feet keep the place of a tenth of a meter (ADR-402):
+    // `1.4 ft`, never the inward `1.3 ft`. Fewer digits pass this check; the units check holds
+    // the 2 ft.
     let tenths = problems("The two codes' apogees agree within 0.4 m (1.3 ft).");
     assert_eq!(tenths.len(), 1, "{tenths:?}");
+    assert!(tenths[0].contains("write `1.4 ft`"), "{}", tenths[0]);
+    assert!(problems("The two codes' apogees agree within 0.4 m (1.4 ft).").is_empty());
     assert!(problems("The two codes' apogees agree within 0.4 m (2 ft).").is_empty());
+    // Unless the units check would refuse its one digit: 3 mm is 0.118 in, and 0.2 in is more
+    // than half a tenth and half a millimeter off it, so the inches keep hundredths (ADR-402).
+    let mm = |inches: &str| problems(&format!("The two codes agree within 3 mm ({inches})."));
+    assert!(mm("0.12 in").is_empty(), "{:?}", mm("0.12 in"));
+    let past = mm("0.118 in");
+    assert_eq!(past.len(), 1, "{past:?}");
+    assert!(
+        past[0].contains("`0.118 in` has more digits"),
+        "{}",
+        past[0]
+    );
+    // And a bound's conversion is never smaller than the bound, at any place.
+    for inward in ["0.1 in", "0.11 in"] {
+        let found = mm(inward);
+        assert_eq!(found.len(), 1, "{inward}: {found:?}");
+        assert!(
+            found[0].contains("converts a bound inward") && found[0].contains("`0.12 in`"),
+            "{}",
+            found[0]
+        );
+    }
+    let feet = problems("The two codes' apogees agree within 0.4 m (1 ft).");
+    assert_eq!(feet.len(), 1, "{feet:?}");
+    assert!(feet[0].contains("write `1.4 ft`"), "{}", feet[0]);
+    // A difference's conversion isn't a bound, and may round either way.
+    assert!(problems("The vertical rail's flight moves by 6 mm (0.2 in).").is_empty());
 }
 
 #[test]
@@ -1801,7 +1831,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 71);
+    assert_eq!(tally.files, 73);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

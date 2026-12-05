@@ -1890,6 +1890,8 @@ struct Seen<'a> {
     /// For a bracket's conversion, the place of the figure it converts, in base units: `10.0`
     /// for the tens of meters of `3,890 m (12,760 ft)`.
     converts: Option<f64>,
+    /// For a bracket's conversion, the figure it converts, in base units: `3,890.0` there.
+    converted: Option<f64>,
 }
 
 /// The start and end of the sentence around the bytes `at..end` of `text`. A sentence ends at a
@@ -2658,7 +2660,18 @@ fn check_passage(
                     }
                 }
                 Some(most) if seen.figure.decimals <= most => {
-                    *tally.held.entry(kind.name).or_default() += 1;
+                    match inward_conversion(kind, &seen, most) {
+                        Some(want) => {
+                            let unit = seen.unit.map_or("", |(unit, _, _)| unit);
+                            tally.problems.push(format!(
+                                "{file}:{at}: `{}` converts a bound inward: a bound is never \
+                                 rounded toward agreement, in another unit either, so write \
+                                 `{want} {unit}` (ADR-402; docs/writing.md, *Digits*)",
+                                seen.written
+                            ));
+                        }
+                        None => *tally.held.entry(kind.name).or_default() += 1,
+                    }
                 }
                 Some(most) => {
                     let unit = seen.unit.map_or("", |(unit, _, _)| unit);
@@ -2694,27 +2707,70 @@ fn check_passage(
 /// converts, as the units check holds a conversion to (ADR-393; M0.9g8): the largest power of
 /// ten within that place, in the conversion's own unit. So `3,890 m (12,760 ft)` passes, where
 /// the feet alone would be held to hundreds and the units check refuses `12,800 ft` for tens of
-/// meters. A bound's conversion keeps one digit, rounded outward, as the bound does.
+/// meters. A bound's conversion keeps one digit, rounded outward, as the bound does, unless
+/// the units check would refuse that digit ([`one_digit_converts`]): then it keeps the place of
+/// the figure it converts, as another kind's does, so `3 mm (0.12 in)` passes where `0.2 in` is
+/// more than half a millimeter off and `0.1 in` is inside the bound (ADR-402).
 fn allowed_decimals(kind: &Kind, seen: &Seen<'_>) -> Option<i32> {
     let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
     let most = most_decimals(kind.known, seen.figure.value, factor);
     match (most, seen.converts) {
-        (Some(most), Some(place)) if kind.known != Known::Bound => {
-            // The quotient of two powers of ten can land one step below one (`1e-7 / 1e-9` is
-            // `99.99999999999999`), so it is rounded to twelve digits before its power is read.
-            let quotient: Option<f64> = format!("{:.11e}", place / factor).parse().ok();
-            Some(
-                match quotient
-                    .filter(|q| q.is_finite() && *q > 0.0)
-                    .and_then(exponent)
-                {
-                    Some(power) => most.max(-power),
-                    None => most,
-                },
-            )
+        (Some(most), Some(place)) if kind.known == Known::Bound => {
+            let converts = seen
+                .converted
+                .is_none_or(|value| one_digit_converts((value / factor).abs(), place / factor));
+            Some(if converts {
+                most
+            } else {
+                keeps_place(most, place, factor)
+            })
         }
+        (Some(most), Some(place)) => Some(keeps_place(most, place, factor)),
         (most, _) => most,
     }
+}
+
+/// `most` decimals, or more where the figure a conversion converts has a finer place, `place`
+/// in base units: the largest power of ten within it, in the conversion's unit (`factor`).
+fn keeps_place(most: i32, place: f64, factor: f64) -> i32 {
+    // The quotient of two powers of ten can land one step below one (`1e-7 / 1e-9` is
+    // `99.99999999999999`), so it is rounded to twelve digits before its power is read.
+    let quotient: Option<f64> = format!("{:.11e}", place / factor).parse().ok();
+    match quotient
+        .filter(|q| q.is_finite() && *q > 0.0)
+        .and_then(exponent)
+    {
+        Some(power) => most.max(-power),
+        None => most,
+    }
+}
+
+/// Whether a bound's conversion rounded outward to one digit is one the units check accepts for
+/// it: within half its own place and half the place of the figure it converts (`place`), both
+/// in the conversion's unit, of `exact`, the figure converted. `3 mm` is 0.118 in: `0.2 in` is
+/// 0.082 in off, past the 0.05 in and 0.020 in the two halves allow, so the conversion keeps
+/// hundredths. A conversion of zero has no digit to round, and passes.
+fn one_digit_converts(exact: f64, place: f64) -> bool {
+    let one = outward(exact);
+    match exponent(one) {
+        Some(power) => {
+            (one - exact).abs() <= (0.5 * 10f64.powi(power) + 0.5 * place) * (1.0 + 1e-9) + 1e-12
+        }
+        None => true,
+    }
+}
+
+/// For a bound's bracketed conversion written smaller than the figure it converts, what to
+/// write: the bound converted and rounded outward to the decimals allowed (`allowed`). A bound
+/// is never rounded toward agreement, in its own unit or another (ADR-402).
+fn inward_conversion(kind: &Kind, seen: &Seen<'_>, allowed: i32) -> Option<String> {
+    let factor = seen.unit.map_or(1.0, |(_, _, factor)| factor);
+    let exact = (seen.converted? / factor).abs();
+    (kind.known == Known::Bound && seen.figure.value.abs() < exact * (1.0 - 1e-9)).then(|| {
+        // Up at the place allowed, whatever digit it is: `rounded_outward` keeps one digit.
+        let scale = 10f64.powi(allowed);
+        rounded((exact * scale * (1.0 - 1e-12)).ceil() / scale, allowed)
+    })
 }
 
 /// The words around a figure in its sentence, for the listing: some forty characters each way.
@@ -2842,6 +2898,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             times: text[unit_end..].trim_start().starts_with("times"),
             figure,
             converts: None,
+            converted: None,
         });
     }
     // A difference's words may stand after the last figure of a range: `0.04 to 0.06 below`.
@@ -2866,6 +2923,7 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
             if bracket {
                 let factor = before.unit.map_or(1.0, |(_, _, factor)| factor);
                 seen.converts = Some(10f64.powi(-before.figure.decimals) * factor);
+                seen.converted = Some(before.figure.value * factor);
             }
             bracket.then_some(*place)
         });

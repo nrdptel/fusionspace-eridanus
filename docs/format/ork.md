@@ -3054,7 +3054,7 @@ its causes taken out.
   exactly the same apogee, to the last bit. Nothing else differs between the two runs. On 14 of
   the 15 whose parachute opens before apogee, the flight with nothing deployed climbs higher. The
   15th opens only 0.10 s early, and its two apogees differ by 1 mm (0.039 in). OpenRocket records that
-  flight every 0.05 s near the top. Its highest recorded point can move by up to 3 mm (0.1 in) with
+  flight every 0.05 s near the top. Its highest recorded point can move by up to 3 mm (0.12 in) with
   timing alone, and 1 mm (0.039 in) is within that.
 - <a id="a-part-set-to-no-drag"></a>**A part set to no drag flies as OpenRocket flies it**, since
   [the milestone for a part's drag override](../decisions-and-roadmap.md#m4-5h)
@@ -3119,7 +3119,7 @@ holds the numbers. [The decision record][adr-173] holds the measurement and the 
 
 **The margin, part by part.** The report also lists the parts of each margin at rod clearance.
 They are the mass, the center of mass, the center of pressure and the reference diameter. The reference
-diameters agree exactly, and the centers of pressure within 0.3 mm (0.01 in) on every flight but two
+diameters agree exactly, and the centers of pressure within 0.3 mm (0.012 in) on every flight but two
 examples'. The *Tube fin rocket*'s tube fins put HPR Sim's 26.6 mm (1.0 in) forward of OpenRocket's.
 On *Pods-\-airframes and winglets* HPR Sim's is 2.6 mm (0.10 in) aft. Apart from those two and the
 three-stage example's (above), the largest margin gaps are on the *Dual parachute deployment*
