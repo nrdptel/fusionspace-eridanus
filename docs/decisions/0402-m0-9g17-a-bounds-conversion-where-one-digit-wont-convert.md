@@ -8,6 +8,7 @@
 [adr-396]: 0396-m0-9g5-a-code-to-code-bound-to-one-digit.md
 [adr-397]: 0397-m0-9g8-the-accuracy-page-under-the-digits-check.md
 [writing]: ../writing.md#digits
+[i1748]: https://github.com/nrdptel/fusionspace-eridanus/issues/1748
 
 **Context.** M0.9g17's *done when* (ADR-393 decision 1): the check holds `format/ork.md` and
 `format/flight-logs.md`, and they pass it. Taken off the list of pages held later, the two
@@ -71,5 +72,6 @@ Two of the failures were the check's, not the pages'.
 - Left for later: a table column headed only by a code's name ("HPR Sim's (m)") isn't placed by
   the quantity its neighbor's head names; a figure with digits grouped by spaces
   (`9.806 65`) is read as two; a sentence about a coast slowing or liftoff alone doesn't make
-  its `g` gravity. Each costs listings, not wrong placements; they go to an issue.
+  its `g` gravity. Each costs listings, not wrong placements: [#1748][i1748], with the cockpit-off
+  apogee on the `.ork` page, which no committed run prints.
 - M0.9g7 is the last increment of M0.9g: the other eight format pages and the records page.
