@@ -1678,7 +1678,12 @@ fn the_check_holds_every_page_of_the_contents() {
             );
         }
     }
-    for page in ["decisions-and-roadmap.md", "format/eng.md", "format/hpr.md", "format/ork.md"] {
+    for page in [
+        "decisions-and-roadmap.md",
+        "format/eng.md",
+        "format/hpr.md",
+        "format/ork.md",
+    ] {
         assert!(held(page), "{page}");
     }
     // A page no line names is held from the day it is written.
