@@ -1,6 +1,6 @@
 # ADR-324: One full gate a pull request, and the site step on prose left to CI (2026-11-06)
 
-- **Status:** accepted; amends [ADR-149][adr-149] §1 (the gate passes, then the pull request opens) and the merge checklist's gate rule, and narrows the gate's default run (`scripts/gate.sh`).
+- **Status:** accepted; amends [ADR-149][adr-149] §1 (the gate passes, then the pull request opens) and the merge checklist's gate rule, and narrows the gate's default run (`scripts/gate.sh`); amended 2026-12-05 by [ADR-404](0404-mains-own-gate-keeps-to-the-checks-ci-cant-run.md), decision 2: main's own gate runs the `refs/` checks, and CI's run on main the rest.
 - **Summary:** The gate (`scripts/gate.sh`) is the maintainer's local run of most of CI's checks; a *full* gate runs every default step. A pull request passes one full gate before it opens. A later commit, such as a review's fix, passes the steps it touches and CI on its head, unless main is merged in. Main gets its own full gate, with the checks on the private reference data, on each new tip of main before the next piece of work. The gate's default run leaves the site step out when a branch changes only the words of pages: CI builds and checks the site at every width on every pull request, and a merge needs it to pass.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
