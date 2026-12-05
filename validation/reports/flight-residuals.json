@@ -79,10 +79,10 @@
           "logged": {
             "status": "read",
             "value": 458.957,
-            "bound": 43.35967920758214,
+            "bound": 43.40221887894819,
             "interval": {
-              "low": 431.33688434477017,
-              "high": 486.27359790077674
+              "low": 431.4833954496258,
+              "high": 486.1267890182216
             },
             "is_floor": false,
             "source": "barometer",
@@ -91,7 +91,7 @@
           "simulated": {
             "status": "read",
             "value": 464.0146898273472,
-            "bound": 36.71330757549898,
+            "bound": 36.75680168629086,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -126,10 +126,10 @@
           "logged": {
             "status": "read",
             "value": 91.54366925064599,
-            "bound": 23.2093208979277,
+            "bound": 23.213169137857804,
             "interval": {
-              "low": 85.39319921269515,
-              "high": 96.5800918854963
+              "low": 85.39217942911367,
+              "high": 96.58092695356113
             },
             "is_floor": false,
             "source": "barometer",
@@ -138,7 +138,7 @@
           "simulated": {
             "status": "read",
             "value": 85.72280453051857,
-            "bound": 17.83170199041296,
+            "bound": 17.835519795443965,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -234,10 +234,10 @@
           "logged": {
             "status": "read",
             "value": 19.160919540229884,
-            "bound": 1.645008117094732,
+            "bound": 1.6486034436026311,
             "interval": {
-              "low": 18.19365476737818,
-              "high": 20.10515419944226
+              "low": 18.196486525722346,
+              "high": 20.09897489963978
             },
             "is_floor": false,
             "source": "barometer",
@@ -246,7 +246,7 @@
           "simulated": {
             "status": "read",
             "value": 18.64675354486317,
-            "bound": 1.599185215397797,
+            "bound": 1.6027240497599005,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -335,10 +335,10 @@
           "logged": {
             "status": "read",
             "value": 1319.67771624,
-            "bound": 99.57568518569637,
+            "bound": 99.94406684563019,
             "interval": {
-              "low": 1256.2480047767115,
-              "high": 1382.410397906989
+              "low": 1256.4131219267163,
+              "high": 1382.2427020853645
             },
             "is_floor": false,
             "source": "barometer",
@@ -347,7 +347,7 @@
           "simulated": {
             "status": "read",
             "value": 1457.4622779141043,
-            "bound": 108.04795909968443,
+            "bound": 108.5006675674262,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -382,10 +382,10 @@
           "logged": {
             "status": "read",
             "value": 168.47847709090908,
-            "bound": 61.86084016262239,
+            "bound": 61.89625368991077,
             "interval": {
-              "low": 152.08535444781415,
-              "high": 181.90227940619815
+              "low": 152.07596986308272,
+              "high": 181.90996414161972
             },
             "is_floor": false,
             "source": "barometer",
@@ -394,7 +394,7 @@
           "simulated": {
             "status": "read",
             "value": 180.06267902548308,
-            "bound": 36.812268075031156,
+            "bound": 36.83544433437332,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -479,10 +479,10 @@
           "logged": {
             "status": "read",
             "value": 22.413454654991245,
-            "bound": 1.7410914592814029,
+            "bound": 1.7540539273704705,
             "interval": {
-              "low": 21.342683407533183,
-              "high": 23.49641354266428
+              "low": 21.357514190714223,
+              "high": 23.47641133497775
             },
             "is_floor": false,
             "source": "barometer",
@@ -491,7 +491,7 @@
           "simulated": {
             "status": "read",
             "value": 27.53979957825668,
-            "bound": 2.117450712957808,
+            "bound": 2.1352400234993967,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -526,10 +526,10 @@
           "logged": {
             "status": "read",
             "value": 3.618287800191386,
-            "bound": 0.9132949271983841,
+            "bound": 0.9133519763398238,
             "interval": {
-              "low": 3.0812703829987362,
-              "high": 4.142519088403258
+              "low": 3.083976894032589,
+              "high": 4.137985074728745
             },
             "is_floor": false,
             "source": "barometer",
@@ -538,7 +538,7 @@
           "simulated": {
             "status": "read",
             "value": 4.686289330036883,
-            "bound": 0.558527292012338,
+            "bound": 0.5587843096614068,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -647,10 +647,10 @@
           "logged": {
             "status": "read",
             "value": 3892.09,
-            "bound": 283.0598726742399,
+            "bound": 286.76314696198654,
             "interval": {
-              "low": 3711.7808611065093,
-              "high": 4070.417719784771
+              "low": 3710.5689279730627,
+              "high": 4071.6037299982036
             },
             "is_floor": false,
             "source": "barometer",
@@ -659,7 +659,7 @@
           "simulated": {
             "status": "read",
             "value": 3536.602356814621,
-            "bound": 257.2995944667163,
+            "bound": 260.29500405892065,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -778,10 +778,10 @@
           "logged": {
             "status": "read",
             "value": 26.504568991775816,
-            "bound": 1.9635617471146007,
+            "bound": 2.0197065661096953,
             "interval": {
-              "low": 25.296978517300335,
-              "high": 27.7259043984811
+              "low": 25.28870563897778,
+              "high": 27.728511170838292
             },
             "is_floor": false,
             "source": "barometer",
@@ -790,7 +790,7 @@
           "simulated": {
             "status": "read",
             "value": 26.70110643603441,
-            "bound": 1.982121771333484,
+            "bound": 2.0319605725807337,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -825,10 +825,10 @@
           "logged": {
             "status": "read",
             "value": 6.504761904761905,
-            "bound": 0.5795069213522268,
+            "bound": 0.5805971523999286,
             "interval": {
-              "low": 6.164011835006796,
-              "high": 6.8373988776180825
+              "low": 6.165112570607946,
+              "high": 6.835121684477464
             },
             "is_floor": false,
             "source": "barometer",
@@ -837,7 +837,7 @@
           "simulated": {
             "status": "read",
             "value": 7.147492380440568,
-            "bound": 0.6305962137611723,
+            "bound": 0.6318162438484881,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -910,7 +910,7 @@
           "simulated": {
             "status": "read",
             "value": 2976.657429853211,
-            "bound": 217.17251987427622,
+            "bound": 219.22760320930806,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1021,7 +1021,7 @@
           "simulated": {
             "status": "read",
             "value": 22.694895407855245,
-            "bound": 1.689403002889655,
+            "bound": 1.7233891488493078,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1090,10 +1090,10 @@
           "logged": {
             "status": "read",
             "value": 2785.0,
-            "bound": 225.1642656225095,
+            "bound": 226.9437990696477,
             "interval": {
-              "low": 2641.5703627984612,
-              "high": 2926.853487342181
+              "low": 2641.344575188913,
+              "high": 2927.0668182175996
             },
             "is_floor": false,
             "source": "barometer",
@@ -1102,7 +1102,7 @@
           "simulated": {
             "status": "read",
             "value": 2945.420646532959,
-            "bound": 214.90580037526394,
+            "bound": 216.91441291381832,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1249,10 +1249,10 @@
           "logged": {
             "status": "read",
             "value": 2915.3383255004883,
-            "bound": 212.54123686641,
+            "bound": 214.5056746660062,
             "interval": {
-              "low": 2779.949557616585,
-              "high": 3049.2393047263267
+              "low": 2779.5562334369065,
+              "high": 3049.618877841408
             },
             "is_floor": false,
             "source": "barometer",
@@ -1261,7 +1261,7 @@
           "simulated": {
             "status": "read",
             "value": 2745.16036254086,
-            "bound": 200.46209204622107,
+            "bound": 202.18719020836465,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1357,10 +1357,10 @@
           "logged": {
             "status": "read",
             "value": 25.680753419217247,
-            "bound": 1.9307289884216268,
+            "bound": 1.968198665463613,
             "interval": {
-              "low": 24.493355091337946,
-              "high": 26.8816668500155
+              "low": 24.495897822608153,
+              "high": 26.873481810488197
             },
             "is_floor": false,
             "source": "barometer",
@@ -1369,7 +1369,7 @@
           "simulated": {
             "status": "read",
             "value": 23.726943740343597,
-            "bound": 1.7905959517260899,
+            "bound": 1.8227276420202496,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1404,10 +1404,10 @@
           "logged": {
             "status": "read",
             "value": 11.528792085101726,
-            "bound": 0.9281081758108498,
+            "bound": 0.9320152512349682,
             "interval": {
-              "low": 10.983064477724946,
-              "high": 12.061526178017154
+              "low": 10.98356316312927,
+              "high": 12.059108763054423
             },
             "is_floor": false,
             "source": "barometer",
@@ -1416,7 +1416,7 @@
           "simulated": {
             "status": "read",
             "value": 11.59520236924528,
-            "bound": 0.9342709317847492,
+            "bound": 0.9381544462500923,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1505,10 +1505,10 @@
           "logged": {
             "status": "read",
             "value": 3586.6632766723633,
-            "bound": 260.73148851426055,
+            "bound": 263.8212041023429,
             "interval": {
-              "low": 3420.5773184887794,
-              "high": 3750.9241144363473
+              "low": 3419.66445447558,
+              "high": 3751.81535044043
             },
             "is_floor": false,
             "source": "barometer",
@@ -1517,7 +1517,7 @@
           "simulated": {
             "status": "read",
             "value": 3728.0061898816534,
-            "bound": 271.0285124881893,
+            "bound": 274.39392641867414,
             "interval": null,
             "is_floor": false,
             "source": null,
@@ -1642,10 +1642,10 @@
           "logged": {
             "status": "read",
             "value": 8.586532309304593,
-            "bound": 0.6461095456490014,
+            "bound": 0.6613569601683227,
             "interval": {
-              "low": 8.20661989646298,
-              "high": 8.95739918850712
+              "low": 8.199638487606125,
+              "high": 8.962844419640367
             },
             "is_floor": false,
             "source": "barometer",
@@ -1654,7 +1654,7 @@
           "simulated": {
             "status": "read",
             "value": 7.100939606807694,
-            "bound": 0.5358957627247876,
+            "bound": 0.5501000934286804,
             "interval": null,
             "is_floor": false,
             "source": null,

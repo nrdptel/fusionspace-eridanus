@@ -229,8 +229,8 @@
       "worst": {
         "flight": 73,
         "error": 144.0,
-        "bound": 211.0,
-        "share": 0.683
+        "bound": 213.0,
+        "share": 0.677
       }
     },
     {
@@ -257,7 +257,7 @@
       "worst": {
         "flight": 127,
         "error": -8.63,
-        "bound": 32.8,
+        "bound": 32.9,
         "share": 0.263
       }
     },
@@ -296,8 +296,8 @@
       "worst": {
         "flight": 73,
         "error": 0.561,
-        "bound": 1.01,
-        "share": 0.553
+        "bound": 1.02,
+        "share": 0.549
       }
     },
     {
@@ -337,8 +337,8 @@
       "worst": {
         "flight": 73,
         "error": 0.901,
-        "bound": 1.36,
-        "share": 0.661
+        "bound": 1.39,
+        "share": 0.648
       }
     },
     {
@@ -367,8 +367,8 @@
       "worst": {
         "flight": 127,
         "error": -1.01,
-        "bound": 1.62,
-        "share": 0.627
+        "bound": 1.64,
+        "share": 0.617
       }
     },
     {
@@ -393,8 +393,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.711
+        "bound": 212.0,
+        "share": 0.705
       }
     },
     {
@@ -466,8 +466,8 @@
       "worst": {
         "flight": 195,
         "error": -1.13,
-        "bound": 1.95,
-        "share": 0.582
+        "bound": 1.96,
+        "share": 0.578
       }
     },
     {
@@ -506,8 +506,8 @@
       "worst": {
         "flight": 43,
         "error": -0.923,
-        "bound": 1.35,
-        "share": 0.685
+        "bound": 1.37,
+        "share": 0.672
       }
     },
     {
@@ -536,8 +536,8 @@
       "worst": {
         "flight": 195,
         "error": -1.17,
-        "bound": 1.67,
-        "share": 0.696
+        "bound": 1.71,
+        "share": 0.683
       }
     },
     {
@@ -562,8 +562,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.709
+        "bound": 213.0,
+        "share": 0.703
       }
     },
     {
@@ -629,8 +629,8 @@
       "worst": {
         "flight": 195,
         "error": -1.14,
-        "bound": 1.97,
-        "share": 0.581
+        "bound": 1.98,
+        "share": 0.576
       }
     },
     {
@@ -667,8 +667,8 @@
       "worst": {
         "flight": 43,
         "error": -0.921,
-        "bound": 1.35,
-        "share": 0.682
+        "bound": 1.38,
+        "share": 0.669
       }
     },
     {
@@ -697,8 +697,8 @@
       "worst": {
         "flight": 195,
         "error": -1.17,
-        "bound": 1.68,
-        "share": 0.695
+        "bound": 1.71,
+        "share": 0.682
       }
     },
     {
@@ -723,8 +723,8 @@
       "worst": {
         "flight": 39,
         "error": -163.0,
-        "bound": 251.0,
-        "share": 0.651
+        "bound": 253.0,
+        "share": 0.645
       }
     },
     {
@@ -790,8 +790,8 @@
       "worst": {
         "flight": 161,
         "error": 0.39,
-        "bound": 0.829,
-        "share": 0.471
+        "bound": 0.837,
+        "share": 0.467
       }
     },
     {
@@ -828,8 +828,8 @@
       "worst": {
         "flight": 43,
         "error": -0.925,
-        "bound": 1.5,
-        "share": 0.615
+        "bound": 1.53,
+        "share": 0.604
       }
     },
     {
@@ -854,8 +854,8 @@
       "worst": {
         "flight": 39,
         "error": -5.77,
-        "bound": 8.4,
-        "share": 0.687
+        "bound": 8.57,
+        "share": 0.673
       }
     },
     {
@@ -880,8 +880,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.711
+        "bound": 213.0,
+        "share": 0.704
       }
     },
     {
@@ -947,8 +947,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.95,
-        "share": 0.592
+        "bound": 1.97,
+        "share": 0.587
       }
     },
     {
@@ -987,8 +987,8 @@
       "worst": {
         "flight": 43,
         "error": -0.923,
-        "bound": 1.35,
-        "share": 0.685
+        "bound": 1.37,
+        "share": 0.672
       }
     },
     {
@@ -1017,8 +1017,8 @@
       "worst": {
         "flight": 195,
         "error": -1.17,
-        "bound": 1.67,
-        "share": 0.697
+        "bound": 1.71,
+        "share": 0.683
       }
     },
     {
@@ -1043,8 +1043,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 213.0,
-        "share": 0.707
+        "bound": 215.0,
+        "share": 0.7
       }
     },
     {
@@ -1110,8 +1110,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 2.03,
-        "share": 0.573
+        "bound": 2.04,
+        "share": 0.568
       }
     },
     {
@@ -1148,8 +1148,8 @@
       "worst": {
         "flight": 43,
         "error": -0.919,
-        "bound": 1.37,
-        "share": 0.673
+        "bound": 1.39,
+        "share": 0.661
       }
     },
     {
@@ -1174,8 +1174,8 @@
       "worst": {
         "flight": 195,
         "error": -1.17,
-        "bound": 1.69,
-        "share": 0.69
+        "bound": 1.72,
+        "share": 0.677
       }
     },
     {
@@ -1200,8 +1200,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 232.0,
-        "share": 0.653
+        "bound": 234.0,
+        "share": 0.648
       }
     },
     {
@@ -1267,8 +1267,8 @@
       "worst": {
         "flight": 161,
         "error": 0.395,
-        "bound": 0.829,
-        "share": 0.477
+        "bound": 0.837,
+        "share": 0.472
       }
     },
     {
@@ -1305,8 +1305,8 @@
       "worst": {
         "flight": 43,
         "error": -0.954,
-        "bound": 1.52,
-        "share": 0.628
+        "bound": 1.55,
+        "share": 0.617
       }
     },
     {
@@ -1331,8 +1331,8 @@
       "worst": {
         "flight": 39,
         "error": -5.4,
-        "bound": 8.47,
-        "share": 0.638
+        "bound": 8.64,
+        "share": 0.625
       }
     },
     {
@@ -1357,8 +1357,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.711
+        "bound": 212.0,
+        "share": 0.704
       }
     },
     {
@@ -1424,8 +1424,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 1.95,
-        "share": 0.587
+        "bound": 1.97,
+        "share": 0.582
       }
     },
     {
@@ -1464,8 +1464,8 @@
       "worst": {
         "flight": 43,
         "error": -0.923,
-        "bound": 1.35,
-        "share": 0.686
+        "bound": 1.37,
+        "share": 0.673
       }
     },
     {
@@ -1494,8 +1494,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.67,
-        "share": 0.693
+        "bound": 1.71,
+        "share": 0.679
       }
     },
     {
@@ -1520,8 +1520,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.709
+        "bound": 213.0,
+        "share": 0.703
       }
     },
     {
@@ -1549,7 +1549,7 @@
         "flight": 45,
         "error": -8.2,
         "bound": 24.5,
-        "share": 0.335
+        "share": 0.334
       }
     },
     {
@@ -1587,8 +1587,8 @@
       "worst": {
         "flight": 195,
         "error": -1.14,
-        "bound": 1.98,
-        "share": 0.578
+        "bound": 1.99,
+        "share": 0.574
       }
     },
     {
@@ -1627,8 +1627,8 @@
       "worst": {
         "flight": 43,
         "error": -0.923,
-        "bound": 1.35,
-        "share": 0.684
+        "bound": 1.38,
+        "share": 0.671
       }
     },
     {
@@ -1657,8 +1657,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.689
+        "bound": 1.71,
+        "share": 0.675
       }
     },
     {
@@ -1683,8 +1683,8 @@
       "worst": {
         "flight": 39,
         "error": -163.0,
-        "bound": 251.0,
-        "share": 0.651
+        "bound": 253.0,
+        "share": 0.645
       }
     },
     {
@@ -1712,7 +1712,7 @@
         "flight": 105,
         "error": 6.69,
         "bound": 18.9,
-        "share": 0.354
+        "share": 0.353
       }
     },
     {
@@ -1750,8 +1750,8 @@
       "worst": {
         "flight": 161,
         "error": 0.388,
-        "bound": 0.831,
-        "share": 0.467
+        "bound": 0.84,
+        "share": 0.462
       }
     },
     {
@@ -1788,8 +1788,8 @@
       "worst": {
         "flight": 43,
         "error": -0.924,
-        "bound": 1.5,
-        "share": 0.614
+        "bound": 1.53,
+        "share": 0.604
       }
     },
     {
@@ -1814,8 +1814,8 @@
       "worst": {
         "flight": 39,
         "error": -5.47,
-        "bound": 8.44,
-        "share": 0.648
+        "bound": 8.61,
+        "share": 0.635
       }
     },
     {
@@ -1840,8 +1840,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 211.0,
-        "share": 0.71
+        "bound": 213.0,
+        "share": 0.704
       }
     },
     {
@@ -1868,8 +1868,8 @@
       "worst": {
         "flight": 45,
         "error": -8.1,
-        "bound": 24.7,
-        "share": 0.328
+        "bound": 24.8,
+        "share": 0.327
       }
     },
     {
@@ -1907,8 +1907,8 @@
       "worst": {
         "flight": 195,
         "error": -1.14,
-        "bound": 1.96,
-        "share": 0.583
+        "bound": 1.97,
+        "share": 0.578
       }
     },
     {
@@ -1947,8 +1947,8 @@
       "worst": {
         "flight": 43,
         "error": -0.922,
-        "bound": 1.35,
-        "share": 0.685
+        "bound": 1.37,
+        "share": 0.672
       }
     },
     {
@@ -1977,8 +1977,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.689
+        "bound": 1.71,
+        "share": 0.676
       }
     },
     {
@@ -2003,8 +2003,8 @@
       "worst": {
         "flight": 43,
         "error": -150.0,
-        "bound": 213.0,
-        "share": 0.707
+        "bound": 215.0,
+        "share": 0.7
       }
     },
     {
@@ -2031,7 +2031,7 @@
       "worst": {
         "flight": 45,
         "error": -8.13,
-        "bound": 24.2,
+        "bound": 24.3,
         "share": 0.335
       }
     },
@@ -2070,8 +2070,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.03,
-        "share": 0.582
+        "bound": 2.05,
+        "share": 0.578
       }
     },
     {
@@ -2108,8 +2108,8 @@
       "worst": {
         "flight": 43,
         "error": -0.926,
-        "bound": 1.36,
-        "share": 0.679
+        "bound": 1.39,
+        "share": 0.666
       }
     },
     {
@@ -2134,8 +2134,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.69,
-        "share": 0.685
+        "bound": 1.72,
+        "share": 0.672
       }
     },
     {
@@ -2160,8 +2160,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 232.0,
-        "share": 0.653
+        "bound": 234.0,
+        "share": 0.648
       }
     },
     {
@@ -2189,7 +2189,7 @@
         "flight": 24,
         "error": 7.37,
         "bound": 19.5,
-        "share": 0.379
+        "share": 0.378
       }
     },
     {
@@ -2227,8 +2227,8 @@
       "worst": {
         "flight": 161,
         "error": 0.394,
-        "bound": 0.831,
-        "share": 0.474
+        "bound": 0.839,
+        "share": 0.47
       }
     },
     {
@@ -2265,8 +2265,8 @@
       "worst": {
         "flight": 43,
         "error": -0.952,
-        "bound": 1.52,
-        "share": 0.626
+        "bound": 1.55,
+        "share": 0.616
       }
     },
     {
@@ -2291,8 +2291,8 @@
       "worst": {
         "flight": 39,
         "error": -5.41,
-        "bound": 8.48,
-        "share": 0.638
+        "bound": 8.65,
+        "share": 0.625
       }
     },
     {
@@ -2317,8 +2317,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 210.0,
-        "share": 0.717
+        "bound": 212.0,
+        "share": 0.71
       }
     },
     {
@@ -2345,7 +2345,7 @@
       "worst": {
         "flight": 51,
         "error": 7.26,
-        "bound": 20.5,
+        "bound": 20.6,
         "share": 0.353
       }
     },
@@ -2390,8 +2390,8 @@
       "worst": {
         "flight": 195,
         "error": -1.14,
-        "bound": 1.97,
-        "share": 0.581
+        "bound": 1.99,
+        "share": 0.576
       }
     },
     {
@@ -2430,8 +2430,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.694
+        "bound": 1.37,
+        "share": 0.681
       }
     },
     {
@@ -2460,8 +2460,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.67,
-        "share": 0.692
+        "bound": 1.71,
+        "share": 0.678
       }
     },
     {
@@ -2486,8 +2486,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.715
+        "bound": 213.0,
+        "share": 0.708
       }
     },
     {
@@ -2553,8 +2553,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 1.99,
-        "share": 0.574
+        "bound": 2.01,
+        "share": 0.57
       }
     },
     {
@@ -2591,8 +2591,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.691
+        "bound": 1.38,
+        "share": 0.678
       }
     },
     {
@@ -2621,8 +2621,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.69
+        "bound": 1.71,
+        "share": 0.677
       }
     },
     {
@@ -2647,8 +2647,8 @@
       "worst": {
         "flight": 43,
         "error": -156.0,
-        "bound": 230.0,
-        "share": 0.676
+        "bound": 232.0,
+        "share": 0.67
       }
     },
     {
@@ -2714,8 +2714,8 @@
       "worst": {
         "flight": 161,
         "error": 0.392,
-        "bound": 0.832,
-        "share": 0.471
+        "bound": 0.84,
+        "share": 0.466
       }
     },
     {
@@ -2752,8 +2752,8 @@
       "worst": {
         "flight": 43,
         "error": -0.928,
-        "bound": 1.5,
-        "share": 0.617
+        "bound": 1.53,
+        "share": 0.607
       }
     },
     {
@@ -2778,8 +2778,8 @@
       "worst": {
         "flight": 39,
         "error": -5.44,
-        "bound": 8.4,
-        "share": 0.648
+        "bound": 8.57,
+        "share": 0.635
       }
     },
     {
@@ -2804,8 +2804,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.716
+        "bound": 213.0,
+        "share": 0.71
       }
     },
     {
@@ -2871,8 +2871,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 1.98,
-        "share": 0.579
+        "bound": 1.99,
+        "share": 0.574
       }
     },
     {
@@ -2909,8 +2909,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.693
+        "bound": 1.37,
+        "share": 0.68
       }
     },
     {
@@ -2939,8 +2939,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.691
+        "bound": 1.71,
+        "share": 0.678
       }
     },
     {
@@ -2965,8 +2965,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 213.0,
-        "share": 0.708
+        "bound": 215.0,
+        "share": 0.702
       }
     },
     {
@@ -3032,8 +3032,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.05,
-        "share": 0.575
+        "bound": 2.07,
+        "share": 0.57
       }
     },
     {
@@ -3070,8 +3070,8 @@
       "worst": {
         "flight": 43,
         "error": -0.935,
-        "bound": 1.36,
-        "share": 0.686
+        "bound": 1.39,
+        "share": 0.674
       }
     },
     {
@@ -3096,8 +3096,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.69,
-        "share": 0.688
+        "bound": 1.72,
+        "share": 0.674
       }
     },
     {
@@ -3122,8 +3122,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 232.0,
-        "share": 0.653
+        "bound": 234.0,
+        "share": 0.648
       }
     },
     {
@@ -3189,8 +3189,8 @@
       "worst": {
         "flight": 161,
         "error": 0.396,
-        "bound": 0.833,
-        "share": 0.475
+        "bound": 0.842,
+        "share": 0.47
       }
     },
     {
@@ -3227,8 +3227,8 @@
       "worst": {
         "flight": 43,
         "error": -0.951,
-        "bound": 1.52,
-        "share": 0.625
+        "bound": 1.55,
+        "share": 0.615
       }
     },
     {
@@ -3253,8 +3253,8 @@
       "worst": {
         "flight": 39,
         "error": -5.39,
-        "bound": 8.46,
-        "share": 0.638
+        "bound": 8.63,
+        "share": 0.625
       }
     },
     {
@@ -3279,8 +3279,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.714
+        "bound": 213.0,
+        "share": 0.708
       }
     },
     {
@@ -3347,8 +3347,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.05,
-        "share": 0.577
+        "bound": 2.06,
+        "share": 0.573
       }
     },
     {
@@ -3382,8 +3382,8 @@
       "worst": {
         "flight": 43,
         "error": -0.943,
-        "bound": 1.35,
-        "share": 0.701
+        "bound": 1.37,
+        "share": 0.688
       }
     },
     {
@@ -3412,8 +3412,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.67,
-        "share": 0.694
+        "bound": 1.71,
+        "share": 0.681
       }
     },
     {
@@ -3438,8 +3438,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.712
+        "bound": 213.0,
+        "share": 0.706
       }
     },
     {
@@ -3506,8 +3506,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.07,
-        "share": 0.571
+        "bound": 2.08,
+        "share": 0.567
       }
     },
     {
@@ -3541,8 +3541,8 @@
       "worst": {
         "flight": 43,
         "error": -0.942,
-        "bound": 1.35,
-        "share": 0.697
+        "bound": 1.38,
+        "share": 0.684
       }
     },
     {
@@ -3571,8 +3571,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.692
+        "bound": 1.71,
+        "share": 0.679
       }
     },
     {
@@ -3597,8 +3597,8 @@
       "worst": {
         "flight": 43,
         "error": -156.0,
-        "bound": 231.0,
-        "share": 0.675
+        "bound": 232.0,
+        "share": 0.669
       }
     },
     {
@@ -3659,8 +3659,8 @@
       "worst": {
         "flight": 161,
         "error": 0.39,
-        "bound": 0.839,
-        "share": 0.464
+        "bound": 0.847,
+        "share": 0.46
       }
     },
     {
@@ -3692,8 +3692,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.5,
-        "share": 0.621
+        "bound": 1.53,
+        "share": 0.61
       }
     },
     {
@@ -3718,8 +3718,8 @@
       "worst": {
         "flight": 39,
         "error": -5.43,
-        "bound": 8.39,
-        "share": 0.647
+        "bound": 8.56,
+        "share": 0.634
       }
     },
     {
@@ -3744,8 +3744,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.713
+        "bound": 213.0,
+        "share": 0.707
       }
     },
     {
@@ -3812,8 +3812,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.05,
-        "share": 0.575
+        "bound": 2.07,
+        "share": 0.571
       }
     },
     {
@@ -3847,8 +3847,8 @@
       "worst": {
         "flight": 43,
         "error": -0.943,
-        "bound": 1.35,
-        "share": 0.699
+        "bound": 1.37,
+        "share": 0.686
       }
     },
     {
@@ -3877,8 +3877,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.693
+        "bound": 1.71,
+        "share": 0.68
       }
     },
     {
@@ -3903,8 +3903,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 213.0,
-        "share": 0.707
+        "bound": 215.0,
+        "share": 0.7
       }
     },
     {
@@ -3963,10 +3963,10 @@
       "withheld": {},
       "absent": 0,
       "worst": {
-        "flight": 161,
-        "error": 0.385,
-        "bound": 0.684,
-        "share": 0.563
+        "flight": 195,
+        "error": -1.19,
+        "bound": 2.14,
+        "share": 0.558
       }
     },
     {
@@ -3998,8 +3998,8 @@
       "worst": {
         "flight": 43,
         "error": -0.945,
-        "bound": 1.36,
-        "share": 0.694
+        "bound": 1.39,
+        "share": 0.681
       }
     },
     {
@@ -4024,8 +4024,8 @@
       "worst": {
         "flight": 195,
         "error": -1.17,
-        "bound": 1.69,
-        "share": 0.691
+        "bound": 1.72,
+        "share": 0.678
       }
     },
     {
@@ -4050,8 +4050,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 232.0,
-        "share": 0.652
+        "bound": 234.0,
+        "share": 0.646
       }
     },
     {
@@ -4112,8 +4112,8 @@
       "worst": {
         "flight": 161,
         "error": 0.398,
-        "bound": 0.808,
-        "share": 0.492
+        "bound": 0.816,
+        "share": 0.487
       }
     },
     {
@@ -4145,8 +4145,8 @@
       "worst": {
         "flight": 43,
         "error": -0.947,
-        "bound": 1.53,
-        "share": 0.621
+        "bound": 1.55,
+        "share": 0.61
       }
     },
     {
@@ -4171,8 +4171,8 @@
       "worst": {
         "flight": 39,
         "error": -5.37,
-        "bound": 8.43,
-        "share": 0.637
+        "bound": 8.6,
+        "share": 0.624
       }
     },
     {
@@ -4197,8 +4197,8 @@
       "worst": {
         "flight": 43,
         "error": -155.0,
-        "bound": 221.0,
-        "share": 0.7
+        "bound": 223.0,
+        "share": 0.694
       }
     },
     {
@@ -4260,7 +4260,7 @@
         "flight": 43,
         "error": -0.622,
         "bound": 1.21,
-        "share": 0.516
+        "share": 0.512
       }
     },
     {
@@ -4335,8 +4335,8 @@
       "worst": {
         "flight": 43,
         "error": -155.0,
-        "bound": 222.0,
-        "share": 0.698
+        "bound": 224.0,
+        "share": 0.692
       }
     },
     {
@@ -4397,8 +4397,8 @@
       "worst": {
         "flight": 43,
         "error": -0.623,
-        "bound": 1.21,
-        "share": 0.515
+        "bound": 1.22,
+        "share": 0.512
       }
     },
     {
@@ -4473,8 +4473,8 @@
       "worst": {
         "flight": 195,
         "error": -157.0,
-        "bound": 244.0,
-        "share": 0.645
+        "bound": 246.0,
+        "share": 0.64
       }
     },
     {
@@ -4535,8 +4535,8 @@
       "worst": {
         "flight": 161,
         "error": 0.388,
-        "bound": 0.868,
-        "share": 0.447
+        "bound": 0.876,
+        "share": 0.443
       }
     },
     {
@@ -4570,8 +4570,8 @@
       "worst": {
         "flight": 43,
         "error": -0.942,
-        "bound": 1.59,
-        "share": 0.593
+        "bound": 1.61,
+        "share": 0.583
       }
     },
     {
@@ -4600,8 +4600,8 @@
       "worst": {
         "flight": 161,
         "error": 0.381,
-        "bound": 0.654,
-        "share": 0.582
+        "bound": 0.672,
+        "share": 0.566
       }
     },
     {
@@ -4626,8 +4626,8 @@
       "worst": {
         "flight": 43,
         "error": -155.0,
-        "bound": 221.0,
-        "share": 0.699
+        "bound": 223.0,
+        "share": 0.693
       }
     },
     {
@@ -4688,8 +4688,8 @@
       "worst": {
         "flight": 43,
         "error": -0.623,
-        "bound": 1.21,
-        "share": 0.513
+        "bound": 1.22,
+        "share": 0.51
       }
     },
     {
@@ -4764,8 +4764,8 @@
       "worst": {
         "flight": 43,
         "error": -154.0,
-        "bound": 223.0,
-        "share": 0.691
+        "bound": 225.0,
+        "share": 0.685
       }
     },
     {
@@ -4826,8 +4826,8 @@
       "worst": {
         "flight": 43,
         "error": -0.623,
-        "bound": 1.24,
-        "share": 0.501
+        "bound": 1.25,
+        "share": 0.498
       }
     },
     {
@@ -4902,8 +4902,8 @@
       "worst": {
         "flight": 195,
         "error": -158.0,
-        "bound": 245.0,
-        "share": 0.644
+        "bound": 247.0,
+        "share": 0.638
       }
     },
     {
@@ -4964,8 +4964,8 @@
       "worst": {
         "flight": 161,
         "error": 0.395,
-        "bound": 0.869,
-        "share": 0.454
+        "bound": 0.877,
+        "share": 0.45
       }
     },
     {
@@ -4999,8 +4999,8 @@
       "worst": {
         "flight": 43,
         "error": -0.971,
-        "bound": 1.61,
-        "share": 0.605
+        "bound": 1.63,
+        "share": 0.595
       }
     },
     {
@@ -5029,8 +5029,8 @@
       "worst": {
         "flight": 161,
         "error": 0.387,
-        "bound": 0.661,
-        "share": 0.586
+        "bound": 0.679,
+        "share": 0.57
       }
     },
     {
@@ -5055,8 +5055,8 @@
       "worst": {
         "flight": 39,
         "error": -174.0,
-        "bound": 274.0,
-        "share": 0.636
+        "bound": 277.0,
+        "share": 0.631
       }
     },
     {
@@ -5123,8 +5123,8 @@
       "worst": {
         "flight": 127,
         "error": -1.48,
-        "bound": 3.28,
-        "share": 0.449
+        "bound": 3.3,
+        "share": 0.448
       }
     },
     {
@@ -5202,8 +5202,8 @@
       "worst": {
         "flight": 39,
         "error": -175.0,
-        "bound": 275.0,
-        "share": 0.635
+        "bound": 277.0,
+        "share": 0.63
       }
     },
     {
@@ -5270,8 +5270,8 @@
       "worst": {
         "flight": 127,
         "error": -1.48,
-        "bound": 3.31,
-        "share": 0.447
+        "bound": 3.32,
+        "share": 0.445
       }
     },
     {
@@ -5353,8 +5353,8 @@
       "worst": {
         "flight": 39,
         "error": -173.0,
-        "bound": 294.0,
-        "share": 0.589
+        "bound": 297.0,
+        "share": 0.585
       }
     },
     {
@@ -5427,8 +5427,8 @@
       "worst": {
         "flight": 161,
         "error": 0.377,
-        "bound": 0.987,
-        "share": 0.382
+        "bound": 0.995,
+        "share": 0.378
       }
     },
     {
@@ -5465,8 +5465,8 @@
       "worst": {
         "flight": 1,
         "error": -0.935,
-        "bound": 1.87,
-        "share": 0.5
+        "bound": 1.89,
+        "share": 0.493
       }
     },
     {
@@ -5499,8 +5499,8 @@
       "worst": {
         "flight": 181,
         "error": 0.253,
-        "bound": 0.574,
-        "share": 0.441
+        "bound": 0.575,
+        "share": 0.44
       }
     },
     {
@@ -5525,8 +5525,8 @@
       "worst": {
         "flight": 39,
         "error": -174.0,
-        "bound": 274.0,
-        "share": 0.636
+        "bound": 277.0,
+        "share": 0.63
       }
     },
     {
@@ -5593,8 +5593,8 @@
       "worst": {
         "flight": 127,
         "error": -1.48,
-        "bound": 3.29,
-        "share": 0.449
+        "bound": 3.3,
+        "share": 0.447
       }
     },
     {
@@ -5672,8 +5672,8 @@
       "worst": {
         "flight": 39,
         "error": -175.0,
-        "bound": 276.0,
-        "share": 0.632
+        "bound": 279.0,
+        "share": 0.626
       }
     },
     {
@@ -5741,7 +5741,7 @@
         "flight": 148,
         "error": -0.638,
         "bound": 1.47,
-        "share": 0.435
+        "share": 0.433
       }
     },
     {
@@ -5823,8 +5823,8 @@
       "worst": {
         "flight": 39,
         "error": -174.0,
-        "bound": 295.0,
-        "share": 0.589
+        "bound": 298.0,
+        "share": 0.584
       }
     },
     {
@@ -5897,8 +5897,8 @@
       "worst": {
         "flight": 161,
         "error": 0.375,
-        "bound": 0.981,
-        "share": 0.382
+        "bound": 0.989,
+        "share": 0.379
       }
     },
     {
@@ -5980,8 +5980,8 @@
       "worst": {
         "flight": 171,
         "error": -147.0,
-        "bound": 213.0,
-        "share": 0.689
+        "bound": 215.0,
+        "share": 0.683
       }
     },
     {
@@ -6008,8 +6008,8 @@
       "worst": {
         "flight": 45,
         "error": -8.1,
-        "bound": 24.7,
-        "share": 0.328
+        "bound": 24.8,
+        "share": 0.327
       }
     },
     {
@@ -6047,8 +6047,8 @@
       "worst": {
         "flight": 171,
         "error": -1.12,
-        "bound": 1.92,
-        "share": 0.582
+        "bound": 1.93,
+        "share": 0.578
       }
     },
     {
@@ -6088,8 +6088,8 @@
       "worst": {
         "flight": 73,
         "error": 0.901,
-        "bound": 1.36,
-        "share": 0.661
+        "bound": 1.39,
+        "share": 0.648
       }
     },
     {
@@ -6118,8 +6118,8 @@
       "worst": {
         "flight": 171,
         "error": -1.1,
-        "bound": 1.62,
-        "share": 0.675
+        "bound": 1.65,
+        "share": 0.662
       }
     },
     {
@@ -6144,8 +6144,8 @@
       "worst": {
         "flight": 171,
         "error": -147.0,
-        "bound": 213.0,
-        "share": 0.689
+        "bound": 215.0,
+        "share": 0.683
       }
     },
     {
@@ -6172,8 +6172,8 @@
       "worst": {
         "flight": 45,
         "error": -8.1,
-        "bound": 24.7,
-        "share": 0.328
+        "bound": 24.8,
+        "share": 0.327
       }
     },
     {
@@ -6211,8 +6211,8 @@
       "worst": {
         "flight": 171,
         "error": -1.12,
-        "bound": 1.92,
-        "share": 0.582
+        "bound": 1.93,
+        "share": 0.578
       }
     },
     {
@@ -6254,8 +6254,8 @@
       "worst": {
         "flight": 73,
         "error": 0.901,
-        "bound": 1.36,
-        "share": 0.661
+        "bound": 1.39,
+        "share": 0.648
       }
     },
     {
@@ -6284,8 +6284,8 @@
       "worst": {
         "flight": 171,
         "error": -1.1,
-        "bound": 1.62,
-        "share": 0.675
+        "bound": 1.65,
+        "share": 0.662
       }
     },
     {
@@ -6310,8 +6310,8 @@
       "worst": {
         "flight": 171,
         "error": -147.0,
-        "bound": 213.0,
-        "share": 0.689
+        "bound": 215.0,
+        "share": 0.683
       }
     },
     {
@@ -6338,8 +6338,8 @@
       "worst": {
         "flight": 45,
         "error": -8.1,
-        "bound": 24.7,
-        "share": 0.328
+        "bound": 24.8,
+        "share": 0.327
       }
     },
     {
@@ -6377,8 +6377,8 @@
       "worst": {
         "flight": 171,
         "error": -1.12,
-        "bound": 1.92,
-        "share": 0.582
+        "bound": 1.93,
+        "share": 0.578
       }
     },
     {
@@ -6420,8 +6420,8 @@
       "worst": {
         "flight": 73,
         "error": 0.901,
-        "bound": 1.36,
-        "share": 0.661
+        "bound": 1.39,
+        "share": 0.648
       }
     },
     {
@@ -6450,8 +6450,8 @@
       "worst": {
         "flight": 171,
         "error": -1.1,
-        "bound": 1.62,
-        "share": 0.675
+        "bound": 1.65,
+        "share": 0.662
       }
     },
     {
@@ -6476,8 +6476,8 @@
       "worst": {
         "flight": 73,
         "error": 144.0,
-        "bound": 211.0,
-        "share": 0.683
+        "bound": 213.0,
+        "share": 0.677
       }
     },
     {
@@ -6504,7 +6504,7 @@
       "worst": {
         "flight": 127,
         "error": -8.63,
-        "bound": 32.8,
+        "bound": 32.9,
         "share": 0.263
       }
     },
@@ -6543,8 +6543,8 @@
       "worst": {
         "flight": 73,
         "error": 0.561,
-        "bound": 1.01,
-        "share": 0.553
+        "bound": 1.02,
+        "share": 0.549
       }
     },
     {
@@ -6584,8 +6584,8 @@
       "worst": {
         "flight": 73,
         "error": 0.901,
-        "bound": 1.36,
-        "share": 0.661
+        "bound": 1.39,
+        "share": 0.648
       }
     },
     {
@@ -6614,8 +6614,8 @@
       "worst": {
         "flight": 127,
         "error": -1.01,
-        "bound": 1.62,
-        "share": 0.627
+        "bound": 1.64,
+        "share": 0.617
       }
     },
     {
@@ -6640,8 +6640,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 212.0,
-        "share": 0.711
+        "bound": 214.0,
+        "share": 0.705
       }
     },
     {
@@ -6707,8 +6707,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 1.99,
-        "share": 0.575
+        "bound": 2.01,
+        "share": 0.571
       }
     },
     {
@@ -6745,8 +6745,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.691
+        "bound": 1.38,
+        "share": 0.678
       }
     },
     {
@@ -6771,8 +6771,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.691
+        "bound": 1.71,
+        "share": 0.677
       }
     },
     {
@@ -6799,8 +6799,8 @@
       "worst": {
         "flight": 195,
         "error": -151.0,
-        "bound": 218.0,
-        "share": 0.693
+        "bound": 220.0,
+        "share": 0.687
       }
     },
     {
@@ -6868,8 +6868,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 2.09,
-        "share": 0.549
+        "bound": 2.1,
+        "share": 0.545
       }
     },
     {
@@ -6906,8 +6906,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.691
+        "bound": 1.38,
+        "share": 0.678
       }
     },
     {
@@ -6936,8 +6936,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.69
+        "bound": 1.71,
+        "share": 0.677
       }
     },
     {
@@ -6959,8 +6959,8 @@
       "worst": {
         "flight": 195,
         "error": -151.0,
-        "bound": 225.0,
-        "share": 0.672
+        "bound": 227.0,
+        "share": 0.666
       }
     },
     {
@@ -7023,8 +7023,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 2.25,
-        "share": 0.51
+        "bound": 2.26,
+        "share": 0.506
       }
     },
     {
@@ -7061,8 +7061,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.691
+        "bound": 1.38,
+        "share": 0.678
       }
     },
     {
@@ -7091,8 +7091,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.69
+        "bound": 1.71,
+        "share": 0.677
       }
     },
     {
@@ -7121,8 +7121,8 @@
       "worst": {
         "flight": 195,
         "error": -152.0,
-        "bound": 215.0,
-        "share": 0.707
+        "bound": 217.0,
+        "share": 0.7
       }
     },
     {
@@ -7197,8 +7197,8 @@
       "worst": {
         "flight": 195,
         "error": -1.18,
-        "bound": 2.04,
-        "share": 0.578
+        "bound": 2.05,
+        "share": 0.574
       }
     },
     {
@@ -7238,8 +7238,8 @@
       "worst": {
         "flight": 43,
         "error": -0.935,
-        "bound": 1.36,
-        "share": 0.686
+        "bound": 1.39,
+        "share": 0.674
       }
     },
     {
@@ -7268,8 +7268,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.69,
-        "share": 0.688
+        "bound": 1.72,
+        "share": 0.674
       }
     },
     {
@@ -7534,8 +7534,8 @@
       "worst": {
         "flight": 171,
         "error": -147.0,
-        "bound": 213.0,
-        "share": 0.689
+        "bound": 215.0,
+        "share": 0.683
       }
     },
     {
@@ -7562,8 +7562,8 @@
       "worst": {
         "flight": 45,
         "error": -8.1,
-        "bound": 24.7,
-        "share": 0.328
+        "bound": 24.8,
+        "share": 0.327
       }
     },
     {
@@ -7601,8 +7601,8 @@
       "worst": {
         "flight": 171,
         "error": -1.12,
-        "bound": 1.92,
-        "share": 0.582
+        "bound": 1.93,
+        "share": 0.578
       }
     },
     {
@@ -7642,8 +7642,8 @@
       "worst": {
         "flight": 148,
         "error": -0.859,
-        "bound": 1.32,
-        "share": 0.649
+        "bound": 1.35,
+        "share": 0.637
       }
     },
     {
@@ -7668,8 +7668,8 @@
       "worst": {
         "flight": 171,
         "error": -1.1,
-        "bound": 1.62,
-        "share": 0.675
+        "bound": 1.65,
+        "share": 0.662
       }
     },
     {
@@ -7814,8 +7814,8 @@
       "worst": {
         "flight": 39,
         "error": -159.0,
-        "bound": 232.0,
-        "share": 0.686
+        "bound": 234.0,
+        "share": 0.679
       }
     },
     {
@@ -7881,8 +7881,8 @@
       "worst": {
         "flight": 181,
         "error": 0.565,
-        "bound": 1.04,
-        "share": 0.542
+        "bound": 1.05,
+        "share": 0.538
       }
     },
     {
@@ -7919,8 +7919,8 @@
       "worst": {
         "flight": 181,
         "error": 0.872,
-        "bound": 1.36,
-        "share": 0.639
+        "bound": 1.39,
+        "share": 0.625
       }
     },
     {
@@ -7945,8 +7945,8 @@
       "worst": {
         "flight": 39,
         "error": -5.3,
-        "bound": 7.82,
-        "share": 0.678
+        "bound": 7.99,
+        "share": 0.664
       }
     },
     {
@@ -7971,8 +7971,8 @@
       "worst": {
         "flight": 43,
         "error": -151.0,
-        "bound": 211.0,
-        "share": 0.715
+        "bound": 213.0,
+        "share": 0.708
       }
     },
     {
@@ -8038,8 +8038,8 @@
       "worst": {
         "flight": 195,
         "error": -1.15,
-        "bound": 1.99,
-        "share": 0.574
+        "bound": 2.01,
+        "share": 0.57
       }
     },
     {
@@ -8076,8 +8076,8 @@
       "worst": {
         "flight": 43,
         "error": -0.934,
-        "bound": 1.35,
-        "share": 0.691
+        "bound": 1.38,
+        "share": 0.678
       }
     },
     {
@@ -8102,8 +8102,8 @@
       "worst": {
         "flight": 195,
         "error": -1.16,
-        "bound": 1.68,
-        "share": 0.69
+        "bound": 1.71,
+        "share": 0.677
       }
     },
     {
@@ -8128,8 +8128,8 @@
       "worst": {
         "flight": 113,
         "error": -134.0,
-        "bound": 212.0,
-        "share": 0.631
+        "bound": 214.0,
+        "share": 0.625
       }
     },
     {
@@ -8195,8 +8195,8 @@
       "worst": {
         "flight": 116,
         "error": 0.939,
-        "bound": 1.86,
-        "share": 0.506
+        "bound": 1.87,
+        "share": 0.502
       }
     },
     {
@@ -8233,8 +8233,8 @@
       "worst": {
         "flight": 116,
         "error": 1.2,
-        "bound": 2.0,
-        "share": 0.598
+        "bound": 2.04,
+        "share": 0.586
       }
     },
     {
@@ -8259,8 +8259,8 @@
       "worst": {
         "flight": 113,
         "error": -1.07,
-        "bound": 1.73,
-        "share": 0.616
+        "bound": 1.77,
+        "share": 0.605
       }
     }
   ],
@@ -8284,7 +8284,7 @@
         "mean_error": 0.0,
         "least_error": -178.0,
         "most_error": 198.0,
-        "mean_bound": 201.0
+        "mean_bound": 203.0
       }
     },
     {
@@ -8339,7 +8339,7 @@
         "mean_error": 0.0,
         "least_error": -12.4,
         "most_error": 5.62,
-        "mean_bound": 4.05
+        "mean_bound": 4.07
       }
     },
     {
@@ -8394,7 +8394,7 @@
         "mean_error": 0.04,
         "least_error": -1.6,
         "most_error": 1.36,
-        "mean_bound": 1.79
+        "mean_bound": 1.82
       }
     },
     {
@@ -8416,7 +8416,7 @@
         "mean_error": 0.04,
         "least_error": -5.77,
         "most_error": 5.06,
-        "mean_bound": 1.71
+        "mean_bound": 1.74
       }
     }
   ],
@@ -13694,12 +13694,12 @@
         "quantity": "apogee_height",
         "stated": 1638,
         "fitted": {
-          "low": -0.63,
-          "high": 0.637
+          "low": -0.626,
+          "high": 0.633
         },
         "library": {
-          "low": -0.63,
-          "high": 0.637
+          "low": -0.626,
+          "high": 0.633
         }
       },
       {
@@ -13754,12 +13754,12 @@
         "quantity": "descent_rate",
         "stated": 1638,
         "fitted": {
-          "low": -0.476,
-          "high": 0.494
+          "low": -0.472,
+          "high": 0.49
         },
         "library": {
-          "low": -0.476,
-          "high": 0.494
+          "low": -0.472,
+          "high": 0.49
         }
       },
       {
@@ -13790,12 +13790,12 @@
         "quantity": "drogue_rate",
         "stated": 781,
         "fitted": {
-          "low": -0.622,
-          "high": 0.615
+          "low": -0.606,
+          "high": 0.602
         },
         "library": {
-          "low": -0.622,
-          "high": 0.615
+          "low": -0.606,
+          "high": 0.602
         }
       },
       {
@@ -13814,12 +13814,12 @@
         "quantity": "main_rate",
         "stated": 1638,
         "fitted": {
-          "low": -0.574,
-          "high": 0.588
+          "low": -0.569,
+          "high": 0.585
         },
         "library": {
-          "low": -0.574,
-          "high": 0.588
+          "low": -0.569,
+          "high": 0.585
         }
       }
     ],
@@ -14098,17 +14098,17 @@
               "test": {
                 "counts": {
                   "given": 820,
-                  "below": 56,
-                  "inside": 719,
+                  "below": 55,
+                  "inside": 720,
                   "above": 45
                 },
                 "below": {
-                  "low": 0.0427,
-                  "high": 0.102
+                  "low": 0.0418,
+                  "high": 0.101
                 },
                 "inside": {
-                  "low": 0.835,
-                  "high": 0.912
+                  "low": 0.836,
+                  "high": 0.913
                 },
                 "above": {
                   "low": 0.0322,
@@ -14160,20 +14160,20 @@
                   "counts": {
                     "given": 820,
                     "below": 0,
-                    "inside": 537,
-                    "above": 283
+                    "inside": 538,
+                    "above": 282
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00923
                   },
                   "inside": {
-                    "low": 0.598,
-                    "high": 0.708
+                    "low": 0.6,
+                    "high": 0.71
                   },
                   "above": {
-                    "low": 0.292,
-                    "high": 0.402
+                    "low": 0.29,
+                    "high": 0.4
                   }
                 }
               },
@@ -14181,8 +14181,8 @@
                 "rocketpy-bella-lui": {
                   "given": 76,
                   "below": 2,
-                  "inside": 74,
-                  "above": 0
+                  "inside": 73,
+                  "above": 1
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 82,
@@ -14228,9 +14228,9 @@
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
-                  "below": 9,
-                  "inside": 68,
-                  "above": 6
+                  "below": 8,
+                  "inside": 70,
+                  "above": 5
                 },
                 "rocketpy-valetudo": {
                   "given": 82,
@@ -14254,8 +14254,8 @@
                 },
                 "imu-500hz": {
                   "given": 171,
-                  "below": 11,
-                  "inside": 151,
+                  "below": 10,
+                  "inside": 152,
                   "above": 9
                 },
                 "perfectflite": {
@@ -14274,8 +14274,8 @@
               "by_air": {
                 "cold": {
                   "given": 132,
-                  "below": 56,
-                  "inside": 76,
+                  "below": 55,
+                  "inside": 77,
                   "above": 0
                 },
                 "middle": {
@@ -15221,21 +15221,21 @@
                 "widened": {
                   "counts": {
                     "given": 820,
-                    "below": 1,
-                    "inside": 816,
-                    "above": 3
+                    "below": 0,
+                    "inside": 818,
+                    "above": 2
                   },
                   "below": {
-                    "low": 6.1e-7,
-                    "high": 0.0121
+                    "low": 0.0,
+                    "high": 0.00923
                   },
                   "inside": {
-                    "low": 0.981,
+                    "low": 0.985,
                     "high": 1.0
                   },
                   "above": {
-                    "low": 0.000183,
-                    "high": 0.0169
+                    "low": 0.000039,
+                    "high": 0.0146
                   }
                 },
                 "shifted-down": {
@@ -15994,21 +15994,21 @@
                 "narrowed": {
                   "counts": {
                     "given": 428,
-                    "below": 64,
-                    "inside": 313,
-                    "above": 51
+                    "below": 65,
+                    "inside": 310,
+                    "above": 53
                   },
                   "below": {
-                    "low": 0.0982,
-                    "high": 0.213
+                    "low": 0.1,
+                    "high": 0.216
                   },
                   "inside": {
-                    "low": 0.656,
-                    "high": 0.798
+                    "low": 0.648,
+                    "high": 0.792
                   },
                   "above": {
-                    "low": 0.0735,
-                    "high": 0.179
+                    "low": 0.0772,
+                    "high": 0.184
                   }
                 },
                 "widened": {
@@ -16074,14 +16074,14 @@
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 92,
                   "below": 4,
-                  "inside": 86,
-                  "above": 2
+                  "inside": 85,
+                  "above": 3
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
                   "below": 9,
-                  "inside": 69,
-                  "above": 5
+                  "inside": 70,
+                  "above": 4
                 }
               },
               "by_logger": {
@@ -16355,17 +16355,17 @@
               "test": {
                 "counts": {
                   "given": 820,
-                  "below": 43,
-                  "inside": 738,
+                  "below": 42,
+                  "inside": 739,
                   "above": 39
                 },
                 "below": {
-                  "low": 0.0304,
-                  "high": 0.083
+                  "low": 0.0294,
+                  "high": 0.0815
                 },
                 "inside": {
-                  "low": 0.861,
-                  "high": 0.931
+                  "low": 0.863,
+                  "high": 0.932
                 },
                 "above": {
                   "low": 0.0267,
@@ -16376,21 +16376,21 @@
                 "narrowed": {
                   "counts": {
                     "given": 820,
-                    "below": 108,
-                    "inside": 608,
-                    "above": 104
+                    "below": 106,
+                    "inside": 612,
+                    "above": 102
                   },
                   "below": {
-                    "low": 0.0958,
-                    "high": 0.175
+                    "low": 0.0936,
+                    "high": 0.172
                   },
                   "inside": {
-                    "low": 0.688,
-                    "high": 0.79
+                    "low": 0.694,
+                    "high": 0.794
                   },
                   "above": {
-                    "low": 0.0915,
-                    "high": 0.169
+                    "low": 0.0894,
+                    "high": 0.166
                   }
                 },
                 "widened": {
@@ -16417,20 +16417,20 @@
                   "counts": {
                     "given": 820,
                     "below": 0,
-                    "inside": 545,
-                    "above": 275
+                    "inside": 544,
+                    "above": 276
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00923
                   },
                   "inside": {
-                    "low": 0.608,
-                    "high": 0.718
+                    "low": 0.607,
+                    "high": 0.717
                   },
                   "above": {
-                    "low": 0.282,
-                    "high": 0.392
+                    "low": 0.283,
+                    "high": 0.393
                   }
                 }
               },
@@ -16438,8 +16438,8 @@
                 "rocketpy-bella-lui": {
                   "given": 76,
                   "below": 2,
-                  "inside": 74,
-                  "above": 0
+                  "inside": 73,
+                  "above": 1
                 },
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 82,
@@ -16468,13 +16468,13 @@
                 "rocketpy-juno-iii": {
                   "given": 76,
                   "below": 4,
-                  "inside": 63,
-                  "above": 9
+                  "inside": 64,
+                  "above": 8
                 },
                 "rocketpy-lince": {
                   "given": 73,
-                  "below": 10,
-                  "inside": 53,
+                  "below": 9,
+                  "inside": 54,
                   "above": 10
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
@@ -16499,15 +16499,15 @@
               "by_logger": {
                 "altos": {
                   "given": 185,
-                  "below": 10,
-                  "inside": 165,
+                  "below": 9,
+                  "inside": 166,
                   "above": 10
                 },
                 "eggtimer": {
                   "given": 181,
                   "below": 9,
-                  "inside": 162,
-                  "above": 10
+                  "inside": 163,
+                  "above": 9
                 },
                 "imu-500hz": {
                   "given": 171,
@@ -16524,15 +16524,15 @@
                 "rrc3": {
                   "given": 139,
                   "below": 6,
-                  "inside": 128,
-                  "above": 5
+                  "inside": 127,
+                  "above": 6
                 }
               },
               "by_air": {
                 "cold": {
                   "given": 132,
-                  "below": 43,
-                  "inside": 89,
+                  "below": 42,
+                  "inside": 90,
                   "above": 0
                 },
                 "middle": {
@@ -16802,42 +16802,42 @@
               "test": {
                 "counts": {
                   "given": 845,
-                  "below": 39,
+                  "below": 40,
                   "inside": 758,
-                  "above": 48
+                  "above": 47
                 },
                 "below": {
-                  "low": 0.0259,
-                  "high": 0.0748
+                  "low": 0.0268,
+                  "high": 0.0762
                 },
                 "inside": {
                   "low": 0.858,
                   "high": 0.928
                 },
                 "above": {
-                  "low": 0.034,
-                  "high": 0.0877
+                  "low": 0.0331,
+                  "high": 0.0863
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 845,
-                    "below": 136,
+                    "below": 137,
                     "inside": 580,
-                    "above": 129
+                    "above": 128
                   },
                   "below": {
-                    "low": 0.122,
-                    "high": 0.206
+                    "low": 0.123,
+                    "high": 0.207
                   },
                   "inside": {
                     "low": 0.632,
                     "high": 0.738
                   },
                   "above": {
-                    "low": 0.115,
-                    "high": 0.197
+                    "low": 0.114,
+                    "high": 0.196
                   }
                 },
                 "widened": {
@@ -16926,15 +16926,15 @@
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
-                  "below": 5,
-                  "inside": 57,
+                  "below": 6,
+                  "inside": 56,
                   "above": 6
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
                   "below": 3,
-                  "inside": 72,
-                  "above": 8
+                  "inside": 73,
+                  "above": 7
                 },
                 "rocketpy-valetudo": {
                   "given": 83,
@@ -16946,9 +16946,9 @@
               "by_logger": {
                 "altos": {
                   "given": 186,
-                  "below": 4,
+                  "below": 5,
                   "inside": 168,
-                  "above": 14
+                  "above": 13
                 },
                 "eggtimer": {
                   "given": 169,
@@ -16978,8 +16978,8 @@
               "by_air": {
                 "cold": {
                   "given": 163,
-                  "below": 39,
-                  "inside": 124,
+                  "below": 40,
+                  "inside": 123,
                   "above": 0
                 },
                 "middle": {
@@ -16991,8 +16991,8 @@
                 "warm": {
                   "given": 156,
                   "below": 0,
-                  "inside": 108,
-                  "above": 48
+                  "inside": 109,
+                  "above": 47
                 }
               },
               "mean_error": 0.0,
@@ -17884,21 +17884,21 @@
               "test": {
                 "counts": {
                   "given": 845,
-                  "below": 39,
-                  "inside": 758,
-                  "above": 48
+                  "below": 40,
+                  "inside": 756,
+                  "above": 49
                 },
                 "below": {
-                  "low": 0.0259,
-                  "high": 0.0748
+                  "low": 0.0268,
+                  "high": 0.0762
                 },
                 "inside": {
-                  "low": 0.858,
-                  "high": 0.928
+                  "low": 0.856,
+                  "high": 0.926
                 },
                 "above": {
-                  "low": 0.034,
-                  "high": 0.0877
+                  "low": 0.0349,
+                  "high": 0.0891
                 }
               },
               "probes": {
@@ -17906,40 +17906,40 @@
                   "counts": {
                     "given": 845,
                     "below": 114,
-                    "inside": 625,
-                    "above": 106
+                    "inside": 624,
+                    "above": 107
                   },
                   "below": {
                     "low": 0.099,
                     "high": 0.177
                   },
                   "inside": {
-                    "low": 0.687,
-                    "high": 0.788
+                    "low": 0.686,
+                    "high": 0.786
                   },
                   "above": {
-                    "low": 0.0908,
-                    "high": 0.167
+                    "low": 0.0918,
+                    "high": 0.168
                   }
                 },
                 "widened": {
                   "counts": {
                     "given": 845,
                     "below": 0,
-                    "inside": 841,
-                    "above": 4
+                    "inside": 842,
+                    "above": 3
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00895
                   },
                   "inside": {
-                    "low": 0.982,
+                    "low": 0.984,
                     "high": 1.0
                   },
                   "above": {
-                    "low": 0.000421,
-                    "high": 0.0185
+                    "low": 0.000177,
+                    "high": 0.0164
                   }
                 },
                 "shifted-down": {
@@ -17978,8 +17978,8 @@
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 102,
-                  "below": 6,
-                  "inside": 93,
+                  "below": 7,
+                  "inside": 92,
                   "above": 3
                 },
                 "rocketpy-cavour": {
@@ -17997,8 +17997,8 @@
                 "rocketpy-juno-iii": {
                   "given": 84,
                   "below": 7,
-                  "inside": 66,
-                  "above": 11
+                  "inside": 65,
+                  "above": 12
                 },
                 "rocketpy-lince": {
                   "given": 77,
@@ -18046,22 +18046,22 @@
                 },
                 "perfectflite": {
                   "given": 132,
-                  "below": 4,
-                  "inside": 122,
+                  "below": 5,
+                  "inside": 121,
                   "above": 6
                 },
                 "rrc3": {
                   "given": 176,
                   "below": 6,
-                  "inside": 162,
-                  "above": 8
+                  "inside": 161,
+                  "above": 9
                 }
               },
               "by_air": {
                 "cold": {
                   "given": 163,
-                  "below": 39,
-                  "inside": 124,
+                  "below": 40,
+                  "inside": 123,
                   "above": 0
                 },
                 "middle": {
@@ -18073,8 +18073,8 @@
                 "warm": {
                   "given": 156,
                   "below": 0,
-                  "inside": 108,
-                  "above": 48
+                  "inside": 107,
+                  "above": 49
                 }
               },
               "mean_error": -0.01,
@@ -18682,37 +18682,37 @@
                 "counts": {
                   "given": 436,
                   "below": 23,
-                  "inside": 393,
-                  "above": 20
+                  "inside": 391,
+                  "above": 22
                 },
                 "below": {
                   "low": 0.0242,
                   "high": 0.0973
                 },
                 "inside": {
-                  "low": 0.846,
-                  "high": 0.942
+                  "low": 0.841,
+                  "high": 0.939
                 },
                 "above": {
-                  "low": 0.0196,
-                  "high": 0.0884
+                  "low": 0.0226,
+                  "high": 0.0944
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 436,
-                    "below": 79,
-                    "inside": 298,
+                    "below": 78,
+                    "inside": 299,
                     "above": 59
                   },
                   "below": {
-                    "low": 0.125,
-                    "high": 0.248
+                    "low": 0.123,
+                    "high": 0.246
                   },
                   "inside": {
-                    "low": 0.606,
-                    "high": 0.754
+                    "low": 0.609,
+                    "high": 0.756
                   },
                   "above": {
                     "low": 0.0869,
@@ -18743,20 +18743,20 @@
                   "counts": {
                     "given": 436,
                     "below": 0,
-                    "inside": 292,
-                    "above": 144
+                    "inside": 291,
+                    "above": 145
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.0173
                   },
                   "inside": {
-                    "low": 0.592,
-                    "high": 0.742
+                    "low": 0.59,
+                    "high": 0.739
                   },
                   "above": {
-                    "low": 0.258,
-                    "high": 0.408
+                    "low": 0.261,
+                    "high": 0.41
                   }
                 }
               },
@@ -18764,8 +18764,8 @@
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 91,
                   "below": 5,
-                  "inside": 82,
-                  "above": 4
+                  "inside": 81,
+                  "above": 5
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 102,
@@ -18781,28 +18781,28 @@
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
-                  "below": 5,
-                  "inside": 58,
-                  "above": 5
+                  "below": 6,
+                  "inside": 56,
+                  "above": 6
                 },
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
-                  "below": 5,
-                  "inside": 72,
+                  "below": 4,
+                  "inside": 73,
                   "above": 6
                 }
               },
               "by_logger": {
                 "altos": {
                   "given": 91,
-                  "below": 1,
-                  "inside": 85,
+                  "below": 2,
+                  "inside": 84,
                   "above": 5
                 },
                 "eggtimer": {
                   "given": 84,
-                  "below": 9,
-                  "inside": 71,
+                  "below": 8,
+                  "inside": 72,
                   "above": 4
                 },
                 "imu-500hz": {
@@ -18814,8 +18814,8 @@
                 "perfectflite": {
                   "given": 75,
                   "below": 4,
-                  "inside": 69,
-                  "above": 2
+                  "inside": 67,
+                  "above": 4
                 },
                 "rrc3": {
                   "given": 90,
@@ -18840,8 +18840,8 @@
                 "warm": {
                   "given": 80,
                   "below": 0,
-                  "inside": 60,
-                  "above": 20
+                  "inside": 58,
+                  "above": 22
                 }
               },
               "mean_error": -0.0,
@@ -19063,62 +19063,62 @@
               "test": {
                 "counts": {
                   "given": 845,
-                  "below": 42,
-                  "inside": 756,
-                  "above": 47
+                  "below": 39,
+                  "inside": 760,
+                  "above": 46
                 },
                 "below": {
-                  "low": 0.0286,
-                  "high": 0.0791
+                  "low": 0.0259,
+                  "high": 0.0748
                 },
                 "inside": {
-                  "low": 0.856,
-                  "high": 0.926
+                  "low": 0.861,
+                  "high": 0.93
                 },
                 "above": {
-                  "low": 0.0331,
-                  "high": 0.0863
+                  "low": 0.0322,
+                  "high": 0.0849
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 845,
-                    "below": 123,
-                    "inside": 608,
-                    "above": 114
+                    "below": 118,
+                    "inside": 611,
+                    "above": 116
                   },
                   "below": {
-                    "low": 0.108,
-                    "high": 0.189
+                    "low": 0.103,
+                    "high": 0.183
                   },
                   "inside": {
-                    "low": 0.666,
-                    "high": 0.769
+                    "low": 0.67,
+                    "high": 0.772
                   },
                   "above": {
-                    "low": 0.099,
-                    "high": 0.177
+                    "low": 0.101,
+                    "high": 0.18
                   }
                 },
                 "widened": {
                   "counts": {
                     "given": 845,
                     "below": 0,
-                    "inside": 843,
-                    "above": 2
+                    "inside": 844,
+                    "above": 1
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00895
                   },
                   "inside": {
-                    "low": 0.986,
+                    "low": 0.988,
                     "high": 1.0
                   },
                   "above": {
-                    "low": 0.0000378,
-                    "high": 0.0142
+                    "low": 5.92e-7,
+                    "high": 0.0118
                   }
                 },
                 "shifted-down": {
@@ -19152,8 +19152,8 @@
                 "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
                   "given": 91,
                   "below": 5,
-                  "inside": 83,
-                  "above": 3
+                  "inside": 82,
+                  "above": 4
                 },
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 102,
@@ -19175,15 +19175,15 @@
                 },
                 "rocketpy-juno-iii": {
                   "given": 84,
-                  "below": 8,
-                  "inside": 64,
+                  "below": 6,
+                  "inside": 66,
                   "above": 12
                 },
                 "rocketpy-lince": {
                   "given": 77,
-                  "below": 5,
-                  "inside": 61,
-                  "above": 11
+                  "below": 4,
+                  "inside": 64,
+                  "above": 9
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
@@ -19207,40 +19207,40 @@
               "by_logger": {
                 "altos": {
                   "given": 186,
-                  "below": 9,
-                  "inside": 160,
+                  "below": 8,
+                  "inside": 161,
                   "above": 17
                 },
                 "eggtimer": {
                   "given": 169,
-                  "below": 11,
+                  "below": 10,
                   "inside": 151,
-                  "above": 7
+                  "above": 8
                 },
                 "imu-500hz": {
                   "given": 182,
-                  "below": 12,
-                  "inside": 162,
+                  "below": 11,
+                  "inside": 163,
                   "above": 8
                 },
                 "perfectflite": {
                   "given": 132,
                   "below": 4,
-                  "inside": 121,
-                  "above": 7
+                  "inside": 122,
+                  "above": 6
                 },
                 "rrc3": {
                   "given": 176,
                   "below": 6,
-                  "inside": 162,
-                  "above": 8
+                  "inside": 163,
+                  "above": 7
                 }
               },
               "by_air": {
                 "cold": {
                   "given": 163,
-                  "below": 42,
-                  "inside": 121,
+                  "below": 39,
+                  "inside": 124,
                   "above": 0
                 },
                 "middle": {
@@ -19252,8 +19252,8 @@
                 "warm": {
                   "given": 156,
                   "below": 0,
-                  "inside": 109,
-                  "above": 47
+                  "inside": 110,
+                  "above": 46
                 }
               },
               "mean_error": 0.01,

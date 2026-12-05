@@ -2061,6 +2061,14 @@ fn run(
     // same size, so an estimate of it from them walks off by many of its own standard deviations.
     // Only a GNSS receiver's geometric heights measure it; without one it is held at its prior
     // and its spread carried into the output.
+    // The gain's part falls short higher up (#1752): a gain on the pressure's change from the pad
+    // moves a height by up to `G H (e^{h/H} − 1)` (`readings::barometer_gain_share`), which grows
+    // faster than `G ψ(h)`. With the pad at sea level on a standard day `G ψ` is 0.25% of the
+    // height 1 km up, 0.26% at 3 km and 0.28% at 9 km, where the gain moves it by 0.26%, 0.29% and
+    // 0.43%; over pads to 3,000 m and days 15 K either side the prior's range falls short by up
+    // to 0.011%, 0.038% and 0.21% of the height
+    // (`the_gains_part_of_the_air_prior_falls_short_higher_up`). With no GNSS track, nothing
+    // else in the log widens it.
     p[AIR][AIR] = air_sd * air_sd;
     if inputs.assumed_pad {
         // Nothing holds the rocket still at the first sample: it may be moving and under thrust,
@@ -2630,6 +2638,67 @@ fn inertial_gap(inputs: &Inputs, apogee_s: f64) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The air prior carries the barometer's gain as `G ψ(h)`, which falls short of what a gain
+    /// on the pressure's change moves a height by higher up (#1752). That error is worked out here
+    /// as the synthetic loggers make it, a gain `G` on the pressure's change from the pad read by
+    /// the standard atmosphere, at pads from 0 to 3,000 m and days 15 K either side: printed is
+    /// the prior's share against the error's at 1, 3 and 9 km with the pad at sea level on a
+    /// standard day, and the most the error passes the prior by at each height. The readings'
+    /// `barometer_gain_share` holds the error throughout.
+    #[test]
+    fn the_gains_part_of_the_air_prior_falls_short_higher_up() {
+        use crate::readings::barometer_gain_share;
+        let standard = Ussa76::standard();
+        // The height read `above` m over a pad at `pad` m on a day `offset` K off, with the gain
+        // drawn as `gain`, and the prior's share at that height.
+        let at = |pad: f64, offset: f64, above: f64| {
+            let air = Ussa76::with_offset(offset, 101_325.0).unwrap();
+            let pad_pa = air.sample(pad).unwrap().air.pressure_pa;
+            let p = air.sample(pad + above).unwrap().air.pressure_pa;
+            let read = |gain: f64| {
+                standard
+                    .pressure_altitude_m(p + gain * (p - pad_pa))
+                    .unwrap()
+                    - standard.pressure_altitude_m(pad_pa).unwrap()
+            };
+            let h = read(0.0);
+            let error = (read(BAROMETER_GAIN) - h)
+                .abs()
+                .max((read(-BAROMETER_GAIN) - h).abs());
+            let read_pad = standard.pressure_altitude_m(pad_pa).unwrap();
+            let prior = BAROMETER_GAIN * air_regressor(h, read_pad);
+            (h, error / h, prior / h)
+        };
+        println!("The gain's part of the air prior against the gain's error:");
+        for above in [1_000.0, 3_000.0, 9_000.0] {
+            let (h, error, prior) = at(0.0, 0.0, above);
+            assert!(error <= barometer_gain_share(h));
+            let mut most: f64 = 0.0;
+            for pad in [0.0, 1_500.0, 3_000.0] {
+                for offset in [-15.0, 0.0, 15.0] {
+                    let (h, error, prior) = at(pad, offset, above);
+                    assert!(error <= barometer_gain_share(h), "{pad} {offset} {above}");
+                    assert!(prior < error, "{pad} {offset} {above}");
+                    most = most.max(error - prior);
+                }
+            }
+            println!(
+                "  {:.0} km: {:.3}% of the height against {:.3}%, pad at sea level on a standard \
+                 day; short by up to {:.3}% of the height",
+                above / 1_000.0,
+                100.0 * prior,
+                100.0 * error,
+                100.0 * most
+            );
+            let (low, high) = match above {
+                1_000.0 => (0.000_05, 0.000_2),
+                3_000.0 => (0.000_2, 0.000_6),
+                _ => (0.0015, 0.0025),
+            };
+            assert!(most > low && most < high, "{above}: {most}");
+        }
+    }
     use crate::log::{LogFormat, Stated};
 
     const DT: f64 = 0.05;

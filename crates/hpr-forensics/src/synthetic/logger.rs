@@ -1226,6 +1226,90 @@ mod tests {
         }
     }
 
+    /// The MS5607's gain is on the pressure's change from the pad, so its share of the height
+    /// read grows with the height (#1741): printed at 1, 3 and 9 km, and held under the readings'
+    /// bound on it, `barometer_gain_share`, and its slope, `barometer_gain_slope`, from the pad
+    /// to 15 km above it, at pads from 0 to 3,000 m (the synthetic flights draw 0 to 1,500 m)
+    /// and days 15 K either side of the standard. Heights are read as the logger reads them,
+    /// zeroed at the pad. The RRC3's formula is the troposphere's, so it is held to tops below
+    /// 11 km above sea level, the others to 20 km, the limit of the bound's argument.
+    #[test]
+    fn the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height() {
+        use hpr_flightdata::readings::{
+            BAROMETER_GAIN, barometer_gain_share, barometer_gain_slope,
+        };
+        assert!((MS5607_RELATIVE_GAIN - BAROMETER_GAIN).abs() < 1e-15);
+        // The height the logger reads at `above` m over a pad at `pad` m, with `gain` drawn.
+        let read = |profile: Profile, air: &hpr_atmos::Ussa76, pad: f64, above: f64, gain: f64| {
+            let pad_pa = air.sample(pad).unwrap().air.pressure_pa;
+            let p = air.sample(pad + above).unwrap().air.pressure_pa;
+            height_of(profile, p + gain * (p - pad_pa)).unwrap()
+                - height_of(profile, pad_pa).unwrap()
+        };
+        let mut printed = Vec::new();
+        let mut checked = 0;
+        for (profile, top_msl) in [(Profile::Altos, 20_000.0), (Profile::Rrc3, 11_000.0)] {
+            for pad in [0.0, 750.0, 1_500.0, 3_000.0] {
+                for offset in [-15.0, 0.0, 15.0] {
+                    let air = hpr_atmos::Ussa76::with_offset(offset, 101_325.0).unwrap();
+                    for step in 1..=150 {
+                        let above = 100.0 * f64::from(step);
+                        let h = read(profile, &air, pad, above, 0.0);
+                        if pad + h > top_msl {
+                            continue;
+                        }
+                        let (below, beyond) = (above - 10.0, above + 10.0);
+                        let (low, high) = (
+                            read(profile, &air, pad, below, 0.0),
+                            read(profile, &air, pad, beyond, 0.0),
+                        );
+                        for gain in [MS5607_RELATIVE_GAIN, -MS5607_RELATIVE_GAIN] {
+                            let error = read(profile, &air, pad, above, gain) - h;
+                            let share = error.abs() / h;
+                            assert!(
+                                share <= barometer_gain_share(h),
+                                "{profile:?} pad {pad} m, {offset} K, {h:.0} m: {share} against {}",
+                                barometer_gain_share(h)
+                            );
+                            // The slope over 20 m of the climb, against the bound's at its top.
+                            let slope = ((read(profile, &air, pad, beyond, gain) - high)
+                                - (read(profile, &air, pad, below, gain) - low))
+                                .abs()
+                                / (high - low);
+                            assert!(
+                                slope <= barometer_gain_slope(high),
+                                "{profile:?} pad {pad} m, {offset} K, {h:.0} m: slope {slope} \
+                                 against {}",
+                                barometer_gain_slope(high)
+                            );
+                            checked += 1;
+                        }
+                        if profile == Profile::Altos && pad == 0.0 && [10, 30, 90].contains(&step) {
+                            let error = read(profile, &air, pad, above, MS5607_RELATIVE_GAIN) - h;
+                            printed.push(format!(
+                                "{offset:+} K, {:.0} km: {:.3}% of the height, bound {:.3}%",
+                                above / 1_000.0,
+                                100.0 * error.abs() / h,
+                                100.0 * barometer_gain_share(h)
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        println!("The MS5607's gain as a share of the height read, pad at sea level:");
+        for line in &printed {
+            println!("  {line}");
+        }
+        assert_eq!(printed.len(), 9);
+        assert!(checked > 3_000, "{checked}");
+        // The flat share it replaced falls short: at 9 km the gain moves the height by more.
+        let air = hpr_atmos::Ussa76::standard();
+        let h = read(Profile::Altos, &air, 0.0, 9_000.0, 0.0);
+        let error = read(Profile::Altos, &air, 0.0, 9_000.0, MS5607_RELATIVE_GAIN) - h;
+        assert!(error.abs() / h > 1.6 * BAROMETER_GAIN, "{}", error / h);
+    }
+
     #[test]
     fn the_ports_transonic_error_reads_the_tunnels_coefficient() {
         let q = 40_000.0;
