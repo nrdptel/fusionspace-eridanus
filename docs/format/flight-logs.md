@@ -3520,11 +3520,11 @@ row of the 25,334 is what tells it from plainer rules (below). In three steps, t
 
 A clock summed from 5 ms steps in doubles can land just under halfway between two 15-digit values.
 It can land close enough that the 18 digits land on halfway, which then rounds up. For example, 347
-steps make $1.734\,999\,999\,999\,984\,998\,7$ s. The model writes that
+steps make $1.734\,999\,999\,999\,984\,998\,7\,\mathrm{s}$. The model writes that
 $1.734\,999\,999\,999\,99$. Rounding once gives $1.734\,999\,999\,999\,98$.
 
 The file's clock at 122.005 s is where the guess shows. Its value is
-$122.005\,000\,000\,015\,499\,495$ s.
+$122.005\,000\,000\,015\,499\,495\,\mathrm{s}$.
 Its power of two is 2⁶, so the guess is 10¹, where 10² is right. Each line of this table is one
 step, as a whole number at the scale it works at:
 
@@ -3626,8 +3626,8 @@ event, `state 1` to `state 3`. So is each output's firing, such as `C on`. The v
 as the software converts them, in 32-bit floats (single precision, about 7 significant digits), so
 the two readers' channels are equal. A raw battery record `04 80 00`, for example, holds the count
 2,048 in its top 12 bits. The count is then multiplied by 3.3 V × 133/33, a factor of
-$13.299\,999\,2$ V taken in 32-bit floats, and divided by 4,096. The result reads
-$6.649\,999\,6$ V, one step of a 32-bit float below 6.65 V, as the software writes it to the `.xtra`. Neither file holds an altitude, so the
+$13.299\,999\,2\,\mathrm{V}$ taken in 32-bit floats, and divided by 4,096. The result reads
+$6.649\,999\,6\,\mathrm{V}$, one step of a 32-bit float below 6.65 V, as the software writes it to the `.xtra`. Neither file holds an altitude, so the
 record's primary track is empty, as for the `.ALS`.
 
 **The clock.** The dump's ticks are read as milliseconds, as the software reads them. The `.xtra`'s
