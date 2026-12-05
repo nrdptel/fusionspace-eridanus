@@ -32,6 +32,28 @@ pub(crate) const ZERO_FLOWN: &str = "A motor file's delays aren't flown: with no
                                     choose a delay of 0 (`hpr sim --delay 0`, or `delay_s=0` in \
                                     Python)";
 
+/// The most warnings [`DelayList::parse`] writes out one by one; the rest are counted, at most one
+/// more warning for each kind. The bundled catalog's delay strings have at most 11 pieces, and a
+/// problem in one piece in a few.
+pub const MAX_DELAY_WARNINGS: usize = 8;
+
+/// The most characters of a delay string, or of one piece of it, a warning quotes; a longer one
+/// is cut, and the warning says how long it was. The longest of the bundled catalog's 1,004 delay
+/// strings is 30 characters (`8-9-10-11-12-13-14-15-16-17-18`).
+pub const MAX_QUOTED_CHARS: usize = 40;
+
+/// `text` quoted as Rust's `{:?}` does, cut to [`MAX_QUOTED_CHARS`] characters with its length
+/// in characters when it is longer.
+fn shortened(text: &str) -> String {
+    let count = text.chars().count();
+    if count <= MAX_QUOTED_CHARS {
+        format!("{text:?}")
+    } else {
+        let head: String = text.chars().take(MAX_QUOTED_CHARS).collect();
+        format!("{head:?}… ({count} characters)")
+    }
+}
+
 /// One available delay setting. Serialized with a `kind` tag and the seconds as `value`:
 /// `{"kind":"seconds","value":6.0}`, `{"kind":"plugged"}`.
 // Read back by hand, from exactly those objects ([`DelayVisitor`]).
@@ -134,6 +156,12 @@ pub struct DelayWarning {
 impl DelayList {
     /// Reads a delay string such as `6-10-14`, `5,8,11`, `P`, `6-10-14-P` or `1000`. Any number
     /// equal to 100 or 1000 (`1000.` too) is a plugged marker.
+    ///
+    /// A file's delay string is someone else's text, so the warnings are bounded: each quotes at
+    /// most [`MAX_QUOTED_CHARS`] characters of the string or a piece, and past
+    /// [`MAX_DELAY_WARNINGS`] the rest are counted, one more warning for each kind, instead of
+    /// written. (Each warning once quoted the whole string, so a string of n dashes gave n
+    /// warnings of n bytes each, memory and time as n², #1234.)
     pub fn parse(raw: &str) -> Self {
         let mut delays = Vec::new();
         let mut warnings = Vec::new();
@@ -141,14 +169,26 @@ impl DelayList {
         if trimmed.is_empty() {
             return Self { delays, warnings };
         }
+        let quoted = shortened(raw);
+        // The pieces past the cap, counted by kind: left out, and 0s kept as zero-or-plugged.
+        let (mut more_dropped, mut more_zeros) = (0usize, 0usize);
+        let mut warn = |kind: WarningKind, message: &dyn Fn() -> String| {
+            if warnings.len() < MAX_DELAY_WARNINGS {
+                warnings.push(DelayWarning {
+                    kind,
+                    message: message(),
+                });
+            } else if kind == WarningKind::Dropped {
+                more_dropped += 1;
+            } else {
+                more_zeros += 1;
+            }
+        };
         for piece in trimmed.split(['-', ',']) {
             let piece = piece.trim();
             match piece {
-                "" => warnings.push(DelayWarning {
-                    kind: WarningKind::Dropped,
-                    message: format!(
-                        "an empty delay in {raw:?} was left out, and {NOTHING_DEPENDS}"
-                    ),
+                "" => warn(WarningKind::Dropped, &|| {
+                    format!("an empty delay in {quoted} was left out, and {NOTHING_DEPENDS}")
                 }),
                 "P" | "p" => delays.push(Delay::Plugged),
                 _ => match piece.parse::<f64>() {
@@ -156,27 +196,43 @@ impl DelayList {
                         delays.push(Delay::Plugged)
                     }
                     Ok(0.0) => {
-                        warnings.push(DelayWarning {
-                            kind: WarningKind::Unusual,
-                            message: format!(
-                                "delay 0 in {raw:?} is ambiguous: the RASP spec means an ejection \
-                                 charge at burnout, but files mostly mean plugged. {ZERO_FLOWN}"
-                            ),
+                        warn(WarningKind::Unusual, &|| {
+                            format!(
+                                "delay 0 in {quoted} is ambiguous: the RASP spec means an \
+                                 ejection charge at burnout, but files mostly mean plugged. \
+                                 {ZERO_FLOWN}"
+                            )
                         });
                         delays.push(Delay::ZeroOrPlugged);
                     }
                     Ok(seconds) if seconds.is_finite() && seconds > 0.0 => {
                         delays.push(Delay::Seconds(seconds));
                     }
-                    _ => warnings.push(DelayWarning {
-                        kind: WarningKind::Dropped,
-                        message: format!(
-                            "unreadable delay {piece:?} in {raw:?} was left out, and \
-                             {NOTHING_DEPENDS}"
-                        ),
+                    _ => warn(WarningKind::Dropped, &|| {
+                        format!(
+                            "unreadable delay {} in {quoted} was left out, and {NOTHING_DEPENDS}",
+                            shortened(piece)
+                        )
                     }),
                 },
             }
+        }
+        if more_dropped > 0 {
+            warnings.push(DelayWarning {
+                kind: WarningKind::Dropped,
+                message: format!(
+                    "{more_dropped} more empty or unreadable delays in {quoted} were left out, \
+                     and {NOTHING_DEPENDS}"
+                ),
+            });
+        }
+        if more_zeros > 0 {
+            warnings.push(DelayWarning {
+                kind: WarningKind::Unusual,
+                message: format!(
+                    "{more_zeros} more delays of 0 in {quoted} are ambiguous, as the first is"
+                ),
+            });
         }
         Self { delays, warnings }
     }
@@ -304,5 +360,66 @@ mod tests {
         assert_eq!(list.warnings[0].kind, WarningKind::Unusual);
         assert_eq!(DelayList::parse("0.0-6").delays[0], Delay::ZeroOrPlugged);
         assert_eq!(DelayList::parse("x").warnings[0].kind, WarningKind::Dropped);
+    }
+
+    /// A hostile delay string can't make its warnings grow as its length squared (#1234): they
+    /// are at most [`MAX_DELAY_WARNINGS`] and one count for each kind, each quoting a cut string.
+    #[test]
+    fn a_long_delay_string_gives_bounded_warnings() {
+        let total = |list: &DelayList| list.warnings.iter().map(|w| w.message.len()).sum::<usize>();
+        // 100,000 dashes: 100,001 empty pieces, once 100,001 warnings of 100 KB each (10 GB).
+        let dashes = DelayList::parse(&"-".repeat(100_000));
+        assert!(dashes.delays.is_empty());
+        assert_eq!(dashes.warnings.len(), MAX_DELAY_WARNINGS + 1);
+        let last = dashes.warnings.last().unwrap();
+        assert_eq!(last.kind, WarningKind::Dropped);
+        assert!(
+            last.message.starts_with(&format!(
+                "{} more empty or unreadable delays in ",
+                100_001 - MAX_DELAY_WARNINGS
+            )),
+            "{}",
+            last.message
+        );
+        assert!(
+            last.message.contains("… (100000 characters)"),
+            "{}",
+            last.message
+        );
+        assert!(total(&dashes) < 4_000, "{}", total(&dashes));
+        // 0s and unreadable pieces, mixed: each kind past the cap is counted on its own.
+        let mixed = DelayList::parse(&"0-x-".repeat(50_000));
+        assert_eq!(mixed.delays.len(), 50_000);
+        assert_eq!(mixed.warnings.len(), MAX_DELAY_WARNINGS + 2);
+        let [.., dropped, zeros] = &mixed.warnings[..] else {
+            unreachable!("ten warnings")
+        };
+        // 50,000 `x`s and the trailing empty piece are dropped, the 50,000 0s unusual; the first
+        // eight warnings are four of each.
+        assert!(
+            dropped.message.starts_with("49997 more empty"),
+            "{}",
+            dropped.message
+        );
+        assert_eq!(zeros.kind, WarningKind::Unusual);
+        assert!(
+            zeros.message.starts_with("49996 more delays of 0"),
+            "{}",
+            zeros.message
+        );
+        assert!(total(&mixed) < 6_000, "{}", total(&mixed));
+        // One long unreadable piece is quoted cut, as the string is.
+        let long = DelayList::parse(&"y".repeat(100_000));
+        let [warning] = &long.warnings[..] else {
+            panic!("one warning: {:?}", long.warnings)
+        };
+        assert_eq!(warning.message.matches("… (100000 characters)").count(), 2);
+        assert!(warning.message.len() < 400, "{}", warning.message);
+        // A string at the quoting limit is quoted whole.
+        let at_limit = format!("{}-", "1".repeat(MAX_QUOTED_CHARS - 1));
+        assert_eq!(
+            DelayList::parse(&at_limit).warnings[0].message,
+            format!("an empty delay in {at_limit:?} was left out, and {NOTHING_DEPENDS}")
+        );
     }
 }

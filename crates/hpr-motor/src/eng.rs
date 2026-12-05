@@ -517,6 +517,26 @@ C6 18 70 0-3-5-7 .0108 0.0231 E
     }
 
     /// Loft lesson L37: Loft split delays on `-` only, lost `P` and comma lists, and read `100` and
+    /// A header whose delay field is 100,000 dashes, a 100 KB line, gives the reader's
+    /// warnings a bounded length (#1234): they once quoted the whole field once per dash, 10 GB.
+    #[test]
+    fn a_long_delay_field_gives_bounded_warnings() {
+        let text = format!("M1 54 400 {} 1 2 X\n 0.5 100\n 1 0\n", "-".repeat(100_000));
+        let parsed = parse(&text).unwrap();
+        let delay_warnings: Vec<_> = parsed
+            .warnings
+            .iter()
+            .filter(|w| w.message.contains("delay"))
+            .collect();
+        assert_eq!(
+            delay_warnings.len(),
+            crate::delay::MAX_DELAY_WARNINGS + 1,
+            "{delay_warnings:?}"
+        );
+        let total: usize = parsed.warnings.iter().map(|w| w.message.len()).sum();
+        assert!(total < 6_000, "{total}");
+    }
+
     /// `1000` (plugged markers) as seconds.
     #[test]
     fn delay_lists_and_plugged_markers_parse() {

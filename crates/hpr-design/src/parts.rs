@@ -350,12 +350,18 @@ pub struct InnerTube {
 }
 
 impl InnerTube {
+    /// The most tubes a cluster may list ([`Self::cluster_m`]), as many as a pod set's pods
+    /// ([`PodSet::MAX_COUNT`]). Far more than any cluster flies, it bounds the copies a design file
+    /// can ask for, and the check that no two of a cluster's tubes overlap, which tests every pair
+    /// (#1234). OpenRocket's cluster patterns, which the `.ork` reader reads, have at most 9 tubes.
+    pub const MAX_CLUSTER_TUBES: usize = 64;
+
     /// Mass properties in the tube's frame: every tube of a cluster.
     ///
     /// # Errors
     ///
     /// Geometry and material errors, and [`DesignError::Domain`] for a cluster offset that is not
-    /// finite.
+    /// finite or a cluster of more than [`Self::MAX_CLUSTER_TUBES`] tubes.
     pub fn mass_properties(&self) -> Result<MassProperties, DesignError> {
         check_dimension("inner tube radial offset", self.radial_offset_m, true)?;
         check_angle("inner tube angle", self.angle_rad)?;
@@ -377,10 +383,18 @@ impl InnerTube {
     ///
     /// # Errors
     ///
-    /// [`DesignError::Domain`] for a cluster offset that is not finite.
+    /// [`DesignError::Domain`] for a cluster offset that is not finite, or a cluster of more than
+    /// [`Self::MAX_CLUSTER_TUBES`] tubes.
     pub fn tubes_m(&self) -> Result<Vec<[f64; 2]>, DesignError> {
         if self.cluster_m.is_empty() {
             return Ok(vec![[0.0, 0.0]]);
+        }
+        if self.cluster_m.len() > Self::MAX_CLUSTER_TUBES {
+            return Err(DesignError::Domain {
+                what: "inner tube cluster's tubes (at most 64)",
+                // Exact: a length is far below 2^53.
+                value: self.cluster_m.len() as f64,
+            });
         }
         for &[x, y] in &self.cluster_m {
             for value in [x, y] {

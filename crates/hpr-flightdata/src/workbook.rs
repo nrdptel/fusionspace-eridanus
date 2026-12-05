@@ -56,7 +56,7 @@
 //! [`MAX_TEXT_BYTES`] from one workbook, its shared strings (each counted 4 bytes more, for
 //! where it ends) and the text written, each byte counted before it is kept, and at
 //! most [`MAX_SMALL_PART_BYTES`] in each part read whole (relationships, the workbook's list of
-//! sheets, the styles). The sheets and shared strings, which grow with the data, are read as a
+//! sheets, the styles), each nesting its elements at most [`MAX_DEPTH`] deep. The sheets and shared strings, which grow with the data, are read as a
 //! stream (the largest sample sheet is 60 MB of XML). A document type declaration is refused, so
 //! no entity can expand, and every reference but XML's own five and characters' is refused.
 //! Cells and rows must come in order, as §18.3.1.4 and §18.3.1.73 have them, two sheets may not
@@ -102,6 +102,7 @@ use serde::{Deserialize, Serialize};
 use crate::archive::{self, Member};
 use crate::error::LogError;
 use crate::import;
+use crate::kml;
 use crate::log::FlightLog;
 
 /// The most text [`sheets`] keeps from one workbook, 256 MiB (268 MB): its shared strings, 4 bytes
@@ -113,6 +114,13 @@ pub const MAX_TEXT_BYTES: usize = 256 * 1024 * 1024;
 /// workbook's list of sheets and the styles, the largest of them in the project's sample
 /// workbooks well under a megabyte.
 pub const MAX_SMALL_PART_BYTES: usize = 16 * 1024 * 1024;
+
+/// The deepest a part read whole may nest its elements, as the KML and GPX readers' bound
+/// ([`kml::MAX_DEPTH`]): `roxmltree` descends the tree on the stack, so a part nesting far enough
+/// would exhaust it, a crash where an error is due. The nesting is counted before the part is
+/// parsed. The relationships, the workbook's list of sheets and the styles nest a few elements
+/// deep (a style's `numFmt` sits 3 deep: `styleSheet`, `numFmts`, `numFmt`).
+pub const MAX_DEPTH: usize = kml::MAX_DEPTH;
 
 /// Excel's last column, `XFD` (§18.3.1.4 leaves the limit to the application; Excel's is 16,384).
 const MAX_COLUMNS: u32 = 16_384;
@@ -208,7 +216,7 @@ pub fn sheets(bytes: &[u8]) -> Result<Vec<Sheet>, LogError> {
 /// well-formed XML, holds a document type declaration or a reference to an entity, cells or rows
 /// come out of order or past `XFD1048576`, a cell's value isn't what its type says (a number that
 /// isn't one, a shared string that isn't there), two sheets share a part, a part read whole is
-/// larger than [`MAX_SMALL_PART_BYTES`], a cell holds two values, or the shared strings and text
+/// larger than [`MAX_SMALL_PART_BYTES`] or nests elements deeper than [`MAX_DEPTH`], a cell holds two values, or the shared strings and text
 /// would pass `max_text_bytes`.
 pub fn sheets_within(bytes: &[u8], max_text_bytes: usize) -> Result<Vec<Sheet>, LogError> {
     if !archive::is_archive(bytes) {
@@ -403,8 +411,17 @@ fn resolve(folder: &str, target: &str) -> String {
     parts.join("/")
 }
 
-/// A small part as a tree; a document type declaration is refused (roxmltree's default).
+/// A small part as a tree, once its nesting is found no deeper than [`MAX_DEPTH`]; a document
+/// type declaration is refused (roxmltree's default).
 fn tree<'a>(xml: &'a str, name: &str) -> Result<roxmltree::Document<'a>, LogError> {
+    let (deepest, line) = kml::nesting(xml);
+    if deepest > MAX_DEPTH {
+        return Err(refused(format!(
+            "the part {:?} nests elements {deepest} deep (line {line}), past the {MAX_DEPTH} this \
+             reader reads, so that the parser can't exhaust its stack",
+            shortened(name)
+        )));
+    }
     roxmltree::Document::parse(xml).map_err(|error| {
         refused(format!(
             "the part {:?} isn't well-formed XML: {error}",
@@ -1871,6 +1888,48 @@ two</t></si>"#,
             }
             other => panic!("expected a refusal, got {other:?}"),
         }
+    }
+
+    /// The package with its `_rels/.rels` replaced by `rels`.
+    fn with_rels(rels: &str) -> Vec<u8> {
+        let mut parts: Vec<(String, String)> = Vec::new();
+        for member in archive::unpack(&Book::one("").bytes()).unwrap() {
+            let text = if member.name == "_rels/.rels" {
+                rels.to_owned()
+            } else {
+                String::from_utf8(member.bytes).unwrap()
+            };
+            parts.push((member.name, text));
+        }
+        assert!(parts.iter().any(|(name, _)| name == "_rels/.rels"));
+        let refs: Vec<(&str, &str)> = parts
+            .iter()
+            .map(|(n, t)| (n.as_str(), t.as_str()))
+            .collect();
+        zipped(&refs)
+    }
+
+    #[test]
+    fn a_deeply_nested_part_is_refused_before_it_is_parsed() {
+        let nested = |depth: usize| format!("{}{}", "<a>".repeat(depth), "</a>".repeat(depth));
+        // At the limit the part parses, and is told for what it holds: no office document.
+        match sheets(&with_rels(&nested(MAX_DEPTH))) {
+            Err(LogError::NotThisFormat { message, .. }) => {
+                assert!(message.contains("name no office document"), "{message}");
+            }
+            other => panic!("expected the part parsed and found empty, got {other:?}"),
+        }
+        // One deeper is refused by its nesting.
+        let past = refusal_of(&with_rels(&nested(MAX_DEPTH + 1)));
+        assert!(
+            past.contains(&format!("nests elements {} deep", MAX_DEPTH + 1)),
+            "{past}"
+        );
+        // A million levels, 3 MB of `<a>` that zips to a few KB, would overflow the parser's
+        // stack: it is refused by the count, which keeps no stack.
+        let deep = refusal_of(&with_rels(&"<a>".repeat(1_000_000)));
+        assert!(deep.contains("nests elements 1000000 deep"), "{deep}");
+        assert!(deep.contains("\"_rels/.rels\""), "{deep}");
     }
 
     #[test]
