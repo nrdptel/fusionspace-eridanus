@@ -11,9 +11,8 @@
 [i1748]: https://github.com/nrdptel/fusionspace-eridanus/issues/1748
 
 **Context.** M0.9g17's *done when* (ADR-393 decision 1): the check holds `format/ork.md` and
-`format/flight-logs.md`, and they pass it. Taken off the list of pages held later, the two
-pages failed 415 figures: 181 on the `.ork` page, 100 of them past their kind's digits, and 234
-on the log page, 209 of them with no kind.
+`format/flight-logs.md`, and they pass it. Main's check counted 415 problems on the two pages,
+290 figures with no kind and 125 past their kind's digits.
 
 Two of the failures were the check's, not the pages'.
 
@@ -28,7 +27,7 @@ Two of the failures were the check's, not the pages'.
 - **A `g`.** The check read `g` as a gram unless its sentence named an acceleration, said "at
   rest" or "zeroed", or wrote "g-force". "The 10 accelerometer checks read 0.9600 to 1.0531 g"
   and "others take gravity's 1 g out on the pad" were read as masses from a design file, and
-  held to a design file's mass. On the pages already held, the old rule read 17 figures on the
+  held to a design file's mass. On the pages already held, the old rule read such figures on the
   log-readings page and the glossary as masses or settings.
 
 **Decision.**
@@ -51,8 +50,8 @@ Two of the failures were the check's, not the pages'.
    or gives a figure in m/s², or when the figure carries a sign (`±50 g`, `−1 g`, `+1 g`): a mass
    is never negative. The words before stay: an acceleration, "at rest", "zeroed", "g-force". A
    logged or simulated acceleration has no sourced uncertainty yet (#1694), so a `g` read this
-   way is counted, not held to digits. On the pages held before, the change moved 24 figures,
-   those 17 and 7 read before as differences, and failed none.
+   way is counted, not held to digits. On the pages held before, the change moved figures only
+   on the log-readings page and the glossary, and failed none.
 4. **The two pages come in.** Both leave the list of pages held later, which now names the
    other format pages one by one rather than by their folder. On the `.ork` page, code-to-code
    bounds were rounded outward to one digit and simulated apogees to whole meters from the
