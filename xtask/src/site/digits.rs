@@ -56,11 +56,10 @@ pub(super) const HELD_LATER: [(&str, &str); 4] = [
 
 /// The pages of the site's contents the check holds in part, from their top down to a heading:
 /// each page, the heading's words where the part held later starts (as written after its `#`s),
-/// and the increment that brings that part in. The aerodynamics page comes in over three
-/// increments, a part of its sections each (ADR-393 decision 1): since M0.9g15 the check holds
-/// it through *Drag*.
-pub(super) const HELD_FROM: [(&str, &str, &str); 1] =
-    [("physics/aero.md", "Limits and verification", "M0.9g16")];
+/// and the increment that brings that part in. The aerodynamics page came in over three
+/// increments, a part of its sections each (ADR-393 decision 1); since M0.9g16 the check holds
+/// it whole, and no page is held in part.
+pub(super) const HELD_FROM: [(&str, &str, &str); 0] = [];
 
 /// A page's text as [`held_part`] splits it: the part the check holds, and the part held later
 /// with the increment that brings it in.
@@ -76,7 +75,17 @@ pub(super) type Split<'a> = (String, Option<(&'a str, &'static str)>);
 /// (`[^name]:`) renders its words, so it isn't kept. Fails if the page has no such heading outside a fenced block of code, or
 /// more than one, so a renamed heading can't move where the part held stops.
 pub(super) fn held_part<'a>(name: &str, text: &'a str) -> Result<Split<'a>, String> {
-    let Some((_, heading, increment)) = HELD_FROM.iter().find(|(page, _, _)| *page == name) else {
+    held_part_in(&HELD_FROM, name, text)
+}
+
+/// [`held_part`] with `held_from` in place of [`HELD_FROM`], so a test can split a page on a
+/// list of its own.
+fn held_part_in<'a>(
+    held_from: &[(&str, &str, &'static str)],
+    name: &str,
+    text: &'a str,
+) -> Result<Split<'a>, String> {
+    let Some((_, heading, increment)) = held_from.iter().find(|(page, _, _)| *page == name) else {
         return Ok((text.to_owned(), None));
     };
     let mut fenced = false;
@@ -751,11 +760,12 @@ const RULES: &[Rule] = &[
         cues: SET,
         to: To::Left(Left::Chosen),
     },
-    // A normal force's slope or coefficient, per radian (a column's `per rad`): a tunnel's or a
-    // paper's when its words say it was measured, else a code's.
+    // A normal force's slope or coefficient, per radian (a column's `per rad`), or a roll
+    // forcing per degree of cant: a tunnel's or a paper's when its words say it was measured,
+    // else a code's.
     Rule {
         dims: PURE,
-        cues: &["per radian", "per rad "],
+        cues: &["per radian", "per rad ", "per degree of cant"],
         to: To::Flown {
             logged: &MEASURED_OTHER,
             simulated: &SIMULATED_OTHER,

@@ -1750,10 +1750,10 @@ OpenRocket 24.12's nose coefficient is below HPR Sim's at each of the 31 Mach nu
 
 From Mach 1.3 up, OpenRocket 24.12 gives a tangent-ogive nose almost no pressure drag. HPR Sim
 gives it the drag of the cone with its length and base. On an invented rocket at Mach 1.5 the
-nose's coefficient is 0.00073 in OpenRocket and 0.13028 in HPR Sim, both on the nose's base
+nose's coefficient is 0.00073 in OpenRocket and 0.130 in HPR Sim, both on the nose's base
 area ([the probe](physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)). Between
 Mach 1 and 1.3 each code joins its value at Mach 1 to its value at Mach 1.3. HPR Sim's rises to
-0.23428 at Mach 1.1, and OpenRocket's to a hump of 0.07551 there, falling to 0.00098 at Mach 1.3
+0.234 at Mach 1.1, and OpenRocket's to a hump of 0.076 there, falling to 0.00098 at Mach 1.3
 ([the probe](physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)). A maintainer
 of OpenRocket confirmed the defect and merged a fix, which no release carried by November 14,
 2026
@@ -1763,7 +1763,7 @@ The line is taken inside the drag step. With thrust and mass already OpenRocket'
 flies once more with one thing changed: above Mach 1, the nose's pressure drag is the one
 OpenRocket reports for that nose, at each Mach number. Everything else in the drag stays
 HPR Sim's. On the probe, whose tube is as wide as the nose's base, at Mach 1.5 that takes
-0.13028 off the rocket's drag coefficient and puts 0.00073 back
+0.130 off the rocket's drag coefficient and puts 0.00073 back
 ([the probe's table](physics/aero.md#a-tangent-ogive-past-mach-1-beside-openrocket-2412)). The
 flight after that is the drag swap as before, on OpenRocket's whole drag.
 

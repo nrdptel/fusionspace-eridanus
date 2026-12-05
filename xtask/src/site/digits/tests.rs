@@ -733,6 +733,19 @@ fn a_slope_per_radian_is_measured_or_a_codes() {
         place_of("Its slope came to 4.25 per rad.", "4.25"),
         Placed::Kind(&SIMULATED_OTHER)
     );
+    // A roll forcing per degree of cant is a slope too, measured or a code's; a statistic per
+    // degree of freedom is not.
+    let roll = "| Mach | measured, per degree of cant | HPR Sim's, per degree of cant |\n\
+                |--:|--:|--:|\n| 1.5 | 0.1684 | 0.2489 |\n";
+    assert_eq!(place_of(roll, "0.1684"), Placed::Kind(&MEASURED_OTHER));
+    assert_eq!(place_of(roll, "0.2489"), Placed::Kind(&SIMULATED_OTHER));
+    assert_ne!(
+        place_of(
+            "Its chi-squared came to 1.25 per degree of freedom.",
+            "1.25"
+        ),
+        Placed::Kind(&SIMULATED_OTHER)
+    );
 }
 
 /// `aft of the tip` measures a station from the tip, not a difference: a center of pressure
@@ -1552,8 +1565,8 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     );
     // Since M0.9g11 it holds every page outside the model and format folders but the records
     // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, since M0.9g13 the log model pages, and since M0.9g15 the aerodynamics page down to
-    // its section *Limits and verification* (M0.9g14 held its bodies; ADR-393).
+    // pages, since M0.9g13 the log model pages, and since M0.9g16 the aerodynamics page whole
+    // (M0.9g14 held its bodies, M0.9g15 its fins and drag; ADR-393).
     let held_models = [
         "frames",
         "geodesy",
@@ -1648,14 +1661,15 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("physics/gravity.md"));
     assert!(held("physics/flight.md"));
     assert!(held("physics/log-readings.md"));
-    // Since M0.9g15 the aerodynamics page in part, through *Drag* (since M0.9g14 through
-    // *Bodies of revolution*).
+    // Since M0.9g16 the aerodynamics page whole (since M0.9g14 through *Bodies of revolution*,
+    // since M0.9g15 through *Drag*), and no page in part.
     assert!(held("physics/aero.md"));
-    assert_eq!(HELD_FROM.len(), 1);
-    assert_eq!(
-        HELD_FROM,
-        [("physics/aero.md", "Limits and verification", "M0.9g16")]
-    );
+    assert!(HELD_FROM.is_empty());
+    let text =
+        fs::read_to_string(root().join(crate::site::SOURCE).join("physics/aero.md")).unwrap();
+    let (whole, rest) = held_part("physics/aero.md", &text).unwrap();
+    assert_eq!(whole, text);
+    assert!(rest.is_none());
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));
@@ -1670,17 +1684,22 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     assert!(held("physics.md"));
 }
 
-/// A page held in part: the check holds its lines above the heading [`HELD_FROM`] names, with
-/// the link definitions below, and counts the rest for the increment that brings it in.
+/// A list of pages held in part for the tests of [`held_part_in`], as [`HELD_FROM`] read while
+/// M0.9g16 was open: [`HELD_FROM`] itself is empty since.
+const HELD_FROM_ONCE: [(&str, &str, &str); 1] =
+    [("physics/aero.md", "Limits and verification", "M0.9g16")];
+
+/// A page held in part: the check holds its lines above the heading the list names, with the
+/// link definitions below, and counts the rest for the increment that brings it in.
 #[test]
 fn a_page_held_in_part_is_held_down_to_its_heading() {
-    let (page, heading, increment) = HELD_FROM[0];
+    let (page, heading, increment) = HELD_FROM_ONCE[0];
     let text = format!(
         "# A model\n\nThe simulated apogee is [780 m][run] (2,560 ft).\n\n```text\n## {heading}\n```\n\n\
          ## {heading}\n\nThe simulated apogee is 782.4 m.\n\n[^note]: A note of 1.234 m.\n\n\
          ```text\n[code]: 1.2345 m\n```\n\n[run]: https://example.org/run\n"
     );
-    let (held, rest) = held_part(page, &text).unwrap();
+    let (held, rest) = held_part_in(&HELD_FROM_ONCE, page, &text).unwrap();
     // The lines above, whole, so at their own line numbers, and the link definition from below;
     // not the heading inside the fence, which is code, nor the footnote's words, nor a line
     // inside a fence below that looks like a definition.
@@ -1697,7 +1716,7 @@ fn a_page_held_in_part_is_held_down_to_its_heading() {
     assert!(problems(&held).is_empty(), "{:?}", problems(&held));
     assert!(!problems(later).is_empty());
     // A page no line names is held whole.
-    let (whole, none) = held_part("physics/flight.md", &text).unwrap();
+    let (whole, none) = held_part_in(&HELD_FROM_ONCE, "physics/flight.md", &text).unwrap();
     assert_eq!(whole, text);
     assert!(none.is_none());
 }
@@ -1706,16 +1725,16 @@ fn a_page_held_in_part_is_held_down_to_its_heading() {
 /// the part held stops; a heading only alike in its words doesn't count.
 #[test]
 fn a_page_held_in_part_needs_its_heading_once() {
-    let (page, heading, _) = HELD_FROM[0];
+    let (page, heading, _) = HELD_FROM_ONCE[0];
     let none = format!("# A model\n\n## {heading} and more\n\nText.\n");
     assert!(
-        held_part(page, &none)
+        held_part_in(&HELD_FROM_ONCE, page, &none)
             .unwrap_err()
             .contains("0 such headings")
     );
     let twice = format!("## {heading}\n\nText.\n\n### {heading} ##\n\nText.\n");
     assert!(
-        held_part(page, &twice)
+        held_part_in(&HELD_FROM_ONCE, page, &twice)
             .unwrap_err()
             .contains("2 such headings")
     );

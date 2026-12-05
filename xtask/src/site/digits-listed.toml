@@ -5867,3 +5867,1190 @@ figure = "0.29"
 near = "holds Fletcher"
 is = "a center of pressure, a design file's center of gravity or a stability margin, in calibers"
 why = "The Tube fin rocket's margin with Fletcher's A = 1/3 center held below it, the table's first row just above: a margin in calibers, which the sentence's words don't name (`tube_fin_rocket_margin_with_fletchers_low_ring_center` prints it)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.0051 calibers"
+near = "on the tests"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The step in center of pressure left at the corner's crossing on the tests' rocket: the difference between the readings either side of it (A near-flat flare), not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.251 calibers"
+near = "It is as much as"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The larger of the two steps in center of pressure at the corner's crossing on the bodies with a short shoulder, as the table in A near-flat flare quotes it: the difference between the readings either side of it, not a center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2.7e−11 m"
+near = "between two tubes"
+is = "chosen"
+why = "The merge limit between two tubes, worked out in the threshold table of A step in radius (the march's tolerance of a billionth of the 27 mm radius): a limit of the march, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.3e−13 m"
+near = "stepping up at a"
+is = "chosen"
+why = "The corner-ordering limit at a boattail's joint, worked out in the threshold table of A step in radius (1e-12 × 1.3 m × 0.1): a limit of the march, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "of doubt"
+is = "chosen"
+why = "The steepest boattail angle at which the model reads the measured correlation, set from Cubbage's report (A steep boattail reads the correlation no steeper than 16°): a setting of the model."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.67"
+near = "of doubt"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the tests' rocket's body center of pressure moves at Mach 4.63 between holding the boattail's correlation at 16° and letting it fade, the table in Why hold it rather than let it fade: a difference between two rules' results, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.35 calibers"
+near = "of doubt"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far the tests' rocket's body center of pressure moves at Mach 1.5 between holding the boattail's correlation at 16° and letting it fade, the table in Why hold it rather than let it fade: a difference between two rules' results, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "rather than fading it"
+is = "chosen"
+why = "The steepest boattail angle at which the model reads the measured correlation, set from Cubbage's report: a setting of the model."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "7.6%"
+near = "steeper (ADR"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How much steeper RocketPy's airfoil fin slope is than HPR Sim's flat plate on Juno III (ADR-026): a difference between two codes' results."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "17.4"
+near = "against a flat-plate estimate"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The fins' normal-force coefficient the linear fin model gives broadside in the case the bullet describes, set against a flat plate's: a computed force coefficient, which the sentence's words don't name."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "34.7"
+near = "every body term vanishes"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The fins' normal-force coefficient the linear fin model still gives at α = π in the same case: a computed force coefficient, not a setting, which the sentence's words don't name."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.77%"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's Testbed II nose center of pressure falls from Barrowman's printed value with TIR-33's rule substituted, the worst of the table: a difference from a published figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "39.7"
+is = "a measurement quoted from a published source"
+why = "The Aerobee 350's fin mid-chord length as Barrowman's report prints it, in inches: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "40.50"
+is = "worked"
+why = "The same mid-chord length, in inches, worked from the Aerobee 350's fin geometry, set beside the printed one to show the report's rounding."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1 m"
+near = "has a slope of 1.5"
+is = "chosen"
+why = "The length of the conical transition the hand-worked check sets: an input of the worked example."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.33 ft"
+near = "has a slope of 1.5"
+is = "chosen"
+why = "The US conversion of the hand-worked transition's chosen length."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.05556 m"
+is = "worked"
+why = "The conical transition's center of pressure aft of its fore end, worked by hand from Barrowman's formula in the check kept from Loft's tests: a worked example's term."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1823 ft"
+is = "worked"
+why = "The US conversion of the hand-worked transition's center of pressure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0"
+near = "body lift at 0 and 90"
+is = "chosen"
+why = "An angle of attack the limit tests set, a test's input."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "90°"
+near = "body lift at 0 and 90"
+is = "chosen"
+why = "An angle of attack the limit tests set, a test's input."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "trust HPR Sim"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's slope may be trusted against the wind tunnel from Mach 1.5 up, read from the table's rows: a difference from a tunnel's figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "+9.4%"
+near = "The rows run"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The largest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−3.3%"
+near = "The rows run"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "The smallest of the table's slope differences from the wind tunnel from Mach 1.5 up: a difference from a tunnel's figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.03"
+near = "misses that by"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far, in calibers, the long model's center of pressure at Mach 1.8 falls outside the half-caliber target against the tunnel: a difference from a tunnel's figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15%"
+near = "at every Mach number from 1.5"
+is = "chosen"
+why = "The target the milestone M1.8e set for the body alone before the work was built: a target, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15%"
+near = "both configurations"
+is = "chosen"
+why = "The target the milestone M1.8e set for the whole rocket's slope at Mach 3.96 and 4.63 before the work was built: a target, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7770"
+near = "0.6"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 0.6, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7837"
+near = "0.6"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 0.6, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7375"
+near = "0.8"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 0.8, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7896"
+near = "0.8"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 0.8, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7447"
+near = "0.9"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 0.9, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8215"
+near = "0.9"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 0.9, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7952"
+near = "0.95"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 0.95, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8342"
+near = "0.95"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 0.95, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8690"
+near = "1"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 1, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8455"
+near = "1"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 1, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8862"
+near = "1.2"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 1.2, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8798"
+near = "1.2"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 1.2, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8137"
+near = "1.5"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 1.5, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8282"
+near = "1.5"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 1.5, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7908"
+near = "1.8"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 1.8, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7883"
+near = "1.8"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 1.8, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7505"
+near = "2.3"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 2.3, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7369"
+near = "2.3"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 2.3, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6967"
+near = "2.96"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 2.96, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6858"
+near = "2.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 2.96, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6312"
+near = "3.96"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 3.96, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6330"
+near = "3.96"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 3.96, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5876"
+near = "4.63"
+is = "a measurement quoted from a published source"
+why = "The Arcas Robin short model's center of pressure, in meters from the nose tip, that NASA's tunnel report plots at Mach 4.63, as read off its page into the fixture: a measurement quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6073"
+near = "4.63"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's center of pressure for the same model at Mach 4.63, in meters from the nose tip, fitted over the tunnel's angles: a computed position."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3°"
+near = "The shock angle is within"
+is = "chosen"
+why = "The test's tolerance on the tip cone's shock angle, set at twice the charts' reading error: a bound someone set, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.004"
+near = "surface pressure coefficient within"
+is = "chosen"
+why = "The test's tolerance on the cone's surface pressure coefficient, set at twice the charts' reading error: a bound someone set."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.015"
+near = "surface Mach number within"
+is = "chosen"
+why = "The test's tolerance on the cone's surface Mach number, set at twice the charts' reading error: a bound someone set."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10°"
+near = "31.21"
+is = "chosen"
+why = "The cone half-angle of the worked comparison, one of the two the NACA 1135 charts are checked at: an input."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "31.21°"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "The shock angle HPR Sim's cone solver gives at Mach 2 on the 10° cone: a computed angle."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "31.25°"
+is = "a measurement quoted from a published source"
+why = "The shock angle read off NACA 1135's cone chart at Mach 2 on the 10° cone: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.05"
+near = "per radian of the report"
+is = "chosen"
+why = "The target on the slope, per radian, against the report's own values, set before measuring, in the table's head: a target."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1 caliber"
+near = "CP within 0.1 caliber"
+is = "chosen"
+why = "The target on the center of pressure against the report's own values, set before measuring, in the table's head: a target."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2"
+near = "either way that the report claims"
+is = "chosen"
+why = "The accuracy TN 3527 claims for its method against its tunnel, which the comparison takes as its target: a bound the report sets."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.06"
+near = "following the closed form"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How much further from the tunnel HPR Sim's slope sits than the report's own values on the fineness-7 cone on long cylinders, per radian: a difference from a published figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.19"
+near = "following the closed form"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How much further from the tunnel HPR Sim's slope sits than the report's own values on the fineness-7 cone on long cylinders, per radian: a difference from a published figure."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.20"
+near = "Rows where the report is itself"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far the report's own values sit from its tunnel's on three rows: a difference between a published method's figure and a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.22"
+near = "Rows where the report is itself"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far the report's own values sit from its tunnel's on three rows: a difference between a published method's figure and a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "38%"
+near = "Below that HPR Sim reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's body alone reads above NASA's fins-off tunnel measurement at worst, below Mach 3.96: a difference from a tunnel's figure, not how far two codes agree."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.95"
+near = "their errors correlate"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The correlation between the fit's slope at zero angle and its curvature, lowest of the rows: a statistic computed from the fits."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−0.96"
+near = "their errors correlate"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The correlation between the fit's slope at zero angle and its curvature, highest of the rows: a statistic computed from the fits."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2987"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.6, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3455"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.6, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2217"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.6, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2477"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.6, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3299"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.8, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3706"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.8, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2308"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.8, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2517"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.8, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4202"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.9, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4510"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.9, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2610"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.9, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2671"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 0.9, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5680"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.95, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2916"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 0.95, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6858"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.0, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.7247"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.0, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4194"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.0, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3674"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.0, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5935"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.2, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.6245"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.2, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4311"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.2, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4220"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.2, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4932"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.5, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3401"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.5, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4260"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.8, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.4543"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.8, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3142"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 1.8, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3267"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 1.8, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3328"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 2.3, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3730"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 2.3, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2474"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 2.3, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2927"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 2.3, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2639"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 2.96, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.3010"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 2.96, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2030"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 2.96, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2362"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 2.96, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2056"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 3.96, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2342"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 3.96, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1554"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 3.96, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1894"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 3.96, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1850"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 4.63, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.2113"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 4.63, fins on, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1390"
+is = "a measurement quoted from a published source"
+why = "The short Arcas Robin model's forebody axial force at Mach 4.63, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.1648"
+is = "a measurement quoted from a published source"
+why = "The long Arcas Robin model's forebody axial force at Mach 4.63, fins off, read off NASA's tunnel plot into the fixture (±0.002 in C_A), with the base at the free stream's pressure: a measurement quoted from a published source, at the digits it was read to."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8"
+near = "A step from 0.8 to the flat face"
+is = "chosen"
+why = "The fineness the test starts the step's sweep at, a test's input."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "Separation from 16° to 30°"
+is = "chosen"
+why = "The start of the model's separation blend, set from Cubbage's report: a setting of the model the test checks."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30°"
+near = "Separation from 16° to 30°"
+is = "chosen"
+why = "The end of the model's separation blend, set from Cubbage's report: a setting of the model the test checks."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2°"
+near = "rows at 2° and 4° skipped"
+is = "chosen"
+why = "An angle of attack whose rows a RASAero II export holds and the reader skips: a row's setting in the file, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "rows at 2° and 4° skipped"
+is = "chosen"
+why = "An angle of attack whose rows a RASAero II export holds and the reader skips: a row's setting in the file, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.5°"
+near = "along a long 4.5° cone"
+is = "chosen"
+why = "The Hermes A-3A model's boattail angle as the report draws it: a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "with fins at 0°"
+is = "chosen"
+why = "The fins' setting in NASA's drag runs: a test's input."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.383"
+near = "1.383 is"
+is = "worked"
+why = "The ratio of the base's area to the balance chamber's, worked in the sentence from the report's drawing, (1.470/1.250) squared: a worked step."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.8"
+near = "subsonic, to 0.8: rows"
+is = "chosen"
+why = "The top of Niskanen's subsonic band (Table 3.1), the bands' definition, in the table's head: a chosen edge, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "1.2"
+near = "supersonic, from 1.2: rows"
+is = "chosen"
+why = "The bottom of Niskanen's supersonic band (Table 3.1), the bands' definition, in the table's head: a chosen edge, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "Rows within 10%, and the range"
+is = "chosen"
+why = "The target M1.8 set for drag against RASAero's curves: a target, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "boattail drags 0.285"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16°"
+near = "in a boundary layer a fifth"
+is = "chosen"
+why = "The boattail angle of Cubbage's tested models, a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "15°"
+near = "boattail a pressure drag of 0.063"
+is = "chosen"
+why = "The Arcas Robin's boattail angle, a size of its design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "They have 15, 5 and 8 rows"
+is = "chosen"
+why = "The target M1.8 set for drag against RASAero's curves, by which the rows are counted: a target."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "No combination has every row"
+is = "chosen"
+why = "The target M1.8 set for drag against RASAero's curves: a target."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10%"
+near = "both below Mach 0.8"
+is = "chosen"
+why = "The target M1.8 set for drag against RASAero's curves: a target."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.674"
+near = "of a standard deviation"
+is = "constant"
+why = "The probable error in standard deviations, the normal distribution's quartile: a constant of the definition."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4%"
+near = "The table gives 4% for the"
+is = "a measurement quoted from a published source"
+why = "The probable error DREV's report prints for its slope at Mach 1.832: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0%"
+near = "prints 0% for the moment"
+is = "a measurement quoted from a published source"
+why = "The probable error DREV's report prints for its moment slope at Mach 1.832: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.5%"
+near = "taken here as 0.5%"
+is = "chosen"
+why = "The probable error the comparison takes for the moment slope where the report prints none: a value chosen here."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4.03%"
+is = "worked"
+why = "The two probable errors combined, the root of the sum of their squares, a step of the worked example."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "canted 0°, 2° or 4°"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2°"
+near = "canted 0°, 2° or 4°"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "canted 0°, 2° or 4°"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "5.50 calibers"
+near = "the damping about the same point"
+is = "chosen"
+why = "The point the report takes its moments about: a reference station of the comparison, not a result."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "70.2"
+near = "million per meter"
+is = "a measurement quoted from a published source"
+why = "The highest of the rows' Reynolds numbers, per meter in millions, the mean of the shots DREV's report tabulates (Table V): a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.854"
+near = "1.077"
+is = "a measurement quoted from a published source"
+why = "The lowest of the drag coefficients of DREV's single shots at Mach 1.077 (Table VIII): a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.868"
+near = "1.077"
+is = "a measurement quoted from a published source"
+why = "The highest of the drag coefficients of DREV's single shots at Mach 1.077 (Table VIII): a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.701"
+near = "1.293"
+is = "a measurement quoted from a published source"
+why = "The lowest of the drag coefficients of DREV's single shots at Mach 1.293 (Table VIII): a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.760"
+near = "1.293"
+is = "a measurement quoted from a published source"
+why = "The highest of the drag coefficients of DREV's single shots at Mach 1.293 (Table VIII): a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.08 calibers"
+near = "The report draws each fin as a single wedge"
+is = "chosen"
+why = "The thickness of the models' fins at their trailing edge, as the report draws them: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.08 calibers"
+near = "fins are single wedges"
+is = "chosen"
+why = "The thickness of the models' fins at their trailing edge, as the report draws them: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.08 calibers"
+near = "draws them"
+is = "chosen"
+why = "The thickness the design gives its square fins, the models' own: a size of the design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.978 calibers"
+is = "worked"
+why = "The fins' arm behind the reference point at Mach 2.375, a term of the worked example (the same figure is squared in its formula)."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0°"
+near = "The fits pool models"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "2°"
+near = "The fits pool models"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "4°"
+near = "The fits pool models"
+is = "chosen"
+why = "A cant the report's models were built with: a size of their design."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−34.21"
+is = "a measurement quoted from a published source"
+why = "Barrowman's computed roll damping at Mach 0.07, read off his report's curve (B67 Figs. 5-6 and 5-7): a figure quoted from a published source, which the row's word curve would read as a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−33.53"
+near = "0.07"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "HPR Sim's roll damping coefficient at Mach 0.07: a computed coefficient, which the row's word curve would read as a drag coefficient."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−33.60"
+is = "a measurement quoted from a published source"
+why = "A roll damping coefficient read off Barrowman's Fig. 5-7 at Mach 1.51: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−27.45"
+is = "a measurement quoted from a published source"
+why = "A roll damping coefficient read off Barrowman's Fig. 5-7 at Mach 1.82: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−23.48"
+is = "a measurement quoted from a published source"
+why = "A roll damping coefficient read off Barrowman's Fig. 5-7 at Mach 2.27: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−20.92"
+is = "a measurement quoted from a published source"
+why = "A roll damping coefficient read off Barrowman's Fig. 5-7 at Mach 2.60: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "−18.32"
+is = "a measurement quoted from a published source"
+why = "A roll damping coefficient read off Barrowman's Fig. 5-7 at Mach 3.00: a figure quoted from a published source."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "11.2%"
+near = "the band this comparison was added for, the slope"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's normal-force slope on the Basic Finner reads below DREV's measured one at Mach 1.832, unsigned: a difference from a published measurement, as the report gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16.1%"
+near = "the band this comparison was added for, the slope"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's normal-force slope on the Basic Finner reads below DREV's measured one at Mach 2.375, unsigned: a difference from a published measurement, as the report gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.34"
+near = "the band this comparison was added for, the slope"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 1.832: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.18 calibers"
+near = "the band this comparison was added for, the slope"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 2.375: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24.9%"
+near = "Below Mach 1.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's normal-force slope on the Basic Finner reads below DREV's measured one at Mach 1.077 and 1.293, which round alike, unsigned: a difference from a published measurement, as the report gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.07"
+near = "Below Mach 1.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 1.077: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.03 calibers"
+near = "Below Mach 1.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 1.293: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "9.3%"
+near = "From Mach 2.5 to 3.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's normal-force slope on the Basic Finner reads below DREV's measured one at Mach 2.718, unsigned: a difference from a published measurement, as the report gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "13.0%"
+near = "From Mach 2.5 to 3.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's normal-force slope on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement, as the report gives it."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.27"
+near = "From Mach 2.5 to 3.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 2.718: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "0.23 calibers"
+near = "From Mach 2.5 to 3.5 the slope reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's center of pressure on the Basic Finner sits forward of the one worked from DREV's measured slopes at Mach 3.147: a difference from a published measurement, not a margin."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16.5%"
+near = "the band this comparison was added for, the drag"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 1.832, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "20.6%"
+near = "the band this comparison was added for, the drag"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 2.375, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "24.7%"
+near = "the band this comparison was added for, the drag"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 1.832, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "26.2%"
+near = "the band this comparison was added for, the drag"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 2.375, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "10.1%"
+near = "3.5% low, and the damping"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads above DREV's measured one at Mach 1.077, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "3.5%"
+near = "3.5% low, and the damping"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 1.293, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "25.4%"
+near = "3.5% low, and the damping"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads above DREV's measured one at Mach 1.077, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "16.8%"
+near = "3.5% low, and the damping"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 1.293, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "21.3%"
+near = "From Mach 2.5 to 3.5 the drag reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 2.718, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "19.3%"
+near = "From Mach 2.5 to 3.5 the drag reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's zero-lift drag on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "39.6%"
+near = "From Mach 2.5 to 3.5 the drag reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 2.718, unsigned: a difference from a published measurement."
+
+[[figure]]
+page = "docs/physics/aero.md"
+figure = "30.4%"
+near = "From Mach 2.5 to 3.5 the drag reads"
+is = "a difference from a tunnel's, a test's or a published figure"
+why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement."

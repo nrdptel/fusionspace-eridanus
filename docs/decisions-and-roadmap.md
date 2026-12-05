@@ -600,7 +600,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9g13"></a>[M0.9g13][done-0] | The digits of the logs' model pages | done |
 | <a id="m0-9g14"></a>[M0.9g14][done-0] | The digits of the aerodynamics page, through its bodies | done |
 | <a id="m0-9g15"></a>[M0.9g15][done-0] | The digits of the aerodynamics page's fins and drag | done |
-| <a id="m0-9g16"></a>[M0.9g16][phase-0] | The digits of the rest of the aerodynamics page | not yet done |
+| <a id="m0-9g16"></a>[M0.9g16][done-0] | The digits of the rest of the aerodynamics page | done |
 | <a id="m0-9g17"></a>[M0.9g17][phase-0] | The digits of the `.ork` and flight-log format pages | not yet done |
 | <a id="m0-10"></a>[M0.10][done-0] | The scoreboard | done |
 | <a id="m0-11"></a>[M0.11][done-0] | Steps to a first answer | done |
