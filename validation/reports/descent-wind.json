@@ -8206,9 +8206,7 @@
     {
       "id": "rit-testbed-2",
       "title": "Testbed 2, RIT Launch Initiative, 16 May 2026 (not flown by HPR Sim)",
-      "status": {
-        "NotCompared": "no ERA5 file of its day and site is committed"
-      },
+      "status": "Compared",
       "receiver": "the Featherweight GPS tracker's log (`featherweight/data.csv`): latitude, longitude and the receiver's altitude",
       "day": "the GPS log: launch detected at 18:10:42.2 UTC (its summary's 18:10:57 is apogee), the pad at 893 ft. The date is the GPS log's alone: the Blue Raven's summary dates the launch 7 April 2026, the day its firmware was built",
       "fixes": 220,
@@ -8225,7 +8223,38 @@
       ],
       "mean_lag_correction_m_s": 2.3163,
       "outside_era5": 0,
-      "bands": [],
+      "bands": [
+        {
+          "count": 16,
+          "speed": -45.9688,
+          "speed_squares": 154.6999,
+          "vector_squares": 266.113
+        },
+        {
+          "count": 16,
+          "speed": -20.1603,
+          "speed_squares": 63.679,
+          "vector_squares": 163.2442
+        },
+        {
+          "count": 1,
+          "speed": -3.4258,
+          "speed_squares": 11.7363,
+          "vector_squares": 14.2704
+        },
+        {
+          "count": 0,
+          "speed": 0.0,
+          "speed_squares": 0.0,
+          "vector_squares": 0.0
+        },
+        {
+          "count": 0,
+          "speed": 0.0,
+          "speed_squares": 0.0,
+          "vector_squares": 0.0
+        }
+      ],
       "samples": [
         {
           "time_s": 1778969464.0,
@@ -8244,7 +8273,10 @@
             5.9489,
             6.5538
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            6.771,
+            10.2409
+          ]
         },
         {
           "time_s": 1778969467.0,
@@ -8263,7 +8295,10 @@
             4.1188,
             6.7762
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            6.0341,
+            10.2557
+          ]
         },
         {
           "time_s": 1778969468.0,
@@ -8282,7 +8317,10 @@
             4.1826,
             7.4878
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.9199,
+            10.2237
+          ]
         },
         {
           "time_s": 1778969469.0,
@@ -8301,7 +8339,10 @@
             4.786,
             8.1457
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.8087,
+            10.1926
+          ]
         },
         {
           "time_s": 1778969470.0,
@@ -8320,7 +8361,10 @@
             5.673,
             8.7558
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.7037,
+            10.1632
+          ]
         },
         {
           "time_s": 1778969471.0,
@@ -8339,7 +8383,10 @@
             6.3967,
             9.2092
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.5902,
+            10.1314
+          ]
         },
         {
           "time_s": 1778969472.0,
@@ -8358,7 +8405,10 @@
             6.8065,
             9.7911
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.4676,
+            10.0971
+          ]
         },
         {
           "time_s": 1778969473.0,
@@ -8377,7 +8427,10 @@
             7.0438,
             10.0473
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.3454,
+            10.0629
+          ]
         },
         {
           "time_s": 1778969474.0,
@@ -8396,7 +8449,10 @@
             7.0967,
             10.4806
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            5.2256,
+            10.0294
+          ]
         },
         {
           "time_s": 1778969477.0,
@@ -8415,7 +8471,10 @@
             2.9821,
             11.2752
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.9387,
+            9.8986
+          ]
         },
         {
           "time_s": 1778969478.0,
@@ -8434,7 +8493,10 @@
             1.2392,
             10.7944
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.8687,
+            9.8501
+          ]
         },
         {
           "time_s": 1778969479.0,
@@ -8453,7 +8515,10 @@
             0.1839,
             10.0661
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.7969,
+            9.8003
+          ]
         },
         {
           "time_s": 1778969480.0,
@@ -8472,7 +8537,10 @@
             -0.391,
             9.1169
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.72,
+            9.7469
+          ]
         },
         {
           "time_s": 1778969481.0,
@@ -8491,7 +8559,10 @@
             -0.1198,
             8.4195
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.6402,
+            9.6916
+          ]
         },
         {
           "time_s": 1778969482.0,
@@ -8510,7 +8581,10 @@
             0.9936,
             7.8664
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.554,
+            9.6318
+          ]
         },
         {
           "time_s": 1778969483.0,
@@ -8529,7 +8603,10 @@
             2.5935,
             7.4541
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.4723,
+            9.5751
+          ]
         },
         {
           "time_s": 1778969484.0,
@@ -8548,7 +8625,10 @@
             3.9086,
             7.5777
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.3952,
+            9.5216
+          ]
         },
         {
           "time_s": 1778969485.0,
@@ -8567,7 +8647,10 @@
             4.4576,
             7.7668
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.3135,
+            9.4479
+          ]
         },
         {
           "time_s": 1778969486.0,
@@ -8586,7 +8669,10 @@
             4.3961,
             8.1561
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.2174,
+            9.3355
+          ]
         },
         {
           "time_s": 1778969487.0,
@@ -8605,7 +8691,10 @@
             4.0936,
             8.1542
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.117,
+            9.2179
+          ]
         },
         {
           "time_s": 1778969488.0,
@@ -8624,7 +8713,10 @@
             3.4423,
             7.724
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            4.0199,
+            9.1043
+          ]
         },
         {
           "time_s": 1778969489.0,
@@ -8643,7 +8735,10 @@
             2.8674,
             7.2726
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.9237,
+            8.9917
+          ]
         },
         {
           "time_s": 1778969490.0,
@@ -8662,7 +8757,10 @@
             2.31,
             6.7044
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.8327,
+            8.8852
+          ]
         },
         {
           "time_s": 1778969491.0,
@@ -8681,7 +8779,10 @@
             2.2229,
             5.651
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.7435,
+            8.7808
+          ]
         },
         {
           "time_s": 1778969492.0,
@@ -8700,7 +8801,10 @@
             2.4199,
             4.1769
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.6548,
+            8.6769
+          ]
         },
         {
           "time_s": 1778969493.0,
@@ -8719,7 +8823,10 @@
             3.2452,
             2.8051
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.5681,
+            8.5755
+          ]
         },
         {
           "time_s": 1778969494.0,
@@ -8738,7 +8845,10 @@
             4.4068,
             2.0267
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.4626,
+            8.4327
+          ]
         },
         {
           "time_s": 1778969495.0,
@@ -8757,7 +8867,10 @@
             5.1382,
             1.4419
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.2775,
+            8.0682
+          ]
         },
         {
           "time_s": 1778969496.0,
@@ -8776,7 +8889,10 @@
             5.37,
             1.1817
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            3.1021,
+            7.7229
+          ]
         },
         {
           "time_s": 1778969505.0,
@@ -8795,7 +8911,10 @@
             1.102,
             2.4115
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            1.987,
+            5.5274
+          ]
         },
         {
           "time_s": 1778969506.0,
@@ -8814,7 +8933,10 @@
             1.1071,
             2.3205
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            1.9304,
+            5.4159
+          ]
         },
         {
           "time_s": 1778969507.0,
@@ -8833,7 +8955,10 @@
             1.0271,
             2.1503
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            1.8663,
+            5.2896
+          ]
         },
         {
           "time_s": 1778969508.0,
@@ -8852,7 +8977,10 @@
             0.9658,
             1.9531
           ],
-          "era5_m_s": null
+          "era5_m_s": [
+            1.8417,
+            5.2294
+          ]
         }
       ]
     }
@@ -8860,27 +8988,27 @@
   "bands": [
     {
       "label": "below 500",
-      "flights": 4,
-      "samples": 145,
-      "mean_speed_difference_m_s": 1.0443,
-      "rms_speed_difference_m_s": 2.3038,
-      "rms_vector_difference_m_s": 2.8879
+      "flights": 5,
+      "samples": 161,
+      "mean_speed_difference_m_s": 0.655,
+      "rms_speed_difference_m_s": 2.3961,
+      "rms_vector_difference_m_s": 3.0272
     },
     {
       "label": "500 to 1,000",
-      "flights": 5,
-      "samples": 366,
-      "mean_speed_difference_m_s": -1.0845,
-      "rms_speed_difference_m_s": 3.3798,
-      "rms_vector_difference_m_s": 4.8776
+      "flights": 6,
+      "samples": 382,
+      "mean_speed_difference_m_s": -1.0918,
+      "rms_speed_difference_m_s": 3.3333,
+      "rms_vector_difference_m_s": 4.8189
     },
     {
       "label": "1,000 to 2,000",
-      "flights": 4,
-      "samples": 990,
-      "mean_speed_difference_m_s": -1.0668,
+      "flights": 5,
+      "samples": 991,
+      "mean_speed_difference_m_s": -1.0691,
       "rms_speed_difference_m_s": 3.392,
-      "rms_vector_difference_m_s": 4.5454
+      "rms_vector_difference_m_s": 4.5447
     },
     {
       "label": "2,000 to 3,000",
@@ -8901,11 +9029,11 @@
   ],
   "all": {
     "label": "all",
-    "flights": 5,
-    "samples": 2558,
-    "mean_speed_difference_m_s": -0.8143,
-    "rms_speed_difference_m_s": 3.4949,
-    "rms_vector_difference_m_s": 4.8614
+    "flights": 6,
+    "samples": 2591,
+    "mean_speed_difference_m_s": -0.8307,
+    "rms_speed_difference_m_s": 3.4853,
+    "rms_vector_difference_m_s": 4.848
   },
   "receivers": [
     {

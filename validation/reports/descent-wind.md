@@ -2,7 +2,7 @@
 
 Written by `cargo xtask descent-wind` (M1.14b6); don't edit it by hand. The wind is reconstructed from each public flight's GPS track of its descent as the ground velocity plus `w/g` times its rate of change, `w` the descent rate (Hock and Franklin 1999; [the method](../../docs/physics/wind.md#wind-from-a-gps-tracked-descent)). It is set beside ERA5's wind at each fix's height above sea level, read at the launch site and hour. A fix is one position the receiver reported.
 
-**5 public flights compared.** The differences below hold ERA5's miss at the field and whatever the canopy did, which nothing here tells apart.
+**6 public flights compared.** The differences below hold ERA5's miss at the field and whatever the canopy did, which nothing here tells apart.
 
 **Settings.** A quadratic in time fitted over 10 s around each fix, at least 5 fixes reaching a quarter of the window on each side. A fix is read where the body falls at 2 to 35 m/s with a vertical acceleration of at most 0.5 m/s². `g` = 9.80665 m/s².
 
@@ -30,7 +30,7 @@ Repeats are rows dropped as a repeat of the fix before; read fixes are those rea
 | Valkyrie, 2025 (not flown by HPR Sim) (`valkyrie`) | not run: its log holds a height only, no position |  |  |  |  |  |  |  |  |  |
 | Hyperion-II, 21 August 2025 (not flown by HPR Sim) (`hyperion-ii`) | not run: no fix falls steadily inside the settings: the median descent rate the fitted windows give is 85 m/s, past the 35 m/s the method is held to | 79 | 3339 | 1.0 | 0 |  |  |  |  |  |
 | Itzamna, UTRGV, March 2026 (not flown by HPR Sim) (`itzamna`) | compared | 380 | 27 | 3.0 | 96 | 24 to 2731 | 6.7 to 31.3 | 1.92 | +0.61 | 4.43 |
-| Testbed 2, RIT Launch Initiative, 16 May 2026 (not flown by HPR Sim) (`rit-testbed-2`) | not compared: no ERA5 file of its day and site is committed | 220 | 29 | 2.0 | 33 | 33 to 1032 | 7.9 to 27.6 | 2.32 |  |  |
+| Testbed 2, RIT Launch Initiative, 16 May 2026 (not flown by HPR Sim) (`rit-testbed-2`) | compared | 220 | 29 | 2.0 | 33 | 33 to 1032 | 7.9 to 27.6 | 2.32 | -2.11 | 3.67 |
 
 The receivers read:
 
@@ -52,12 +52,12 @@ Over the compared flights. A difference in speed is the reconstructed wind's spe
 
 | Band (m above the pad) | Flights | Fixes | Mean speed difference (m/s) | RMS speed difference (m/s) | RMS vector difference (m/s) |
 |---|---|---|---|---|---|
-| below 500 | 4 | 145 | +1.04 | 2.30 | 2.89 |
-| 500 to 1,000 | 5 | 366 | -1.08 | 3.38 | 4.88 |
-| 1,000 to 2,000 | 4 | 990 | -1.07 | 3.39 | 4.55 |
+| below 500 | 5 | 161 | +0.66 | 2.40 | 3.03 |
+| 500 to 1,000 | 6 | 382 | -1.09 | 3.33 | 4.82 |
+| 1,000 to 2,000 | 5 | 991 | -1.07 | 3.39 | 4.54 |
 | 2,000 to 3,000 | 4 | 853 | -1.08 | 4.03 | 5.47 |
 | 3,000 and up | 2 | 204 | +0.70 | 2.29 | 4.71 |
-| all | 5 | 2558 | -0.81 | 3.49 | 4.86 |
+| all | 6 | 2591 | -0.83 | 3.49 | 4.85 |
 
 ## Two receivers on one rocket
 

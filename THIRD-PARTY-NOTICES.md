@@ -232,9 +232,10 @@ adds a source.
   that may be made of the Copernicus information or data it contains. The full files stay in
   `refs/`. The example `crates/hpr/examples/era5_weather.rs` reads the Bella Lui extract.
   `validation/fixtures/weather/era5/descent-wind-*.nc` are cuts of the same dataset downloaded
-  from the Climate Data Store for the descent-wind report's team logs (issue #1605; Itzamna's so
-  far), made by `validation/oracles/netcdf/descent_wind_era5.py`, which records the request, both
-  files' SHA-256 and ERA5's pressure at the pad on the day and the day after in
+  from the Climate Data Store for the descent-wind report's team logs (issues #1605 and #1613:
+  Itzamna's and Testbed 2's), made by `validation/oracles/netcdf/descent_wind_era5.py`, which
+  records the request, both files' SHA-256 and ERA5's pressure at the pad on the log's day and on
+  each other day its date could be, with those downloads' SHA-256, in
   `validation/fixtures/weather/descent-wind-era5.json`. Each says in its `comment`
   attribute "Contains modified Copernicus Climate Change Service information 2026"; the
   downloads stay in `refs/`.

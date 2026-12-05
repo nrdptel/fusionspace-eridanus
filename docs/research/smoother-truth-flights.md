@@ -64,11 +64,11 @@ Tripoli radar trial was found.
 
 | Flight (team, date) | Baro + accel | GNSS | Baro apogee | GNSS − baro | Mach ≈ |
 |---|---|---|---|---|---|
-| Prometheus (Western, SAC, 2022-06-24) | TeleMetrum; TeleMega | each, 1 Hz | 3,904; 3,898 m | +229; +232 m | 0.9 |
-| Hyperion-II (Western, 2025-08-21) | TeleMega; Blue Raven | TeleMega, 1 Hz | 2,853 m | +87 m (3.0%) | 0.8 |
-| Itzamna (UTRGV, 2026-03-29) | MARV board | Featherweight, 10 Hz | 2,927 m | +91 m (3.1%) | 0.96 |
-| Testbed 2 (RIT, 2026-05-16) | Blue Raven; team board | Featherweight, 10 Hz | 1,132 m | +40 m (3.5%) | 0.45–0.48 |
-| Juno III (São Paulo, SAC, 2023-06-23) | RRC3, no accel; board | COTS; own GPS | 3,215 m | +154 m (4.8%) | 0.8 |
+| Prometheus (Western, SAC, 2022-06-24) | TeleMetrum; TeleMega | each, 1 Hz; GPS in the descent, `prometheus-2022` in the descent-wind report | 3,904; 3,898 m | +229; +232 m | 0.9 |
+| Hyperion-II (Western, 2025-08-21) | TeleMega; Blue Raven | TeleMega, 1 Hz; GPS in the descent, `hyperion-ii` in the descent-wind report | 2,853 m | +87 m (3.0%) | 0.8 |
+| Itzamna (UTRGV, 2026-03-29) | MARV board | Featherweight, 10 Hz; GPS in the descent, `itzamna` in the descent-wind report | 2,927 m | +91 m (3.1%) | 0.96 |
+| Testbed 2 (RIT, 2026-05-16) | Blue Raven; team board | Featherweight, 10 Hz; GPS in the descent, `rit-testbed-2` in the descent-wind report | 1,132 m | +40 m (3.5%) | 0.45–0.48 |
+| Juno III (São Paulo, SAC, 2023-06-23) | RRC3, no accel; board | COTS; own GPS; GPS in the descent, `juno-iii` in the descent-wind report | 3,215 m | +154 m (4.8%) | 0.8 |
 
 Rates: AltOS rows at 100 Hz; Blue Raven 50 Hz (Testbed 2 also 500 Hz); MARV baro 47 Hz, IMU 92 Hz; Testbed 2's board
 100 Hz; RRC3 20 Hz, Juno III's board about 3 Hz. All five sit in MIT repositories [A1] to [A4]; Prometheus and Juno III

@@ -1,7 +1,7 @@
 # ADR-371: M1.14b6, wind from the GPS descent: the method's settings and what is compared (2026-11-22)
 
 - **Status:** accepted; carries out [ADR-351][adr-351] decision 2's line for M1.14b6
-- **Summary:** The wind is read from a GPS-tracked descent as the ground velocity plus `w/g` times its rate of change, from a quadratic fitted over 10 s around each fix, and only where the body falls steadily at 2 to 35 m/s (7 to 115 ft/s). It is run on sixteen public flights, every one HPR Sim flies or predicts and RocketPy's other example logs: four are compared with ERA5, two are reconstructed without a readable ERA5 file of their day, two fell too fast for a canopy and eight logged no position. The compared speed is 3.50 m/s (7.8 mph) from ERA5's RMS. Prometheus's two receivers agree to 0.51 m/s (1.1 mph) RMS, a floor on the noise between receivers.
+- **Summary:** The wind is read from a GPS-tracked descent as the ground velocity plus `w/g` times its rate of change, from a quadratic fitted over 10 s around each fix, and only where the body falls steadily at 2 to 35 m/s (7 to 115 ft/s). As decided (2026-11-22), it is run on sixteen public flights, every one HPR Sim flies or predicts and RocketPy's other example logs: four are compared with ERA5, two are reconstructed without a readable ERA5 file of their day, two fell too fast for a canopy and eight logged no position. The compared speed is 3.50 m/s (7.8 mph) from ERA5's RMS. As amended 2026-12-05, 19 flights are read and six compared, 3.49 m/s (7.8 mph) from ERA5's RMS. Prometheus's two receivers agree to 0.51 m/s (1.1 mph) RMS, a floor on the noise between receivers.
 
 [adr-351]: 0351-m1-14b-in-eight-the-basic-finners-normal-force-first.md
 [note]: ../research/wind-from-descent.md
@@ -97,3 +97,10 @@ four fixes in five. Prometheus's receivers agree to 0.51 m/s RMS over 170 fixes,
 The report also reads three public team logs, 19 flights in all. Itzamna is compared, in an ERA5
 cut committed for it; five compared flights over 2,558 fixes give 3.49 m/s RMS. The figures
 above are this record's, of 16 flights.
+
+**Amended 2026-12-05 ([#1613](https://github.com/nrdptel/fusionspace-eridanus/issues/1613)).**
+Testbed 2 is compared too, in an ERA5 cut committed for it: six compared flights over 2,591
+fixes give 0.83 m/s below ERA5's on average and 3.49 m/s RMS. Decision 8's committed fixes now
+also come from two teams' own MIT repositories, Itzamna's and Testbed 2's, each read whole, and
+not only from RocketPy's. The ERA5 cuts' script stops on a download whose hours are not the
+ones requested.
