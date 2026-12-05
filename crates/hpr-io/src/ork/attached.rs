@@ -1274,8 +1274,16 @@ fn follow_the_body(
     Ok(Part::FinSet(fins))
 }
 
+/// The most points a freeform fin's `<finpoints>` may list: the design's limit
+/// ([`hpr_design::fins::MAX_FREEFORM_POINTS`]) less the root points [`follow_the_body`] may add on
+/// a nose cone or a transition, so that every outline this reads passes the design's check. Its
+/// pairwise check grows as the square of the points (#1234).
+pub(super) const MAX_OUTLINE_POINTS: usize =
+    hpr_design::fins::MAX_FREEFORM_POINTS - (ROOT_PIECES as usize - 1);
+
 /// A freeform fin's outline, as `[x, h]` from the root leading edge, ending at the root trailing
-/// edge, which [`follow_the_body`] checks against the body the fin sits on.
+/// edge, which [`follow_the_body`] checks against the body the fin sits on. An outline of more
+/// than [`MAX_OUTLINE_POINTS`] points is left out, with a warning.
 fn outline(values: &mut Values<'_>, left_out: &str) -> Option<FinPlanform> {
     let Some(points) = values.element(&["finpoints"]) else {
         values.warn_at(
@@ -1284,8 +1292,22 @@ fn outline(values: &mut Values<'_>, left_out: &str) -> Option<FinPlanform> {
         );
         return None;
     };
-    let mut points_m = Vec::new();
     super::reads::note(points, "point");
+    let count = points
+        .elements()
+        .filter(|point| point.name == "point")
+        .count();
+    if count > MAX_OUTLINE_POINTS {
+        values.warn_at(
+            WarningKind::Skipped,
+            format!(
+                "a freeform fin outline of {count} points, more than the {MAX_OUTLINE_POINTS} \
+                 this reader takes; it was left out{left_out}"
+            ),
+        );
+        return None;
+    }
+    let mut points_m = Vec::with_capacity(count);
     for point in points.elements().filter(|point| point.name == "point") {
         let read = |name: &str| {
             point

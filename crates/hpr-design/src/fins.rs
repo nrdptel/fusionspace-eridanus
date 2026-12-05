@@ -448,10 +448,28 @@ const PLATE: Tolerance = Tolerance {
     max_intervals: 4000,
 };
 
-/// Checks a freeform outline and its root points: finite points, at least three in the outline,
+/// The most points a freeform fin may have, its outline's and its root's together. The check
+/// that the outline doesn't cross itself tests every pair of edges, so its time grows as the
+/// square of the points: n points make n(n − 1)/2 tests, about 8.4 million at this limit and
+/// 5×10¹¹ for a design of a million points (#1234). The 14 freeform outlines in the
+/// 73 `.ork` designs `cargo xtask ork` reads by default have at most 27 points (it prints both),
+/// and the `.ork` reader adds at most 63 root points on a nose cone or a transition.
+pub const MAX_FREEFORM_POINTS: usize = 4096;
+
+/// Checks a freeform outline and its root points: at most [`MAX_FREEFORM_POINTS`] in all, finite
+/// points, at least three in the outline,
 /// the first at the root leading edge and the last aft of it, none below it, the root's points
 /// running fore between the root's ends, positive area, and no two non-adjacent edges touching.
 fn validate_outline(outline: &[[f64; 2]], root: &[[f64; 2]]) -> Result<(), DesignError> {
+    let count = outline.len().saturating_add(root.len());
+    if count > MAX_FREEFORM_POINTS {
+        return Err(DesignError::Geometry(format!(
+            "a freeform fin of {count} points ({} in its outline, {} on its root) is more than \
+             the {MAX_FREEFORM_POINTS} this checks",
+            outline.len(),
+            root.len()
+        )));
+    }
     if outline.len() < 3 {
         return Err(DesignError::Geometry(format!(
             "a freeform fin needs at least 3 points, got {}",
@@ -1800,6 +1818,51 @@ mod tests {
             material: ply(),
         });
         says(filleted, 0.1, "tab or a fillet");
+    }
+
+    /// A freeform fin past [`MAX_FREEFORM_POINTS`], counting its outline and its root together,
+    /// is refused before its edges are tested pairwise (#1234): a long outline, and three outline
+    /// points over a long level root, which never exits the pairwise test early.
+    #[test]
+    fn a_freeform_fin_past_the_point_limit_is_refused() {
+        // A hump of `n` points from [0, 0] to [0.1, 0]: convex, so it never crosses itself.
+        let hump = |n: usize| -> Vec<[f64; 2]> {
+            (0..n)
+                .map(|i| {
+                    let t = i as f64 / (n - 1) as f64;
+                    [0.1 * t, 0.05 * (std::f64::consts::PI * t).sin()]
+                })
+                .collect()
+        };
+        let fin = |points_m: Vec<[f64; 2]>, root_m: Vec<[f64; 2]>| {
+            FinPlanform::Freeform { points_m, root_m }.validate()
+        };
+        let refused = |result: Result<(), DesignError>| match result {
+            Err(DesignError::Geometry(message)) => message,
+            other => panic!("expected a refusal, got {other:?}"),
+        };
+        assert!(fin(hump(MAX_FREEFORM_POINTS), Vec::new()).is_ok());
+        let past = refused(fin(hump(MAX_FREEFORM_POINTS + 1), Vec::new()));
+        assert!(
+            past.contains("a freeform fin of 4097 points (4097 in its outline, 0 on its root)"),
+            "{past}"
+        );
+        // A level root, strictly fore of the trailing edge at x = 0.1 m, under a three-point fin.
+        let triangle = vec![[0.0, 0.0], [0.05, 0.05], [0.1, 0.0]];
+        let root = |n: usize| -> Vec<[f64; 2]> {
+            (1..=n)
+                .map(|i| [0.1 * (1.0 - i as f64 / (n + 1) as f64), 0.0])
+                .collect()
+        };
+        assert!(fin(triangle.clone(), root(MAX_FREEFORM_POINTS - 3)).is_ok());
+        let past = refused(fin(triangle.clone(), root(MAX_FREEFORM_POINTS - 2)));
+        assert!(
+            past.contains("(3 in its outline, 4094 on its root)"),
+            "{past}"
+        );
+        // 200,000 root points, once 2×10¹⁰ edge tests, are refused by the count alone.
+        let past = refused(fin(triangle, root(200_000)));
+        assert!(past.contains("200003 points"), "{past}");
     }
 
     #[test]

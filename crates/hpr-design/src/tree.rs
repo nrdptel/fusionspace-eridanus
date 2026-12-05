@@ -1099,10 +1099,25 @@ impl PlacedComponent {
     ///
     /// # Errors
     ///
-    /// [`DesignError::Domain`] for a cluster offset that is not finite, or a pod set's errors from
-    /// [`PodSet::pods`].
+    /// [`DesignError::Domain`] for a cluster offset that is not finite or a cluster of more than
+    /// [`InnerTube::MAX_CLUSTER_TUBES`](crate::InnerTube::MAX_CLUSTER_TUBES) tubes, a pod set's
+    /// errors from [`PodSet::pods`], and [`DesignError::Tree`] for more than [`MAX_COPIES`]
+    /// copies.
     pub fn contents_copies(&self) -> Result<Vec<Placement>, DesignError> {
         let repeats = repeats(&self.part)?;
+        let count = self.copies.len().saturating_mul(repeats.len());
+        if count > MAX_COPIES {
+            return Err(tree(
+                &self.id,
+                format!(
+                    "what it holds would be {count} copies ({} of it, {} places in each), more \
+                     than the {MAX_COPIES} a part may have across clusters and pods nested in \
+                     each other",
+                    self.copies.len(),
+                    repeats.len()
+                ),
+            ));
+        }
         Ok(self
             .copies
             .iter()
@@ -1593,6 +1608,19 @@ fn within(id: &str, error: DesignError) -> DesignError {
 /// the first: inner tubes in inner tubes far beyond any real rocket, and shallow enough that
 /// resolving never exhausts a small (wasm) stack.
 pub const MAX_DEPTH: usize = 32;
+
+/// The most places [`PlacedComponent::contents_copies`] may give a part: its copies, across the
+/// clusters ([`InnerTube::cluster_m`]) and pod sets ([`PodSet::pods`]) it sits in, nested, times
+/// its own cluster's tubes or pod set's pods. That is as many as a pod set of [`PodSet::MAX_COUNT`]
+/// pods with a cluster of [`InnerTube::MAX_CLUSTER_TUBES`] tubes in each. Each nested level
+/// multiplies its copies by its parent's, and every copy's placement and mass properties are kept,
+/// so with no limit 31 inner tubes nested in each other, each a cluster of two, ask for 2³⁰ copies
+/// of the last, over 100 GiB (#1234). In a `.ork` design a cluster pattern asks for at most 9 tubes
+/// at one level, and a pod set for at most 64 pods.
+///
+/// [`InnerTube::cluster_m`]: crate::InnerTube::cluster_m
+/// [`InnerTube::MAX_CLUSTER_TUBES`]: crate::InnerTube::MAX_CLUSTER_TUBES
+pub const MAX_COPIES: usize = 4096;
 
 fn tree(id: &str, message: impl Into<String>) -> DesignError {
     DesignError::Tree {
@@ -4239,6 +4267,95 @@ mod tests {
             bad.layout(),
             Err(DesignError::InComponent { ref id, .. }) if id == "lost"
         ));
+    }
+
+    /// A cluster past [`InnerTube::MAX_CLUSTER_TUBES`](crate::InnerTube::MAX_CLUSTER_TUBES)
+    /// tubes, and a part whose copies across nested clusters would pass [`MAX_COPIES`], are
+    /// refused when the design is laid out, and so before its checks (#1234).
+    #[test]
+    fn clusters_and_their_copies_are_bounded() {
+        let clustered = |id: &str, places: Vec<[f64; 2]>| {
+            let mut part = inner_tube(0.1, 0.02, 0.001);
+            if let Part::InnerTube(tube) = &mut part {
+                tube.cluster_m = places;
+            }
+            attached(id, part, top(0.0))
+        };
+        let pair = || vec![[-0.03, 0.0], [0.03, 0.0]];
+        // A body tube holding `n` inner tubes nested in each other, each a cluster of two: the
+        // innermost holds 2^n copies of what it holds, and is itself 2^(n-1) copies.
+        let nest = |n: usize| {
+            let mut deepest = clustered("t0", pair());
+            for k in 1..n {
+                let mut outer = clustered(&format!("t{k}"), pair());
+                outer.children = vec![deepest];
+                deepest = outer;
+            }
+            let mut airframe = body("airframe", tube(0.5, 0.03, 0.001));
+            airframe.children = vec![deepest];
+            rocket(vec![stage("s", vec![airframe])])
+        };
+        // 12 levels: the innermost is 2^11 = 2,048 copies of a cluster of two, 4,096 tubes, the
+        // limit.
+        let layout = nest(12).layout().unwrap();
+        let innermost = layout.find("t0").unwrap().1;
+        assert_eq!(innermost.copies.len(), 2048);
+        assert_eq!(innermost.contents_copies().unwrap().len(), MAX_COPIES);
+        // 13: 8,192 tubes, refused where the places of what the innermost holds are counted, though
+        // it holds nothing.
+        let error = format!("{:?}", nest(13).layout().unwrap_err());
+        assert!(
+            error.contains("8192 copies (4096 of it, 2 places in each), more than the 4096"),
+            "{error}"
+        );
+        // 14: the next tube out is 4,096 copies of a cluster of two, 8,192 tubes, refused by its own
+        // name where what it holds is placed.
+        let refused = |result: Result<Layout, DesignError>| match result {
+            Err(DesignError::InComponent { id, source }) => match *source {
+                DesignError::Tree {
+                    id: holder,
+                    message,
+                } => (id, holder, message),
+                other => panic!("{other:?}"),
+            },
+            other => panic!("{other:?}"),
+        };
+        let (id, holder, message) = refused(nest(14).layout());
+        assert_eq!((id.as_str(), holder.as_str()), ("t1", "t1"));
+        assert!(
+            message.contains("8192 copies (4096 of it, 2 places in each), more than the 4096"),
+            "{message}"
+        );
+        // 31, the deepest a design nests, once 2^30 copies of the last: refused as fast.
+        let (id, holder, _) = refused(nest(31).layout());
+        assert_eq!((id.as_str(), holder.as_str()), ("t18", "t18"));
+        // A cluster of 64 tubes is laid out; one of 65 is refused, as is a cluster of 100,000
+        // tubes, whose check that no two overlap would once make 5×10⁹ tests.
+        let flat = |count: usize| {
+            let places = (0..count).map(|i| [0.001 * i as f64, 0.0]).collect();
+            let mut airframe = body("airframe", tube(0.5, 0.03, 0.001));
+            airframe.children = vec![clustered("mount", places)];
+            rocket(vec![stage("s", vec![airframe])])
+        };
+        flat(crate::InnerTube::MAX_CLUSTER_TUBES).layout().unwrap();
+        for count in [crate::InnerTube::MAX_CLUSTER_TUBES + 1, 100_000] {
+            let design = flat(count);
+            for result in [
+                design.layout().map(|_| ()),
+                crate::checks::check(&design).map(|_| ()),
+            ] {
+                assert!(
+                    matches!(
+                        &result,
+                        Err(DesignError::InComponent { id, source })
+                            if id == "mount" && matches!(**source, DesignError::Domain {
+                                what: "inner tube cluster's tubes (at most 64)", value
+                            } if value == count as f64)
+                    ),
+                    "{result:?}"
+                );
+            }
+        }
     }
 
     /// An automatic packed radius fills the bore on the part's side of the axis, and an offset

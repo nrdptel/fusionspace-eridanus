@@ -2087,6 +2087,61 @@ fn a_part_that_cannot_be_read_honestly_is_left_out_with_its_reason() {
     }
 }
 
+/// A freeform outline of more than [`attached::MAX_OUTLINE_POINTS`] points is left out, with a
+/// warning, before its points are read (#1234): the design's pairwise check of its edges grows as
+/// the square of the points. One at the limit is read, and lays out.
+#[test]
+fn a_freeform_outline_past_the_point_limit_is_left_out() {
+    // A hump on a body tube from [0, 0] to [0.1, 0]: convex, so it never crosses itself.
+    let fin = |n: usize| {
+        let points: String = (0..n)
+            .map(|i| {
+                let t = i as f64 / (n - 1) as f64;
+                let h = if i + 1 == n {
+                    0.0
+                } else {
+                    0.05 * (std::f64::consts::PI * t).sin()
+                };
+                format!("<point x=\"{:?}\" y=\"{h:?}\"/>", 0.1 * t)
+            })
+            .collect();
+        format!(
+            "<freeformfinset><name>Hump</name>\
+             <axialoffset method=\"bottom\">0.0</axialoffset><instancecount>3</instancecount>\
+             <thickness>0.002</thickness>\
+             <material type=\"bulk\" density=\"680.0\">Plywood</material>\
+             <finpoints>{points}</finpoints></freeformfinset><trapezoidfinset>"
+        )
+    };
+    let imported = |n: usize| {
+        let xml = with_parts([0, 1, 2, 3, 4]).replacen("<trapezoidfinset>", &fin(n), 1);
+        let read = read(xml.as_bytes()).expect("a readable design");
+        component::rocket(&read.value.document)
+    };
+    let limit = attached::MAX_OUTLINE_POINTS;
+    assert_eq!(limit, 4033);
+    let at_limit = imported(limit);
+    assert_eq!(
+        at_limit.count(WarningKind::Skipped),
+        0,
+        "{:?}",
+        at_limit.warnings
+    );
+    at_limit.value.layout().expect("a design that lays out");
+    let past = imported(limit + 1);
+    let said: Vec<&str> = past.warnings.iter().map(|w| w.message.as_str()).collect();
+    assert!(
+        said.iter().any(|message| message.contains(
+            "a freeform fin outline of 4034 points, more than the 4033 this reader takes"
+        )),
+        "{said:?}"
+    );
+    assert_eq!(past.count(WarningKind::Skipped), 1, "{said:?}");
+    past.value
+        .layout()
+        .expect("the rest of the design lays out");
+}
+
 /// A tube fin set written `auto` is read with its radius left to the layout, which closes the ring
 /// around the body tube, and nothing is said: it is the file's meaning. More than 8 tubes are
 /// read as 8, out loud, as OpenRocket 24.12 reads them ([ADR-098][adr-098]; the probes are
