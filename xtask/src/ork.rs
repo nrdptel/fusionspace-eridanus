@@ -232,6 +232,23 @@ fn count_pods(component: &Component, counts: &mut [usize; 3]) {
     }
 }
 
+/// Counts the freeform fin outlines (`<finpoints>`) in `element`, at any depth, and the most
+/// `<point>`s one lists: `[outlines, most points]`. The design's bound on a freeform fin's points
+/// (`hpr_design::fins::MAX_FREEFORM_POINTS`) is stated against the largest (#1234).
+fn outline_points(element: &ork::Element, counts: &mut [usize; 2]) {
+    if element.name == "finpoints" {
+        counts[0] += 1;
+        let points = element
+            .elements()
+            .filter(|point| point.name == "point")
+            .count();
+        counts[1] = counts[1].max(points);
+    }
+    for child in element.elements() {
+        outline_points(child, counts);
+    }
+}
+
 /// How many elements named `tag` there are in `element`, at any depth.
 fn count_tag(element: &ork::Element, tag: &str) -> usize {
     usize::from(element.name == tag)
@@ -354,6 +371,7 @@ fn report(
     let mut cached_unmatched = 0usize;
     let mut cached_apart: BTreeMap<String, usize> = BTreeMap::new();
     let mut angle_counts = [0usize; 3];
+    let mut outlines = [0usize; 2];
     let mut weightless: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut apart_detail: Vec<Value> = Vec::new();
     let mut off_spine: BTreeMap<String, usize> = BTreeMap::new();
@@ -485,6 +503,7 @@ fn report(
                 pod_sets[0] += count_tag(&read.value.document.root, "podset");
                 off_the_spine(&read.value.document.root, &mut off_spine);
                 angles(&read.value.document.root, &mut angle_counts);
+                outline_points(&read.value.document.root, &mut outlines);
                 if defaulted_here > 0 {
                     designs_defaulted += 1;
                 }
@@ -809,6 +828,10 @@ fn report(
     print_counts("attachments by extension", &attachments);
     print_counts("nesting depth", &depths);
     println!("  largest unpacked (document and attachments): {largest_unpacked} bytes");
+    println!(
+        "  freeform fin outlines: {}, the most points in one: {}",
+        outlines[0], outlines[1]
+    );
     println!(
         "  designs: {spines_laid_out} of {} lay out, {stages_read} stage(s), \
          {} body component(s), {} attached part(s)",

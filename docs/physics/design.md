@@ -164,9 +164,10 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
 - A freeform fin has at most 4,096 points, its outline's and its root's together
   (`fins::MAX_FREEFORM_POINTS`); past that it is `DesignError::Geometry`. The check that an outline
   doesn't cross itself tests every pair of its edges, so its time grows as the square of the
-  points: at the bound it is a fraction of a second, where a million points would take hours. Among
-  the 734 `.ork` designs in the project's reference checkouts (not in the repository), the 369
-  freeform outlines have at most 45 points. That is a one-off count, not a committed survey.
+  points: n points make n(n − 1)/2 tests, about 8.4 million at the bound and 5×10¹¹ for a million
+  points. The
+  14 freeform outlines in the 73 `.ork` designs the project's survey reads (`cargo xtask ork`,
+  from reference checkouts not in the repository) have at most 27 points.
 
 ### Positions
 

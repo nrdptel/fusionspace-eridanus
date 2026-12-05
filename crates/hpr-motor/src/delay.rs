@@ -33,13 +33,15 @@ pub(crate) const ZERO_FLOWN: &str = "A motor file's delays aren't flown: with no
                                     Python)";
 
 /// The most warnings [`DelayList::parse`] writes out one by one; the rest are counted, at most one
-/// more warning for each kind. The bundled catalog's delay strings have at most 11 pieces, and a
-/// problem in one piece in a few.
+/// more warning for each kind. Of the bundled catalog's 1,004 delay strings, the most pieces one has
+/// is 11 and the most warnings one gives is 2 (`the_bounds_cut_no_catalog_delay_string` prints
+/// them).
 pub const MAX_DELAY_WARNINGS: usize = 8;
 
 /// The most characters of a delay string, or of one piece of it, a warning quotes; a longer one
 /// is cut, and the warning says how long it was. The longest of the bundled catalog's 1,004 delay
-/// strings is 30 characters (`8-9-10-11-12-13-14-15-16-17-18`).
+/// strings is 30 characters (`8-9-10-11-12-13-14-15-16-17-18`;
+/// `the_bounds_cut_no_catalog_delay_string` prints it).
 pub const MAX_QUOTED_CHARS: usize = 40;
 
 /// `text` quoted as Rust's `{:?}` does, cut to [`MAX_QUOTED_CHARS`] characters with its length
@@ -360,6 +362,37 @@ mod tests {
         assert_eq!(list.warnings[0].kind, WarningKind::Unusual);
         assert_eq!(DelayList::parse("0.0-6").delays[0], Delay::ZeroOrPlugged);
         assert_eq!(DelayList::parse("x").warnings[0].kind, WarningKind::Dropped);
+    }
+
+    /// The bounds cut no delay string in the bundled catalog: the longest is quoted whole, and
+    /// none gives more warnings than are written out one by one. It prints what the bounds'
+    /// doc comments quote.
+    #[test]
+    fn the_bounds_cut_no_catalog_delay_string() {
+        let catalog = crate::catalog::Catalog::bundled().unwrap();
+        let strings: Vec<&str> = catalog
+            .motors
+            .iter()
+            .filter_map(|motor| motor.delays.as_deref())
+            .collect();
+        let longest = strings.iter().map(|s| s.chars().count()).max().unwrap();
+        let pieces = strings
+            .iter()
+            .map(|s| s.trim().split(['-', ',']).count())
+            .max()
+            .unwrap();
+        let warnings = strings
+            .iter()
+            .map(|s| DelayList::parse(s).warnings.len())
+            .max()
+            .unwrap();
+        println!(
+            "{} delay strings: the longest {longest} characters, the most pieces {pieces}, the \
+             most warnings {warnings}",
+            strings.len()
+        );
+        assert!(longest <= MAX_QUOTED_CHARS, "{longest}");
+        assert!(warnings < MAX_DELAY_WARNINGS, "{warnings}");
     }
 
     /// A hostile delay string can't make its warnings grow as its length squared (#1234): they

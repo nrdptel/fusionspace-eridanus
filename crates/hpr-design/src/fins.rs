@@ -450,10 +450,10 @@ const PLATE: Tolerance = Tolerance {
 
 /// The most points a freeform fin may have, its outline's and its root's together. The check
 /// that the outline doesn't cross itself tests every pair of edges, so its time grows as the
-/// square of the points: at this limit it makes about 8.4 million tests, a fraction of a second,
-/// where a design of a million points would take hours (#1234). The largest outline in the
-/// project's corpus of 734 OpenRocket designs (369 freeform outlines) has 45 points, and the
-/// `.ork` reader adds at most 63 root points on a nose cone or a transition.
+/// square of the points: n points make n(n − 1)/2 tests, about 8.4 million at this limit and
+/// 5×10¹¹ for a design of a million points (#1234). The 14 freeform outlines in the
+/// 73 `.ork` designs `cargo xtask ork` reads by default have at most 27 points (it prints both),
+/// and the `.ork` reader adds at most 63 root points on a nose cone or a transition.
 pub const MAX_FREEFORM_POINTS: usize = 4096;
 
 /// Checks a freeform outline and its root points: at most [`MAX_FREEFORM_POINTS`] in all, finite
