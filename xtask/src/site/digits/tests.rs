@@ -1145,6 +1145,29 @@ fn a_g_beside_a_word_for_acceleration_is_gravity() {
     assert_eq!(place_of(rest, "1.02 g"), Placed::Kind(&LOGGED_OTHER));
     let mass = "On the scale the rocket weighed 450.2 g.";
     assert_eq!(place_of(mass, "450.2 g"), Placed::Kind(&MASS_WEIGHED));
+    // An accelerometer, gravity, m/s² or a sign beside it also make it gravity, which no
+    // tolerance on a mass then holds.
+    let dim = |text: &str, written: &str| {
+        let read = read(text, Renderer::Site);
+        read.passages
+            .iter()
+            .flat_map(place_all)
+            .find(|(seen, _)| seen.written == written)
+            .and_then(|(seen, _)| seen.unit)
+            .map(|(_, dim, _)| dim)
+    };
+    for (text, written) in [
+        ("The 10 accelerometer checks read 1.0531 g.", "1.0531 g"),
+        ("Others take gravity's 1 g out on the pad.", "1 g"),
+        ("It gives 2.09 g, or 20.50 m/s².", "2.09 g"),
+        ("Its counts are kept at +1 g and at −1 g.", "−1 g"),
+        ("The part is rated for ±50 g.", "50 g"),
+    ] {
+        assert_eq!(dim(text, written), Some(Dim::Acceleration), "{text}");
+    }
+    // A center of gravity is a place, and a weighed part beside it still weighs grams.
+    let ballast = "A 12.5 g weight moves the center of gravity aft.";
+    assert_eq!(dim(ballast, "12.5 g"), Some(Dim::Mass));
 }
 
 #[test]

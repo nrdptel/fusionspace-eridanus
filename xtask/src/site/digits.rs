@@ -47,10 +47,15 @@ use super::words::Renderer;
 /// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
 /// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
 /// folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 4] = [
-    ("format/ork.md", "M0.9g17"),
-    ("format/flight-logs.md", "M0.9g17"),
-    ("format/", "M0.9g7"),
+pub(super) const HELD_LATER: [(&str, &str); 9] = [
+    ("format/hpr.md", "M0.9g7"),
+    ("format/orc.md", "M0.9g7"),
+    ("format/eng.md", "M0.9g7"),
+    ("format/rse.md", "M0.9g7"),
+    ("format/era5.md", "M0.9g7"),
+    ("format/pf2.md", "M0.9g7"),
+    ("format/ghost-files.md", "M0.9g7"),
+    ("format/damaged-files.md", "M0.9g7"),
     ("decisions-and-roadmap.md", "M0.9g7"),
 ];
 
@@ -2749,11 +2754,27 @@ fn place_all(passage: &Passage) -> Vec<(Seen<'_>, Placed)> {
         let own = unit_after(text, figure.end);
         let mut unit = own.map(|(unit, dim, factor, _)| (unit, dim, factor));
         let unit_end = own.map_or(figure.end, |(_, _, _, end)| end);
-        // `1 g at rest`: a `g` beside a word for acceleration is standard gravity, not a gram.
+        // `1 g at rest`: a `g` beside a word for acceleration, an accelerometer or gravity (not
+        // a center of gravity) is standard gravity, not a gram, as is one a sentence also gives in m/s² or by its sign
+        // (`±50 g`, `−1 g`): a mass is never negative.
         if let Some(("g", _, _)) = unit {
             let (start, stop) = sentence_bounds(text, figure.at, unit_end);
-            let sentence = text[start..stop].to_lowercase();
-            if ["accelerat", "at rest", "zeroed", "g-force"]
+            // A center of gravity is a place, often beside a mass in grams.
+            let sentence = text[start..stop]
+                .to_lowercase()
+                .replace("center of gravity", "");
+            let signed = text[..figure.at].ends_with(['±', '−', '+'])
+                || text[figure.at..].starts_with(['−', '+']);
+            if signed
+                || [
+                    "accelerat",
+                    "accelerometer",
+                    "gravity",
+                    "at rest",
+                    "zeroed",
+                    "g-force",
+                    "m/s²",
+                ]
                 .iter()
                 .any(|w| sentence.contains(w))
             {
