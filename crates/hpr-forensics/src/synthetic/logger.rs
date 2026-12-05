@@ -1232,7 +1232,7 @@ mod tests {
     /// to 15 km above it, at pads from 0 to 3,000 m (the synthetic flights draw 0 to 1,500 m)
     /// and days 15 K either side of the standard. Heights are read as the logger reads them,
     /// zeroed at the pad. The RRC3's formula is the troposphere's, so it is held to tops below
-    /// 11 km above sea level, the others to 20 km, where the bound stops holding.
+    /// 11 km above sea level, the others to 20 km, the limit of the bound's argument.
     #[test]
     fn the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height() {
         use hpr_flightdata::readings::{

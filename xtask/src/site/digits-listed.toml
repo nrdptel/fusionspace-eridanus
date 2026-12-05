@@ -3470,6 +3470,13 @@ figure = "11.186"
 is = "constant"
 why = "Earth's escape speed at its surface in km/s, as NASA's Earth Fact Sheet gives it; a physical constant, not a logged speed."
 
+[[figure]]
+page = "docs/physics/smoother.md"
+figure = "0.011%"
+near = "they leave out up to"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The most a barometer gain's error passes the smoother's air prior, as a share of the height 1 km up, over the pads and days the test `the_gains_part_of_the_air_prior_falls_short_higher_up` tries and prints: a computed share, not how far two codes agree (#1752)."
+
 # --- docs/physics/flight-fit.md ---
 
 [[figure]]
@@ -3776,14 +3783,14 @@ why = "The bound HPR Sim stated for its liftoff time on the synthetic log the ro
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "210 m"
+figure = "212 m"
 near = "(−495 ft) within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "689 ft"
+figure = "696 ft"
 near = "(−495 ft) within"
 is = "a logged time, distance, acceleration, pressure or angle"
 why = "The US conversion of the bound HPR Sim stated for its apogee height on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
@@ -3825,14 +3832,14 @@ why = "The bound HPR Sim stated for its flight time on the synthetic log the row
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.95 m/s"
+figure = "1.97 m/s"
 near = "(−3.8 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "6.4 ft/s"
+figure = "6.5 ft/s"
 near = "(−3.8 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its mean descent rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
@@ -3846,14 +3853,14 @@ why = "The bound HPR Sim stated for its burnout time (a floor) on the synthetic 
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.35 m/s"
+figure = "1.37 m/s"
 near = "(−3.09 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its drogue rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "4.43 ft/s"
+figure = "4.5 ft/s"
 near = "(−3.09 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its drogue rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."
@@ -3867,14 +3874,14 @@ why = "The bound HPR Sim stated for its main opening time on the synthetic log t
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "1.67 m/s"
+figure = "1.71 m/s"
 near = "(−3.84 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report: a figure computed from the log, not two codes' agreement, which the word 'within' would make it."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
-figure = "5.48 ft/s"
+figure = "5.62 ft/s"
 near = "(−3.84 ft/s) within"
 is = "a logged speed or Mach number, from an accelerometer"
 why = "The US conversion of the bound HPR Sim stated for its main rate on the synthetic log the row names, from the synthetic-flights report; not two codes' agreement."

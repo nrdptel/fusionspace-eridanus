@@ -206,10 +206,13 @@ pub const AIR_TEMPERATURE_SPREAD_K: f64 = 15.0;
 /// equation), so off by `ΔT/T_std` at most, `T_std` no colder than the standard atmosphere's
 /// 216.65 K below 20 km: 15/216.65 = 6.9%. About 0.35% a kelvin near the ground.
 pub const TEMPERATURE_SHARE: f64 = AIR_TEMPERATURE_SPREAD_K / 216.65;
-/// The share of a height a barometer's gain can be off after its pad zero: an MS5607's ±1.0 mbar
-/// read over a 400 mbar span (an inference; the span is the model's choice, where the datasheet
-/// states the ±1.0 mbar at 0–50 °C over 300–1100 mbar), the widest of the synthetic flights' parts
-/// ([ADR-280] §3).
+/// A barometer's gain after its pad zero, a share of the pressure's change from the pad: an
+/// MS5607's ±1.0 mbar read over a 400 mbar span (an inference; the span is the model's choice,
+/// where the datasheet states the ±1.0 mbar at 0–50 °C over 300–1100 mbar), the widest of the
+/// synthetic flights' parts ([ADR-280] §3). It is the share of a height the gain moves only at
+/// the pad: higher up the share grows, [`barometer_gain_share`], and the readings' bounds take
+/// that. The smoother's air prior still carries it as a flat scale, which falls short higher up
+/// (#1752).
 ///
 /// [ADR-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
 pub const BAROMETER_GAIN: f64 = 0.0025;
@@ -226,20 +229,30 @@ pub const BAROMETER_SCALE_HEIGHT_M: f64 =
 /// standard atmosphere moves by that change times `dh/dp = −H(p)/p`, so by
 /// `G (p_pad/p − 1) H(p)`, `H(p)` the standard's scale height where `p` is read. A height is read
 /// on the standard's scale whatever the day's air, so `p_pad/p = exp(∫dz/H)` over the height
-/// read. The standard is no warmer higher up below 20 km, so `H` is no larger over the climb than
-/// at its top, and no smaller than at 216.65 K: the error is at most `G H (e^{h/H} − 1)`. The
-/// hypsometric equation; U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), eq. 33a. It holds
-/// to a top 20 km above sea level, as [`TEMPERATURE_SHARE`] does; above it the standard warms
-/// and the share can pass this. The synthetic MS5607's gain, which is on the pressure's change, is
-/// held under it at pads from 0 to 3,000 m and days 15 K either side of the standard, up to 15 km
-/// above the pad (`hpr_forensics`'s synthetic logger tests). With the pad at sea level it is
-/// 0.26% of the height 1 km up, 0.29% to 0.30% at 3 km and 0.41% to 0.45% at 9 km, against
-/// 0.27%, 0.32% and 0.53% to 0.58% here, and the flat 0.25% it replaces.
+/// read. The standard is no warmer higher up below 20 km, so `H` over the climb is no smaller than
+/// at its top, and `∫dz/H ≤ h/H(top)`; `H (e^{h/H} − 1)` falls as `H` grows, and `H(top)` is no
+/// smaller than at 216.65 K: the error is at most `G H (e^{h/H} − 1)` with this `H`. The
+/// hypsometric equation; U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), eqs. 33a and 33b.
+/// The argument needs a top no more than 20 km above sea level, as [`TEMPERATURE_SHARE`] does;
+/// above it the standard warms and the bound is unchecked. The synthetic MS5607's gain, which is
+/// on the pressure's change, is held under it at pads from 0 to 3,000 m and days 15 K either side
+/// of the standard, up to 15 km above the pad (to 11 km above sea level on the RRC3's troposphere
+/// formula), in `hpr_forensics`'s synthetic logger test
+/// `the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height`. With the pad at sea
+/// level it prints 0.26% of the height 1 km up, 0.29% to 0.30% at 3 km and 0.41% to 0.45% at
+/// 9 km, against 0.27%, 0.32% and 0.52% to 0.58% here, and the flat 0.25% this replaces.
 #[must_use]
 pub fn barometer_gain_share(height_m: f64) -> f64 {
     let x = height_m.abs() / BAROMETER_SCALE_HEIGHT_M;
-    // (e^x − 1)/x, taken as its limit 1 at the pad; exp_m1 keeps it exact for small x.
-    let growth = if x > 0.0 { x.exp_m1() / x } else { 1.0 };
+    // (e^x − 1)/x, taken as its limit 1 at the pad; exp_m1 keeps it exact for small x. A height
+    // that isn't a number gives none, and an infinite one an infinite share.
+    let growth = if x == 0.0 {
+        1.0
+    } else if x.is_infinite() {
+        x
+    } else {
+        x.exp_m1() / x
+    };
     BAROMETER_GAIN * growth
 }
 
@@ -3759,6 +3772,10 @@ mod tests {
         // Below the pad, as above it; and near it, the limit without a jump.
         assert_eq!(barometer_gain_share(-one), barometer_gain_share(one));
         assert!((barometer_gain_share(1e-9) - BAROMETER_GAIN).abs() < 1e-15);
+        // A height that isn't a number reads no share, as the slope does; an infinite one an
+        // infinite share.
+        assert!(barometer_gain_share(f64::NAN).is_nan() && barometer_gain_slope(f64::NAN).is_nan());
+        assert_eq!(barometer_gain_share(f64::INFINITY), f64::INFINITY);
         let mut last = (BAROMETER_GAIN, BAROMETER_GAIN);
         for k in 1..=200 {
             let h = 100.0 * f64::from(k);

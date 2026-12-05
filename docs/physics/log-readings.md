@@ -33,7 +33,7 @@ withholds one instead of guessing.
   every reading given stayed within its bound. The set is 171 flights logged by a barometer. Each
   was logged again at 36 rates and steps and cut 6 ways. The 71 of them with an accelerometer
   were read again with it at 500, 100 and 20 samples a second. Thirty-eight were read with it set to ±8 g. The largest
-  share of its bound any error took was 0.737, on a top acceleration, and 0.717 on an apogee height
+  share of its bound any error took was 0.737, on a top acceleration, and 0.71 on an apogee height
   ([Checked against](#checked-against)). The bounds were tuned on those same flights, so this
   shows they are wide enough there, not on flights held apart. On an invented PerfectFlite log,
   every reading lands within its bound. Each but burnout's floor also lands within the tighter
@@ -817,8 +817,9 @@ is the day's air.
 - **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
   either side of the sample, twice.
-- **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's is its slope
-  $G e^{h/H}$ at the top speed's height $h$. The port's error (the
+- **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's share is its
+  slope, $G e^{h/H_p}$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
+  below). The port's error (the
   port is the hole that lets the outside air in to the barometer) while the rocket accelerates at
   $a_1$, $0.02\, v a_1/g$. The fit cutting the peak, $(a_1 + a_2)\, w/4$. Here $a_1$ and $a_2$ are
   the climb's change of speed before and after it, measured on the fits. Last, the noise in a speed.
@@ -837,16 +838,27 @@ is the day's air.
   Add an interval and the averaging window, or two intervals if that is more. From the top speed, a
   floor: $2 \times 5\,\mathrm{m/s}/g$, half the fit and an interval.
 - **Each canopy's rate.** The day's air and the barometer's gain as shares of the height the leg
-  loses, the gain's at its slope $G e^{h/H}$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
+  loses. The gain's share is its slope $G e^{h/H_p}$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
   apogee, add the median's peak bound. All of it is over the leg's time.
 - **The main's opening.** The time the main takes to slow the fall to the run's mark, half the
   1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
   time between them ([The canopies](#the-canopies)).
 
+<a id="the-gain-higher-up"></a>**The gain higher up.** A barometer's gain error is a share of the
+pressure that has fallen since the pad. Higher up, air is thinner, so the same pressure spans more
+height, and the gain moves a larger share of it. By the
+[hypsometric equation](../glossary.md#hypsometric-equation) it moves a height $h$ by at most
+$G H_p (e^{h/H_p} - 1)$. Its share of the height is $s_G(h)$ below. The speed and the canopies'
+rates take its slope, $G e^{h/H_p}$. $H_p$ is the pressure's scale height, not the density's $H$
+below, and the bound holds to a top 20 km (12 mi) above sea level. With the pad at sea level on a
+standard day, the synthetic MS5607 reads 0.26%, 0.29% and 0.43% off at 1 km (0.62 mi), 3 km (1.9 mi) and 9 km (5.6 mi), as the test
+`the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height` prints
+([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)).
+
 | term | size | source |
 |---|---|---|
 | $s_T$, the day's air | 6.92% | a height read by the standard atmosphere is off by $\Delta T/T$ of itself over the layer it spans (the hypsometric equation); $\Delta T$ is the synthetic flights' 15 K range of air ([ADR-280][adr-280] §2), and $T$ no colder than the standard atmosphere's 216.65 K below 20 km (12 mi). Near the ground it is about 0.35% a kelvin |
-| $s_G(h)$, the barometer's gain | $G (e^x - 1)/x$, $x = h/H$: 0.27% at 1 km (0.62 mi), 0.32% at 3 km (1.9 mi), 0.55% at 9 km (5.6 mi) | $G$ = 0.25%, the ±1.0 mbar an MS5607 barometer chip's datasheet states, read over a 400 mbar span, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3). The gain is on the pressure's change from the pad, so its share of the height grows with the height: by the hypsometric equation it moves a height by at most $G H (e^{h/H} - 1)$, $H$ = 6,342 m (20,806 ft), air's scale height at the standard atmosphere's coldest, 216.65 K, to a top 20 km (12 mi) above sea level. With the pad at sea level the synthetic MS5607 reads 0.26%, 0.29% and 0.43% off at those heights on a standard day ([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)) |
+| $s_G(h)$, the barometer's gain | $G (e^x - 1)/x$, $x = h/H_p$: 0.27% at 1 km (0.62 mi), 0.32% at 3 km (1.9 mi), 0.55% at 9 km (5.6 mi) | $G$ = 0.25%, the ±1.0 mbar an MS5607 barometer chip's datasheet states, read over a 400 mbar span, the widest of the synthetic flights' parts; reading that error as a gain is an inference ([ADR-280][adr-280] §3). $H_p$ = 6,342 m (20,806 ft), the pressure's scale height at the standard atmosphere's coldest, 216.65 K. Why it grows: [the gain higher up](#the-gain-higher-up) |
 | $n$, the noise | 3 m (9.8 ft) | the fast and slow correlated noise, the part's white noise, the pad's median and the port's error at apogee's sideways speed, added and tuned on the tuning set |
 | $d$, the drift | 0.015 m/s (0.049 ft/s) | the synthetic flights' fastest drift, 3 Pa in 30 s ([ADR-280][adr-280] §3), at the density of air 5 km (3.1 mi) up, 0.74 kg/m³ |
 | $\Delta$, a step | the track's step | the rounding of the logger's numbers; a pressure's step at the height it is read at |
@@ -896,7 +908,7 @@ air, which a real log can't rule out.
 
 A bound is the size every error stayed within on the tuning set. A 90% interval is narrower: it
 says where the truth usually lies, over the days and loggers the synthetic flights draw. Twelve
-readings state one. `hpr analyze` prints each after its bound, rounded outward, such as a 90% interval of 369.8 to 410.2 m
+readings state one. `hpr analyze` prints each after its bound, rounded outward, such as a 90% interval of 369.9 to 410.1 m
 (1,213 to 1,346 ft), and a floor's lower end as "95% lower end". `hpr analyze --json` and Python's
 `readings()` carry each as `low` and `high`, under its reading's key: `liftoff.interval_s`, `apogee.height_interval_m`,
 `apogee.time_interval_s`, `max_speed.interval_m_s`, `landing.interval_s`,
@@ -975,29 +987,29 @@ count rules in. The test fails unless both sides' bands hold 5% and the inside c
 | set | reading | readings compared | truths below | truths inside | truths above |
 |---|---|---:|---:|---:|---:|
 | A | liftoff | 820 | 35 | 729 | 56 |
-| A | apogee height | 820 | 56 | 719 | 45 |
+| A | apogee height | 820 | 55 | 720 | 45 |
 | A | apogee time | 820 | 39 | 743 | 38 |
 | A | top speed | 286 | 11 | 260 | 15 |
 | A | landing | 820 | 48 | 736 | 36 |
 | A | flight time | 820 | 51 | 736 | 33 |
 | A | descent rate | 820 | 46 | 730 | 44 |
 | B | liftoff | 845 | 52 | 739 | 54 |
-| B | apogee height | 845 | 39 | 758 | 48 |
+| B | apogee height | 845 | 40 | 758 | 47 |
 | B | apogee time | 845 | 43 | 758 | 44 |
 | B | top speed | 288 | 8 | 263 | 17 |
 | B | landing | 845 | 35 | 780 | 30 |
 | B | flight time | 845 | 34 | 774 | 37 |
-| B | descent rate | 845 | 39 | 758 | 48 |
+| B | descent rate | 845 | 40 | 756 | 49 |
 | A | top acceleration | 356 | 12 | 322 | 22 |
 | A | burnout | 307 | 10 | 286 | 11 |
 | A | drogue rate | 428 | 31 | 380 | 17 |
 | A | main opening | 428 | 24 | 375 | 29 |
-| A | main rate | 820 | 43 | 738 | 39 |
+| A | main rate | 820 | 42 | 739 | 39 |
 | B | top acceleration | 368 | 18 | 330 | 20 |
 | B | burnout | 325 | 25 | 281 | 19 |
-| B | drogue rate | 436 | 23 | 393 | 20 |
+| B | drogue rate | 436 | 23 | 391 | 22 |
 | B | main opening | 436 | 16 | 397 | 23 |
-| B | main rate | 845 | 42 | 756 | 47 |
+| B | main rate | 845 | 39 | 760 | 46 |
 
 The GNSS-only logs, 180 of A's and 155 of B's, give none of these readings, and the transonic
 mark withholds 534 more top speeds on A and 557 on B. So the top speed is tested on fewer than 300 readings a set, where a tail passes with a
@@ -1029,9 +1041,9 @@ spread over those days. A barometric height is off by about the day's offset fro
 temperature, and so are the speed and the rates taken from it. On days within 10 K of standard, no
 height and no rate of descent missed, and 3 of 362 top speeds did. On days warmer than that, above
 about 25 °C (77 °F) at a sea-level field, a warm day reads low, so the truth lay above the interval:
-for the height, 45 of 137 on A and 48 of 156 on B
+for the height, 45 of 137 on A and 47 of 156 on B
 ([#1055](https://github.com/nrdptel/fusionspace-eridanus/issues/1055)); for the descent rate, 44 of
-137 and 48 of 156; for the main's rate, 39 of 137 and 47 of 156; for the drogue's, 17 of 69 and 20
+137 and 49 of 156; for the main's rate, 39 of 137 and 46 of 156; for the drogue's, 17 of 69 and 22
 of 80; for the top speed, 15 of 57 and 17 of 69
 ([#1061](https://github.com/nrdptel/fusionspace-eridanus/issues/1061)). On a hot day, then, expect
 each of them above its interval's top far more often than 1 time in 20. So for a waiver, take
@@ -1464,17 +1476,17 @@ and its JSON:
 | reading | largest share (of the bound) | on the log | its error, against its bound |
 |---|---:|---|---|
 | liftoff | 0.603 | 500 samples a second, heights with no step | 0.387 s within 0.643 s |
-| apogee height | 0.717 | 20 samples a second, heights with no step | −151 m (−495 ft) within 210 m (689 ft) |
+| apogee height | 0.71 | 20 samples a second, heights with no step | −151 m (−495 ft) within 212 m (696 ft) |
 | apogee time | 0.689 | 5 samples a second, pressure in 10 Pa steps | −0.779 s within 1.13 s |
 | top speed | 0.547 | 20 samples a second, pressure in 100 Pa steps | 13.8 m/s (45.3 ft/s) within 25.1 m/s (82.3 ft/s) |
 | landing | 0.572 | 5 samples a second, pressure in 100 Pa steps | −3.89 s within 6.8 s |
 | flight time | 0.511 | 500 samples a second, pressure in 10 Pa steps | −0.731 s within 1.43 s |
-| descent rate | 0.592 | 500 samples a second, pressure in 1 Pa steps | −1.16 m/s (−3.8 ft/s) within 1.95 m/s (6.4 ft/s) |
+| descent rate | 0.587 | 500 samples a second, pressure in 1 Pa steps | −1.16 m/s (−3.8 ft/s) within 1.97 m/s (6.5 ft/s) |
 | top acceleration | 0.737 | its accelerometer at 20 samples a second | −13.7 m/s² within 18.6 m/s² |
 | burnout | 0.544 | 20 samples a second, pressure in 100 Pa steps, a floor from the top speed | 0.718 s within 1.32 s |
-| drogue rate | 0.701 | 5 samples a second, heights with no step | −0.943 m/s (−3.09 ft/s) within 1.35 m/s (4.43 ft/s) |
+| drogue rate | 0.688 | 5 samples a second, heights with no step | −0.943 m/s (−3.09 ft/s) within 1.37 m/s (4.5 ft/s) |
 | main opening | 0.639 | 100 samples a second, pressure in 1 Pa steps | 0.539 s within 0.843 s |
-| main rate | 0.697 | 500 samples a second, pressure in 1 Pa steps | −1.17 m/s (−3.84 ft/s) within 1.67 m/s (5.48 ft/s) |
+| main rate | 0.683 | 500 samples a second, heights with no step | −1.17 m/s (−3.84 ft/s) within 1.71 m/s (5.62 ft/s) |
 
 The report also gives each reading's errors over every tuning flight and every log together. It
 gives them beside the mean bound the readings stated
@@ -1494,9 +1506,9 @@ error's third figure, the digits every platform shares:
 | top acceleration, a floor | 32 | −48.1 m/s² | −75.9 m/s² | −1.59 m/s² | 12.9 m/s² |
 | burnout, from the accelerometer | 296 | −0.0103 s | −0.0943 s | 0.0476 s | 0.551 s |
 | burnout, a floor | 1,236 | −0.24 s | −1.33 s | 0.718 s | 1.3 s |
-| drogue rate | 2,848 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.79 m/s (5.87 ft/s) |
+| drogue rate | 2,848 | 0.04 m/s (0.13 ft/s) | −1.6 m/s (−5.25 ft/s) | 1.36 m/s (4.46 ft/s) | 1.82 m/s (5.97 ft/s) |
 | main opening | 2,843 | 0.73 s | −0.00484 s | 5.3 s | 2.05 s |
-| main rate | 5,425 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.71 m/s (5.61 ft/s) |
+| main rate | 5,425 | 0.04 m/s (0.13 ft/s) | −5.77 m/s (−18.9 ft/s) | 5.06 m/s (16.6 ft/s) | 1.74 m/s (5.71 ft/s) |
 
 Burnout from the accelerometer lands within 0.0943 s of the truth, to three figures, against a mean
 bound of 0.551 s. Without it, the top speed's time comes 0.24 s before burnout on average, as a
