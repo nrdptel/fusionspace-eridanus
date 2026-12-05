@@ -51,7 +51,7 @@ Three things a log can't settle are carried into each interval instead of guesse
   receiver's heights measure it. The barometer's gain is carried with it, as a scale on the same
   shape. That shape falls short higher up, since a gain on the pressure's change from the pad
   grows faster with the height. With the pad at sea level the scale carries 0.28% of the height
-  9 km (5.6 mi) up, where the synthetic MS5607's gain reads 0.43% off on a standard day. So
+  9 km (5.6 mi) up. There the synthetic MS5607's gain reads 0.43% off on a standard day. So
   without a GNSS track, a high flight's interval leaves out about 0.15% of its height
   ([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)). The
   [readings' bounds](log-readings.md#what-each-bound-holds) take the full growth.

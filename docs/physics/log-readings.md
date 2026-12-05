@@ -817,8 +817,8 @@ is the day's air.
 - **Liftoff.** The time a rocket at $A = 2g$ takes to climb the allowance and the pad's error,
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
   either side of the sample, twice.
-- **Top speed.** The day's air and the gain as shares of the speed $v$, the gain's at its
-  slope $G e^{h/H}$ at the height $h$ of the top speed. The port's error (the
+- **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's is its slope
+  $G e^{h/H}$ at the top speed's height $h$. The port's error (the
   port is the hole that lets the outside air in to the barometer) while the rocket accelerates at
   $a_1$, $0.02\, v a_1/g$. The fit cutting the peak, $(a_1 + a_2)\, w/4$. Here $a_1$ and $a_2$ are
   the climb's change of speed before and after it, measured on the fits. Last, the noise in a speed.
@@ -958,7 +958,7 @@ interval still starts before the reading but runs on to just before the walk's s
 xtask synthetic` fits the points again and fails unless they equal the library's.
 
 **A worked example.** The invented PerfectFlite log's apogee of 390.1 m (1,280 ft) has a bound
-of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval runs from the reading and the bound before they are rounded: 390.144 − 0.637 × 31.858 =
+of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval runs from the reading and the bound before they are rounded. It runs from 390.144 − 0.637 × 31.858 =
 369.85 m to 390.144 + 0.630 × 31.858 = 410.21 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
 log's flight time reads 45.00 s with a bound of 2.91 s, so its interval runs from
