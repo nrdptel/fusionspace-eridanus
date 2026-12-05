@@ -40,8 +40,23 @@ on the records page, 128 of those in its table of decision records.
    conversion as [ADR-402][adr-402] has it. The record itself keeps the figure as written, as
    records are never rewritten, so each rounded figure traces to its record by rounding once.
    `cargo xtask records` writes a new record's row from its summary and leaves an existing row
-   alone, so a later summary meets the check when its row is written.
-3. **The rows of the audit.** Six rows named #966: `README.md`'s *Status*, `principles.md`'s
+   alone, so a later summary meets the check when its row is written. Six rows give a gate as a
+   number of times the largest difference measured ("3.1 times the largest difference"). The
+   ratio stays as its record computed it: the bound beside it, rounded outward, caps that
+   difference, so the gate divided by the printed bound gives less than the ratio, never more.
+   Not every agreement is a bound between codes: two GPS receivers' RMS difference on one
+   flight is a measurement, so its row says the receivers "differ by" `0.51 m/s` rather than
+   rounding it outward as a bound.
+3. **How the other figures were placed.** Of the 206, most were rounded or reworded. A
+   version or release reads "version 0.2" or "release 0.2", an exact definition says "by
+   definition", and a logged height says it was logged. Forty were listed one by one in
+   `digits-listed.toml`, 13 for the records page and 27 for the format pages, each with its
+   reason: exact constants and conversions, a reader's thresholds as chosen values, values
+   quoted from the files OpenRocket ships, names (`XML 1.0`, ERA5's `10 m` wind), and a runaway
+   track's value a record keeps to show the runaway. One median, how closely the `.rse` files'
+   mass column follows their impulse (`1.3e-6`), now reads "under 2e-6", a bound rounded outward, since a median written `2e-6` would be
+   false.
+4. **The rows of the audit.** Six rows named #966: `README.md`'s *Status*, `principles.md`'s
    *3. Say how far to trust it*, `writing.md`'s *Mechanics*, `review.md`'s *Before release*,
    `data.md`'s *Numbers* and `web.md`'s *Documentation sites*. Each now names the check's tests.
    *Documentation sites* governs the site alone, and #966 was its only gap, so it is met. The
@@ -50,7 +65,7 @@ on the records page, 128 of those in its table of decision records.
    `hpr` prints or draws to a kind's digits. [#1755][i1755] asks for that check, under M0.9, and
    those five rows name it in #966's place. The audit's count moves from 36 met and 22 not to 37
    and 21.
-4. **M0.9g is done.** Its *done when* is met across the seven increments: #973 closed with
+5. **M0.9g is done.** Its *done when* is met across its seventeen increments: #973 closed with
    M0.9g3 ([ADR-392](0392-m0-9g3-the-heads-of-the-tables-hpr-prints-and-draws.md)), and #966 closes with
    this one.
 

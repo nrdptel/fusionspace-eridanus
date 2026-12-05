@@ -160,6 +160,7 @@ pub(super) fn held(name: &str) -> bool {
 }
 
 /// The increment that brings the page `name` under the check, if the check doesn't hold it yet.
+#[cfg(test)]
 fn brought_in_by(name: &str) -> Option<&'static str> {
     brought_in_by_in(&HELD_LATER, name)
 }

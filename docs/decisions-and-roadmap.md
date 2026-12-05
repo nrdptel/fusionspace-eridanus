@@ -431,6 +431,7 @@ until someone rewrites it in plainer words.
 | [ADR-400: The tests are built once a platform, and the jobs' budget still reads one run][adr-400] | Each of CI's test parts built every test before it ran its share, and on `windows-latest` the build was most of the part: another part would have trimmed only its share of the tests. Each platform now builds its tests once, packs them into an archive, and runs them in parts from it. The jobs' budget goes on reading main's last run alone, not a median of several. |  |
 | [ADR-401: The 2026-12-04 review: the fast flights' top speed held to the accelerometer logs, predictions first][adr-401] | A fin's flutter margin is its flutter speed over the flight's speed at its highest dynamic pressure, so a simulator whose boost comes out slow flatters the margin. The queued top-speed measurement reads the barometer, which isn't trusted past 227.7 m/s (747 ft/s), and 36 of the 64 logs the boost report chooses from the private collection pass that speed before its cut. This record promotes the backlog's next entry: on those flights the top speed is read from the accelerometer, summed along the rocket's axis, and each program's, read the same way from its own flight, is sealed before any error. The fast flights are counted apart. |  |
 | [ADR-402: M0.9g17: a bound's conversion where one digit won't convert, and a g read as gravity][adr-402] | The digits check now holds the `.ork` and flight-log format pages. Two rules changed on the way. A bound's US conversion kept one digit, rounded outward, which the US-units check refuses where that digit is far from the bound: `3 mm` is 0.118 in, and `0.2 in` is too far off. Such a conversion now keeps the fewest digits the units check accepts, still rounded outward (`3 mm (0.12 in)`), and a bound's conversion written below the bound fails. A `g` in a sentence that names an accelerometer or gravity, or that gives the figure in m/s², or a signed `g` beside no word for a mass, is now read as standard gravity, not a gram. |  |
+| [ADR-403: M0.9g7: every page under the digits check, and the command line's digits left to an issue][adr-403] | The digits check now holds every page of the site's contents and both READMEs, the eight other format pages and the records page included, and they pass it; the list of pages held later is empty and a test keeps it so. The records page rounds the figures its rows copy from the decision records, which keep them as written. The design audit's rows that named #966 name the check; the documentation sites row is met, and the five others now name #1755, since nothing yet holds what `hpr` prints or the plot draws to its kind's digits. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -585,14 +586,14 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m0-9f2"></a>[M0.9f2][done-0] | Short notes and cells, labeled heads | done |
 | <a id="m0-9f3"></a>[M0.9f3][done-0] | Grouped figures, prose dates and known digits | done |
 | <a id="m0-9f4"></a>[M0.9f4][done-0] | Units held to their figures | done |
-| <a id="m0-9g"></a>[M0.9g][phase-0] | The figures' digits and the command line's words | not yet done |
+| <a id="m0-9g"></a>[M0.9g][done-0] | The figures' digits and the command line's words | done |
 | <a id="m0-9g1"></a>[M0.9g1][done-0] | Dates in words and no joined names in what `hpr` says | done |
 | <a id="m0-9g2"></a>[M0.9g2][done-0] | One colon to a sentence in what `hpr` says, and role names spelled out | done |
 | <a id="m0-9g3"></a>[M0.9g3][done-0] | The heads of the tables `hpr` prints | done |
 | <a id="m0-9g4"></a>[M0.9g4][done-0] | The digits check, on the READMEs and the first guides | done |
 | <a id="m0-9g5"></a>[M0.9g5][done-0] | The digits of the validation plan and the evidence page, and code-to-code bounds to one digit | done |
 | <a id="m0-9g6"></a>[M0.9g6][done-0] | The digits of the model pages for the air, the Earth and the rocket | done |
-| <a id="m0-9g7"></a>[M0.9g7][phase-0] | The digits of the format pages and the records page | not yet done |
+| <a id="m0-9g7"></a>[M0.9g7][done-0] | The digits of the format pages and the records page | done |
 | <a id="m0-9g8"></a>[M0.9g8][done-0] | The digits of the accuracy page | done |
 | <a id="m0-9g9"></a>[M0.9g9][done-0] | The digits of the library and command-line guides | done |
 | <a id="m0-9g10"></a>[M0.9g10][done-0] | The digits of the weather and online-data guides | done |
@@ -1589,6 +1590,7 @@ is the milestone that added or will add that test.
 [adr-400]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0400-the-tests-are-built-once-a-platform.md
 [adr-401]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
 [adr-402]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0402-m0-9g17-a-bounds-conversion-where-one-digit-wont-convert.md
+[adr-403]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0403-m0-9g7-every-page-under-the-digits-check.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
