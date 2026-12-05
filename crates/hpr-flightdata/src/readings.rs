@@ -240,7 +240,7 @@ pub const BAROMETER_SCALE_HEIGHT_M: f64 =
 /// formula), in `hpr_forensics`'s synthetic logger test
 /// `the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height`. With the pad at sea
 /// level it prints 0.26% of the height 1 km up, 0.29% to 0.30% at 3 km and 0.41% to 0.45% at
-/// 9 km, against 0.27%, 0.32% and 0.52% to 0.58% here, and the flat 0.25% this replaces.
+/// 9 km, against 0.27%, 0.32% and 0.53% to 0.58% here, and the flat 0.25% this replaces.
 #[must_use]
 pub fn barometer_gain_share(height_m: f64) -> f64 {
     let x = height_m.abs() / BAROMETER_SCALE_HEIGHT_M;

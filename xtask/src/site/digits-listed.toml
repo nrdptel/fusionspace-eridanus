@@ -3473,9 +3473,16 @@ why = "Earth's escape speed at its surface in km/s, as NASA's Earth Fact Sheet g
 [[figure]]
 page = "docs/physics/smoother.md"
 figure = "0.011%"
-near = "they leave out up to"
+near = "it falls short by up to"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The most a barometer gain's error passes the smoother's air prior, as a share of the height 1 km up, over the pads and days the test `the_gains_part_of_the_air_prior_falls_short_higher_up` tries and prints: a computed share, not how far two codes agree (#1752)."
+
+[[figure]]
+page = "docs/physics/smoother.md"
+figure = "0.038%"
+near = "the height at 1 km (0.62 mi),"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The most a barometer gain's error passes the smoother's air prior, as a share of the height 3 km up, over the pads and days the test `the_gains_part_of_the_air_prior_falls_short_higher_up` tries and prints: a computed share, not one flight's apogee error (#1752)."
 
 # --- docs/physics/flight-fit.md ---
 

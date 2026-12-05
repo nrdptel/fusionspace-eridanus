@@ -851,7 +851,7 @@ height, and the gain moves a larger share of it. By the
 $G H_p (e^{h/H_p} - 1)$. Its share of the height is $s_G(h)$ below. The speed and the canopies'
 rates take its slope, $G e^{h/H_p}$. $H_p$ is the pressure's scale height, not the density's $H$
 below, and the bound holds to a top 20 km (12 mi) above sea level. With the pad at sea level on a
-standard day, the synthetic MS5607 reads 0.26%, 0.29% and 0.43% off at 1 km (0.62 mi), 3 km (1.9 mi) and 9 km (5.6 mi), as the test
+standard day, the synthetic flights' MS5607 barometer chip reads 0.26%, 0.29% and 0.43% off at 1 km (0.62 mi), 3 km (1.9 mi) and 9 km (5.6 mi), inside the bound's 0.27%, 0.32% and 0.55% in the table below, as the test
 `the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height` prints
 ([#1741](https://github.com/nrdptel/fusionspace-eridanus/issues/1741)).
 

@@ -35,8 +35,8 @@ sensors, and how well its 90% intervals hold.
   [evidence row G33](../evidence.md#g33)). A log too long to hold in memory is withheld. So is a
   track whose vertical speed passes 11,186 m/s (36,699 ft/s), Earth's escape speed. That is an estimate that
   ran away, not a rocket ([A track that runs away](#a-track-that-runs-away)).
-  On a high flight with no GNSS track it leaves out part of the barometer's gain error. There
-  its intervals are too narrow ([The gain higher up](#the-gain-higher-up)).
+  On a high flight with no GNSS track it carries less of the barometer's gain error than the
+  gain can reach ([The gain higher up](#the-gain-higher-up)).
 
 ## How it works
 
@@ -78,10 +78,12 @@ its fixes count only once its speed has agreed with the smoother's for 2 seconds
 
 A barometer's gain error is a share of the pressure that has fallen since the pad. Higher up, air
 is thinner, so the same pressure spans more height, and the error is a larger share of the height.
-The smoother carries it as a share that grows more slowly, so with no GNSS track its intervals
-leave part of it out. Over pads up to 3 km (1.9 mi) and days 15 K either side of the
-standard, they leave out up to 0.011% of the height at 1 km (0.62 mi), 0.038% at 3 km (1.9 mi)
-and 0.21% at 9 km (5.6 mi), about 19 m (62 ft) there. The test
+The smoother carries it as a share that grows more slowly. With no GNSS track, nothing in the
+log widens that share, and the range its prior allows falls short of the gain's error. Over pads
+up to 3 km (1.9 mi) and days 15 K either side of the standard, it falls short by up to 0.011% of
+the height at 1 km (0.62 mi), 0.038% at 3 km (1.9 mi) and 0.21% at 9 km (5.6 mi), about 19 m
+(62 ft) there. What that costs the intervals' coverage is untested: no synthetic flight climbs
+past 5 km (3.1 mi) above its pad. The test
 `the_gains_part_of_the_air_prior_falls_short_higher_up` prints these. The
 [readings' bounds](log-readings.md#what-each-bound-holds) take the full growth
 ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)).

@@ -2691,9 +2691,12 @@ mod tests {
                 100.0 * error,
                 100.0 * most
             );
-            if above == 9_000.0 {
-                assert!(most > 0.0015 && most < 0.0025, "{most}");
-            }
+            let (low, high) = match above {
+                1_000.0 => (0.000_05, 0.000_2),
+                3_000.0 => (0.000_2, 0.000_6),
+                _ => (0.0015, 0.0025),
+            };
+            assert!(most > low && most < high, "{above}: {most}");
         }
     }
     use crate::log::{LogFormat, Stated};
