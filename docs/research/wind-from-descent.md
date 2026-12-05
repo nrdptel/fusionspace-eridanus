@@ -172,7 +172,8 @@ All read 2026-10-18. CC BY, cached under `refs/research/wind-from-descent/`: [5,
 [1–4, 10, 11, 13, 14, 16–18, 26]; [6] is cleared for public release; [25] is MIT.
 
 1. Hock, Franklin, "The NCAR GPS dropwindsonde," *BAMS* 80, 1999, doi:10.1175/1520-0477(1999)080<0407:TNGD>2.0.CO;2.
-2. Kepert, dropsonde turbulence, AMS 28th Hurricanes conf., 2008, <https://ams.confex.com/ams/pdfpapers/138590.pdf>.
+2. Kepert, J. D. (2008). Interpreting dropsonde measurements of turbulence in the tropical cyclone boundary layer. AMS 28th
+   Hurricanes conf., P1D.7, <https://ams.confex.com/ams/28Hurricanes/techprogram/paper_138590.htm>, PDF <https://ams.confex.com/ams/pdfpapers/138590.pdf>.
 3. S. Li, turbulence in the hurricane boundary layer, thesis, U. Western Ontario, 2012, hdl:20.500.14721/28045.
 4. Vaisala, "Dropsonde RD41" datasheet B211706EN.
 5. Ingleby et al., "On the quality of RS41 radiosonde descent data," *AMT* 15, 2022, doi:10.5194/amt-15-165-2022.
