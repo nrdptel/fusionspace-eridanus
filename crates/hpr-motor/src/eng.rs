@@ -516,7 +516,6 @@ C6 18 70 0-3-5-7 .0108 0.0231 E
         assert!(parsed.warnings.iter().any(|w| w.line == 4));
     }
 
-    /// Loft lesson L37: Loft split delays on `-` only, lost `P` and comma lists, and read `100` and
     /// A header whose delay field is 100,000 dashes, a 100 KB line, gives the reader's
     /// warnings a bounded length (#1234): they once quoted the whole field once per dash, 10 GB.
     #[test]
@@ -537,6 +536,7 @@ C6 18 70 0-3-5-7 .0108 0.0231 E
         assert!(total < 6_000, "{total}");
     }
 
+    /// Loft lesson L37: Loft split delays on `-` only, lost `P` and comma lists, and read `100` and
     /// `1000` (plugged markers) as seconds.
     #[test]
     fn delay_lists_and_plugged_markers_parse() {

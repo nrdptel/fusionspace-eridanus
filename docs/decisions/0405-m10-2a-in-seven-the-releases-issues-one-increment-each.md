@@ -6,6 +6,8 @@
 [m10-2a]: ../decisions-and-roadmap.md#m10-2a
 [adr-395]: 0395-m10-2-in-two-the-releases-issues-then-the-release.md
 [adr-399]: 0399-intel-macs-may-wait-for-a-later-release.md
+[adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
+[m10-2b]: ../decisions-and-roadmap.md#m10-2b
 [i438]: https://github.com/nrdptel/fusionspace-eridanus/issues/438
 [i462]: https://github.com/nrdptel/fusionspace-eridanus/issues/462
 [i504]: https://github.com/nrdptel/fusionspace-eridanus/issues/504
@@ -28,13 +30,13 @@ work in different parts of the code:
 | [#1237][i1237] | a motor's ignition chain resolved in linear time, a component limit, one pass for automatic radii, with mutation tests | the design's configurations and layout, the `.ork` reader |
 | [#1441][i1441] | the boost cut's test rewritten to the clean log's sample, its sweep run longer and harder | the flight analyzer |
 | [#1199][i1199] | `hpr sim` and `hpr mc` taking the field's temperature | the command line, the atmosphere |
-| [#1055][i1055], [#1061][i1061] | the apogee, top speed and descent rate intervals passing ADR-257's test in each air band | the intervals and their report |
+| [#1055][i1055], [#1061][i1061] | the apogee, top speed and descent rate intervals passing [ADR-257][adr-257]'s calibration test in each air band | the intervals and their report |
 | [#695][i695], [#462][i462], [#504][i504] | the site's layout and responsiveness checks giving one verdict on any runner | the site checks |
 | [#438][i438] | Intel Macs in CI and the release | CI and the release |
 
 Each is a session's work or more, so M10.2a is split. ADR-395's way out stays: when one of the
 first nine can't be fixed before the release, an ADR gives the measurement and the reason, the
-issue stays open, and M10.2b lists it among the CHANGELOG's known gaps. For #438,
+issue stays open, and [M10.2b][m10-2b], the release itself, lists it among the CHANGELOG's known gaps. For #438,
 [ADR-399][adr-399] gives one session once it is the last open, and then 0.2 ships five platforms.
 
 **Decision.**

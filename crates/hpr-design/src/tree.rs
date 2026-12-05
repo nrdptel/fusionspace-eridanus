@@ -1609,13 +1609,14 @@ fn within(id: &str, error: DesignError) -> DesignError {
 /// resolving never exhausts a small (wasm) stack.
 pub const MAX_DEPTH: usize = 32;
 
-/// The most copies of one part a design may make, across the clusters ([`InnerTube::cluster_m`])
-/// and pod sets ([`PodSet::pods`]) it sits in, nested: as many as a pod set of
-/// [`PodSet::MAX_COUNT`] pods with a cluster of [`InnerTube::MAX_CLUSTER_TUBES`] tubes in each. Each
-/// nested level multiplies its copies by its parent's, and every copy's placement and mass
-/// properties are kept, so with no limit 31 inner tubes nested in each other, each a cluster of
-/// two, ask for 2³⁰ copies of the last, over 100 GiB (#1234). One level of a `.ork` design asks
-/// for at most 9, OpenRocket's largest cluster pattern.
+/// The most places [`PlacedComponent::contents_copies`] may give a part: its copies, across the
+/// clusters ([`InnerTube::cluster_m`]) and pod sets ([`PodSet::pods`]) it sits in, nested, times
+/// its own cluster's tubes or pod set's pods. That is as many as a pod set of [`PodSet::MAX_COUNT`]
+/// pods with a cluster of [`InnerTube::MAX_CLUSTER_TUBES`] tubes in each. Each nested level
+/// multiplies its copies by its parent's, and every copy's placement and mass properties are kept,
+/// so with no limit 31 inner tubes nested in each other, each a cluster of two, ask for 2³⁰ copies
+/// of the last, over 100 GiB (#1234). In a `.ork` design a cluster pattern asks for at most 9 tubes
+/// at one level, and a pod set for at most 64 pods.
 ///
 /// [`InnerTube::cluster_m`]: crate::InnerTube::cluster_m
 /// [`InnerTube::MAX_CLUSTER_TUBES`]: crate::InnerTube::MAX_CLUSTER_TUBES
@@ -4268,8 +4269,6 @@ mod tests {
         ));
     }
 
-    /// An automatic packed radius fills the bore on the part's side of the axis, and an offset
-    /// outside the bore is refused.
     /// A cluster past [`InnerTube::MAX_CLUSTER_TUBES`](crate::InnerTube::MAX_CLUSTER_TUBES)
     /// tubes, and a part whose copies across nested clusters would pass [`MAX_COPIES`], are
     /// refused when the design is laid out, and so before its checks (#1234).
@@ -4359,6 +4358,8 @@ mod tests {
         }
     }
 
+    /// An automatic packed radius fills the bore on the part's side of the axis, and an offset
+    /// outside the bore is refused.
     #[test]
     fn packed_radius_leaves_room_for_the_offset() {
         let mut design = three_fin_rocket();

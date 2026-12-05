@@ -154,19 +154,19 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
   [leaves out a part counted more than 64 times](../format/ork.md). The aerodynamics take 1 to 8
   fins in a set ([aerodynamics: fin count](aero.md#fins)), so 9 to 64 fins are weighed but don't
   fly.
-- An inner tube's cluster has at most 64 tubes (`InnerTube::MAX_CLUSTER_TUBES`). One part may be
-  copied at most 4,096 times (`tree::MAX_COPIES`) across the clusters and pod sets it sits in,
-  nested in each other: as many as 64 pods with a cluster of 64 tubes in each. Each level
-  multiplies its copies by its parent's, so without the bound 31 inner tubes nested in each other,
-  each a cluster of two, ask for over a billion copies of the last. Past either bound the layout
-  refuses the design: `DesignError::Domain`, "inner tube cluster's tubes (at most 64)", or
-  `DesignError::Tree` naming the part. OpenRocket's cluster patterns have at most 9 tubes.
+- An inner tube's cluster has at most 64 tubes (`InnerTube::MAX_CLUSTER_TUBES`). A part's copies,
+  times the tubes of its own cluster or the pods of its own pod set, may be at most 4,096
+  (`tree::MAX_COPIES`): 64 pods with a cluster of 64 tubes in each is exactly 4,096. Each cluster
+  or pod set a part sits in multiplies its copies, so without the bound 31 inner tubes nested in
+  each other, each a cluster of two, would ask for over a billion copies of the last. Past either
+  bound the layout refuses the design with `DesignError::InComponent` naming the part, around
+  `DesignError::Domain`, "inner tube cluster's tubes (at most 64)", or `DesignError::Tree`.
+  OpenRocket's cluster patterns have at most 9 tubes ([`.ork`: clusters](../format/ork.md#clusters)).
 - A freeform fin has at most 4,096 points, its outline's and its root's together
   (`fins::MAX_FREEFORM_POINTS`); past that it is `DesignError::Geometry`. The check that an outline
   doesn't cross itself tests every pair of its edges, so its time grows as the square of the
   points: n points make n(n − 1)/2 tests, about 8.4 million at the bound and 5×10¹¹ for a million
-  points. The
-  14 freeform outlines in the 73 `.ork` designs the project's survey reads (`cargo xtask ork`,
+  points. The 14 freeform outlines in the 73 `.ork` designs the project's survey reads (`cargo xtask ork`,
   from reference checkouts not in the repository) have at most 27 points.
 
 ### Positions

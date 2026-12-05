@@ -232,7 +232,8 @@ impl DelayList {
             warnings.push(DelayWarning {
                 kind: WarningKind::Unusual,
                 message: format!(
-                    "{more_zeros} more delays of 0 in {quoted} are ambiguous, as the first is"
+                    "{more_zeros} more delays of 0 in {quoted} are ambiguous: the RASP spec means \
+                     an ejection charge at burnout, but files mostly mean plugged. {ZERO_FLOWN}"
                 ),
             });
         }
