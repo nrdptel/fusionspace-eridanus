@@ -1607,8 +1607,9 @@ fn the_check_holds_every_page_of_the_contents() {
     // Since M0.9g7 it holds every page of the site's contents, whole: the first guides came in
     // with M0.9g4, the rest group by group to M0.9g17, and the last format pages and the records
     // page with M0.9g7 (ADR-389, ADR-393). The lists of pages held later or in part stay for a
-    // page brought in the same way, and each line they hold must still name a page and an open
-    // increment.
+    // page brought in the same way: a line added to either fails the two asserts on emptiness
+    // below until the increment that adds it changes them, and the loops then fail a line that
+    // names no page or no open increment.
     let pages = crate::site::contents(&root()).unwrap();
     assert!(pages.len() >= 80, "{}", pages.len());
     let unheld: Vec<&String> = pages.iter().filter(|page| !held(page)).collect();

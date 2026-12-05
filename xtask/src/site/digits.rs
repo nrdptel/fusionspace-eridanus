@@ -47,8 +47,10 @@ use super::words::Renderer;
 /// The pages of the site's contents the check doesn't hold yet, by name or, for a folder's other
 /// pages, by prefix, each with the increment that brings it in. A page held in part is in
 /// [`HELD_FROM`] instead. A line that names a page goes before its folder's. Since M0.9g7 the
-/// check holds every page and the list is empty (ADR-389, ADR-393); it stays for a page brought
-/// in later the same way, and a test fails a line whose increment has no open roadmap entry.
+/// check holds every page and the list is empty (ADR-389, ADR-403). It stays for a page brought
+/// in later the same way: a line added to it fails `the_check_holds_every_page_of_the_contents`
+/// until the increment that adds it changes that test, whose loops then fail a line whose
+/// increment has no open roadmap entry.
 pub(super) const HELD_LATER: [(&str, &str); 0] = [];
 
 /// The pages of the site's contents the check holds in part, from their top down to a heading:

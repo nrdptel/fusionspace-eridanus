@@ -8841,9 +8841,9 @@ why = "The standard error a runaway synthetic track's report printed, as ADR-365
 
 [[figure]]
 page = "docs/decisions-and-roadmap.md"
-figure = "8,136,483 ft"
+figure = "8,140,000 ft"
 is = "a share, a probability, a spread or a ratio computed from results"
-why = "The US conversion of the runaway track's printed standard error ADR-365 records, quoted with it."
+why = "The US conversion of the runaway track's printed standard error ADR-365 records, rounded to the place of the figure it converts."
 
 [[figure]]
 page = "docs/decisions-and-roadmap.md"

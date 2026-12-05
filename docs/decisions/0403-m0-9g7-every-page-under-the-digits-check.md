@@ -22,8 +22,8 @@ check.
 On main at `fd040589` the check held all but nine pages: `format/hpr.md`, `orc.md`, `eng.md`,
 `rse.md`, `era5.md`, `pf2.md`, `ghost-files.md`, `damaged-files.md` and
 `decisions-and-roadmap.md`. `cargo xtask site --digits` printed, for them, 5,279 figures outside
-code and math, 104 with no kind and 102 past their kind's digits. Taken off the list, they failed
-it 206 times: 68 on six format pages (`eng.md` and `damaged-files.md` passed as written) and 138
+code and math, 104 with no kind and 102 past their kind's digits. Taken off the list (main at
+`fd040589` with `HELD_LATER` emptied, the same command), they failed it 206 times: 68 on six format pages (`eng.md` and `damaged-files.md` passed as written) and 138
 on the records page, 128 of those in its table of decision records.
 
 **Decision.**
@@ -31,20 +31,22 @@ on the records page, 128 of those in its table of decision records.
 1. **Every page is held.** `HELD_LATER` is empty, as `HELD_FROM` has been since M0.9g16. A test
    (`the_check_holds_every_page_of_the_contents`) fails a page of the contents the check doesn't
    hold whole, and either list holding a line. The lists stay for a page brought in later the
-   same way, and a line in either must still name an open increment.
+   same way: a line added to either fails that test until the increment that adds it changes
+   the test, whose loops then check that each line names an open increment.
 2. **The records page rounds what it copies.** Each row of its table of decision records says
    in a line what a record decides, from the record's summary. A summary written before the
    check held the page quotes figures as its record's measurement gave them: mean apogee errors
-   to two decimals, code-to-code bounds to three or four digits. The row now quotes them to
+   to two decimals, code-to-code bounds to two to four digits. The row now quotes them to
    their kind's digits, a bound rounded outward to one digit ([ADR-396][adr-396]) with its US
    conversion as [ADR-402][adr-402] has it. The record itself keeps the figure as written, as
    records are never rewritten, so each rounded figure traces to its record by rounding once.
    `cargo xtask records` writes a new record's row from its summary and leaves an existing row
-   alone, so a later summary meets the check when its row is written. Six rows give a gate as a
-   number of times the largest difference measured ("3.1 times the largest difference"). The
-   ratio stays as its record computed it: the bound beside it, rounded outward, caps that
-   difference, so the gate divided by the printed bound gives less than the ratio, never more.
-   Not every agreement is a bound between codes: two GPS receivers' RMS difference on one
+   alone, so a later summary meets the check when its row is written. Six rows gave a gate as a
+   number of times the largest difference measured ("3.1 times the largest difference"). Beside
+   a bound rounded outward, the gate divided by the printed bound no longer gives that ratio, so
+   those rows leave it to their records. Three rows quoted a mean error on a half (`9.35%` in two,
+   `11.65%` in the third) with no committed figure to round it by; they leave it to their
+   records too. Not every agreement is a bound between codes: two GPS receivers' RMS difference on one
    flight is a measurement, so its row says the receivers "differ by" `0.51 m/s` rather than
    rounding it outward as a bound.
 3. **How the other figures were placed.** Of the 206, most were rounded or reworded. A
