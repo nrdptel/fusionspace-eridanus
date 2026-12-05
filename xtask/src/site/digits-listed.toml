@@ -7033,3 +7033,478 @@ figure = "30.4%"
 near = "From Mach 2.5 to 3.5 the drag reads"
 is = "a difference from a tunnel's, a test's or a published figure"
 why = "How far HPR Sim's pitch damping on the Basic Finner reads below DREV's measured one at Mach 3.147, unsigned: a difference from a published measurement."
+
+# --- docs/format/ork.md ---
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "16.4"
+near = "parts in a million"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The 1e-9 kg·m² bound as a share of the 0.000061 kg·m² addition the sentence names, worked from those two figures."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.0"
+near = "two non-zero cants"
+is = "chosen"
+why = "A fin cant as the corpus's design files write it, in degrees, an input its designer chose."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−3.98"
+near = "two non-zero cants"
+is = "chosen"
+why = "A fin cant as the corpus's design files write it, in degrees, an input its designer chose."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.36"
+near = "Regular paint"
+is = "a measurement quoted from a published source"
+why = "The roughness OpenRocket's user guide prints for its regular paint finish, quoted as the guide gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "grid"
+is = "constant"
+why = "The spacing of OpenRocket's 9-grid cluster pattern, in tube diameters, a definition of the pattern (hpr_io's cluster patterns use the same 1.4)."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "eight on a ring of radius"
+is = "constant"
+why = "The ring radius of OpenRocket's 9-star cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "rows and columns"
+is = "constant"
+why = "The spacing of OpenRocket's 9-grid cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.4"
+near = "from its center tube"
+is = "constant"
+why = "The ring radius of OpenRocket's 9-star cluster pattern, in tube diameters, a definition of the pattern."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "90°"
+near = "two fins at 90°"
+is = "chosen"
+why = "The angle between a probe design's two fins, a geometry the probe was written with."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "5.1"
+near = "own nose, on the airframe"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's mass of the probes' nose cone is from OpenRocket's, relative, as the pod probe test pins it (5.10e-7): a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.17"
+near = "puts the bare airframe"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's mass of the bare airframe is from OpenRocket's, relative, as the pod probe test pins it (1.17e-7): a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.6"
+near = "the pitch gap is only pinned"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The smallest of the pitch-inertia gaps between HPR Sim and OpenRocket where the pods hold fins, each pinned by the pod probe test: a difference between two codes' results, not a bound."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "3.4"
+near = "the pitch gap is only pinned"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest of the pitch-inertia gaps between HPR Sim and OpenRocket where the pods hold fins, each pinned by the pod probe test: a difference between two codes' results, not a bound."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "63 points"
+is = "count"
+why = "How many points the root is drawn through, a count (the word points here is not percentage points)."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1.44954e-4 m²"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed fin area for the cockpit, quoted to the six digits OpenRocket printed, which HPR Sim's test matches: a code's result, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "25 mm"
+near = "Why 25 mm"
+is = "chosen"
+why = "The radius an automatic radius with nothing fixed on its chain takes, a default the section explains, not a result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.98 in"
+near = "Why 25 mm"
+is = "chosen"
+why = "The US conversion of the 25 mm default radius beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−1 m"
+near = "OpenRocket gives it"
+is = "constant"
+why = "The value OpenRocket gives a nose cone's base or a transition's end that looks at another automatic radius, a sentinel of its code, not a measurement."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−3.3 ft"
+near = "OpenRocket gives it"
+is = "constant"
+why = "The US conversion of OpenRocket's −1 m sentinel radius beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.1792 kg"
+is = "a measurement quoted from a published source"
+why = "The booster motor's propellant mass as its motor data give it, quoted as the data hold it, not a design file's mass."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "10.1"
+near = "effective exhaust velocity"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "One motor's total impulse over its propellant mass, in km/s, worked from OpenRocket's database, a ratio of two of its figures."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "6.5 mm"
+is = "a measurement quoted from a published source"
+why = "The largest offset of a motor's center of mass from mid-case among the designs' motors, as OpenRocket's motor database holds it, not a bound on how far two codes agree."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.26 in"
+is = "a measurement quoted from a published source"
+why = "The US conversion of the 6.5 mm offset in OpenRocket's motor database beside it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "1,029.9 m"
+is = "worked"
+why = "The pad's 1,000 m plus the 29.9 m opening height, a sum worked in the sentence to show the height is above the ground, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.8"
+near = "is reported as 0.8 for a parachute"
+is = "constant"
+why = "OpenRocket's default drag coefficient for a parachute, as its technical documentation (section 4.2.5) gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.089"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.060"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.050"
+near = "for strips"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's computed drag coefficient for a streamer strip, as the probe reads it back from OpenRocket: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "20%"
+near = "accuracy at about 20%"
+is = "a measurement quoted from a published source"
+why = "The accuracy OpenRocket's technical documentation states for its streamer drag estimate, quoted as it gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "2.5"
+near = "streamer"
+is = "a measurement quoted from a published source"
+why = "A streamer's width as the user's report on OpenRocket's issue tracker gives it."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.06"
+near = "streamer"
+is = "a measurement quoted from a published source"
+why = "The streamer drag coefficient the user's report on OpenRocket's issue tracker quotes from OpenRocket."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.5"
+near = "the wind blows from a bearing of"
+is = "chosen"
+why = "The wind direction a design file sets, an input, in radians."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "287.857 K"
+is = "worked"
+why = "An illustration of a value as a file stores it, rounded to three decimal places, not a measured or modeled temperature."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "100.05 m"
+is = "worked"
+why = "An illustration of the comparison's screen on a 100 m stored apogee, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "100.2 m"
+is = "worked"
+why = "An illustration of the comparison's screen on a 100 m stored apogee, not a prediction."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "14.231 m/s"
+near = "the last deployment"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's stored deployment velocity as the example file holds it, quoted to its digits to show which step it is: a code's result, not a descent rate under a rated parachute."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6575 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's speed at one recorded step, as the example file holds it, quoted to show the interpolation: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6330 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's speed at one recorded step, as the example file holds it, quoted to show the interpolation: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6477 m/s"
+is = "a simulated speed, Mach number, acceleration, time, distance, position, angle, force or pressure"
+why = "OpenRocket's reported deployment velocity, interpolated between two steps, as the example file holds it: a code's result."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−1.0768 cal"
+near = "is the Tube fin rocket"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0706"
+near = "Its five flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0764 cal"
+near = "Its five flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0695"
+near = "recovery deployment flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0702 cal"
+near = "recovery deployment flights read"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0624 cal"
+near = "So the flight at"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance on one flight, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.0580 cal"
+near = "whose margin is"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.010"
+near = "Dual parachute deployment flights are"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.016 cal"
+near = "Dual parachute deployment flights are"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.005"
+near = "to 0.005 from OpenRocket"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far HPR Sim's margin, taken at OpenRocket's angle of attack, is from OpenRocket's on the 20° tilted-rod probe: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.001%"
+near = "apogees by under"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far taking the recorded rod direction moved the public flights' apogees, a bound on two runs of one code, already at one digit."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6851"
+near = "HPR Sim at 0.6851"
+is = "constant"
+why = "The area of NACA's four-digit thickness section as a share of a square slab of the same thickness and chord, as the mass page lists it: a property of the defined section."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.6851"
+near = "HPR Sim weighs it at"
+is = "constant"
+why = "The area of NACA's four-digit thickness section as a share of a square slab of the same thickness and chord, as the mass page lists it: a property of the defined section."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.056"
+near = "reads +0.056 to"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.073 calibers"
+near = "reads +0.056 to"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.020"
+near = "half from its CP"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The part of one design's margin difference that comes from HPR Sim's center of pressure less OpenRocket's, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0151"
+near = "The largest ("
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.1108 calibers"
+near = "because HPR Sim puts its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0113"
+near = "nearly all from its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0111 calibers"
+near = "nearly all from its CG"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The part of one flight's margin difference that comes from HPR Sim's center of mass less OpenRocket's, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0604 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0540"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "−0.0166"
+near = "and +0.0025 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0025 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.0198 calibers"
+near = "further aft"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's center of mass less OpenRocket's at rod clearance on one flight, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0125"
+near = "launched from a tilted rod"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0366 calibers"
+near = "launched from a tilted rod"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, from the committed report: a difference between two codes' results, which keeps the report's digits, not a margin itself."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0033"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "+0.0074"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "HPR Sim's stability margin less OpenRocket's at rod clearance, with HPR Sim's center of pressure taken at OpenRocket's angle of attack, from the committed report: a difference between two codes' results."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "11.16"
+near = "the nose column adds"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "Percentage points of apogee the nose column adds between two runs of HPR Sim, worked by subtraction from the committed runs: a difference between two runs' results, not a drag coefficient."
+
+[[figure]]
+page = "docs/format/ork.md"
+figure = "0.1"
+near = "A length of 0.1 + 0.2 meters"
+is = "worked"
+why = "An illustration of a floating-point sum that doesn't read back as 0.3, not a measured length."
