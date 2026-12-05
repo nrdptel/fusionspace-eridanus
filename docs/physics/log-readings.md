@@ -802,13 +802,14 @@ one error the synthetic flights draw, or measured on the log itself. Most of an 
 is the day's air.
 
 - **Apogee height.** The day's air and the barometer's gain as shares of the height $h$, the
-  gain's share growing with the height. The noise, the pad's error and the drift since the log began. Last, a step at the pad and one at the
-  peak, and the median's peak bound:
+  gain's share growing with the height. The noise, the pad's error and the drift since the log
+  began. Last, a step at the pad and one at the peak, and the median's peak bound:
 
   $$
   \begin{aligned}
-  b_h &= \bigl(s_T + s_G(h)\bigr)\, h + n + e_{\mathrm{pad}} \\
-  &\quad + d\, t_a + \Delta_0 + \Delta_a + b_{\mathrm{med}}
+  b_h &= \bigl(s_T + s_G(h)\bigr)\, h + n \\
+  &\quad + e_{\mathrm{pad}} + d\, t_a \\
+  &\quad + \Delta_0 + \Delta_a + b_{\mathrm{med}}
   \end{aligned}
   $$
 
