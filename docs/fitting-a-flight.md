@@ -48,7 +48,7 @@ level-1-flown.csv, its simulation fitted to it
 Read from the log
   liftoff  10.10 s, within 0.89 s
            measured, from the logger's barometric altitude
-  apogee   1015.6 m (3332 ft), within 76.9 m (253 ft), at 21.65 s, within 0.93 s
+  apogee   1015.6 m (3332 ft), within 77.2 m (253 ft), at 21.65 s, within 0.93 s
            measured, from the logger's barometric altitude
   heights  51 of 51 quarter-second bins from 1 s before liftoff to apogee
            measured, from the logger's barometric altitude

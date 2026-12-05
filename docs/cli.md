@@ -2382,7 +2382,7 @@ readings from the logger's barometric altitude, sampled every 0.050 s in steps o
 the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
 
 liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
-apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.8 to 410.2 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.8 to 410.3 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
 top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
 landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 10.9 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.8 to 12.0 m/s (32 to 40 ft/s)
@@ -2503,7 +2503,7 @@ readings from the barometric altitude channel, sampled every 0.200 s in steps of
 1 channel: Baro Alt AGL (m) (altitude above ground)
 
 liftoff           1.20 s, within 1.05 s, 90% interval 0.69 to 0.99 s
-apogee            547.8 m (1797 ft) above the pad, within 43.0 m (141 ft), 90% interval 520.3 to 574.9 m (1707 to 1886 ft); at 13.10 s, within 0.99 s, 90% interval 12.88 to 13.44 s, 11.90 s after liftoff
+apogee            547.8 m (1797 ft) above the pad, within 43.1 m (142 ft), 90% interval 520.3 to 574.9 m (1707 to 1887 ft); at 13.10 s, within 0.99 s, 90% interval 12.88 to 13.44 s, 11.90 s after liftoff
 top speed         withheld: the track's samples come every 0.200 s, too far apart for a 0.5 s fit of 5 samples. That fit needs them at most 0.125 s apart
 landing           withheld: the log ends at 40.00 s, 280.8 m above the pad. It ends before the altitude comes within 2.0 m of the pad and stays under 5.0 m for 1 s
 flight time       withheld: the flight time needs landing, which is withheld above
@@ -2567,8 +2567,8 @@ log 2  second-board.csv: unknown
 log 2's clock less log 1's: -53.50 s, within 1.61 s, 90% interval -53.59 to -53.41 s
 
 apogee, above each log's own pad
-  log 1  989.8 m (3247 ft), within 74.6 m (245 ft), 90% interval 942.3 to 1036.8 m (3091 to 3402 ft)
-  log 2  1001.3 m (3285 ft), within 75.4 m (248 ft), 90% interval 953.2 to 1048.8 m (3127 to 3441 ft)
+  log 1  989.8 m (3247 ft), within 74.8 m (246 ft), 90% interval 942.1 to 1036.9 m (3091 to 3402 ft)
+  log 2  1001.3 m (3285 ft), within 75.7 m (249 ft), 90% interval 953.1 to 1049.0 m (3127 to 3442 ft)
   spread 11.5 m (38 ft)
 
 apogee's time, after each log's liftoff
@@ -2583,7 +2583,7 @@ smoothed apogee
 
 top speed
   log 1  176.4 m/s (579 ft/s), within 51.2 m/s (168 ft/s), 90% interval 162.8 to 187.5 m/s (534 to 616 ft/s)
-  log 2  177.6 m/s (583 ft/s), within 41.2 m/s (135 ft/s), 90% interval 166.7 to 186.6 m/s (546 to 612 ft/s)
+  log 2  177.6 m/s (583 ft/s), within 41.2 m/s (135 ft/s), 90% interval 166.6 to 186.6 m/s (546 to 612 ft/s)
   spread 1.2 m/s (4 ft/s)
 
 top acceleration

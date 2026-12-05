@@ -6070,7 +6070,7 @@ fn analyze_reads_a_log_with_no_design_file_present() {
          0.305 m, after a 0.30 s running median",
         "liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s",
         "apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval \
-         369.8 to 410.2 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
+         369.8 to 410.3 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
          10.58 s, 9.47 s after liftoff",
         "set aside by the median",
         "top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
