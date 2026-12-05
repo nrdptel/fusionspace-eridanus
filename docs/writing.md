@@ -366,7 +366,7 @@ against these rules too.
 ### Measured, not gated
 
 Every site page is held: each page the site's table of contents lists, and the README and the
-404 page beside them. The one exception is the decisions and roadmap page, a record written from
+404 page beside them. The one exception to these limits is the decisions and roadmap page, a record written from
 the roadmap and the decision records. On a held page, one rate over its limit, or one sentence
 target missed, fails the build. The report marks those pages `held`. A page added to the table of
 contents is held from its first commit
@@ -700,13 +700,13 @@ SVG figure, which the rule covers, joins each number to its unit with one, and a
 Many of the product system's rules are not met yet. The
 [design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/design-conformance.md)
 checks each of its sections against the site, the command line, the exports and the plot. Of
-the 65 sections that apply to them today, 36 are met and 22 are not.
+the 65 sections that apply to them today, 37 are met and 21 are not.
 
 Each gap has an issue and the milestone that closes it. The command line, exports and plot came
 first, then the site's look. Then came the spelling, minus signs, number columns and READMEs.
 The rest of the words ([M0.9f](decisions-and-roadmap.md#m0-9f)) came next. What it left, the
 figures' digits and the command line's words ([M0.9g](decisions-and-roadmap.md#m0-9g), in
-seventeen increments), comes before release 0.2
+seventeen increments), was done before release 0.2
 ([ADR-208, the design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0208-the-design-audit.md)).
 None of these rules changes a number the simulator computes.
 
@@ -719,15 +719,17 @@ further. A figure with no uncertainty beside it claims half a unit in its last d
 apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
-Today it holds both READMEs and every page of the contents but two groups: the
-[records page](decisions-and-roadmap.md) and the file formats' pages under `format/`. A page can
-be held from its top down to a heading, and the rest of it later: the
-[aerodynamics page](physics/aero.md) came in that way over three increments, and is now held whole. Each later increment
-of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
-holds every one
+It holds both READMEs and every page of the contents, the
+[records page](decisions-and-roadmap.md) and the file formats' pages under `format/` included.
+They came in group by group over the increments of
+[M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g)
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
+A new page is held from the day it is written. The check can also hold a page from its top down
+to a heading and the rest of it later, as it did the [aerodynamics page](physics/aero.md) over
+three increments. It reads the pages, not what `hpr` prints or the plot draws: those aren't held
+to their kinds' digits yet
+([#1755](https://github.com/nrdptel/fusionspace-eridanus/issues/1755)).
 
-Until then a page it doesn't hold may quote a fact to more digits than a held page does.
 For 10 of the table's 26 kinds no uncertainty has a source yet, among them a simulated drift,
 landing distance and coast time. The check can't fail such a figure on its digits. It only
 asks that the figure names its quantity.

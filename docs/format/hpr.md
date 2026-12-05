@@ -30,7 +30,7 @@ from the schema, each with a reader that checks a document
 > on the 17 public ones ([checked on real designs](#checked-on-real-designs)).
 
 **Keep your `.ork` too.** The format is version 0.2, a draft until FusionSpace HPR's first release.
-A document of version 0.1 still reads, but 0.1 didn't record whether the rocket's airframe was read
+A document of version 0.1 still reads, but version 0.1 didn't record whether the rocket's airframe was read
 exactly as written. When the document can't show it either, `hpr sim` refuses to fly another motor
 in it until the `.ork` is converted again ([versions](#versions)).
 
@@ -116,12 +116,12 @@ in `stages` after the stage it hangs on. Its optional `parallel` key holds:
 - its place along that tube (`position`);
 - its copies (`pods`), laid out as a pod set's.
 
-A stage on the axis leaves `parallel` out, so a 0.2 document written before it reads
+A stage on the axis leaves `parallel` out, so a version 0.2 document written before it reads
 the same ([Parallel stages](../physics/design.md#parallel-stages)).
 
 A stage can carry mass beyond what its parts weigh, such as glue and paint: its optional
 `added_mass` key holds the mass (`mass_kg`) and, when it has one, its station aft of the stage's
-forward end (`cg_aft_m`). A stage with none leaves the key out, so a 0.2 document written before it
+forward end (`cg_aft_m`). A stage with none leaves the key out, so a version 0.2 document written before it
 reads the same ([A stage's added mass](../physics/design.md#a-stages-added-mass)).
 
 A stage's overrides say what it weighs and where it balances, and its optional `override_rule` key
@@ -251,15 +251,15 @@ key it doesn't know.
   simulator, with a key added within the same version, is refused as an unknown key.
 - **While the major number is 0**, the current version may change in place only if every document
   already written stays readable, with the same meaning. Any other change takes a new minor version,
-  with a migration from the one before. `provenance.designation` was added to 0.2 this way: it is
+  with a migration from the one before. `provenance.designation` was added to version 0.2 this way: it is
   optional, so a document written without it reads as before. The old version's schema stays
   committed, with a document its program wrote, which a test migrates.
-- **From 1.0**, a new minor version only adds, and a change that breaks old documents takes a new
+- **From version 1.0**, a new minor version only adds, and a change that breaks old documents takes a new
   major version, with a migration.
 
 | from version | to version | what the migration changes |
 |---|---|---|
-| 0.1 | 0.2 | `attachments` is renamed `source_files`, leaving "attachment" to mean a file in a `.hprz`. Whether the airframe was read exactly as written, which 0.1 didn't record, is worked out from the motor configurations, or marked unknown |
+| version 0.1 | version 0.2 | `attachments` is renamed `source_files`, leaving "attachment" to mean a file in a `.hprz`. Whether the airframe was read exactly as written, which version 0.1 didn't record, is worked out from the motor configurations, or marked unknown |
 
 **What the 0.1 migration can't recover.** 0.1 recorded why a `.ork`'s airframe wasn't read exactly
 as written only in a motor configuration left out for that reason. The `.ork` reader asks it after
@@ -274,7 +274,7 @@ of this project's checks, the migration:
 - marks 28 of the 70 designs read as written unknown too, so 31 of 73 in all are unknown;
 - gives no wrong answer.
 
-Converting the `.ork` again gives a 0.2 document that knows. To see whether a 0.1 document was
+Converting the `.ork` again gives a version 0.2 document that knows. To see whether a version 0.1 document was
 marked unknown, convert it to a `.hpr` and look at `provenance.source.airframe_not_as_written`.
 
 The reasons are in two decisions. [The decision on the format and its extensions](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0111-m3-3-the-hpr-design-format-its-extensions.md) set the extensions and the first version policy.
@@ -331,7 +331,7 @@ Three limits come first:
 | language | file | needs |
 |---|---|---|
 | TypeScript | [`schema/format/typescript/hpr-design.ts`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/format/typescript/hpr-design.ts) | Node.js 22.18 or later to run it as it is, or a TypeScript compiler with `target` ES2020 or later; tested with Node.js 24 and TypeScript 7.0.2 |
-| Python | [`schema/format/python/hpr_design.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/format/python/hpr_design.py) | Python 3.11 or later (macOS's own `python3` is 3.9: check `python3 --version`), nothing outside its standard library; tested with Python 3.12 and the type checker mypy 2.3.1 |
+| Python | [`schema/format/python/hpr_design.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/schema/format/python/hpr_design.py) | Python 3.11 or later (macOS's own `python3` is Python 3.9: check `python3 --version`), nothing outside its standard library; tested with Python 3.12 and the type checker mypy 2.3.1 |
 
 **Using one in your project.** Neither is a package on npm or PyPI yet: copy the one file into your
 source tree. Both are `MIT OR Apache-2.0`, like the rest of FusionSpace HPR.
@@ -432,7 +432,7 @@ Both are checked on every change:
 - `cargo xtask format` writes both files from the schema, and a test fails when either is stale.
 - Both readers read the 17 public designs' documents
   ([checked on real designs](#checked-on-real-designs)), plus the committed version 0.1 document
-  after the simulator migrates it to 0.2. They print the same counts of stages, parts and motor
+  after the simulator migrates it to version 0.2. They print the same counts of stages, parts and motor
   configurations as a count of the same JSON in Rust.
 - Each language's own JSON writer (`JSON.stringify`, Python's `json.dumps`) writes the 18
   documents back out, and the simulator reads each as the same design.
@@ -485,7 +485,7 @@ only counts are published. `cargo xtask ork` takes each one through the format:
 | the document reads back as the same document | 73 of 73 |
 | the `.ork` written from it is the `.ork` the simulator writes from the file itself, other files and all, byte for byte | 73 of 73 |
 | that `.ork` reads back as the design first read, bit for bit | 73 of 73 |
-| the document, rewritten by the check in version 0.1's shape, migrates back to the same document, but for whether the airframe was read as written, which 0.1 didn't record | 73 of 73 |
+| the document, rewritten by the check in version 0.1's shape, migrates back to the same document, but for whether the airframe was read as written, which version 0.1 didn't record | 73 of 73 |
 | of the 3 whose airframe was not read exactly as written, the migration recovers the reason | 0 of 3; 3 marked unknown |
 | of the 70 read as written, the migration marks unknown | 28 of 70 |
 

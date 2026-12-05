@@ -8794,3 +8794,263 @@ page = "docs/format/flight-logs.md"
 figure = "3.5 %"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "How far the accelerometer reads low against 1 g on the pad, computed from the log."
+
+# --- M0.9g7: the records page ---
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "1.3e−13 m"
+is = "chosen"
+why = "ADR-049's corner-ordering limit at a boattail's joint (1e-12 × the body's 1.3 m length × its change of slope), the step the test bisects to: a limit of the march, not how far two codes agree."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "2.7e−11 m"
+is = "chosen"
+why = "ADR-049's merge tolerance at a joint between two tubes (a billionth of the 27 mm radius), the step the test bisects to: a limit of the march, not how far two codes agree."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "0.0051 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "ADR-050's step in center of pressure left at the corner's crossing on the tests' rocket: the difference between the readings either side of it, not a center of pressure."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "0.19 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "ADR-050's step in center of pressure at the corner's crossing on a body with a short shoulder (0.186 in the record): the difference between the readings either side of it, not a center of pressure."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "10 hPa"
+is = "name"
+why = "The GFS file's isobaric level named by its pressure, above which ADR-123's NOMADS cut stops; a level's name, not a pressure read from the file."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "8.94 m/s"
+is = "chosen"
+why = "The SI conversion of the 20 mph crosswind ADR-357 flies RocketPy's tip-off comparison in, an input chosen for the comparison, not a measured or forecast wind."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "2,480,000 m"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The standard error a runaway synthetic track's report printed, as ADR-365 records it: a diverged track's nonsense value, quoted to show the failure, not a height."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "8,140,000 ft"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The US conversion of the runaway track's printed standard error ADR-365 records, rounded to the place of the figure it converts."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "11,186 m/s"
+is = "constant"
+why = "Earth's escape speed at its surface as NASA's Earth Fact Sheet gives it, 11.186 km/s, the bound ADR-365 sets on a track's vertical speed; a physical constant, not a logged speed."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "70 km"
+is = "chosen"
+why = "The height at which Loft lesson L3 compares Loft's temperature with the standard's, chosen for the lesson, not a simulated height."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "43 mi"
+is = "chosen"
+why = "The US conversion of the 70 km at which Loft lesson L3 is checked."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "133 mm"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far Loft's unsettled center-of-gravity override rules could move the result, as Loft's own records give it (lesson L51): a quoted historical value of Loft's, not a bound on two codes' agreement."
+
+[[figure]]
+page = "docs/decisions-and-roadmap.md"
+figure = "5.2 in"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The US conversion of Loft lesson L51's 133 mm, quoted with it."
+
+# --- M0.9g7: the format pages ---
+
+# docs/format/orc.md
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.45359237 kg"
+is = "constant"
+why = "The pound, exactly, by definition (NIST Handbook 44, Appendix C)."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.028349523125 kg"
+near = "the ounce is a sixteenth of that"
+is = "constant"
+why = "The ounce, exactly, by definition: a sixteenth of the pound's 0.45359237 kg."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.028349523125 kg"
+near = "a mass stated in ounces"
+is = "constant"
+why = "The exact ounce HPR Sim reads an ounce as, a defined constant, not a design's mass."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.0283495231 kg"
+is = "constant"
+why = "The mass OpenRocket reads an ounce as, a constant cut to ten decimals, as the test reads it from OpenRocket; not a design's mass."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "8.8"
+is = "constant"
+why = "How much lighter OpenRocket's ounce is than the exact one, in parts in 10 billion: (0.028349523125 − 0.0283495231) / 0.028349523125 = 8.8e-10, arithmetic on two constants."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "1 kg/m³"
+is = "chosen"
+why = "The bulk density below which the reader warns that a solid is lighter than air, a threshold chosen for the warning."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "7.05"
+is = "a measurement quoted from a published source"
+why = "The surface density, in g/m², a built-in parts file states for its polyethylene film, quoted as the file gives it."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "3 inches"
+is = "worked"
+why = "An illustration of the misreading, a value of 3 in sixty-fourths of an inch read as 3 whole inches, not a result."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.0011 kg/m³"
+is = "a measurement quoted from a published source"
+why = "The bulk density two built-in parts files state for a paper, quoted as the files give it."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "1,000 kg/m³"
+is = "worked"
+why = "A round figure for paper's density, to show how far the files' 0.0011 kg/m³ is off (about a millionth), an illustration, not a result."
+
+[[figure]]
+page = "docs/format/orc.md"
+figure = "0.0254"
+is = "constant"
+why = "The inch in meters, by definition, the value the probe moved by one step of a 64-bit float."
+
+# docs/format/rse.md
+
+[[figure]]
+page = "docs/format/rse.md"
+figure = "1.0"
+is = "name"
+why = "The version in the W3C specification's title, XML 1.0, not a quantity."
+
+[[figure]]
+page = "docs/format/rse.md"
+figure = "0.006 s"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far the specific impulse worked out from a file's own impulse and mass comes to the Isp the file states, a bound already at one digit, on which the count of 696 of 710 rests."
+
+# docs/format/era5.md
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "80%"
+is = "worked"
+why = "The weight a launch at 13:12 gives the hour before (48 of 60 minutes), an illustration of the rule, not a result."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "20%"
+is = "worked"
+why = "The weight a launch at 13:12 gives the hour after (12 of 60 minutes), an illustration of the rule, not a result."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "3 km"
+is = "chosen"
+why = "The height above the model's ground at which the table states ECMWF's error, a level chosen for the comparison."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "1.9 mi"
+is = "chosen"
+why = "The US conversion of the 3 km the table's column is taken at, a level chosen for the comparison."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "10 m"
+near = "single-level files"
+is = "name"
+why = "The height ERA5 names its surface wind by, the 10 m wind, a field's name, not a result."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "33 ft"
+near = "single-level files"
+is = "name"
+why = "The US conversion of the height ERA5 names its surface wind by."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "2 m"
+near = "single-level files"
+is = "name"
+why = "The height ERA5 names its surface temperature by, the 2 m temperature, a field's name, not a result."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "6.6 ft"
+near = "single-level files"
+is = "name"
+why = "The US conversion of the height ERA5 names its surface temperature by."
+
+# docs/format/ghost-files.md
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "0.01°"
+is = "chosen"
+why = "How near latitude 0° and longitude 0° a fix must lie to be taken as a receiver's no fix, a threshold chosen for the reader."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "0.06 ms"
+is = "constant"
+why = "The spacing of 32-bit floats near 1,000, 2⁻¹⁴ = 6.1e-5, a property of the number format, not a result."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "1,000 s"
+is = "worked"
+why = "A moment picked to show the spacing of 32-bit floats, an illustration, not a result."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "1 cm"
+near = "glTF-Validator finds no error"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far glTF-Transform's reading of the animation comes to HPR Sim's JSON, a bound on two codes' agreement, at one digit."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "0.4 in"
+near = "glTF-Validator finds no error"
+is = "how far two codes, or two runs of one code, agree"
+why = "The US conversion of the 1 cm bound, rounded outward to one digit (1 cm is 0.394 in)."
+
+[[figure]]
+page = "docs/format/ghost-files.md"
+figure = "1 ms"
+is = "how far two codes, or two runs of one code, agree"
+why = "How far glTF-Transform's reading of the animation's times comes to HPR Sim's JSON, a bound on two codes' agreement, at one digit."

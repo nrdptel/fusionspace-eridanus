@@ -208,7 +208,7 @@ The units read are the ones OpenRocket 24.12 reads:
 | line density | `kg/m`, `g/m`, `g/cm`, `oz/ft` |
 
 A value with no unit is in SI, as OpenRocket reads it. Each unit is its exact definition (NIST
-Handbook 44, Appendix C). The inch is 0.0254 m (0.083 ft), and the foot is 0.3048 m (1.000 ft). The
+Handbook 44, Appendix C). The inch is 0.0254 m (0.083 ft) and the foot 0.3048 m (1.000 ft), by definition. The
 pound is 0.45359237 kg, and the ounce is a sixteenth of that, 0.028349523125 kg.
 
 ### What a file leaves unsaid

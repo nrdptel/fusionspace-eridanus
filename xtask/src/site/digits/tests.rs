@@ -1376,18 +1376,31 @@ fn workspace(page: &str, listed: &str) -> tempfile::TempDir {
     dir
 }
 
-/// What [`check`] finds in a [`workspace`].
+/// What [`check`] finds in a [`workspace`]'s page.
 fn checked(page: &str, listed: &str) -> Result<Tally, String> {
     let dir = workspace(page, listed);
-    let pages = ["page.md".to_owned(), "format/eng.md".to_owned()];
+    let pages = ["page.md".to_owned()];
     check(dir.path(), "docs", &pages)
+}
+
+/// A list of pages held later for the tests of [`check_in`], as [`HELD_LATER`] read while
+/// M0.9g7 was open: [`HELD_LATER`] itself is empty since.
+const HELD_LATER_ONCE: [(&str, &str); 1] = [("format/eng.md", "M0.9g7")];
+
+/// What [`check_in`] finds in a [`workspace`]'s page and its page under `format/`, held later
+/// by [`HELD_LATER_ONCE`].
+fn checked_with_a_page_held_later(page: &str, listed: &str) -> Result<Tally, String> {
+    let dir = workspace(page, listed);
+    let pages = ["page.md".to_owned(), "format/eng.md".to_owned()];
+    check_in(dir.path(), "docs", &pages, &HELD_LATER_ONCE)
 }
 
 #[test]
 fn the_check_reads_both_readmes_and_the_pages_it_holds() {
-    let tally = checked("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
+    let tally =
+        checked_with_a_page_held_later("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
     assert!(tally.problems.is_empty(), "{:?}", tally.problems);
-    // Not the page under `format/`, which a later increment brings in.
+    // Not the page under `format/`, which the list holds later.
     assert_eq!(tally.files, 3);
     assert_eq!(tally.figures, 3);
     assert_eq!(tally.held[DRAG_COEFFICIENT.name], 1);
@@ -1427,6 +1440,22 @@ fn the_check_reads_both_readmes_and_the_pages_it_holds() {
             "docs/format/eng.md: not held until M0.9g7: 1 figures outside code and math, 1 with \
              no kind, 0 past their kind's digits"
         ]
+    );
+    assert!(
+        lines[0].contains("(both READMEs and every page of the contents but those a later"),
+        "{}",
+        lines[0]
+    );
+    // With no page held later, every page is read and the summary says so.
+    let all = checked("# Page\n\nThe drag coefficient is 0.557.\n", "").unwrap();
+    assert!(all.later_pages.is_empty());
+    assert!(
+        all.lines()[0].starts_with(
+            "site digits: 3 figures read in 3 files (both READMEs and every page of the \
+             contents): "
+        ),
+        "{}",
+        all.lines()[0]
     );
     let found = checked("# Page\n\nThe drag coefficient is 0.5573.\n", "")
         .unwrap()
@@ -1574,129 +1603,25 @@ fn root() -> PathBuf {
 }
 
 #[test]
-fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page() {
+fn the_check_holds_every_page_of_the_contents() {
+    // Since M0.9g7 it holds every page of the site's contents, whole: the first guides came in
+    // with M0.9g4, the rest group by group to M0.9g17, and the last format pages and the records
+    // page with M0.9g7 (ADR-389, ADR-393). The lists of pages held later or in part stay for a
+    // page brought in the same way: a line added to either fails the two asserts on emptiness
+    // below until the increment that adds it changes them, and the loops then fail a line that
+    // names no page or no open increment.
     let pages = crate::site::contents(&root()).unwrap();
-    let held_now: Vec<&str> = pages
-        .iter()
-        .map(String::as_str)
-        .filter(|page| held(page))
-        .collect();
-    assert_eq!(
-        held_now,
-        [
-            "start-here.md",
-            "getting-started.md",
-            "fly-your-ork.md",
-            "pick-a-motor.md",
-            "stability-for-certification.md",
-            "recording-a-trajectory.md",
-            "exporting-a-flight.md",
-            "the-builder.md",
-            "python.md",
-            "custom-models.md",
-            "monte-carlo.md",
-            "sensitivity.md",
-            "optimization.md",
-            "cli.md",
-            "online-data.md",
-            "weather.md",
-            "soundings.md",
-            "nomads.md",
-            "elevation.md",
-            "motor-stock.md",
-            "reading-a-flight-log.md",
-            "your-own-logger.md",
-            "comparing-a-flight.md",
-            "fitting-a-flight.md",
-            "your-own-rocket.md",
-            "how-a-flight-is-simulated.md",
-            "accuracy.md",
-            "the-simulator.md",
-            "simulator-tour.md",
-            "simulator-compared.md",
-            "trusting-a-simulation.md",
-            "stability-in-flight.md",
-            "when-fins-flutter.md",
-            "drag-through-mach-1.md",
-            "physics/frames.md",
-            "physics/geodesy.md",
-            "physics/gravity.md",
-            "physics/magnetic.md",
-            "physics/atmosphere.md",
-            "physics/wind.md",
-            "physics/turbulence.md",
-            "physics/design.md",
-            "physics/shapes.md",
-            "physics/mass.md",
-            "physics/motor.md",
-            "physics/aero.md",
-            "physics/flight.md",
-            "physics/integration.md",
-            "physics/recovery.md",
-            "physics/staging.md",
-            "physics/moving-mass.md",
-            "physics/released-mass.md",
-            "physics/metrics.md",
-            "physics/flutter.md",
-            "physics/log-readings.md",
-            "physics/synthetic-flights.md",
-            "physics/smoother.md",
-            "physics/flight-fit.md",
-            "physics/interpolation.md",
-            "physics/quadrature.md",
-            "format/ork.md",
-            "format/flight-logs.md",
-            "checking-a-claim.md",
-            "evidence.md",
-            "VALIDATION.md",
-            "api.md",
-            "releasing.md",
-            "glossary.md",
-            "writing.md",
-            "voice-report.md",
-            "plan.md",
-        ]
-    );
-    // Since M0.9g11 it holds every page outside the model and format folders but the records
-    // page, since M0.9g6 the air, Earth and rocket model pages, since M0.9g12 the flight model
-    // pages, since M0.9g13 the log model pages, since M0.9g16 the aerodynamics page whole
-    // (M0.9g14 held its bodies, M0.9g15 its fins and drag; ADR-393), and since M0.9g17 the `.ork`
-    // and log format pages.
-    let held_models = [
-        "frames",
-        "geodesy",
-        "gravity",
-        "magnetic",
-        "atmosphere",
-        "wind",
-        "turbulence",
-        "design",
-        "shapes",
-        "mass",
-        "motor",
-        "aero",
-        "moving-mass",
-        "released-mass",
-        "flight",
-        "integration",
-        "recovery",
-        "staging",
-        "metrics",
-        "flutter",
-        "log-readings",
-        "synthetic-flights",
-        "smoother",
-        "flight-fit",
-        "interpolation",
-        "quadrature",
-    ]
-    .map(|name| format!("physics/{name}.md"));
+    assert!(pages.len() >= 80, "{}", pages.len());
+    let unheld: Vec<&String> = pages.iter().filter(|page| !held(page)).collect();
+    assert!(unheld.is_empty(), "{unheld:?}");
+    assert!(HELD_LATER.is_empty());
+    assert!(HELD_FROM.is_empty());
     for page in &pages {
-        let later = (page.starts_with("physics/") && !held_models.contains(page))
-            || (page.starts_with("format/")
-                && !["format/ork.md", "format/flight-logs.md"].contains(&page.as_str()))
-            || page == "decisions-and-roadmap.md";
-        assert_eq!(held(page), !later, "{page}");
+        assert_eq!(brought_in_by(page), None, "{page}");
+        let text = fs::read_to_string(root().join(crate::site::SOURCE).join(page)).unwrap();
+        let (part, later) = held_part(page, &text).unwrap();
+        assert_eq!(part, text, "{page}");
+        assert!(later.is_none(), "{page}");
     }
     let roadmap = fs::read_to_string(root().join("docs/ROADMAP.md")).unwrap();
     for (page, increment) in HELD_LATER {
@@ -1754,28 +1679,14 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
             );
         }
     }
-    assert!(held("physics/gravity.md"));
-    assert!(held("physics/flight.md"));
-    assert!(held("physics/log-readings.md"));
-    // Since M0.9g16 the aerodynamics page whole (since M0.9g14 through *Bodies of revolution*,
-    // since M0.9g15 through *Drag*), and no page in part.
-    assert!(held("physics/aero.md"));
-    assert!(HELD_FROM.is_empty());
-    assert!(
-        HELD_LATER
-            .iter()
-            .all(|(page, _)| !page.starts_with("physics/"))
-    );
-    assert!(held("accuracy.md"));
-    assert!(held("cli.md"));
-    assert!(held("weather.md"));
-    assert!(held("glossary.md"));
-    assert!(!held("decisions-and-roadmap.md"));
-    assert!(held("format/ork.md"));
-    assert!(held("format/flight-logs.md"));
-    assert!(!held("format/eng.md"));
-    assert_eq!(brought_in_by("format/eng.md"), Some("M0.9g7"));
-    assert_eq!(brought_in_by("format/ork.md"), None);
+    for page in [
+        "decisions-and-roadmap.md",
+        "format/eng.md",
+        "format/hpr.md",
+        "format/ork.md",
+    ] {
+        assert!(held(page), "{page}");
+    }
     // A page no line names is held from the day it is written.
     assert!(held("physics/a-new-model.md"));
     assert!(held("physics.md"));
@@ -1870,7 +1781,7 @@ fn the_committed_pages_pass() {
     let pages = crate::site::contents(&root()).unwrap();
     let tally = check(&root(), crate::site::SOURCE, &pages).unwrap();
     assert!(tally.problems.is_empty(), "{}", tally.problems.join("\n"));
-    assert_eq!(tally.files, 73);
+    assert_eq!(tally.files, 82);
     // The pages hold figures of sourced kinds, so the pass isn't an empty one.
     assert!(tally.held.values().sum::<usize>() >= 50, "{:?}", tally.held);
     assert!(tally.held.len() >= 6, "{:?}", tally.held);

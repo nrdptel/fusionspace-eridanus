@@ -84,6 +84,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.9f2 Short notes and cells, labeled heads ([Phase 0](#phase-0-foundations))
 - M0.9f3 Grouped figures, prose dates and known digits ([Phase 0](#phase-0-foundations))
 - M0.9f4 Units held to their figures ([Phase 0](#phase-0-foundations))
+- M0.9g The figures' digits and the command line's words ([Phase 0](#phase-0-foundations))
 - M0.9g1 Dates in words and no joined names in what `hpr` says ([Phase 0](#phase-0-foundations))
 - M0.9g2 One colon to a sentence in what `hpr` says, and role names spelled out ([Phase 0](#phase-0-foundations))
 - M0.9g3 The heads of the tables `hpr` prints ([Phase 0](#phase-0-foundations))
@@ -100,6 +101,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M0.9g15 Digits: aerodynamics, fins, drag ([Phase 0](#phase-0-foundations))
 - M0.9g16 Digits: aerodynamics, the rest ([Phase 0](#phase-0-foundations))
 - M0.9g17 Digits: the `.ork` and log formats ([Phase 0](#phase-0-foundations))
+- M0.9g7 The digits of the format pages and the records page ([Phase 0](#phase-0-foundations))
 - M0.10 The scoreboard ([Phase 0](#phase-0-foundations))
 - M0.11 Steps to a first answer ([Phase 0](#phase-0-foundations))
 - M0.8a The simulator's guide ([Phase 0](#phase-0-foundations))
@@ -721,7 +723,13 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.9f4 Units held to their figures.** *Done when:* a check of the built site and the
       README fails on a figure split from its unit by a breaking space, and the site and the
       README pass it; the audit's *Numbers* row names the check; and M0.9f's own *done when*.
-  - **M0.9g** is open; its entry: [roadmap](ROADMAP.md#phase-0-foundations).
+  - [x] **M0.9g The figures' digits and the command line's words** (ADR-296; ADR-389, ADR-393;
+    met when all are; the last, M0.9g7, with ADR-403). *Done when:* #966
+    and #973 are closed: a check of the site and both READMEs fails a figure quoted to more
+    digits than its kind is known to, and they pass it; a test fails an ISO date in prose, an en
+    dash between two words, and a sentence with two or more colons in `hpr`'s messages and the
+    plot's words; a test fails a column head without a label and a unit in a table `hpr` prints;
+    the command line and the plot pass them; and the audit's rows name the checks.
     - [x] **M0.9g1 Dates in words and no joined names in what `hpr` says** (#973; ADR-389).
       *Done when:* a test fails an ISO date in prose and an en dash between two words in three
       places: every line of the message census; the output of every example `cargo xtask cli`
@@ -746,6 +754,8 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M0.9g15 Digits: aerodynamics, fins, drag** *Done when:* ADR-393's.
     - [x] **M0.9g16 Digits: aerodynamics, the rest** *Done when:* ADR-393's.
     - [x] **M0.9g17 Digits: the `.ork` and log formats** *Done when:* ADR-393's.
+    - [x] **M0.9g7 The digits of the format pages and the records page** (#966; ADR-403). *Done when:*
+      ADR-389 decision 1's for M0.9g7; and M0.9g's own *done when*.
 - [x] **M0.10 The scoreboard** (ADR-209 §3). *Done when:* `cargo xtask scoreboard` writes
   `validation/reports/scoreboard.md`, HPR Sim against OpenRocket and RocketPy on each axis ADR-209 §3
   names, each number read from a committed report and each unmeasured cell "not measured" with the

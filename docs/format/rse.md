@@ -41,7 +41,7 @@ solid-motor milestone ([M1.3](../decisions-and-roadmap.md#m1-3)). The rules belo
   <https://www.thrustcurve.org/info/simulators.html>, captured September 17, 2026 and pinned as
   `thrustcurve-simulators` (sha256 `5bb2bad7…`).
 - **[X]** W3C, *XML 1.0* 5th ed., <https://www.w3.org/TR/xml/>, §2.11 (end of line), §3.3.3 (attributes).
-- **Observed:** 715 engines and 15,149 points in the ThrustCurve manufacturer file sets (9 `.rse`
+- **Observed:** 715 engines and 15,149 `<eng-data>` points in the ThrustCurve manufacturer file sets (9 `.rse`
   sets) and 10 single-motor API downloads. They were fetched September 17, 2026 into a local cache,
   `refs/samples/formats/`, that is never committed.
 
@@ -88,7 +88,7 @@ children [P p.2]. Observed in 715 of 715 engines:
 | `auto-calc-mass` | no | flag | `1`: RockSim computes mass as $m(t) = \text{initMass} - k\,t$, with $k = \text{propMass}/\text{burnTime}$ [P p.2] |
 | `auto-calc-cg` | no | flag | `1`: "CG is fixed at engine center" [P p.2] |
 | `massFrac` | n/a | % | Not in spec. Observed: $100\,m_0/\text{initWt}$ (703 of 710), where $m_0$ is the first point's `m` |
-| `Isp` | n/a | s | [Specific impulse](../glossary.md#specific-impulse). Not in spec. Observed: $\text{Itot}/(m_0 \cdot 9.80665)$, $m_0$ in kg, within ±0.006 in 696 of 710 |
+| `Isp` | n/a | s | [Specific impulse](../glossary.md#specific-impulse). Not in spec. Observed: $\text{Itot}/(m_0 \cdot 9.80665)$, $m_0$ in kg, within ±0.006 s in 696 of 710 |
 | `throatDia`, `exitDia` | n/a | mm? | Nozzle throat and exit diameters. Not in spec. Always `0.` |
 | `tDiv tStep tFix FDiv FStep FFix mDiv mStep mFix cgDiv cgStep cgFix` | no | n/a | "Rendering attributes … control how graphs are drawn" [P p.2]. Always Div `10`, Step `-1.`, Fix `1` |
 
@@ -106,7 +106,7 @@ The smallest `initWt` is a 1.2 g micro motor.
 |------|-----|------|---------|
 | `t` | yes | s | Time since ignition [P p.1] |
 | `f` | yes | N | Thrust [P p.1] |
-| `m` | no | g | "Mass … over time", needed if auto-calc is off [P p.1]. **Observed:** propellant mass *remaining*. $m_0$ = `propWt` in 696 of 715; last `m` = 0 in 715 of 715. In 698 of the 700 set engines with $m_0 > 0$, $m(t) = m_0\,(1 - I(t)/I_{\mathrm{total}})$, with $I$ the trapezoidal impulse, to 1e-3 relative (median 1.3e-6). That is *not* the spec's linear auto-calc formula. |
+| `m` | no | g | "Mass … over time", needed if auto-calc is off [P p.1]. **Observed:** propellant mass *remaining*. $m_0$ = `propWt` in 696 of 715; last `m` = 0 in 715 of 715. In 698 of the 700 set engines with $m_0 > 0$, $m(t) = m_0\,(1 - I(t)/I_{\mathrm{total}})$, with $I$ the trapezoidal impulse, to 1e-3 relative (median under 2e-6). That is *not* the spec's linear auto-calc formula. |
 | `cg` | no | mm | Motor CG over time [P p.1], [S]. **Observed:** constant = `len`/2 in 685 of 715. The datum (forward or aft end) is stated nowhere: **unverified**. |
 
 With every observed file setting both auto-calc flags to `1`, RockSim may ignore `m` and `cg`

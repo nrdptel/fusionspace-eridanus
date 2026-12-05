@@ -2,8 +2,9 @@
 //!
 //! A figure on a page claims half a unit in its last digit, so a figure quoted to more digits
 //! than its kind is known to claims more than anyone knows. This check reads every figure in the
-//! text of the pages it holds (all but [`HELD_LATER`]'s, in part [`HELD_FROM`]'s) and of both
-//! READMEs, places each one, and fails three of them:
+//! text of every page of the site's contents (since M0.9g7; a page added to [`HELD_LATER`] or
+//! [`HELD_FROM`] would be held later, or in part) and of both READMEs, places each one, and fails
+//! three of them:
 //!
 //! - **a figure of a known kind quoted past it.** [`KINDS`] is the table of kinds, each with its
 //!   standard uncertainty and the note that sources it (`docs/research/figure-digits-by-kind.md`
@@ -44,20 +45,13 @@ use serde::Deserialize;
 use super::words::Renderer;
 
 /// The pages of the site's contents the check doesn't hold yet, by name or, for a folder's other
-/// pages, by prefix, each with the increment that brings it in, in the order ADR-393 works them.
-/// A page held in part is in [`HELD_FROM`] instead. A line that names a page goes before its
-/// folder's. M0.9g7 empties the list.
-pub(super) const HELD_LATER: [(&str, &str); 9] = [
-    ("format/hpr.md", "M0.9g7"),
-    ("format/orc.md", "M0.9g7"),
-    ("format/eng.md", "M0.9g7"),
-    ("format/rse.md", "M0.9g7"),
-    ("format/era5.md", "M0.9g7"),
-    ("format/pf2.md", "M0.9g7"),
-    ("format/ghost-files.md", "M0.9g7"),
-    ("format/damaged-files.md", "M0.9g7"),
-    ("decisions-and-roadmap.md", "M0.9g7"),
-];
+/// pages, by prefix, each with the increment that brings it in. A page held in part is in
+/// [`HELD_FROM`] instead. A line that names a page goes before its folder's. Since M0.9g7 the
+/// check holds every page and the list is empty (ADR-389, ADR-403). It stays for a page brought
+/// in later the same way: a line added to it fails `the_check_holds_every_page_of_the_contents`
+/// until the increment that adds it changes that test, whose loops then fail a line whose
+/// increment has no open roadmap entry.
+pub(super) const HELD_LATER: [(&str, &str); 0] = [];
 
 /// The pages of the site's contents the check holds in part, from their top down to a heading:
 /// each page, the heading's words where the part held later starts (as written after its `#`s),
@@ -168,8 +162,16 @@ pub(super) fn held(name: &str) -> bool {
 }
 
 /// The increment that brings the page `name` under the check, if the check doesn't hold it yet.
+#[cfg(test)]
 fn brought_in_by(name: &str) -> Option<&'static str> {
-    HELD_LATER
+    brought_in_by_in(&HELD_LATER, name)
+}
+
+/// The increment that brings the page `name` under the check, read from `held_later` in place
+/// of [`HELD_LATER`], so a test can hold a page later on a list of its own while [`HELD_LATER`]
+/// itself is empty.
+fn brought_in_by_in(held_later: &[(&str, &'static str)], name: &str) -> Option<&'static str> {
+    held_later
         .iter()
         .find(|(page, _)| name == *page || (page.ends_with('/') && name.starts_with(page)))
         .map(|(_, increment)| *increment)
@@ -2411,9 +2413,13 @@ impl Tally {
             .map(|(_, count)| count)
             .sum();
         let left: usize = self.left.values().sum();
+        let scope = if self.later_pages.is_empty() {
+            "both READMEs and every page of the contents"
+        } else {
+            "both READMEs and every page of the contents but those a later increment brings in"
+        };
         let mut lines = vec![format!(
-            "site digits: {} figures read in {} files (both READMEs and every page of the \
-             contents but those a later increment brings in): {held} held to their kind's \
+            "site digits: {} figures read in {} files ({scope}): {held} held to their kind's \
              digits, {unsourced} of a kind with no sourced uncertainty yet, {zeros} zeros of a \
              kind known to a share of its value or bounds of zero, {left} left alone, none of a kind the check can't tell",
             self.figures, self.files
@@ -2531,6 +2537,16 @@ fn listings(root: &Path) -> Result<Listings, String> {
 /// contents, relative to `source`) that [`HELD_LATER`] doesn't name, of a page [`HELD_FROM`]
 /// names only its part held.
 pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally, String> {
+    check_in(root, source, pages, &HELD_LATER)
+}
+
+/// [`check`] with `held_later` in place of [`HELD_LATER`], so a test can count a page held later.
+pub(super) fn check_in(
+    root: &Path,
+    source: &str,
+    pages: &[String],
+    held_later: &[(&str, &'static str)],
+) -> Result<Tally, String> {
     let listed = listings(root)?;
     let mut tally = Tally::default();
     for listing in &listed.figure {
@@ -2554,7 +2570,7 @@ pub(super) fn check(root: &Path, source: &str, pages: &[String]) -> Result<Tally
         let file = format!("{source}/{page}");
         let text = fs::read_to_string(root.join(&file))
             .map_err(|err| format!("could not read {file}: {err}"))?;
-        if let Some(increment) = brought_in_by(page) {
+        if let Some(increment) = brought_in_by_in(held_later, page) {
             later(&file, &text, increment, false, &mut tally);
             continue;
         }
