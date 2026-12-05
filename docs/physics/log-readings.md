@@ -934,17 +934,17 @@ opening, where the split and the walk differ, takes the interval about each of t
 | reading | 5% point $q_{05}$, share of the bound | 95% point $q_{95}$, share of the bound |
 |---|---:|---:|
 | liftoff | 0.203 | 0.482 |
-| apogee height | −0.63 | 0.637 |
+| apogee height | −0.626 | 0.633 |
 | apogee time | −0.339 | 0.223 |
 | top speed | −0.217 | 0.265 |
 | landing | −0.335 | 0.125 |
 | flight time | −0.384 | −0.135 |
-| descent rate | −0.476 | 0.494 |
+| descent rate | −0.472 | 0.49 |
 | top acceleration | −0.495 | 0.568 |
 | burnout | −0.065 | 0.0686 |
-| drogue rate | −0.622 | 0.615 |
+| drogue rate | −0.606 | 0.602 |
 | main opening | 0.141 | 0.561 |
-| main rate | −0.574 | 0.588 |
+| main rate | −0.569 | 0.585 |
 
 Some points lean. Liftoff is the last sample within the pad's allowance, which the rocket leaves
 only after climbing it, so it is read late, and both its points are above zero: its interval lies
@@ -958,8 +958,8 @@ interval still starts before the reading but runs on to just before the walk's s
 xtask synthetic` fits the points again and fails unless they equal the library's.
 
 **A worked example.** The invented PerfectFlite log's apogee of 390.1 m (1,280 ft) has a bound
-of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval is worked from the reading and the bound before they are rounded. The interval runs from 390.144 − 0.637 × 31.858 =
-369.85 m to 390.144 + 0.630 × 31.858 = 410.21 m (1,213 to 1,346 ft). The true apogee, 390.31 m
+of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval is worked from the reading and the bound before they are rounded. The interval runs from 390.144 − 0.633 × 31.858 =
+369.98 m to 390.144 + 0.626 × 31.858 = 410.09 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
 log's flight time reads 45.00 s with a bound of 2.91 s, so its interval runs from
 45.00 + 0.135 × 2.91 = 45.39 s to 45.00 + 0.384 × 2.91 = 46.12 s. It doesn't hold the reading:

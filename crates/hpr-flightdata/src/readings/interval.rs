@@ -112,8 +112,8 @@ pub const Z_90: f64 = 1.644_853_626_951_472_2;
 
 /// The apogee height's shares of its bound (`Apogee::bound_m`), fitted on the calibration set.
 pub const APOGEE_HEIGHT_SHARES: Shares = Shares {
-    low: -0.63,
-    high: 0.637,
+    low: -0.626,
+    high: 0.633,
 };
 
 /// The apogee time's shares of its bound (`Apogee::time_bound_s`), fitted on the calibration set.
@@ -149,8 +149,8 @@ pub const FLIGHT_TIME_SHARES: Shares = Shares {
 /// The mean descent rate's shares of its bound (`Landing::mean_descent_rate_bound_m_s`), fitted
 /// on the calibration set.
 pub const DESCENT_RATE_SHARES: Shares = Shares {
-    low: -0.476,
-    high: 0.494,
+    low: -0.472,
+    high: 0.49,
 };
 
 /// The top acceleration's shares of its bound (`MaxAcceleration::bound_m_s2`), where it isn't a
@@ -169,8 +169,8 @@ pub const BURNOUT_SHARES: Shares = Shares {
 
 /// The drogue's rate's shares of its bound (`Descent::bound_m_s`), fitted on the calibration set.
 pub const DROGUE_RATE_SHARES: Shares = Shares {
-    low: -0.622,
-    high: 0.615,
+    low: -0.606,
+    high: 0.602,
 };
 
 /// The main's opening's shares of its bound about one place, fitted on the calibration set. That
@@ -185,8 +185,8 @@ pub const MAIN_OPENING_SHARES: Shares = Shares {
 
 /// The main's rate's shares of its bound (`Descent::bound_m_s`), fitted on the calibration set.
 pub const MAIN_RATE_SHARES: Shares = Shares {
-    low: -0.574,
-    high: 0.588,
+    low: -0.569,
+    high: 0.585,
 };
 
 /// A burnout floor's shares of its bound (`Burnout::bound_s`), fitted on the calibration set.

@@ -50,7 +50,7 @@ Residuals, logged less simulated
 
 Readings, the simulation read as the log is
   apogee, above the pad
-    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 966.4 to 1064.2 m (3170 to 3492 ft)
+    logged     1015.6 m (3332 ft) (measured), within 77.2 m (253 ft), 90% interval 966.7 to 1063.9 m (3171 to 3491 ft)
     simulated  1064.4 m (3492 ft)
     logged less simulated  -48.9 m (-160 ft)
   apogee's time, after liftoff
