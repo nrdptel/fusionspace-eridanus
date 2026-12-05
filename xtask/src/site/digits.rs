@@ -58,7 +58,9 @@ pub(super) const HELD_LATER: [(&str, &str); 4] = [
 /// each page, the heading's words where the part held later starts (as written after its `#`s),
 /// and the increment that brings that part in. The aerodynamics page came in over three
 /// increments, a part of its sections each (ADR-393 decision 1); since M0.9g16 the check holds
-/// it whole, and no page is held in part.
+/// it whole, and no page is held in part. The list stays for a later page brought in the same
+/// way: [`held_part_in`]'s tests split a page on a list of their own, but the counts of a part
+/// held later run only while this list names a page.
 pub(super) const HELD_FROM: [(&str, &str, &str); 0] = [];
 
 /// A page's text as [`held_part`] splits it: the part the check holds, and the part held later

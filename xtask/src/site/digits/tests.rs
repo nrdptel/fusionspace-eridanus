@@ -739,12 +739,12 @@ fn a_slope_per_radian_is_measured_or_a_codes() {
                 |--:|--:|--:|\n| 1.5 | 0.1684 | 0.2489 |\n";
     assert_eq!(place_of(roll, "0.1684"), Placed::Kind(&MEASURED_OTHER));
     assert_eq!(place_of(roll, "0.2489"), Placed::Kind(&SIMULATED_OTHER));
-    assert_ne!(
+    assert_eq!(
         place_of(
             "Its chi-squared came to 1.25 per degree of freedom.",
             "1.25"
         ),
-        Placed::Kind(&SIMULATED_OTHER)
+        Placed::Unknown
     );
 }
 
@@ -1665,11 +1665,11 @@ fn the_check_holds_the_first_guides_and_names_an_increment_for_every_other_page(
     // since M0.9g15 through *Drag*), and no page in part.
     assert!(held("physics/aero.md"));
     assert!(HELD_FROM.is_empty());
-    let text =
-        fs::read_to_string(root().join(crate::site::SOURCE).join("physics/aero.md")).unwrap();
-    let (whole, rest) = held_part("physics/aero.md", &text).unwrap();
-    assert_eq!(whole, text);
-    assert!(rest.is_none());
+    assert!(
+        HELD_LATER
+            .iter()
+            .all(|(page, _)| !page.starts_with("physics/"))
+    );
     assert!(held("accuracy.md"));
     assert!(held("cli.md"));
     assert!(held("weather.md"));

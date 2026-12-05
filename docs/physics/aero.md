@@ -4156,9 +4156,9 @@ They cover 144 bodies at Mach 3, 4.24, 5.05 and 6.28. These are cones and tangen
 calibers. For each they give the method's slope and CP, as its
 authors computed them by hand in 1956. For all but the 8-caliber cylinders they also give NASA's
 wind-tunnel measurements. The targets were set before measuring: within 0.05 per radian and
-0.1 calibers of the report's values. Against the measurements the target is the ±0.2 per radian and ±0.2 calibers that the report
-claims. Each cell counts the rows within, with the range HPR Sim's value is off
-by, as HPR Sim's less the reference's:
+0.1 calibers of the report's values. Against the measurements the target is ±0.2 per radian and ±0.2 calibers, within the
+range of the maximum errors the report estimates. Each cell counts the rows within the target, then gives the range of HPR
+Sim's value less the reference's, written "off by":
 
 | nose | slope within 0.05 per radian of the report's | CP within 0.1 caliber of the report's | slope within 0.2 per radian of the measured | CP within 0.2 caliber of the measured |
 |---|---|---|---|---|
@@ -4177,7 +4177,7 @@ theory gives 2 per radian at any length. The tip cone alone gives 1.868 (Fig. 2)
 cylinder HPR Sim gives 2.922, the report 2.91, and the wind tunnel 2.84.
 
 Against the measurements, 117 of 120 slopes and 109 of 120 centers of pressure are within
-the 0.2 either way that the report claims. Against the report's own values, 102 of 144 slopes and 125 of 144 centers of
+the target's ±0.2. Against the report's own values, 102 of 144 slopes and 125 of 144 centers of
 pressure are within 0.05 and 0.1. That is 75 of the 528 comparisons outside, so the targets are
 not met ([ADR-033][adr-033] records it):
 
@@ -4186,7 +4186,7 @@ not met ([ADR-033][adr-033] records it):
   - *Where the march reaches the method's limit* (12 misses), on the fineness-3 ogive at Mach
     5.05 and 6.28, near the tip. There HPR Sim's CP at Mach 5.05 sits 0.19 to 0.67 calibers ahead of the report's. The report's measurements agree with the report, so this is HPR Sim's gap, not the report's. The report doesn't say how it continued past its limit. Carrying the pressure gradient on through the reduced elements comes closer at Mach 5.05 but further at Mach 6.28. The result doesn't settle as elements are added. This is open ([issue #81](https://github.com/nrdptel/fusionspace-eridanus/issues/81)).
 - **Against the measurements** (14 misses), in four groups:
-  - *The fineness-7 cone on long cylinders* (6). The report is already 0.07 to 0.15 high there, and HPR Sim, following the closed form, adds 0.06 to 0.19 more.
+  - *The fineness-7 cone on long cylinders* (6). The report is already 0.07 to 0.15 high there, and HPR Sim, following the closed form, adds more.
   - *Rows where the report is itself 0.20 to 0.22 off* (3): the fineness-5 and fineness-3 cones' CP at Mach 6.28 over 10 calibers. The third is the fineness-5 ogive's at Mach 5.05 over 10.
   - *The fineness-3 ogive at Mach 5.05* (4): the limit above; the worst misses, −0.278 per radian and −0.540 calibers.
   - *The fineness-7 ogive's CP at Mach 5.05 over 4 calibers* (1): −0.206, just outside, where the report reads −0.13.
@@ -4459,7 +4459,7 @@ reading its uncertainty and the reports' ±0.004, neither of the 2 could fall th
 10%. Before
 [M1.8b3](../decisions-and-roadmap.md#m1-8b3) modeled the boattail faster than sound and the lip
 in its wake, 8 rows were within target. Six were within target because the lip's 0.085 made up for the missing
-wave drag. Forebody drag on the reference area, measured and HPR Sim's (to the digits a code's drag coefficient is known to), and HPR Sim's error, worked from its unrounded coefficient:
+wave drag. Forebody drag on the reference area, measured and HPR Sim's, and HPR Sim's error, worked from its unrounded coefficient. HPR Sim's are rounded to its 16% uncertainty, so values from about 0.6 up get two decimals and the rest three; the measured readings keep the fixture's digits:
 
 | Mach | fins | short: measured drag coefficient | HPR Sim drag coefficient | error | long: measured drag coefficient | HPR Sim drag coefficient | error |
 |--:|---|--:|--:|--:|--:|--:|--:|
@@ -4592,7 +4592,8 @@ edge and blunt at the trailing edge. It gives the fins a thin wedge's wave drag 
 of their trailing edges. HPR Sim has no such section. The design gives them square edges. HPR Sim charges their leading edges the pressure of air brought to a stop against them. The charge is 0.100 at Mach 2, against the handbook's 0.016 for the whole fin. So each side's fin pressure drag is shown but
 left out of the totals compared; the fins' friction stays in.
 
-Each term, the handbook's first and then HPR Sim's, on the reference area:
+Each term, the handbook's first and then HPR Sim's, on the reference area (the error is worked
+from the unrounded totals):
 
 | Mach | handbook drag coefficient | HPR Sim drag coefficient | error | nose drag coefficient (handbook, HPR Sim) | base drag coefficient | friction drag coefficient | fins drag coefficient, left out (handbook, HPR Sim) |
 |--:|--:|--:|--:|--:|--:|--:|--:|
@@ -4655,8 +4656,8 @@ C_{D,p} &= \frac{2.1}{37} + \frac{0.5}{\sqrt{37}\,\sqrt{1.25}} \\
 \end{aligned}
 $$
 
-The nose's pressure drag coefficient on its base area, at zero angle of attack, to the digits a
-code's drag coefficient is known to (how closely the codes agree is in the notes below):
+The nose's pressure drag coefficient on its base area, at zero angle of attack, each rounded to a
+computed drag coefficient's 16% uncertainty (how closely the codes agree is in the notes below):
 
 | Mach | equivalent cone (coefficient) | HPR Sim, tangent ogive (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
 |--:|--:|--:|--:|--:|
@@ -4694,9 +4695,10 @@ ogive and its cone, at each of the 31 Mach numbers from 1 to 1.3, in steps of 0.
 cone $\sin\varepsilon$ at Mach 1, here $1/\sqrt{37} = 0.16440$, and joins it to eq. B.4's value at
 Mach 1.3 by the cubic that meets both ends' values and slopes ([N09] eq. B.3 to B.6). HPR Sim's number
 is its code's output, and it gives the tangent ogive exactly its equivalent cone's value at every
-row. So its coefficient rises from 0.16440 at Mach 1 to 0.23428 at Mach 1.1, the highest of the 31
-rows, and falls to 0.15571 at Mach 1.3. The nose's pressure drag
-coefficient on its base area, at zero angle of attack, at seven of the 31 rows:
+row. So its coefficient rises from 0.164 at Mach 1 to 0.234 at Mach 1.1, the highest of the 31
+rows, and falls to 0.156 at Mach 1.3. The nose's pressure drag
+coefficient on its base area, at zero angle of attack, at seven of the 31 rows, rounded as above
+(the differences and shares below are worked from the unrounded coefficients):
 
 | Mach | HPR Sim, tangent ogive (coefficient) | OpenRocket 24.12, tangent ogive (coefficient) | OpenRocket 24.12, cone (coefficient) |
 |--:|--:|--:|--:|
@@ -5006,7 +5008,7 @@ For example, at Mach 2.375 HPR Sim's fins lift 5.573 per radian at 3.978 caliber
 reference point, which gives $-2 \times 5.573 \times 3.978^2 = -176.4$. With the body's −49.85 it
 is −226.2, against DREV's −306.5: 26.2% below the measured damping.
 
-| Mach | DREV's $C_{mq}$, per rad (probable error) | HPR Sim's body, per rad | HPR Sim's fins, per rad | HPR Sim's $C_{mq}$, per rad | error against the measured |
+| Mach | DREV's $C_{mq}$, per rad (probable error) | HPR Sim's body, per rad | HPR Sim's fins, per rad | HPR Sim's $C_{mq}$, per rad | error against the measured value |
 |--:|--:|--:|--:|--:|--:|
 | 1.077 | −322.4 (5%) | −52.0 | −352.3 | −404.3 | +25.4% |
 | 1.293 | −487.4 (6%) | −50.5 | −355.1 | −405.6 | −16.8% |
@@ -5065,7 +5067,7 @@ The roadmap set no target.
 **The forcing.** $C_{l\delta}$ per degree of cant, on the body's cross-section and diameter, at an angle
 of attack of 0. The reports' symbol is per degree, and the models' fins were canted 2°:
 
-| Mach | model | measured $C_{l\delta}$ (the report's), per degree of cant | HPR Sim's $N C_{l\delta}\, k_T(B)$, per degree of cant | error against the measured |
+| Mach | model | measured $C_{l\delta}$ (the report's), per degree of cant | HPR Sim's $N C_{l\delta}\, k_T(B)$, per degree of cant | error against the measured value |
 |--:|---|--:|--:|--:|
 | 1.5 | short | 0.1684 | 0.2489 | +47.8% |
 | 1.8 | short | 0.1722 | 0.1968 | +14.3% |
