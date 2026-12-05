@@ -325,6 +325,9 @@ not written out. The sheets are read as a stream: the largest sample sheet is 60
 workbook is refused, with its reason, when:
 
 - a part it names is missing or isn't well-formed XML;
+- a part read whole (the relationships, the workbook's list of sheets, the styles) nests its
+  elements more than 64 deep, which would exhaust the XML parser's stack: the nesting is counted
+  before the part is parsed, as the KML and GPX readers do;
 - a part declares a document type or names an entity of its own (a way to make a small file
   expand);
 - cells or rows come out of order, past Excel's last cell, `XFD1048576`, or a cell holds two

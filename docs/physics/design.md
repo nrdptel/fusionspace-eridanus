@@ -154,6 +154,19 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
   [leaves out a part counted more than 64 times](../format/ork.md). The aerodynamics take 1 to 8
   fins in a set ([aerodynamics: fin count](aero.md#fins)), so 9 to 64 fins are weighed but don't
   fly.
+- An inner tube's cluster has at most 64 tubes (`InnerTube::MAX_CLUSTER_TUBES`). One part may be
+  copied at most 4,096 times (`tree::MAX_COPIES`) across the clusters and pod sets it sits in,
+  nested in each other: as many as 64 pods with a cluster of 64 tubes in each. Each level
+  multiplies its copies by its parent's, so without the bound 31 inner tubes nested in each other,
+  each a cluster of two, ask for over a billion copies of the last. Past either bound the layout
+  refuses the design: `DesignError::Domain`, "inner tube cluster's tubes (at most 64)", or
+  `DesignError::Tree` naming the part. OpenRocket's cluster patterns have at most 9 tubes.
+- A freeform fin has at most 4,096 points, its outline's and its root's together
+  (`fins::MAX_FREEFORM_POINTS`); past that it is `DesignError::Geometry`. The check that an outline
+  doesn't cross itself tests every pair of its edges, so its time grows as the square of the
+  points: at the bound it is a fraction of a second, where a million points would take hours. Among
+  the 734 `.ork` designs in the project's reference checkouts (not in the repository), the 369
+  freeform outlines have at most 45 points. That is a one-off count, not a committed survey.
 
 ### Positions
 

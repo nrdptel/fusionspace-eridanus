@@ -169,7 +169,9 @@ What real files do, and what the reader and writer do with each case.
    file's delays aren't flown, so with no delay chosen a flight fires no motor charge, as if
    plugged, and the warning says so. A delay of 0 s fires it at burnout: `hpr sim --delay 0`,
    `Motor::with_delay_s(0.0)` in Rust, or `delay_s=0` in Python. Physics should prefer catalog
-   metadata for delays.
+   metadata for delays. The delay warnings are bounded, as the field is someone else's text: each
+   quotes at most 40 characters of the field, and past 8 warnings the rest are counted, one more
+   warning for each kind. The longest delay field in the bundled catalog is 30 characters.
 8. When other entries in the file can be read, an entry with an error is left out, with the error as
    a warning. The reader resumes at the next comment line. With no entry read, the first error returns.
    Every warning carries a kind: skipped (an entry lost), dropped (a value left out) or unusual

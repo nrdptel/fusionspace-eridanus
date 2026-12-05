@@ -433,6 +433,7 @@ until someone rewrites it in plainer words.
 | [ADR-402: M0.9g17: a bound's conversion where one digit won't convert, and a g read as gravity][adr-402] | The digits check now holds the `.ork` and flight-log format pages. Two rules changed on the way. A bound's US conversion kept one digit, rounded outward, which the US-units check refuses where that digit is far from the bound: `3 mm` is 0.118 in, and `0.2 in` is too far off. Such a conversion now keeps the fewest digits the units check accepts, still rounded outward (`3 mm (0.12 in)`), and a bound's conversion written below the bound fails. A `g` in a sentence that names an accelerometer or gravity, or that gives the figure in m/s², or a signed `g` beside no word for a mass, is now read as standard gravity, not a gram. |  |
 | [ADR-403: M0.9g7: every page under the digits check, and the command line's digits left to an issue][adr-403] | The digits check now holds every page of the site's contents and both READMEs, the eight other format pages and the records page included, and they pass it; the list of pages held later is empty and a test keeps it so. The records page rounds the figures its rows copy from the decision records, which keep them as written. The design audit's rows that named #966 name the check; the documentation sites row is met, and the five others now name #1755, since nothing yet holds what `hpr` prints or the plot draws to its kind's digits. |  |
 | [ADR-404: Main's own gate keeps to the checks CI can't run][adr-404] | Main's own gate ran every step of the gate on each new tip of main, about 28 minutes a run, before the next piece of work started. In 97 runs it found no defect. CI runs every one of those steps but one on each push to main. The gate now runs only that one, the checks on the reference data under the gitignored `refs/`, and leaves the rest to CI's run on main. |  |
+| [ADR-405: M10.2a in seven: the release's issues, one increment each][adr-405] | [M10.2a](#m10-2a) fixes ten open issues before release 0.2. On December 5, 2026, when its work began, all ten were open, and each asks for its own fix and its own tests: no session can close them all. They are split into seven increments, one issue or one kind of issue each, in the order a user would meet the harm: files that crash or stall `hpr` first, then the readings that err on the flattering side, then the site's checks, and Intel Macs last, as [ADR-399][adr-399] has it. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1073,6 +1074,13 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-1d9"></a>[M10.1d9][done-8] | FusionSpace HPR | done |
 | <a id="m10-2"></a>[M10.2][phase-8] | Release 0.2: the flight analyzer | not yet done |
 | <a id="m10-2a"></a>[M10.2a][phase-8] | The release's issues | not yet done |
+| <a id="m10-2a1"></a>[M10.2a1][done-8] | Four hostile inputs, #1234 | done |
+| <a id="m10-2a2"></a>[M10.2a2][phase-8] | Two hostile designs, #1237 | not yet done |
+| <a id="m10-2a3"></a>[M10.2a3][phase-8] | The top speed from bad samples, #1441 | not yet done |
+| <a id="m10-2a4"></a>[M10.2a4][phase-8] | The field temperature, #1199 | not yet done |
+| <a id="m10-2a5"></a>[M10.2a5][phase-8] | The intervals on warm days, #1055, #1061 | not yet done |
+| <a id="m10-2a6"></a>[M10.2a6][phase-8] | The site checks on any runner, #695, #462, #504 | not yet done |
+| <a id="m10-2a7"></a>[M10.2a7][phase-8] | Intel Macs, #438 | not yet done |
 | <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
@@ -1593,6 +1601,7 @@ is the milestone that added or will add that test.
 [adr-402]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0402-m0-9g17-a-bounds-conversion-where-one-digit-wont-convert.md
 [adr-403]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0403-m0-9g7-every-page-under-the-digits-check.md
 [adr-404]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0404-mains-own-gate-keeps-to-the-checks-ci-cant-run.md
+[adr-405]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0405-m10-2a-in-seven-the-releases-issues-one-increment-each.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
