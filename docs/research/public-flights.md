@@ -137,13 +137,13 @@ That makes 264 flights with an official apogee and a report.
 
 ### DOFPro: a college course's flight archive
 
-The Harvey Mudd College high-power course archive ([DOFPro flight data](https://dofpro.org/RCK/fltdata/FlightData.html)) links 7 OpenRocket designs
-and 89 data files, 2017 to 2023. 39 barometric flights (a CATO left out) on 6 of the designs (Raven FIP CSV, Entacore AIM CSV, a Teensy logger's raw
-pressure) and 10 GPS-only ones pair with a design, all on COTS C to J motors. HPR Sim flies 3 designs as written and 3 more only past its fit checks,
-and refuses one whose mass and CG overrides disagree; it has read all three log formats since M7.1. The site calls its resources Creative Commons
-without naming a license; its course page says the original course sites are not CC-licensed. The project's private collection already holds 59
-flights from this course, so a license would make flights public rather than add new ones. Three GPS logs track a whole descent at about a fix a
-second (Adventurer on a J510W and a J530, 2021-04-17; a Mini DX3, 2021-02-05); the descent-wind report doesn't read them yet (#1754).
+The Harvey Mudd College high-power course archive ([DOFPro flight data](https://dofpro.org/RCK/fltdata/FlightData.html)) links 7 OpenRocket designs and 89
+data files, 2017 to 2023. 39 barometric flights (a CATO left out) on 6 of the designs (Raven FIP CSV, Entacore AIM CSV, a Teensy logger's raw pressure) and
+10 GPS-only ones pair with a design, all on COTS C to J motors. HPR Sim flies 3 designs as written and 3 more only past its fit checks, and refuses one
+whose mass and CG overrides disagree; it has read all three log formats since M7.1. The site calls its resources Creative Commons without naming a license;
+its course page says the original course sites are not CC-licensed. The project's private collection already holds 59 flights from this course, so a
+license would make flights public rather than add new ones. Three flights' descents are tracked whole, at about a fix a second (Adventurer on a J510W and a
+J530, 2021-04-17; a Mini DX3, 2021-02-05), not yet read by the descent-wind report ([#1754](https://github.com/nrdptel/fusionspace-eridanus/issues/1754)).
 
 ## Searched, nothing usable
 

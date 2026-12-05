@@ -516,8 +516,8 @@ A log not published, or not found, is not here. Nor, yet, is a college course's 
 (DOFPro, in the
 [public-flights note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/public-flights.md#dofpro-a-college-courses-flight-archive)).
 Three of its flights have a GPS fix about every second down the whole descent, but none of its
-files is pinned for the report to read, and two of them list their fixes out of time order,
-which the report's reader would drop
+files is pinned for the report to read, and the two Adventurer logs list their fixes out of
+time order, which the report's reader would drop
 ([#1754](https://github.com/nrdptel/fusionspace-eridanus/issues/1754)).
 
 - **Compared:** Juno III, under its drogue, at logged heights from 3,210 m (10,531 ft) down to
