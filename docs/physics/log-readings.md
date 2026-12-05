@@ -879,7 +879,7 @@ climb the 4.61 m (15.1 ft) rise at 2 g. So the pad's error is zero. The bound ad
 | term | worked out, in m, m/s or s | bound term, m |
 |---|---:|---:|
 | the day's air | 0.06924 × 390.144 m | 27.01 |
-| the barometer's gain | 0.002578 × 390.144 m, its share 390 m up | 1.01 |
+| the barometer's gain | 0.002578 × 390.144 m, its share at that height | 1.01 |
 | the noise | | 3.00 |
 | the pad's error | | 0.00 |
 | the drift | 0.015 m/s × 10.275 s | 0.15 |
@@ -958,7 +958,7 @@ interval still starts before the reading but runs on to just before the walk's s
 xtask synthetic` fits the points again and fails unless they equal the library's.
 
 **A worked example.** The invented PerfectFlite log's apogee of 390.1 m (1,280 ft) has a bound
-of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval runs from the reading and the bound before they are rounded. It runs from 390.144 − 0.637 × 31.858 =
+of 31.86 m (104.5 ft) ([above](#a-worked-example)). Its interval is worked from the reading and the bound before they are rounded. The interval runs from 390.144 − 0.637 × 31.858 =
 369.85 m to 390.144 + 0.630 × 31.858 = 410.21 m (1,213 to 1,346 ft). The true apogee, 390.31 m
 (1,280.5 ft), lies inside. Most of the width is the day's air, as most of the bound is. The same
 log's flight time reads 45.00 s with a bound of 2.91 s, so its interval runs from
