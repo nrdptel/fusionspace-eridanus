@@ -818,7 +818,7 @@ is the day's air.
   once above the pad and once below, $\sqrt{4 (a + e_{\mathrm{pad}})/A}$. Plus the longer interval
   either side of the sample, twice.
 - **Top speed.** The day's air and the gain as shares of the speed $v$. The gain's share is its
-  slope, $G e^{h/H_p}$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
+  slope, $G \exp(h/H_p)$, taken at the height $h$ of the top speed ($G$ and $H_p$ are in the table
   below). The port's error (the
   port is the hole that lets the outside air in to the barometer) while the rocket accelerates at
   $a_1$, $0.02\, v a_1/g$. The fit cutting the peak, $(a_1 + a_2)\, w/4$. Here $a_1$ and $a_2$ are
@@ -838,7 +838,7 @@ is the day's air.
   Add an interval and the averaging window, or two intervals if that is more. From the top speed, a
   floor: $2 \times 5\,\mathrm{m/s}/g$, half the fit and an interval.
 - **Each canopy's rate.** The day's air and the barometer's gain as shares of the height the leg
-  loses. The gain's share is its slope $G e^{h/H_p}$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
+  loses. The gain's share is its slope $G \exp(h/H_p)$ at the leg's top. The noise at either end, the drift over the leg and a step at either end. For a leg from
   apogee, add the median's peak bound. All of it is over the leg's time.
 - **The main's opening.** The time the main takes to slow the fall to the run's mark, half the
   1 s fit and two intervals. Where the walk back from landing starts later than the split, add the
@@ -848,8 +848,8 @@ is the day's air.
 pressure that has fallen since the pad. Higher up, air is thinner, so the same pressure spans more
 height, and the gain moves a larger share of it. By the
 [hypsometric equation](../glossary.md#hypsometric-equation) it moves a height $h$ by at most
-$G H_p (e^{h/H_p} - 1)$. Its share of the height is $s_G(h)$ below. The speed and the canopies'
-rates take its slope, $G e^{h/H_p}$. $H_p$ is the pressure's scale height, not the density's $H$
+$G H_p (\exp(h/H_p) - 1)$. Its share of the height is $s_G(h)$ below. The speed and the canopies'
+rates take its slope, $G \exp(h/H_p)$. $H_p$ is the pressure's scale height, not the density's $H$
 below, and the bound holds to a top 20 km (12 mi) above sea level. With the pad at sea level on a
 standard day, the synthetic flights' MS5607 barometer chip reads 0.26%, 0.29% and 0.43% off at 1 km (0.62 mi), 3 km (1.9 mi) and 9 km (5.6 mi), inside the bound's 0.27%, 0.32% and 0.55% in the table below, as the test
 `the_ms5607_gain_stays_within_the_readings_growing_share_of_the_height` prints
