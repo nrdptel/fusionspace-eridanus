@@ -719,10 +719,10 @@ further. A figure with no uncertainty beside it claims half a unit in its last d
 apogee is known to 13.3% of its height, which is 104 m (341 ft) here.
 
 `cargo xtask site` fails a figure quoted past its kind, and a figure whose kind it can't tell.
-Today it holds both READMEs and every page of the contents but three groups: the
-[records page](decisions-and-roadmap.md), the [aerodynamics page](physics/aero.md) from its
-section *Limits and verification* onward, and the file formats' pages under `format/`. A page can
-be held from its top down to a heading, and the rest of it later. Each later increment
+Today it holds both READMEs and every page of the contents but two groups: the
+[records page](decisions-and-roadmap.md) and the file formats' pages under `format/`. A page can
+be held from its top down to a heading, and the rest of it later: the
+[aerodynamics page](physics/aero.md) came in that way over three increments, and is now held whole. Each later increment
 of [M0.9g, the digits milestone](decisions-and-roadmap.md#m0-9g), brings in more pages, until it
 holds every one
 ([ADR-393, the digits check and its pages](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0393-m0-9g4-the-digits-check-and-the-pages-in-seventeen.md)).
