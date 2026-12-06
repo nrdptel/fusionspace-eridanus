@@ -467,11 +467,17 @@ the probe that narrows each 90% interval to 0.8 of its width. macOS, both Linux 
 Windows on x86-64 count 313 truths inside it and 51 above; Windows on ARM, and the everyday build,
 count 312 and 52. So on the other four platforms an interval test's counts of truths below, inside
 and above may each differ by one flight, and the bands made from those counts move with them.
-Every other number is held exactly
-([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)). A health
-card prints one flight to three significant digits, and a flight differs a little off the Mac. So
-there a card's words are held exactly, and each figure within one unit of its last digit
-([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-another-platforms-health-card-within-a-digit.md)).
+Every other number is held exactly, but for a health card's figures (next paragraph)
+([ADR-372, the interval counts](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)).
+
+The synthetic census also keeps a [health card](physics/smoother.md#the-health-card) for each
+logger's first smoothed flight. A card is the smoother's summary of how each sensor fared, as
+`hpr analyze` prints it. On December 6, 2026, Linux on x86-64 printed one card's mean NIS 0.707
+against the committed 0.708. Its largest test ratio read 0.676 against 0.677. Why that flight
+differs is not traced. So on the other four platforms a card's words are held exactly, and each
+figure within one unit of its last printed digit. What this gives up: a change that moves a card
+by one unit there passes. Only the Mac's byte-for-byte check catches it, in the next full run
+([ADR-407, the cards](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-another-platforms-health-card-within-a-digit.md)).
 
 A test fails if a set of synthetic flights is left out, or if its job runs on any
 condition but a full run's, nightly or started by hand ([the synthetic flights' tests](physics/synthetic-flights.md)). A

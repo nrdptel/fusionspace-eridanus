@@ -705,8 +705,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         if !problems.is_empty() && other_platform {
             return Err(format!(
                 "the synthetic flights don't reproduce the committed census as another platform \
-                 may (ADR-372). The census is written on macOS, so don't write it here: a count \
-                 more than one flight off, or any other number moved, is new and needs a look:\n{}",
+                 may (ADR-372, ADR-407). The census is written on macOS, so don't write it here: a \
+                 count more than one flight off, a card's figure more than a digit off, or any \
+                 other number moved, is new and needs a look:\n{}",
                 problems.join("\n")
             ));
         }
@@ -878,10 +879,18 @@ fn apart(
             // A health card is one flight's, and another platform's flight is not the Mac's
             // (ADR-407): its words are held, its figures to a unit of their last digit.
             let card = at.starts_with("/cards/") && at.ends_with("/card");
-            if !card || !card_within_a_digit(a, b) {
-                broken.push(format!("{at}: {a:?} committed, {b:?} made"));
+            match card.then(|| card_within_a_digit(a, b)).flatten() {
+                Some(moved) => {
+                    if moved > 0 {
+                        println!("synthetic: {at}: {moved} figure(s) a digit off (ADR-407): {b:?}");
+                    }
+                    u64::try_from(moved).unwrap_or(u64::MAX)
+                }
+                None => {
+                    broken.push(format!("{at}: {a:?} committed, {b:?} made"));
+                    0
+                }
             }
-            0
         }
         _ if committed != made => {
             broken.push(format!("{at}: not as committed"));
@@ -893,11 +902,13 @@ fn apart(
 
 /// Whether another platform's health card, `made`, holds to the committed one, `committed`: the
 /// same words, spaces and signs, and the same figures in the same places, each within one unit of
-/// its last printed digit (ADR-407). A card prints one flight's figures to three significant
-/// digits, and the platforms' flights differ: on 2026-12-06 Linux read the tuning set's first
-/// PerfectFlite flight's mean NIS 0.70710 against the Mac's 0.70752, either side of 0.7075, so it
-/// printed 0.707 against 0.708. A figure one unit off is that; two units off is not.
-fn card_within_a_digit(committed: &str, made: &str) -> bool {
+/// its last printed digit (ADR-407). `Some` with how many figures differ if it holds, `None` if
+/// not. A card prints one flight's figures, and the platforms' flights differ: on 2026-12-06 Linux
+/// printed the tuning set's PerfectFlite card's mean NIS 0.707 and largest test ratio 0.676 against
+/// the committed 0.708 and 0.677. A figure one unit off is that; two units off is not. The unit is
+/// the finer of the two figures' last digits, so 0.999 against 1.00 is one unit off and 1.00
+/// against 0.991 is nine.
+fn card_within_a_digit(committed: &str, made: &str) -> Option<usize> {
     /// The text with each figure taken out, and the figures with their last digit's unit.
     fn split(text: &str) -> (String, Vec<(f64, f64)>) {
         let chars: Vec<char> = text.chars().collect();
@@ -923,12 +934,14 @@ fn card_within_a_digit(committed: &str, made: &str) -> bool {
         (words, figures)
     }
     let (a, b) = (split(committed), split(made));
-    a.0 == b.0
-        && a.1.len() == b.1.len()
+    // Each figure leaves a `#` in the words, so the same words hold the same number of figures.
+    let held = a.0 == b.0
         && a.1.iter().zip(&b.1).all(|(&(x, ux), &(y, uy))| {
             // A hair over the unit, so a unit's difference made in binary still counts as one.
-            (x - y).abs() <= ux.max(uy) * (1.0 + 1e-9)
-        })
+            (x - y).abs() <= ux.min(uy) * (1.0 + 1e-9)
+        });
+    // A figure printed to another digit counts as moved too.
+    held.then(|| a.1.iter().zip(&b.1).filter(|(x, y)| x != y).count())
 }
 
 /// Whether `value` is a band: an object of its two ends, `low` and `high`, both figures.
@@ -3634,6 +3647,19 @@ mod tests {
         };
         assert!(held(card("0.707", "0.676", "31.6–32.6")).is_empty());
         assert!(held(card("0.709", "0.678", "31.5–32.7")).is_empty());
+        // Across a power of ten the unit is the finer figure's: one unit holds, nine don't.
+        let decade = |committed: &str, made: &str| {
+            let (committed, made) = (
+                card(committed, "0.677", "31.6–32.6"),
+                card(made, "0.677", "31.6–32.6"),
+            );
+            super::card_within_a_digit(&committed, &made)
+        };
+        assert_eq!(decade("0.999", "1.00"), Some(1));
+        assert_eq!(decade("1.00", "0.999"), Some(1));
+        assert_eq!(decade("1.00", "0.991"), None);
+        assert_eq!(decade("0.991", "1.00"), None);
+        assert_eq!(decade("0.708", "0.708"), Some(0));
         // Two units off, a word changed, a figure more or fewer: each is new.
         for made in [
             card("0.706", "0.677", "31.6–32.6"),
