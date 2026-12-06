@@ -1187,11 +1187,51 @@ pub struct Layout {
     pub reference_diameter_m: f64,
     /// Every stage together, without motors.
     pub structure: MassProperties,
+    /// Each component's index by its id, built by the first [`Layout::find`].
+    #[serde(skip)]
+    ids: IdIndex,
+}
+
+/// The index from a component's id to its place in [`Layout::components`], the first with that
+/// id, built once by the first lookup and shared by the layout's clones. It is not part of the
+/// layout's value: it is not written, and two layouts are equal whatever their indexes hold.
+#[derive(Clone, Default)]
+struct IdIndex(std::sync::OnceLock<std::sync::Arc<BTreeMap<String, usize>>>);
+
+impl PartialEq for IdIndex {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl std::fmt::Debug for IdIndex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("IdIndex")
+    }
 }
 
 impl Layout {
-    /// The component with id `id`, and its index.
+    /// The component with id `id`, and its index: the first with that id.
+    ///
+    /// The lookup goes through an index from id to component, built on the first call, so a
+    /// caller looking up every component pays `n log n`, not `n²` (#1237). An index that no
+    /// longer names the component at its place, as when [`Layout::components`] changed after it
+    /// was built, gives way to a look through the components. A layout this crate builds holds
+    /// each id once.
     pub fn find(&self, id: &str) -> Option<(usize, &PlacedComponent)> {
+        let index = self.ids.0.get_or_init(|| {
+            let mut index = BTreeMap::new();
+            for (at, component) in self.components.iter().enumerate() {
+                index.entry(component.id.clone()).or_insert(at);
+            }
+            std::sync::Arc::new(index)
+        });
+        if let Some(&at) = index.get(id)
+            && let Some(component) = self.components.get(at)
+            && component.id == id
+        {
+            return Some((at, component));
+        }
         self.components.iter().enumerate().find(|(_, c)| c.id == id)
     }
 
@@ -1272,6 +1312,8 @@ impl Rocket {
     ///   motor mount on anything but a body tube or inner tube.
     /// - [`DesignError::Domain`] for a pod set of no pods or more than [`PodSet::MAX_COUNT`], a
     ///   radial offset or angle out of range, or a body component of no length in a stage.
+    /// - [`DesignError::Tree`] for a design of more than [`MAX_COMPONENTS`] components, or whose
+    ///   components would have more than [`MAX_DESIGN_COPIES`] copies together.
     /// - Any part's geometry, material or numerical error, a custom finish's negative or
     ///   non-finite roughness, and override errors.
     pub fn layout(&self) -> Result<Layout, DesignError> {
@@ -1290,7 +1332,7 @@ impl Rocket {
                 message: "a rocket needs at least one stage".to_owned(),
             });
         }
-        let mut ids = BTreeSet::new();
+        let mut seen = Seen::default();
         for stage in &self.stages {
             if stage.components.is_empty() {
                 return Err(tree(&stage.id, "a stage needs at least one body component"));
@@ -1299,9 +1341,9 @@ impl Rocket {
                 // Checked below as the pod set it is laid out as, under the stage's own id.
                 continue;
             }
-            unique(&mut ids, &stage.id)?;
+            unique(&mut seen.ids, &stage.id)?;
             for component in &stage.components {
-                check_node(&mut ids, component, None, 0, false)?;
+                check_node(&mut seen, component, None, 0, false, 1)?;
             }
         }
         let mut hung = Hung::default();
@@ -1372,7 +1414,9 @@ impl Rocket {
                 ));
             }
             let pods = parallel_pods(stage, parallel);
-            check_node(&mut ids, &pods, Some(&on.part), 1, false)?;
+            // The pods hang on a body component of the stage, which has one copy and repeats
+            // nothing.
+            check_node(&mut seen, &pods, Some(&on.part), 1, false, 1)?;
             hung.stages
                 .entry(on.id.clone())
                 .or_default()
@@ -1477,6 +1521,7 @@ impl Rocket {
             length_m: masses.length_m,
             reference_diameter_m,
             structure,
+            ids: IdIndex::default(),
         })
     }
 
@@ -1622,6 +1667,28 @@ pub const MAX_DEPTH: usize = 32;
 /// [`InnerTube::MAX_CLUSTER_TUBES`]: crate::InnerTube::MAX_CLUSTER_TUBES
 pub const MAX_COPIES: usize = 4096;
 
+/// The most components a design may hold, its stages' body components and every part attached to
+/// or inside them, a parallel stage's pod set and pods counted too. The 73 `.ork` designs the
+/// project's survey reads (`cargo xtask ork`) hold at most 49 components each; a design with no
+/// limit could hold millions, and the check of a centering ring looks through every component for
+/// each ring (#1237).
+pub const MAX_COMPONENTS: usize = 4096;
+
+/// The most copies a design's components may have together, each component counted once for
+/// each place it sits ([`PlacedComponent::copies`]): sixteen parts with [`MAX_COPIES`] copies
+/// each. [`MAX_COPIES`] bounds one part's, but every part in a pod set of 64 pods with a cluster
+/// of 64 tubes in each could have 4,096, and every copy's placement is kept (#1759).
+pub const MAX_DESIGN_COPIES: usize = 16 * MAX_COPIES;
+
+/// What [`check_node`] has seen of a design so far: its ids, and how many components and copies
+/// of them.
+#[derive(Default)]
+struct Seen {
+    ids: BTreeSet<String>,
+    components: usize,
+    copies: usize,
+}
+
 fn tree(id: &str, message: impl Into<String>) -> DesignError {
     DesignError::Tree {
         id: id.to_owned(),
@@ -1637,15 +1704,41 @@ fn unique(ids: &mut BTreeSet<String>, id: &str) -> Result<(), DesignError> {
 }
 
 /// Checks a node's id, role, position, automatic dimensions and motor mount against where it sits,
-/// and then its children. `parent` is `None` for a body component.
+/// and then its children. `parent` is `None` for a body component; `copies` is how many places the
+/// node sits in, as [`PlacedComponent::copies`] will hold them. Past [`MAX_COMPONENTS`]
+/// components, or [`MAX_DESIGN_COPIES`] copies, the design is refused at the node that passes
+/// it, before anything is placed.
 fn check_node(
-    ids: &mut BTreeSet<String>,
+    seen: &mut Seen,
     node: &Component,
     parent: Option<&Part>,
     depth: usize,
     in_pod: bool,
+    copies: usize,
 ) -> Result<(), DesignError> {
-    unique(ids, &node.id)?;
+    unique(&mut seen.ids, &node.id)?;
+    seen.components += 1;
+    if seen.components > MAX_COMPONENTS {
+        return Err(tree(
+            &node.id,
+            format!("the design holds more than the {MAX_COMPONENTS} components a design may hold"),
+        ));
+    }
+    // A part of more than [`MAX_COPIES`] copies is refused where it is placed
+    // ([`PlacedComponent::contents_copies`]), with its own reason.
+    if copies <= MAX_COPIES {
+        seen.copies += copies;
+        if seen.copies > MAX_DESIGN_COPIES {
+            return Err(tree(
+                &node.id,
+                format!(
+                    "the design's components would sit in more than the {MAX_DESIGN_COPIES} \
+                     places a design's components may take together, counting each copy across \
+                     clusters and pods"
+                ),
+            ));
+        }
+    }
     if let Some(finish) = node.finish {
         finish.roughness_m().map_err(|e| within(&node.id, e))?;
     }
@@ -1748,9 +1841,17 @@ fn check_node(
             format!("a {kind} can't have attached parts"),
         ));
     }
+    // Its children sit in every copy of each of its tubes or pods. A cluster or pod set that
+    // can't be laid out is refused where it is placed; here it counts as one place.
+    let repeats = match &node.part {
+        Part::InnerTube(tube) => tube.tubes_m().map_or(1, |tubes| tubes.len()),
+        Part::PodSet(pods) => pods.pods().map_or(1, |pods| pods.len()),
+        _ => 1,
+    };
+    let contents = copies.saturating_mul(repeats);
     for child in &node.children {
         let in_pod = in_pod || matches!(node.part, Part::PodSet(_));
-        check_node(ids, child, Some(&node.part), depth + 1, in_pod)?;
+        check_node(seen, child, Some(&node.part), depth + 1, in_pod, contents)?;
     }
     Ok(())
 }
@@ -1790,12 +1891,27 @@ fn resolve_body_radii(
 /// Each automatic radius has a source: a nose cone's base and a transition's aft radius take the
 /// next component's forward radius; a body tube and a transition's forward radius take the previous
 /// component's aft radius. Sources are followed until nothing changes. Then a body tube still
-/// unresolved takes the next component's forward radius instead (the first one that can), and the
-/// sweep repeats.
+/// unresolved takes the next component's forward radius instead, and the sweep repeats.
 fn sweep_body_radii<P: std::borrow::Borrow<Part>>(
     parts: &[P],
     autos: &[&[AutoDimension]],
 ) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
+    let (fore, aft, _passes) = sweep_body_radii_passes(parts, autos);
+    (fore, aft)
+}
+
+/// [`sweep_body_radii`], and how many passes along the components it took.
+///
+/// A body tube that takes the next component's forward radius sets only its own radii, and so
+/// gives a source only to the component before it: another such tube, which takes the same
+/// radius, or a nose cone's base or a transition's aft radius. So one pass from aft to fore
+/// settles every such tube, a run of them included, and the sources are then followed once more.
+/// The passes are a handful whatever the design: one tube settled a pass, as before #1237, took a
+/// pass along every component for each tube of a run.
+fn sweep_body_radii_passes<P: std::borrow::Borrow<Part>>(
+    parts: &[P],
+    autos: &[&[AutoDimension]],
+) -> (Vec<Option<f64>>, Vec<Option<f64>>, usize) {
     let n = parts.len();
     let is_auto = |i: usize, a: AutoDimension| autos[i].contains(&a);
     let mut fore: Vec<Option<f64>> = Vec::with_capacity(n);
@@ -1819,7 +1935,9 @@ fn sweep_body_radii<P: std::borrow::Borrow<Part>>(
         fore.push(f);
         aft.push(a);
     }
+    let mut passes = 0;
     loop {
+        passes += 1;
         let mut progress = false;
         for i in 0..n {
             let previous_aft = if i > 0 { aft[i - 1] } else { None };
@@ -1862,20 +1980,23 @@ fn sweep_body_radii<P: std::borrow::Borrow<Part>>(
         if progress {
             continue;
         }
-        let fallback = (0..n).find(|&i| {
-            matches!(parts[i].borrow(), Part::BodyTube(_))
+        passes += 1;
+        let mut fell_back = false;
+        for i in (0..n).rev() {
+            if matches!(parts[i].borrow(), Part::BodyTube(_))
                 && fore[i].is_none()
-                && fore.get(i + 1).copied().flatten().is_some()
-        });
-        match fallback {
-            Some(i) => {
-                fore[i] = fore[i + 1];
-                aft[i] = fore[i + 1];
+                && let Some(r) = fore.get(i + 1).copied().flatten()
+            {
+                fore[i] = Some(r);
+                aft[i] = Some(r);
+                fell_back = true;
             }
-            None => break,
+        }
+        if !fell_back {
+            break;
         }
     }
-    (fore, aft)
+    (fore, aft, passes)
 }
 
 /// Fills in automatic shoulder radii from the adjoining body tubes' inner radii.
@@ -4906,5 +5027,294 @@ mod tests {
             "a part and a stage: {old}"
         );
         assert_eq!(serde_json::from_str::<Layout>(&old).unwrap(), layout);
+    }
+
+    /// A design may hold [`MAX_COMPONENTS`] components, and is refused at the one past it, before
+    /// anything is placed (#1237).
+    #[test]
+    fn a_design_holds_at_most_the_component_limit() {
+        let design = |n: usize| {
+            let mut airframe = body("airframe", tube(1.0, 0.05, 0.001));
+            airframe.children = (1..n)
+                .map(|k| {
+                    let part = mass_component(0.001, 0.01, 0.01);
+                    attached(&format!("mass{k}"), part, top(0.0))
+                })
+                .collect();
+            rocket(vec![stage("s", vec![airframe])])
+        };
+        let layout = design(MAX_COMPONENTS).layout().unwrap();
+        assert_eq!(layout.components.len(), MAX_COMPONENTS);
+        match design(MAX_COMPONENTS + 1).layout() {
+            Err(DesignError::Tree { id, message }) => {
+                assert_eq!(id, format!("mass{MAX_COMPONENTS}"));
+                assert!(
+                    message.contains("more than the 4096 components a design may hold"),
+                    "{message}"
+                );
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// A design's components may sit in [`MAX_DESIGN_COPIES`] places together, and the design is
+    /// refused at the part that passes it, before anything is placed (#1759). Inside the
+    /// innermost of 12 inner tubes nested in each other, each a cluster of two, every part sits
+    /// in 4,096 places; the tubes and the airframe take 4,096 more, so 15 parts there reach the
+    /// limit and a 16th passes it.
+    #[test]
+    fn a_design_copies_its_parts_at_most_the_design_limit() {
+        let design = |parts: usize| {
+            let clustered = |id: &str| {
+                let mut part = inner_tube(0.1, 0.02, 0.001);
+                if let Part::InnerTube(tube) = &mut part {
+                    tube.cluster_m = vec![[-0.03, 0.0], [0.03, 0.0]];
+                }
+                attached(id, part, top(0.0))
+            };
+            let mut deepest = clustered("t0");
+            deepest.children = (0..parts)
+                .map(|k| {
+                    attached(
+                        &format!("m{k}"),
+                        mass_component(0.001, 0.01, 0.005),
+                        top(0.0),
+                    )
+                })
+                .collect();
+            for k in 1..12 {
+                let mut outer = clustered(&format!("t{k}"));
+                outer.children = vec![deepest];
+                deepest = outer;
+            }
+            let mut airframe = body("airframe", tube(0.5, 0.05, 0.001));
+            airframe.children = vec![deepest];
+            rocket(vec![stage("s", vec![airframe])])
+        };
+        let layout = design(15).layout().unwrap();
+        let copies: usize = layout.components.iter().map(|c| c.copies.len()).sum();
+        assert_eq!(copies, MAX_DESIGN_COPIES);
+        match design(16).layout() {
+            Err(DesignError::Tree { id, message }) => {
+                assert_eq!(id, "m15");
+                assert!(message.contains("more than the 65536 places"), "{message}");
+            }
+            other => panic!("{other:?}"),
+        }
+    }
+
+    /// The sweep as it was before #1237: one body tube taking the next component's forward
+    /// radius a round, the first found from the front, each round a pass along every component.
+    /// Kept to show the sweep that replaced it gives the same radii.
+    fn sweep_body_radii_one_at_a_time<P: std::borrow::Borrow<Part>>(
+        parts: &[P],
+        autos: &[&[AutoDimension]],
+    ) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
+        let n = parts.len();
+        let is_auto = |i: usize, a: AutoDimension| autos[i].contains(&a);
+        let mut fore: Vec<Option<f64>> = Vec::with_capacity(n);
+        let mut aft: Vec<Option<f64>> = Vec::with_capacity(n);
+        for (i, part) in parts.iter().enumerate() {
+            let (f, a) = match part.borrow() {
+                Part::NoseCone(p) => (
+                    Some(0.0),
+                    (!is_auto(i, AutoDimension::BaseRadius)).then_some(p.base_radius_m),
+                ),
+                Part::BodyTube(p) => {
+                    let r = (!is_auto(i, AutoDimension::OuterRadius)).then_some(p.outer_radius_m);
+                    (r, r)
+                }
+                Part::Transition(p) => (
+                    (!is_auto(i, AutoDimension::ForeRadius)).then_some(p.fore_radius_m),
+                    (!is_auto(i, AutoDimension::AftRadius)).then_some(p.aft_radius_m),
+                ),
+                _ => (None, None),
+            };
+            fore.push(f);
+            aft.push(a);
+        }
+        loop {
+            let mut progress = false;
+            for i in 0..n {
+                let previous_aft = if i > 0 { aft[i - 1] } else { None };
+                let next_fore = fore.get(i + 1).copied().flatten();
+                match parts[i].borrow() {
+                    Part::NoseCone(_) => {
+                        if aft[i].is_none()
+                            && let Some(r) = next_fore
+                        {
+                            aft[i] = Some(r);
+                            progress = true;
+                        }
+                    }
+                    Part::BodyTube(_) => {
+                        if fore[i].is_none()
+                            && let Some(r) = previous_aft
+                        {
+                            fore[i] = Some(r);
+                            aft[i] = Some(r);
+                            progress = true;
+                        }
+                    }
+                    Part::Transition(_) => {
+                        if fore[i].is_none()
+                            && let Some(r) = previous_aft
+                        {
+                            fore[i] = Some(r);
+                            progress = true;
+                        }
+                        if aft[i].is_none()
+                            && let Some(r) = next_fore
+                        {
+                            aft[i] = Some(r);
+                            progress = true;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            if progress {
+                continue;
+            }
+            let fallback = (0..n).find(|&i| {
+                matches!(parts[i].borrow(), Part::BodyTube(_))
+                    && fore[i].is_none()
+                    && fore.get(i + 1).copied().flatten().is_some()
+            });
+            match fallback {
+                Some(i) => {
+                    fore[i] = fore[i + 1];
+                    aft[i] = fore[i + 1];
+                }
+                None => break,
+            }
+        }
+        (fore, aft)
+    }
+
+    fn sweep_case(cases: &[(u8, f64, f64, bool, bool)]) -> (Vec<Part>, Vec<Vec<AutoDimension>>) {
+        let transition = |fore_radius_m, aft_radius_m| {
+            Part::Transition(Transition {
+                shape: crate::NoseShape::Conical {},
+                clipped: false,
+                length_m: 0.1,
+                fore_radius_m,
+                aft_radius_m,
+                wall: crate::Wall::Shell { thickness_m: 0.002 },
+                fore_shoulder: None,
+                aft_shoulder: None,
+                material: crate::testing::cardboard(),
+            })
+        };
+        cases
+            .iter()
+            .map(|&(kind, fore, aft, first, second)| {
+                let auto = |on: bool, dimension: AutoDimension| on.then_some(dimension);
+                match kind {
+                    0 => (
+                        nose(0.2, aft),
+                        auto(first, AutoDimension::BaseRadius).into_iter().collect(),
+                    ),
+                    1 => (
+                        tube(0.2, fore, 0.001),
+                        auto(first, AutoDimension::OuterRadius)
+                            .into_iter()
+                            .collect(),
+                    ),
+                    2 => (
+                        transition(fore, aft),
+                        auto(first, AutoDimension::ForeRadius)
+                            .into_iter()
+                            .chain(auto(second, AutoDimension::AftRadius))
+                            .collect(),
+                    ),
+                    _ => (mass_component(0.1, 0.05, fore), Vec::new()),
+                }
+            })
+            .unzip()
+    }
+
+    proptest! {
+        /// The sweep gives every radius the sweep before #1237 gave it, bit for bit, in a handful
+        /// of passes: runs of automatic tubes, nose cones and transitions taking either
+        /// neighbor's radius, radii nothing reaches, and parts that are not body components.
+        #[test]
+        fn the_sweep_settles_radii_as_one_tube_a_round_did(
+            cases in prop::collection::vec(
+                (0..4_u8, 0.01..0.1_f64, 0.01..0.1_f64, any::<bool>(), any::<bool>()),
+                0..24,
+            ),
+        ) {
+            let (parts, autos) = sweep_case(&cases);
+            let autos: Vec<&[AutoDimension]> = autos.iter().map(Vec::as_slice).collect();
+            let (fore, aft, passes) = sweep_body_radii_passes(&parts, &autos);
+            prop_assert_eq!((fore, aft), sweep_body_radii_one_at_a_time(&parts, &autos));
+            prop_assert!(passes <= 6, "{} passes", passes);
+        }
+    }
+
+    /// A run of 10,000 automatic body tubes before a transition of fixed forward radius settles in
+    /// one pass from aft to fore, four passes all told, every tube taking the transition's 30 mm.
+    /// One tube a round, as before #1237, took 10,000 rounds of a pass along every component, and
+    /// 1.5×10⁸ steps. A design of 4,000 such tubes lays out with that radius.
+    #[test]
+    fn a_run_of_automatic_tubes_settles_in_one_pass() {
+        let run = |tubes: usize| {
+            let cases: Vec<_> = (0..tubes)
+                .map(|_| (1, 0.05, 0.05, true, false))
+                .chain([(2, 0.03, 0.02, false, false)])
+                .collect();
+            sweep_case(&cases)
+        };
+        let (parts, autos) = run(10_000);
+        let autos: Vec<&[AutoDimension]> = autos.iter().map(Vec::as_slice).collect();
+        let (fore, aft, passes) = sweep_body_radii_passes(&parts, &autos);
+        assert_eq!(passes, 4);
+        assert!(
+            fore[..10_000]
+                .iter()
+                .chain(&aft[..10_000])
+                .all(|&r| r == Some(0.03))
+        );
+        let (parts, autos) = run(4_000);
+        let components = parts
+            .into_iter()
+            .zip(autos)
+            .enumerate()
+            .map(|(k, (part, auto))| Component {
+                auto,
+                ..body(&format!("b{k}"), part)
+            })
+            .collect();
+        let layout = rocket(vec![stage("s", components)]).layout().unwrap();
+        assert!(
+            layout.components[..4_000]
+                .iter()
+                .all(|c| c.part.aft_radius_m() == Some(0.03))
+        );
+    }
+
+    /// [`Layout::find`] finds each component at its place through its index, and still does once
+    /// the components move after the index was built, in a clone that shares the index, and in a
+    /// layout read back, which has none.
+    #[test]
+    fn find_goes_through_an_index_that_gives_way_to_a_change() {
+        let mut layout = three_fin_rocket().layout().unwrap();
+        let found = |layout: &Layout| -> Vec<usize> {
+            let ids: Vec<String> = layout.components.iter().map(|c| c.id.clone()).collect();
+            ids.iter().map(|id| layout.find(id).unwrap().0).collect()
+        };
+        let n = layout.components.len();
+        assert!(layout.ids.0.get().is_none());
+        assert_eq!(found(&layout), (0..n).collect::<Vec<_>>());
+        // The lookups built the index, one entry for each component, and went through it.
+        assert_eq!(layout.ids.0.get().map(|index| index.len()), Some(n));
+        assert!(layout.find("no such part").is_none());
+        layout.components.reverse();
+        assert_eq!(found(&layout), (0..n).collect::<Vec<_>>());
+        let copy = layout.clone();
+        let read: Layout = serde_json::from_str(&serde_json::to_string(&layout).unwrap()).unwrap();
+        assert_eq!(read, layout);
+        assert_eq!(found(&copy), found(&read));
     }
 }

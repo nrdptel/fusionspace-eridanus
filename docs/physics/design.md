@@ -162,6 +162,15 @@ Each [`Stage`](../api/hpr_design/tree/struct.Stage.html) lists **body components
   bound the layout refuses the design with `DesignError::InComponent` naming the part, around
   `DesignError::Domain`, "inner tube cluster's tubes (at most 64)", or `DesignError::Tree`.
   OpenRocket's cluster patterns have at most 9 tubes ([`.ork`: clusters](../format/ork.md#clusters)).
+- A design holds at most 4,096 components (`tree::MAX_COMPONENTS`): its stages' body components and
+  every part attached to or inside them, a parallel stage's pods too. Its components may have at
+  most 65,536 copies together, each copy across clusters and pods counted
+  (`tree::MAX_DESIGN_COPIES`, 16 × 4,096). Past either, the layout refuses the
+  design with `DesignError::Tree` naming the part that passes it, before anything is placed. The
+  check of a centering ring looks through every component for each ring, and every copy's place is
+  kept in memory, so without the bounds a file could ask for millions of either. The 73 `.ork`
+  designs the project's survey reads (`cargo xtask ork`, from reference checkouts not in the
+  repository) hold at most 49 components each.
 - A freeform fin has at most 4,096 points, its outline's and its root's together
   (`fins::MAX_FREEFORM_POINTS`); past that it is `DesignError::Geometry`. The check that an outline
   doesn't cross itself tests every pair of its edges, so its time grows as the square of the

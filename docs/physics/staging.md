@@ -101,6 +101,9 @@ thrust curve. The integrator ends a step at a stop time, so no step starts a bur
 separation becomes a stop time when the separation fires. The design refuses:
 
 - a burnout of a mount with no motor, or a chain of burnouts that comes back to the motor itself;
+- more than 4,096 motors in one configuration, a motor in each tube of a cluster and each pod
+  counted (`config::MAX_MOTORS`): the most one mount may hold, 64 pods with a cluster of 64 tubes
+  in each ([the design model: the tree](design.md#the-tree));
 - a separation ignition in the aft-most stage, which has nothing aft of it to separate;
 - a time or delay that is negative or not a number.
 

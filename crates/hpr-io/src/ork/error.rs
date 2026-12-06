@@ -60,6 +60,15 @@ pub enum OrkError {
         /// How deep the document nests.
         depth: usize,
     },
+    /// The design holds more components than [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS),
+    /// counting every element inside a `<subcomponents>`, its stages too.
+    #[error("the design holds {count} components and stages, past the limit of {limit}")]
+    TooManyComponents {
+        /// The limit that was passed.
+        limit: usize,
+        /// How many components the document holds.
+        count: usize,
+    },
     /// The root element carries no `version` attribute, or one that is not `major.minor`.
     #[error("the schema version `{text}` is not `major.minor`")]
     Version {

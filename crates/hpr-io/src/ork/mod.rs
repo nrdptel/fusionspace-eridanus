@@ -393,7 +393,8 @@ fn read_design(
 ///
 /// Returns [`OrkError`] when the bytes are not a `.ork` at all, when the container is damaged,
 /// when no entry in it can be the design document, or when that document is not well-formed XML
-/// rooted at `<openrocket>` with a readable schema version. Everything a reader can go on from is
+/// rooted at `<openrocket>` with a readable schema version, or when it holds more components than
+/// [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS). Everything a reader can go on from is
 /// a [`Warning`] instead.
 pub fn read(bytes: &[u8]) -> Result<Imported<OrkFile>, OrkError> {
     let unpacked = container::unpack(bytes)?;
@@ -407,6 +408,15 @@ pub fn read(bytes: &[u8]) -> Result<Imported<OrkFile>, OrkError> {
     let document = Document::parse(&design)?;
     warnings.extend(document.warnings);
     let document = document.value;
+    // Refused before any of it is read, as the design would be when it is laid out: past this
+    // many, some of the reader's and the design's checks look at every component once for each.
+    let components = component::count(&document.root);
+    if components > hpr_design::tree::MAX_COMPONENTS {
+        return Err(OrkError::TooManyComponents {
+            limit: hpr_design::tree::MAX_COMPONENTS,
+            count: components,
+        });
+    }
     Ok(Imported {
         value: OrkFile {
             container,
