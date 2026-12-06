@@ -879,7 +879,7 @@ mod tests {
 
     /// A chain of 4,096 motors, each lit 0.5 s after the burnout of the next and the last at
     /// launch, settles, each at the sum of the burns and delays after it; and a chain that ends
-    /// on a motor never lit never lights. The passes before #1237 took about 7×10¹⁰ steps on it.
+    /// on a motor never lit never lights. The passes before #1237 took a time cubic in its length.
     #[test]
     fn a_long_chain_settles() {
         let n = hpr_design::config::MAX_MOTORS;

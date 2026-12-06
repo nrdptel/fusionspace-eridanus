@@ -558,11 +558,10 @@ Only these stop a read:
 - a `version` attribute that is missing or is not `major.minor`;
 - a document that nests more than 64 elements deep;
 - a design of more than 4,096 components, every element inside a `<subcomponents>` counted, its
-  stages too, as the design itself holds at most 4,096
-  ([the design model: the tree](../physics/design.md#the-tree));
+  stages too ([the design model: the tree](../physics/design.md#the-tree));
 - an archive that unpacks to more than 256 MiB.
 
-#### Why there are two limits
+#### Why the size and the depth are limited
 
 A deflate stream can expand by about a thousand to one. A `.ork` of a megabyte can therefore ask for
 more than a gigabyte of memory. One of forty megabytes can ask for more than a machine has. Running

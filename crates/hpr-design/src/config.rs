@@ -248,6 +248,8 @@ impl Assembly {
     /// has a known ignition; a chain that never reaches a known time (a cycle is refused by
     /// [`Layout::place_motors`], so only a separation that never comes, or a mount whose every
     /// motor fails) leaves it unlit. A motor that fails ([`PlacedMotor::fails`]) never lights.
+    /// The motors of a mount are taken to share its ignition, its motor and its stage, as
+    /// [`Layout::place_motors`] places them.
     #[must_use]
     pub fn ignition_times_s(&self, separated_s: impl Fn(usize) -> Option<f64>) -> Vec<Option<f64>> {
         ignition_times_s(&self.motors, separated_s, true)
@@ -350,6 +352,8 @@ impl Layout {
     /// - [`DesignError::InComponent`] (with the mount's id) wrapping [`DesignError::Domain`] for a
     ///   failed tube the mount doesn't have, or one named twice, or a cluster offset that is not
     ///   finite.
+    /// - [`DesignError::Tree`] for a configuration that would place more than [`MAX_MOTORS`]
+    ///   motors, at the mount that passes it.
     pub fn place_motors(
         &self,
         configuration: &Configuration,
@@ -1786,8 +1790,8 @@ mod tests {
     /// A chain of [`MAX_MOTORS`] motors, each lit 0.5 s after the burnout of the mount after it
     /// and the last at launch, settles: each motor lights at the sum of the burns and delays
     /// after it, added in the order the chain lights. The passes before #1237 settled one link a
-    /// pass, each pass looking through every motor for each motor's mount: about 7×10¹⁰ steps on
-    /// this chain.
+    /// pass, each pass looking through every motor for each motor's mount: a cost cubic in the
+    /// chain's length.
     #[test]
     fn a_long_chain_of_burnouts_settles() {
         let n = MAX_MOTORS;

@@ -62,7 +62,7 @@ pub enum OrkError {
     },
     /// The design holds more components than [`MAX_COMPONENTS`](hpr_design::tree::MAX_COMPONENTS),
     /// counting every element inside a `<subcomponents>`, its stages too.
-    #[error("the design holds {count} components, past the limit of {limit}")]
+    #[error("the design holds {count} components and stages, past the limit of {limit}")]
     TooManyComponents {
         /// The limit that was passed.
         limit: usize,

@@ -1216,7 +1216,8 @@ impl Layout {
     /// The lookup goes through an index from id to component, built on the first call, so a
     /// caller looking up every component pays `n log n`, not `n²` (#1237). An index that no
     /// longer names the component at its place, as when [`Layout::components`] changed after it
-    /// was built, gives way to a look through the components.
+    /// was built, gives way to a look through the components. A layout this crate builds holds
+    /// each id once.
     pub fn find(&self, id: &str) -> Option<(usize, &PlacedComponent)> {
         let index = self.ids.0.get_or_init(|| {
             let mut index = BTreeMap::new();
@@ -1311,6 +1312,8 @@ impl Rocket {
     ///   motor mount on anything but a body tube or inner tube.
     /// - [`DesignError::Domain`] for a pod set of no pods or more than [`PodSet::MAX_COUNT`], a
     ///   radial offset or angle out of range, or a body component of no length in a stage.
+    /// - [`DesignError::Tree`] for a design of more than [`MAX_COMPONENTS`] components, or whose
+    ///   components would have more than [`MAX_DESIGN_COPIES`] copies together.
     /// - Any part's geometry, material or numerical error, a custom finish's negative or
     ///   non-finite roughness, and override errors.
     pub fn layout(&self) -> Result<Layout, DesignError> {
@@ -5302,7 +5305,10 @@ mod tests {
             ids.iter().map(|id| layout.find(id).unwrap().0).collect()
         };
         let n = layout.components.len();
+        assert!(layout.ids.0.get().is_none());
         assert_eq!(found(&layout), (0..n).collect::<Vec<_>>());
+        // The lookups built the index, one entry for each component, and went through it.
+        assert_eq!(layout.ids.0.get().map(|index| index.len()), Some(n));
         assert!(layout.find("no such part").is_none());
         layout.components.reverse();
         assert_eq!(found(&layout), (0..n).collect::<Vec<_>>());
