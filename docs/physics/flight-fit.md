@@ -544,7 +544,7 @@ Bad readings close enough to ignition leave the line no time to stand still betw
 They can make the fitted speed read faster than the rocket flew. Once they leave the half-second window,
 the speed drops to the true climb speed and then rises with it. So a fall that climbs back from its lowest
 by the cut's own fall is read as a new climb. That fall is 10% of the top, at least 10 m/s (32.8 ft/s).
-The speed must still be that far below the top when it has climbed back. The top speed is then read again
+The fall must still have been running at the sample before. The top speed is then read again
 from there ([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)).
 A burn shorter than the half-second window can end before the bad readings leave it. The speed then falls straight
 into the coast, and the bad readings can still be the top speed. Such a log is cut after burnout, but early.

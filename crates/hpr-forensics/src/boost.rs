@@ -17,12 +17,12 @@
 //!   reading can dip in the boost and catch up: on the public logs the falls that dips gave
 //!   recovered within the hold (measured once), and on the synthetic dips a fall that can outlast
 //!   it (likely the fall back from a catch-up's overshoot, not traced) had begun to rise again
-//!   while the motor burned. A fall that climbs back from its lowest by the fall the cut needs,
-//!   while still that far below the top (so a fall at least twice that deep), is a new climb, and
-//!   the top is read again there ([#1441][i1441]). Bad samples just before ignition can make the
-//!   fitted speed read faster than the flight's. Once they leave the window the speed drops to
-//!   the climb's own and then rises with it. On a burn shorter than about the window it doesn't
-//!   rise, and they can still be the top ([#1767][i1767]).
+//!   while the motor burned. A fall still running at the sample before that climbs back from its
+//!   lowest by the fall the cut needs is a new climb, and the top is read again there
+//!   ([#1441][i1441]). Bad samples just before ignition can make the fitted speed read faster than
+//!   the flight's. Once they leave the window the speed drops to the climb's own and then rises
+//!   with it. On a burn shorter than about the window it doesn't rise, and they can still be the
+//!   top ([#1767][i1767]).
 //! - Everything after that reads the log cut there: its readings, the fit's observations and so
 //!   the fit. The log's own clock is cut at the cut's sample, by position, so a time it logs later
 //!   can't enter. A channel on a clock of its own is cut at its first time past the cut or out of
@@ -289,7 +289,7 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// ([#1362][i1362]). Bad samples too close to ignition for the line to stand still between them
 /// and the climb can read a top faster than the flight's. Once they leave the window, the speed
 /// drops to the climb's own and rises with it. A fall that climbs back from its lowest by the fall
-/// the cut needs, while still that far below the top, is a new climb, and the top is read again
+/// the cut needs, still running at the sample before, is a new climb, and the top is read again
 /// there ([#1441][i1441]). A burn shorter than about [`SPEED_WINDOW_S`] can end before they
 /// leave, and the bad samples can then still be the top ([#1767][i1767]).
 ///
@@ -441,10 +441,10 @@ fn walk(log: &FlightLog, hold_s: f64, fell: &mut dyn FnMut(f64, f64, f64)) -> Re
                 .all(|&(_, v)| speed <= v)
         };
         let needed = top.map(|(best, _)| (DROP_SHARE * best).max(DROP_FLOOR_M_S));
-        // A fall that climbs back from its lowest by the fall the cut needs, while still that far
-        // below the top, is a new climb, not a coast: the top is read again from here (#1441). Bad samples just before ignition read a
-        // top faster than the flight's and leave no still window; once they leave the window the
-        // speed falls to the climb's own and rises with it.
+        // A fall still running at the sample before that climbs back from its lowest by the fall
+        // the cut needs is a new climb, not a coast: the top is read again from here (#1441). Bad
+        // samples just before ignition read a top faster than the flight's and leave no still
+        // window; once they leave the window the speed falls to the climb's own and rises with it.
         if let (Some((since, deepest)), Some((best, _)), Some(needed)) = (falling, top, needed)
             && speed - (best - deepest) >= needed
         {
@@ -1384,7 +1384,8 @@ mod tests {
                                 cut.time_s
                             );
                             assert_eq!(cut.index, clean.index, "{which}: moved from the clean cut");
-                            // The clean log's top, its speed to rounding: a step moves every later height alike.
+                            // The clean log's top, its speed to rounding: a step moves every later
+                            // height alike.
                             assert!(
                                 cut.top_speed_s == clean.top_speed_s
                                     && (cut.top_speed_m_s - clean.top_speed_m_s).abs() < 1e-9,
@@ -1535,14 +1536,13 @@ mod tests {
     /// still running at burnout, whose depth takes in the coast's, so it isn't counted; the other
     /// 280 have a fall that lasts longer (likely the fall back from a catch-up's overshoot, not
     /// traced). The other 502 dipped logs give no such fall. A fall ends once the speed climbs back
-    /// from its lowest by the fall the cut needs ([#1441][i1441]); before that rule the test printed
-    /// 797 holding every fall to 0.5 s, 217 with one running at burnout and 779 with a longer one,
-    /// and the same 1,643 cut and 150 refused (this comment's older run said 1,642, 151, 218 and
-    /// 778). A dip
-    /// can bring the fitted speed under [`STILL_M_S`] in the burn, so that the pad is read again
-    /// there; before that rule the counts were 1,787, 1,635, 152, 791 and 508. With the hold alone,
-    /// not the lowest speed, 416 of the 778 then with a longer fall were cut in the burn (run once,
-    /// before the [`STILL_M_S`] rule).
+    /// from its lowest by the fall the cut needs ([#1441][i1441]); before that rule the test
+    /// printed 217 with one running at burnout and 779 with a longer one, leaving 797 (1,793 less
+    /// those two) holding every fall to 0.5 s, and the same 1,643 cut and 150 refused (this
+    /// comment's older run said 1,642, 151, 218 and 778). A dip can bring the fitted speed under
+    /// [`STILL_M_S`] in the burn, so that the pad is read again there; before that rule the counts
+    /// were 1,787, 1,635, 152, 791 and 508. With the hold alone, not the lowest speed, 416 of the
+    /// 778 then with a longer fall were cut in the burn (run once, before the [`STILL_M_S`] rule).
     ///
     /// [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
     #[test]
