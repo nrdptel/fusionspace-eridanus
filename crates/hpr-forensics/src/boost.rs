@@ -1400,12 +1400,10 @@ mod tests {
     /// window reads a climb faster than the flight's own; the speed then falls to the climb's and
     /// rises with it by more than the cut's fall, so the top is read again there. Each log is cut
     /// at its clean log's sample, after its true peak and burnout, its top read after ignition.
-    /// Before that rule they were cut early, their tops the bad samples': the tail-off 60 m low
-    /// from 2.80 s at 8.75 s, before its 9.0 s burnout, its top 133.9 m/s at 3.30 s, and with a
-    /// 60 m step from 2.95 s at 8.75 s too, its top 164.0 m/s at 3.20 s (its clean log at
-    /// 10.60 s); the 2.0 s burn to 80 m/s 45 m low from 2.80 s at 5.90 s, its top 100.8 m/s
-    /// (clean 7.25 s); a climb at 80 m/s² for 1 s 60 m low from 2.70 s at 4.95 s (clean 6.25 s),
-    /// and one at 160 m/s² for 0.5 s 60 m low from 2.65 s at 4.50 s (clean 5.75 s).
+    /// Before that rule a test pinned two of them cut early, their tops the bad samples': the
+    /// tail-off 60 m low from 2.80 s at 8.75 s, before its 9.0 s burnout, its top 133.9 m/s at
+    /// 3.30 s, and with a 60 m step from 2.95 s at 8.75 s too, its top 164.0 m/s at 3.20 s (its
+    /// clean log at 10.60 s).
     ///
     /// [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
     #[test]
@@ -1507,14 +1505,15 @@ mod tests {
     /// speed its catch-up can read. Among the logs whose falls each last 0.5 s at most and recover
     /// before burnout, as the public logs' did, the falls reach the public logs' deepest, 63.2 m/s, and
     /// last at least the public logs' longest, 0.48 s. Measured, not asserted: of 51 flights, 1,793 dipped logs give
-    /// such a fall; 1,643 are cut, 0.14 s to 2.36 s after burnout, and 150 refused as transonic.
+    /// such a fall; 1,643 are cut, 0.14 s to 2.36 s after burnout, 1,242 of them at the sample the
+    /// flight without its dip is cut at and none later, and 150 refused as transonic.
     /// 1,300 hold every fall to 0.5 s and recover in the burn, up to 98.9 m/s deep; 213 have a fall
     /// still running at burnout, whose depth takes in the coast's, so it isn't counted; the other
     /// 280 have a fall that lasts longer (likely the fall back from a catch-up's overshoot, not
     /// traced). The other 502 dipped logs give no such fall. A fall ends once the speed climbs back
     /// from its lowest by the fall the cut needs ([#1441][i1441]); before that rule 797 held every
-    /// fall to 0.5 s, 217 had one running at burnout and 779 a longer one, and 1,383 of the 2,295
-    /// dipped logs were cut at their flight's own sample, 1,658 with it, none later (run once). A dip
+    /// fall to 0.5 s, 217 had one running at burnout and 779 a longer one, the cut and refused
+    /// counts the same. A dip
     /// can bring the fitted speed under [`STILL_M_S`] in the burn, so that the pad is read again
     /// there; before that rule the counts were 1,787, 1,635, 152, 791 and 508. With the hold alone,
     /// not the lowest speed, 416 of the 778 then with a longer fall were cut in the burn (run once,
@@ -1532,6 +1531,8 @@ mod tests {
         struct Tally {
             dipped: usize,
             cut: usize,
+            at_clean: usize,
+            later: usize,
             refused: usize,
             longer: usize,
             running: usize,
@@ -1543,6 +1544,8 @@ mod tests {
         let empty = Tally {
             dipped: 0,
             cut: 0,
+            at_clean: 0,
+            later: 0,
             refused: 0,
             longer: 0,
             running: 0,
@@ -1559,9 +1562,9 @@ mod tests {
             let mut tally = empty;
             for k in (0..200_u64).filter(|k| k % workers == worker) {
                 let flight = flyer.flight(Set::A, k).expect("set A's flights fly");
-                if find_cut(&flight.log).is_none() {
+                let Some(clean) = find_cut(&flight.log) else {
                     continue;
-                }
+                };
                 let pad_s = flight.draw.logger.pad_s;
                 let events = &flight.truth.events;
                 let burnout_s = pad_s + events.burnout_s;
@@ -1612,6 +1615,8 @@ mod tests {
                             match try_cut(&dipped) {
                                 Ok(cut) => {
                                     tally.cut += 1;
+                                    tally.at_clean += usize::from(cut.index == clean.index);
+                                    tally.later += usize::from(cut.index > clean.index);
                                     let after_s = cut.time_s - burnout_s;
                                     assert!(
                                         after_s > 0.0 && after_s <= latest_s,
@@ -1650,6 +1655,8 @@ mod tests {
         for tally in tallies {
             all.dipped += tally.dipped;
             all.cut += tally.cut;
+            all.at_clean += tally.at_clean;
+            all.later += tally.later;
             all.refused += tally.refused;
             all.longer += tally.longer;
             all.running += tally.running;
@@ -1661,6 +1668,8 @@ mod tests {
         let Tally {
             dipped,
             cut,
+            at_clean,
+            later,
             refused,
             longer,
             running,
@@ -1671,7 +1680,8 @@ mod tests {
         } = all;
         println!(
             "{dipped} dipped logs, {cut} cut {earliest_s:.2} s to {latest_found_s:.2} s \
-             after burnout, {refused} refused as transonic; falls up to {longest_s:.2} s and \
+             after burnout ({at_clean} at the sample the flight without its dip is cut at, \
+             {later} later), {refused} refused as transonic; falls up to {longest_s:.2} s and \
              {deepest_m_s:.1} m/s in those whose falls each held 0.5 s at most and recovered in \
              the burn; {longer} with a longer one; {running} with one still running at burnout"
         );

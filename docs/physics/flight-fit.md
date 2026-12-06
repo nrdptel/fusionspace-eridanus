@@ -542,11 +542,9 @@ stays settles the same way, at its new height. Bad readings close enough to igni
 no still window between them and the climb. Once they leave the window, the speed falls to the climb's own
 and then rises with it. A fall that climbs back from its lowest by the cut's own amount is read as a new climb.
 The top speed is read again from there
-([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)). On the synthetic flights below, this
-moved no cut of a clean log or of one with bad readings. It moved 275 of the dipped logs' cuts, each later and each to
-the sample its clean log is cut at (measured once, not committed).
+([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)).
 A burn shorter than the half-second window can end before the bad readings leave it. The speed then falls straight
-into the coast, and they can still be the top. Such a log is cut after burnout, but about 1.3 s early.
+into the coast, and they can still be the top. Such a log is cut after burnout, but early.
 A step down that stays, just before ignition, is cut late. Both were measured once on the test's flights
 ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)).
 A fast climb doesn't stand still before its cut. A reading that dips in the boost can bring the speed
@@ -598,11 +596,11 @@ A test flies three logs it builds, each with a blip on the pad faster than the f
 A fourth has a 15 m (49 ft) step. Each is now cut where its clean log is. Before, all four were cut
 early, two of them before burnout, one 0.05 s after ignition. The test also moves the bad readings
 across the pad, starting them anywhere from 1.50 s to 2.95 s, with ignition at 3.0 s. It adds two harder climbs
-to 80 m/s (262 ft/s), each at a steady acceleration: 80 m/s² (8 g) for 1 s, and 160 m/s² (16 g) for 0.5 s. Each of the 1,440 logs is cut
+to 80 m/s (262 ft/s). One accelerates at 80 m/s² (8 g) for 1 s, the other at 160 m/s² (16 g) for 0.5 s. Each of the 1,440 logs is cut
 where its clean log is, after its peak and burnout, or refused for its speed (54 were).
 A second test flies [#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)'s seven logs, their bad
-readings starting 0.05 to 0.35 s before ignition. Each is now cut where its clean log is. Before the rule above, all seven
-were cut early, the tail-off flight's before its burnout. Without the height rule, three readings 12 m (39 ft) too high
+readings starting 0.05 to 0.35 s before ignition. Each is now cut where its clean log is. Before the rule above, a test pinned
+two of them cut early: the tail-off flight's, both before its burnout. Without the height rule, three readings 12 m (39 ft) too high
 in a row on the pad gave 33 cuts before the speed's peak, of the 157 logs spiked
 there (all but the 43 GNSS logs; measured once, not pinned by a test). 32 came
 before ignition, the other 0.04 s after it, and all 2.4 to 7.9 s before burnout. A test pins the order, the
@@ -615,8 +613,7 @@ burnout, and 150 refused at the speed limit, which a catch-up can reach. None wa
 On 1,300 dipped logs every fall lasted 0.5 s at most and recovered in the burn, as the public logs'
 did. Those falls went as deep as 98.9 m/s (324 ft/s), past the public logs' 63.2 m/s (207 ft/s).
 On 213 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted.
-1,658 of the 2,295 were cut at the same sample as the flight without its dip, and none later (measured once, not
-committed). Before the rule for a fall that climbs back, 1,383 were.
+1,242 of the 1,643 cut were cut at the same sample as the flight without its dip, and none later.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS
