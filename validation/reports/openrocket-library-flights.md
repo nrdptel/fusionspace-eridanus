@@ -76,11 +76,21 @@ What hpr's [design checks](https://hpr.fusionspace.co/physics/design.html#checks
 
 | flight | findings |
 |---|---|
+| C02/1 | `shoulder_wider_than_tube` |
+| C02/2 | `shoulder_wider_than_tube` |
+| C02/3 | `shoulder_wider_than_tube` |
+| C02/4 | `shoulder_wider_than_tube` |
+| C02/5 | `shoulder_wider_than_tube` |
+| C03/1 | `shoulder_wider_than_tube` |
+| C03/2 | `shoulder_wider_than_tube` |
+| C03/3 | `shoulder_wider_than_tube` |
+| C03/4 | `shoulder_wider_than_tube` |
+| C03/5 | `shoulder_wider_than_tube` |
 | C06/1 | `motor_wider_than_mount` |
 | C07/1 | `internal_part_wider_than_parent` |
-| C08/1 | `attachment_off_body` |
-| C11/2 | `internal_part_wider_than_parent` |
-| C11/3 | `internal_part_wider_than_parent` |
+| C08/1 | `attachment_off_body`, `exhaust_blocked` |
+| C11/2 | `internal_part_wider_than_parent`, `shoulder_wider_than_tube` |
+| C11/3 | `internal_part_wider_than_parent`, `shoulder_wider_than_tube` |
 | C12/1 | `internal_part_wider_than_parent` |
 | C12/2 | `internal_part_wider_than_parent` |
 | C12/3 | `internal_part_wider_than_parent` |

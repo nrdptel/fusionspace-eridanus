@@ -57,7 +57,7 @@ can't fly as written, such as a payload that would coast with no drag after its 
   ([motors in the reference library](#motors-in-the-reference-library)). The `hpr sim` command
   fetches a curve still missing from ThrustCurve.org by the file's manufacturer and designation, and
   caches it, as [motors from ThrustCurve.org](../cli.md#motors-from-thrustcurveorg) describes.
-  With those curves `hpr sim` flies **136** of the 170 as saved, and 25 more with
+  With those curves `hpr sim` flies **116** of the 170 as saved, and 45 more with
   `--accept-design-errors` ([the count](#how-many-configurations-hpr-sim-flies)).
 - **Parachutes and streamers fly as OpenRocket flies them.** HPR Sim lands within 0.03% of
   OpenRocket's landing speed on 50 of its 53 example flights and within 0.2% on all 53. Take the
@@ -2260,8 +2260,8 @@ assert_eq!(assembly.motors[0].mount, "body");
 
 #### How many configurations `hpr sim` flies
 
-**In short.** `hpr sim` flies 136 of the survey's 170 motor configurations as saved, offline
-after one fetch, and 25 more with `--accept-design-errors`; 9 are refused. These are counts, not
+**In short.** `hpr sim` flies 116 of the survey's 170 motor configurations as saved, offline
+after one fetch, and 45 more with `--accept-design-errors`; 9 are refused. These are counts, not
 accuracy. A configuration counted as flying is one `hpr sim` accepts and flies to the ground. How
 close each flight comes to OpenRocket's is
 [HPR Sim's flights against OpenRocket's](#the-simulators-flights-against-openrockets).
@@ -2278,29 +2278,34 @@ refuses a design its checks find an error in, unless given `--accept-design-erro
 | Curves from | Configurations that fly | Counted by |
 |---|---:|---|
 | The file and HPR Sim's bundled catalog alone | 154 | `cargo xtask ork` |
-| Those, and ThrustCurve.org's, as `hpr sim` fetches them | 136 | `cargo xtask ork-cli` |
-| Those, flown with `--accept-design-errors` | 161 | `cargo xtask ork-cli` (136 + 25) |
+| Those, and ThrustCurve.org's, as `hpr sim` fetches them | 116 | `cargo xtask ork-cli` |
+| Those, flown with `--accept-design-errors` | 161 | `cargo xtask ork-cli` (116 + 45) |
 | Those, and OpenRocket's own motor database | 161 | `cargo xtask ork` |
 
-HPR Sim doesn't ship OpenRocket's database, so 136 is what a user of `hpr sim` gets, and 25 more fly
+HPR Sim doesn't ship OpenRocket's database, so 116 is what a user of `hpr sim` gets, and 45 more fly
 with `--accept-design-errors`. The 161 is the
 validation survey's count ([Motors in the reference library](#motors-in-the-reference-library)).
 
-The 136 come from [the committed report][ork-cli-report], which `cargo xtask ork-cli` writes
+The 116 come from [the committed report][ork-cli-report], which `cargo xtask ork-cli` writes
 ([the CLI's corpus count](../decisions-and-roadmap.md#m4-5j)). It runs each configuration
 through the same function the `hpr` command runs, as `hpr sim --json --offline --config ID FILE`.
 A first pass with the network caches every curve `hpr sim` fetches
 ([Where the thrust curve comes from](#where-the-thrust-curve-comes-from)), and the counts are
 taken offline after it.
 
-A configuration refused as saved is flown again with `--accept-design-errors`. The 25 that fly
+A configuration refused as saved is flown again with `--accept-design-errors`. The 45 that fly
 then were refused only because the design's own [checks](../physics/design.md#checks) found an
-error. An example is a ring or tube wider than the tube it sits in. Their flights list those
+error. An example is a ring, tube or shoulder wider than the tube it sits in. Twenty of the 45 were
+refused once shoulders were checked ([issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)):
+in each, a shoulder reaches 1.0 to 1.5 mm (0.04 to 0.06 in) farther from the axis than the
+bore of the tube it fits into. Their flights list those
 errors in their notes ([The command line](../cli.md)).
 
-Of OpenRocket's 56 example configurations, 54 fly as saved, 0 more with `--accept-design-errors`,
-and 2 are refused. *Deployable payload*'s five fly with warnings. Its payload and its parachute are
-drawn 25 mm (0.98 in) across in a 21 mm (0.83 in) bore, so they can't fit as drawn. But a packed
+Of OpenRocket's 56 example configurations, 49 fly as saved, 5 more with `--accept-design-errors`,
+and 2 are refused. *Deployable payload*'s five fly only with `--accept-design-errors`. Its nose
+cone's shoulder is drawn 23 mm (0.91 in) across in the 21 mm (0.83 in) bore of the tube behind it,
+past the fit tolerance, so it can't go in as drawn. Its payload and its parachute are drawn 25 mm
+(0.98 in) across in that bore, too, which only warns. But a packed
 part's width sets only its own inertia
 ([a packed part wider than its bore](../physics/design.md#a-packed-part-wider-than-its-bore),
 [the milestone on such a part](../decisions-and-roadmap.md#m4-5l)). *Parallel booster staging*'s two

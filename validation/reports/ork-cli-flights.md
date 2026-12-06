@@ -2,16 +2,16 @@
 
 Written by `cargo xtask ork-cli` (M4.5j); don't edit it by hand. Every motor configuration of every `.ork` in `cargo xtask ork`'s survey (the design library under `refs/` and the examples inside OpenRocket 24.12's jar) is flown by `hpr sim --offline`, once the motors it fetches from ThrustCurve.org are cached. A configuration refused as saved is flown again with `--accept-design-errors`. The library is other people's designs, so it is counted, not listed; a file found in two places is counted in each.
 
-`hpr sim` flies 136 of the survey's 170 motor configurations as saved, offline after one fetch, and 25 more with `--accept-design-errors`; 9 are refused. Of OpenRocket's 56 example configurations, 54 fly as saved, 0 more with `--accept-design-errors`, and 2 are refused.
+`hpr sim` flies 116 of the survey's 170 motor configurations as saved, offline after one fetch, and 45 more with `--accept-design-errors`; 9 are refused. Of OpenRocket's 56 example configurations, 49 fly as saved, 5 more with `--accept-design-errors`, and 2 are refused.
 
 ## By source
 
 | Source | Files | Unreadable | No configuration | Configurations | Fly | Fly with the flag | Refused |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| OpenRocket's examples | 17 | 0 | 0 | 56 | 54 | 0 | 2 |
+| OpenRocket's examples | 17 | 0 | 0 | 56 | 49 | 5 | 2 |
 | elsewhere under refs/ | 31 | 2 | 10 | 25 | 5 | 16 | 4 |
-| refs/hpr-sim-fixtures/imported/loft-fixtures | 27 | 0 | 0 | 89 | 77 | 9 | 3 |
-| **All** | 75 | 2 | 10 | 170 | 136 | 25 | 9 |
+| refs/hpr-sim-fixtures/imported/loft-fixtures | 27 | 0 | 0 | 89 | 62 | 24 | 3 |
+| **All** | 75 | 2 | 10 | 170 | 116 | 45 | 9 |
 
 ## Refused, by reason
 
@@ -54,11 +54,11 @@ Written by `cargo xtask ork-cli` (M4.5j); don't edit it by hand. Every motor con
 | Clustered motors.ork | 3 | C6 | flies |
 | Clustered motors.ork | 4 | C6 | flies |
 | Clustered motors.ork | 5 | C6 | flies |
-| Deployable payload.ork | 1 | A8 | flies |
-| Deployable payload.ork | 2 | B4 | flies |
-| Deployable payload.ork | 3 | C6 | flies |
-| Deployable payload.ork | 4 | C6 | flies |
-| Deployable payload.ork | 5 | C6 | flies |
+| Deployable payload.ork | 1 | A8 | flies with `--accept-design-errors` |
+| Deployable payload.ork | 2 | B4 | flies with `--accept-design-errors` |
+| Deployable payload.ork | 3 | C6 | flies with `--accept-design-errors` |
+| Deployable payload.ork | 4 | C6 | flies with `--accept-design-errors` |
+| Deployable payload.ork | 5 | C6 | flies with `--accept-design-errors` |
 | Dual parachute deployment.ork | 1 | H669N | flies |
 | Dual parachute deployment.ork | 2 | H242T | flies |
 | Dual parachute deployment.ork | 3 | J570W | flies |
