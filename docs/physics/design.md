@@ -892,9 +892,9 @@ raises one.
 | `part_outside_rocket` | error | an internal part lies wholly forward of the nose tip or aft of the rocket's end, and touches none of the parts it hangs from |
 | `internal_part_wider_than_parent` | error | an internal part reaches farther from its parent's axis than the parent's bore (in a nose cone or transition, [the most room along the part](#in-a-nose-cone-or-transition)) by more than the [fit tolerance](#wider-than-its-parent) for the bore's size, and is no [cap](#wider-than-its-parent) at its parent's end, nor a [packed part](#a-packed-part-wider-than-its-bore) whose center is in the bore. A [ring around its tube](#wider-than-its-parent) is measured in the part around it |
 | `center_outside_rocket` | error | a stage with an axial center-of-mass override (`cg_aft_m`, its own or a component's) has its center off the rocket although its parts aren't |
-| `roughness_past_boundary_layer` | error | a body part's or attachment's surface roughness is more than 1% of the rocket's length, as tall as the boundary layer ([surfaces, shoulders and the exhaust](#surfaces-shoulders-and-the-exhaust)) |
-| `exhaust_blocked` | error | a body part of the motor's stage, aft of its nozzle, closes below the nozzle's exit radius, or with no nozzle stated leaves no opening at the motor's axis |
-| `shoulder_wider_than_tube` | error | a nose cone's or transition's shoulder reaches past the bore of the body part it fits into by more than the [fit tolerance](#wider-than-its-parent) |
+| `roughness_past_boundary_layer` | error | a body part's or attachment's custom surface roughness is more than 1% of the rocket's length, about as tall as the boundary layer ([roughness](#surfaces-shoulders-and-the-exhaust)) |
+| `exhaust_blocked` | error | a body part of the motor's stage, aft of its nozzle, leaves no opening at the motor's axis (a motor stating no nozzle, as catalog, `.eng` and `.rse` motors don't), or one narrower than the nozzle's stated exit radius ([the exhaust](#surfaces-shoulders-and-the-exhaust)) |
+| `shoulder_wider_than_tube` | error | a nose cone's or transition's shoulder reaches past the narrowest room of the body part it fits into by more than the [fit tolerance](#wider-than-its-parent) ([shoulders](#surfaces-shoulders-and-the-exhaust)) |
 | `motor_tight_in_mount` | warning | the motor's nominal diameter is wider than the mount's bore, but its real case fits: a 29 mm motor in a 1.140&nbsp;in tube |
 | `motor_past_mount_top` | warning | the case's forward end is forward of the mount's |
 | `motor_into_block` | warning | the case reaches more than 1 mm (0.039 in), `BLOCK_OVERLAP_TOLERANCE_M` (the step most of the catalog's case lengths are stated to), past the aft face of a part attached to its mount whose bore is narrower than the case, with that face forward of the nozzle: an engine block, forward thrust ring or bulkhead. The real case stops at the aftmost such face, the one named |
@@ -910,11 +910,11 @@ raises one.
 | `no_nose_cone` | warning | the first body component isn't a nose cone |
 | `roughness_past_table` | warning | a surface roughness above 1 mm (0.039 in), concrete's, the roughest surface in the finish table |
 | `exhaust_may_be_blocked` | warning | the motor states no nozzle, and a body part aft of it has an opening narrower than the case |
-| `exhaust_through_part` | warning | an internal part aft of the nozzle reaches into the exhaust: within the exit radius, or across the motor's axis when no nozzle is stated |
+| `exhaust_through_part` | warning | an internal part aft of the nozzle reaches inside the exit radius of the motor's axis, or the case's radius when no nozzle is stated ([the exhaust](#surfaces-shoulders-and-the-exhaust)) |
 | `nozzle_forward_of_body_end` | warning | the nozzle sits more than one diameter of the body part holding the mount forward of its stage's aft end |
 | `shoulder_tight_in_tube` | warning | a shoulder reaches past the bore it fits into by no more than the fit tolerance: a fit to sand |
 | `shoulder_past_tube_end` | warning | a shoulder runs past the far end of the body part it fits into |
-| `weighs_nothing` | warning | a part with length weighs nothing, and no mass override covers it: its own, a parent's that includes its children, or its stage's. A density of zero is the usual cause |
+| `weighs_nothing` | warning | a part with length weighs nothing, and no mass override covers it: its own, a parent's that includes its children, or its stage's ([a part that weighs nothing](#surfaces-shoulders-and-the-exhaust)) |
 
 - A part's radial reach is measured about the parent's own axis: the distance between the
   part's axis and the parent's, plus the part's radius. A part inside a clustered tube is measured
@@ -933,32 +933,57 @@ raises one.
 #### Surfaces, shoulders and the exhaust
 
 These checks catch a design that resolves but is drawn in a way that can't be built or flown, which
-the flight wouldn't show ([issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)
-gives what each fault did to a flight before them).
+the flight wouldn't show. They came from
+[a physics audit of the checks](https://github.com/nrdptel/fusionspace-eridanus/issues/1273), which
+flew each fault on a test rocket. The tests that pin them are in [Verification](#verification).
 
-- **Roughness.** The named finishes are Barrowman's table (1967, Table 4-1, p. 46). It ends at
-  concrete's 1,000 µm, so a custom height above that warns. A height of 60 µm typed in millimeters
-  as meters reads 0.06 m (2.4 in), and drags the apogee down, the side that flatters a waiver. So a
-  height over 1% of the rocket's length is an error. That is about the boundary layer's whole
-  thickness at the rocket's end: `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*,
-  7th ed., eq. 21.8) gives 1.5% of the length at a Reynolds number of 10⁷ and 0.9% at 10⁸. A bump
-  that tall is not what any skin-friction law describes. Only body parts and attachments are read;
-  a part inside the body has no outer surface.
-- **The exhaust.** A body part of the motor's own stage aft of its nozzle must leave the exhaust
-  a way out. When the motor states its nozzle's exit radius, a part whose opening is narrower
-  than that, from the motor's axis, is an error. Motors from `.eng`, `.rse` or the catalog state
-  no nozzle, so then only a part that closes at the axis is an error. A tail that closes to a point,
-  or a filled one, is an example. One narrower than the case warns, since the case can't go in
-  from aft either. An internal part in the column aft of the nozzle warns: a ring whose bore is
-  inside the exit radius, or a bulkhead or packed part across the axis. A nozzle more than one
-  body diameter forward of the stage's aft end warns, such as a mount drawn at the top of the
-  airframe. A lower stage aft of the nozzle doesn't count: staging fires into it by design.
-- **Shoulders.** Each shoulder is checked against the body part it fits into, the next one aft for
-  an aft shoulder and forward for a forward one, as an internal part is against its parent. One
-  wider than the bore past the fit tolerance is an error, one within it warns, and one past the
-  tube's far end warns.
-- **A part that weighs nothing.** A part with length and no mass warns, unless a mass override
-  covers it. A density of zero, which a material accepts, is the usual cause.
+**Roughness.** The named finishes are Barrowman's table (1967, Table 4-1, p. 46), whose roughest
+surface is concrete's 1,000 µm (1 mm, 0.039 in). A custom height above that warns, as the drag law
+is then read past its data.
+
+A custom height over 1% of the rocket's length is an error. It catches a unit slip: a 0.06 mm
+finish typed as 0.06 in a field in meters reads 60 mm, and drags the apogee down, the side that
+flatters a waiver. The 1% is a chosen line, not a measured one. It is about the whole thickness
+of the [boundary layer](../glossary.md#boundary-layer) at the rocket's end. Prandtl's 1/7-power
+estimate, `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., ch. XXI),
+gives 2.3% of the length at a [Reynolds number](../glossary.md#reynolds-number) of 10⁶, 1.5% at
+10⁷ and 0.9% at 10⁸. A bump as tall as the layer is a protrusion, not a roughness. Only body parts
+and attachments are read; a part inside the body has no outer surface. The named finishes are never
+flagged.
+
+**The exhaust.** Motors from `.eng` and `.rse` files and from the catalog state no nozzle, so
+their exit radius is unknown ([Motors](motor.md)). For them:
+
+- A body part of the motor's stage aft of its nozzle that leaves no opening at the motor's axis
+  is an error (`exhaust_blocked`). A tail drawn closed to a point, or solid, is the usual case.
+- One whose opening is narrower than the case warns (`exhaust_may_be_blocked`). The exhaust may be
+  partly blocked, and the case can't go in from aft.
+- An internal part aft of the nozzle that reaches inside the case's radius warns
+  (`exhaust_through_part`). A ring with a smaller bore, a bulkhead or a packed part are examples.
+
+A motor written with its nozzle, as a design's JSON can give it, is held to its exit radius
+instead. Any body part narrower than that from the motor's axis is an error. Any internal part
+reaching inside it warns. Why an unknown exit can't be an error short of a closed tail is
+[ADR-407](../decisions-and-roadmap.md#adr-407).
+
+A nozzle more than one diameter of its body tube forward of its stage's aft end warns
+(`nozzle_forward_of_body_end`): the exhaust then runs along the inside of the airframe. That
+line is a judgment, not a measurement. A mount drawn at the top of the airframe is what it is
+there for. A lower stage aft of the nozzle doesn't count: staging fires into it by design.
+
+**Shoulders.** Each nose cone or transition shoulder is checked against the body part it fits
+into: the next one aft for an aft shoulder, the next forward for a forward one. A shoulder is
+rigid, so it must pass the narrowest room along it.
+
+- One wider than that room past the [fit tolerance](#wider-than-its-parent) is an error
+  (`shoulder_wider_than_tube`).
+- One within the tolerance warns (`shoulder_tight_in_tube`), a fit to sand.
+- One past the tube's far end warns (`shoulder_past_tube_end`). Its mass flies where it is drawn.
+
+**A part that weighs nothing.** A part with length and no mass warns (`weighs_nothing`), unless a
+mass override covers it: its own, one on a part it hangs from that includes its children, or its
+stage's. A density of zero, or a tube with no wall, as `.ork` files often have, gives it no mass.
+Set a density or a mass override to weigh it.
 
 #### Wider than its parent
 
@@ -1187,6 +1212,17 @@ unless the caller sets
 - A proptest checks a rule on many random inputs. Randomly placed masses sum to the structure's
   mass and center. Sliding every part moves the center rigidly without changing the tensor.
 
+- `checks::tests` pins the checks above, each by its kind, severity and figures, and each fails
+  with its rule taken out:
+  - roughness: 60 µm and 1 mm pass; 5 and 10 mm warn; 10.1 mm on the 1 m test rocket errs, as do
+    0.06 m and 60 m;
+  - tails closed to a point err, nozzle stated or not. A 10 mm opening warns with no nozzle, passes
+    an 8 mm exit and errs against a 10.5 mm one;
+  - a nozzle 60 mm forward of the end of a 54 mm body warns, and 34 mm doesn't;
+  - a part across the exhaust in a clustered mount is found once. An off-axis mount is measured
+    from the body's axis;
+  - shoulders that fit, sit tight, are too wide, run long, or meet a narrowing transition;
+  - fins with no density, uncovered and under each kind of override.
 - `checks::tests` checks each finding and its severity. A cluster pod's block fits and an
   on-axis part in the pod doesn't. Motors miss their mounts in both directions. Parts and a stage
   center lie off the rocket. A layout with a corrupt parent index is skipped, not a panic. A

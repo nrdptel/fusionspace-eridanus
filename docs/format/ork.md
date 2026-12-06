@@ -1735,7 +1735,8 @@ were another until [they were weighed](../decisions-and-roadmap.md#m2-2e7) as Op
 example designs. Reading those as solid would invent the mass. A solid coupler filling a 50 mm (2.0
 in) airframe for 180 mm (7.1 in) is a few hundred grams the design never had. Since
 [the milestone on what a `.ork` leaves unsaid](../decisions-and-roadmap.md#m2-2b1), the rule holds
-for every part, and it is not warned of. OpenRocket 24.12 gives an inner tube, coupler, lug, nose
+for every part. Since [issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)
+such a part gets a `weighs_nothing` note, as any part with length and no mass does. OpenRocket 24.12 gives an inner tube, coupler, lug, nose
 cone, transition, body tube or shoulder of no wall no mass either. That was measured on probe
 designs ([the decision on what a `.ork` leaves unsaid][adr-061]). A solid body component is written
 `<thickness>filled</thickness>`. An inner tube, coupler or lug that writes no thickness at all is
@@ -2932,7 +2933,8 @@ taken the way OpenRocket takes it, by the definitions above:
 
 The design checks are HPR Sim's tests of whether the parts fit together. Where they only warn,
 HPR Sim flies the design as OpenRocket does. The comparison flies even a design with errors, and the
-report lists any errors. They find none on OpenRocket's examples. The *Deployable payload*'s payload
+report lists any errors. On OpenRocket's examples they find one: *Deployable payload*'s nose cone
+shoulder, 23 mm (0.91 in) across in a 21 mm (0.83 in) bore. The *Deployable payload*'s payload
 mass component and parachute are 25 mm (0.98 in) across in a 21 mm (0.83 in) bore. They can't go in
 as written, but as packed parts they warn
 ([a packed part wider than its bore](../physics/design.md#a-packed-part-wider-than-its-bore)).

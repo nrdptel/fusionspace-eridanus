@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{Configuration, LaidOut};
 use crate::error::DesignError;
+use crate::finish::Finish;
 use crate::solids::Wall;
 use crate::tree::{LENGTH_TOLERANCE_M, Layout, Part, PlacedComponent, Rocket};
 
@@ -319,9 +320,9 @@ pub enum Finding {
         /// The first component's id.
         component: String,
     },
-    /// A part's surface roughness is more than [`ROUGHNESS_SHARE_LIMIT`] of the rocket's length,
-    /// as tall as the boundary layer the skin-friction law describes, such as a height typed in
-    /// millimeters or micrometers as meters (error).
+    /// A part's custom surface roughness is more than [`ROUGHNESS_SHARE_LIMIT`] of the rocket's
+    /// length, about as tall as the boundary layer, such as a height typed in millimeters or
+    /// micrometers as meters (error).
     RoughnessPastBoundaryLayer {
         /// Component id.
         component: String,
@@ -371,8 +372,8 @@ pub enum Finding {
         case_reach_m: f64,
     },
     /// An internal part aft of a motor's nozzle, in its stage, reaches into the exhaust: within
-    /// the exit radius of the motor's axis when the motor states a nozzle, or across the axis
-    /// when it doesn't (warning).
+    /// the exit radius of the motor's axis when the motor states a nozzle, or within the case's
+    /// radius when it doesn't (warning).
     ExhaustThroughPart {
         /// Configuration id.
         configuration: String,
@@ -393,8 +394,9 @@ pub enum Finding {
         /// The diameter of the body part holding the mount, m.
         diameter_m: f64,
     },
-    /// A nose cone's or transition's shoulder reaches farther from the axis than the bore of the
-    /// body part it fits into, by more than [`fit_tolerance_m`] (error).
+    /// A nose cone's or transition's shoulder reaches farther from the axis than the least room
+    /// along it in the body part it fits into, by more than [`fit_tolerance_m`]: rigid, it can't
+    /// pass (error).
     ShoulderWiderThanTube {
         /// The nose cone's or transition's id.
         component: String,
@@ -404,7 +406,7 @@ pub enum Finding {
         tube: String,
         /// The shoulder's outer radius, m.
         reach_m: f64,
-        /// The room in that part along the shoulder, m.
+        /// The least room in that part along the shoulder, m.
         room_m: f64,
     },
     /// A shoulder reaches past the bore of the body part it fits into, by no more than
@@ -418,7 +420,7 @@ pub enum Finding {
         tube: String,
         /// The shoulder's outer radius, m.
         reach_m: f64,
-        /// The room in that part along the shoulder, m.
+        /// The least room in that part along the shoulder, m.
         room_m: f64,
     },
     /// A shoulder runs past the far end of the body part it fits into (warning). Its mass flies
@@ -434,8 +436,8 @@ pub enum Finding {
         excess_m: f64,
     },
     /// A part with length weighs nothing, and no mass override covers it: its own, one on a part
-    /// it hangs from that includes its children, or its stage's. A material's density of zero is
-    /// the usual cause (warning).
+    /// it hangs from that includes its children, or its stage's. A material's density of zero, or
+    /// a tube with no wall, is the usual cause (warning).
     WeighsNothing {
         /// Component id.
         component: String,
@@ -860,8 +862,8 @@ impl Finding {
                 name(tube)
             ),
             Self::WeighsNothing { component } => format!(
-                "{} weighs nothing, and no mass override covers it, such as a material's density \
-                 of zero",
+                "{} weighs nothing, and no mass override covers it: a density or a wall of zero \
+                 gives it no mass. Set one, or a mass override, to weigh it",
                 name(component)
             ),
         }
@@ -939,16 +941,18 @@ pub fn has_errors(findings: &[Finding]) -> bool {
 /// ([`Finding::RoughnessPastTable`]).
 pub const ROUGHNESS_TABLE_MAX_M: f64 = 1e-3;
 
-/// The share of the rocket's length past which a roughness is refused
-/// ([`Finding::RoughnessPastBoundaryLayer`]): 1%. A turbulent boundary layer grows as
-/// `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., eq. 21.8), so at the
-/// rocket's end it is 1.5% of the length at `Re = 10^7` and 0.9% at `10^8`. A roughness that tall is
-/// not a roughness the skin-friction law describes but a protrusion as high as the whole layer.
+/// The share of the rocket's length past which a custom roughness is refused
+/// ([`Finding::RoughnessPastBoundaryLayer`]): 1%, a chosen line rather than a measured one. By
+/// Prandtl's 1/7-power estimate a turbulent boundary layer grows as `δ/x = 0.37 Re_x^(−1/5)`
+/// (Schlichting, *Boundary-Layer Theory*, 7th ed., ch. XXI), so at the rocket's end it is 2.3% of
+/// the length at `Re = 10^6`, 1.5% at `10^7` and 0.9% at `10^8`. A roughness about that tall is a
+/// protrusion as high as the whole layer, not a roughness a skin-friction law describes.
 pub const ROUGHNESS_SHARE_LIMIT: f64 = 0.01;
 
 /// How many diameters of the body part holding a motor's mount its nozzle may sit forward of its
-/// stage's aft end before [`Finding::NozzleForwardOfBodyEnd`]: one. A motor recessed by a
-/// caliber or more fires into its own airframe.
+/// stage's aft end before [`Finding::NozzleForwardOfBodyEnd`]: one, a judgment rather than a
+/// measured bound. A motor recessed by more than a caliber fires its exhaust along the inside of
+/// its own airframe.
 pub const NOZZLE_RECESS_CALIBERS: f64 = 1.0;
 
 /// The surface checks: a roughness past the table, or as tall as the boundary layer. Only the
@@ -962,7 +966,8 @@ fn check_surfaces(layout: &Layout) -> Vec<Finding> {
         .filter(|c| c.part.is_body() || c.part.is_external())
         .filter_map(|c| {
             let roughness_m = c.finish.roughness_m().ok()?;
-            if length > 0.0 && roughness_m > ROUGHNESS_SHARE_LIMIT * length {
+            let custom = matches!(c.finish, Finish::Custom { .. });
+            if custom && length > 0.0 && roughness_m > ROUGHNESS_SHARE_LIMIT * length {
                 Some(Finding::RoughnessPastBoundaryLayer {
                     component: c.id.clone(),
                     roughness_m,
@@ -1052,13 +1057,15 @@ fn check_shoulders(layout: &Layout) -> Vec<Finding> {
                 });
             }
             let reach_m = shoulder.outer_radius_m;
-            let Some(Room { least_m, most_m }) = room_m(tube, fore, far) else {
+            let Some(Room { least_m, .. }) = room_m(tube, fore, far) else {
                 continue;
             };
             if reach_m <= least_m + LENGTH_TOLERANCE_M {
                 continue;
             }
-            let fits = reach_m <= most_m + fit_tolerance_m(most_m) + LENGTH_TOLERANCE_M;
+            // A rigid shoulder must pass the narrowest room along it: one that fits only where
+            // the room is widest can't go in.
+            let fits = reach_m <= least_m + fit_tolerance_m(least_m) + LENGTH_TOLERANCE_M;
             findings.push(if fits {
                 Finding::ShoulderTightInTube {
                     component: component.id.clone(),
@@ -1073,7 +1080,7 @@ fn check_shoulders(layout: &Layout) -> Vec<Finding> {
                     aft,
                     tube: tube.id.clone(),
                     reach_m,
-                    room_m: most_m,
+                    room_m: least_m,
                 }
             });
         }
@@ -1576,7 +1583,7 @@ pub fn check_configuration(
     // Every tube of a cluster holds the same motor the same way along the axis, so its first tube
     // speaks for the mount and each finding is made once.
     let placed = layout.place_motors(configuration)?;
-    for motor in placed.into_iter().filter(|motor| motor.tube == 0) {
+    for motor in placed.iter().filter(|motor| motor.tube == 0) {
         let Some((_, mount)) = layout.find(&motor.mount) else {
             continue;
         };
@@ -1649,30 +1656,28 @@ pub fn check_configuration(
             });
         }
         if let Some(index) = mount_index {
-            exhaust_findings(layout, configuration, index, &motor, &mut findings);
+            exhaust_findings(layout, configuration, index, motor, &placed, &mut findings);
         }
     }
     Ok(findings)
 }
 
-/// Where component `index`'s own axis sits from the axis of the body part it is inside, `[x, y]`
-/// in that part's frame, m: its offset and those of the inner tubes holding it, to the nearest
-/// body part. A body part's own is `[0, 0]`.
-fn offset_in_body(layout: &Layout, index: usize) -> [f64; 2] {
-    let mut offset = [0.0, 0.0];
-    let mut next = Some(index);
-    for _ in 0..layout.components.len() {
-        let Some(part) = next.and_then(|i| layout.components.get(i)) else {
-            break;
-        };
-        if part.part.is_body() {
-            break;
-        }
-        let [x, y] = part.part.axis_offset_m();
-        offset = [offset[0] + x, offset[1] + y];
-        next = part.parent;
-    }
-    offset
+/// Where component `index` sits across the axis, each copy of it (`[x, y]` in body axes, m): its
+/// axis at each of its [`PlacedComponent::copies`], and for a clustered inner tube each of its
+/// tubes there.
+fn axes_of(layout: &Layout, index: usize) -> Vec<[f64; 2]> {
+    let Some(part) = layout.components.get(index) else {
+        return Vec::new();
+    };
+    let [x, y] = part.part.axis_offset_m();
+    let tubes: &[[f64; 2]] = match &part.part {
+        Part::InnerTube(tube) if !tube.cluster_m.is_empty() => &tube.cluster_m,
+        _ => &[[0.0, 0.0]],
+    };
+    part.copies
+        .iter()
+        .flat_map(|copy| tubes.iter().map(move |&[u, v]| copy.point([x + u, y + v])))
+        .collect()
 }
 
 /// The nearest body part holding component `index`, or the component itself if it is one.
@@ -1695,15 +1700,18 @@ fn body_of(layout: &Layout, index: usize) -> Option<usize> {
 /// ([`Finding::NozzleForwardOfBodyEnd`]). Only the motor's own stage counts: aft of it a lower
 /// stage takes the exhaust by design.
 ///
-/// The exhaust is a column of the exit radius about each motor's axis, the nozzle's when the
-/// motor states one; with no nozzle stated the exit radius is unknown, so a body part is an error
-/// only where it leaves no opening at the axis, and a warning where its opening is narrower than
-/// the case. A cluster's farthest tube from the body part's axis speaks for it.
+/// The exhaust is a column about each motor's axis, every copy of the mount's motor as
+/// [`Layout::place_motors`] places it (`placed`), of the nozzle's exit radius when the motor states
+/// one. With no nozzle stated the exit radius is unknown: a body part is an error only where it
+/// leaves no opening at a motor's axis and a warning where its opening is narrower than the case,
+/// and an internal part warns where it reaches inside the case's radius. A body part's opening is
+/// measured from the nearest copy of its own axis; the motor farthest from it speaks for the mount.
 fn exhaust_findings(
     layout: &Layout,
     configuration: &Configuration,
     mount_index: usize,
     motor: &crate::config::PlacedMotor,
+    placed: &[crate::config::PlacedMotor],
     findings: &mut Vec<Finding>,
 ) {
     let Some(mount) = layout.components.get(mount_index) else {
@@ -1716,19 +1724,22 @@ fn exhaust_findings(
     let nozzle = motor.nozzle_station_m();
     let exit_m = motor.mounted.motor.nozzle().map(|n| n.exit_radius_m);
     let case_m = motor.mounted.diameter_m / 2.0;
-    let base = offset_in_body(layout, mount_index);
-    // The motors' axes from the body part's axis: one per tube of a clustered mount.
-    let axes: Vec<[f64; 2]> = match &mount.part {
-        Part::InnerTube(tube) if !tube.cluster_m.is_empty() => tube
-            .cluster_m
-            .iter()
-            .map(|&[u, v]| [base[0] + u, base[1] + v])
-            .collect(),
-        _ => vec![base],
-    };
-    let farthest = axes
+    // Every motor in this mount, each tube and pod, across the axis.
+    let motors: Vec<[f64; 2]> = placed
         .iter()
-        .map(|&[x, y]| x.hypot(y))
+        .filter(|m| m.mount == motor.mount)
+        .map(|m| [m.nozzle_m.x, m.nozzle_m.y])
+        .collect();
+    // The body parts' axes, one per copy (a pod's line has one per pod).
+    let body_axes = axes_of(layout, body_index);
+    let farthest = motors
+        .iter()
+        .map(|&[x, y]| {
+            body_axes
+                .iter()
+                .map(|&[u, v]| (x - u).hypot(y - v))
+                .fold(f64::INFINITY, f64::min)
+        })
         .fold(0.0_f64, f64::max);
     let stage_aft = line
         .iter()
@@ -1788,8 +1799,9 @@ fn exhaust_findings(
     }
     findings.extend(narrowed);
     // Internal parts aft of the nozzle, in the body parts of this stack, other than the mount and
-    // the tubes holding it, that reach into the column.
-    let column_m = exit_m.unwrap_or(0.0);
+    // the tubes holding it, that reach into the column: the exit radius, or the case's with no
+    // nozzle stated.
+    let column_m = exit_m.unwrap_or(case_m);
     let mut holders = vec![mount_index];
     let mut next = mount.parent;
     while let Some(i) = next {
@@ -1810,16 +1822,6 @@ fn exhaust_findings(
         {
             continue;
         }
-        // The part's own axis, from the body part's: its holders' offsets plus its own.
-        let at = offset_in_body(layout, index);
-        let tubes: Vec<[f64; 2]> = match &part.part {
-            Part::InnerTube(tube) if !tube.cluster_m.is_empty() => tube
-                .cluster_m
-                .iter()
-                .map(|&[u, v]| [at[0] + u, at[1] + v])
-                .collect(),
-            _ => vec![at],
-        };
         // The radii about its own axis that it fills: a ring's or a tube's wall, or a packed
         // part's whole radius.
         let (inner_m, outer_m) = match &part.part {
@@ -1830,8 +1832,8 @@ fn exhaust_findings(
                 None => continue,
             },
         };
-        let hits = tubes.iter().any(|&[x, y]| {
-            axes.iter().any(|&[u, v]| {
+        let hits = axes_of(layout, index).iter().any(|&[x, y]| {
+            motors.iter().any(|&[u, v]| {
                 let d = (x - u).hypot(y - v);
                 if column_m > 0.0 {
                     // The annulus [inner, outer] about the part's axis meets the disc of the
@@ -1840,7 +1842,7 @@ fn exhaust_findings(
                     inner_m < d + column_m - LENGTH_TOLERANCE_M
                         && d - column_m < outer_m - LENGTH_TOLERANCE_M
                 } else {
-                    // No exit radius: the part covers the motor's axis.
+                    // A column of no width: the part covers the motor's axis.
                     inner_m <= d + LENGTH_TOLERANCE_M && d <= outer_m + LENGTH_TOLERANCE_M
                 }
             })
@@ -2206,7 +2208,9 @@ mod tests {
         assert!((excess_m - 0.0908).abs() < 1e-12, "{excess_m}");
         // A ring across the nozzle's station, its aft face aft of it (a retainer's lip drawn
         // there, its 24 mm opening narrower than the case), isn't a block: the case sits 10 mm up
-        // the mount, its nozzle at 290 mm, and the ring spans 286 to 292 mm.
+        // the mount, its nozzle at 290 mm, and the ring spans 286 to 292 mm. It reaches inside the
+        // case's radius aft of a motor that states no nozzle, so it warns that it may sit in the
+        // exhaust (#1273), as it does drawn with no opening.
         let lip = |inner_radius_m: f64| {
             let mut design = three_fin_rocket();
             let mount = &mut design.stages[0].components[1].children[0];
@@ -2219,14 +2223,13 @@ mod tests {
             design.configurations[0].motors[0] = crate::testing::motor("mmt", 0.038, 0.25);
             check(&design).unwrap()
         };
-        let findings = lip(0.012);
-        assert!(findings.is_empty(), "{findings:?}");
-        // Drawn with no opening, it is no block either, but a disc across the exhaust (#1273).
-        let findings = lip(0.0);
-        assert!(
-            matches!(&findings[..], [Finding::ExhaustThroughPart { component, .. }] if component == "lip"),
-            "{findings:?}"
-        );
+        for inner_radius_m in [0.012, 0.0] {
+            let findings = lip(inner_radius_m);
+            assert!(
+                matches!(&findings[..], [Finding::ExhaustThroughPart { component, .. }] if component == "lip"),
+                "{findings:?}"
+            );
+        }
         // Two blocks: the aftmost is where the case stops, and the one finding names it.
         let mut design = three_fin_rocket();
         let mount = &mut design.stages[0].components[1].children[0];
@@ -3346,6 +3349,7 @@ mod tests {
         );
         assert_eq!(findings[0].severity(), Severity::Warning);
         assert!(kind_names(&with(0.01, false)) == ["roughness_past_table"]);
+        assert!(kind_names(&with(0.0101, false)) == ["roughness_past_boundary_layer"]);
         for typed in [0.06, 60.0] {
             let findings = with(typed, false);
             assert!(
@@ -3492,8 +3496,127 @@ mod tests {
         };
         assert_eq!(ringed(0.005, Some(0.008)), ["exhaust_through_part"]);
         assert!(ringed(0.012, Some(0.008)).is_empty());
+        // With no nozzle stated, any ring reaching inside the 19 mm case's radius warns.
         assert_eq!(ringed(0.0, None), ["exhaust_through_part"]);
-        assert!(ringed(0.005, None).is_empty());
+        assert_eq!(ringed(0.005, None), ["exhaust_through_part"]);
+        // The recess warns past one body diameter, 54 mm, and not short of it: the mount 44 mm
+        // up the airframe leaves the nozzle 34 mm forward of its end, 70 mm up 60 mm.
+        for (up_m, warns) in [(0.044, false), (0.07, true)] {
+            let mut design = three_fin_rocket();
+            design.stages[0].components[1].children[0].position = Some(bottom(-up_m));
+            let findings = check(&design).unwrap();
+            assert_eq!(
+                findings
+                    .iter()
+                    .any(|f| matches!(f, Finding::NozzleForwardOfBodyEnd { .. })),
+                warns,
+                "{up_m}: {findings:?}"
+            );
+        }
+    }
+
+    /// The motor's nozzle as one with an exit radius of `exit_m`.
+    fn with_exit(motor: &mut hpr_motor::SolidMotor, exit_m: f64) {
+        let mut data = serde_json::to_value(&*motor).unwrap();
+        data["nozzle"] = serde_json::json!({
+            "exit_radius_m": exit_m,
+            "throat_radius_m": null,
+            "reference_pressure_pa": null,
+        });
+        *motor = serde_json::from_value(data).unwrap();
+    }
+
+    /// A 120 mm (4.7 in) airframe whose `mmt` is a cluster of two 40 mm tubes 50 mm apart, its
+    /// rings left out, the motors 50 mm up their tubes; the motors' nozzle exit radius is
+    /// `exit_m` when given, and `lip` is attached to the mount 10 mm up its aft end.
+    fn clustered(lip: Part, exit_m: Option<f64>) -> Vec<String> {
+        let mut design = three_fin_rocket();
+        let airframe = &mut design.stages[0].components[1];
+        airframe.part = tube(0.8, 0.06, 0.002);
+        airframe.children.retain(|c| !c.id.starts_with("ring-"));
+        let mount = &mut airframe.children[0];
+        if let Part::InnerTube(inner) = &mut mount.part {
+            inner.cluster_m = vec![[0.025, 0.0], [-0.025, 0.0]];
+        }
+        mount.motor_mount = Some(MotorMount { overhang_m: -0.05 });
+        mount.children = vec![attached("lip", lip, bottom(-0.01))];
+        if let Some(exit_m) = exit_m {
+            with_exit(&mut design.configurations[0].motors[0].motor, exit_m);
+        }
+        kind_names(&check(&design).unwrap())
+    }
+
+    /// A part inside a clustered mount sits in every tube, on each motor's axis: a disc there is
+    /// found once, and a ring whose 12 mm bore clears an 8 mm exit is not (#1273).
+    #[test]
+    fn a_part_in_a_clustered_mount_is_checked_in_each_tube() {
+        assert_eq!(
+            clustered(ring(0.003, 0.019, 0.0), None),
+            ["exhaust_through_part"]
+        );
+        assert!(clustered(ring(0.003, 0.019, 0.012), Some(0.008)).is_empty());
+        assert_eq!(
+            clustered(ring(0.003, 0.019, 0.005), Some(0.008)),
+            ["exhaust_through_part"]
+        );
+    }
+
+    /// A mount 20 mm off the axis inside an adapter tube also 20 mm off it is 20 mm from the
+    /// axis, not 40 mm: offsets are measured from the body's axis. A tail ending at 32 mm with a
+    /// 2 mm wall leaves 30 mm, more than the 20 mm to the motor's axis but less than the 39 mm to
+    /// its case's far side, so it warns and doesn't err (#1273).
+    #[test]
+    fn an_off_axis_motor_is_measured_from_the_body_axis() {
+        let mut design = three_fin_rocket();
+        let airframe = &mut design.stages[0].components[1];
+        airframe.part = tube(0.8, 0.06, 0.002);
+        airframe.children.retain(|c| !c.id.starts_with("ring-"));
+        let mut mount = airframe.children.remove(0);
+        if let Part::InnerTube(inner) = &mut mount.part {
+            inner.radial_offset_m = 0.02;
+        }
+        let mut adapter = attached("adapter", inner_tube(0.3, 0.03, 0.001), bottom(0.0));
+        if let Part::InnerTube(inner) = &mut adapter.part {
+            inner.radial_offset_m = 0.02;
+        }
+        adapter.children = vec![mount];
+        airframe.children.push(adapter);
+        design.stages[0].components.push(body(
+            "tail",
+            Part::Transition(crate::Transition {
+                shape: crate::NoseShape::Conical {},
+                clipped: false,
+                length_m: 0.05,
+                fore_radius_m: 0.06,
+                aft_radius_m: 0.032,
+                wall: Wall::Shell { thickness_m: 0.002 },
+                fore_shoulder: None,
+                aft_shoulder: None,
+                material: crate::Material::bulk("PLA", 1240.0),
+            }),
+        ));
+        let findings = check(&design).unwrap();
+        let exhaust: Vec<_> = findings
+            .iter()
+            .filter(|f| {
+                matches!(
+                    f,
+                    Finding::ExhaustBlocked { .. } | Finding::ExhaustMayBeBlocked { .. }
+                )
+            })
+            .collect();
+        let [
+            Finding::ExhaustMayBeBlocked {
+                opening_m,
+                case_reach_m,
+                ..
+            },
+        ] = exhaust[..]
+        else {
+            panic!("{findings:?}")
+        };
+        assert!((opening_m - 0.030).abs() < 1e-12, "{opening_m}");
+        assert!((case_reach_m - 0.039).abs() < 1e-12, "{case_reach_m}");
     }
 
     /// The 54 mm rocket's nose with a shoulder of `outer_radius_m` and `length_m` into the
@@ -3569,6 +3692,53 @@ mod tests {
             ),
             "{findings:?}"
         );
+        // A shoulder into a transition that narrows from 27 mm to 15 mm over 60 mm, with a 2 mm
+        // wall: 25 mm fits where the transition is widest, but at the shoulder's 50 mm end the
+        // room is 17 mm less the wall, 15 mm. A rigid shoulder can't go in: an error, measured
+        // at the least room.
+        let mut design = three_fin_rocket();
+        let Part::NoseCone(nose) = &mut design.stages[0].components[0].part else {
+            unreachable!("the test rocket's first part is its nose")
+        };
+        nose.shoulder = Some(crate::Shoulder {
+            length_m: 0.05,
+            outer_radius_m: 0.025,
+            thickness_m: 0.0015,
+            capped: false,
+        });
+        design.stages[0].components.insert(
+            1,
+            body(
+                "neck",
+                Part::Transition(crate::Transition {
+                    shape: crate::NoseShape::Conical {},
+                    clipped: false,
+                    length_m: 0.06,
+                    fore_radius_m: 0.027,
+                    aft_radius_m: 0.015,
+                    wall: Wall::Shell { thickness_m: 0.002 },
+                    fore_shoulder: None,
+                    aft_shoulder: None,
+                    material: crate::Material::bulk("PLA", 1240.0),
+                }),
+            ),
+        );
+        let findings = check(&design).unwrap();
+        let wide: Vec<_> = findings
+            .iter()
+            .filter_map(|f| match f {
+                Finding::ShoulderWiderThanTube { tube, room_m, .. } => {
+                    Some((tube.clone(), *room_m))
+                }
+                Finding::ShoulderTightInTube { .. } => panic!("{findings:?}"),
+                _ => None,
+            })
+            .collect();
+        let [(ref tube, room_m)] = wide[..] else {
+            panic!("{findings:?}")
+        };
+        assert_eq!(tube, "neck");
+        assert!((room_m - 0.015).abs() < 1e-9, "{room_m}");
     }
 
     /// Fins of no density weigh nothing: a note, unless a mass override covers them, their own,
