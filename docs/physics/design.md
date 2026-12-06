@@ -938,12 +938,12 @@ the flight wouldn't show. They came from
 flew each fault on a test rocket. The tests that pin them are in [Verification](#verification).
 
 **Roughness.** The named finishes are Barrowman's table (1967, Table 4-1, p. 46), whose roughest
-surface is concrete's 1,000 µm (1 mm, 0.039 in). A custom height above that warns, as the drag law
+surface is concrete's 1,000 µm (0.039 in). A custom height above that warns, as the drag law
 is then read past its data.
 
 A custom height over 1% of the rocket's length is an error. It catches a unit slip: a 0.06 mm
-finish typed as 0.06 in a field in meters reads 60 mm, and drags the apogee down, the side that
-flatters a waiver. The 1% is a chosen line, not a measured one. It is about the whole thickness
+(0.0024 in) finish whose digits go into a field in meters reads 60 mm (2.4 in), and drags the
+apogee down, the side that flatters a waiver. The 1% is a chosen line, not a measured one. It is about the whole thickness
 of the [boundary layer](../glossary.md#boundary-layer) at the rocket's end. Prandtl's 1/7-power
 estimate, `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., ch. XXI),
 gives 2.3% of the length at a [Reynolds number](../glossary.md#reynolds-number) of 10⁶, 1.5% at
@@ -964,7 +964,7 @@ their exit radius is unknown ([Motors](motor.md)). For them:
 A motor written with its nozzle, as a design's JSON can give it, is held to its exit radius
 instead. Any body part narrower than that from the motor's axis is an error. Any internal part
 reaching inside it warns. Why an unknown exit can't be an error short of a closed tail is
-[ADR-407](../decisions-and-roadmap.md#adr-407).
+[ADR-407](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-design-checks-hold-an-unknown-nozzle-to-its-axis-and-a-mis-drawn-example-to-its-errors.md).
 
 A nozzle more than one diameter of its body tube forward of its stage's aft end warns
 (`nozzle_forward_of_body_end`): the exhaust then runs along the inside of the airframe. That
@@ -1212,17 +1212,16 @@ unless the caller sets
 - A proptest checks a rule on many random inputs. Randomly placed masses sum to the structure's
   mass and center. Sliding every part moves the center rigidly without changing the tensor.
 
-- `checks::tests` pins the checks above, each by its kind, severity and figures, and each fails
-  with its rule taken out:
-  - roughness: 60 µm and 1 mm pass; 5 and 10 mm warn; 10.1 mm on the 1 m test rocket errs, as do
-    0.06 m and 60 m;
-  - tails closed to a point err, nozzle stated or not. A 10 mm opening warns with no nozzle, passes
-    an 8 mm exit and errs against a 10.5 mm one;
-  - a nozzle 60 mm forward of the end of a 54 mm body warns, and 34 mm doesn't;
-  - a part across the exhaust in a clustered mount is found once. An off-axis mount is measured
-    from the body's axis;
-  - shoulders that fit, sit tight, are too wide, run long, or meet a narrowing transition;
-  - fins with no density, uncovered and under each kind of override.
+- `checks::tests` pins the checks above, each by its kind, severity and figures, and each test
+  fails with its group's rule taken out: roughness on both sides of each line
+  (`a_roughness_past_the_table_warns_and_one_past_the_boundary_layer_errs`); tails that close or
+  narrow, with and without a stated nozzle (`a_tail_that_closes_over_the_nozzle_is_found`); the
+  recess on both sides of its line, and parts in the exhaust
+  (`a_recessed_nozzle_and_a_part_in_the_exhaust_are_found`); clustered and off-axis mounts
+  (`a_part_in_a_clustered_mount_is_checked_in_each_tube`,
+  `an_off_axis_motor_is_measured_from_the_body_axis`); shoulders, among them one into a narrowing
+  transition (`a_shoulder_is_checked_against_its_tube`); and parts that weigh nothing under each
+  kind of override (`a_part_that_weighs_nothing_gets_a_note`).
 - `checks::tests` checks each finding and its severity. A cluster pod's block fits and an
   on-axis part in the pod doesn't. Motors miss their mounts in both directions. Parts and a stage
   center lie off the rocket. A layout with a corrupt parent index is skipped, not a panic. A
