@@ -19,8 +19,10 @@
 //!   it (likely the fall back from a catch-up's overshoot, not traced) had begun to rise again
 //!   while the motor burned. A fall still running at the sample before that climbs back from its
 //!   lowest by the fall the cut needs is a new climb, and the top is read again there
-//!   ([#1441][i1441]). Bad samples just before ignition can make the fitted speed read faster than
-//!   the flight's. Once they leave the window the speed drops to the climb's own and then rises
+//!   ([#1441][i1441]), but only if the window that read the top still held the sample where the
+//!   line last stood still. A barometer whose height stalls in the coast swings the speed back up
+//!   by more than that fall, and is no new climb ([#1771][i1771]). Bad samples just before
+//!   ignition can make the fitted speed read faster than the flight's. Once they leave the window the speed drops to the climb's own and then rises
 //!   with it. On a burn shorter than about the window it doesn't rise, and they can still be the
 //!   top ([#1767][i1767]).
 //! - Everything after that reads the log cut there: its readings, the fit's observations and so
@@ -56,6 +58,7 @@
 //! [adr-321]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0321-m7-3c4-in-three-the-track-as-a-receiver-reads-it.md
 //! [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
 //! [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
+//! [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
 
 use std::borrow::Cow;
 use std::collections::VecDeque;
@@ -290,8 +293,10 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// and the climb can read a top faster than the flight's. Once they leave the window, the speed
 /// drops to the climb's own and rises with it. A fall that climbs back from its lowest by the fall
 /// the cut needs, still running at the sample before, is a new climb, and the top is read again
-/// there ([#1441][i1441]). A burn shorter than about [`SPEED_WINDOW_S`] can end before they
-/// leave, and the bad samples can then still be the top ([#1767][i1767]).
+/// there ([#1441][i1441]), when the window that read the top still held where the line last
+/// stood still. A top read from a window wholly in flight stays: a barometer stalling in the coast
+/// swings the speed back up too ([#1771][i1771]). A burn shorter than about [`SPEED_WINDOW_S`] can
+/// end before they leave, and the bad samples can then still be the top ([#1767][i1767]).
 ///
 /// A GNSS receiver's altitude in the boost can drop out at ignition and burnout and lag the
 /// climb, by up to 440 m in one flight a flyer reports, while its fix reads valid
@@ -304,6 +309,7 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// [i1362]: https://github.com/nrdptel/fusionspace-eridanus/issues/1362
 /// [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
+/// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
 #[must_use]
 pub fn find_cut(log: &FlightLog) -> Option<Cut> {
     try_cut(log).ok()
@@ -365,6 +371,8 @@ fn walk(log: &FlightLog, hold_s: f64, fell: &mut dyn FnMut(f64, f64, f64)) -> Re
     let mut last_s = f64::NEG_INFINITY;
     let mut window: VecDeque<(f64, f64)> = VecDeque::new();
     let mut pad_m: Option<f64> = None;
+    // The last sample where the line stood still: the pad's, or a step's new level.
+    let mut still_s: Option<f64> = None;
     let mut lifted = false;
     let mut top: Option<(f64, f64)> = None;
     // Since when, and how deep, the speed has stood below its top by the fall the cut needs.
@@ -399,6 +407,7 @@ fn walk(log: &FlightLog, hold_s: f64, fell: &mut dyn FnMut(f64, f64, f64)) -> Re
         // close to ignition for that (#1441, the rule for a fall that climbs back below).
         if speed.abs() < STILL_M_S {
             pad_m = Some(level);
+            still_s = Some(t);
             if lifted {
                 if let Some((since, deepest)) = falling.take() {
                     fell(since, t, deepest);
@@ -445,7 +454,12 @@ fn walk(log: &FlightLog, hold_s: f64, fell: &mut dyn FnMut(f64, f64, f64)) -> Re
         // the cut needs is a new climb, not a coast: the top is read again from here (#1441). Bad
         // samples just before ignition read a top faster than the flight's and leave no still
         // window; once they leave the window the speed falls to the climb's own and rises with it.
-        if let (Some((since, deepest)), Some((best, _)), Some(needed)) = (falling, top, needed)
+        // Only a top whose window still held the sample where the line last stood still: that
+        // window reads across the pad and the climb's start, where bad samples can lift it. A top
+        // read from a window wholly in flight is the flight's, and a barometer whose height stalls
+        // in the coast can swing the speed back up by more than the cut's fall (NDRT 2020's).
+        if let (Some((since, deepest)), Some((best, at)), Some(needed)) = (falling, top, needed)
+            && still_s.is_some_and(|still| at - still <= SPEED_WINDOW_S)
             && speed - (best - deepest) >= needed
         {
             fell(since, t, deepest);
@@ -1529,22 +1543,26 @@ mod tests {
     /// speed its catch-up can read. Among the logs whose falls each last 0.5 s at most and recover
     /// before burnout, as the public logs' did, the falls reach the public logs' deepest, 63.2 m/s, and
     /// last at least the public logs' longest, 0.48 s. Measured, not asserted: of 51 flights, 1,793 dipped logs give
-    /// such a fall; 1,643 are cut, 0.14 s to 2.36 s after burnout, 1,242 of them at the sample the
+    /// such a fall; 1,643 are cut, 0.14 s to 2.36 s after burnout, 1,128 of them at the sample the
     /// flight without its dip is cut at, none later and the rest earlier, and 150 refused as
     /// transonic.
-    /// 1,300 hold every fall to 0.5 s and recover in the burn, up to 98.9 m/s deep; 213 have a fall
+    /// 1,151 hold every fall to 0.5 s and recover in the burn, up to 98.9 m/s deep; 215 have a fall
     /// still running at burnout, whose depth takes in the coast's, so it isn't counted; the other
-    /// 280 have a fall that lasts longer (likely the fall back from a catch-up's overshoot, not
+    /// 427 have a fall that lasts longer (likely the fall back from a catch-up's overshoot, not
     /// traced). The other 502 dipped logs give no such fall. A fall ends once the speed climbs back
-    /// from its lowest by the fall the cut needs ([#1441][i1441]); before that rule the test
-    /// printed 217 with one running at burnout and 779 with a longer one, leaving 797 (1,793 less
-    /// those two) holding every fall to 0.5 s, and the same 1,643 cut and 150 refused (this
-    /// comment's older run said 1,642, 151, 218 and 778). A dip can bring the fitted speed under
+    /// from its lowest by the fall the cut needs, when the window that read its top still held
+    /// where the line last stood still ([#1441][i1441], [#1771][i1771]). With that rule on every
+    /// fall (#1441's first form) the test printed 1,242 at the dipless flight's sample, 213 running
+    /// at burnout and 280 longer, 1,300 holding every fall to 0.5 s; before any such rule, 217
+    /// running at burnout and 779 longer, leaving 797 (1,793 less those two) holding every fall to
+    /// 0.5 s, and the same 1,643 cut and 150 refused (this comment's older run said 1,642, 151, 218
+    /// and 778). A dip can bring the fitted speed under
     /// [`STILL_M_S`] in the burn, so that the pad is read again there; before that rule the counts
     /// were 1,787, 1,635, 152, 791 and 508. With the hold alone, not the lowest speed, 416 of the
     /// 778 then with a longer fall were cut in the burn (run once, before the [`STILL_M_S`] rule).
     ///
     /// [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
+    /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
     #[test]
     fn a_dip_in_the_boost_is_not_burnout() {
         let latest_s = (DROP_SHARE * readings::TRANSONIC_SPEED_M_S).max(DROP_FLOOR_M_S)
@@ -2129,5 +2147,77 @@ mod tests {
         }
         let share = f64::from(held) / 2_000.0;
         assert!((0.92..=0.965).contains(&share), "held {share}");
+    }
+    /// A barometer's log every 0.05 s whose height stalls in the coast, as NDRT 2020's does
+    /// (RocketPy's flight data, its altitude rising at about a third of its rate for three samples
+    /// every 0.65 s): on the pad until 3.0 s with 0.3 m of noise, a climb at 60 m/s² for 2.8 s to
+    /// 168 m/s, then a coast in gravity alone. From burnout on, three samples in every thirteen
+    /// rise at a third of the true height's rate and the reading then keeps that lag, so the
+    /// window's speed swings down and back up by more than the cut's fall all through the coast.
+    fn stalling_log(stalls: bool) -> FlightLog {
+        const STEP_S: f64 = 0.05;
+        const BURN_S: f64 = 2.8;
+        let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
+        let mut draw = draws();
+        let mut time_s = Vec::new();
+        let mut altitude_m = Vec::new();
+        let (mut lag_m, mut previous_m) = (0.0_f64, 0.0_f64);
+        for i in 0..500_u32 {
+            let t = f64::from(i) * STEP_S;
+            let tau = (t - 3.0).max(0.0);
+            // The height in closed form: constant acceleration, then gravity alone.
+            let h = if tau <= BURN_S {
+                0.5 * 60.0 * tau * tau
+            } else {
+                let c = tau - BURN_S;
+                0.5 * 60.0 * BURN_S * BURN_S + 60.0 * BURN_S * c - 0.5 * g * c * c
+            };
+            if stalls && tau > BURN_S && (i % 13) < 3 {
+                lag_m += (h - previous_m) * 2.0 / 3.0;
+            }
+            previous_m = h;
+            let noise = draw() / 2_500.0 * 0.3 * 3.0_f64.sqrt();
+            time_s.push(t);
+            altitude_m.push(h - lag_m + noise);
+        }
+        FlightLog {
+            format: hpr_flightdata::log::LogFormat::GenericTable,
+            logger: "a test's".to_owned(),
+            serial_number: None,
+            firmware: None,
+            flight_number: None,
+            stated: hpr_flightdata::log::Stated::default(),
+            time_s,
+            altitude_m,
+            vertical_speed_m_s: None,
+            temperature_k: None,
+            battery_v: None,
+            channels: Vec::new(),
+            events: Vec::new(),
+            notes: Vec::new(),
+        }
+    }
+
+    /// A barometer stalling in the coast doesn't read a new climb: [`stalling_log`]'s flight is
+    /// cut at its clean log's sample (8.65 s, 2.85 s after burnout), its top read within
+    /// [`SPEED_WINDOW_S`] of the clean log's. The rule for a fall that climbs back reads the top
+    /// again only from a window that still held where the line stood still. With that rule
+    /// reading any fall's climb back (main at 865619f0), the coast's swings read a new top at
+    /// each stall, and the log was cut at 19.65 s, its top 50.8 m/s at 18.1 s, about 3.3 s
+    /// before its apogee: NDRT 2020's log was cut at 13.99 s, not 7.40 s, and its prediction
+    /// from the boost read nearly the whole climb ([#1771][i1771]).
+    ///
+    /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
+    #[test]
+    fn a_barometer_stalling_in_the_coast_is_not_a_new_climb() {
+        let clean = try_cut(&stalling_log(false)).expect("the clean log is cut");
+        let stalled = try_cut(&stalling_log(true)).expect("the stalling log is cut");
+        assert_eq!(stalled.index, clean.index, "{stalled:?}, clean {clean:?}");
+        assert!(
+            (stalled.top_speed_s - clean.top_speed_s).abs() <= SPEED_WINDOW_S,
+            "top read at {} s, the clean log's at {} s",
+            stalled.top_speed_s,
+            clean.top_speed_s
+        );
     }
 }

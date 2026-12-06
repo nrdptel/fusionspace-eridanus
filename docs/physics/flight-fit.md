@@ -546,6 +546,14 @@ the speed drops to the true climb speed and then rises with it. So a fall that c
 by the cut's own fall is read as a new climb. That fall is 10% of the top, at least 10 m/s (32.8 ft/s).
 The fall must still have been running at the sample before. The top speed is then read again
 from there ([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)).
+This holds only for a top read by a window that still reached back to where the line last stood still.
+That window spans the pad and the climb's start, where bad readings can lift it.
+A top read wholly in flight stays the top. Some barometers' heights stall in the coast, and the speed then
+swings back up by more than the cut's fall: NDRT 2020's log rises at about a third of its rate for three
+samples every 0.65 s. With the rule on every fall it was cut at 13.99 s, under 2 s before its 15.76 s apogee,
+not at 7.40 s, and its prediction from the boost read nearly the whole climb
+([#1771](https://github.com/nrdptel/fusionspace-eridanus/issues/1771)).
+A test flies a log built that way, and its cut is its clean log's.
 A burn shorter than the half-second window can end before the bad readings leave it. The speed then falls straight
 into the coast, and the bad readings can still be the top speed. Such a log is cut after burnout, but early.
 A step down that stays, just before ignition, can be cut late. Both were measured once, not committed
@@ -621,11 +629,12 @@ A third test puts a dip in each cut flight's height: 0.2 to 0.6 s long, 10 to 40
 131 ft) deep. It starts at ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs,
 1,793 have a speed that falls by the cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,643 of them were cut, 0.14 s to 2.36 s after
 burnout, and 150 refused at the speed limit, which a catch-up can reach. None was cut in the burn.
-On 1,300 dipped logs every fall lasted 0.5 s at most and recovered in the burn, as the public logs'
+On 1,151 dipped logs every fall lasted 0.5 s at most and recovered in the burn, as the public logs'
 did. Those falls went as deep as 98.9 m/s (324 ft/s), past the public logs' 63.2 m/s (207 ft/s).
-On 213 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted.
-A fall ends where the speed comes back within the cut's fall of its top, or climbs back from its lowest as a new climb.
-Of the 1,643 cut, 1,242 were cut at the same sample as the flight without its dip, none later and the rest earlier.
+On 215 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted.
+A fall ends where the speed comes back within the cut's fall of its top, or climbs back from its lowest as a new climb
+when its top was read across the pad.
+Of the 1,643 cut, 1,128 were cut at the same sample as the flight without its dip, none later and the rest earlier.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS
