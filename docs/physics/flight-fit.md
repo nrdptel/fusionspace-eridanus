@@ -598,7 +598,7 @@ A test flies three logs it builds, each with a blip on the pad faster than the f
 A fourth has a 15 m (49 ft) step. Each is now cut where its clean log is. Before, all four were cut
 early, two of them before burnout, one 0.05 s after ignition. The test also moves the bad readings
 across the pad, starting them anywhere from 1.50 s to 2.95 s, with ignition at 3.0 s. It adds two harder climbs
-to 80 m/s (262 ft/s): 80 m/s² (8 g) for 1 s, and 160 m/s² (16 g) for 0.5 s. Each of the 1,440 logs is cut
+to 80 m/s (262 ft/s), each at a steady acceleration: 80 m/s² (8 g) for 1 s, and 160 m/s² (16 g) for 0.5 s. Each of the 1,440 logs is cut
 where its clean log is, after its peak and burnout, or refused for its speed (54 were).
 A second test flies [#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)'s seven logs, their bad
 readings starting 0.05 to 0.35 s before ignition. Each is now cut where its clean log is. Before the rule above, all seven
