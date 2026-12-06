@@ -588,9 +588,12 @@ pub(crate) const PUBLIC: [Public; 19] = [
             utc: (2026, 5, 16, 18),
             weather: Some("validation/fixtures/weather/era5/descent-wind-testbed-2.nc"),
             source: "the GPS log: launch detected at 18:10:42.2 UTC (its summary's 18:10:57 is \
-                     apogee), the pad at 893 ft. The date is the GPS log's alone: the Blue \
-                     Raven's summary dates the launch 7 April 2026, the day its firmware was \
-                     built",
+                     apogee), the pad at 893 ft. The date is the GPS log's, and the team's \
+                     controller settings are stamped that morning; the Blue Raven's summary \
+                     gives 7 April 2026, the day its firmware was built. ERA5's pressure at \
+                     the pad on the 16th, 97,941 Pa, lies between the two flight computers' \
+                     on the pad (97,912 and 97,978 Pa); on the 15th it is 268 to 334 Pa above \
+                     both",
         },
         source: Source::Gps {
             track: &TESTBED_2_GPS,

@@ -524,7 +524,7 @@ time order, which the report's reader would drop
 
 - **Compared:** Juno III, under its drogue, at logged heights from 3,210 m (10,531 ft) down to
   421 m (1,381 ft) above its pad. Genesis, under its main, at logged heights below 666 m
-  (2,185 ft); its receiver once went 79 s without a new fix. Camões, under its drogue, at logged
+  (2,185 ft); the longest wait between its receiver's fixes is 79 s. Camões, under its drogue, at logged
   heights from 2,677 m (8,783 ft) down. Halcyon, under its main: 1,951 fixes at logged heights
   from 3,336 m (10,945 ft) down. Itzamna, under its drogue and main, at logged heights from
   2,731 m (8,960 ft) down to 24 m (79 ft). Testbed 2, under its drogue and then its main, at
@@ -552,7 +552,10 @@ launch 30 March 2026, but its Blue Raven (Featherweight's flight computer) dates
 team's flight computer logged; on the 30th, 406.5 Pa (0.12 inHg) from it. The comparison uses the
 29th. Testbed 2's GPS log dates its launch 16 May 2026, and the team's controller settings beside
 it are stamped that morning. Its Blue Raven's summary gives 7 April 2026, the day its firmware was
-built. TESTBED_DATE_CHECK The report's note on each flight gives its numbers.
+built. On the 16th, ERA5's pressure lies between the two its flight computers logged on the pad: 29
+Pa (0.009 inHg) above the Blue Raven's 97,912 Pa (28.91 inHg) and 37 Pa (0.011 inHg) below the
+controls module's 97,978 Pa (28.93 inHg). On the 15th it is 268 to 334 Pa (0.079 to 0.099 inHg)
+above both. The comparison uses the 16th. The report's note on each flight gives its numbers.
 
 Prometheus carried two GPS receivers, whose highest fixes are 1 m (3.3 ft) apart in height and whose last
 fixes are 2.4 m (8 ft) apart. Read apart, their winds differ by 0.51 m/s (1.1 mph) RMS over 170
