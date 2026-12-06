@@ -468,7 +468,11 @@ Windows on x86-64 count 313 truths inside it and 51 above; Windows on ARM, and t
 count 312 and 52. So on the other four platforms an interval test's counts of truths below, inside
 and above may each differ by one flight, and the bands made from those counts move with them.
 Every other number is held exactly
-([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)).
+([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md)). The
+report's health cards are one flight each, printed to three significant digits, and a flight
+differs a little off the Mac: there a card's words are held exactly and each of its figures within
+one unit of its last printed digit
+([the decision record](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-another-platforms-health-card-within-a-digit.md)).
 
 A test fails if a set of synthetic flights is left out, or if its job runs on any
 condition but a full run's, nightly or started by hand ([the synthetic flights' tests](physics/synthetic-flights.md)). A

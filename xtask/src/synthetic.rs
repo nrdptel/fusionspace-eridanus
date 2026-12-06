@@ -876,7 +876,7 @@ fn apart(
         }
         (Value::String(a), Value::String(b)) if a != b => {
             // A health card is one flight's, and another platform's flight is not the Mac's
-            // (ADR-408): its words are held, its figures to a unit of their last digit.
+            // (ADR-407): its words are held, its figures to a unit of their last digit.
             let card = at.starts_with("/cards/") && at.ends_with("/card");
             if !card || !card_within_a_digit(a, b) {
                 broken.push(format!("{at}: {a:?} committed, {b:?} made"));
@@ -893,7 +893,7 @@ fn apart(
 
 /// Whether another platform's health card, `made`, holds to the committed one, `committed`: the
 /// same words, spaces and signs, and the same figures in the same places, each within one unit of
-/// its last printed digit (ADR-408). A card prints one flight's figures to three significant
+/// its last printed digit (ADR-407). A card prints one flight's figures to three significant
 /// digits, and the platforms' flights differ: on 2026-12-06 Linux read the tuning set's first
 /// PerfectFlite flight's mean NIS 0.70710 against the Mac's 0.70752, either side of 0.7075, so it
 /// printed 0.707 against 0.708. A figure one unit off is that; two units off is not.
@@ -3613,7 +3613,7 @@ mod tests {
     }
 
     /// Another platform's health card holds its words and places its figures within one unit of
-    /// their last digit (ADR-408). The case is Linux's on 2026-12-06: the tuning set's first
+    /// their last digit (ADR-407). The case is Linux's on 2026-12-06: the tuning set's first
     /// PerfectFlite flight's mean NIS and largest test ratio each printed one unit lower.
     #[test]
     fn another_platforms_health_card_stands_a_digit_off_at_most() {
