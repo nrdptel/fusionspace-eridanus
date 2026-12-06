@@ -571,7 +571,7 @@ on every fall the first was cut about 11 s late (19.65 s against 8.65 s; run onc
 back to the pad, and then its coast's stalls can still read as new climbs. On twelve synthetic flights with
 burns of 0.3 to 2.8 s, stalls moved the cut from 0.40 s earlier to 0.35 s later, and none ran on into the
 coast (measured once, not committed; [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)).
-An early cut reads less of the climb. Burns under 0.3 s weren't tried, and twelve flights are a sample, not a bound.
+Which way such a move takes the predicted apogee wasn't measured. Burns under 0.3 s weren't tried, and twelve flights are a sample, not a bound.
 
 A fast climb doesn't stand still before its cut. A reading that dips in the boost can bring the speed
 under 5 m/s (16.4 ft/s), and the pad is then read again there; the dip test below still finds every cut after burnout.
@@ -636,10 +636,11 @@ pinned two of them cut early. Both were the flight whose thrust tails off slowly
 A sweep then varies the rate and the run. Of its 6,144 logs, 286 are still cut at another sample than
 their clean log's (early or late, not tallied). It flies the first test's six flights (the four logs and the
 two harder climbs) at 10, about 14, 20 and 50 samples a second. Each log has 1 to 8 bad readings in a row, up or
-down, by the flight's own offset, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from 0.6 s before ignition to 0.15 s after it.
+down, each reading off by the flight's own amount, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from 0.6 s before ignition to 0.15 s after it.
 5,174 logs are cut where their clean log is, and 684 are refused for their speed. 24 of the 286 have every
 bad reading on the pad: runs of five or more, 60 m (197 ft) high, on the two harder climbs. The other 262
-have readings reaching ignition: a run that crosses it or ends at the sample just before it. Narrowing the rule neither
+have a bad reading at or after ignition, or a run ending at the sample just before it; the step's logs are
+all cut where their clean log is. Narrowing the rule neither
 fixed nor broke any of them: the same 286 move with the rule on every fall (measured once). The test pins
 24 and 262 as upper bounds, and fails if either grows. Those logs are open in
 [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
