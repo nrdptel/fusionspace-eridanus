@@ -639,9 +639,9 @@ two harder climbs) at 10, about 14, 20 and 50 samples a second. Each log has 1 t
 down, each reading off by the flight's own amount, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from 0.6 s before ignition to 0.15 s after it.
 5,174 logs are cut where their clean log is, and 684 are refused for their speed. 24 of the 286 have every
 bad reading on the pad: runs of five or more, 60 m (197 ft) high, on the two harder climbs. The other 262
-have a bad reading at or after ignition, or a run ending at the sample just before it; the step's logs are
-all cut where their clean log is. Narrowing the rule neither
-fixed nor broke any of them: the same 286 move with the rule on every fall (measured once). The test pins
+have a bad reading at or after ignition, or a run ending at the sample just before it. Narrowing the rule neither
+fixed nor broke any of them: the same 286 move with the rule on every fall, and the step's logs are all cut
+where their clean log is (measured once, not committed). The test pins
 24 and 262 as upper bounds, and fails if either grows. Those logs are open in
 [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
 
