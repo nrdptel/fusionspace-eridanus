@@ -73,7 +73,8 @@ pub const USAGE: &str = "  synthetic [--check] [--sets tuning,a,b,calibration]
                            build runs it there (ADR-372). --check --other-platform holds the
                            census as a platform other than macOS, where it is written, may make
                            it: an interval test's counts within one flight and the bands made
-                           from them following, every other number and word exactly.
+                           from them following, a health card's figures within a unit of
+                           their last digit (ADR-407), every other number and word exactly.
   synthetic --slice        Fly only the slice, every 21st flight of each set, and hold each to
                            the committed validation/reports/synthetic-flights.slice.json and to
                            the census's per-flight rules; writes nothing.

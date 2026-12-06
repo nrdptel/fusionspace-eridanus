@@ -29,7 +29,7 @@ still held exactly, and the Mac's check is unchanged. The test
 off, nine units across a power of ten, a changed word, and a figure more or fewer each fail.
 
 **What this gives up.** Off macOS a card's figure may now move by one printed unit without the
-check noticing: a sample count by one, a share by 0.1 points, a mean NIS by 0.001. A change in the
+check failing: a sample count by one, a share by 0.1 points, a mean NIS by 0.001. A change in the
 smoother that moved one flight's card by less than that on Linux but not on the Mac would pass
 there. The Mac's byte-for-byte check catches it in the next full run, nightly or started by hand,
 not before the merge: a pull request flies only the census's slice, which holds no card. Storing
