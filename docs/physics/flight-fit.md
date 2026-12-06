@@ -596,6 +596,7 @@ each cut the same 51 flights, at the same sample as without the step. They were 
 that each cut lands at the clean log's sample; the counts are measured.
 A step of 100 m (328 ft) was refused on all 157. Before the pad was read where the line stood still,
 steps of 12 to 60 m (39 to 197 ft) cut 142 of those logs before the peak. That was measured once, not committed.
+
 A test flies three logs it builds, each with a blip on the pad faster than the flight's top speed.
 A fourth has a 15 m (49 ft) step. Each is now cut where its clean log is, the same log without the bad
 readings. Before, all four were cut
@@ -604,10 +605,13 @@ across the pad, starting them anywhere from 1.50 s to 2.95 s, with ignition at 3
 to 80 m/s (262 ft/s). One accelerates at 80 m/s² (8 g) for 1 s, the other at 160 m/s² (16 g) for 0.5 s. Each of the 1,440 logs is cut
 where its clean log is, after its peak and burnout, or refused for its speed. A cut log's top speed is its clean log's.
 The test prints how many were refused: 54.
+
 A second test flies seven logs from [#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441), the
 issue that found such logs cut early. Their bad readings start 0.05 to 0.35 s before ignition. Each is now
 cut where its clean log is, with its clean log's top speed. Before the rule for a fall that climbs back, a test
-pinned two of them cut early. Both were the flight whose thrust tails off slowly, each cut before its burnout. Without the height rule, three readings 12 m (39 ft) too high
+pinned two of them cut early. Both were the flight whose thrust tails off slowly, each cut before its burnout.
+
+Without the height rule, three readings 12 m (39 ft) too high
 in a row on the pad gave 33 cuts before the speed's peak, of the 157 logs spiked
 there (all but the 43 GNSS logs; measured once, not pinned by a test). 32 came
 before ignition, the other 0.04 s after it, and all 2.4 to 7.9 s before burnout. A test pins the order, the
