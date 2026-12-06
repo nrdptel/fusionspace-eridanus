@@ -3315,7 +3315,12 @@ mod tests {
             })
             .collect();
         let (from, to) = apogee_charge(&baro, 0.1).expect("a top");
-        assert_eq!(from, 0.1, "the span opens at liftoff, not {} s before it", 0.1 - from);
+        assert_eq!(
+            from,
+            0.1,
+            "the span opens at liftoff, not {} s before it",
+            0.1 - from
+        );
         assert!((to - (0.4 + CHARGE_WINDOW_S)).abs() < 1e-12, "{to}");
     }
 
