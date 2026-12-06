@@ -560,17 +560,18 @@ This matters for a barometer whose reading stalls in the coast: for a few sample
 the rocket, then carries on. One public log, NDRT 2020's, does that about every 0.65 s (measured once, not
 committed). With the rule on every fall, as it first merged, the speed's swing back up after each stall read
 as a new climb. The log was cut at 13.99 s on its own clock, 3.1 s before its apogee there. Its committed cut
-is at 7.39 s on that clock (6.90 s after liftoff, as the worked example below gives it).
+is at 7.39 s on that clock: 6.90 s after liftoff, which the log puts at 0.49 s.
 Its prediction from the boost then read nearly the whole climb. Its error looked smaller for the wrong
 reason: 0.7% high, not 3.6% low (run once, not committed;
 [#1771](https://github.com/nrdptel/fusionspace-eridanus/issues/1771)).
 
 A test flies two synthetic logs that stall like this, one keeping the lag and one catching up. The first is
 cut at the same sample as the log without the stalls, the second within three samples of it. With the rule
-on every fall the first was cut 11 s late. A short burn's own top can be read from a window that reaches
+on every fall the first was cut about 11 s late (19.65 s against 8.65 s; run once, not committed). A short burn's own top can be read from a window that reaches
 back to the pad, and then its coast's stalls can still read as new climbs. On twelve synthetic flights with
-burns of 0.3 to 2.8 s, such stalls moved the cut from 0.40 s earlier to 0.35 s later (measured once, not
-committed; [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)).
+burns of 0.3 to 2.8 s, stalls moved the cut from 0.40 s earlier to 0.35 s later, and none ran on into the
+coast (measured once, not committed; [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)).
+An early cut reads less of the climb. Burns under 0.3 s weren't tried, and twelve flights are a sample, not a bound.
 
 A fast climb doesn't stand still before its cut. A reading that dips in the boost can bring the speed
 under 5 m/s (16.4 ft/s), and the pad is then read again there; the dip test below still finds every cut after burnout.
@@ -611,7 +612,7 @@ the pad, the first sample, or halfway or four fifths through the burn. They move
 The same five were then tried as two and as three bad readings in a row. Of the 255 logs of cut flights at each length, two in a row
 moved 9 cuts, by as much as 0.60 s. Three in a row moved 24, by as much as 1.35 s. Three in a row also left 40 of
 those 255 logs uncut: the speed then read past 227.7 m/s (747 ft/s), so they were refused. Every cut in these
-runs still came after the peak and after burnout. Four or more in a row weren't tried in those runs. Steps up on
+runs still came after the peak and after burnout. Four or more in a row weren't tried in those runs; the sweep below goes to eight. Steps up on
 the pad that stay were tried too, from halfway through it, on the 157 barometer logs of those 200 flights. Steps of 8 m (26 ft), 12 m (39 ft), 30 m (98 ft) and 60 m (197 ft)
 each cut the same 51 flights, at the same sample as without the step. They were refused for their speed on the other 106. A test pins
 that each cut lands at the clean log's sample; the counts are measured.
@@ -634,11 +635,11 @@ pinned two of them cut early. Both were the flight whose thrust tails off slowly
 
 A sweep then varies the rate and the run. Of its 6,144 logs, 286 are still cut at another sample than
 their clean log's (early or late, not tallied). It flies the first test's six flights (the four logs and the
-two harder climbs) at 10, 14, 20 and 50 samples a second. Each log has 1 to 8 bad readings in a row, up or
-down, by the flight's own bad meters. They start from 0.6 s before ignition to 0.15 s after it.
+two harder climbs) at 10, about 14, 20 and 50 samples a second. Each log has 1 to 8 bad readings in a row, up or
+down, by the flight's own offset, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from 0.6 s before ignition to 0.15 s after it.
 5,174 logs are cut where their clean log is, and 684 are refused for their speed. 24 of the 286 have every
-bad reading on the pad: runs of five or more, 60 m (197 ft) high, on the two hardest climbs. The other 262
-have readings reaching ignition: a run that crosses it, or a step that stays. Narrowing the rule neither
+bad reading on the pad: runs of five or more, 60 m (197 ft) high, on the two harder climbs. The other 262
+have readings reaching ignition: a run that crosses it or ends at the sample just before it. Narrowing the rule neither
 fixed nor broke any of them: the same 286 move with the rule on every fall (measured once). The test pins
 24 and 262 as upper bounds, and fails if either grows. Those logs are open in
 [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
