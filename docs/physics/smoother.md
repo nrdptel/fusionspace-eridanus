@@ -133,31 +133,33 @@ speed below zero, as if the rocket had started down.
 Most of it was the apogee charge. Every synthetic design with parachutes opens its first at
 apogee, so its charge fires at the true apogee
 ([`designs.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/synthetic/designs.rs)).
-The charge's pressure pulse copies the one in a public log of a PerfectFlite Pnut altimeter
-([the pulse](log-readings.md#the-running-median)), at 0 to 2 times its size. It first reads up to 16 m
+The charge's pressure pulse has roughly the shape of the one in a public log of a PerfectFlite
+Pnut altimeter ([the pulse](synthetic-flights.md#the-pressure)), at 0 to 2 times its size. It first reads up to 16 m
 (52 ft) low, then up to 32 m (105 ft) high. The smoother sets the barometer aside around its own
 apogee, from the first sample within 5 m (16 ft) of the highest one, because a charge is expected
 there. But the pulse's peak could be the highest sample, more than 5 m (16 ft) above the coast's top. Then
 the span began at the peak, about 0.1 s after the charge. The pulse's opening dip was fused at
-full weight and read as the start of the fall. The Pnut log's pulse lasts 0.3 s, so the span now
-opens half a second before the highest sample. A bay that rings longer than that, as some do
-([the ejection dip](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md)), could still leave its charge outside the
+full weight and read as the start of the fall. That pulse lasts 0.3 s, seven samples 0.05 s apart, so the span now
+opens no later than half a second before the highest sample. A bay that rings longer than that, as one flight in
+[the ejection dip note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md) does, could still leave its charge outside the
 span.
 
 On the calibration set the truth now lies above the speed's interval at apogee 8 times and below
 it twice in 1,638 (`cargo xtask synthetic --smoother calibration`). That set showed the lean, so
-it isn't an untouched test of the fix. The report's sets show the same: 99.6% to 100% of truths
-lie inside these intervals. The intervals widened: their median standard error at apogee rose from
-1.23 to 1.42 m/s (4.0 to 4.7 ft/s) on the calibration set. They now hold more than their stated
-90%, the safe side.
+it isn't an untouched test of the fix. The report's sets show the same: its apogee-speed row puts 99.6% to 100% of
+truths inside these intervals. The intervals widened: their median standard error at apogee rose from
+1.23 to 1.42 m/s (4.0 to 4.7 ft/s) on the calibration set. Over all the loggers they now hold
+more than their stated 90%, the safe side for an interval.
 
 All 8 misses above are the 500 Hz IMU logger's, of its 295 smoothed logs, with none below; set A
-shows it twice above, none below. That logger fuses its accelerometer through the coast, so its
-intervals at apogee are the narrowest: a median standard error of 0.75 m/s (2.4 ft/s), against
-1.4 to 1.6 m/s (4.6 to 5.2 ft/s) for the others. A small lean in the mean of the smoothed speed at
-apogee shows in its misses where it doesn't in theirs. That lean's cause isn't found,
-so it stays, and [issue #1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)
-follows it.
+shows it twice above, none below. That is the lean that remains, and its size: an even split
+would put 4 on each side, and all 8 fall on one side less than 1% of the time by chance. Its
+intervals at apogee are the narrowest of the five loggers': a median standard error of 0.75 m/s
+(2.4 ft/s), against 1.4 to 1.6 m/s (4.6 to 5.2 ft/s) for the others. It alone carries a low-g
+accelerometer ([the loggers](synthetic-flights.md#the-loggers)), fused up to apogee, the likely
+reason. A small lean in the speed at apogee would then show in its misses where it doesn't in
+the others'. Its cause isn't found, so it stays, and
+[issue #1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) follows it.
 
 The check also runs a setting made to fail. Each log with a GNSS track is smoothed again with
 its receiver trusted from liftoff, which is wrong on purpose: a receiver lags a climb. `hpr

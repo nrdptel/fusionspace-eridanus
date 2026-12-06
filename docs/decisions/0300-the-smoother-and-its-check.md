@@ -203,7 +203,7 @@ fell short in five places:
   an assumed pad.
 
 **Amended 2026-12-05 ([#1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664)).**
-Item 8's span around the barometer's own apogee also opens no later than 0.5 s before its highest
+Item 7's span around the barometer's own apogee also opens no later than 0.5 s before its highest
 sample, and never before liftoff. Where a charge's pulse was itself the highest sample, more than
 5 m above the coast's top, the span began at the pulse's peak, about 0.1 s after the charge, and
 the pulse's opening dip read as the start of the fall: on the calibration set the speed at apogee

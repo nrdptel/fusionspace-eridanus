@@ -173,8 +173,8 @@ pub const CHARGE_WINDOW_S: f64 = 0.5;
 /// running median comes within this of its highest to the last, and [`CHARGE_WINDOW_S`] after,
 /// m: a coast passes within 5 m of its apogee for about a second either side, `√(2·5/g)`, wider
 /// than the running median's noise lets the top be placed. HPR Sim's choice. The span opens no
-/// later than [`CHARGE_WINDOW_S`] before the highest sample, so a pulse that is itself the
-/// highest is covered from its charge on (#1664).
+/// later than [`CHARGE_WINDOW_S`] before the highest sample, and never before liftoff, so a pulse
+/// that is itself the highest is covered from its charge on (#1664).
 pub const APOGEE_CHARGE_SPAN_M: f64 = 5.0;
 
 /// The barometer's standard deviation in that window, m: twice the Pnut pulse's 16 m.
@@ -1266,8 +1266,9 @@ fn apogee_charge(baro: &[Baro], liftoff_s: f64) -> Option<(f64, f64)> {
     // charge, would be fused at full weight and read as the start of the fall (#1664). The public
     // Pnut log's pulse lasts 0.3 s, less than `CHARGE_WINDOW_S`, so one that sets the highest
     // sample began less than that before it, and the window opens no later. A bay that rings for
-    // longer, as some do (`docs/research/ejection-dip-cause.md` §1), can still leave its charge
-    // outside.
+    // longer, as one flight in `docs/research/ejection-dip-cause.md` §1 does, can still leave its
+    // charge outside. Before liftoff the pad's samples are not the flight's, so the span starts
+    // no earlier.
     let from = first.min(top.time_s - CHARGE_WINDOW_S).max(liftoff_s);
     Some((from, last + CHARGE_WINDOW_S))
 }
@@ -3296,6 +3297,26 @@ mod tests {
         let (from, to) = apogee_charge(&baro, LIFTOFF_S).expect("a top");
         assert!((15.95..=16.0).contains(&from), "{from}");
         assert!((18.0..=18.05).contains(&(to - CHARGE_WINDOW_S)), "{to}");
+    }
+
+    /// A track whose highest sample comes less than [`CHARGE_WINDOW_S`] after liftoff, as a
+    /// barely flown log's can: the span starts at liftoff, not before it on the pad.
+    #[test]
+    fn the_apogee_span_never_opens_before_liftoff() {
+        let baro: Vec<Baro> = [(0.0, 0.0), (0.1, 0.0), (0.2, 3.0), (0.3, 6.0), (0.4, 4.0)]
+            .into_iter()
+            .map(|(t, h)| Baro {
+                time_s: t,
+                height_m: h,
+                smoothed_m: h,
+                rate_m_s: 0.0,
+                scatter_var_m2: 0.0,
+                unweighed: false,
+            })
+            .collect();
+        let (from, to) = apogee_charge(&baro, 0.1).expect("a top");
+        assert_eq!(from, 0.1, "the span opens at liftoff, not {} s before it", 0.1 - from);
+        assert!((to - (0.4 + CHARGE_WINDOW_S)).abs() < 1e-12, "{to}");
     }
 
     /// A charge at apogee whose pulse sets the highest sample (#1664): the public Pnut log's
