@@ -415,6 +415,7 @@ fn walk(log: &FlightLog, hold_s: f64, fell: &mut dyn FnMut(f64, f64, f64)) -> Re
                 }
                 lifted = false;
                 top = None;
+                top_from_pad = false;
                 recent.clear();
             }
         }
@@ -2236,7 +2237,8 @@ mod tests {
     /// A barometer stalling in the coast doesn't read a new climb ([#1771][i1771]).
     /// [`stalling_log`]'s flight that keeps its lag is cut at its clean log's sample, and the one
     /// that catches up within three samples of it; each top is read within [`SPEED_WINDOW_S`] of
-    /// the clean log's. The rule for a fall that climbs back reads the top again only for a top
+    /// the clean log's (the catching-up log's top is its catch-up's overshoot, faster than the
+    /// clean log's). The rule for a fall that climbs back reads the top again only for a top
     /// whose line reached back to the pad, and these tops are read far above it. With that rule
     /// reading every fall's climb back (main at 865619f0) the coast's swings read a new top at
     /// each stall: the log that keeps its lag was cut at 19.65 s, its top 50.8 m/s at 18.1 s,
@@ -2249,7 +2251,6 @@ mod tests {
         let clean = try_cut(&stalling_log(false, false)).expect("the clean log is cut");
         for (catch_up, samples) in [(false, 0), (true, 3)] {
             let stalled = try_cut(&stalling_log(true, catch_up)).expect("the stalling log is cut");
-            println!("catching up {catch_up}: {stalled:?}, clean {clean:?}");
             assert!(
                 stalled.index.abs_diff(clean.index) <= samples,
                 "catching up {catch_up}: {stalled:?}, clean {clean:?}"
@@ -2262,6 +2263,7 @@ mod tests {
             );
         }
     }
+
     /// Bad samples near ignition at any rate and in any run, [#1771][i1771]'s sweep. A form of the
     /// rule for a fall that climbs back that asked for the window to hold where the line last
     /// stood still lost these three, each cut early with a bad top; each is cut where its clean log
