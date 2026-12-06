@@ -199,7 +199,10 @@ const ITZAMNA: &str = "refs/public-flights/rl-rocketpy-notebook/data/Lonestar_20
 const TESTBED_2: &str = "refs/public-flights/rit-flight-data/2026/Testbed/Testbed2/flight";
 
 /// A Featherweight GPS tracker's CSV: its `UNIXTIME` clock, latitude and longitude, and the
-/// receiver's altitude in feet above sea level.
+/// receiver's altitude in feet above sea level. `UNIXTIME` runs a whole number of hours ahead of
+/// UTC in these logs (4 h in Testbed 2's, as if the site's offset had been added; the flight-log
+/// format page's Featherweight entry): only its differences time the fixes here, and a launch's
+/// UTC hour is the one `UTCTIME` gives, which the tracker's summary's local time confirms.
 const fn featherweight(receiver: &'static str, dir: &'static str, file: &'static str) -> Track {
     Track {
         receiver,
@@ -566,7 +569,9 @@ pub(crate) const PUBLIC: [Public; 19] = [
                      08:47:13 local, and so does ERA5's pressure at the pad's height, 97,139.1 Pa \
                      on the 29th and 96,712.5 Pa on the 30th against the 97,119 Pa of the team's \
                      own flight computer (FLGT0023) on the pad (the ERA5 record, \
-                     `descent-wind-era5.json`)",
+                     `descent-wind-era5.json`). That check reads ERA5 at the launch's second, \
+                     13:47:13 UTC, and takes the receiver's altitude as height above sea level; \
+                     the comparison reads ERA5's 14:00 UTC field",
         },
         source: Source::Gps {
             track: &ITZAMNA_GPS,
@@ -581,11 +586,14 @@ pub(crate) const PUBLIC: [Public; 19] = [
         day: Day::TeamLog {
             site: (42.704_39, -77.193_76, 272.2),
             utc: (2026, 5, 16, 18),
-            weather: None,
+            weather: Some("validation/fixtures/weather/era5/descent-wind-testbed-2.nc"),
             source: "the GPS log: launch detected at 18:10:42.2 UTC (its summary's 18:10:57 is \
-                     apogee), the pad at 893 ft. The date is the GPS log's alone: the Blue \
-                     Raven's summary dates the launch 7 April 2026, the day its firmware was \
-                     built",
+                     apogee), the pad at 893 ft. The date is the GPS log's, and the team's \
+                     controller settings are stamped that morning; the Blue Raven's summary \
+                     gives 7 April 2026, the day its firmware was built. ERA5's pressure at \
+                     the pad on the 16th, 97,941 Pa, lies between the two flight computers' \
+                     on the pad (97,910 and 97,978 Pa); on the 15th it is 268 to 336 Pa above \
+                     both",
         },
         source: Source::Gps {
             track: &TESTBED_2_GPS,
@@ -1605,9 +1613,10 @@ impl DescentWindReport {
         );
         let _ = writeln!(
             md,
-            "\n## Sources\n\n{ERA5_CREDIT} Itzamna's is read from the cut committed at \
-             `validation/fixtures/weather/era5/descent-wind-itzamna.nc`, made from a Climate \
-             Data Store download by `validation/oracles/netcdf/descent_wind_era5.py`."
+            "\n## Sources\n\n{ERA5_CREDIT} Itzamna's and Testbed 2's are read from the cuts \
+             committed at `validation/fixtures/weather/era5/descent-wind-itzamna.nc` and \
+             `validation/fixtures/weather/era5/descent-wind-testbed-2.nc`, made from Climate \
+             Data Store downloads by `validation/oracles/netcdf/descent_wind_era5.py`."
         );
         md
     }

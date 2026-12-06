@@ -8,15 +8,18 @@ For each case it:
 
 1. takes the Climate Data Store's netCDF-4 download, requested as `REQUEST` gives (the dataset
    *ERA5 hourly data on pressure levels from 1940 to present*, the four variables HPR Sim reads,
-   the levels from 1000 to 500 hPa, the hours around the launch and an area about a quarter of a
-   degree, ERA5's grid spacing, beyond the site on each side), from
+   the levels from 1000 to 500 hPa, the hours around the launch and an area around the site),
+   from
    `refs/era5/descent-wind/<case>.nc`;
 2. cuts the grid points around the site (the bracketing latitudes and longitudes and one more on
    each side where the download holds one, every time and level) and writes them in 64-bit offset netCDF, the conversion the
    format page gives (`drop_vars(["number", "expver"])`, `format="NETCDF3_64BIT"`), under
    `validation/fixtures/weather/era5/descent-wind-<case>.nc`, with the credit in its `comment`;
 3. prints a record of the request, both files' SHA-256 and, for a case with a date check, ERA5's
-   pressure at the pad on each day with the other day's download's SHA-256.
+   pressure at the pad on each candidate day with each other day's download's SHA-256.
+
+It stops on a missing download, on a site outside a download's grid, and on a download whose
+hours are not the ones requested.
 
 The cuts contain modified Copernicus Climate Change Service information (2026): ERA5 hourly data
 on pressure levels (Hersbach et al., 2023, doi:10.24381/cds.bd0915c6), CC BY 4.0.
@@ -47,23 +50,42 @@ ATTRIBUTION = (
 LEVELS = ["500", "550", "600", "650", "700", "750", "775", "800", "825", "850", "875", "900",
           "925", "950", "975", "1000"]
 
-# Each team log's site (from its GPS log), and the day and hours around its launch, in UTC. Only
-# Itzamna's is cut: Hyperion-II fell too fast for the method to run, and Testbed 2's is not yet
-# fetched (the report's rows give each reason).
-# Itzamna's GPS log dates its launch 30 March, a day after its file names and its Blue Raven's
-# summary; ERA5's pressure at the pad's height settles it (the report's source line for the flight).
+# Each team log's site (from its GPS log), and the day and hours around its launch, in UTC.
+# Hyperion-II has none: it fell too fast for the method to run (the report's row says so).
+# A date check reads ERA5's pressure at the pad's height (the GPS log's receiver altitude, taken as
+# height above mean sea level) at the GPS log's launch detection, on the GPS log's day and on each
+# other candidate day, beside the pressures the team's own flight computers logged on the pad. Each
+# other day's download is requested as the case's, with that date. The check reads ERA5 at the
+# launch's second; the comparison reads the field of the hour the report's row names.
 CASES = [
     {
         "case": "itzamna",
         "site": (33.49817, -99.33435),
         "request": {"year": ["2026"], "month": ["03"], "day": ["29"],
                     "time": ["13:00", "14:00"], "area": [33.75, -99.75, 33.25, -99.0]},
-        # The date check: ERA5's pressure at the pad's height (the GPS log's 1,362 ft) at the
-        # launch, 13:47:13 UTC (the GPS log's launch detection), on each day, beside the first pressure in the team's own flight
-        # computer's log on the pad (`FLGT0023_TRIMMED.CSV`, 97,119 Pa). The other day's download
-        # is requested as the case's, with that day.
-        "pad_check": {"height_m": 415.1, "time": "13:47:13", "logged_pa": 97119.0,
-                      "other_day": "30"},
+        # Itzamna's GPS log dates its launch 30 March, a day after its file names and its Blue
+        # Raven's summary. The pad: the GPS log's 1,362 ft; the launch, 13:47:13 UTC; the
+        # pressure, the first in the team's own flight computer's log on the pad
+        # (`FLGT0023_TRIMMED.CSV`).
+        "pad_check": {"height_m": 415.1, "time": "13:47:13",
+                      "logged_pa": {"FLGT0023_TRIMMED.CSV": 97119.0},
+                      "other_dates": ["2026-03-30"]},
+    },
+    {
+        "case": "testbed-2",
+        "site": (42.70439, -77.19376),
+        "request": {"year": ["2026"], "month": ["05"], "day": ["16"],
+                    "time": ["18:00", "19:00"], "area": [43.0, -77.5, 42.25, -76.75]},
+        # Testbed 2's GPS log dates its launch 16 May 2026. Itzamna's GPS log ran a day ahead, so
+        # the day before is checked. Its Blue Raven's summary dates the launch 7 April 2026, the
+        # day its firmware was built, whose clock it keeps: not a launch day, and not checked.
+        # The pad: the GPS log's 893 ft; the launch, 18:10:42 UTC; the pressures, the first in
+        # the Blue Raven's log on the pad (`blue_raven/low_rate.csv`, 0.9663 atm, 97,910.3 Pa)
+        # and the team's controls module's before boost (`controls_module/params.csv`, 97.978 kPa).
+        "pad_check": {"height_m": 272.2, "time": "18:10:42",
+                      "logged_pa": {"blue_raven/low_rate.csv": 97910.3,
+                                    "controls_module/params.csv": 97978.0},
+                      "other_dates": ["2026-05-15"]},
     },
 ]
 
@@ -104,7 +126,33 @@ def pad_pressure(ds, site, height_m, when):
     z = at["z"].values / 9.80665
     p = at["pressure_level"].values * 100.0
     order = np.argsort(z)
+    if not (np.all(np.isfinite(z)) and z[order][0] <= height_m <= z[order][-1]):
+        raise SystemExit(f"the pad's {height_m} m is outside the levels' heights {z[order]}")
     return float(np.exp(np.interp(height_m, z[order], np.log(p[order]))))
+
+
+def requested_times(req):
+    """The hours a request asks for, as numpy datetimes."""
+    return sorted(np.datetime64(f"{y}-{m}-{d}T{t}")
+                  for y in req["year"] for m in req["month"] for d in req["day"]
+                  for t in req["time"])
+
+
+def download(path, req, fetch):
+    """Open a download, fetching it first with `--fetch`; stop unless its hours are the
+    request's (a file of the right area and the wrong day must not pass)."""
+    if not os.path.exists(path):
+        if not fetch:
+            raise SystemExit(f"{path} is missing: run with --fetch")
+        import cdsapi
+
+        cdsapi.Client(quiet=True).retrieve("reanalysis-era5-pressure-levels", req, path)
+    ds = xarray.open_dataset(path)
+    got = sorted(ds["valid_time"].values.astype("datetime64[s]"))
+    want = [t.astype("datetime64[s]") for t in requested_times(req)]
+    if got != want:
+        raise SystemExit(f"{path} holds the hours {got}, not the requested {want}")
+    return ds
 
 
 def main():
@@ -113,14 +161,7 @@ def main():
     records = []
     for case in CASES:
         source = os.path.join(DOWNLOADS, f"{case['case']}.nc")
-        if not os.path.exists(source):
-            if not fetch:
-                raise SystemExit(f"{source} is missing: run with --fetch")
-            import cdsapi
-
-            cdsapi.Client(quiet=True).retrieve(
-                "reanalysis-era5-pressure-levels", request(case), source)
-        ds = xarray.open_dataset(source)
+        ds = download(source, request(case), fetch)
         lat, lon = case["site"]
         ds = ds.isel(latitude=window(ds["latitude"].values, lat),
                      longitude=window(ds["longitude"].values, lon))
@@ -130,26 +171,21 @@ def main():
             out, format="NETCDF3_64BIT")
         check = case.get("pad_check")
         if check:
-            other = os.path.join(DOWNLOADS, f"{case['case']}-other-day.nc")
-            if not os.path.exists(other):
-                if not fetch:
-                    raise SystemExit(f"{other} is missing: run with --fetch")
-                import cdsapi
-
-                req = request(case)
-                req["day"] = [check["other_day"]]
-                cdsapi.Client(quiet=True).retrieve(
-                    "reanalysis-era5-pressure-levels", req, other)
             r = case["request"]
-            days = {r["day"][0]: source, check["other_day"]: other}
+            day = f"{r['year'][0]}-{r['month'][0]}-{r['day'][0]}"
+            paths = {day: source}
+            for other in check["other_dates"]:
+                y, m, d = other.split("-")
+                req = {**request(case), "year": [y], "month": [m], "day": [d]}
+                paths[other] = os.path.join(DOWNLOADS, f"{case['case']}-on-{other}.nc")
+                download(paths[other], req, fetch)
             check = {
                 **check,
-                "other_day_sha256": sha256(other),
+                "other_sha256": {other: sha256(paths[other]) for other in check["other_dates"]},
                 "era5_pa": {
-                    f"{r['year'][0]}-{r['month'][0]}-{day}": round(pad_pressure(
-                        xarray.open_dataset(path), case["site"], check["height_m"],
-                        f"{r['year'][0]}-{r['month'][0]}-{day}T{check['time']}"), 1)
-                    for day, path in days.items()
+                    date: round(pad_pressure(xarray.open_dataset(path), case["site"],
+                                             check["height_m"], f"{date}T{check['time']}"), 1)
+                    for date, path in paths.items()
                 },
             }
         records.append({

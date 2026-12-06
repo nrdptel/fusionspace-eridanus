@@ -5759,7 +5759,8 @@ fn the_real_flights_page_credits_the_era5_weather() {
 /// data's, it lists every flight of the report's table in order (the public flights HPR Sim flies
 /// or predicts first), it credits ERA5, the validation plan's row states its flight count and
 /// calls the reconstruction a method, not yet a comparison, exactly while fewer than three
-/// flights are compared, and every GPS descent the public-flights note marks is one of its rows.
+/// flights are compared, every GPS descent the research notes mark is one of its rows, and the
+/// pages quote its pooled comparison.
 #[test]
 fn the_descent_wind_report_holds_together() {
     use crate::descent_wind::{
@@ -5825,22 +5826,107 @@ fn the_descent_wind_report_holds_together() {
     // The plan's row states how many flights the report lists.
     let count = format!("Of {} public flights", report.flights.len());
     assert!(row.contains(&count), "the plan's row must say \"{count}\"");
-    // Every public team log the public-flights note marks as holding GPS fixes in the descent
-    // names, in backticks, the report's row it is read in (issue #1605): none is left unread.
-    let note = std::fs::read_to_string(root().join("docs/research/public-flights.md")).unwrap();
-    let marked: Vec<&str> = note
-        .lines()
-        .filter(|line| line.starts_with('|') && line.contains("GPS in the descent"))
-        .collect();
-    assert!(
-        !marked.is_empty(),
-        "the public-flights note marks no GPS descent"
-    );
-    for line in marked {
+    // Every public log the public-flights and smoother-truth notes mark as holding GPS fixes in
+    // the descent names, in backticks, the report's row it is read in (issues #1605, #1613):
+    // none is left unread.
+    for note in [
+        "docs/research/public-flights.md",
+        "docs/research/smoother-truth-flights.md",
+    ] {
+        let text = std::fs::read_to_string(root().join(note)).unwrap();
+        let marked: Vec<&str> = text
+            .lines()
+            .filter(|line| line.starts_with('|') && line.contains("GPS in the descent"))
+            .collect();
+        assert!(!marked.is_empty(), "{note} marks no GPS descent");
+        for line in marked {
+            assert!(
+                ids.iter().any(|id| line.contains(&format!("`{id}`"))),
+                "{note}'s row `{line}` holds GPS in the descent but names no flight of the \
+                 descent-wind report"
+            );
+        }
+    }
+    // The pages quote the pooled comparison as the report gives it (issue #1613): the compared
+    // flights in words, the fixes, the mean difference in speed to hundredths of a m/s and its
+    // side of ERA5's, and the RMS to tenths (hundredths on the start page), each with its mph;
+    // and the wind page's summary and trust box count the compared flights in words too.
+    let all = &report.all;
+    let flights = *[
+        "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
+    ]
+    .get(report.compared())
+    .unwrap_or_else(|| panic!("add a word for {} compared flights", report.compared()));
+    let flights_capital = format!("{}{}", flights[..1].to_uppercase(), &flights[1..]);
+    let fixes = {
+        let digits = all.samples.to_string();
+        let mut out = String::new();
+        for (i, digit) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                out.push(',');
+            }
+            out.push(digit);
+        }
+        out
+    };
+    let mph = |m_s: f64, places: usize| format!("{:.places$} mph", m_s / 0.447_04);
+    let mean = all.mean_speed_difference_m_s;
+    let side = if mean < 0.0 { "below" } else { "above" };
+    let mean = format!("{:.2} m/s ({})", mean.abs(), mph(mean.abs(), 1));
+    let rms = all.rms_speed_difference_m_s;
+    let rms_tenths = format!("{rms:.1} m/s ({})", mph(rms, 1));
+    let rms_hundredths = format!("{rms:.2} m/s ({})", mph(rms, 1));
+    // A page's words, its lines joined and a quote block's `>` marks dropped.
+    let words = |text: &str| {
+        text.lines()
+            .flat_map(|line| line.trim_start().trim_start_matches('>').split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let wind = words(&std::fs::read_to_string(root().join("docs/physics/wind.md")).unwrap());
+    let start = words(&std::fs::read_to_string(root().join("docs/start-here.md")).unwrap());
+    for (page, text, quote) in [
+        (
+            "docs/VALIDATION.md",
+            row,
+            format!(
+                "{flights} are compared with ERA5: over {fixes} fixes the speed is {mean} \
+                 {side} ERA5's on average and {rms_tenths} from it RMS"
+            ),
+        ),
+        (
+            "docs/physics/wind.md",
+            wind.as_str(),
+            format!(
+                "Over the {flights} compared flights and {fixes} fixes, the reconstructed speed is \
+                 {mean} {side} ERA5's on average. Root-mean-square, it is {rms_tenths} from it."
+            ),
+        ),
+        (
+            "docs/physics/wind.md",
+            wind.as_str(),
+            format!("It is set beside ERA5 on {flights} public flights"),
+        ),
+        (
+            "docs/physics/wind.md",
+            wind.as_str(),
+            format!(
+                "{flights_capital} public flights are compared with ERA5, but one of them gives \
+                 three fixes in four. Read the differences as {flights} examples"
+            ),
+        ),
+        (
+            "docs/start-here.md",
+            start.as_str(),
+            format!(
+                "Over {flights} public flights its speed differed from ERA5's by {rms_hundredths} RMS"
+            ),
+        ),
+    ] {
         assert!(
-            ids.iter().any(|id| line.contains(&format!("`{id}`"))),
-            "the public-flights note's row `{line}` holds GPS in the descent but names no flight \
-             of the descent-wind report"
+            text.contains(&quote),
+            "{page} must quote the report's pooled comparison: \"{quote}\""
         );
     }
     assert_eq!(
