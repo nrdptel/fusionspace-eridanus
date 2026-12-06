@@ -1,0 +1,13 @@
+name: census probe
+on:
+  push:
+    branches: [fix-1776-census-card]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - run: scripts/native-toolchain.sh
+        shell: bash
+      - run: cargo run --locked --quiet --package xtask --profile report-check -- synthetic --check --other-platform --sets tuning,a

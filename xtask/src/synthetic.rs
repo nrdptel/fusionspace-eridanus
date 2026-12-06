@@ -874,6 +874,10 @@ fn apart(
             }
             1
         }
+        (Value::String(a), Value::String(b)) if a != b => {
+            broken.push(format!("{at}: {a:?} committed, {b:?} made"));
+            0
+        }
         _ if committed != made => {
             broken.push(format!("{at}: not as committed"));
             0
