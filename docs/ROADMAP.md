@@ -646,7 +646,6 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   §4's list carries its warning.
   - [ ] **M10.2a The release's issues** (ADR-405: in seven; met when they are). *Done when:*
     ADR-395's.
-    - [ ] **M10.2a3 The top speed from bad samples, #1441** *Done when:* ADR-405's for M10.2a3.
     - [ ] **M10.2a4 The field temperature, #1199** *Done when:* ADR-405's for M10.2a4.
     - [ ] **M10.2a5 The intervals on warm days, #1055, #1061** *Done when:* ADR-405's for M10.2a5.
     - [ ] **M10.2a6 The site checks on any runner, #695, #462, #504** *Done when:* ADR-405's for

@@ -474,6 +474,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.1d4 The checklist ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a1 Four hostile inputs, #1234 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a2 Two hostile designs, #1237 ([Phase 8](#phase-8-releases-adr-162))
+- M10.2a3 The top speed from bad samples, #1441 ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2405,6 +2406,7 @@ One line per milestone or increment, in the order it was archived within its pha
   - **M10.2a** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
     - [x] **M10.2a1 Four hostile inputs, #1234** *Done when:* ADR-405 decision 1's for M10.2a1.
     - [x] **M10.2a2 Two hostile designs, #1237** *Done when:* ADR-405 decision 1's for M10.2a2.
+    - [x] **M10.2a3 The top speed from bad samples, #1441** *Done when:* ADR-405's for M10.2a3.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 
