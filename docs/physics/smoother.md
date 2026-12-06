@@ -129,8 +129,9 @@ logs. On the tuning set it did 6 times in the RRC3 logger's 30, a cell of 80%
 [issue #1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664)). The true vertical
 speed at apogee is near zero. A truth above the interval meant the smoother read the speed below
 zero, as if the rocket had started down. The cause was the apogee charge. Every synthetic
-flight with a charge fires one at the true apogee: 1,470 of the calibration set's 1,638 smoothed
-logs. Its pressure pulse has the public Pnut log's shape at 0 to 2 times its size. It first reads
+design with parachutes opens its first at apogee, so its charge fires at the true apogee
+([`designs.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/synthetic/designs.rs)).
+Its pressure pulse has the public Pnut log's shape at 0 to 2 times its size. It first reads
 up to 16 m (52 ft) low, then up to 32 m (105 ft) high. Where the pulse's peak was the barometer's
 highest sample, only the pulse lay within 5 m (16 ft) of it. The de-weighted span around apogee
 then opened about 0.1 s after the charge. So the pulse's opening dip was fused at full weight and
