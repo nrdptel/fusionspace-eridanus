@@ -16,14 +16,12 @@ sensors, and how well its 90% intervals hold.
   port's Mach error and GNSS lag ([Sources](#sources)). The rest are HPR Sim's choices, recorded
   in [ADR-300, the smoother and its check][adr-300].
 - **How well it is validated:** only on [the synthetic flights](synthetic-flights.md), whose
-  truth is known. There, at burnout, the top speed, apogee and a drawn moment, 94.1% to 97.5% of
+  truth is known. There, at burnout, the top speed, apogee and a drawn moment, 94.1% to 100% of
   set B's truths lie inside the 90% intervals ([How well it holds](#how-well-it-holds)). A truth
-  is a synthetic flight's true height or speed. Two logger cells fall under 90%, which the check's
-  rule allows. One is 88.7% on set B. The other is 80% on the tuning set, the synthetic flights the
-  smoother's rules were set on ([the sets](synthetic-flights.md#the-sets)): 24 of 30 truths, the
-  RRC3 logger's speed at apogee. Sets A and B were run while its rules were set, so they aren't
-  untouched tests. On 344 flights drawn as the tuning set's are, the RRC3's cell reads 95.3%
-  ([How well it holds](#how-well-it-holds)). A real log comes with no truth taken apart from it, so the smoother is unvalidated on real logs
+  is a synthetic flight's true height or speed. One logger cell falls under 90%, which the check's
+  rule allows: 88.7% on set B, the GNSS logger's height at apogee. The smoother's rules were set
+  on the tuning set ([the sets](synthetic-flights.md#the-sets)). Sets A and B were run while they
+  were set, so they aren't untouched tests. A real log comes with no truth taken apart from it, so the smoother is unvalidated on real logs
   ([evidence row G33](../evidence.md#g33)). Tracking from the ground can't stand in for one: a
   contest's optical track gives one height and no speed. Its apogee scatters about 2% (one
   standard deviation) from a calibrated altimeter at best, and 3% to 5% typically. So it can expose
@@ -105,39 +103,63 @@ was:
 |---|---:|---:|---:|
 | Burnout | 96.8% | 96.8% | 59.3 m (195 ft), 11.2 m/s (37 ft/s) |
 | Top speed | 97.4% | 94.1% | 62 m (203 ft), 10.9 m/s (36 ft/s) |
-| Apogee | 97.3% | 96% | 85.1 m (279 ft), 1.24 m/s (4.07 ft/s) |
-| A drawn moment | 97.2% | 97.5% | 18.5 m (61 ft), 1.02 m/s (3.35 ft/s) |
+| Apogee | 97.3% | 100% | 85.1 m (279 ft), 1.42 m/s (4.66 ft/s) |
+| A drawn moment | 97.2% | 97.4% | 18.5 m (61 ft), 1.02 m/s (3.35 ft/s) |
 
 The intervals are wide on purpose. Two terms are expected to lead the height interval: the
 day's air, which a log without a GNSS receiver can't measure, and the port's error. The widest
 are on barometer-only loggers, in the report's JSON per logger: up to 403 m (1,322 ft) at
 burnout and 260 m/s (853 ft/s) at a drawn moment.
 
-Across the three sets, each set's cells run from 94.1% to 98.8%. Per logger, the lowest cells
-are 88.7% on set B and 90.3% on set A, both the GNSS logger's apogee height, and 80% on the
-tuning set, the RRC3's speed at apogee: of its 30 truths, 6 lay above the interval. The rule
-still allows them: their misses aren't shown to pass 5% a side.
+Across the three sets, each set's cells hold 94.1% to 100% of their truths. Per logger, the
+lowest cells hold 88.7% of their truths on set B and 90.3% on set A, both the GNSS logger's apogee
+height. On the tuning set the lowest hold 90.3% of their truths: the PerfectFlite logger's height
+at burnout and at the top speed, and its speed at burnout. The rule still allows them: neither
+side's misses are shown to pass 5% of the truths.
 
-The RRC3's cell was counted again on more flights drawn the same way
-([issue #1595](https://github.com/nrdptel/fusionspace-eridanus/issues/1595)). The
-[calibration set](synthetic-flights.md#the-sets) is a fourth set of 2,000 synthetic flights,
+The [calibration set](synthetic-flights.md#the-sets) is a fourth set of 2,000 synthetic flights,
 drawn as the tuning set's are, alternating set A's model and set B's. Its seed was fixed after the
-smoother was tuned. 344 of its flights carry an RRC3. Of those 344 speeds at apogee, 95.3% lie
-inside the interval, 1 below it and 15 above it, and the cell holds. This is a count made on
-request, not part of the report's check: `cargo xtask synthetic --smoother calibration` prints
-it. For one cell named beforehand, six or more misses above in 30 flights, at this cell's rate of
-15 in 344, has a chance under 2 in 1,000. But this cell was found as the lowest of the tuning
-set's 40 logger cells (5 loggers, 8 cells each). Its six flights are listed on the issue. So the
-tuning set's 80% is taken as chance on 30 flights.
+smoother was tuned. It isn't part of the report's check: `cargo xtask synthetic --smoother
+calibration` prints its cells on request.
 
-At apogee most loggers' misses fall on one side. The truth lies above the speed's interval far
-more often than below it: on the calibration set, 69 times against 7 in 1,638 smoothed logs. The
-AltOS logger's speed at apogee never misses there. At apogee the true vertical speed is near zero,
-so a truth above the interval means the smoother reads the speed below zero, as if the rocket had
-started down. No cell's misses are shown to pass 5% on a side, so every cell holds. But the
-interval isn't centered: the 500 Hz IMU logger's speed at apogee misses above 21 times in 295.
-[Issue #1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664) holds this open
-question.
+**The speed at apogee.** Before the fix for
+[issue #1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664), the truth lay above
+the speed's 90% interval at apogee far more often than below it. On the calibration set it did 69
+times against 7 in 1,638 smoothed logs. On the tuning set it did 6 times in the RRC3 logger's 30, a
+cell of 80% ([issue #1595](https://github.com/nrdptel/fusionspace-eridanus/issues/1595)). The
+true vertical speed at apogee is near zero. A truth above the interval meant the smoother read the
+speed below zero, as if the rocket had started down.
+
+Most of it was the apogee charge. Every synthetic design with parachutes opens its first at
+apogee, so its charge fires at the true apogee
+([`designs.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/synthetic/designs.rs)).
+The charge's pressure pulse has roughly the shape of the one in a public log of a PerfectFlite
+Pnut altimeter ([the pulse](synthetic-flights.md#the-pressure)), at 0 to 2 times its size. It first reads up to 16 m
+(52 ft) low, then up to 32 m (105 ft) high. The smoother sets the barometer aside around its own
+apogee, from the first sample within 5 m (16 ft) of the highest one, because a charge is expected
+there. But the pulse's peak could be the highest sample, more than 5 m (16 ft) above the coast's top. Then
+the span began at the peak, about 0.1 s after the charge. The pulse's opening dip was fused at
+full weight and read as the start of the fall. That pulse lasts 0.3 s, seven samples 0.05 s apart, so the span now
+opens no later than half a second before the highest sample. A bay that rings longer than that, as one flight in
+[the ejection dip note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md) does, could still leave its charge outside the
+span.
+
+On the calibration set the truth now lies above the speed's interval at apogee 8 times and below
+it twice in 1,638 (`cargo xtask synthetic --smoother calibration`). That set showed the lean, so
+it isn't an untouched test of the fix. The report's sets show the same: its apogee-speed row puts 99.6% to 100% of
+truths inside these intervals. The intervals widened: their median standard error at apogee rose from
+1.23 to 1.42 m/s (4.0 to 4.7 ft/s) on the calibration set. Over all the loggers they now hold
+more than their stated 90%, the safe side for an interval.
+
+All 8 misses above are the 500 Hz IMU logger's, of its 295 smoothed logs, with none below; set A
+shows it twice above, none below. That is the lean that remains, and its size: an even split
+would put 4 on each side, and all 8 fall on one side less than 1% of the time by chance. Its
+intervals at apogee are the narrowest of the five loggers': a median standard error of 0.75 m/s
+(2.4 ft/s), against 1.4 to 1.6 m/s (4.6 to 5.2 ft/s) for the others. It alone carries a low-g
+accelerometer ([the loggers](synthetic-flights.md#the-loggers)), fused up to apogee, the likely
+reason. A small lean in the speed at apogee would then show in its misses where it doesn't in
+the others'. Its cause isn't found, so it stays, and
+[issue #1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) follows it.
 
 The check also runs a setting made to fail. Each log with a GNSS track is smoothed again with
 its receiver trusted from liftoff, which is wrong on purpose: a receiver lags a climb. `hpr
@@ -227,7 +249,7 @@ assumes it:
 
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
 logger's true zero, so the test holds no error in that zero. On the [report][launch]'s sets A and B, every cell
-holds, overall and per logger (the command fails otherwise): 94.7% to 98.7% of truths lie inside the
+holds, overall and per logger (the command fails otherwise): 95.6% to 99.8% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
 smoothed apogee falls outside the reading's bound on 11 of the 372 on an assumed pad and 19 of the
 174 on their own. A log's own pad doesn't prevent it

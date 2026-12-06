@@ -258,7 +258,7 @@ bound, unless the reading is a floor, which has no upper figure ([The
 [evidence row G34](evidence.md#g34)). The library's smoother fuses a log's barometer, accelerometer
 and GNSS receiver into the height and vertical speed at every sample, each with a 90% interval. At
 four moments of each synthetic flight with a barometer, the three sets' intervals hold between 94.1%
-and 98.8% of the truths, and two logger cells 88.7% and 80%, which the check allows. Those sets
+and 100% of the truths, and one logger cell 88.7%, which the check allows. Those sets
 were seen while its rules were set. It isn't yet checked against a real flight's ([The
 smoother](physics/smoother.md)).
 

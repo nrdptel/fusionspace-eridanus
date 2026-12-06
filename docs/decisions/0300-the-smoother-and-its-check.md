@@ -201,3 +201,11 @@ fell short in five places:
   launch, as that one's logger writes them, had no pad to zero on and was withheld, until
   [ADR-308](0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md)'s M7.2e4 smoothed it on
   an assumed pad.
+
+**Amended 2026-12-05 ([#1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664)).**
+Item 7's span around the barometer's own apogee also opens no later than 0.5 s before its highest
+sample, and never before liftoff. Where a charge's pulse was itself the highest sample, more than
+5 m above the coast's top, the span began at the pulse's peak, about 0.1 s after the charge, and
+the pulse's opening dip read as the start of the fall: on the calibration set the speed at apogee
+missed above 69 times against 7 below in 1,638 logs, and 8 against 2 after the change. The public
+Pnut log's pulse lasts 0.3 s; a bay that rings longer can still leave its charge outside the span.
