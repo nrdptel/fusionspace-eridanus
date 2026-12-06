@@ -875,7 +875,12 @@ fn apart(
             1
         }
         (Value::String(a), Value::String(b)) if a != b => {
-            broken.push(format!("{at}: {a:?} committed, {b:?} made"));
+            // A health card is one flight's, and another platform's flight is not the Mac's
+            // (ADR-408): its words are held, its figures to a unit of their last digit.
+            let card = at.starts_with("/cards/") && at.ends_with("/card");
+            if !card || !card_within_a_digit(a, b) {
+                broken.push(format!("{at}: {a:?} committed, {b:?} made"));
+            }
             0
         }
         _ if committed != made => {
@@ -884,6 +889,46 @@ fn apart(
         }
         _ => 0,
     }
+}
+
+/// Whether another platform's health card, `made`, holds to the committed one, `committed`: the
+/// same words, spaces and signs, and the same figures in the same places, each within one unit of
+/// its last printed digit (ADR-408). A card prints one flight's figures to three significant
+/// digits, and the platforms' flights differ: on 2026-12-06 Linux read the tuning set's first
+/// PerfectFlite flight's mean NIS 0.70710 against the Mac's 0.70752, either side of 0.7075, so it
+/// printed 0.707 against 0.708. A figure one unit off is that; two units off is not.
+fn card_within_a_digit(committed: &str, made: &str) -> bool {
+    /// The text with each figure taken out, and the figures with their last digit's unit.
+    fn split(text: &str) -> (String, Vec<(f64, f64)>) {
+        let chars: Vec<char> = text.chars().collect();
+        let digit = |at: usize| chars.get(at).is_some_and(char::is_ascii_digit);
+        let (mut words, mut figures) = (String::new(), Vec::new());
+        let mut at = 0;
+        while at < chars.len() {
+            if !digit(at) {
+                words.push(chars[at]);
+                at += 1;
+                continue;
+            }
+            let from = at;
+            while digit(at) || (chars.get(at) == Some(&'.') && digit(at + 1)) {
+                at += 1;
+            }
+            let figure: String = chars[from..at].iter().collect();
+            let decimals = figure.split_once('.').map_or(0, |(_, d)| d.len());
+            let unit = 10f64.powi(-i32::try_from(decimals).unwrap_or(i32::MAX));
+            words.push('#');
+            figures.push((figure.parse().unwrap_or(f64::NAN), unit));
+        }
+        (words, figures)
+    }
+    let (a, b) = (split(committed), split(made));
+    a.0 == b.0
+        && a.1.len() == b.1.len()
+        && a.1.iter().zip(&b.1).all(|(&(x, ux), &(y, uy))| {
+            // A hair over the unit, so a unit's difference made in binary still counts as one.
+            (x - y).abs() <= ux.max(uy) * (1.0 + 1e-9)
+        })
 }
 
 /// Whether `value` is a band: an object of its two ends, `low` and `high`, both figures.
@@ -3565,6 +3610,50 @@ mod tests {
         ] {
             assert!(args(list).contains("goes with --check"), "{list:?}");
         }
+    }
+
+    /// Another platform's health card holds its words and places its figures within one unit of
+    /// their last digit (ADR-408). The case is Linux's on 2026-12-06: the tuning set's first
+    /// PerfectFlite flight's mean NIS and largest test ratio each printed one unit lower.
+    #[test]
+    fn another_platforms_health_card_stands_a_digit_off_at_most() {
+        use serde_json::json;
+        let card = |nis: &str, ratio: &str, charge: &str| {
+            format!(
+                "barometer: 10755 samples, 10755 fused, 0 rejected, 0 not weighed, 0 resets; \
+                 100.0% inside the gate; mean NIS {nis}; largest test ratio {ratio} at 266 s, \
+                 Mach 0.02\nbarometer de-weighted: transonic 7.40–14.2 s, charge {charge} s\n"
+            )
+        };
+        let report = |text: String| json!({"cards": [{"logger": "perfectflite", "card": text}]});
+        let committed = report(card("0.708", "0.677", "31.6–32.6"));
+        let held = |made: String| {
+            let mut broken = Vec::new();
+            super::apart("", &committed, &report(made), Held::Exact, &mut broken);
+            broken
+        };
+        assert!(held(card("0.707", "0.676", "31.6–32.6")).is_empty());
+        assert!(held(card("0.709", "0.678", "31.5–32.7")).is_empty());
+        // Two units off, a word changed, a figure more or fewer: each is new.
+        for made in [
+            card("0.706", "0.677", "31.6–32.6"),
+            card("0.708", "0.677", "31.6–32.8"),
+            card("0.708", "0.677", "31.6–32.6").replace("charge", "transonic"),
+            card("0.708", "0.677", "31.6"),
+            card("0.708", "0.677", "31.6–32.6").replace("mean NIS", "mean NIS 1"),
+        ] {
+            assert!(!held(made.clone()).is_empty(), "{made}");
+        }
+        // Any other text is held as committed.
+        let mut broken = Vec::new();
+        super::apart(
+            "",
+            &json!({"cards": [{"logger": "perfectflite"}]}),
+            &json!({"cards": [{"logger": "perfectflitf"}]}),
+            Held::Exact,
+            &mut broken,
+        );
+        assert_eq!(broken.len(), 1, "{broken:?}");
     }
 
     /// Another platform's census may stand an interval test's counts one flight off, and a moved

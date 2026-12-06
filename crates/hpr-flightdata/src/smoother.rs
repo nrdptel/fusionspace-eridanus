@@ -558,12 +558,12 @@ impl Health {
                 out.push_str(&format!("; {tenths:.1}% inside the gate"));
             }
             if let Some(nis) = s.mean_nis {
-                out.push_str(&format!("; mean NIS {} [{:?}]", figures(nis), nis));
+                out.push_str(&format!("; mean NIS {}", figures(nis)));
             }
             if let Some(l) = s.largest {
                 out.push_str(&format!(
                     "; largest test ratio {} at {} s, Mach {:.2}",
-                    format!("{} [{:?}]", figures(l.ratio), l.ratio),
+                    figures(l.ratio),
                     figures(l.time_s),
                     l.mach
                 ));
@@ -591,7 +591,7 @@ impl Health {
                         Deweighted::Transonic => "transonic",
                         Deweighted::Charge => "charge",
                     };
-                    format!("{why} {}–{} s [{:?} {:?}]", figures(span.start_s), figures(span.end_s), span.start_s, span.end_s)
+                    format!("{why} {}–{} s", figures(span.start_s), figures(span.end_s))
                 })
                 .collect();
             out.push_str(&spans.join(", "));
