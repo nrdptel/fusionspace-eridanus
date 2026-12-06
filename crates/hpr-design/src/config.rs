@@ -17,7 +17,7 @@
 //!
 //! See `docs/physics/design.md`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use hpr_core::DVec3;
@@ -269,8 +269,23 @@ impl Assembly {
     }
 }
 
+/// The most motors a configuration may place: as many as [`crate::tree::MAX_COPIES`] lets one mount
+/// hold, a pod set of 64 pods with a cluster of 64 tubes in each. Each placed motor carries its
+/// own copy of its motor, and a configuration's motors had no limit, so a design could ask for
+/// millions of them (#1237).
+pub const MAX_MOTORS: usize = 4096;
+
 /// As [`Assembly::ignition_times_s`], over `motors`; with `failures` false, as if every motor
 /// lit.
+///
+/// The times settle in the order the motors light one another. The motors whose time is known
+/// from the start go into a queue, and each motor taken from it lights the motors waiting on its
+/// mount's burnout. Every motor of a mount shares its ignition, its motor and its stage, so all
+/// that light do so together, and the first taken from the queue gives the mount's burnout; its
+/// waiting motors are then lit, once. Each motor joins the queue at most once, so the cost is
+/// linear in the motors but for the lookups by mount, `n log n`. The passes this replaced, one
+/// for each link of a chain of burnouts, each looking through every motor for its mount, cost
+/// `n³` on a long chain (#1237).
 fn ignition_times_s(
     motors: &[PlacedMotor],
     separated_s: impl Fn(usize) -> Option<f64>,
@@ -289,30 +304,32 @@ fn ignition_times_s(
             Ignition::Never => (!failures).then_some(0.0),
         })
         .collect();
-    // Each pass resolves at least one more link of every chain that can resolve, so as many
-    // passes as there are motors settle them all.
-    for _ in 0..motors.len() {
-        let mut changed = false;
-        for (index, motor) in motors.iter().enumerate() {
-            let Ignition::Burnout { mount, delay_s } = &motor.mounted.ignition else {
-                continue;
-            };
-            if times[index].is_some() || fails(motor) {
-                continue;
-            }
-            // Every motor of a mount lights together, so the first that lights gives the burnout.
-            let lit = motors
-                .iter()
-                .zip(&times)
-                .filter(|(other, _)| other.mount == *mount)
-                .find_map(|(other, time)| time.map(|t| t + other.mounted.motor.burnout_time_s()));
-            if let Some(burnout_s) = lit {
-                times[index] = Some(burnout_s + delay_s);
-                changed = true;
-            }
+    // The motors that light at each mount's burnout, in order; one that fails never lights.
+    let mut waiting: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (index, motor) in motors.iter().enumerate() {
+        if let Ignition::Burnout { mount, .. } = &motor.mounted.ignition
+            && !fails(motor)
+        {
+            waiting.entry(mount.as_str()).or_default().push(index);
         }
-        if !changed {
-            break;
+    }
+    let mut queue: VecDeque<usize> = (0..motors.len()).filter(|&i| times[i].is_some()).collect();
+    while let Some(lit) = queue.pop_front() {
+        // A mount already taken has lit its waiting motors.
+        let Some(waiters) = waiting.remove(motors[lit].mount.as_str()) else {
+            continue;
+        };
+        let Some(time_s) = times[lit] else {
+            continue;
+        };
+        let burnout_s = time_s + motors[lit].mounted.motor.burnout_time_s();
+        for index in waiters {
+            if let Ignition::Burnout { delay_s, .. } = &motors[index].mounted.ignition
+                && times[index].is_none()
+            {
+                times[index] = Some(burnout_s + delay_s);
+                queue.push_back(index);
+            }
         }
     }
     times
@@ -408,6 +425,16 @@ impl Layout {
                     }));
                 }
             }
+            if motors.len().saturating_add(tubes.len()) > MAX_MOTORS {
+                return Err(DesignError::Tree {
+                    id: mount.id.clone(),
+                    message: format!(
+                        "configuration {} would place more than the {MAX_MOTORS} motors a \
+                         configuration may hold",
+                        configuration.id
+                    ),
+                });
+            }
             let axis = mount.part.axis_offset_m();
             let z = -(mount.aft_station_m() + spec.overhang_m);
             for (tube, place) in tubes.into_iter().enumerate() {
@@ -423,9 +450,10 @@ impl Layout {
                 });
             }
         }
+        let placed: BTreeSet<&str> = motors.iter().map(|motor| motor.mount.as_str()).collect();
         for motor in &motors {
             if let Ignition::Burnout { mount, .. } = &motor.mounted.ignition
-                && !motors.iter().any(|other| other.mount == *mount)
+                && !placed.contains(mount.as_str())
             {
                 return Err(DesignError::Tree {
                     id: motor.mount.clone(),
@@ -641,6 +669,7 @@ impl LaidOut {
 #[cfg(test)]
 mod tests {
     use hpr_core::DMat3;
+    use proptest::prelude::*;
 
     use super::*;
     use crate::testing::{motor, three_fin_rocket};
@@ -1644,5 +1673,198 @@ mod tests {
             timed.contains(r#""ignition":{"time":{"time_s":2.0}}"#),
             "{timed}"
         );
+    }
+
+    /// The ignition times as they were settled before #1237: as many passes as there are motors,
+    /// each looking through every motor for the mount a motor waits on. Kept to show the queue
+    /// that replaced it gives the same times, bit for bit.
+    fn ignition_times_s_by_passes(
+        motors: &[PlacedMotor],
+        separated_s: impl Fn(usize) -> Option<f64>,
+        failures: bool,
+    ) -> Vec<Option<f64>> {
+        let fails = |motor: &PlacedMotor| failures && motor.fails;
+        let mut times: Vec<Option<f64>> = motors
+            .iter()
+            .map(|motor| match &motor.mounted.ignition {
+                _ if fails(motor) => None,
+                Ignition::Launch => Some(0.0),
+                Ignition::Time { time_s } => Some(*time_s),
+                Ignition::Separation { delay_s } => separated_s(motor.stage).map(|t| t + delay_s),
+                Ignition::Burnout { .. } => None,
+                // Taken as lit only for the check of a cycle of burnouts, where every motor is.
+                Ignition::Never => (!failures).then_some(0.0),
+            })
+            .collect();
+        // Each pass resolves at least one more link of every chain that can resolve, so as many
+        // passes as there are motors settle them all.
+        for _ in 0..motors.len() {
+            let mut changed = false;
+            for (index, motor) in motors.iter().enumerate() {
+                let Ignition::Burnout { mount, delay_s } = &motor.mounted.ignition else {
+                    continue;
+                };
+                if times[index].is_some() || fails(motor) {
+                    continue;
+                }
+                // Every motor of a mount lights together, so the first that lights gives the burnout.
+                let lit = motors
+                    .iter()
+                    .zip(&times)
+                    .filter(|(other, _)| other.mount == *mount)
+                    .find_map(|(other, time)| {
+                        time.map(|t| t + other.mounted.motor.burnout_time_s())
+                    });
+                if let Some(burnout_s) = lit {
+                    times[index] = Some(burnout_s + delay_s);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        times
+    }
+
+    /// Motors as [`Layout::place_motors`] places them, from `(ignition, copies, failed copy,
+    /// stage)` for each mount `m0`, `m1`, …: every copy of a mount shares its motor, its ignition
+    /// and its stage, and a copy fails when it is set never to light or is the failed one.
+    fn placed(mounts: &[(Ignition, usize, Option<usize>, usize)]) -> Vec<PlacedMotor> {
+        let mut motors = Vec::new();
+        for (k, (ignition, copies, failed, stage)) in mounts.iter().enumerate() {
+            let mut mounted = motor(&format!("m{k}"), 0.029, 0.1 + 0.05 * k as f64);
+            mounted.ignition = ignition.clone();
+            for tube in 0..*copies {
+                motors.push(PlacedMotor {
+                    mount: format!("m{k}"),
+                    stage: *stage,
+                    nozzle_m: DVec3::ZERO,
+                    mounted: mounted.clone(),
+                    tube,
+                    fails: *ignition == Ignition::Never || *failed == Some(tube),
+                });
+            }
+        }
+        motors
+    }
+
+    fn any_ignition(mounts: usize) -> impl Strategy<Value = Ignition> {
+        prop_oneof![
+            Just(Ignition::Launch),
+            (0.0..5.0_f64).prop_map(|time_s| Ignition::Time { time_s }),
+            (0.0..3.0_f64).prop_map(|delay_s| Ignition::Separation { delay_s }),
+            (0..mounts + 1, 0.0..3.0_f64).prop_map(|(k, delay_s)| Ignition::Burnout {
+                mount: format!("m{k}"),
+                delay_s,
+            }),
+            Just(Ignition::Never),
+        ]
+    }
+
+    proptest! {
+        /// The queue gives every motor the time the passes before #1237 gave it, bit for bit:
+        /// chains, cycles, burnouts of a mount holding no motor (`m{n}`), copies that fail, and
+        /// separations that come or don't.
+        #[test]
+        fn the_queue_settles_ignitions_as_the_passes_did(
+            mounts in (1..9_usize).prop_flat_map(|n| prop::collection::vec(
+                (any_ignition(n), 1..4_usize, prop::option::of(0..4_usize), 0..3_usize),
+                n,
+            )),
+            failures in any::<bool>(),
+        ) {
+            let motors = placed(&mounts);
+            let separated_s = |stage: usize| (stage != 1).then_some(0.75 * stage as f64 + 2.0);
+            prop_assert_eq!(
+                ignition_times_s(&motors, separated_s, failures),
+                ignition_times_s_by_passes(&motors, separated_s, failures)
+            );
+        }
+    }
+
+    /// A chain of [`MAX_MOTORS`] motors, each lit 0.5 s after the burnout of the mount after it
+    /// and the last at launch, settles: each motor lights at the sum of the burns and delays
+    /// after it, added in the order the chain lights. The passes before #1237 settled one link a
+    /// pass, each pass looking through every motor for each motor's mount: about 7×10¹⁰ steps on
+    /// this chain.
+    #[test]
+    fn a_long_chain_of_burnouts_settles() {
+        let n = MAX_MOTORS;
+        let mounts: Vec<_> = (0..n)
+            .map(|k| {
+                let ignition = if k + 1 == n {
+                    Ignition::Launch
+                } else {
+                    Ignition::Burnout {
+                        mount: format!("m{}", k + 1),
+                        delay_s: 0.5,
+                    }
+                };
+                (ignition, 1, None, 0)
+            })
+            .collect();
+        let motors = placed(&mounts);
+        let times = ignition_times_s(&motors, |_| None, true);
+        let mut want_s = 0.0;
+        for k in (0..n).rev() {
+            assert_eq!(times[k], Some(want_s), "motor {k}");
+            want_s = want_s + motors[k].mounted.motor.burnout_time_s() + 0.5;
+        }
+    }
+
+    /// A configuration may place [`MAX_MOTORS`] motors, and is refused at the mount that would
+    /// place one more (#1237): here a mount at the end of 12 inner tubes nested in each other,
+    /// each a cluster of two, holds 4,096, and a second mount one more.
+    #[test]
+    fn a_configuration_places_at_most_the_motor_limit() {
+        use crate::testing::{attached, body, inner_tube, rocket, stage, top, tube};
+        use crate::tree::Part;
+        let clustered = |id: &str| {
+            let mut part = inner_tube(0.1, 0.02, 0.001);
+            if let Part::InnerTube(tube) = &mut part {
+                tube.cluster_m = vec![[-0.03, 0.0], [0.03, 0.0]];
+            }
+            attached(id, part, top(0.0))
+        };
+        let design = |extra: bool| {
+            let mut deepest = attached("mount", inner_tube(0.1, 0.01, 0.001), top(0.0));
+            deepest.motor_mount = Some(MotorMount { overhang_m: 0.0 });
+            for k in 0..12 {
+                let mut outer = clustered(&format!("t{k}"));
+                outer.children = vec![deepest];
+                deepest = outer;
+            }
+            let mut airframe = body("airframe", tube(0.5, 0.05, 0.001));
+            airframe.children = vec![deepest];
+            let mut motors = vec![motor("mount", 0.018, 0.05)];
+            if extra {
+                let mut other = attached("other", inner_tube(0.1, 0.01, 0.001), top(0.2));
+                other.motor_mount = Some(MotorMount { overhang_m: 0.0 });
+                airframe.children.push(other);
+                motors.push(motor("other", 0.018, 0.05));
+            }
+            let mut design = rocket(vec![stage("s", vec![airframe])]);
+            design.configurations = vec![Configuration {
+                id: "c".to_owned(),
+                name: String::new(),
+                motors,
+            }];
+            design
+        };
+        assert_eq!(
+            design(false).assemble("c").unwrap().motors.len(),
+            MAX_MOTORS
+        );
+        match design(true).assemble("c") {
+            Err(DesignError::Tree { id, message }) => {
+                assert_eq!(id, "other");
+                assert!(
+                    message.contains("more than the 4096 motors a configuration may hold"),
+                    "{message}"
+                );
+            }
+            other => panic!("{other:?}"),
+        }
     }
 }

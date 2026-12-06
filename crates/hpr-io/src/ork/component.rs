@@ -950,6 +950,20 @@ fn reference_diameter(
     }
 }
 
+/// How many components `root` holds: every element inside a `<subcomponents>`, at any depth, a
+/// stage's own element included.
+pub fn count(root: &Element) -> usize {
+    let mut count = 0;
+    let mut stack = vec![root];
+    while let Some(element) = stack.pop() {
+        if element.name == "subcomponents" {
+            count += element.elements().count();
+        }
+        stack.extend(element.elements());
+    }
+    count
+}
+
 /// The children of an element's `<subcomponents>`, in file order.
 pub(super) fn subcomponents(element: &Element) -> impl Iterator<Item = &Element> {
     element

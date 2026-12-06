@@ -372,6 +372,7 @@ fn report(
     let mut cached_apart: BTreeMap<String, usize> = BTreeMap::new();
     let mut angle_counts = [0usize; 3];
     let mut outlines = [0usize; 2];
+    let mut most_components = 0usize;
     let mut weightless: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut apart_detail: Vec<Value> = Vec::new();
     let mut off_spine: BTreeMap<String, usize> = BTreeMap::new();
@@ -504,6 +505,8 @@ fn report(
                 off_the_spine(&read.value.document.root, &mut off_spine);
                 angles(&read.value.document.root, &mut angle_counts);
                 outline_points(&read.value.document.root, &mut outlines);
+                most_components =
+                    most_components.max(ork::component::count(&read.value.document.root));
                 if defaulted_here > 0 {
                     designs_defaulted += 1;
                 }
@@ -831,6 +834,12 @@ fn report(
     println!(
         "  freeform fin outlines: {}, the most points in one: {}",
         outlines[0], outlines[1]
+    );
+    // The reader refuses a design past `hpr_design::tree::MAX_COMPONENTS`, counted this way
+    // (#1237).
+    println!(
+        "  the most components in one design (every element inside a `<subcomponents>`): \
+         {most_components}"
     );
     println!(
         "  designs: {spines_laid_out} of {} lay out, {stages_read} stage(s), \

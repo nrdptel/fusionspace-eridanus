@@ -70,6 +70,8 @@
 //! [format]: https://hpr.fusionspace.co/format/ork.html#delays-and-ignition
 //! [staging]: https://hpr.fusionspace.co/physics/staging.html
 
+use std::collections::{BTreeMap, VecDeque};
+
 use hpr_motor::Delay;
 use serde::{Deserialize, Serialize};
 
@@ -346,34 +348,69 @@ fn ignition_times_s(
     lit: &[hpr_design::Ignition],
     burns_s: &[f64],
 ) -> Result<Vec<Option<f64>>, String> {
-    let never = never_lit(motors, lit);
-    let mut times: Vec<Option<f64>> = vec![None; motors.len()];
-    // Each pass settles at least one motor while any can be, so this many passes settle them all.
-    for _ in 0..motors.len() {
-        let mut settled = false;
-        for index in 0..motors.len() {
-            if times[index].is_some() || never[index] {
-                continue;
-            }
-            let time = match &lit[index] {
-                hpr_design::Ignition::Launch => Some(0.0),
-                hpr_design::Ignition::Time { time_s } => Some(*time_s),
-                hpr_design::Ignition::Burnout { mount, delay_s } => motors
-                    .iter()
-                    .position(|m| m.mount == *mount)
-                    .and_then(|at| times[at].map(|time| time + burns_s[at] + delay_s)),
-                _ => None,
-            };
-            if time.is_some() {
-                times[index] = time;
-                settled = true;
-            }
+    let mounts: Vec<&str> = motors.iter().map(|motor| motor.mount.as_str()).collect();
+    settle_times_s(&mounts, lit, burns_s)
+}
+
+/// [`ignition_times_s`] over the motors' mounts, `mounts`, in the same order as `lit` and
+/// `burns_s`.
+///
+/// The times settle in the order the motors light one another: those lit at a time go into a
+/// queue, and each one taken from it lights the motors waiting on its burnout, which join the
+/// queue in turn. A motor lit by a mount's burnout waits on the mount's first motor, as OpenRocket
+/// gives a mount one motor in a configuration. Each motor joins the queue at most once, so the cost
+/// is linear in the motors but for the lookups by mount, `n log n`; the passes this replaced, one
+/// for each link of a chain, each looking through every motor for the mount, cost `n³` on a long
+/// chain (#1237).
+fn settle_times_s(
+    mounts: &[&str],
+    lit: &[hpr_design::Ignition],
+    burns_s: &[f64],
+) -> Result<Vec<Option<f64>>, String> {
+    let never = never_lit_in(mounts, lit);
+    let mut times: Vec<Option<f64>> = vec![None; mounts.len()];
+    let mut first: BTreeMap<&str, usize> = BTreeMap::new();
+    for (index, mount) in mounts.iter().enumerate() {
+        first.entry(mount).or_insert(index);
+    }
+    // The motors waiting on each motor's burnout, and the queue of motors whose time is known.
+    let mut waiting: Vec<Vec<usize>> = vec![Vec::new(); mounts.len()];
+    let mut queue = VecDeque::new();
+    for index in 0..mounts.len() {
+        if never[index] {
+            continue;
         }
-        if !settled {
-            break;
+        match &lit[index] {
+            hpr_design::Ignition::Launch => {
+                times[index] = Some(0.0);
+                queue.push_back(index);
+            }
+            hpr_design::Ignition::Time { time_s } => {
+                times[index] = Some(*time_s);
+                queue.push_back(index);
+            }
+            hpr_design::Ignition::Burnout { mount, .. } => {
+                if let Some(&at) = first.get(mount.as_str()) {
+                    waiting[at].push(index);
+                }
+            }
+            _ => {}
         }
     }
-    if (0..motors.len()).any(|index| times[index].is_none() && !never[index]) {
+    while let Some(at) = queue.pop_front() {
+        let Some(time) = times[at] else {
+            continue;
+        };
+        for index in std::mem::take(&mut waiting[at]) {
+            if let hpr_design::Ignition::Burnout { delay_s, .. } = &lit[index]
+                && times[index].is_none()
+            {
+                times[index] = Some(time + burns_s[at] + delay_s);
+                queue.push_back(index);
+            }
+        }
+    }
+    if (0..mounts.len()).any(|index| times[index].is_none() && !never[index]) {
         return Err("a motor's ignition waits on one whose time is not known".to_owned());
     }
     Ok(times)
@@ -407,27 +444,54 @@ pub(super) fn never_when_waiting_on_never(
 /// ([`hpr_design::Ignition::Never`]), or lit by the burnout of a mount whose motors never light,
 /// as HPR Sim's flight lights it.
 fn never_lit(motors: &[OrkMotor], lit: &[hpr_design::Ignition]) -> Vec<bool> {
+    let mounts: Vec<&str> = motors.iter().map(|motor| motor.mount.as_str()).collect();
+    never_lit_in(&mounts, lit)
+}
+
+/// [`never_lit`] over the motors' mounts, `mounts`, in the same order as `lit`.
+///
+/// Each motor found never to light goes into a queue; taking it counts down its mount's motors
+/// that may still light, and a mount with none left makes the motors waiting on its burnout never
+/// light too. A burnout of a mount holding no motor never comes. Each motor joins the queue at
+/// most once: `n log n` in the motors, where the passes this replaced cost `n³` on a long chain
+/// (#1237).
+fn never_lit_in(mounts: &[&str], lit: &[hpr_design::Ignition]) -> Vec<bool> {
     let mut never: Vec<bool> = lit
         .iter()
         .map(|ignition| *ignition == hpr_design::Ignition::Never)
         .collect();
-    // Each pass settles at least one more link of a chain, so this many passes settle them all.
-    for _ in 0..motors.len() {
-        let mut changed = false;
-        for index in 0..motors.len() {
-            if never[index] {
-                continue;
-            }
-            if let hpr_design::Ignition::Burnout { mount, .. } = &lit[index] {
-                let mut in_mount = (0..motors.len()).filter(|&i| motors[i].mount == *mount);
-                if in_mount.all(|i| never[i]) {
-                    never[index] = true;
-                    changed = true;
-                }
+    let mut lighting: BTreeMap<&str, usize> = BTreeMap::new();
+    for mount in mounts {
+        *lighting.entry(mount).or_default() += 1;
+    }
+    let mut waiting: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    let mut queue = VecDeque::new();
+    for index in 0..mounts.len() {
+        if never[index] {
+            queue.push_back(index);
+        } else if let hpr_design::Ignition::Burnout { mount, .. } = &lit[index] {
+            if lighting.contains_key(mount.as_str()) {
+                waiting.entry(mount.as_str()).or_default().push(index);
+            } else {
+                never[index] = true;
+                queue.push_back(index);
             }
         }
-        if !changed {
-            break;
+    }
+    while let Some(index) = queue.pop_front() {
+        let mount = mounts[index];
+        let Some(left) = lighting.get_mut(mount) else {
+            continue;
+        };
+        // Each motor joins the queue once, so a mount counts down once for each of its motors.
+        *left = left.saturating_sub(1);
+        if *left == 0 {
+            for waiter in waiting.remove(mount).unwrap_or_default() {
+                if !never[waiter] {
+                    never[waiter] = true;
+                    queue.push_back(waiter);
+                }
+            }
         }
     }
     never
@@ -703,4 +767,139 @@ fn separation(
         time_s,
         drops_burning,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use hpr_design::Ignition;
+    use proptest::prelude::*;
+
+    use super::*;
+
+    /// [`never_lit_in`] as it was before #1237: a pass for each motor, each looking through
+    /// every motor for the mount a motor waits on. Kept to show the queue gives the same answer.
+    fn never_lit_by_passes(mounts: &[&str], lit: &[Ignition]) -> Vec<bool> {
+        let mut never: Vec<bool> = lit
+            .iter()
+            .map(|ignition| *ignition == Ignition::Never)
+            .collect();
+        for _ in 0..mounts.len() {
+            let mut changed = false;
+            for index in 0..mounts.len() {
+                if never[index] {
+                    continue;
+                }
+                if let Ignition::Burnout { mount, .. } = &lit[index] {
+                    let mut in_mount = (0..mounts.len()).filter(|&i| mounts[i] == mount);
+                    if in_mount.all(|i| never[i]) {
+                        never[index] = true;
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        never
+    }
+
+    /// [`settle_times_s`] as it was before #1237, on [`never_lit_by_passes`].
+    fn settle_times_s_by_passes(
+        mounts: &[&str],
+        lit: &[Ignition],
+        burns_s: &[f64],
+    ) -> Result<Vec<Option<f64>>, String> {
+        let never = never_lit_by_passes(mounts, lit);
+        let mut times: Vec<Option<f64>> = vec![None; mounts.len()];
+        for _ in 0..mounts.len() {
+            let mut settled = false;
+            for index in 0..mounts.len() {
+                if times[index].is_some() || never[index] {
+                    continue;
+                }
+                let time = match &lit[index] {
+                    Ignition::Launch => Some(0.0),
+                    Ignition::Time { time_s } => Some(*time_s),
+                    Ignition::Burnout { mount, delay_s } => mounts
+                        .iter()
+                        .position(|m| *m == mount)
+                        .and_then(|at| times[at].map(|time| time + burns_s[at] + delay_s)),
+                    _ => None,
+                };
+                if time.is_some() {
+                    times[index] = time;
+                    settled = true;
+                }
+            }
+            if !settled {
+                break;
+            }
+        }
+        if (0..mounts.len()).any(|index| times[index].is_none() && !never[index]) {
+            return Err("a motor's ignition waits on one whose time is not known".to_owned());
+        }
+        Ok(times)
+    }
+
+    fn any_ignition(mounts: usize) -> impl Strategy<Value = Ignition> {
+        prop_oneof![
+            Just(Ignition::Launch),
+            (0.0..5.0_f64).prop_map(|time_s| Ignition::Time { time_s }),
+            (0..mounts + 1, 0.0..3.0_f64).prop_map(|(k, delay_s)| Ignition::Burnout {
+                mount: format!("m{k}"),
+                delay_s,
+            }),
+            Just(Ignition::Never),
+        ]
+    }
+
+    proptest! {
+        /// The queues give what the passes before #1237 gave, bit for bit: mounts of one or more
+        /// motors, chains, cycles, burnouts of a mount holding no motor, and motors set never to
+        /// light.
+        #[test]
+        fn the_queues_settle_as_the_passes_did(
+            motors in (1..9_usize).prop_flat_map(|n| prop::collection::vec(
+                (0..n.div_ceil(2), any_ignition(n.div_ceil(2)), 0.5..4.0_f64),
+                n,
+            )),
+        ) {
+            let names: Vec<String> = motors.iter().map(|(k, _, _)| format!("m{k}")).collect();
+            let mounts: Vec<&str> = names.iter().map(String::as_str).collect();
+            let lit: Vec<Ignition> = motors.iter().map(|(_, lit, _)| lit.clone()).collect();
+            let burns_s: Vec<f64> = motors.iter().map(|(_, _, burn_s)| *burn_s).collect();
+            prop_assert_eq!(never_lit_in(&mounts, &lit), never_lit_by_passes(&mounts, &lit));
+            prop_assert_eq!(
+                settle_times_s(&mounts, &lit, &burns_s),
+                settle_times_s_by_passes(&mounts, &lit, &burns_s)
+            );
+        }
+    }
+
+    /// A chain of 4,096 motors, each lit 0.5 s after the burnout of the next and the last at
+    /// launch, settles, each at the sum of the burns and delays after it; and a chain that ends
+    /// on a motor never lit never lights. The passes before #1237 took about 7×10¹⁰ steps on it.
+    #[test]
+    fn a_long_chain_settles() {
+        let n = hpr_design::config::MAX_MOTORS;
+        let names: Vec<String> = (0..n).map(|k| format!("m{k}")).collect();
+        let mounts: Vec<&str> = names.iter().map(String::as_str).collect();
+        let mut lit: Vec<Ignition> = (0..n)
+            .map(|k| Ignition::Burnout {
+                mount: format!("m{}", k + 1),
+                delay_s: 0.5,
+            })
+            .collect();
+        lit[n - 1] = Ignition::Launch;
+        let burns_s = vec![1.25; n];
+        let times = settle_times_s(&mounts, &lit, &burns_s).unwrap();
+        let mut want_s = 0.0;
+        for k in (0..n).rev() {
+            assert_eq!(times[k], Some(want_s), "motor {k}");
+            want_s = want_s + 1.25 + 0.5;
+        }
+        lit[n - 1] = Ignition::Never;
+        assert!(never_lit_in(&mounts, &lit).iter().all(|&never| never));
+    }
 }

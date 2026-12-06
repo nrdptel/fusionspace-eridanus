@@ -283,6 +283,32 @@ fn malformed_inputs_error_not_panic() {
     }
 }
 
+/// A `.ork` holding more than [`hpr_design::tree::MAX_COMPONENTS`] components, every element
+/// inside a `<subcomponents>` counted, its stage too, is refused when it is read, before its design
+/// is (#1237).
+#[test]
+fn components_past_the_limit_are_refused_when_read() {
+    let limit = hpr_design::tree::MAX_COMPONENTS;
+    let file = |components: usize| {
+        let mut xml = String::from(
+            r#"<openrocket version="1.10" creator="x"><rocket><subcomponents><stage><subcomponents>"#,
+        );
+        for _ in 1..components {
+            xml.push_str("<bodytube/>");
+        }
+        xml.push_str("</subcomponents></stage></subcomponents></rocket></openrocket>");
+        xml
+    };
+    assert!(read(file(limit).as_bytes()).is_ok());
+    assert_eq!(
+        read(file(limit + 1).as_bytes()),
+        Err(OrkError::TooManyComponents {
+            limit,
+            count: limit + 1
+        })
+    );
+}
+
 #[test]
 fn nesting_is_counted_before_the_document_is_parsed() {
     let nested = |depth: usize, tag: &str| {
