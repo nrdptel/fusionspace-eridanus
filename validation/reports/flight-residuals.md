@@ -126,7 +126,7 @@ Speed:
 
 | phase | from (s) | to (s) | samples | mean (m/s) | RMS (m/s) | largest (m/s) | at (s) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| flight | 0.00 | 29.95 | 600 | -0.1 | 25.2 | -122.9 | 3.10 |
+| flight | 0.00 | 29.95 | 600 | -0.2 | 25.3 | -122.9 | 3.10 |
 
 Readings, the simulation read as the log is:
 

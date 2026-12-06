@@ -649,9 +649,9 @@ Each flight's own log smoothed (`hpr_flightdata::smoother`, M7.2d, ADR-300) and 
 | top speed | height | 96.5% (5 / 1) | 97.4% (19 / 2) | 97.4% (21 / 1) |
 | top speed | speed | 95.9% (7 / 0) | 96.3% (28 / 2) | 94.1% (48 / 2) |
 | apogee | height | 98.8% (2 / 0) | 97.7% (15 / 4) | 97.3% (20 / 3) |
-| apogee | speed | 94.2% (1 / 9) | 96% (8 / 25) | 96% (5 / 29) |
+| apogee | speed | 100% (0 / 0) | 99.6% (1 / 2) | 100% (0 / 0) |
 | a drawn moment | height | 98.2% (2 / 1) | 97.1% (20 / 4) | 97.2% (22 / 2) |
-| a drawn moment | speed | 97.7% (2 / 2) | 96.3% (14 / 16) | 97.5% (11 / 10) |
+| a drawn moment | speed | 97.7% (2 / 2) | 96.3% (14 / 16) | 97.4% (12 / 10) |
 
 ### The standard errors
 
@@ -664,9 +664,9 @@ The median and the largest, of height in m and of speed in m/s.
 | top speed | height | 62 / 300 | 61.4 / 336 | 62 / 358 |
 | top speed | speed | 13.4 / 228 | 12 / 215 | 10.9 / 213 |
 | apogee | height | 86.4 / 143 | 85.3 / 159 | 85.1 / 158 |
-| apogee | speed | 1.16 / 2.06 | 1.23 / 2.28 | 1.24 / 2.59 |
+| apogee | speed | 1.43 / 2.06 | 1.42 / 2.28 | 1.42 / 2.2 |
 | a drawn moment | height | 24.5 / 158 | 20.7 / 232 | 18.5 / 249 |
-| a drawn moment | speed | 0.993 / 90.3 | 1.05 / 140 | 1.02 / 260 |
+| a drawn moment | speed | 0.992 / 90.3 | 1.05 / 140 | 1.02 / 260 |
 
 ### By logger
 
@@ -681,7 +681,7 @@ The share inside the interval, each set's flights by logger.
 | top speed | height | 97% (0 / 1) | 97.4% (1 / 0) | 100% (0 / 0) | 90.3% (3 / 0) | 96.7% (1 / 0) |
 | top speed | speed | 93.9% (2 / 0) | 97.4% (1 / 0) | 92.1% (3 / 0) | 96.8% (1 / 0) | 100% (0 / 0) |
 | apogee | height | 93.9% (2 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) |
-| apogee | speed | 100% (0 / 0) | 97.4% (0 / 1) | 100% (0 / 0) | 90.3% (1 / 2) | 80% (0 / 6) |
+| apogee | speed | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) |
 | a drawn moment | height | 90.9% (2 / 1) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) |
 | a drawn moment | speed | 93.9% (2 / 0) | 100% (0 / 0) | 97.4% (0 / 1) | 96.8% (0 / 1) | 100% (0 / 0) |
 
@@ -694,7 +694,7 @@ The share inside the interval, each set's flights by logger.
 | top speed | height | 98.9% (1 / 1) | 95.6% (8 / 0) | 99.4% (0 / 1) | 95.8% (6 / 0) | 97.1% (4 / 0) |
 | top speed | speed | 92.4% (14 / 0) | 98.3% (2 / 1) | 94.7% (9 / 0) | 97.9% (2 / 1) | 99.3% (1 / 0) |
 | apogee | height | 90.3% (15 / 3) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 99.3% (0 / 1) |
-| apogee | speed | 99.5% (1 / 0) | 94.5% (4 / 6) | 91.8% (1 / 13) | 97.9% (1 / 2) | 96.4% (1 / 4) |
+| apogee | speed | 99.5% (1 / 0) | 100% (0 / 0) | 98.8% (0 / 2) | 100% (0 / 0) | 100% (0 / 0) |
 | a drawn moment | height | 90.8% (15 / 2) | 99.4% (1 / 0) | 98.8% (1 / 1) | 100% (0 / 0) | 97.1% (3 / 1) |
 | a drawn moment | speed | 93.5% (5 / 7) | 98.3% (2 / 1) | 95.3% (5 / 3) | 97.9% (2 / 1) | 97.1% (0 / 4) |
 
@@ -707,9 +707,9 @@ The share inside the interval, each set's flights by logger.
 | top speed | height | 99.5% (0 / 1) | 94.7% (9 / 0) | 100% (0 / 0) | 97.7% (3 / 0) | 94.9% (9 / 0) |
 | top speed | speed | 91.4% (16 / 0) | 97% (5 / 0) | 92.3% (14 / 0) | 93.9% (6 / 2) | 96% (7 / 0) |
 | apogee | height | 88.7% (20 / 1) | 100% (0 / 0) | 100% (0 / 0) | 98.5% (0 / 2) | 100% (0 / 0) |
-| apogee | speed | 100% (0 / 0) | 92.9% (3 / 9) | 96.7% (0 / 6) | 91.7% (2 / 9) | 97.2% (0 / 5) |
+| apogee | speed | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) | 100% (0 / 0) |
 | a drawn moment | height | 90.3% (18 / 0) | 98.8% (1 / 1) | 100% (0 / 0) | 99.2% (1 / 0) | 98.3% (2 / 1) |
-| a drawn moment | speed | 96.8% (2 / 4) | 96.4% (5 / 1) | 98.4% (1 / 2) | 96.2% (3 / 2) | 99.4% (0 / 1) |
+| a drawn moment | speed | 96.8% (2 / 4) | 96.4% (5 / 1) | 97.8% (2 / 2) | 96.2% (3 / 2) | 99.4% (0 / 1) |
 
 ### Trusting the GNSS receiver from liftoff
 
@@ -724,9 +724,9 @@ The same flights, each log with a GNSS track smoothed again with its receiver tr
 | top speed | height | 93.5% (5 / 6) | 95.2% (18 / 21) | 94.3% (24 / 24) |
 | top speed | speed | 87.1% (16 / 6) | 88.3% (74 / 21) **fails** | 85.1% (98 / 27) **fails** |
 | apogee | height | 87.1% (21 / 1) **fails** | 81.8% (144 / 4) **fails** | 82.4% (144 / 4) **fails** |
-| apogee | speed | 90.6% (5 / 11) | 94.2% (18 / 29) | 93.7% (15 / 38) |
+| apogee | speed | 96.5% (4 / 2) | 97.9% (11 / 6) | 97.7% (10 / 9) |
 | a drawn moment | height | 89.4% (14 / 4) | 84.5% (112 / 14) **fails** | 85.5% (109 / 13) **fails** |
-| a drawn moment | speed | 96.5% (3 / 3) | 94.8% (20 / 22) | 95.6% (19 / 18) |
+| a drawn moment | speed | 96.5% (3 / 3) | 94.8% (20 / 22) | 95.5% (20 / 18) |
 
 ### Logs written from launch
 
@@ -741,8 +741,8 @@ The same flights, each log cut at the truth's liftoff, every sensor, as a logger
 | burnout | speed | 96.5% (0 / 6) | 97.7% (2 / 17) | 98.1% (2 / 14) |
 | top speed | height | 92.4% (13 / 0) | 96.8% (26 / 0) | 96% (34 / 0) |
 | top speed | speed | 97.7% (4 / 0) | 97.9% (14 / 3) | 96.6% (27 / 2) |
-| apogee | height | 99.4% (1 / 0) | 98.7% (10 / 1) | 98.2% (11 / 4) |
-| apogee | speed | 94.2% (1 / 9) | 96.5% (8 / 21) | 94.7% (9 / 36) |
+| apogee | height | 99.4% (1 / 0) | 98.7% (10 / 1) | 98.3% (11 / 3) |
+| apogee | speed | 100% (0 / 0) | 99.8% (2 / 0) | 99.8% (2 / 0) |
 | a drawn moment | height | 99.4% (1 / 0) | 98.2% (14 / 1) | 98.1% (15 / 1) |
 | a drawn moment | speed | 97.1% (2 / 3) | 96.7% (10 / 17) | 97.4% (9 / 13) |
 
@@ -761,8 +761,8 @@ The smoothed flights' health cards, summed.
 | accelerometer: logs with a rejection | 0 | 0 | 0 |
 | accelerometer: resets | 0 | 0 | 0 |
 | barometer: logs | 171 | 820 | 845 |
-| barometer: samples rejected / logged / not weighed | 4430 / 4880000 / 0 | 13800 / 20700000 / 0 | 13500 / 20700000 / 0 |
-| barometer: logs with a rejection | 62 | 321 | 341 |
+| barometer: samples rejected / logged / not weighed | 3910 / 4880000 / 0 | 11300 / 20700000 / 0 | 10500 / 20700000 / 0 |
+| barometer: logs with a rejection | 31 | 109 | 127 |
 | barometer: resets | 9 | 27 | 37 |
 | GNSS receivers trusted | 31 | 173 | 177 |
 | Transonic spans de-weighted | 107 | 478 | 510 |
@@ -776,8 +776,8 @@ Each logger's first smoothed flight in the tuning set; times are on the log's cl
 **perfectflite**, flight 16:
 
 ```text
-barometer: 10755 samples, 10754 fused, 1 rejected, 0 not weighed, 0 resets; 99.9% inside the gate; mean NIS 0.709; largest test ratio 2.39 at 31.9 s, Mach 0.00
-barometer de-weighted: transonic 7.40–14.2 s, charge 32.0–32.6 s
+barometer: 10755 samples, 10755 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.708; largest test ratio 0.677 at 266 s, Mach 0.02
+barometer de-weighted: transonic 7.40–14.2 s, charge 31.6–32.6 s
 pass back: every step smoothed
 ```
 
@@ -792,8 +792,8 @@ pass back: every step smoothed
 **eggtimer**, flight 9:
 
 ```text
-barometer: 3069 samples, 3069 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.697; largest test ratio 0.510 at 47.5 s, Mach 0.10
-barometer de-weighted: charge 27.6–28.1 s
+barometer: 3069 samples, 3069 fused, 0 rejected, 0 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.695; largest test ratio 0.510 at 47.5 s, Mach 0.10
+barometer de-weighted: charge 27.1–28.1 s
 pass back: every step smoothed
 ```
 

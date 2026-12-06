@@ -6088,10 +6088,10 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         "burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after \
          liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come \
          later by any amount; 95% lower end 2.24 s",
-        "smoothed apogee   390.3 m (1280 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at \
+        "smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at \
          10.25 s",
         "health card       pad assumed: too little of it in the log",
-        "barometer: 984 samples, 981 fused, 1 rejected, 2 not weighed",
+        "barometer: 984 samples, 982 fused, 0 rejected, 2 not weighed",
         "pass back: every step smoothed",
     ] {
         assert!(printed.contains(expected), "{expected:?} in\n{printed}");
