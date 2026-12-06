@@ -24,7 +24,7 @@
 # `<name>.output.txt`) runs only when named, `scripts/gate.sh examples`: CI runs it on five
 # platforms on every pull request, and main requires those jobs (ADR-406). Here it ran 522 times
 # from 2026-10-20 to 12-06, 18.7 hours in all, and failed three times, none in its last 133 runs,
-# while 15 of the 57 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
+# while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
 # The test step runs the tests with cargo-nextest, each test its own process, in parallel, then the
 # doctests with `cargo test --doc` (nextest doesn't run doctests); together they run what
 # `cargo test` runs in about half the time (146 s against 296 to 309 s, single runs on 2026-10-04,
@@ -414,7 +414,7 @@ cmd_for() {
 }
 
 for step in $STEPS; do
-  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL pages refs ego docs voice types python)" >&2; exit 64; }
+  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL examples pages refs ego docs voice types python)" >&2; exit 64; }
 done
 mkdir -p "$LOGDIR"
 

@@ -1,7 +1,7 @@
 # ADR-406: The gate's default run leaves the examples check to CI (2026-12-06)
 
 - **Status:** accepted; narrows the gate's default run ([ADR-324][adr-324]); keeps its other decisions and [ADR-149][adr-149]'s 30-minute budget
-- **Summary:** The gate's `examples` step ran every example program and held what each prints to its committed output, about two minutes of each full run. In 522 runs it failed three times, and not once in its last 133. CI runs the same check on five platforms on every pull request, and main requires those jobs. Meanwhile 15 of the 62 full gates that passed from November 30 to December 6 ran past the gate's 30 minutes. The gate's default run now leaves the step out; `scripts/gate.sh examples` still runs it by name.
+- **Summary:** The gate's default run no longer runs the examples check; `scripts/gate.sh examples` still runs it by name. CI runs the same check on five platforms on every pull request, and main requires those jobs. The step ran every example program and held what each prints to its committed output, about two minutes of each full run: in 522 runs it failed three times, and not once in its last 133. Meanwhile 15 of the 62 full gates that passed from November 30 to December 6 ran past the gate's 30 minutes.
 
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
 [adr-324]: 0324-one-full-gate-a-pull-request.md
@@ -14,32 +14,32 @@ runs every example program and fails if one fails or prints anything but its com
 The step's runs, from the gate's history (one line a run, kept on the maintainer's Mac and not in
 the repository, so these figures can't be rechecked from it):
 
-| | |
+| the `examples` step | |
 |---|---|
 | runs, 2026-10-20 to 2026-12-06 | 522, 18.7 hours in all |
-| failed | three: 2026-10-25, 11-20 and 11-22 |
+| failed | three: 2026-10-25, 11-20 and 11-22 (UTC) |
 | runs since the last failure | 133, none failed |
 | seconds a run, in the full gates below | median 117.5, from 110 to 144 |
 
 The gate has a budget of 30 minutes ([ADR-149][adr-149]). `cargo xtask ci-budget` fails a branch
-whose newest full gate took longer, before its pull request opens and again before it merges, and
-the way past that has been another full run. The full gates that passed from 2026-11-30 to
-2026-12-06, from the same history:
+whose newest passing full gate took longer, before its pull request opens and again before it
+merges. The full gates that passed from 2026-11-30 to 2026-12-06, from the same history; the
+`refs/` checks are those on the private reference data in the gitignored `refs/`, which join a
+run when the branch changes a physics crate or another file they read:
 
-| | all | those that also ran the `refs/` checks |
+| full gates that passed, 11-30 to 12-06 | all | those that also ran the `refs/` checks |
 |---|---|---|
-| full gates that passed | 62 | 38 |
-| median | 1,676.5 s | 1,743.5 s |
+| how many | 62 | 38 |
+| median time | 1,676.5 s | 1,743.5 s |
 | over 30 minutes | 15 | 13 |
 | over 30 minutes, with the examples step's own seconds taken off each | 6 | 4 |
-| median, with them taken off | 1,551 s | 1,618.5 s |
+| median time, with them taken off | 1,551 s | 1,618.5 s |
 
 The last two rows are arithmetic on those runs, not a measurement of the gate without the step.
 
 CI's `examples` job runs the same command on Linux and Windows (x86-64 and ARM) and on macOS, on
-every pull request and every push to main but one that changes research notes alone. Main's branch
-protection requires all five jobs, so no pull request merges with an example that prints something
-else.
+every pull request and every push to main, except one that changes only research notes. Main's
+branch protection requires all five jobs to pass on a pull request's head before it merges.
 
 **Decisions.**
 
@@ -52,7 +52,8 @@ else.
    before it pushes. Run on a branch, the step's time is added to that branch's gate time, as any
    step the full gate lacked is.
 4. **What moves later.** A change that moves an example's output without meaning to is caught by
-   CI after its pull request opens, not by the gate before. That happened three times in 522 runs.
+   CI after its pull request opens, not by the gate before. The step failed three times in 522
+   runs.
 
 **Alternatives.**
 
