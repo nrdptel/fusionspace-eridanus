@@ -1,5 +1,5 @@
 {
- "script_sha256": "61428778f72e6278f64ac3884e7eaec3fe6c110158303f0130c4e3c0e0bca1d0",
+ "script_sha256": "d26298d8b56cfdafdff1edd6cc3b3cd667911e5a1eb43139ee149d3bd47d72d9",
  "attribution": "Contains modified Copernicus Climate Change Service information 2026 (ERA5 hourly data on pressure levels, doi:10.24381/cds.bd0915c6, CC BY 4.0), cut from a Climate Data Store download by validation/oracles/netcdf/descent_wind_era5.py.",
  "cases": [
   {
@@ -173,7 +173,7 @@
     "height_m": 272.2,
     "time": "18:10:42",
     "logged_pa": {
-     "blue_raven/low_rate.csv": 97912.3,
+     "blue_raven/low_rate.csv": 97910.3,
      "controls_module/params.csv": 97978.0
     },
     "other_dates": [

@@ -101,6 +101,6 @@ above are this record's, of 16 flights.
 **Amended 2026-12-05 ([#1613](https://github.com/nrdptel/fusionspace-eridanus/issues/1613)).**
 Testbed 2 is compared too, in an ERA5 cut committed for it: six compared flights over 2,591
 fixes give 0.83 m/s below ERA5's on average and 3.49 m/s RMS. Decision 8's committed fixes now
-also come from two teams' own MIT repositories, Itzamna's and Testbed 2's, each read whole, and
+also come from two MIT repositories holding Itzamna's and Testbed 2's logs, each read whole, and
 not only from RocketPy's. The ERA5 cuts' script stops on a download whose hours are not the
 ones requested.

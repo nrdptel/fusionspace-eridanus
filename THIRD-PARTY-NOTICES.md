@@ -254,7 +254,7 @@ adds a source.
   flights compared first) and the EuRoC 2022 file (three predicted flights), the flight-residuals
   report in the full files (the same seven), and the descent-wind report
   (`validation/reports/descent-wind.md`) in the full files of Juno III, Genesis, Camões and
-  Halcyon and the cut for Itzamna, its compared flights.
+  Halcyon and the cuts for Itzamna and Testbed 2, its compared flights.
   Each report ends with the attribution under *Sources*: "generated using Copernicus Climate
   Change Service information 2026, and contains modified Copernicus Climate Change Service
   information 2026", the statement that neither the European Commission nor ECMWF is responsible,

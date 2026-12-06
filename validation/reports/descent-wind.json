@@ -8208,7 +8208,7 @@
       "title": "Testbed 2, RIT Launch Initiative, 16 May 2026 (not flown by HPR Sim)",
       "status": "Compared",
       "receiver": "the Featherweight GPS tracker's log (`featherweight/data.csv`): latitude, longitude and the receiver's altitude",
-      "day": "the GPS log: launch detected at 18:10:42.2 UTC (its summary's 18:10:57 is apogee), the pad at 893 ft. The date is the GPS log's, and the team's controller settings are stamped that morning; the Blue Raven's summary gives 7 April 2026, the day its firmware was built. ERA5's pressure at the pad on the 16th, 97,941 Pa, lies between the two flight computers' on the pad (97,912 and 97,978 Pa); on the 15th it is 268 to 334 Pa above both",
+      "day": "the GPS log: launch detected at 18:10:42.2 UTC (its summary's 18:10:57 is apogee), the pad at 893 ft. The date is the GPS log's, and the team's controller settings are stamped that morning; the Blue Raven's summary gives 7 April 2026, the day its firmware was built. ERA5's pressure at the pad on the 16th, 97,941 Pa, lies between the two flight computers' on the pad (97,910 and 97,978 Pa); on the 15th it is 268 to 336 Pa above both",
       "fixes": 220,
       "repeats": 29,
       "longest_gap_s": 2.0,

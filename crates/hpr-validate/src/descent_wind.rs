@@ -592,7 +592,7 @@ pub(crate) const PUBLIC: [Public; 19] = [
                      controller settings are stamped that morning; the Blue Raven's summary \
                      gives 7 April 2026, the day its firmware was built. ERA5's pressure at \
                      the pad on the 16th, 97,941 Pa, lies between the two flight computers' \
-                     on the pad (97,912 and 97,978 Pa); on the 15th it is 268 to 334 Pa above \
+                     on the pad (97,910 and 97,978 Pa); on the 15th it is 268 to 336 Pa above \
                      both",
         },
         source: Source::Gps {
@@ -1613,9 +1613,10 @@ impl DescentWindReport {
         );
         let _ = writeln!(
             md,
-            "\n## Sources\n\n{ERA5_CREDIT} Itzamna's is read from the cut committed at \
-             `validation/fixtures/weather/era5/descent-wind-itzamna.nc`, made from a Climate \
-             Data Store download by `validation/oracles/netcdf/descent_wind_era5.py`."
+            "\n## Sources\n\n{ERA5_CREDIT} Itzamna's and Testbed 2's are read from the cuts \
+             committed at `validation/fixtures/weather/era5/descent-wind-itzamna.nc` and \
+             `validation/fixtures/weather/era5/descent-wind-testbed-2.nc`, made from Climate \
+             Data Store downloads by `validation/oracles/netcdf/descent_wind_era5.py`."
         );
         md
     }

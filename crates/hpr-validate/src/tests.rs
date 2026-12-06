@@ -5849,12 +5849,16 @@ fn the_descent_wind_report_holds_together() {
     }
     // The pages quote the pooled comparison as the report gives it (issue #1613): the compared
     // flights in words, the fixes, the mean difference in speed to hundredths of a m/s and its
-    // side of ERA5's, and the RMS to tenths (hundredths on the start page), each with its mph.
+    // side of ERA5's, and the RMS to tenths (hundredths on the start page), each with its mph;
+    // and the wind page's summary and trust box count the compared flights in words too.
     let all = &report.all;
-    let flights = [
+    let flights = *[
         "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
         "eleven", "twelve",
-    ][report.compared()];
+    ]
+    .get(report.compared())
+    .unwrap_or_else(|| panic!("add a word for {} compared flights", report.compared()));
+    let flights_capital = format!("{}{}", flights[..1].to_uppercase(), &flights[1..]);
     let fixes = {
         let digits = all.samples.to_string();
         let mut out = String::new();
@@ -5873,7 +5877,13 @@ fn the_descent_wind_report_holds_together() {
     let rms = all.rms_speed_difference_m_s;
     let rms_tenths = format!("{rms:.1} m/s ({})", mph(rms, 1));
     let rms_hundredths = format!("{rms:.2} m/s ({})", mph(rms, 1));
-    let words = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    // A page's words, its lines joined and a quote block's `>` marks dropped.
+    let words = |text: &str| {
+        text.lines()
+            .flat_map(|line| line.trim_start().trim_start_matches('>').split_whitespace())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
     let wind = words(&std::fs::read_to_string(root().join("docs/physics/wind.md")).unwrap());
     let start = words(&std::fs::read_to_string(root().join("docs/start-here.md")).unwrap());
     for (page, text, quote) in [
@@ -5891,6 +5901,19 @@ fn the_descent_wind_report_holds_together() {
             format!(
                 "Over the {flights} compared flights and {fixes} fixes, the reconstructed speed is \
                  {mean} {side} ERA5's on average. Root-mean-square, it is {rms_tenths} from it."
+            ),
+        ),
+        (
+            "docs/physics/wind.md",
+            wind.as_str(),
+            format!("It is set beside ERA5 on {flights} public flights"),
+        ),
+        (
+            "docs/physics/wind.md",
+            wind.as_str(),
+            format!(
+                "{flights_capital} public flights are compared with ERA5, but one of them gives \
+                 three fixes in four. Read the differences as {flights} examples"
             ),
         ),
         (

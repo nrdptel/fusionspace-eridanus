@@ -22,7 +22,7 @@ read from a forecast's table of levels.
   north part within 3% ([Recovery](recovery.md#against-rocketpy)). Ten real flights have been
   flown in ERA5 winds, nine of them in their own day's. Only their heights are compared, not their drift
   ([Accuracy: real flights](../accuracy.md#real-flights)). A wind read back from a GPS-tracked
-  descent is pinned on synthetic descents. It is set beside ERA5 on five public flights
+  descent is pinned on synthetic descents. It is set beside ERA5 on six public flights
   ([Wind from a GPS-tracked descent](#wind-from-a-gps-tracked-descent)).
 - **What it leaves out:** wind varying in time or across the field, vertical wind, terrain, and
   gusts (no flight uses [Turbulence](turbulence.md)). A flight takes one wind model, so a power or
@@ -451,9 +451,9 @@ A *fix* is one position the receiver reported.
 
 > **How far to trust it.** The wind it reads is a measurement's reconstruction. On synthetic
 > descents built on the method's own assumptions, whose wind is known, it is within 0.3 m/s
-> (0.7 mph) RMS. On real descents nothing bounds what the canopy itself does (below). Five public
+> (0.7 mph) RMS. On real descents nothing bounds what the canopy itself does (below). Six public
 > flights are compared with ERA5, but one of them gives three fixes in four. Read the differences
-> as five examples of a reconstructed wind beside ERA5's, not as ERA5's measured miss. For ERA5's
+> as six examples of a reconstructed wind beside ERA5's, not as ERA5's measured miss. For ERA5's
 > own miss, rely on the soundings below.
 
 ### The method
@@ -511,8 +511,8 @@ It also reads, or tries, the three public team logs with GPS fixes in the descen
 of public repositories found: Hyperion-II's (a TeleMega) and Itzamna's (a Featherweight GPS
 tracker, flown by the University of Texas Rio Grande Valley's team, UTRGV) in the
 [public-flights note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/public-flights.md),
-and Testbed 2 (a Featherweight GPS tracker, flown by the Rochester Institute of Technology's
-Launch Initiative, RIT) in the
+and Testbed 2 (a Featherweight GPS tracker, flown by the Launch Initiative of the Rochester Institute of
+Technology, RIT) in the
 [smoother-truth note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/smoother-truth-flights.md).
 A log not published, or not found, is not here. Nor, yet, is a college course's flight archive
 (DOFPro, in the
@@ -543,19 +543,19 @@ soundings by 1.4 to 1.9 m/s (3.1 to 4.3 mph) RMS in speed through the lowest 3 k
 (Taszarek et al. 2021, in the research note's §5). The pooled RMS here is 1.8 to 2.5 times that.
 Nothing here tells ERA5's miss at a launch field apart from the canopy's.
 
-**The team logs' dates.** A team log's day is checked against ERA5's pressure at the pad's
-height, at the second its GPS log detects the launch, beside the pressure the team's own flight
+**The team logs' dates.** Itzamna's and Testbed 2's days are checked against ERA5's pressure at
+the pad's height, at the second its GPS log detects the launch, beside the pressure the team's own flight
 computers logged on the pad. The check takes the GPS receiver's altitude as height above sea
-level. The comparison itself reads ERA5's field of the launch's hour. Itzamna's GPS log dates the
+level. The comparison itself reads ERA5's field of the hour nearest the launch. Itzamna's GPS log dates the
 launch 30 March 2026, but its Blue Raven (Featherweight's flight computer) dates it 29 March
 2026. On the 29th, ERA5's pressure is 20 Pa (0.006 inHg) from the 97,119 Pa (28.68 inHg) the
 team's flight computer logged; on the 30th, 406.5 Pa (0.12 inHg) from it. The comparison uses the
 29th. Testbed 2's GPS log dates its launch 16 May 2026, and the team's controller settings beside
 it are stamped that morning. Its Blue Raven's summary gives 7 April 2026, the day its firmware was
-built. On the 16th, ERA5's pressure lies between the two its flight computers logged on the pad: 29
-Pa (0.009 inHg) above the Blue Raven's 97,912 Pa (28.91 inHg) and 37 Pa (0.011 inHg) below the
-controls module's 97,978 Pa (28.93 inHg). On the 15th it is 268 to 334 Pa (0.079 to 0.099 inHg)
-above both. The comparison uses the 16th. The report's note on each flight gives its numbers.
+built. On the 16th, ERA5's pressure lies between the two its flight computers logged on the pad: 31
+Pa (0.009 inHg) above the Blue Raven's 97,910 Pa (28.91 inHg) and 37 Pa (0.011 inHg) below the
+97,978 Pa (28.93 inHg) of the team's own board, its controls module. On the 15th it is 268 to
+336 Pa (0.079 to 0.099 inHg) above both. The comparison uses the 16th. The report's note on each flight gives its numbers.
 
 Prometheus carried two GPS receivers, whose highest fixes are 1 m (3.3 ft) apart in height and whose last
 fixes are 2.4 m (8 ft) apart. Read apart, their winds differ by 0.51 m/s (1.1 mph) RMS over 170

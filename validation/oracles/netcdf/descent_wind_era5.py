@@ -8,8 +8,8 @@ For each case it:
 
 1. takes the Climate Data Store's netCDF-4 download, requested as `REQUEST` gives (the dataset
    *ERA5 hourly data on pressure levels from 1940 to present*, the four variables HPR Sim reads,
-   the levels from 1000 to 500 hPa, the hours around the launch and an area about a quarter of a
-   degree, ERA5's grid spacing, beyond the site on each side), from
+   the levels from 1000 to 500 hPa, the hours around the launch and an area around the site),
+   from
    `refs/era5/descent-wind/<case>.nc`;
 2. cuts the grid points around the site (the bracketing latitudes and longitudes and one more on
    each side where the download holds one, every time and level) and writes them in 64-bit offset netCDF, the conversion the
@@ -77,13 +77,13 @@ CASES = [
         "request": {"year": ["2026"], "month": ["05"], "day": ["16"],
                     "time": ["18:00", "19:00"], "area": [43.0, -77.5, 42.25, -76.75]},
         # Testbed 2's GPS log dates its launch 16 May 2026. Itzamna's GPS log ran a day ahead, so
-        # the day before is checked. Its Blue Raven's summary dates the launch 7 April 2026, 23 min
-        # 39 s after the build time of its firmware, whose clock it keeps: not a launch day, and
-        # not checked. The pad: the GPS log's 893 ft; the launch, 18:10:42 UTC; the pressures,
-        # the Blue Raven's on the pad (`blue_raven/low_rate.csv`, 0.9663 atm) and the team's
-        # controls module's before boost (`controls_module/params.csv`, 97.978 kPa).
+        # the day before is checked. Its Blue Raven's summary dates the launch 7 April 2026, the
+        # day its firmware was built, whose clock it keeps: not a launch day, and not checked.
+        # The pad: the GPS log's 893 ft; the launch, 18:10:42 UTC; the pressures, the first in
+        # the Blue Raven's log on the pad (`blue_raven/low_rate.csv`, 0.9663 atm, 97,910.3 Pa)
+        # and the team's controls module's before boost (`controls_module/params.csv`, 97.978 kPa).
         "pad_check": {"height_m": 272.2, "time": "18:10:42",
-                      "logged_pa": {"blue_raven/low_rate.csv": 97912.3,
+                      "logged_pa": {"blue_raven/low_rate.csv": 97910.3,
                                     "controls_module/params.csv": 97978.0},
                       "other_dates": ["2026-05-15"]},
     },
@@ -126,6 +126,8 @@ def pad_pressure(ds, site, height_m, when):
     z = at["z"].values / 9.80665
     p = at["pressure_level"].values * 100.0
     order = np.argsort(z)
+    if not (np.all(np.isfinite(z)) and z[order][0] <= height_m <= z[order][-1]):
+        raise SystemExit(f"the pad's {height_m} m is outside the levels' heights {z[order]}")
     return float(np.exp(np.interp(height_m, z[order], np.log(p[order]))))
 
 
