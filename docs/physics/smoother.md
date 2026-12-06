@@ -103,8 +103,8 @@ was:
 |---|---:|---:|---:|
 | Burnout | 96.8% | 96.8% | 59.3 m (195 ft), 11.2 m/s (37 ft/s) |
 | Top speed | 97.4% | 94.1% | 62 m (203 ft), 10.9 m/s (36 ft/s) |
-| Apogee | 97.3% | 96% | 85.1 m (279 ft), 1.24 m/s (4.07 ft/s) |
-| A drawn moment | 97.2% | 97.5% | 18.5 m (61 ft), 1.02 m/s (3.35 ft/s) |
+| Apogee | 97.3% | 100% | 85.1 m (279 ft), 1.42 m/s (4.66 ft/s) |
+| A drawn moment | 97.2% | 97.4% | 18.5 m (61 ft), 1.02 m/s (3.35 ft/s) |
 
 The intervals are wide on purpose. Two terms are expected to lead the height interval: the
 day's air, which a log without a GNSS receiver can't measure, and the port's error. The widest
@@ -122,28 +122,42 @@ drawn as the tuning set's are, alternating set A's model and set B's. Its seed w
 smoother was tuned. It isn't part of the report's check: `cargo xtask synthetic --smoother
 calibration` prints its cells on request.
 
-**The speed at apogee.** Until December 2026 the truth lay above the speed's interval at apogee
-far more often than below it. On the calibration set it did 69 times against 7 in 1,638 smoothed
-logs. On the tuning set it did 6 times in the RRC3 logger's 30, a cell of 80%
-([issue #1595](https://github.com/nrdptel/fusionspace-eridanus/issues/1595),
-[issue #1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664)). The true vertical
-speed at apogee is near zero. A truth above the interval meant the smoother read the speed below
-zero, as if the rocket had started down. The cause was the apogee charge. Every synthetic
-design with parachutes opens its first at apogee, so its charge fires at the true apogee
+**The speed at apogee.** Before the fix for
+[issue #1664](https://github.com/nrdptel/fusionspace-eridanus/issues/1664), the truth lay above
+the speed's 90% interval at apogee far more often than below it. On the calibration set it did 69
+times against 7 in 1,638 smoothed logs. On the tuning set it did 6 times in the RRC3 logger's 30, a
+cell of 80% ([issue #1595](https://github.com/nrdptel/fusionspace-eridanus/issues/1595)). The
+true vertical speed at apogee is near zero. A truth above the interval meant the smoother read the
+speed below zero, as if the rocket had started down.
+
+Most of it was the apogee charge. Every synthetic design with parachutes opens its first at
+apogee, so its charge fires at the true apogee
 ([`designs.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/synthetic/designs.rs)).
-Its pressure pulse has the public Pnut log's shape at 0 to 2 times its size. It first reads
-up to 16 m (52 ft) low, then up to 32 m (105 ft) high. Where the pulse's peak was the barometer's
-highest sample, only the pulse lay within 5 m (16 ft) of it. The de-weighted span around apogee
-then opened about 0.1 s after the charge. So the pulse's opening dip was fused at full weight and
-read as the start of the fall. A pulse lasts less than half a second. So the span now opens at
-least half a second before the barometer's highest sample, whatever set it.
+The charge's pressure pulse copies the one in a public log of a PerfectFlite Pnut altimeter
+([the pulse](log-readings.md#the-running-median)), at 0 to 2 times its size. It first reads up to 16 m
+(52 ft) low, then up to 32 m (105 ft) high. The smoother sets the barometer aside around its own
+apogee, from the first sample within 5 m (16 ft) of the highest one, because a charge is expected
+there. But the pulse's peak could be the highest sample, more than 5 m (16 ft) above the coast's top. Then
+the span began at the peak, about 0.1 s after the charge. The pulse's opening dip was fused at
+full weight and read as the start of the fall. The Pnut log's pulse lasts 0.3 s, so the span now
+opens half a second before the highest sample. A bay that rings longer than that, as some do
+([the ejection dip](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ejection-dip-cause.md)), could still leave its charge outside the
+span.
 
 On the calibration set the truth now lies above the speed's interval at apogee 8 times and below
-it twice in 1,638. Where each side is as likely, 8 or more of 10 misses fall on one side 11% of
-the time. So this split can't be told from an even one. The intervals widened to hold it: their
-median standard error at apogee went from 1.23 to 1.42 m/s (4.0 to 4.7 ft/s). A smaller lean,
-in the mean of the speed's error rather than in its misses, is followed in
-[issue #1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760).
+it twice in 1,638 (`cargo xtask synthetic --smoother calibration`). That set showed the lean, so
+it isn't an untouched test of the fix. The report's sets show the same: 99.6% to 100% of truths
+lie inside these intervals. The intervals widened: their median standard error at apogee rose from
+1.23 to 1.42 m/s (4.0 to 4.7 ft/s) on the calibration set. They now hold more than their stated
+90%, the safe side.
+
+All 8 misses above are the 500 Hz IMU logger's, of its 295 smoothed logs, with none below; set A
+shows it twice above, none below. That logger fuses its accelerometer through the coast, so its
+intervals at apogee are the narrowest: a median standard error of 0.75 m/s (2.4 ft/s), against
+1.4 to 1.6 m/s (4.6 to 5.2 ft/s) for the others. A small lean in the mean of the smoothed speed at
+apogee shows in its misses where it doesn't in theirs. That lean's cause isn't found,
+so it stays, and [issue #1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)
+follows it.
 
 The check also runs a setting made to fail. Each log with a GNSS track is smoothed again with
 its receiver trusted from liftoff, which is wrong on purpose: a receiver lags a climb. `hpr
@@ -233,7 +247,7 @@ assumes it:
 
 To test this, each synthetic flight's log is cut at liftoff and smoothed again. That keeps the
 logger's true zero, so the test holds no error in that zero. On the [report][launch]'s sets A and B, every cell
-holds, overall and per logger (the command fails otherwise): 94.7% to 98.7% of truths lie inside the
+holds, overall and per logger (the command fails otherwise): 95.6% to 99.8% of truths lie inside the
 90% intervals overall. Real logs have no such truth ([evidence row G33](../evidence.md#g33)). Their
 smoothed apogee falls outside the reading's bound on 11 of the 372 on an assumed pad and 19 of the
 174 on their own. A log's own pad doesn't prevent it

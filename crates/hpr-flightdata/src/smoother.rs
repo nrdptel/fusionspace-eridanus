@@ -7,8 +7,8 @@
 //! far the truth may be: its 90% interval is the estimate ± [`INTERVAL_Z`] standard errors. On
 //! HPR Sim's synthetic flights, whose truth is known, it is checked at burnout, the top speed,
 //! apogee and a drawn moment (`cargo xtask synthetic`). There the three sets' cells hold between
-//! 94.2% and 99.4% of the truths inside the 90% intervals. Two logger cells hold 88.7% and 89.2%,
-//! which the check allows. Its rules were set with those sets in view.
+//! 94.1% and 100% of the truths inside the 90% intervals. One logger cell holds 88.7%, which the
+//! check allows. Its rules were set with those sets in view.
 //!
 //! **How far to trust it.** It has not been compared with a real flight's truth. Its errors are
 //! the sensors' errors as the synthetic flights draw them, from the makers' datasheets and
@@ -1253,21 +1253,23 @@ fn flight_noise_var(baro: &[Baro], descent_from_s: f64, pad_msl_m: f64, correlat
 }
 
 /// The span around the barometer's apogee in which a charge is expected
-/// ([`APOGEE_CHARGE_SPAN_M`]); `None` if the track has no sample after liftoff.
+/// ([`APOGEE_CHARGE_SPAN_M`]), opened no later than [`CHARGE_WINDOW_S`] before the highest sample
+/// and never before liftoff; `None` if the track has no sample after liftoff.
 fn apogee_charge(baro: &[Baro], liftoff_s: f64) -> Option<(f64, f64)> {
     let after = || baro.iter().filter(|b| b.time_s > liftoff_s);
     let top = after().max_by(|a, b| a.smoothed_m.total_cmp(&b.smoothed_m))?;
     let near = || after().filter(|b| b.smoothed_m >= top.smoothed_m - APOGEE_CHARGE_SPAN_M);
     let first = near().next()?.time_s;
     let last = near().next_back()?.time_s;
-    // A charge's pulse can set the highest sample itself, and then only the pulse lies within the
-    // span of it: the pulse's opening dip, at the charge, would be fused at full weight and read
-    // as the start of the fall (#1664). A pulse lasts less than [`CHARGE_WINDOW_S`], so one that
-    // sets the highest sample began less than that before it, and the window opens no later.
-    Some((
-        first.min(top.time_s - CHARGE_WINDOW_S),
-        last + CHARGE_WINDOW_S,
-    ))
+    // A charge's pulse can set the highest sample itself, more than the span above the coast's
+    // top, and then only the pulse lies within the span of it: the pulse's opening dip, at the
+    // charge, would be fused at full weight and read as the start of the fall (#1664). The public
+    // Pnut log's pulse lasts 0.3 s, less than `CHARGE_WINDOW_S`, so one that sets the highest
+    // sample began less than that before it, and the window opens no later. A bay that rings for
+    // longer, as some do (`docs/research/ejection-dip-cause.md` §1), can still leave its charge
+    // outside.
+    let from = first.min(top.time_s - CHARGE_WINDOW_S).max(liftoff_s);
+    Some((from, last + CHARGE_WINDOW_S))
 }
 
 /// The channel's samples, gravity put back and nose up.
@@ -3297,47 +3299,55 @@ mod tests {
     }
 
     /// A charge at apogee whose pulse sets the highest sample (#1664): the public Pnut log's
-    /// pulse, in m at 0.05 s steps, twice as large, fired at the true top, 17 s. Only the pulse
-    /// lies within 5 m of its own peak, so a window opened at the first sample within the span
-    /// would open 0.1 s after the charge and fuse its opening dip at full weight.
+    /// pulse, in m at 0.05 s steps, at 0.7 and at 2 times its size, fired at the true top, 17 s.
+    /// Only the pulse lies within 5 m of its own peak, so a window opened at the first sample
+    /// within the span would open 0.1 s after the charge and fuse its opening dip at full weight.
     #[test]
     fn a_charge_whose_pulse_tops_the_track_still_falls_inside_the_window() {
         const PULSE_M: [f64; 7] = [-8.0, 1.0, 16.0, 15.0, 2.0, -3.0, -3.0];
         let charge_s = 17.0;
-        let baro: Vec<Baro> = (0..1460)
-            .map(|i| {
-                let t = f64::from(i) * DT;
-                let step = ((t - charge_s) / 0.05).round();
-                let pulse =
-                    if (0.0..7.0).contains(&step) && ((t - charge_s) / 0.05 - step).abs() < 1e-6 {
-                        2.0 * PULSE_M[step as usize]
+        for scale in [0.7, 2.0] {
+            let baro: Vec<Baro> = (0..1460)
+                .map(|i| {
+                    let t = f64::from(i) * DT;
+                    let step = ((t - charge_s) / 0.05).round();
+                    let on_step = ((t - charge_s) / 0.05 - step).abs() < 1e-6;
+                    let pulse = if (0.0..7.0).contains(&step) && on_step {
+                        scale * PULSE_M[step as usize]
                     } else {
                         0.0
                     };
-                let h = truth(t).0 + pulse;
-                Baro {
-                    time_s: t,
-                    height_m: h,
-                    smoothed_m: h,
-                    rate_m_s: 0.0,
-                    scatter_var_m2: 0.0,
-                    unweighed: false,
-                }
-            })
-            .collect();
-        let top = baro
-            .iter()
-            .max_by(|a, b| a.smoothed_m.total_cmp(&b.smoothed_m))
-            .expect("samples");
-        // The pulse's peak, not the coast's, is the top.
-        assert!(
-            (top.time_s - (charge_s + 0.1)).abs() < 1e-9,
-            "{}",
-            top.time_s
-        );
-        let (from, to) = apogee_charge(&baro, LIFTOFF_S).expect("a top");
-        assert!(from <= top.time_s - CHARGE_WINDOW_S, "{from}");
-        assert!(from < charge_s && to > charge_s + 0.3, "{from}..{to}");
+                    let h = truth(t).0 + pulse;
+                    Baro {
+                        time_s: t,
+                        height_m: h,
+                        smoothed_m: h,
+                        rate_m_s: 0.0,
+                        scatter_var_m2: 0.0,
+                        unweighed: false,
+                    }
+                })
+                .collect();
+            let top = baro
+                .iter()
+                .max_by(|a, b| a.smoothed_m.total_cmp(&b.smoothed_m))
+                .expect("samples");
+            // The pulse's peak, not the coast's, is the top, more than the span above it.
+            assert!(
+                (top.time_s - (charge_s + 0.1)).abs() < 1e-9,
+                "{scale}: {}",
+                top.time_s
+            );
+            assert!(
+                top.smoothed_m - truth(charge_s).0 > APOGEE_CHARGE_SPAN_M,
+                "{scale}"
+            );
+            let (from, to) = apogee_charge(&baro, LIFTOFF_S).expect("a top");
+            assert!(
+                from < charge_s && to > charge_s + 0.3,
+                "{scale}: {from}..{to}"
+            );
+        }
     }
 
     #[test]
