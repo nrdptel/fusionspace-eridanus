@@ -189,7 +189,9 @@ def test_a_rocket_without_fins_is_unstable_under_power():
 def test_a_rocket_unstable_where_it_has_no_margin_is_flagged(repo, tmp_path):
     """Valetudo with no fins and a conical tail narrowing from 40.45 mm to 22 mm radius: hpr can
     give no static margin under power, but the pitching moment turns the rocket away from its
-    path, and that raises the second unstable flag."""
+    path, and that raises the second unstable flag. The tail's wall is 0.3 mm, so its 22 mm end
+    leaves the exhaust its 21.6 mm exit radius: a 2 mm wall would close over the nozzle, a design
+    error (#1273)."""
     design = json.loads((repo / "validation/designs/rocketpy-valetudo.json").read_text())
     components = design["stages"][0]["components"]
     children = components[1]["children"]
@@ -206,7 +208,7 @@ def test_a_rocket_unstable_where_it_has_no_margin_is_flagged(repo, tmp_path):
                     "length_m": 0.08,
                     "fore_radius_m": 0.04045,
                     "aft_radius_m": 0.022,
-                    "wall": {"kind": "shell", "thickness_m": 0.002},
+                    "wall": {"kind": "shell", "thickness_m": 0.0003},
                     "fore_shoulder": None,
                     "aft_shoulder": None,
                     "material": {

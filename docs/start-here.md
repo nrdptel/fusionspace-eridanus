@@ -221,8 +221,8 @@ compared only up to the abort. And on two pod examples the stability margin read
 calibers high, the flattering side. A part HPR Sim can't shape honestly is left out with a
 warning.
 
-`hpr sim` flies 136 of the 170 motor configurations in the reference library and OpenRocket's
-examples as saved, 54 of OpenRocket's 56 among them. It flies 25 more with
+`hpr sim` flies 116 of the 170 motor configurations in the reference library and OpenRocket's
+examples as saved, 49 of OpenRocket's 56 among them. It flies 45 more with
 `--accept-design-errors`, and the other 9 are refused: 3 for a hybrid motor, 3 for a motor with
 no curve, and 3 for other reasons
 ([How many configurations `hpr sim` flies](format/ork.md#how-many-configurations-hpr-sim-flies)).
@@ -490,8 +490,8 @@ These are left out of a flight, or approximated:
   file's curves and the bundled catalog, 154 of the 170 motor configurations of the reference
   library and OpenRocket's examples fly, before `hpr sim`'s design checks
   ([the counts](format/ork.md#motors-in-the-reference-library)). `hpr sim` looks for a missing curve
-  on ThrustCurve.org and keeps what it finds. After that one fetch, 136 of the 170 fly as saved,
-  25 more with `--accept-design-errors`, and 9 are refused
+  on ThrustCurve.org and keeps what it finds. After that one fetch, 116 of the 170 fly as saved,
+  45 more with `--accept-design-errors`, and 9 are refused
   ([how many fly](format/ork.md#how-many-configurations-hpr-sim-flies)). Its parachutes and streamers fly as OpenRocket
   flies them ([Recovery](physics/recovery.md#from-an-openrocket-file)). `hpr sim --motor` flies
   one with a motor you give ([The command line](cli.md#hpr-sim)).

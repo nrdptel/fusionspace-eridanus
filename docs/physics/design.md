@@ -938,7 +938,7 @@ These checks catch a design that resolves but is drawn wrong in a way the flight
 
 - **Roughness.** The named finishes are Barrowman's table (1967, Table 4-1, p. 46). It ends at
   concrete's 1,000 µm, so a custom height above that warns. A height of 60 µm typed in millimeters
-  as meters reads 0.06 m. It flew 749.8 m (2,460 ft) where it should have flown 1,438.8 m
+  as meters reads 0.06 m (2.4 in). It flew 749.8 m (2,460 ft) where it should have flown 1,438.8 m
   (4,720 ft), the low side that flatters a waiver. So a height over 1% of the rocket's length is
   an error. That height is about the boundary layer's whole thickness at the rocket's end:
   `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., eq. 21.8) gives 1.5%
@@ -961,8 +961,8 @@ These checks catch a design that resolves but is drawn wrong in a way the flight
   tube's far end warns. A 0.95 m (37 in) shoulder in a 0.9 m (35 in) airframe had flown 1,626.9 m
   (5,338 ft), 5% high.
 - **A part that weighs nothing.** A part with length and no mass warns, unless a mass override
-  covers it. A density of zero, accepted by the material, is the usual cause. Fins at 0 kg/m³
-  had read 0.27 calibers more margin.
+  covers it. A density of zero, accepted by the material, is the usual cause. Fins with a density
+  of zero had read 0.27 calibers more margin.
 
 #### Wider than its parent
 
