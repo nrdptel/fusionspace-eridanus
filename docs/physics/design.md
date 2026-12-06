@@ -945,7 +945,8 @@ A custom height over 1% of the rocket's length is an error. It catches a unit sl
 (0.0024 in) finish whose digits go into a field in meters reads 60 mm (2.4 in), and drags the
 apogee down, the side that flatters a waiver. The 1% is a chosen line, not a measured one. It is about the whole thickness
 of the [boundary layer](../glossary.md#boundary-layer) at the rocket's end. Prandtl's 1/7-power
-estimate, `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., ch. XXI),
+estimate, `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*; the textbook
+flat-plate thickness [the air-brake note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/airbrake-drag.md) uses too),
 gives 2.3% of the length at a [Reynolds number](../glossary.md#reynolds-number) of 10⁶, 1.5% at
 10⁷ and 0.9% at 10⁸. A bump as tall as the layer is a protrusion, not a roughness. Only body parts
 and attachments are read; a part inside the body has no outer surface. The named finishes are never
@@ -1212,8 +1213,8 @@ unless the caller sets
 - A proptest checks a rule on many random inputs. Randomly placed masses sum to the structure's
   mass and center. Sliding every part moves the center rigidly without changing the tensor.
 
-- `checks::tests` pins the checks above, each by its kind, severity and figures, and each test
-  fails with its group's rule taken out: roughness on both sides of each line
+- `checks::tests` pins the checks above by kind, and by severity and figures where its test says
+  so, and each test fails with its group's rule taken out: roughness on both sides of each line
   (`a_roughness_past_the_table_warns_and_one_past_the_boundary_layer_errs`); tails that close or
   narrow, with and without a stated nozzle (`a_tail_that_closes_over_the_nozzle_is_found`); the
   recess on both sides of its line, and parts in the exhaust

@@ -1,7 +1,7 @@
 # ADR-407: Design checks hold an unknown nozzle to its axis, and a mis-drawn example to its errors (2026-12-06)
 
 - **Status:** accepted; adds to the design checks ([ADR-155][adr-155]); changes the result [M4.5](../decisions-and-roadmap.md#m4-5) recorded for OpenRocket's examples
-- **Summary:** With no nozzle stated, which is every catalog, `.eng` and `.rse` motor, the exhaust check errs only where a body part leaves no opening at the motor's axis, and warns where the opening is narrower than the case. An unknown exit radius gives no smaller bound that refuses no buildable design. A shoulder wider than its tube's bore past the fit tolerance is an error, as it is for any rigid internal part. That makes OpenRocket's *Deployable payload* example, whose shoulder is 1 mm (0.039 in) too wide, fly only with `--accept-design-errors`. So 49 of OpenRocket's 56 example configurations fly as saved, not M4.5's 54.
+- **Summary:** With no nozzle stated, which is every catalog, `.eng` and `.rse` motor, the exhaust check errs only where a body part leaves no opening at the motor's axis, and warns where the opening is narrower than the case. Exits are published for some makers but not all, so no bound below a motor's unknown exit is safe to refuse on. A shoulder wider than its tube's bore past the fit tolerance is an error, as it is for any rigid internal part in a plain bore. That makes OpenRocket's *Deployable payload* example, whose shoulder is 1 mm (0.039 in) too wide, fly only with `--accept-design-errors`. So 49 of OpenRocket's 56 example configurations fly as saved, not M4.5's 54.
 
 [adr-155]: 0155-design-checks-that-match-reality.md
 
@@ -12,10 +12,11 @@ parts that weigh nothing. Two of its answers need a decision.
 
 **The exit radius is unknown for most motors.** Motors read from `.eng` or `.rse` files, or from the
 catalog, carry no nozzle (`hpr_motor::Nozzle`'s documentation says so; RASP `.eng` files have no
-field for it). Only a motor written with its nozzle, in a design's JSON, states an exit radius. A
-COTS nozzle's exit is some fraction of its case's diameter, but no source in the project bounds
-that fraction from below. A check that erred on an opening under a guessed fraction could refuse
-a buildable rocket. So with no nozzle stated:
+field for it). Only a motor written with its nozzle, in a design's JSON, states an exit radius.
+AeroTech publishes its reloads' exits, but Cesaroni publishes none and nobody publishes a
+measurement ([the nozzle-exit note](../research/nozzle-exits.md)). So no bound below every
+catalog motor's exit is on file, and a check that erred on an opening under a guessed one could
+refuse a buildable rocket. So with no nozzle stated:
 
 - a body part that leaves no opening at the motor's axis is an error (`exhaust_blocked`): whatever
   the exit radius, it is more than none;
@@ -26,17 +27,21 @@ a buildable rocket. So with no nozzle stated:
 With a nozzle stated, any opening narrower than its exit radius, from the motor's axis, is an error.
 This meets the issue's "closes below the motor's exit radius is an error" wherever the exit radius
 is known. Where it is not, the gap is a tail that narrows inside the case but stays open. It warns,
-and stays open in the issue's follow-up until a sourced lower bound on COTS nozzle exits exists.
+and stays open in [issue #1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777)
+until a sourced lower bound on COTS nozzle exits exists.
 
-**A mis-drawn example.** Shoulders are checked as rigid internal parts are: wider than the narrowest
-room along them past the fit tolerance (`fit_tolerance_m`) is an error. OpenRocket 24.12's *Deployable
+**A mis-drawn example.** A shoulder wider than its tube's bore past the fit tolerance
+(`fit_tolerance_m`) is an error, as any rigid internal part in a plain bore is. In a narrowing
+nose cone or transition a shoulder is held to the narrowest room along it, which is stricter than
+an internal part there, which only warns when wedged: a shoulder must slide in whole. Issue #1777
+asks whether the two should agree. OpenRocket 24.12's *Deployable
 payload* example draws its nose cone's shoulder at an 11.5 mm (0.45 in) radius into a tube whose bore is
 10.5 mm (0.41 in) in radius. The tolerance there is 0.5 mm (0.020 in), so the shoulder can't go in as drawn
 (`validation/reports/openrocket-flights.md`, its accepted-error table). M4.5's done-when was that
 every in-scope OpenRocket example flies as saved, and its result was 54 of 56. With this check it is
 49 of 56 as saved and 5 more with `--accept-design-errors`
 (`validation/reports/ork-cli-flights.md`). The other way out, a warning for this shoulder alone,
-would make the shoulder check weaker than the rule every other rigid part follows, to pass one file
+would hold a shoulder in a plain bore to less than any other rigid part there, to pass one file
 that is drawn wrong. The comparison with OpenRocket still flies all five, and no flight number moved.
 
 **Consequences.** `hpr sim` flies 116 of the survey's 170 configurations as saved, against 136, and

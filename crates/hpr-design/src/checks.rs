@@ -944,7 +944,7 @@ pub const ROUGHNESS_TABLE_MAX_M: f64 = 1e-3;
 /// The share of the rocket's length past which a custom roughness is refused
 /// ([`Finding::RoughnessPastBoundaryLayer`]): 1%, a chosen line rather than a measured one. By
 /// Prandtl's 1/7-power estimate a turbulent boundary layer grows as `δ/x = 0.37 Re_x^(−1/5)`
-/// (Schlichting, *Boundary-Layer Theory*, 7th ed., ch. XXI), so at the rocket's end it is 2.3% of
+/// (Schlichting, *Boundary-Layer Theory*), so at the rocket's end it is 2.3% of
 /// the length at `Re = 10^6`, 1.5% at `10^7` and 0.9% at `10^8`. A roughness about that tall is a
 /// protrusion as high as the whole layer, not a roughness a skin-friction law describes.
 pub const ROUGHNESS_SHARE_LIMIT: f64 = 0.01;

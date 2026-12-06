@@ -1944,8 +1944,8 @@ How it was decided, and the sources quoted in full, are in
 | warnings raised | 10: 1 skipped, 9 unusual ([what they are, and how many there were before each milestone that cut them](#what-the-warnings-are)) |
 | tags no milestone reads yet | none since parallel stages are read ([Parallel stages](#parallel-stages)); 3 `parallelstage` before, and 9 `podset` too before pods were read ([Pods](#pods)) |
 
-**The 25 parts that weigh nothing** are worth checking. A structural part with no mass is silent by
-nature: the design lays out, the report is written, and the mass is missing. All 25 are accounted
+**The 25 parts that weigh nothing** are worth checking. A structural part with no mass was silent until
+[issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)'s `weighs_nothing` note: the design lays out, the report is written, and the mass is missing. All 25 are accounted
 for:
 
 - 11 are pod sets. A pod set weighs nothing of its own, and a parallel stage is laid out as one
