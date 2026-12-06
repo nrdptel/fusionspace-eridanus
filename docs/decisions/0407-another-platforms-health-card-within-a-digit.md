@@ -10,16 +10,16 @@ night on five platforms. [ADR-372][adr-372] let an interval test's counts stand 
 the other four, with their bands following, and held every other number, word and field exactly.
 Its cards are the smoother's health card for each logger's first smoothed flight: sample counts,
 the share inside the gate, the mean NIS (normalized innovation squared), the largest test ratio and
-the de-weighted spans, as `hpr smooth` prints them.
+the de-weighted spans, as `hpr analyze` prints them.
 
 On 2026-12-06 the nightly run failed on Linux x86-64, Linux on ARM and Windows on x86-64; macOS
 and Windows on ARM passed. Each failed on the same card. Printing both texts on Linux x86-64 showed where: the PerfectFlite card's mean
 NIS 0.707 against 0.708 and its largest test ratio 0.676 against 0.677. At full precision the Mac
 reads 0.7075206 and 0.6769142, Linux 0.7070960 and 0.6764480: 0.06% and 0.07% apart, with the same
 de-weighted spans to the last bit. Both Mac figures sit within 5e-4 of a rounding edge, so a
-0.06% move prints one unit lower. The card first sat there after
+0.06% move prints one unit lower. The card took these figures when
 [#1761](https://github.com/nrdptel/fusionspace-eridanus/pull/1761) moved that flight's charge
-span; before, its figures lay further from their edges.
+span; the card before it held on every platform the night before.
 
 **Decision.** Off macOS, a card's text with each figure taken out must match the committed one
 exactly, with the same number of figures, and each figure must lie within one unit of its last
@@ -32,7 +32,7 @@ off, a changed word, and a figure more or fewer each fail.
 check noticing: a sample count by one, a share by 0.1 points, a mean NIS by 0.001. A change in the
 smoother that moved one flight's card by less than that on Linux but not on the Mac would pass
 there; the Mac's byte-for-byte check, run before every merge that can move the census, still
-catches it. Storing fewer digits was the other way, but the card is the text `hpr smooth` prints,
+catches it. Storing fewer digits was the other way, but the card is the text `hpr analyze` prints,
 and three digits is what a reader needs from it.
 
 **Why the platforms' flights differ.** Not settled here. The census's counts already move by a
