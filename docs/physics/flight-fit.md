@@ -540,13 +540,13 @@ stands still again. The pad is read afresh there, and the top speed and climb re
 ([#1362](https://github.com/nrdptel/fusionspace-eridanus/issues/1362)). A step up on the pad that
 stays settles the same way, at its new height. Bad readings close enough to ignition leave
 no still window between them and the climb. Once they leave the window, the speed falls to the climb's own
-and then rises with it. A fall that climbs back from its lowest by the cut's own amount is read as a new climb,
-and the top speed is read again from there
+and then rises with it. A fall that climbs back from its lowest by the cut's own amount is read as a new climb.
+The top speed is read again from there
 ([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)). On the synthetic flights below, this
 moved no cut of a clean log or of one with bad readings. It moved 275 of the dipped logs' cuts, each later and each to
 the sample its clean log is cut at (measured once, not committed).
 A burn shorter than the half-second window can end before the bad readings leave it. The speed then falls straight
-into the coast, and they can still be the top: such a log is cut after burnout, but about 1.3 s early.
+into the coast, and they can still be the top. Such a log is cut after burnout, but about 1.3 s early.
 A step down that stays, just before ignition, is cut late. Both were measured once on the test's flights
 ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)).
 A fast climb doesn't stand still before its cut. A reading that dips in the boost can bring the speed
@@ -615,8 +615,8 @@ burnout, and 150 refused at the speed limit, which a catch-up can reach. None wa
 On 1,300 dipped logs every fall lasted 0.5 s at most and recovered in the burn, as the public logs'
 did. Those falls went as deep as 98.9 m/s (324 ft/s), past the public logs' 63.2 m/s (207 ft/s).
 On 213 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted.
-1,658 of the 2,295 were cut at the same sample as the flight without its dip, and none later; before the rule for a
-fall that climbs back, 1,383 were (measured once, not committed).
+1,658 of the 2,295 were cut at the same sample as the flight without its dip, and none later (measured once, not
+committed). Before the rule for a fall that climbs back, 1,383 were.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the
 cut with noise, and the prediction stays the same, bit for bit. It runs on three logs, one with a GNSS
