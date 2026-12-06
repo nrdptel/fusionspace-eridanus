@@ -228,7 +228,7 @@ the command, so a later run can be compared like for like.
   slot. The
   state compared before reusing the integrator's evaluation decides nothing today (that
   evaluation is always the step's end), so removing it passes; the time compared does decide. The
-  committed reports reproduce byte for byte (the gate's `validate`, `examples` and `refs` checks).
+  committed reports reproduce byte for byte (the `validate`, `examples` and `refs` checks).
 
 ## The site's layout check on six tabs (#469)
 

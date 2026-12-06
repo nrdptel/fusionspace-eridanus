@@ -19,8 +19,12 @@
 #   scripts/gate.sh clippy test     # just these steps
 #   GATE_TAIL=80 scripts/gate.sh    # show more of each failure (default 40 lines)
 #
-# Steps: fmt clippy test doc wasm deny evidence site validate examples, and pages, refs, ego and
-# python when they apply.
+# Steps: fmt clippy test doc wasm deny evidence site validate, and pages, refs, ego and python when
+# they apply. `examples` (every example program run, its output held to the committed
+# `<name>.output.txt`) runs only when named, `scripts/gate.sh examples`: CI runs it on five
+# platforms on every pull request, and main requires those jobs (ADR-406). Here it ran 522 times
+# from 2026-10-20 to 12-06, 18.7 hours in all, and failed three times, none in its last 133 runs,
+# while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
 # The test step runs the tests with cargo-nextest, each test its own process, in parallel, then the
 # doctests with `cargo test --doc` (nextest doesn't run doctests); together they run what
 # `cargo test` runs in about half the time (146 s against 296 to 309 s, single runs on 2026-10-04,
@@ -163,7 +167,7 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
-ALL="fmt clippy test doc wasm deny evidence site validate examples"
+ALL="fmt clippy test doc wasm deny evidence site validate"
 PHYSICS_CRATES="hpr-aero hpr-sim hpr-motor hpr-design hpr-atmos hpr-io hpr-flightdata hpr-cli"
 
 # Whether this branch changes a physics crate or the evidence register, committed or not, against
@@ -410,7 +414,7 @@ cmd_for() {
 }
 
 for step in $STEPS; do
-  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL pages refs ego docs voice types python)" >&2; exit 64; }
+  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL examples pages refs ego docs voice types python)" >&2; exit 64; }
 done
 mkdir -p "$LOGDIR"
 
