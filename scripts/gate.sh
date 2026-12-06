@@ -98,8 +98,10 @@
 # run. Name it to run it anyway (`scripts/gate.sh validate`), or set GATE_VALIDATE=1.
 # It joins any run that includes `test` (the default set, or a fix's `scripts/gate.sh clippy test`)
 # when refs/ is present and the branch changes a physics crate (hpr-aero, hpr-sim, hpr-motor,
-# hpr-design, hpr-atmos, hpr-io), the log readers (hpr-flightdata), the command line (hpr-cli,
-# which `ork-cli --check` runs), the evidence register
+# hpr-design, hpr-atmos, hpr-io), the log readers (hpr-flightdata), the logs against the
+# simulation (hpr-forensics: `real-flights` and `fixture-flights --check` fly logs from its boost
+# cut; #1768 changed only it, so its gate ran without them, and both failed on main), the command
+# line (hpr-cli, which `ork-cli --check` runs), the evidence register
 # (validation/evidence.toml, whose samples `evidence --samples` checks) or the xtask files that
 # split and guard the private collection's halves (`fixture-flights --check`) against origin/main, and
 # says so when it can't. Name it to run it
@@ -168,7 +170,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
 ALL="fmt clippy test doc wasm deny evidence site validate"
-PHYSICS_CRATES="hpr-aero hpr-sim hpr-motor hpr-design hpr-atmos hpr-io hpr-flightdata hpr-cli"
+PHYSICS_CRATES="hpr-aero hpr-sim hpr-motor hpr-design hpr-atmos hpr-io hpr-flightdata hpr-forensics hpr-cli"
 
 # Whether this branch changes a physics crate or the evidence register, committed or not, against
 # origin/main. Exit 2 when there is no origin/main to compare with.
