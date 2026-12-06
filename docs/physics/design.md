@@ -932,19 +932,18 @@ raises one.
 
 #### Surfaces, shoulders and the exhaust
 
-These checks catch a design that resolves but is drawn wrong in a way the flight doesn't show
-([issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)). On a 56 mm
-(2.2 in) three-fin rocket on an I175, each one below flew silently before them.
+These checks catch a design that resolves but is drawn in a way that can't be built or flown, which
+the flight wouldn't show ([issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)
+gives what each fault did to a flight before them).
 
 - **Roughness.** The named finishes are Barrowman's table (1967, Table 4-1, p. 46). It ends at
   concrete's 1,000 µm, so a custom height above that warns. A height of 60 µm typed in millimeters
-  as meters reads 0.06 m (2.4 in). It flew 749.8 m (2,460 ft) where it should have flown 1,438.8 m
-  (4,720 ft), the low side that flatters a waiver. So a height over 1% of the rocket's length is
-  an error. That height is about the boundary layer's whole thickness at the rocket's end:
-  `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*, 7th ed., eq. 21.8) gives 1.5%
-  of the length at a Reynolds number of 10⁷ and 0.9% at 10⁸. A bump that tall is not what any
-  skin-friction law describes. Only body parts and attachments are read; a part inside the body
-  has no outer surface.
+  as meters reads 0.06 m (2.4 in), and drags the apogee down, the side that flatters a waiver. So a
+  height over 1% of the rocket's length is an error. That is about the boundary layer's whole
+  thickness at the rocket's end: `δ/x = 0.37 Re_x^(−1/5)` (Schlichting, *Boundary-Layer Theory*,
+  7th ed., eq. 21.8) gives 1.5% of the length at a Reynolds number of 10⁷ and 0.9% at 10⁸. A bump
+  that tall is not what any skin-friction law describes. Only body parts and attachments are read;
+  a part inside the body has no outer surface.
 - **The exhaust.** A body part of the motor's own stage aft of its nozzle must leave the exhaust
   a way out. When the motor states its nozzle's exit radius, a part whose opening is narrower
   than that, from the motor's axis, is an error. Motors from `.eng`, `.rse` or the catalog state
@@ -952,17 +951,14 @@ These checks catch a design that resolves but is drawn wrong in a way the flight
   or a filled one, is an example. One narrower than the case warns, since the case can't go in
   from aft either. An internal part in the column aft of the nozzle warns: a ring whose bore is
   inside the exit radius, or a bulkhead or packed part across the axis. A nozzle more than one
-  body diameter forward of the stage's aft end warns. Moving a mount to the top of the airframe
-  had read 7.13 calibers of margin with no finding. A lower stage aft of the nozzle doesn't
-  count: staging fires into it by design.
+  body diameter forward of the stage's aft end warns, such as a mount drawn at the top of the
+  airframe. A lower stage aft of the nozzle doesn't count: staging fires into it by design.
 - **Shoulders.** Each shoulder is checked against the body part it fits into, the next one aft for
   an aft shoulder and forward for a forward one, as an internal part is against its parent. One
   wider than the bore past the fit tolerance is an error, one within it warns, and one past the
-  tube's far end warns. A 0.95 m (37 in) shoulder in a 0.9 m (35 in) airframe had flown 1,626.9 m
-  (5,338 ft), 5% high.
+  tube's far end warns.
 - **A part that weighs nothing.** A part with length and no mass warns, unless a mass override
-  covers it. A density of zero, accepted by the material, is the usual cause. Fins with a density
-  of zero had read 0.27 calibers more margin.
+  covers it. A density of zero, which a material accepts, is the usual cause.
 
 #### Wider than its parent
 

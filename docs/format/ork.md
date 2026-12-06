@@ -2297,8 +2297,7 @@ A configuration refused as saved is flown again with `--accept-design-errors`. T
 then were refused only because the design's own [checks](../physics/design.md#checks) found an
 error. An example is a ring, tube or shoulder wider than the tube it sits in. Twenty of the 45 were
 refused once shoulders were checked ([issue #1273](https://github.com/nrdptel/fusionspace-eridanus/issues/1273)):
-in each, a shoulder reaches 1.0 to 1.5 mm (0.04 to 0.06 in) farther from the axis than the
-bore of the tube it fits into. Their flights list those
+in each, a shoulder is wider than the bore of the tube it fits into, past the fit tolerance. Their flights list those
 errors in their notes ([The command line](../cli.md)).
 
 Of OpenRocket's 56 example configurations, 49 fly as saved, 5 more with `--accept-design-errors`,
