@@ -1,7 +1,7 @@
 # ADR-407: Another platform's health card, its figures within a digit (2026-12-06)
 
 - **Status:** accepted; fixes [#1776](https://github.com/nrdptel/fusionspace-eridanus/issues/1776), the nightly run's failed census. Amends how the synthetic census is held off macOS ([ADR-372][adr-372])
-- **Summary:** The census's health cards print one flight's figures to three significant digits, and that flight differs a little off the Mac. On Linux on x86-64 the tuning set's first PerfectFlite flight's mean NIS reads 0.70710 against the Mac's 0.70752, either side of 0.7075, so its card says 0.707 where the committed one says 0.708. Off macOS a card's words are now held exactly and each figure within one unit of its last printed digit. On macOS, where the census is written, it is still held byte for byte
+- **Summary:** The census's health cards print one flight's figures to three significant digits, and that flight differs a little off the Mac. On Linux on x86-64 one flight's mean NIS, 0.06% off the Mac's, rounds the other way at its third digit, so its card prints it one unit lower. Off macOS a card's words are now held exactly and each figure within one unit of its last printed digit. On macOS, where the census is written, it is still held byte for byte
 
 [adr-372]: 0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md
 
