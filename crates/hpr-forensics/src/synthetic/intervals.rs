@@ -213,7 +213,9 @@ pub struct FlightSaid {
     pub design: usize,
     /// Its logger's name.
     pub logger: &'static str,
-    /// The day's air, K from the 1976 standard atmosphere.
+    /// The day's air, K from the 1976 standard atmosphere: the synthetic air's own offset, and
+    /// in [`FlightSaid::with_known_air`]'s view the day's offset at the pad
+    /// ([`FlightSaid::day_offset_k`]).
     pub air_offset_k: f64,
     /// Each of [`STATED`], in that order.
     pub said: Vec<(Quantity, Said)>,
@@ -228,8 +230,8 @@ pub struct FlightSaid {
 
 impl FlightSaid {
     /// The flight with what it said corrected for the day's air in place of what it said, and
-    /// its day's offset at the pad as its day's air: the view [`check`] and [`fitted`] take for
-    /// the corrected readings. [`check`] then counts a corrected reading in the band its lapse
+    /// its day's offset at the pad as its day's air: the view [`check`] and [`fitted_in_band`]
+    /// take for the corrected readings. [`check`] then counts a corrected reading in the band its lapse
     /// was drawn for and its shares are fitted in, not in the synthetic air's own.
     pub fn with_known_air(&self) -> Self {
         Self {
@@ -1644,8 +1646,8 @@ mod tests {
     /// pad's true temperature less the standard's at the pad's pressure altitude, which is what
     /// the library reads from a true thermometer. The synthetic air's own offset is taken at a
     /// height, not at a pressure, and differs from it. The offset the library reads from the
-    /// flyer's air lies within the thermometer's error of the day's, so the library's reach
-    /// about a band's edge holds the day's band. One flight at least has its own offset in one
+    /// flyer's air lies within the library's reach of the day's on these flights, so its shares
+    /// about a band's edge hold the day's band's. One flight at least has its own offset in one
     /// band and its day's at the pad in the next (flight 30: colder than −10 K, and not): its
     /// lapse is the day's band's.
     #[test]

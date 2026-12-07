@@ -154,8 +154,8 @@ of the bound against −0.908 for the apogee height.
   in 132 on set A and 9 in 160 on set B, and above the descent rate's the same 8 and 9. As first
   decided it lay above the apogee's 11 times in 132 and 16 in 163, and above the descent rate's
   11 and 15 times. The two counts aren't of the same flights: the band is now the day's offset
-  at the pad's, which puts three of set B's flights in the middle band. And the fall is the three
-  changes' together: no count takes one of them alone.
+  at the pad's, and set B's holds three fewer readings. And the fall is the three changes'
+  together: no count takes one of them alone.
 - **The target not met.** [#1786][i1786] asked for no more than 5% above in that band on A and B
   together. That is 14 of the band's 292 readings, and it is 17, or 5.8%. The issue stays open.
 - All three corrected readings still pass in every band on both sets, and every probe fails on

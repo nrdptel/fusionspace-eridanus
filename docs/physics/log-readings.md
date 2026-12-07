@@ -1215,16 +1215,17 @@ flattering side for a fin's margin.
 **Near a band's edge.** The intervals come in three bands of the day's offset from standard.
 The bands meet at 10 K (18 °F) colder than standard and 10 K warmer. A thermometer good to 2 K
 (3.6 °F) can't say which side of an edge the day is on. A day given as 9 K cold may be 11 K cold,
-where a corrected height reads lower. So a day given near an edge takes one limit from each band's
-interval. On each side of the reading it is the limit farther from it. The threshold for near is
-2.1 K: the thermometer's error of 2 K, and 0.1 K for the error of the pad's pressure altitude.
+where a corrected height reads lower. So a day given near an edge takes, on each side of the
+reading, the limit farther from it of the two bands' intervals. The threshold for near is 2.1 K:
+the thermometer's error of 2 K, and 0.1 K for what an error in the pad's pressure altitude adds.
 
 For a height or a descent rate near −10 K, the upper limit is the cold band's and the lower one
 the middle band's. Near +10 K the upper limit is the middle band's and the lower one the warm
 band's. Either way the interval is wider than each band's own. A top speed takes both limits from
-the outer band, the cold one or the warm one, whose interval is the wider on both sides. So the
-interval near an edge holds the day's own band's, while the thermometer and the pad's pressure
-altitude are off by no more than those.
+the outer band, the cold one or the warm one, whose interval is the wider on both sides.
+
+The day's own band is one of the two while the thermometer and the pad's pressure altitude err by
+no more than that. The interval near an edge is then at least as wide as the day's own band's.
 
 Each synthetic flight is placed in a band by its day's offset at the pad. That is the pad's true
 temperature less the standard's at the pad's pressure altitude. The soundings' bands are taken
@@ -1238,8 +1239,9 @@ apogee height on set A, the truth lay below the interval 29 times, inside 757 an
 On days warmer than +10 K it lay above 3 times in 134. On days colder than −10 K it lay above 8
 times in 132, and 9 in 160 on set B. That is within the test, but still a little more than 1 time
 in 20, on the flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
-Without the day's air, warm days left the truth above the log's own interval 45 times in 137. That
-table counts a day by the synthetic air's own offset, so its warm days number three more. Each
+Without the day's air, the log's own interval left the truth above it on 45 of 137 warm days. That
+count bands a day by the synthetic air's own offset, so it has three more warm days than the 134
+above. Each
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
 
