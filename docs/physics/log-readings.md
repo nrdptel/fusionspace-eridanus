@@ -1176,7 +1176,7 @@ are corrected by the same factor, taken at their own heights.
 of 390.1 m (1,280 ft). Given 27 °C (80.6 °F) at the pad and a pressure of 980 hPa, its pressure
 altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. So
 $k = 300.15 / 286.33 = 1.0483$, and the apogee is 409.0 m (1,342 ft). Its 90% interval runs from
-397.8 to 414.0 m (1,305 to 1,358 ft).
+397.8 to 412.4 m (1,305 to 1,353 ft).
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
 soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
@@ -1212,26 +1212,38 @@ at 250 m (820 ft) above the field. A height's error at 3 km (1.9 mi) is +1.37%, 
 error is the air's moisture alone, −0.37 ± 0.21% on those afternoons. It reads low there, the
 flattering side for a fin's margin.
 
+**Near a band's edge.** The bands meet at 10 K (18 °F) colder and warmer than standard. A
+thermometer good to 2 K (3.6 °F) can't say which side of an edge the day is on. A day given as
+9 K cold may be 11 K cold, where a corrected height reads lower. So a day given within 2 K of an
+edge takes the wider of the two bands' ends. There the interval reaches as far above the reading
+as a cold day's and as far below it as a middle day's. Each band's shares are fitted on the
+calibration flights whose own day lies in the band. The lapse is drawn for that band too: the
+band of the pad's true temperature over the standard's at the pad's pressure altitude, as the
+soundings' bands are taken.
+
 **How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
 [ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)). For the
-apogee height on set A, the truth lay below the interval 43 times, inside 739 and above 38 of 820.
-On days warmer than +10 K it lay above 3 times in 137. On days colder than −10 K it lay above 11
-times in 132, and 16 in 163 on set B. That is within the test, but more than 1 time in 20, on the
-flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+apogee height on set A, the truth lay below the interval 30 times, inside 755 and above 35 of 820.
+On days warmer than +10 K it lay above 4 times in 137. On days colder than −10 K it lay above 8
+times in 132, and 9 in 163 on set B. That is within the test, but still a little more than 1 time
+in 20, on the flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+Before the rule near a band's edge it was 11 times in 132 and 16 in 163.
 Without the day's air, the same warm days left the truth above the interval 45 times in 137. Each
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
 
 A top speed is compared on fewer flights: 731 of set A's 1,000 and 730 of set B's were withheld. On set A
-the truth lay below the top speed's interval 13 times, inside 246 and above 10 of 269. On set B it lay
-below 7 times, inside 253 and above 10 of 270. Above is the flattering side for a fin's margin: the
+the truth lay below the top speed's interval 9 times, inside 250 and above 10 of 269. On set B it lay
+below 6 times, inside 254 and above 10 of 270. Above is the flattering side for a fin's margin: the
 reading was too low.
 
 **What it leaves out.**
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
 - They sample two hours of the day, at nine stations, none coastal.
+- The bands' edges are steps the draw takes. Within 2 K (3.6 °F) of an edge the interval takes
+  both bands' ends, so it is wider than either band's own.
 - The soundings' first level above the ground is about 68 m (223 ft) up at the median. Below it the
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.

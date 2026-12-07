@@ -2762,9 +2762,9 @@ health card       pad assumed: too little of it in the log; heights on the readi
                   pass back: every step smoothed
 
 with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each height times 1.0483, then a 90% interval fitted with the air's errors drawn
-apogee            409.0 m (1342 ft) above the pad, 90% interval 397.8 to 414.0 m (1305 to 1359 ft)
+apogee            409.0 m (1342 ft) above the pad, 90% interval 397.8 to 412.4 m (1305 to 1353 ft)
 top speed         82.1 m/s (269 ft/s) up, 90% interval 77.9 to 83.3 m/s (255 to 274 ft/s)
-descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.7 m/s (35 to 39 ft/s)
+descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.6 m/s (35 to 39 ft/s)
 
 How far to trust it. Measured by the logger, read by HPR Sim from its log, not simulated. Each
 reading states the bound its error stayed within on HPR Sim's synthetic flights. They cover rates

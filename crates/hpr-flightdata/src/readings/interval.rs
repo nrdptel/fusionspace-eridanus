@@ -195,7 +195,12 @@ pub const MAIN_RATE_SHARES: Shares = Shares {
 /// day's shares ([`BandShares`]), K: the edges of the synthetic flights' and the soundings' bands.
 pub const KNOWN_AIR_BAND_EDGE_K: f64 = 10.0;
 
-/// A corrected reading's shares for each band of the day's air given: the real air's lapse
+/// How near a band's edge the day's air given may lie and still be a day of the neighbouring
+/// band, K: the pad thermometer's error the shares are fitted with (evenly within ± this). A
+/// day given as 9 K cold may be one 11 K cold, whose heights read lower than a middle day's.
+pub const KNOWN_AIR_EDGE_REACH_K: f64 = 2.0;
+
+/// A corrected reading's shares for each band of the day's air: the real air's lapse
 /// leaves a cold day's corrected heights low and a warm afternoon's high
 /// (`docs/research/known-air-height-error.md`), so each band is fitted on its own days.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -209,8 +214,8 @@ pub struct BandShares {
 }
 
 impl BandShares {
-    /// The shares for a day `offset_k` off standard at the pad.
-    pub fn for_offset(self, offset_k: f64) -> Shares {
+    /// The shares of the band a day `offset_k` off standard at the pad lies in.
+    fn of_band(self, offset_k: f64) -> Shares {
         if offset_k < -KNOWN_AIR_BAND_EDGE_K {
             self.cold
         } else if offset_k > KNOWN_AIR_BAND_EDGE_K {
@@ -218,6 +223,25 @@ impl BandShares {
         } else {
             self.middle
         }
+    }
+
+    /// The shares for a day given as `offset_k` off standard at the pad: its band's, and within
+    /// [`KNOWN_AIR_EDGE_REACH_K`] of a band's edge the lower of the two bands' low shares with
+    /// the higher of their high ones. The thermometer can't tell which side of the edge the day
+    /// lies on, so the interval there holds what either band's would
+    /// ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+    pub fn for_offset(self, offset_k: f64) -> Shares {
+        let own = self.of_band(offset_k);
+        [
+            offset_k - KNOWN_AIR_EDGE_REACH_K,
+            offset_k + KNOWN_AIR_EDGE_REACH_K,
+        ]
+        .into_iter()
+        .map(|reached| self.of_band(reached))
+        .fold(own, |held, other| Shares {
+            low: held.low.min(other.low),
+            high: held.high.max(other.high),
+        })
     }
 }
 
@@ -230,15 +254,15 @@ impl BandShares {
 pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
     cold: Shares {
         low: -0.908,
-        high: 0.0868,
+        high: 0.111,
     },
     middle: Shares {
-        low: -0.381,
-        high: 0.235,
+        low: -0.375,
+        high: 0.239,
     },
     warm: Shares {
-        low: -0.147,
-        high: 0.336,
+        low: -0.0988,
+        high: 0.334,
     },
 };
 
@@ -248,12 +272,12 @@ pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
 /// (`docs/research/known-air-speed-error.md`).
 pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.0612,
-        high: 0.172,
+        low: -0.0537,
+        high: 0.179,
     },
     middle: Shares {
         low: -0.0486,
-        high: 0.161,
+        high: 0.16,
     },
     warm: Shares {
         low: -0.055,
@@ -266,15 +290,15 @@ pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
 pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
     cold: Shares {
         low: -0.715,
-        high: 0.0811,
+        high: 0.0895,
     },
     middle: Shares {
-        low: -0.308,
-        high: 0.192,
+        low: -0.296,
+        high: 0.195,
     },
     warm: Shares {
-        low: -0.11,
-        high: 0.285,
+        low: -0.0635,
+        high: 0.275,
     },
 };
 
@@ -332,6 +356,85 @@ pub fn fit_floor(shares: &[f64]) -> Option<FloorShares> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Three bands whose ends differ, each neighbour wider on one side.
+    const BANDS: BandShares = BandShares {
+        cold: Shares {
+            low: -0.9,
+            high: 0.1,
+        },
+        middle: Shares {
+            low: -0.4,
+            high: 0.2,
+        },
+        warm: Shares {
+            low: -0.1,
+            high: 0.3,
+        },
+    };
+
+    /// Away from a band's edge a day takes its band's shares; within the thermometer's reach of
+    /// one it takes the lower of the two bands' low shares and the higher of their high ones.
+    /// The reach is closed on the side the neighbour's band is: a day given as −12 K may be one
+    /// at −10 K, which is a middle day, and one given as −8 K can't be colder than −10 K.
+    #[test]
+    fn a_day_near_a_bands_edge_takes_the_wider_of_the_two_bands_ends() {
+        let over_cold_edge = Shares {
+            low: -0.9,
+            high: 0.2,
+        };
+        let over_warm_edge = Shares {
+            low: -0.4,
+            high: 0.3,
+        };
+        for (offset_k, expected) in [
+            (-15.0, BANDS.cold),
+            (-12.01, BANDS.cold),
+            (-12.0, over_cold_edge),
+            (-10.5, over_cold_edge),
+            (-10.0, over_cold_edge),
+            (-9.0, over_cold_edge),
+            (-8.01, over_cold_edge),
+            (-8.0, BANDS.middle),
+            (0.0, BANDS.middle),
+            (8.0, BANDS.middle),
+            (8.01, over_warm_edge),
+            (10.0, over_warm_edge),
+            (11.0, over_warm_edge),
+            (12.0, over_warm_edge),
+            (12.01, BANDS.warm),
+            (15.0, BANDS.warm),
+        ] {
+            assert_eq!(BANDS.for_offset(offset_k), expected, "{offset_k}");
+        }
+        // No offset read: the middle band's, as before.
+        assert_eq!(BANDS.for_offset(f64::NAN), BANDS.middle);
+    }
+
+    /// Which way the edge rule errs: whatever the thermometer's error within its reach, the
+    /// shares a day is given hold its own band's, so its interval is never the narrower one. A
+    /// rule that took the given offset's band alone gives a day 10.5 K cold, read as 9.5 K
+    /// cold, the middle band's low share: the truth then lies above its interval too often.
+    #[test]
+    fn the_shares_given_hold_the_days_own_bands_whatever_the_thermometer_reads() {
+        let mut checked = 0;
+        for day in -150..=150 {
+            let day_k = f64::from(day) / 10.0;
+            let own = BANDS.of_band(day_k);
+            for error in -20..=20 {
+                let given = BANDS.for_offset(day_k + f64::from(error) / 10.0);
+                assert!(
+                    given.low <= own.low && given.high >= own.high,
+                    "{day_k} {error}"
+                );
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 301 * 41);
+        // The case the old rule failed.
+        assert_eq!(BANDS.of_band(-9.5), BANDS.middle);
+        assert_eq!(BANDS.for_offset(-9.5).low, BANDS.cold.low);
+    }
 
     #[test]
     fn the_interval_runs_from_the_high_share_to_the_low_one() {
