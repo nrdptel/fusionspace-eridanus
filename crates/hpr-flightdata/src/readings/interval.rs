@@ -195,7 +195,7 @@ pub const MAIN_RATE_SHARES: Shares = Shares {
 /// day's shares ([`BandShares`]), K: the edges of the synthetic flights' and the soundings' bands.
 pub const KNOWN_AIR_BAND_EDGE_K: f64 = 10.0;
 
-/// How near a band's edge the day's air given may lie and still be a day of the neighbouring
+/// How near a band's edge the day's air given may lie and still be a day of the neighboring
 /// band, K: the pad thermometer's error the shares are fitted with (evenly within ± this). A
 /// day given as 9 K cold may be one 11 K cold, whose heights read lower than a middle day's.
 pub const KNOWN_AIR_EDGE_REACH_K: f64 = 2.0;
@@ -357,7 +357,7 @@ pub fn fit_floor(shares: &[f64]) -> Option<FloorShares> {
 mod tests {
     use super::*;
 
-    /// Three bands whose ends differ, each neighbour wider on one side.
+    /// Three bands whose ends differ, each neighbor wider on one side.
     const BANDS: BandShares = BandShares {
         cold: Shares {
             low: -0.9,
@@ -375,7 +375,7 @@ mod tests {
 
     /// Away from a band's edge a day takes its band's shares; within the thermometer's reach of
     /// one it takes the lower of the two bands' low shares and the higher of their high ones.
-    /// The reach is closed on the side the neighbour's band is: a day given as −12 K may be one
+    /// The reach is closed on the side the neighbor's band is: a day given as −12 K may be one
     /// at −10 K, which is a middle day, and one given as −8 K can't be colder than −10 K.
     #[test]
     fn a_day_near_a_bands_edge_takes_the_wider_of_the_two_bands_ends() {

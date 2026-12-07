@@ -1242,8 +1242,8 @@ reading was too low.
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
 - They sample two hours of the day, at nine stations, none coastal.
-- The bands' edges are steps the draw takes. Within 2 K (3.6 °F) of an edge the interval takes
-  both bands' ends, so it is wider than either band's own.
+- The bands' edges are steps the draw takes. Near an edge the interval takes both bands' ends,
+  so it is wider than either band's own.
 - The soundings' first level above the ground is about 68 m (223 ft) up at the median. Below it the
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.
