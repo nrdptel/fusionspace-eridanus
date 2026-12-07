@@ -233,6 +233,24 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 .to_owned(),
         );
     }
+    // The highest apogee flown, nominal or scattered, above sea level: the note says whether it
+    // passes what soundings checked of shifted air.
+    let top_m = run
+        .samples
+        .iter()
+        .filter_map(|sample| sample.summary())
+        .chain(std::iter::once(nominal.summary()))
+        .filter_map(|summary| summary.apogee.as_ref())
+        .map(|apogee| args.flight.elevation + apogee.height_above_ground_m)
+        .fold(None, |top: Option<f64>, each| {
+            Some(top.map_or(each, |top| top.max(each)))
+        });
+    let air = crate::trust::Air::of(
+        args.flight.weather.as_deref(),
+        args.flight.temperature,
+        args.flight.pressure,
+        sim::unchecked_above_m(&args.flight, top_m),
+    );
     let written = match &export {
         Some((csv, meta)) => {
             let text = RunTable::new(&run).csv().map_err(analysis)?;
@@ -246,7 +264,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 dispersion: given,
                 catalog_as_of: crate::motors::catalog_as_of()?,
                 kind: crate::trust::Kind::Simulated,
-                trust: crate::trust::runs(crate::trust::Air::of(args.flight.weather.as_deref())),
+                trust: crate::trust::runs(air),
             };
             let mut text = Vec::new();
             crate::write_json(&mut text, &document)
@@ -264,7 +282,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let summary = nominal.summary();
     let document = McRun {
         kind: crate::trust::Kind::Simulated,
-        trust: crate::trust::runs(crate::trust::Air::of(args.flight.weather.as_deref())),
+        trust: crate::trust::runs(air),
         design: crate::output::SimDesign {
             file: sim::file_name(&args.flight.design),
             format: read.format,

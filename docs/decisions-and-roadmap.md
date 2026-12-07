@@ -1080,7 +1080,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2a1"></a>[M10.2a1][done-8] | Four hostile inputs, #1234 | done |
 | <a id="m10-2a2"></a>[M10.2a2][done-8] | Two hostile designs, #1237 | done |
 | <a id="m10-2a3"></a>[M10.2a3][done-8] | The top speed from bad samples, #1441 | done |
-| <a id="m10-2a4"></a>[M10.2a4][phase-8] | The field temperature, #1199 | not yet done |
+| <a id="m10-2a4"></a>[M10.2a4][done-8] | The field temperature, #1199 | done |
 | <a id="m10-2a5"></a>[M10.2a5][phase-8] | The intervals on warm days, #1055, #1061 | not yet done |
 | <a id="m10-2a6"></a>[M10.2a6][phase-8] | The site checks on any runner, #695, #462, #504 | not yet done |
 | <a id="m10-2a7"></a>[M10.2a7][phase-8] | Intel Macs, #438 | not yet done |

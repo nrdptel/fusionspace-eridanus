@@ -82,26 +82,6 @@ pub struct FitArgs {
         conflicts_with_all = ["weather", "wind", "temperature", "pressure"]
     )]
     pub launch_time: Option<String>,
-    /// The air's temperature at the pad on the launch day, °C, as you measured it: the standard
-    /// atmosphere is shifted to pass through it. Without it, the standard's at --elevation
-    #[arg(
-        long,
-        value_name = "C",
-        allow_hyphen_values = true,
-        value_parser = crate::typed::number::<f64>(),
-        conflicts_with = "weather"
-    )]
-    pub temperature: Option<f64>,
-    /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
-    /// sea level as a weather report's is. Without it, the standard atmosphere's at --elevation
-    #[arg(
-        long,
-        value_name = "HPA",
-        allow_hyphen_values = true,
-        value_parser = crate::typed::number::<f64>(),
-        conflicts_with = "weather"
-    )]
-    pub pressure: Option<f64>,
 }
 
 /// A second answer's notice as the command gives it: the library's sentences, then the options
@@ -130,8 +110,6 @@ impl FitArgs {
             recording: self.recording,
             plot: None,
             launch_time: self.launch_time.clone(),
-            temperature: self.temperature,
-            pressure: self.pressure,
         }
     }
 }

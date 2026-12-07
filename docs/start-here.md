@@ -110,7 +110,9 @@ elevation is looked up online or read from a GeoTIFF file. The detail is in
 ### Air
 
 The air is the 1976 US [Standard Atmosphere](glossary.md#standard-atmosphere) up to 86 km
-(282,152 ft), with temperature offsets and humidity. Or it's a [sounding](glossary.md#sounding), a
+(282,152 ft), with temperature offsets and humidity. `hpr sim --temperature` shifts it to the
+pad's air on the day ([a hot or cold day](cli.md#a-hot-or-cold-day)). Or it's a
+[sounding](glossary.md#sounding), a
 measured or forecast profile of pressure, temperature and wind against height. A sounding can be a
 real day's weather from an [ERA5](glossary.md#era5) file, an Open-Meteo forecast, a weather
 balloon, or NOAA's GFS and RAP forecasts. The detail is in [Atmosphere](physics/atmosphere.md),

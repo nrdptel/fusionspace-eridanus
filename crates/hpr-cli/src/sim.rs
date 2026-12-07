@@ -152,6 +152,26 @@ pub struct FlightArgs {
     /// profile's heights, and its levels must give winds
     #[arg(long, value_name = "FILE", conflicts_with_all = ["wind", "wind_from"])]
     pub weather: Option<String>,
+    /// The air's temperature at the pad on the launch day, °C, as you measured it: the standard
+    /// atmosphere is shifted to pass through it. Without it, the standard's at --elevation
+    #[arg(
+        long,
+        value_name = "C",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        conflicts_with = "weather"
+    )]
+    pub temperature: Option<f64>,
+    /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
+    /// sea level as a weather report's is. Without it, the standard atmosphere's at --elevation
+    #[arg(
+        long,
+        value_name = "HPA",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        conflicts_with = "weather"
+    )]
+    pub pressure: Option<f64>,
     /// Fly a design whose checks find errors, such as a motor wider than its mount. The flight
     /// may not be physical
     #[arg(long)]
@@ -213,7 +233,19 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         crate::spread::fly(&builder, to)
     };
     // The note says what the ranges were checked against only where they are shown.
-    let air = crate::trust::Air::of(args.flight.weather.as_deref());
+    let air = crate::trust::Air::of(
+        args.flight.weather.as_deref(),
+        args.flight.temperature,
+        args.flight.pressure,
+        unchecked_above_m(
+            &args.flight,
+            flight
+                .summary()
+                .apogee
+                .as_ref()
+                .map(|apogee| args.flight.elevation + apogee.height_above_ground_m),
+        ),
+    );
     let ranges_shown = apogee_spread
         .as_ref()
         .is_some_and(|spread| !spread.ranges.is_empty());
@@ -657,6 +689,9 @@ impl Setup {
             }
             environment = environment.with_atmosphere(profile);
         }
+        if let Some((air, _)) = pad_air(flight)? {
+            environment = environment.with_atmosphere(air);
+        }
         Ok(Self {
             read,
             configurations,
@@ -796,6 +831,12 @@ fn interval_help() -> String {
 
 /// The launch, as the output states it.
 pub(crate) fn launch(flight: &FlightArgs) -> Launch {
+    // `Setup::read` refused the pad's air already if it isn't a pad's.
+    let pad = pad_air(flight)
+        .ok()
+        .flatten()
+        .and_then(|(air, _)| air.sample(flight.elevation).ok())
+        .map(|sample| sample.air);
     Launch {
         latitude_deg: flight.latitude,
         longitude_deg: flight.longitude,
@@ -807,10 +848,65 @@ pub(crate) fn launch(flight: &FlightArgs) -> Launch {
         wind_from_deg: flight.weather.is_none().then_some(flight.wind_from),
         atmosphere: match &flight.weather {
             Some(path) => format!("profile {}", file_name(path)),
+            None if pad.is_some() => "standard shifted".to_owned(),
             None => "standard".to_owned(),
         },
+        pad_temperature_k: pad.map(|air| air.temperature_k),
+        pad_pressure_pa: pad.map(|air| air.pressure_pa),
         tip_off: !flight.no_tip_off,
     }
+}
+
+/// The air `--temperature` and `--pressure` give at the pad, either one the standard's where it
+/// isn't given: the 1976 standard shifted to pass through it ([`hpr::hpr_atmos::Ussa76::anchored`]), with its
+/// words; none when neither is given. A value no pad's air takes is refused.
+pub(crate) fn pad_air(
+    flight: &FlightArgs,
+) -> Result<Option<(hpr::hpr_atmos::Ussa76, String)>, Failure> {
+    if flight.temperature.is_none() && flight.pressure.is_none() {
+        return Ok(None);
+    }
+    crate::compare::entered(flight.temperature, flight.pressure, flight.elevation).map(Some)
+}
+
+/// How far above a field, m, balloon soundings have checked the standard shifted to its air: on
+/// hot afternoons the shifted air stays thinner than the day's all the way to 10 km above the
+/// field, which leans the apogee high, the safe side
+/// (`docs/research/hot-day-lapse-above-3km.md`).
+const CHECKED_ABOVE_PAD_M: f64 = 10_000.0;
+
+/// The height above sea level, m, past which that check is not taken to hold: the standard's
+/// first layer ends 11 km up, the shifted air stops cooling there, and the note finds the
+/// profile "not [checked] above 11 km MSL" (`docs/research/hot-day-lapse-above-3km.md`, *What
+/// this suggests*).
+const CHECKED_TO_MSL_M: f64 = 11_000.0;
+
+/// The height above sea level, m, above which no sounding backs the air of a flight given
+/// `--temperature` that tops out `top_m` above sea level: 10 km above the pad, or 11 km above
+/// sea level if that is lower; none unless the pad is warmer than the standard's and the flight
+/// climbs past that height.
+///
+/// The shift adds the pad's offset to the temperature at every height
+/// ([`hpr::hpr_atmos::Ussa76::anchored`]), which a real hot day's warmth does not hold to
+/// (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*: +20 K anchored at a
+/// 1,400 m field is 14% denser than the standard at 20 km). Up to the height given, soundings
+/// find the shifted air too thin; above it the real air stops cooling at its tropopause while
+/// the shifted air's pressure excess grows, so the shifted air may turn denser than the day's
+/// (the research note's inference, not measured). Air flown denser than the day's makes the
+/// apogee read low: the side that flatters a ceiling (decision record ADR-188).
+pub(crate) fn unchecked_above_m(flight: &FlightArgs, top_m: Option<f64>) -> Option<f64> {
+    let celsius = flight.temperature?;
+    let standard = hpr::hpr_atmos::Ussa76::standard()
+        .sample(flight.elevation)
+        .ok()?
+        .air;
+    // The soundings are hot afternoons': a pad no warmer than the standard's gets no height.
+    if celsius + 273.15 <= standard.temperature_k {
+        return None;
+    }
+    let checked_to_m = (flight.elevation + CHECKED_ABOVE_PAD_M).min(CHECKED_TO_MSL_M);
+    // A top that is no number is above nothing.
+    (top_m? > checked_to_m).then_some(checked_to_m)
 }
 
 /// The weather profile at `path`, the JSON `hpr weather` writes, read with
@@ -1444,6 +1540,8 @@ fn typed_options(flight: &FlightArgs) -> Vec<String> {
     option("wind", flight.wind.map(as_given));
     option("wind-from", unless(flight.wind_from, 0.0));
     option("weather", word(&flight.weather));
+    option("temperature", flight.temperature.map(as_given));
+    option("pressure", flight.pressure.map(as_given));
     if flight.no_tip_off {
         typed.push("--no-tip-off".to_owned());
     }
@@ -4189,6 +4287,80 @@ mod tests {
         assert_eq!(rounded(&small), "x 1.235e-301 y");
         let large = format!("x 1234567{}.5 y", "0".repeat(20));
         assert_eq!(rounded(&large), "x 1.235e26 y");
+    }
+
+    /// A flight from a pad warmer than the standard's that tops out above what the soundings
+    /// checked gets that height from [`unchecked_above_m`]: 10 km above the pad, or 11 km above
+    /// sea level where that is lower. A flight that tops out at or below it, a pad no warmer than
+    /// the standard's, a pressure alone, standard air and a weather profile get none. The
+    /// atmosphere page's figure ties the reason to the oracle: +20 K anchored at a 1,400 m field
+    /// is 14% denser than the standard at 20 km
+    /// (`validation/oracles/atmosphere/conventions.py`).
+    #[test]
+    fn a_warm_pads_flight_past_the_soundings_gets_the_height_they_reach() {
+        use clap::Parser;
+        use hpr::hpr_atmos::Ussa76;
+        let flight = |options: &[&str]| {
+            let mut line = vec!["hpr", "sim", "a.ork"];
+            line.extend(options);
+            match crate::Cli::parse_from(line).command {
+                crate::Command::Sim(args) => args.flight,
+                _ => unreachable!("a sim command line"),
+            }
+        };
+        let hot = flight(&["--elevation", "1400", "--temperature", "35"]);
+        // From a 1,400 m pad, 11 km above sea level is the lower of the two.
+        assert_eq!(unchecked_above_m(&hot, Some(25_000.0)), Some(11_000.0));
+        assert_eq!(unchecked_above_m(&hot, Some(11_000.5)), Some(11_000.0));
+        // At the height itself the flight has not passed it; and no apogee, no height.
+        assert_eq!(unchecked_above_m(&hot, Some(11_000.0)), None);
+        assert_eq!(unchecked_above_m(&hot, Some(1_400.0)), None);
+        assert_eq!(unchecked_above_m(&hot, None), None);
+        assert_eq!(unchecked_above_m(&hot, Some(f64::NAN)), None);
+        assert_eq!(unchecked_above_m(&hot, Some(f64::INFINITY)), Some(11_000.0));
+        // From a pad below 1,000 m, 10 km above the pad is the lower.
+        let low_pad = flight(&["--elevation", "300", "--temperature", "40"]);
+        assert_eq!(unchecked_above_m(&low_pad, Some(10_300.5)), Some(10_300.0));
+        assert_eq!(unchecked_above_m(&low_pad, Some(10_300.0)), None);
+        let sea = flight(&["--temperature", "40"]);
+        assert_eq!(unchecked_above_m(&sea, Some(10_500.0)), Some(10_000.0));
+        // The pad's pressure doesn't move it; a pad a little warmer than the standard's 5.9 °C
+        // at 1,400 m gets it, one a little colder doesn't.
+        for (options, said) in [
+            (
+                &[
+                    "--elevation",
+                    "1400",
+                    "--temperature",
+                    "35",
+                    "--pressure",
+                    "800",
+                ][..],
+                Some(11_000.0),
+            ),
+            (
+                &["--elevation", "1400", "--temperature", "6.5"],
+                Some(11_000.0),
+            ),
+            (&["--elevation", "1400", "--temperature", "5.5"], None),
+            (&["--elevation", "1400", "--temperature", "-20"], None),
+            (&["--elevation", "1400", "--pressure", "800"], None),
+            (&["--elevation", "1400"], None),
+            (&["--elevation", "1400", "--weather", "day.json"], None),
+        ] {
+            assert_eq!(
+                unchecked_above_m(&flight(options), Some(40_000.0)),
+                said,
+                "{options:?}"
+            );
+        }
+        // The atmosphere page's row, from the oracle: +20 K at a 1,400 m field, 20 km up.
+        let standard = Ussa76::standard();
+        let density = |air: &Ussa76| air.sample(20_000.0).unwrap().air.density_kg_m3;
+        let pad = standard.sample(1400.0).unwrap().air;
+        let anchored = Ussa76::anchored(1400.0, pad.temperature_k + 20.0, pad.pressure_pa).unwrap();
+        let excess = density(&anchored) / density(&standard) - 1.0;
+        assert!((0.135..0.145).contains(&excess), "{excess}");
     }
 
     /// A refusal that isn't a Mach number is said of the simulator, its number rounded; with no

@@ -1087,6 +1087,329 @@ fn same_bits(a: &Value, b: &Value, at: &str) {
     }
 }
 
+/// `--temperature` flies the 1976 standard shifted to pass through the pad's air (#1199). At a
+/// 1,400 m field the standard's air is 5.9 °C; on a 35 °C day, at the standard's pad pressure, it
+/// is thinner, so the rocket climbs higher. `hpr sim` flies the library's flight
+/// in `Ussa76::anchored` air, says so in its JSON, its text and its note, and `hpr mc`'s nominal
+/// flight is the same, its scattered flights in the same air. A pressure alone flies the
+/// standard's temperature through it, and both together fly both: each the library's flight.
+#[test]
+fn a_hot_field_flies_the_standard_shifted_to_its_air() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let args = |extra: &[&'static str]| {
+        let mut args = vec!["sim", path.as_str(), "--elevation", "1400"];
+        args.extend(extra);
+        args
+    };
+    let standard = json(&args(&[]), 0, "sim.schema.json");
+    let hot = json(&args(&["--temperature", "35"]), 0, "sim.schema.json");
+    let apogee_m = |document: &Value| document["summary"]["apogee"]["gain_m"].as_f64().unwrap();
+    let (cool_apogee_m, hot_apogee_m) = (apogee_m(&standard), apogee_m(&hot));
+    assert!(
+        hot_apogee_m > cool_apogee_m,
+        "{hot_apogee_m} {cool_apogee_m}"
+    );
+
+    // The library's flight in the standard anchored at 308.15 K and the standard's pressure there.
+    let standard_air = hpr::hpr_atmos::Ussa76::standard()
+        .sample(1400.0)
+        .unwrap()
+        .air;
+    let air = hpr::hpr_atmos::Ussa76::anchored(1400.0, 308.15, standard_air.pressure_pa).unwrap();
+    let pad_air = air.sample(1400.0).unwrap().air;
+    let environment = hpr::Environment::new(0.0, 0.0, 1400.0)
+        .unwrap()
+        .with_atmosphere(air);
+    let design: hpr::hpr_design::Rocket =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let (flight, _) = library_flight(design, "i175", "", None, &environment, |b| b);
+    same_flight(&hot, &flight);
+    assert_eq!(standard["launch"]["atmosphere"], "standard");
+    assert_eq!(standard["launch"]["pad_temperature_k"], Value::Null);
+    assert_eq!(hot["launch"]["atmosphere"], "standard shifted");
+    // Read back at the pad through the same air, so the same figures on every platform; and
+    // within rounding of what was given.
+    assert_eq!(
+        hot["launch"]["pad_temperature_k"].as_f64(),
+        Some(pad_air.temperature_k)
+    );
+    assert_eq!(
+        hot["launch"]["pad_pressure_pa"].as_f64(),
+        Some(pad_air.pressure_pa)
+    );
+    assert!((pad_air.temperature_k - 308.15).abs() < 1e-9, "{pad_air:?}");
+    assert!(
+        (pad_air.pressure_pa - standard_air.pressure_pa).abs() < 1e-6,
+        "{pad_air:?}"
+    );
+    let trust = hot["trust"].as_str().unwrap();
+    assert!(
+        trust.contains("This flight was flown in the standard atmosphere shifted to the pad's air"),
+        "{trust}"
+    );
+    assert!(!trust.contains("On a day warmer than it"), "{trust}");
+
+    // A pressure alone shifts the standard through it at the standard's temperature, and the
+    // note keeps the warm day's caveat.
+    let low = json(&args(&["--pressure", "800"]), 0, "sim.schema.json");
+    assert_eq!(low["launch"]["atmosphere"], "standard shifted");
+    let low_temperature_k = low["launch"]["pad_temperature_k"].as_f64().unwrap();
+    assert!(
+        (low_temperature_k - standard_air.temperature_k).abs() < 1e-9,
+        "{low_temperature_k}"
+    );
+    let low_pressure_pa = low["launch"]["pad_pressure_pa"].as_f64().unwrap();
+    assert!(
+        (low_pressure_pa - 80_000.0).abs() < 1e-6,
+        "{low_pressure_pa}"
+    );
+    // The pressure reaches the flight, alone and beside a temperature: each run is the library's
+    // flight in the standard anchored at the pad's air, and thinner air flies higher.
+    let flown_in = |temperature_k: f64, pressure_pa: f64| {
+        let air = hpr::hpr_atmos::Ussa76::anchored(1400.0, temperature_k, pressure_pa).unwrap();
+        let environment = hpr::Environment::new(0.0, 0.0, 1400.0)
+            .unwrap()
+            .with_atmosphere(air);
+        let design: hpr::hpr_design::Rocket =
+            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        library_flight(design, "i175", "", None, &environment, |b| b).0
+    };
+    same_flight(&low, &flown_in(standard_air.temperature_k, 80_000.0));
+    assert!(apogee_m(&low) > cool_apogee_m, "{}", apogee_m(&low));
+    let both = json(
+        &args(&["--temperature", "35", "--pressure", "800"]),
+        0,
+        "sim.schema.json",
+    );
+    same_flight(&both, &flown_in(308.15, 80_000.0));
+    assert!(apogee_m(&both) > hot_apogee_m, "{}", apogee_m(&both));
+    assert!(apogee_m(&both) > apogee_m(&low), "{}", apogee_m(&both));
+    let trust = low["trust"].as_str().unwrap();
+    assert!(
+        trust.contains(
+            "This flight was flown at the standard atmosphere's temperature. On a day warmer than \
+             it at the site, the rocket can climb higher than this apogee"
+        ),
+        "{trust}"
+    );
+    let text = streams(&args(&["--temperature", "35"]));
+    assert!(
+        text.out.contains(
+            "in air of 35.0 °C (95 °F) and 856.0 hPa at the pad: the 1976 standard atmosphere \
+             shifted to pass through them"
+        ),
+        "{}",
+        text.out
+    );
+
+    // `hpr mc` flies the same air: its nominal flight is `hpr sim`'s.
+    let mc = json(
+        &[
+            "mc",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--temperature",
+            "35",
+            "--runs",
+            "2",
+        ],
+        0,
+        "mc.schema.json",
+    );
+    assert_eq!(
+        mc["nominal"]["apogee_m"].as_f64(),
+        hot["summary"]["apogee"]["height_above_ground_m"].as_f64()
+    );
+    assert_eq!(mc["launch"]["atmosphere"], "standard shifted");
+    // Its scattered flights fly that air too: with one seed, the lowest of the hot day's lies
+    // above the highest of the standard day's.
+    let scattered = |extra: &[&'static str]| {
+        let mut args = vec![
+            "mc",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--runs",
+            "8",
+            "--impulse-sd",
+            "0.02",
+            "--seed",
+            "7",
+        ];
+        args.extend(extra);
+        json(&args, 0, "mc.schema.json")
+    };
+    let (cool_runs, hot_runs) = (scattered(&[]), scattered(&["--temperature", "35"]));
+    let lowest_hot_m = hot_runs["apogee_m"]["min"].as_f64().unwrap();
+    let highest_cool_m = cool_runs["apogee_m"]["max"].as_f64().unwrap();
+    assert!(
+        cool_runs["apogee_m"]["max"].as_f64() > cool_runs["apogee_m"]["min"].as_f64(),
+        "{cool_runs}"
+    );
+    assert!(
+        lowest_hot_m > highest_cool_m,
+        "{lowest_hot_m} {highest_cool_m}"
+    );
+}
+
+/// The shift `--temperature` makes holds at every height, which a real day's warmth does not
+/// (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*). Soundings back the
+/// shifted air to 10 km above a hot field, 11 km above sea level at most
+/// (`docs/research/hot-day-lapse-above-3km.md`); higher up it grows denser beside the
+/// standard's, and a flight far above that reads lower with the warm pad's temperature than
+/// without. If the air flown there is denser than the day's too, the apogee reads low: the side
+/// that flatters a ceiling (ADR-188). Such a run's note says above what height nothing backs its
+/// air, in `hpr sim` and `hpr mc`; a flight that stays below it, a cold pad's and a pressure's
+/// alone don't.
+#[test]
+fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    // A motor far too large for the airframe, to climb 20 km: the air is what is under test.
+    let high = |extra: &[&'static str]| {
+        let mut args = vec![
+            "sim",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--motor",
+            "M685W",
+            "--accept-design-errors",
+            "--no-spread",
+        ];
+        args.extend(extra);
+        json(&args, 0, "sim.schema.json")
+    };
+    let top_m = |document: &Value| {
+        1400.0
+            + document["summary"]["apogee"]["height_above_ground_m"]
+                .as_f64()
+                .unwrap()
+    };
+    let trust = |document: &Value| document["trust"].as_str().unwrap().to_owned();
+    let (standard, hot) = (high(&[]), high(&["--temperature", "35"]));
+    // Which way the shift moves it: the hot pad's run reads below the standard's, 20 km up.
+    assert!(top_m(&standard) > 20_000.0, "{}", top_m(&standard));
+    assert!(top_m(&hot) > 20_000.0, "{}", top_m(&hot));
+    assert!(
+        top_m(&hot) < top_m(&standard),
+        "{} {}",
+        top_m(&hot),
+        top_m(&standard)
+    );
+    // From a 1,400 m pad the height is 11 km above sea level, the lower of that and 10 km above
+    // the pad.
+    let said = "Above 11000 m (36089 ft) above sea level, which this flight reaches, no sounding \
+                backs the shifted air: the shift holds all the way up, which a real day's warmth \
+                does not, so the air flown there may be denser than the day's, and the rocket can \
+                then climb higher than this apogee too. --weather flies the day's air.";
+    assert!(trust(&hot).contains(said), "{}", trust(&hot));
+    // The same with the pad's pressure given.
+    let hot_low = high(&["--temperature", "35", "--pressure", "800"]);
+    assert!(
+        top_m(&hot_low) < top_m(&high(&["--pressure", "800"])),
+        "{}",
+        top_m(&hot_low)
+    );
+    assert!(trust(&hot_low).contains(said), "{}", trust(&hot_low));
+    // The height is above sea level: from a 4,000 m pad, a flight that climbs less than 11 km
+    // above the pad still passes it.
+    let from_a_high_pad = json(
+        &[
+            "sim",
+            path.as_str(),
+            "--elevation",
+            "4000",
+            "--temperature",
+            "20",
+            "--motor",
+            "L1150R",
+            "--accept-design-errors",
+            "--no-spread",
+        ],
+        0,
+        "sim.schema.json",
+    );
+    let climbed_m = from_a_high_pad["summary"]["apogee"]["height_above_ground_m"]
+        .as_f64()
+        .unwrap();
+    assert!(
+        climbed_m < 11_000.0 && 4000.0 + climbed_m > 11_000.0,
+        "{climbed_m}"
+    );
+    assert!(
+        trust(&from_a_high_pad).contains(said),
+        "{}",
+        trust(&from_a_high_pad)
+    );
+    // Not said of a cold pad, of a pressure alone, of standard air, nor of a hot pad's flight
+    // that tops out below the height.
+    let low_flight = json(
+        &[
+            "sim",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--temperature",
+            "35",
+            "--no-spread",
+        ],
+        0,
+        "sim.schema.json",
+    );
+    assert!(top_m(&low_flight) < 11_000.0, "{}", top_m(&low_flight));
+    for quiet in [
+        high(&["--temperature", "-20"]),
+        high(&["--pressure", "800"]),
+        standard,
+        low_flight,
+    ] {
+        assert!(!trust(&quiet).contains("no sounding backs"), "{quiet}");
+        assert!(!trust(&quiet).contains("denser"), "{quiet}");
+    }
+    // `hpr mc` says it of its highest flight, and prints it.
+    let mc = [
+        "mc",
+        path.as_str(),
+        "--elevation",
+        "1400",
+        "--motor",
+        "M685W",
+        "--accept-design-errors",
+        "--temperature",
+        "35",
+        "--runs",
+        "2",
+    ];
+    let said_of_runs = said.replace(
+        "which this flight reaches",
+        "which the highest of these flights reaches",
+    );
+    assert_ne!(said_of_runs, said);
+    let document = json(&mc, 0, "mc.schema.json");
+    assert!(trust(&document).contains(&said_of_runs), "{document}");
+    // The text wraps its note: read it as one line.
+    let one_line = |text: String| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let text = one_line(streams(&mc).out);
+    assert!(text.contains(&said_of_runs), "{text}");
+    let text = one_line(
+        streams(&[
+            "sim",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--motor",
+            "M685W",
+            "--accept-design-errors",
+            "--no-spread",
+            "--temperature",
+            "35",
+        ])
+        .out,
+    );
+    assert!(text.contains(said), "{text}");
+}
+
 /// The library's flight of a design with `motor` put in the configuration `id`'s one mount, from
 /// `builder`'s rail, recorded every 0.01 s as `hpr sim` records it.
 fn library_flight(
