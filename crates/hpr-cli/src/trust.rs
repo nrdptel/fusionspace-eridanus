@@ -119,8 +119,8 @@ fn checked_and_instead(air: Air, flown: &str, ranges: &str) -> String {
         Air::Shifted => format!(
             "{flown} in the standard atmosphere shifted to the pad's air, cooling above it as the \
              standard does. Where the air aloft is warmer than that, as under a cold morning's \
-             inversion, the rocket can climb higher than this apogee; --weather flies a measured \
-             profile. "
+             inversion, the rocket can climb higher than this apogee; --weather flies the day's \
+             air. "
         ),
         Air::PadPressure => format!(
             "{flown} at the standard atmosphere's temperature. On a day warmer than it at the \
@@ -490,7 +490,7 @@ mod tests {
         let shifted = "in the standard atmosphere shifted to the pad's air, cooling above it as \
                        the standard does. Where the air aloft is warmer than that, as under a \
                        cold morning's inversion, the rocket can climb higher than this apogee; \
-                       --weather flies a measured profile.";
+                       --weather flies the day's air.";
         let pressure = "at the standard atmosphere's temperature. On a day warmer than it at the \
                         site, the rocket can climb higher than this apogee; --temperature gives \
                         the pad's.";

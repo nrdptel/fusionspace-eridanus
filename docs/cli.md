@@ -941,7 +941,7 @@ level. Latitude changes gravity only a little: at 45° N its apogee moves by und
 | `--heading DEG` | the direction the rail leans toward, clockwise from true north, degrees (add the [declination](physics/magnetic.md) to a compass reading) | 0 |
 | `--wind M_S` | a wind of this speed at every height, m/s | calm |
 | `--wind-from DEG` | where the wind blows from, clockwise from true north, degrees: 270 is a west wind | 0 |
-| `--weather FILE` | the air and winds of an [`hpr weather` profile](#the-profile-file), not with `--wind` or `--wind-from`; `--elevation` must lie within its levels | standard |
+| `--weather FILE` | the air and winds of an [`hpr weather` profile](#the-profile-file), not with `--wind`, `--wind-from`, `--temperature` or `--pressure`; `--elevation` must lie within its levels | standard |
 | `--temperature C` | the air's temperature at the pad, °C, as you measured it: the standard atmosphere is shifted to pass through it ([a hot or cold day](#a-hot-or-cold-day)); not with `--weather` | the standard's at `--elevation` |
 | `--pressure HPA` | the air's pressure at the pad, hPa: the station's own, not one reduced to sea level as a weather report gives it; not with `--weather` | the standard's at `--elevation` |
 | `--no-tip-off` | holds the rocket straight until its last rail guide leaves the rail, then frees it with no turning rate, to compare with a program that has no tip-off phase, such as OpenRocket | not given: a design with two or more rail guides tips off |
@@ -1040,7 +1040,8 @@ little thinner than the day's, and the apogee leans slightly high, the safe side
 ceiling ([the hot-day lapse rate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-rate.md)).
 Nothing has checked a cold or mild day. Under a morning's inversion the air aloft is warmer than
 the shifted air, so the rocket can climb higher than the run says, the side that flatters a
-ceiling; the note under a `--temperature` run says so. `--weather` flies a measured profile instead.
+ceiling; the note under a `--temperature` run says so. `--weather` flies a profile of the day's air
+instead.
 
 #### The motor and the configuration
 

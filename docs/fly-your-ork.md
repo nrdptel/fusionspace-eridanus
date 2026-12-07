@@ -347,8 +347,10 @@ lists each.
 - The launch conditions in your file. Give them as options,
   [above](#choose-the-configuration-and-the-launch).
 - Real weather, unless you pass [`--weather`](cli.md#the-profile-file). By default it flies one
-  wind at every height in the [standard atmosphere](glossary.md#standard-atmosphere).
-  `--weather FILE` flies the profile `hpr weather` writes.
+  wind at every height in the [standard atmosphere](glossary.md#standard-atmosphere), or in the
+  standard shifted to the pad's air with `--temperature` and `--pressure`
+  ([a hot or cold day](cli.md#a-hot-or-cold-day)). `--weather FILE` flies the profile
+  `hpr weather` writes.
 - A fall with no parachute open. The landing is then marked "not a prediction"
   ([the landing](cli.md#the-landing)).
 - A verdict. The simulator prints estimates. Whether a rocket is fit to fly is for you, the
