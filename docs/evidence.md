@@ -62,7 +62,7 @@ the checks fetch into. Its hash lets every check confirm it reads the same bytes
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 41 rows, as of December 4, 2026.
+The register holds 42 rows, as of December 4, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -85,9 +85,10 @@ The register holds 41 rows, as of December 4, 2026.
 | Ghost files | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | The least-squares fit | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | Public flights predicted first | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
-| All | 2 | 1 | 7 | 8 | 7 | 12 | 4 | 41 |
+| Flight-log readings corrected for a given day's air | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| All | 2 | 1 | 7 | 8 | 8 | 12 | 4 | 42 |
 
-**Short of what's wanted.** 39 of the 41 rows don't yet have the kind of evidence they want. Each has an open issue labeled `needs-sample`, linked in its row below.
+**Short of what's wanted.** 40 of the 42 rows don't yet have the kind of evidence they want. Each has an open issue labeled `needs-sample`, linked in its row below.
 
 **The rows.**
 
@@ -134,8 +135,11 @@ The register holds 41 rows, as of December 4, 2026.
 | <a id="g39"></a>G39 | Public flights predicted first | Astra's, Andromeda's and Erebus 11's logs are each taken as a barometric altimeter's, and each prediction is read the same way. **Not checked:** each of the three altimeters' make and sensor. | reasoning | real | [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) | 2026-11-22 |
 | <a id="g40"></a>G40 | Aerodynamics | A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1. **Not checked:** a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it. | code to code | real | [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | 2026-11-22 |
 | <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-11-22 |
+| <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected exactly for air that keeps the standard's lapse, and state 90% intervals fitted on 2,000 synthetic flights with the real air's lapse drawn from 79,753 soundings at nine US stations and a pad thermometer off by up to 2 K. On sets A and B each passes the coverage test in each band of the day's air, and its probes fail on the two sets together. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | none |
 
-**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 4, 2026: none.
+**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 4, 2026:
+
+- [G42](#g42)
 
 **Searches so far.**
 

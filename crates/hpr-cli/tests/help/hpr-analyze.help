@@ -49,6 +49,12 @@ Options:
       --pad <LAT,LON[,HEIGHT]>
           The pad's place for a ghost file, as latitude,longitude in degrees, with its height in meters if you know it: 39.39,-8.29,120. Without it, the place comes from the log's GNSS fixes, and a log with none is drawn at 0N 0E, as the file says
 
+      --temperature <C>
+          The air's temperature at the pad on the launch day, °C, as you measured it: the apogee height, top speed and descent rate are corrected for it too, each with a 90% interval of its own
+
+      --pressure <HPA>
+          The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to sea level as a weather report's is. Needed with --temperature for a log that holds no pressure; a log's own pressure is taken over it
+
   -h, --help
           Print help (see a summary with '-h')
 

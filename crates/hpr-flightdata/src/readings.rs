@@ -464,11 +464,15 @@ macro_rules! with_all {
 }
 
 mod day_air;
+pub mod known_air;
 
 pub(crate) use day_air::standard_temperature_k;
 pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
+};
+pub use known_air::{
+    Corrected, GivenAir, KnownAir, KnownAirError, PadPressureAltitude, Uncorrected, known_air,
 };
 
 with_all! {
@@ -1049,6 +1053,12 @@ pub struct Readings {
     /// record written before the field was.
     #[serde(default)]
     pub day_air: Option<DayAir>,
+    /// The pad's pressure altitude, from the log's pressure or barometric altitude above sea
+    /// level over the span the pad was taken from: what [`known_air()`] corrects the heights
+    /// from when the day's air is given (#1055). `None` where the log has neither, or the pad
+    /// isn't found. Left out of a record written before the field was.
+    #[serde(default)]
+    pub pad_pressure_altitude: Option<PadPressureAltitude>,
 }
 
 /// The height track the readings take.
@@ -1166,6 +1176,7 @@ fn heights(log: &FlightLog) -> Readings {
         main_descent: Reading::withheld(reason, detail),
         accelerometer: None,
         day_air: None,
+        pad_pressure_altitude: None,
     };
     if let Err(detail) = check_record(log) {
         return every(None, Reason::BadRecord, &detail);
@@ -1463,6 +1474,8 @@ fn heights(log: &FlightLog) -> Readings {
         (time[pad_from], time[on_pad - 1])
     };
     readings.day_air = day_air::day_air(log, pad_span_s);
+    readings.pad_pressure_altitude = day_air::pad_pressure_altitude(log, pad_span_s)
+        .map(|(height_m, from)| PadPressureAltitude { height_m, from });
     // How far the filtered pad reaches from its median, at least the allowance, which is all a
     // short pad, with no samples of it, has; liftoff is the last sample before apogee within that
     // and a step of the pad.

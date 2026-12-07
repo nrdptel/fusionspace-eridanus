@@ -219,6 +219,7 @@ impl Report {
                 calibration_withheld: 0,
                 shares: Vec::new(),
                 floor_shares: Vec::new(),
+                known_air_shares: Vec::new(),
                 sets: Vec::new(),
             },
         }
@@ -260,6 +261,8 @@ struct CalibrationMade {
     shares: Vec<FittedShares>,
     /// [`Intervals::floor_shares`].
     floor_shares: Vec<FittedFloorShares>,
+    /// [`Intervals::known_air_shares`].
+    known_air_shares: Vec<BandFittedShares>,
 }
 
 /// What a run's sets make, each section belonging to one set.
@@ -295,6 +298,7 @@ impl Made {
                     calibration_withheld,
                     shares,
                     floor_shares,
+                    known_air_shares,
                     sets: tests,
                 },
         } = report;
@@ -310,6 +314,7 @@ impl Made {
             *calibration_withheld = made.withheld;
             *shares = made.shares;
             *floor_shares = made.floor_shares;
+            *known_air_shares = made.known_air_shares;
         }
         for made in self.census {
             place(sets, made, |c| c.set);
@@ -360,6 +365,9 @@ struct Intervals {
     shares: Vec<FittedShares>,
     /// Each floored reading's shares, the same way.
     floor_shares: Vec<FittedFloorShares>,
+    /// The shares of the readings corrected for the day's air given (#1055, #1061), band by band
+    /// of the day's air, the same way.
+    known_air_shares: Vec<BandFittedShares>,
     /// ADR-257 §1's test on each test set, in A, B order.
     sets: Vec<IntervalSet>,
 }
@@ -378,6 +386,16 @@ struct FittedShares {
 }
 
 /// One floored reading's shares.
+/// A corrected reading's shares in one band of the day's air given.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+struct BandFittedShares {
+    quantity: Quantity,
+    band: intervals::AirBand,
+    stated: u64,
+    fitted: Shares,
+    library: Shares,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct FittedFloorShares {
     /// The reading.
@@ -408,6 +426,9 @@ struct IntervalSet {
     /// Each reading's check, in `intervals::STATED`'s order, its bands and mean error to three
     /// significant figures; whether it holds is decided before.
     checks: Vec<IntervalCheck>,
+    /// The checks of the readings corrected for the day's air given, in
+    /// `intervals::KNOWN_AIR`'s order: each holds only if each band of the day's air passes too.
+    known_air: Vec<IntervalCheck>,
 }
 
 /// One reading's check on one set.
@@ -609,7 +630,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 "--intervals runs alone: it takes no --check, --smoother or --count".into(),
             );
         }
-        let (made, broken) = interval_check(&files)?;
+        let (made, mut broken) = interval_check(&files)?;
+        broken.extend(known_air_probe_problems(&made));
         let mut page = String::new();
         intervals_section(&mut page, &made);
         print!("{page}");
@@ -668,6 +690,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
         );
     }
     made.onto(&mut report);
+    let pooled = known_air_probe_problems(&report.intervals);
+    if !pooled.is_empty() {
+        return Err(format!(
+            "the readings' intervals (M7.2e) don't come out as they must:\n{}",
+            pooled.join("\n")
+        ));
+    }
     let json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
     let page = markdown(&report);
     // The slice's flights of the sets flown, which the whole run holds the committed slice to,
@@ -1465,6 +1494,7 @@ fn interval_check(files: &DesignFiles) -> Result<(Intervals, Vec<String>), Strin
             calibration_withheld: calibration.withheld,
             shares: calibration.shares,
             floor_shares: calibration.floor_shares,
+            known_air_shares: calibration.known_air_shares,
             sets,
         },
         broken,
@@ -1546,12 +1576,62 @@ fn calibration_check(files: &DesignFiles) -> Result<(CalibrationMade, Vec<String
             library,
         });
     }
+    let known: Vec<FlightSaid> = calibration.iter().map(FlightSaid::with_known_air).collect();
+    broken.extend(dropped(Set::Calibration, &known));
+    let mut known_air_shares = Vec::new();
+    for quantity in intervals::KNOWN_AIR {
+        let library = intervals::known_air_shares(quantity)
+            .ok_or_else(|| format!("{} states no shares for the day's air", quantity.name()))?;
+        for (band, library) in [
+            (intervals::AirBand::Cold, library.cold),
+            (intervals::AirBand::Middle, library.middle),
+            (intervals::AirBand::Warm, library.warm),
+        ] {
+            let stated = known
+                .iter()
+                .filter(|f| intervals::AirBand::of(f.known_air_offset_k) == band)
+                .flat_map(|f| &f.said)
+                .filter(|(q, said)| *q == quantity && matches!(said, intervals::Said::Stated(_)))
+                .count() as u64;
+            let fitted = intervals::fitted_in_band(quantity, band, &known).ok_or_else(|| {
+                format!(
+                    "{}'s shares for the day's air can't be fitted on days {}",
+                    quantity.name(),
+                    band.name()
+                )
+            })?;
+            let fitted = Shares {
+                low: intervals::three_figures(fitted.low),
+                high: intervals::three_figures(fitted.high),
+            };
+            if fitted != library {
+                broken.push(format!(
+                    "{} with the day's air, days {}: the calibration set fits shares {} and {}, \
+                     the library holds {} and {}",
+                    quantity.name(),
+                    band.name(),
+                    fitted.low,
+                    fitted.high,
+                    library.low,
+                    library.high
+                ));
+            }
+            known_air_shares.push(BandFittedShares {
+                quantity,
+                band,
+                stated,
+                fitted,
+                library,
+            });
+        }
+    }
     Ok((
         CalibrationMade {
             flights: calibration.len() as u64,
             withheld: calibration_withheld,
             shares,
             floor_shares,
+            known_air_shares,
         },
         broken,
     ))
@@ -1638,7 +1718,111 @@ fn test_check(set: Set, files: &DesignFiles) -> Result<(IntervalSet, Vec<String>
             }
         })
         .collect();
-    Ok((IntervalSet { set, checks }, broken))
+    let known: Vec<FlightSaid> = flights.iter().map(FlightSaid::with_known_air).collect();
+    broken.extend(dropped(set, &known));
+    let known_air = intervals::KNOWN_AIR
+        .iter()
+        .map(|&quantity| known_air_check(set, quantity, &known, &mut broken))
+        .collect();
+    Ok((
+        IntervalSet {
+            set,
+            checks,
+            known_air,
+        },
+        broken,
+    ))
+}
+
+/// Each corrected reading's probes on the test sets together, their counts summed, with whether
+/// the test passes on each: every one must fail. A top speed compares under 300 readings a set,
+/// too few for the test to tell an interval narrowed to 0.8 from its own on one set; ADR-257 asks
+/// for the flights doubled on a seed fixed the same way, which set B is (ADR-409).
+fn known_air_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
+    let mut pooled = Vec::new();
+    for (k, &quantity) in intervals::KNOWN_AIR.iter().enumerate() {
+        for probe in intervals::Probe::ALL {
+            let mut counts = intervals::Counts::default();
+            for set in &made.sets {
+                if let Some(test) = set
+                    .known_air
+                    .get(k)
+                    .and_then(|c| c.check.probes.get(&probe))
+                {
+                    counts.given += test.counts.given;
+                    counts.below += test.counts.below;
+                    counts.inside += test.counts.inside;
+                    counts.above += test.counts.above;
+                }
+            }
+            pooled.push((quantity, probe, intervals::Test::of(counts)));
+        }
+    }
+    pooled
+}
+
+/// The pooled probes of [`known_air_probes`] that still pass, as problems; none unless both test
+/// sets are in `made`.
+fn known_air_probe_problems(made: &Intervals) -> Vec<String> {
+    if !made.sets.iter().map(|s| s.set).eq(TEST_SETS) {
+        return Vec::new();
+    }
+    known_air_probes(made)
+        .into_iter()
+        .filter(|(_, _, test)| test.passes())
+        .map(|(quantity, probe, test)| {
+            format!(
+                "{}'s intervals with the day's air {} still pass on sets A and B together: {:?}",
+                quantity.name(),
+                probe.name(),
+                test.counts
+            )
+        })
+        .collect()
+}
+
+/// ADR-257's test of `quantity` corrected for the day's air given, on `set`'s `flights` as
+/// [`FlightSaid::with_known_air`] views them: on the set as a whole and on each band of the day's
+/// air. What doesn't come out as it must goes to `broken`. Its probes are counted here and judged
+/// on the two sets together.
+fn known_air_check(
+    set: Set,
+    quantity: Quantity,
+    flights: &[FlightSaid],
+    broken: &mut Vec<String>,
+) -> IntervalCheck {
+    let check = intervals::check(quantity, flights);
+    let mut problems = Vec::new();
+    if !check.test.passes() {
+        problems.push(format!("fail: {:?}", check.test.counts));
+    }
+    for band in intervals::AirBand::ALL {
+        match check.by_air.get(&band) {
+            Some(counts) if intervals::Test::of(*counts).passes() => {}
+            Some(counts) => problems.push(format!("fail on days {}: {counts:?}", band.name())),
+            None => problems.push(format!("read none on days {}", band.name())),
+        }
+    }
+    // The probes are judged on sets A and B together ([`known_air_probe_problems`]).
+    let holds = problems.is_empty();
+    broken.extend(problems.into_iter().map(|problem| {
+        format!(
+            "{}: {}'s intervals with the day's air {problem}",
+            set.name(),
+            quantity.name()
+        )
+    }));
+    let probe_passes = check
+        .probes
+        .iter()
+        .map(|(probe, test)| (*probe, test.passes()))
+        .collect();
+    IntervalCheck {
+        holds,
+        probe_passes,
+        floor_passes: None,
+        check: rounded_check(check),
+    }
 }
 
 /// What's wrong with `check`'s tops past the clip: too many below the lower end, too few to
@@ -2552,6 +2736,119 @@ fn intervals_section(page: &mut String, made: &Intervals) {
             .find(|b| b.name() == row)
             .and_then(|b| c.check.by_air.get(b).copied())
     });
+    known_air_section(page, made);
+}
+
+/// The report's section on the readings corrected for the day's air given (#1055, #1061).
+fn known_air_section(page: &mut String, made: &Intervals) {
+    let _ = writeln!(
+        page,
+        "\n### With the day's air given\n\nWhen the flyer gives the pad's temperature, \
+         `hpr_flightdata::readings::known_air` corrects the apogee height, the top speed and the \
+         mean descent rate for it: the log's heights above the pad times the pad's temperature \
+         over the standard atmosphere's at the pad's pressure altitude, exact for air that keeps \
+         the standard's lapse, as the synthetic flights' does (ADR-409). The pad's pressure \
+         altitude comes from the log's pressure, or, for a logger that writes heights alone, from \
+         the pad's pressure the flyer gives. Each flight's given air is drawn on a stream of its \
+         own: the pad's true temperature off by the thermometer's ±{} K, evenly, and, where the \
+         log has no pressure, the pad's pressure off by ±{} hPa. The real air doesn't keep the \
+         standard's lapse, so each corrected reading of the flight is then moved by the share \
+         that leaves on a height at its apogee, drawn for the band of its day's air from the \
+         percentiles of that error on IGRA's soundings at nine US stations, afternoon and late \
+         morning equally (`docs/research/known-air-height-error.md`): on cold days it reads low, \
+         on warm afternoons high. Each band of the day's air given has its own shares, fitted \
+         on the calibration set as the others are, of the reading's bound scaled as the reading \
+         is. A reading **holds** when the test above passes on the set as a whole and on each \
+         band of the day's air, and every probe fails the set's test. A top speed whose \
+         correction reaches 227.7 m/s is withheld, as the reading itself would be.",
+        number(intervals::THERMOMETER_ERROR_K),
+        number(intervals::GIVEN_PRESSURE_ERROR_PA / 100.0),
+    );
+    page.push_str(
+        "\n| Reading | The day's air given | Readings fitted | 5% share | 95% share |\n\
+         |---|---|---:|---:|---:|\n",
+    );
+    for s in &made.known_air_shares {
+        let _ = writeln!(
+            page,
+            "| {} | {} | {} | {} | {} |",
+            s.quantity.name(),
+            s.band.name(),
+            s.stated,
+            number(s.fitted.low),
+            number(s.fitted.high)
+        );
+    }
+    page.push_str("\nBelow / inside / above, and in bold where a band's counts fail the test.\n\n");
+    let mut head = "| Set | Reading | Compared | Below / inside / above |".to_owned();
+    for band in intervals::AirBand::ALL {
+        let _ = write!(head, " {} |", band.name());
+    }
+    head.push_str(" Withheld | Result |\n|---|---|---:|---:|");
+    for _ in intervals::AirBand::ALL {
+        head.push_str("---:|");
+    }
+    head.push_str("---:|---|\n");
+    page.push_str(&head);
+    for set in &made.sets {
+        for c in &set.known_air {
+            let counts = &c.check.test.counts;
+            let _ = write!(
+                page,
+                "| {} | {} | {} | {} |",
+                title(set.set),
+                c.check.quantity.name(),
+                counts.given,
+                counts_text(counts)
+            );
+            for band in intervals::AirBand::ALL {
+                let text = c.check.by_air.get(&band).map_or_else(
+                    || "**none**".to_owned(),
+                    |n| {
+                        if intervals::Test::of(*n).passes() {
+                            counts_text(n)
+                        } else {
+                            format!("**{}**", counts_text(n))
+                        }
+                    },
+                );
+                let _ = write!(page, " {text} |");
+            }
+            let _ = writeln!(
+                page,
+                " {} | {} |",
+                c.check.withheld.values().sum::<u64>(),
+                if c.holds { "holds" } else { "**fails**" }
+            );
+        }
+    }
+    page.push_str(
+        "\nThe probes on sets A and B together, their counts summed: a set's top speeds number \
+         under 300, too few for the test to tell an interval narrowed to 0.8 from its own, and \
+         ADR-257 asks then for the flights doubled on a second seed fixed the same way, which \
+         set B is (ADR-409). Each must fail the test. Below / inside / above.\n\n| Reading |",
+    );
+    for probe in intervals::Probe::ALL {
+        let _ = write!(page, " {} |", probe.name());
+    }
+    page.push_str("\n|---|");
+    for _ in intervals::Probe::ALL {
+        page.push_str("---:|");
+    }
+    page.push('\n');
+    let pooled = known_air_probes(made);
+    for quantity in intervals::KNOWN_AIR {
+        let _ = write!(page, "| {} |", quantity.name());
+        for (_, _, test) in pooled.iter().filter(|(q, _, _)| *q == quantity) {
+            let _ = write!(
+                page,
+                " {}, {} |",
+                counts_text(&test.counts),
+                if test.passes() { "**passes**" } else { "fails" }
+            );
+        }
+        page.push('\n');
+    }
 }
 
 /// Whether a reading too low is the flattering side ([ADR-257][adr-257] §2): the apogee's height
@@ -3468,6 +3765,7 @@ mod tests {
                 withheld: report.intervals.calibration_withheld,
                 shares: report.intervals.shares.clone(),
                 floor_shares: report.intervals.floor_shares.clone(),
+                known_air_shares: report.intervals.known_air_shares.clone(),
             }),
             tests: report
                 .intervals
@@ -4515,6 +4813,7 @@ mod tests {
                 calibration_withheld: 0,
                 shares: Vec::new(),
                 floor_shares: Vec::new(),
+                known_air_shares: Vec::new(),
                 sets: Vec::new(),
             },
         });
@@ -4526,6 +4825,8 @@ mod tests {
     #[test]
     fn the_tops_past_the_clip_can_fail_the_command() {
         let flight = |truth: f64, k: u64| intervals::FlightSaid {
+            known_air: Vec::new(),
+            known_air_offset_k: f64::NAN,
             index: k,
             design: 0,
             logger: "altos",
@@ -4592,6 +4893,8 @@ mod tests {
         // so does every probe.
         let flights: Vec<FlightSaid> = (0..100)
             .map(|index| FlightSaid {
+                known_air: Vec::new(),
+                known_air_offset_k: f64::NAN,
                 index,
                 design: 0,
                 logger: "altos",
@@ -4620,6 +4923,7 @@ mod tests {
             calibration_flights: 2000,
             calibration_withheld: 362,
             floor_shares: Vec::new(),
+            known_air_shares: Vec::new(),
             shares: vec![FittedShares {
                 quantity: Quantity::ApogeeHeight,
                 stated: 1638,
@@ -4640,6 +4944,7 @@ mod tests {
                     floor_passes: None,
                     check,
                 }],
+                known_air: Vec::new(),
             }],
         };
         let mut page = String::new();
@@ -4681,6 +4986,8 @@ mod tests {
         use hpr_flightdata::readings::Reason;
         use intervals::Said;
         let flight = |logger: &'static str, said: Said| FlightSaid {
+            known_air: Vec::new(),
+            known_air_offset_k: f64::NAN,
             index: 7,
             design: 0,
             logger,
@@ -4696,6 +5003,8 @@ mod tests {
         assert_eq!(problems.len(), 2, "{problems:?}");
         // The top speed past its transonic mark is withheld by its own rule; no other reading is.
         let transonic = |quantity: Quantity| FlightSaid {
+            known_air: Vec::new(),
+            known_air_offset_k: f64::NAN,
             said: vec![(quantity, Said::Withheld(Reason::Transonic))],
             ..flight("altos", Said::Unstated)
         };
@@ -4708,6 +5017,8 @@ mod tests {
         );
         // A top speed withheld for any other reason is named.
         let noisy = FlightSaid {
+            known_air: Vec::new(),
+            known_air_offset_k: f64::NAN,
             said: vec![(Quantity::TopSpeed, Said::Withheld(Reason::NoisySpeed))],
             ..flight("altos", Said::Unstated)
         };

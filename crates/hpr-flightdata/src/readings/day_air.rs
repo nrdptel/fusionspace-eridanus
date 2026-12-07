@@ -207,6 +207,23 @@ fn is_unit_zero_column(time_s: &[f64], values: &[f64]) -> bool {
 
 /// The pad's height above sea level, m, and where it came from.
 fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)> {
+    pad_pressure_altitude(log, span)
+        .or_else(|| {
+            log.stated
+                .ground_elevation_msl_m
+                .map(|height| (height, PadHeightFrom::StatedGroundElevation))
+        })
+        .filter(|(height, _)| height.is_finite())
+}
+
+/// The pad's pressure altitude, m, and where it came from: from a pressure channel over `span`,
+/// turned into a height by the standard atmosphere, or else from a barometric altitude channel
+/// above sea level over it; `None` with neither, or with one that isn't a number there. A ground
+/// elevation the logger states is a height, not a pressure altitude, and isn't taken.
+pub(crate) fn pad_pressure_altitude(
+    log: &FlightLog,
+    span: (f64, f64),
+) -> Option<(f64, PadHeightFrom)> {
     let pressure = log
         .channels_of(Quantity::Pressure)
         .next()
@@ -222,11 +239,6 @@ fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)>
     pressure
         .map(|height| (height, PadHeightFrom::Pressure))
         .or_else(|| msl().map(|height| (height, PadHeightFrom::AltitudeMsl)))
-        .or_else(|| {
-            log.stated
-                .ground_elevation_msl_m
-                .map(|height| (height, PadHeightFrom::StatedGroundElevation))
-        })
         .filter(|(height, _)| height.is_finite())
 }
 

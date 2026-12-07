@@ -233,6 +233,9 @@ pub(crate) const NOISE_LOG_KEY: u64 = 17;
 /// The key of the stream the Bayesian option's draws of a flight's posterior are seeded from
 /// ([`fits::sampling`]).
 pub(crate) const POSTERIOR_KEY: u64 = 18;
+/// The key of the stream the day's air a flyer gives for a flight is drawn from
+/// ([`intervals::given_air`]): after every other, so no flight's other draws move.
+pub(crate) const GIVEN_AIR_KEY: u64 = 19;
 
 /// The range a flight's impulse scale is drawn from, evenly.
 pub const IMPULSE_SCALE_DRAWN: (f64, f64) = (0.94, 1.06);

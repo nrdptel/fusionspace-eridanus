@@ -6282,6 +6282,69 @@ fn convert_refuses_what_it_cant_write() {
 const SYNTHETIC_LOG: &str = "validation/fixtures/logs/synthetic-pnut.pf2";
 
 /// M4.2d's done-when: `hpr analyze` reads a log in a folder that holds nothing else, so no design
+/// `hpr analyze --temperature` corrects the apogee height, the top speed and the mean descent
+/// rate for the day's air as the library does, each with its own interval (#1055, #1061): on a
+/// warm day above the log's readings, the flattering side they leave. A log with no pressure needs
+/// `--pressure`; `--pressure` alone is a usage error; without `--temperature` nothing is added.
+#[test]
+fn analyze_corrects_the_readings_for_the_days_air_given() {
+    use hpr::hpr_flightdata::{perfectflite, readings};
+
+    let log =
+        perfectflite::read(&std::fs::read_to_string(root().join(SYNTHETIC_LOG)).unwrap()).unwrap();
+    let read = readings::read(&log);
+    let air = readings::known_air(
+        &read,
+        readings::GivenAir {
+            pad_temperature_k: 27.0 + 273.15,
+            pad_pressure_pa: Some(98_000.0),
+        },
+    )
+    .unwrap();
+    let log_path = root().join(SYNTHETIC_LOG);
+    let path = log_path.to_str().unwrap();
+    let args = ["analyze", path, "--temperature", "27", "--pressure", "980"];
+    let document = json(&args, 0, "analyze.schema.json");
+    let known = &document["known_air"];
+    assert_eq!(known["pad_altitude_from"], "given_pressure");
+    assert_eq!(known["factor"], air.factor);
+    assert_eq!(known["offset_k"], air.offset_k);
+    let apogee = read.apogee.value().unwrap();
+    let speed = read.max_speed.value().unwrap();
+    let landing = read.landing.value().unwrap();
+    for (key, corrected, reading) in [
+        ("apogee_height_m", air.apogee_height_m, apogee.height_m),
+        ("top_speed_m_s", air.top_speed_m_s, speed.speed_m_s),
+        (
+            "descent_rate_m_s",
+            air.descent_rate_m_s,
+            landing.mean_descent_rate_m_s,
+        ),
+    ] {
+        let (value, interval) = corrected.read().unwrap();
+        assert_eq!(known[key]["status"], "read", "{key}");
+        assert_eq!(known[key]["value"], value, "{key}");
+        assert_eq!(known[key]["interval"]["low"], interval.low, "{key}");
+        assert_eq!(known[key]["interval"]["high"], interval.high, "{key}");
+        assert!(value > reading, "{key}: {value} from {reading}");
+    }
+    let shown = text_ok(&args);
+    assert!(
+        shown.contains("with the day's air: the pad at 27.0 °C"),
+        "{shown}"
+    );
+    assert!(!shown.contains("less sure than 90%"), "{shown}");
+    // 45 °C is past the 15 K the intervals were fitted on.
+    let hot = text_ok(&["analyze", path, "--temperature", "45", "--pressure", "980"]);
+    assert!(hot.contains("less sure than 90%"), "{hot}");
+
+    let plain = json(&["analyze", path], 0, "analyze.schema.json");
+    assert!(plain["known_air"].is_null());
+    let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
+    assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
+    json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
+}
+
 /// file is present, and its JSON validates. Every reading is the library's.
 #[test]
 fn analyze_reads_a_log_with_no_design_file_present() {

@@ -96,6 +96,8 @@ pub(crate) fn one_log(path: &str) -> AnalyzeArgs {
         record: false,
         ghost: Vec::new(),
         pad: None,
+        temperature: None,
+        pressure: None,
     }
 }
 
