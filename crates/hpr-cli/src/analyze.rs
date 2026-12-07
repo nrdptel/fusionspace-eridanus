@@ -503,7 +503,7 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
                 "--pressure {} hPa isn't a number from 226.32 to 1,100 hPa",
                 shown(args.pressure.unwrap_or(f64::NAN))
             ),
-            readings::KnownAirError::NoPadAltitude => error.to_string(),
+            _ => error.to_string(),
         };
         Failure::helped(
             format!("can't correct the readings for the day's air: {why}"),
