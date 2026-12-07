@@ -348,7 +348,7 @@ lists each.
   [above](#choose-the-configuration-and-the-launch).
 - Real weather, unless you pass [`--weather`](cli.md#the-profile-file). By default it flies one
   wind at every height in the [standard atmosphere](glossary.md#standard-atmosphere), or in the
-  standard shifted to the pad's air with `--temperature` and `--pressure`
+  standard shifted to the pad's air with `--temperature` or `--pressure`
   ([a hot or cold day](cli.md#a-hot-or-cold-day)). `--weather FILE` flies the profile
   `hpr weather` writes.
 - A fall with no parachute open. The landing is then marked "not a prediction"

@@ -372,8 +372,8 @@ You don't have to take these numbers on trust. Four ways to test them:
   HPR Sim's apogee is the height of the rocket's center of gravity above the pad. Most hobby
   altimeters measure air pressure and turn it into height with the standard atmosphere. So on a day
   warmer or colder than standard, they read off by roughly 3 to 4% of the height for every 10 °C of
-  difference. Give the simulator the day's temperature too:
-  [`hpr sim --temperature 31`](cli.md#a-hot-or-cold-day) (°C, and
+  difference. The day's air changes the flight itself as well, so give the simulator its
+  temperature: [`hpr sim --temperature 31`](cli.md#a-hot-or-cold-day) (°C, and
   `--pressure` in hPa if you measured it) flies the standard atmosphere shifted to pass through
   the pad's air. From the library, `Ussa76::anchored` makes that air, and
   `hpr::Environment::with_atmosphere` takes it.

@@ -237,6 +237,14 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         args.flight.weather.as_deref(),
         args.flight.temperature,
         args.flight.pressure,
+        denser_from_m(
+            &args.flight,
+            flight
+                .summary()
+                .apogee
+                .as_ref()
+                .map(|apogee| args.flight.elevation + apogee.height_above_ground_m),
+        ),
     );
     let ranges_shown = apogee_spread
         .as_ref()
@@ -859,6 +867,57 @@ pub(crate) fn pad_air(
         return Ok(None);
     }
     crate::compare::entered(flight.temperature, flight.pressure, flight.elevation).map(Some)
+}
+
+/// The grid, m above sea level, on which [`denser_from_m`] finds its height.
+const DENSER_FROM_STEP_M: f64 = 100.0;
+
+/// The highest height, m above sea level, [`denser_from_m`] looks to: the standard atmosphere's
+/// top as this project carries it, 86 km.
+const DENSER_FROM_TOP_M: f64 = 86_000.0;
+
+/// The height above sea level, m, from which a flight that tops out `top_m` above sea level flew
+/// air denser than it would be at the standard's temperatures through the same pad pressure:
+/// the lowest multiple of 100 m above the pad where it is, when `--temperature` gave a pad
+/// warmer than the standard's and the flight climbs that far; none otherwise.
+///
+/// The shift adds the pad's offset to the temperature at every height
+/// ([`hpr::hpr_atmos::Ussa76::anchored`]). The warmer column is thinner at the pad, ρ = P/(R·T),
+/// but its pressure falls more slowly with height, dP/dz = −ρg, so about one scale height up,
+/// R·T/g, its density passes the cooler column's. A real hot day's warmth does not hold that far
+/// up (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*: +20 K anchored at a
+/// 1,400 m field is 14% denser than the standard at 20 km), so past that height the air flown is
+/// too dense and the apogee can read low: the side that flatters a ceiling (decision record
+/// ADR-188). A pad colder than the standard's errs the other way there, and gets no height.
+pub(crate) fn denser_from_m(flight: &FlightArgs, top_m: Option<f64>) -> Option<f64> {
+    flight.temperature?;
+    // `min` would turn a top that is no number into the cap, and give it a height.
+    let top_m = top_m
+        .filter(|top_m| !top_m.is_nan())?
+        .min(DENSER_FROM_TOP_M);
+    let (shifted, _) = pad_air(flight).ok().flatten()?;
+    let (cooler, _) = crate::compare::entered(None, flight.pressure, flight.elevation).ok()?;
+    // How far the shifted air's density lies above the cooler air's at a height, as a fraction.
+    let excess = |height_m: f64| -> Option<f64> {
+        let density = |air: &hpr::hpr_atmos::Ussa76| {
+            air.sample(height_m)
+                .ok()
+                .map(|sample| sample.air.density_kg_m3)
+        };
+        Some(density(&shifted)? / density(&cooler)? - 1.0)
+    };
+    // A pad no warmer than the standard's flies air no thinner than it from the pad up.
+    if excess(flight.elevation)? >= 0.0 {
+        return None;
+    }
+    let mut height_m = ((flight.elevation / DENSER_FROM_STEP_M).floor() + 1.0) * DENSER_FROM_STEP_M;
+    while height_m <= top_m {
+        if excess(height_m)? > 0.0 {
+            return Some(height_m);
+        }
+        height_m += DENSER_FROM_STEP_M;
+    }
+    None
 }
 
 /// The weather profile at `path`, the JSON `hpr weather` writes, read with
@@ -4239,6 +4298,92 @@ mod tests {
         assert_eq!(rounded(&small), "x 1.235e-301 y");
         let large = format!("x 1234567{}.5 y", "0".repeat(20));
         assert_eq!(rounded(&large), "x 1.235e26 y");
+    }
+
+    /// A hot pad's shifted air turns denser than the standard's about one scale height above the
+    /// pad, and [`denser_from_m`] gives that height, on its 100 m grid, to a flight that reaches
+    /// it: thinner than the cooler air one step below, denser at it, by the library's own air
+    /// sampled here. A flight that tops out lower, a cold pad, a pressure alone and standard air
+    /// get none. The atmosphere page's figure ties it to the oracle: +20 K anchored at a 1,400 m
+    /// field is 14% denser than the standard at 20 km
+    /// (`validation/oracles/atmosphere/conventions.py`).
+    #[test]
+    fn a_hot_pads_air_is_denser_from_a_height_its_flight_may_reach() {
+        use clap::Parser;
+        use hpr::hpr_atmos::Ussa76;
+        let flight = |options: &[&str]| {
+            let mut line = vec!["hpr", "sim", "a.ork"];
+            line.extend(options);
+            match crate::Cli::parse_from(line).command {
+                crate::Command::Sim(args) => args.flight,
+                _ => unreachable!("a sim command line"),
+            }
+        };
+        let density = |air: &Ussa76, height_m: f64| air.sample(height_m).unwrap().air.density_kg_m3;
+        let standard = Ussa76::standard();
+        let hot = ["--elevation", "1400", "--temperature", "35"];
+        assert_eq!(denser_from_m(&flight(&hot), Some(25_000.0)), Some(10_000.0));
+        // Reached at the height itself, not a meter below; and no apogee, no height.
+        assert_eq!(denser_from_m(&flight(&hot), Some(10_000.0)), Some(10_000.0));
+        assert_eq!(denser_from_m(&flight(&hot), Some(9_999.0)), None);
+        assert_eq!(denser_from_m(&flight(&hot), Some(1_400.0)), None);
+        assert_eq!(denser_from_m(&flight(&hot), None), None);
+        assert_eq!(denser_from_m(&flight(&hot), Some(f64::NAN)), None);
+        assert_eq!(
+            denser_from_m(&flight(&hot), Some(f64::INFINITY)),
+            Some(10_000.0)
+        );
+        // Each height brackets the crossing, by the air itself, at the pad's own pressure.
+        for (elevation_m, celsius, hpa) in [
+            (1400.0, 35.0, None),
+            (1400.0, 35.0, Some(800.0)),
+            (1400.0, 6.5, None),
+            (0.0, 40.0, None),
+            (1234.5, 20.0, Some(880.0)),
+            (3000.0, 25.0, None),
+        ] {
+            let pad = standard.sample(elevation_m).unwrap().air;
+            let pascal = hpa.map_or(pad.pressure_pa, |hpa: f64| 100.0 * hpa);
+            let shifted = Ussa76::anchored(elevation_m, celsius + 273.15, pascal).unwrap();
+            let cooler = Ussa76::anchored(elevation_m, pad.temperature_k, pascal).unwrap();
+            let (elevation, temperature) = (elevation_m.to_string(), celsius.to_string());
+            let mut options = vec!["--elevation", &elevation, "--temperature", &temperature];
+            let pressure = hpa.map(|hpa| hpa.to_string());
+            if let Some(pressure) = &pressure {
+                options.extend(["--pressure", pressure]);
+            }
+            let from_m = denser_from_m(&flight(&options), Some(40_000.0))
+                .unwrap_or_else(|| panic!("{options:?}"));
+            assert!(from_m > elevation_m && from_m % 100.0 == 0.0, "{from_m}");
+            assert!(
+                density(&shifted, from_m) > density(&cooler, from_m),
+                "{options:?} {from_m}"
+            );
+            let below_m = (from_m - 100.0).max(elevation_m);
+            assert!(
+                density(&shifted, below_m) < density(&cooler, below_m),
+                "{options:?} {from_m}"
+            );
+        }
+        // No height for a cold pad, the standard's own temperature read back, a pressure alone,
+        // standard air or a weather profile.
+        for quiet in [
+            &["--elevation", "1400", "--temperature", "-20"][..],
+            &["--elevation", "1400", "--pressure", "800"],
+            &["--elevation", "1400"],
+            &["--elevation", "1400", "--weather", "day.json"],
+        ] {
+            assert_eq!(
+                denser_from_m(&flight(quiet), Some(40_000.0)),
+                None,
+                "{quiet:?}"
+            );
+        }
+        // The atmosphere page's row, from the oracle: +20 K at a 1,400 m field, 20 km up.
+        let pad = standard.sample(1400.0).unwrap().air;
+        let anchored = Ussa76::anchored(1400.0, pad.temperature_k + 20.0, pad.pressure_pa).unwrap();
+        let excess = density(&anchored, 20_000.0) / density(&standard, 20_000.0) - 1.0;
+        assert!((0.135..0.145).contains(&excess), "{excess}");
     }
 
     /// A refusal that isn't a Mach number is said of the simulator, its number rounded; with no

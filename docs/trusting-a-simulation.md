@@ -94,13 +94,17 @@ rocket unlike these may miss by more.
 HPR Sim flew those flights in each day's air from ERA5, a [reanalysis](glossary.md#reanalysis) of
 the weather. Without `--weather`, `hpr sim` and `hpr mc` fly
 [the standard atmosphere](physics/atmosphere.md#the-standard-atmosphere) instead, or with
-`--temperature` and `--pressure` the standard shifted to the pad's air
+`--temperature` or `--pressure` the standard shifted to the pad's air
 ([a hot or cold day](cli.md#a-hot-or-cold-day)). A day warmer
 than it at the site, or at lower pressure, has thinner air. The real rocket then meets less drag
 than the simulated one and can climb higher than a standard-air run's apogee: the side that
 flatters a ceiling. The note under such a run says so. Shifted air still cools above the pad at
 the standard's rate; where the day's air aloft is warmer, as under a morning's inversion, the
-rocket can climb higher than its apogee too, and the note under a `--temperature` run says so. `--weather` flies the day's air, from a
+rocket can climb higher than its apogee too, and the note under a `--temperature` run says so.
+The shift also holds all the way up, which a real hot day's warmth does not, so a hot pad's
+flight that climbs far above the field can read low up there; its note names the height from
+which it can. No apogee flown in shifted air has been compared with a logged flight.
+`--weather` flies the day's air, from a
 profile [`hpr weather`](weather.md) writes. On a warm day a barometric altimeter also reads below
 the height climbed, as the [atmosphere page](physics/atmosphere.md#the-standard-atmosphere) works
 through.
