@@ -1,6 +1,6 @@
 # ADR-409: The intervals on a given day's air (2026-12-07)
 
-- **Status:** accepted; meets [M10.2a5](../decisions-and-roadmap.md#m10-2a5) ([ADR-405][adr-405]) by closing [#1055][i1055] and [#1061][i1061]; adds to the readings' intervals ([ADR-257][adr-257], [ADR-308][adr-308]); decision 2's draw for the top speed amended 2026-12-07 ([#1785][i1785], below)
+- **Status:** accepted; meets [M10.2a5](../decisions-and-roadmap.md#m10-2a5) ([ADR-405][adr-405]) by closing [#1055][i1055] and [#1061][i1061]; adds to the readings' intervals ([ADR-257][adr-257], [ADR-308][adr-308]); decision 2's draw for the top speed amended 2026-12-07 ([#1785][i1785])
 - **Summary:** When the flyer gives the pad's temperature, `hpr analyze` corrects the apogee height, the top speed and the mean descent rate for the day's air, exactly for air that keeps the standard's lapse, and states a 90% interval for each. The intervals are fitted on the synthetic flights with the real air's lapse drawn from public soundings, band by band of the day's air, and pass ADR-257's test in each band on sets A and B. Without the temperature, nothing changes.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
@@ -95,18 +95,26 @@ which reads low. Each synthetic flight's corrected top speed is now moved by tha
 percentile at the height its true top speed is flown at, linear between the heights, at the
 probability its height's share is drawn at; its apogee height and descent rate keep decision 2's
 draw. The top speeds a correction is stated for are flown low in the climb, under 700 m above the
-pad and under half their apogees on the tuning flights a test reads, where the two draws differ
-most. One probability for both overstates how closely the two go together on a cold day (rank
-correlation 0.07 between the speed's error at 250 m and the height's at 3 km, 0.80 on a warm
-one), which no count here sees: each reading's test counts its own misses.
+pad and under half their apogees on the tuning flights a test reads. One probability for both
+overstates how closely the two go together on a cold afternoon (rank correlation 0.07 between the
+speed's error at 250 m and the height's at 3 km, 0.80 on a warm one), which no count here sees:
+each reading's test counts its own misses.
 
 - The top speed's shares, fitted again on the same 75, 392 and 94 calibration readings, moved from
   −0.152 and 0.143 to −0.0612 and 0.172 in the cold band, from −0.0591 and 0.163 to −0.0486 and
   0.161 in the middle band, and from −0.0386 and 0.22 to −0.055 and 0.192 in the warm band. A
   warm day's interval now reaches 0.055 of the bound above its reading, where it reached 0.0386.
+  A cold day's reaches 0.0612 above, where it reached 0.152: less room on the side that flatters
+  a fin's margin. That rests on the cold band's 75 calibration readings, and is tested on 34
+  readings of set A and 52 of set B, with 1 and 2 truths above.
 - The corrected top speed still passes in every band on both sets: below, inside and above its
   interval 13, 246 and 10 of 269 on set A and 7, 253 and 10 of 270 on set B, and in the warm band
-  0, 46 and 0, and 2, 57 and 1. Its three probes fail on A and B together.
+  0, 46 and 0, and 2, 57 and 1. Its three probes fail on A and B together. The one narrowed to 0.8
+  now passes on set B alone, as it does on set A (14, 230 and 26 of 270): together, 459 of 539
+  lie inside.
+- A corrected reading whose interval isn't a number is now counted as a miss on both sides. It
+  was counted as inside: a comparison with a value that isn't a number is false either way. No
+  count in the report moved.
 - Left out: the soundings' first level above the ground is about 68 m up at the median, so a
   shallow layer of hot air against the ground is spread over that gap; and a logger takes a speed
   over a span of heights, where the draw takes one height.

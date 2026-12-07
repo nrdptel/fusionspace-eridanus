@@ -1199,16 +1199,18 @@ are moved by that error at its apogee's height, drawn for the band of its day's 
 is off by up to 2 K (3.6 °F), evenly, an RMS of 1.15 kelvin. That holds a weather station at the
 field, which reads the air to 0.5 K RMS. It holds one 16 km (10 mi) away, 1.05 K RMS. It doesn't hold
 one 100 km (62 mi) away, 2.0 K RMS. Each band has its own
-shares, fitted on the calibration set's 2,000 flights, so a cold day's interval reaches well above
-its reading.
+shares, fitted on the calibration set's 2,000 flights, so a cold day's height interval reaches well above
+its reading. The top speed's error is drawn differently, next.
 
-**The top speed's own draw.** A flight's corrected top speed is moved by the air's error at the
-height the top speed is flown at. The same soundings give it
+**How the top speed's error is drawn.** A flight's corrected top speed is moved by the air's error at the
+height the top speed is flown at. The same soundings give that error
 ([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-speed-error.md)).
-A speed is the height's rate of change, so its error is the air's at that one height. A height's
-error is the mean over the layer below. On warm afternoons the speed's error is +0.28 ± 0.45%
-at 250 m (820 ft) above the field. A height's error at 3 km (1.9 mi) is +1.37%. At the pad the speed's
-error is the air's moisture alone, −0.37 ± 0.21% on those afternoons, which reads low.
+It is drawn at the same percentile as the flight's height error, and taken linearly between the heights
+the note gives. A speed is the height's rate of change, so its error is the air's at that one height. A height's
+error is the mean over the layer below. On afternoons warmer than +10 K the speed's error is +0.28 ± 0.45%
+at 250 m (820 ft) above the field. A height's error at 3 km (1.9 mi) is +1.37%, about five times that. At the pad the speed's
+error is the air's moisture alone, −0.37 ± 0.21% on those afternoons. It reads low there, the
+flattering side for a fin's margin.
 
 **How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
 [ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
@@ -1221,6 +1223,10 @@ Without the day's air, the same warm days left the truth above the interval 45 t
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
 
+A top speed is compared on fewer flights: 731 of set A's 1,000 and 730 of set B's were withheld. On set A
+the truth lay below the top speed's interval 13 times, inside 246 and above 10 of 269. On set B it lay
+below 7 times, inside 253 and above 10 of 270.
+
 **What it leaves out.**
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
@@ -1228,7 +1234,11 @@ test on A and B together.
 - The soundings' first level above the ground is about 68 m (223 ft) up at the median. Below it the
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.
+  At 100 m (328 ft) up, the soundings' mean error on afternoons is within 0.02% of zero in each band.
 - A logger takes a speed over a span of heights. The draw takes the air's error at one height.
+  How much that changes a top speed's error isn't measured.
+- The nine stations are dry. On a humid field the moisture's share is larger than the draw's, so a
+  corrected top speed reads lower against its interval: the flattering side for a fin's margin.
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
   field, or a station about 16 km (10 mi) away or nearer.
 - The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its

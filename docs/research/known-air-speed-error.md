@@ -6,8 +6,8 @@ sign. Over 77,451 late-afternoon soundings at nine western and plains stations (
 250 m above the field is +0.03 ± 0.55% when the field is more than 10 K colder than the standard, +0.12 ± 0.50%
 within 10 K and +0.28 ± 0.45% when more than 10 K warmer (mean ± 1σ). At the pad it is the air's moisture alone,
 −0.13%, −0.23% and −0.37%, and reads low, the flattering side for a fin's margin, on every sounding but one, which
-gives no dew point there. A warm afternoon's corrected height at 3 km reads +1.37% high, so a top speed given
-that error reads about a point too high against its truth. This feeds the top speed's draw of
+gives no dew point there. A warm afternoon's corrected height at 3 km reads +1.37% high, so a top speed flown
+at 250 m and given that error reads about a point too high against its truth. This feeds the top speed's draw of
 [#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785). It is the companion to
 [known-air-height-error](known-air-height-error.md), whose soundings, screening, bands and correction it shares.
 
@@ -72,11 +72,12 @@ note's computation, `out/summary.txt`):
 | | 6 km | 48,239 | +2.88 | 1.65 | −1.30 | +0.02 | +2.97 | +5.42 | +6.17 | 4.9% |
 
 - **Low in the climb the error is small.** At 100 m its mean is within 0.02% of zero in every band and it reads
-  low on 45–50% of afternoons: the moisture's pull down and the steep lapse's push up nearly cancel there.
+  low on 45–50% of afternoons.
 - **Against the height's error.** The warm band's corrected height at 1, 2 and 3 km reads +0.71%, +1.14% and
   +1.52% high at the median (height note, §3), against the speed's +0.31% at 250 m and +0.03% at 100 m.
-- **Aloft the speed's error is the larger.** At 3 km it is +2.30% in the warm band and −4.12% in the cold one,
-  against the height's +1.37% and −2.39%: the layer's mean holds the small errors near the ground.
+- **Aloft, in the warm and cold bands, the speed's error is the larger.** At 3 km it is +2.30% in the warm band
+  and −4.12% in the cold one, against the height's +1.37% and −2.39%: the layer's mean holds the small errors
+  near the ground.
 
 ## 3. Late mornings (17–18 UTC)
 
@@ -103,8 +104,8 @@ note's computation, `out/summary.txt`):
 
 **The cold band** holds 14 late-morning soundings, too few for its tails. Their means are −0.16%, +0.10%, −0.01%
 and −0.42% at the pad, 100, 250 and 500 m, and −2.90%, −5.17%, −5.46%, −5.70% and −5.85% from 1 to 6 km. A draw
-takes the afternoon's cold percentiles moved by the difference of the two bands' means at each height, as the
-height note's does.
+takes the afternoon's cold percentiles moved, at each height, by these means less the afternoon cold soundings',
+as the height's draw does.
 
 ## 4. Smaller findings
 

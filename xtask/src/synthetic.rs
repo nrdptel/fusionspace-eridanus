@@ -2761,8 +2761,8 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          afternoon and late morning equally (`docs/research/known-air-height-error.md`): on \
          cold days it reads low, on warm afternoons high. Its corrected top speed is moved by \
          the share the same soundings leave on a speed at the height the top speed is flown at, \
-         drawn at the same probability (`docs/research/known-air-speed-error.md`): low in the \
-         climb that is under the height's on a warm day, and at the pad it reads low. Each band of the day's air given has its own shares, fitted \
+         drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad \
+         it reads low. Each band of the day's air given has its own shares, fitted \
          on the calibration set as the others are, of the reading's bound scaled as the reading \
          is. A reading **holds** when the test above passes on the set as a whole and on each \
          band of the day's air; its probes must fail on sets A and B together (below). A top \

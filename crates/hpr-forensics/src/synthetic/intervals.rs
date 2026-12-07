@@ -485,9 +485,12 @@ fn known_air_said(
                 (Said::Withheld(reason), _) => Said::Withheld(reason),
                 (Said::Stated(c), Ok(air)) => {
                     let (value, share) = match quantity {
-                        Quantity::ApogeeHeight => (air.apogee_height_m, lapse.height),
-                        Quantity::TopSpeed => (air.top_speed_m_s, lapse.speed),
-                        _ => (air.descent_rate_m_s, lapse.height),
+                        Quantity::ApogeeHeight => (air.apogee_height_m, lapse.height_share),
+                        Quantity::TopSpeed => (air.top_speed_m_s, lapse.speed_share),
+                        Quantity::DescentRate => (air.descent_rate_m_s, lapse.height_share),
+                        // No other reading is corrected: one added to `KNOWN_AIR` is counted as
+                        // lost until it is given its value and its share here.
+                        _ => return (quantity, Said::Unstated),
                     };
                     let off = 1.0 + share;
                     match value {
@@ -539,8 +542,8 @@ pub const LAPSE_PROBABILITIES: [f64; 5] = [0.01, 0.05, 0.50, 0.95, 0.99];
 /// By the hour, afternoon (00 UTC, 77,451 soundings) then late morning (17–18 UTC, 2,302); by the
 /// band of the day's air ([`AirBand`]: colder than −10 K, −10 to +10 K, warmer than +10 K); by
 /// the height, [`LAPSE_HEIGHTS_M`]. Late morning's cold band holds 14 soundings, too few for its
-/// tails: it is the afternoon's cold band moved by the difference of the two bands' means at each
-/// height. A cold day's air is warmer aloft than the standard's lapse makes it, so its heights
+/// tails: it is the afternoon's cold band moved, at each height, by the late-morning cold
+/// soundings' mean less the afternoon cold soundings'. A cold day's air is warmer aloft than the standard's lapse makes it, so its heights
 /// read low; a warm afternoon's lapse is steeper, so they read high.
 #[rustfmt::skip]
 pub const LAPSE_ERROR_PERCENT: [[[[f64; 5]; 6]; 3]; 2] = [
@@ -607,22 +610,38 @@ pub const LAPSE_ERROR_PERCENT: [[[[f64; 5]; 6]; 3]; 2] = [
 /// last's, as the soundings stop at 6 km.
 pub fn lapse_error_share(band: AirBand, hour: f64, u: f64, height_m: f64) -> f64 {
     let table = &LAPSE_ERROR_PERCENT[usize::from(hour >= 0.5)][band as usize];
-    let at = |row: &[f64; 5]| quantile(row, u);
     let h = &LAPSE_HEIGHTS_M;
     let percent = if height_m <= h[0] {
-        at(&table[0]) * height_m.max(0.0) / h[0]
-    } else if height_m >= h[h.len() - 1] {
-        at(&table[h.len() - 1])
+        quantile(&table[0], u) * height_m.max(0.0) / h[0]
     } else {
-        let k = h.windows(2).position(|w| height_m <= w[1]).unwrap_or(0);
-        let f = (height_m - h[k]) / (h[k + 1] - h[k]);
-        at(&table[k]) + f * (at(&table[k + 1]) - at(&table[k]))
+        quantile_above_first(table, h, u, height_m)
     };
     percent / 100.0
 }
 
+/// `table`'s quantile at the probability `u` for a height above `heights`' first: linear between
+/// the heights, and past the last, the last's. What holds at or below the first height is its
+/// caller's rule. A height that isn't a number gives no number.
+fn quantile_above_first<const N: usize>(
+    table: &[[f64; 5]; N],
+    heights: &[f64; N],
+    u: f64,
+    height_m: f64,
+) -> f64 {
+    if height_m >= heights[N - 1] {
+        return quantile(&table[N - 1], u);
+    }
+    let k = heights
+        .windows(2)
+        .position(|w| height_m <= w[1])
+        .unwrap_or(0);
+    let f = (height_m - heights[k]) / (heights[k + 1] - heights[k]);
+    let (low, high) = (quantile(&table[k], u), quantile(&table[k + 1], u));
+    low + f * (high - low)
+}
+
 /// `row`'s quantile at the probability `u`: linear between [`LAPSE_PROBABILITIES`] and, past the
-/// 1st and 99th percentiles, along the line through the last two.
+/// 1st and 99th percentiles, along the line through the outer two on that side.
 fn quantile(row: &[f64; 5], u: f64) -> f64 {
     let p = &LAPSE_PROBABILITIES;
     let k = p.windows(2).position(|w| u <= w[1]).unwrap_or(p.len() - 2);
@@ -740,26 +759,23 @@ pub fn lapse_speed_error_share(band: AirBand, hour: f64, u: f64, height_m: f64) 
     let h = &LAPSE_SPEED_HEIGHTS_M;
     let percent = if height_m <= h[0] {
         quantile(&table[0], u)
-    } else if height_m >= h[h.len() - 1] {
-        quantile(&table[h.len() - 1], u)
     } else {
-        let k = h.windows(2).position(|w| height_m <= w[1]).unwrap_or(0);
-        let f = (height_m - h[k]) / (h[k + 1] - h[k]);
-        let (low, high) = (quantile(&table[k], u), quantile(&table[k + 1], u));
-        low + f * (high - low)
+        quantile_above_first(table, h, u, height_m)
     };
     percent / 100.0
 }
 
-/// The shares the real air's lapse leaves on one flight's corrected readings ([`given_air`]).
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// The shares the real air's lapse leaves on one flight's corrected readings ([`given_air`]),
+/// each a fraction of the reading, not a percentage: a reading is moved to one plus its share
+/// times itself.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LapseDraw {
     /// On a corrected height at the flight's apogee ([`lapse_error_share`]): the apogee height's
     /// and, as that height over a time, the mean descent rate's.
-    pub height: f64,
+    pub height_share: f64,
     /// On a corrected vertical speed at the height the flight's top speed is flown at
     /// ([`lapse_speed_error_share`]).
-    pub speed: f64,
+    pub speed_share: f64,
 }
 
 /// The day's air a flyer gives for flight `index`, drawn on its own stream, with the share the
@@ -794,8 +810,8 @@ pub fn given_air(
         .at(truth.top_speed().1)
         .map_or(f64::NAN, |at| at.height_m - truth.pad_height_m);
     let lapse = LapseDraw {
-        height: lapse_error_share(band, hour, u, truth.apogee_above_pad_m()),
-        speed: lapse_speed_error_share(band, hour, u, top_speed_height_m),
+        height_share: lapse_error_share(band, hour, u, truth.apogee_above_pad_m()),
+        speed_share: lapse_speed_error_share(band, hour, u, top_speed_height_m),
     };
     let thermometer = between(&mut rng, -THERMOMETER_ERROR_K, THERMOMETER_ERROR_K);
     let pressure_error = between(&mut rng, -GIVEN_PRESSURE_ERROR_PA, GIVEN_PRESSURE_ERROR_PA);
@@ -1048,11 +1064,13 @@ pub struct Counts {
 }
 
 impl Counts {
-    /// Counts `truth` against `interval`. A truth that isn't a number misses on both sides.
+    /// Counts `truth` against `interval`. A truth that isn't a number misses on both sides, and
+    /// an end that isn't one misses on its side: a comparison with it is false either way, which
+    /// would otherwise read as inside.
     pub(crate) fn add(&mut self, interval: Interval, truth: f64) {
         self.given += 1;
-        let below = truth.is_nan() || truth < interval.low;
-        let above = truth.is_nan() || truth > interval.high;
+        let below = truth.is_nan() || interval.low.is_nan() || truth < interval.low;
+        let above = truth.is_nan() || interval.high.is_nan() || truth > interval.high;
         self.below += u64::from(below);
         self.above += u64::from(above);
         self.inside += u64::from(!below && !above);
@@ -1450,6 +1468,21 @@ mod tests {
                 }
             }
         }
+        // One figure of each band and hour, as the note prints it: the table's blocks in order.
+        for (band, hour, height, percent) in [
+            (AirBand::Cold, 0.25, 3_000.0, -4.25),
+            (AirBand::Middle, 0.25, 500.0, 0.40),
+            (AirBand::Warm, 0.25, 250.0, 0.31),
+            (AirBand::Cold, 0.75, 1_000.0, -2.60),
+            (AirBand::Middle, 0.75, 2_000.0, -1.18),
+            (AirBand::Warm, 0.75, 6_000.0, 1.61),
+        ] {
+            let median = lapse_speed_error_share(band, hour, 0.5, height);
+            assert!(
+                (median - percent / 100.0).abs() < 1e-12,
+                "{band:?} {hour} {height}"
+            );
+        }
         let at = |u, height| lapse_speed_error_share(AirBand::Warm, 0.0, u, height);
         let mid = 0.5 * (at(0.5, 100.0) + at(0.5, 250.0));
         assert!((at(0.5, 175.0) - mid).abs() < 1e-12);
@@ -1458,15 +1491,16 @@ mod tests {
         assert!((at(0.275, 500.0) - 0.5 * (at(0.05, 500.0) + at(0.5, 500.0))).abs() < 1e-12);
         let slope = (at(0.99, 250.0) - at(0.95, 250.0)) / 0.04;
         assert!((at(1.0, 250.0) - (at(0.99, 250.0) + 0.01 * slope)).abs() < 1e-12);
-        // A height that isn't a number draws no number, so its reading misses on both sides.
+        // A height that isn't a number draws no number, and its reading then misses on both sides
+        // (`an_interval_that_is_not_a_number_misses_both_ways`).
         assert!(at(0.5, f64::NAN).is_nan());
     }
 
     /// Which way the speed's draw errs. At the pad it is the air's moisture alone, which makes a
     /// corrected speed read low, the flattering side for a fin's margin, at every percentile in
-    /// every band. Low in the climb on a warm day its median and its 95th percentile are under
-    /// the height's at the apogees most flights reach, so a top speed moved by the apogee's draw
-    /// would read too high against its truth, and its interval sit too high for a real day.
+    /// every band. At 250 m on a warm day its median and its 95th percentile are under the
+    /// height's at apogees of 1, 2 and 3 km, so a top speed moved by the apogee's draw there
+    /// would read too high against its truth.
     #[test]
     fn a_speeds_draw_reads_low_at_the_pad_and_under_the_apogees_on_a_warm_day() {
         for hour in [0.25, 0.75] {
@@ -1493,7 +1527,7 @@ mod tests {
     /// is flown at, and its corrected apogee height and descent rate by the height's draw at its
     /// apogee: each reading over the library's corrected value is one plus its own share. The
     /// top speeds a correction is stated for are flown low in the climb, under 700 m and under
-    /// half their apogees, where the two draws differ most.
+    /// half their apogees.
     #[test]
     fn a_corrected_top_speed_takes_the_draw_at_its_own_height() {
         use super::super::designs::DesignFiles;
@@ -1532,25 +1566,25 @@ mod tests {
             let mut rng = SeededRng::for_stream(seed, &[index, GIVEN_AIR_KEY]);
             let (hour, u) = (rng.uniform(), rng.uniform());
             assert_eq!(
-                lapse.speed,
+                lapse.speed_share,
                 lapse_speed_error_share(band, hour, u, top_at),
                 "{index}"
             );
             assert_eq!(
-                lapse.height,
+                lapse.height_share,
                 lapse_error_share(band, hour, u, truth.apogee_above_pad_m()),
                 "{index}"
             );
-            assert_ne!(lapse.speed, lapse.height);
+            assert_ne!(lapse.speed_share, lapse.height_share);
             let corrected = readings::known_air(&readings::read(&flight.log), given).unwrap();
             let read = |value| match value {
                 Corrected::Read { value, .. } => value,
                 Corrected::Uncorrected(why) => panic!("{index}: {why:?}"),
             };
             let over = |compared: Compared, value| compared.reading / read(value) - 1.0;
-            assert!((over(speed, corrected.top_speed_m_s) - lapse.speed).abs() < 1e-12);
-            assert!((over(height, corrected.apogee_height_m) - lapse.height).abs() < 1e-12);
-            assert!((over(rate, corrected.descent_rate_m_s) - lapse.height).abs() < 1e-12);
+            assert!((over(speed, corrected.top_speed_m_s) - lapse.speed_share).abs() < 1e-12);
+            assert!((over(height, corrected.apogee_height_m) - lapse.height_share).abs() < 1e-12);
+            assert!((over(rate, corrected.descent_rate_m_s) - lapse.height_share).abs() < 1e-12);
             checked += 1;
         }
         assert!(checked >= 5, "{checked}");
@@ -1702,6 +1736,75 @@ mod tests {
             1.0,
         );
         assert_eq!(counts.inside, 1);
+    }
+
+    /// An interval with an end that isn't a number holds no truth: it misses on that end's side,
+    /// and on both where neither end is one, as a reading moved by a draw that isn't a number is.
+    #[test]
+    fn an_interval_that_is_not_a_number_misses_both_ways() {
+        let nan = f64::NAN;
+        let mut counts = Counts::default();
+        counts.add(
+            Interval {
+                low: nan,
+                high: nan,
+            },
+            0.5,
+        );
+        assert_eq!(
+            (counts.given, counts.below, counts.inside, counts.above),
+            (1, 1, 0, 1)
+        );
+        counts.add(
+            Interval {
+                low: nan,
+                high: 1.0,
+            },
+            0.5,
+        );
+        counts.add(
+            Interval {
+                low: 0.0,
+                high: nan,
+            },
+            0.5,
+        );
+        assert_eq!(
+            (counts.given, counts.below, counts.inside, counts.above),
+            (3, 2, 0, 2)
+        );
+        // Through the check, as a corrected top speed whose height isn't a number comes: its
+        // share isn't one, so neither is its reading or its interval.
+        let off = 1.0 + lapse_speed_error_share(AirBand::Middle, 0.25, 0.5, nan);
+        let flights = vec![FlightSaid {
+            known_air: Vec::new(),
+            known_air_offset_k: nan,
+            index: 0,
+            design: 0,
+            logger: "altos",
+            air_offset_k: 0.0,
+            said: vec![(
+                Quantity::TopSpeed,
+                Said::Stated(Compared {
+                    reading: 80.0 * off,
+                    bound: 20.0,
+                    interval: Interval {
+                        low: 76.0 * off,
+                        high: 81.0 * off,
+                    },
+                    truth: 79.0,
+                }),
+            )],
+        }];
+        let check = check(Quantity::TopSpeed, &flights);
+        let c = check.test.counts;
+        assert_eq!((c.given, c.below, c.inside, c.above), (1, 1, 0, 1));
+        for test in check.probes.values() {
+            assert_eq!(
+                (test.counts.below, test.counts.inside, test.counts.above),
+                (1, 0, 1)
+            );
+        }
     }
 
     /// Withheld by its own rule: the top speed past its transonic mark, a burnout taken from it,
