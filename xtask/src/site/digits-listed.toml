@@ -9105,3 +9105,31 @@ figure = "409.0 m"
 near = "the apogee is"
 is = "worked"
 why = "The corrected apogee the worked example reaches, as hpr analyze prints it in the guide's example."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 K"
+near = "pad temperature’s error is taken"
+is = "chosen"
+why = "The span of the thermometer error the synthetic flights draw (THERMOMETER_ERROR_K), a setting of the fit, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3.6 °F"
+near = "pad temperature’s error is taken"
+is = "chosen"
+why = "The same span of the drawn thermometer error, in °F."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "16 km"
+near = "a station about"
+is = "a measurement quoted from a published source"
+why = "The distance of the station pair whose readings differed by 1.05 K RMS in Monroe et al., quoted in the pad-temperature research note."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "10 mi"
+near = "a station about"
+is = "a measurement quoted from a published source"
+why = "The same station pair's distance, in miles."

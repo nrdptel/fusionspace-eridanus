@@ -2714,11 +2714,25 @@ the standard does.
 The intervals allow for the real air, which doesn't. They were fitted on synthetic flights with
 the lapse measured on weather balloons' soundings and a thermometer off by up to 2 °C
 ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). On a cold day the
-corrected height may still read low, so its interval reaches well above it. The pad's height for
-the standard comes from the log's own pressure. A log that holds only heights, such as a
-PerfectFlite's or an Eggtimer's, needs `--pressure HPA` too: the station's own pressure, not one
-reduced to sea level as a weather report's is. The JSON output holds the corrected readings as
-`known_air`, `null` without `--temperature`.
+corrected height may still read low, so its interval reaches well above it. On a day more than
+15 K (27 °F) from standard, the output adds a line: `note: the intervals were fitted on days
+within 15 K of standard; on this day, … K off, they are less sure than 90%`.
+
+A corrected reading states no bound: its interval holds the truth about nine times in ten, not
+every time. For a waiver's ceiling, the apogee plus its bound above is still the figure to
+compare. The RSO and the safety code decide.
+
+What to give:
+
+- `--temperature C`: the air in the shade at the pad, in °C.
+- `--pressure HPA`, for a log with neither pressure nor an altitude above sea level, such as a
+  PerfectFlite's or an Eggtimer's: the station's own pressure at the pad, not one reduced to sea
+  level as a weather report's is.
+
+The standard's temperature is taken at the pad's pressure altitude: the height the standard
+atmosphere gives the pad's pressure, which isn't its surveyed height. It comes from the log's
+pressure or its altitude above sea level, or else from `--pressure`. The JSON output holds the
+corrected readings as `known_air`, `null` without `--temperature`.
 
 <!-- cli: example `hpr analyze validation/fixtures/logs/synthetic-pnut.pf2 --temperature 27 --pressure 980` -->
 
@@ -2746,7 +2760,7 @@ health card       pad assumed: too little of it in the log; heights on the readi
                   barometer de-weighted: charge 10.9–11.9 s
                   pass back: every step smoothed
 
-with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each reading times 1.0483, then a 90% interval fitted with the air's errors drawn
+with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each height times 1.0483, then a 90% interval fitted with the air's errors drawn
 apogee            409.0 m (1342 ft) above the pad, 90% interval 397.8 to 414.0 m (1305 to 1359 ft)
 top speed         82.1 m/s (269 ft/s) up, 90% interval 77.3 to 83.0 m/s (253 to 273 ft/s)
 descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.7 m/s (35 to 39 ft/s)

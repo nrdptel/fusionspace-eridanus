@@ -1196,8 +1196,9 @@ reads high. Late morning's height error is 0.3 to 1.1 points lower than the afte
 **How the intervals are fitted.** Each synthetic flight's corrected readings are moved by that
 error at its apogee's height, drawn for the band of its day's air. The draw follows the soundings'
 1st, 5th, 50th, 95th and 99th percentiles, afternoon and late morning equally. Its pad temperature
-is off by up to 2 K (3.6 °F), evenly. A weather station at the field reads the air to 0.5 K RMS.
-One 16 to 100 km (10 to 62 mi) away reads it to between 1.05 and 2.0 kelvin RMS. Each band has its own
+is off by up to 2 K (3.6 °F), evenly, an RMS of 1.15 kelvin. That holds a weather station at the
+field, which reads the air to 0.5 K RMS. It holds one 16 km (10 mi) away, 1.05 K RMS. It doesn't hold
+one 100 km (62 mi) away, 2.0 K RMS. Each band has its own
 shares, fitted on the calibration set's 2,000 flights, so a cold day's interval reaches well above
 its reading.
 
@@ -1205,7 +1206,9 @@ its reading.
 [ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)). For the
 apogee height on set A, the truth lay below the interval 43 times, inside 739 and above 38 of 820.
-On days colder than −10 K it lay above 11 times in 132, and on days warmer than +10 K 3 times in 137.
+On days warmer than +10 K it lay above 3 times in 137. On days colder than −10 K it lay above 11
+times in 132, and 16 in 163 on set B. That is within the test, but more than 1 time in 20, on the
+flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
 Without the day's air, the same warm days left the truth above the interval 45 times in 137. Each
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
@@ -1213,14 +1216,23 @@ test on A and B together.
 **What it leaves out.**
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
-- They sample two hours of the day, at nine stations, none humid or coastal.
-- The top speed takes the apogee's draw, though it peaks lower down.
+- They sample two hours of the day, at nine stations, none coastal.
+- The top speed takes the apogee's draw, though it peaks lower down. On a warm day that draw is
+  larger than the speed's own. A real corrected top speed may then lie under its truth more often
+  than the interval says, the flattering side for a fin's margin
+  ([#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785)).
+- The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
+  field, or a station about 16 km (10 mi) away or nearer.
 - The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its
   intervals are less sure than 90%.
 - A climb past 11 km (6.8 mi) of pressure altitude isn't corrected. A corrected top speed of
   227.7 m/s (747 ft/s) or more is withheld, as the reading itself would be.
 - A thermometer in the sun reads high. That raises the corrected readings, the safe side for a
   waiver, but the interval no longer holds 90%. Measure in the shade.
+- A pressure reduced to sea level, given for a high field, makes the corrected heights read low.
+  Nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
+- A corrected reading states no bound. For a waiver's ceiling, the apogee plus its bound is
+  still the figure to compare, and the range safety officer and the safety code decide.
 
 ### A day past 15 K
 

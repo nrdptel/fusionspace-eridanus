@@ -39,9 +39,10 @@ air; without it, the intervals and the guide stay as they are.
    flight draws that error at its apogee height for its band, from the soundings' 1st, 5th, 50th,
    95th and 99th percentiles. The afternoon and late-morning soundings count equally, as launches
    run through both. The draw moves every corrected reading of the flight, as one temperature is
-   given for the whole flight. The thermometer's error is drawn evenly within ±2 K, which holds
-   an ASOS station's 0.5 K RMS and a station 16 to 100 km away (1.05 to 2.0 K RMS). The pad's
-   pressure, where the log has none, is drawn within ±1 hPa.
+   given for the whole flight. The thermometer's error is drawn evenly within ±2 K, an RMS of
+   1.15 K: it holds an ASOS station at the field (0.5 K RMS) and a station 16 km away (1.05 K
+   RMS), not one 100 km away (2.0 K RMS). The pad's pressure, where the log has none, is drawn
+   within ±1 hPa, a figure chosen, not measured.
 3. **Shares by band.** The error differs in sign between the bands, so each corrected reading
    has shares for each band of the day's air given, fitted on the calibration set: 9 pairs.
    `cargo xtask synthetic` fits them again and fails unless they equal the library's. It also
@@ -49,10 +50,11 @@ air; without it, the intervals and the guide stay as they are.
 4. **The probes on A and B together.** ADR-257 asks that the test fail for every interval
    narrowed to 0.8, widened to 1.25, or shifted down a standard error. A corrected top speed is
    given on under 300 flights a set, too few for the test to tell 0.8 of the width from the whole
-   on set A: 229 of 269 inside, with 22 below and 18 above, passes. ADR-257 says a correct
-   implementation that still fails gets twice the flights, on new seeds fixed the same way. Set
-   B is one, so the three corrected readings' probes are judged on A and B together, their counts
-   summed, and each must fail. The coverage test stays on each set and each band.
+   on set A: 229 of 269 inside, with 22 below and 18 above, passes. ADR-257's remedy for a
+   correct implementation that fails its coverage test is twice the flights, on new seeds fixed
+   the same way. This decision takes that remedy to a probe one set is too small to fail: set B is
+   such a second seed, so the three corrected readings' probes are judged on A and B together,
+   their counts summed, and each must fail. The coverage test stays on each set and each band.
 5. **No bound.** A corrected reading states its interval and no bound. The drawn errors are a
    model of the air, not a limit on it.
 
@@ -70,6 +72,15 @@ air; without it, the intervals and the guide stay as they are.
   - They sample two hours of the day at nine stations in the western and plains US.
   - No real flight has checked a corrected reading.
 - The real air's lapse is drawn once per flight at its apogee height, and the top speed takes that
-  draw though it peaks lower down. Its shares are fitted to that draw, not to its own layer's.
+  draw though it peaks lower down. Its shares are fitted to that draw, not to its own layer's. On
+  a warm day that draw is larger than the speed's own, the flattering side for a fin's margin
+  ([#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785)).
+- In the band colder than −10 K the truth lies above the corrected apogee's interval 27 times in
+  295 on A and B together: within the test, but more than 1 time in 20
+  ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+- A pressure reduced to sea level, given for a high field, makes the corrected heights read low,
+  and nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
+- The intervals take the thermometer to be within ±2 K: one at the field, or a station within
+  about 16 km.
 
 [note]: ../research/known-air-height-error.md

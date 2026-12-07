@@ -6283,8 +6283,9 @@ const SYNTHETIC_LOG: &str = "validation/fixtures/logs/synthetic-pnut.pf2";
 
 /// `hpr analyze --temperature` corrects the apogee height, the top speed and the mean descent
 /// rate for the day's air as the library does, each with its own interval (#1055, #1061): on a
-/// warm day above the log's readings, the flattering side they leave. A log with no pressure needs
-/// `--pressure`; `--pressure` alone is a usage error; without `--temperature` nothing is added.
+/// warm day above the log's readings, the flattering side they leave. A log with no pressure or
+/// altitude above sea level needs `--pressure`; `--pressure` alone is a usage error; without
+/// `--temperature` nothing is added.
 #[test]
 fn analyze_corrects_the_readings_for_the_days_air_given() {
     use hpr::hpr_flightdata::{perfectflite, readings};
@@ -6342,6 +6343,19 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
+    // The range's own ends are taken: −100 °C isn't refused for rounding under 173.15 K.
+    let coldest = text_ok(&[
+        "analyze",
+        path,
+        "--temperature",
+        "-100",
+        "--pressure",
+        "980",
+    ]);
+    assert!(
+        coldest.contains("with the day's air: the pad at -100.0 °C"),
+        "{coldest}"
+    );
     // A value out of range is refused in the units it was typed in, and a hostile one prints short.
     for (temperature, pressure, echoed) in [
         ("1e300", "980", "--temperature 1.000e300 °C"),

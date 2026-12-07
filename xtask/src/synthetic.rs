@@ -385,7 +385,6 @@ struct FittedShares {
     library: Shares,
 }
 
-/// One floored reading's shares.
 /// A corrected reading's shares in one band of the day's air given.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct BandFittedShares {
@@ -396,6 +395,7 @@ struct BandFittedShares {
     library: Shares,
 }
 
+/// One floored reading's shares.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct FittedFloorShares {
     /// The reading.
@@ -1736,8 +1736,10 @@ fn test_check(set: Set, files: &DesignFiles) -> Result<(IntervalSet, Vec<String>
 
 /// Each corrected reading's probes on the test sets together, their counts summed, with whether
 /// the test passes on each: every one must fail. A top speed compares under 300 readings a set,
-/// too few for the test to tell an interval narrowed to 0.8 from its own on one set; ADR-257 asks
-/// for the flights doubled on a seed fixed the same way, which set B is (ADR-409).
+/// too few for the test to tell an interval narrowed to 0.8 from its own on one set. ADR-409
+/// judges them on A and B together, taking ADR-257's remedy for a coverage test a correct
+/// implementation fails (the flights doubled on a seed fixed the same way, which set B is) to a
+/// probe one set is too small to fail.
 fn known_air_probes(made: &Intervals) -> Vec<(Quantity, intervals::Probe, intervals::Test)> {
     let mut pooled = Vec::new();
     for (k, &quantity) in intervals::KNOWN_AIR.iter().enumerate() {
@@ -2759,7 +2761,8 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          on warm afternoons high. Each band of the day's air given has its own shares, fitted \
          on the calibration set as the others are, of the reading's bound scaled as the reading \
          is. A reading **holds** when the test above passes on the set as a whole and on each \
-         band of the day's air, and every probe fails the set's test. A top speed whose \
+         band of the day's air; its probes must fail on sets A and B together (below). A top \
+         speed whose \
          correction reaches 227.7 m/s is withheld, as the reading itself would be.",
         number(intervals::THERMOMETER_ERROR_K),
         number(intervals::GIVEN_PRESSURE_ERROR_PA / 100.0),
@@ -2824,9 +2827,10 @@ fn known_air_section(page: &mut String, made: &Intervals) {
     }
     page.push_str(
         "\nThe probes on sets A and B together, their counts summed: a set's top speeds number \
-         under 300, too few for the test to tell an interval narrowed to 0.8 from its own, and \
-         ADR-257 asks then for the flights doubled on a second seed fixed the same way, which \
-         set B is (ADR-409). Each must fail the test. Below / inside / above.\n\n| Reading |",
+         under 300, too few for the test to tell an interval narrowed to 0.8 from its own. \
+         ADR-409 takes ADR-257's remedy for a coverage test a correct implementation fails, the \
+         flights doubled on a second seed fixed the same way, which set B is, to these probes. \
+         Each must fail the test. Below / inside / above.\n\n| Reading |",
     );
     for probe in intervals::Probe::ALL {
         let _ = write!(page, " {} |", probe.name());

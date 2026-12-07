@@ -472,7 +472,8 @@ pub use day_air::{
     UNIT_ZEROS_K,
 };
 pub use known_air::{
-    Corrected, GivenAir, KnownAir, KnownAirError, PadPressureAltitude, Uncorrected, known_air,
+    Corrected, GivenAir, KnownAir, KnownAirError, PadAltitudeFrom, PadPressureAltitude,
+    Uncorrected, known_air,
 };
 
 with_all! {

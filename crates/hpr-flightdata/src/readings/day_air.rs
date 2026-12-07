@@ -44,6 +44,7 @@
 use hpr_atmos::Ussa76;
 use serde::{Deserialize, Serialize};
 
+use super::known_air::PadAltitudeFrom;
 use super::{AIR_TEMPERATURE_SPREAD_K, MAX_INTERVAL_S};
 use crate::filter::median;
 use crate::log::{FlightLog, Quantity};
@@ -208,6 +209,15 @@ fn is_unit_zero_column(time_s: &[f64], values: &[f64]) -> bool {
 /// The pad's height above sea level, m, and where it came from.
 fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)> {
     pad_pressure_altitude(log, span)
+        .map(|(height, from)| {
+            let from = match from {
+                PadAltitudeFrom::LogAltitudeMsl => PadHeightFrom::AltitudeMsl,
+                PadAltitudeFrom::LogPressure | PadAltitudeFrom::GivenPressure => {
+                    PadHeightFrom::Pressure
+                }
+            };
+            (height, from)
+        })
         .or_else(|| {
             log.stated
                 .ground_elevation_msl_m
@@ -223,7 +233,7 @@ fn pad_height(log: &FlightLog, span: (f64, f64)) -> Option<(f64, PadHeightFrom)>
 pub(crate) fn pad_pressure_altitude(
     log: &FlightLog,
     span: (f64, f64),
-) -> Option<(f64, PadHeightFrom)> {
+) -> Option<(f64, PadAltitudeFrom)> {
     let pressure = log
         .channels_of(Quantity::Pressure)
         .next()
@@ -237,8 +247,8 @@ pub(crate) fn pad_pressure_altitude(
             .and_then(|channel| over_span(&channel.time_s, &channel.values, span))
     };
     pressure
-        .map(|height| (height, PadHeightFrom::Pressure))
-        .or_else(|| msl().map(|height| (height, PadHeightFrom::AltitudeMsl)))
+        .map(|height| (height, PadAltitudeFrom::LogPressure))
+        .or_else(|| msl().map(|height| (height, PadAltitudeFrom::LogAltitudeMsl)))
         .filter(|(height, _)| height.is_finite())
 }
 

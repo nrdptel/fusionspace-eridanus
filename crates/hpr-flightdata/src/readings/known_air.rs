@@ -50,7 +50,7 @@ use hpr_atmos::ussa76::{EARTH_RADIUS_M, geometric_from_geopotential_m};
 use serde::{Deserialize, Serialize};
 
 use super::interval::{self, Interval, Shares};
-use super::{LOGGED_AIR_RANGE_K, PadHeightFrom, Readings, TRANSONIC_SPEED_M_S};
+use super::{LOGGED_AIR_RANGE_K, Readings, TRANSONIC_SPEED_M_S};
 
 /// The standard atmosphere's tropopause, m of geopotential height: its lapse of
 /// [`STANDARD_LAPSE_K_PER_M`] holds below it (U.S. Standard Atmosphere, 1976, table 4).
@@ -63,9 +63,9 @@ pub const STANDARD_LAPSE_K_PER_M: f64 = 0.0065;
 pub const STANDARD_SEA_LEVEL_K: f64 = 288.15;
 
 /// The pressures a pad's given pressure may take, Pa: from the standard's at its tropopause,
-/// 22,632 Pa, to 110,000 Pa, above the highest sea-level pressure on record, 1,084.8 hPa (WMO's
-/// archive of weather and climate extremes). A pressure outside it isn't a pad's below the
-/// tropopause, and is refused.
+/// 22,632 Pa, to 110,000 Pa, an upper limit chosen above the sea-level pressures a launch sees.
+/// A pressure outside it is refused, and a log's pad pressure altitude outside the heights these
+/// give is not used.
 pub const GIVEN_PRESSURE_RANGE_PA: (f64, f64) = (22_632.06, 110_000.0);
 
 /// The day's air as the flyer gives it.
@@ -83,8 +83,9 @@ pub struct GivenAir {
 pub struct PadPressureAltitude {
     /// Its height, m of geopotential height above sea level.
     pub height_m: f64,
-    /// Where it came from: [`PadHeightFrom::Pressure`] or [`PadHeightFrom::AltitudeMsl`].
-    pub from: PadHeightFrom,
+    /// Where it came from: [`PadAltitudeFrom::LogPressure`] or
+    /// [`PadAltitudeFrom::LogAltitudeMsl`].
+    pub from: PadAltitudeFrom,
 }
 
 /// Where a correction's pad pressure altitude came from.
@@ -177,16 +178,25 @@ pub enum KnownAirError {
     PadTemperature(f64),
     /// The pad's pressure isn't a number in [`GIVEN_PRESSURE_RANGE_PA`].
     #[error(
-        "the pad's pressure, {} Pa, isn't a number from 22,632 Pa to 110,000 Pa",
+        "the pad's pressure, {} Pa, isn't a number from 22,633 Pa to 110,000 Pa",
         shown(*.0)
     )]
     PadPressure(f64),
-    /// Neither the log nor the flyer gives the pad's pressure altitude.
+    /// Neither the log nor the flyer gives the pad's pressure altitude: the log has no pressure
+    /// and no barometric altitude above sea level, or no pad was found in it.
     #[error(
-        "the log gives no pressure at the pad, nor an altitude above sea level from its \
-         barometer: give the pad's pressure too"
+        "the log gives no pressure or altitude above sea level at its pad: give the pad's \
+         pressure too"
     )]
     NoPadAltitude,
+    /// The log's pad pressure altitude, m, lies outside the heights a pad's pressure may give
+    /// ([`GIVEN_PRESSURE_RANGE_PA`]), and the flyer gave no pressure to use instead.
+    #[error(
+        "the log's altitude above sea level at its pad, {} m, isn't a pad's below the \
+         tropopause: give the pad's pressure instead",
+        shown(*.0)
+    )]
+    LogPadAltitude(f64),
 }
 
 /// A refused value as a message shows it: to two decimals while it is under a million, else in
@@ -223,16 +233,20 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
         Some(p) => Ussa76::standard().pressure_altitude_m(p).ok(),
         None => None,
     };
-    let (pad_m, from) = match (readings.pad_pressure_altitude, given_altitude) {
-        (Some(pad), _) => (
-            pad.height_m,
-            match pad.from {
-                PadHeightFrom::AltitudeMsl => PadAltitudeFrom::LogAltitudeMsl,
-                _ => PadAltitudeFrom::LogPressure,
-            },
-        ),
-        (None, Some(height_m)) => (height_m, PadAltitudeFrom::GivenPressure),
-        (None, None) => return Err(KnownAirError::NoPadAltitude),
+    // The log's pad is held to the heights a given pressure may take: a log's altitude above sea
+    // level far off it (a wrong offset in a logger's setup) would scale every reading by a wrong
+    // factor, and the flyer's pressure, where given, is used instead.
+    let standard = Ussa76::standard();
+    let lowest_m = standard
+        .pressure_altitude_m(GIVEN_PRESSURE_RANGE_PA.1)
+        .unwrap_or(f64::NEG_INFINITY);
+    let log_pad = readings.pad_pressure_altitude;
+    let log_pad_held = log_pad.filter(|pad| (lowest_m..=TROPOPAUSE_M).contains(&pad.height_m));
+    let (pad_m, from) = match (log_pad_held, given_altitude, log_pad) {
+        (Some(pad), _, _) => (pad.height_m, pad.from),
+        (None, Some(height_m), _) => (height_m, PadAltitudeFrom::GivenPressure),
+        (None, None, Some(pad)) => return Err(KnownAirError::LogPadAltitude(pad.height_m)),
+        (None, None, None) => return Err(KnownAirError::NoPadAltitude),
     };
     let pad_standard = standard_temperature_k(pad_m.min(TROPOPAUSE_M));
     let factor = t_pad / pad_standard;
@@ -360,7 +374,7 @@ impl Correction {
 mod tests {
     use super::*;
     use crate::log::{Channel, FlightLog, LogFormat, Quantity, Stated};
-    use crate::readings::read;
+    use crate::readings::{Reading, read};
     use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 
     /// Air `offset_k` off standard at every height, through `sea_level_pa`: the day the
@@ -587,6 +601,88 @@ mod tests {
                 ),
                 "{bad}"
             );
+        }
+    }
+
+    /// A log with a barometric altitude above sea level and no pressure takes the pad's from it.
+    /// One far outside the heights a pad's pressure may give (a wrong offset in the logger's
+    /// setup) isn't used: the pressure given is, and with none the correction is refused, not
+    /// scaled by a wrong factor.
+    #[test]
+    fn the_logs_altitude_above_sea_level_is_held_to_a_pads() {
+        let msl_log = |pad_msl_m: f64| {
+            let (mut log, pad_temperature) = flight_log(10.0, 800.0, false);
+            let msl: Vec<f64> = log.altitude_m.iter().map(|h| h + pad_msl_m).collect();
+            log.channels.push(Channel::new(
+                "msl",
+                Quantity::AltitudeMsl,
+                log.time_s.clone(),
+                msl,
+            ));
+            (read(&log), pad_temperature)
+        };
+        let (readings, pad_temperature) = msl_log(800.0);
+        let air = known_air(
+            &readings,
+            GivenAir {
+                pad_temperature_k: pad_temperature,
+                pad_pressure_pa: Some(50_000.0),
+            },
+        )
+        .unwrap();
+        assert_eq!(air.pad_altitude_from, PadAltitudeFrom::LogAltitudeMsl);
+        assert!((air.pad_pressure_altitude_m - 800.0).abs() < 1e-6);
+
+        let (readings, pad_temperature) = msl_log(-9_000.0);
+        let given = |pad_pressure_pa| GivenAir {
+            pad_temperature_k: pad_temperature,
+            pad_pressure_pa,
+        };
+        let air = known_air(&readings, given(Some(92_000.0))).unwrap();
+        assert_eq!(air.pad_altitude_from, PadAltitudeFrom::GivenPressure);
+        assert!((air.pad_pressure_altitude_m - pressure_altitude(92_000.0)).abs() < 1e-9);
+        assert!(matches!(
+            known_air(&readings, given(None)),
+            Err(KnownAirError::LogPadAltitude(h)) if (h + 9_000.0).abs() < 1e-6
+        ));
+        let (readings, _) = msl_log(12_000.0);
+        assert!(matches!(
+            known_air(&readings, given(None)),
+            Err(KnownAirError::LogPadAltitude(_))
+        ));
+    }
+
+    /// A top speed the correction raises to the transonic speed or past it is withheld, as the
+    /// reading itself would be; the same speed on a cold day, lowered, is corrected. A warm day
+    /// raises speeds, so this is the refusal on the side that matters.
+    #[test]
+    fn a_top_speed_raised_past_the_transonic_speed_is_withheld() {
+        for (offset, transonic) in [(14.0, true), (-14.0, false)] {
+            let (log, pad_temperature) = flight_log(offset, 1_000.0, true);
+            let mut readings = read(&log);
+            let Reading::Read(speed) = &mut readings.max_speed else {
+                panic!("the test flight's top speed is read");
+            };
+            // Just under the transonic speed as logged: the warm day's factor (about 1.05)
+            // carries it past, the cold day's keeps it under.
+            speed.speed_m_s = TRANSONIC_SPEED_M_S - 1.0;
+            let air = known_air(
+                &readings,
+                GivenAir {
+                    pad_temperature_k: pad_temperature,
+                    pad_pressure_pa: None,
+                },
+            )
+            .unwrap();
+            if transonic {
+                assert_eq!(
+                    air.top_speed_m_s,
+                    Corrected::Uncorrected(Uncorrected::Transonic)
+                );
+            } else {
+                let (value, _) = air.top_speed_m_s.value_and_interval().unwrap();
+                assert!(value < TRANSONIC_SPEED_M_S - 1.0, "{value}");
+            }
         }
     }
 

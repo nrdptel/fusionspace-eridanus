@@ -145,8 +145,8 @@ pub struct AnalyzeArgs {
     )]
     pub temperature: Option<f64>,
     /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
-    /// sea level as a weather report's is. Needed with --temperature for a log that holds no
-    /// pressure; a log's own pressure is taken over it
+    /// sea level as a weather report's is. Needed with --temperature for a log with neither
+    /// pressure nor an altitude above sea level; a log's own is taken over it
     #[arg(
         long,
         value_name = "HPA",
@@ -480,8 +480,16 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
     let Some(celsius) = args.temperature else {
         return Ok(None);
     };
+    // −100 °C plus 273.15 rounds just under the library's 173.15 K: a temperature typed within
+    // the range stays in it.
+    let kelvin = celsius + 273.15;
+    let pad_temperature_k = if (-100.0..=100.0).contains(&celsius) {
+        kelvin.clamp(173.15, 373.15)
+    } else {
+        kelvin
+    };
     let given = readings::GivenAir {
-        pad_temperature_k: celsius + 273.15,
+        pad_temperature_k,
         pad_pressure_pa: args.pressure.map(|hpa| hpa * 100.0),
     };
     let air = readings::known_air(read, given).map_err(|error| {
@@ -500,7 +508,7 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
                 shown(celsius)
             ),
             readings::KnownAirError::PadPressure(_) => format!(
-                "--pressure {} hPa isn't a number from 226.32 to 1,100 hPa",
+                "--pressure {} hPa isn't a number from 226.33 to 1,100 hPa",
                 shown(args.pressure.unwrap_or(f64::NAN))
             ),
             _ => error.to_string(),
@@ -508,7 +516,8 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
         Failure::helped(
             format!("can't correct the readings for the day's air: {why}"),
             match error {
-                readings::KnownAirError::NoPadAltitude => {
+                readings::KnownAirError::NoPadAltitude
+                | readings::KnownAirError::LogPadAltitude(_) => {
                     "give the pad's pressure on the day with --pressure, in hPa: the station's \
                      own, as a phone's barometer or a field station reads it"
                 }
@@ -955,7 +964,7 @@ fn known_air_lines(air: &KnownAirReading, row: &dyn Fn(&str, String) -> String) 
         String::new(),
         format!(
             "with the day's air: the pad at {:.1} °C, {:.1} K {side} the standard's at its \
-             pressure altitude, {} ({from}); each reading times {:.4}, then a 90% interval \
+             pressure altitude, {} ({from}); each height times {:.4}, then a 90% interval \
              fitted with the air's errors drawn",
             air.pad_temperature_k - 273.15,
             air.offset_k.abs(),

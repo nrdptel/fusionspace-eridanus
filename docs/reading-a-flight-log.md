@@ -425,12 +425,13 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
 **Better, give the day's air.** `--temperature` takes the pad's air in °C, measured in the shade
 on the day. `hpr analyze` then also prints the apogee height, the top speed and the mean descent
 rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-air)). A
-log that holds no pressure needs `--pressure` too, the station's pressure in hPa. Those intervals
-were fitted with the real air's lapse drawn. On a cold day the interval reaches well above the
-corrected reading, and on a warm afternoon a little below it. On a day more than 15 K from standard
-they are less sure than 90%, and the output says so
-([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real flight has
-checked them yet ([evidence row G42](evidence.md#g42)).
+log with neither pressure nor an altitude above sea level needs `--pressure` too. Give the
+station's own pressure in hPa, not one reduced to sea level. Those intervals were fitted with the real air's
+lapse drawn. On a cold day the interval reaches well above the corrected reading, and on a warm day
+a little below it. On a day more than 15 K from standard they are less sure than 90%, and the
+output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
+flight has checked them yet ([evidence row G42](evidence.md#g42)). A corrected reading states no
+bound, so for a waiver's ceiling the apogee plus its bound is still the figure to compare.
 
 A log with no temperature, or with no pressure, no altitude above sea level and no stated ground
 elevation, gets no check. Nor does a temperature outside −100 to 100 °C. Nor does a temperature

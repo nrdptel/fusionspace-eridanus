@@ -511,15 +511,16 @@ fn known_air_said(
         .collect()
 }
 
-/// The thermometer's error a flyer's pad temperature is drawn with, K: evenly within ± this. An
-/// ASOS station at the field reads the air to 0.5 K RMS (1.0 K at most), and a station 16 to
-/// 100 km away differs from the field by 1.05 to 2.0 K RMS on flat ground
-/// (`docs/research/known-air-height-error-pad-temperature.md`); ±2 K holds both. A thermometer in
-/// the sun reads high, the side that raises the corrected readings.
+/// The thermometer's error a flyer's pad temperature is drawn with, K: evenly within ± this, an
+/// RMS of 1.15 K. An ASOS station at the field reads the air to 0.5 K RMS (1.0 K at most), and a
+/// station 16 km away differs from the field by 1.05 K RMS on flat ground: the draw holds both. A
+/// station 100 km away differs by 2.0 K RMS, more than the draw holds
+/// (`docs/research/known-air-height-error-pad-temperature.md`). A thermometer in the sun reads
+/// high, the side that raises the corrected readings.
 pub const THERMOMETER_ERROR_K: f64 = 2.0;
 
 /// The error of the pad's pressure a flyer gives where the log has none, Pa: evenly within ± this,
-/// a phone's barometer or a field station's. A hectopascal moves the pad's pressure altitude by
+/// a figure chosen, not measured. A hectopascal moves the pad's pressure altitude by
 /// about 8 m, and the heights' factor by 0.02%.
 pub const GIVEN_PRESSURE_ERROR_PA: f64 = 100.0;
 
@@ -1220,6 +1221,30 @@ impl AirBand {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The library picks a corrected reading's shares by the band the report counts it in, at
+    /// the band's edges too: the fit and the check band by [`AirBand::of`], the library by
+    /// `BandShares::for_offset`, and a flight at ±10 K must land in one band in both.
+    #[test]
+    fn the_librarys_bands_are_the_reports() {
+        let shares = hpr_flightdata::readings::interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES;
+        for offset in [
+            -10.000_001,
+            -10.0,
+            -9.999_999,
+            0.0,
+            9.999_999,
+            10.0,
+            10.000_001,
+        ] {
+            let expected = match AirBand::of(offset) {
+                AirBand::Cold => shares.cold,
+                AirBand::Middle => shares.middle,
+                AirBand::Warm => shares.warm,
+            };
+            assert_eq!(shares.for_offset(offset), expected, "{offset}");
+        }
+    }
 
     /// The lapse's draw is the soundings' quantile at its probability and height: their 1st,
     /// 5th, 50th, 95th and 99th percentiles exactly at those probabilities and the table's
