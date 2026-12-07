@@ -1585,10 +1585,9 @@ pub fn check_configuration(
 
 /// How many motor-and-part pairs one configuration's exhaust checks test one by one, across its
 /// mounts. A design within the component, copy and motor limits could ask for some 2.7 × 10⁸
-/// (65,536 part copies against 4,096 motors), seconds a configuration (#1775's review). Past the
+/// (65,536 part copies against 4,096 motors). Past the
 /// budget a part is tested against one disc holding every motor of the mount
 /// ([`Exhaust`]): it can only add [`Finding::ExhaustThroughPart`] warnings, never miss one.
-/// The survey's designs use a few hundred pairs a configuration at most.
 const EXHAUST_PAIR_BUDGET: usize = 1 << 22;
 
 /// [`check_configuration`] with the exhaust checks' pair budget given: what it leaves is the
@@ -3646,8 +3645,9 @@ mod tests {
     }
 
     /// The exhaust checks test parts against motors one by one only within the configuration's
-    /// pair budget, so a design of many motors and many part copies costs a bounded time. Here a
-    /// mount clustered in 16 tubes holds a disc in its exhaust, beside 40 decoy tubes of 16 each:
+    /// pair budget, so a design of many motors and many part copies tests a bounded number of
+    /// pairs. Here a mount clustered in 16 tubes holds a disc in its exhaust, beside 40 decoy tubes
+    /// of 16 each:
     /// 656 part places against 16 motors, 10,496 pairs. With the whole budget each pair is tested;
     /// with none, each part is tested against one disc holding every motor, which still finds the
     /// disc and finds a superset of what the pairs find (#1775's review).

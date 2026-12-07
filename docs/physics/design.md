@@ -973,8 +973,7 @@ line is a judgment, not a measurement. A mount drawn at the top of the airframe 
 there for. A lower stage aft of the nozzle doesn't count: staging fires into it by design.
 
 An internal part is tested against each motor of the mount, each copy of each. A configuration
-tests at most 4,194,304 such pairs one by one, so a design of thousands of motors and part copies
-still checks quickly. Past that, a part is tested against one circle that holds every motor of
+tests at most 4,194,304 such pairs one by one. Past that, a part is tested against one circle that holds every motor of
 the mount, wider by how far they spread. That can only add an `exhaust_through_part` warning,
 never miss one (`checks::tests::the_exhaust_checks_keep_to_their_pair_budget`).
 
