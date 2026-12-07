@@ -951,15 +951,15 @@ through them ([`Ussa76::anchored`](physics/atmosphere.md)). The one not given is
 at `--elevation`. The run prints the air it flew under the launch line, and its JSON gives
 `atmosphere` as `standard shifted`, with `pad_temperature_k` and `pad_pressure_pa`.
 
-For example, the 54 mm rocket in `validation/designs/synthetic-54mm-three-fin.json`, from
-`--elevation 1400`, climbs 1,675.1 m (5,496 ft) in standard air and 1,793.2 m (5,883 ft) with
+For example, the 54 mm (2.1 in) rocket in `validation/designs/synthetic-54mm-three-fin.json`, from
+`--elevation 1400`, climbs about 1,680 m (5,510 ft) in standard air and 1,790 m (5,870 ft) with
 `--temperature 35`. The test `a_hot_field_flies_the_standard_shifted_to_its_air` holds that the
 hot day flies higher, and that `hpr mc` flies the same air.
 
 The shifted air keeps the standard's fall in temperature with height, 6.5 °C a kilometer up to
-11 km. A hot afternoon's air cools faster than that, so above the pad the shifted air is a little
+11 km (6.8 mi). A hot afternoon's air cools faster than that, so above the pad the shifted air is a little
 thinner than the day's, and the apogee leans slightly high, the safe side for a waiver's ceiling
-([the hot-day lapse rate](research/hot-day-lapse-rate.md)). `--weather` flies a measured profile
+([the hot-day lapse rate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-rate.md)). `--weather` flies a measured profile
 instead.
 
 **Tip-off.** A design with two or more rail guides (rail buttons or launch lugs) at different
