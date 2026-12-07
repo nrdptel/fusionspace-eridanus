@@ -1152,12 +1152,12 @@ top may be much higher than either. Use the reading plus its bound only for a to
 ### With the day's air given
 
 This section covers the apogee height, the top speed and the mean descent rate corrected for the
-day's air, which `hpr analyze` prints when you give the pad's temperature
+day's air. `hpr analyze` prints them when you give the pad's temperature
 ([`--temperature`](../cli.md#the-days-air)). They are for a reading taken on a day far from
 standard, where the readings' own intervals miss on one side. Their intervals are checked only on
-synthetic flights, with the real air's error drawn from weather balloons' soundings; no real flight
-has checked one ([ADR-409](../decisions/0409-the-intervals-on-a-given-days-air.md), the decision
-that made them; [evidence row G42](../evidence.md#g42), what would check them).
+synthetic flights, with the real air's error drawn from weather balloons' soundings
+([ADR-409](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md), the decision that made them).
+No real flight has checked one yet ([evidence row G42](../evidence.md#g42), what would check them).
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them
@@ -1174,12 +1174,13 @@ are corrected by the same factor, taken at their own heights.
 
 **A worked example.** The synthetic Pnut log in the [guide](../cli.md#the-days-air) reads an apogee
 of 390.1 m (1,280 ft). Given 27 °C (80.6 °F) at the pad and a pressure of 980 hPa, its pressure
-altitude is 280.5 m (920 ft), where the standard is 286.3 K. So $k = 300.15 / 286.33 = 1.0483$,
-and the apogee is 409.0 m (1,342 ft), with a 90% interval of 397.8 to 414.0 m (1,305 to 1,359 ft).
+altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. So
+$k = 300.15 / 286.33 = 1.0483$, and the apogee is 409.0 m (1,342 ft). Its 90% interval runs from
+397.8 to 414.0 m (1,305 to 1,358 ft).
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
-soundings at nine western and plains US stations, 1995 to 2026, measured what this correction
-leaves on a height ([the research note](../research/known-air-height-error.md)). At 3 km (1.9 mi)
+soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
+plains US stations ([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)). At 3 km (1.9 mi)
 above the field on afternoons:
 
 | The day's offset from standard | Corrected height's error, mean ± 1σ | Reads low |
@@ -1188,19 +1189,20 @@ above the field on afternoons:
 | −10 to +10 K | +0.08 ± 1.24% | 42% |
 | warmer than +10 K | +1.37 ± 0.75% | 6% |
 
-On a cold day the air aloft is warmer than the standard's lapse makes it, so the corrected height
-still reads low: the flattering side for a waiver. On a warm afternoon the lapse is steeper, and it
-reads high. Late morning reads 0.3 to 1.1 points lower than afternoon.
+On a cold day the air aloft is warmer than the standard's lapse makes it. The corrected height
+then still reads low: the flattering side for a waiver. On a warm afternoon the lapse is steeper, and it
+reads high. Late morning's height error is 0.3 to 1.1 points lower than the afternoon's.
 
 **How the intervals are fitted.** Each synthetic flight's corrected readings are moved by that
-error at its apogee's height, drawn for the band of its day's air from the soundings' 1st, 5th,
-50th, 95th and 99th percentiles, afternoon and late morning equally. Its pad temperature is off by
-up to 2 K (3.6 °F), evenly: a weather station at the field reads the air to 0.5 K RMS, one 16 to
-100 km (10 to 62 mi) away to 1.05 to 2.0 K. Each band has its own shares, fitted on the
-calibration set's 2,000 flights, so a cold day's interval reaches well above its reading.
+error at its apogee's height, drawn for the band of its day's air. The draw follows the soundings'
+1st, 5th, 50th, 95th and 99th percentiles, afternoon and late morning equally. Its pad temperature
+is off by up to 2 K (3.6 °F), evenly. A weather station at the field reads the air to 0.5 K RMS.
+One 16 to 100 km (10 to 62 mi) away reads it to between 1.05 and 2.0 kelvin RMS. Each band has its own
+shares, fitted on the calibration set's 2,000 flights, so a cold day's interval reaches well above
+its reading.
 
-**How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed ADR-257's
-test on the set as a whole and in each band
+**How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
+[ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)). For the
 apogee height on set A, the truth lay below the interval 43 times, inside 739 and above 38 of 820.
 On days colder than −10 K it lay above 11 times in 132, and on days warmer than +10 K 3 times in 137.
@@ -1210,10 +1212,10 @@ test on A and B together.
 
 **What it leaves out.**
 
-- The soundings stop at 6 km (3.7 mi) above the field. Past that, the 6 km error is drawn.
+- The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
 - They sample two hours of the day, at nine stations, none humid or coastal.
 - The top speed takes the apogee's draw, though it peaks lower down.
-- The synthetic days lie within 15 K of standard; on a day further off, `hpr analyze` says its
+- The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its
   intervals are less sure than 90%.
 - A climb past 11 km (6.8 mi) of pressure altitude isn't corrected. A corrected top speed of
   227.7 m/s (747 ft/s) or more is withheld, as the reading itself would be.

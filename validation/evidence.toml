@@ -1448,12 +1448,12 @@ found = "Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, app
 [[row]]
 id = "G42"
 surface = "Flight-log readings corrected for a given day's air"
-claim = "With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected exactly for air that keeps the standard's lapse, and state 90% intervals fitted on 2,000 synthetic flights with the real air's lapse drawn from 79,753 soundings at nine US stations and a pad thermometer off by up to 2 K. On sets A and B each passes the coverage test in each band of the day's air, and its probes fail on the two sets together"
+claim = "With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air"
 pages = [
   "physics/log-readings.md#with-the-days-air-given",
   "reading-a-flight-log.md#a-hot-or-cold-day",
 ]
 kind = "calibration"
 wanted = "real"
-not_checked = "a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km above the field and sample two hours at nine western and plains stations"
+not_checked = "a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations"
 issue = 1782

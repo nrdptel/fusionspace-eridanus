@@ -334,7 +334,7 @@ impl Correction {
         geometric(self.pad_m + self.factor * h) - geometric(self.pad_m)
     }
 
-    /// The geometric height's rate per metre of the log's height at `h`: `k (r₀/(r₀ − H))²`.
+    /// The geometric height's rate per meter of the log's height at `h`: `k (r₀/(r₀ − H))²`.
     fn slope(self, h: f64) -> f64 {
         let r = EARTH_RADIUS_M / (EARTH_RADIUS_M - (self.pad_m + self.factor * h));
         self.factor * r * r
