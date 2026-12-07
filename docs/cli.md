@@ -921,7 +921,7 @@ drawn. Their width sets only their own inertia
 
 Every flight starts from a rail, at a site, in the
 [standard atmosphere](glossary.md#standard-atmosphere) unless `--weather` gives a profile or
-`--temperature` and `--pressure` shift it to the pad's air. Without
+`--temperature` or `--pressure` shifts it to the pad's air. Without
 options, the site is at sea level at 0° N, 0° E, and the air is calm. The rail is vertical, 1.5 m (4.9 ft) long, and has no friction.
 `hpr sim` doesn't read the launch conditions an OpenRocket file stores with its simulations. Give
 them with these options.
@@ -1040,7 +1040,7 @@ little thinner than the day's, and the apogee leans slightly high, the safe side
 ceiling ([the hot-day lapse rate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-rate.md)).
 Nothing has checked a cold or mild day. Under a morning's inversion the air aloft is warmer than
 the shifted air, so the rocket can climb higher than the run says, the side that flatters a
-ceiling; the note under the run says so. `--weather` flies a measured profile instead.
+ceiling; the note under a `--temperature` run says so. `--weather` flies a measured profile instead.
 
 #### The motor and the configuration
 

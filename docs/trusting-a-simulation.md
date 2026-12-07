@@ -100,7 +100,7 @@ than it at the site, or at lower pressure, has thinner air. The real rocket then
 than the simulated one and can climb higher than a standard-air run's apogee: the side that
 flatters a ceiling. The note under such a run says so. Shifted air still cools above the pad at
 the standard's rate; where the day's air aloft is warmer, as under a morning's inversion, the
-rocket can climb higher than its apogee too, and the note under that run says so. `--weather` flies the day's air, from a
+rocket can climb higher than its apogee too, and the note under a `--temperature` run says so. `--weather` flies the day's air, from a
 profile [`hpr weather`](weather.md) writes. On a warm day a barometric altimeter also reads below
 the height climbed, as the [atmosphere page](physics/atmosphere.md#the-standard-atmosphere) works
 through.
