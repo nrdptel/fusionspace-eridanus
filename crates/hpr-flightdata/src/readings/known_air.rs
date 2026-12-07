@@ -134,7 +134,7 @@ pub enum Corrected {
 
 impl Corrected {
     /// The corrected value and its interval, if there is one.
-    pub fn read(&self) -> Option<(f64, Interval)> {
+    pub fn value_and_interval(&self) -> Option<(f64, Interval)> {
         match *self {
             Self::Read { value, interval } => Some((value, interval)),
             Self::Uncorrected(_) => None,
@@ -509,7 +509,7 @@ mod tests {
                     interval::KNOWN_AIR_DESCENT_RATE_SHARES.for_offset(air.offset_k),
                 ),
             ] {
-                let (value, interval) = corrected.read().unwrap();
+                let (value, interval) = corrected.value_and_interval().unwrap();
                 assert_eq!(value > reading, warm, "{offset}: {value} from {reading}");
                 // By about the day's offset over the pad's temperature.
                 let share = value / reading - 1.0;
@@ -523,7 +523,7 @@ mod tests {
             }
             // The correction brings the log's apogee to the flight's own 98.1 m, within the
             // running median's cut of a peak.
-            let (height, _) = air.apogee_height_m.read().unwrap();
+            let (height, _) = air.apogee_height_m.value_and_interval().unwrap();
             assert!(
                 (height - 10.0 * STANDARD_GRAVITY_MPS2).abs() < 0.5,
                 "{height}"

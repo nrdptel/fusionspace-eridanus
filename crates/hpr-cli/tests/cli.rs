@@ -6321,7 +6321,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
             landing.mean_descent_rate_m_s,
         ),
     ] {
-        let (value, interval) = corrected.read().unwrap();
+        let (value, interval) = corrected.value_and_interval().unwrap();
         assert_eq!(known[key]["status"], "read", "{key}");
         assert_eq!(known[key]["value"], value, "{key}");
         assert_eq!(known[key]["interval"]["low"], interval.low, "{key}");
