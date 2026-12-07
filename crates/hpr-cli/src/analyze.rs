@@ -525,11 +525,16 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
                         format!("{value:.3e} m")
                     }
                 };
+                let (from_sea_level, side) = if pressure_altitude_m < 0.0 {
+                    (-pressure_altitude_m, "below")
+                } else {
+                    (pressure_altitude_m, "above")
+                };
                 format!(
-                    "--pressure {} hPa is the standard atmosphere's at {} above sea level, but \
+                    "--pressure {} hPa is the standard atmosphere's at {} {side} sea level, but \
                      the log states a ground elevation of {}, more than {} away",
                     shown(args.pressure.unwrap_or(f64::NAN)),
-                    height(pressure_altitude_m),
+                    height(from_sea_level),
                     height(ground_elevation_m),
                     meters(readings::known_air::GIVEN_PRESSURE_GROUND_REACH_M)
                 )

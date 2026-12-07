@@ -1060,9 +1060,10 @@ pub struct Readings {
     /// isn't found. Left out of a record written before the field was.
     #[serde(default)]
     pub pad_pressure_altitude: Option<PadPressureAltitude>,
-    /// The ground elevation the logger states, m above mean sea level, where it is a number:
-    /// what [`known_air()`] holds a given pressure's altitude to (#1787). `None` where the log
-    /// states none. Left out of a record written before the field was.
+    /// The ground elevation the logger states, m above mean sea level, where it is a finite
+    /// number: what [`known_air()`] holds a given pressure's altitude to (#1787). It is the
+    /// log's, kept whether or not a reading could be taken. `None` where the log states none.
+    /// Left out of a record written before the field was.
     #[serde(default)]
     pub stated_ground_elevation_m: Option<f64>,
 }
@@ -1183,7 +1184,10 @@ fn heights(log: &FlightLog) -> Readings {
         accelerometer: None,
         day_air: None,
         pad_pressure_altitude: None,
-        stated_ground_elevation_m: None,
+        stated_ground_elevation_m: log
+            .stated
+            .ground_elevation_msl_m
+            .filter(|height_m| height_m.is_finite()),
     };
     if let Err(detail) = check_record(log) {
         return every(None, Reason::BadRecord, &detail);
@@ -1483,10 +1487,6 @@ fn heights(log: &FlightLog) -> Readings {
     readings.day_air = day_air::day_air(log, pad_span_s);
     readings.pad_pressure_altitude = day_air::pad_pressure_altitude(log, pad_span_s)
         .map(|(height_m, from)| PadPressureAltitude { height_m, from });
-    readings.stated_ground_elevation_m = log
-        .stated
-        .ground_elevation_msl_m
-        .filter(|height_m| height_m.is_finite());
     // How far the filtered pad reaches from its median, at least the allowance, which is all a
     // short pad, with no samples of it, has; liftoff is the last sample before apogee within that
     // and a step of the pad.

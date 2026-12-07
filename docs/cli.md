@@ -2727,11 +2727,18 @@ What to give:
 
 - `--temperature C`: the air in the shade at the pad, in °C.
 - `--pressure HPA`, for a log with neither pressure nor an altitude above sea level, such as a
-  PerfectFlite's or an Eggtimer's: the station's own pressure at the pad, not one reduced to sea
-  level as a weather report's is. Where the log states a ground elevation, a pressure whose
-  height in the standard atmosphere is more than 500 m (1,640 ft) from it is refused, with both
-  heights in the message. A pressure reduced to sea level for a field higher than that is
-  caught so. One for a lower field isn't, nor is any pressure for a log that states no elevation.
+  PerfectFlite's or an Eggtimer's: the pressure at the pad itself, as a phone's barometer or a
+  field weather station reads it. A weather report's pressure is reduced to sea level, so don't
+  use it: for a high field it makes the corrected heights read low.
+
+Where the log states a ground elevation, the pressure is checked against it before it is used.
+A pressure whose height in the standard atmosphere is more than 500 m (1,640 ft) from that
+elevation, on either side, is refused, with both heights in the message. That catches a
+sea-level pressure typed for a high field: type the pad's own pressure instead. If the pressure
+is right, the log's elevation is the wrong number, and the readings can't be corrected from a
+pressure. The check
+[doesn't catch everything](physics/log-readings.md#with-the-days-air-given). A sea-level
+pressure for a low field can pass, and a log that states no elevation isn't checked.
 
 The standard's temperature is taken at the pad's pressure altitude: the height the standard
 atmosphere gives the pad's pressure, which isn't its surveyed height. It comes from the log's

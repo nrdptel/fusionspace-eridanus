@@ -6417,6 +6417,13 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         ] {
             assert!(message.contains(part), "{part}: {message}");
         }
+        // A pressure over the standard's sea-level one is the standard's below sea level.
+        let side = if sea_level == "1030" {
+            "138.5 m (454 ft) below sea level"
+        } else {
+            "above sea level"
+        };
+        assert!(message.contains(side), "{side}: {message}");
     }
     // The other side, a pressure far too low for the stated ground: refused too, without the
     // line about sea level. The committed log states 600 ft; 700 hPa is the standard's 3,012 m.

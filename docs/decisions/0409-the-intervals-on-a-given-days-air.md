@@ -178,18 +178,27 @@ height reads low, the flattering side for a waiver, and the output looked as sur
   on either side, is refused (`GIVEN_PRESSURE_GROUND_REACH_M`), and nothing is corrected.
 - **Refused, not warned on.** The two heights contradict each other and the tool can't tell which
   is wrong. A warning beside numbers that may be 2.7% low at a 1,200 m field would still print
-  those numbers. A log's own pad altitude far off a pad's is refused the same way.
-- **Why 500 m.** A station pressure's altitude differs from its field's surveyed elevation by the
-  weather alone: by the standard's pressure altitude of the day's sea-level pressure, which is
-  500 m at 954.6 hPa and −500 m at 1,074.8 hPa. A station pressure is taken on any day between
-  those. Where the stated elevation is itself barometric, the two differ by the sensors' errors
-  alone. The 500 m is chosen, not measured.
-- **What it leaves.** A sea-level pressure given for a field within 500 m of sea level passes,
-  and at 500 m lowers the corrected heights by `L · 500 m / T_std`, 1.1%. A log that states no
-  ground elevation is not checked. A log whose stated elevation is wrong by more than 500 m can't
-  be corrected from a pressure given: there is no override.
-- A pressure given for a log that has its own pressure or altitude above sea level at the pad
-  isn't used, so it isn't checked.
+  those numbers. A log's own pad altitude that is far off any pad's, with no pressure given, is
+  refused too.
+- **Why 500 m.** A station's altimeter setting is the pressure that, set on an altimeter at the
+  field, makes it read the field's elevation (Federal Meteorological Handbook No. 1, 2019,
+  chapter 11). So a station pressure's altitude lies above its field's surveyed elevation by the
+  standard's pressure altitude of the day's altimeter setting, `d`: 499.2 m at 954.7 hPa and
+  −499.4 m at 1,074.7 hPa. Against a surveyed elevation, a station pressure is taken on any day
+  whose altimeter setting lies between those. Where the stated elevation is itself barometric,
+  the logger's own pressure altitude at the pad, the two differ by the sensors' errors alone.
+  The 500 m is chosen, not measured.
+- **What it leaves.** A pressure reduced to sea level is near the day's altimeter setting, so its
+  pressure altitude is near `d`.
+  - Against a barometric stated elevation it passes for a field within 500 m of sea level,
+    whatever the day, and at 500 m lowers the corrected heights by up to 1.2%.
+  - Against a surveyed one it passes for a field up to about `500 m + d`, higher on a day of low
+    pressure: a 700 m field passes on a 985 hPa day, and reads about 1.6% low.
+  - A log that states no ground elevation is not checked.
+  - A log whose stated elevation is wrong by more than 500 m can't be corrected from a pressure
+    given: there is no override.
+- Where the log's own pad pressure altitude is the one used, a pressure given isn't used, so it
+  isn't checked.
 
 [i1787]: https://github.com/nrdptel/fusionspace-eridanus/issues/1787
 [note]: ../research/known-air-height-error.md
