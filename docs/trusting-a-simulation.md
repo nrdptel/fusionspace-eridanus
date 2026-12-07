@@ -101,9 +101,9 @@ than the simulated one and can climb higher than a standard-air run's apogee: th
 flatters a ceiling. The note under such a run says so. Shifted air still cools above the pad at
 the standard's rate; where the day's air aloft is warmer, as under a morning's inversion, the
 rocket can climb higher than its apogee too, and the note under a `--temperature` run says so.
-The shift also holds all the way up, which a real hot day's warmth does not, so a hot pad's
-flight that climbs far above the field can read low up there; its note names the height from
-which it can. No apogee flown in shifted air has been compared with a logged flight.
+The shift also holds all the way up, which a real day's warmth does not. A flight from a pad
+warmer than the standard's that climbs past what balloon soundings have checked of the shifted
+air may read low up there, and its note names the height.
 `--weather` flies the day's air, from a
 profile [`hpr weather`](weather.md) writes. On a warm day a barometric altimeter also reads below
 the height climbed, as the [atmosphere page](physics/atmosphere.md#the-standard-atmosphere) works

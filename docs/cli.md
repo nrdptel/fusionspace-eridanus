@@ -127,10 +127,10 @@ A run without `--weather` flies the standard atmosphere, or with `--temperature`
 the standard shifted to the pad's air, and its note says which and the side it leans to: in
 standard air, or at the standard's temperature with `--pressure` alone, a warmer day lets the
 rocket climb higher than its apogee; in shifted air, warmer air aloft, as under a morning's
-inversion, does. A hot pad's flight that climbs to where the shifted air is denser than it would
-be at the standard's temperatures says from what height, and that the rocket can climb higher
-there too ([a hot or cold day](#a-hot-or-cold-day)). A run with `--weather` flies the day's air,
-as the report's flights were, and its note adds nothing. Speed, drift and the
+inversion, does. A flight from a pad warmer than the standard's that climbs past what balloon
+soundings have checked of the shifted air says above what height, and that the rocket may climb
+higher there too ([a hot or cold day](#a-hot-or-cold-day)). A run with `--weather` flies the
+day's air, as the report's flights were, and its note adds nothing. Speed, drift and the
 margin have no measured spread yet.
 
 Where `hpr sim` prints [the apogee's ranges](#the-apogees-ranges), the note under its readout and
@@ -1035,29 +1035,35 @@ For example, the 54 mm (2.1 in) rocket in `validation/designs/synthetic-54mm-thr
 `--temperature 35`. The test `a_hot_field_flies_the_standard_shifted_to_its_air` holds that the
 hot day flies higher, and that `hpr mc` flies the same air.
 
-No apogee flown in shifted air has been compared with a logged flight: the report's flights
-flew each day's air from ERA5. What has been checked is the air itself. The shifted air keeps the
-standard's fall in temperature with height, its lapse rate: 6.5 °C a kilometer (3.6 °F per
-1,000 ft), up to 11 km (6.8 mi) above sea level. On afternoons above 30 °C (86 °F), balloon
-soundings at nine western and plains stations show the day's air cooling faster than that through
-the first 3 km (1.9 mi) above the field
-([the hot-day lapse rate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-rate.md)).
-So there the shifted air is a little thinner than the day's. By inference from that, and not
-from any measured apogee, a flight that tops out in those 3 km (1.9 mi) leans slightly high, the
-safe side for a waiver's ceiling.
-Nothing has checked a cold or mild day, or any day's air higher up. Under a morning's inversion
-the air aloft is warmer than the shifted air, so the rocket can climb higher than the run says,
-the side that flatters a ceiling; the note under a `--temperature` run says so.
+Two checks say how far to trust this air. The report's 60 logged flights were also flown in it,
+the standard through each pad's temperature and pressure as ERA5 gives them (the row *HPR Sim in
+OpenRocket's air*): the simulated apogee averaged 8.2% above the logged one, against 8.0% in the
+day's whole profile
+([Accuracy: real flights of the private collection](accuracy.md#real-flights-of-the-private-collection)).
+None was run from a reading taken at the field.
 
-The shift holds all the way up, which a real hot day's warmth does not
-([offsets and launch-site conditions](physics/atmosphere.md#offsets-and-launch-site-conditions)).
-The warmer air's pressure falls more slowly with height, so far above the pad the shifted air
-turns denser than the standard's: from about 10.0 km (32,800 ft) above sea level for 35 °C at the
-1,400 m (4,593 ft) field. A flight that climbs past that height meets more drag up there than in standard
-air, and its apogee can read low, the side that flatters a ceiling. The same rocket on a motor
-that takes it above 20 km (12 mi) reads lower with `--temperature 35` than without. Such a run's
-note names the height
-(the test `a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low`). For a flight
+The other check is of the air itself. The shifted air keeps the standard's fall in temperature
+with height, its lapse rate: 6.5 °C a
+kilometer (3.6 °F per 1,000 ft), up to 11 km (6.8 mi) above sea level. On afternoons above 30 °C
+(86 °F), balloon soundings at nine western and plains stations show the day's air cooling faster
+than that through the first 3 km (1.9 mi) above the field, and the shifted air staying a little
+thinner than the day's all the way to 10 km (6.2 mi) above it
+([the hot-day lapse rate](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-rate.md),
+[the lapse rate higher up](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-day-lapse-above-3km.md)).
+By inference from that, and not from any measured apogee, a flight that tops out in those 10 km
+(6.2 mi) leans slightly high, the safe side for a waiver's ceiling. The soundings are hot afternoons'
+alone: none checks a cold or mild day. Under a morning's inversion the air aloft is warmer than the shifted air, so the rocket
+can climb higher than the run says, the side that flatters a ceiling; the note under a
+`--temperature` run says so.
+
+Higher than that, no sounding backs the shifted air. The shift holds all the way up, which a real
+day's warmth does not
+([offsets and launch-site conditions](physics/atmosphere.md#offsets-and-launch-site-conditions)),
+so far above a warm pad the shifted air may be denser than the day's, and the rocket can then
+climb higher than the run says. A flight from a pad warmer than the standard's that climbs past
+10 km (6.2 mi) above the pad, or past 11 km (6.8 mi) above sea level if that is lower, says so in
+its note, with the height
+(the test `a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked`). For a flight
 that high, `--weather` flies a profile of the day's air instead.
 
 #### The motor and the configuration

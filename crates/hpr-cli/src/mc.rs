@@ -233,8 +233,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 .to_owned(),
         );
     }
-    // The highest apogee flown, nominal or scattered, above sea level: what the note's shifted
-    // air is judged at.
+    // The highest apogee flown, nominal or scattered, above sea level: the note says whether it
+    // passes what soundings checked of shifted air.
     let top_m = run
         .samples
         .iter()
@@ -249,7 +249,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         args.flight.weather.as_deref(),
         args.flight.temperature,
         args.flight.pressure,
-        sim::denser_from_m(&args.flight, top_m),
+        sim::unchecked_above_m(&args.flight, top_m),
     );
     let written = match &export {
         Some((csv, meta)) => {

@@ -1253,15 +1253,17 @@ fn a_hot_field_flies_the_standard_shifted_to_its_air() {
     );
 }
 
-/// The shift `--temperature` makes holds at every height, which a real hot day's warmth does not
-/// (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*). About one scale height
-/// above the pad the warmer column, whose pressure falls more slowly, turns denser than the
-/// standard's, so a flight far above that reads lower with the hot day's temperature than
-/// without: the side that flatters a ceiling (ADR-188). Such a run's note says from what height,
-/// in `hpr sim` and `hpr mc`; a flight that stays below it, a cold pad's and a pressure's alone
-/// don't.
+/// The shift `--temperature` makes holds at every height, which a real day's warmth does not
+/// (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*). Soundings back the
+/// shifted air to 10 km above a hot field, 11 km above sea level at most
+/// (`docs/research/hot-day-lapse-above-3km.md`); higher up it grows denser beside the
+/// standard's, and a flight far above that reads lower with the warm pad's temperature than
+/// without. If the air flown there is denser than the day's too, the apogee reads low: the side
+/// that flatters a ceiling (ADR-188). Such a run's note says above what height nothing backs its
+/// air, in `hpr sim` and `hpr mc`; a flight that stays below it, a cold pad's and a pressure's
+/// alone don't.
 #[test]
-fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
+fn a_high_flight_in_a_warm_pads_air_says_how_high_its_air_was_checked() {
     let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     // A motor far too large for the airframe, to climb 20 km: the air is what is under test.
     let high = |extra: &[&'static str]| {
@@ -1286,7 +1288,7 @@ fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
     };
     let trust = |document: &Value| document["trust"].as_str().unwrap().to_owned();
     let (standard, hot) = (high(&[]), high(&["--temperature", "35"]));
-    // Which way it errs: the hot pad's run reads below the standard's, 20 km up.
+    // Which way the shift moves it: the hot pad's run reads below the standard's, 20 km up.
     assert!(top_m(&standard) > 20_000.0, "{}", top_m(&standard));
     assert!(top_m(&hot) > 20_000.0, "{}", top_m(&hot));
     assert!(
@@ -1295,24 +1297,14 @@ fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
         top_m(&hot),
         top_m(&standard)
     );
-    // The height the note gives is where the air flown turns denser than the standard's: thinner
-    // 100 m below it, denser at it, by the library's own air.
-    let standard_air = hpr::hpr_atmos::Ussa76::standard();
-    let pad = standard_air.sample(1400.0).unwrap().air;
-    let shifted = hpr::hpr_atmos::Ussa76::anchored(1400.0, 308.15, pad.pressure_pa).unwrap();
-    let excess = |height_m: f64| {
-        shifted.sample(height_m).unwrap().air.density_kg_m3
-            / standard_air.sample(height_m).unwrap().air.density_kg_m3
-            - 1.0
-    };
-    assert!(excess(9_900.0) < 0.0, "{}", excess(9_900.0));
-    assert!(excess(10_000.0) > 0.0, "{}", excess(10_000.0));
-    let said = "It can here too: the shift holds all the way up, which a real hot day's warmth \
-                does not, and from 10000 m (32808 ft) above sea level, which this flight reaches, \
-                it makes the air flown denser than it would be at the standard's temperatures. \
-                --weather flies the day's air.";
+    // From a 1,400 m pad the height is 11 km above sea level, the lower of that and 10 km above
+    // the pad.
+    let said = "Above 11000 m (36089 ft) above sea level, which this flight reaches, no sounding \
+                backs the shifted air: the shift holds all the way up, which a real day's warmth \
+                does not, so the air flown there may be denser than the day's, and the rocket can \
+                then climb higher than this apogee too. --weather flies the day's air.";
     assert!(trust(&hot).contains(said), "{}", trust(&hot));
-    // The same with the pad's pressure given: the comparison is at that pressure.
+    // The same with the pad's pressure given.
     let hot_low = high(&["--temperature", "35", "--pressure", "800"]);
     assert!(
         top_m(&hot_low) < top_m(&high(&["--pressure", "800"])),
@@ -1320,8 +1312,38 @@ fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
         top_m(&hot_low)
     );
     assert!(trust(&hot_low).contains(said), "{}", trust(&hot_low));
-    // Not said of a cold pad, whose air errs the other way up there; of a pressure alone; of
-    // standard air; nor of a hot pad's flight that tops out below the height.
+    // The height is above sea level: from a 4,000 m pad, a flight that climbs less than 11 km
+    // above the pad still passes it.
+    let from_a_high_pad = json(
+        &[
+            "sim",
+            path.as_str(),
+            "--elevation",
+            "4000",
+            "--temperature",
+            "20",
+            "--motor",
+            "L1150R",
+            "--accept-design-errors",
+            "--no-spread",
+        ],
+        0,
+        "sim.schema.json",
+    );
+    let climbed_m = from_a_high_pad["summary"]["apogee"]["height_above_ground_m"]
+        .as_f64()
+        .unwrap();
+    assert!(
+        climbed_m < 11_000.0 && 4000.0 + climbed_m > 11_000.0,
+        "{climbed_m}"
+    );
+    assert!(
+        trust(&from_a_high_pad).contains(said),
+        "{}",
+        trust(&from_a_high_pad)
+    );
+    // Not said of a cold pad, of a pressure alone, of standard air, nor of a hot pad's flight
+    // that tops out below the height.
     let low_flight = json(
         &[
             "sim",
@@ -1335,17 +1357,17 @@ fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
         0,
         "sim.schema.json",
     );
-    assert!(top_m(&low_flight) < 10_000.0, "{}", top_m(&low_flight));
+    assert!(top_m(&low_flight) < 11_000.0, "{}", top_m(&low_flight));
     for quiet in [
         high(&["--temperature", "-20"]),
         high(&["--pressure", "800"]),
         standard,
         low_flight,
     ] {
-        assert!(!trust(&quiet).contains("It can here too"), "{quiet}");
+        assert!(!trust(&quiet).contains("no sounding backs"), "{quiet}");
         assert!(!trust(&quiet).contains("denser"), "{quiet}");
     }
-    // `hpr mc` says it of its flights, and prints it.
+    // `hpr mc` says it of its highest flight, and prints it.
     let mc = [
         "mc",
         path.as_str(),
@@ -1359,7 +1381,11 @@ fn a_high_flight_in_a_hot_pads_air_says_where_its_apogee_can_read_low() {
         "--runs",
         "2",
     ];
-    let said_of_runs = said.replace("this flight reaches", "these flights reach");
+    let said_of_runs = said.replace(
+        "which this flight reaches",
+        "which the highest of these flights reaches",
+    );
+    assert_ne!(said_of_runs, said);
     let document = json(&mc, 0, "mc.schema.json");
     assert!(trust(&document).contains(&said_of_runs), "{document}");
     // The text wraps its note: read it as one line.

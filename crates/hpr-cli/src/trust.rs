@@ -72,13 +72,13 @@ pub(crate) enum Air {
     /// than that, as under a cold morning's inversion, it is thinner than the air flown, and the
     /// real rocket climbs higher than the simulated apogee.
     Shifted {
-        /// The height above sea level, m, from which a flight that climbs that far flew air
-        /// denser than it would be at the standard's temperatures ([`crate::sim::denser_from_m`]);
-        /// none for a flight that tops out below it, or from a pad no warmer than the standard's.
-        /// The shift holds all the way up, which a real hot day's warmth does not
-        /// (`docs/physics/atmosphere.md`, *Offsets and launch-site conditions*), so above that
-        /// height too the real rocket can climb higher than the simulated apogee.
-        denser_from_m: Option<f64>,
+        /// The height above sea level, m, above which no sounding backs the shifted air, for a
+        /// flight from a pad warmer than the standard's that climbs past it
+        /// ([`crate::sim::unchecked_above_m`]); none otherwise. The shift holds all the way up,
+        /// which a real day's warmth does not (`docs/physics/atmosphere.md`, *Offsets and
+        /// launch-site conditions*), so up there the air flown may be denser than the day's, and
+        /// the real rocket can then climb higher than the simulated apogee.
+        unchecked_above_m: Option<f64>,
     },
     /// The standard atmosphere's temperature, shifted only to pass through the pad's pressure,
     /// from `--pressure` alone. On a warm day the air is thinner than it, as in
@@ -97,10 +97,10 @@ impl Air {
     const ALL: [Self; 5] = [
         Self::Day,
         Self::Shifted {
-            denser_from_m: None,
+            unchecked_above_m: None,
         },
         Self::Shifted {
-            denser_from_m: Some(9900.0),
+            unchecked_above_m: Some(11_000.0),
         },
         Self::PadPressure,
         Self::Standard,
@@ -108,18 +108,19 @@ impl Air {
 
     /// The air a run with `weather`, its `--weather` file if any, `temperature`, its
     /// `--temperature` if any, and `pressure`, its `--pressure` if any, flies in. A pressure
-    /// alone leaves the standard's temperature, so the warm day's caveat stands. `denser_from_m`
-    /// is [`crate::sim::denser_from_m`]'s height for the flight, read only with a temperature.
+    /// alone leaves the standard's temperature, so the warm day's caveat stands.
+    /// `unchecked_above_m` is [`crate::sim::unchecked_above_m`]'s height for the flight, read
+    /// only with a temperature.
     pub(crate) fn of(
         weather: Option<&str>,
         temperature: Option<f64>,
         pressure: Option<f64>,
-        denser_from_m: Option<f64>,
+        unchecked_above_m: Option<f64>,
     ) -> Self {
         if weather.is_some() {
             Self::Day
         } else if temperature.is_some() {
-            Self::Shifted { denser_from_m }
+            Self::Shifted { unchecked_above_m }
         } else if pressure.is_some() {
             Self::PadPressure
         } else {
@@ -132,13 +133,13 @@ impl Air {
 /// numbers and the air its flights were flown in; `ranges`, what the apogee's ranges shown with
 /// it were checked against, or nothing; in any air but a profile's, the air `flown` (this flight,
 /// or these flights) was flown in instead, and which way that leans, with the height `reaches`
-/// (this flight reaches, or these flights reach) from which shifted air is denser than it would
-/// be at the standard's temperatures; then what to rely on instead, with where to read more.
+/// (which this flight reaches, or the highest of these flights does) above which no sounding
+/// backs shifted air; then what to rely on instead, with where to read more.
 fn checked_and_instead(air: Air, flown: &str, reaches: &str, ranges: &str) -> String {
     let standard = match air {
         Air::Day => String::new(),
         Air::Shifted {
-            denser_from_m: None,
+            unchecked_above_m: None,
         } => format!(
             "{flown} in the standard atmosphere shifted to the pad's air, cooling above it as the \
              standard does. Where the air aloft is warmer than that, as under a cold morning's \
@@ -146,16 +147,17 @@ fn checked_and_instead(air: Air, flown: &str, reaches: &str, ranges: &str) -> St
              air. "
         ),
         Air::Shifted {
-            denser_from_m: Some(from_m),
+            unchecked_above_m: Some(above_m),
         } => format!(
             "{flown} in the standard atmosphere shifted to the pad's air, cooling above it as the \
              standard does. Where the air aloft is warmer than that, as under a cold morning's \
-             inversion, the rocket can climb higher than this apogee. It can here too: the shift \
-             holds all the way up, which a real hot day's warmth does not, and from {} m ({}) \
-             above sea level, which {reaches}, it makes the air flown denser than it would be at \
-             the standard's temperatures. --weather flies the day's air. ",
-            crate::units::fixed(from_m, 0),
-            crate::units::feet(from_m),
+             inversion, the rocket can climb higher than this apogee. Above {} m ({}) above sea \
+             level, {reaches}, no sounding backs the shifted air: the shift holds all the way \
+             up, which a real day's warmth does not, so the air flown there may be denser than \
+             the day's, and the rocket can then climb higher than this apogee too. --weather \
+             flies the day's air. ",
+            crate::units::fixed(above_m, 0),
+            crate::units::feet(above_m),
         ),
         Air::PadPressure => format!(
             "{flown} at the standard atmosphere's temperature. On a day warmer than it at the \
@@ -185,7 +187,7 @@ pub(crate) fn flight(air: Air, ranges: bool) -> String {
         checked_and_instead(
             air,
             "This flight was flown",
-            "this flight reaches",
+            "which this flight reaches",
             &if ranges {
                 crate::spread::checked()
             } else {
@@ -201,7 +203,12 @@ pub(crate) fn runs(air: Air) -> String {
     format!(
         "{LABEL} Simulated from the design file, not measured; the spread above comes from the \
          inputs' scatter alone, not from the model's error. {}",
-        checked_and_instead(air, "These flights were flown", "these flights reach", "")
+        checked_and_instead(
+            air,
+            "These flights were flown",
+            "which the highest of these flights reaches",
+            ""
+        )
     )
 }
 
@@ -494,8 +501,8 @@ mod tests {
     /// air, after the low side it qualifies and before the advice that rests on it; a run in the
     /// standard shifted to the pad's air, or at the standard's temperature through the pad's
     /// pressure, says which of those it flew and which way that leans; a shifted run that climbs
-    /// to where its air is denser than at the standard's temperatures says from what height and
-    /// that the rocket can climb higher there too, and a lower one doesn't; a run with
+    /// past what soundings checked of its air says above what height and that the rocket can
+    /// then climb higher there too, and a lower one doesn't; a run with
     /// `--weather` says none of it (#1256, #1199).
     #[test]
     fn a_standard_air_note_says_its_air_reads_lower_on_a_warm_day() {
@@ -533,7 +540,7 @@ mod tests {
                         site, the rocket can climb higher than this apogee; --temperature gives \
                         the pad's.";
         let low_flight = Air::Shifted {
-            denser_from_m: None,
+            unchecked_above_m: None,
         };
         for (air, caveat) in [(low_flight, shifted), (Air::PadPressure, pressure)] {
             for (note, subject) in [
@@ -550,33 +557,34 @@ mod tests {
                 assert!(low < said && said < plan, "{note}");
             }
         }
-        // A flight that reaches the height where the shift makes its air denser says so, with
-        // the height, between the inversion's caveat and `--weather`; no other note does.
+        // A flight that climbs past what the soundings checked says so, with the height,
+        // between the inversion's caveat and `--weather`; no other note does.
         let high_flight = Air::Shifted {
-            denser_from_m: Some(9900.0),
+            unchecked_above_m: Some(11_000.0),
         };
         let lead = "in the standard atmosphere shifted to the pad's air, cooling above it as the \
                     standard does. Where the air aloft is warmer than that, as under a cold \
-                    morning's inversion, the rocket can climb higher than this apogee. It can \
-                    here too: the shift holds all the way up, which a real hot day's warmth does \
-                    not, and from 9900 m (32480 ft) above sea level, which ";
-        let tail = ", it makes the air flown denser than it would be at the standard's \
-                    temperatures. --weather flies the day's air.";
+                    morning's inversion, the rocket can climb higher than this apogee. Above \
+                    11000 m (36089 ft) above sea level, ";
+        let tail = ", no sounding backs the shifted air: the shift holds all the way up, which a \
+                    real day's warmth does not, so the air flown there may be denser than the \
+                    day's, and the rocket can then climb higher than this apogee too. --weather \
+                    flies the day's air.";
         for (note, subject, reaches) in [
             (
                 flight(high_flight, false),
                 "This flight was flown ",
-                "this flight reaches",
+                "which this flight reaches",
             ),
             (
                 flight(high_flight, true),
                 "This flight was flown ",
-                "this flight reaches",
+                "which this flight reaches",
             ),
             (
                 runs(high_flight),
                 "These flights were flown ",
-                "these flights reach",
+                "which the highest of these flights reaches",
             ),
         ] {
             let low = note.find("by at most 20%.").unwrap_or(usize::MAX);
@@ -588,22 +596,22 @@ mod tests {
         }
         for air in [low_flight, Air::PadPressure, Air::Standard, Air::Day] {
             for note in [flight(air, false), flight(air, true), runs(air)] {
-                assert!(!note.contains("It can here too"), "{note}");
+                assert!(!note.contains("no sounding backs"), "{note}");
                 assert!(!note.contains("denser"), "{note}");
             }
         }
         assert_eq!(Air::of(None, None, None, None), Air::Standard);
         assert_eq!(Air::of(None, Some(35.0), None, None), low_flight);
         assert_eq!(Air::of(None, Some(35.0), Some(850.0), None), low_flight);
-        assert_eq!(Air::of(None, Some(35.0), None, Some(9900.0)), high_flight);
+        assert_eq!(Air::of(None, Some(35.0), None, Some(11_000.0)), high_flight);
         // The height is the shifted air's alone: no other air takes it.
         assert_eq!(
-            Air::of(None, None, Some(850.0), Some(9900.0)),
+            Air::of(None, None, Some(850.0), Some(11_000.0)),
             Air::PadPressure
         );
-        assert_eq!(Air::of(None, None, None, Some(9900.0)), Air::Standard);
+        assert_eq!(Air::of(None, None, None, Some(11_000.0)), Air::Standard);
         assert_eq!(
-            Air::of(Some("profile.json"), None, None, Some(9900.0)),
+            Air::of(Some("profile.json"), None, None, Some(11_000.0)),
             Air::Day
         );
     }
