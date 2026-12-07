@@ -110,8 +110,8 @@ each reading's test counts its own misses.
 - The corrected top speed still passes in every band on both sets: below, inside and above its
   interval 13, 246 and 10 of 269 on set A and 7, 253 and 10 of 270 on set B, and in the warm band
   0, 46 and 0, and 2, 57 and 1. Its three probes fail on A and B together. The one narrowed to 0.8
-  now passes on set B alone, as it does on set A (14, 230 and 26 of 270): together, 459 of 539
-  lie inside.
+  now passes on set B alone (14, 230 and 26 of 270), as it does on set A (22, 229 and 18 of 269):
+  together, 459 of 539 lie inside.
 - A corrected reading whose interval isn't a number is now counted as a miss on both sides. It
   was counted as inside: a comparison with a value that isn't a number is false either way. No
   count in the report moved.
