@@ -9054,3 +9054,89 @@ page = "docs/format/ghost-files.md"
 figure = "1 ms"
 is = "how far two codes, or two runs of one code, agree"
 why = "How far glTF-Transform's reading of the animation's times comes to HPR Sim's JSON, a bound on two codes' agreement, at one digit."
+
+# --- docs/physics/log-readings.md, with the day's air given ---
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.3"
+near = "Late morning’s height error"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The low end of how much lower the late-morning soundings' corrected-height error is than the afternoon's, by band, from the research note's tables of 79,753 soundings; a percentage-point difference of two computed errors."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "1.1 points"
+near = "Late morning’s height error"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The high end of how much lower the late-morning soundings' corrected-height error is than the afternoon's, by band, from the research note's tables of 79,753 soundings; a percentage-point difference of two computed errors."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "15 K"
+near = "pad temperatures lie within"
+is = "chosen"
+why = "The span of offsets from standard the synthetic flights' air was drawn over, set by the synthetic sets' design (ADR-257), not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "4,921 ft"
+near = "above a 1,500 m"
+is = "chosen"
+why = "The pad's height above sea level picked to size the geopotential-to-geometric step, an illustration, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "390.1 m"
+near = "reads an apogee"
+is = "worked"
+why = "The apogee the guide's synthetic Pnut log reads, as hpr analyze prints it in the guide's example; the start of the worked correction."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "280.5 m"
+near = "its pressure"
+is = "worked"
+why = "The pad's pressure altitude at the given 980 hPa, worked out in the example to show where the standard's temperature is taken."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "409.0 m"
+near = "the apogee is"
+is = "worked"
+why = "The corrected apogee the worked example reaches, as hpr analyze prints it in the guide's example."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "2 K"
+near = "pad temperature’s error is taken"
+is = "chosen"
+why = "The span of the thermometer error the synthetic flights draw (THERMOMETER_ERROR_K), a setting of the fit, not a result."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "3.6 °F"
+near = "pad temperature’s error is taken"
+is = "chosen"
+why = "The same span of the drawn thermometer error, in °F."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "16 km"
+near = "a station about"
+is = "a measurement quoted from a published source"
+why = "The distance of the station pair whose readings differed by 1.05 K RMS in Monroe et al., quoted in the pad-temperature research note."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "10 mi"
+near = "a station about"
+is = "a measurement quoted from a published source"
+why = "The same station pair's distance, in miles."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "15 K"
+near = "That holds on a day within"
+is = "chosen"
+why = "The span of offsets from standard each bound holds the day's air to, set by the synthetic sets' design (ADR-257), not a result."

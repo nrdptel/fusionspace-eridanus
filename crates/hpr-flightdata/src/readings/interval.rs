@@ -25,7 +25,9 @@
 //! flattering side for a waiver (#1055). The top speed and the mean descent rate, taken from the
 //! same height, miss the same way, the flattering side for a fin's margin and for how gentle the
 //! descent was (#1061); for flights at or past the top speed's transonic mark, only its low
-//! readings are given. The times lean by logger: on the AltOS logs, the apogee time's interval
+//! readings are given. Where the flyer gives the pad's temperature, [`super::known_air()`]
+//! corrects those three for the day's air, with intervals of their own fitted band by band of the
+//! day's air ([`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] and its kin); these intervals stay as they are. The times lean by logger: on the AltOS logs, the apogee time's interval
 //! misses late about one time in six or seven (#1056), and liftoff, landing and the flight time
 //! lean on others (#1062). The top acceleration's interval leans by logger too: on the AltOS logs
 //! the truth misses about one time in five, and on the 500 Hz IMU's it never did (#1070). The
@@ -187,6 +189,91 @@ pub const MAIN_OPENING_SHARES: Shares = Shares {
 pub const MAIN_RATE_SHARES: Shares = Shares {
     low: -0.569,
     high: 0.585,
+};
+
+/// How far the day's air given lies from standard before its readings take a warm or a cold
+/// day's shares ([`BandShares`]), K: the edges of the synthetic flights' and the soundings' bands.
+pub const KNOWN_AIR_BAND_EDGE_K: f64 = 10.0;
+
+/// A corrected reading's shares for each band of the day's air given: the real air's lapse
+/// leaves a cold day's corrected heights low and a warm afternoon's high
+/// (`docs/research/known-air-height-error.md`), so each band is fitted on its own days.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct BandShares {
+    /// Days more than [`KNOWN_AIR_BAND_EDGE_K`] colder than standard at the pad.
+    pub cold: Shares,
+    /// Days within [`KNOWN_AIR_BAND_EDGE_K`] of standard.
+    pub middle: Shares,
+    /// Days more than [`KNOWN_AIR_BAND_EDGE_K`] warmer.
+    pub warm: Shares,
+}
+
+impl BandShares {
+    /// The shares for a day `offset_k` off standard at the pad.
+    pub fn for_offset(self, offset_k: f64) -> Shares {
+        if offset_k < -KNOWN_AIR_BAND_EDGE_K {
+            self.cold
+        } else if offset_k > KNOWN_AIR_BAND_EDGE_K {
+            self.warm
+        } else {
+            self.middle
+        }
+    }
+}
+
+/// The apogee height's shares when the day's air is given ([`super::known_air()`]): fitted on the
+/// calibration set's corrected heights, band by band of the day's air, with the flyer's
+/// thermometer and the real air's lapse drawn ([ADR-409][adr-409]), as shares of the reading's
+/// own bound scaled as the height is.
+///
+/// [adr-409]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md
+pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
+    cold: Shares {
+        low: -0.908,
+        high: 0.0868,
+    },
+    middle: Shares {
+        low: -0.381,
+        high: 0.235,
+    },
+    warm: Shares {
+        low: -0.147,
+        high: 0.336,
+    },
+};
+
+/// The top speed's shares when the day's air is given, fitted as
+/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are.
+pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
+    cold: Shares {
+        low: -0.152,
+        high: 0.143,
+    },
+    middle: Shares {
+        low: -0.0591,
+        high: 0.163,
+    },
+    warm: Shares {
+        low: -0.0386,
+        high: 0.22,
+    },
+};
+
+/// The mean descent rate's shares when the day's air is given, fitted as
+/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are.
+pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
+    cold: Shares {
+        low: -0.715,
+        high: 0.0811,
+    },
+    middle: Shares {
+        low: -0.308,
+        high: 0.192,
+    },
+    warm: Shares {
+        low: -0.11,
+        high: 0.285,
+    },
 };
 
 /// A burnout floor's shares of its bound (`Burnout::bound_s`), fitted on the calibration set.

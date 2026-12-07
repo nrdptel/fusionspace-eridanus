@@ -2700,6 +2700,84 @@ hpr analyze flight.csv \
   --ghost flight.gltf
 ```
 
+#### The day's air
+
+A logger turns pressure into height by the standard atmosphere, so on a warm day its heights, and
+the top speed and descent rate taken from them, read low: about 0.35% for each degree Celsius the
+day is warmer than standard. `--temperature C` gives the air's temperature at the pad on the
+launch day, in °C, measured in the shade. With it, the apogee height, the top speed and the mean
+descent rate are printed again, corrected for the day's air, each with a 90% interval of its own.
+The correction multiplies the log's heights by the pad's temperature over the standard
+atmosphere's at the pad, both in kelvin. It is exact for air that cools 6.5 °C a kilometer, as
+the standard does.
+
+The intervals allow for the real air, which doesn't. They were fitted on synthetic flights with
+the lapse measured on weather balloons' soundings and a thermometer off by up to 2 °C
+([how far to trust them](physics/log-readings.md#with-the-days-air-given)). On a cold day the
+corrected height may still read low, so its interval reaches well above it. On a day more than
+15 K (27 °F) from standard, the output adds a line: `note: the intervals were fitted on days
+within 15 K of standard; on this day, … K off, they are less sure than 90%`.
+
+A corrected reading states no bound: its interval holds the truth about nine times in ten, not
+every time. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside
+it (`within …`), not the corrected apogee or its interval. That holds on a day within 15 K of
+standard. The RSO and the safety code decide.
+
+What to give:
+
+- `--temperature C`: the air in the shade at the pad, in °C.
+- `--pressure HPA`, for a log with neither pressure nor an altitude above sea level, such as a
+  PerfectFlite's or an Eggtimer's: the station's own pressure at the pad, not one reduced to sea
+  level as a weather report's is.
+
+The standard's temperature is taken at the pad's pressure altitude: the height the standard
+atmosphere gives the pad's pressure, which isn't its surveyed height. It comes from the log's
+pressure or its altitude above sea level, or else from `--pressure`. The JSON output holds the
+corrected readings as `known_air`, `null` without `--temperature`.
+
+<!-- cli: example `hpr analyze validation/fixtures/logs/synthetic-pnut.pf2 --temperature 27 --pressure 980` -->
+
+```text,wrap
+$ hpr analyze validation/fixtures/logs/synthetic-pnut.pf2 --temperature 27 --pressure 980
+synthetic-pnut.pf2: PerfectFlite Pnut, serial 0, flight 1
+984 samples, from 0.00 s to 49.15 s
+readings from the logger's barometric altitude, sampled every 0.050 s in steps of 0.305 m, after a 0.30 s running median
+4 channels: Altitude (altitude above ground), Velocity (speed), Temperature (F) (temperature), Voltage (voltage)
+the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) above sea level
+
+liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
+apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
+                  highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
+top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
+landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 10.9 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
+flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s
+drogue descent    21.7 m/s (71 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
+main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
+top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
+burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
+smoothed apogee   390.3 m (1281 ft), 90% interval 369.9 to 410.7 m (1213 to 1348 ft), at 10.25 s
+health card       pad assumed: too little of it in the log; heights on the readings' zero, noise from the flight's scatter
+                  barometer: 984 samples, 982 fused, 0 rejected, 2 not weighed, 0 resets; 100.0% inside the gate; mean NIS 0.0199; largest test ratio 0.0152 at 21.7 s, Mach 0.06
+                  barometer de-weighted: charge 10.9–11.9 s
+                  pass back: every step smoothed
+
+with the day's air: the pad at 27.0 °C, 13.8 K over the standard's at its pressure altitude, 280.5 m (920 ft) (from --pressure); each height times 1.0483, then a 90% interval fitted with the air's errors drawn
+apogee            409.0 m (1342 ft) above the pad, 90% interval 397.8 to 414.0 m (1305 to 1359 ft)
+top speed         82.1 m/s (269 ft/s) up, 90% interval 77.3 to 83.0 m/s (253 to 273 ft/s)
+descent rate      11.5 m/s (38 ft/s) mean, 90% interval 10.8 to 11.7 m/s (35 to 39 ft/s)
+
+How far to trust it. Measured by the logger, read by HPR Sim from its log, not simulated. Each
+reading states the bound its error stayed within on HPR Sim's synthetic flights. They cover rates
+from 500 to 0.5 samples a second, steps up to 10 m or 100 Pa, and air within 15 K of standard. A
+reading the log can't support is withheld, with the reason. The top speed is derived from the
+heights, and withheld from Mach 0.8, where a barometer's port may read the flow over the nose. For a
+record or a certification, the altimeter's own reading is the one to log, and the range safety
+officer decides.
+More: https://hpr.fusionspace.co/reading-a-flight-log.html
+```
+
+<!-- cli: end -->
+
 #### A logger of your own
 
 A logger of your own is read by a file you write for it, each JSON with a schema

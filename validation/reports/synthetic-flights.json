@@ -13849,6 +13849,125 @@
         }
       }
     ],
+    "known_air_shares": [
+      {
+        "quantity": "apogee_height",
+        "band": "cold",
+        "stated": 273,
+        "fitted": {
+          "low": -0.908,
+          "high": 0.0868
+        },
+        "library": {
+          "low": -0.908,
+          "high": 0.0868
+        }
+      },
+      {
+        "quantity": "apogee_height",
+        "band": "middle",
+        "stated": 1091,
+        "fitted": {
+          "low": -0.381,
+          "high": 0.235
+        },
+        "library": {
+          "low": -0.381,
+          "high": 0.235
+        }
+      },
+      {
+        "quantity": "apogee_height",
+        "band": "warm",
+        "stated": 274,
+        "fitted": {
+          "low": -0.147,
+          "high": 0.336
+        },
+        "library": {
+          "low": -0.147,
+          "high": 0.336
+        }
+      },
+      {
+        "quantity": "top_speed",
+        "band": "cold",
+        "stated": 75,
+        "fitted": {
+          "low": -0.152,
+          "high": 0.143
+        },
+        "library": {
+          "low": -0.152,
+          "high": 0.143
+        }
+      },
+      {
+        "quantity": "top_speed",
+        "band": "middle",
+        "stated": 392,
+        "fitted": {
+          "low": -0.0591,
+          "high": 0.163
+        },
+        "library": {
+          "low": -0.0591,
+          "high": 0.163
+        }
+      },
+      {
+        "quantity": "top_speed",
+        "band": "warm",
+        "stated": 94,
+        "fitted": {
+          "low": -0.0386,
+          "high": 0.22
+        },
+        "library": {
+          "low": -0.0386,
+          "high": 0.22
+        }
+      },
+      {
+        "quantity": "descent_rate",
+        "band": "cold",
+        "stated": 273,
+        "fitted": {
+          "low": -0.715,
+          "high": 0.0811
+        },
+        "library": {
+          "low": -0.715,
+          "high": 0.0811
+        }
+      },
+      {
+        "quantity": "descent_rate",
+        "band": "middle",
+        "stated": 1091,
+        "fitted": {
+          "low": -0.308,
+          "high": 0.192
+        },
+        "library": {
+          "low": -0.308,
+          "high": 0.192
+        }
+      },
+      {
+        "quantity": "descent_rate",
+        "band": "warm",
+        "stated": 274,
+        "fitted": {
+          "low": -0.11,
+          "high": 0.285
+        },
+        "library": {
+          "low": -0.11,
+          "high": 0.285
+        }
+      }
+    ],
     "sets": [
       {
         "set": "a",
@@ -16550,6 +16669,636 @@
               },
               "mean_error": -0.0,
               "largest_error": 5.76
+            }
+          }
+        ],
+        "known_air": [
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": false,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "apogee_height",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "receiver_lag": 180
+              },
+              "test": {
+                "counts": {
+                  "given": 820,
+                  "below": 43,
+                  "inside": 739,
+                  "above": 38
+                },
+                "below": {
+                  "low": 0.0304,
+                  "high": 0.083
+                },
+                "inside": {
+                  "low": 0.863,
+                  "high": 0.932
+                },
+                "above": {
+                  "low": 0.0258,
+                  "high": 0.0755
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 820,
+                    "below": 111,
+                    "inside": 647,
+                    "above": 62
+                  },
+                  "below": {
+                    "low": 0.0989,
+                    "high": 0.179
+                  },
+                  "inside": {
+                    "low": 0.739,
+                    "high": 0.834
+                  },
+                  "above": {
+                    "low": 0.0486,
+                    "high": 0.111
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 820,
+                    "below": 4,
+                    "inside": 797,
+                    "above": 19
+                  },
+                  "below": {
+                    "low": 0.000434,
+                    "high": 0.019
+                  },
+                  "inside": {
+                    "low": 0.948,
+                    "high": 0.987
+                  },
+                  "above": {
+                    "low": 0.0096,
+                    "high": 0.0459
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 820,
+                    "below": 0,
+                    "inside": 649,
+                    "above": 171
+                  },
+                  "below": {
+                    "low": 0.0,
+                    "high": 0.00923
+                  },
+                  "inside": {
+                    "low": 0.742,
+                    "high": 0.836
+                  },
+                  "above": {
+                    "low": 0.164,
+                    "high": 0.258
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 76,
+                  "below": 0,
+                  "inside": 76,
+                  "above": 0
+                },
+                "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
+                  "given": 82,
+                  "below": 2,
+                  "inside": 77,
+                  "above": 3
+                },
+                "rocketpy-calisto-tests-motor-at-minus-1.373": {
+                  "given": 82,
+                  "below": 3,
+                  "inside": 75,
+                  "above": 4
+                },
+                "rocketpy-cavour": {
+                  "given": 85,
+                  "below": 9,
+                  "inside": 70,
+                  "above": 6
+                },
+                "rocketpy-genesis": {
+                  "given": 89,
+                  "below": 3,
+                  "inside": 80,
+                  "above": 6
+                },
+                "rocketpy-juno-iii": {
+                  "given": 76,
+                  "below": 4,
+                  "inside": 67,
+                  "above": 5
+                },
+                "rocketpy-lince": {
+                  "given": 73,
+                  "below": 6,
+                  "inside": 62,
+                  "above": 5
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 92,
+                  "below": 4,
+                  "inside": 88,
+                  "above": 0
+                },
+                "rocketpy-prometheus-2022-generic-motor": {
+                  "given": 83,
+                  "below": 10,
+                  "inside": 64,
+                  "above": 9
+                },
+                "rocketpy-valetudo": {
+                  "given": 82,
+                  "below": 2,
+                  "inside": 80,
+                  "above": 0
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 185,
+                  "below": 10,
+                  "inside": 164,
+                  "above": 11
+                },
+                "eggtimer": {
+                  "given": 181,
+                  "below": 7,
+                  "inside": 171,
+                  "above": 3
+                },
+                "imu-500hz": {
+                  "given": 171,
+                  "below": 16,
+                  "inside": 146,
+                  "above": 9
+                },
+                "perfectflite": {
+                  "given": 144,
+                  "below": 2,
+                  "inside": 138,
+                  "above": 4
+                },
+                "rrc3": {
+                  "given": 139,
+                  "below": 8,
+                  "inside": 120,
+                  "above": 11
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 132,
+                  "below": 3,
+                  "inside": 118,
+                  "above": 11
+                },
+                "middle": {
+                  "given": 551,
+                  "below": 29,
+                  "inside": 498,
+                  "above": 24
+                },
+                "warm": {
+                  "given": 137,
+                  "below": 11,
+                  "inside": 123,
+                  "above": 3
+                }
+              },
+              "mean_error": -13.0,
+              "largest_error": 341.0
+            }
+          },
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": true,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "top_speed",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "transonic": 551,
+                "receiver_lag": 180
+              },
+              "test": {
+                "counts": {
+                  "given": 269,
+                  "below": 13,
+                  "inside": 244,
+                  "above": 12
+                },
+                "below": {
+                  "low": 0.0161,
+                  "high": 0.107
+                },
+                "inside": {
+                  "low": 0.835,
+                  "high": 0.955
+                },
+                "above": {
+                  "low": 0.014,
+                  "high": 0.102
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 269,
+                    "below": 22,
+                    "inside": 229,
+                    "above": 18
+                  },
+                  "below": {
+                    "low": 0.037,
+                    "high": 0.151
+                  },
+                  "inside": {
+                    "low": 0.768,
+                    "high": 0.914
+                  },
+                  "above": {
+                    "low": 0.0273,
+                    "high": 0.132
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 269,
+                    "below": 5,
+                    "inside": 259,
+                    "above": 5
+                  },
+                  "below": {
+                    "low": 0.00237,
+                    "high": 0.0632
+                  },
+                  "inside": {
+                    "low": 0.909,
+                    "high": 0.99
+                  },
+                  "above": {
+                    "low": 0.00237,
+                    "high": 0.0632
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 269,
+                    "below": 1,
+                    "inside": 202,
+                    "above": 66
+                  },
+                  "below": {
+                    "low": 1.86e-6,
+                    "high": 0.0366
+                  },
+                  "inside": {
+                    "low": 0.656,
+                    "high": 0.832
+                  },
+                  "above": {
+                    "low": 0.165,
+                    "high": 0.34
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 76,
+                  "below": 2,
+                  "inside": 67,
+                  "above": 7
+                },
+                "rocketpy-juno-iii": {
+                  "given": 19,
+                  "below": 2,
+                  "inside": 15,
+                  "above": 2
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 92,
+                  "below": 5,
+                  "inside": 85,
+                  "above": 2
+                },
+                "rocketpy-valetudo": {
+                  "given": 82,
+                  "below": 4,
+                  "inside": 77,
+                  "above": 1
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 61,
+                  "below": 2,
+                  "inside": 57,
+                  "above": 2
+                },
+                "eggtimer": {
+                  "given": 62,
+                  "below": 4,
+                  "inside": 55,
+                  "above": 3
+                },
+                "imu-500hz": {
+                  "given": 52,
+                  "below": 2,
+                  "inside": 48,
+                  "above": 2
+                },
+                "perfectflite": {
+                  "given": 49,
+                  "below": 3,
+                  "inside": 45,
+                  "above": 1
+                },
+                "rrc3": {
+                  "given": 45,
+                  "below": 2,
+                  "inside": 39,
+                  "above": 4
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 34,
+                  "below": 1,
+                  "inside": 32,
+                  "above": 1
+                },
+                "middle": {
+                  "given": 189,
+                  "below": 11,
+                  "inside": 167,
+                  "above": 11
+                },
+                "warm": {
+                  "given": 46,
+                  "below": 1,
+                  "inside": 45,
+                  "above": 0
+                }
+              },
+              "mean_error": 2.0,
+              "largest_error": 17.8
+            }
+          },
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": false,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "descent_rate",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "needs": 180
+              },
+              "test": {
+                "counts": {
+                  "given": 820,
+                  "below": 40,
+                  "inside": 745,
+                  "above": 35
+                },
+                "below": {
+                  "low": 0.0276,
+                  "high": 0.0785
+                },
+                "inside": {
+                  "low": 0.871,
+                  "high": 0.938
+                },
+                "above": {
+                  "low": 0.0231,
+                  "high": 0.071
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 820,
+                    "below": 114,
+                    "inside": 647,
+                    "above": 59
+                  },
+                  "below": {
+                    "low": 0.102,
+                    "high": 0.183
+                  },
+                  "inside": {
+                    "low": 0.739,
+                    "high": 0.834
+                  },
+                  "above": {
+                    "low": 0.0457,
+                    "high": 0.106
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 820,
+                    "below": 5,
+                    "inside": 796,
+                    "above": 19
+                  },
+                  "below": {
+                    "low": 0.000773,
+                    "high": 0.0211
+                  },
+                  "inside": {
+                    "low": 0.946,
+                    "high": 0.986
+                  },
+                  "above": {
+                    "low": 0.0096,
+                    "high": 0.0459
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 820,
+                    "below": 0,
+                    "inside": 662,
+                    "above": 158
+                  },
+                  "below": {
+                    "low": 0.0,
+                    "high": 0.00923
+                  },
+                  "inside": {
+                    "low": 0.759,
+                    "high": 0.85
+                  },
+                  "above": {
+                    "low": 0.15,
+                    "high": 0.241
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 76,
+                  "below": 0,
+                  "inside": 76,
+                  "above": 0
+                },
+                "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
+                  "given": 82,
+                  "below": 2,
+                  "inside": 78,
+                  "above": 2
+                },
+                "rocketpy-calisto-tests-motor-at-minus-1.373": {
+                  "given": 82,
+                  "below": 2,
+                  "inside": 76,
+                  "above": 4
+                },
+                "rocketpy-cavour": {
+                  "given": 85,
+                  "below": 6,
+                  "inside": 74,
+                  "above": 5
+                },
+                "rocketpy-genesis": {
+                  "given": 89,
+                  "below": 3,
+                  "inside": 81,
+                  "above": 5
+                },
+                "rocketpy-juno-iii": {
+                  "given": 76,
+                  "below": 4,
+                  "inside": 67,
+                  "above": 5
+                },
+                "rocketpy-lince": {
+                  "given": 73,
+                  "below": 7,
+                  "inside": 60,
+                  "above": 6
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 92,
+                  "below": 5,
+                  "inside": 87,
+                  "above": 0
+                },
+                "rocketpy-prometheus-2022-generic-motor": {
+                  "given": 83,
+                  "below": 10,
+                  "inside": 65,
+                  "above": 8
+                },
+                "rocketpy-valetudo": {
+                  "given": 82,
+                  "below": 1,
+                  "inside": 81,
+                  "above": 0
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 185,
+                  "below": 7,
+                  "inside": 166,
+                  "above": 12
+                },
+                "eggtimer": {
+                  "given": 181,
+                  "below": 6,
+                  "inside": 173,
+                  "above": 2
+                },
+                "imu-500hz": {
+                  "given": 171,
+                  "below": 15,
+                  "inside": 146,
+                  "above": 10
+                },
+                "perfectflite": {
+                  "given": 144,
+                  "below": 3,
+                  "inside": 137,
+                  "above": 4
+                },
+                "rrc3": {
+                  "given": 139,
+                  "below": 9,
+                  "inside": 123,
+                  "above": 7
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 132,
+                  "below": 1,
+                  "inside": 120,
+                  "above": 11
+                },
+                "middle": {
+                  "given": 551,
+                  "below": 30,
+                  "inside": 499,
+                  "above": 22
+                },
+                "warm": {
+                  "given": 137,
+                  "below": 9,
+                  "inside": 126,
+                  "above": 2
+                }
+              },
+              "mean_error": -0.12,
+              "largest_error": 6.44
             }
           }
         ]
@@ -19258,6 +20007,648 @@
               },
               "mean_error": 0.01,
               "largest_error": 5.86
+            }
+          }
+        ],
+        "known_air": [
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": false,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "apogee_height",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "receiver_lag": 155
+              },
+              "test": {
+                "counts": {
+                  "given": 845,
+                  "below": 42,
+                  "inside": 759,
+                  "above": 44
+                },
+                "below": {
+                  "low": 0.0286,
+                  "high": 0.0791
+                },
+                "inside": {
+                  "low": 0.86,
+                  "high": 0.929
+                },
+                "above": {
+                  "low": 0.0304,
+                  "high": 0.082
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 845,
+                    "below": 109,
+                    "inside": 661,
+                    "above": 75
+                  },
+                  "below": {
+                    "low": 0.0939,
+                    "high": 0.171
+                  },
+                  "inside": {
+                    "low": 0.733,
+                    "high": 0.827
+                  },
+                  "above": {
+                    "low": 0.0597,
+                    "high": 0.125
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 845,
+                    "below": 9,
+                    "inside": 821,
+                    "above": 15
+                  },
+                  "below": {
+                    "low": 0.00264,
+                    "high": 0.0279
+                  },
+                  "inside": {
+                    "low": 0.948,
+                    "high": 0.987
+                  },
+                  "above": {
+                    "low": 0.00643,
+                    "high": 0.0381
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 845,
+                    "below": 0,
+                    "inside": 656,
+                    "above": 189
+                  },
+                  "below": {
+                    "low": 0.0,
+                    "high": 0.00895
+                  },
+                  "inside": {
+                    "low": 0.726,
+                    "high": 0.821
+                  },
+                  "above": {
+                    "low": 0.179,
+                    "high": 0.274
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 87,
+                  "below": 2,
+                  "inside": 85,
+                  "above": 0
+                },
+                "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
+                  "given": 91,
+                  "below": 8,
+                  "inside": 77,
+                  "above": 6
+                },
+                "rocketpy-calisto-tests-motor-at-minus-1.373": {
+                  "given": 102,
+                  "below": 3,
+                  "inside": 96,
+                  "above": 3
+                },
+                "rocketpy-cavour": {
+                  "given": 78,
+                  "below": 8,
+                  "inside": 63,
+                  "above": 7
+                },
+                "rocketpy-genesis": {
+                  "given": 92,
+                  "below": 1,
+                  "inside": 83,
+                  "above": 8
+                },
+                "rocketpy-juno-iii": {
+                  "given": 84,
+                  "below": 3,
+                  "inside": 77,
+                  "above": 4
+                },
+                "rocketpy-lince": {
+                  "given": 77,
+                  "below": 7,
+                  "inside": 60,
+                  "above": 10
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 68,
+                  "below": 1,
+                  "inside": 67,
+                  "above": 0
+                },
+                "rocketpy-prometheus-2022-generic-motor": {
+                  "given": 83,
+                  "below": 7,
+                  "inside": 71,
+                  "above": 5
+                },
+                "rocketpy-valetudo": {
+                  "given": 83,
+                  "below": 2,
+                  "inside": 80,
+                  "above": 1
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 186,
+                  "below": 7,
+                  "inside": 173,
+                  "above": 6
+                },
+                "eggtimer": {
+                  "given": 169,
+                  "below": 9,
+                  "inside": 149,
+                  "above": 11
+                },
+                "imu-500hz": {
+                  "given": 182,
+                  "below": 11,
+                  "inside": 164,
+                  "above": 7
+                },
+                "perfectflite": {
+                  "given": 132,
+                  "below": 3,
+                  "inside": 120,
+                  "above": 9
+                },
+                "rrc3": {
+                  "given": 176,
+                  "below": 12,
+                  "inside": 153,
+                  "above": 11
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 163,
+                  "below": 5,
+                  "inside": 142,
+                  "above": 16
+                },
+                "middle": {
+                  "given": 526,
+                  "below": 27,
+                  "inside": 472,
+                  "above": 27
+                },
+                "warm": {
+                  "given": 156,
+                  "below": 10,
+                  "inside": 145,
+                  "above": 1
+                }
+              },
+              "mean_error": -15.0,
+              "largest_error": 282.0
+            }
+          },
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": false,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "top_speed",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "transonic": 575,
+                "receiver_lag": 155
+              },
+              "test": {
+                "counts": {
+                  "given": 270,
+                  "below": 8,
+                  "inside": 253,
+                  "above": 9
+                },
+                "below": {
+                  "low": 0.00661,
+                  "high": 0.0801
+                },
+                "inside": {
+                  "low": 0.874,
+                  "high": 0.975
+                },
+                "above": {
+                  "low": 0.00831,
+                  "high": 0.0856
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 270,
+                    "below": 23,
+                    "inside": 223,
+                    "above": 24
+                  },
+                  "below": {
+                    "low": 0.0394,
+                    "high": 0.155
+                  },
+                  "inside": {
+                    "low": 0.739,
+                    "high": 0.894
+                  },
+                  "above": {
+                    "low": 0.0419,
+                    "high": 0.159
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 270,
+                    "below": 5,
+                    "inside": 260,
+                    "above": 5
+                  },
+                  "below": {
+                    "low": 0.00236,
+                    "high": 0.063
+                  },
+                  "inside": {
+                    "low": 0.909,
+                    "high": 0.99
+                  },
+                  "above": {
+                    "low": 0.00236,
+                    "high": 0.063
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 270,
+                    "below": 0,
+                    "inside": 202,
+                    "above": 68
+                  },
+                  "below": {
+                    "low": 0.0,
+                    "high": 0.0278
+                  },
+                  "inside": {
+                    "low": 0.653,
+                    "high": 0.829
+                  },
+                  "above": {
+                    "low": 0.171,
+                    "high": 0.347
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 87,
+                  "below": 1,
+                  "inside": 82,
+                  "above": 4
+                },
+                "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
+                  "given": 1,
+                  "below": 1,
+                  "inside": 0,
+                  "above": 0
+                },
+                "rocketpy-calisto-tests-motor-at-minus-1.373": {
+                  "given": 1,
+                  "below": 1,
+                  "inside": 0,
+                  "above": 0
+                },
+                "rocketpy-juno-iii": {
+                  "given": 30,
+                  "below": 3,
+                  "inside": 24,
+                  "above": 3
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 68,
+                  "below": 1,
+                  "inside": 67,
+                  "above": 0
+                },
+                "rocketpy-valetudo": {
+                  "given": 83,
+                  "below": 1,
+                  "inside": 80,
+                  "above": 2
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 53,
+                  "below": 3,
+                  "inside": 48,
+                  "above": 2
+                },
+                "eggtimer": {
+                  "given": 64,
+                  "below": 2,
+                  "inside": 60,
+                  "above": 2
+                },
+                "imu-500hz": {
+                  "given": 54,
+                  "below": 1,
+                  "inside": 53,
+                  "above": 0
+                },
+                "perfectflite": {
+                  "given": 39,
+                  "below": 0,
+                  "inside": 37,
+                  "above": 2
+                },
+                "rrc3": {
+                  "given": 60,
+                  "below": 2,
+                  "inside": 55,
+                  "above": 3
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 52,
+                  "below": 0,
+                  "inside": 51,
+                  "above": 1
+                },
+                "middle": {
+                  "given": 158,
+                  "below": 6,
+                  "inside": 145,
+                  "above": 7
+                },
+                "warm": {
+                  "given": 60,
+                  "below": 2,
+                  "inside": 57,
+                  "above": 1
+                }
+              },
+              "mean_error": 1.7,
+              "largest_error": 19.4
+            }
+          },
+          {
+            "holds": true,
+            "probe_passes": {
+              "narrowed": false,
+              "widened": false,
+              "shifted-down": false
+            },
+            "floor_passes": null,
+            "check": {
+              "quantity": "descent_rate",
+              "flights": 1000,
+              "unstated": 0,
+              "floors": 0,
+              "floor": null,
+              "past_clip": null,
+              "absent": 0,
+              "whole_at_clip": 0,
+              "whole_past_clip": 0,
+              "withheld": {
+                "needs": 155
+              },
+              "test": {
+                "counts": {
+                  "given": 845,
+                  "below": 35,
+                  "inside": 771,
+                  "above": 39
+                },
+                "below": {
+                  "low": 0.0224,
+                  "high": 0.0689
+                },
+                "inside": {
+                  "low": 0.876,
+                  "high": 0.941
+                },
+                "above": {
+                  "low": 0.0259,
+                  "high": 0.0748
+                }
+              },
+              "probes": {
+                "narrowed": {
+                  "counts": {
+                    "given": 845,
+                    "below": 106,
+                    "inside": 674,
+                    "above": 65
+                  },
+                  "below": {
+                    "low": 0.0908,
+                    "high": 0.167
+                  },
+                  "inside": {
+                    "low": 0.749,
+                    "high": 0.841
+                  },
+                  "above": {
+                    "low": 0.05,
+                    "high": 0.112
+                  }
+                },
+                "widened": {
+                  "counts": {
+                    "given": 845,
+                    "below": 11,
+                    "inside": 818,
+                    "above": 16
+                  },
+                  "below": {
+                    "low": 0.0038,
+                    "high": 0.0314
+                  },
+                  "inside": {
+                    "low": 0.943,
+                    "high": 0.984
+                  },
+                  "above": {
+                    "low": 0.00713,
+                    "high": 0.0397
+                  }
+                },
+                "shifted-down": {
+                  "counts": {
+                    "given": 845,
+                    "below": 0,
+                    "inside": 671,
+                    "above": 174
+                  },
+                  "below": {
+                    "low": 0.0,
+                    "high": 0.00895
+                  },
+                  "inside": {
+                    "low": 0.745,
+                    "high": 0.838
+                  },
+                  "above": {
+                    "low": 0.162,
+                    "high": 0.255
+                  }
+                }
+              },
+              "by_design": {
+                "rocketpy-bella-lui": {
+                  "given": 87,
+                  "below": 1,
+                  "inside": 86,
+                  "above": 0
+                },
+                "rocketpy-calisto-getting-started-motor-at-minus-1.255": {
+                  "given": 91,
+                  "below": 9,
+                  "inside": 78,
+                  "above": 4
+                },
+                "rocketpy-calisto-tests-motor-at-minus-1.373": {
+                  "given": 102,
+                  "below": 4,
+                  "inside": 95,
+                  "above": 3
+                },
+                "rocketpy-cavour": {
+                  "given": 78,
+                  "below": 2,
+                  "inside": 71,
+                  "above": 5
+                },
+                "rocketpy-genesis": {
+                  "given": 92,
+                  "below": 1,
+                  "inside": 84,
+                  "above": 7
+                },
+                "rocketpy-juno-iii": {
+                  "given": 84,
+                  "below": 3,
+                  "inside": 77,
+                  "above": 4
+                },
+                "rocketpy-lince": {
+                  "given": 77,
+                  "below": 8,
+                  "inside": 57,
+                  "above": 12
+                },
+                "rocketpy-ndrt-2020-nose-to-tail": {
+                  "given": 68,
+                  "below": 1,
+                  "inside": 67,
+                  "above": 0
+                },
+                "rocketpy-prometheus-2022-generic-motor": {
+                  "given": 83,
+                  "below": 6,
+                  "inside": 73,
+                  "above": 4
+                },
+                "rocketpy-valetudo": {
+                  "given": 83,
+                  "below": 0,
+                  "inside": 83,
+                  "above": 0
+                }
+              },
+              "by_logger": {
+                "altos": {
+                  "given": 186,
+                  "below": 5,
+                  "inside": 172,
+                  "above": 9
+                },
+                "eggtimer": {
+                  "given": 169,
+                  "below": 8,
+                  "inside": 154,
+                  "above": 7
+                },
+                "imu-500hz": {
+                  "given": 182,
+                  "below": 7,
+                  "inside": 169,
+                  "above": 6
+                },
+                "perfectflite": {
+                  "given": 132,
+                  "below": 3,
+                  "inside": 120,
+                  "above": 9
+                },
+                "rrc3": {
+                  "given": 176,
+                  "below": 12,
+                  "inside": 156,
+                  "above": 8
+                }
+              },
+              "by_air": {
+                "cold": {
+                  "given": 163,
+                  "below": 2,
+                  "inside": 146,
+                  "above": 15
+                },
+                "middle": {
+                  "given": 526,
+                  "below": 28,
+                  "inside": 476,
+                  "above": 22
+                },
+                "warm": {
+                  "given": 156,
+                  "below": 5,
+                  "inside": 149,
+                  "above": 2
+                }
+              },
+              "mean_error": -0.15,
+              "largest_error": 8.75
             }
           }
         ]

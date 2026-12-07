@@ -1904,8 +1904,94 @@ pub struct Analyze {
     /// 100 °C, a column of one value at a unit's zero (0 K, 0 °C or 0 °F: no sensor), or the pad
     /// isn't found (issue #1259).
     pub day_air: Option<DayAirReading>,
+    /// The apogee height, the top speed and the mean descent rate corrected for the day's air
+    /// that `--temperature` gives, each with a 90% interval of its own (issues #1055 and #1061,
+    /// decision record ADR-409); `null` without `--temperature`.
+    pub known_air: Option<KnownAirReading>,
     /// The smoother's run over every sensor, with its health card (decision record ADR-300).
     pub smoother: SmootherOutcome,
+}
+
+/// The readings corrected for the day's air the flyer gives. A barometric logger reads heights by
+/// the 1976 standard atmosphere; the day's air keeping the standard's lapse through the pad's
+/// temperature, a height above the pad is the logged one times the pad's temperature over the
+/// standard's at the pad's pressure altitude, turned to geometric height. Each interval is fitted
+/// on synthetic flights with the thermometer's error and the real air's lapse drawn.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct KnownAirReading {
+    /// The pad's temperature given, K.
+    pub pad_temperature_k: f64,
+    /// The pad's pressure altitude, m above sea level.
+    pub pad_pressure_altitude_m: f64,
+    /// Where that came from.
+    pub pad_altitude_from: PadAltitudeSource,
+    /// The standard atmosphere's temperature at the pad's pressure altitude, K.
+    pub pad_standard_temperature_k: f64,
+    /// The pad's temperature less the standard's, K: positive on a warm day, which the logger's
+    /// heights, speeds and rates read low.
+    pub offset_k: f64,
+    /// The heights' factor before the turn to geometric height: the pad's temperature over the
+    /// standard's.
+    pub factor: f64,
+    /// The apogee's height above the pad, m.
+    pub apogee_height_m: CorrectedReading,
+    /// The top vertical speed, m/s.
+    pub top_speed_m_s: CorrectedReading,
+    /// The mean descent rate from apogee to landing, m/s.
+    pub descent_rate_m_s: CorrectedReading,
+}
+
+/// Where a correction's pad pressure altitude came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum PadAltitudeSource {
+    /// The log's pressure over the pad, by the standard atmosphere.
+    LogPressure,
+    /// The log's barometric altitude above sea level over the pad.
+    LogAltitudeMsl,
+    /// The pad's pressure `--pressure` gave, by the standard atmosphere.
+    GivenPressure,
+}
+
+/// A reading corrected for the day's air, or why it isn't.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum CorrectedReading {
+    /// The corrected value with its 90% interval.
+    Read(CorrectedValue),
+    /// Not corrected.
+    Uncorrected(UncorrectedReading),
+}
+
+/// A corrected value.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct CorrectedValue {
+    /// The value, in the reading's unit.
+    pub value: f64,
+    /// Its 90% interval: on the synthetic flights, with the air's errors drawn, the truth lay
+    /// below it about 5% of the time and above it about 5%.
+    pub interval: ReadingInterval,
+}
+
+/// Why a reading isn't corrected.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct UncorrectedReading {
+    /// The reason, as a code.
+    pub reason: UncorrectedReason,
+}
+
+/// Why a reading isn't corrected, as a code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum UncorrectedReason {
+    /// The log withheld the reading, or read it only as a floor: nothing to correct.
+    NotRead,
+    /// The flight's top, as logged or corrected, passes the standard's tropopause, 11 km of
+    /// pressure altitude, above which the formula's lapse doesn't hold.
+    AboveTropopause,
+    /// The corrected top speed reaches 227.7 m/s, where the barometer's port may read the
+    /// transonic flow over the nose.
+    Transonic,
 }
 
 /// The day's air at the pad. By the hypsometric equation a barometric height, speed or rate of

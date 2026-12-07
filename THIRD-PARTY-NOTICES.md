@@ -350,6 +350,17 @@ adds a source.
   The example `crates/hpr/examples/motor_stock.rs` reads the searches and the J450DM answer.
   `hpr_net::thrustcurve` also fetches such answers at run time, when a program asks, and caches
   them on the user's disk; each answer carries the credit for the program to show.
+- **IGRA 2.2 soundings** (NOAA NCEI's Integrated Global Radiosonde Archive,
+  <https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/>): the period-of-record
+  files of nine US stations (USM00072364, 72365, 72265, 72489, 72469, 72274, 72388, 72451 and
+  72572, dated 2026-11-04) were read for the day's-air study
+  ([known-air-height-error](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)).
+  The archive states no license or terms of use; its soundings are observations by the U.S.
+  National Weather Service, a work of the United States government. The files stay cached under
+  the gitignored `refs/`; only statistics derived from them are committed: the error percentiles
+  in `crates/hpr-forensics/src/synthetic/intervals.rs` (`LAPSE_ERROR_PERCENT`) and the research
+  notes' tables
+  ([ADR-409](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md)).
 - **University of Wyoming soundings** (<https://weather.uwyo.edu/upperair/sounding.shtml>):
   `crates/hpr-net/tests/fixtures/replay/wyoming-72364-fm35.csv`, `wyoming-72364-bufr.csv` and
   `wyoming-72572-fm35.csv` are three answers recorded unchanged on 2026-09-30 from the University

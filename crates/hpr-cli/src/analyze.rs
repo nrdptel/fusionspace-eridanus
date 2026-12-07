@@ -40,11 +40,12 @@ use hpr::hpr_flightdata::smoother::{self, INTERVAL_Z, Options};
 use crate::console::Level;
 use crate::output::{
     AccelerometerGravity, Analyze, AnalyzeMethod, AnalyzedAccelerometer, AnalyzedChannel,
-    AnalyzedLog, ApogeeReading, BurnoutReading, DayAirReading, DescentReading, FlightTimeReading,
-    GravitySettledBy, HighestSample, LandingReading, LiftoffReading, LogReading, LoggerStated,
-    MaxAccelerationReading, MaxSpeedReading, OpeningReading, PadHeightSource, ReadingClip,
+    AnalyzedLog, ApogeeReading, BurnoutReading, CorrectedReading, CorrectedValue, DayAirReading,
+    DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirReading,
+    LandingReading, LiftoffReading, LogReading, LoggerStated, MaxAccelerationReading,
+    MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource, ReadingClip,
     ReadingInterval, ReadingMethod, ReadingProvenance, ReadingSource, SmootherOutcome,
-    SmootherReading, WithheldReading, WithheldReason,
+    SmootherReading, UncorrectedReading, UncorrectedReason, WithheldReading, WithheldReason,
 };
 use crate::units::{
     acceleration_bound, acceleration_interval, gravities, meters, meters_bound, meters_interval,
@@ -132,6 +133,28 @@ pub struct AnalyzeArgs {
         allow_hyphen_values = true
     )]
     pub pad: Option<String>,
+    /// The air's temperature at the pad on the launch day, °C, as you measured it: the apogee
+    /// height, top speed and descent rate are corrected for it too, each with a 90% interval of
+    /// its own
+    #[arg(
+        long,
+        value_name = "C",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        conflicts_with_all = ["with", "record", "print_mapping"]
+    )]
+    pub temperature: Option<f64>,
+    /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
+    /// sea level as a weather report's is. Needed with --temperature for a log with neither
+    /// pressure nor an altitude above sea level; a log's own is taken over it
+    #[arg(
+        long,
+        value_name = "HPA",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        requires = "temperature"
+    )]
+    pub pressure: Option<f64>,
 }
 
 /// Runs `hpr analyze`.
@@ -151,8 +174,10 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         return to.emit(&log, |_, _| Ok(()));
     }
     let read = readings::read(&log);
+    let known = known_air(args, &read)?;
     let ghosts = ghost::write(args, &[(args.log.as_str(), &log, &read)])?;
-    let document = document(args, &log, &read);
+    let mut document = document(args, &log, &read);
+    document.known_air = known;
     // A column's name is the file's text: a control character in it, such as an escape, is
     // shown as `?` rather than reaching the terminal.
     let lines: Vec<String> = text_lines(&document)
@@ -444,8 +469,96 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
         drogue_descent: reading(&read.drogue_descent, descent),
         main_descent: reading(&read.main_descent, descent),
         day_air: read.day_air.as_ref().map(day_air),
+        known_air: None,
         smoother: smoother_outcome(log, read),
     }
+}
+
+/// The readings corrected for the day's air `--temperature` and `--pressure` give; `None`
+/// without `--temperature`.
+fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReading>, Failure> {
+    let Some(celsius) = args.temperature else {
+        return Ok(None);
+    };
+    // −100 °C plus 273.15 rounds just under the library's 173.15 K: a temperature typed within
+    // the range stays in it.
+    let kelvin = celsius + 273.15;
+    let pad_temperature_k = if (-100.0..=100.0).contains(&celsius) {
+        kelvin.clamp(173.15, 373.15)
+    } else {
+        kelvin
+    };
+    let given = readings::GivenAir {
+        pad_temperature_k,
+        pad_pressure_pa: args.pressure.map(|hpa| hpa * 100.0),
+    };
+    let air = readings::known_air(read, given).map_err(|error| {
+        // The refusal in the units the flyer typed, to two decimals or in exponent form, so a
+        // hostile `1e300` prints in a few characters.
+        let shown = |value: f64| {
+            if value.is_finite() && value.abs() < 1e6 {
+                format!("{}", (value * 100.0).round() / 100.0)
+            } else {
+                format!("{value:.3e}")
+            }
+        };
+        let why = match error {
+            readings::KnownAirError::PadTemperature(_) => format!(
+                "--temperature {} °C isn't a number from −100 to 100 °C",
+                shown(celsius)
+            ),
+            readings::KnownAirError::PadPressure(_) => format!(
+                "--pressure {} hPa isn't a number from 226.33 to 1,100 hPa",
+                shown(args.pressure.unwrap_or(f64::NAN))
+            ),
+            _ => error.to_string(),
+        };
+        Failure::helped(
+            format!("can't correct the readings for the day's air: {why}"),
+            match error {
+                readings::KnownAirError::NoPadAltitude
+                | readings::KnownAirError::LogPadAltitude(_) => {
+                    "give the pad's pressure on the day with --pressure, in hPa: the station's \
+                     own, as a phone's barometer or a field station reads it"
+                }
+                _ => "give the pad's temperature in °C and its pressure in hPa, as measured on the day",
+            },
+        )
+    })?;
+    let corrected = |c: readings::Corrected| match c {
+        readings::Corrected::Read { value, interval: i } => {
+            CorrectedReading::Read(CorrectedValue {
+                value,
+                interval: interval(i),
+            })
+        }
+        readings::Corrected::Uncorrected(why) => {
+            CorrectedReading::Uncorrected(UncorrectedReading {
+                reason: match why {
+                    readings::Uncorrected::AboveTropopause => UncorrectedReason::AboveTropopause,
+                    readings::Uncorrected::Transonic => UncorrectedReason::Transonic,
+                    _ => UncorrectedReason::NotRead,
+                },
+            })
+        }
+    };
+    Ok(Some(KnownAirReading {
+        pad_temperature_k: air.pad_temperature_k,
+        pad_pressure_altitude_m: air.pad_pressure_altitude_m,
+        pad_altitude_from: match air.pad_altitude_from {
+            readings::known_air::PadAltitudeFrom::LogAltitudeMsl => {
+                PadAltitudeSource::LogAltitudeMsl
+            }
+            readings::known_air::PadAltitudeFrom::GivenPressure => PadAltitudeSource::GivenPressure,
+            _ => PadAltitudeSource::LogPressure,
+        },
+        pad_standard_temperature_k: air.pad_standard_temperature_k,
+        offset_k: air.offset_k,
+        factor: air.factor,
+        apogee_height_m: corrected(air.apogee_height_m),
+        top_speed_m_s: corrected(air.top_speed_m_s),
+        descent_rate_m_s: corrected(air.descent_rate_m_s),
+    }))
 }
 
 fn day_air(air: &DayAir) -> DayAirReading {
@@ -833,6 +946,85 @@ fn text_lines(document: &Analyze) -> Vec<String> {
             lines.push(row("smoother", format!("withheld: {}", withheld.detail)));
         }
     }
+    if let Some(air) = &document.known_air {
+        lines.extend(known_air_lines(air, &row));
+    }
+    lines
+}
+
+/// The rows of the readings corrected for the day's air given, after a line saying what air.
+fn known_air_lines(air: &KnownAirReading, row: &dyn Fn(&str, String) -> String) -> Vec<String> {
+    let from = match air.pad_altitude_from {
+        PadAltitudeSource::LogPressure => "from the log's pressure",
+        PadAltitudeSource::LogAltitudeMsl => "from the log's altitude above sea level",
+        PadAltitudeSource::GivenPressure => "from --pressure",
+    };
+    let side = if air.offset_k >= 0.0 { "over" } else { "under" };
+    let mut lines = vec![
+        String::new(),
+        format!(
+            "with the day's air: the pad at {:.1} °C, {:.1} K {side} the standard's at its \
+             pressure altitude, {} ({from}); each height times {:.4}, then a 90% interval \
+             fitted with the air's errors drawn",
+            air.pad_temperature_k - 273.15,
+            air.offset_k.abs(),
+            meters(air.pad_pressure_altitude_m),
+            air.factor
+        ),
+    ];
+    if air.offset_k.abs() > AIR_TEMPERATURE_SPREAD_K {
+        lines.push(format!(
+            "note: the intervals were fitted on days within {AIR_TEMPERATURE_SPREAD_K:.0} K of \
+             standard; on this day, {:.1} K off, they are less sure than 90%",
+            air.offset_k.abs()
+        ));
+    }
+    let uncorrected = |reason: UncorrectedReason| match reason {
+        UncorrectedReason::NotRead => "not corrected: no reading with an interval to correct",
+        UncorrectedReason::AboveTropopause => {
+            "not corrected: the flight passes 11 km of pressure altitude, where the standard's \
+             lapse ends"
+        }
+        UncorrectedReason::Transonic => {
+            "withheld: corrected, the top speed reaches 227.7 m/s, where the barometer's port may \
+             read the transonic flow over the nose"
+        }
+    };
+    let text = |reading: &CorrectedReading, value: &dyn Fn(&CorrectedValue) -> String| match reading
+    {
+        CorrectedReading::Read(read) => value(read),
+        CorrectedReading::Uncorrected(why) => uncorrected(why.reason).to_owned(),
+    };
+    lines.push(row(
+        "apogee",
+        text(&air.apogee_height_m, &|read| {
+            format!(
+                "{} above the pad, 90% interval {}",
+                meters(read.value),
+                meters_interval(read.interval.low, read.interval.high)
+            )
+        }),
+    ));
+    lines.push(row(
+        "top speed",
+        text(&air.top_speed_m_s, &|read| {
+            format!(
+                "{} up, 90% interval {}",
+                speed(read.value),
+                speed_interval(read.interval.low, read.interval.high)
+            )
+        }),
+    ));
+    lines.push(row(
+        "descent rate",
+        text(&air.descent_rate_m_s, &|read| {
+            format!(
+                "{} mean, 90% interval {}",
+                speed(read.value),
+                speed_interval(read.interval.low, read.interval.high)
+            )
+        }),
+    ));
     lines
 }
 
@@ -1231,6 +1423,8 @@ mod tests {
             record: false,
             ghost: Vec::new(),
             pad: None,
+            temperature: None,
+            pressure: None,
         };
         let mut document = document(&args, &log, &readings::read(&log));
         document.max_acceleration = LogReading::Read(MaxAccelerationReading {
@@ -1287,6 +1481,8 @@ mod tests {
             record: false,
             ghost: Vec::new(),
             pad: None,
+            temperature: None,
+            pressure: None,
         };
         let document = document(&args, &log, &readings::read(&log));
         let lines = text_lines(&document);

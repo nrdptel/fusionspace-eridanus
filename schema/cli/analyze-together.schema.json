@@ -132,6 +132,17 @@
           "description": "What kind of result this is: every reading is measured, from the log.",
           "$ref": "#/$defs/Kind"
         },
+        "known_air": {
+          "description": "The apogee height, the top speed and the mean descent rate corrected for the day's air\nthat `--temperature` gives, each with a 90% interval of its own (issues #1055 and #1061,\ndecision record ADR-409); `null` without `--temperature`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/KnownAirReading"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "landing": {
           "description": "Landing, and the descent before it.",
           "$ref": "#/$defs/LogReading6"
@@ -643,6 +654,58 @@
         "bound_s"
       ]
     },
+    "CorrectedReading": {
+      "description": "A reading corrected for the day's air, or why it isn't.",
+      "oneOf": [
+        {
+          "description": "The corrected value with its 90% interval.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "read"
+            }
+          },
+          "$ref": "#/$defs/CorrectedValue",
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "description": "Not corrected.",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "uncorrected"
+            }
+          },
+          "$ref": "#/$defs/UncorrectedReading",
+          "required": [
+            "status"
+          ]
+        }
+      ]
+    },
+    "CorrectedValue": {
+      "description": "A corrected value.",
+      "type": "object",
+      "properties": {
+        "interval": {
+          "description": "Its 90% interval: on the synthetic flights, with the air's errors drawn, the truth lay\nbelow it about 5% of the time and above it about 5%.",
+          "$ref": "#/$defs/ReadingInterval"
+        },
+        "value": {
+          "description": "The value, in the reading's unit.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "value",
+        "interval"
+      ]
+    },
     "DayAirReading": {
       "description": "The day's air at the pad. By the hypsometric equation a barometric height, speed or rate of\ndescent read by the standard atmosphere is off by about `ΔT/T` of itself; each bound allows\n15 K of it. The log's temperature channel may be the electronics bay's rather than the air's, so the\nbounds stay as they are and the text prints a note beside each such reading when `covered` is\nfalse.",
       "type": "object",
@@ -1005,6 +1068,64 @@
           "type": "string",
           "const": "fitted"
         }
+      ]
+    },
+    "KnownAirReading": {
+      "description": "The readings corrected for the day's air the flyer gives. A barometric logger reads heights by\nthe 1976 standard atmosphere; the day's air keeping the standard's lapse through the pad's\ntemperature, a height above the pad is the logged one times the pad's temperature over the\nstandard's at the pad's pressure altitude, turned to geometric height. Each interval is fitted\non synthetic flights with the thermometer's error and the real air's lapse drawn.",
+      "type": "object",
+      "properties": {
+        "apogee_height_m": {
+          "description": "The apogee's height above the pad, m.",
+          "$ref": "#/$defs/CorrectedReading"
+        },
+        "descent_rate_m_s": {
+          "description": "The mean descent rate from apogee to landing, m/s.",
+          "$ref": "#/$defs/CorrectedReading"
+        },
+        "factor": {
+          "description": "The heights' factor before the turn to geometric height: the pad's temperature over the\nstandard's.",
+          "type": "number",
+          "format": "double"
+        },
+        "offset_k": {
+          "description": "The pad's temperature less the standard's, K: positive on a warm day, which the logger's\nheights, speeds and rates read low.",
+          "type": "number",
+          "format": "double"
+        },
+        "pad_altitude_from": {
+          "description": "Where that came from.",
+          "$ref": "#/$defs/PadAltitudeSource"
+        },
+        "pad_pressure_altitude_m": {
+          "description": "The pad's pressure altitude, m above sea level.",
+          "type": "number",
+          "format": "double"
+        },
+        "pad_standard_temperature_k": {
+          "description": "The standard atmosphere's temperature at the pad's pressure altitude, K.",
+          "type": "number",
+          "format": "double"
+        },
+        "pad_temperature_k": {
+          "description": "The pad's temperature given, K.",
+          "type": "number",
+          "format": "double"
+        },
+        "top_speed_m_s": {
+          "description": "The top vertical speed, m/s.",
+          "$ref": "#/$defs/CorrectedReading"
+        }
+      },
+      "required": [
+        "pad_temperature_k",
+        "pad_pressure_altitude_m",
+        "pad_altitude_from",
+        "pad_standard_temperature_k",
+        "offset_k",
+        "factor",
+        "apogee_height_m",
+        "top_speed_m_s",
+        "descent_rate_m_s"
       ]
     },
     "LandingReading": {
@@ -1942,6 +2063,26 @@
         "height_m"
       ]
     },
+    "PadAltitudeSource": {
+      "description": "Where a correction's pad pressure altitude came from.",
+      "oneOf": [
+        {
+          "description": "The log's pressure over the pad, by the standard atmosphere.",
+          "type": "string",
+          "const": "log_pressure"
+        },
+        {
+          "description": "The log's barometric altitude above sea level over the pad.",
+          "type": "string",
+          "const": "log_altitude_msl"
+        },
+        {
+          "description": "The pad's pressure `--pressure` gave, by the standard atmosphere.",
+          "type": "string",
+          "const": "given_pressure"
+        }
+      ]
+    },
     "PadHeightSource": {
       "description": "Where the pad's height above sea level came from.",
       "oneOf": [
@@ -2674,6 +2815,39 @@
           "description": "The rate of descent under the main.",
           "type": "string",
           "const": "main_rate"
+        }
+      ]
+    },
+    "UncorrectedReading": {
+      "description": "Why a reading isn't corrected.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "description": "The reason, as a code.",
+          "$ref": "#/$defs/UncorrectedReason"
+        }
+      },
+      "required": [
+        "reason"
+      ]
+    },
+    "UncorrectedReason": {
+      "description": "Why a reading isn't corrected, as a code.",
+      "oneOf": [
+        {
+          "description": "The log withheld the reading, or read it only as a floor: nothing to correct.",
+          "type": "string",
+          "const": "not_read"
+        },
+        {
+          "description": "The flight's top, as logged or corrected, passes the standard's tropopause, 11 km of\npressure altitude, above which the formula's lapse doesn't hold.",
+          "type": "string",
+          "const": "above_tropopause"
+        },
+        {
+          "description": "The corrected top speed reaches 227.7 m/s, where the barometer's port may read the\ntransonic flow over the nose.",
+          "type": "string",
+          "const": "transonic"
         }
       ]
     },
