@@ -1643,20 +1643,38 @@ mod tests {
     /// the library reads from a true thermometer. The synthetic air's own offset is taken at a
     /// height, not at a pressure, and differs from it. The offset the library reads from the
     /// flyer's air lies within the thermometer's error of the day's, so the library's reach
-    /// about a band's edge holds the day's band.
+    /// about a band's edge holds the day's band. Flight 30's own offset is colder than −10 K
+    /// and its day's at the pad is not: its lapse is the middle band's.
     #[test]
     fn the_lapse_is_drawn_for_the_band_of_the_days_offset_at_the_pad() {
         use super::super::designs::DesignFiles;
         use super::super::{Flyer, Set};
         let mut flyer = Flyer::new(DesignFiles::committed());
         let seed = Set::Tuning.seed();
-        let (mut checked, mut apart) = (0, 0);
+        let (mut checked, mut apart, mut split) = (0, 0, 0);
         for index in 0..60 {
             let Ok(flight) = flyer.flight(Set::Tuning, index) else {
                 continue;
             };
             let truth = &flight.truth;
             let (given, lapse) = given_air(seed, index, &flight).unwrap();
+            let mut rng = SeededRng::for_stream(seed, &[index, GIVEN_AIR_KEY]);
+            let (hour, u) = (rng.uniform(), rng.uniform());
+            let drawn = |band| lapse_error_share(band, hour, u, truth.apogee_above_pad_m());
+            assert_eq!(
+                lapse.height_share,
+                drawn(AirBand::of(lapse.offset_k)),
+                "{index}"
+            );
+            let own = AirBand::of(truth.temperature_offset_k);
+            if own != AirBand::of(lapse.offset_k) {
+                assert_ne!(lapse.height_share, drawn(own), "{index}");
+                assert_eq!(
+                    (index, own, AirBand::of(lapse.offset_k)),
+                    (30, AirBand::Cold, AirBand::Middle)
+                );
+                split += 1;
+            }
             let read = readings::read(&flight.log);
             let pad_temperature_k = truth
                 .air()
@@ -1698,6 +1716,7 @@ mod tests {
         }
         assert!(checked >= 30, "{checked}");
         assert!(apart >= 5, "{apart}");
+        assert_eq!(split, 1);
     }
 
     fn compared(truth: f64) -> Said {
