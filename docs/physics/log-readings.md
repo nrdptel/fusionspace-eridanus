@@ -1278,11 +1278,11 @@ reading was too low.
   it puts the pad near sea level, where the standard is warmer. Where the log states a ground
   elevation, the pressure given is held to it. A pressure whose standard height is more than
   500 m (1,640 ft) from that elevation is refused, on either side, and nothing is corrected.
-  The 500 m threshold is chosen, not measured. A station's pressure differs from its field's
+  That threshold is chosen, not measured. A station's pressure differs from its field's
   surveyed height by the weather alone, and stays within the threshold on any day whose
   sea-level pressure is between 954.6 and 1,074.8 hPa.
-- That check leaves three things. A sea-level pressure given for a field lower than the 500 m
-  threshold passes, and at that height lowers the corrected heights by 1.1%. A log that states
+- That check leaves three things. A sea-level pressure given for a field lower than the
+  threshold passes, and at the threshold's height lowers the corrected heights by 1.1%. A log that states
   no ground elevation isn't checked. And a log whose stated elevation is itself wrong by more
   than the threshold can't be corrected from a pressure given.
 - A corrected reading states no bound. For a waiver's ceiling, compare the log's own apogee plus
