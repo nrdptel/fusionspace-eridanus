@@ -397,7 +397,10 @@ Each night CI flies every flight again on macOS, Windows and Linux and holds the
   ([ADR-149's amendment, the time budget for CI](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)),
   and by hand: the census reproduced, byte for byte on macOS, where it is written. On the other
   platforms an interval test's counts may each differ by one flight, and the bands made from them
-  move with them; every other number is held exactly
+  move with them; a health card's words are held exactly and each figure within one unit of its
+  last printed digit
+  ([ADR-407](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-another-platforms-health-card-within-a-digit.md));
+  every other number is held exactly
   ([ADR-372](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0372-the-census-in-one-build-and-a-sets-failed-draws-by-its-five-posteriors.md):
   one reading sits on an interval's edge). It runs in `report-check`, the optimized build with the
   everyday build's assertions ([how CI checks the reports](../VALIDATION.md#in-ci-and-regenerating-the-references));
