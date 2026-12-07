@@ -2755,11 +2755,14 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          the pad's pressure the flyer gives. Each flight's given air is drawn on a stream of its \
          own: the pad's true temperature off by the thermometer's ±{} K, evenly, and, where the \
          log has no pressure, the pad's pressure off by ±{} hPa. The real air doesn't keep the \
-         standard's lapse, so each corrected reading of the flight is then moved by the share \
-         that leaves on a height at its apogee, drawn for the band of its day's air from the \
-         percentiles of that error on IGRA's soundings at nine US stations, afternoon and late \
-         morning equally (`docs/research/known-air-height-error.md`): on cold days it reads low, \
-         on warm afternoons high. Each band of the day's air given has its own shares, fitted \
+         standard's lapse, so the flight's corrected apogee height and descent rate are then \
+         moved by the share that leaves on a height at its apogee, drawn for the band of its \
+         day's air from the percentiles of that error on IGRA's soundings at nine US stations, \
+         afternoon and late morning equally (`docs/research/known-air-height-error.md`): on \
+         cold days it reads low, on warm afternoons high. Its corrected top speed is moved by \
+         the share the same soundings leave on a speed at the height the top speed is flown at, \
+         drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad \
+         it reads low. Each band of the day's air given has its own shares, fitted \
          on the calibration set as the others are, of the reading's bound scaled as the reading \
          is. A reading **holds** when the test above passes on the set as a whole and on each \
          band of the day's air; its probes must fail on sets A and B together (below). A top \

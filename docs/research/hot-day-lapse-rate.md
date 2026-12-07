@@ -129,7 +129,7 @@ the 1,113 m Monte Carlo rocket, 0.31 for Calisto at 3,181 m). **Inference** thro
   through A, with the field's T and p, reads high: by +0.79 ± 0.42% at 1 km, +1.24 ± 0.46% at 2 km and
   +1.67 ± 0.50% at 3 km against the sounding's own heights, and low in only 3.5%, 1.1% and 0.4% of soundings. At
   17–18 UTC: +0.37%, +0.64% and +0.88%. The standard-air error it replaces is about ΔT/T (#1055), near 10% for
-  35 °C at a 1,400 m field. A speed or rate taken from those heights inherits the same fraction (**Inference**).
+  35 °C at a 1,400 m field. A mean rate inherits it (**Inference**); [a speed doesn't](known-air-speed-error.md).
 
 ## 6. Would a simple rule beat 6.5 K/km?
 

@@ -427,7 +427,7 @@ on the day. `hpr analyze` then also prints the apogee height, the top speed and 
 rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-air)). A
 log with neither pressure nor an altitude above sea level needs `--pressure` too. Give the
 station's own pressure in hPa, not one reduced to sea level. Those intervals were fitted with the real air's
-lapse drawn. On a cold day the interval reaches well above the corrected reading, and on a warm day
+lapse drawn. On a cold day a height's interval reaches well above the corrected reading, and on a warm day
 a little below it. On a day more than 15 K from standard they are less sure than 90%, and the
 output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
 flight has checked them yet ([evidence row G42](evidence.md#g42)). A corrected reading states no
