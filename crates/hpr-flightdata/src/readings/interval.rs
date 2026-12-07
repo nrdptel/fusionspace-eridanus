@@ -191,14 +191,20 @@ pub const MAIN_RATE_SHARES: Shares = Shares {
     high: 0.585,
 };
 
-/// How far the day's air given lies from standard before its readings take a warm or a cold
-/// day's shares ([`BandShares`]), K: the edges of the synthetic flights' and the soundings' bands.
+/// How far a day's air lies from standard at the edge between two bands of shares
+/// ([`BandShares`]), K: the edges of the synthetic flights' and the soundings' bands. A day given
+/// within [`KNOWN_AIR_EDGE_REACH_K`] of an edge takes from both bands (`BandShares::for_offset`).
 pub const KNOWN_AIR_BAND_EDGE_K: f64 = 10.0;
 
 /// How near a band's edge the day's air given may lie and still be a day of the neighboring
-/// band, K: the pad thermometer's error the shares are fitted with (evenly within ± this). A
+/// band, K: the pad thermometer's error the shares are fitted with, 2 K, and 0.1 K more for the
+/// pad's pressure altitude, which sets the standard's temperature there (15 m of its lapse). A
 /// day given as 9 K cold may be one 11 K cold, whose heights read lower than a middle day's.
-pub const KNOWN_AIR_EDGE_REACH_K: f64 = 2.0;
+pub const KNOWN_AIR_EDGE_REACH_K: f64 = 2.1;
+
+// `BandShares::for_offset` reaches one band either way: the reach must stay under the middle
+// band's width, or a day could lie in a band it doesn't look at.
+const _: () = assert!(KNOWN_AIR_EDGE_REACH_K < 2.0 * KNOWN_AIR_BAND_EDGE_K);
 
 /// A corrected reading's shares for each band of the day's air: the real air's lapse
 /// leaves a cold day's corrected heights low and a warm afternoon's high
@@ -228,7 +234,8 @@ impl BandShares {
     /// The shares for a day given as `offset_k` off standard at the pad: its band's, and within
     /// [`KNOWN_AIR_EDGE_REACH_K`] of a band's edge the lower of the two bands' low shares with
     /// the higher of their high ones. The thermometer can't tell which side of the edge the day
-    /// lies on, so the interval there holds what either band's would
+    /// lies on, so the interval there holds what either band's would: the day's own band's, for
+    /// a thermometer within 2 K and a pad's pressure altitude within 15 m
     /// ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
     pub fn for_offset(self, offset_k: f64) -> Shares {
         let own = self.of_band(offset_k);
@@ -375,8 +382,8 @@ mod tests {
 
     /// Away from a band's edge a day takes its band's shares; within the thermometer's reach of
     /// one it takes the lower of the two bands' low shares and the higher of their high ones.
-    /// The reach is closed on the side the neighbor's band is: a day given as −12 K may be one
-    /// at −10 K, which is a middle day, and one given as −8 K can't be colder than −10 K.
+    /// The reach is 2.1 K: a day given as 12 K cold may be one 10 K cold, a middle day, and one
+    /// given as 8 K cold may be one colder than 10 K.
     #[test]
     fn a_day_near_a_bands_edge_takes_the_wider_of_the_two_bands_ends() {
         let over_cold_edge = Shares {
@@ -389,20 +396,20 @@ mod tests {
         };
         for (offset_k, expected) in [
             (-15.0, BANDS.cold),
-            (-12.01, BANDS.cold),
+            (-12.2, BANDS.cold),
             (-12.0, over_cold_edge),
             (-10.5, over_cold_edge),
             (-10.0, over_cold_edge),
             (-9.0, over_cold_edge),
-            (-8.01, over_cold_edge),
-            (-8.0, BANDS.middle),
+            (-8.0, over_cold_edge),
+            (-7.8, BANDS.middle),
             (0.0, BANDS.middle),
-            (8.0, BANDS.middle),
-            (8.01, over_warm_edge),
+            (7.8, BANDS.middle),
+            (8.0, over_warm_edge),
             (10.0, over_warm_edge),
             (11.0, over_warm_edge),
             (12.0, over_warm_edge),
-            (12.01, BANDS.warm),
+            (12.2, BANDS.warm),
             (15.0, BANDS.warm),
         ] {
             assert_eq!(BANDS.for_offset(offset_k), expected, "{offset_k}");
@@ -411,7 +418,7 @@ mod tests {
         assert_eq!(BANDS.for_offset(f64::NAN), BANDS.middle);
     }
 
-    /// Which way the edge rule errs: whatever the thermometer's error within its reach, the
+    /// Which way the edge rule errs: whatever the error of the offset given within the reach, the
     /// shares a day is given hold its own band's, so its interval is never the narrower one. A
     /// rule that took the given offset's band alone gives a day 10.5 K cold, read as 9.5 K
     /// cold, the middle band's low share: the truth then lies above its interval too often.
@@ -421,16 +428,19 @@ mod tests {
         for day in -150..=150 {
             let day_k = f64::from(day) / 10.0;
             let own = BANDS.of_band(day_k);
-            for error in -20..=20 {
-                let given = BANDS.for_offset(day_k + f64::from(error) / 10.0);
+            // The thermometer's 2 K in tenths, and just inside the reach either way.
+            let errors = (-20..=20).map(|tenths| f64::from(tenths) / 10.0);
+            for error_k in errors.chain([-2.09, 2.09]) {
+                assert!(error_k.abs() < KNOWN_AIR_EDGE_REACH_K);
+                let given = BANDS.for_offset(day_k + error_k);
                 assert!(
                     given.low <= own.low && given.high >= own.high,
-                    "{day_k} {error}"
+                    "{day_k} {error_k}"
                 );
                 checked += 1;
             }
         }
-        assert_eq!(checked, 301 * 41);
+        assert_eq!(checked, 301 * 43);
         // The case the old rule failed.
         assert_eq!(BANDS.of_band(-9.5), BANDS.middle);
         assert_eq!(BANDS.for_offset(-9.5).low, BANDS.cold.low);

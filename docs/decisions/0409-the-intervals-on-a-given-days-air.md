@@ -52,7 +52,7 @@ air; without it, the intervals and the guide stay as they are.
 4. **The probes on A and B together.** ADR-257 asks that the test fail for every interval
    narrowed to 0.8, widened to 1.25, or shifted down a standard error. A corrected top speed is
    given on under 300 flights a set, too few for the test to tell 0.8 of the width from the whole
-   on set A: 229 of 269 inside, with 22 below and 18 above, passes. ADR-257's remedy for a
+   on set A when this was decided: 229 of 269 inside, with 22 below and 18 above, passed. ADR-257's remedy for a
    correct implementation that fails its coverage test is twice the flights, on new seeds fixed
    the same way. This decision takes that remedy to a probe one set is too small to fail: set B is
    such a second seed, so the three corrected readings' probes are judged on A and B together,
@@ -62,9 +62,10 @@ air; without it, the intervals and the guide stay as they are.
 
 **Consequences.**
 
-- On 2026-12-07 the nine pairs of shares are fitted on 273, 1,091 and 274 corrected heights in the
-  cold, middle and warm bands, and on 75, 392 and 94 top speeds. All three corrected readings pass
-  in every band on both sets. The report's *With the day's air given* gives the counts.
+- As first decided, the nine pairs of shares were fitted on 273, 1,091 and 274 corrected heights
+  in the cold, middle and warm bands, and on 75, 392 and 94 top speeds, and all three corrected
+  readings passed in every band on both sets. The second amendment below gives the counts the
+  shares are fitted on now, and the report's *With the day's air given* the counts on each set.
 - A cold day's interval is wide on its upper side: the soundings say a corrected height reads low
   there. A warm day's is narrow on that side: the correction then reads high, the safe side.
 - **Validity limits, stated where the readings are printed.**
@@ -120,24 +121,27 @@ each reading's test counts its own misses.
   shallow layer of hot air against the ground is spread over that gap; and a logger takes a speed
   over a span of heights, where the draw takes one height.
 
-**Amended 2026-12-07 ([#1786][i1786]): a band's edge.** As first decided, each band's shares
-were fitted on the calibration flights whose given air lay in the band, the library picked a
-band by the given air, and the lapse was drawn for the band of the synthetic air's own offset.
-Those are three offsets. The soundings' bands are of the field's temperature less the standard's
-at the field's pressure altitude ([known-air-height-error][note]). The synthetic air's offset is
-taken at a height, not at a pressure, so it differs from that: by more than 0.2 K on at least 5
-of the 60 tuning flights a test reads. The flyer's thermometer adds up to 2 K. So a day just colder than −10 K, read as just warmer, took the middle band's
-shares with the cold band's lapse, and its truth lay above its interval too often.
+**Amended 2026-12-07 ([#1786][i1786]): a band's edge.** As first decided, three offsets were in
+use. Each band's shares were fitted on the calibration flights whose given air lay in the band,
+and the library picked a band by the given air. The lapse was drawn, and the report's bands
+counted, by the synthetic air's own offset. The soundings' bands are of the field's temperature
+less the standard's at the field's pressure altitude ([known-air-height-error][note]). The
+synthetic air's offset is taken at a height, not at a pressure, so it differs from that: by more
+than 0.2 K on at least 5 of the first 60 tuning flights, which a test reads. The flyer's
+thermometer adds up to 2 K. So a day just colder than −10 K, read as just warmer, took the cold
+band's lapse with the middle band's shares, whose reach above the reading is the shorter: −0.381
+of the bound against −0.908 for the apogee height.
 
 1. **The day's band.** A flight's band is that of its day's offset at the pad: the pad's true
    temperature less the standard's at the pad's pressure altitude, as the soundings' bands are
-   taken. Its lapse is drawn for that band, and each band's shares are fitted on the calibration
-   flights of that band.
-2. **The library's reach.** The library reads the offset from the flyer's air. Within 2 K of a
-   band's edge, the thermometer's error, it takes the lower of the two bands' 5% shares and the
-   higher of their 95% shares. A day's interval then holds what its own band's would, whichever
-   side of the edge the thermometer puts it. A test pins that on a 0.1 K grid of days and of
-   errors within the reach, and fails on the first rule.
+   taken. Its lapse is drawn for that band, each band's shares are fitted on the calibration
+   flights of that band, and the report's test counts a corrected reading in that band.
+2. **The library's reach.** The library reads the offset from the flyer's air. Within 2.1 K of a
+   band's edge it takes the lower of the two bands' 5% shares and the higher of their 95% shares.
+   The 2.1 K is the thermometer's 2 K and 0.1 K for the pad's pressure altitude, 15 m of the
+   standard's lapse. A day's interval then holds what its own band's would, for a thermometer
+   within 2 K and a pad's pressure altitude within 15 m. A test pins that on a 0.1 K grid of
+   days and of thermometer errors, and just inside the reach, and fails on the first rule.
 
 - The shares are fitted on 283, 1,095 and 260 corrected heights in the cold, middle and warm
   bands, and on 81, 384 and 96 top speeds. The apogee height's moved from −0.908 and 0.0868 to
@@ -147,16 +151,20 @@ shares with the cold band's lapse, and its truth lay above its interval too ofte
   from −0.11 and 0.285 to −0.0635 and 0.275. The top speed's moved to −0.0537 and 0.179 in the
   cold band and to −0.0486 and 0.16 in the middle band; the warm band's didn't move.
 - In the band colder than −10 K the truth now lies above the corrected apogee's interval 8 times
-  in 132 on set A and 9 in 163 on set B, where it lay 11 and 16 times. The descent rate's counts
-  are the same 8 and 9, where they were 11 and 15.
+  in 132 on set A and 9 in 160 on set B, and above the descent rate's the same 8 and 9. As first
+  decided it lay above the apogee's 11 times in 132 and 16 in 163, and above the descent rate's
+  11 and 15 times. The two counts aren't of the same flights: the band is now the day's offset
+  at the pad's, which puts three of set B's flights in the middle band. And the fall is the three
+  changes' together: no count takes one of them alone.
 - **The target not met.** [#1786][i1786] asked for no more than 5% above in that band on A and B
-  together: 14 of 295. It is 17, or 5.8%. The issue stays open.
+  together. That is 14 of the band's 292 readings, and it is 17, or 5.8%. The issue stays open.
 - All three corrected readings still pass in every band on both sets, and every probe fails on
-  A and B together. The apogee height's counts below, inside and above are 30, 755 and 35 of 820
+  A and B together. The apogee height's counts below, inside and above are 29, 757 and 34 of 820
   on set A and 33, 774 and 38 of 845 on set B.
-- The cost is a wider interval near an edge. A day given between 8 and 12 K cold has the cold
-  band's reach above its reading and the middle band's below it.
-- The report's by-band counts still band a flight by the synthetic air's own offset, as before.
+- The cost is an interval near an edge that is never narrower than either band's own. For a
+  height or a descent rate given between 7.9 and 12.1 K cold, it has the cold band's reach above
+  its reading and the middle band's below it, wider than each. A top speed there has the cold
+  band's own, the wider on both sides.
 
 [note]: ../research/known-air-height-error.md
 [speed-note]: ../research/known-air-speed-error.md

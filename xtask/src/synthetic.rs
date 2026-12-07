@@ -2766,11 +2766,12 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad \
          it reads low. Each band of the day's offset has its own shares, fitted on the \
          calibration set's flights of that band as the others are, of the reading's bound scaled \
-         as the reading is. The flyer's thermometer can put a day within {} K of a band's edge \
-         on either side of it, so there the library takes the lower of the two bands' 5% shares \
-         and the higher of their 95% shares (#1786): its interval holds what the day's own band's \
-         would. A reading **holds** when the test above passes on the set as a whole and on each \
-         band of the day's air; its probes must fail on sets A and B together (below). A top \
+         as the reading is. The flyer's thermometer, with 0.1 K more for the pad's pressure \
+         altitude, can put a day within {} K of a band's edge on either side of it. There the \
+         library takes the lower of the two bands' 5% shares and the higher of their 95% shares \
+         (#1786), so its interval holds what the day's own band's would. A reading **holds** \
+         when the test above passes on the set as a whole and on each band of the day's offset \
+         at the pad, the bands the tables below count by; its probes must fail on sets A and B together (below). A top \
          speed whose \
          correction reaches 227.7 m/s is withheld, as the reading itself would be.",
         number(intervals::THERMOMETER_ERROR_K),
@@ -4840,7 +4841,6 @@ mod tests {
     fn the_tops_past_the_clip_can_fail_the_command() {
         let flight = |truth: f64, k: u64| intervals::FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
             day_offset_k: f64::NAN,
             index: k,
             design: 0,
@@ -4909,7 +4909,6 @@ mod tests {
         let flights: Vec<FlightSaid> = (0..100)
             .map(|index| FlightSaid {
                 known_air: Vec::new(),
-                known_air_offset_k: f64::NAN,
                 day_offset_k: f64::NAN,
                 index,
                 design: 0,
@@ -5003,7 +5002,6 @@ mod tests {
         use intervals::Said;
         let flight = |logger: &'static str, said: Said| FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
             day_offset_k: f64::NAN,
             index: 7,
             design: 0,
@@ -5021,7 +5019,6 @@ mod tests {
         // The top speed past its transonic mark is withheld by its own rule; no other reading is.
         let transonic = |quantity: Quantity| FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
             day_offset_k: f64::NAN,
             said: vec![(quantity, Said::Withheld(Reason::Transonic))],
             ..flight("altos", Said::Unstated)
@@ -5036,7 +5033,6 @@ mod tests {
         // A top speed withheld for any other reason is named.
         let noisy = FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
             day_offset_k: f64::NAN,
             said: vec![(Quantity::TopSpeed, Said::Withheld(Reason::NoisySpeed))],
             ..flight("altos", Said::Unstated)
