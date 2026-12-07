@@ -65,6 +65,12 @@ Options:
       --weather <FILE>
           Fly the air and winds of a weather profile, the JSON file `hpr weather` writes, in place of the standard atmosphere and --wind. The site's --elevation must lie within the profile's heights, and its levels must give winds
 
+      --temperature <C>
+          The air's temperature at the pad on the launch day, °C, as you measured it: the standard atmosphere is shifted to pass through it. Without it, the standard's at --elevation
+
+      --pressure <HPA>
+          The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to sea level as a weather report's is. Without it, the standard atmosphere's at --elevation
+
       --accept-design-errors
           Fly a design whose checks find errors, such as a motor wider than its mount. The flight may not be physical
 

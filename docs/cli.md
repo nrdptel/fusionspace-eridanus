@@ -123,8 +123,8 @@ The numbers cover the apogee only, on 60 logged flights of fliers' own designs, 
 day's air from ERA5. Each logged apogee is the height climbed in that air. The simulated apogee
 averaged 8.0% above the logged one. It was within 10% on 31 and read low on 15, by at most 20%
 ([Accuracy: real flights of the private collection](accuracy.md#real-flights-of-the-private-collection)).
-A run without `--weather` flies the standard atmosphere, and its note adds that on a warmer day
-the rocket can climb higher than its apogee; a run with `--weather` doesn't. Speed, drift and the
+A run without `--weather` or `--temperature` flies the standard atmosphere, and its note adds that
+on a warmer day the rocket can climb higher than its apogee; a run with either doesn't. Speed, drift and the
 margin have no measured spread yet.
 
 Where `hpr sim` prints [the apogee's ranges](#the-apogees-ranges), the note under its readout and
@@ -937,7 +937,30 @@ level. Latitude changes gravity only a little: at 45° N its apogee moves by und
 | `--wind M_S` | a wind of this speed at every height, m/s | calm |
 | `--wind-from DEG` | where the wind blows from, clockwise from true north, degrees: 270 is a west wind | 0 |
 | `--weather FILE` | the air and winds of an [`hpr weather` profile](#the-profile-file), not with `--wind` or `--wind-from`; `--elevation` must lie within its levels | standard |
+| `--temperature C` | the air's temperature at the pad, °C, as you measured it: the standard atmosphere is shifted to pass through it ([a hot or cold day](#a-hot-or-cold-day)); not with `--weather` | the standard's at `--elevation` |
+| `--pressure HPA` | the air's pressure at the pad, hPa: the station's own, not one reduced to sea level as a weather report gives it; not with `--weather` | the standard's at `--elevation` |
 | `--no-tip-off` | holds the rocket straight until its last rail guide leaves the rail, then frees it with no turning rate, to compare with a program that has no tip-off phase, such as OpenRocket | not given: a design with two or more rail guides tips off |
+
+#### A hot or cold day
+
+The standard atmosphere is a mild day: at a 1,400 m (4,593 ft) field it puts 5.9 °C (43 °F)
+and 856 hPa. On a hotter day the air is thinner, so the rocket meets less drag and climbs higher
+than a run in standard air says. `--temperature` gives the pad's air, in °C, and `--pressure`
+its pressure, in hPa, if you measured it. HPR Sim then flies the 1976 standard shifted to pass
+through them ([`Ussa76::anchored`](physics/atmosphere.md)). The one not given is the standard's
+at `--elevation`. The run prints the air it flew under the launch line, and its JSON gives
+`atmosphere` as `standard shifted`, with `pad_temperature_k` and `pad_pressure_pa`.
+
+For example, the 54 mm rocket in `validation/designs/synthetic-54mm-three-fin.json`, from
+`--elevation 1400`, climbs 1,675.1 m (5,496 ft) in standard air and 1,793.2 m (5,883 ft) with
+`--temperature 35`. The test `a_hot_field_flies_the_standard_shifted_to_its_air` holds that the
+hot day flies higher, and that `hpr mc` flies the same air.
+
+The shifted air keeps the standard's fall in temperature with height, 6.5 °C a kilometer up to
+11 km. A hot afternoon's air cools faster than that, so above the pad the shifted air is a little
+thinner than the day's, and the apogee leans slightly high, the safe side for a waiver's ceiling
+([the hot-day lapse rate](research/hot-day-lapse-rate.md)). `--weather` flies a measured profile
+instead.
 
 **Tip-off.** A design with two or more rail guides (rail buttons or launch lugs) at different
 stations turns about its last guide once the guide ahead of it has left the rail, pushed by

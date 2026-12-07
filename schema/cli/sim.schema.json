@@ -725,7 +725,7 @@
       "type": "object",
       "properties": {
         "atmosphere": {
-          "description": "The air flown: `standard`, the 1976 US Standard Atmosphere, or `profile <file>`, the air\nand winds of the weather profile `--weather` gave, by its file name.",
+          "description": "The air flown: `standard`, the 1976 US Standard Atmosphere; `standard shifted`, the\nstandard shifted to pass through the pad's air that `--temperature` or `--pressure` gave\n(`pad_temperature_k`, `pad_pressure_pa`); or `profile <file>`, the air and winds of the\nweather profile `--weather` gave, by its file name.",
           "type": "string"
         },
         "elevation_m": {
@@ -751,6 +751,22 @@
         "longitude_deg": {
           "description": "The site's longitude, degrees east.",
           "type": "number",
+          "format": "double"
+        },
+        "pad_pressure_pa": {
+          "description": "The air's pressure at the pad that the standard was shifted to pass through, Pa: the one\n`--pressure` gave, else the standard's there; null unless the atmosphere is\n`standard shifted`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "pad_temperature_k": {
+          "description": "The air's temperature at the pad that the standard was shifted to pass through, K: the one\n`--temperature` gave, else the standard's there; null unless the atmosphere is\n`standard shifted`.",
+          "type": [
+            "number",
+            "null"
+          ],
           "format": "double"
         },
         "rail_length_m": {

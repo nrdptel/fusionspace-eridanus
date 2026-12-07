@@ -152,6 +152,26 @@ pub struct FlightArgs {
     /// profile's heights, and its levels must give winds
     #[arg(long, value_name = "FILE", conflicts_with_all = ["wind", "wind_from"])]
     pub weather: Option<String>,
+    /// The air's temperature at the pad on the launch day, °C, as you measured it: the standard
+    /// atmosphere is shifted to pass through it. Without it, the standard's at --elevation
+    #[arg(
+        long,
+        value_name = "C",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        conflicts_with = "weather"
+    )]
+    pub temperature: Option<f64>,
+    /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
+    /// sea level as a weather report's is. Without it, the standard atmosphere's at --elevation
+    #[arg(
+        long,
+        value_name = "HPA",
+        allow_hyphen_values = true,
+        value_parser = crate::typed::number::<f64>(),
+        conflicts_with = "weather"
+    )]
+    pub pressure: Option<f64>,
     /// Fly a design whose checks find errors, such as a motor wider than its mount. The flight
     /// may not be physical
     #[arg(long)]
@@ -213,7 +233,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         crate::spread::fly(&builder, to)
     };
     // The note says what the ranges were checked against only where they are shown.
-    let air = crate::trust::Air::of(args.flight.weather.as_deref());
+    let air = crate::trust::Air::of(args.flight.weather.as_deref(), args.flight.temperature);
     let ranges_shown = apogee_spread
         .as_ref()
         .is_some_and(|spread| !spread.ranges.is_empty());
@@ -657,6 +677,9 @@ impl Setup {
             }
             environment = environment.with_atmosphere(profile);
         }
+        if let Some((air, _)) = pad_air(flight)? {
+            environment = environment.with_atmosphere(air);
+        }
         Ok(Self {
             read,
             configurations,
@@ -796,6 +819,12 @@ fn interval_help() -> String {
 
 /// The launch, as the output states it.
 pub(crate) fn launch(flight: &FlightArgs) -> Launch {
+    // `Setup::read` refused the pad's air already if it isn't a pad's.
+    let pad = pad_air(flight)
+        .ok()
+        .flatten()
+        .and_then(|(air, _)| air.sample(flight.elevation).ok())
+        .map(|sample| sample.air);
     Launch {
         latitude_deg: flight.latitude,
         longitude_deg: flight.longitude,
@@ -807,10 +836,25 @@ pub(crate) fn launch(flight: &FlightArgs) -> Launch {
         wind_from_deg: flight.weather.is_none().then_some(flight.wind_from),
         atmosphere: match &flight.weather {
             Some(path) => format!("profile {}", file_name(path)),
+            None if pad.is_some() => "standard shifted".to_owned(),
             None => "standard".to_owned(),
         },
+        pad_temperature_k: pad.map(|air| air.temperature_k),
+        pad_pressure_pa: pad.map(|air| air.pressure_pa),
         tip_off: !flight.no_tip_off,
     }
+}
+
+/// The air `--temperature` and `--pressure` give at the pad, either one the standard's where it
+/// isn't given: the 1976 standard shifted to pass through it ([`hpr::hpr_atmos::Ussa76::anchored`]), with its
+/// words; none when neither is given. A value no pad's air takes is refused.
+pub(crate) fn pad_air(
+    flight: &FlightArgs,
+) -> Result<Option<(hpr::hpr_atmos::Ussa76, String)>, Failure> {
+    if flight.temperature.is_none() && flight.pressure.is_none() {
+        return Ok(None);
+    }
+    crate::compare::entered(flight.temperature, flight.pressure, flight.elevation).map(Some)
 }
 
 /// The weather profile at `path`, the JSON `hpr weather` writes, read with
@@ -1444,6 +1488,8 @@ fn typed_options(flight: &FlightArgs) -> Vec<String> {
     option("wind", flight.wind.map(as_given));
     option("wind-from", unless(flight.wind_from, 0.0));
     option("weather", word(&flight.weather));
+    option("temperature", flight.temperature.map(as_given));
+    option("pressure", flight.pressure.map(as_given));
     if flight.no_tip_off {
         typed.push("--no-tip-off".to_owned());
     }

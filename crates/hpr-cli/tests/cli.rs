@@ -1087,6 +1087,81 @@ fn same_bits(a: &Value, b: &Value, at: &str) {
     }
 }
 
+/// `--temperature` flies the 1976 standard shifted to pass through the pad's air (#1199). At a
+/// 1,400 m field the standard's air is 5.9 °C; on a 35 °C day, at the standard's pad pressure, it
+/// is thinner, so the rocket climbs higher. `hpr sim` flies the library's flight
+/// in `Ussa76::anchored` air, says so in its JSON and its text, and `hpr mc`'s nominal flight is
+/// the same.
+#[test]
+fn a_hot_field_flies_the_standard_shifted_to_its_air() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let args = |extra: &[&'static str]| {
+        let mut args = vec!["sim", path.as_str(), "--elevation", "1400"];
+        args.extend(extra);
+        args
+    };
+    let standard = json(&args(&[]), 0, "sim.schema.json");
+    let hot = json(&args(&["--temperature", "35"]), 0, "sim.schema.json");
+    let apogee_m = |document: &Value| document["summary"]["apogee"]["gain_m"].as_f64().unwrap();
+    let (cool_apogee_m, hot_apogee_m) = (apogee_m(&standard), apogee_m(&hot));
+    assert!(
+        hot_apogee_m > cool_apogee_m,
+        "{hot_apogee_m} {cool_apogee_m}"
+    );
+
+    // The library's flight in the standard anchored at 308.15 K and the standard's pressure there.
+    let standard_air = hpr::hpr_atmos::Ussa76::standard()
+        .sample(1400.0)
+        .unwrap()
+        .air;
+    let air = hpr::hpr_atmos::Ussa76::anchored(1400.0, 308.15, standard_air.pressure_pa).unwrap();
+    let environment = hpr::Environment::new(0.0, 0.0, 1400.0)
+        .unwrap()
+        .with_atmosphere(air);
+    let design: hpr::hpr_design::Rocket =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    let (flight, _) = library_flight(design, "i175", "", None, &environment, |b| b);
+    same_flight(&hot, &flight);
+    assert_eq!(standard["launch"]["atmosphere"], "standard");
+    assert_eq!(standard["launch"]["pad_temperature_k"], Value::Null);
+    assert_eq!(hot["launch"]["atmosphere"], "standard shifted");
+    assert_eq!(hot["launch"]["pad_temperature_k"].as_f64(), Some(308.15));
+    assert_eq!(
+        hot["launch"]["pad_pressure_pa"].as_f64(),
+        Some(standard_air.pressure_pa)
+    );
+    let text = streams(&args(&["--temperature", "35"]));
+    assert!(
+        text.out.contains(
+            "in air of 35.0 °C (95 °F) and 856.0 hPa at the pad: the 1976 standard atmosphere \
+             shifted to pass through them"
+        ),
+        "{}",
+        text.out
+    );
+
+    // `hpr mc` flies the same air: its nominal flight is `hpr sim`'s.
+    let mc = json(
+        &[
+            "mc",
+            path.as_str(),
+            "--elevation",
+            "1400",
+            "--temperature",
+            "35",
+            "--runs",
+            "2",
+        ],
+        0,
+        "mc.schema.json",
+    );
+    assert_eq!(
+        mc["nominal"]["apogee_m"].as_f64(),
+        hot["summary"]["apogee"]["height_above_ground_m"].as_f64()
+    );
+    assert_eq!(mc["launch"]["atmosphere"], "standard shifted");
+}
+
 /// The library's flight of a design with `motor` put in the configuration `id`'s one mount, from
 /// `builder`'s rail, recorded every 0.01 s as `hpr sim` records it.
 fn library_flight(

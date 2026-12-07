@@ -64,7 +64,8 @@ pub enum Kind {
 /// stands (#1256).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Air {
-    /// A weather profile's air, from `--weather`: the day's, as the report's flights were flown.
+    /// A weather profile's air, from `--weather`: the day's, as the report's flights were flown;
+    /// or the standard shifted to the day's temperature at the pad, from `--temperature`.
     Day,
     /// The 1976 standard atmosphere, flown without `--weather`. On a day whose air is thinner
     /// than it, as a warm day's or a low-pressure day's is, the real rocket meets less drag than
@@ -73,9 +74,11 @@ pub(crate) enum Air {
 }
 
 impl Air {
-    /// The air a run with `weather`, its `--weather` file if any, flies in.
-    pub(crate) fn of(weather: Option<&str>) -> Self {
-        if weather.is_some() {
+    /// The air a run with `weather`, its `--weather` file if any, and `temperature`, its
+    /// `--temperature` if any, flies in. A pressure alone leaves the standard's temperature, so
+    /// the warm day's caveat stands.
+    pub(crate) fn of(weather: Option<&str>, temperature: Option<f64>) -> Self {
+        if weather.is_some() || temperature.is_some() {
             Self::Day
         } else {
             Self::Standard
@@ -450,8 +453,9 @@ mod tests {
             assert!(!note.contains("standard atmosphere"), "{note}");
             assert!(!note.contains("--weather"), "{note}");
         }
-        assert_eq!(Air::of(None), Air::Standard);
-        assert_eq!(Air::of(Some("profile.json")), Air::Day);
+        assert_eq!(Air::of(None, None), Air::Standard);
+        assert_eq!(Air::of(None, Some(35.0)), Air::Day);
+        assert_eq!(Air::of(Some("profile.json"), None), Air::Day);
     }
 
     /// With the ranges shown, the note says what they were checked against after the apogee's

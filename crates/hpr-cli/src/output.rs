@@ -1287,9 +1287,19 @@ pub struct Launch {
     /// The direction the wind blows from, clockwise from true north, degrees; null when a
     /// weather profile gives the winds.
     pub wind_from_deg: Option<f64>,
-    /// The air flown: `standard`, the 1976 US Standard Atmosphere, or `profile <file>`, the air
-    /// and winds of the weather profile `--weather` gave, by its file name.
+    /// The air flown: `standard`, the 1976 US Standard Atmosphere; `standard shifted`, the
+    /// standard shifted to pass through the pad's air that `--temperature` or `--pressure` gave
+    /// (`pad_temperature_k`, `pad_pressure_pa`); or `profile <file>`, the air and winds of the
+    /// weather profile `--weather` gave, by its file name.
     pub atmosphere: String,
+    /// The air's temperature at the pad that the standard was shifted to pass through, K: the one
+    /// `--temperature` gave, else the standard's there; null unless the atmosphere is
+    /// `standard shifted`.
+    pub pad_temperature_k: Option<f64>,
+    /// The air's pressure at the pad that the standard was shifted to pass through, Pa: the one
+    /// `--pressure` gave, else the standard's there; null unless the atmosphere is
+    /// `standard shifted`.
+    pub pad_pressure_pa: Option<f64>,
     /// Whether the flight tips off the rail on its last guide where the design has two or more
     /// guides: true unless `--no-tip-off` was given.
     pub tip_off: bool,

@@ -104,26 +104,6 @@ pub struct CompareArgs {
         conflicts_with_all = ["weather", "wind", "temperature", "pressure"]
     )]
     pub launch_time: Option<String>,
-    /// The air's temperature at the pad on the launch day, °C, as you measured it: the standard
-    /// atmosphere is shifted to pass through it. Without it, the standard's at --elevation
-    #[arg(
-        long,
-        value_name = "C",
-        allow_hyphen_values = true,
-        value_parser = crate::typed::number::<f64>(),
-        conflicts_with = "weather"
-    )]
-    pub temperature: Option<f64>,
-    /// The air's pressure at the pad on the launch day, hPa: the station's own, not one reduced to
-    /// sea level as a weather report's is. Without it, the standard atmosphere's at --elevation
-    #[arg(
-        long,
-        value_name = "HPA",
-        allow_hyphen_values = true,
-        value_parser = crate::typed::number::<f64>(),
-        conflicts_with = "weather"
-    )]
-    pub pressure: Option<f64>,
 }
 
 /// What a log's height stands for, as typed.
@@ -425,7 +405,7 @@ pub(crate) fn launch_day(
         );
         return Ok(Some(LaunchDay { environment, said }));
     }
-    let entered_air = args.temperature.is_some() || args.pressure.is_some();
+    let entered_air = flight.temperature.is_some() || flight.pressure.is_some();
     if flight.weather.is_none() && flight.wind.is_none() && !entered_air {
         return Ok(None);
     }
@@ -443,7 +423,7 @@ pub(crate) fn launch_day(
         ));
     }
     if entered_air {
-        let (air, words) = entered(args.temperature, args.pressure, flight.elevation)?;
+        let (air, words) = entered(flight.temperature, flight.pressure, flight.elevation)?;
         environment = environment.with_atmosphere(air);
         said.push(words);
     } else if flight.weather.is_none() {
@@ -532,7 +512,7 @@ fn logged_time(log: &FlightLog, liftoff_s: f64) -> Option<i64> {
 /// pass through both ([`Ussa76::anchored`]); and those values in words. A temperature outside
 /// [`TEMPERATURE_C`], or a pressure further from the standard's than [`PRESSURE_FROM_STANDARD`], is
 /// refused: neither is air at a pad, and the second may be a pressure reduced to sea level.
-fn entered(
+pub(crate) fn entered(
     temperature_c: Option<f64>,
     pressure_hpa: Option<f64>,
     elevation_m: f64,
