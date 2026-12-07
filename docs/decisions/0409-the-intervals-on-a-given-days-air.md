@@ -81,8 +81,9 @@ air; without it, the intervals and the guide stay as they are.
 - As first decided, in the band colder than −10 K the truth lay above the corrected apogee's
   interval 27 times in 295 on A and B together: within the test, but more than 1 time in 20.
   The second amendment below brings it to 17 ([#1786][i1786], still open).
-- A pressure reduced to sea level, given for a high field, makes the corrected heights read low,
-  and nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
+- As first decided, nothing checked for a pressure reduced to sea level, which for a high field
+  makes the corrected heights read low. The third amendment below refuses one where the log
+  states a ground elevation ([#1787][i1787]).
 - The intervals take the thermometer to be within ±2 K: one at the field, or a station within
   about 16 km.
 
@@ -166,5 +167,30 @@ of the bound against −0.908 for the apogee height.
   its reading and the middle band's below it, wider than each. A top speed there has the cold
   band's own, the wider on both sides.
 
+**Amended 2026-12-07 ([#1787][i1787]): a pressure given is held to the stated ground
+elevation.** A weather report's pressure is reduced to sea level. Given for a high field it puts
+the pad near sea level in the standard atmosphere, where the standard is warmer than at the
+pad's own pressure altitude. So `k = T_pad / T_std(H_pad)` comes out small and every corrected
+height reads low, the flattering side for a waiver, and the output looked as sure as any other.
+
+- Where the pressure given is used for the pad's pressure altitude and the log states a ground
+  elevation, the two are compared. A pressure altitude more than 500 m from the stated elevation,
+  on either side, is refused (`GIVEN_PRESSURE_GROUND_REACH_M`), and nothing is corrected.
+- **Refused, not warned on.** The two heights contradict each other and the tool can't tell which
+  is wrong. A warning beside numbers that may be 2.7% low at a 1,200 m field would still print
+  those numbers. A log's own pad altitude far off a pad's is refused the same way.
+- **Why 500 m.** A station pressure's altitude differs from its field's surveyed elevation by the
+  weather alone: by the standard's pressure altitude of the day's sea-level pressure, which is
+  500 m at 954.6 hPa and −500 m at 1,074.8 hPa. A station pressure is taken on any day between
+  those. Where the stated elevation is itself barometric, the two differ by the sensors' errors
+  alone. The 500 m is chosen, not measured.
+- **What it leaves.** A sea-level pressure given for a field within 500 m of sea level passes,
+  and at 500 m lowers the corrected heights by `L · 500 m / T_std`, 1.1%. A log that states no
+  ground elevation is not checked. A log whose stated elevation is wrong by more than 500 m can't
+  be corrected from a pressure given: there is no override.
+- A pressure given for a log that has its own pressure or altitude above sea level at the pad
+  isn't used, so it isn't checked.
+
+[i1787]: https://github.com/nrdptel/fusionspace-eridanus/issues/1787
 [note]: ../research/known-air-height-error.md
 [speed-note]: ../research/known-air-speed-error.md

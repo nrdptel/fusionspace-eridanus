@@ -68,6 +68,29 @@ pub const STANDARD_SEA_LEVEL_K: f64 = 288.15;
 /// give is not used.
 pub const GIVEN_PRESSURE_RANGE_PA: (f64, f64) = (22_632.06, 110_000.0);
 
+/// How far the pressure altitude a given pressure makes may lie from the ground elevation the
+/// log states, m: past it the pressure is refused ([`KnownAirError::GivenPressureOffGround`],
+/// #1787).
+///
+/// **Why.** A weather report gives pressure reduced to sea level. Given for a high field it
+/// puts the pad near sea level, where the standard is warmer than at the pad's own pressure
+/// altitude, so `k = T_pad / T_std(H_pad)` comes out small and every corrected height reads low:
+/// the flattering side for a waiver.
+///
+/// **What it allows.** A station pressure's altitude differs from the field's surveyed height by
+/// the weather alone. An altimeter set to the day's sea-level pressure reads the field's
+/// elevation, so the difference is the standard's pressure altitude of that sea-level pressure:
+/// 500 m at 954.6 hPa and −500 m at 1,074.8 hPa (U.S. Standard Atmosphere, 1976, eq. 33a). A
+/// station pressure is taken on any day between those. Where the stated elevation is itself
+/// barometric, a pressure altitude, the two differ by the sensors' errors alone.
+///
+/// **What it leaves.** The 500 m is chosen, not measured. A sea-level pressure given for a field
+/// within it passes, its pressure altitude wrong by the field's height: at 500 m that lowers
+/// the corrected heights by `L · 500 m / T_std`, 1.1% at sea level's 288.15 K. Against a
+/// surveyed elevation the field may be higher than 500 m by that day's difference, on a day of
+/// low pressure. A log that states no ground elevation is not checked at all.
+pub const GIVEN_PRESSURE_GROUND_REACH_M: f64 = 500.0;
+
 /// The day's air as the flyer gives it.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct GivenAir {
@@ -197,6 +220,25 @@ pub enum KnownAirError {
         shown(*.0)
     )]
     LogPadAltitude(f64),
+    /// The pressure given, used for the pad's pressure altitude, puts the pad more than
+    /// [`GIVEN_PRESSURE_GROUND_REACH_M`] from the ground elevation the log states: most likely a
+    /// pressure reduced to sea level, as a weather report gives it, for a high field.
+    #[error(
+        "the pad's pressure given, {} Pa, is the standard atmosphere's {} m above sea level, \
+         but the log states a ground elevation of {} m, more than 500 m away: give the \
+         station's own pressure, not one reduced to sea level",
+        shown(*pressure_pa),
+        shown(*pressure_altitude_m),
+        shown(*ground_elevation_m)
+    )]
+    GivenPressureOffGround {
+        /// The pressure given, Pa.
+        pressure_pa: f64,
+        /// The standard atmosphere's pressure altitude of it, m.
+        pressure_altitude_m: f64,
+        /// The ground elevation the log states, m above mean sea level.
+        ground_elevation_m: f64,
+    },
 }
 
 /// A refused value as a message shows it: to two decimals while it is under a million, else in
@@ -220,7 +262,9 @@ fn standard_temperature_k(height_m: f64) -> f64 {
 /// # Errors
 ///
 /// [`KnownAirError`] if the given temperature or pressure isn't one a pad's air can have, or if
-/// neither the log nor `given` has the pad's pressure altitude.
+/// neither the log nor `given` has the pad's pressure altitude, or if the pressure given, where
+/// it is used, lies more than [`GIVEN_PRESSURE_GROUND_REACH_M`] of pressure altitude from the
+/// ground elevation the log states.
 pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, KnownAirError> {
     let t_pad = given.pad_temperature_k;
     if !(LOGGED_AIR_RANGE_K.0..=LOGGED_AIR_RANGE_K.1).contains(&t_pad) {
@@ -230,7 +274,10 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
         Some(p) if !(GIVEN_PRESSURE_RANGE_PA.0..=GIVEN_PRESSURE_RANGE_PA.1).contains(&p) => {
             return Err(KnownAirError::PadPressure(p));
         }
-        Some(p) => Ussa76::standard().pressure_altitude_m(p).ok(),
+        Some(p) => Ussa76::standard()
+            .pressure_altitude_m(p)
+            .ok()
+            .map(|height_m| (p, height_m)),
         None => None,
     };
     // The log's pad is held to the heights a given pressure may take: a log's altitude above sea
@@ -244,7 +291,21 @@ pub fn known_air(readings: &Readings, given: GivenAir) -> Result<KnownAir, Known
     let log_pad_held = log_pad.filter(|pad| (lowest_m..=TROPOPAUSE_M).contains(&pad.height_m));
     let (pad_m, from) = match (log_pad_held, given_altitude, log_pad) {
         (Some(pad), _, _) => (pad.height_m, pad.from),
-        (None, Some(height_m), _) => (height_m, PadAltitudeFrom::GivenPressure),
+        (None, Some((pressure_pa, height_m)), _) => {
+            // The pressure given sets the factor here, so it is held to the ground elevation
+            // the log states: one reduced to sea level, for a high field, would lower every
+            // corrected height.
+            if let Some(ground_elevation_m) = readings.stated_ground_elevation_m
+                && (height_m - ground_elevation_m).abs() > GIVEN_PRESSURE_GROUND_REACH_M
+            {
+                return Err(KnownAirError::GivenPressureOffGround {
+                    pressure_pa,
+                    pressure_altitude_m: height_m,
+                    ground_elevation_m,
+                });
+            }
+            (height_m, PadAltitudeFrom::GivenPressure)
+        }
         (None, None, Some(pad)) => return Err(KnownAirError::LogPadAltitude(pad.height_m)),
         (None, None, None) => return Err(KnownAirError::NoPadAltitude),
     };
@@ -638,6 +699,127 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    /// A pressure reduced to sea level, given for a log that states a ground elevation of 1,200 m,
+    /// is refused, not warned on; the station's own pressure at that field is taken. Without the
+    /// check the sea-level pressure makes the corrected apogee read low, the flattering side for a
+    /// waiver, which the log that states no elevation shows (#1787).
+    #[test]
+    fn a_sea_level_pressure_given_for_a_high_field_is_refused() {
+        const FIELD_M: f64 = 1_200.0;
+        for (offset_k, sea_level_pa) in [
+            (0.0, 101_325.0),
+            (12.0, 98_000.0),
+            (-12.0, 104_000.0),
+            (8.0, 96_000.0),
+        ] {
+            let station_pa = day(offset_k, sea_level_pa)
+                .sample(FIELD_M)
+                .unwrap()
+                .air
+                .pressure_pa;
+            let (mut log, pad_temperature) = flight_log(offset_k, FIELD_M, false);
+            let given = |pressure_pa| GivenAir {
+                pad_temperature_k: pad_temperature,
+                pad_pressure_pa: Some(pressure_pa),
+            };
+            // No stated elevation: nothing to check either pressure against, and the sea-level
+            // one lowers the corrected apogee.
+            let unchecked = read(&log);
+            let apogee = |pressure_pa| {
+                let air = known_air(&unchecked, given(pressure_pa)).unwrap();
+                air.apogee_height_m.value_and_interval().unwrap().0
+            };
+            assert!(
+                apogee(sea_level_pa) < apogee(station_pa),
+                "{offset_k} K, {sea_level_pa} Pa"
+            );
+            log.stated.ground_elevation_msl_m = Some(FIELD_M);
+            let readings = read(&log);
+            let refused = known_air(&readings, given(sea_level_pa));
+            assert_eq!(
+                refused,
+                Err(KnownAirError::GivenPressureOffGround {
+                    pressure_pa: sea_level_pa,
+                    pressure_altitude_m: pressure_altitude(sea_level_pa),
+                    ground_elevation_m: FIELD_M,
+                }),
+                "{offset_k} K, {sea_level_pa} Pa"
+            );
+            let air = known_air(&readings, given(station_pa)).unwrap();
+            assert_eq!(air.pad_altitude_from, PadAltitudeFrom::GivenPressure);
+            assert!((air.pad_pressure_altitude_m - pressure_altitude(station_pa)).abs() < 1e-9);
+        }
+    }
+
+    /// What the check leaves: a sea-level pressure given for a field within the reach is taken,
+    /// and at a 499 m field lowers the corrected apogee by `L · 499 m / T_std`, 1.1%.
+    #[test]
+    fn a_sea_level_pressure_given_for_a_low_field_is_taken_and_reads_a_percent_low() {
+        const FIELD_M: f64 = 499.0;
+        let (mut log, pad_temperature) = flight_log(0.0, FIELD_M, false);
+        log.stated.ground_elevation_msl_m = Some(FIELD_M);
+        let readings = read(&log);
+        let apogee = |pressure_pa: f64| {
+            let given = GivenAir {
+                pad_temperature_k: pad_temperature,
+                pad_pressure_pa: Some(pressure_pa),
+            };
+            let air = known_air(&readings, given).unwrap();
+            air.apogee_height_m.value_and_interval().unwrap().0
+        };
+        let station_pa = day(0.0, 101_325.0).sample(FIELD_M).unwrap().air.pressure_pa;
+        let low_by = 1.0 - apogee(101_325.0) / apogee(station_pa);
+        let expected = STANDARD_LAPSE_K_PER_M * FIELD_M / STANDARD_SEA_LEVEL_K;
+        assert!(
+            (low_by - expected).abs() < 2e-4,
+            "{low_by} against {expected}"
+        );
+        assert!((0.011..0.0115).contains(&low_by), "{low_by}");
+    }
+
+    /// The pressure given is refused past [`GIVEN_PRESSURE_GROUND_REACH_M`] on either side of the
+    /// stated ground elevation, and taken up to it. A stated elevation that isn't a number
+    /// checks nothing, and a log with its own pressure at the pad never uses the pressure given,
+    /// so it isn't checked.
+    #[test]
+    fn the_pressure_given_is_held_to_the_stated_ground_elevation() {
+        let (mut log, pad_temperature) = flight_log(5.0, 800.0, false);
+        let given = GivenAir {
+            pad_temperature_k: pad_temperature,
+            pad_pressure_pa: Some(92_000.0),
+        };
+        let altitude = pressure_altitude(92_000.0);
+        let mut stating = |elevation_m: f64| {
+            log.stated.ground_elevation_msl_m = Some(elevation_m);
+            known_air(&read(&log), given)
+        };
+        let reach = GIVEN_PRESSURE_GROUND_REACH_M;
+        for inside in [-reach + 0.001, -250.0, 0.0, 250.0, reach - 0.001] {
+            let air = stating(altitude + inside).unwrap();
+            assert_eq!(
+                air.pad_altitude_from,
+                PadAltitudeFrom::GivenPressure,
+                "{inside}"
+            );
+        }
+        for outside in [-1e300, -reach - 0.001, reach + 0.001, 9_000.0] {
+            assert!(
+                matches!(
+                    stating(altitude + outside),
+                    Err(KnownAirError::GivenPressureOffGround { .. })
+                ),
+                "{outside}"
+            );
+        }
+        for no_number in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(stating(no_number).is_ok(), "{no_number}");
+        }
+        let (mut log, _) = flight_log(5.0, 800.0, true);
+        log.stated.ground_elevation_msl_m = Some(3_000.0);
+        let air = known_air(&read(&log), given).unwrap();
+        assert_eq!(air.pad_altitude_from, PadAltitudeFrom::LogPressure);
     }
 
     /// A log with a barometric altitude above sea level and no pressure takes the pad's from it.

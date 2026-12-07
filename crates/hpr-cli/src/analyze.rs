@@ -511,6 +511,29 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
                 "--pressure {} hPa isn't a number from 226.33 to 1,100 hPa",
                 shown(args.pressure.unwrap_or(f64::NAN))
             ),
+            readings::KnownAirError::GivenPressureOffGround {
+                pressure_altitude_m,
+                ground_elevation_m,
+                ..
+            } => {
+                // A height the log states may be hostile too: past a million meters it prints
+                // in exponent form.
+                let height = |value: f64| {
+                    if value.abs() < 1e6 {
+                        meters(value)
+                    } else {
+                        format!("{value:.3e} m")
+                    }
+                };
+                format!(
+                    "--pressure {} hPa is the standard atmosphere's at {} above sea level, but \
+                     the log states a ground elevation of {}, more than {} away",
+                    shown(args.pressure.unwrap_or(f64::NAN)),
+                    height(pressure_altitude_m),
+                    height(ground_elevation_m),
+                    meters(readings::known_air::GIVEN_PRESSURE_GROUND_REACH_M)
+                )
+            }
             _ => error.to_string(),
         };
         Failure::helped(
@@ -520,6 +543,19 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
                 | readings::KnownAirError::LogPadAltitude(_) => {
                     "give the pad's pressure on the day with --pressure, in hPa: the station's \
                      own, as a phone's barometer or a field station reads it"
+                }
+                readings::KnownAirError::GivenPressureOffGround {
+                    pressure_altitude_m,
+                    ground_elevation_m,
+                    ..
+                } if pressure_altitude_m < ground_elevation_m => {
+                    "give the station's own pressure, as a phone's barometer or a field station \
+                     reads it: a weather report's is reduced to sea level, which makes a high \
+                     field's corrected heights read low"
+                }
+                readings::KnownAirError::GivenPressureOffGround { .. } => {
+                    "check the pressure, in hPa, as a phone's barometer or a field station reads \
+                     it at the pad, and the ground elevation the log states"
                 }
                 _ => "give the pad's temperature in °C and its pressure in hPa, as measured on the day",
             },

@@ -6381,6 +6381,79 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     }
 }
 
+/// `hpr analyze --pressure` refuses a pressure reduced to sea level given for a log that states
+/// a ground elevation of 1,200 m, saying why and what to give; it doesn't warn and go on. The
+/// station's own pressure at that field is taken, with no warning (#1787).
+#[test]
+fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
+    let folder = tempfile::tempdir().unwrap();
+    let high_field = std::fs::read_to_string(root().join(SYNTHETIC_LOG))
+        .unwrap()
+        .replace("Ground Elevation: 600' MSL", "Ground Elevation: 3937' MSL");
+    assert!(high_field.contains("3937' MSL"));
+    let log_path = folder.path().join("high-field.pf2");
+    std::fs::write(&log_path, high_field).unwrap();
+    let path = log_path.to_str().unwrap();
+    let with = |pressure: &'static str| {
+        [
+            "analyze",
+            path,
+            "--temperature",
+            "20",
+            "--pressure",
+            pressure,
+        ]
+    };
+    // 1,013.25 hPa is sea level's standard; 877.2 hPa is the standard's 1,200 m above it.
+    for sea_level in ["1013.25", "1030", "990"] {
+        let refused = json_error(&with(sea_level), 1, "input");
+        let message = said(&refused);
+        for part in [
+            "can't correct the readings for the day's air",
+            "ground elevation of 1200.0 m (3937 ft)",
+            "more than 500.0 m (1640 ft) away",
+            "help: give the station's own pressure",
+            "reduced to sea level",
+        ] {
+            assert!(message.contains(part), "{part}: {message}");
+        }
+    }
+    // The other side, a pressure far too low for the stated ground: refused too, without the
+    // line about sea level. The committed log states 600 ft; 700 hPa is the standard's 3,012 m.
+    let committed = root().join(SYNTHETIC_LOG);
+    let too_low = json_error(
+        &[
+            "analyze",
+            committed.to_str().unwrap(),
+            "--temperature",
+            "20",
+            "--pressure",
+            "700",
+        ],
+        1,
+        "input",
+    );
+    let message = said(&too_low);
+    assert!(
+        message.contains("more than 500.0 m (1640 ft) away"),
+        "{message}"
+    );
+    assert!(message.contains("help: check the pressure"), "{message}");
+    assert!(!message.contains("reduced to sea level"), "{message}");
+    for station in ["877.2", "850", "900"] {
+        let document = json(&with(station), 0, "analyze.schema.json");
+        assert_eq!(document["known_air"]["pad_altitude_from"], "given_pressure");
+        assert_eq!(document["known_air"]["apogee_height_m"]["status"], "read");
+        // `text_ok` holds the error stream empty: no warning is written there either.
+        let shown = text_ok(&with(station));
+        assert!(!shown.contains("warning"), "{shown}");
+        assert!(
+            shown.contains("with the day's air: the pad at 20.0 °C"),
+            "{shown}"
+        );
+    }
+}
+
 /// M4.2d's done-when: `hpr analyze` reads a log in a folder that holds nothing else, so no design
 /// file is present, and its JSON validates. Every reading is the library's.
 #[test]
