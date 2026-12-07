@@ -249,6 +249,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 trust: crate::trust::runs(crate::trust::Air::of(
                     args.flight.weather.as_deref(),
                     args.flight.temperature,
+                    args.flight.pressure,
                 )),
             };
             let mut text = Vec::new();
@@ -270,6 +271,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         trust: crate::trust::runs(crate::trust::Air::of(
             args.flight.weather.as_deref(),
             args.flight.temperature,
+            args.flight.pressure,
         )),
         design: crate::output::SimDesign {
             file: sim::file_name(&args.flight.design),

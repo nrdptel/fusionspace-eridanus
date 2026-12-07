@@ -246,8 +246,8 @@ pub(crate) fn launch_lines(launch: &Launch, out: &mut dyn Write) -> io::Result<(
         writeln!(
             out,
             "in air of {} °C ({} °F) and {} hPa at the pad: the 1976 standard atmosphere shifted \
-             to pass through them, its temperature still falling as the standard's does, 6.5 °C a kilometer up \
-             to 11 km",
+             to pass through them, its temperature still falling as the standard's does, 6.5 °C a \
+             kilometer (3.6 °F per 1,000 ft) up to 11 km (36,089 ft) above sea level",
             crate::units::fixed(kelvin - 273.15, 1),
             crate::units::fahrenheit_figure(kelvin),
             crate::units::fixed(pascal / 100.0, 1),

@@ -1090,8 +1090,8 @@ fn same_bits(a: &Value, b: &Value, at: &str) {
 /// `--temperature` flies the 1976 standard shifted to pass through the pad's air (#1199). At a
 /// 1,400 m field the standard's air is 5.9 °C; on a 35 °C day, at the standard's pad pressure, it
 /// is thinner, so the rocket climbs higher. `hpr sim` flies the library's flight
-/// in `Ussa76::anchored` air, says so in its JSON and its text, and `hpr mc`'s nominal flight is
-/// the same.
+/// in `Ussa76::anchored` air, says so in its JSON, its text and its note, and `hpr mc`'s nominal
+/// flight is the same. A pressure alone flies the standard's temperature through it.
 #[test]
 fn a_hot_field_flies_the_standard_shifted_to_its_air() {
     let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
@@ -1115,6 +1115,7 @@ fn a_hot_field_flies_the_standard_shifted_to_its_air() {
         .unwrap()
         .air;
     let air = hpr::hpr_atmos::Ussa76::anchored(1400.0, 308.15, standard_air.pressure_pa).unwrap();
+    let pad_air = air.sample(1400.0).unwrap().air;
     let environment = hpr::Environment::new(0.0, 0.0, 1400.0)
         .unwrap()
         .with_atmosphere(air);
@@ -1125,10 +1126,49 @@ fn a_hot_field_flies_the_standard_shifted_to_its_air() {
     assert_eq!(standard["launch"]["atmosphere"], "standard");
     assert_eq!(standard["launch"]["pad_temperature_k"], Value::Null);
     assert_eq!(hot["launch"]["atmosphere"], "standard shifted");
-    assert_eq!(hot["launch"]["pad_temperature_k"].as_f64(), Some(308.15));
+    // Read back at the pad through the same air, so the same figures on every platform; and
+    // within rounding of what was given.
+    assert_eq!(
+        hot["launch"]["pad_temperature_k"].as_f64(),
+        Some(pad_air.temperature_k)
+    );
     assert_eq!(
         hot["launch"]["pad_pressure_pa"].as_f64(),
-        Some(standard_air.pressure_pa)
+        Some(pad_air.pressure_pa)
+    );
+    assert!((pad_air.temperature_k - 308.15).abs() < 1e-9, "{pad_air:?}");
+    assert!(
+        (pad_air.pressure_pa - standard_air.pressure_pa).abs() < 1e-6,
+        "{pad_air:?}"
+    );
+    let trust = hot["trust"].as_str().unwrap();
+    assert!(
+        trust.contains("This flight was flown in the standard atmosphere shifted to the pad's air"),
+        "{trust}"
+    );
+    assert!(!trust.contains("On a day warmer than it"), "{trust}");
+
+    // A pressure alone shifts the standard through it at the standard's temperature, and the
+    // note keeps the warm day's caveat.
+    let low = json(&args(&["--pressure", "800"]), 0, "sim.schema.json");
+    assert_eq!(low["launch"]["atmosphere"], "standard shifted");
+    let low_temperature_k = low["launch"]["pad_temperature_k"].as_f64().unwrap();
+    assert!(
+        (low_temperature_k - standard_air.temperature_k).abs() < 1e-9,
+        "{low_temperature_k}"
+    );
+    let low_pressure_pa = low["launch"]["pad_pressure_pa"].as_f64().unwrap();
+    assert!(
+        (low_pressure_pa - 80_000.0).abs() < 1e-6,
+        "{low_pressure_pa}"
+    );
+    let trust = low["trust"].as_str().unwrap();
+    assert!(
+        trust.contains(
+            "This flight was flown at the standard atmosphere's temperature. On a day warmer than \
+             it at the site, the rocket can climb higher than this apogee"
+        ),
+        "{trust}"
     );
     let text = streams(&args(&["--temperature", "35"]));
     assert!(

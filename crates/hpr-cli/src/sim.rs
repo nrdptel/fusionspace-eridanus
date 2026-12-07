@@ -233,7 +233,11 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         crate::spread::fly(&builder, to)
     };
     // The note says what the ranges were checked against only where they are shown.
-    let air = crate::trust::Air::of(args.flight.weather.as_deref(), args.flight.temperature);
+    let air = crate::trust::Air::of(
+        args.flight.weather.as_deref(),
+        args.flight.temperature,
+        args.flight.pressure,
+    );
     let ranges_shown = apogee_spread
         .as_ref()
         .is_some_and(|spread| !spread.ranges.is_empty());
