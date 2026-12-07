@@ -6281,7 +6281,6 @@ fn convert_refuses_what_it_cant_write() {
 /// The invented log `hpr_flightdata`'s tests write, in PerfectFlite's `.pf2`.
 const SYNTHETIC_LOG: &str = "validation/fixtures/logs/synthetic-pnut.pf2";
 
-/// M4.2d's done-when: `hpr analyze` reads a log in a folder that holds nothing else, so no design
 /// `hpr analyze --temperature` corrects the apogee height, the top speed and the mean descent
 /// rate for the day's air as the library does, each with its own interval (#1055, #1061): on a
 /// warm day above the log's readings, the flattering side they leave. A log with no pressure needs
@@ -6343,8 +6342,32 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
+    // A value out of range is refused in the units it was typed in, and a hostile one prints short.
+    for (temperature, pressure, echoed) in [
+        ("1e300", "980", "--temperature 1.000e300 °C"),
+        ("-300", "980", "--temperature -300 °C"),
+        ("20", "NaN", "--pressure NaN hPa"),
+        ("20", "1e300", "--pressure 1.000e300 hPa"),
+    ] {
+        let refused = json_error(
+            &[
+                "analyze",
+                path,
+                "--temperature",
+                temperature,
+                "--pressure",
+                pressure,
+            ],
+            1,
+            "input",
+        );
+        let message = said(&refused);
+        assert!(message.contains(echoed), "{message}");
+        assert!(message.len() < 200, "{message}");
+    }
 }
 
+/// M4.2d's done-when: `hpr analyze` reads a log in a folder that holds nothing else, so no design
 /// file is present, and its JSON validates. Every reading is the library's.
 #[test]
 fn analyze_reads_a_log_with_no_design_file_present() {

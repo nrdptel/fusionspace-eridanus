@@ -485,8 +485,28 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
         pad_pressure_pa: args.pressure.map(|hpa| hpa * 100.0),
     };
     let air = readings::known_air(read, given).map_err(|error| {
+        // The refusal in the units the flyer typed, to two decimals or in exponent form, so a
+        // hostile `1e300` prints in a few characters.
+        let shown = |value: f64| {
+            if value.is_finite() && value.abs() < 1e6 {
+                format!("{}", (value * 100.0).round() / 100.0)
+            } else {
+                format!("{value:.3e}")
+            }
+        };
+        let why = match error {
+            readings::KnownAirError::PadTemperature(_) => format!(
+                "--temperature {} °C isn't a number from −100 to 100 °C",
+                shown(celsius)
+            ),
+            readings::KnownAirError::PadPressure(_) => format!(
+                "--pressure {} hPa isn't a number from 226.32 to 1,100 hPa",
+                shown(args.pressure.unwrap_or(f64::NAN))
+            ),
+            readings::KnownAirError::NoPadAltitude => error.to_string(),
+        };
         Failure::helped(
-            format!("can't correct the readings for the day's air: {error}"),
+            format!("can't correct the readings for the day's air: {why}"),
             match error {
                 readings::KnownAirError::NoPadAltitude => {
                     "give the pad's pressure on the day with --pressure, in hPa: the station's \

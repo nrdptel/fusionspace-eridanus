@@ -171,11 +171,15 @@ pub struct KnownAir {
 pub enum KnownAirError {
     /// The pad's temperature isn't a number in −100 to 100 °C.
     #[error(
-        "the pad's temperature, {0} K, isn't a number from 173.15 K to 373.15 K (−100 °C to 100 °C)"
+        "the pad's temperature, {} K, isn't a number from 173.15 K to 373.15 K (−100 °C to 100 °C)",
+        shown(*.0)
     )]
     PadTemperature(f64),
     /// The pad's pressure isn't a number in [`GIVEN_PRESSURE_RANGE_PA`].
-    #[error("the pad's pressure, {0} Pa, isn't a number from 22,632 Pa to 110,000 Pa")]
+    #[error(
+        "the pad's pressure, {} Pa, isn't a number from 22,632 Pa to 110,000 Pa",
+        shown(*.0)
+    )]
     PadPressure(f64),
     /// Neither the log nor the flyer gives the pad's pressure altitude.
     #[error(
@@ -183,6 +187,17 @@ pub enum KnownAirError {
          barometer: give the pad's pressure too"
     )]
     NoPadAltitude,
+}
+
+/// A refused value as a message shows it: to two decimals while it is under a million, else in
+/// exponent form, so a hostile `1e300` prints in a few characters, not three hundred digits.
+fn shown(value: f64) -> String {
+    if value.is_finite() && value.abs() < 1e6 {
+        let rounded = (value * 100.0).round() / 100.0;
+        format!("{rounded}")
+    } else {
+        format!("{value:.3e}")
+    }
 }
 
 /// The standard atmosphere's temperature at a geopotential height below the tropopause, K.
@@ -573,6 +588,24 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    /// A refused value prints in a few characters whatever its size, and a small one to two
+    /// decimals.
+    #[test]
+    fn a_refused_value_prints_short() {
+        for (value, text) in [
+            (-26.850_000_000_000_023, "-26.85"),
+            (1e300, "1.000e300"),
+            (f64::INFINITY, "inf"),
+            (f64::NAN, "NaN"),
+            (-0.0, "-0"),
+            (500.0, "500"),
+        ] {
+            assert_eq!(shown(value), text);
+        }
+        let error = KnownAirError::PadTemperature(1e300).to_string();
+        assert!(error.len() < 120, "{error}");
     }
 
     /// A pad just below the tropopause leaves the climb above it: nothing is corrected.
