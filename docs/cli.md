@@ -883,15 +883,18 @@ with nothing left to burn: part 1, `Booster`, drops away". A dropped part that c
 note, "part 1 peaks at … above the flight's apogee". It matters because a waiver's height is the
 highest any part reaches.
 
-On OpenRocket's *Deployable payload* and *ARC payload rocket*, all six configurations fly. Two of
-the six separate before apogee. The payload's apogee is within 2% of OpenRocket's, and every
+On OpenRocket's *Deployable payload* and *ARC payload rocket*, all six configurations fly,
+*Deployable payload*'s five only with `--accept-design-errors`. Its nose cone's shoulder is 23 mm
+(0.91 in) across in the 21 mm (0.83 in) bore behind it
+([shoulders](physics/design.md#surfaces-shoulders-and-the-exhaust)). Two of the six separate
+before apogee. The payload's apogee is within 2% of OpenRocket's, and every
 descent meets the targets. Each deployment is within 0.1 s of OpenRocket's or 2% of its time,
 whichever is larger. The landing speed and flight time are within 5%
 ([Recovery](physics/recovery.md#from-an-openrocket-file)).
 
-Each of the *Deployable payload*'s five configurations flies with two warnings. The payload and the
-parachute are 25 mm (0.98 in) across in a 21 mm (0.83 in) bore, so they can't fit as drawn. Their
-width sets only their own inertia
+Each of the *Deployable payload*'s five configurations also flies with warnings. Two are for the
+payload and the parachute, 25 mm (0.98 in) across in a 21 mm (0.83 in) bore, so they can't fit as
+drawn. Their width sets only their own inertia
 ([a packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
 
 - **What the refusal avoids.** Coasting from the split with no drag, the *Deployable payload*'s C6-3

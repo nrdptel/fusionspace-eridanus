@@ -396,7 +396,9 @@ separates. This is how OpenRocket flies a descent (its technical documentation v
 
 **An example run.** OpenRocket's *Deployable payload* on a C6-3 drops its booster at the
 charge, 4.86 s after launch. In HPR Sim's flight, from
-`hpr sim "Deployable payload.ork" --config "[C6-3]"`, the stack is still rising then. The
+`hpr sim "Deployable payload.ork" --config "[C6-3]" --accept-design-errors`, the stack is still
+rising then. The flag is needed because the file's nose cone shoulder is drawn wider than its
+tube's bore ([shoulders](design.md#surfaces-shoulders-and-the-exhaust)). The
 payload's 10 in (0.254 m) parachute, set to `lowerstageseparation` in the file, opens at that
 instant, so the payload climbs only a little more. The table below compares its apogee with
 OpenRocket's, each measured from where its tool's flight starts.

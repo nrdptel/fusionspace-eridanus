@@ -93,7 +93,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C02/1",
       "launch_mass_percent": 0.001,
@@ -129,7 +131,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C02/2",
       "launch_mass_percent": 0.001,
@@ -165,7 +169,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C02/3",
       "launch_mass_percent": 0.001,
@@ -201,7 +207,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C02/4",
       "launch_mass_percent": 0.001,
@@ -237,7 +245,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C02/5",
       "launch_mass_percent": 0.001,
@@ -273,7 +283,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C03/1",
       "launch_mass_percent": 0.003,
@@ -309,7 +321,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C03/2",
       "launch_mass_percent": 0.002,
@@ -345,7 +359,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C03/3",
       "launch_mass_percent": 0.004,
@@ -381,7 +397,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C03/4",
       "launch_mass_percent": 0.004,
@@ -417,7 +435,9 @@
         "meets_targets_once_sized": true,
         "outcome": "compared"
       },
-      "design_checks": [],
+      "design_checks": [
+        "shoulder_wider_than_tube"
+      ],
       "drag_overrides_not_applied": null,
       "flight": "C03/5",
       "launch_mass_percent": 0.002,
@@ -758,7 +778,8 @@
         "outcome": "compared"
       },
       "design_checks": [
-        "attachment_off_body"
+        "attachment_off_body",
+        "exhaust_blocked"
       ],
       "drag_overrides_not_applied": null,
       "flight": "C08/1",
@@ -1120,7 +1141,8 @@
         "outcome": "compared"
       },
       "design_checks": [
-        "internal_part_wider_than_parent"
+        "internal_part_wider_than_parent",
+        "shoulder_wider_than_tube"
       ],
       "drag_overrides_not_applied": null,
       "flight": "C11/2",
@@ -1158,7 +1180,8 @@
         "outcome": "compared"
       },
       "design_checks": [
-        "internal_part_wider_than_parent"
+        "internal_part_wider_than_parent",
+        "shoulder_wider_than_tube"
       ],
       "drag_overrides_not_applied": null,
       "flight": "C11/3",

@@ -7865,6 +7865,8 @@ fn sim_flags_a_rocket_unstable_where_it_has_no_margin() {
     // against the parts' sum for a margin to mean anything, so hpr gives none, yet the pitching
     // moment still turns the rocket away from its path. With the tail ending at 30 mm the margin
     // is defined, below zero, and the margin's flag fires instead: one unstable flag a flight.
+    // The tail's wall is 0.3 mm, so the 22 mm end leaves the exhaust its 21.6 mm exit radius: a
+    // 2 mm wall would close over the nozzle, a design error (#1273).
     let stock = repo_file("validation/designs/rocketpy-valetudo.json");
     let folder = tempfile::tempdir().unwrap();
     let design = |aft_radius_m: f64, name: &str| {
@@ -7888,7 +7890,7 @@ fn sim_flags_a_rocket_unstable_where_it_has_no_margin() {
                 "length_m": 0.08,
                 "fore_radius_m": 0.04045,
                 "aft_radius_m": aft_radius_m,
-                "wall": {"kind": "shell", "thickness_m": 0.002},
+                "wall": {"kind": "shell", "thickness_m": 0.0003},
                 "fore_shoulder": null,
                 "aft_shoulder": null,
                 "material": {

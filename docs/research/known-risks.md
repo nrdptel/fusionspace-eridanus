@@ -29,8 +29,8 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   1.3e-13 m at a boattail: −8.65% to −11.34% (#87).
 - Four switches (a step #87, a long flare behind a boattail #120, a tip past 30° #121, a vertical
   tip past the cap) read more stable: −7.0% to −27.5%, 0.29 to 1.03 cal aft at Mach 3; M1.14d, h.
-- `.ork` (M3.1): `hpr sim` flies 136 of 170 configurations offline after one fetch, 145 with
-  `--accept-design-errors` (M4.5j's report); powered splits, several in turn (ADR-160), unpowered
+- `.ork` (M3.1): `hpr sim` flies 116 of 170 configurations offline after one fetch, 161 with
+  `--accept-design-errors` (M4.5j's report; 20 need the flag since #1273 checks shoulders); powered splits, several in turn (ADR-160), unpowered
   before apogee when the part keeping the nose opens a device by the split (ADR-165); recovery flown as OR
   flies it (ADR-153), `hpr sim` too (ADR-159, dropped stages' descents unvalidated, #179);
   parallel stages only on one axial stage (ADR-171); a fin on a nose cone flies with its root along the surface (ADR-166), its

@@ -1311,6 +1311,16 @@ mod tests {
                 "center_outside_rocket",
                 "radius_step",
                 "no_nose_cone",
+                "roughness_past_boundary_layer",
+                "roughness_past_table",
+                "exhaust_blocked",
+                "exhaust_may_be_blocked",
+                "exhaust_through_part",
+                "nozzle_forward_of_body_end",
+                "shoulder_wider_than_tube",
+                "shoulder_tight_in_tube",
+                "shoulder_past_tube_end",
+                "weighs_nothing",
             ],
             "why" => {
                 let importer = [

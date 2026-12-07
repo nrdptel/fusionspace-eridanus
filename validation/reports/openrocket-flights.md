@@ -178,6 +178,16 @@ At the rod-clearance step, the parts of the margin (m from the nose tip, and kg)
 | Two stage high power rocket | [H148R-0; H148R-0] | 1.3194 | 1.3198 | 1.5403 | 1.5403 | 0.1016 | 0.1016 | 2.4920 | 2.5332 |
 | Two stage high power rocket | [I59WN-P; I357T-14] | 1.3203 | 1.3203 | 1.5403 | 1.5404 | 0.1016 | 0.1016 | 2.7492 | 2.7492 |
 
+What hpr's design checks object to, in flights flown anyway as OpenRocket flies them:
+
+| design | motors | findings |
+|---|---|---|
+| Deployable payload | [None; A8-3] | `[{"aft":true,"component":"f742413d-bf05-4ac6-ab04-0c410feebc08","kind":"shoulder_wider_than_tube","reach_m":0.0115,"room_m":0.0105,"tube":"1465e824-94f8-41f8-8d4d-6708a5e22c78"}]` |
+| Deployable payload | [None; B4-4] | `[{"aft":true,"component":"f742413d-bf05-4ac6-ab04-0c410feebc08","kind":"shoulder_wider_than_tube","reach_m":0.0115,"room_m":0.0105,"tube":"1465e824-94f8-41f8-8d4d-6708a5e22c78"}]` |
+| Deployable payload | [None; C6-3] | `[{"aft":true,"component":"f742413d-bf05-4ac6-ab04-0c410feebc08","kind":"shoulder_wider_than_tube","reach_m":0.0115,"room_m":0.0105,"tube":"1465e824-94f8-41f8-8d4d-6708a5e22c78"}]` |
+| Deployable payload | [None; C6-5] | `[{"aft":true,"component":"f742413d-bf05-4ac6-ab04-0c410feebc08","kind":"shoulder_wider_than_tube","reach_m":0.0115,"room_m":0.0105,"tube":"1465e824-94f8-41f8-8d4d-6708a5e22c78"}]` |
+| Deployable payload | [None; C6-7] | `[{"aft":true,"component":"f742413d-bf05-4ac6-ab04-0c410feebc08","kind":"shoulder_wider_than_tube","reach_m":0.0115,"room_m":0.0105,"tube":"1465e824-94f8-41f8-8d4d-6708a5e22c78"}]` |
+
 ## Descents
 
 Each configuration flown again with the file's parachutes and streamers, as `hpr::ork::recovery` maps them and OpenRocket flies them (decision [ADR-153][adr-153]): the drag of the open devices only, each opening at once. A flight hpr separates is compared by the part that keeps the nose, the branch OpenRocket's record keeps; one OpenRocket separates where hpr does not is not compared. Each deployment is matched to OpenRocket's in time order; the landing is where hpr's center of mass comes back through the height it started at, OpenRocket's zero. The targets, set before measuring: each deployment within 0.1 s of OpenRocket's or 2% of its time, whichever is larger; the landing speed and the flight time within 5%. A deployment timed from the apogee or a height carries the apogee's difference in it, and OpenRocket opens a device set to a height at the end of its step, below that height: the *left* column is the difference less those two, computed from the record and hpr's flight. Times are seconds from launch, OpenRocket's then hpr's.
