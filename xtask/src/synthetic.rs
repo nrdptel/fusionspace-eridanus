@@ -1590,7 +1590,7 @@ fn calibration_check(files: &DesignFiles) -> Result<(CalibrationMade, Vec<String
         ] {
             let stated = known
                 .iter()
-                .filter(|f| intervals::AirBand::of(f.known_air_offset_k) == band)
+                .filter(|f| intervals::AirBand::of(f.day_offset_k) == band)
                 .flat_map(|f| &f.said)
                 .filter(|(q, said)| *q == quantity && matches!(said, intervals::Said::Stated(_)))
                 .count() as u64;
@@ -2757,22 +2757,29 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          log has no pressure, the pad's pressure off by ±{} hPa. The real air doesn't keep the \
          standard's lapse, so the flight's corrected apogee height and descent rate are then \
          moved by the share that leaves on a height at its apogee, drawn for the band of its \
-         day's air from the percentiles of that error on IGRA's soundings at nine US stations, \
+         day's offset at the pad (the pad's true temperature less the standard's at the pad's \
+         pressure altitude, as the soundings' bands are taken) from the percentiles of that \
+         error on IGRA's soundings at nine US stations, \
          afternoon and late morning equally (`docs/research/known-air-height-error.md`): on \
          cold days it reads low, on warm afternoons high. Its corrected top speed is moved by \
          the share the same soundings leave on a speed at the height the top speed is flown at, \
          drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad \
-         it reads low. Each band of the day's air given has its own shares, fitted \
-         on the calibration set as the others are, of the reading's bound scaled as the reading \
-         is. A reading **holds** when the test above passes on the set as a whole and on each \
-         band of the day's air; its probes must fail on sets A and B together (below). A top \
+         it reads low. Each band of the day's offset has its own shares, fitted on the \
+         calibration set's flights of that band as the others are, of the reading's bound scaled \
+         as the reading is. The flyer's thermometer, with 0.1 K more for the pad's pressure \
+         altitude, can put a day within {} K of a band's edge on either side of it. There the \
+         library takes the lower of the two bands' 5% shares and the higher of their 95% shares \
+         (#1786), so its interval holds what the day's own band's would. A reading **holds** \
+         when the test above passes on the set as a whole and on each band of the day's offset \
+         at the pad, the bands the tables below count by; its probes must fail on sets A and B together (below). A top \
          speed whose \
          correction reaches 227.7 m/s is withheld, as the reading itself would be.",
         number(intervals::THERMOMETER_ERROR_K),
         number(intervals::GIVEN_PRESSURE_ERROR_PA / 100.0),
+        number(hpr_flightdata::readings::interval::KNOWN_AIR_EDGE_REACH_K),
     );
     page.push_str(
-        "\n| Reading | The day's air given | Readings fitted | 5% share | 95% share |\n\
+        "\n| Reading | The day's air | Readings fitted | 5% share | 95% share |\n\
          |---|---|---:|---:|---:|\n",
     );
     for s in &made.known_air_shares {
@@ -4834,7 +4841,7 @@ mod tests {
     fn the_tops_past_the_clip_can_fail_the_command() {
         let flight = |truth: f64, k: u64| intervals::FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
+            day_offset_k: f64::NAN,
             index: k,
             design: 0,
             logger: "altos",
@@ -4902,7 +4909,7 @@ mod tests {
         let flights: Vec<FlightSaid> = (0..100)
             .map(|index| FlightSaid {
                 known_air: Vec::new(),
-                known_air_offset_k: f64::NAN,
+                day_offset_k: f64::NAN,
                 index,
                 design: 0,
                 logger: "altos",
@@ -4995,7 +5002,7 @@ mod tests {
         use intervals::Said;
         let flight = |logger: &'static str, said: Said| FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
+            day_offset_k: f64::NAN,
             index: 7,
             design: 0,
             logger,
@@ -5012,7 +5019,7 @@ mod tests {
         // The top speed past its transonic mark is withheld by its own rule; no other reading is.
         let transonic = |quantity: Quantity| FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
+            day_offset_k: f64::NAN,
             said: vec![(quantity, Said::Withheld(Reason::Transonic))],
             ..flight("altos", Said::Unstated)
         };
@@ -5026,7 +5033,7 @@ mod tests {
         // A top speed withheld for any other reason is named.
         let noisy = FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
+            day_offset_k: f64::NAN,
             said: vec![(Quantity::TopSpeed, Said::Withheld(Reason::NoisySpeed))],
             ..flight("altos", Said::Unstated)
         };

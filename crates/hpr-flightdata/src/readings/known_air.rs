@@ -496,6 +496,42 @@ mod tests {
         (log, pad_temperature)
     }
 
+    /// A day read a little warmer than −10 K may be one colder than it, whose corrected heights
+    /// read low. Its apogee's interval reaches as far above the corrected height as a cold
+    /// day's, and as far below it as a middle day's. An upper end that falls short is the
+    /// flattering side for a waiver: this pins that the day keeps the cold band's.
+    #[test]
+    fn a_day_read_near_minus_10_k_keeps_a_cold_days_reach_above() {
+        let (log, pad_temperature) = flight_log(-9.0, 1_000.0, true);
+        let readings = read(&log);
+        let air = known_air(
+            &readings,
+            GivenAir {
+                pad_temperature_k: pad_temperature,
+                pad_pressure_pa: None,
+            },
+        )
+        .unwrap();
+        assert!(
+            -10.0 < air.offset_k && air.offset_k < -8.0,
+            "{}",
+            air.offset_k
+        );
+        let apogee = readings.apogee.value().unwrap();
+        let (value, interval) = air.apogee_height_m.value_and_interval().unwrap();
+        let scale = apogee.bound_m * value / apogee.height_m;
+        let shares = interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES;
+        assert!(shares.cold.low < shares.middle.low);
+        assert!(shares.middle.high > shares.cold.high);
+        let reach = Shares {
+            low: shares.cold.low,
+            high: shares.middle.high,
+        };
+        assert_eq!(interval, reach.interval(value, scale).unwrap());
+        // The middle band's own interval ends below it.
+        assert!(shares.middle.interval(value, scale).unwrap().high < interval.high);
+    }
+
     /// On a warm day the corrected readings lie above the log's, by the correction's own
     /// factors, each with an interval about it from the known air's shares; on a cold day below.
     /// A warm day's heights read low, the flattering side for a waiver, so the correction must

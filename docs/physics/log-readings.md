@@ -1176,7 +1176,7 @@ are corrected by the same factor, taken at their own heights.
 of 390.1 m (1,280 ft). Given 27 °C (80.6 °F) at the pad and a pressure of 980 hPa, its pressure
 altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. So
 $k = 300.15 / 286.33 = 1.0483$, and the apogee is 409.0 m (1,342 ft). Its 90% interval runs from
-397.8 to 414.0 m (1,305 to 1,358 ft).
+397.8 to 412.4 m (1,305 to 1,353 ft).
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
 soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
@@ -1212,26 +1212,50 @@ at 250 m (820 ft) above the field. A height's error at 3 km (1.9 mi) is +1.37%, 
 error is the air's moisture alone, −0.37 ± 0.21% on those afternoons. It reads low there, the
 flattering side for a fin's margin.
 
+**Near a band's edge.** The intervals come in three bands of the day's offset from standard.
+The bands meet at 10 K (18 °F) colder than standard and 10 K warmer. A thermometer good to 2 K
+(3.6 °F) can't say which side of an edge the day is on. A day given as 9 K cold may be 11 K cold,
+where a corrected height reads lower. So a day given near an edge takes, on each side of the
+reading, the limit farther from it of the two bands' intervals. The threshold for near is 2.1 K:
+the thermometer's error of 2 K, and 0.1 K for what an error in the pad's pressure altitude adds.
+
+For a height or a descent rate near −10 K, the upper limit is the cold band's and the lower one
+the middle band's. Near +10 K the upper limit is the middle band's and the lower one the warm
+band's. Either way the interval is wider than each band's own. A top speed takes both limits from
+the outer band, the cold one or the warm one, whose interval is the wider on both sides.
+
+The day's own band is one of the two while the thermometer and the pad's pressure altitude err by
+no more than that. The interval near an edge is then at least as wide as the day's own band's.
+
+Each synthetic flight is placed in a band by its day's offset at the pad. That is the pad's true
+temperature less the standard's at the pad's pressure altitude. The soundings' bands are taken
+the same way. A flight's error is drawn from its band's soundings, and each band's intervals are
+fitted on its own flights. The counts below are by that band.
+
 **How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
 [ADR-257's test of calibrated intervals][adr-257] on the whole set and in each band
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)). For the
-apogee height on set A, the truth lay below the interval 43 times, inside 739 and above 38 of 820.
-On days warmer than +10 K it lay above 3 times in 137. On days colder than −10 K it lay above 11
-times in 132, and 16 in 163 on set B. That is within the test, but more than 1 time in 20, on the
-flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
-Without the day's air, the same warm days left the truth above the interval 45 times in 137. Each
+apogee height on set A, the truth lay below the interval 29 times, inside 757 and above 34 of 820.
+On days warmer than +10 K it lay above 3 times in 134. On days colder than −10 K it lay above 8
+times in 132, and 9 in 160 on set B. That is within the test, but still a little more than 1 time
+in 20, on the flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+Without the day's air, the log's own interval left the truth above it on 45 of 137 warm days. That
+count bands a day by the synthetic air's own offset, so it has three more warm days than the 134
+above. Each
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
 
 A top speed is compared on fewer flights: 731 of set A's 1,000 and 730 of set B's were withheld. On set A
-the truth lay below the top speed's interval 13 times, inside 246 and above 10 of 269. On set B it lay
-below 7 times, inside 253 and above 10 of 270. Above is the flattering side for a fin's margin: the
+the truth lay below the top speed's interval 8 times, inside 251 and above 10 of 269. On set B it lay
+below 6 times, inside 254 and above 10 of 270. Above is the flattering side for a fin's margin: the
 reading was too low.
 
 **What it leaves out.**
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
 - They sample two hours of the day, at nine stations, none coastal.
+- The fit has three bands, with a jump at each edge. The soundings' mean error grows with the
+  day's offset, by about 0.08 points a kelvin at 3 km (1.9 mi) above the field.
 - The soundings' first level above the ground is about 68 m (223 ft) up at the median. Below it the
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.

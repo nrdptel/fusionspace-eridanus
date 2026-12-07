@@ -428,8 +428,11 @@ rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-
 log with neither pressure nor an altitude above sea level needs `--pressure` too. Give the
 station's own pressure in hPa, not one reduced to sea level. Those intervals were fitted with the real air's
 lapse drawn. On a cold day a height's interval reaches well above the corrected reading, and on a warm day
-a little below it. On a day more than 15 K from standard they are less sure than 90%, and the
-output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
+a little below it. The intervals come in three kinds, by how far the day is from standard. The lines
+between them are at 10 K (18 °F) colder and 10 K warmer. A thermometer is good to about 2 K (3.6 °F),
+so a day given near a line could be on either side of it. Its interval then takes, on each side of the
+reading, the farther limit of the two kinds'. On a day more than 15 K from standard the intervals are
+less sure than 90%, and the output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
 flight has checked them yet ([evidence row G42](evidence.md#g42)). A corrected reading states no
 bound. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside it, not
 the corrected apogee or its interval. That holds on a day within 15 K of standard.

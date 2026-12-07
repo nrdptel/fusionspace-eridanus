@@ -30,7 +30,9 @@ use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
 use hpr_core::random::SeededRng;
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings::interval::{self, BandShares, FloorShares, Interval, Shares, Z_90};
-use hpr_flightdata::readings::known_air::{Corrected, GivenAir, Uncorrected};
+use hpr_flightdata::readings::known_air::{
+    Corrected, GivenAir, STANDARD_LAPSE_K_PER_M, STANDARD_SEA_LEVEL_K, Uncorrected,
+};
 use hpr_flightdata::readings::{self, GRAVITY_TOLERANCE_G, Reading, Reason};
 use serde::{Deserialize, Serialize};
 
@@ -211,23 +213,29 @@ pub struct FlightSaid {
     pub design: usize,
     /// Its logger's name.
     pub logger: &'static str,
-    /// The day's air, K from the 1976 standard atmosphere.
+    /// The day's air, K from the 1976 standard atmosphere: the synthetic air's own offset, and
+    /// in [`FlightSaid::with_known_air`]'s view the day's offset at the pad
+    /// ([`FlightSaid::day_offset_k`]).
     pub air_offset_k: f64,
     /// Each of [`STATED`], in that order.
     pub said: Vec<(Quantity, Said)>,
     /// Each of [`KNOWN_AIR`], in that order, corrected for the day's air as [`given_air`] draws
     /// a flyer giving it.
     pub known_air: Vec<(Quantity, Said)>,
-    /// The day's offset from standard at the pad as the library read it from the air given, K:
-    /// what picks the corrected readings' band of shares. Not a number where none was read.
-    pub known_air_offset_k: f64,
+    /// The day's offset from standard at the pad itself, K ([`LapseDraw::offset_k`]): the band
+    /// the flight's lapse was drawn for, the band its corrected readings' shares are fitted in,
+    /// and the band [`check`] counts them in.
+    pub day_offset_k: f64,
 }
 
 impl FlightSaid {
-    /// The flight with what it said corrected for the day's air in place of what it said: the
-    /// view [`check`] and [`fitted`] take for the corrected readings.
+    /// The flight with what it said corrected for the day's air in place of what it said, and
+    /// its day's offset at the pad as its day's air: the view [`check`] and [`fitted_in_band`]
+    /// take for the corrected readings. [`check`] then counts a corrected reading in the band its lapse
+    /// was drawn for and its shares are fitted in, not in the synthetic air's own.
     pub fn with_known_air(&self) -> Self {
         Self {
+            air_offset_k: self.day_offset_k,
             said: self.known_air.clone(),
             known_air: Vec::new(),
             ..self.clone()
@@ -448,7 +456,6 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
     }
     let (given, lapse) = given_air(seed, index, flight)?;
     let known_air = known_air_said(&read, &said, given, lapse);
-    let known_air_offset_k = readings::known_air(&read, given).map_or(f64::NAN, |air| air.offset_k);
     Ok(FlightSaid {
         index,
         design: flight.draw.design,
@@ -456,7 +463,7 @@ pub fn said(seed: u64, index: u64, flight: &Flight) -> Result<FlightSaid, Synthe
         air_offset_k: flight.draw.temperature_offset_k,
         said,
         known_air,
-        known_air_offset_k,
+        day_offset_k: lapse.offset_k,
     })
 }
 
@@ -770,6 +777,11 @@ pub fn lapse_speed_error_share(band: AirBand, hour: f64, u: f64, height_m: f64) 
 /// times itself.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LapseDraw {
+    /// The day's offset from standard at the pad as the soundings' bands take it, K: the pad's
+    /// true temperature less the standard's at the pad's pressure altitude
+    /// (`docs/research/known-air-height-error.md`). The flyer's thermometer reads it to within
+    /// [`THERMOMETER_ERROR_K`].
+    pub offset_k: f64,
     /// On a corrected height at the flight's apogee ([`lapse_error_share`]): the apogee height's
     /// and, as that height over a time, the mean descent rate's.
     pub height_share: f64,
@@ -783,7 +795,8 @@ pub struct LapseDraw {
 /// off by the thermometer's error ([`THERMOMETER_ERROR_K`]), and, where the log has no pressure,
 /// the pad's true pressure off by its own ([`GIVEN_PRESSURE_ERROR_PA`]). The synthetic air keeps
 /// the standard's lapse, which the correction takes, so a corrected height comes out true but for
-/// those; the real air's lapse is drawn apart, for the band of the day's air: a height's share at
+/// those; the real air's lapse is drawn apart, for the band of the day's offset at the pad
+/// ([`LapseDraw::offset_k`]): a height's share at
 /// the flight's apogee height ([`lapse_error_share`]) and a speed's at the height its top speed
 /// is flown at ([`lapse_speed_error_share`]), both at one probability, as one day's air is given
 /// for the whole flight. Each reading's test counts its own misses, so it holds whatever ties the
@@ -791,7 +804,8 @@ pub struct LapseDraw {
 ///
 /// # Errors
 ///
-/// [`SyntheticError`] if the flight's air can't be sampled at the pad.
+/// [`SyntheticError`] if the flight's air can't be sampled at the pad, or the pad's pressure has
+/// no standard pressure altitude.
 pub fn given_air(
     seed: u64,
     index: u64,
@@ -804,12 +818,18 @@ pub fn given_air(
         .sample(truth.site_elevation_m + truth.pad_height_m)?
         .air
         .temperature_k;
-    let band = AirBand::of(truth.temperature_offset_k);
+    let pad_pressure_pa = truth.pressure_pa(0.0)?;
+    let pad_pressure_altitude_m =
+        hpr_atmos::Ussa76::standard().pressure_altitude_m(pad_pressure_pa)?;
+    let offset_k = pad_temperature_k
+        - (STANDARD_SEA_LEVEL_K - STANDARD_LAPSE_K_PER_M * pad_pressure_altitude_m);
+    let band = AirBand::of(offset_k);
     let (hour, u) = (rng.uniform(), rng.uniform());
     let top_speed_height_m = truth
         .at(truth.top_speed().1)
         .map_or(f64::NAN, |at| at.height_m - truth.pad_height_m);
     let lapse = LapseDraw {
+        offset_k,
         height_share: lapse_error_share(band, hour, u, truth.apogee_above_pad_m()),
         speed_share: lapse_speed_error_share(band, hour, u, top_speed_height_m),
     };
@@ -825,7 +845,7 @@ pub fn given_air(
         pad_pressure_pa: if logs_pressure {
             None
         } else {
-            Some(truth.pressure_pa(0.0)? + pressure_error)
+            Some(pad_pressure_pa + pressure_error)
         },
     };
     Ok((given, lapse))
@@ -1306,12 +1326,15 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
     interval::fit(&shares)
 }
 
-/// `quantity`'s shares fitted again on those of `flights` whose day's air given lies in `band`
-/// (`FlightSaid::known_air_offset_k`, as the library picks a band's shares); `None` as [`fitted`].
+/// `quantity`'s shares fitted again on those of `flights` whose day lies in `band`
+/// (`FlightSaid::day_offset_k`, the band their lapse was drawn for); `None` as [`fitted`]. The
+/// library picks by the offset the flyer's air gives, and within its reach of a band's edge
+/// takes the wider of the two bands' ends (`BandShares::for_offset`). A flight's interval then
+/// holds its own band's where the offset given lies within that reach of the day's.
 pub fn fitted_in_band(quantity: Quantity, band: AirBand, flights: &[FlightSaid]) -> Option<Shares> {
     let shares: Vec<f64> = flights
         .iter()
-        .filter(|f| AirBand::of(f.known_air_offset_k) == band)
+        .filter(|f| AirBand::of(f.day_offset_k) == band)
         .flat_map(|f| &f.said)
         .filter_map(|(q, said)| match said {
             Said::Stated(c) if *q == quantity => Some(c.share()),
@@ -1387,13 +1410,27 @@ impl AirBand {
 mod tests {
     use super::*;
 
-    /// The library picks a corrected reading's shares by the band the report counts it in, at
-    /// the band's edges too: the fit and the check band by [`AirBand::of`], the library by
-    /// `BandShares::for_offset`, and a flight at ±10 K must land in one band in both.
+    /// The library's bands are the report's, at the band's edges too. A day further than the
+    /// library's reach from an edge takes the shares of the band the fit and the check put it in
+    /// ([`AirBand::of`]). Nearer, the offset given can't say which band the day is, and the
+    /// library's shares hold the day's own band's whatever it reads: a flight at ±10 K lands in
+    /// one band in the fit, and its interval holds that band's. The reach is the thermometer's
+    /// error and 0.1 K for the pad's pressure altitude, 15 m of the standard's lapse.
     #[test]
     fn the_librarys_bands_are_the_reports() {
+        use hpr_flightdata::readings::interval::KNOWN_AIR_EDGE_REACH_K;
+        assert!((KNOWN_AIR_EDGE_REACH_K - (THERMOMETER_ERROR_K + 0.1)).abs() < 1e-12);
+        assert!((15.0 * STANDARD_LAPSE_K_PER_M - 0.1).abs() < 0.003);
         let shares = hpr_flightdata::readings::interval::KNOWN_AIR_APOGEE_HEIGHT_SHARES;
-        for offset in [
+        let of = |offset| match AirBand::of(offset) {
+            AirBand::Cold => shares.cold,
+            AirBand::Middle => shares.middle,
+            AirBand::Warm => shares.warm,
+        };
+        for offset in [-14.0, -12.2, -7.8, 0.0, 7.8, 12.2, 14.0] {
+            assert_eq!(shares.for_offset(offset), of(offset), "{offset}");
+        }
+        for day in [
             -10.000_001,
             -10.0,
             -9.999_999,
@@ -1402,13 +1439,28 @@ mod tests {
             10.0,
             10.000_001,
         ] {
-            let expected = match AirBand::of(offset) {
-                AirBand::Cold => shares.cold,
-                AirBand::Middle => shares.middle,
-                AirBand::Warm => shares.warm,
-            };
-            assert_eq!(shares.for_offset(offset), expected, "{offset}");
+            for error in [
+                -2.09,
+                -THERMOMETER_ERROR_K,
+                -1.0,
+                0.0,
+                1.0,
+                THERMOMETER_ERROR_K,
+                2.09,
+            ] {
+                let given = shares.for_offset(day + error);
+                let own = of(day);
+                assert!(
+                    given.low <= own.low && given.high >= own.high,
+                    "{day} {error}"
+                );
+            }
         }
+        // A day just colder than −10 K read as warmer than it: the middle band's own low share
+        // is short of the cold band's, and the library gives the cold band's.
+        assert!(shares.middle.low > shares.cold.low);
+        assert_eq!(shares.for_offset(-9.5).low, shares.cold.low);
+        assert_eq!(shares.for_offset(-9.5).high, shares.middle.high);
     }
 
     /// The lapse's draw is the soundings' quantile at its probability and height: their 1st,
@@ -1561,7 +1613,7 @@ mod tests {
                 0.0 < top_at && top_at < 700.0 && top_at < 0.5 * apogee,
                 "{top_at} {apogee}"
             );
-            let band = AirBand::of(truth.temperature_offset_k);
+            let band = AirBand::of(lapse.offset_k);
             // One probability draws both shares, each the table's at its own height.
             let mut rng = SeededRng::for_stream(seed, &[index, GIVEN_AIR_KEY]);
             let (hour, u) = (rng.uniform(), rng.uniform());
@@ -1590,6 +1642,132 @@ mod tests {
         assert!(checked >= 5, "{checked}");
     }
 
+    /// The lapse is drawn for the band of the day's offset as the soundings' bands take it: the
+    /// pad's true temperature less the standard's at the pad's pressure altitude, which is what
+    /// the library reads from a true thermometer. The synthetic air's own offset is taken at a
+    /// height, not at a pressure, and differs from it. The offset the library reads from the
+    /// flyer's air lies within the library's reach of the day's on these flights, so its shares
+    /// about a band's edge hold the day's band's. One flight at least has its own offset in one
+    /// band and its day's at the pad in the next (flight 30: colder than −10 K, and not): its
+    /// lapse is the day's band's.
+    #[test]
+    fn the_lapse_is_drawn_for_the_band_of_the_days_offset_at_the_pad() {
+        use super::super::designs::DesignFiles;
+        use super::super::{Flyer, Set};
+        use hpr_flightdata::readings::interval::KNOWN_AIR_EDGE_REACH_K;
+        let mut flyer = Flyer::new(DesignFiles::committed());
+        let seed = Set::Tuning.seed();
+        let (mut checked, mut apart, mut split) = (0, 0, 0);
+        for index in 0..60 {
+            let Ok(flight) = flyer.flight(Set::Tuning, index) else {
+                continue;
+            };
+            let truth = &flight.truth;
+            let (given, lapse) = given_air(seed, index, &flight).unwrap();
+            let mut rng = SeededRng::for_stream(seed, &[index, GIVEN_AIR_KEY]);
+            let (hour, u) = (rng.uniform(), rng.uniform());
+            let drawn = |band| lapse_error_share(band, hour, u, truth.apogee_above_pad_m());
+            assert_eq!(
+                lapse.height_share,
+                drawn(AirBand::of(lapse.offset_k)),
+                "{index}"
+            );
+            let own = AirBand::of(truth.temperature_offset_k);
+            if own != AirBand::of(lapse.offset_k) {
+                assert_ne!(lapse.height_share, drawn(own), "{index}");
+                // The two offsets lie either side of one edge, within a kelvin of each other.
+                assert!(
+                    (lapse.offset_k - truth.temperature_offset_k).abs() < 1.0,
+                    "{index}"
+                );
+                split += 1;
+            }
+            let read = readings::read(&flight.log);
+            let pad_temperature_k = truth
+                .air()
+                .unwrap()
+                .sample(truth.site_elevation_m + truth.pad_height_m)
+                .unwrap()
+                .air
+                .temperature_k;
+            let exact = GivenAir {
+                pad_temperature_k,
+                pad_pressure_pa: Some(truth.pressure_pa(0.0).unwrap()),
+            };
+            let Ok(true_thermometer) = readings::known_air(&read, exact) else {
+                continue;
+            };
+            // A log's own pad pressure is a sensor's: its pressure altitude lies within 15 m
+            // of the pad's, 0.1 K of the standard's lapse.
+            assert!(
+                (true_thermometer.offset_k - lapse.offset_k).abs() < 0.1,
+                "{index}: {} {}",
+                true_thermometer.offset_k,
+                lapse.offset_k
+            );
+            let flyers = readings::known_air(&read, given).unwrap();
+            assert!(
+                (flyers.offset_k - lapse.offset_k).abs() < KNOWN_AIR_EDGE_REACH_K,
+                "{index}: {} {}",
+                flyers.offset_k,
+                lapse.offset_k
+            );
+            assert_eq!(
+                said(seed, index, &flight).unwrap().day_offset_k,
+                lapse.offset_k
+            );
+            if (lapse.offset_k - truth.temperature_offset_k).abs() > 0.2 {
+                apart += 1;
+            }
+            checked += 1;
+        }
+        assert!(checked >= 30, "{checked}");
+        assert!(apart >= 5, "{apart}");
+        assert!(split >= 1, "{split}");
+    }
+
+    /// A corrected reading is fitted and counted in the band of its day's offset at the pad,
+    /// not in the synthetic air's own: 20 flights whose day is colder than −10 K and whose
+    /// synthetic air is not fit the cold band's shares and no other's, and the check counts
+    /// them in the cold band.
+    #[test]
+    fn a_corrected_reading_is_fitted_and_counted_in_its_days_band() {
+        let flights: Vec<FlightSaid> = (0..20_u32)
+            .map(|index| FlightSaid {
+                index: u64::from(index),
+                design: 0,
+                logger: "pnut",
+                air_offset_k: -9.9,
+                said: Vec::new(),
+                known_air: vec![(
+                    Quantity::ApogeeHeight,
+                    Said::Stated(Compared {
+                        reading: 100.0 + f64::from(index),
+                        bound: 10.0,
+                        interval: Interval {
+                            low: 90.0,
+                            high: 130.0,
+                        },
+                        truth: 100.0,
+                    }),
+                )],
+                day_offset_k: -10.1,
+            })
+            .collect();
+        let known: Vec<FlightSaid> = flights.iter().map(FlightSaid::with_known_air).collect();
+        assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Cold, &known).is_some());
+        assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Middle, &known).is_none());
+        let by_air = check(Quantity::ApogeeHeight, &known).by_air;
+        assert_eq!(by_air.keys().copied().collect::<Vec<_>>(), [AirBand::Cold]);
+        assert_eq!(by_air[&AirBand::Cold].given, 20);
+        // The readings as the log said them keep the synthetic air's band.
+        assert!(
+            flights
+                .iter()
+                .all(|f| AirBand::of(f.air_offset_k) == AirBand::Middle)
+        );
+    }
+
     fn compared(truth: f64) -> Said {
         Said::Stated(Compared {
             reading: 0.0,
@@ -1610,7 +1788,7 @@ mod tests {
                 let p = (k as f64 + 0.5) / 1000.0;
                 FlightSaid {
                     known_air: Vec::new(),
-                    known_air_offset_k: f64::NAN,
+                    day_offset_k: f64::NAN,
                     index: k,
                     design: (k % 10) as usize,
                     logger: "altos",
@@ -1778,7 +1956,7 @@ mod tests {
         let off = 1.0 + lapse_speed_error_share(AirBand::Middle, 0.25, 0.5, nan);
         let flights = vec![FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: nan,
+            day_offset_k: nan,
             index: 0,
             design: 0,
             logger: "altos",
@@ -1847,7 +2025,7 @@ mod tests {
                 let p = (k as f64 + 0.5) / 1000.0;
                 FlightSaid {
                     known_air: Vec::new(),
-                    known_air_offset_k: f64::NAN,
+                    day_offset_k: f64::NAN,
                     index: k,
                     design: 0,
                     logger: if k % 2 == 0 { "altos" } else { "rrc3" },
@@ -1924,7 +2102,7 @@ mod tests {
             (0..200)
                 .map(|k| FlightSaid {
                     known_air: Vec::new(),
-                    known_air_offset_k: f64::NAN,
+                    day_offset_k: f64::NAN,
                     index: k,
                     design: 0,
                     logger: "altos",
@@ -1965,7 +2143,7 @@ mod tests {
     fn a_flight_with_no_canopy_to_read_is_counted_apart() {
         let flights = vec![FlightSaid {
             known_air: Vec::new(),
-            known_air_offset_k: f64::NAN,
+            day_offset_k: f64::NAN,
             index: 0,
             design: 0,
             logger: "altos",
@@ -2058,7 +2236,7 @@ mod tests {
         let flights = vec![
             FlightSaid {
                 known_air: Vec::new(),
-                known_air_offset_k: f64::NAN,
+                day_offset_k: f64::NAN,
                 index: 0,
                 design: 0,
                 logger: "altos",
@@ -2067,7 +2245,7 @@ mod tests {
             },
             FlightSaid {
                 known_air: Vec::new(),
-                known_air_offset_k: f64::NAN,
+                day_offset_k: f64::NAN,
                 index: 1,
                 design: 0,
                 logger: "altos",
@@ -2090,7 +2268,7 @@ mod tests {
         let flights: Vec<FlightSaid> = (0..199)
             .map(|k| FlightSaid {
                 known_air: Vec::new(),
-                known_air_offset_k: f64::NAN,
+                day_offset_k: f64::NAN,
                 index: k,
                 design: 0,
                 logger: "altos",
