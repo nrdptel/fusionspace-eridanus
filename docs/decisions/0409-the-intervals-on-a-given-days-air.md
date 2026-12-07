@@ -190,8 +190,9 @@ height reads low, the flattering side for a waiver, and the output looked as sur
   The 500 m is chosen, not measured.
 - **What it leaves.** A pressure reduced to sea level is near the day's altimeter setting, so its
   pressure altitude is near `d`.
-  - Against a barometric stated elevation it passes for a field within 500 m of sea level,
-    whatever the day, and at 500 m lowers the corrected heights by up to 1.2%.
+  - Against a barometric stated elevation it passes for a field within about 500 m of sea level,
+    and at 500 m lowers the corrected heights by about 1.1%. The line moves a little with the
+    day: a pressure reduced to sea level isn't the altimeter setting exactly.
   - Against a surveyed one it passes for a field up to about `500 m + d`, higher on a day of low
     pressure: a 700 m field passes on a 985 hPa day, and reads about 1.6% low.
   - A log that states no ground elevation is not checked.

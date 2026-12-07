@@ -1279,15 +1279,16 @@ reading was too low.
   elevation and the pressure given is the one used, the two are compared. A pressure whose
   height in the standard atmosphere is more than 500 m (1,640 ft) from that elevation is
   refused, on either side, and nothing is corrected. That threshold is chosen, not measured.
-- A pressure read at the pad passes that check. A stated elevation may be the logger's own
-  barometric height at the pad. The two heights then differ by the sensors' errors alone. Or it
+- How a pressure read at the pad fares depends on what the stated elevation is. It may be the
+  logger's own barometric height at the pad. The two heights then differ by the sensors' errors alone. Or it
   may be a surveyed height. Then they differ by the weather alone: by the standard height of the
-  day's altimeter setting, the pressure a weather station reports for setting an altimeter.
-  That stays within the threshold for a setting between 954.7 and 1,074.7 hPa (28.19 and
-  31.74 inHg).
+  day's altimeter setting. That is the pressure a weather station reports for setting an
+  altimeter, so that it reads the field's elevation on the ground there (Federal Meteorological
+  Handbook No. 1, 2019, chapter 11). The difference stays within the threshold for a setting
+  between 954.7 and 1,074.7 hPa (28.20 and 31.73 inHg).
 - The check leaves three things. First, a sea-level pressure given for a low field passes.
-  Against a barometric stated elevation, that is a field up to the threshold above sea level,
-  and its corrected heights read up to 1.2% low. Against a surveyed one the line moves with the
+  Against a barometric stated elevation, that is a field up to about the threshold above sea
+  level. At the threshold its corrected heights read about 1.1% low. Against a surveyed one the line moves with the
   day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.09 inHg) day, and reads about
   1.6% low. Second, a log that states no ground elevation isn't checked. Third, a log whose
   stated elevation is wrong by more than the threshold can't be corrected from a pressure given.

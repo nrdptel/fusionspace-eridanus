@@ -428,8 +428,8 @@ rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-
 log with neither pressure nor an altitude above sea level needs `--pressure` too. Give the
 pressure at the pad itself in hPa, as a phone's barometer or a field weather station reads it.
 A weather report's pressure is worked out for sea level, not for the field. For a high field it
-makes the corrected heights read low. Some logs' headers state the field's elevation, as a
-PerfectFlite's and an Eggtimer's do. `hpr analyze` then compares the pressure it uses with that
+makes the corrected heights read low. Some logs' headers state the field's elevation, as
+some PerfectFlite and Eggtimer logs' do. `hpr analyze` then compares the pressure it uses with that
 elevation. It refuses a pressure whose height in the standard atmosphere is more than 500 m
 (1,640 ft) from it. The check misses a sea-level pressure given for a low field, and a log that
 states no elevation ([what the check leaves](physics/log-readings.md#with-the-days-air-given)).

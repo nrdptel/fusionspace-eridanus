@@ -91,9 +91,11 @@ pub const GIVEN_PRESSURE_RANGE_PA: (f64, f64) = (22_632.06, 110_000.0);
 /// near the day's altimeter setting, so its pressure altitude is near `d`, and the pad's is then
 /// wrong by the field's height.
 ///
-/// - Against a barometric stated elevation it passes for a field within 500 m of sea level,
-///   whatever the day. At 500 m that lowers the corrected heights by `L · 500 m / T_std(d)`: up
-///   to 1.2%, and 1.14% at a 499 m field on a day of standard pressure.
+/// - Against a barometric stated elevation it passes for a field within about 500 m of sea
+///   level. The line moves a little with the day: a pressure reduced to sea level isn't the
+///   altimeter setting exactly. At 500 m that lowers the corrected heights by about
+///   `L · 500 m / T_std(d)`, 1.1%: with the turn to geometric height, 1.14% at a 499 m field on
+///   a day of standard pressure and temperature.
 /// - Against a surveyed one it passes for a field up to about `500 m + d`, higher on a day of low
 ///   pressure: a 700 m field passes on a 985 hPa day, and reads about 1.6% low.
 /// - A log that states no ground elevation is not checked at all.
