@@ -1,4 +1,4 @@
-# ADR-407: Design checks hold an unknown nozzle to its axis, and a mis-drawn example to its errors (2026-12-06)
+# ADR-408: Design checks hold an unknown nozzle to its axis, and a mis-drawn example to its errors (2026-12-06)
 
 - **Status:** accepted; adds to the design checks ([ADR-155][adr-155]); changes the result [M4.5](../decisions-and-roadmap.md#m4-5) recorded for OpenRocket's examples
 - **Summary:** With no nozzle stated, which is every catalog, `.eng` and `.rse` motor, the exhaust check errs only where a body part leaves no opening at the motor's axis, and warns where the opening is narrower than the case. Exits are published for some makers but not all, so no bound below a motor's unknown exit is safe to refuse on. A shoulder wider than its tube's bore past the fit tolerance is an error, as it is for any rigid internal part in a plain bore. That makes OpenRocket's *Deployable payload* example, whose shoulder is 1 mm (0.039 in) too wide, fly only with `--accept-design-errors`. So 49 of OpenRocket's 56 example configurations fly as saved, not M4.5's 54.

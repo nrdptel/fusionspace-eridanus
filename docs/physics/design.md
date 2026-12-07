@@ -965,7 +965,7 @@ their exit radius is unknown ([Motors](motor.md)). For them:
 A motor written with its nozzle, as a design's JSON can give it, is held to its exit radius
 instead. Any body part narrower than that from the motor's axis is an error. Any internal part
 reaching inside it warns. Why an unknown exit can't be an error short of a closed tail is
-[ADR-407](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0407-design-checks-hold-an-unknown-nozzle-to-its-axis-and-a-mis-drawn-example-to-its-errors.md).
+[ADR-408](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0408-design-checks-hold-an-unknown-nozzle-to-its-axis-and-a-mis-drawn-example-to-its-errors.md).
 
 A nozzle more than one diameter of its body tube forward of its stage's aft end warns
 (`nozzle_forward_of_body_end`): the exhaust then runs along the inside of the airframe. That

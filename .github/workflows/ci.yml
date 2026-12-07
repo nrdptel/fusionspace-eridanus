@@ -506,7 +506,8 @@ jobs:
   # flights' census (M7.2a, ADR-280): every flight flown again, held to the committed census byte
   # for byte on macOS, where it is written, and elsewhere with an interval test's counts within
   # one flight and the bands made from them following, since a reading on an interval's edge can
-  # fall otherwise; every other number exactly (ADR-372). The clock offset between two logs of one flight (M7.2f,
+  # fall otherwise; a health card's figures within a unit of their last digit (ADR-407); every
+  # other number exactly (ADR-372). The clock offset between two logs of one flight (M7.2f,
   # ADR-312): held on two-logger and staged synthetic flights, on seeds of their own, to the
   # committed report. On every pull request they made `validate` and `examples` CI's slowest jobs, 20 to 30
   # minutes on Windows (issue #1018), so a pull request flies their slices (`validate`) and leaves
