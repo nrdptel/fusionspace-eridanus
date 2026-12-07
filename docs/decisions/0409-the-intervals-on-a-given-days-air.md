@@ -1,6 +1,6 @@
 # ADR-409: The intervals on a given day's air (2026-12-07)
 
-- **Status:** accepted; meets [M10.2a5](../decisions-and-roadmap.md#m10-2a5) ([ADR-405][adr-405]) by closing [#1055][i1055] and [#1061][i1061]; adds to the readings' intervals ([ADR-257][adr-257], [ADR-308][adr-308])
+- **Status:** accepted; meets [M10.2a5](../decisions-and-roadmap.md#m10-2a5) ([ADR-405][adr-405]) by closing [#1055][i1055] and [#1061][i1061]; adds to the readings' intervals ([ADR-257][adr-257], [ADR-308][adr-308]); decision 2's draw for the top speed amended 2026-12-07 ([#1785][i1785], below)
 - **Summary:** When the flyer gives the pad's temperature, `hpr analyze` corrects the apogee height, the top speed and the mean descent rate for the day's air, exactly for air that keeps the standard's lapse, and states a 90% interval for each. The intervals are fitted on the synthetic flights with the real air's lapse drawn from public soundings, band by band of the day's air, and pass ADR-257's test in each band on sets A and B. Without the temperature, nothing changes.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
@@ -8,6 +8,7 @@
 [adr-405]: 0405-m10-2a-in-seven-the-releases-issues-one-increment-each.md
 [i1055]: https://github.com/nrdptel/fusionspace-eridanus/issues/1055
 [i1061]: https://github.com/nrdptel/fusionspace-eridanus/issues/1061
+[i1785]: https://github.com/nrdptel/fusionspace-eridanus/issues/1785
 
 **Context.** A barometric logger turns pressure into height by the 1976 standard atmosphere, so
 on a warm day its heights read low, and the speeds and rates taken from them read low too. The
@@ -39,7 +40,7 @@ air; without it, the intervals and the guide stay as they are.
    flight draws that error at its apogee height for its band, from the soundings' 1st, 5th, 50th,
    95th and 99th percentiles. The afternoon and late-morning soundings count equally, as launches
    run through both. The draw moves every corrected reading of the flight, as one temperature is
-   given for the whole flight. The thermometer's error is drawn evenly within ±2 K, an RMS of
+   given for the whole flight (the top speed's draw is amended below). The thermometer's error is drawn evenly within ±2 K, an RMS of
    1.15 K: it holds an ASOS station at the field (0.5 K RMS) and a station 16 km away (1.05 K
    RMS), not one 100 km away (2.0 K RMS). The pad's pressure, where the log has none, is drawn
    within ±1 hPa, a figure chosen, not measured.
@@ -71,11 +72,10 @@ air; without it, the intervals and the guide stay as they are.
   - The soundings stop at 6 km above the field: past it the 6 km error is drawn.
   - They sample two hours of the day at nine stations in the western and plains US.
   - No real flight has checked a corrected reading.
-- The real air's lapse is drawn once per flight at its apogee height, and the top speed takes that
-  draw though it peaks lower down. Its shares are fitted to that draw, not to its own layer's. On
-  a warm day that draw may be larger than the speed's own, for a speed that peaks low in the
-  climb: the flattering side for a fin's margin
-  ([#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785)).
+- As first decided, the real air's lapse was drawn once per flight at its apogee height, and the
+  top speed took that draw though it peaks lower down: on a warm day larger than the speed's own,
+  the flattering side for a fin's margin. The amendment below draws the speed's own
+  ([#1785][i1785]).
 - In the band colder than −10 K the truth lies above the corrected apogee's interval 27 times in
   295 on A and B together: within the test, but more than 1 time in 20
   ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
@@ -84,4 +84,32 @@ air; without it, the intervals and the guide stay as they are.
 - The intervals take the thermometer to be within ±2 K: one at the field, or a station within
   about 16 km.
 
+**Amended 2026-12-07 ([#1785][i1785]): the top speed's draw at its own height.** A speed is the
+slope of height against time, so the error the real air leaves on a corrected speed is the slope
+of the corrected height against the true height where the rocket is, `T_A(p) / T_v(z) − 1`: the
+air's error at that one height, where a height's error is its mean over the layer below. The same
+soundings give it ([known-air-speed-error][speed-note]) at the pad, at 100, 250 and 500 m and at
+1, 2, 3, 4.5 and 6 km above the field. On warm afternoons it is +0.28 ± 0.45% at 250 m, against
++1.37 ± 0.75% for a height at 3 km; at the pad it is the air's moisture alone, −0.37 ± 0.21%,
+which reads low. Each synthetic flight's corrected top speed is now moved by that error's
+percentile at the height its true top speed is flown at, linear between the heights, at the
+probability its height's share is drawn at; its apogee height and descent rate keep decision 2's
+draw. The top speeds a correction is stated for are flown low in the climb, under 700 m above the
+pad and under half their apogees on the tuning flights a test reads, where the two draws differ
+most. One probability for both overstates how closely the two go together on a cold day (rank
+correlation 0.07 between the speed's error at 250 m and the height's at 3 km, 0.80 on a warm
+one), which no count here sees: each reading's test counts its own misses.
+
+- The top speed's shares, fitted again on the same 75, 392 and 94 calibration readings, moved from
+  −0.152 and 0.143 to −0.0612 and 0.172 in the cold band, from −0.0591 and 0.163 to −0.0486 and
+  0.161 in the middle band, and from −0.0386 and 0.22 to −0.055 and 0.192 in the warm band. A
+  warm day's interval now reaches 0.055 of the bound above its reading, where it reached 0.0386.
+- The corrected top speed still passes in every band on both sets: below, inside and above its
+  interval 13, 246 and 10 of 269 on set A and 7, 253 and 10 of 270 on set B, and in the warm band
+  0, 46 and 0, and 2, 57 and 1. Its three probes fail on A and B together.
+- Left out: the soundings' first level above the ground is about 68 m up at the median, so a
+  shallow layer of hot air against the ground is spread over that gap; and a logger takes a speed
+  over a span of heights, where the draw takes one height.
+
 [note]: ../research/known-air-height-error.md
+[speed-note]: ../research/known-air-speed-error.md

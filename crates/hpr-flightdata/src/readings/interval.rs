@@ -243,19 +243,21 @@ pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
 };
 
 /// The top speed's shares when the day's air is given, fitted as
-/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are.
+/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are, with the real air's error on a speed drawn at the
+/// height the top speed is flown at, not at the apogee's
+/// (`docs/research/known-air-speed-error.md`).
 pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.152,
-        high: 0.143,
+        low: -0.0612,
+        high: 0.172,
     },
     middle: Shares {
-        low: -0.0591,
-        high: 0.163,
+        low: -0.0486,
+        high: 0.161,
     },
     warm: Shares {
-        low: -0.0386,
-        high: 0.22,
+        low: -0.055,
+        high: 0.192,
     },
 };
 
