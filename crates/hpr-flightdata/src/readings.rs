@@ -1060,6 +1060,12 @@ pub struct Readings {
     /// isn't found. Left out of a record written before the field was.
     #[serde(default)]
     pub pad_pressure_altitude: Option<PadPressureAltitude>,
+    /// The ground elevation the logger states, m above mean sea level, where it is a finite
+    /// number: what [`known_air()`] holds a given pressure's altitude to (#1787). It is the
+    /// log's, kept whether or not a reading could be taken. `None` where the log states none.
+    /// Left out of a record written before the field was.
+    #[serde(default)]
+    pub stated_ground_elevation_m: Option<f64>,
 }
 
 /// The height track the readings take.
@@ -1178,6 +1184,10 @@ fn heights(log: &FlightLog) -> Readings {
         accelerometer: None,
         day_air: None,
         pad_pressure_altitude: None,
+        stated_ground_elevation_m: log
+            .stated
+            .ground_elevation_msl_m
+            .filter(|height_m| height_m.is_finite()),
     };
     if let Err(detail) = check_record(log) {
         return every(None, Reason::BadRecord, &detail);

@@ -1274,8 +1274,24 @@ reading was too low.
   227.7 m/s (747 ft/s) or more is withheld, as the reading itself would be.
 - A thermometer in the sun reads high. That raises the corrected readings, the safe side for a
   waiver, but the interval no longer holds 90%. Measure in the shade.
-- A pressure reduced to sea level, given for a high field, makes the corrected heights read low.
-  Nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
+- A pressure reduced to sea level, given for a high field, makes the corrected heights read low:
+  it puts the pad near sea level, where the standard is warmer. Where the log states a ground
+  elevation and the pressure given is the one used, the two are compared. A pressure whose
+  height in the standard atmosphere is more than 500 m (1,640 ft) from that elevation is
+  refused, on either side, and nothing is corrected. That threshold is chosen, not measured.
+- How a pressure read at the pad fares depends on what the stated elevation is. It may be the
+  logger's own barometric height at the pad. The two heights then differ by the sensors' errors alone. Or it
+  may be a surveyed height. Then they differ by the weather alone: by the standard height of the
+  day's altimeter setting. That is the pressure a weather station reports for setting an
+  altimeter, so that it reads the field's elevation on the ground there (Federal Meteorological
+  Handbook No. 1, 2019, chapter 11). The difference stays within the threshold for a setting
+  between 954.7 and 1,074.7 hPa (28.20 and 31.73 inHg).
+- The check leaves three things. First, a sea-level pressure given for a low field passes.
+  Against a barometric stated elevation, that is a field up to about the threshold above sea
+  level. At the threshold its corrected heights read about 1.1% low. Against a surveyed one the line moves with the
+  day's pressure. A 700 m (2,300 ft) field passes on a 985 hPa (29.09 inHg) day, and reads about
+  1.6% low. Second, a log that states no ground elevation isn't checked. Third, a log whose
+  stated elevation is wrong by more than the threshold can't be corrected from a pressure given.
 - A corrected reading states no bound. For a waiver's ceiling, compare the log's own apogee plus
   the bound printed beside it, not the corrected apogee or its interval. That holds on a day
   within 15 K of standard. The range safety officer and the safety code decide.

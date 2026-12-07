@@ -426,7 +426,14 @@ is past 15 K, but within the bound's share at this flight's height. What to do t
 on the day. `hpr analyze` then also prints the apogee height, the top speed and the mean descent
 rate corrected for it. Each has a 90% interval ([the day's air](cli.md#the-days-air)). A
 log with neither pressure nor an altitude above sea level needs `--pressure` too. Give the
-station's own pressure in hPa, not one reduced to sea level. Those intervals were fitted with the real air's
+pressure at the pad itself in hPa, as a phone's barometer or a field weather station reads it.
+A weather report's pressure is worked out for sea level, not for the field. For a high field it
+makes the corrected heights read low. Some logs' headers state the field's elevation, as
+some PerfectFlite and Eggtimer logs' do. `hpr analyze` then compares the pressure it uses with that
+elevation. It refuses a pressure whose height in the standard atmosphere is more than 500 m
+(1,640 ft) from it. The check misses a sea-level pressure given for a low field, and a log that
+states no elevation ([what the check leaves](physics/log-readings.md#with-the-days-air-given)).
+Those intervals were fitted with the real air's
 lapse drawn. On a cold day a height's interval reaches well above the corrected reading, and on a warm day
 a little below it. The intervals come in three kinds, by how far the day is from standard. The lines
 between them are at 10 K (18 °F) colder and 10 K warmer. A thermometer is good to about 2 K (3.6 °F),
