@@ -1579,7 +1579,30 @@ pub fn check_configuration(
     layout: &Layout,
     configuration: &Configuration,
 ) -> Result<Vec<Finding>, DesignError> {
+    let mut budget = EXHAUST_PAIR_BUDGET;
+    check_configuration_within(layout, configuration, &mut budget)
+}
+
+/// How many motor-and-part pairs one configuration's exhaust checks test one by one, across its
+/// mounts. A design within the component, copy and motor limits could ask for some 2.7 × 10⁸
+/// (65,536 part copies against 4,096 motors), seconds a configuration (#1775's review). Past the
+/// budget a part is tested against one disc holding every motor of the mount
+/// ([`Exhaust`]): it can only add [`Finding::ExhaustThroughPart`] warnings, never miss one.
+/// The survey's designs use a few hundred pairs a configuration at most.
+const EXHAUST_PAIR_BUDGET: usize = 1 << 22;
+
+/// [`check_configuration`] with the exhaust checks' pair budget given: what it leaves is the
+/// budget less the pairs tested one by one.
+fn check_configuration_within(
+    layout: &Layout,
+    configuration: &Configuration,
+    budget: &mut usize,
+) -> Result<Vec<Finding>, DesignError> {
     let mut findings = Vec::new();
+    // Each component's body part, found once for every mount's exhaust check.
+    let bodies: Vec<Option<usize>> = (0..layout.components.len())
+        .map(|i| body_of(layout, i))
+        .collect();
     // Every tube of a cluster holds the same motor the same way along the axis, so its first tube
     // speaks for the mount and each finding is made once.
     let placed = layout.place_motors(configuration)?;
@@ -1656,7 +1679,11 @@ pub fn check_configuration(
             });
         }
         if let Some(index) = mount_index {
-            exhaust_findings(layout, configuration, index, motor, &placed, &mut findings);
+            let exhaust = Exhaust {
+                bodies: &bodies,
+                placed: &placed,
+            };
+            exhaust.findings(layout, configuration, index, motor, budget, &mut findings);
         }
     }
     Ok(findings)
@@ -1706,155 +1733,215 @@ fn body_of(layout: &Layout, index: usize) -> Option<usize> {
 /// leaves no opening at a motor's axis and a warning where its opening is narrower than the case,
 /// and an internal part warns where it reaches inside the case's radius. A body part's opening is
 /// measured from the nearest copy of its own axis; the motor farthest from it speaks for the mount.
-fn exhaust_findings(
-    layout: &Layout,
-    configuration: &Configuration,
-    mount_index: usize,
-    motor: &crate::config::PlacedMotor,
-    placed: &[crate::config::PlacedMotor],
-    findings: &mut Vec<Finding>,
-) {
-    let Some(mount) = layout.components.get(mount_index) else {
-        return;
-    };
-    let Some(body_index) = body_of(layout, mount_index) else {
-        return;
-    };
-    let line = body_line(layout, body_index);
-    let nozzle = motor.nozzle_station_m();
-    let exit_m = motor.mounted.motor.nozzle().map(|n| n.exit_radius_m);
-    let case_m = motor.mounted.diameter_m / 2.0;
-    // Every motor in this mount, each tube and pod, across the axis.
-    let motors: Vec<[f64; 2]> = placed
-        .iter()
-        .filter(|m| m.mount == motor.mount)
-        .map(|m| [m.nozzle_m.x, m.nozzle_m.y])
-        .collect();
-    // The body parts' axes, one per copy (a pod's line has one per pod).
-    let body_axes = axes_of(layout, body_index);
-    let farthest = motors
-        .iter()
-        .map(|&[x, y]| {
-            body_axes
+///
+/// Each part is tested against each motor while the configuration's pair budget lasts
+/// ([`EXHAUST_PAIR_BUDGET`]); past it, against one disc about the motors' middle that holds them
+/// all, which meets every part an exact test would.
+struct Exhaust<'a> {
+    /// Each component's body part ([`body_of`]).
+    bodies: &'a [Option<usize>],
+    /// The configuration's motors, as [`Layout::place_motors`] places them.
+    placed: &'a [crate::config::PlacedMotor],
+}
+
+impl Exhaust<'_> {
+    fn findings(
+        &self,
+        layout: &Layout,
+        configuration: &Configuration,
+        mount_index: usize,
+        motor: &crate::config::PlacedMotor,
+        budget: &mut usize,
+        findings: &mut Vec<Finding>,
+    ) {
+        let placed = self.placed;
+        let Some(mount) = layout.components.get(mount_index) else {
+            return;
+        };
+        let Some(body_index) = self.bodies.get(mount_index).copied().flatten() else {
+            return;
+        };
+        let line = body_line(layout, body_index);
+        let nozzle = motor.nozzle_station_m();
+        let exit_m = motor.mounted.motor.nozzle().map(|n| n.exit_radius_m);
+        let case_m = motor.mounted.diameter_m / 2.0;
+        // Every motor in this mount, each tube and pod, across the axis, each place once.
+        let motors = distinct(
+            placed
                 .iter()
-                .map(|&[u, v]| (x - u).hypot(y - v))
-                .fold(f64::INFINITY, f64::min)
-        })
-        .fold(0.0_f64, f64::max);
-    let stage_aft = line
-        .iter()
-        .map(|(_, c)| c.aft_station_m())
-        .fold(f64::NEG_INFINITY, f64::max);
-    if let Some(Ok(Some(radius_m))) = layout
-        .components
-        .get(body_index)
-        .map(|b| b.part.max_radius_m())
-    {
-        let diameter_m = 2.0 * radius_m;
-        let recess_m = stage_aft - nozzle;
-        if recess_m > NOZZLE_RECESS_CALIBERS * diameter_m + LENGTH_TOLERANCE_M {
-            findings.push(Finding::NozzleForwardOfBodyEnd {
-                configuration: configuration.id.clone(),
-                mount: mount.id.clone(),
-                recess_m,
-                diameter_m,
-            });
-        }
-    }
-    // The first body part aft of the nozzle that closes, or else the first that narrows.
-    let mut narrowed = None;
-    for &(_, body) in &line {
-        let aft = body.aft_station_m();
-        if aft <= nozzle + LENGTH_TOLERANCE_M {
-            continue;
-        }
-        let Some(room) = room_m(body, body.fore_station_m.max(nozzle), aft) else {
-            continue;
-        };
-        let opening_m = room.least_m;
-        let needed_m = farthest + exit_m.unwrap_or(0.0);
-        if opening_m < needed_m - LENGTH_TOLERANCE_M
-            || (exit_m.is_none() && opening_m <= farthest + LENGTH_TOLERANCE_M)
-        {
-            findings.push(Finding::ExhaustBlocked {
-                configuration: configuration.id.clone(),
-                mount: mount.id.clone(),
-                body: body.id.clone(),
-                opening_m,
-                needed_m,
-            });
-            narrowed = None;
-            break;
-        }
-        let case_reach_m = farthest + case_m;
-        if exit_m.is_none() && narrowed.is_none() && opening_m < case_reach_m - LENGTH_TOLERANCE_M {
-            narrowed = Some(Finding::ExhaustMayBeBlocked {
-                configuration: configuration.id.clone(),
-                mount: mount.id.clone(),
-                body: body.id.clone(),
-                opening_m,
-                case_reach_m,
-            });
-        }
-    }
-    findings.extend(narrowed);
-    // Internal parts aft of the nozzle, in the body parts of this stack, other than the mount and
-    // the tubes holding it, that reach into the column: the exit radius, or the case's with no
-    // nozzle stated.
-    let column_m = exit_m.unwrap_or(case_m);
-    let mut holders = vec![mount_index];
-    let mut next = mount.parent;
-    while let Some(i) = next {
-        if holders.contains(&i) {
-            break;
-        }
-        holders.push(i);
-        next = layout.components.get(i).and_then(|c| c.parent);
-    }
-    let in_line = |i: usize| body_of(layout, i).is_some_and(|b| line.iter().any(|&(k, _)| k == b));
-    for (index, part) in layout.components.iter().enumerate() {
-        if part.part.is_body()
-            || part.part.is_external()
-            || holders.contains(&index)
-            || !in_line(index)
-            || overlap(part.fore_station_m, part.aft_station_m(), nozzle, stage_aft)
-                <= LENGTH_TOLERANCE_M
-        {
-            continue;
-        }
-        // The radii about its own axis that it fills: a ring's or a tube's wall, or a packed
-        // part's whole radius.
-        let (inner_m, outer_m) = match &part.part {
-            Part::CenteringRing(ring) => (ring.inner_radius_m, ring.outer_radius_m),
-            Part::InnerTube(tube) => (tube.outer_radius_m - tube.thickness_m, tube.outer_radius_m),
-            _ => match part.part.outer_radius_about_axis_m() {
-                Some(r) => (0.0, r),
-                None => continue,
-            },
-        };
-        let hits = axes_of(layout, index).iter().any(|&[x, y]| {
-            motors.iter().any(|&[u, v]| {
-                let d = (x - u).hypot(y - v);
-                if column_m > 0.0 {
-                    // The annulus [inner, outer] about the part's axis meets the disc of the
-                    // column's radius about the motor's: its hole doesn't hold the disc, and the
-                    // disc reaches it.
-                    inner_m < d + column_m - LENGTH_TOLERANCE_M
-                        && d - column_m < outer_m - LENGTH_TOLERANCE_M
-                } else {
-                    // A column of no width: the part covers the motor's axis.
-                    inner_m <= d + LENGTH_TOLERANCE_M && d <= outer_m + LENGTH_TOLERANCE_M
-                }
+                .filter(|m| m.mount == motor.mount)
+                .map(|m| [m.nozzle_m.x, m.nozzle_m.y])
+                .collect(),
+        );
+        // The body parts' axes, one per copy (a pod's line has one per pod).
+        let body_axes = axes_of(layout, body_index);
+        let farthest = motors
+            .iter()
+            .map(|&[x, y]| {
+                body_axes
+                    .iter()
+                    .map(|&[u, v]| (x - u).hypot(y - v))
+                    .fold(f64::INFINITY, f64::min)
             })
-        });
-        if hits {
-            findings.push(Finding::ExhaustThroughPart {
-                configuration: configuration.id.clone(),
-                mount: mount.id.clone(),
-                component: part.id.clone(),
-            });
+            .fold(0.0_f64, f64::max);
+        let stage_aft = line
+            .iter()
+            .map(|(_, c)| c.aft_station_m())
+            .fold(f64::NEG_INFINITY, f64::max);
+        if let Some(Ok(Some(radius_m))) = layout
+            .components
+            .get(body_index)
+            .map(|b| b.part.max_radius_m())
+        {
+            let diameter_m = 2.0 * radius_m;
+            let recess_m = stage_aft - nozzle;
+            if recess_m > NOZZLE_RECESS_CALIBERS * diameter_m + LENGTH_TOLERANCE_M {
+                findings.push(Finding::NozzleForwardOfBodyEnd {
+                    configuration: configuration.id.clone(),
+                    mount: mount.id.clone(),
+                    recess_m,
+                    diameter_m,
+                });
+            }
+        }
+        // The first body part aft of the nozzle that closes, or else the first that narrows.
+        let mut narrowed = None;
+        for &(_, body) in &line {
+            let aft = body.aft_station_m();
+            if aft <= nozzle + LENGTH_TOLERANCE_M {
+                continue;
+            }
+            let Some(room) = room_m(body, body.fore_station_m.max(nozzle), aft) else {
+                continue;
+            };
+            let opening_m = room.least_m;
+            let needed_m = farthest + exit_m.unwrap_or(0.0);
+            if opening_m < needed_m - LENGTH_TOLERANCE_M
+                || (exit_m.is_none() && opening_m <= farthest + LENGTH_TOLERANCE_M)
+            {
+                findings.push(Finding::ExhaustBlocked {
+                    configuration: configuration.id.clone(),
+                    mount: mount.id.clone(),
+                    body: body.id.clone(),
+                    opening_m,
+                    needed_m,
+                });
+                narrowed = None;
+                break;
+            }
+            let case_reach_m = farthest + case_m;
+            if exit_m.is_none()
+                && narrowed.is_none()
+                && opening_m < case_reach_m - LENGTH_TOLERANCE_M
+            {
+                narrowed = Some(Finding::ExhaustMayBeBlocked {
+                    configuration: configuration.id.clone(),
+                    mount: mount.id.clone(),
+                    body: body.id.clone(),
+                    opening_m,
+                    case_reach_m,
+                });
+            }
+        }
+        findings.extend(narrowed);
+        // Internal parts aft of the nozzle, in the body parts of this stack, other than the mount and
+        // the tubes holding it, that reach into the column: the exit radius, or the case's with no
+        // nozzle stated.
+        let column_m = exit_m.unwrap_or(case_m);
+        let mut holders = vec![mount_index];
+        let mut next = mount.parent;
+        while let Some(i) = next {
+            if holders.contains(&i) {
+                break;
+            }
+            holders.push(i);
+            next = layout.components.get(i).and_then(|c| c.parent);
+        }
+        let mut on_line = vec![false; layout.components.len()];
+        for &(k, _) in &line {
+            if let Some(slot) = on_line.get_mut(k) {
+                *slot = true;
+            }
+        }
+        let in_line = |i: usize| {
+            self.bodies
+                .get(i)
+                .copied()
+                .flatten()
+                .is_some_and(|b| on_line.get(b).copied().unwrap_or(false))
+        };
+        // The disc about the motors' middle that holds them all, for the parts past the budget.
+        let middle = {
+            let (lo, hi) = motors.iter().fold(
+                ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]),
+                |(lo, hi), &[x, y]| ([lo[0].min(x), lo[1].min(y)], [hi[0].max(x), hi[1].max(y)]),
+            );
+            let center = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
+            let spread = motors
+                .iter()
+                .map(|&[x, y]| (x - center[0]).hypot(y - center[1]))
+                .fold(0.0_f64, f64::max);
+            (center, spread)
+        };
+        for (index, part) in layout.components.iter().enumerate() {
+            if part.part.is_body()
+                || part.part.is_external()
+                || holders.contains(&index)
+                || !in_line(index)
+                || overlap(part.fore_station_m, part.aft_station_m(), nozzle, stage_aft)
+                    <= LENGTH_TOLERANCE_M
+            {
+                continue;
+            }
+            // The radii about its own axis that it fills: a ring's or a tube's wall, or a packed
+            // part's whole radius.
+            let (inner_m, outer_m) = match &part.part {
+                Part::CenteringRing(ring) => (ring.inner_radius_m, ring.outer_radius_m),
+                Part::InnerTube(tube) => {
+                    (tube.outer_radius_m - tube.thickness_m, tube.outer_radius_m)
+                }
+                _ => match part.part.outer_radius_about_axis_m() {
+                    Some(r) => (0.0, r),
+                    None => continue,
+                },
+            };
+            // The annulus [inner, outer] about the part's axis meets a disc of radius `r` about a
+            // point `d` from it: its hole doesn't hold the disc, and the disc reaches it.
+            let meets = |d: f64, r: f64| {
+                inner_m < d + r - LENGTH_TOLERANCE_M && d - r < outer_m - LENGTH_TOLERANCE_M
+            };
+            let axes = distinct(axes_of(layout, index));
+            let pairs = axes.len().saturating_mul(motors.len());
+            let hits = if pairs <= *budget {
+                *budget -= pairs;
+                axes.iter().any(|&[x, y]| {
+                    motors
+                        .iter()
+                        .any(|&[u, v]| meets((x - u).hypot(y - v), column_m))
+                })
+            } else {
+                // Past the budget: a disc about the motors' middle, wider by their spread, holds
+                // every motor's column, so it meets the part wherever one of them does.
+                let ([u, v], spread) = middle;
+                axes.iter()
+                    .any(|&[x, y]| meets((x - u).hypot(y - v), column_m + spread))
+            };
+            if hits {
+                findings.push(Finding::ExhaustThroughPart {
+                    configuration: configuration.id.clone(),
+                    mount: mount.id.clone(),
+                    component: part.id.clone(),
+                });
+            }
         }
     }
+}
+
+/// The points, each once (bit for bit), in their first order.
+fn distinct(mut points: Vec<[f64; 2]>) -> Vec<[f64; 2]> {
+    let mut seen = std::collections::BTreeSet::new();
+    points.retain(|&[x, y]| seen.insert((x.to_bits(), y.to_bits())));
+    points
 }
 
 #[cfg(test)]
@@ -3360,6 +3447,18 @@ mod tests {
             assert!(has_errors(&findings));
         }
         assert!(with(0.06, true).is_empty());
+        // An attachment's finish is read as a body part's: fins at 60 µm typed in mm are refused.
+        let mut design = three_fin_rocket();
+        let fins = design.stages[0].components[1]
+            .children
+            .iter_mut()
+            .find(|c| c.part.is_external())
+            .expect("the three-fin rocket has its fins on the airframe");
+        fins.finish = Some(crate::Finish::Custom { roughness_m: 0.06 });
+        assert_eq!(
+            kind_names(&check(&design).unwrap()),
+            ["roughness_past_boundary_layer"]
+        );
     }
 
     /// The 54 mm rocket with a 50 mm conical tail on its end, closing to `aft_radius_m` with a
@@ -3544,6 +3643,79 @@ mod tests {
             with_exit(&mut design.configurations[0].motors[0].motor, exit_m);
         }
         kind_names(&check(&design).unwrap())
+    }
+
+    /// The exhaust checks test parts against motors one by one only within the configuration's
+    /// pair budget, so a design of many motors and many part copies costs a bounded time. Here a
+    /// mount clustered in 16 tubes holds a disc in its exhaust, beside 40 decoy tubes of 16 each:
+    /// 656 part places against 16 motors, 10,496 pairs. With the whole budget each pair is tested;
+    /// with none, each part is tested against one disc holding every motor, which still finds the
+    /// disc and finds a superset of what the pairs find (#1775's review).
+    #[test]
+    fn the_exhaust_checks_keep_to_their_pair_budget() {
+        let grid = |step: f64| -> Vec<[f64; 2]> {
+            (0..16)
+                .map(|k| {
+                    [
+                        step * (f64::from(k % 4) - 1.5),
+                        step * (f64::from(k / 4) - 1.5),
+                    ]
+                })
+                .collect()
+        };
+        let mut design = three_fin_rocket();
+        let airframe = &mut design.stages[0].components[1];
+        airframe.part = tube(0.8, 0.06, 0.002);
+        airframe.children.retain(|c| !c.id.starts_with("ring-"));
+        let mount = &mut airframe.children[0];
+        if let Part::InnerTube(inner) = &mut mount.part {
+            inner.outer_radius_m = 0.004;
+            inner.thickness_m = 0.0005;
+            inner.cluster_m = grid(0.01);
+        }
+        mount.motor_mount = Some(MotorMount { overhang_m: -0.05 });
+        mount.children = vec![attached("lip", ring(0.003, 0.0035, 0.0), bottom(-0.01))];
+        for k in 0..40 {
+            let mut decoy = attached(
+                &format!("decoy-{k}"),
+                inner_tube(0.1, 0.002, 0.0005),
+                bottom(0.0),
+            );
+            if let Part::InnerTube(inner) = &mut decoy.part {
+                inner.cluster_m = grid(0.01 + 0.0001 * f64::from(k));
+            }
+            airframe.children.push(decoy);
+        }
+        with_exit(&mut design.configurations[0].motors[0].motor, 0.001);
+        let layout = design.layout().unwrap();
+        let configuration = &design.configurations[0];
+        let through = |budget: usize| {
+            let mut left = budget;
+            let mut parts: Vec<String> =
+                check_configuration_within(&layout, configuration, &mut left)
+                    .unwrap()
+                    .into_iter()
+                    .filter_map(|f| match f {
+                        Finding::ExhaustThroughPart { component, .. } => Some(component),
+                        _ => None,
+                    })
+                    .collect();
+            parts.sort();
+            (parts, budget - left)
+        };
+        let (pairwise, used) = through(EXHAUST_PAIR_BUDGET);
+        assert_eq!(used, 41 * 16 * 16);
+        assert!(pairwise.contains(&"lip".to_owned()), "{pairwise:?}");
+        let (enclosed, none) = through(0);
+        assert_eq!(none, 0);
+        assert!(
+            pairwise.iter().all(|p| enclosed.contains(p)),
+            "{pairwise:?} {enclosed:?}"
+        );
+        assert!(enclosed.len() > pairwise.len(), "{enclosed:?}");
+        // Halfway, the parts tested before the budget ran out are tested pair by pair.
+        let (_, half) = through(20 * 16 * 16);
+        assert!(half <= 20 * 16 * 16);
     }
 
     /// A part inside a clustered mount sits in every tube, on each motor's axis: a disc there is
