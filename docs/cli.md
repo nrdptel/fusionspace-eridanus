@@ -2719,8 +2719,8 @@ corrected height may still read low, so its interval reaches well above it. On a
 within 15 K of standard; on this day, … K off, they are less sure than 90%`.
 
 A corrected reading states no bound: its interval holds the truth about nine times in ten, not
-every time. For a waiver's ceiling, the apogee plus its bound above is still the figure to
-compare. The RSO and the safety code decide.
+every time. On a day within 15 K of standard, the apogee plus its bound above is still the figure
+to compare for a waiver's ceiling. The RSO and the safety code decide.
 
 What to give:
 

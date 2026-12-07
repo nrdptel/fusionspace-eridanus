@@ -73,7 +73,8 @@ air; without it, the intervals and the guide stay as they are.
   - No real flight has checked a corrected reading.
 - The real air's lapse is drawn once per flight at its apogee height, and the top speed takes that
   draw though it peaks lower down. Its shares are fitted to that draw, not to its own layer's. On
-  a warm day that draw is larger than the speed's own, the flattering side for a fin's margin
+  a warm day that draw may be larger than the speed's own, for a speed that peaks low in the
+  climb: the flattering side for a fin's margin
   ([#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785)).
 - In the band colder than −10 K the truth lies above the corrected apogee's interval 27 times in
   295 on A and B together: within the test, but more than 1 time in 20

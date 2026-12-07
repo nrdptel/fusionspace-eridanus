@@ -1217,9 +1217,9 @@ test on A and B together.
 
 - The soundings stop at 6 km (3.7 mi) above the field. Past that, the error at that height is drawn.
 - They sample two hours of the day, at nine stations, none coastal.
-- The top speed takes the apogee's draw, though it peaks lower down. On a warm day that draw is
-  larger than the speed's own. A real corrected top speed may then lie under its truth more often
-  than the interval says, the flattering side for a fin's margin
+- The top speed takes the apogee's draw, though it peaks lower down. On a warm day that draw may be
+  larger than the speed's own, for a speed that peaks low in the climb. A real corrected top speed
+  may then lie under its truth more often than the interval says, the flattering side for a fin's margin
   ([#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785)).
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
   field, or a station about 16 km (10 mi) away or nearer.
@@ -1231,8 +1231,9 @@ test on A and B together.
   waiver, but the interval no longer holds 90%. Measure in the shade.
 - A pressure reduced to sea level, given for a high field, makes the corrected heights read low.
   Nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
-- A corrected reading states no bound. For a waiver's ceiling, the apogee plus its bound is
-  still the figure to compare, and the range safety officer and the safety code decide.
+- A corrected reading states no bound. On a day within 15 K of standard, the apogee plus its
+  bound is still the figure to compare for a waiver's ceiling. The range safety officer and the
+  safety code decide.
 
 ### A day past 15 K
 

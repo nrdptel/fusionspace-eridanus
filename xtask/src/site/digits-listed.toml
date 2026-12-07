@@ -9133,3 +9133,10 @@ figure = "10 mi"
 near = "a station about"
 is = "a measurement quoted from a published source"
 why = "The same station pair's distance, in miles."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "15 K"
+near = "the apogee plus its"
+is = "chosen"
+why = "The span of offsets from standard each bound holds the day's air to, set by the synthetic sets' design (ADR-257), not a result."
