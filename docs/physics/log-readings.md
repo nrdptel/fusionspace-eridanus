@@ -1231,9 +1231,9 @@ test on A and B together.
   waiver, but the interval no longer holds 90%. Measure in the shade.
 - A pressure reduced to sea level, given for a high field, makes the corrected heights read low.
   Nothing checks for it yet ([#1787](https://github.com/nrdptel/fusionspace-eridanus/issues/1787)).
-- A corrected reading states no bound. On a day within 15 K of standard, the apogee plus its
-  bound is still the figure to compare for a waiver's ceiling. The range safety officer and the
-  safety code decide.
+- A corrected reading states no bound. For a waiver's ceiling, compare the log's own apogee plus
+  the bound printed beside it, not the corrected apogee or its interval. That holds on a day
+  within 15 K of standard. The range safety officer and the safety code decide.
 
 ### A day past 15 K
 

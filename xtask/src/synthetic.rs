@@ -434,7 +434,8 @@ struct IntervalSet {
 /// One reading's check on one set.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct IntervalCheck {
-    /// Whether the test passes on it and every probe fails.
+    /// Whether the test passes on it and every probe fails; for a reading corrected for the day's
+    /// air, whether the test passes on it and on each band, its probes judged on the sets together.
     holds: bool,
     /// Whether the test passes on each probe's intervals, decided before the bands are rounded.
     probe_passes: BTreeMap<intervals::Probe, bool>,

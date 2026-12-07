@@ -431,8 +431,8 @@ lapse drawn. On a cold day the interval reaches well above the corrected reading
 a little below it. On a day more than 15 K from standard they are less sure than 90%, and the
 output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
 flight has checked them yet ([evidence row G42](evidence.md#g42)). A corrected reading states no
-bound. On a day within 15 K of standard, the apogee plus its bound is still the figure to compare
-for a waiver's ceiling.
+bound. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside it, not
+the corrected apogee or its interval. That holds on a day within 15 K of standard.
 
 A log with no temperature, or with no pressure, no altitude above sea level and no stated ground
 elevation, gets no check. Nor does a temperature outside −100 to 100 °C. Nor does a temperature
