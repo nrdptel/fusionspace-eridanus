@@ -114,9 +114,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
   # Every job that runs per OS runs on each platform the releases are built for (ADR-222): Linux
-  # and Windows on x86-64 and on 64-bit ARM, and Macs with Apple silicon (Intel Macs wait for
-  # issue #438). Their math libraries round some functions differently in the last bit, so each
-  # platform is checked, not assumed.
+  # and Windows on x86-64 and on 64-bit ARM, and Macs with Apple silicon, on every pull request;
+  # Intel Macs each night, in jobs of their own further down (ADR-411). Their math libraries round
+  # some functions differently in the last bit, so each platform is checked, not assumed.
   #
   # The tests are built once per OS and run in parts (ADR-400, issue #1711). `test (<os>, build)`
   # builds every test of the workspace, packs the test programs into one archive (cargo-nextest's
@@ -240,22 +240,6 @@ jobs:
     runs-on: macos-latest
     steps: *test-part-steps
 
-  test-build-macos-intel:
-    name: test (macos-15-intel, build)
-    runs-on: macos-15-intel
-    env: *test-env
-    steps: *test-build-steps
-
-  test-part-macos-intel:
-    name: test (macos-15-intel, ${{ matrix.part }})
-    needs: test-build-macos-intel
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
-    runs-on: macos-15-intel
-    steps: *test-part-steps
-
   test-build-windows:
     name: test (windows-latest, build)
     runs-on: windows-latest
@@ -300,8 +284,6 @@ jobs:
       - test-part-ubuntu-arm
       - test-build-macos
       - test-part-macos
-      - test-build-macos-intel
-      - test-part-macos-intel
       - test-build-windows
       - test-part-windows
       - test-build-windows-arm
@@ -309,11 +291,11 @@ jobs:
     if: always()
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ubuntu-latest
     steps:
       - name: Every build and every part passed
-        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success success success"
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success"
 
   # Runs every example program, such as the Getting started page's first flight, and checks that
   # it prints what its committed `<name>.output.txt` says, on each OS. A job of its own, beside
@@ -324,13 +306,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    env:
+    env: &examples-env
       RUSTFLAGS: -D warnings
       # No step runs for a change to research notes alone (`scope`).
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps:
+    steps: &examples-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -384,14 +366,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    env:
+    env: &python-env
       # The only job that compiles hpr-py (its Rust test binary is off), so its warnings fail here.
       RUSTFLAGS: -D warnings
       # No step runs for a change to research notes alone (`scope`).
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps:
+    steps: &python-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -438,12 +420,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    env:
+    env: &reports-env
       # No step runs for a change to research notes alone (`scope`).
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps:
+    steps: &reports-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -485,12 +467,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
-    env:
+    env: &validate-env
       # No step runs for a change to research notes alone (`scope`).
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps:
+    steps: &validate-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -592,18 +574,6 @@ jobs:
           - { os: macos-latest, part: 4/6 }
           - { os: macos-latest, part: 5/6 }
           - { os: macos-latest, part: 6/6 }
-          - { os: macos-15-intel, part: 1/12 }
-          - { os: macos-15-intel, part: 2/12 }
-          - { os: macos-15-intel, part: 3/12 }
-          - { os: macos-15-intel, part: 4/12 }
-          - { os: macos-15-intel, part: 5/12 }
-          - { os: macos-15-intel, part: 6/12 }
-          - { os: macos-15-intel, part: 7/12 }
-          - { os: macos-15-intel, part: 8/12 }
-          - { os: macos-15-intel, part: 9/12 }
-          - { os: macos-15-intel, part: 10/12 }
-          - { os: macos-15-intel, part: 11/12 }
-          - { os: macos-15-intel, part: 12/12 }
           - { os: windows-latest, part: 1/10 }
           - { os: windows-latest, part: 2/10 }
           - { os: windows-latest, part: 3/10 }
@@ -619,10 +589,10 @@ jobs:
           - { os: windows-11-arm, part: 3/4 }
           - { os: windows-11-arm, part: 4/4 }
     runs-on: ${{ matrix.os }}
-    env:
+    env: &fit-slice-env
       # No step runs for a change to research notes alone (`scope`).
       RUN: ${{ needs.scope.outputs.notes != 'true' }}
-    steps:
+    steps: &fit-slice-steps
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
@@ -645,11 +615,114 @@ jobs:
     if: always()
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
         run: test "${{ needs.fit-slice-part.result }}" = success
+
+  # Intel Macs, the sixth platform (ADR-222), are checked each night and on a run started by hand
+  # with `full`, not on every pull request (ADR-411). GitHub runs at most five macOS jobs at once
+  # here, the Apple-silicon jobs already wait their turn for those five, and the Intel jobs are
+  # slower: on every pull request they would add more to a run than the run takes now. Each job
+  # below is its namesake's on `macos-15-intel`, with the same steps by YAML anchors, so a step
+  # added above runs here too. The censuses, nightly already, have the Intel Mac in their matrix.
+  # `Intel Mac` passes only when every job here did, and the night's alert waits for it.
+  test-build-macos-intel:
+    name: test (macos-15-intel, build)
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    runs-on: macos-15-intel
+    env: *test-env
+    steps: *test-build-steps
+
+  test-part-macos-intel:
+    name: test (macos-15-intel, ${{ matrix.part }})
+    needs: test-build-macos-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+    runs-on: macos-15-intel
+    steps: *test-part-steps
+
+  examples-macos-intel:
+    name: examples (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env: *examples-env
+    steps: *examples-steps
+
+  python-macos-intel:
+    name: python (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env: *python-env
+    steps: *python-steps
+
+  reports-macos-intel:
+    name: reports (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env: *reports-env
+    steps: *reports-steps
+
+  validate-macos-intel:
+    name: validate (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    env: *validate-env
+    steps: *validate-steps
+
+  fit-slice-part-macos-intel:
+    name: fit slice (${{ matrix.os }}, ${{ matrix.part }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel]
+        part: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
+    runs-on: ${{ matrix.os }}
+    env: *fit-slice-env
+    steps: *fit-slice-steps
+
+  macos-intel:
+    name: Intel Mac
+    needs:
+      - scope
+      - test-build-macos-intel
+      - test-part-macos-intel
+      - examples-macos-intel
+      - python-macos-intel
+      - reports-macos-intel
+      - validate-macos-intel
+      - fit-slice-part-macos-intel
+    if: ${{ !cancelled() && needs.scope.outputs.full == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every Intel Mac job passed
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success"
 
   # The fit's 90% intervals (M7.3b, ADR-316; M7.3c3, ADR-320): 6,538 fits of flights of sets A and
   # B and of noise, each parameter held to ADR-257's counts and probes, and the Bayesian option's
@@ -920,7 +993,7 @@ jobs:
   # amended; ADR-144 §4). A run started by hand reports to whoever started it.
   nightly-alert:
     name: nightly alert
-    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, deny, site]
+    needs: [scope, fmt, clippy, test, examples, types, python, validate, reports, census, fit-intervals, fit-slice, doc, evidence, wasm-check, phone, deny, site, macos-intel]
     if: >-
       ${{ always() && github.event_name == 'schedule'
       && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

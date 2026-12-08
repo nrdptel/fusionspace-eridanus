@@ -3413,11 +3413,10 @@ mod tests {
         let ci = ci.replace("\r\n", "\n");
         let job = &ci[ci.find("\n  fit-slice-part:\n").unwrap()..];
         let job = &job[..=job[1..].find("\n  # ").unwrap()];
-        const PLATFORMS: [&str; 6] = [
+        const PLATFORMS: [&str; 5] = [
             "ubuntu-latest",
             "ubuntu-24.04-arm",
             "macos-latest",
-            "macos-15-intel",
             "windows-latest",
             "windows-11-arm",
         ];

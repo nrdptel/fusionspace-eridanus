@@ -33,16 +33,15 @@ Release 0.1.0 is out. Each part installs without a copy of the repository. The r
 builds HPR Sim from the repository instead, which works too.
 
 Release 0.1 has files for Linux on x86-64, Macs with Apple silicon, and Windows on x86-64. From
-release 0.2 there are also files for Linux on 64-bit ARM and Windows on ARM. Intel Macs aren't built
-yet ([issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438)).
+release 0.2 there are also files for Linux on 64-bit ARM, Windows on ARM and Intel Macs.
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
   ([issue #434](https://github.com/nrdptel/fusionspace-eridanus/issues/434)). Whichever way you
   install it, the command is `hpr`. `hpr --version` shows the install worked: it prints
   `FusionSpace HPR` and the version. [The command line](cli.md) documents its commands.
-  - **Homebrew**, on a Mac with Apple silicon or on Linux on x86-64, and on Linux on 64-bit ARM
-    from release 0.2: `brew install nrdptel/tap/fusionspace-hpr`. Naming the tap in full adds
+  - **Homebrew**, on a Mac with Apple silicon or on Linux on x86-64, and on an Intel Mac or on
+    Linux on 64-bit ARM from release 0.2: `brew install nrdptel/tap/fusionspace-hpr`. Naming the tap in full adds
     it, so there's no separate `brew tap` step. `brew upgrade` takes each new release.
   - **Scoop**, on Windows on x86-64, and on Windows on ARM from release 0.2:
     `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
@@ -52,7 +51,7 @@ yet ([issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438)).
     installed: `cargo binstall fusionspace-hpr-cli` downloads the release's archive instead of
     compiling. Where it finds no archive, it compiles the crate, as `cargo install` does. That
     happens for releases before release 0.2, whose crate on crates.io lacks the lines that point it at the
-    archives. It happens on an Intel Mac too, until [issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438).
+    archives.
   - **By hand.** Download the archive for your system from
     [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), unpack it, and
     put `hpr` on your path. Each is named `fusionspace-hpr-<version>-<system>`, and the package

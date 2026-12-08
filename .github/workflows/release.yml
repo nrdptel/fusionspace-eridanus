@@ -56,12 +56,14 @@ jobs:
       - run: scripts/native-toolchain.sh
         shell: bash
       # cargo-about publishes no program for Intel Macs, so it is built there, at the same version.
+      # The program is behind the crate's `cli` feature: without it cargo builds the library,
+      # installs nothing and still succeeds.
       - if: matrix.os != 'macos-15-intel'
         uses: taiki-e/install-action@v2
         with:
           tool: ${{ env.CARGO_ABOUT }}
       - if: matrix.os == 'macos-15-intel'
-        run: cargo install "$CARGO_ABOUT" --locked
+        run: cargo install "$CARGO_ABOUT" --locked --features cli
       # The smoke test reads the flight's JSON with Python.
       - uses: actions/setup-python@v7
         with:
@@ -191,12 +193,14 @@ jobs:
       - run: scripts/native-toolchain.sh
         shell: bash
       # cargo-about publishes no program for Intel Macs, so it is built there, at the same version.
+      # The program is behind the crate's `cli` feature: without it cargo builds the library,
+      # installs nothing and still succeeds.
       - if: matrix.os != 'macos-15-intel'
         uses: taiki-e/install-action@v2
         with:
           tool: ${{ env.CARGO_ABOUT }}
       - if: matrix.os == 'macos-15-intel'
-        run: cargo install "$CARGO_ABOUT" --locked
+        run: cargo install "$CARGO_ABOUT" --locked --features cli
       # The Python maturin builds against: on Windows the abi3 module links its `python3.lib`.
       - uses: actions/setup-python@v7
         with:

@@ -116,7 +116,7 @@ From the 2026-10-24 planning review ([ADR-289][adr-289]):
 - SOON: the same flight on every platform. User: a university team whose members fly one design on
   macOS, Windows and Linux and compare the numbers in a design review. Workflow: each CI target
   writes the apogee, burnout speed and landing time of the validation cases that have them; a job
-  compares the five targets (six once [#438][i-438] lets Intel macOS run) and reports the largest
+  compares the six targets (Intel Macs are checked each night, [ADR-411][adr-411-ideas]) and reports the largest
   relative difference. Moves: a new row, `determinism.platforms`. *Done when:* the report gives
   that number over every target CI runs, and CI fails when it passes 1e-6 of the value.
 

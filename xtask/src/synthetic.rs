@@ -4068,9 +4068,13 @@ mod tests {
         assert_eq!(apart(&json!([1, 2]), &json!([1, 2])), (0, Vec::new()));
     }
 
-    /// The platforms every per-OS job runs on (ADR-222).
-    const PLATFORMS: &str = "[ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, \
-                             windows-11-arm]";
+    /// The platforms every pull request's per-OS jobs run on (ADR-222).
+    const PLATFORMS: &str =
+        "[ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]";
+
+    /// The platforms the night's censuses run on: [`PLATFORMS`] and Intel Macs (ADR-411).
+    const NIGHT_PLATFORMS: &str = "[ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, \
+                                   windows-11-arm]";
 
     /// The one form a CI step that checks the synthetic flights may take, before its list of sets:
     /// the optimized build, byte for byte on macOS, where the census is written, and within another
@@ -4109,7 +4113,9 @@ mod tests {
                 .find(|&i| indent(lines[i]) == 2 && !lines[i].trim().is_empty())
                 .unwrap_or(lines.len());
             let body = &lines[start..end];
-            if !body.iter().any(|l| l.trim() == format!("os: {PLATFORMS}"))
+            if !body
+                .iter()
+                .any(|l| l.trim() == format!("os: {NIGHT_PLATFORMS}"))
                 || !body.iter().any(|l| l.trim() == "runs-on: ${{ matrix.os }}")
             {
                 problems.push(format!("{job} doesn't run on every platform"));
@@ -4541,10 +4547,18 @@ mod tests {
         has(
             "a platform left out",
             &ci.replace(
-                &format!("os: {PLATFORMS}\n"),
-                &format!("os: {PLATFORMS}\n        exclude:\n          - os: macos-latest\n"),
+                &format!("os: {NIGHT_PLATFORMS}\n"),
+                &format!("os: {NIGHT_PLATFORMS}\n        exclude:\n          - os: macos-latest\n"),
             ),
             "matrix edit",
+        );
+        has(
+            "the Intel Mac left out",
+            &ci.replace(
+                &format!("os: {NIGHT_PLATFORMS}\n"),
+                &format!("os: {PLATFORMS}\n"),
+            ),
+            "doesn't run on every platform",
         );
         has(
             "allowed to fail",

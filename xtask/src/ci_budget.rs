@@ -1361,25 +1361,18 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         );
     }
 
-    /// CI's platforms, in `ci.yml`'s order (ADR-222).
-    const CI_PLATFORMS: [&str; 6] = [
+    /// The platforms every pull request is checked on, in `ci.yml`'s order (ADR-222). Intel Macs,
+    /// the sixth, are checked each night (ADR-411).
+    const CI_PLATFORMS: [&str; 5] = [
         "ubuntu-latest",
         "ubuntu-24.04-arm",
         "macos-latest",
-        "macos-15-intel",
         "windows-latest",
         "windows-11-arm",
     ];
 
     /// The job ids' endings for [`CI_PLATFORMS`], in its order: a job id takes no dot.
-    const TEST_JOB_IDS: [&str; 6] = [
-        "ubuntu",
-        "ubuntu-arm",
-        "macos",
-        "macos-intel",
-        "windows",
-        "windows-arm",
-    ];
+    const TEST_JOB_IDS: [&str; 5] = ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
 
     /// The job `id` of `ci.yml`: from its own line to the next line indented two spaces or less
     /// (the next job, the comment over it, or a key of the file's own), blank lines and all, so
@@ -1462,9 +1455,12 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
                 "      - test-build-{id}\n      - test-part-{id}\n"
             ));
         }
-        // No platform's jobs but these six's.
-        assert_eq!(ci.matches("\n  test-build-").count(), CI_PLATFORMS.len());
-        assert_eq!(ci.matches("\n  test-part-").count(), CI_PLATFORMS.len());
+        // No platform's jobs but these five's and the night's Intel Mac's.
+        assert_eq!(
+            ci.matches("\n  test-build-").count(),
+            CI_PLATFORMS.len() + 1
+        );
+        assert_eq!(ci.matches("\n  test-part-").count(), CI_PLATFORMS.len() + 1);
         // The build packs every test and runs the doctests; a part runs its share of the archive
         // its own platform's build handed on, and builds nothing.
         let build = workflow_job(&ci, "test-build-ubuntu");
@@ -1500,6 +1496,113 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(all.contains(&format!(
             "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
         )));
+    }
+
+    /// Intel Macs are checked each night and on a run started by hand with `full`, by jobs of their
+    /// own (ADR-411): each takes its namesake's steps whole, so nothing checked on the other five
+    /// platforms is left out there, and runs on the night's condition alone; the tests run once
+    /// each, in parts 1 to n of one split; the censuses' matrix has the Intel Mac; and the night's
+    /// alert waits for `Intel Mac`, which passes only when every one of the jobs did.
+    #[test]
+    fn the_night_checks_intel_macs_as_the_other_platforms_are_checked() {
+        let root = crate::designs::root().unwrap();
+        let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
+        let ci = ci.replace("\r\n", "\n");
+        const NIGHTLY: &str = "    needs: scope\n    if: needs.scope.outputs.full == 'true'\n";
+        // The tests: built once, then run in parts, as on the other platforms.
+        let build = workflow_job(&ci, "test-build-macos-intel");
+        assert!(build.contains("    name: test (macos-15-intel, build)\n"));
+        assert!(build.contains(NIGHTLY));
+        assert!(build.contains(
+            "    runs-on: macos-15-intel\n    env: *test-env\n    steps: *test-build-steps\n"
+        ));
+        let part = workflow_job(&ci, "test-part-macos-intel");
+        assert!(part.contains("    name: test (macos-15-intel, ${{ matrix.part }})\n"));
+        assert!(part.contains("    needs: test-build-macos-intel\n"));
+        assert!(part.contains("    runs-on: macos-15-intel\n    steps: *test-part-steps\n"));
+        assert!(part.contains("      fail-fast: false\n"));
+        let split = part.split_once("        part: [").unwrap().1;
+        let split: Vec<&str> = split.split_once("]\n").unwrap().0.split(", ").collect();
+        let of = split.len();
+        assert!(of >= 2);
+        let whole: Vec<String> = (1..=of).map(|k| format!("{k}/{of}")).collect();
+        assert_eq!(split, whole);
+        // The other checks a platform gets: each job's env and steps are its namesake's.
+        let mut needs = String::from(
+            "    needs:\n      - scope\n      - test-build-macos-intel\n      - \
+             test-part-macos-intel\n",
+        );
+        for (id, anchor) in [
+            ("examples", "examples"),
+            ("python", "python"),
+            ("reports", "reports"),
+            ("validate", "validate"),
+            ("fit-slice-part", "fit-slice"),
+        ] {
+            let all = workflow_job(&ci, id);
+            assert!(all.contains(&format!("    env: &{anchor}-env\n")), "{id}");
+            assert!(
+                all.contains(&format!("    steps: &{anchor}-steps\n")),
+                "{id}"
+            );
+            let intel = workflow_job(&ci, &format!("{id}-macos-intel"));
+            assert!(intel.contains(NIGHTLY), "{id}");
+            assert!(intel.contains("        os: [macos-15-intel]\n"), "{id}");
+            assert!(
+                intel.contains(&format!(
+                    "    runs-on: ${{{{ matrix.os }}}}\n    env: *{anchor}-env\n    steps: \
+                     *{anchor}-steps\n"
+                )),
+                "{id}"
+            );
+            assert!(intel.contains("      fail-fast: false\n"), "{id}");
+            needs.push_str(&format!("      - {id}-macos-intel\n"));
+        }
+        // The fit's slice: parts 1 to n of one split.
+        let slice = workflow_job(&ci, "fit-slice-part-macos-intel");
+        let split = slice.split_once("        part: [").unwrap().1;
+        let split: Vec<&str> = split.split_once("]\n").unwrap().0.split(", ").collect();
+        let of = split.len();
+        let whole: Vec<String> = (1..=of).map(|k| format!("{k}/{of}")).collect();
+        assert_eq!(split, whole);
+        // Nothing lets an Intel Mac job fail quietly or drops one of its rows.
+        let jobs: Vec<&str> = ci
+            .lines()
+            .filter_map(|l| l.strip_prefix("  ")?.strip_suffix(':'))
+            .filter(|id| id.ends_with("-macos-intel"))
+            .collect();
+        assert_eq!(jobs.len(), 7, "{jobs:?}");
+        for id in jobs {
+            let job = workflow_job(&ci, id);
+            for unseen in ["continue-on-error", "exclude:", "include:"] {
+                assert!(!job.contains(unseen), "{id}: {unseen}");
+            }
+            assert!(needs.contains(&format!("      - {id}\n")), "{id}");
+        }
+        // The censuses run each night already, the Intel Mac among their platforms.
+        let census = workflow_job(&ci, "census");
+        assert!(census.contains(NIGHTLY));
+        assert!(census.contains(
+            "        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, \
+             windows-latest, windows-11-arm]\n"
+        ));
+        // `Intel Mac` passes only when each of its jobs did, and the night's alert waits for it.
+        let all = workflow_job(&ci, "macos-intel");
+        assert!(all.contains("    name: Intel Mac\n"));
+        assert!(all.contains(&format!(
+            "{needs}    if: ${{{{ !cancelled() && needs.scope.outputs.full == 'true' }}}}\n"
+        )));
+        let passed = vec!["success"; 8].join(" ");
+        assert!(all.contains(&format!(
+            "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
+        )));
+        let alert = workflow_job(&ci, "nightly-alert");
+        let line = alert
+            .lines()
+            .find(|l| l.starts_with("    needs: ["))
+            .unwrap();
+        assert!(line.ends_with(", macos-intel]"), "{line}");
+        assert!(alert.contains("contains(needs.*.result, 'failure')"));
     }
 
     /// Every `.rs` file under `folder`, build directories left out.
