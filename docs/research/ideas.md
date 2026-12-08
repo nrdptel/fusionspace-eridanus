@@ -28,12 +28,10 @@ safety number has a test pinning which way it errs.
 
 ## Theme notes
 
-[Pad, range and recovery hardware](ideas-pad-and-recovery.md); [avionics](ideas-avionics.md);
-[design, build, physics and trust](ideas-design-and-physics.md); [flight data](ideas-flight-data.md);
-[competitions, certification and club operations](ideas-competitions-and-clubs.md); [developer
-ecosystem, UI and moonshots](ideas-ecosystem-and-ui.md); [accuracy against real
-flights](ideas-accuracy.md) and
-[its continuation](ideas-accuracy-2.md) and [third part](ideas-accuracy-3.md).
+[Pad, range and recovery hardware](ideas-pad-and-recovery.md); [avionics](ideas-avionics.md); [design, build, physics and
+trust](ideas-design-and-physics.md); [flight data](ideas-flight-data.md); [competitions, certification and club
+operations](ideas-competitions-and-clubs.md); [developer ecosystem, UI and moonshots](ideas-ecosystem-and-ui.md); [accuracy
+against real flights](ideas-accuracy.md) and [its continuation](ideas-accuracy-2.md) and [third part](ideas-accuracy-3.md).
 
 ## The suite's new lines and the second pass (2026-10-04)
 
@@ -61,7 +59,7 @@ The parts catalog's ideas were placed by [ADR-197, the parts catalog][adr-197]; 
 - LATER: live prices through `hpr-net`, cached and dated.
 - LATER: regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
 
-## Earlier planning reviews (2026-10-08 to 2026-12-01)
+## Earlier planning reviews (2026-10-08 to 2026-12-04)
 
 PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3], ADR-212), the gap to it by cause (M2.3c6, [ADR-226][adr-226])
 with OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6], [ADR-273][adr-273]), apogees past Mach 1
@@ -70,54 +68,55 @@ post-flight comparison ([M7.2][m7-2], [M7.3][m7-3], [ADR-257][adr-257]), fin flu
 [ADR-279][adr-279]). The rest moved to the [theme notes](#theme-notes); the 2026-10-20 review's four ([ADR-286][adr-286]) and the
 2026-10-24 review's four ([ADR-289][adr-289]) to flight data and the ecosystem, and the 2026-10-26 review's four
 ([ADR-294][adr-294]) to flight data, clubs and the ecosystem. The 2026-10-28 review's four ([ADR-303][adr-303]) went to flight
-data and the ecosystem, and the 2026-10-31 review's five ([ADR-310][adr-310], [ADR-311][adr-311]) went there too; the milestone it
-promoted, every flight OpenRocket flies, is [M2.3c9][m2-3c9]. The 2026-11-02 review's four ([ADR-318][adr-318]) went to flight
+data and the ecosystem, and the 2026-10-31 review's five ([ADR-310][adr-310], [ADR-311][adr-311]) went there too; the milestone
+it promoted, every flight OpenRocket flies, is [M2.3c9][m2-3c9]. The 2026-11-02 review's four ([ADR-318][adr-318]) went to flight
 data, avionics, clubs, and pad and recovery. The 2026-11-04 review's four ([ADR-319][adr-319]) went to avionics and clubs. The
-2026-11-08 review's three ([ADR-328][adr-328]) went to [accuracy against real flights](ideas-accuracy.md); the milestone it
-promoted, twelve public flights with predictions first, is [M2.3d][m2-3d]. The 2026-11-11 review's four ([ADR-338][adr-338]) went
-there too; the milestone it promoted, descent rates against the logs, is [M2.12][m2-12]. The 2026-11-14 review's four
-([ADR-347][adr-347]) went there too; the milestone it promoted, landing points against the tracked landings, is [M2.13][m2-13].
-The 2026-11-16 review's three ([ADR-352][adr-352]) went there too; its milestone, the speed off the rail against the accelerometer
-logs, is [M2.14][m2-14]. The 2026-11-19 review's three ([ADR-360][adr-360]) went to [accuracy against real flights,
-continued](ideas-accuracy-2.md); the milestone it promoted, drag in the coast against the logs, is [M2.15][m2-15]. The 2026-11-22
-review's three ([ADR-370][adr-370]) went there too; its milestone, the next flight from the last one's log, is [M2.16][m2-16]. The
-2026-11-26 review's three ([ADR-380][adr-380]) went there too; its milestone, time to apogee against the logs, is [M2.17][m2-17].
-The 2026-11-28 review's three ([ADR-388][adr-388]) went there too; its milestone, the top speed against the logs, is
-[M2.18][m2-18]. The 2026-12-01 review's three ([ADR-398][adr-398]) went to [the third part](ideas-accuracy-3.md); its milestone,
-the pitch wavelength against the gyro logs, is [M2.19][m2-19].
+reviews from 2026-11-08 on each added three or four ideas to the accuracy notes and promoted one milestone. To [accuracy against
+real flights](ideas-accuracy.md): 2026-11-08 ([ADR-328][adr-328]; twelve public flights, [M2.3d][m2-3d]), 11-11
+([ADR-338][adr-338]; descent rates, [M2.12][m2-12]), 11-14 ([ADR-347][adr-347]; landing points, [M2.13][m2-13]) and 11-16
+([ADR-352][adr-352]; the speed off the rail, [M2.14][m2-14]). To [its continuation](ideas-accuracy-2.md): 11-19
+([ADR-360][adr-360]; drag in the coast, [M2.15][m2-15]), 11-22 ([ADR-370][adr-370]; the next flight from the last one's log,
+[M2.16][m2-16]), 11-26 ([ADR-380][adr-380]; time to apogee, [M2.17][m2-17]) and 11-28 ([ADR-388][adr-388]; the top speed,
+[M2.18][m2-18]). To [the third part](ideas-accuracy-3.md): 12-01 ([ADR-398][adr-398]; the pitch wavelength against the gyro logs,
+[M2.19][m2-19]) and 12-04 ([ADR-401][adr-401]; the fast flights' top speed against the accelerometer logs, [M2.20][m2-20]).
 
-## The 2026-12-04 planning review
+## The 2026-12-08 planning review
 
-Placed with [ADR-401][adr-401], which promotes [M2.20][m2-20] from [the backlog](ideas-accuracy-2.md); the three below are new, and SOON.
+Placed with [ADR-413][adr-413], which promotes none: nine measurements against the logs already wait in [the
+queue](../ROADMAP.md#queue). The three below are new, and SOON.
 
-- SOON: the apogee from the boost on the fast flights, from the accelerometer. User: a flyer whose rocket passes
-  227.7 m/s (747 ft/s), who wants the apogee the boost implied, and the drag and impulse the fit reads from it for
-  the next flight, where the barometer can't be read in the boost. [The collection-boost report][boost] refuses 36
-  of the 64 logs it chooses at that mark, so the method says nothing of the fast flights. Workflow: on a log with an
-  accelerometer channel [M2.14][m2-14]'s rule admits, the boost finder takes the climb speed from the accelerometer,
-  cuts after burnout, and the fit reads the barometer only below the mark. Moves: `accuracy.from-boost`, 3.19% over
-  12 flights (read December 4, 2026), by the flights it can predict. *Done when:* the count it can predict, in each half,
-  is stated in its decision record before the first run; on synthetic fast logs the prediction's interval holds the
-  true apogee at its stated rate; and the report gives the fast flights' errors apart, beside the forward
-  simulation's, with the exact sign-flip interval (the report's row of that name).
-- SOON: the normal force at angle, held to a measured finned body. User: a flyer reading a margin at rail exit in
-  wind, where the angle of attack reaches several degrees. An issue filed on OpenRocket's tracker on December 3, 2026 sets
-  its 26.11 beta beside a CFD run: from 2° to 4° its center of pressure moves forward where the CFD's moves 12.5 mm
-  aft ([openrocket#3529][or-3529]). Workflow: the check cases set HPR Sim's and OpenRocket 24.12's normal-force
-  coefficient and center of pressure beside the finned Arcas Robin's plotted tunnel data (NASA TN D-4013, Mach 0.60 to
-  1.20, which the project already holds at small angles), at each plotted angle up to 15°. Moves: a check-cases row
-  for the margin's error at angle, and on swings past a few degrees [M2.19][m2-19]'s `accuracy.pitch-wavelength`.
-  *Done when:* each figure and page read are cited; the report gives each program's center-of-pressure error at
-  each angle and Mach number; and a test pins which side HPR Sim errs on at each angle (a center of pressure too far
-  aft flatters the margin), with a mutation probe that moves it.
-- SOON: a flight record shared on the flyer's say-so. User: a club flyer who wants a flight counted in the public
-  accuracy number, which rests on 12 flights (`accuracy.public`, 8.83%, read December 4, 2026). Workflow: `hpr compare`
-  writes, when asked, one folder: the design file, the motor's designation, the log, and a license the flyer picks
-  (CC BY 4.0 or CC0); the flyer may open a pull request adding it to a public flights folder; the real-flights
-  report flies each accepted record predicted first, its prediction merged before its log is read, as
-  [M2.3d][m2-3d]'s flights were. Moves: the count behind `accuracy.public`. *Done when:* the folder's format is
-  documented; a test shows the folder holds only what the flyer named (no home path, no satellite track unless
-  asked); the report's rule for a submitted record is merged; and the accuracy page says how to submit one.
+- SOON: the corrected apogee held to published barometer-and-satellite pairs. User: a flyer who logs on a cold or hot day and
+  reads `hpr analyze --temperature`'s corrected apogee, for a record or beside a waiver's ceiling. Its intervals were fitted on
+  synthetic flights; no real flight has checked one ([evidence row G42](../evidence.md#g42)), and on the coldest synthetic days
+  the truth lay above the interval a little more than 1 time in 20, the flattering side
+  ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)). A flyer's public page lists over forty flights'
+  barometric and satellite apogees with each day's ground temperature, from about −25 °C to +30 °C (−13 °F to 86 °F) ([its
+  page](https://www.nakka-rocketry.net/apogee.html), read December 8, 2026; no license stated, so the pairs are cached, not
+  committed, and only aggregates published). Workflow: each pair's barometric apogee is corrected by the analyzer's own rule from
+  the page's temperature and set beside its satellite apogee, by [the soundings' three bands](known-air-height-error.md). Moves:
+  row G42's kind from calibration toward real, and a new row, the share of the satellite apogees inside the corrected reading's
+  90% interval. *Done when:* each band's expected mean error, from the soundings, is merged before a pair is read; the pairs are
+  read twice and the readings agree; the receiver's own height error and its lag at apogee are sized from a source and added to
+  the interval; and the report gives each band's mean error and the share inside, with its Clopper–Pearson bounds.
+- SOON: the rail's tilt, read from the accelerometer on the pad. User: a flyer setting a flight beside its simulation whose rail
+  angle nobody wrote down. [The collection's report][fixture] flies a vertical rail wherever a flight's tilt isn't known, and HPR
+  Sim's apogees there average +8.01% high (`bias.collection`, read December 8, 2026). A rocket at rest feels only gravity, so a
+  three-axis accelerometer's reading before liftoff gives the angle between the rocket's axis and vertical. A rail 5° off
+  vertical lowers a drag-free apogee by 0.8%, one 10° off by 3.0% and one 15° off by 6.7% (1 − cos² of the tilt). Workflow: the
+  analyzer reads the tilt, with its interval from the sensor's offset and mounting, and the report flies each such flight at its
+  read tilt, toward and away from the day's wind. Moves: `bias.collection`, as a shown diagnosis, never the scored cell. *Done
+  when:* the count of logs with three axes at rest is in the idea's decision record before any is flown ([ADR-398][adr-398]
+  counts 32 flights with a three-axis rate log); on synthetic logs at known tilts the reading's 90% interval holds the tilt at
+  least 90% of the time; and the report gives the tilts' median and largest, and the mean error both ways, on each half.
+- SOON: the collection's apogee error against the wind at launch. User: a flyer on a windy day asking how far to trust the
+  apogee. A rocket turns into the wind as it leaves the rail, and flyers tilt a rail more on windy days; if HPR Sim's turn is too
+  small, or the tilts are missing, its error grows with the wind. Each flight is already flown in its day's wind ([the
+  report][fixture]), and no row splits the error by it. Workflow: the report gives the mean signed error in three bands of the
+  wind at the pad, fixed before the split is made, for HPR Sim and OpenRocket 24.12. Moves: `bias.collection`, as a shown
+  diagnosis; it tells whether [M1.14][m1-14]'s work on the flight off the rail can move the scored cell. *Done when:* the bands
+  and the expected sign are merged before the split; the report gives each band's count and mean signed error on each half, with
+  the exact permutation test of the trend (Spearman's rank correlation); and a band of fewer than five flights is merged with its
+  neighbor.
 
 ## MAINTAINER'S CALL (money, outreach)
 
@@ -195,6 +194,6 @@ Placed with [ADR-401][adr-401], which promotes [M2.20][m2-20] from [the backlog]
 [adr-398]: ../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [m2-19]: ../decisions-and-roadmap.md#m2-19
 [adr-401]: ../decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
-[boost]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md
 [m2-20]: ../decisions-and-roadmap.md#m2-20
-[or-3529]: https://github.com/openrocket/openrocket/issues/3529
+[adr-413]: ../decisions/0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
+[fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
