@@ -11,8 +11,9 @@
 // dragging its edge to the window's side (`web.md`, *Site patterns*, Docs): the build has mdBook
 // show it there when a page loads unless mdBook stored `hidden`, and a window that widens past
 // 720 px opens it here, unless the reader put it away, through mdBook's own box, after undoing
-// the `display: none` mdBook gives a sidebar put away (only its menu button undoes it). The box, ticked or not, is what draws the
-// sidebar, so the sidebar's `aria-hidden` and its links' focus follow the box here whenever
+// the `display: none` mdBook gives a sidebar put away (only its menu button undoes it; on screen,
+// `hpr.css` keeps it laid out and hides it by `visibility` instead). The box, ticked or not, is
+// what draws the sidebar, so the sidebar's `aria-hidden` and its links' focus follow the box here whenever
 // either changes: mdBook sets the links' focus once, before its script adds the current page's
 // headings, and a swipe or a drag can hide the sidebar from screen readers with the box still
 // ticked. The page check reads all of this at every width, after widening a narrow window too.
@@ -126,10 +127,10 @@ document.addEventListener('click', function (event) {
         }
         const focus = box.checked ? 0 : -1;
         // Chrome lets the keyboard focus a box that scrolls and holds nothing it can reach. With
-        // reduced motion set, a table of contents opened and shut again stays drawn off the
-        // window's side (mdBook hides it when its slide ends, and none runs), so with its links out
-        // of the tab order its list's box was a tab stop, out of sight (ADR-345). Put away, the box
-        // leaves the tab order too.
+        // reduced motion set, a table of contents opened and shut again stayed drawn off the
+        // window's side (mdBook hid it when its slide ended, and none ran), so with its links out
+        // of the tab order its list's box was a tab stop, out of sight (ADR-345). `hpr.css` now
+        // hides it by `visibility` either way; put away, the box leaves the tab order too.
         sidebar.querySelectorAll('.sidebar-scrollbox').forEach(function (list) {
             if (box.checked) {
                 if (list.hasAttribute('tabindex')) list.removeAttribute('tabindex');

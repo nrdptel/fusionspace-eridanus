@@ -6,8 +6,11 @@ Each CI site part (`site (K/4)`) prints one `page vitals:` line: the CPU slowdow
 from the runner's BenchmarkIndex, and the part's slowest INP with its page. This reads that line
 from the site parts of the CI workflow's runs between two run ids (both kept), through the `gh`
 command, and prints each reading and a table by slowdown band: how many parts, the median and
-the most of their slowest INP, and the median of the slowest INP over the slowdown. A part that
-failed, was cancelled or printed no such line is left out and counted.
+the most of their slowest INP, and the median of the slowest INP over the slowdown. The runs
+are every CI run in the range, on main and on pull requests. A part with no such line is left
+out, and listed with how it ended and its first line starting `error:` (else the runner's
+`##[error]` line): the check prints the line only when every vital is within its bound, so a
+part whose INP went over is one of those, never a reading.
 
 GitHub keeps a run's logs for 90 days, so a range older than that reads nothing.
 
@@ -23,6 +26,8 @@ import sys
 import time
 
 REPO = "nrdptel/fusionspace-eridanus"
+ERROR = re.compile(r"^\S+Z error: (.*)$", re.MULTILINE)
+RUNNER_ERROR = re.compile(r"^\S+Z ##\[error\](.*)$", re.MULTILINE)
 LINE = re.compile(
     r"CPU slowed ([\d.]+)× \(this machine's BenchmarkIndex (\d+)\).*?INP at most (\d+) ms \(([^),]+)"
 )
@@ -30,13 +35,16 @@ BANDS = [(0, 7), (7, 9), (9, 11), (11, 13), (13, float("inf"))]
 
 
 def gh(*args):
-    """`gh`'s output, asked up to six times: GitHub's API now and then answers 502."""
+    """`gh`'s output, asked again up to five times when GitHub's API answers a server error (5xx),
+    as it now and then does; any other failure (an expired log's 404, say) is raised at once."""
     for attempt in range(6):
-        done = subprocess.run(["gh", *args], capture_output=True, text=True)
+        done = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
         if done.returncode == 0:
             return done.stdout
-        if attempt < 5:
+        if attempt < 5 and re.search(r"HTTP 5\d\d", done.stderr):
             time.sleep(20)
+            continue
+        break
     raise subprocess.CalledProcessError(done.returncode, ["gh", *args], done.stdout, done.stderr)
 
 
@@ -50,11 +58,14 @@ def main():
         gh("run", "list", "-R", REPO, "--workflow", "ci.yml", "--limit", str(args.limit),
            "--json", "databaseId,headSha")
     )
+    if runs and min(r["databaseId"] for r in runs) > args.first:
+        print(f"warning: the {args.limit} newest runs don't reach back to {args.first}; "
+              "raise --limit", file=sys.stderr)
     runs = [r for r in runs if args.first <= r["databaseId"] <= args.last]
     readings, missing = [], 0
     for run in sorted(runs, key=lambda r: r["databaseId"]):
         # Small pages: a run with many jobs can answer 502 to a page of 100.
-        listed = gh("api", "--paginate", "--jq", ".jobs[] | {name, id}",
+        listed = gh("api", "--paginate", "--jq", ".jobs[] | {name, id, conclusion}",
                     f"repos/{REPO}/actions/runs/{run['databaseId']}/jobs?per_page=30")
         jobs = [json.loads(line) for line in listed.splitlines() if line.strip()]
         for job in jobs:
@@ -63,11 +74,16 @@ def main():
             try:
                 log = gh("api", f"repos/{REPO}/actions/jobs/{job['id']}/logs")
             except subprocess.CalledProcessError:
-                missing += 1
-                continue
+                log = ""
             found = LINE.search(log)
             if not found:
                 missing += 1
+                # A step's own `error:` line first, else the runner's `##[error]`; a line that
+                # merely holds the word (a shell function echoing `::error::`) isn't one.
+                found_error = ERROR.search(log) or RUNNER_ERROR.search(log)
+                error = found_error.group(1).strip()[:160] if found_error else ""
+                print(f"{run['databaseId']} {run['headSha'][:8]} {job['name']}: no reading "
+                      f"({job['conclusion']}){': ' + error if error else ''}")
                 continue
             slowed, index, inp, page = found.groups()
             readings.append((float(slowed), int(index), int(inp), page))

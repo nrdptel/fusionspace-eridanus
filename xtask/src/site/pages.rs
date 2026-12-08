@@ -136,7 +136,8 @@
 //!     keyboard focuses scrolls clear of it (ADR-343 decision 14). The menu button is drawn at
 //!     every width, and the sidebar from 720 px on a first visit: one put away when the page is
 //!     first read is waited for, up to 2 s, as the page's scripts may show it after the load,
-//!     and one still put away is held so with what the page stored and chose (#695). Wherever
+//!     and one still put away then is held so, with what the page stored and chose (#695): a
+//!     canary shown 600 ms after the load must pass, and one shown 10 s after it fail. Wherever
 //!     the sidebar is drawn, a screen reader and the keyboard reach it (not `aria-hidden`, every
 //!     link in the tab order), and wherever it is put away neither does. Read again with scripts off (the root
 //!     without `js`, mdBook's sidebar box unticked, transitions held): from 720 px the sidebar is
@@ -1422,7 +1423,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 237] = [
+static CANARIES: [Canary; 238] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -2790,6 +2791,26 @@ static CANARIES: [Canary; 237] = [
                  if (!matchMedia('(min-width: 720px)').matches) return; \
                  s.classList.add('late'); addEventListener('load', function () { \
                  setTimeout(function () { s.classList.remove('late'); }, 600); }); \
+                 })();</script>"
+            ),
+            ""
+        ),
+    },
+    Canary {
+        file: "canary-sidebar-too-late.html",
+        what: "a sidebar its script shows only 10 s after the load, past the check's 2 s wait \
+               (#695), so it is put away when a page 720 px wide or more loads and when a \
+               narrower one is widened",
+        expect: &[Kind::Header],
+        inside: "",
+        after: frame!(
+            "<style>#mdbook-sidebar.late { display: none !important; }</style>",
+            lockup!(),
+            concat!(
+                sidebar!(),
+                "<script>(function () { const s = document.getElementById('mdbook-sidebar'); \
+                 s.classList.add('late'); addEventListener('load', function () { \
+                 setTimeout(function () { s.classList.remove('late'); }, 10000); }); \
                  })();</script>"
             ),
             ""

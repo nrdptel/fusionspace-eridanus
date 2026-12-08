@@ -290,11 +290,11 @@ html { scroll-padding-bottom: 8px; }
 /* The menu button's tap, a phone reader's first (#462, #504). mdBook takes a sidebar put away out
    of the page (`display: none`) when its slide ends, so the tap that opens it lays out the whole
    list again, and its click handler forces that layout before the frame; a press on the button
-   also moved the page's text selection. In the vitals check's trace of the menu tap on a phone
-   (the CPU slowed 16 times), the two came to about half the tap's work on the longest pages. So
-   the button takes no selection, and a sidebar put away stays laid out, hidden (`visibility`),
-   which keeps it out of the tab order, out of find-in-page and away from screen readers as
-   `display: none` did, once its slide out has run. It shows at once when the button opens it. */
+   also moved the page's text selection. A trace of the tap put much of its work in those two
+   (ADR-410). So the button takes no selection, and a sidebar put away stays laid out, hidden
+   (`visibility`), which keeps it out of the tab order, out of find-in-page and away from screen
+   readers as `display: none` did, once its slide out has run. It shows at once when the button
+   opens it. */
 #mdbook-sidebar-toggle { -webkit-user-select: none; user-select: none; }
 @media screen {
     html.js #mdbook-sidebar { display: block !important; }

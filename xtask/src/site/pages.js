@@ -2378,10 +2378,12 @@
         'return typeof sidebar === "string" ? sidebar : null')();
       if (value !== null) chose = '`' + value + '`';
     } catch (err) { /* no such script: nothing */ }
+    const waited = doc.documentElement.classList.contains('js')
+      ? ', waited for up to ' + SIDEBAR_SETTLE_MS + ' ms' : ', scripts off, so not waited for';
     return 'its box ' + (box ? (box.checked ? 'ticked' : 'unticked') : 'missing')
       + ', stored ' + stored + ', mdBook chose ' + chose + ' as it loaded, the width query '
       + (win.matchMedia('(min-width: ' + SIDEBAR_OPEN_FROM_PX + 'px)').matches ? 'true' : 'false')
-      + ' now, after ' + SIDEBAR_SETTLE_MS + ' ms';
+      + ' now' + waited;
   }
 
   // The sidebar with scripts off (#384): read as the page's markup leaves it before any script
@@ -2417,6 +2419,9 @@
       root.classList.add('js');
       box.checked = was.checked;
       sidebar.style.display = was.display;
+      // Styles taken with transitions still held, so putting the page back starts no slide or
+      // delayed hide on the sidebar for the readings after this one.
+      void root.getBoundingClientRect();
       held.remove();
     }
   }
@@ -2471,10 +2476,11 @@
 
   // A sidebar put away with a box the keyboard still focuses (ADR-345): Chrome makes a box that
   // scrolls and holds nothing focusable a tab stop of its own, so with the links out of the tab
-  // order Tab stopped on the list's box, out of sight. mdBook hides a sidebar put away once its
-  // slide ends; with no slide (reduced motion set) it stays drawn off the window's side, as
-  // `probePutAway` leaves it. A box with a `tabindex` of 0 or more is one too. Returns the first
-  // such box, or null.
+  // order Tab stopped on the list's box, out of sight. mdBook hid a sidebar put away once its
+  // slide ended, and with no slide (reduced motion set) it stayed drawn off the window's side;
+  // the site's theme now hides it by `visibility` once its slide has run, and `probePutAway`
+  // still reads it drawn off the side, with transitions held. A box with a `tabindex` of 0 or
+  // more is one too. Returns the first such box, or null.
   const KEYED_BOX = 'a box the keyboard focuses in a sidebar put away';
   function keyedBox(win, sidebar) {
     const all = [sidebar].concat(Array.from(sidebar.querySelectorAll('*')));
@@ -3408,8 +3414,9 @@
         }
       }, { once: true });
       // What a first-time reader gets: no sidebar or theme remembered from an earlier load.
-      // mdBook writes these only when the reader acts, never at load, so loads in parallel can't
-      // leave anything for each other.
+      // mdBook writes these when the reader acts; at load only when `hpr.js` opens a sidebar a
+      // window grown past 720 px left shut, and then `visible`, the first visit's state. So loads
+      // in parallel can't leave anything for each other that changes what they read.
       try { localStorage.clear(); sessionStorage.clear(); } catch (err) { /* none to clear */ }
       frame.src = '/' + page;
       document.body.appendChild(frame);
