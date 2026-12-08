@@ -1,0 +1,141 @@
+//! A log against its launch's flight ([`crate::compare`]): M10.2b1.
+
+use hpr_flightdata::readings;
+use hpr_forensics::residuals::{self, HeightKind};
+
+use super::fit::{Tail, logged, shaped};
+use super::{built, environment};
+use crate::compare::{self, LogComparison, Refused};
+use crate::{FinCrossSection, Flight, NoseShape, Rocket};
+
+fn numbers(compared: &LogComparison) -> Vec<u32> {
+    compared
+        .issue_warnings
+        .iter()
+        .map(hpr_sim::issues::IssueWarning::number)
+        .collect()
+}
+
+/// ADR-163 §4's list, each issue on a comparison whose flight meets its condition (M10.2b1): #67,
+/// #68, #70, #72 and #222 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121
+/// on a conical tip past the cone tables' 30°; #120 on a lip longer than its boattail's drop; #87
+/// on a step in radius; #172 on every one. A subsonic flight's comparison carries none whose
+/// condition is a speed it never reached or a shape it doesn't have.
+#[test]
+fn a_comparison_carries_each_warning_its_flight_meets() {
+    let environment = environment();
+    let ogive = NoseShape::Ogive { radius_ratio: 1.0 };
+    let rounded = FinCrossSection::Rounded;
+    let compared = |rocket: &Rocket| {
+        let launch = Flight::builder(rocket, &environment, 1.8);
+        let log = logged(&launch, 1.0, false);
+        let read = readings::read(&log);
+        compare::compare(&launch, &log, &read, Some(HeightKind::Geometric)).unwrap()
+    };
+    let sharp_rocket = shaped(ogive, 0.25, FinCrossSection::Airfoil, Tail::SteepBoattail);
+    let sharp = compared(&sharp_rocket);
+    assert!(sharp.max_mach.unwrap() > 1.2);
+    let steep_tip = compared(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
+    let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
+    let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
+    // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
+    // flight path's, which aren't on the list but are the same flight's.
+    assert_eq!(
+        numbers(&sharp),
+        [67, 68, 70, 72, 222, 73, 18, 172, 1290, 1198, 106]
+    );
+    assert_eq!(numbers(&steep_tip), [67, 68, 18, 121, 172, 1290, 1198]);
+    assert_eq!(numbers(&lip), [67, 68, 222, 18, 120, 172, 1290, 1198]);
+    assert_eq!(
+        numbers(&step),
+        [67, 68, 72, 222, 73, 18, 87, 172, 1290, 1198]
+    );
+    // Each of the list's nine is carried by one of them, with its own message.
+    let all = [&sharp, &steep_tip, &lip, &step];
+    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68] {
+        let carrier = all
+            .iter()
+            .find(|compared| numbers(compared).contains(&number))
+            .unwrap_or_else(|| panic!("no comparison carries #{number}"));
+        let warning = carrier
+            .issue_warnings
+            .iter()
+            .find(|warning| warning.number() == number)
+            .unwrap();
+        assert!(
+            warning.message().starts_with(&format!("issue #{number}: ")),
+            "{}",
+            warning.message()
+        );
+    }
+    // The warnings, the top Mach number and the apogee's time are those of the same launch
+    // flown plainly.
+    let flown = Flight::builder(&sharp_rocket, &environment, 1.8)
+        .fly()
+        .unwrap();
+    assert_eq!(sharp.issue_warnings, flown.issue_warnings());
+    assert_eq!(sharp.max_mach, flown.max_mach());
+    assert_eq!(sharp.apogee_time_s, flown.apogee_time_s());
+
+    // The other side: a flight that stays under Mach 0.58, with a plain tail and a shallow nose,
+    // carries friction's #18 and the margin's #172, which every flight meets, and none of the
+    // list's other eight.
+    let slow = compared(&built());
+    assert!(slow.max_mach.unwrap() < 0.58);
+    assert_eq!(numbers(&slow), [18, 172]);
+    for number in [87, 120, 121, 222, 67, 70, 72, 68] {
+        assert!(!numbers(&slow).contains(&number), "#{number}");
+    }
+}
+
+/// Carrying the warnings changes no residual: the comparison is the one
+/// [`hpr_forensics::residuals::compare`] gives for the same track.
+#[test]
+fn a_comparison_is_the_residuals_of_the_same_track() {
+    let environment = environment();
+    let rocket = built();
+    let launch = Flight::builder(&rocket, &environment, 1.8);
+    let log = logged(&launch, 1.0, false);
+    let read = readings::read(&log);
+    let (flight, simulated) = compare::fly(&launch).unwrap();
+    let climbed = Some(HeightKind::Geometric);
+    let compared = compare::against(&flight, &simulated, &log, &read, climbed).unwrap();
+    let plain = residuals::compare(&log, &read, &simulated, climbed).unwrap();
+    assert_eq!(compared.comparison, plain);
+    assert_eq!(
+        compared,
+        compare::compare(&launch, &log, &read, climbed).unwrap()
+    );
+    // The comparison compares something: both phases of the flight hold samples.
+    let phases = &compared.comparison.height_m.phases;
+    assert!(
+        phases.len() >= 2 && phases.iter().all(|phase| phase.samples > 100),
+        "{phases:?}"
+    );
+}
+
+/// What can't be compared is refused with its cause: a launch that can't be flown as the
+/// flight's own error, a log with no liftoff as the residuals'.
+#[test]
+fn a_comparison_that_cant_be_made_is_refused() {
+    let environment = environment();
+    let rocket = built();
+    let launch = Flight::builder(&rocket, &environment, 1.8);
+    let log = logged(&launch, 1.0, false);
+    let read = readings::read(&log);
+    let leaning = Flight::builder(&rocket, &environment, 1.8).inclination_deg(0.0);
+    assert!(matches!(
+        compare::compare(&leaning, &log, &read, None),
+        Err(Refused::Flight(crate::Error::Domain { .. }))
+    ));
+    // A log that never leaves the pad: its first 5 s.
+    let mut on_the_pad = log.clone();
+    let kept = on_the_pad.time_s.iter().filter(|&&t| t < 5.0).count();
+    on_the_pad.time_s.truncate(kept);
+    on_the_pad.altitude_m.truncate(kept);
+    let read = readings::read(&on_the_pad);
+    assert!(matches!(
+        compare::compare(&launch, &on_the_pad, &read, None),
+        Err(Refused::Residuals(residuals::ResidualsError::LogLiftoff(_)))
+    ));
+}

@@ -2,8 +2,9 @@
 # Unpacks a command-line archive made by scripts/release/archive.sh into an empty folder and checks
 # it as a user would get it: the license files are there, a Windows `hpr.exe` needs no Visual C++
 # runtime (scripts/release/check_windows_runtime.py), `hpr --version` names FusionSpace HPR and
-# the workspace's version, `hpr motors show` reads the bundled catalog, and `hpr sim` flies a
-# committed design to the apogee docs/cli.md prints for it, within a meter.
+# the workspace's version, `hpr motors show` reads the bundled catalog, `hpr sim` flies a
+# committed design to the apogee docs/cli.md prints for it, within a meter, and `hpr analyze`
+# reads a committed flight log, with no design file, to the apogee docs/cli.md prints for it.
 #
 # The version is read with cargo, or from HPR_RELEASE_VERSION where there is no cargo, as in the
 # old-glibc image scripts/release/smoke-manylinux.sh runs it in.
@@ -63,5 +64,19 @@ print(f"smoke-cli: pods-none.ork on an H54 reaches {apogee:.1f} m")
 # docs/cli.md's example prints 846.1 m, from a build of the same commit (`cargo xtask cli`).
 if abs(apogee - 846.1) > 1.0:
     sys.exit(f"smoke-cli: apogee {apogee} m, not 846.1 m within 1 m")
+PY
+# The flight analyzer: a log read on its own, with no design file (release 0.2).
+"$hpr" analyze validation/fixtures/logs/synthetic-pnut.pf2 --json >"$unpacked/analyze.json"
+"$(command -v python3 || command -v python)" - "$unpacked/analyze.json" <<'PY'
+import json, sys
+read = json.load(open(sys.argv[1]))
+if read["kind"] != "measured" or read["apogee"]["status"] != "read":
+    sys.exit(f"smoke-cli: the log's apogee wasn't read: {read['kind']}, {read['apogee']}")
+logged = read["apogee"]["height_m"]
+print(f"smoke-cli: synthetic-pnut.pf2 reads an apogee of {logged:.1f} m above the pad")
+# docs/cli.md's example prints 390.1 m, from a build of the same commit (`cargo xtask cli`). A
+# reading is arithmetic on the file's own samples, so it is held to the tenth the page prints.
+if abs(logged - 390.1) > 0.05:
+    sys.exit(f"smoke-cli: logged apogee {logged} m, not 390.1 m to the tenth")
 PY
 echo "smoke-cli: $(basename "$archive") passed"

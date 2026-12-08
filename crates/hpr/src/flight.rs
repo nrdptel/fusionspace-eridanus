@@ -283,6 +283,11 @@ impl FlightBuilder<'_> {
         Ok(inputs)
     }
 
+    /// The environment the launch flies in.
+    pub(crate) fn environment(&self) -> &Environment {
+        self.environment
+    }
+
     /// Flies the rocket from the rail to the ground.
     ///
     /// # Errors

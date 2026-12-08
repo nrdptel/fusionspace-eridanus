@@ -644,7 +644,14 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   gap recorded: ADR-385), M2.8 and M0.9g (M7.3c is 0.3's, ADR-377); each archive's smoke test reads
   a log with no design file; and a fit or residual of a flight that meets a condition on ADR-163
   §4's list carries its warning.
-  - [ ] **M10.2b The release** *Done when:* M10.2's, whole.
+  - [ ] **M10.2b The release** (ADR-412: in eight; met when they are). *Done when:* M10.2's, whole.
+    - [ ] **M10.2b2 The flattering-side sort** *Done when:* ADR-412's for M10.2b2.
+    - [ ] **M10.2b3 The warnings the sort asks for** *Done when:* ADR-412's for M10.2b3.
+    - [ ] **M10.2b4 The analyzer's survey, landing page and tour** *Done when:* ADR-412's for M10.2b4.
+    - [ ] **M10.2b5 Python in the tour and its comparison section** *Done when:* ADR-412's for M10.2b5.
+    - [ ] **M10.2b6 Version, changelog, install pages, README's top** *Done when:* ADR-412's for M10.2b6.
+    - [ ] **M10.2b7 The emulated flyers' pass** *Done when:* ADR-412's for M10.2b7.
+    - [ ] **M10.2b8 The checklist** *Done when:* ADR-412's for M10.2b8: M10.2's, whole.
 - [ ] **M10.3 Release 0.3: accuracy and diagnosis.** *Done when:* the checklist holds after M2.3c2,
   M7.3, M7.4, M7.5; with M2.7, M2.8 and M2.6 met; M1.14b to M1.14g and M1.14i each met or ended by ADR-143's stop
   rule with its gaps in an ADR; and on the held-out flights all fly, HPR Sim's mean absolute error

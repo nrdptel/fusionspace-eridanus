@@ -33,7 +33,7 @@ fn at_apogee() -> Device {
 /// A log of `launch`'s own flight with its drag scaled by `drag_scale`: its height above the
 /// pad every 0.05 s, after 10 s on the pad and with 10 s on the ground at the end. With `fixes`,
 /// its latitude and longitude too, about the site at (32.99°, −106.97°).
-fn logged(launch: &FlightBuilder<'_>, drag_scale: f64, fixes: bool) -> FlightLog {
+pub(super) fn logged(launch: &FlightBuilder<'_>, drag_scale: f64, fixes: bool) -> FlightLog {
     let pad_s = 10.0;
     let mut inputs = launch.inputs().unwrap();
     inputs.drag_scale = drag_scale;
@@ -117,7 +117,7 @@ fn holds(fitted: &LogFit, parameter: Parameter, truth: f64) -> bool {
 
 /// What a test rocket's tail carries behind its fins.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Tail {
+pub(super) enum Tail {
     /// Nothing: the tube ends the rocket.
     Plain,
     /// A boattail of 15.2°, steeper than #72's 10°.
@@ -130,7 +130,12 @@ enum Tail {
 
 /// A 54 mm rocket on an I377 with this nose, these fins' edges and this tail. Its fins span
 /// 90 mm.
-fn shaped(nose: NoseShape, nose_length_m: f64, edges: FinCrossSection, tail: Tail) -> Rocket {
+pub(super) fn shaped(
+    nose: NoseShape,
+    nose_length_m: f64,
+    edges: FinCrossSection,
+    tail: Tail,
+) -> Rocket {
     let mut rocket = Rocket::new("A 54 mm test rocket", 0.0563).unwrap();
     rocket
         .add_nose(

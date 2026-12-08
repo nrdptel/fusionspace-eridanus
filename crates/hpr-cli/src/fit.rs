@@ -251,17 +251,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         out.lines(&lines, &head)?;
         crate::sim_text::trust_lines(&document.trust, out)?;
-        for issue in &document.issues {
-            let kind = serde_json::to_value(issue.kind)
-                .ok()
-                .and_then(|kind| kind.as_str().map(str::to_owned))
-                .unwrap_or_default();
-            diagnostics.line(
-                Level::Warning,
-                &format!("{kind}, {}", crate::sim_text::issue_text(issue)),
-            )?;
-        }
-        crate::sim_text::issue_help(&document.issues, diagnostics)?;
+        crate::sim_text::issue_lines(&document.issues, diagnostics)?;
         document
             .notes
             .iter()

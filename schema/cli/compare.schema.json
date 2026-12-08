@@ -29,6 +29,13 @@
       "description": "What the log's height stands for, and so how the simulation's is read.",
       "$ref": "#/$defs/HeightReadAs"
     },
+    "issues": {
+      "description": "The known issues the simulated flight the residuals are against meets: where HPR Sim's\ndrag or stability is known to read wrong on this flight, the simulated side of each\nresidual takes that error in. Empty for a flight that meets none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SimIssue"
+      }
+    },
     "kind": {
       "description": "What kind of result this is: a measurement set against a model.",
       "$ref": "#/$defs/Kind"
@@ -146,6 +153,7 @@
     "height_m",
     "speed_m_s",
     "rows",
+    "issues",
     "notes"
   ],
   "$defs": {
@@ -453,6 +461,26 @@
         }
       ]
     },
+    "IssueKind": {
+      "description": "Which numbers a known issue bears on.",
+      "oneOf": [
+        {
+          "description": "The drag: the apogee, the top speed, the drift, the flutter margin.",
+          "type": "string",
+          "const": "drag"
+        },
+        {
+          "description": "The stability margin and the center of pressure.",
+          "type": "string",
+          "const": "stability"
+        },
+        {
+          "description": "The flight's path, through something other than the drag or the margin (a moment, the\ndamping, the wind): the apogee and the drift.",
+          "type": "string",
+          "const": "flight"
+        }
+      ]
+    },
     "Kind": {
       "description": "What kind of result a command printed: the kind every figure in it is.",
       "oneOf": [
@@ -491,6 +519,37 @@
           "type": "string",
           "const": "fitted"
         }
+      ]
+    },
+    "Peak": {
+      "description": "A metric's extreme and when it came.",
+      "type": "object",
+      "properties": {
+        "after_apogee": {
+          "description": "Whether it came after apogee, in the fall. With no recovery device opened, a peak in the\nfall is not a prediction: the fall rests on small-angle aerodynamics far outside their\nrange.",
+          "type": "boolean"
+        },
+        "height_above_ground_m": {
+          "description": "The height above the launch site then, m.",
+          "type": "number",
+          "format": "double"
+        },
+        "time_s": {
+          "description": "When, s after launch.",
+          "type": "number",
+          "format": "double"
+        },
+        "value": {
+          "description": "The value, in the unit the field's name gives.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "value",
+        "time_s",
+        "height_above_ground_m",
+        "after_apogee"
       ]
     },
     "ReadingInterval": {
@@ -601,6 +660,49 @@
           "type": "string",
           "const": "flight"
         }
+      ]
+    },
+    "SimIssue": {
+      "description": "A known error in HPR Sim's drag, stability or flight path that the flight meets.",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub: 18, 67, 68, 70, 72, 73 or 222 for drag; 179 or 354 for a\nseparated part's drag, also of kind drag; 64, 87, 120, 121, 172, 325, 326, 1198 or 1290\nfor stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "kind": {
+          "description": "Which numbers it bears on.",
+          "$ref": "#/$defs/IssueKind"
+        },
+        "max_mach": {
+          "description": "The flight's top Mach number.",
+          "$ref": "#/$defs/Peak"
+        },
+        "message": {
+          "description": "What the issue means for this flight, with which way its numbers lean.",
+          "type": "string"
+        },
+        "parts": {
+          "description": "The ids of the parts whose shape meets the issue's condition; empty for base drag (68)\nand friction (18), which every rocket has, for 121, 172, 1198 and 1290, for a separated\npart's (179, 354), and for the wind's (8) and the center of gravity's (219). For 213 the\nsingle pod sets, for 106 the body parts the supersonic join covers.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "url": {
+          "description": "The issue's address.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "kind",
+        "url",
+        "max_mach",
+        "parts",
+        "message"
       ]
     },
     "SiteFrom": {

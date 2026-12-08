@@ -12,6 +12,8 @@ The publishing steps first ran for 0.1.0, on October 8, 2026.
 > **How far to trust it.** This page records how the release workflow builds and checks each file,
 > not a result. Each file is run as you would get it. The archive's example flight must reach
 > 846.1 m (2,776 ft), and the Python page's first example 1,118.3 m (3,669 ft), each within a meter.
+> Each must also read an example flight log, with no design file, to the apogee the command line's
+> page prints for it.
 > Those smoke tests don't check the physics; the test suite and the validation cases do
 > ([Accuracy](accuracy.md)). For what a release does and its known gaps, rely on
 > [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md). Where
@@ -93,7 +95,7 @@ dependency check allows, all permissive. So a crate under any other license stop
 ## How each file is checked
 
 Each file is unpacked or installed in an empty folder and run, as a user would get it. A copy of
-the repository provides the example design:
+the repository provides the example design and the example flight log:
 
 - **An archive** must hold `hpr`, the README and the four license files, with the texts naming
   `clap`, a crate the command line is built on. `hpr --version` must name the release's version,
@@ -101,10 +103,14 @@ the repository provides the example design:
   `hpr sim validation/fixtures/ork/pod-flights/pods-none.ork --motor H54` must reach 846.1 m
   (2,776 ft) above the site, within a meter. That's the apogee [the command line's page](cli.md)
   prints for that example.
+  `hpr analyze validation/fixtures/logs/synthetic-pnut.pf2` must read that invented log on its
+  own, with no design file, to the apogee the same page prints for it, to the tenth of a meter
+  printed. A reading is arithmetic on the file's own samples, so it gets no meter of room.
 - **A wheel or the source package** is installed into fresh environments on Python 3.10
   (Python 3.11 on Windows on ARM) and Python 3.13. It must carry the four license files and the
   release's version, with the texts naming `pyo3`, the crate that binds Rust to Python. The first example on the
   [Python](python.md) page must reach 1,118.3 m (3,669 ft), within a meter, as that page prints.
+  `FlightLog.read` must read the same log to the same apogee.
 - **The Windows archive's `hpr.exe`** must need no Visual C++ runtime, which a clean Windows may
   lack. `scripts/release/check_windows_runtime.py` reads the program's import tables. It fails if
   one names `VCRUNTIME140.dll` or another DLL that only Microsoft's Visual C++ Redistributable
