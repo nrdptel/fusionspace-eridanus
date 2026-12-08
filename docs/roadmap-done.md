@@ -481,6 +481,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2a6 The site checks on any runner, #695, #462, #504 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a7 Intel Macs, #438 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b1 Residuals' warnings; a smoke test reads a log ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b2 The flattering-side sort ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2421,6 +2422,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M10.2a7 Intel Macs, #438** *Done when:* ADR-405's for M10.2a7.
   - **M10.2b** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
     - [x] **M10.2b1 Residuals' warnings; a smoke test reads a log** *Done when:* ADR-412's for M10.2b1.
+    - [x] **M10.2b2 The flattering-side sort** *Done when:* ADR-412's for M10.2b2.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 
