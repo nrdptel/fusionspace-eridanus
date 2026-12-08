@@ -177,9 +177,9 @@ run each function from 20 seeds, Rosenbrock's from 300, and check:
   P. Koumoutsakos, "Local meta-models for optimization using evolution strategies", *PPSN IX*,
   2006). In 1 of 20 runs, pycma ends in the local minimum.
 
-  The count is over 300 seeds because which seeds miss differs from one machine to the next:
+  The count is over 300 seeds because which seeds miss differs from one platform to the next:
   seeds 1 to 20 alone gave 17 on a Mac with Apple silicon and 16 on an Intel Mac. The likely
-  cause, which hasn't been isolated, is each machine's math library rounding in the last bit
+  cause, which hasn't been isolated, is each platform's math library rounding in the last bit
   ([the decision record for the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md)
   has both machines' figures).
 - The median number of evaluations is within 25% of pycma's from the same starts (the test's

@@ -1,7 +1,7 @@
 # ADR-411: Intel Macs join the release, and are checked each night (2026-12-08)
 
 - **Status:** accepted; meets [M10.2a7](../decisions-and-roadmap.md#m10-2a7) ([ADR-405][adr-405]): closes [#438][i438] by a fix that meets its *done when*, inside [ADR-399][adr-399]'s one session; amends [ADR-222][adr-222] decision 1 (Intel Macs are checked each night, not on every pull request) and [ADR-138][adr-138]'s count of Rosenbrock's global minima (300 seeds, not 20)
-- **Summary:** Intel Macs are the sixth platform release 0.2 is built for. Three things kept them out: an optimizer test whose count over 20 random seeds came out one short there, a license tool that wouldn't install, and a test that held every Mac to an Apple-silicon Mac's last digit. The count now runs over 300 seeds, held to the same published rate. The tool is built from source there. The digit is held on Apple silicon alone. GitHub runs only five Mac jobs at once here, so the Intel jobs run each night instead of on every pull request. The release builds and tests an Intel Mac archive and wheel like the other five.
+- **Summary:** Intel Macs are the sixth platform release 0.2 is built for. Three things kept them out: an optimizer test whose count over 20 random seeds came out one short there, a license tool that wouldn't install, and a test that held every Mac to an Apple-silicon Mac's last digit. The count now runs over 300 seeds, held to the same 85%. The tool is built from source there. The digit is held on Apple silicon alone. GitHub runs only five Mac jobs at once here, so the Intel jobs run each night instead of on every pull request. The release builds and tests an Intel Mac archive and wheel like the other five.
 
 [adr-138]: 0138-optimization-cma-es-first-held-to-test-functions.md
 [adr-149]: 0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md
@@ -27,7 +27,7 @@ release 0.2. This work's first run there found a third.
   measured exactly 17 on Apple silicon, and 290 of seeds 1 to 300. The Intel Mac reached it from
   16, in October, at an earlier commit.
 
-  Which seeds miss differs by machine. The test now prints its count and the seeds that end in
+  Which seeds miss differs from one platform to the next. The test now prints its count and the seeds that end in
   the local minimum
   (`cargo test -p fusionspace-hpr-analysis --test optimize rosenbrock -- --nocapture`). On Apple
   silicon it gives 17 of the first 20 and 290 of 300, missing from seeds 9, 11, 15, 31, 134, 148,
@@ -37,8 +37,8 @@ release 0.2. This work's first run there found a third.
   Only seed 134 is on both lists. The likely cause, which hasn't been isolated, is that each
   platform's math library rounds some functions its own way in the last bit, and a run that
   starts a bit apart can take the other path. The Intel Mac machine's own count over 300 seeds
-  wasn't read: the test passes there, so it is at least 255. If each seed reaches the global
-  minimum 290 times in 300, 20 seeds give 16 or fewer once in about 260 tries (0.39%), and 17 or
+  wasn't read: the test passes there, so it is at least 255. If each seed is an independent
+  draw that reaches the global minimum with a chance of 290 in 300, 20 seeds give 16 or fewer once in about 260 tries (0.39%), and 17 or
   fewer once in 36. The test sat on its own bound.
 
 - **A tool with no Intel Mac program.** The release's archives and wheels carry the license
@@ -60,7 +60,8 @@ them. The six parts of the fit's slice started 6 to 15 minutes after the run mad
 tests' parts waited 11 to 14 minutes after their build. The run took 29 min 39 s, and its last
 macOS job ended 41 s before it did.
 
-Run 48014219077, on this branch, ran every per-platform job on the Intel Mac too. Its Intel jobs
+Run 48014219077, on this branch, ran every per-platform job of a pull request on the Intel Mac
+too. Its Intel jobs
 started with nothing cached. Its Apple-silicon jobs started from main's caches, so the two
 columns aren't like for like:
 
@@ -103,7 +104,7 @@ still add 25 minutes.
 
    The new count passes a method at 80% once in about 60 runs, where the old one passed it 41% of
    the time. It doesn't fail the method as measured, where the old one failed it on one platform
-   in about 260. It gives up this: a fall that stays above the 85% passes more often than it did,
+   in about 260. It gives up this: a fall that stays above about 86% passes more often than it did,
    at 90% nearly always, where the old count failed it 13% of the time.
 
    Not chosen: 16 of 20, which fits one more machine and nothing else; and a bound worked out
@@ -146,9 +147,8 @@ still add 25 minutes.
 
 **Consequences.** [ADR-399][adr-399]'s way out isn't used: release 0.2 is built for six
 platforms. The nightly run grows by the Intel Mac's jobs, five Mac jobs at a time. On main those
-jobs save caches as the others do. The repository's caches were at 10.71 GB when this was
-written, against GitHub's 10 GB, so whether an Intel cache lasts until the next night isn't
-known. Checking Intel Macs on every pull request again needs more than five Mac jobs at once.
+jobs save caches as the others do. The repository's caches were at GitHub's 10 GB limit when this was
+written, so whether an Intel cache lasts until the next night isn't known. Checking Intel Macs on every pull request again needs more than five Mac jobs at once.
 GitHub's table gives 50 to its Enterprise plan, and the page says its support can raise a limit
 on request. GitHub retires `macos-15-intel` in fall 2027; [ADR-222][adr-222] decision 4 already
 says what happens then.

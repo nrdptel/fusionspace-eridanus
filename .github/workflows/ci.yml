@@ -624,8 +624,8 @@ jobs:
 
   # Intel Macs, the sixth platform (ADR-222), are checked each night and on a run started by hand
   # with `full`, not on every pull request (ADR-411). GitHub runs at most five macOS jobs at once
-  # here, the Apple-silicon jobs already wait their turn for those five, and the Intel jobs are
-  # slower: on every pull request they would add more to a run than the run takes now. Each job
+  # here and the Apple-silicon jobs already wait their turn for those five, so the Intel jobs on
+  # every pull request would lengthen each run (ADR-411 has the times). Each job
   # below is its namesake's on `macos-15-intel`, with the same steps by YAML anchors, so a step
   # added above runs here too. The censuses, nightly already, have the Intel Mac in their matrix.
   # `Intel Mac` passes only when every job here did, and the night's alert waits for it.
