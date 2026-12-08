@@ -12,7 +12,7 @@
 //! plainly, so the residuals [`compare`] and [`Flown::against`] give arrive with them. A drag
 //! issue bears on the residuals directly: a drag that reads high makes the simulated apogee low,
 //! so the log looks higher against it than it flew against a true model. A stability issue bears
-//! on the margin, and reaches a height or a speed only through how the rocket turns into a wind.
+//! on the margin, which a residual in height or speed doesn't measure.
 //! A flight-path issue bears on the apogee and the drift.
 //!
 //! **How far to trust it.** The warnings name what is known; a model error no issue records
@@ -112,7 +112,7 @@ impl Flown {
 /// # Errors
 ///
 /// [`Refused::Flight`] as [`FlightBuilder::fly`]; [`Refused::Residuals`] if the simulation kept
-/// no samples or the launch's air doesn't reach the flight.
+/// no samples or refused, or the launch's air doesn't reach the flight.
 pub fn fly(launch: &FlightBuilder<'_>) -> Result<Flown, Refused> {
     let mut track = Track::new();
     let flight = launch.fly_with(&mut track)?;

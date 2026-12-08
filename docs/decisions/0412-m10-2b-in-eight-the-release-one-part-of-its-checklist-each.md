@@ -76,8 +76,7 @@ who built none of it. No session holds them all.
      `hpr compare`'s text and JSON, and the library's comparison, carry the warning of each known
      issue the simulated flight meets, as `hpr sim` gives them for the same flight. Each of
      [ADR-163][adr-163] §4's nine issues is on a comparison whose flight meets its condition, and
-     a flight that reaches none of the other eight's conditions, #172 being every margin's,
-     carries none of those eight, a test on each side. A mutation that drops one warning fails. The smoke test every archive goes through
+     a flight that reaches none of the other eight's conditions carries none of those eight, a test on each side. A mutation that drops one warning fails. The smoke test every archive goes through
      runs `hpr analyze` on a committed log with no design file and holds its apogee to the figure
      the command line's page prints. The wheels' and the source package's smoke test reads the
      same log. A test pins both scripts to the page. The release workflow's smoke tests pass on
@@ -92,8 +91,9 @@ who built none of it. No session holds them all.
      record gives the count of each sort and of the population. It marks each flattering, mixed
      or unknown-sign issue as warned, naming what warns, or not. It says whether each warning
      that names a closed issue still holds. A validation audit then sorts 30 of the issues again
-     without seeing the record's sort: the 30 with the lowest SHA-256 of the text `ADR-412:`
-     followed by the issue's number, a rule fixed here, before any issue is sorted. Where the audit and the record
+     without seeing the record's sort: the 30 of the population whose SHA-256 is lowest, a rule fixed here, before any issue is
+     sorted. The digest is of the text `ADR-412:` and the issue's number in decimal with nothing
+     between them (`ADR-412:67`), written in hexadecimal and ordered as text. Where the audit and the record
      disagree on whether an issue needs a warning (flattering, mixed or unknown sign on one
      side; safe side or not an accuracy error on the other), the issue takes the sort that needs
      one, unless evidence in the issue itself, quoted in the record, settles it. With more than
@@ -126,8 +126,8 @@ who built none of it. No session holds them all.
      and names at least one capability none of them has, each absence checked against that
      tool's current docs, with the date.
    - **M10.2b6, the version, the changelog, the install pages and the README's top.** *Done
-     when:* the workspace's version is 0.2.0, in every crate, the Python package, the license
-     tool's settings and the pages' file names. `CHANGELOG.md` holds 0.2.0's entry: what it
+     when:* the workspace's version is 0.2.0, in every crate, the Python package and the pages'
+     file names. `CHANGELOG.md` holds 0.2.0's entry: what it
      holds, what works, how far to trust it and the known gaps. The gaps list by number every
      issue M10.2b2's record sorts as flattering, mixed or of unknown sign, warned or not;
      [#462][i462] and [#504][i504], which [ADR-410][adr-410] left open by ADR-395's way out; and
@@ -148,7 +148,8 @@ who built none of it. No session holds them all.
    - **M10.2b8, the checklist.** *Done when:* M10.2's *done when*, whole. [ADR-162][adr-162]
      §2's checklist, with the guide ([ADR-196][adr-196] §4, [ADR-282][adr-282] §3) and the
      flyers' pass ([ADR-377][adr-377] §3), holds at a commit on `main`, shown by a `Release`
-     dispatch from that commit whose every job passes. Each issue opened, reopened or labeled
+     dispatch from that commit whose every job passes but the publishing ones, which run only
+     when a dispatch publishes. Each issue opened, reopened or labeled
      `P-critical` or `env-core` since M10.2b2's record is sorted the same way, and `CHANGELOG.md`'s known gaps
      list no flattering-side issue as unwarned. Each archive's smoke test reads a log with no
      design file. A fit or residual of a flight that meets a condition on ADR-163 §4's list

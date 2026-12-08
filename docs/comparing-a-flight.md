@@ -116,7 +116,7 @@ A drag warning bears on the residuals directly. A residual is logged less simula
 simulated height goes into it whole. Here the flight passes Mach 0.8, where the drag is known to read high
 ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67),
 [issue #68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)). A drag that reads high makes the
-simulated apogee low, so each height residual reads higher than it would against a true model, whatever
+simulated apogee low, so the apogee's residual reads higher than it would against a true model, whatever
 its sign.
 
 A stability warning bears on the margin, which a residual in height or speed doesn't measure. A warning
@@ -266,7 +266,8 @@ read the log, the speed says why.
   say which part is the weather's.
 - The warnings are those of the flight the residuals are against. With `--plot` under the launch
   day's conditions, the command prints the launch day's warnings only, and the figure itself holds
-  none. `hpr sim` with the same site and options prints those of the flight as designed.
+  none. `hpr sim` at the same site, without the launch day's conditions, prints those of the
+  flight as designed.
 - A warning covers a known issue. An error in the simulation that no issue records still goes into
   the residuals, with nothing to say so.
 - It fits nothing. [`hpr fit`](fitting-a-flight.md) fits the drag, impulse, wind and mass to the

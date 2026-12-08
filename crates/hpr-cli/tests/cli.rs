@@ -11751,9 +11751,9 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
 /// against meets (ADR-163 §4), as `hpr sim` of the same flight raises them, in the JSON and as
 /// warnings in the text. The synthetic two-stage rocket, flown as one stack past Mach 1.5, meets
 /// the drag issues of a transonic and supersonic flight. RocketPy's Valetudo, which stays under
-/// Mach 0.4, meets friction's #18 and the margin's #172, as every flight on HPR Sim's own drag
-/// with a margin does, and none whose condition is a speed it never reached. Under a launch
-/// day's conditions the warnings are that day's flight's, not the flight as designed's.
+/// Mach 0.4, meets friction's #18 and the margin's #172, and none whose condition is a speed it
+/// never reached. Under a launch day's conditions the warnings are that day's flight's, not the
+/// flight as designed's.
 #[test]
 fn compare_carries_the_warnings_its_flight_meets() {
     let numbers = |document: &Value| -> Vec<u64> {

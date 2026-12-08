@@ -78,8 +78,7 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(sharp.apogee_time_s, flown.apogee_time_s());
 
     // The other side: a flight that stays under Mach 0.58, with a plain tail and a shallow nose,
-    // carries friction's #18, which every flight on HPR Sim's own drag meets, and the margin's
-    // #172, which every flight with a margin does, and none of the list's other eight.
+    // carries friction's #18 and the margin's #172, and none of the list's other eight.
     let slow = compared(&built());
     assert!(slow.max_mach.unwrap() < 0.58);
     assert_eq!(numbers(&slow), [18, 172]);
