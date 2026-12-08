@@ -38,7 +38,47 @@ workflow, the row it moves and a *done when*.
   disagreement in percent of the apogee, by pair of kinds (two barometers, a barometer and a satellite receiver), as
   aggregates; and [the accuracy page](../accuracy.md) states it beside the mean errors.
 
+## From the 2026-12-04 planning review ([ADR-401][adr-401])
+
+That review promoted [M2.20][m2-20], the fast flights' top speed against the accelerometer logs, from
+[the continuation](ideas-accuracy-2.md). Its three new ideas:
+
+- SOON: the apogee from the boost on the fast flights, from the accelerometer. User: a flyer whose rocket passes
+  227.7 m/s (747 ft/s), who wants the apogee the boost implied, and the drag and impulse the fit reads from it for
+  the next flight, where the barometer can't be read in the boost. [The collection-boost report][boost] refuses 36
+  of the 64 logs it chooses at that mark, so the method says nothing of the fast flights. Workflow: on a log with an
+  accelerometer channel [M2.14][m2-14]'s rule admits, the boost finder takes the climb speed from the accelerometer,
+  cuts after burnout, and the fit reads the barometer only below the mark. Moves: `accuracy.from-boost`, 3.19% over
+  12 flights (read December 4, 2026), by the flights it can predict. *Done when:* the count it can predict, in each half,
+  is stated in its decision record before the first run; on synthetic fast logs the prediction's interval holds the
+  true apogee at its stated rate; and the report gives the fast flights' errors apart, beside the forward
+  simulation's, with the exact sign-flip interval (the report's row of that name).
+- SOON: the normal force at angle, held to a measured finned body. User: a flyer reading a margin at rail exit in
+  wind, where the angle of attack reaches several degrees. An issue filed on OpenRocket's tracker on December 3, 2026 sets
+  its 26.11 beta beside a CFD run: from 2° to 4° its center of pressure moves forward where the CFD's moves 12.5 mm
+  aft ([openrocket#3529][or-3529]). Workflow: the check cases set HPR Sim's and OpenRocket 24.12's normal-force
+  coefficient and center of pressure beside the finned Arcas Robin's plotted tunnel data (NASA TN D-4013, Mach 0.60 to
+  1.20, which the project already holds at small angles), at each plotted angle up to 15°. Moves: a check-cases row
+  for the margin's error at angle, and on swings past a few degrees [M2.19][m2-19]'s `accuracy.pitch-wavelength`.
+  *Done when:* each figure and page read are cited; the report gives each program's center-of-pressure error at
+  each angle and Mach number; and a test pins which side HPR Sim errs on at each angle (a center of pressure too far
+  aft flatters the margin), with a mutation probe that moves it.
+- SOON: a flight record shared on the flyer's say-so. User: a club flyer who wants a flight counted in the public
+  accuracy number, which rests on 12 flights (`accuracy.public`, 8.83%, read December 4, 2026). Workflow: `hpr compare`
+  writes, when asked, one folder: the design file, the motor's designation, the log, and a license the flyer picks
+  (CC BY 4.0 or CC0); the flyer may open a pull request adding it to a public flights folder; the real-flights
+  report flies each accepted record predicted first, its prediction merged before its log is read, as
+  [M2.3d][m2-3d]'s flights were. Moves: the count behind `accuracy.public`. *Done when:* the folder's format is
+  documented; a test shows the folder holds only what the flyer named (no home path, no satellite track unless
+  asked); the report's rule for a submitted record is merged; and the accuracy page says how to submit one.
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-398]: ../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [m2-19]: ../decisions-and-roadmap.md#m2-19
 [prfl-351]: https://github.com/dustintlee-blahblah/PocketRocketFlightLab/releases/tag/v1.0-build351
+[adr-401]: ../decisions/0401-the-2026-12-04-review-the-fast-flights-top-speed-held-to-the-accelerometer-logs.md
+[m2-20]: ../decisions-and-roadmap.md#m2-20
+[m2-14]: ../decisions-and-roadmap.md#m2-14
+[m2-3d]: ../decisions-and-roadmap.md#m2-3d
+[boost]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md
+[or-3529]: https://github.com/openrocket/openrocket/issues/3529

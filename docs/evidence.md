@@ -62,7 +62,7 @@ the checks fetch into. Its hash lets every check confirm it reads the same bytes
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 42 rows, as of December 4, 2026.
+The register holds 42 rows, as of December 8, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -135,11 +135,9 @@ The register holds 42 rows, as of December 4, 2026.
 | <a id="g39"></a>G39 | Public flights predicted first | Astra's, Andromeda's and Erebus 11's logs are each taken as a barometric altimeter's, and each prediction is read the same way. **Not checked:** each of the three altimeters' make and sensor. | reasoning | real | [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) | 2026-11-22 |
 | <a id="g40"></a>G40 | Aerodynamics | A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1. **Not checked:** a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it. | code to code | real | [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | 2026-11-22 |
 | <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-11-22 |
-| <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | none |
+| <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | 2026-12-08 |
 
-**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 4, 2026:
-
-- [G42](#g42)
+**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 8, 2026: none.
 
 **Searches so far.**
 
@@ -649,6 +647,12 @@ The register holds 42 rows, as of December 4, 2026.
   - the TU Delft repository, for rocket base flow
 
   It found Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, approved for public release): a body 63.5 mm (2.5 in) across with an ogive nose and boattails, held on a swept side strut so there is no sting at the base. Its Fig. 17 gives boattail base pressure at Mach 0.7, 0.9, 1.0 and 1.2, jet off included, as plots. A dummy nozzle sits in the base, and it is a tunnel model, not a hobby rocket's flight.
+- [G42](#g42), December 8, 2026, looked at:
+  - web searches for barometric apogees set beside satellite apogees on cold and hot days
+  - Richard Nakka's page on correcting a barometric apogee for the day's temperature
+  - Harvey Mudd College's advanced rocketry course flight-data page, whose table gives each flight's ground temperature
+
+  It found a flyer's page (https://www.nakka-rocketry.net/apogee.html, read December 8, 2026; no license stated, so cite only) that sets a barometric apogee beside a satellite apogee for over forty flights, with ground temperatures from about −25 °C to +30 °C (−13 °F to 86 °F). Its tables are images and it offers no raw files, so no test can read them yet. The course's page (https://pages.hmc.edu/spjut/AdvRoc/FlightData.md.html; no license stated) gives a ground temperature for about forty flights, from 23 °F to 98 °F (−5 °C to 37 °C). Its two flights of July 8, 2017 (ground temperatures 97 °F and 78 °F, 36 °C and 26 °C) and its two of February 5, 2021 (34 °F and 40 °F, 1 °C and 4 °C) each have a barometer's log and a satellite track from the same rocket. The page does not say how each temperature was taken.
 
 **Real samples.** Each file a real row reads, kept under `refs/`, with its SHA-256 and the test that reads it:
 
