@@ -54,6 +54,8 @@ mod features;
 mod figures;
 mod fit;
 mod fixture_flights;
+#[cfg(test)]
+mod flattering_sort;
 mod flight_residuals;
 mod format;
 mod format_types;

@@ -1091,7 +1091,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2a7"></a>[M10.2a7][done-8] | Intel Macs, #438 | done |
 | <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
 | <a id="m10-2b1"></a>[M10.2b1][done-8] | Residuals' warnings; a smoke test reads a log | done |
-| <a id="m10-2b2"></a>[M10.2b2][phase-8] | The flattering-side sort | not yet done |
+| <a id="m10-2b2"></a>[M10.2b2][done-8] | The flattering-side sort | done |
 | <a id="m10-2b3"></a>[M10.2b3][phase-8] | The warnings the sort asks for | not yet done |
 | <a id="m10-2b4"></a>[M10.2b4][phase-8] | The analyzer's survey, landing page and tour | not yet done |
 | <a id="m10-2b5"></a>[M10.2b5][phase-8] | Python in the tour and its comparison section | not yet done |

@@ -1,0 +1,2877 @@
+# The flattering-side sort for release 0.2 (M10.2b2; ADR-412 decision 1, ADR-188's five sorts).
+# One [[issue]] per issue of the population, each sorted by its own evidence: its text, its
+# comments and what they cite. `docs/research/flattering-side-sort.md` says how it was done and
+# what it found; `cargo test -p xtask` (xtask/src/flattering_sort.rs) checks this file against
+# ADR-412's list, the note's counts, the audit's rule and the warnings in issues.rs.
+#
+# sort: flattering | mixed | unknown | safe | not-accuracy. warned: set for the first three only;
+# true when HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that
+# meets its condition (warned_by names it). warned_by on an unwarned row names a warning that
+# covers some of the condition without naming the issue, where one does. audit: the blind audit's
+# sort, on its 30 rows; before_audit: the record's sort where the audit's rule changed it.
+
+[population]
+day = "2026-12-08"
+rule = "the 316 issues open with env-core on 2026-12-08 (ADR-412 decision 4), and every issue opened, reopened or labeled P-critical or env-core from then to this day"
+added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
+closed = []
+
+[audit]
+rule = "the 30 of the population whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text"
+sample = [70, 73, 312, 337, 362, 364, 614, 616, 756, 761, 828, 871, 879, 913, 914, 915, 916, 1041, 1247, 1253, 1281, 1348, 1354, 1355, 1406, 1409, 1431, 1437, 1499, 1542]
+blind = "sorted from the issues alone, by a validation audit that saw neither this file nor any draft of it"
+
+[[issue]]
+number = 8
+title = "Layered wind: near-calm levels still swing the interpolated direction"
+sort = "unknown"
+bears_on = "wind profile, drift and apogee"
+side = "sign turns with the case"
+evidence = "A near-calm level still swings the interpolated direction (0.1 m/s under 10 m/s gives a sideways component neither level has); 2026-10-08 comment says the sign turns with the case."
+warned = true
+warned_by = "issues.rs KnownIssue::NearCalmWindDirection (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 18
+title = "Optional laminar/transitional skin friction (Barrowman 1967 eq. 4-2, 4-6)"
+sort = "flattering"
+bears_on = "skin friction drag, apogee, top speed"
+side = "drag reads high, apogee low"
+evidence = "Fully turbulent friction on smooth surfaces: laminar run would cut friction about 4% on Calisto at Mach 0.3; 2026-10-16 note finds the 20 um default fully rough, +19% to +42% over smooth."
+warned = true
+warned_by = "issues.rs KnownIssue::TurbulentFriction (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 64
+title = "Supersonic fin slope for leading edges swept forward"
+sort = "unknown"
+bears_on = "fin normal force, stability margin"
+side = "sign against a reference not measured"
+evidence = "Forward-swept fin slope rises up to 7.7% past Mach 1.2 where it should fall, but the issue also says the half-load overstates the loss; no exact-loading comparison sets the net sign."
+warned = true
+warned_by = "issues.rs KnownIssue::ForwardSweptFinSlope (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 67
+title = "Transonic cone and ogive drag reads 2 to 3 times the measured and handbook value"
+sort = "flattering"
+bears_on = "nose pressure drag, apogee, top speed"
+side = "drag reads high Mach 0.8 to 1.5"
+evidence = "Cone drag +87% at Mach 0.8, +105% at 0.85, +48% at 1.1 vs Stoney's NASA TR R-100 cone; ogive 2-3x MIL-HDBK-762 and TN D-3516 values; no low side shown."
+warned = true
+warned_by = "issues.rs KnownIssue::TransonicNoseDrag (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 68
+title = "Base drag: Fleeman's formula against Love's correlation of measured bases"
+sort = "mixed"
+bears_on = "base drag, apogee, top speed"
+side = "drag high Mach ~0.55 to 1.2; low below 0.5 and above 1.5"
+evidence = "Fleeman reads above MIL-HDBK-762 and Hart's free-flight body at Mach 0.7-1.1 (+0.071 at 0.9), below Love's correlation 5-17% from Mach 1.5, and below TP-2638 at Mach 0.3 (2026-10-23)."
+warned = true
+warned_by = "issues.rs KnownIssue::BaseDrag (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 69
+title = "Fin-body interference drag is not modelled"
+sort = "mixed"
+bears_on = "fin interference drag, apogee"
+side = "drag low near Mach 1 and above; high below Mach 0.8"
+evidence = "Missing interference: Arcas Robin fins-on increment about twice fin drag at Mach 1 to 4.63 (low drag). 2026-10-11: Hoerner's junction term is favorable for thin fins, so subsonic drag reads up to 5.7% high."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 70
+title = "A sharp double-wedge fin section, with supersonic thin-airfoil wave drag"
+sort = "flattering"
+bears_on = "fin drag, apogee, top speed"
+side = "drag reads high past Mach 1"
+evidence = "Sharp double-wedge Arcas fins take blunt-edge drag: fins-on rows read +39% to +154% vs TN D-4014; a beveled fin's measured-curve drag is 0.37-0.50 of the square-edge rule (2026-10-20)."
+warned = true
+warned_by = "issues.rs KnownIssue::SharpFinDrag (hpr sim, compare, fit, Python)"
+audit = "flattering"
+
+[[issue]]
+number = 72
+title = "Steep boattails in a thick boundary layer: supersonic wave drag reads 26% to 54%"
+sort = "flattering"
+bears_on = "boattail wave drag, apogee, top speed"
+side = "drag reads high past Mach 1"
+evidence = "Steep boattails read +26.4% to +54.1% vs Cubbage RM L57B21 (16 deg) and +13.5% to +50.8% on the Arcas Robin's 15 deg; gentle ones sit within -6.3% to +17.4%."
+warned = true
+warned_by = "issues.rs KnownIssue::SteepBoattailDrag (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 73
+title = "Niskanen's subsonic boattail rule gives long boattails no drag; Cubbage measures"
+sort = "mixed"
+bears_on = "subsonic boattail drag, apogee"
+side = "high on steep boattails; low on long ones"
+evidence = "Cubbage RM L57B21: 16 deg boattails read -40.8% to +41.7% and the Arcas 15 deg is over-predicted (flattering); 5.6 and 8 deg get 0 where 0.024-0.051 is measured (safe)."
+warned = true
+warned_by = "issues.rs KnownIssue::SubsonicBoattailDrag (hpr sim, compare, fit, Python)"
+audit = "mixed"
+
+[[issue]]
+number = 87
+title = "A step in radius takes the whole body off the shock-expansion method"
+sort = "mixed"
+bears_on = "normal force, center of pressure, stability margin"
+side = "margin high on finned rockets past Mach 1.2"
+evidence = "A radius step drops the body to slender-body theory: CP moves 0.7-1.4 cal aft on the finned test rocket; the guide's sweep shows it forward with no fins."
+warned = true
+warned_by = "issues.rs KnownIssue::RadiusStepFallback (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 104
+title = "A deep boattail can drive the body's normal force through zero, and its centre o"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "2026-10-08 comment: the body-alone CP is printed nowhere; the whole-rocket margin refuses the ill-conditioned quotient. Left open only for a docs line."
+
+[[issue]]
+number = 106
+title = "A component's station and its own centre of pressure disagree wherever the metho"
+sort = "unknown"
+bears_on = "pitch and yaw damping, flight path"
+side = "sign turns with the case"
+evidence = "Component station differs from its own CP by 2.1 calibres inside the supersonic join; 2026-10-08 comment: the sign turns with the case."
+warned = true
+warned_by = "issues.rs KnownIssue::BodyDampingStation (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 120
+title = "A lip longer than its boattail's drop in diameter loses the method for the whole"
+sort = "mixed"
+bears_on = "normal force, center of pressure, stability margin"
+side = "margin high with full-size fins; low with small or none"
+evidence = "A long lip moves the whole body to slender-body theory (-33% normal force, 1.77 cal); the guide's sweep shows CP aft with full fins, forward with small fins or none."
+warned = true
+warned_by = "issues.rs KnownIssue::LongLipFallback (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 121
+title = "A pointed tip steeper than the cone tables' 30° loses the method for the whole b"
+sort = "mixed"
+bears_on = "normal force, center of pressure, stability margin"
+side = "margin high with full-size fins from Mach 2"
+evidence = "A tip past 30 deg drops the body to slender-body theory (-7.7%, 0.81 cal); the guide's sweep moves CP aft with full fins from Mach 2, forward with no fins."
+warned = true
+warned_by = "issues.rs KnownIssue::SteepTipFallback (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 172
+title = "ork flights: hpr's stability margin reads high on two private designs"
+sort = "flattering"
+bears_on = "stability margin"
+side = "margin reads high"
+evidence = "On private designs C03 and C09 the margin at rod clearance exceeds OpenRocket 24.12's on every flight, mostly from CP aft; cause unknown."
+warned = true
+warned_by = "issues.rs KnownIssue::MarginReadsHigh (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 179
+title = "A separated booster has no airframe drag: model a headless body's drag"
+sort = "flattering"
+bears_on = "booster drift and apogee"
+side = "booster apogee low, landing too close"
+evidence = "A separated booster tumbles side-on from the split with no airframe drag, so it stops at once from near Mach 1; a real one coasts nose-first first, landing farther."
+warned = true
+warned_by = "issues.rs KnownIssue::BoosterAirframeDrag (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 213
+title = "Pods: a single pod's off-axis drag and normal-force moments are not carried"
+sort = "unknown"
+bears_on = "trim and roll, flight path"
+side = "sign turns with the case"
+evidence = "Single pod's off-axis drag and normal-force moments are dropped (about 0.15 deg trim on the example); 2026-10-08 comment: the sign turns with the case."
+warned = true
+warned_by = "issues.rs KnownIssue::SinglePodMoment (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 219
+title = "Vertical calm flights of some public designs drift sideways in hpr, not in OpenR"
+sort = "unknown"
+bears_on = "drift and apogee"
+side = "sign turns with the CG offset"
+evidence = "Off-axis CG lets thrust turn the rocket (10.5 m calm drift on a public example, not in OpenRocket); 2026-10-08: reversing the offset reverses the error; no reference sizes it."
+warned = true
+warned_by = "issues.rs KnownIssue::OffAxisCenterOfGravity (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 222
+title = "Supersonic drag against OpenRocket: hpr's pressure drag about twice OpenRocket's"
+sort = "mixed"
+bears_on = "supersonic pressure and base drag, apogee"
+side = "nose drag high past Mach 1.3; powered base drag low"
+evidence = "Fineness-3 ogive nose reads 0.130 vs measured 0.110-0.119 at Mach 1.5 (2026-10-17); subtracting the motor case from the base reads about 0.2 low above Mach 1 (2026-10-29)."
+warned = true
+warned_by = "issues.rs KnownIssue::SupersonicPressureDrag (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 228
+title = "Tube-fin drag and centre of pressure against a measurement"
+sort = "unknown"
+bears_on = "tube-fin drag and center of pressure"
+side = "drag low; CP sign not measured"
+evidence = "Staab's NAR flights imply hpr flies 15-18% high (drag low, safe), but Avecilla's CP data leave both codes missing by similar RMS with no sign (2026-11-04)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 234
+title = "Tube fins: slender-body theory predicts a body–tube interference hpr leaves out"
+sort = "safe"
+bears_on = "tube-fin normal force, stability margin"
+side = "margin reads low"
+evidence = "Slender-body theory and an independent panel solve give the set more lift than isolated rings; applying it moves the CP aft, so leaving it out reads the margin low (2026-11-05)."
+
+[[issue]]
+number = 312
+title = "Design check: a nominal 38 mm or larger motor whose drawn case is wider than the"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A design check misses a nominal case wider than the bore per AeroTech drawings; it is a fit warning, and no printed flight number changes."
+audit = "not-accuracy"
+
+[[issue]]
+number = 325
+title = "aero: OpenRocket counts fins across sets at one station for fin–fin interference"
+sort = "flattering"
+bears_on = "stability margin"
+side = "margin reads high"
+evidence = "Counting fin sets apart at one station gives about 0.029 cal of the 0.070-0.076 cal margin excess over OpenRocket on its public Pods example; MIL-HDBK-762 supports counting together."
+warned = true
+warned_by = "issues.rs KnownIssue::FinSetsAtOneStation (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 326
+title = "aero: a kinked freeform fin's CP sits 1.6 mm aft of OpenRocket's (Pods example's"
+sort = "flattering"
+bears_on = "fin center of pressure, stability margin"
+side = "margin reads high"
+evidence = "A kinked freeform fin's CP sits 1.6 mm aft of OpenRocket 24.12's on the public Pods example's wings, about 0.047 cal of margin."
+warned = true
+warned_by = "issues.rs KnownIssue::FreeformFinCenterOfPressure (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 337
+title = "Pin the boundary of dropping a burning motor at a first burnout"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gap: two strict comparisons at a stage split are not pinned by tests or mutation probes."
+audit = "not-accuracy"
+
+[[issue]]
+number = 354
+title = "A separated part falls with no drag through its device's lag"
+sort = "flattering"
+bears_on = "separated part drift and landing"
+side = "drift short (descent fast)"
+evidence = "A part split off while falling has no drag through its device's lag, so it lands early and fast with drift a little short; size not measured."
+warned = true
+warned_by = "issues.rs KnownIssue::DragFreeSeparatedPart (hpr sim, compare, fit, Python)"
+
+[[issue]]
+number = 358
+title = "ork: a freeform fin outline with a repeated point is read as crossing itself"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Reader refuses a freeform outline with a repeated point as self-crossing, with a clear message; three tier-A flights go unflown, no number printed."
+
+[[issue]]
+number = 359
+title = "ork: rail buttons with a negative instance separation refuse the design"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A negative rail-button separation makes the layout refuse the design with a message; one tier-A flight unflown."
+
+[[issue]]
+number = 360
+title = "ork: the surface finishes finishpolished and roughunfinished are not read"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "2026-10-08: no silent number; an unread finish marks the design not read as written, so no configuration flies."
+
+[[issue]]
+number = 361
+title = "ork: a mass override covering subcomponents with a CG override that doesn't is r"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "2026-10-08: the mismatched override flags raise a Dropped warning and the design is refused; no silent number."
+
+[[issue]]
+number = 362
+title = "fixture-flights: fly a motor whose digest OpenRocket's database lacks on the fli"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Validation bookkeeping: three tier-A flights unflown for lack of a motor curve by digest."
+audit = "not-accuracy"
+
+[[issue]]
+number = 363
+title = "fixture-flights: fly a flown motor that the design's configurations don't hold"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Validation bookkeeping: two tier-A flights paired with designs that don't hold the flown motor are flown by neither code."
+
+[[issue]]
+number = 364
+title = "fixture-flights: one tier-A flight needs the ERA5 file of its true day"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Validation bookkeeping: one tier-A flight lacks the ERA5 file of its true day and is flown by neither code."
+audit = "not-accuracy"
+
+[[issue]]
+number = 367
+title = "Design check: a centered packed mass at a nose cone's tip only warns, though its"
+sort = "flattering"
+bears_on = "center of gravity, stability margin"
+side = "margin reads high"
+evidence = "A centered mass drawn where the nose has no room only warns and flies as drawn, so its CG sits forward of where it can be."
+warned = true
+warned_by = "hpr-design's design check naming issue #367 (checks.rs)"
+
+[[issue]]
+number = 369
+title = "Site number trace: extend to every page that links the report"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs tooling: extend the site's number trace to every page linking the report."
+
+[[issue]]
+number = 417
+title = "M6.4: airbrake rules cite IREC's 2026 guide; the 2027 draft and EuRoC differ"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Regulatory citations for a future airbrake milestone; the issue states no printed number depends on it."
+
+[[issue]]
+number = 479
+title = "Size the real-flight apogee bias's sensitivity to dry mass and drag"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for sensitivity runs in the real-flight report; no default or printed flight number changes."
+
+[[issue]]
+number = 484
+title = "Measure the Arcas subsonic fin increment with fin friction on the fin's own chor"
+sort = "safe"
+bears_on = "fin skin friction drag, apogee"
+side = "drag low if chord Reynolds is right"
+evidence = "Fin friction on the rocket's length gives Cf 0.0028 vs 0.0045 on the fin chord (DATCOM's choice); the only alternative reading adds drag, so any error reads apogee high."
+
+[[issue]]
+number = 492
+title = "Pages quoting the logged flights' mean miss lack the ERA5 attribution"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Missing ERA5 attribution on pages quoting the fixture-flight mean miss; a docs and licensing fix, no number changes."
+
+[[issue]]
+number = 507
+title = "Measure how far two altimeters on one rocket disagree, and size apogee-bias's me"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to measure dual-altimeter spread for a research note's measurement term; a 2026-11-08 comment finds the 7 public pairs agree within 0.35%. No printed number wrong."
+
+[[issue]]
+number = 538
+title = "AltOS .eeprom: climb-check start and gap rule; two survey-test gaps"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Issue states no number is wrong today: each climb-check failure falls back to the counts as written; the rest are test gaps."
+
+[[issue]]
+number = 544
+title = "Layout check: a box with no text cut by a sheet's clip edge isn't caught"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Site layout check misses a textless box cut by a sheet's clip edge; infrastructure only."
+
+[[issue]]
+number = 559
+title = "Set the fixture flights' early-deployment flag by a stated rule from each trace"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for a stated rule for the early-deployment flag in the fixture-flight report; validation bookkeeping, and the reclassified rest reads closer (+2.88% vs +3.19% for OpenRocket), not farther."
+
+[[issue]]
+number = 560
+title = "Report the fixture flights' apogee error with each source counted once"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks the fixture-flight report to add a per-source mean (+4.40% vs +8.73% per flight); a new aggregate, no printed number wrong."
+
+[[issue]]
+number = 563
+title = "Fly five UND Student Launch flights in the real-flights report against their nam"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add five UND Student Launch flights to the real-flights report; adds references, no HPR Sim number shown wrong."
+
+[[issue]]
+number = 585
+title = "Size the real-flight apogee bias with every outside part at a smooth finish"
+sort = "flattering"
+bears_on = "apogee (skin friction at default finish)"
+side = "drag reads high, apogee low for smooth finishes"
+evidence = "Default 20 µm finish sits on the fully rough friction constant; measured hobby finishes (k_s 0.1-14 µm) would lower friction and raise apogee about 3-8% on six probes."
+warned = false
+warned_by = "issues.rs #18 warns friction reads high (fully turbulent), without naming #585"
+
+[[issue]]
+number = 591
+title = "Measure the coast-fit drag ratio on the logged flights"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for a coast-fit drag ratio on the logged flights; public pairs give a median 1.02, so no drag error is established. A measurement task."
+
+[[issue]]
+number = 595
+title = "Read ERA5's relative humidity so real flights fly moist air"
+sort = "flattering"
+bears_on = "apogee (ERA5 weather flights)"
+side = "apogee reads low (dry air too dense)"
+evidence = "ERA5 reader ignores humidity, so air is 0.25-1.14% too dense and apogee reads 0.08-0.65% low; the issue calls the error one-sided."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 603
+title = "Name the CATS Vega in Genesis's and Lince's real-flight records, and check Lince"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks the Genesis and Lince records to name the CATS Vega; 2026-10-19 comments confirm the scored Lince reading is the right one, so no score changes."
+
+[[issue]]
+number = 604
+title = "Decode the public TeleMega v4.0 .eeprom in log format 19 against the AltosUI CSV"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "AltOS log format 19 is refused by name; a missing reader with a clear refusal, no number printed wrong."
+
+[[issue]]
+number = 611
+title = "Compare normal-force slope and center of pressure with Cranfield's 1955 low-spee"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add Cranfield's 1955 low-speed tunnel tests as a reference; no HPR Sim figure against them yet, so no error or sign shown."
+
+[[issue]]
+number = 614
+title = "Size the real-flight apogee bias with the fin-edge terms set to two-dimensional "
+sort = "mixed"
+bears_on = "apogee (subsonic fin-edge drag)"
+side = "LE terms read high (apogee low); square TE reads low"
+evidence = "Square and rounded leading-edge terms read high vs 2-D data (flattering, rounded edges near Mach 0.8 and square LEs); 2026-10-20 comment puts the square trailing edge low (0.13-0.20 vs ~0.30-0.35)."
+warned = false
+warned_by = ""
+audit = "mixed"
+
+[[issue]]
+number = 616
+title = "Score the nose's supersonic pressure drag against measured tangent ogives"
+sort = "mixed"
+bears_on = "apogee, top speed (nose wave drag)"
+side = "drag high on slender noses near Mach 2 and at 1.4-1.5; low at Mach 3"
+evidence = "Fineness-5.75 ogive reads +38% at Mach 1.98 (RM A53E01) and +28% at Mach 1.44 (Report 1386); fineness-3 reads -6 to -7% vs theory at Mach 3."
+warned = false
+warned_by = "issues.rs #222 warns ogive supersonic pressure drag, without naming #616"
+audit = "mixed"
+
+[[issue]]
+number = 618
+title = "Fly NASA's tabulated four-fin body (TM-2005-213541) at Mach 0.6, 0.9 and 1.19"
+sort = "unknown"
+bears_on = "stability margin through Mach 1"
+side = "CP sign not given"
+evidence = "Arcas slope reads +25% at Mach 0.9 and CP up to 2.36 calibers off with no sign stated; the NASA four-fin body is not yet flown."
+warned = false
+warned_by = "issues.rs #1198 warns transonic margin may read high, without naming #618"
+
+[[issue]]
+number = 619
+title = "Fly the Basic Finner through Mach 0.78-1.29 to place the transonic normal-force "
+sort = "unknown"
+bears_on = "stability margin through Mach 1"
+side = "CP forward at 1.08 and 1.29; band unmeasured"
+evidence = "2026-11-16: slope 24.9% low and CP 0.07/0.03 cal forward (margin low) at Mach 1.077/1.293; the peak's place over Mach 0.78-1.0 is unscored."
+warned = false
+warned_by = "issues.rs #1198 warns transonic margin may read high, without naming #619"
+
+[[issue]]
+number = 622
+title = "Size the supersonic drag error with fins' square trailing edges at measured blun"
+sort = "safe"
+bears_on = "apogee, top speed (supersonic fin trailing edge)"
+side = "drag reads low, apogee high"
+evidence = "0.25/M charges less than measured blunt-edge base drag (0.125 vs 0.22 at Mach 2, NACA Report 1109); correcting it lowers apogees of square-finned supersonic flights."
+
+[[issue]]
+number = 629
+title = "Fly Valetudo's published dispersion and compare its spread and coverage with Roc"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to fly Valetudo's published dispersion against RocketPaper's spread; no HPR Sim spread measured yet, so no error shown."
+
+[[issue]]
+number = 633
+title = "Stop taking the motor case off the base under power; choose an exit or whole-bas"
+sort = "safe"
+bears_on = "apogee, top speed (power-on base drag)"
+side = "boost drag reads low, apogee high"
+evidence = "Taking the case off the base reads 0.12-0.18 low vs cold-jet data at Mach 0.6-0.9 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
+
+[[issue]]
+number = 635
+title = "Add Hart's fin-stabilized body (NACA RM L52E06) as a measured transonic drag ref"
+sort = "flattering"
+bears_on = "apogee, top speed (transonic drag)"
+side = "drag reads high, apogee low"
+evidence = "Hand-worked from documented formulas against Hart's free-flight body (NACA RM L52E06): +19% to +38% drag from Mach 0.8 to 1.2, peak at 1.08 vs measured 1.04-1.05."
+warned = false
+warned_by = "issues.rs #67 and #68 warn transonic nose and base drag read high, without naming #635"
+
+[[issue]]
+number = 638
+title = "Record four MIT-licensed faulty flights as fault diagnosis's real cases"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to record public faulty flights as fault-diagnosis cases; validation bookkeeping."
+
+[[issue]]
+number = 647
+title = "Own-logger reading: automatic three-surface check, workbook errors, help lines a"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Own-logger reader gaps: test step, error messages, help text, big-file work and guide wording; no number wrong."
+
+[[issue]]
+number = 651
+title = "Say ThrustCurve.org reserves copyright on its motor records, not that it states "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wrong stated reason for ThrustCurve.org's terms in docs and comments; wording only."
+
+[[issue]]
+number = 665
+title = "Evidence G12: turbulence against measured rocket flights"
+sort = "unknown"
+bears_on = "turbulence in scattered flights"
+side = "sign not measured"
+evidence = "Evidence-register sample search for turbulence; the model is unvalidated but no error or sign is measured, only a missing reference."
+warned = false
+warned_by = ""
+note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
+
+[[issue]]
+number = 666
+title = "Evidence G13: a dropped booster's or middle stage's logged flight"
+sort = "unknown"
+bears_on = "dropped booster's descent and drift"
+side = "sign not measured"
+evidence = "Dropped booster flown as a point with only its recovery device's drag, validated against nothing; no log yet sizes or signs the error."
+warned = false
+warned_by = "issues.rs #179 and #354 warn on dropped boosters and separated parts, without naming #666"
+
+[[issue]]
+number = 667
+title = "Evidence G14: base drag with the motor burning, measured"
+sort = "unknown"
+bears_on = "apogee, top speed (power-on base drag)"
+side = "sign unsettled"
+evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites a powered free flight with base thrust below Mach 1.8, while #633's cold-jet data put the rule low."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 668
+title = "Evidence G15: a vertical calm flight with the center of gravity off the axis"
+sort = "unknown"
+bears_on = "flight path, drift (CG off axis)"
+side = "sign not measured"
+evidence = "HPR Sim turns a rocket with an off-axis CG under thrust and OpenRocket doesn't; no flight measures which is right."
+warned = false
+warned_by = "issues.rs #219 warns a CG off the axis, without naming #668"
+
+[[issue]]
+number = 670
+title = "Evidence G17: an unstable sustainer's flight, and rod against rail"
+sort = "unknown"
+bears_on = "apogee of an unstable sustainer; flight off a rod or rail"
+side = "sign not measured"
+evidence = "Register row G17: the printed apogee assumes an unstable sustainer stays upright and rod/rail differences are untraced; evidence is reasoning only, no logged flight sets a sign."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 672
+title = "Evidence G19: a RASAero II export flown past Mach 0.75 and past its last angle"
+sort = "unknown"
+bears_on = "normal force and center of pressure from a RASAero II export"
+side = "sign not measured"
+evidence = "Row G19: exports flown only to Mach 0.75; past the table's last angle and at 0 deg past Mach 1.3 the values are assumed. No measurement gives a sign."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 673
+title = "Evidence G20: which end a pushed part leaves through at deployment"
+sort = "unknown"
+bears_on = "ejected parts' deployment paths"
+side = "sign not measured"
+evidence = "Row G20: which end a pushed part leaves through is assumed from body attitude, a guess for a mid-body drogue; no logged deployment sets a sign."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 674
+title = "Evidence G21: what sensor four of the seven public altimeters use"
+sort = "unknown"
+bears_on = "real-flight apogee error on the accuracy page"
+side = "sign not measured"
+evidence = "Row G21: four public altimeters taken as barometric, fin edges guessed. Comments confirm barometers for three Vega flights and partly Bella Lui; no effect on the published error is measured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 675
+title = "Evidence G22: flutter speeds measured on hobby rocket fins"
+sort = "mixed"
+bears_on = "flutter speed and flutter margin"
+side = "reads high on coupled laminates and wood wings near Mach 1"
+evidence = "Measured onsets (2026-10-17/18 comments): uniform flat plates read 0.14-0.84x onset (safe); bending-twist-coupled laminates 1.13-1.42x, 1951 RAE wings near Mach 1 up to 1.41x, built-up wood wings up to 1.50x (flattering)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 676
+title = "Evidence G24: held-out real flights, predicted before their logs are read"
+sort = "unknown"
+bears_on = "apogee"
+side = "sign not measured"
+evidence = "Row G24: apogees miss seven public flights by 6.04% and the private set by 12.95% on average, as unsigned means, and none is held out from model choices; the issue gives no sign."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 678
+title = "Evidence G26: measured drag, or full RASAero II exports, for RocketPy's example "
+sort = "safe"
+bears_on = "drag (supersonic), so apogee and top speed"
+side = "drag reads low past Mach 1.2 against RASAero"
+evidence = "Row G26's linked accuracy page: against Calisto's RASAero II export, HPR Sim's supersonic drag reads -14.9% to -5.1% (low, so apogee high); the only measured miss is conservative, though code-to-code."
+
+[[issue]]
+number = 679
+title = "Evidence G27: a measured tube fin's lift and center of pressure"
+sort = "unknown"
+bears_on = "tube fins' normal force and center of pressure, so stability margin"
+side = "sign not measured"
+evidence = "Row G27: OpenRocket's tube fins lift 1.26-1.86x HPR Sim's; which is right is unknown. The 1997 NAR blower-jet CP measurement (2026-11-04 comment) misses both codes by the same RMS."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 680
+title = "Evidence G28: a second measured flare, and one past its corner's limit"
+sort = "unknown"
+bears_on = "flared body's supersonic normal force, so stability margin"
+side = "sign not measured"
+evidence = "Row G28: rests on one measured flare; a flare past its corner's limit flies an unchecked rule. Later comments find candidate references but no measured error."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 681
+title = "Evidence G29: measured supersonic forces on a boattail and on a blunt tip"
+sort = "unknown"
+bears_on = "boattail and blunt-tip supersonic normal force and CP, so stability margin"
+side = "sign not measured"
+evidence = "Row G29: the boattail's supersonic share is unvalidated and a blunt tip is checked only on one sphere-cone; comments list candidate reports, none yet compared."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 692
+title = "Size M6.7's packed charge at altitude from the reading of Fetter's vacuum shot t"
+sort = "not-accuracy"
+bears_on = "none (planned ejection-charge rule)"
+side = "-"
+evidence = "The 0.9 psi reading gives the smallest altitude charge (flattering), but M6.7 is unbuilt: the rule sits only in the roadmap and ADR-194, and no code sizes a charge."
+
+[[issue]]
+number = 701
+title = "Readings: take altitude from logged pressure where the file keeps it, and state "
+sort = "unknown"
+bears_on = "log apogee reading"
+side = "columns read high on public logs; pad-step sign not given"
+evidence = "Logger height columns read 21% and 5.8% above their own pressure and an integrated altitude 16.9% high; two RRC3 flights carry a ~40 ft pad-reading step of unstated sign."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 703
+title = "Measure ERA5's pad-to-3 km mean temperature error against Santa Teresa soundings"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A measurement task for the weather spread: ERA5 minus sonde +0.11 K, 1 sigma 0.17 K over pad to 3 km (2026-10-19 comment); still wants a committed report. No printed number is shown wrong."
+
+[[issue]]
+number = 705
+title = "Compare normal-force slope and CP with NAL TR-814 (Mach 0.5–0.95) and TN D-1786'"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds two stability references (NAL TR-814, TN D-1786) to the validation report; the issue states no measured error in a printed number."
+
+[[issue]]
+number = 706
+title = "Tangent-ogive supersonic pressure drag from characteristics, not the equivalent "
+sort = "flattering"
+bears_on = "apogee and top speed (supersonic nose drag)"
+side = "drag reads high, apogee low"
+evidence = "Tangent ogive wave drag 0.130 vs references' 0.110-0.119 at fineness 3, Mach 1.5; at fineness 5.75, Mach 1.98, +38% against NACA RM A53E01 (2026-10-20 comment)."
+warned = false
+warned_by = "issues.rs TransonicNoseDrag (#67) and SupersonicPressureDrag (#222) warn of high nose drag without naming #706"
+
+[[issue]]
+number = 708
+title = "M6.5: start the tab's warned buzz band at Mach 0.54, not 0.7"
+sort = "not-accuracy"
+bears_on = "none (planned tab buzz warning)"
+side = "-"
+evidence = "M6.5 is unbuilt: a warning band starting at Mach 0.7 would miss buzz seen from 0.54 (RM L53I29), but a missing warning corrupts no printed number."
+
+[[issue]]
+number = 709
+title = "Size the real-flight apogee bias with the transonic nose and base terms set to m"
+sort = "flattering"
+bears_on = "apogee for flights past Mach 0.8"
+side = "transonic drag reads high, apogee low"
+evidence = "Transonic drag reads high: on Hart's body, error at Mach 1.0-1.2 is +24% to +29%, dropping to 0% to +9% with Stoney's measured nose curve (#67). The apogee cost is unsized."
+warned = false
+warned_by = "issues.rs TransonicNoseDrag (#67) and BaseDrag (#68) warn of high transonic drag without naming #709"
+
+[[issue]]
+number = 710
+title = "Fly Allen 2001's fin 12 and fin 8 pairs and the body alone at Mach 0.6, 0.9 and "
+sort = "unknown"
+bears_on = "normal-force slope and center of pressure, so flight margin"
+side = "sign not measured"
+evidence = "Allen 2001 fits are given but HPR Sim's errors are not; a comment notes measured body CP moves forward 0.33-0.48 cal from Mach 1.0 to 1.2 where HPR Sim's body has no Mach term."
+warned = false
+warned_by = "issues.rs TransonicCenterOfPressure (#1198, closed) warns of an aft CP past Mach 0.8 without naming #710"
+
+[[issue]]
+number = 715
+title = "Score RIT's public designs and logs (MIT) in the real-flight set"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds RIT's MIT-licensed design and log pairs to the real-flight set; the 2026-10-29 survey finds scoring prerequisites (placeholder mass, GNSS vs baro), no printed number shown wrong."
+
+[[issue]]
+number = 717
+title = "Measure GNSS altitude lag in boost on the public logs with GNSS and a barometer"
+sort = "unknown"
+bears_on = "fit and apogee from a GNSS height track"
+side = "sign not measured"
+evidence = "Only forum reports (GNSS apogees under the baro) and a simulated +20 to +43 m high bias; the issue asks for a measured size and sign. The fit's receiver-lag range is stated, not measured."
+warned = false
+warned_by = "readings withhold a GNSS-only apogee with a GNSS reason, not naming #717"
+
+[[issue]]
+number = 724
+title = "Fly thrustMIT's Vayuvega as an apogee-only supersonic COTS flight, decided by a "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for a decision record on admitting report-built supersonic flights as references; adds validation coverage, no printed number shown wrong."
+
+[[issue]]
+number = 725
+title = "Compare the synthetic loggers' noise with real logs of each family"
+sort = "mixed"
+bears_on = "analyzer intervals judged on synthetic logs"
+side = "ejection pulses too shallow (flattering); pad noise louder (safe)"
+evidence = "2026-10-20/10-28: synthetic pulse stops at -16 m while 7 of 10 real first drogue charges dip -22 to -1,503 m; but every synthetic pad profile is louder than the real median."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 730
+title = "State and bound the margin error of a fin set flying behind another"
+sort = "flattering"
+bears_on = "stability margin"
+side = "margin reads high with in-line fin sets"
+evidence = "Hagerty's two-stage Omega: summed slope 36.6/rad vs 14.8-19.2 measured; CP 1.0-2.0 calibers forward of the summed estimate (2026-11-04). Grigsby's in-line models agree in sign."
+warned = false
+warned_by = "#325's warning covers fin sets at one station only, not one behind another"
+
+[[issue]]
+number = 731
+title = "Fly Hagerty's single-fin-set Omega and compare normal force from 5° to 23°"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add a measured subsonic normal-force reference; a hand estimate lands within -1% to +3% at the four angles; no center of pressure, no printed margin shown wrong."
+
+[[issue]]
+number = 733
+title = "Size OpenRocket #3318 and #3391 on the example flights from the 24.12 jar"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Sizes defects in the OpenRocket oracle (stubby-nose and ogive supersonic drag) for the comparison cells; HPR Sim's own numbers are not at issue."
+
+[[issue]]
+number = 741
+title = "State which way the canopy C_D0 default errs at hobby descent speeds"
+sort = "mixed"
+bears_on = "descent time, drift, landing energy"
+side = "drift short on long lines; descent rate low on short lines"
+evidence = "Knacke curves: C_D0 0.85-1.05 at 15-22 ft/s vs 0.775 default, drift 3.5-12% short; on 0.6 D_0 lines at 20-22 ft/s landing energy reads 3.5-14% low (2026-11-03). Descent rate high on long lines."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 746
+title = "M6.6: cite the Student Launch edition; 2027 dropped the drift asks the done-when"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Roadmap wording for an unstarted milestone; the issue states no number the simulator prints depends on it."
+
+[[issue]]
+number = 752
+title = "Score ERA5's wind against the winds reconstructed from GPS-logged descents"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for a committed score of ERA5's wind error against descent-derived winds, a reference for comparisons and the wind fit's prior; no HPR Sim output shown wrong."
+
+[[issue]]
+number = 755
+title = "State the tumble model's length limit and the open sign at 36 m/s on the recover"
+sort = "mixed"
+bears_on = "tumbling descent rate and drift"
+side = "long tubes: drift short; past the drag crisis: descent rate low"
+evidence = "TN D-540: broadside drag 0.82-0.92 at l/d 10-20 vs fit's 0.71; long tubes predicted 7-22% too fast (drift short, rate high). Page says past the crisis bodies fall faster; 36 m/s sign open."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 756
+title = "Measure the airframe's share of drogue-phase drag on the flight collection"
+sort = "flattering"
+bears_on = "drogue descent time and drift"
+side = "drift and descent time read short (rate reads high)"
+evidence = "Airframe drag omitted under a drogue; public flights show extra drag (95 vs 159.8 ft/s, ~20%); 2026-11-04 hand estimate: drift 16-19% short on an invented rocket."
+warned = false
+warned_by = "#179 and #354 warnings cover separated parts' airframe drag, not the drogue phase"
+audit = "mixed"
+
+[[issue]]
+number = 759
+title = "Fly NASA's 6-DOF check cases 1 and 2 against each code's time history"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Validation against NASA check cases; altitude and body rates already compared (2026-11-17), only the Euler-angle comparison is left. No printed number shown wrong."
+
+[[issue]]
+number = 761
+title = "Readings: hold the apogee bounds against a charge's transient in the synthetic l"
+sort = "unknown"
+bears_on = "log apogee reading and its bound"
+side = "sign not measured"
+evidence = "A transient rising into the top at a coast's rate reads as apogee; the bounds were never tested against one, so whether any reading or bound is wrong is unmeasured."
+warned = false
+warned_by = ""
+audit = "mixed"
+
+[[issue]]
+number = 762
+title = "Readings: tell a coast's own top from a disturbed one in two cases disturbed_top"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The check withholds some good apogees (76 of 1,058 withheld as disturbed_top); the issue states no wrong number is given, a reading is lost."
+
+[[issue]]
+number = 767
+title = "Cap the tube-fin Mach limit for long tubes, where the flow through them can chok"
+sort = "unknown"
+bears_on = "tube-fin normal force, center and drag"
+side = "sign not given"
+evidence = "Fanno estimate chokes tubes of L/D above about 4.6 below the 0.8 limit (L/D 6 at Mach 0.776); the model assumes unchoked flow; the error's sign isn't stated."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 771
+title = "Isolate RocketPy's added mass in the recovery comparison and state the measured "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Probe shows the recovery gaps come from RocketPy's added mass: without it all 30 descent comparisons fall within 0.36%. Oracle-side cause, documentation and test work."
+
+[[issue]]
+number = 773
+title = "Readings: the pad error budgets half the pad noise its rise allows"
+sort = "flattering"
+bears_on = "log liftoff reading's bound"
+side = "bound too narrow with correlated pad noise"
+evidence = "A physics review's synthetic probe: correlated pad noise of ±1.5 to ±2 m, within the allowance, puts liftoff at up to 1.22 of its bound; the issue names the flattering side."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 774
+title = "Readings: four method points from review (transonic margin, coarse steps high up"
+sort = "flattering"
+bears_on = "log top speed and apogee-time bound"
+side = "top speed fit reads low; bound narrow"
+evidence = "The 0.5 s fit reads a peak about 20 m/s low near the transonic cut; the apogee time bound counts noise once. None falls outside its bound on the tuning set."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 779
+title = "Readings: the main's opening bound leaves out a canopy's filling time"
+sort = "flattering"
+bears_on = "main opening time bound"
+side = "bound too narrow"
+evidence = "The bound assumes an instantly full canopy; public 500 Hz logs show opening humps 0.6 to 3.8 s after firing (2026-10-29), so the true opening can fall outside the bound."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 780
+title = "Readings: a fall under no canopy is read as one canopy's descent"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The mean rate over the leg is right; only the label main_descent is wrong for a fall under no canopy (18 of 200 tuning flights)."
+
+[[issue]]
+number = 781
+title = "Readings: a top acceleration from a board's three axes"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Missing feature: three-axis-only logs are withheld as axis_unstated (136 of 1,058 records); nothing is read wrong."
+
+[[issue]]
+number = 782
+title = "Split the real-flight apogee bias between designs with printed outside parts and"
+sort = "safe"
+bears_on = "apogee"
+side = "apogee reads high"
+evidence = "HPR Sim's apogee runs +8.73% above the logs; unmodeled printed-layer roughness would add friction, the bias's own sign (drag low, apogee high)."
+
+[[issue]]
+number = 787
+title = "Readings: burnout's averaged noise assumes each sample's noise is its own"
+sort = "flattering"
+bears_on = "accelerometer burnout bound"
+side = "bound too narrow for correlated noise"
+evidence = "Averaged noise is taken as sigma over the square root of the samples; noise correlated sample to sample keeps more, so N comes out small and burnout's bound too narrow. Size unmeasured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 788
+title = "Fit the public J825R and J354 coasts across Mach 1 against HPR Sim and OpenRocke"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add a public coast-drag reference across Mach 1 from course logs; no HPR Sim number is shown wrong yet."
+
+[[issue]]
+number = 789
+title = "Readings: tell a short second burn from a shock in the coast"
+sort = "mixed"
+bears_on = "log top acceleration and burnout"
+side = "short second burn missed: top reads low"
+evidence = "A second burn under 0.5 s past 2 g is taken for a shock, so its top is missed; a long shock instead reads as a burn and can be taken for the top (high)."
+warned = false
+warned_by = "BURN_LEAST_S doc comment names #789; not a printed warning"
+
+[[issue]]
+number = 797
+title = "Flight-log readings: say what a fast flight's burnout and an accelerometer give,"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs gaps in the guides; the review found nothing wrong in the readings."
+
+[[issue]]
+number = 804
+title = "Draw the synthetic accelerometer's residual bias from the measured spread"
+sort = "safe"
+bears_on = "analyzer intervals judged on synthetic logs"
+side = "synthetic bias wider than measured"
+evidence = "Uniform ±50 mg has sd 29 mg against measured sd 20-22 mg (Altus) and 10 mg (Blue Raven); the issue calls it wider, not the flattering side."
+
+[[issue]]
+number = 805
+title = "Readings: a drogue no faster than the mark reads as one canopy"
+sort = "mixed"
+bears_on = "log main descent rate and its bound"
+side = "rate reads high; bound misses the true rate"
+evidence = "Review probe: 9 m/s drogue over 6 m/s main reads one_canopy at 7.55 ± 0.69 m/s; the rate is high (safe) but the stated bound excludes the true 6.0."
+warned = false
+warned_by = "the drogue is withheld as one_canopy, not naming #805"
+
+[[issue]]
+number = 810
+title = "Readings: AltOS's word on which way up its acceleration reads"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Three AltOS records are withheld as direction_unstated; a refusal with a reason, no number read wrong."
+
+[[issue]]
+number = 822
+title = "Draw the synthetic accelerometer's scale error from the measured spread"
+sort = "safe"
+bears_on = "analyzer intervals judged on synthetic logs"
+side = "synthetic scale error wider than measured"
+evidence = "Uniform ±10% (sd 5.8%) vs measured about 1% per unit and ±2.5% export rounding; the issue says wider, not the flattering side."
+
+[[issue]]
+number = 828
+title = "Compare normal-force slope and center of pressure with AEDC-TR-75-125's finned m"
+sort = "safe"
+bears_on = "stability margin"
+side = "margin reads low"
+evidence = "Model's linear terms give C_Na 4.52/rad vs 6.0-6.4 measured, CP 0.7-0.9 caliber ahead at Mach 0.59; the note says body lift has zero slope at 0° and can't close it."
+audit = "safe"
+
+[[issue]]
+number = 829
+title = "Compare the Basic Finner's low-speed normal-force slope and center of pressure w"
+sort = "safe"
+bears_on = "stability margin"
+side = "margin reads low"
+evidence = "Linear fin and nose terms give 10.84/rad and CP 7.89 calibers vs 12.9-15.0/rad and 8.04-8.14 measured: CP 0.15-0.22 caliber ahead, margin low."
+
+[[issue]]
+number = 841
+title = "Fly AEDC-TR-75-125's finned ogive-cylinder through ten tabulated Mach points, 0."
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add a dense transonic normal-force reference; it measures the tunnel data only, not HPR Sim's gap, whose sign it leaves to the case."
+
+[[issue]]
+number = 853
+title = "Read Entacore .xtra files at archive version 8, the maker's own examples"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The reader refuses archive version 8 with a message; a refusal of valid input, no number printed wrong."
+
+[[issue]]
+number = 855
+title = "The weathercocking test's apogee offset is 86, 88.7 or 96 m depending on the pag"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs pages and a test comment quote 86, 96 m for an offset the test measures at 88.7 m; the simulator's output is not wrong."
+
+[[issue]]
+number = 858
+title = "Decide thin fins' subsonic edge drag from the two-dimensional measurements, lead"
+sort = "mixed"
+bears_on = "drag and apogee"
+side = "leading-edge drag high (apogee low); trailing-edge low"
+evidence = "Square leading edge 0.85 vs about 0.4 measured, round edges high near Mach 0.8 (flattering); square trailing edge 0.132-0.203 vs 0.30-0.35 measured (safe)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 859
+title = "Compare normal-force slope and center of pressure with AGARD Model B across the "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add a supersonic normal-force and CP reference across the leading-edge switch; no HPR Sim gap or sign is given."
+
+[[issue]]
+number = 860
+title = "Compare the Air Force Finner's transonic pitching-moment slope with DRDC's range"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks to add a transonic pitching-moment reference; it cites the existing Arcas gap without a new measurement or sign."
+
+[[issue]]
+number = 862
+title = ".CDX1 import: check each part's station and fin leading edge against the file, a"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The .CDX1 importer is still planned (hpr-io lists it as such); the issue asks for done-when checks and trap tests before it ships."
+
+[[issue]]
+number = 863
+title = "Warn when a .CDX1 design has fin airfoils, a blunt nose tip or a laminar run tha"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks for import warnings in the still-planned .CDX1 importer; nothing prints from it today."
+
+[[issue]]
+number = 864
+title = "Charge a drawn step shorter than the boundary layer by a step law, not the nose-"
+sort = "flattering"
+bears_on = "drag and apogee"
+side = "drag high, apogee low"
+evidence = "A 0.5 mm proud band costs dC_D 0.021 vs 0.0035 by the measured step law, 6 times; a 0.2 mm step 0.8 vs 0.073 (flat-wall tunnel data, invented rocket)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 866
+title = "M6.4: carry the airbrake drag's measured spread and pin which way the braked apo"
+sort = "not-accuracy"
+bears_on = "braked apogee (airbrakes, unbuilt)"
+side = "-"
+evidence = "M6.4 airbrakes are not built: no airbrake code exists, so no braked apogee is printed. Drag spread 0.47 to 1.5 is a requirement for the coming milestone."
+
+[[issue]]
+number = 867
+title = "M6.4: the deployed-brake stability margin must carry the fins' loss in the brake"
+sort = "not-accuracy"
+bears_on = "deployed-brake stability margin (unbuilt)"
+side = "-"
+evidence = "Margin would read high behind brakes (CFD: 3.37 to 0.25 calibers), but M6.4 airbrakes are not built; nothing prints a deployed-brake margin today."
+
+[[issue]]
+number = 868
+title = "M7.5: set the fitted correction's apogee shift beside the public Student Launch "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks M7.5's report to set its correction's apogee shift beside public Student Launch medians; a reporting task that changes no printed number."
+
+[[issue]]
+number = 869
+title = "Give OpenRocket ERA5's 2 m temperature at a pad that sits below ERA5's ground"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Changes the pad temperature fed to the validation report's OpenRocket column only; HPR Sim's own printed numbers are unaffected."
+
+[[issue]]
+number = 870
+title = "Give a rail button's screw head its drag"
+sort = "safe"
+bears_on = "apogee"
+side = "drag reads low, apogee high"
+evidence = "Missing screw-head drag leaves the button's drag low: under 0.5% of apogee on 98 mm, up to about 1.3% on 54 mm, high side."
+
+[[issue]]
+number = 871
+title = "Readings: note beside the apogee when the altimeter's own temperature moves outs"
+sort = "unknown"
+bears_on = "log apogee reading"
+side = "sign not measured"
+evidence = "Sensor temperature term omitted; backed only inside the sample (76 of 86 logs within 0.6 K). Hot fast flights move the sensor up to 6.7 K; no sign for the reading given."
+warned = false
+warned_by = ""
+audit = "unknown"
+
+[[issue]]
+number = 872
+title = "Readings: size the top speed's port term from flight logs, not the tunnel's 0.02"
+sort = "flattering"
+bears_on = "top-speed reading's bound"
+side = "bound too narrow"
+evidence = "Bound carries port Cp 0.02; public logs show Cp -0.13 to +0.15 while rising. 2026-11-06 comment: six flights' tops read +2.1 to +28.5% high, outside the bound."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 874
+title = "Split the strict Student Launch rows' apogee error by whether the flown mass mat"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks a research note to split Student Launch strict rows by mass match; analysis of public data, no printed number changes."
+
+[[issue]]
+number = 875
+title = "Draw the supersonic Blue Raven's coast acceleration error in the synthetic logs,"
+sort = "unknown"
+bears_on = "log readings' intervals, drag fit"
+side = "sign not measured"
+evidence = "Supersonic Blue Raven coast speed reads 3.7 to 4.6% high; synthetic profile lacks the term. How HPR Sim's intervals and fit respond is not measured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 876
+title = "Start each synthetic log as its family's real files start, not 2 to 10 s before "
+sort = "flattering"
+bears_on = "log readings' intervals"
+side = "bounds too narrow on real files"
+evidence = "Synthetic logs start 2 to 10 s before liftoff; real files 0.3 to 2 s, so tuned bounds get a better pad zero than real logs allow."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 877
+title = "Say on the aero page and in ADR-102 why OpenRocket's tube fins lift 1.26 to 1.86"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: explain OpenRocket's tube-fin lift gap (Ribner vs Weissinger formula) on the aero page and ADR-102; code-to-code explanation, no number changes."
+
+[[issue]]
+number = 879
+title = "Fly or refuse an .ork whose whole-rocket aero tables replace OpenRocket's compon"
+sort = "unknown"
+bears_on = "apogee (ork with aero tables)"
+side = "sign not measured"
+evidence = "An .ork carrying OpenRocket 26.xx whole-rocket aero tables flies HPR Sim's component model silently; a different rocket's numbers, direction depends on the tables."
+warned = false
+warned_by = ""
+audit = "unknown"
+
+[[issue]]
+number = 890
+title = "Wind: join a power or log law near the ground to a table aloft"
+sort = "unknown"
+bears_on = "drift, apogee (wind near ground)"
+side = "sign not measured"
+evidence = "Below a table's lowest level the flight holds that level's wind; no join to a ground law exists and the issue gives no sign for the result."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 910
+title = "Aerodynamics page: ten figures that disagree with their tables or each other, or"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Ten aero-page figures that disagree with their own tables or lack a source; docs wording, the model's numbers are not shown wrong."
+
+[[issue]]
+number = 912
+title = "Aerodynamics page: wording a cold read stopped on"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording problems on the aero page; the issue states none changes a claim."
+
+[[issue]]
+number = 913
+title = "Pin NASA TP's flat-base points as a base-drag reference and print the rule's sig"
+sort = "mixed"
+bears_on = "apogee (base drag)"
+side = "drag high Mach 0.71 to 0.82, low below 0.5"
+evidence = "Fleeman's rule vs NASA TP flat base: -0.021 at Mach 0.30 (drag low, safe), +0.024 at 0.71 and +0.035 at 0.82 (drag high, flattering)."
+warned = false
+warned_by = "issues.rs KnownIssue::BaseDrag warns base drag high past Mach 0.8, naming #68 not #913; nothing at 0.7 to 0.8"
+audit = "mixed"
+
+[[issue]]
+number = 914
+title = "GPX reader: say so when track points repeat the time before them"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "GPX points with repeated times read without a note; a GNSS-only track gives no readings (withheld by name), so no number is printed wrong."
+audit = "not-accuracy"
+
+[[issue]]
+number = 915
+title = "Analyzer: the GNSS-withheld reason says a filter \"overshoots its top\"; real trac"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Reason text for withheld GNSS readings names only overshoot; wording, the readings stay withheld."
+audit = "not-accuracy"
+
+[[issue]]
+number = 916
+title = "Read a mass component whose <mass> carries OpenRocket's override value (openrock"
+sort = "unknown"
+bears_on = "mass, CG (ork mass override)"
+side = "sign not measured"
+evidence = "Unprobed: which value the .ork reader takes when <mass> carries OpenRocket's override value (openrocket#3398); no sign or wrong number measured yet."
+warned = false
+warned_by = ""
+audit = "unknown"
+
+[[issue]]
+number = 936
+title = "hpr mc: a 0.0 m landing ellipse holds 80% of the flights at its 50% level when t"
+sort = "safe"
+bears_on = "landing ellipse"
+side = "ellipse holds more than its level"
+evidence = "With millimetre spread the 50% ellipse holds 80% of flights: covers more than it claims (the wide side); 0.0 m is a display question."
+
+[[issue]]
+number = 949
+title = "Library refusals say \"outside its domain\" and not what is allowed"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Refusal message wording (\"outside its domain\"); refusals of invalid input, no number printed."
+
+[[issue]]
+number = 950
+title = "Design commands: failures that give no cause or next step"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Failure messages lacking cause or next step; wording only."
+
+[[issue]]
+number = 951
+title = "Design commands' messages: internal words and tangled sentences the cold read of"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Internal words and tangled sentences in design-command messages; wording only."
+
+[[issue]]
+number = 954
+title = "Data commands' messages: what the cold read of #953 left"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Data-command message defects; the issue states each is a wording or message defect, not a wrong number."
+
+[[issue]]
+number = 958
+title = "Draw the Blue Raven's two-row hold and 25 Hz white noise in the synthetic barome"
+sort = "unknown"
+bears_on = "log readings' intervals"
+side = "sign not measured"
+evidence = "Synthetic Blue Raven baro lacks the real two-row hold, white 25 Hz noise and deeper ejection dips (9 of 34 logs); effect on intervals not measured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 961
+title = "Pace requests to ThrustCurve.org at its published two a second"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Network pacing and 429 handling for ThrustCurve.org requests; infrastructure."
+
+[[issue]]
+number = 968
+title = "Grouping and date checks: a range's first figure, glued units and day-first date"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Site style checks for number grouping and dates; docs tooling."
+
+[[issue]]
+number = 981
+title = "Evidence G33: the smoother's intervals on real flights with an independent truth"
+sort = "unknown"
+bears_on = "smoother's intervals"
+side = "coverage on real flights not measured"
+evidence = "Evidence-register gap G33: no real flight with an independent truth yet; no miss on a real flight is measured, only searches for samples."
+warned = false
+warned_by = ""
+note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
+
+[[issue]]
+number = 994
+title = "Check a fetched file's burnout mass against ThrustCurve.org's record, not only i"
+sort = "mixed"
+bears_on = "apogee (fetched motor burnout mass)"
+side = "heavy burnout lowers apogee"
+evidence = "15 fetched files pass the propellant check yet fly burnout mass over 5% heavy (Cesaroni 273H225: 144% heavy), flattering; a light Loki K690 file reads apogee high."
+warned = false
+warned_by = "on-demand light-propellant warning covers light files only, names neither"
+
+[[issue]]
+number = 995
+title = "Read AltOS GPS climb rate and ground speed as speeds in m/s"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "AltOS GPS climb rate kept as a raw unrecognized count; invisible downstream, so nothing prints a wrong speed. Missing feature."
+
+[[issue]]
+number = 999
+title = "Read an Eggtimer TRS stream's altitude records as barometric altitude"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Eggtimer TRS <n> altitude lines dropped as noise; missing feature, nothing printed from them."
+
+[[issue]]
+number = 1008
+title = "Measure ERA5's wind error per component at US sondes from CUON's departures"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A measurement task (ERA5 wind departures from CUON); no printed number shown wrong."
+
+[[issue]]
+number = 1011
+title = "Measure how much of each tool's real-flight apogee error comes from the wind"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Asks the real-flights report to split each tool's apogee error into a wind part; validation reporting."
+
+[[issue]]
+number = 1019
+title = "Trace why the largest Mach number reads low against RocketPy in 8 of 9 flights"
+sort = "flattering"
+bears_on = "max Mach"
+side = "max Mach reads low"
+evidence = "Against RocketPy on the same inputs max Mach reads low in 8 of 9 flights, up to -0.235% (Prometheus 2022), while top speeds agree within 0.052%."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1020
+title = "Fin-body carryover (K_B): the conditions before any option"
+sort = "safe"
+bears_on = "stability margin"
+side = "margin reads low"
+evidence = "Default omits fin-body carryover K_B, reading margin low (safe); adding K_B could flatter, so conditions are set before any option."
+
+[[issue]]
+number = 1033
+title = "Add the Basic Finner's measured Mach 0.22 roll damping to the roll fixture"
+sort = "unknown"
+bears_on = "roll rate"
+side = "roll damping reads high, spin low"
+evidence = "Subsonic roll damping about twice measured: +66% to +99% at Mach 0.22 (NAVORD 6652, AEDC-TR-76-58). Roll rate has no flattering direction; no safety number's sign given."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1037
+title = "A mounted catalog motor's warnings don't reach the flight's record"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Catalog motor warnings fire (CLI, Python) but are not copied into a library Flight's saved record; no number changes."
+
+[[issue]]
+number = 1038
+title = "Measure Instant and FillingTime against six public 500 Hz main openings"
+sort = "mixed"
+bears_on = "opening load"
+side = "Instant reads low on 500 Hz Blue Raven logs"
+evidence = "Measured k above 1 on 4 of 6 Blue Raven mains (50 ms), so Instant reads below the peak; UAH load cells put it 2.3 to 3.5 times above."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1041
+title = "Measure launch days' air against the smoother's 15 K day's-air prior"
+sort = "flattering"
+bears_on = "smoother apogee interval"
+side = "interval too narrow on hot days"
+evidence = "15 K day's-air prior unmeasured; Prometheus (2022, public) needs 14.9 K warm, 1.65 SD; a warmer day puts barometer-only apogee truth above the interval."
+warned = false
+warned_by = ""
+audit = "flattering"
+
+[[issue]]
+number = 1051
+title = "Add TR R-100's 15-caliber finned body (Piland, RM L52F23) as a measured transoni"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds a public NASA transonic drag reference (TR R-100 configuration 36); new validation reference, no number shown wrong."
+
+[[issue]]
+number = 1052
+title = "Evidence G34: the readings' 90% intervals on real flights with an independent tr"
+sort = "unknown"
+bears_on = "log readings' 90% intervals"
+side = "coverage on real flights not measured"
+evidence = "Evidence-register gap G34: no real flight with an independent truth yet; no miss measured on a real flight, only sample searches."
+warned = false
+warned_by = ""
+note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
+
+[[issue]]
+number = 1056
+title = "Apogee time interval leans late on AltOS logs, whose rate drops at apogee"
+sort = "flattering"
+bears_on = "apogee time interval"
+side = "interval covers less than 90%"
+evidence = "On AltOS synthetic logs the 90% apogee-time interval holds about 84% (156 of 185 on A), misses late three to one."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1062
+title = "Liftoff, landing and flight-time intervals lean by logger"
+sort = "flattering"
+bears_on = "log liftoff, landing and flight-time intervals"
+side = "interval covers less than 90% for some loggers"
+evidence = "By-logger counts fail ADR-257's test though pooled passes; the 500 Hz IMU's flight-time interval holds about 87% on set A and 82% on set B."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1067
+title = "ork: a fin tab placed by a center and an absolute tabposition is read from the f"
+sort = "unknown"
+bears_on = "stability margin (fin-tab CG)"
+side = "sign not measured"
+evidence = "Reader takes the first of two tabposition elements and places the tab several mm from OpenRocket's reading; which element OpenRocket applies is unsettled, so the CG shift's sign is open."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1070
+title = "The top acceleration's 90% interval leans by logger"
+sort = "mixed"
+bears_on = "log top acceleration interval"
+side = "reads low (truth above) on AltOS logs; over-covers on 500 Hz IMU"
+evidence = "AltOS: 34/185 (A) and 38/186 (B) truths outside, 22 and 20 above, the flattering side for a load; IMU logs: none of 171 and 182 outside."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1071
+title = "An apogee floor, and a top whose burn the log ends in, state no lower end"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Apogee floors and burn-ended top floors state no lower end (None); a missing interval, no wrong number printed."
+
+[[issue]]
+number = 1073
+title = "The smoothed apogee falls outside the reading's bound on 32 of 554 sample record"
+sort = "unknown"
+bears_on = "smoothed apogee (log analyzer)"
+side = "sign not measured"
+evidence = "Smoothed apogee falls outside the reading's bound on 32 of 554 sample records (30 after #1591); causes untraced, direction not given."
+warned = false
+warned_by = "health card flags apogee_past_reading_bound without naming #1073 (comment 2026-11-21: one of three runaways unmarked)"
+
+[[issue]]
+number = 1074
+title = "Use a launch-started log's accelerometer in the smoother"
+sort = "safe"
+bears_on = "smoothed track standard errors"
+side = "tracks wider than needed"
+evidence = "Accelerometer set aside on launch-started logs, so tracks are wider than needed while their intervals hold on the synthetic flights."
+
+[[issue]]
+number = 1090
+title = "Synthetic booster truth: a body's event samples take the specific force from wei"
+sort = "not-accuracy"
+bears_on = "none (synthetic truth)"
+side = "-"
+evidence = "Synthetic booster truth's event samples use weight-only specific force; validation reference data, affects samples within 10 ms only; issue says the two-logs report stands."
+
+[[issue]]
+number = 1091
+title = "Ghost files: a simulated track beside the logs"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Feature request: add a simulated track to ghost files; nothing printed is wrong."
+
+[[issue]]
+number = 1103
+title = "Readings: low first samples, and high ones the climb reaches at slow rates, more"
+sort = "mixed"
+bears_on = "log apogee reading"
+side = "high first samples read apogee low at slow rates; low ones read high"
+evidence = "Low bad first samples read about +999 m vs 75 m bound (safe); high samples the climb reaches read up to 318 m low at 0.5 to 5 samples/s (flattering)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1108
+title = "Fit: interval shares by how well the heights fit"
+sort = "mixed"
+bears_on = "fit drag-scale interval"
+side = "too narrow when heights fit worse than 1 m; too wide when within 1 m"
+evidence = "Set B drag scale: 80% inside for heights fit 1 m or worse, 96% within 1 m (comment 2026-11-22); interval errs toward drag reading high, apogee low."
+warned = true
+warned_by = "the fit's interval caveat naming #1108 (hpr::fit::INTERVAL_ISSUE_URL)"
+
+[[issue]]
+number = 1116
+title = "Flight-fit page: the Bayesian example's unknowns and its one-seed figures"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs wording on the Bayesian worked example; issue says no number changes."
+
+[[issue]]
+number = 1121
+title = "M6.8's ground-test log: the fields that bracket the least charge"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Schema fields for an unbuilt ground-test log (M6.8); nothing shipped changes."
+
+[[issue]]
+number = 1122
+title = "The smoother's page should say ground tracking can't check its intervals"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs and evidence-row wording: ground tracking can't test the smoother's intervals."
+
+[[issue]]
+number = 1127
+title = "Measure main-parachute drag area against the maker's table on the flight collect"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A measurement for unbuilt features (M6.6, M8.1); no shipped output uses makers' table drag areas."
+
+[[issue]]
+number = 1150
+title = "Name wash-in laminate divergence and the 1.45 laminate onset on the flutter page"
+sort = "mixed"
+bears_on = "flutter speed"
+side = "reads high on coupled and wash-in laminates; low on flutter onsets with built-in carbon modulus"
+evidence = "Eq. 18 reads 1.06 to 1.45 on MIT washout-plate onsets and 1.23 to 3.14 times wash-in divergence speeds; built-in carbon modulus reads onsets 0.52 to 0.72."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1155
+title = "Say on the flutter page that a glued root's stiffness is unmeasured, and give th"
+sort = "mixed"
+bears_on = "flutter speed"
+side = "reads high on soft roots; one through-wall root measured stiffer"
+evidence = "No mounting factor: half-stiffness root spring cut onset to 0.63 to 0.65 (NASA Memo 10-16-58L), coincidence below 0.42 (NACA RM L58B20); one through-wall fin rang 1.17x stiffer."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1162
+title = "Fly EPFL's Wildhorn from its own .CDX1 and log as a supersonic COTS flight, deci"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds a candidate supersonic reference flight (EPFL Wildhorn) to validation; no printed number changes."
+
+[[issue]]
+number = 1165
+title = "Replay Stenberg's streamer drops beside Kidwell's to pin the pleat gap"
+sort = "mixed"
+bears_on = "streamer descent rate and drift"
+side = "pleated: descent high, drift short; rolled: descent low"
+evidence = "Default model predicts Stenberg's pleated streamers +37% to +109% fast (drift short, comment says drift flattered) and the rolled one 9% slow."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1180
+title = "Say that a Blue Raven *_fired event rises 1.5 s after its output fires"
+sort = "unknown"
+bears_on = "Blue Raven log event times"
+side = "events 1.5 s after output fires; no flattering direction established"
+evidence = "Manual p. 15 and 15 public logs: Apo_Volts collapses 1.50 to 1.52 s before Apo_fired rises, yet the event is described as the output firing."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1188
+title = "Whole-flight windy comparisons: print the landing point's signed east and north "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Validation comparison prints landing distance only; a report check gap, no user-facing number wrong."
+
+[[issue]]
+number = 1195
+title = "Bayesian option: tests the M7.3c3 review left (threads, ln det H, NaN mean error"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gaps and validation-report bookkeeping for the Bayesian option; comment 2026-11-05 says none changes a committed number."
+
+[[issue]]
+number = 1196
+title = "Fit page: the Bayesian option's drawn unknowns, glossary terms and an accuracy r"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: name drawn unknowns, glossary terms, an accuracy row."
+
+[[issue]]
+number = 1201
+title = "With no rail buttons or lugs, rail exit is taken at the aft end, with no warning"
+sort = "flattering"
+bears_on = "rail-exit speed"
+side = "reads high with no guides"
+evidence = "Exit taken at the aft end, the longest travel; on a 2.44 m rail with a button 0.25 m up, exit speed reads 5.6% high."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1202
+title = "A separation's still-climbing check reads the reference point's vertical speed, "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wrong vertical-speed variable in the still-climbing check; issue sizes the effect near 1 cm and says no printed number moves today."
+
+[[issue]]
+number = 1219
+title = "Commit TN D-4013's fins-off pitching moments and score HPR Sim's body moment aga"
+sort = "safe"
+bears_on = "stability margin (body CP)"
+side = "body moment high, CP forward, margin low"
+evidence = "Body C_malpha 13% to 44% above TN D-4013 fins-off; the tunnel's body would move whole-rocket CP aft 0.16 to 0.36 cal, so the body term errs conservative."
+
+[[issue]]
+number = 1220
+title = "hpr mc lists --wind-sd as scattered in calm air, where it does nothing, and does"
+sort = "flattering"
+bears_on = "Monte Carlo landing ellipse"
+side = "ellipse covers less than the user is told"
+evidence = "--wind-sd listed as scattered in calm air though it does nothing; the guide's windy run gives a 532 by 503 m ellipse the calm run lacks; part covered unnamed."
+warned = false
+warned_by = "hpr mc warns only when no scatter option is given, not naming #1220"
+
+[[issue]]
+number = 1221
+title = "Fit: measure the height-alone wind prior's share of set A's low Bayesian drag, a"
+sort = "flattering"
+bears_on = "fit impulse and drag intervals"
+side = "impulse reads high; intervals under 90%"
+evidence = "Set B least-squares impulse on two designs holds 68.5 to 85.9% and 71.7 to 88.4% (Clopper-Pearson), truths below; Bayesian wind prior mean square 2.1x the draws'."
+warned = false
+warned_by = "fit caveat names #1108 for the drag scale, not this issue"
+
+[[issue]]
+number = 1223
+title = "Round the printed margin and rail-exit speed down and the descent rate up"
+sort = "mixed"
+bears_on = "margin, rail-exit speed, descent rate, log top speed"
+side = "rounding to nearest flatters values just short of a digit"
+evidence = "Round-to-nearest prints 49.51 ft/s as 50 and 0.996 cal as 1.00; up to half a digit either way, flattering for values just under the step."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1226
+title = "Correct the Arcas short model's Mach 0.9 fins-off point and mark its fins-off ro"
+sort = "not-accuracy"
+bears_on = "none (wind-tunnel fixture)"
+side = "-"
+evidence = "Misread reference point and missing anchors flag in the Arcas fixture; the whole-rocket CP gap from Fig. 11 doesn't move."
+
+[[issue]]
+number = 1231
+title = "Commit TN D-4013's fins-on pitching moments and score the Arcas CP on the plotte"
+sort = "not-accuracy"
+bears_on = "none (wind-tunnel fixture)"
+side = "-"
+evidence = "Commit fins-on moment points to score CP; changes the validation report's committed error, not any printed number."
+
+[[issue]]
+number = 1236
+title = "A motor lit after apogee gets no warning, and a second climb isn't counted in th"
+sort = "flattering"
+bears_on = "apogee"
+side = "apogee reads low after a late ignition"
+evidence = "Apogee recorded at the first peak only; a hand model of the staging page's sustainer lit after apogee climbs to 4,400 to 4,660 m against 2,134 m printed."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1239
+title = "Python: three checks and notes hpr sim gives are missing (trigger above apogee, "
+sort = "unknown"
+bears_on = "landing position; design-check warnings in Python"
+side = "sign not measured"
+evidence = "Python wraps a longitude like -1069.7 to 10.3 E so landing coordinates print wrong, and drops design-check warnings; no sign for the numbers they guard."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1240
+title = "Converting a hand-edited .hpr to .ork can write another rocket with no warning"
+sort = "unknown"
+bears_on = "exported .ork delays and parts"
+side = "sign depends on the edit"
+evidence = "hpr convert writes motors.configurations while hpr sim flies rocket.configurations; an edited 8 s delay exports as 14 s, with no warning."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1247
+title = "Validation harness: the gate's private-data checks skip hpr-core, one reproducti"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Gate trigger, a wide reproduction floor and a column label in validation tooling; issue says no figure is stale today."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1248
+title = "Three worked-example slips on the flight pages: a 168 m/s drag-free coast, an ol"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Three worked-example slips in the docs; the issue says none is a code defect."
+
+[[issue]]
+number = 1249
+title = "Print the margin on the pad, name the caliber's diameter, and give hpr mc's marg"
+sort = "flattering"
+bears_on = "stability margin"
+side = "printed margins exceed the pad's; unlabelled smaller caliber reads larger"
+evidence = "Only rail-exit and later margins print, 0.065 to 0.102 cal above the pad's in a hand model; a nose-base caliber prints 1.17 where the widest body gives 1.00."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1251
+title = "Say on the launch line that --wind is the same at every height, and when a .ork'"
+sort = "flattering"
+bears_on = "drift and apogee"
+side = "drift short, apogee low"
+evidence = "Constant wind: drift 374 m vs 535 to 641 m under the 1/7 law (30 to 42% short); a .ork's 1,400 m site unflown: apogee 6% low."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1253
+title = "hpr mc: with few runs the plain 95% ellipse holds far less of the next flight, w"
+sort = "flattering"
+bears_on = "Monte Carlo 95% landing ellipse"
+side = "ellipse holds less than 95% with few runs"
+evidence = "Plain 95% ellipse holds 70% at 5 runs, 85% at 10, 94.2% at 100; at 10 runs semi-axes are 1/1.357 of the next flight's."
+warned = false
+warned_by = ""
+audit = "flattering"
+
+[[issue]]
+number = 1255
+title = "Flutter page: name the near-rectangular fin exception and off-axis wood grain"
+sort = "mixed"
+bears_on = "flutter speed"
+side = "reads high for taper ratio 0.87 to 1.0; low below"
+evidence = "Martin's (lambda+1)/2 reads V_f up to 1% high near lambda 0.94, 14% low at 0.5; off-axis wood grain 1.17 to 1.59 high on a free strip, sign open."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1262
+title = "hpr compare: name the simulation's air, say what the log's interval covers, and "
+sort = "flattering"
+bears_on = "hpr compare residuals"
+side = "comparison looks closer than the data support"
+evidence = "Liftoff read at different allowances always hides an over-prediction (64 m shows as -10.9 not -26.1 m); log interval about 93% day's air hides a 4.7% miss."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1263
+title = "hpr sim --weather: say how far the profile is from the launch's time and place"
+sort = "mixed"
+bears_on = "apogee and drift under --weather"
+side = "cooler or calmer profile flatters; warmer or windier is safe"
+evidence = "A 12 UTC sounding 9 h early reads 22.6 C, 3.1 m/s vs 35.8 C, 7.4 m/s (calmer, cooler: apogee low); the ERA5 blend reads warmer and windier."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1264
+title = "Large streamers and catalog motors at altitude fly outside their fit with no not"
+sort = "mixed"
+bears_on = "streamer descent rate; apogee at high sites"
+side = "descent low on large streamers by paper trend; apogee low at altitude"
+evidence = "Held Filippone curve reads 19% slow vs the paper's area trend (Kidwell's drop points other way); missing nozzle term reads apogee 1.5% low from a 1,400 m site."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1270
+title = "Correct the vent-lag apogee figure for four-hole bays on the synthetic-flights p"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs figure for vent lag (4 to 15 cm, not under 3 cm); issue says the conclusion holds and no model changes."
+
+[[issue]]
+number = 1272
+title = "Optimizer guide: an example reports fins within every limit that hpr's flutter r"
+sort = "flattering"
+bears_on = "optimizer feasibility and Morris sensitivity"
+side = "passes fins the flutter rule flags; mu* reads zero"
+evidence = "Guide example reports 'within every limit' for fins 2.4 to 4.2x above TN 4197's D/G band; Morris reads an interaction factor zero in 53% of 10-path screenings."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1274
+title = "Recovery events: an unheard motor charge isn't flown or noted, the main fires on"
+sort = "mixed"
+bears_on = "deployment speed; main deployment height"
+side = "unflown backup charge hides a deployment at 46.8 m/s; main height either way"
+evidence = "A 6 s backup on a 10.7 s coast blows the bay climbing at 46.8 m/s, unflown; main fires at 139.6 to 164.1 m true height for a 150 m setting."
+warned = false
+warned_by = "the delay line mentions the motor charge (#1257), not naming #1274"
+
+[[issue]]
+number = 1281
+title = "Read the baro-versus-accelerometer top speed sign on the logs' low climb readers"
+sort = "unknown"
+bears_on = "log top speed reading"
+side = "sign not measured on the low readers"
+evidence = "Port error reads the baro top 2.1-28.5% high, a lag would read it 1.6-5.9% low (flattering); which applies to the low climb readers is unread."
+warned = false
+warned_by = "analyze withholds top speed from Mach 0.8 for the port, not naming #1281"
+audit = "unknown"
+before_audit = "not-accuracy"
+note = "sorted not-accuracy at first; the blind audit sorted it unknown, and the issue's own text doesn't settle it, so it takes the warning-needing sort (ADR-412 decision 1)"
+
+[[issue]]
+number = 1288
+title = "Say the NASA cylinder reports don't carry Hoerner's cup 1.42 in recovery.md and "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs citation fix; issue says no number in the model changes."
+
+[[issue]]
+number = 1297
+title = "Correct the shoulder row of the synthetic port-error table"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Table row 0 is never read (ports drawn 1-5 calibers back); issue says no synthetic flight output changes, only the table's match to TN D-3516."
+
+[[issue]]
+number = 1299
+title = "Log the synthetic Blue Raven's barometer at 50 Hz and the Eggtimer's descent at "
+sort = "unknown"
+bears_on = "smoother interval coverage figures on synthetic sets"
+side = "sign not measured"
+evidence = "Synthetic Blue Raven barometer logged at 500 Hz vs maker's 50 Hz, Eggtimer descent 20 vs 2 Hz; coverage figures judged on denser data than real boards give, effect unmeasured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1301
+title = "Cite the MS5607's ±1.0 mbar band over 300–1100 mbar and decide the synthetic gai"
+sort = "safe"
+bears_on = "log readings' bound; synthetic MS5607 gain"
+side = "bound and gain read wide (0.25% vs 0.125%)"
+evidence = "Datasheet span 300-1100 mbar gives 0.125%; shipped 0.25% is twice that, so synthetic gain and readings' bound (comment 2026-11-08) err wide; issue calls it not flattering."
+
+[[issue]]
+number = 1308
+title = "Read or name the flight logs the public-flights download cache holds outside eve"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Log-import report's left-out sentence and file counts miss cached logs (apogee2's 4); issue states no accuracy figure moves."
+
+[[issue]]
+number = 1311
+title = "Boost cut: non-exhaustive reasons, a stats home for the sign-flip interval, a mi"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Review advisories: non_exhaustive enums, a stats module, pinning a refusal reason, splitting a file; no printed number wrong."
+
+[[issue]]
+number = 1314
+title = "Say a light-propellant warning's apogee direction depends on the rocket"
+sort = "mixed"
+bears_on = "apogee with a light or heavy propellant file"
+side = "apogee low on a heavy-share rocket, high on a light one"
+evidence = "Survey: -5% propellant file raises apogee 0.2-0.7% on light airframes, lowers it on others; heavy file lowers apogee there unwarned; AMW N4000BB -2.2% to +1.5% (comment 2026-11-07)."
+warned = false
+warned_by = "light-propellant warning flags the file but states a fixed 'too low an apogee'"
+
+[[issue]]
+number = 1324
+title = "Describe the forum TeleMetrum log's spike as the board's height estimate, not pr"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs describe the TeleMetrum log's spike as pressure; it is the board's height estimate. Page's conclusion and reading unchanged."
+
+[[issue]]
+number = 1327
+title = "Give the RocketPy mass comparison's ten cases on the design page and in the noti"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs and notices give eight cases where the fixture and test hold ten; issue says agreement figures already cover all ten."
+
+[[issue]]
+number = 1332
+title = "Collection boost counts: bound the log choice's effect before M7.3d6's errors"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Advisories before M7.3d6 reported errors: bound the log choice, frame of heights, a test of count; no printed number shown wrong (bounded under 2% per #1366)."
+
+[[issue]]
+number = 1339
+title = "Correct AerospaceNU's two-logger spread in the dual-altimeter note"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Research note's AerospaceNU two-logger spread (0.3-5.7%) corrected to within 0.35%; a note figure, overstated wide, no printed number."
+
+[[issue]]
+number = 1340
+title = "Stop naming the SillyGoose as the board of AerospaceNU's 2023-03-18 converted fi"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Log-import report names the wrong board for one converted file; wording only."
+
+[[issue]]
+number = 1344
+title = "Put the logger's port and vent error beside the real-flight climb RMS (M2.3c2)"
+sort = "flattering"
+bears_on = "real-flight climb RMS on the accuracy page"
+side = "comparison looks closer than it is"
+evidence = "Port/vent error reads traces 36-284 m low early in the climb (NC State, Hyperion II, Prometheus); a low trace makes a slow simulated climb look right, issue calls it flattering."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1345
+title = "Say the long Arcas Robin's Mach 1.0 CP miss rests on a faired curve"
+sort = "safe"
+bears_on = "quoted Arcas Robin Mach 1.0 CP miss"
+side = "miss overstated"
+evidence = "Quoted +2.36 caliber miss rests on TN D-4013's faired curve; on plotted points it is -0.54; issue says the quote overstates the error, not flattering."
+
+[[issue]]
+number = 1346
+title = "Score the fins' transonic join against TN 3671 and DATCOM 4.1.3.2-B"
+sort = "unknown"
+bears_on = "stability margin, Mach 0.8-1.0"
+side = "fin lift rises too steeply; level not scored"
+evidence = "HPR Sim's fin lift slope rises 43% Mach 0.8-1.0; TN 3671 wings gain 0-10%, DATCOM 21-25%; read by eye, absolute error not scored."
+warned = false
+warned_by = "#1198 TransonicCenterOfPressure warns CP aft past Mach 0.8, not naming #1346"
+
+[[issue]]
+number = 1347
+title = "Place the body-lift load where the fins-off moment puts it (after #1219)"
+sort = "safe"
+bears_on = "stability margin, Mach 0.6-1.0"
+side = "CP too far forward (margin low)"
+evidence = "Body lift acts near 54% of length vs tunnel's 70-75%; issue says any fix moves CP aft 0.05-0.41 caliber, the flattering side, so today's error is conservative."
+
+[[issue]]
+number = 1348
+title = "Score the Basic Finner roll row on NAVORD 6652 Fig. 7's BRL 799 curve"
+sort = "unknown"
+bears_on = "roll damping (roll rate)"
+side = "roll damping reads high; no flattering direction listed"
+evidence = "Basic Finner roll damping +11.7% to +27.5% over NOL tunnel points; roll rate has no stated flattering direction, bearing on safety numbers unclear."
+warned = false
+warned_by = ""
+audit = "unknown"
+
+[[issue]]
+number = 1349
+title = "State the datum behind GnssAltitude"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Doc and test for GnssAltitude's datum; public logs behave as MSL and no reader takes ellipsoid heights yet."
+
+[[issue]]
+number = 1350
+title = "AltOS .eeprom format 25 is refused, with no licensed sample"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "AltOS format 25 refused by number with a clear message until a licensed sample exists."
+
+[[issue]]
+number = 1352
+title = "Bound the deployed brake's own normal force in M6.4's margin"
+sort = "flattering"
+bears_on = "stability margin with a deployed air brake"
+side = "margin reads high"
+evidence = "A deployed brake's own normal force ahead of the CP lowers margin; WVU table 3.3 shows half-open set losing more margin; M6.4's check carries no term."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1353
+title = "Read, or warn about, the nozzle exit diameter a 26.xx .ork may carry"
+sort = "flattering"
+bears_on = "apogee from a 26.xx .ork with nozzle exit"
+side = "apogee reads low"
+evidence = "OpenRocket's nozzle exit diameter raised one design's apogee 8.47%; HPR Sim's reader drops it silently, flying no exit."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1354
+title = "Name the CG source in the printed margin"
+sort = "mixed"
+bears_on = "printed stability margin"
+side = "margin high where the built rocket balances aft of the file CG"
+evidence = "Across 13 public pairs file CG sits a median 0.23 caliber from the built balance point; 5 balance aft by up to 0.96 caliber (flattering), the rest forward."
+warned = false
+warned_by = ""
+audit = "mixed"
+
+[[issue]]
+number = 1355
+title = "Carry the re-checked figures into the research notes that quote the old ones"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Research notes quote superseded figures; no printed number changes."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1356
+title = "Pin the simulated acceleration around ignition, burnout and tail-off to its anal"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test gap: no test pins acceleration through ignition, burnout and tail-off; issue expects HPR Sim already avoids RocketPy's spike."
+
+[[issue]]
+number = 1366
+title = "Report the from-boost prediction's stated-wind error and coast share per half"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds aggregates to the from-boost report (stated-wind error, coast share); log choice bounded, none of 6 flights over 2%."
+
+[[issue]]
+number = 1376
+title = "Report a new flight's prediction beside its compared apogee"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Report addition waiting on the first new flight; no number wrong."
+
+[[issue]]
+number = 1381
+title = "Predictions first: record a refusal, hash every input, share the flight path"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Predictions-first process: record refusals, hash more inputs, share a code path; no compared number shown wrong."
+
+[[issue]]
+number = 1403
+title = "Evidence G39: what sensor the three EuRoC 2022 altimeters use"
+sort = "unknown"
+bears_on = "EuRoC 2022 compared apogee errors"
+side = "sign not established"
+evidence = "Evidence gap: altimeter type behind three logs unconfirmed; reading as height vs barometer moves Astra's prediction 3,037.1 vs 3,155.4 m. EuRoC rules point to a barometric Eggtimer TRS."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1406
+title = "Public predictions: hardening and page follow-ups from the review of #1405"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Review hardening and page wording; issue says none is a wrong number."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1409
+title = "Tighten the wording on a stage's added mass in the .ork and fly-your-ork pages"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording on a stage's added mass in two pages; issue says none is a wrong number."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1410
+title = "A stage's added mass: a zero mass still refuses, and the pod checks compare less"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Zero added mass refuses, test gaps on pod checks; issue says none changes a number that ships."
+
+[[issue]]
+number = 1412
+title = "Fly the curve a .ork motor's digest names for every motor of OpenRocket's databa"
+sort = "unknown"
+bears_on = "apogee and flight from a .ork motor"
+side = "sign not measured"
+evidence = "Digest not in table flies the catalog's first file; Macie XL's I284W differed from OpenRocket's curve by 0.373 of peak thrust; masses differ 0.65% loaded."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1424
+title = "M2.3d9: the inertia with a motor aboard"
+sort = "unknown"
+bears_on = "inertia across the axis with a motor aboard"
+side = "reads 1.6% low at launch, 1.1% at burnout"
+evidence = "Pinned 1.6%/1.1% under OpenRocket on the airframe probe; inertia has no listed flattering direction, and OpenRocket's sum may not be a rigid body's (comment)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1429
+title = "M2.3d11: the stage a parallel stage hangs on, weighed with it"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The layout refuses an added mass on the stage boosters hang on; the eight probe designs are refused, not flown wrongly."
+
+[[issue]]
+number = 1430
+title = "M2.3d12: an added mass on parts that weigh nothing"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "The layout refuses an added mass on weightless parts; refused, not flown."
+
+[[issue]]
+number = 1431
+title = "M2.3d13: flights that move, release or part a stage with an added mass"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Flights refuse moving, releasing or parting a stage with an added mass; refused, not flown."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1432
+title = "M2.3d14: the rocket's inertia beside a parallel stage's covering override"
+sort = "unknown"
+bears_on = "rocket inertia with a parallel stage's covering override"
+side = "reads 0.07-4.67% low vs OpenRocket"
+evidence = "Rocket inertia across the axis short of OpenRocket's by 0.22-0.79% and 0.070-4.673% on probes; OpenRocket's sum is no single body's; inertia has no listed flattering direction."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1436
+title = "Real flights: compare the climb and fly the diagnostics on the three EuRoC 2022 "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Adds climb RMS and diagnostics for three EuRoC flights to the report; merged predictions and errors unchanged by design."
+
+[[issue]]
+number = 1437
+title = "Scope eight sentences left loose when the public flights became 12"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Scope loose sentences after public flights went to 12; issue and comments say none states a wrong number."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1474
+title = "The Monte Carlo page sizes the delay spread from bench firings; logged flights s"
+sort = "flattering"
+bears_on = "Monte Carlo deployment-delay spread (page guidance)"
+side = "delay spread too narrow"
+evidence = "Page sizes delay SD 0.2-0.9 s from bench firings; 30 logged flights show 1.03 s, bench 90% interval held only 70-73%; issue calls it flattering."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1479
+title = "An edited stage center or added mass is overwritten by the center the reader kep"
+sort = "unknown"
+bears_on = "stage center of mass after an edited .ork round trip"
+side = "sign not measured"
+evidence = "Edited stage's center or added mass read back at the old kept center; seen in review, not reproduced; direction depends on the edit."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1486
+title = "ork: a structure's center of mass aft of OpenRocket's at equal mass, where mass "
+sort = "safe"
+bears_on = "stability margin from a .ork with covering mass overrides"
+side = "CG aft of OpenRocket's (margin lower)"
+evidence = "One private flight's structure CG sits aft of OpenRocket's at equal mass; issue says HPR Sim's margin is the smaller; which is right unknown."
+
+[[issue]]
+number = 1494
+title = "Count an internal part past the body's end as the rail's aft end"
+sort = "flattering"
+bears_on = "speed off the rail"
+side = "rail-exit speed reads high"
+evidence = "An internal part past the body's end is left out of the aft end, so rail travel reads 20 mm long in the example; issue calls it flattering."
+warned = false
+warned_by = "design check InternalPartPastParentEnd warns of the overhang, not naming #1494 or the rail"
+
+[[issue]]
+number = 1496
+title = "Rail length: a worked standoff number, and the aft-end datum on the Python and R"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Docs: worked standoff number and the rail-length datum; issue says none is wrong today."
+
+[[issue]]
+number = 1499
+title = "The nose's line: review advisories on the oracle and the harness"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Oracle and harness advisories; issue says none moves a number in the committed report."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1502
+title = "Basic Finner: the normal-force slope reads 9.3% to 16.1% low against DREV's rang"
+sort = "safe"
+bears_on = "stability margin and normal force, Mach 1.83-3.15"
+side = "normal force low, CP forward"
+evidence = "Against DREV-TM-9703 range fits, normal-force slope -9.3% to -16.1% and CP 0.18-0.34 caliber forward; issue says not flattering."
+
+[[issue]]
+number = 1513
+title = "Basic Finner: the zero-lift drag reads 16.5% to 21.3% low against DREV's range f"
+sort = "mixed"
+bears_on = "drag and apogee, Basic Finner"
+side = "drag high at Mach 1.08; low at Mach 1.83-3.15"
+evidence = "Against DREV-TM-9703 range fits, zero-lift drag reads 16.5-21.3% low at Mach 1.83-3.15 (apogee high) but +10.1% at Mach 1.077 (flattering)."
+warned = false
+warned_by = "#68 BaseDrag warns drag reads high to Mach 1.2, not naming #1513"
+
+[[issue]]
+number = 1514
+title = "Square fins' trailing edges: HPR Sim's base-drag rule reads below two-dimensiona"
+sort = "safe"
+bears_on = "drag and apogee, square fin trailing edges"
+side = "base drag low, apogee high"
+evidence = "0.25/M rule reads 21-61% below 2-D turbulent base-drag data (Hoerner, TN 3819, Report 1109); issue says low drag puts apogee high; unconfirmed for finite fins."
+
+[[issue]]
+number = 1521
+title = "The rotational equations leave the Earth's rate out: 0.016 deg/s in 30 s on NASA"
+sort = "unknown"
+bears_on = "body rates and attitude in long near-vacuum coasts"
+side = "sign not given"
+evidence = "Earth's rate left out of rotational equations; pitch rate off up to 0.01633 deg/s on NASA check case 2; no apogee, landing or stability figure known to move."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1535
+title = "tip-off oracle: guard the probe's timer, bound a hung flight, check the whole im"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Tip-off oracle hardening; issue says none is reachable today."
+
+[[issue]]
+number = 1538
+title = "Off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times Rocket"
+sort = "unknown"
+bears_on = "normal force off the rail in a crosswind; weathercocking"
+side = "sign against reality unknown"
+evidence = "HPR Sim's normal force 1.23-2.71 times RocketPy's at 9.7-25.6 deg off the rail; no independent reference says which is nearer a real rocket."
+warned = false
+warned_by = "the high-angle-of-attack note starts only 1 s after rail exit"
+
+[[issue]]
+number = 1540
+title = "Tip-off phase: notes two reviews left after #1539"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Tip-off review notes; issue says none changes a report figure or a flight number."
+
+[[issue]]
+number = 1542
+title = "Summary after an ejection: notes the reviews of #1541 left"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Summary-after-ejection review notes: tests, sealing, pages; issue says none changes a number."
+audit = "not-accuracy"
+
+[[issue]]
+number = 1545
+title = "Give each recovery device its own opening load, so a tumble or a second canopy c"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Missing per-device opening load; the printed figure is the largest of all open devices, so it doesn't understate; feature gap."
+
+[[issue]]
+number = 1549
+title = "Fixture report: hold back sizes over sets that differ by one or two flights"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A guard on the fixture report's aggregates for privacy; the issue says today's report is unaffected and no printed number changes."
+
+[[issue]]
+number = 1551
+title = "OpenRocket 26.11.beta.01 is out: the first candidate for M2.3c3's newest release"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A note on OpenRocket's new beta for a later oracle run; it claims no error in a number HPR Sim prints."
+
+[[issue]]
+number = 1552
+title = ".orc reader: warn on a surface material far too heavy, as on one too light (a pa"
+sort = "mixed"
+bears_on = "recovery part mass, so apogee, top speed, descent rate"
+side = "flattering where a part is read 1,000x heavy: apogee and top speed read low; descent rate reads high (safe)"
+evidence = "The reader accepts a parts-file Paper at 90 kg/m2 (0.09 meant) with no warning, so a streamer or shroud cut from it weighs a thousand times too much."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1554
+title = "M2.15a: settle the sign rule at zero, OpenRocket's axial column, and the term 'p"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Points for a validation milestone's PR to settle (a zero-error rule, OpenRocket's column, wording); none changes a printed number."
+
+[[issue]]
+number = 1557
+title = "Five pages still call the two Calisto designs one rocket at two motor positions"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Five pages describe two public Calisto designs with the wrong words; docs and a docstring only."
+
+[[issue]]
+number = 1565
+title = "Base drag split: record the Hermes reading script's hash; probe where OpenRocket"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Record a script's hash and probe where OpenRocket books a step-down; reference-data bookkeeping, no user-facing number moves."
+
+[[issue]]
+number = 1572
+title = "Evidence G41: base drag behind a hobby rocket's boattail below Mach 0.8, measure"
+sort = "unknown"
+bears_on = "base drag behind a boattail below Mach 0.8, so apogee"
+side = "sign not measured"
+evidence = "The boattail base rule rests on one missile flight (Hermes A-3A); no hobby-rocket base drag measurement exists to score it, and comments through 2026-12-04 find only partial samples."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1582
+title = "Tip-off reference: move the pin to the first RocketPy release that carries the p"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Move the tip-off reference's pin to a RocketPy release when one ships; reference bookkeeping."
+
+[[issue]]
+number = 1597
+title = "Fit: one flight's fit stops at its step limit on macOS and Windows and converges"
+sort = "unknown"
+bears_on = "fit's drag, impulse and wind"
+side = "sign not measured; answer depends on platform's stop"
+evidence = "2026-11-28 probe: stopping at the step limit versus converging moves the fit by up to one standard error and narrows the wind intervals by a third; neither stop is consistently nearer truth."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1608
+title = "Fly the two logs' census in the optimized build, as the synthetic census is"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Run the two-logs census in the optimized build to avoid an edge flip between builds; it passes today in both."
+
+[[issue]]
+number = 1626
+title = "MAPLEAF comparison: settle what HPR Sim's internal-momentum terms move"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Whether the MAPLEAF comparison can resolve the internal-momentum force under its own step error; a validation-report question."
+
+[[issue]]
+number = 1627
+title = "MAPLEAF oracle: harden the script and the report's checks"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Hardening of the MAPLEAF oracle script and checks; the issue says none changes a reported number."
+
+[[issue]]
+number = 1639
+title = "MAPLEAF drag split: pin the unfired refusals and the note's last unchecked sente"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Untested refusals and unchecked note sentences in the MAPLEAF drag split; none moves a committed number."
+
+[[issue]]
+number = 1651
+title = "hpr fit: on a noise-free log with a track the fitted wind reads up to 0.4 m/s sl"
+sort = "flattering"
+bears_on = "fitted wind (log with a track), drift"
+side = "wind reads 0.05 to 0.43 m/s slow; 90% interval misses past 12 m/s"
+evidence = "Noise-free synthetic logs: fitted wind slow on every row, intervals miss the flown wind at 12 m/s and up; the 9 m/s row holds by 0.03 m/s."
+warned = false
+warned_by = "hpr fit's dagger note for winds past the tested range, not naming the issue"
+
+[[issue]]
+number = 1652
+title = "Fit report: count the fits that say a second answer past the wind scan's reach, "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Count how often the fit's second-answer message is a false alarm over the whole sets; report bookkeeping."
+
+[[issue]]
+number = 1653
+title = "A unit test of the wind scan's lows on a made-up misfit surface"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A unit test for the wind scan's lows; a test gap."
+
+[[issue]]
+number = 1654
+title = "hpr fit: the second pass's noise and bins come from the first pass's answer, kep"
+sort = "unknown"
+bears_on = "fit's standard errors and intervals"
+side = "sign not measured"
+evidence = "Second pass takes noise and bins from the first pass's answer even when another is kept; the issue says no wrong number is known but how often it matters is unmeasured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1672
+title = "Only the apogee carries a spread on hpr sim's readout and plot"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Ranges are missing beside figures other than the apogee; a missing display that prints nothing wrong."
+
+[[issue]]
+number = 1694
+title = "The digits check's kinds with no sourced uncertainty"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Kinds in the site's digits check with no sourced uncertainty; docs tooling."
+
+[[issue]]
+number = 1707
+title = "hpr sim spends 0.27 s on its 1,000 scattered flights where the flight itself tak"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "hpr sim's spread flights take 0.27 s; performance."
+
+[[issue]]
+number = 1710
+title = "M2.19a: points the reviews left for the pitch wavelength's rule"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Points a validation milestone's rule must settle; process."
+
+[[issue]]
+number = 1721
+title = "Four leftovers of the sensor-note citations: the \"Bosch class\" label, a cleared "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Sensor-note citation leftovers; the issue says none changes a constant."
+
+[[issue]]
+number = 1723
+title = "Record the source of the Prometheus two-logger table on the flight-log page"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "A docs table's figures lack a committed source; documentation sourcing."
+
+[[issue]]
+number = 1726
+title = "hpr fit and hpr compare drop the setup's warnings, the weather profile's among t"
+sort = "unknown"
+bears_on = "flight against a weather profile far away or past its top (wind)"
+side = "sign not given"
+evidence = "hpr fit and hpr compare drop the setup's warnings, so a site far from the profile or a flight past its top flies held wind silently there."
+warned = false
+warned_by = "hpr sim and hpr mc warn of both conditions (#1222), not naming this issue"
+
+[[issue]]
+number = 1727
+title = "hpr sim's apogee-range flights aren't checked against the weather profile's top"
+sort = "unknown"
+bears_on = "apogee ranges past a weather profile's top"
+side = "sign not given"
+evidence = "Only the nominal flight is checked against the profile's top; scattered flights rising past it fly the held top wind with no warning."
+warned = false
+warned_by = "hpr sim warns only when the nominal flight passes the top (#1222)"
+
+[[issue]]
+number = 1743
+title = "Digits check: a setting's word in the sentence hides a code-to-code bound"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Digits check misses figures in sentences with setting words; docs tooling."
+
+[[issue]]
+number = 1746
+title = "Commit a source for the aerodynamics page's high-angle fin coefficients and the "
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Three figures on the aerodynamics page lack a committed source; docs sourcing."
+
+[[issue]]
+number = 1747
+title = "Digits check: a result followed by 'at Mach N' reads as a chosen value"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Digits check reads a result followed by 'at Mach N' as chosen; no page is wrong today."
+
+[[issue]]
+number = 1748
+title = "Digits check: place what the format pages left for listings"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Digits check placement for format pages; none places a figure wrongly today."
+
+[[issue]]
+number = 1752
+title = "Smoother and fit priors carry the barometer's gain as a flat share of the height"
+sort = "flattering"
+bears_on = "smoother and fit intervals on high flights"
+side = "barometer gain prior too narrow higher up"
+evidence = "Flat gain prior falls short of the gain's effect by up to 0.21% of height at 9 km; the synthetic gain's 0.43% sits near 3 prior standard deviations; cost to intervals untested."
+warned = false
+warned_by = "the smoother page states the shortfall; nothing printed"
+
+[[issue]]
+number = 1754
+title = "Descent-wind report: read the three whole GPS descents in a college course's fli"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Add three public GPS descents to the descent-wind report; validation data bookkeeping."
+
+[[issue]]
+number = 1755
+title = "Precision on the command line and the plot: no check holds what hpr prints to it"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "hpr's readout prints more digits than a figure's kind is known to; a display-precision rule, not a wrong value."
+
+[[issue]]
+number = 1760
+title = "Smoother: the speed at apogee still reads low on average after #1664's fix"
+sort = "flattering"
+bears_on = "log speed at apogee (smoother), deployment speed"
+side = "speed at apogee reads low on average"
+evidence = "After #1664's fix the smoother's speed at true apogee averages -0.31 m/s low on 1,638 calibration logs; misses 8 above, 2 below the 90% interval."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1763
+title = "Descent-wind report: follow-ups from #1762's reviews"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording, rounding and guard follow-ups in the descent-wind report; none blocks or moves a printed number."
+
+[[issue]]
+number = 1765
+title = "Hostile-design bounds: follow-ups from #1764's reviews"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Test reach, guards and wording after the hostile-design bounds; no printed number wrong."
+
+[[issue]]
+number = 1767
+title = "Boost cut: bad readings before a short burn can still be the top speed, and a st"
+sort = "unknown"
+bears_on = "boost cut, so a log's prediction from the cut"
+side = "cut early or late; apogee effect unmeasured"
+evidence = "Bad samples before short burns cut about 1.3 s early; steps down cut late. The issue says what either does to the predicted apogee is unmeasured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1769
+title = "Flutter: say which way the figure 3 reading errs above Mach 2, where it passes a"
+sort = "unknown"
+bears_on = "fin flutter reading above Mach 2"
+side = "sign not established"
+evidence = "Above Mach 2 the deciding figure 3 reading calls a fin below the band though it flies faster than its V_f; the issue asks which way that errs, unsourced."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1770
+title = "Boost cut follow-ups from M10.2a3: coverage prints, the page's structure and wor"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Coverage prints, page structure and wording after the boost cut fix."
+
+[[issue]]
+number = 1774
+title = "Boost cut: long runs of bad readings near ignition still move the cut"
+sort = "unknown"
+bears_on = "boost cut, so a log's prediction from the cut"
+side = "cut early on 174 logs, late on 112; effect unmeasured"
+evidence = "Sweep of 6,144 logs: long bad runs near ignition move 286 cuts both ways; the effect on any printed number is not measured."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1777
+title = "Design checks: follow-ups from #1273's exhaust, shoulder and weight checks"
+sort = "flattering"
+bears_on = "stability margin"
+side = "margin reads high"
+evidence = "A shoulder running through the motor mount and past the tail gets only a past-the-tube-end finding; its mass flies where drawn and the issue says the margin reads high."
+warned = false
+warned_by = "design check shoulder_past_tube_end flags the shoulder, not naming this issue"
+
+[[issue]]
+number = 1779
+title = "Follow-ups to the health card held within a digit (#1778)"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Follow-ups on the cross-platform health-card check; test tooling and docs."
+
+[[issue]]
+number = 1781
+title = "Field temperature: scope the hot-day lean, pin the example, tighten tests"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Field-temperature follow-ups; the issue says none changes a flown number."
+
+[[issue]]
+number = 1782
+title = "Evidence G42: the readings corrected for a given day's air, on a real flight"
+sort = "unknown"
+bears_on = "corrected apogee, top speed and descent rate intervals (hpr analyze --temperature)"
+side = "sign not measured on a real flight"
+evidence = "Intervals fitted on synthetic flights only; no real off-standard-day flight with an independent truth has checked them (2026-12-08 search found partial candidates)."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1786
+title = "Corrected apogee on cold days: the truth lies above the interval about 9% of the"
+sort = "flattering"
+bears_on = "corrected apogee and descent rate intervals, cold days"
+side = "truth above interval: height reads low"
+evidence = "Colder than -10 K, truth lies above the corrected height's interval on 17 of 292 (5.8%) after #1792 (2026-12-07), against the 5% aimed for."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1788
+title = "M10.2a5 follow-ups: the day's-air correction's reviews"
+sort = "mixed"
+bears_on = "corrected apogee and its interval (day's air)"
+side = "flattering where the pad temperature comes from a distant station; reads high if a logger takes the pad as sea level"
+evidence = "Thermometer draw 1.15 K RMS sits under the note's 1.2 K fit at 10 km (interval narrow); PerfectFlite/Eggtimer taking the pad as sea level would read high."
+warned = false
+warned_by = ""
+
+[[issue]]
+number = 1790
+title = "Corrected top speed on a humid field: the moisture's share is drawn from nine dr"
+sort = "flattering"
+bears_on = "corrected top speed interval on a humid field"
+side = "top speed reads low; truth above interval more than 1 in 20"
+evidence = "Moisture's share is drawn from nine dry stations; humid air holds more water, so the corrected speed reads lower than the interval allows; unsized."
+warned = false
+warned_by = "log-readings page says so in words; hpr analyze prints nothing"
+
+[[issue]]
+number = 1791
+title = "Follow-ups to the corrected top speed's own draw: definitions on the page, the t"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Definitions, table agreement and probe margin follow-ups; the issue says none changes a number."
+
+[[issue]]
+number = 1794
+title = "Given pressure check: leftovers from its reviews"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Wording, test and API leftovers of the given-pressure check; the issue says none is a wrong number."
+
+[[issue]]
+number = 1800
+title = "Leftovers from #1799: warnings on an overridden drag, envelope flags on a compar"
+sort = "not-accuracy"
+bears_on = "none"
+side = "-"
+evidence = "Leftovers of #1799; the issue says none is a wrong number and none errs flattering (an extra drag warning on the cautious side)."
