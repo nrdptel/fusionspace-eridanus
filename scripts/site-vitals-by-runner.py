@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""The site's slowest INP against the CPU slowdown of the runner that measured it (ADR-410).
+
+Each CI site part (`site (K/4)`) prints one `page vitals:` line: the CPU slowdown the check set
+from the runner's BenchmarkIndex, and the part's slowest INP with its page. This reads that line
+from the site parts of the CI workflow's runs between two run ids (both kept), through the `gh`
+command, and prints each reading and a table by slowdown band: how many parts, the median and
+the most of their slowest INP, and the median of the slowest INP over the slowdown. A part that
+failed, was cancelled or printed no such line is left out and counted.
+
+GitHub keeps a run's logs for 90 days, so a range older than that reads nothing.
+
+Usage: scripts/site-vitals-by-runner.py --from RUN_ID --to RUN_ID [--limit N]
+"""
+
+import argparse
+import json
+import re
+import statistics
+import subprocess
+import sys
+import time
+
+REPO = "nrdptel/fusionspace-eridanus"
+LINE = re.compile(
+    r"CPU slowed ([\d.]+)× \(this machine's BenchmarkIndex (\d+)\).*?INP at most (\d+) ms \(([^),]+)"
+)
+BANDS = [(0, 7), (7, 9), (9, 11), (11, 13), (13, float("inf"))]
+
+
+def gh(*args):
+    """`gh`'s output, asked up to six times: GitHub's API now and then answers 502."""
+    for attempt in range(6):
+        done = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if done.returncode == 0:
+            return done.stdout
+        if attempt < 5:
+            time.sleep(20)
+    raise subprocess.CalledProcessError(done.returncode, ["gh", *args], done.stdout, done.stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--from", dest="first", type=int, required=True)
+    parser.add_argument("--to", dest="last", type=int, required=True)
+    parser.add_argument("--limit", type=int, default=400, help="runs to list (default 400)")
+    args = parser.parse_args()
+    runs = json.loads(
+        gh("run", "list", "-R", REPO, "--workflow", "ci.yml", "--limit", str(args.limit),
+           "--json", "databaseId,headSha")
+    )
+    runs = [r for r in runs if args.first <= r["databaseId"] <= args.last]
+    readings, missing = [], 0
+    for run in sorted(runs, key=lambda r: r["databaseId"]):
+        # Small pages: a run with many jobs can answer 502 to a page of 100.
+        listed = gh("api", "--paginate", "--jq", ".jobs[] | {name, id}",
+                    f"repos/{REPO}/actions/runs/{run['databaseId']}/jobs?per_page=30")
+        jobs = [json.loads(line) for line in listed.splitlines() if line.strip()]
+        for job in jobs:
+            if not job["name"].startswith("site ("):
+                continue
+            try:
+                log = gh("api", f"repos/{REPO}/actions/jobs/{job['id']}/logs")
+            except subprocess.CalledProcessError:
+                missing += 1
+                continue
+            found = LINE.search(log)
+            if not found:
+                missing += 1
+                continue
+            slowed, index, inp, page = found.groups()
+            readings.append((float(slowed), int(index), int(inp), page))
+            print(f"{run['databaseId']} {run['headSha'][:8]} {job['name']}: slowed {slowed}× "
+                  f"(BenchmarkIndex {index}), INP {inp} ms ({page})")
+    print(f"\n{len(readings)} readings from {len(runs)} runs; {missing} site parts without one")
+    print("| CPU slowed | parts | median of the slowest INP | most | median INP / slowdown |")
+    print("|---|---|---|---|---|")
+    for low, high in BANDS:
+        band = [r for r in readings if low <= r[0] < high]
+        if not band:
+            continue
+        if low == 0:
+            name = f"under {high}"
+        elif high == float("inf"):
+            name = f"{low} or more"
+        else:
+            name = f"{low} to {high}"
+        print(f"| {name} | {len(band)} | {statistics.median(r[2] for r in band):g} ms | "
+              f"{max(r[2] for r in band)} ms | "
+              f"{statistics.median(r[2] / r[0] for r in band):.1f} ms |")
+    if readings:
+        print(f"BenchmarkIndex {min(r[1] for r in readings)} to {max(r[1] for r in readings)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

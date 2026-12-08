@@ -23,26 +23,28 @@ its checks gave a verdict that depended on the machine.
   CPU so the machine stands in for a mid-tier phone, by a factor taken from the machine's
   JavaScript benchmark, then times the reader's first taps. INP, the slowest of them, must stay
   at or under 200 ms. On the longest pages the slowest is the tap that opens the menu. CI's
-  site parts from 80 runs (December 5 to 7, 2026) gave 253 readings of each part's slowest INP:
+  site parts from 80 runs (December 5 to 7, 2026) gave 282 readings of each part's slowest INP
+  (`scripts/site-vitals-by-runner.py --from 47546677603 --to 47941690187` prints them):
 
   | CPU slowed | parts | median of the slowest INP | most |
   |---|---|---|---|
-  | under 7 times | 83 | 88 ms | 128 ms |
-  | 7 to 9 | 48 | 104 ms | 152 ms |
-  | 9 to 11 | 66 | 120 ms | 200 ms |
-  | 11 to 13 | 36 | 128 ms | 192 ms |
-  | 13 or more | 20 | 168 ms | 200 ms |
+  | under 7 times | 94 | 88 ms | 128 ms |
+  | 7 to 9 | 50 | 104 ms | 152 ms |
+  | 9 to 11 | 73 | 120 ms | 200 ms |
+  | 11 to 13 | 39 | 128 ms | 200 ms |
+  | 13 or more | 26 | 160 ms | 200 ms |
 
   The slowest INP grows with the factor: in every band, the median of a part's slowest INP over
-  its factor is 11 to 13 ms. So the tap's own cost, before the slowdown, is about the same on
-  every runner, while the benchmark that sets the factor ran from 1,796 to 4,100. A fast runner is slowed more than
-  its drawing needs, and a page near the bound passes on a slow runner and fails on a fast one.
+  its factor is 11.5 to 13.0 ms. So the tap's own cost, before the slowdown, is about the same on
+  every runner, while the benchmark that sets the factor ran from 1,796 to 4,100. A fast runner
+  is slowed more than its drawing needs, and a page near the bound passes on a slow runner and
+  fails on a fast one.
 
-A trace of the menu tap on a Mac, the CPU slowed 16 times, split its work on the main thread.
-On the decisions page: 26 ms moving the page's text selection on the button's press; 17 ms of
-layout that mdBook's click handler forces when the table of contents comes back from
-`display: none`; 15 ms of the paint step's tree walk; 14 ms in one frame's intersection pass,
-which Chrome's link prediction runs over the page's 2,809 links (none with that feature off).
+A trace of the menu tap in Chrome's DevTools, the CPU slowed, put most of its work on the main
+thread in four places: moving the page's text selection on the button's press; the layout
+mdBook's click handler forces when the table of contents comes back from `display: none`; the
+paint step's walk of the page's tree; and, on a page with many links, the intersection pass
+that Chrome's link prediction runs over every link in each frame.
 
 **Decision.**
 
@@ -50,9 +52,7 @@ which Chrome's link prediction runs over the page's 2,809 links (none with that 
    (`user-select: none`). A table of contents put away stays laid out on screen, and is hidden
    by `visibility` once its slide out has run: like mdBook's `display: none`, that keeps it out
    of the tab order, out of find-in-page and away from screen readers, but opening it doesn't lay
-   out the whole list again. On the Mac, the CPU slowed 16 times, the median of five loads' INP
-   went from 64 to 48 ms on the voice report, 56 to 48 ms on the aerodynamics page and 72 to
-   64 ms on the decisions page. The link prediction's share stays: it is the browser's own work,
+   out the whole list again. The link prediction's share stays: it is the browser's own work,
    not the page's.
 2. **The table of contents read once it settles (#695).** From 720 px, before it first reads a
    page and after it widens a narrow one, the layout check runs the table of contents' slides
