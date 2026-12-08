@@ -1,7 +1,7 @@
 # ADR-410: The site checks on any runner: a cheaper menu tap, and a sidebar read once it settles (2026-12-07)
 
-- **Status:** accepted; meets [M10.2a6](../decisions-and-roadmap.md#m10-2a6) ([ADR-405][adr-405]): closes [#695][i695] and [#462][i462] by fixes that meet their *done whens*, and leaves [#504][i504] open by [ADR-395][adr-395] decision 1's way out, for [M10.2b][m10-2b]'s known gaps
-- **Summary:** The site's checks gave different verdicts on different machines. The layout check sometimes read the table of contents as put away on a wide window, and the speed check's slowest tap came nearer its 200 ms bound on fast CI runners. The menu tap is made cheaper. The layout check waits up to 2 s for the table of contents to settle, then says what the page held; the cause wasn't found. The speed check still slows a fast runner more than its drawing needs: that stays open. The readings are CI's, not a phone's.
+- **Status:** accepted; meets [M10.2a6](../decisions-and-roadmap.md#m10-2a6) ([ADR-405][adr-405]): closes [#695][i695] by a fix that meets its *done when*, and leaves [#462][i462] and [#504][i504] open by [ADR-395][adr-395] decision 1's way out, for [M10.2b][m10-2b]'s known gaps
+- **Summary:** The site's checks gave verdicts that changed from run to run. The layout check sometimes read the table of contents as put away on a wide window, and the speed check's slowest tap came nearer its 200 ms bound on fast CI runners. The menu tap is made cheaper, though one fast runner still read 176 ms. The layout check waits up to 2 s for the table of contents to settle, then says what the page held; the cause wasn't found. The speed check still slows a fast runner more than its drawing needs: that stays open. The readings are CI's, not a phone's.
 
 [adr-162]: 0162-the-suite-and-its-releases.md
 [adr-232]: 0232-the-pages-vitals-measured.md
@@ -9,6 +9,7 @@
 [adr-405]: 0405-m10-2a-in-seven-the-releases-issues-one-increment-each.md
 [m10-2b]: ../decisions-and-roadmap.md#m10-2b
 [speed]: ../writing.md#how-fast-the-pages-load
+[css-ui]: https://www.w3.org/TR/css-ui-4/#content-selection
 [i462]: https://github.com/nrdptel/fusionspace-eridanus/issues/462
 [i504]: https://github.com/nrdptel/fusionspace-eridanus/issues/504
 [i695]: https://github.com/nrdptel/fusionspace-eridanus/issues/695
@@ -17,8 +18,8 @@
 it runs in four site parts, `site (1/4)` to `site (4/4)`, each on its own machine (a runner):
 the layout check reads every page at a quarter of its widths, the speed check a quarter of the
 pages. The table of contents is the list of chapters beside the page
-(mdBook calls it the sidebar); "put away" means shut and hidden. Two of the checks gave a
-verdict that depended on the machine.
+(mdBook calls it the sidebar); "put away" means shut and hidden. Two of the checks gave verdicts
+that changed from one run to the next.
 
 - **The table of contents read as put away (#695).** From 720 px wide the table of contents is
   open on a first visit. Now and then the layout check read it as put away on a wide window:
@@ -52,9 +53,9 @@ verdict that depended on the machine.
   slowed more than its drawing needs: a page near the bound passes on a slow runner and fails on
   a fast one.
 
-Two parts of the tap's work are the page's own: the press on the button moves the page's text
-selection, and mdBook's click handler forces a layout of the whole list when the table of
-contents comes back from `display: none` (its `book.js`).
+Two parts of the tap's work are the page's own: a press on the button could start a text
+selection, which `user-select: none` stops ([CSS UI 4][css-ui]), and mdBook's click handler
+forces a layout of the whole list when the table of contents comes back from `display: none` (its `book.js`).
 
 **Decision.**
 
@@ -77,32 +78,40 @@ contents comes back from `display: none` (its `book.js`).
    contents that mdBook's first script left shut opens, unless the reader put it away before
    (mdBook stored `hidden`). Before, it stayed shut until the width changed again. It opens with
    its slide, which is why decision 2 lets the slides end. This change's first CI run
-   (47953281955), before the wait, failed every site part on a table of contents read as put
-   away after a narrow window was widened.
-4. **#462's bar.** #462 asks for a site part slowed 12 times or more to show the longest pages
-   under 160 ms. The vitals check splits the pages into its four parts by name, every fourth
-   page, and the longest (the print page, aerodynamics, the decisions page, the `.ork` and
-   flight-log formats) fall in parts 1 and 3. A part prints only its slowest INP, so a part's
-   reading bounds every page in it. On CI, with this change's tap (the site parts of runs on
-   its commit `9ea966d3`, run again until a runner was fast):
+   (47953281955), before the widen probe waited, failed every site part on a table of contents
+   read as put away after a narrow window was widened.
+4. **#462 stays open.** #462 asks for a site part slowed 12 times or more to show the longest
+   pages under 160 ms. The vitals check splits the pages into its four parts by name, every
+   fourth page, and the longest (the print page, aerodynamics, the decisions page, the `.ork`
+   and flight-log formats) fall in parts 1 and 3. A part prints only its slowest INP, so a
+   part's reading bounds every page in it. With this change's tap, every reading of parts 1 and
+   3 slowed 12 times or more, from this pull request's runs and from runs on its commit
+   `9ea966d3` run again until a runner was fast:
 
-   | site part | run | CPU slowed (times) | its slowest INP |
-   |---|---|---|---|
-   | 1 | 47981306769 | 14.7 | 88 ms (the decisions page) |
-   | 3 | 47974740339 | 13.3 | 96 ms (`voice-report.html`) |
-   | 3 | 47974815039 | 13.8 | 88 ms (`physics/magnetic.html`) |
+   | site part | run | commit | CPU slowed (times) | its slowest INP |
+   |---|---|---|---|---|
+   | 1 | 47981306769 | `9ea966d3` | 14.7 | 88 ms (the decisions page) |
+   | 1 | 47993656537 | `e9dd04da` | 12.6 | 96 ms (the decisions page) |
+   | 3 | 47974740339 | `9ea966d3` | 13.3 | 96 ms (`voice-report.html`) |
+   | 3 | 47974815039 | `9ea966d3` | 13.8 | 88 ms (`physics/magnetic.html`) |
+   | 3 | 47988390044 | `d5ec081d` | 12.6 | 176 ms (`physics/aero.html`) |
 
-   Each is under 160 ms, where the readings before the change gave a median of 160 ms at 13
-   times or more. Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 10.5
-   times. #462 closes.
+   Four of the five are under 160 ms. Before the change, 4 of the 24 such readings were, and
+   their median was 188 ms. The fifth is 176 ms: under the 200 ms bound, but no margin. Part 3
+   read 96 ms at 13.3 times and 176 ms at 12.6 times, a spread the factor doesn't account for.
+   Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 10.5 times. So the tap is
+   cheaper, but a margin on every fast runner isn't shown. As ADR-395 decision 1 allows, #462
+   stays open, and M10.2b lists it among the known gaps. Its other idea, keeping the menu bar's
+   `position` the same through the tap, is untried.
 5. **#504 stays open.** The speed check's verdict on a page near the bound still depends on the
    runner. Setting the factor by drawing speed as well needs a phone's drawing speed, or a
    benchmark tied to one, and none is measured; lowering the factor on fast runners without it
-   would flatter the site. #504 also suggests the median of more loads: the steady INP per unit
-   of slowdown above says the spread follows the runner's speed, which more loads on the same
-   runner wouldn't remove. As ADR-395 decision 1 allows, #504 stays open and M10.2b lists it
-   among the known gaps. It is no physics or safety output, so [ADR-162][adr-162] §2's warning, for a
-   gap that errs on the flattering side, doesn't apply.
+   would flatter the site. #504 also suggests the median of more loads. The steady INP per unit
+   of slowdown above says most of the spread follows the factor, which more loads on one runner
+   wouldn't remove; they might steady a single reading like decision 4's 176 ms, and that stays
+   open with #504. As ADR-395 decision 1 allows, #504 stays open and M10.2b lists it among the
+   known gaps. Neither #462 nor #504 is a physics or safety output, so [ADR-162][adr-162] §2's
+   warning, for a gap that errs on the flattering side, doesn't apply.
 
 **Consequences.** A table of contents put away is laid out while it is hidden, once per page.
 Widening a window now slides the table of contents in over 240 ms, where it used to appear at
