@@ -1,7 +1,7 @@
 # ADR-412: M10.2b in eight: the release, one part of its checklist each (2026-12-08)
 
 - **Status:** accepted; splits [M10.2b][m10-2b] ([ADR-395][adr-395] decision 1) into M10.2b1 to M10.2b8, each with its own *done when*, [M10.2][m10-2]'s *done when* whole in M10.2b8; meets M10.2b1; changes no checklist item, warning, tolerance or reference
-- **Summary:** M10.2b is release 0.2 itself. A survey on December 8, 2026 found eight pieces of work left, more than one session holds. `hpr compare` printed none of the warnings `hpr sim` prints for the same flight, and no smoke test read a log. 282 of the 316 open core-envelope issues had never been sorted by which side they err on. The analyzer has no survey and no guide, the version is still 0.1.0, and no emulated flyers' pass has run. The eight increments follow that order. The first ships with this record: a comparison carries its flight's warnings, and every release file's smoke test reads a log with no design file.
+- **Summary:** M10.2b is release 0.2 itself. A survey on December 8, 2026 found eight pieces of work left, more than one session holds. `hpr compare` printed none of the warnings `hpr sim` prints for the same flight, and no smoke test read a log. 282 of the 316 open core-envelope issues had never been sorted by which side they err on. The analyzer has no survey and no guide, the version is still 0.1.0, and no emulated flyers' pass has run. The eight increments follow that order. The first ships with this record: a comparison carries its flight's warnings, and the smoke test of every archive, wheel and source package reads a log with no design file.
 
 [m10-2]: ../decisions-and-roadmap.md#m10-2
 [m10-2b]: ../decisions-and-roadmap.md#m10-2b

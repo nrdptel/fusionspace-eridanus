@@ -310,8 +310,13 @@ mod tests {
             read("scripts/release/smoke-manylinux.sh")
                 .contains("bash /io/scripts/release/smoke-cli.sh \"$file\"")
         );
+        // A line of the script's own, not a comment or a string that names it.
         let python = read("scripts/release/smoke_python.py");
-        assert!(python.contains("hpr.FlightLog.read(log).readings()[\"apogee\"]"));
+        assert!(
+            python
+                .lines()
+                .any(|line| line == "apogee = hpr.FlightLog.read(log).readings()[\"apogee\"]")
+        );
     }
 
     /// The workflow and cargo-about's settings name the same cargo-about version, and the Python
