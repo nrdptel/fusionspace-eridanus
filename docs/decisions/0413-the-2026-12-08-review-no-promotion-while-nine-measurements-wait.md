@@ -1,7 +1,7 @@
 # ADR-413: The 2026-12-08 review: no promotion while nine measurements wait, and no real-flight bar loose enough to tighten (2026-12-08)
 
-- **Status:** accepted; promotes no milestone and tightens no target; sets when a review may promote a measurement against the logs (decision 1); records how each accuracy bar against logged flights stands and how it is held (decision 2); places three new ideas in the backlog (decision 4). The queue and every *done when* stay as they are.
-- **Summary:** Each review has raised one bar on accuracy against real flights. This one finds none to raise. Nine measurements against the logs that the reviews since 2026-11-11 promoted wait unstarted in the queue, so a tenth would only lengthen the wait. Of the bars that compare HPR Sim with logged flights, every tolerance is missed, and the scoreboard's check already holds HPR Sim's numbers where they are. The record says what reopens each way of raising the bar.
+- **Status:** accepted; promotes no milestone and tightens no target; sets when a review may promote a measurement against the logs (decision 1); records how each accuracy bar against logged flights stands (decision 2); places three new ideas in the backlog (decision 4). The queue and every *done when* stay as they are.
+- **Summary:** Since 2026-11-08 each review has raised one bar on accuracy against real flights. This one finds none to raise. Nine measurements against the logs that the reviews since 2026-11-11 promoted wait unstarted in the queue, so a tenth would only lengthen the wait. Of the bars that compare HPR Sim with logged flights, every tolerance is missed, and the scoreboard's check has no tolerance to tighten. The record says what reopens each way of raising the bar.
 
 [queue]: ../ROADMAP.md#queue
 [ideas]: ../research/ideas.md#the-2026-12-08-planning-review
@@ -77,24 +77,24 @@ people's designs, each paired with a log of its flight, from which only aggregat
    read, the nearest to being tightened is the normal-force slope against NASA's Arcas
    wind-tunnel models from Mach 1.5: worst +9.4% against a bar of 15% ([the aerodynamics
    page][aero]), 1.6 times inside. Earlier reviews tightened a bar only where the worst value
-   stayed three times inside the new one ([ADR-303][adr-303] kept its 3% bounds for that reason).
+   stayed three times inside the new one ([ADR-303][adr-303] kept three of its 3% bounds for that reason).
 
    The bars on the other outputs against flights (descent rates, landing points, speeds, drag in
    the coast, and the pitch wavelength, how far a rocket flies in one swing, [M2.19][m2-19])
    don't exist yet: they are what the nine waiting milestones measure.
 3. **What reopens each way.** A review may promote a measurement again once fewer than three of
    those from M2.12 onward wait unstarted. A review may tighten once a tolerance against logged
-   flights is met with that room. For the public flights' 5% that is a mean of 1.67% or less,
-   against 8.83% today.
+   flights is met three times inside. For the public flights' 5% that is a mean of 1.66% or
+   less, against 8.83% today.
 4. **Three new ideas are placed in the backlog,** each with its user, its workflow, the number
    it moves and a *done when* ([the 2026-12-08 section][ideas]):
    - the corrected apogee held to published barometer-and-satellite pairs, which would give
      [evidence row G42][g42] its first real flights;
    - the rail's tilt read from the accelerometer on the pad, and the collection flown at it;
    - the collection's apogee error split by the wind at launch.
-5. **One find goes to an open issue.** On 2026-12-07 ThrustCurve's site gained fields for a
-   motor's nozzle type and exit diameter ([its source's commit of that day][tc-commit], "added
-   nozzle type and exit diameter"). How many motors carry a value isn't known yet. An exit
+5. **One find goes to an open issue.** On 2026-12-07 (UTC) the source of ThrustCurve's site gained
+   fields for a motor's nozzle type and exit diameter ([its commit][tc-commit], "added nozzle
+   type and exit diameter"). How many motors carry a value isn't known yet. An exit
    diameter is the input a base-drag rule under power needs, and [#633][i-633] holds the choice
    of that rule; the issue now says so.
 
