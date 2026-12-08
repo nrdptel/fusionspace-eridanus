@@ -90,6 +90,13 @@ half an hour now.
    platform in about 260. It gives up one thing: a fall from 97% to about 90% passes. The old
    count caught that only 13% of the time, and no source says 90% would be wrong.
 
+   A probe shows what each count sees. With one parent in place of five, a method weakened on
+   purpose, seeds 1 to 20 gave 19, more than the unchanged method's 17, and seeds 1 to 300 gave
+   265 against 290. The count over 20 would have read the weaker method as the better one. The
+   count over 300 shows the fall and still passes it, at 88%. Three other tests in the file fail
+   that method: the parameters against pycma's, the update worked out again generation by
+   generation, and the ellipsoid's runs.
+
    Not chosen: 16 of 20, which fits one more machine and nothing else; and a bound worked out
    from the measured 290 of 300, which would judge the method by its own earlier run.
 
