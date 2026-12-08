@@ -128,7 +128,7 @@ jobs:
   # near the 20 minutes a job may take. An OS's parts wait for that OS's build alone, so each OS
   # has a build job and a parts job of its own; the steps are written once and shared by YAML
   # anchors. Three parts on ubuntu-latest, macos-latest and windows-11-arm, two on
-  # ubuntu-24.04-arm and five on windows-latest.
+  # ubuntu-24.04-arm and five on windows-latest; six on macos-15-intel, each night (further down).
   test-build-ubuntu:
     name: test (ubuntu-latest, build)
     runs-on: ubuntu-latest

@@ -1592,7 +1592,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(all.contains(&format!(
             "{needs}    if: ${{{{ !cancelled() && needs.scope.outputs.full == 'true' }}}}\n"
         )));
-        let passed = vec!["success"; 8].join(" ");
+        let passed = ["success"; 8].join(" ");
         assert!(all.contains(&format!(
             "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
         )));

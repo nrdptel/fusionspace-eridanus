@@ -28,8 +28,8 @@ What was checked:
 
 - **Tested:** four standard test functions of ten variables are run from 20 seeds each. Every
   run reaches a value of $10^{-10}$ or less, which puts its best point within $10^{-5}$ of the known
-  minimum ($10^{-4}$ for Rosenbrock's function). The exception is 3 of the 20 Rosenbrock runs, which
-  end in that function's known local minimum instead. An *evaluation* is one call of your model:
+  minimum ($10^{-4}$ for Rosenbrock's function). The exception is Rosenbrock's function, run from
+  300 seeds: 10 of those runs end in its known local minimum instead. An *evaluation* is one call of your model:
   here, one flight. Over the 20 seeds, the median number of evaluations is within 25% of
   pycma's, the method's author's own Python implementation run from the same starts. That 25% is
   the test's bound; measured, they agree within 5%. Twelve generations of a three-variable run are
@@ -169,11 +169,15 @@ run each function from 20 seeds and check:
 
 - Every sphere and ellipsoid run reaches the minimum, which puts its best point within $10^{-5}$ of
   $x = 0$.
-- 17 of 20 Rosenbrock runs reach the minimum at $x = 1$. The other 3 end in the function's local
-  minimum near $(-1, 1, \ldots, 1)$. The test requires at least 17. CMA-ES's authors report 1 to 3
+- Rosenbrock's function is run from 300 seeds, not 20, and 290 of them reach the minimum at
+  $x = 1$, a share of 97%. The other 10 end in the function's local minimum near
+  $(-1, 1, \ldots, 1)$. The test requires at least 255, which is 85%: CMA-ES's authors report 1 to 3
   runs of 20 missing the global one at 4 to 16 variables (Kern, Hansen and Koumoutsakos, 2006). In 1
-  of 20 runs, pycma ends in the local minimum. Measured once over seeds 1 to 300, HPR Sim reaches
-  the global minimum in 290, a share of 97%. So 17 of 20 is at the low end of what chance gives.
+  of 20 runs, pycma ends in the local minimum. Which seeds miss depends on the machine, since a
+  last-bit difference in its math library sends a run down the other path: seeds 1 to 20 alone gave
+  17 on a Mac with Apple silicon and 16 on an Intel Mac, so the count is taken over 300
+  ([the decision record for the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md)).
+  The 290 is a Mac with Apple silicon's.
 - The median number of evaluations is within 25% of pycma's from the same starts (the test's
   bound). Measured, they agree within 5%:
 

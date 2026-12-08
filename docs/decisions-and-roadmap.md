@@ -439,6 +439,7 @@ until someone rewrites it in plainer words.
 | [ADR-408: Design checks hold an unknown nozzle to its axis, and a mis-drawn example to its errors][adr-408] | With no nozzle stated, which is every catalog, `.eng` and `.rse` motor, the exhaust check errs only where a body part leaves no opening at the motor's axis, and warns where the opening is narrower than the case. Exits are published for some makers but not all, so no bound below a motor's unknown exit is safe to refuse on. A shoulder wider than its tube's bore past the fit tolerance is an error, as it is for any rigid internal part in a plain bore. That makes OpenRocket's *Deployable payload* example, whose shoulder is 1 mm (0.039 in) too wide in radius, fly only with `--accept-design-errors`. So 49 of OpenRocket's 56 example configurations fly as saved, not [M4.5](#m4-5)'s 54. |  |
 | [ADR-409: The intervals on a given day's air][adr-409] | When the flyer gives the pad's temperature, `hpr analyze` corrects the apogee height, the top speed and the mean descent rate for the day's air, exactly for air that keeps the standard's lapse, and states a 90% interval for each. The intervals are fitted on the synthetic flights with the real air's lapse drawn from public soundings, band by band of the day's air, and pass [ADR-257][adr-257]'s test in each band on sets A and B. Without the temperature, nothing changes. |  |
 | [ADR-410: The site checks on any runner: a cheaper menu tap, and a sidebar read once it settles][adr-410] | The site's checks gave verdicts that changed from run to run. The layout check sometimes read the table of contents as put away on a wide window, and the speed check's slowest tap came nearer its 200 ms bound on fast CI runners. The menu tap is made cheaper, though one fast runner still read 176 ms. The layout check waits up to 2 s for the table of contents to settle, then says what the page held; the cause wasn't found. The speed check still slows a fast runner more than its drawing needs: that stays open. The readings are CI's, not a phone's. |  |
+| [ADR-411: Intel Macs join the release, and are checked each night][adr-411] | Intel Macs are the sixth platform release 0.2 is built for. Two things kept them out: an optimizer test whose count over 20 random seeds came out one short there, and a license tool that wouldn't install. The count now runs over 300 seeds and is held to the same published rate, so it measures the method on any machine. The tool is built from source on the Intel Mac. GitHub runs only five Mac jobs at once for this repository, and the Intel jobs are slow, so they run each night instead of on every pull request. The release builds and tests an Intel Mac archive and wheel like the other five. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1078,14 +1079,14 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-1d8"></a>[M10.1d8][done-8] | The new name's URLs | done |
 | <a id="m10-1d9"></a>[M10.1d9][done-8] | FusionSpace HPR | done |
 | <a id="m10-2"></a>[M10.2][phase-8] | Release 0.2: the flight analyzer | not yet done |
-| <a id="m10-2a"></a>[M10.2a][phase-8] | The release's issues | not yet done |
+| <a id="m10-2a"></a>[M10.2a][done-8] | The release's issues | done |
 | <a id="m10-2a1"></a>[M10.2a1][done-8] | Four hostile inputs, #1234 | done |
 | <a id="m10-2a2"></a>[M10.2a2][done-8] | Two hostile designs, #1237 | done |
 | <a id="m10-2a3"></a>[M10.2a3][done-8] | The top speed from bad samples, #1441 | done |
 | <a id="m10-2a4"></a>[M10.2a4][done-8] | The field temperature, #1199 | done |
 | <a id="m10-2a5"></a>[M10.2a5][done-8] | The intervals on warm days, #1055, #1061 | done |
 | <a id="m10-2a6"></a>[M10.2a6][done-8] | The site checks on any runner, #695, #462, #504 | done |
-| <a id="m10-2a7"></a>[M10.2a7][phase-8] | Intel Macs, #438 | not yet done |
+| <a id="m10-2a7"></a>[M10.2a7][done-8] | Intel Macs, #438 | done |
 | <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
@@ -1612,6 +1613,7 @@ is the milestone that added or will add that test.
 [adr-408]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0408-design-checks-hold-an-unknown-nozzle-to-its-axis-and-a-mis-drawn-example-to-its-errors.md
 [adr-409]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md
 [adr-410]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md
+[adr-411]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
