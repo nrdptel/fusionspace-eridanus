@@ -4069,8 +4069,8 @@ mod tests {
     }
 
     /// The platforms every per-OS job runs on (ADR-222).
-    const PLATFORMS: &str =
-        "[ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]";
+    const PLATFORMS: &str = "[ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, \
+                             windows-11-arm]";
 
     /// The one form a CI step that checks the synthetic flights may take, before its list of sets:
     /// the optimized build, byte for byte on macOS, where the census is written, and within another

@@ -23,6 +23,9 @@ const N: usize = 10;
 const TARGET: f64 = 1e-10;
 const MAX_EVALUATIONS: usize = 100_000;
 const SEEDS: std::ops::RangeInclusive<u64> = 1..=20;
+/// The seeds Rosenbrock's count of global minima runs from: enough that the count measures the
+/// method on any platform (ADR-411). The first 20 are [`SEEDS`].
+const ROSENBROCK_SEEDS: std::ops::RangeInclusive<u64> = 1..=300;
 
 #[derive(Deserialize)]
 struct Fixture {
@@ -183,11 +186,22 @@ fn ellipsoid_and_its_rotation_reach_their_minimum_alike() {
     assert!((turned / plain - 1.0).abs() <= 0.1, "{plain} vs {turned}");
 }
 
+/// Rosenbrock's function has a local minimum beside its global one, and which of the two a run
+/// ends in is settled by its first generations, where a last-bit difference in a platform's
+/// `exp` or `ln` grows until the run takes the other path. So a count over a few seeds belongs to
+/// one platform: seeds 1 to 20 reached the global minimum 17 times on Apple silicon, 16 on an
+/// Intel Mac and 20 in an Intel build run on Apple silicon, the same method each time (ADR-411).
+/// The count is taken over 300 seeds instead, and held to the low end of the published rates:
+/// Kern, Hansen and Koumoutsakos (2006) report 17 to 19 of 20, so at least 85% here, 255 of 300.
+/// Every run, on every platform, must still end at one minimum or the other.
 #[test]
 fn rosenbrock_reaches_its_global_minimum_from_most_seeds() {
-    let runs = runs(0.0, rosenbrock);
+    let cmaes = cmaes(0.0);
+    let runs: Vec<Optimum> = ROSENBROCK_SEEDS
+        .map(|seed| cmaes.minimize(seed, rosenbrock).unwrap())
+        .collect();
     let mut global = 0;
-    for (seed, o) in SEEDS.zip(&runs) {
+    for (seed, o) in ROSENBROCK_SEEDS.zip(&runs) {
         if o.stop == Stop::Target {
             global += 1;
             assert!(
@@ -216,11 +230,14 @@ fn rosenbrock_reaches_its_global_minimum_from_most_seeds() {
         .iter()
         .filter(|r| r.reached)
         .count();
+    // 85% of the seeds, in whole numbers: 20 · global ≥ 17 · seeds.
     assert!(
-        global >= 17,
-        "global minimum from {global} of 20 seeds, pycma's from {pycma}"
+        20 * global >= 17 * runs.len(),
+        "global minimum from {global} of {} seeds, pycma's from {pycma} of 20",
+        runs.len()
     );
-    assert_near_pycma("rosenbrock", &runs);
+    // pycma ran seeds 1 to 20, so the evaluation counts are compared over the same 20.
+    assert_near_pycma("rosenbrock", &runs[..SEEDS.count()]);
 }
 
 /// `a b` for `n × n` row-major matrices.

@@ -240,6 +240,22 @@ jobs:
     runs-on: macos-latest
     steps: *test-part-steps
 
+  test-build-macos-intel:
+    name: test (macos-15-intel, build)
+    runs-on: macos-15-intel
+    env: *test-env
+    steps: *test-build-steps
+
+  test-part-macos-intel:
+    name: test (macos-15-intel, ${{ matrix.part }})
+    needs: test-build-macos-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6]
+    runs-on: macos-15-intel
+    steps: *test-part-steps
+
   test-build-windows:
     name: test (windows-latest, build)
     runs-on: windows-latest
@@ -284,6 +300,8 @@ jobs:
       - test-part-ubuntu-arm
       - test-build-macos
       - test-part-macos
+      - test-build-macos-intel
+      - test-part-macos-intel
       - test-build-windows
       - test-part-windows
       - test-build-windows-arm
@@ -291,11 +309,11 @@ jobs:
     if: always()
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ubuntu-latest
     steps:
       - name: Every build and every part passed
-        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success"
+        run: test "${{ join(needs.*.result, ' ') }}" = "success success success success success success success success success success success success"
 
   # Runs every example program, such as the Getting started page's first flight, and checks that
   # it prints what its committed `<name>.output.txt` says, on each OS. A job of its own, beside
@@ -306,7 +324,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     env:
       RUSTFLAGS: -D warnings
@@ -366,7 +384,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     env:
       # The only job that compiles hpr-py (its Rust test binary is off), so its warnings fail here.
@@ -420,7 +438,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     env:
       # No step runs for a change to research notes alone (`scope`).
@@ -467,7 +485,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     env:
       # No step runs for a change to research notes alone (`scope`).
@@ -522,7 +540,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -574,6 +592,18 @@ jobs:
           - { os: macos-latest, part: 4/6 }
           - { os: macos-latest, part: 5/6 }
           - { os: macos-latest, part: 6/6 }
+          - { os: macos-15-intel, part: 1/12 }
+          - { os: macos-15-intel, part: 2/12 }
+          - { os: macos-15-intel, part: 3/12 }
+          - { os: macos-15-intel, part: 4/12 }
+          - { os: macos-15-intel, part: 5/12 }
+          - { os: macos-15-intel, part: 6/12 }
+          - { os: macos-15-intel, part: 7/12 }
+          - { os: macos-15-intel, part: 8/12 }
+          - { os: macos-15-intel, part: 9/12 }
+          - { os: macos-15-intel, part: 10/12 }
+          - { os: macos-15-intel, part: 11/12 }
+          - { os: macos-15-intel, part: 12/12 }
           - { os: windows-latest, part: 1/10 }
           - { os: windows-latest, part: 2/10 }
           - { os: windows-latest, part: 3/10 }
@@ -615,7 +645,7 @@ jobs:
     if: always()
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest, windows-11-arm]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed

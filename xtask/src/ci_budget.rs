@@ -1362,16 +1362,24 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
     }
 
     /// CI's platforms, in `ci.yml`'s order (ADR-222).
-    const CI_PLATFORMS: [&str; 5] = [
+    const CI_PLATFORMS: [&str; 6] = [
         "ubuntu-latest",
         "ubuntu-24.04-arm",
         "macos-latest",
+        "macos-15-intel",
         "windows-latest",
         "windows-11-arm",
     ];
 
     /// The job ids' endings for [`CI_PLATFORMS`], in its order: a job id takes no dot.
-    const TEST_JOB_IDS: [&str; 5] = ["ubuntu", "ubuntu-arm", "macos", "windows", "windows-arm"];
+    const TEST_JOB_IDS: [&str; 6] = [
+        "ubuntu",
+        "ubuntu-arm",
+        "macos",
+        "macos-intel",
+        "windows",
+        "windows-arm",
+    ];
 
     /// The job `id` of `ci.yml`: from its own line to the next line indented two spaces or less
     /// (the next job, the comment over it, or a key of the file's own), blank lines and all, so
@@ -1454,7 +1462,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
                 "      - test-build-{id}\n      - test-part-{id}\n"
             ));
         }
-        // No platform's jobs but these five's.
+        // No platform's jobs but these six's.
         assert_eq!(ci.matches("\n  test-build-").count(), CI_PLATFORMS.len());
         assert_eq!(ci.matches("\n  test-part-").count(), CI_PLATFORMS.len());
         // The build packs every test and runs the doctests; a part runs its share of the archive
