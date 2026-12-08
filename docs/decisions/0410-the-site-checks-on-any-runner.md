@@ -68,10 +68,13 @@ which Chrome's link prediction runs over the page's 2,809 links (none with that 
    960 px. Only a table of contents put away when mdBook's first script ran, and opened by this
    rule, slides there, so in the check's frames the width query can still read under 720 px
    when that script runs: #695's open reading.
-4. **#462 is met.** On CI (run 47958570520, this change's second commit), the four site parts,
-   slowed 8.0 to 11.9 times, gave each part's slowest INP as 80, 56, 72 and 88 ms, where the
-   readings above gave medians of 104 to 128 ms at those factors. #462 asks for a part slowed 12
-   times or more to show the longest pages under 160 ms: PR_RESULT_462
+4. **#462's bar.** On CI, this change's site parts gave each part's slowest INP as 56 to 88 ms
+   at slowdowns of 8.0 to 11.9 times (runs 47958570520 and 47960863335), where the readings
+   above gave medians of 104 to 128 ms at those factors. #462 asks for a part slowed 12 times or
+   more to show the longest pages under 160 ms. The vitals check splits the pages into four parts
+   by name; the longest (the print page, aerodynamics, the decisions page, the `.ork` and
+   flight-log formats) fall in parts 1 and 3. Part 4, slowed 13.6 times, gave 64 ms; parts 1
+   and 3 have run at 8.6 to 10.8 times so far, at 56 to 88 ms.
 5. **#504 stays open.** The speed check's verdict on a page near the bound still depends on the
    runner. Setting the factor by drawing speed as well needs a phone's drawing speed, or a
    benchmark tied to one, and none is measured; lowering the factor on fast runners without it
