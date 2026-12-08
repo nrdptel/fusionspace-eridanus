@@ -378,11 +378,11 @@ number = 484
 title = "Measure the Arcas subsonic fin increment with fin friction on the fin's own chor"
 sort = "mixed"
 bears_on = "fin skin friction drag, apogee"
-side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Fin friction on the rocket's length gives Cf 0.0028 vs 0.0045 on the fin chord (DATCOM's choice); the only alternative reading adds drag, so any error reads apogee high."
 warned = false
 warned_by = ""
-note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 492
@@ -539,11 +539,11 @@ number = 622
 title = "Size the supersonic drag error with fins' square trailing edges at measured blun"
 sort = "mixed"
 bears_on = "apogee, top speed (supersonic fin trailing edge)"
-side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "0.25/M charges less than measured blunt-edge base drag (0.125 vs 0.22 at Mach 2, NACA Report 1109); correcting it lowers apogees of square-finned supersonic flights."
 warned = false
 warned_by = ""
-note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 629
@@ -558,11 +558,11 @@ number = 633
 title = "Stop taking the motor case off the base under power; choose an exit or whole-bas"
 sort = "mixed"
 bears_on = "apogee, top speed (power-on base drag)"
-side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Taking the case off the base reads 0.12-0.18 low vs cold-jet data at Mach 0.6-0.9 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
 warned = false
 warned_by = ""
-note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 635
@@ -1223,11 +1223,11 @@ number = 870
 title = "Give a rail button's screw head its drag"
 sort = "mixed"
 bears_on = "apogee"
-side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Missing screw-head drag leaves the button's drag low: under 0.5% of apogee on 98 mm, up to about 1.3% on 54 mm, high side."
 warned = false
 warned_by = ""
-note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 871
@@ -2421,11 +2421,11 @@ number = 1514
 title = "Square fins' trailing edges: HPR Sim's base-drag rule reads below two-dimensiona"
 sort = "mixed"
 bears_on = "drag and apogee, square fin trailing edges"
-side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "0.25/M rule reads 21-61% below 2-D turbulent base-drag data (Hoerner, TN 3819, Report 1109); issue says low drag puts apogee high; unconfirmed for finite fins."
 warned = false
 warned_by = ""
-note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 1521

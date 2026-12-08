@@ -49,7 +49,7 @@ number's flattering side, as this sort read it:
 | apogee (against a waiver's ceiling) | low; drag that reads high flatters apogee, top speed and drift |
 | drift, landing distance | short |
 | descent rate, an opening load | low |
-| a deployment's speed under a fixed delay | low; drag that reads low lowers it where the charge fires after apogee, drag that reads high where it fires before |
+| a deployment's speed under a fixed delay | low; drag that reads low lowers it where the charge fires soon after apogee, drag that reads high where it fires before |
 | speed off the rail | high |
 | an ejection charge | too small |
 | an interval, range, ellipse or spread | too narrow, or holding less than it claims |
@@ -75,8 +75,8 @@ and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the
 [evidence register](../evidence.md), each a printed number resting on a model no reference has checked) are
-unknown unless the issue gives a measured sign, as #675's flutter onsets do (mixed). #665, #981 and #1052 were first
-sorted no accuracy error and take unknown by this rule, as each row's `note` says.
+unknown unless the issue gives a measured sign, as #675's flutter onsets do (mixed). #665, #981 and #1052 take
+unknown by this rule, as each row's `note` says.
 
 **Moved on review.** A physics review and a validation audit of the record moved 11 rows, each with a `note`:
 #484, #622, #633, #870 and #1514 (drag reading low, from safe to mixed, by the deployment-speed row above); #782
@@ -169,8 +169,8 @@ are sorted differently now, ten on evidence added since and #64 on a second read
 - **#69, #228 and #234**, safe then, are mixed, unknown and unknown: #69's 2026-10-11 comment finds drag reading
   high below Mach 0.8, #228's center of pressure misses measured data with no sign (2026-11-04), and #234's
   2026-10-18 comment finds no measurement of tubes beside a body to confirm or refute its theory.
-- **#104, #360, #361**, unknown then, are no accuracy error: their 2026-10-08 comments, from M10.1d6 (#390,
-  [ADR-201](../decisions/0201-the-unknown-signs.md)), find no silent number (a refusal, or a design not read as
+- **#104, #360, #361**, unknown then, are no accuracy error: their 2026-10-08 comments, from M10.1d6
+  ([ADR-201](../decisions/0201-the-unknown-signs.md)), find no silent number (a refusal, or a design not read as
   written that doesn't fly).
 
 ## 7. What this leaves out
