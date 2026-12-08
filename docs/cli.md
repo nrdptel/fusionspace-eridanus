@@ -2271,7 +2271,8 @@ gives:
 `hpr compare` sets a flight log against a simulation of that flight. It takes the log, then the design, its
 motor and the launch as `hpr sim` takes them. It prints how far the logged height and speed lie from
 the simulated, phase by phase, and each reading beside the simulation's. `--json` adds every sample's residual.
-The warnings of each known issue the simulated flight meets follow the result, as `hpr sim` gives them.
+The warnings of each [known issue](VALIDATION.md#operating-envelope) the simulated flight meets follow the
+result on the error stream, as `hpr sim` gives them, and `--json` holds them as `issues`.
 A log from another logger is read by `--mapping` or `--layout`, as `hpr analyze` reads it.
 [Comparing a flight with its simulation](comparing-a-flight.md) says how to read the result.
 

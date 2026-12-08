@@ -270,6 +270,13 @@ mod tests {
                 printed.contains(&line),
                 "{script} expects {expected} m, which docs/cli.md's example doesn't print"
             );
+            // Held to the tenth the page prints: the whole comparison is a line of the script's
+            // own, so a wider limit fails here.
+            let held = format!("if {marker}{expected}) > 0.05:");
+            assert!(
+                script_text.lines().any(|line| line == held),
+                "{script} has no line `{held}`"
+            );
         }
     }
 
@@ -310,8 +317,13 @@ mod tests {
             read("scripts/release/smoke-manylinux.sh")
                 .contains("bash /io/scripts/release/smoke-cli.sh \"$file\"")
         );
-        // A line of the script's own, not a comment or a string that names it.
+        // Lines of the script's own, not a comment or a string that names them: the log it
+        // opens, and the read.
         let python = read("scripts/release/smoke_python.py");
+        assert!(python.lines().any(|line| {
+            line == "log = pathlib.Path(__file__).resolve().parents[2] / \
+                     \"validation/fixtures/logs/synthetic-pnut.pf2\""
+        }));
         assert!(
             python
                 .lines()

@@ -13,7 +13,8 @@
 
 use std::path::Path;
 
-use hpr::compare::{self as library, LogComparison};
+use hpr::Environment;
+use hpr::compare::{self as library, Flown};
 use hpr::hpr_atmos::Ussa76;
 use hpr::hpr_flightdata::ghost::{self, PadFrom};
 use hpr::hpr_flightdata::log::FlightLog;
@@ -23,14 +24,13 @@ use hpr::hpr_forensics::residuals::{
     self, Comparison, HeightKind, Phase, Residuals, Simulated, Speed,
 };
 use hpr::hpr_net::open_meteo;
-use hpr::{Environment, Flight};
 
 use crate::analyze::{self, AnalyzeArgs};
 use crate::console::Level;
 use crate::output::{
     Compare, CompareConditions, CompareFlownIn, ComparePhase, ComparePlot, ComparePoint,
-    CompareResiduals, CompareRow, CompareSite, CompareSpeed, ExportMeta, HeightReadAs, IssueKind,
-    ResidualPhase, SimIssue, SiteFrom, TimelineCell, TimelineWhat,
+    CompareResiduals, CompareRow, CompareSite, CompareSpeed, ExportMeta, HeightReadAs,
+    ResidualPhase, SiteFrom, TimelineCell, TimelineWhat,
 };
 use crate::sim::{FlightArgs, Setup, file_name, flight_refused, same_file};
 use crate::typed::as_given;
@@ -152,7 +152,7 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     };
     // Each flight comes back with its track: the flight holds the known issues it meets, which
     // its residuals carry (`hpr::compare`).
-    let fly = |environment: &Environment| -> Result<(Flight, Simulated), Failure> {
+    let fly = |environment: &Environment| -> Result<Flown, Failure> {
         let builder = setup.builder_in(environment, &flight);
         library::fly(&builder).map_err(|error| match error {
             library::Refused::Flight(error) => flight_refused(&error, &flight),
@@ -170,19 +170,23 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     });
     // The residuals are against the launch day's flight where its conditions are given, and
     // otherwise against the flight as designed; the figure draws both.
-    let ((flown, simulated), flown_in) = match &launch_day {
-        Some(day) => (fly(&day.environment)?, Flown::LaunchDay),
-        None => (fly(&setup.designed)?, Flown::AsDesigned),
+    let (flown, flown_in) = match &launch_day {
+        Some(day) => (fly(&day.environment)?, Conditions::LaunchDay),
+        None => (fly(&setup.designed)?, Conditions::AsDesigned),
     };
-    let compared = library::against(&flown, &simulated, &log, &read, stated).map_err(refused)?;
-    let issues = issues_document(&compared);
+    // The warnings are this flight's: the one every residual and reading below is against.
+    let compared = flown.against(&log, &read, stated).map_err(refused)?;
+    let issues = crate::sim::issue_documents(&compared.issue_warnings, compared.apogee_time_s);
+    let simulated = flown.simulated();
     let comparison = compared.comparison;
     let designed = match (&plot, flown_in) {
-        (Some(_), Flown::LaunchDay) => {
-            let (_, simulated) = fly(&setup.designed)?;
+        // The figure's second flight, as designed. It reaches the figure alone, and its own
+        // warnings, where they differ, aren't printed (ADR-412 decision 3).
+        (Some(_), Conditions::LaunchDay) => {
+            let designed = fly(&setup.designed)?;
             let comparison =
-                residuals::compare(&log, &read, &simulated, stated).map_err(refused)?;
-            Some((simulated, comparison))
+                residuals::compare(&log, &read, designed.simulated(), stated).map_err(refused)?;
+            Some((designed, comparison))
         }
         _ => None,
     };
@@ -204,8 +208,8 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         },
         flown_in: CompareFlownIn {
             conditions: match flown_in {
-                Flown::AsDesigned => CompareConditions::AsDesigned,
-                Flown::LaunchDay => CompareConditions::LaunchDay,
+                Conditions::AsDesigned => CompareConditions::AsDesigned,
+                Conditions::LaunchDay => CompareConditions::LaunchDay,
             },
             detail: launch_day
                 .as_ref()
@@ -235,12 +239,12 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     };
     if let Some(files) = &plot {
         let (designed_simulated, designed_comparison, day) = match &designed {
-            Some((simulated_designed, comparison_designed)) => (
-                simulated_designed,
+            Some((flown_designed, comparison_designed)) => (
+                flown_designed.simulated(),
                 comparison_designed,
-                Some((&simulated, &comparison)),
+                Some((simulated, &comparison)),
             ),
-            None => (&simulated, &comparison, None),
+            None => (simulated, &comparison, None),
         };
         document.plot = Some(draw(
             files,
@@ -269,26 +273,9 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     })
 }
 
-/// The known issues the flight the residuals are against meets, as the document holds them: each
-/// as `hpr sim` gives it for the same flight.
-fn issues_document(compared: &LogComparison) -> Vec<SimIssue> {
-    compared
-        .issue_warnings
-        .iter()
-        .map(|warning| SimIssue {
-            issue: warning.number(),
-            kind: IssueKind::from(warning.issue.kind()),
-            url: warning.issue.url(),
-            max_mach: crate::sim::peak(warning.max_mach, compared.apogee_time_s),
-            parts: warning.parts.clone(),
-            message: warning.message(),
-        })
-        .collect()
-}
-
 /// Which conditions a simulation flew in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Flown {
+enum Conditions {
     /// The standard atmosphere and no wind, at the site.
     AsDesigned,
     /// The launch day's air and wind, from where [`LaunchDay::said`] says.

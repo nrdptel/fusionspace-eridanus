@@ -30,7 +30,7 @@
       "$ref": "#/$defs/HeightReadAs"
     },
     "issues": {
-      "description": "The known issues the simulated flight the residuals are against meets: where HPR Sim's\ndrag or stability is known to read wrong on this flight, the simulated side of each\nresidual takes that error in. Empty for a flight that meets none.",
+      "description": "The known issues the simulated flight the residuals are against meets: where HPR Sim's\ndrag, stability or flight path is known to read wrong, or may, on a flight like this one.\nA drag issue's error goes into the simulated side of each residual. Empty for a flight\nthat meets none.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/SimIssue"

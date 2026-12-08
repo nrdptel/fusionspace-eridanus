@@ -19,8 +19,8 @@ fn numbers(compared: &LogComparison) -> Vec<u32> {
 /// ADR-163 §4's list, each issue on a comparison whose flight meets its condition (M10.2b1): #67,
 /// #68, #70, #72 and #222 on an ogive nose, airfoil fins and a steep boattail past Mach 1; #121
 /// on a conical tip past the cone tables' 30°; #120 on a lip longer than its boattail's drop; #87
-/// on a step in radius; #172 on every one. A subsonic flight's comparison carries none whose
-/// condition is a speed it never reached or a shape it doesn't have.
+/// on a step in radius; #172 on every one. A subsonic flight's comparison carries none of the
+/// other eight, whose conditions are speeds it never reached and shapes it doesn't have.
 #[test]
 fn a_comparison_carries_each_warning_its_flight_meets() {
     let environment = environment();
@@ -38,8 +38,8 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let steep_tip = compared(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
-    // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
-    // flight path's, which aren't on the list but are the same flight's.
+    // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Those
+    // off the list (#73, #18, #1290, #1198, #106) are the same flight's.
     assert_eq!(
         numbers(&sharp),
         [67, 68, 70, 72, 222, 73, 18, 172, 1290, 1198, 106]
@@ -78,8 +78,8 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(sharp.apogee_time_s, flown.apogee_time_s());
 
     // The other side: a flight that stays under Mach 0.58, with a plain tail and a shallow nose,
-    // carries friction's #18 and the margin's #172, which every flight meets, and none of the
-    // list's other eight.
+    // carries friction's #18, which every flight on HPR Sim's own drag meets, and the margin's
+    // #172, which every flight with a margin does, and none of the list's other eight.
     let slow = compared(&built());
     assert!(slow.max_mach.unwrap() < 0.58);
     assert_eq!(numbers(&slow), [18, 172]);
@@ -97,10 +97,10 @@ fn a_comparison_is_the_residuals_of_the_same_track() {
     let launch = Flight::builder(&rocket, &environment, 1.8);
     let log = logged(&launch, 1.0, false);
     let read = readings::read(&log);
-    let (flight, simulated) = compare::fly(&launch).unwrap();
+    let flown = compare::fly(&launch).unwrap();
     let climbed = Some(HeightKind::Geometric);
-    let compared = compare::against(&flight, &simulated, &log, &read, climbed).unwrap();
-    let plain = residuals::compare(&log, &read, &simulated, climbed).unwrap();
+    let compared = flown.against(&log, &read, climbed).unwrap();
+    let plain = residuals::compare(&log, &read, flown.simulated(), climbed).unwrap();
     assert_eq!(compared.comparison, plain);
     assert_eq!(
         compared,

@@ -105,18 +105,27 @@ and it shrinks with the height on the way down. A reading says "withheld" when t
 the reason beside it, as here for the top speed and the acceleration. A reading marked ["a floor"](glossary.md#floor), which this log has none of,
 means the true value may lie any amount above it. The warnings and the notes at the end go to the error stream.
 
-**Each warning names a place where the simulation is known to read wrong on this flight.** They are
-the [known issues](accuracy.md#known-gaps) the simulated flight meets, the same ones `hpr sim` prints
-for it. A residual is logged less simulated, so the simulation's error goes into it whole. Here the
-flight passes Mach 0.8, where the drag is known to read high
+**Each warning names a known issue the simulated flight meets: a place where the simulation is known
+to read wrong, or may, on a flight like this one.** [The list](VALIDATION.md#operating-envelope) has
+each issue's condition. The warnings are those of the flight the residuals are against: the launch day's
+where you give its conditions, else the flight as designed. `hpr sim` prints the same ones for that
+flight, given the same site and options. The `help:` line gives the issues' address, with a warning's
+number in place of `<number>`.
+
+A drag warning bears on the residuals directly. A residual is logged less simulated, so an error in the
+simulated height goes into it whole. Here the flight passes Mach 0.8, where the drag is known to read high
 ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67),
 [issue #68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)). A drag that reads high makes the
-simulated apogee low, so the log sits higher against it than against a true model. A warning says
-which way a number leans, not by how much on your flight.
+simulated apogee low, so each height residual reads higher than it would against a true model, whatever
+its sign.
+
+A stability warning bears on the margin, which a residual in height or speed doesn't measure. A warning
+says which way a number leans, not by how much on your flight.
 
 The simulation flies the conditions you give it. With no wind or air given, it flies a calm standard day,
 which isn't the day you flew. `--json` adds every sample's residual, for a plot of your own, and holds the
-warnings, as `issues`, and the notes.
+notes. It holds the warnings as `issues`, each with the fields
+[`hpr sim`'s JSON](cli.md#flying-a-design) gives them: its `issue` number, `kind`, `url` and `message` among them.
 A logger HPR Sim has no reader for is read by `--mapping` or `--layout`, as in
 [Reading your own logger](your-own-logger.md).
 
@@ -255,9 +264,9 @@ read the log, the speed says why.
 - The weather source's air and wind are a model's, hourly, on a grid some kilometers wide, not a
   measurement at the pad. The figure shows the gap between the log and each simulation; it doesn't
   say which part is the weather's.
-- The warnings are those of the flight the residuals are against: the launch day's where you give
-  its conditions, else the flight as designed. A figure that draws both flights carries the launch
-  day's only; `hpr sim` on the design prints the other's.
+- The warnings are those of the flight the residuals are against. With `--plot` under the launch
+  day's conditions, the command prints the launch day's warnings only, and the figure itself holds
+  none. `hpr sim` with the same site and options prints those of the flight as designed.
 - A warning covers a known issue. An error in the simulation that no issue records still goes into
   the residuals, with nothing to say so.
 - It fits nothing. [`hpr fit`](fitting-a-flight.md) fits the drag, impulse, wind and mass to the

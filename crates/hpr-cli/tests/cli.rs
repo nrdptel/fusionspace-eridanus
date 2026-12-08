@@ -11749,10 +11749,11 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
 
 /// M10.2b1: a comparison carries the warning of each known issue the flight its residuals are
 /// against meets (ADR-163 §4), as `hpr sim` of the same flight raises them, in the JSON and as
-/// warnings in the text. The synthetic two-stage rocket, flown as one stack past Mach 1.6, meets
+/// warnings in the text. The synthetic two-stage rocket, flown as one stack past Mach 1.5, meets
 /// the drag issues of a transonic and supersonic flight. RocketPy's Valetudo, which stays under
-/// Mach 0.4, meets friction's #18 and the margin's #172, which every flight does, and none whose
-/// condition is a speed it never reached.
+/// Mach 0.4, meets friction's #18 and the margin's #172, as every flight on HPR Sim's own drag
+/// with a margin does, and none whose condition is a speed it never reached. Under a launch
+/// day's conditions the warnings are that day's flight's, not the flight as designed's.
 #[test]
 fn compare_carries_the_warnings_its_flight_meets() {
     let numbers = |document: &Value| -> Vec<u64> {
@@ -11821,6 +11822,29 @@ fn compare_carries_the_warnings_its_flight_meets() {
     }
     assert!(err.contains("warning: drag, issue #18: "), "{err}");
     assert!(err.contains("warning: stability, issue #172: "), "{err}");
+
+    // Under a launch day's conditions the residuals are against that day's flight, and so are
+    // the warnings: on a 45 °C day the Level 1 guide rocket's top Mach number is lower than as
+    // designed, and each warning's peak is the hot day's, as `hpr sim` gives it for that day.
+    let level_1 = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
+    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    let args = ["compare", &log, &level_1, "--mapping", &mapping];
+    let hot = ["--temperature", "45"];
+    let on_the_day = json(&[&args[..], &hot[..]].concat(), 0, "compare.schema.json");
+    let flown_hot = json(
+        &[&["sim", level_1.as_str(), "--offline"][..], &hot[..]].concat(),
+        0,
+        "sim.schema.json",
+    );
+    let flown_designed = json(&["sim", &level_1, "--offline"], 0, "sim.schema.json");
+    assert_eq!(on_the_day["flown_in"]["conditions"], "launch_day");
+    assert_eq!(on_the_day["issues"], flown_hot["issues"]);
+    assert_ne!(on_the_day["issues"], flown_designed["issues"]);
+    let top = |document: &Value| document["summary"]["max_mach"]["value"].as_f64().unwrap();
+    assert!(top(&flown_hot) < top(&flown_designed));
+    let as_designed = json(&args, 0, "compare.schema.json");
+    assert_eq!(as_designed["issues"], flown_designed["issues"]);
 }
 
 /// M7.3f: a fit carries the warning of each known issue its flight meets (ADR-163 §4), as

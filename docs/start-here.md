@@ -270,7 +270,7 @@ simulated, phase by phase. It sets each reading beside the simulation's, read th
 the simulation as designed and, where you give the day's conditions, under them. Those come from
 Open-Meteo's archive at the log's own site and time, or from values you enter
 ([Draw it](comparing-a-flight.md#draw-it)). It reports the gap and fits nothing. It prints the warning of each
-known issue the simulated flight meets, as `hpr sim` does.
+[known issue](VALIDATION.md#operating-envelope) the simulated flight meets, as `hpr sim` does.
 `hpr fit` goes further, and so does `FlightLog.fit` in Python ([Fitting a simulation to a flight](fitting-a-flight.md)).
 Their [least-squares fit](physics/flight-fit.md) fits the drag, the impulse, a constant wind and the mass to a log. Each has a 90% interval tested on the synthetic
 flights (the wind's on logs with a track), on sets seen while its model was chosen. All pass but one. On the set flown with a model unlike the simulator's own, the true drag falls below its interval too often. There the fitted drag reads high, and a flight predicted with it would come out low ([how well it holds](physics/flight-fit.md#how-well-it-holds)). The command prints that caveat with the interval. No real flight has checked its intervals.
