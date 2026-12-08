@@ -115,8 +115,9 @@ jobs:
 
   # Every job that runs per OS runs on each platform the releases are built for (ADR-222): Linux
   # and Windows on x86-64 and on 64-bit ARM, and Macs with Apple silicon, on every pull request;
-  # Intel Macs each night, in jobs of their own further down (ADR-411). Their math libraries round
-  # some functions differently in the last bit, so each platform is checked, not assumed.
+  # Intel Macs each night, in the censuses and in jobs of their own (ADR-411). Their math
+  # libraries round some functions differently in the last bit, so each platform is checked, not
+  # assumed.
   #
   # The tests are built once per OS and run in parts (ADR-400, issue #1711). `test (<os>, build)`
   # builds every test of the workspace, packs the test programs into one archive (cargo-nextest's

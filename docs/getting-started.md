@@ -33,7 +33,8 @@ Release 0.1.0 is out. Each part installs without a copy of the repository. The r
 builds HPR Sim from the repository instead, which works too.
 
 Release 0.1 has files for Linux on x86-64, Macs with Apple silicon, and Windows on x86-64. From
-release 0.2 there are also files for Linux on 64-bit ARM, Windows on ARM and Intel Macs.
+release 0.2 there are also files for Linux on 64-bit ARM, Windows on ARM and Intel Macs. On one of
+those three, release 0.1 has no files: build it from source (the last way in the list below).
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
@@ -60,7 +61,7 @@ release 0.2 there are also files for Linux on 64-bit ARM, Windows on ARM and Int
     `cargo install fusionspace-hpr-cli --locked` builds it.
 - The Python package installs with `pip install fusionspace-hpr`, and it imports as
   `fusionspace.hpr`: `from fusionspace import hpr`. One wheel serves CPython 3.10 and later on
-  each of those systems (CPython 3.11 on Windows on ARM, its oldest). Elsewhere pip builds it from
+  each system the archives are for (CPython 3.11 on Windows on ARM, its oldest). Elsewhere pip builds it from
   source, which needs Rust ([Python](python.md#install-it)).
 - For your own Rust program, `cargo add fusionspace-hpr` adds the library's front-door crate. A
   program uses it as `hpr` (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API reference](api.md#using-it-from-your-own-program)).

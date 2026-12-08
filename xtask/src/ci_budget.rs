@@ -1498,25 +1498,32 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         )));
     }
 
-    /// Intel Macs are checked each night and on a run started by hand with `full`, by jobs of their
-    /// own (ADR-411): each takes its namesake's steps whole, so nothing checked on the other five
-    /// platforms is left out there, and runs on the night's condition alone; the tests run once
-    /// each, in parts 1 to n of one split; the censuses' matrix has the Intel Mac; and the night's
-    /// alert waits for `Intel Mac`, which passes only when every one of the jobs did.
-    #[test]
-    fn the_night_checks_intel_macs_as_the_other_platforms_are_checked() {
-        let root = crate::designs::root().unwrap();
-        let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
-        let ci = ci.replace("\r\n", "\n");
+    /// The jobs the other five platforms' per-platform checks run in: the Intel Mac's jobs take
+    /// their env and steps, and the tests' steps from the first platform's.
+    const SHARED_WITH_INTEL_MACS: [(&str, &str); 5] = [
+        ("examples", "examples"),
+        ("python", "python"),
+        ("reports", "reports"),
+        ("validate", "validate"),
+        ("fit-slice-part", "fit-slice"),
+    ];
+
+    /// Panics unless `ci`, the text of `ci.yml`, checks Intel Macs each night as the other
+    /// platforms are checked (ADR-411): each Intel Mac job takes its namesake's steps whole, so
+    /// nothing checked on the other five platforms is left out there, and runs on the night's
+    /// condition alone; the shared steps treat no machine apart; the tests run once each, in
+    /// parts 1 to n of one split; the censuses' matrix has the Intel Mac; and the night's alert
+    /// waits for `Intel Mac`, which passes only when every one of the jobs did.
+    fn intel_mac_checks(ci: &str) {
         const NIGHTLY: &str = "    needs: scope\n    if: needs.scope.outputs.full == 'true'\n";
         // The tests: built once, then run in parts, as on the other platforms.
-        let build = workflow_job(&ci, "test-build-macos-intel");
+        let build = workflow_job(ci, "test-build-macos-intel");
         assert!(build.contains("    name: test (macos-15-intel, build)\n"));
         assert!(build.contains(NIGHTLY));
         assert!(build.contains(
             "    runs-on: macos-15-intel\n    env: *test-env\n    steps: *test-build-steps\n"
         ));
-        let part = workflow_job(&ci, "test-part-macos-intel");
+        let part = workflow_job(ci, "test-part-macos-intel");
         assert!(part.contains("    name: test (macos-15-intel, ${{ matrix.part }})\n"));
         assert!(part.contains("    needs: test-build-macos-intel\n"));
         assert!(part.contains("    runs-on: macos-15-intel\n    steps: *test-part-steps\n"));
@@ -1532,20 +1539,14 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             "    needs:\n      - scope\n      - test-build-macos-intel\n      - \
              test-part-macos-intel\n",
         );
-        for (id, anchor) in [
-            ("examples", "examples"),
-            ("python", "python"),
-            ("reports", "reports"),
-            ("validate", "validate"),
-            ("fit-slice-part", "fit-slice"),
-        ] {
-            let all = workflow_job(&ci, id);
+        for (id, anchor) in SHARED_WITH_INTEL_MACS {
+            let all = workflow_job(ci, id);
             assert!(all.contains(&format!("    env: &{anchor}-env\n")), "{id}");
             assert!(
                 all.contains(&format!("    steps: &{anchor}-steps\n")),
                 "{id}"
             );
-            let intel = workflow_job(&ci, &format!("{id}-macos-intel"));
+            let intel = workflow_job(ci, &format!("{id}-macos-intel"));
             assert!(intel.contains(NIGHTLY), "{id}");
             assert!(intel.contains("        os: [macos-15-intel]\n"), "{id}");
             assert!(
@@ -1558,8 +1559,19 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             assert!(intel.contains("      fail-fast: false\n"), "{id}");
             needs.push_str(&format!("      - {id}-macos-intel\n"));
         }
+        // The shared steps treat no machine apart: none names the Intel Mac or asks the CPU.
+        let shared = SHARED_WITH_INTEL_MACS
+            .iter()
+            .map(|(id, _)| *id)
+            .chain(["test-build-ubuntu", "test-part-ubuntu"]);
+        for id in shared {
+            let job = workflow_job(ci, id);
+            for apart in ["macos-15-intel", "runner.arch =", "runner.arch !", "X64"] {
+                assert!(!job.contains(apart), "{id}: {apart}");
+            }
+        }
         // The fit's slice: parts 1 to n of one split.
-        let slice = workflow_job(&ci, "fit-slice-part-macos-intel");
+        let slice = workflow_job(ci, "fit-slice-part-macos-intel");
         let split = slice.split_once("        part: [").unwrap().1;
         let split: Vec<&str> = split.split_once("]\n").unwrap().0.split(", ").collect();
         let of = split.len();
@@ -1572,22 +1584,24 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             .filter(|id| id.ends_with("-macos-intel"))
             .collect();
         assert_eq!(jobs.len(), 7, "{jobs:?}");
-        for id in jobs {
-            let job = workflow_job(&ci, id);
+        for id in jobs.iter().copied().chain(["macos-intel"]) {
+            let job = workflow_job(ci, id);
             for unseen in ["continue-on-error", "exclude:", "include:"] {
                 assert!(!job.contains(unseen), "{id}: {unseen}");
             }
+        }
+        for id in jobs {
             assert!(needs.contains(&format!("      - {id}\n")), "{id}");
         }
         // The censuses run each night already, the Intel Mac among their platforms.
-        let census = workflow_job(&ci, "census");
+        let census = workflow_job(ci, "census");
         assert!(census.contains(NIGHTLY));
         assert!(census.contains(
             "        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, \
              windows-latest, windows-11-arm]\n"
         ));
         // `Intel Mac` passes only when each of its jobs did, and the night's alert waits for it.
-        let all = workflow_job(&ci, "macos-intel");
+        let all = workflow_job(ci, "macos-intel");
         assert!(all.contains("    name: Intel Mac\n"));
         assert!(all.contains(&format!(
             "{needs}    if: ${{{{ !cancelled() && needs.scope.outputs.full == 'true' }}}}\n"
@@ -1596,13 +1610,124 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(all.contains(&format!(
             "        run: test \"${{{{ join(needs.*.result, ' ') }}}}\" = \"{passed}\"\n"
         )));
-        let alert = workflow_job(&ci, "nightly-alert");
+        let alert = workflow_job(ci, "nightly-alert");
         let line = alert
             .lines()
             .find(|l| l.starts_with("    needs: ["))
             .unwrap();
         assert!(line.ends_with(", macos-intel]"), "{line}");
         assert!(alert.contains("contains(needs.*.result, 'failure')"));
+    }
+
+    /// `ci.yml` as it is committed, with Unix line ends.
+    fn committed_ci() -> String {
+        let root = crate::designs::root().unwrap();
+        let ci = std::fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
+        ci.replace("\r\n", "\n")
+    }
+
+    /// Intel Macs are checked each night and on a run started by hand with `full`, by jobs of
+    /// their own that take the other platforms' steps ([`intel_mac_checks`], ADR-411).
+    #[test]
+    fn the_night_checks_intel_macs_as_the_other_platforms_are_checked() {
+        intel_mac_checks(&committed_ci());
+    }
+
+    /// Each way of dropping or weakening an Intel Mac check fails [`intel_mac_checks`]: a job
+    /// off the night's condition, with steps of its own, left out of `Intel Mac`, allowed to
+    /// fail or on another machine; a part left out; a shared step that treats the Intel Mac
+    /// apart; the censuses without it; `Intel Mac` asking for fewer passes or allowed to fail;
+    /// and the alert not waiting for it.
+    #[test]
+    fn an_intel_mac_check_dropped_or_weakened_is_caught() {
+        let ci = committed_ci();
+        // `old` for `new`, at its first place in the job `id`.
+        let in_job = |id: &str, old: &str, new: &str| {
+            let job = ci.find(&format!("\n  {id}:\n")).unwrap();
+            let at = job + ci[job..].find(old).unwrap();
+            format!("{}{new}{}", &ci[..at], &ci[at + old.len()..])
+        };
+        let nightly = "    if: needs.scope.outputs.full == 'true'\n";
+        let probes = [
+            (
+                "a job off the night's condition",
+                in_job("examples-macos-intel", nightly, ""),
+            ),
+            (
+                "a job with steps of its own",
+                in_job(
+                    "reports-macos-intel",
+                    "    steps: *reports-steps\n",
+                    "    steps:\n      - run: true\n",
+                ),
+            ),
+            (
+                "a job left out of `Intel Mac`",
+                ci.replace("      - python-macos-intel\n", ""),
+            ),
+            (
+                "a job allowed to fail",
+                in_job(
+                    "validate-macos-intel",
+                    "    runs-on: ${{ matrix.os }}\n",
+                    "    runs-on: ${{ matrix.os }}\n    continue-on-error: true\n",
+                ),
+            ),
+            (
+                "the tests' build on another machine",
+                in_job(
+                    "test-build-macos-intel",
+                    "    runs-on: macos-15-intel\n",
+                    "    runs-on: macos-latest\n",
+                ),
+            ),
+            (
+                "the fit's slice on another machine",
+                in_job(
+                    "fit-slice-part-macos-intel",
+                    "        os: [macos-15-intel]\n",
+                    "        os: [macos-latest]\n",
+                ),
+            ),
+            (
+                "a test part left out",
+                in_job("test-part-macos-intel", ", 6/6]\n", "]\n"),
+            ),
+            (
+                "a shared step skipped on the Intel Mac",
+                in_job(
+                    "examples",
+                    "      - if: env.RUN == 'true'\n        run: cargo run",
+                    "      - if: env.RUN == 'true' && matrix.os != 'macos-15-intel'\n        run: \
+                     cargo run",
+                ),
+            ),
+            (
+                "the censuses without the Intel Mac",
+                in_job("census", "macos-latest, macos-15-intel, ", "macos-latest, "),
+            ),
+            (
+                "`Intel Mac` asking for seven passes",
+                in_job("macos-intel", "= \"success success ", "= \"success "),
+            ),
+            (
+                "`Intel Mac` allowed to fail",
+                in_job(
+                    "macos-intel",
+                    "    runs-on: ubuntu-latest\n",
+                    "    runs-on: ubuntu-latest\n    continue-on-error: true\n",
+                ),
+            ),
+            (
+                "the alert not waiting for `Intel Mac`",
+                ci.replace(", deny, site, macos-intel]", ", deny, site]"),
+            ),
+        ];
+        for (what, broken) in probes {
+            assert_ne!(broken, ci, "{what}: the edit changed nothing");
+            let caught = std::panic::catch_unwind(|| intel_mac_checks(&broken)).is_err();
+            assert!(caught, "{what} passed");
+        }
     }
 
     /// Every `.rs` file under `folder`, build directories left out.

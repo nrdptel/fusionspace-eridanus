@@ -29,7 +29,7 @@
 //! report, and the result is written out and compared with the committed bytes, so a differing
 //! section fails exactly as it does in a full check, and the rest confirms the committed JSON
 //! reads and writes back unchanged and renders the committed page. CI's jobs name every set between
-//! them, each on all five platforms; a test in this module reads `ci.yml` to hold it so.
+//! them, each on all six platforms; a test in this module reads `ci.yml` to hold it so.
 //!
 //! The flights are flown on every core, each thread taking every `n`th index with a
 //! [`Flyer`] of its own; a flight is the same however many came before it on its thread (the

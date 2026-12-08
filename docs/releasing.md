@@ -35,7 +35,7 @@ entry: what it holds, what works, how far to trust it, and its known gaps.
 | `fusionspace-hpr-<version>-x86_64-apple-darwin.tar.gz` | the command line for Intel Macs | the GitHub release |
 | `fusionspace-hpr-<version>-x86_64-pc-windows-msvc.zip` | the command line for Windows on x86-64 | the GitHub release |
 | `fusionspace-hpr-<version>-aarch64-pc-windows-msvc.zip` | the command line for Windows on ARM | the GitHub release |
-| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (CPython 3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr` | PyPI, as `fusionspace-hpr`, and the GitHub release |
+| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (CPython 3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr`. A Mac's `<platform>` is `macosx_11_0_arm64` with Apple silicon and `macosx_10_12_x86_64` on an Intel Mac | PyPI, as `fusionspace-hpr`, and the GitHub release |
 | `fusionspace_hpr-<version>.tar.gz` | the Python package's source; installing it compiles it, so it needs Rust | PyPI and the GitHub release |
 | `fusionspace-hpr.rb` | the Homebrew formula for the Mac and Linux archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the tap by hand | the GitHub release, then [the tap](https://github.com/nrdptel/homebrew-tap) |
 | `fusionspace-hpr.json` | the Scoop manifest for the Windows archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the bucket by hand | the GitHub release, then [the bucket](https://github.com/nrdptel/scoop-bucket) |
@@ -45,7 +45,11 @@ Each file is built and tested on the platform it's for, on that platform's own C
 ([the six platforms](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0222-six-platforms-tested-on-every-pull-request.md)).
 The six are Linux, Windows and Macs, each on x86-64 and on 64-bit ARM (Apple silicon, on a Mac). Release
 0.1 had the x86-64 Linux, Apple silicon and x86-64 Windows files only. The ARM Linux, ARM
-Windows and Intel Mac files start with release 0.2. Anywhere else,
+Windows and Intel Mac files start with release 0.2. CI checks five of the six on every pull request
+and the Intel Mac each night, and the release workflow builds and smoke-tests all six's files on
+every run
+([why the Intel Mac is nightly](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md)).
+Anywhere else,
 `pip install` builds the Python package from its source package, which needs
 [Rust](https://rustup.rs).
 
