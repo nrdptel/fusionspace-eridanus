@@ -1,7 +1,7 @@
 # ADR-410: The site checks on any runner: a cheaper menu tap, and a sidebar read once it settles (2026-12-07)
 
 - **Status:** accepted; meets [M10.2a6](../decisions-and-roadmap.md#m10-2a6) ([ADR-405][adr-405]): closes [#695][i695] and [#462][i462] by fixes that meet their *done whens*, and leaves [#504][i504] open by [ADR-395][adr-395] decision 1's way out, for [M10.2b][m10-2b]'s known gaps
-- **Summary:** The site's checks gave different verdicts on different machines in two ways. The layout check now and then read the table of contents as put away on a wide window, and the speed check's slowest tap on the longest pages came near its 200 ms bound, closer on a fast CI runner than on a slow one. The tap is made cheaper: the menu button takes no text selection, and a table of contents put away stays laid out, hidden. The layout check lets the table of contents' slide end and waits up to 2 s for one the page shows late; why it was read put away wasn't found, and the check now says what the page held when it is. `hpr.js` also opens the table of contents of a window that grew to 720 px while its page loaded. The speed check still slows a fast runner more than its drawing needs; with no measure of a phone's drawing speed, that stays open. The evidence is CI's readings below, none of them from a phone.
+- **Summary:** The site's checks gave different verdicts on different machines. The layout check sometimes read the table of contents as put away on a wide window, and the speed check's slowest tap came nearer its 200 ms bound on fast CI runners. The menu tap is made cheaper. The layout check waits up to 2 s for the table of contents to settle, then says what the page held; the cause wasn't found. The speed check still slows a fast runner more than its drawing needs: that stays open. The readings are CI's, not a phone's.
 
 [adr-162]: 0162-the-suite-and-its-releases.md
 [adr-232]: 0232-the-pages-vitals-measured.md
@@ -14,8 +14,9 @@
 [i695]: https://github.com/nrdptel/fusionspace-eridanus/issues/695
 
 **Context.** `cargo xtask site` checks every page of the built guide in headless Chrome. On CI
-it runs in four site parts, `site (1/4)` to `site (4/4)`, each on its own machine (a runner)
-with a quarter of the pages. The table of contents is the list of chapters beside the page
+it runs in four site parts, `site (1/4)` to `site (4/4)`, each on its own machine (a runner):
+the layout check reads every page at a quarter of its widths, the speed check a quarter of the
+pages. The table of contents is the list of chapters beside the page
 (mdBook calls it the sidebar); "put away" means shut and hidden. Two of the checks gave a
 verdict that depended on the machine.
 
@@ -51,11 +52,9 @@ verdict that depended on the machine.
   slowed more than its drawing needs: a page near the bound passes on a slow runner and fails on
   a fast one.
 
-Reading mdBook's script and a trace of the tap in Chrome's DevTools put most of the tap's work
-in four places: the page's text selection, moved by the press on the button; the layout of the
-whole list that mdBook's click handler forces when the table of contents comes back from
-`display: none`; the paint step's walk of the page; and, on a page with many links, a pass that
-Chrome's link prediction makes over every link.
+Two parts of the tap's work are the page's own: the press on the button moves the page's text
+selection, and mdBook's click handler forces a layout of the whole list when the table of
+contents comes back from `display: none` (its `book.js`).
 
 **Decision.**
 
@@ -63,8 +62,7 @@ Chrome's link prediction makes over every link.
    (`user-select: none`). A table of contents put away stays laid out, off the window's side, and
    is hidden by `visibility` once its slide out has run: like mdBook's `display: none`, that
    keeps it out of the tab order, out of find-in-page and away from screen readers, but opening
-   it doesn't lay out the whole list again. The link prediction's pass stays: it is the
-   browser's own work, not the page's.
+   it doesn't lay out the whole list again.
 2. **The table of contents read once it settles (#695).** From 720 px, before it first reads a
    page and after it widens a narrow one, the layout check lets the table of contents' slides
    end, then reads it again until it is shown, for at most 2 s. One still put away fails as
@@ -78,14 +76,15 @@ Chrome's link prediction makes over every link.
    starts, as well as on each change of width: on a window 720 px wide or more, a table of
    contents that mdBook's first script left shut opens, unless the reader put it away before
    (mdBook stored `hidden`). Before, it stayed shut until the width changed again. It opens with
-   its slide, which is why decision 2 lets the slides end: the first full gate on this change
-   read one mid-slide, on `format/ork.html` at 960 px.
+   its slide, which is why decision 2 lets the slides end. This change's first CI run
+   (47953281955), before the wait, failed every site part on a table of contents read as put
+   away after a narrow window was widened.
 4. **#462's bar.** #462 asks for a site part slowed 12 times or more to show the longest pages
    under 160 ms. The vitals check splits the pages into its four parts by name, every fourth
    page, and the longest (the print page, aerodynamics, the decisions page, the `.ork` and
    flight-log formats) fall in parts 1 and 3. A part prints only its slowest INP, so a part's
-   reading bounds every page in it. On CI, at this change's tap (December 8, 2026, the site
-   parts of runs on this change's commit `9ea966d3`, run again until a runner was fast):
+   reading bounds every page in it. On CI, with this change's tap (the site parts of runs on
+   its commit `9ea966d3`, run again until a runner was fast):
 
    | site part | run | CPU slowed (times) | its slowest INP |
    |---|---|---|---|
@@ -94,7 +93,7 @@ Chrome's link prediction makes over every link.
    | 3 | 47974815039 | 13.8 | 88 ms (`physics/magnetic.html`) |
 
    Each is under 160 ms, where the readings before the change gave a median of 160 ms at 13
-   times or more. Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 11.3
+   times or more. Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 10.5
    times. #462 closes.
 5. **#504 stays open.** The speed check's verdict on a page near the bound still depends on the
    runner. Setting the factor by drawing speed as well needs a phone's drawing speed, or a

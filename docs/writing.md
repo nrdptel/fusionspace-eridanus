@@ -1406,8 +1406,8 @@ about 7 times, the worst INP was 136 ms, the worst LCP 2.19 s and the worst CLS 
 slowed 12.1 times measured INP 200 ms on the aerodynamics page, at the bound
 ([#462](https://github.com/nrdptel/fusionspace-eridanus/issues/462)). In December 2026 the menu
 tap was made cheaper. The menu button takes no text selection, and a table of contents put away
-stays laid out, hidden. Then the site parts that hold the longest pages measured 88 to 96 ms
-on CI's runners slowed 13.3 to 14.7 times
+stays laid out, hidden. Then, in three readings, the site parts that hold the longest pages
+measured 88 to 96 ms on runners slowed 13.3 to 14.7 times
 ([ADR-410](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md)).
 The check still slows a fast runner more than its drawing needs. So a page near the bound can
 pass on one runner and fail on another
