@@ -97,17 +97,18 @@ forces a layout of the whole list when the table of contents comes back from `di
    | 3 | 47988390044 | `d5ec081d` | 12.6 | 176 ms (`physics/aero.html`) |
 
    Four of the five are under 160 ms. Before the change, 4 of the 24 such readings were, and
-   their median was 188 ms. The fifth is 176 ms: under the 200 ms bound, but no margin. Part 3
-   read 96 ms at 13.3 times and 176 ms at 12.6 times, a spread the factor doesn't account for.
-   Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 10.5 times. So the tap is
-   cheaper, but a margin on every fast runner isn't shown. As ADR-395 decision 1 allows, #462
+   their median was 188 ms. The fifth is 176 ms: under the 200 ms bound, but not under 160.
+   Part 3 read 96 ms at 13.3 times and 176 ms at 12.6 times, a spread the factor doesn't account
+   for. Slower runners gave parts 1 and 3 between 48 and 104 ms, at 6.1 to 10.5 times. So the
+   tap is cheaper, but a margin on every fast runner isn't shown. As ADR-395 decision 1 allows, #462
    stays open, and M10.2b lists it among the known gaps. Its other idea, keeping the menu bar's
-   `position` the same through the tap, is untried.
+   `position` the same through the tap, isn't in this change; #462 probed it only together
+   with the first, on a Mac.
 5. **#504 stays open.** The speed check's verdict on a page near the bound still depends on the
    runner. Setting the factor by drawing speed as well needs a phone's drawing speed, or a
    benchmark tied to one, and none is measured; lowering the factor on fast runners without it
    would flatter the site. #504 also suggests the median of more loads. The steady INP per unit
-   of slowdown above says most of the spread follows the factor, which more loads on one runner
+   of slowdown above says the spread grows with the factor, which more loads on one runner
    wouldn't remove; they might steady a single reading like decision 4's 176 ms, and that stays
    open with #504. As ADR-395 decision 1 allows, #504 stays open and M10.2b lists it among the
    known gaps. Neither #462 nor #504 is a physics or safety output, so [ADR-162][adr-162] §2's
