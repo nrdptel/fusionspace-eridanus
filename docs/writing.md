@@ -1200,7 +1200,10 @@ The page check fails, at every width:
   `theme/hpr.css` holds it at the page's top, so it goes at once and comes back when the reader
   scrolls up;
 - a table of contents hidden at 720 px or wider on a first visit. That's read with scripts on
-  and off, and after a narrower window is widened past 720 px;
+  and off, and after a narrower window is widened past 720 px. With scripts on, the check first
+  lets the table's slide end, and waits up to 2 s for one the page shows late. One still hidden
+  fails. Its note says what the page held: the cause of earlier such readings wasn't found
+  ([ADR-410](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md));
 - a table of contents hidden but still reached by the keyboard or a screen reader, or one shown
   but not reached. Hidden, none of its links may be in the tab order, nor a box of it that
   scrolls: Chrome lets the keyboard focus a box that scrolls and holds nothing it can reach;
@@ -1401,7 +1404,15 @@ and the slowest INP 96 ms, both on [*Aerodynamics*](physics/aero.md). The larges
 ([*How a flight is simulated*](how-a-flight-is-simulated.md)). On CI's Linux runners, slowed
 about 7 times, the worst INP was 136 ms, the worst LCP 2.19 s and the worst CLS 0.067. A runner
 slowed 12.1 times measured INP 200 ms on the aerodynamics page, at the bound
-([#462](https://github.com/nrdptel/fusionspace-eridanus/issues/462)).
+([#462](https://github.com/nrdptel/fusionspace-eridanus/issues/462)). In December 2026 the menu
+tap was made cheaper. The menu button takes no text selection, and a table of contents put away
+stays laid out, hidden. Then the site parts that hold the longest pages measured 88 to 176 ms
+in five readings on runners slowed 12.6 to 14.7 times
+([ADR-410](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md)).
+Four of the five were under 160 ms, so a margin under the bound isn't yet shown on every fast
+runner (#462 stays open). The check still slows a fast runner more than its drawing needs. So a page near the bound can
+pass on one runner and fail on another
+([#504](https://github.com/nrdptel/fusionspace-eridanus/issues/504)).
 
 LCP moves by a tenth or more from one run to the next. The check loads one page at a time, as
 Lighthouse asks, since pages loaded side by side slow each other down. Each run prints its own

@@ -602,6 +602,9 @@
   // (240 ms, the system's slow step) is given to run.
   const SIDEBAR_WIDENED_PX = 800;
   const SIDEBAR_SLIDE_WAIT_MS = 400;
+  // The most the check waits, from 720 px, for a sidebar put away when it first reads the page to
+  // be shown by the page's scripts (#695), before it holds it put away.
+  const SIDEBAR_SETTLE_MS = 2000;
   // The system's motion (`foundations.md`, *Motion*): no motion, quick, base and slow, as
   // computed styles write them, and its two easings.
   const DURATIONS = ['0s', '0.1s', '0.16s', '0.24s'];
@@ -2288,7 +2291,8 @@
       const sel = selector(sidebar);
       const shown = drawn(win, sidebar) && sidebar.getBoundingClientRect().right > SLACK_PX;
       if (width >= SIDEBAR_OPEN_FROM_PX && !shown) {
-        note('header', sel, 'display', 'put away from ' + SIDEBAR_OPEN_FROM_PX + ' px');
+        note('header', sel, 'display', 'put away from ' + SIDEBAR_OPEN_FROM_PX + ' px ('
+          + sidebarWhy(win, doc) + ')');
       }
       const hidden = sidebar.getAttribute('aria-hidden') === 'true';
       const links = Array.from(sidebar.querySelectorAll('a[href]'));
@@ -2340,6 +2344,48 @@
     return drawn(win, el) && el.getBoundingClientRect().right > SLACK_PX;
   }
 
+  // Waits, from 720 px, for a sidebar put away when the page is first read to be shown, as the
+  // page's scripts may still show it after its load (#695): its slides run to their end first,
+  // as one may still be bringing it in, then it is read again each time they have run, for at
+  // most `SIDEBAR_SETTLE_MS`. A sidebar still put away then is held put away by `probeHeader`,
+  // which says what the page stored and chose. Returns at once below 720 px, with no sidebar,
+  // or with scripts off.
+  async function sidebarSettled(win, doc) {
+    const sidebar = doc.getElementById('mdbook-sidebar');
+    if (!sidebar || win.innerWidth < SIDEBAR_OPEN_FROM_PX
+      || !doc.documentElement.classList.contains('js')) return;
+    await settle(win, doc);
+    const started = performance.now();
+    while (!sidebarShown(win, sidebar) && performance.now() - started < SIDEBAR_SETTLE_MS) {
+      await new Promise(function (resolve) { setTimeout(resolve, 50); });
+      await settle(win, doc);
+    }
+  }
+
+  // What the page held when its sidebar was read put away from 720 px (#695), for the note: its
+  // box ticked or not, what mdBook's `mdbook-sidebar` key stored, what mdBook's first script
+  // chose (its top-level `sidebar`), and what the width query answers now.
+  function sidebarWhy(win, doc) {
+    const box = doc.getElementById('mdbook-sidebar-toggle-anchor');
+    let stored = 'unread';
+    try {
+      const value = win.localStorage.getItem('mdbook-sidebar');
+      stored = value === null ? 'nothing' : '`' + value + '`';
+    } catch (err) { /* storage blocked: unread */ }
+    let chose = 'nothing';
+    try {
+      const value = new win.Function(
+        'return typeof sidebar === "string" ? sidebar : null')();
+      if (value !== null) chose = '`' + value + '`';
+    } catch (err) { /* no such script: nothing */ }
+    const waited = doc.documentElement.classList.contains('js')
+      ? ', waited for up to ' + SIDEBAR_SETTLE_MS + ' ms' : ', scripts off, so not waited for';
+    return 'its box ' + (box ? (box.checked ? 'ticked' : 'unticked') : 'missing')
+      + ', stored ' + stored + ', mdBook chose ' + chose + ' as it loaded, the width query '
+      + (win.matchMedia('(min-width: ' + SIDEBAR_OPEN_FROM_PX + 'px)').matches ? 'true' : 'false')
+      + ' now' + waited;
+  }
+
   // The sidebar with scripts off (#384): read as the page's markup leaves it before any script
   // runs (the root without its `js` class, mdBook's sidebar box unticked, the sidebar without
   // the `display` mdBook's script gives it), with transitions held, then put back. From 720 px
@@ -2373,6 +2419,9 @@
       root.classList.add('js');
       box.checked = was.checked;
       sidebar.style.display = was.display;
+      // Styles taken with transitions still held, so putting the page back starts no slide or
+      // delayed hide on the sidebar for the readings after this one.
+      void root.getBoundingClientRect();
       held.remove();
     }
   }
@@ -2427,10 +2476,11 @@
 
   // A sidebar put away with a box the keyboard still focuses (ADR-345): Chrome makes a box that
   // scrolls and holds nothing focusable a tab stop of its own, so with the links out of the tab
-  // order Tab stopped on the list's box, out of sight. mdBook hides a sidebar put away once its
-  // slide ends; with no slide (reduced motion set) it stays drawn off the window's side, as
-  // `probePutAway` leaves it. A box with a `tabindex` of 0 or more is one too. Returns the first
-  // such box, or null.
+  // order Tab stopped on the list's box, out of sight. mdBook hid a sidebar put away once its
+  // slide ended, and with no slide (reduced motion set) it stayed drawn off the window's side;
+  // the site's theme now hides it by `visibility` once its slide has run, and `probePutAway`
+  // still reads it drawn off the side, with transitions held. A box with a `tabindex` of 0 or
+  // more is one too. Returns the first such box, or null.
   const KEYED_BOX = 'a box the keyboard focuses in a sidebar put away';
   function keyedBox(win, sidebar) {
     const all = [sidebar].concat(Array.from(sidebar.querySelectorAll('*')));
@@ -2460,7 +2510,9 @@
     const from = win.innerWidth;
     frame.style.width = SIDEBAR_WIDENED_PX + 'px';
     await new Promise(function (resolve) { setTimeout(resolve, SIDEBAR_SLIDE_WAIT_MS); });
-    await nextFrames(win);
+    // Read where the slide ends: a sidebar put away stays laid out, so widening slides it in,
+    // and a busy frame may not yet have told the page its new width or drawn the slide's end.
+    await sidebarSettled(win, doc);
     const what = 'widened from ' + from + ' to ' + SIDEBAR_WIDENED_PX + ' px';
     const hidden = sidebar.getAttribute('aria-hidden') === 'true';
     const links = Array.from(sidebar.querySelectorAll('a[href]'));
@@ -3308,6 +3360,7 @@
             throw new Error('its fonts ' + names.join(', ') + ' did not load, so it was not '
               + 'measured in its own fonts');
           }
+          await sidebarSettled(win, doc);
           const result = measure(win, doc);
           Object.assign(result, probeFrame(win, doc));
           const found = {
@@ -3361,8 +3414,9 @@
         }
       }, { once: true });
       // What a first-time reader gets: no sidebar or theme remembered from an earlier load.
-      // mdBook writes these only when the reader acts, never at load, so loads in parallel can't
-      // leave anything for each other.
+      // mdBook writes these when the reader acts; at load only when `hpr.js` opens a sidebar a
+      // window grown past 720 px left shut, and then `visible`, the first visit's state. So loads
+      // in parallel can't leave anything for each other that changes what they read.
       try { localStorage.clear(); sessionStorage.clear(); } catch (err) { /* none to clear */ }
       frame.src = '/' + page;
       document.body.appendChild(frame);

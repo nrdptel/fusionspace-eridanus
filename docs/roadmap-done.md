@@ -477,6 +477,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2a3 The top speed from bad samples, #1441 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a4 The field temperature, #1199 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a5 The intervals on warm days, #1055, #1061 ([Phase 8](#phase-8-releases-adr-162))
+- M10.2a6 The site checks on any runner, #695, #462, #504 ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2411,6 +2412,8 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M10.2a3 The top speed from bad samples, #1441** *Done when:* ADR-405's for M10.2a3.
     - [x] **M10.2a4 The field temperature, #1199** *Done when:* ADR-405's for M10.2a4.
     - [x] **M10.2a5 The intervals on warm days, #1055, #1061** *Done when:* ADR-405's for M10.2a5.
+    - [x] **M10.2a6 The site checks on any runner, #695, #462, #504** *Done when:* ADR-405's for
+      M10.2a6.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 
