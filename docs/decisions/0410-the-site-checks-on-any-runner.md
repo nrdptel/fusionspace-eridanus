@@ -85,8 +85,8 @@ forces a layout of the whole list when the table of contents comes back from `di
    fourth page, and the longest (the print page, aerodynamics, the decisions page, the `.ork`
    and flight-log formats) fall in parts 1 and 3. A part prints only its slowest INP, so a
    part's reading bounds every page in it. With this change's tap, every reading of parts 1 and
-   3 slowed 12 times or more, from this pull request's runs and from runs on its commit
-   `9ea966d3` run again until a runner was fast:
+   3 slowed 12 times or more, in this pull request's runs to 47997187286 and in runs on its
+   commit `9ea966d3` run again until a runner was fast:
 
    | site part | run | commit | CPU slowed (times) | its slowest INP |
    |---|---|---|---|---|
@@ -108,8 +108,8 @@ forces a layout of the whole list when the table of contents comes back from `di
    runner. Setting the factor by drawing speed as well needs a phone's drawing speed, or a
    benchmark tied to one, and none is measured; lowering the factor on fast runners without it
    would flatter the site. #504 also suggests the median of more loads. The steady INP per unit
-   of slowdown above says the spread grows with the factor, which more loads on one runner
-   wouldn't remove; they might steady a single reading like decision 4's 176 ms, and that stays
+   of slowdown above says a runner's reading follows its factor, which more loads on one
+   runner wouldn't change; they might steady a single reading like decision 4's 176 ms, and that stays
    open with #504. As ADR-395 decision 1 allows, #504 stays open and M10.2b lists it among the
    known gaps. Neither #462 nor #504 is a physics or safety output, so [ADR-162][adr-162] §2's
    warning, for a gap that errs on the flattering side, doesn't apply.
