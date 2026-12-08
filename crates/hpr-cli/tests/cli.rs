@@ -11747,6 +11747,106 @@ fn fit_prints_each_parameter_its_interval_and_each_readings_provenance() {
     assert!(document["notes"].to_string().contains("--height-reads"));
 }
 
+/// M10.2b1: a comparison carries the warning of each known issue the flight its residuals are
+/// against meets (ADR-163 §4), as `hpr sim` of the same flight raises them, in the JSON and as
+/// warnings in the text. The synthetic two-stage rocket, flown as one stack past Mach 1.5, meets
+/// the drag issues of a transonic and supersonic flight. RocketPy's Valetudo, which stays under
+/// Mach 0.4, meets friction's #18 and the margin's #172, and none whose condition is a speed it
+/// never reached. Under a launch day's conditions the warnings are that day's flight's, not the
+/// flight as designed's.
+#[test]
+fn compare_carries_the_warnings_its_flight_meets() {
+    let numbers = |document: &Value| -> Vec<u64> {
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|issue| issue["issue"].as_u64().unwrap())
+            .collect()
+    };
+    let folder = tempfile::tempdir().unwrap();
+    let fast = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
+    let (log, mapping) = compare_log(folder.path(), &fast);
+    let args = ["compare", &log, &fast, "--mapping", &mapping];
+    let compared = json(&args, 0, "compare.schema.json");
+    let flown = json(&["sim", &fast, "--offline"], 0, "sim.schema.json");
+    assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() > 1.5);
+    let met = numbers(&compared);
+    assert_eq!(met, numbers(&flown));
+    for number in [67, 68, 222, 172] {
+        assert!(met.contains(&number), "#{number} in {met:?}");
+    }
+    // Each is the flight's own, peak and message, and prints as a warning.
+    assert_eq!(compared["issues"], flown["issues"]);
+    let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
+    for issue in compared["issues"].as_array().unwrap() {
+        let number = issue["issue"].as_u64().unwrap();
+        let message = issue["message"].as_str().unwrap();
+        assert!(
+            message.starts_with(&format!("issue #{number}: ")),
+            "{message}"
+        );
+        assert_eq!(
+            issue["url"],
+            format!("https://github.com/nrdptel/fusionspace-eridanus/issues/{number}")
+        );
+        let kind = issue["kind"].as_str().unwrap();
+        assert!(
+            err.contains(&format!("warning: {kind}, issue #{number}: ")),
+            "#{number} in {err}"
+        );
+    }
+    assert!(
+        err.contains(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>"
+        ),
+        "{err}"
+    );
+
+    // The other side: a flight that never nears Mach 0.6.
+    let slow_folder = tempfile::tempdir().unwrap();
+    let slow = repo_file("validation/designs/rocketpy-valetudo.json");
+    let (log, mapping) = compare_log(slow_folder.path(), &slow);
+    let args = ["compare", &log, &slow, "--mapping", &mapping];
+    let compared = json(&args, 0, "compare.schema.json");
+    let flown = json(&["sim", &slow, "--offline"], 0, "sim.schema.json");
+    assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
+    assert_eq!(numbers(&compared), [18, 172]);
+    assert_eq!(compared["issues"], flown["issues"]);
+    let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
+    for number in [67, 68, 70, 72, 222, 87, 120, 121] {
+        assert!(
+            !err.contains(&format!("issue #{number}: ")),
+            "#{number} in {err}"
+        );
+    }
+    assert!(err.contains("warning: drag, issue #18: "), "{err}");
+    assert!(err.contains("warning: stability, issue #172: "), "{err}");
+
+    // Under a launch day's conditions the residuals are against that day's flight, and so are
+    // the warnings: on a 45 °C day the Level 1 guide rocket's top Mach number is lower than as
+    // designed, and each warning's peak is the hot day's, as `hpr sim` gives it for that day.
+    let level_1 = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let log = repo_file("validation/fixtures/logs/compare/level-1-flown.csv");
+    let mapping = repo_file("validation/fixtures/logs/compare/level-1.mapping.json");
+    let args = ["compare", &log, &level_1, "--mapping", &mapping];
+    let hot = ["--temperature", "45"];
+    let on_the_day = json(&[&args[..], &hot[..]].concat(), 0, "compare.schema.json");
+    let flown_hot = json(
+        &[&["sim", level_1.as_str(), "--offline"][..], &hot[..]].concat(),
+        0,
+        "sim.schema.json",
+    );
+    let flown_designed = json(&["sim", &level_1, "--offline"], 0, "sim.schema.json");
+    assert_eq!(on_the_day["flown_in"]["conditions"], "launch_day");
+    assert_eq!(on_the_day["issues"], flown_hot["issues"]);
+    assert_ne!(on_the_day["issues"], flown_designed["issues"]);
+    let top = |document: &Value| document["summary"]["max_mach"]["value"].as_f64().unwrap();
+    assert!(top(&flown_hot) < top(&flown_designed));
+    let as_designed = json(&args, 0, "compare.schema.json");
+    assert_eq!(as_designed["issues"], flown_designed["issues"]);
+}
+
 /// M7.3f: a fit carries the warning of each known issue its flight meets (ADR-163 §4), as
 /// `hpr sim` of the same flight raises them. The synthetic two-stage rocket, flown as one stack
 /// past Mach 1.6, meets the drag issues of a transonic and supersonic flight; the 54 mm rocket,

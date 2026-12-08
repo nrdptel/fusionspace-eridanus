@@ -4000,8 +4000,16 @@ pub(crate) fn flags(summary: &FlightSummary) -> Vec<SimFlag> {
 /// The known drag issues the flight meets, each peak marked as [`summary`] marks them.
 pub(crate) fn issues(flight: &Flight) -> Vec<SimIssue> {
     let apogee_s = flight.summary().apogee.map(|apogee| apogee.time_s);
-    flight
-        .issue_warnings()
+    issue_documents(flight.issue_warnings(), apogee_s)
+}
+
+/// `warnings` as the output holds them, each peak marked by whether it came after `apogee_s`:
+/// the one mapping `hpr sim`, `hpr fit` and `hpr compare` share.
+pub(crate) fn issue_documents(
+    warnings: &[hpr_sim::IssueWarning],
+    apogee_s: Option<f64>,
+) -> Vec<SimIssue> {
+    warnings
         .iter()
         .map(|warning| SimIssue {
             issue: warning.number(),

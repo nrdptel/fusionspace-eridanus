@@ -1,13 +1,15 @@
 """Checks an installed `fusionspace-hpr` wheel or source package as a user would get it.
 
 The distribution carries both licenses, THIRD-PARTY-NOTICES.md and THIRD-PARTY-LICENSES.txt
-(ADR-114), its version is the one asked for, and the Python page's example rocket flies to the
-apogee that page prints, within a meter.
+(ADR-114), its version is the one asked for, the Python page's example rocket flies to the
+apogee that page prints, within a meter, and a committed flight log reads, with no design, to the
+apogee docs/cli.md prints for it.
 
 Usage: python smoke_python.py <version>
 """
 
 import importlib.metadata
+import pathlib
 import sys
 
 from fusionspace import hpr
@@ -47,3 +49,15 @@ flight = hpr.Flight(rocket, environment, 1.8, inclination_deg=85.0, heading_deg=
 print(f"smoke_python: fusionspace-hpr {distribution.version} flies to {flight.apogee_m:.1f} m")
 if abs(flight.apogee_m - 1118.3) > 1.0:
     sys.exit(f"smoke_python: apogee {flight.apogee_m} m, not 1118.3 m within 1 m")
+
+# The flight analyzer: a log read on its own, with no design (release 0.2). The log is the
+# checkout's, two folders up from this script.
+log = pathlib.Path(__file__).resolve().parents[2] / "validation/fixtures/logs/synthetic-pnut.pf2"
+apogee = hpr.FlightLog.read(log).readings()["apogee"]
+if apogee["status"] != "read":
+    sys.exit(f"smoke_python: the log's apogee wasn't read: {apogee}")
+print(f"smoke_python: {log.name} reads an apogee of {apogee['height_m']:.1f} m above the pad")
+# docs/cli.md's example of `hpr analyze` on the same log prints 390.1 m. A reading is arithmetic
+# on the file's own samples, so it is held to the tenth the page prints.
+if abs(apogee["height_m"] - 390.1) > 0.05:
+    sys.exit(f"smoke_python: logged apogee {apogee['height_m']} m, not 390.1 m to the tenth")

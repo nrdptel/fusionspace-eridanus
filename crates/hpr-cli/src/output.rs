@@ -2211,6 +2211,11 @@ pub struct Compare {
     pub rows: Vec<CompareRow>,
     /// The figure `--plot` drew, its data and their sidecar; null without `--plot`.
     pub plot: Option<ComparePlot>,
+    /// The known issues the simulated flight the residuals are against meets: where HPR Sim's
+    /// drag, stability or flight path is known to read wrong, or may, on a flight like this one.
+    /// A drag issue's error goes into the simulated side of each residual. Empty for a flight
+    /// that meets none.
+    pub issues: Vec<SimIssue>,
     /// What to bear in mind in reading them, as the text form's notes say.
     pub notes: Vec<String>,
 }

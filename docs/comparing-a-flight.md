@@ -86,6 +86,13 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
+warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
+warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
+warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
+warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket's on four private designs, cause unknown; this flight's may read high by as much
+warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11 to 0.92 calibers aft of the tunnel's at Mach 0.6 and 0.8, as the report's curve reads; fitted over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This flight reaches Mach 0.84 at 1.7 s
+warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. This flight reaches Mach 0.84 at 1.7 s
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 note: the file's 1 recovery device flies as OpenRocket flies it. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
 note: the log was read in the units your mapping or layout states, so its readings' bounds hold only if those are right
 note: a log's main altitude, or a column you mapped, is taken as a barometer's: give --height-reads height-climbed for a GPS receiver's
@@ -96,10 +103,29 @@ note: a log's main altitude, or a column you mapped, is taken as a barometer's: 
 The height's mean residual is negative in both phases, because the log reads low. It is largest at apogee,
 and it shrinks with the height on the way down. A reading says "withheld" when the log can't support it, with
 the reason beside it, as here for the top speed and the acceleration. A reading marked ["a floor"](glossary.md#floor), which this log has none of,
-means the true value may lie any amount above it. The notes at the end go to the error stream.
+means the true value may lie any amount above it. The warnings and the notes at the end go to the error stream.
+
+**Each warning names a known issue the simulated flight meets: a place where the simulation is known
+to read wrong, or may, on a flight like this one.** [The list](VALIDATION.md#operating-envelope) has
+each issue's condition. The warnings are those of the flight the residuals are against: the launch day's
+where you give its conditions, else the flight as designed. `hpr sim` prints the same ones for that
+flight, given the same site and options. The `help:` line gives the issues' address, with a warning's
+number in place of `<number>`.
+
+A drag warning bears on the residuals directly. A residual is logged less simulated, so an error in the
+simulated height goes into it whole. Here the flight passes Mach 0.8, where the drag is known to read high
+([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67),
+[issue #68](https://github.com/nrdptel/fusionspace-eridanus/issues/68)). A drag that reads high makes the
+simulated apogee low, so the apogee's residual reads higher than it would against a true model, whatever
+its sign.
+
+A stability warning bears on the margin, which a residual in height or speed doesn't measure. A warning
+says which way a number leans, not by how much on your flight.
 
 The simulation flies the conditions you give it. With no wind or air given, it flies a calm standard day,
-which isn't the day you flew. `--json` adds every sample's residual, for a plot of your own, and holds the notes.
+which isn't the day you flew. `--json` adds every sample's residual, for a plot of your own, and holds the
+notes. It holds the warnings as `issues`, each with the fields
+[`hpr sim`'s JSON](cli.md#flying-a-design) gives them: its `issue` number, `kind`, `url` and `message` among them.
 A logger HPR Sim has no reader for is read by `--mapping` or `--layout`, as in
 [Reading your own logger](your-own-logger.md).
 
@@ -238,6 +264,12 @@ read the log, the speed says why.
 - The weather source's air and wind are a model's, hourly, on a grid some kilometers wide, not a
   measurement at the pad. The figure shows the gap between the log and each simulation; it doesn't
   say which part is the weather's.
+- The warnings are those of the flight the residuals are against. With `--plot` under the launch
+  day's conditions, the command prints the launch day's warnings only, and the figure itself holds
+  none. `hpr sim` at the same site, without the launch day's conditions, prints those of the
+  flight as designed.
+- A warning covers a known issue. An error in the simulation that no issue records still goes into
+  the residuals, with nothing to say so.
 - It fits nothing. [`hpr fit`](fitting-a-flight.md) fits the drag, impulse, wind and mass to the
   log.
 

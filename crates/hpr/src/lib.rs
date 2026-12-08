@@ -74,7 +74,8 @@
 //! - [`hpr_io`]: other programs' files: OpenRocket designs and parts, weather and elevation.
 //! - [`hpr_flightdata`]: flight logs and the readings taken from them, with no simulator.
 //! - [`hpr_forensics`]: a flight log against a simulation of it: the comparison, the fits and the
-//!   synthetic flights their intervals are tested on. [`fit`] runs its least-squares fit.
+//!   synthetic flights their intervals are tested on. [`compare`] sets a log beside a launch's
+//!   flight and keeps that flight's warnings; [`fit`] runs its least-squares fit.
 //!
 //! The `net` feature adds `hpr-net` (as `hpr::hpr_net`). It holds the cache, the offline mode and
 //! the HTTP transport, and these sources:
@@ -89,6 +90,7 @@
 //! The `parquet` feature turns on `hpr_sim`'s Parquet export (`hpr_sim::export::parquet`).
 //! [`ork`] flies the stage separation an OpenRocket `.ork` file describes.
 
+pub mod compare;
 pub mod environment;
 pub mod error;
 pub mod fit;

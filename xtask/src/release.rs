@@ -245,6 +245,90 @@ mod tests {
             read("docs/python.md").contains(&line),
             "docs/python.md has no `{line}`"
         );
+        // The log each file's smoke test reads with no design (M10.2b1): the apogee both scripts
+        // expect is the one docs/cli.md prints for `hpr analyze` on the same log, whose example
+        // `cargo xtask cli --check` holds to a build of the commit.
+        let example = "$ hpr analyze validation/fixtures/logs/synthetic-pnut.pf2\n";
+        let page = read("docs/cli.md");
+        let printed = &page[page.find(example).expect("docs/cli.md has the example")..];
+        let printed = &printed[..printed.find("<!-- cli: end -->").unwrap()];
+        for (script, marker) in [
+            ("scripts/release/smoke-cli.sh", "abs(logged - "),
+            (
+                "scripts/release/smoke_python.py",
+                "abs(apogee[\"height_m\"] - ",
+            ),
+        ] {
+            let script_text = read(script);
+            assert!(
+                script_text.contains("validation/fixtures/logs/synthetic-pnut.pf2"),
+                "{script} reads another log"
+            );
+            let expected = number_after(&script_text, marker);
+            let line = format!("\napogee            {expected} m (");
+            assert!(
+                printed.contains(&line),
+                "{script} expects {expected} m, which docs/cli.md's example doesn't print"
+            );
+            // Held to the tenth the page prints: the whole comparison is a line of the script's
+            // own, so a wider limit fails here.
+            let held = format!("if {marker}{expected}) > 0.05:");
+            assert!(
+                script_text.lines().any(|line| line == held),
+                "{script} has no line `{held}`"
+            );
+        }
+    }
+
+    /// Every archive's smoke test reads a flight log with no design file (M10.2b1, release 0.2's
+    /// *done when*): the script the workflow runs on each archive runs `hpr analyze` on a log and
+    /// nothing else on that line, the old-glibc image runs the same script, and the wheels' and
+    /// the source package's script reads the same log.
+    #[test]
+    fn every_smoke_test_reads_a_log_with_no_design() {
+        let root = root();
+        let read = |path: &str| fs::read_to_string(root.join(path)).unwrap();
+        let cli = read("scripts/release/smoke-cli.sh");
+        let line = cli
+            .lines()
+            .find(|line| line.starts_with("\"$hpr\" analyze "))
+            .expect("smoke-cli.sh runs `hpr analyze`");
+        assert_eq!(
+            line,
+            "\"$hpr\" analyze validation/fixtures/logs/synthetic-pnut.pf2 --json \
+             >\"$unpacked/analyze.json\""
+        );
+        assert!(
+            root.join("validation/fixtures/logs/synthetic-pnut.pf2")
+                .is_file()
+        );
+        // Each archive goes through that script: on its own runner, and a Linux one again on the
+        // oldest glibc.
+        let workflow = read(".github/workflows/release.yml");
+        assert!(
+            workflow.contains(
+                "- run: scripts/release/smoke-cli.sh \"${{ steps.archive.outputs.path }}\""
+            )
+        );
+        assert!(workflow.contains(
+            "run: scripts/release/smoke-manylinux.sh \"${{ steps.archive.outputs.path }}\""
+        ));
+        assert!(
+            read("scripts/release/smoke-manylinux.sh")
+                .contains("bash /io/scripts/release/smoke-cli.sh \"$file\"")
+        );
+        // Lines of the script's own, not a comment or a string that names them: the log it
+        // opens, and the read.
+        let python = read("scripts/release/smoke_python.py");
+        assert!(python.lines().any(|line| {
+            line == "log = pathlib.Path(__file__).resolve().parents[2] / \
+                     \"validation/fixtures/logs/synthetic-pnut.pf2\""
+        }));
+        assert!(
+            python
+                .lines()
+                .any(|line| line == "apogee = hpr.FlightLog.read(log).readings()[\"apogee\"]")
+        );
     }
 
     /// The workflow and cargo-about's settings name the same cargo-about version, and the Python

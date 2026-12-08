@@ -78,15 +78,7 @@ pub(crate) fn print(
     }
     let kinds: Vec<FlagKind> = flight.flags.iter().map(|flag| flag.flag).collect();
     flag_help(&kinds, diagnostics)?;
-    for issue in &flight.issues {
-        let kind = match issue.kind {
-            IssueKind::Drag => "drag",
-            IssueKind::Stability => "stability",
-            IssueKind::Flight => "flight",
-        };
-        diagnostics.line(Level::Warning, &format!("{kind}, {}", issue_text(issue)))?;
-    }
-    issue_help(&flight.issues, diagnostics)?;
+    issue_lines(&flight.issues, diagnostics)?;
     writeln!(out)?;
     events(&flight.events, out)?;
     writeln!(out)?;
@@ -345,6 +337,24 @@ pub(crate) fn issue_text(issue: &SimIssue) -> &str {
         .message
         .strip_suffix(&format!(" ({own})"))
         .unwrap_or(&issue.message)
+}
+
+/// Each known issue the flight meets as a `warning:` line, its kind first, then [`issue_help`]'s
+/// line: how `hpr sim` prints its own flight's, and `hpr compare` and `hpr fit` the flight their
+/// numbers are against.
+pub(crate) fn issue_lines(
+    issues: &[SimIssue],
+    diagnostics: &mut Diagnostics<'_>,
+) -> io::Result<()> {
+    for issue in issues {
+        let kind = match issue.kind {
+            IssueKind::Drag => "drag",
+            IssueKind::Stability => "stability",
+            IssueKind::Flight => "flight",
+        };
+        diagnostics.line(Level::Warning, &format!("{kind}, {}", issue_text(issue)))?;
+    }
+    issue_help(issues, diagnostics)
 }
 
 /// After the known issues' warnings, one `help:` line saying where each issue's page is; none

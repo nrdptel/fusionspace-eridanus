@@ -440,6 +440,7 @@ until someone rewrites it in plainer words.
 | [ADR-409: The intervals on a given day's air][adr-409] | When the flyer gives the pad's temperature, `hpr analyze` corrects the apogee height, the top speed and the mean descent rate for the day's air, exactly for air that keeps the standard's lapse, and states a 90% interval for each. The intervals are fitted on the synthetic flights with the real air's lapse drawn from public soundings, band by band of the day's air, and pass [ADR-257][adr-257]'s test in each band on sets A and B. Without the temperature, nothing changes. |  |
 | [ADR-410: The site checks on any runner: a cheaper menu tap, and a sidebar read once it settles][adr-410] | The site's checks gave verdicts that changed from run to run. The layout check sometimes read the table of contents as put away on a wide window, and the speed check's slowest tap came nearer its 200 ms bound on fast CI runners. The menu tap is made cheaper, though one fast runner still read 176 ms. The layout check waits up to 2 s for the table of contents to settle, then says what the page held; the cause wasn't found. The speed check still slows a fast runner more than its drawing needs: that stays open. The readings are CI's, not a phone's. |  |
 | [ADR-411: Intel Macs join the release, and are checked each night][adr-411] | Intel Macs are the sixth platform release 0.2 is built for. Three things kept them out: an optimizer test whose count over 20 random seeds came out one short there, a license tool that wouldn't install, and a test that held every Mac to an Apple-silicon Mac's last digit. The count now runs over 300 seeds, held to the same 85%. The tool is built from source there. The digit is held on Apple silicon alone. GitHub runs only five Mac jobs at once here, so the Intel jobs run each night instead of on every pull request. The release builds and tests an Intel Mac archive and wheel like the other five. |  |
+| [ADR-412: M10.2b in eight: the release, one part of its checklist each][adr-412] | [M10.2b](#m10-2b) is release 0.2 itself. A survey on December 8, 2026 found eight pieces of work left, more than one session holds. `hpr compare` printed none of the warnings `hpr sim` prints for the same flight, and no smoke test read a log. 282 of the 316 open core-envelope issues weren't in release 0.1's survey of which side each errs on. The analyzer has no survey and no guide, the version is still 0.1.0, and no emulated flyers' pass has run. The eight increments follow that order. The first ships with this record: a comparison carries its flight's warnings, and the smoke test of every archive, wheel and source package reads a log with no design file. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1088,6 +1089,14 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2a6"></a>[M10.2a6][done-8] | The site checks on any runner, #695, #462, #504 | done |
 | <a id="m10-2a7"></a>[M10.2a7][done-8] | Intel Macs, #438 | done |
 | <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
+| <a id="m10-2b1"></a>[M10.2b1][done-8] | Residuals' warnings; a smoke test reads a log | done |
+| <a id="m10-2b2"></a>[M10.2b2][phase-8] | The flattering-side sort | not yet done |
+| <a id="m10-2b3"></a>[M10.2b3][phase-8] | The warnings the sort asks for | not yet done |
+| <a id="m10-2b4"></a>[M10.2b4][phase-8] | The analyzer's survey, landing page and tour | not yet done |
+| <a id="m10-2b5"></a>[M10.2b5][phase-8] | Python in the tour and its comparison section | not yet done |
+| <a id="m10-2b6"></a>[M10.2b6][phase-8] | Version, changelog, install pages, README's top | not yet done |
+| <a id="m10-2b7"></a>[M10.2b7][phase-8] | The emulated flyers' pass | not yet done |
+| <a id="m10-2b8"></a>[M10.2b8][phase-8] | The checklist | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1614,6 +1623,7 @@ is the milestone that added or will add that test.
 [adr-409]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md
 [adr-410]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0410-the-site-checks-on-any-runner.md
 [adr-411]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md
+[adr-412]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

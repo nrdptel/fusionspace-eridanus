@@ -3,7 +3,7 @@
 # manylinux2014 image of scripts/release/linux.sh, a CentOS 7 with glibc 2.17. An archive goes
 # through smoke-cli.sh; a wheel is installed by pip into fresh environments on CPython 3.10 and
 # 3.13, with NumPy from wheels only, and checked by smoke_python.py. The checkout is mounted
-# read-only, for the example design and the scripts. The release workflow runs it after the same
+# read-only, for the example design, the example flight log and the scripts. The release workflow runs it after the same
 # smoke test on its own runner.
 #
 # Needs Docker, and cargo for the version.

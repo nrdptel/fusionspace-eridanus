@@ -25,7 +25,7 @@ use crate::console::Level;
 use crate::output::{
     CompareConditions, CompareFlownIn, CompareSite, Fit, FitApogee, FitCaveat, FitLiftoff,
     FitNoInterval, FitParameter, FitParameterName, FitReadings, FitTrack, FitWindPastScan,
-    HeightReadAs, IssueKind, ReadingInterval, ReadingProvenance, ReadingSource, SimIssue, SiteFrom,
+    HeightReadAs, ReadingInterval, ReadingProvenance, ReadingSource, SiteFrom,
 };
 use crate::sim::{FlightArgs, Setup, file_name, flight_refused};
 use crate::units::{fixed, meters, meters_bound, rounded_down, rounded_up, seconds_bound};
@@ -232,18 +232,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
                 args.flight.weather.is_none() && args.launch_time.is_none(),
             ),
         }),
-        issues: fitted
-            .issue_warnings
-            .iter()
-            .map(|warning| SimIssue {
-                issue: warning.number(),
-                kind: IssueKind::from(warning.issue.kind()),
-                url: warning.issue.url(),
-                max_mach: crate::sim::peak(warning.max_mach, fitted.fitted_apogee_time_s),
-                parts: warning.parts.clone(),
-                message: warning.message(),
-            })
-            .collect(),
+        issues: crate::sim::issue_documents(&fitted.issue_warnings, fitted.fitted_apogee_time_s),
         notes,
     };
     let (lines, head) = text_lines(&document);
@@ -251,17 +240,7 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         out.lines(&lines, &head)?;
         crate::sim_text::trust_lines(&document.trust, out)?;
-        for issue in &document.issues {
-            let kind = serde_json::to_value(issue.kind)
-                .ok()
-                .and_then(|kind| kind.as_str().map(str::to_owned))
-                .unwrap_or_default();
-            diagnostics.line(
-                Level::Warning,
-                &format!("{kind}, {}", crate::sim_text::issue_text(issue)),
-            )?;
-        }
-        crate::sim_text::issue_help(&document.issues, diagnostics)?;
+        crate::sim_text::issue_lines(&document.issues, diagnostics)?;
         document
             .notes
             .iter()
