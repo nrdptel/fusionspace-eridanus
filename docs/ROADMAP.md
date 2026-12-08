@@ -646,8 +646,6 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   §4's list carries its warning.
   - [ ] **M10.2a The release's issues** (ADR-405: in seven; met when they are). *Done when:*
     ADR-395's.
-    - [ ] **M10.2a6 The site checks on any runner, #695, #462, #504** *Done when:* ADR-405's for
-      M10.2a6.
     - [ ] **M10.2a7 Intel Macs, #438** *Done when:* ADR-405's for M10.2a7.
   - [ ] **M10.2b The release** *Done when:* M10.2's, whole.
 - [ ] **M10.3 Release 0.3: accuracy and diagnosis.** *Done when:* the checklist holds after M2.3c2,
