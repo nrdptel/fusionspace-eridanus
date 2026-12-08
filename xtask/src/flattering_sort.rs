@@ -2,15 +2,18 @@
 //! claims: `docs/research/flattering-side-sort.toml` sorts every issue of ADR-412's population
 //! into [ADR-188]'s five sorts, and `docs/research/flattering-side-sort.md` reports it.
 //!
-//! - The record holds exactly ADR-412 decision 4's 316 issues and the ones it adds, each once.
+//! - The record holds exactly ADR-412 decision 4's 316 issues and the ones it adds, each once,
+//!   but an issue a merged fix closed, which the record lists and doesn't sort.
 //! - Each row has one of the five sorts, and a `warned` state where its sort needs a warning
 //!   (flattering, mixed or unknown sign) and none where it doesn't.
-//! - Each issue `crates/hpr-sim/src/issues.rs` warns of is marked warned by its `KnownIssue`, and
-//!   every row marked warned is one of those or a warning whose source file names the issue.
+//! - Each issue a `KnownIssue` in `crates/hpr-sim/src/issues.rs` names, and each issue another
+//!   printed warning names, is marked warned by that warning; no other row is marked warned.
 //! - The audit's 30 are ADR-412's rule's: the lowest SHA-256 of `ADR-412:<n>`, as hexadecimal
-//!   text. Where the audit and the record's first sort disagree on whether a warning is needed,
-//!   there are at most 3 such rows and each now holds a sort that needs one.
-//! - The note's table and its lists of issue numbers are the record's.
+//!   text. A row records the record's first sort only where the audit's rule changed it, and
+//!   where the audit and that first sort disagree on whether a warning is needed, there are at
+//!   most 3 such rows and each now holds a sort that needs one.
+//! - The note's *In short* counts, its §3 table and lists, and its §5 sample, agreements and
+//!   disagreements are the record's.
 //!
 //! [M10.2b2]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m10-2b2
 //! [ADR-412]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
@@ -20,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
+use hpr_sim::KnownIssue;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
@@ -32,14 +36,27 @@ const ISSUES_RS: &str = "crates/hpr-sim/src/issues.rs";
 /// The sorts, in the note's table's order; the first three need a warning.
 const SORTS: [&str; 5] = ["flattering", "mixed", "unknown", "safe", "not-accuracy"];
 
+/// The note's names for [`SORTS`], in the same order.
+const LABELS: [&str; 5] = [
+    "flattering",
+    "mixed",
+    "unknown sign",
+    "safe side",
+    "not an accuracy error",
+];
+
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
-/// text in that file that names it.
+/// printed text in that file that names it (not a doc comment's).
 const OTHER_WARNINGS: [(u32, &str, &str); 2] = [
-    (367, "crates/hpr-design/src/checks.rs", "issue #367"),
+    (
+        367,
+        "crates/hpr-design/src/checks.rs",
+        "margin may read high (issue #367, \\",
+    ),
     (
         1108,
         "crates/hpr/src/fit.rs",
-        "fusionspace-eridanus/issues/1108\"",
+        "pub const INTERVAL_ISSUE_URL: &str = \"https://github.com/nrdptel/fusionspace-eridanus/issues/1108\";",
     ),
 ];
 
@@ -62,10 +79,13 @@ struct Added {
     why: String,
 }
 
+/// An issue of the population closed or unlabeled since: `by` is the pull request that closed
+/// it or why its label went; `fixed` when a merged fix closed it, so it has no row.
 #[derive(Deserialize)]
 struct Closed {
     number: u32,
     by: String,
+    fixed: bool,
 }
 
 #[derive(Deserialize)]
@@ -105,32 +125,48 @@ fn needs_warning(sort: &str) -> bool {
     SORTS[..3].contains(&sort)
 }
 
-/// ADR-412 decision 4's list: every number between its query's closing backtick and the next
-/// bold heading.
-fn adr_population() -> BTreeSet<u32> {
+/// The text from `start` to `end`, each found once in order, or a panic naming what's missing.
+fn between<'a>(text: &'a str, start: &str, end: &str, what: &str) -> &'a str {
+    let from = text
+        .find(start)
+        .unwrap_or_else(|| panic!("{what}: no {start:?}"));
+    let rest = &text[from + start.len()..];
+    let to = rest
+        .find(end)
+        .unwrap_or_else(|| panic!("{what}: no {end:?} after {start:?}"));
+    &rest[..to]
+}
+
+/// ADR-412 decision 4's list: every number after its query (`--limit 500`) up to the literal
+/// `**Alternatives` that opens the next part.
+fn adr_population() -> Vec<u32> {
     let text = read(ADR);
-    let start = text
-        .find("4. **M10.2b2's population.**")
-        .expect("ADR-412 has decision 4");
-    let list = &text[start..];
-    let list = &list[list
-        .find("--limit 500`)")
-        .expect("decision 4 gives its query")
-        + 13..];
-    let list = &list[..list
-        .find("**Alternatives")
-        .expect("the list ends at the alternatives")];
+    let decision = between(&text, "4. **M10.2b2's population.**", "**Alternatives", ADR);
+    let query = "--limit 500`)";
+    let at = decision
+        .find(query)
+        .unwrap_or_else(|| panic!("{ADR}: decision 4 gives no query"));
+    let list = &decision[at + query.len()..];
     list.split(|c: char| !c.is_ascii_digit())
         .filter(|s| !s.is_empty())
-        .map(|s| s.parse().expect("a number"))
+        .map(|s| {
+            s.parse()
+                .unwrap_or_else(|e| panic!("{ADR}: {s:?} in decision 4's list: {e}"))
+        })
         .collect()
 }
 
 #[test]
 fn the_record_holds_adr_412s_population_and_what_it_adds_each_once() {
     let record = record();
-    let adr = adr_population();
-    assert_eq!(adr.len(), 316, "ADR-412 decision 4 lists 316 issues");
+    let listed = adr_population();
+    let adr: BTreeSet<u32> = listed.iter().copied().collect();
+    assert_eq!(listed.len(), 316, "ADR-412 decision 4 lists 316 numbers");
+    assert_eq!(
+        adr.len(),
+        316,
+        "ADR-412 decision 4 lists 316 issues, each once"
+    );
     let numbers: Vec<u32> = record.issue.iter().map(|r| r.number).collect();
     let mut sorted = numbers.clone();
     sorted.sort_unstable();
@@ -149,14 +185,9 @@ fn the_record_holds_adr_412s_population_and_what_it_adds_each_once() {
             added.number
         );
     }
-    let have: BTreeSet<u32> = numbers.into_iter().collect();
-    assert_eq!(
-        have, wanted,
-        "the record's issues are ADR-412's and the added ones"
-    );
     for closed in &record.population.closed {
         assert!(
-            have.contains(&closed.number),
+            wanted.contains(&closed.number),
             "closed #{} is not in the population",
             closed.number
         );
@@ -165,7 +196,15 @@ fn the_record_holds_adr_412s_population_and_what_it_adds_each_once() {
             "closed #{} names no pull request or reason",
             closed.number
         );
+        if closed.fixed {
+            wanted.remove(&closed.number);
+        }
     }
+    let have: BTreeSet<u32> = numbers.into_iter().collect();
+    assert_eq!(
+        have, wanted,
+        "the record's issues are ADR-412's and the added ones, but those a merged fix closed"
+    );
 }
 
 #[test]
@@ -215,69 +254,89 @@ fn each_row_has_one_of_five_sorts_and_a_warned_state_only_where_its_sort_needs_o
     }
 }
 
-/// `issues.rs`'s map from each `KnownIssue` to its issue number (`Self::BaseDrag => 68,`).
+/// `issues.rs`'s map from each issue number to its `KnownIssue`, from the arms of
+/// `KnownIssue::number` (`Self::BaseDrag => 68,`). Every line of that `match` must be such an
+/// arm, the arms must be as many as the enum's variants, and each must agree with the compiled
+/// `KnownIssue::number`, so an arm written another way can't be skipped.
 fn known_issues() -> BTreeMap<u32, String> {
     let text = read(ISSUES_RS);
-    let mut found = BTreeMap::new();
-    for line in text.lines() {
-        let line = line.trim();
-        let Some(rest) = line.strip_prefix("Self::") else {
-            continue;
-        };
-        let Some((variant, number)) = rest.split_once(" => ") else {
-            continue;
-        };
-        if let Ok(number) = number.trim_end_matches(',').parse::<u32>() {
-            found.insert(number, variant.to_owned());
-        }
-    }
-    assert!(
-        found.len() >= 22,
-        "issues.rs's issue numbers not found: {found:?}"
+    let variants = between(&text, "pub enum KnownIssue {", "\n}", ISSUES_RS)
+        .lines()
+        .filter(|l| {
+            let l = l.trim();
+            l.ends_with(',') && l.starts_with(|c: char| c.is_ascii_uppercase())
+        })
+        .count();
+    let body = between(
+        &text,
+        "pub fn number(self) -> u32 {\n        match self {",
+        "\n        }",
+        ISSUES_RS,
     );
+    let mut found = BTreeMap::new();
+    for line in body.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let arm = line
+            .strip_prefix("Self::")
+            .and_then(|rest| rest.split_once(" => "))
+            .and_then(|(variant, n)| Some((variant, n.strip_suffix(',')?.parse::<u32>().ok()?)));
+        let (variant, number) =
+            arm.unwrap_or_else(|| panic!("{ISSUES_RS}: KnownIssue::number's arm {line:?}"));
+        let snake: String = variant
+            .chars()
+            .enumerate()
+            .flat_map(|(i, c)| {
+                let lead = (i > 0 && c.is_ascii_uppercase()).then_some('_');
+                lead.into_iter()
+                    .chain(std::iter::once(c.to_ascii_lowercase()))
+            })
+            .collect();
+        let compiled: KnownIssue = serde_json::from_value(serde_json::Value::String(snake))
+            .unwrap_or_else(|e| panic!("KnownIssue::{variant}: {e}"));
+        assert_eq!(compiled.number(), number, "KnownIssue::{variant}");
+        assert!(
+            found.insert(number, variant.to_owned()).is_none(),
+            "#{number} twice"
+        );
+    }
+    assert_eq!(found.len(), variants, "{ISSUES_RS}: arms {found:?}");
     found
 }
 
 #[test]
 fn every_issue_a_warning_names_is_marked_warned_and_every_warned_row_has_one() {
     let known = known_issues();
+    let rows: BTreeMap<u32, Row> = record().issue.into_iter().map(|r| (r.number, r)).collect();
+    let mut named = BTreeMap::new();
+    for (number, variant) in &known {
+        named.insert(*number, format!("KnownIssue::{variant}"));
+    }
     for (number, file, needle) in OTHER_WARNINGS {
         assert!(
             read(file).contains(needle),
-            "{file} no longer names #{number}"
+            "{file} no longer prints #{number}"
         );
+        named.insert(number, file.to_owned());
     }
-    let rows: BTreeMap<u32, Row> = record().issue.into_iter().map(|r| (r.number, r)).collect();
-    for (number, variant) in &known {
+    for (number, by_name) in &named {
         let Some(row) = rows.get(number) else {
             continue;
         };
-        assert_eq!(
-            row.warned,
-            Some(true),
-            "#{number}: issues.rs warns of it ({variant})"
-        );
+        assert_eq!(row.warned, Some(true), "#{number}: {by_name} warns of it");
         let by = row.warned_by.as_deref().unwrap_or_default();
-        assert!(
-            by.contains(&format!("KnownIssue::{variant}")),
-            "#{number}: warned_by {by:?}"
-        );
+        assert!(by.contains(by_name.as_str()), "#{number}: warned_by {by:?}");
     }
     for (number, row) in &rows {
-        if row.warned != Some(true) {
-            continue;
+        if row.warned == Some(true) {
+            assert!(
+                named.contains_key(number),
+                "#{number} is marked warned, but nothing names it"
+            );
         }
-        let other = OTHER_WARNINGS.iter().any(|(n, _, _)| n == number);
-        assert!(
-            known.contains_key(number) || other,
-            "#{number} is marked warned, but nothing names it"
-        );
     }
 }
 
-#[test]
-fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sort() {
-    let record = record();
+/// The 30 rows of ADR-412's sample: the lowest SHA-256 of `ADR-412:<n>` over the record's rows.
+fn sample(record: &Record) -> Vec<u32> {
     let mut digests: Vec<(String, u32)> = record
         .issue
         .iter()
@@ -292,11 +351,32 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
     digests.sort();
     let mut sample: Vec<u32> = digests.iter().take(30).map(|(_, n)| *n).collect();
     sample.sort_unstable();
+    sample
+}
+
+/// The rows of the 30 whose first sort and the audit's disagree on whether a warning is needed.
+fn disagreements(record: &Record) -> Vec<u32> {
+    record
+        .issue
+        .iter()
+        .filter(|r| {
+            r.audit.as_deref().is_some_and(|audit| {
+                let first = r.before_audit.as_deref().unwrap_or(&r.sort);
+                needs_warning(first) != needs_warning(audit)
+            })
+        })
+        .map(|r| r.number)
+        .collect()
+}
+
+#[test]
+fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sort() {
+    let record = record();
+    let sample = sample(&record);
     assert_eq!(
         record.audit.sample, sample,
         "the audit's sample is ADR-412's rule's"
     );
-    let mut disagreements = Vec::new();
     for row in &record.issue {
         let n = row.number;
         assert_eq!(
@@ -304,21 +384,24 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
             sample.contains(&n),
             "#{n}: an audit sort only on the 30"
         );
-        let Some(audit) = row.audit.as_deref() else {
+        if let Some(before) = row.before_audit.as_deref() {
+            let audit = row
+                .audit
+                .as_deref()
+                .unwrap_or_else(|| panic!("#{n}: before_audit off the sample"));
             assert!(
-                row.before_audit.is_none(),
-                "#{n}: before_audit off the sample"
-            );
-            continue;
-        };
-        let first = row.before_audit.as_deref().unwrap_or(&row.sort);
-        if needs_warning(first) != needs_warning(audit) {
-            disagreements.push(n);
-            assert!(
-                needs_warning(&row.sort),
-                "#{n}: the audit disagrees and the sort needs no warning"
+                before != row.sort && needs_warning(before) != needs_warning(audit),
+                "#{n}: before_audit only where the audit's rule changed the sort"
             );
         }
+    }
+    let disagreements = disagreements(&record);
+    for n in &disagreements {
+        let row = record.issue.iter().find(|r| r.number == *n).expect("a row");
+        assert!(
+            needs_warning(&row.sort),
+            "#{n}: the audit disagrees and the sort needs no warning"
+        );
     }
     assert!(
         disagreements.len() <= 3,
@@ -326,50 +409,53 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
     );
 }
 
-/// The numbers after each `**<label> (<count>):**` in the note, up to the next bullet or heading.
-fn note_list(note: &str, label: &str, after: &str) -> BTreeSet<u32> {
-    let from = note
-        .find(after)
-        .unwrap_or_else(|| panic!("{NOTE}: no {after:?}"));
-    let text = &note[from..];
-    let start = text
-        .find(label)
-        .unwrap_or_else(|| panic!("{NOTE}: no {label:?} after {after:?}"));
-    let text = &text[start + label.len()..];
-    let end = text
-        .find("\n- ")
-        .into_iter()
-        .chain(text.find("\n\n"))
-        .min()
-        .unwrap_or(text.len());
-    let text = &text[..end];
-    let body = &text[text.find("):").expect("a count, then the list") + 2..];
-    let count: usize = text[..text.find(')').expect("a count")]
-        .trim()
-        .parse()
-        .expect("a count");
-    let found: BTreeSet<u32> = body
-        .split('#')
+/// The note with its whitespace collapsed, so a check reads past its line breaks.
+fn flat(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The issue numbers in `text`, in order, each `#<digits>`.
+fn numbers(text: &str, what: &str) -> Vec<u32> {
+    text.split('#')
         .skip(1)
         .map(|s| {
-            s.split(|c: char| !c.is_ascii_digit())
-                .next()
-                .unwrap_or("")
+            let digits: String = s.chars().take_while(char::is_ascii_digit).collect();
+            digits
                 .parse()
-                .expect("a number")
+                .unwrap_or_else(|e| panic!("{NOTE}: {what}: #{s:.20}: {e}"))
         })
-        .collect();
+        .collect()
+}
+
+/// The numbers after `<label>(<count>):` in the note's flattened `part`, up to the end of that
+/// bullet or sentence, each once and as many as the count says.
+fn note_list(part: &str, label: &str) -> BTreeSet<u32> {
+    let text = between(part, label, ".", label);
+    let (count, list) = text
+        .split_once("):")
+        .unwrap_or_else(|| panic!("{NOTE}: {label}: no count"));
+    let count: usize = count
+        .trim()
+        .parse()
+        .unwrap_or_else(|e| panic!("{NOTE}: {label}: count {count:?}: {e}"));
+    let found = numbers(list, label);
+    let set: BTreeSet<u32> = found.iter().copied().collect();
+    assert_eq!(
+        set.len(),
+        found.len(),
+        "{NOTE}: {label} lists an issue twice"
+    );
     assert_eq!(
         found.len(),
         count,
         "{NOTE}: {label}{count}) lists {}",
         found.len()
     );
-    found
+    set
 }
 
 #[test]
-fn the_notes_table_and_lists_are_the_records() {
+fn the_notes_counts_table_lists_and_audit_are_the_records() {
     let record = record();
     let note = read(NOTE);
     let by = |sort: &str, warned: Option<bool>| -> BTreeSet<u32> {
@@ -380,47 +466,90 @@ fn the_notes_table_and_lists_are_the_records() {
             .map(|r| r.number)
             .collect()
     };
-    let labels = [
-        "flattering",
-        "mixed",
-        "unknown sign",
-        "safe side",
-        "not an accuracy error",
+    let count = |sort: &str| by(sort, None).len();
+    let table = between(&note, "## 3. What the sort found\n\n", "\n\n", NOTE)
+        .trim()
+        .to_owned();
+    let mut wanted = vec![
+        "| sort | issues | warned by name | not warned |".to_owned(),
+        "|---|---|---|---|".to_owned(),
     ];
     let (mut warned_all, mut unwarned_all) = (0, 0);
-    for (sort, label) in SORTS.iter().zip(labels) {
-        let all = by(sort, None).len();
-        let row = if needs_warning(sort) {
+    for (sort, label) in SORTS.iter().zip(LABELS) {
+        if needs_warning(sort) {
             let (w, u) = (by(sort, Some(true)).len(), by(sort, Some(false)).len());
             warned_all += w;
             unwarned_all += u;
-            format!("| {label} | {all} | {w} | {u} |")
+            wanted.push(format!("| {label} | {} | {w} | {u} |", count(sort)));
         } else {
-            format!("| {label} | {all} | not needed | not needed |")
-        };
-        assert!(note.contains(&row), "{NOTE} lacks the row {row}");
+            wanted.push(format!(
+                "| {label} | {} | not needed | not needed |",
+                count(sort)
+            ));
+        }
     }
-    let total = format!(
-        "| all | {} | {warned_all} | {unwarned_all} |",
-        record.issue.len()
-    );
-    assert!(note.contains(&total), "{NOTE} lacks the row {total}");
-    for (sort, label) in SORTS[..3].iter().zip(labels) {
+    let all = record.issue.len();
+    wanted.push(format!("| all | {all} | {warned_all} | {unwarned_all} |"));
+    assert_eq!(table, wanted.join("\n"), "{NOTE}: §3's table");
+
+    let short = flat(between(&note, "**In short.**", "## 1.", NOTE));
+    let needing = warned_all + unwarned_all;
+    for claim in [
+        format!("**{all} issues:**"),
+        format!(
+            "**{needing} need a warning:** {} flattering, {} mixed and {} of unknown sign. \
+             The other {} are {} on the safe side and {} that are no accuracy error.",
+            count("flattering"),
+            count("mixed"),
+            count("unknown"),
+            all - needing,
+            count("safe"),
+            count("not-accuracy"),
+        ),
+        format!(
+            "**{warned_all} of the {needing} are warned by name, {unwarned_all} are not.** Those {unwarned_all} are"
+        ),
+        format!(
+            "**The blind audit:** {} disagreement",
+            disagreements(&record).len()
+        ),
+    ] {
+        assert!(short.contains(&claim), "{NOTE}: In short lacks {claim:?}");
+    }
+
+    let found = flat(between(&note, "## 3. What the sort found", "## 4.", NOTE));
+    let warned = between(&found, "Warned by name:", "Not warned,", NOTE);
+    let unwarned = between(&found, "Not warned,", "On the safe side", NOTE);
+    for (sort, label) in SORTS[..3].iter().zip(LABELS) {
         let open = format!("**{label} (");
         assert_eq!(
-            note_list(&note, &open, "Warned by name:"),
+            note_list(warned, &open),
             by(sort, Some(true)),
             "warned {label}"
         );
         assert_eq!(
-            note_list(&note, &open, "Not warned,"),
+            note_list(unwarned, &open),
             by(sort, Some(false)),
             "unwarned {label}"
         );
     }
     assert_eq!(
-        note_list(&note, "On the safe side (", "## 3."),
+        note_list(&found, "On the safe side ("),
         by("safe", None),
         "safe side"
     );
+
+    let audit = flat(between(&note, "## 5. The blind audit", "## 6.", NOTE));
+    let listed: Vec<u32> = numbers(
+        between(&audit, "They are", ". A validation", NOTE),
+        "§5's 30",
+    );
+    assert_eq!(listed, record.audit.sample, "{NOTE}: §5's list of the 30");
+    let agree = record
+        .issue
+        .iter()
+        .filter(|r| r.audit.as_deref() == Some(r.before_audit.as_deref().unwrap_or(&r.sort)))
+        .count();
+    let agreement = format!("**{agree} agree with the record's first sort.**");
+    assert!(audit.contains(&agreement), "{NOTE}: §5 lacks {agreement:?}");
 }

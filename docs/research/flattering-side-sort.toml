@@ -225,10 +225,13 @@ warned_by = ""
 [[issue]]
 number = 234
 title = "Tube fins: slender-body theory predicts a body–tube interference hpr leaves out"
-sort = "safe"
-bears_on = "tube-fin normal force, stability margin"
-side = "margin reads low"
-evidence = "Slender-body theory and an independent panel solve give the set more lift than isolated rings; applying it moves the CP aft, so leaving it out reads the margin low (2026-11-05)."
+sort = "unknown"
+bears_on = "tube fins: margin"
+side = "theory says margin low; unmeasured"
+evidence = "Slender-body theory and a panel solve put the center of pressure aft with the interference; a 2026-10-18 comment: no measurement of tubes beside a body exists, the rise neither confirmed nor refuted."
+warned = false
+warned_by = ""
+note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
 number = 312
@@ -344,7 +347,7 @@ bears_on = "center of gravity, stability margin"
 side = "margin reads high"
 evidence = "A centered mass drawn where the nose has no room only warns and flies as drawn, so its CG sits forward of where it can be."
 warned = true
-warned_by = "hpr-design's design check naming issue #367 (checks.rs)"
+warned_by = "hpr-design's design check naming issue #367 (crates/hpr-design/src/checks.rs)"
 
 [[issue]]
 number = 369
@@ -373,10 +376,13 @@ evidence = "Asks for sensitivity runs in the real-flight report; no default or p
 [[issue]]
 number = 484
 title = "Measure the Arcas subsonic fin increment with fin friction on the fin's own chor"
-sort = "safe"
+sort = "mixed"
 bears_on = "fin skin friction drag, apogee"
-side = "drag low if chord Reynolds is right"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
 evidence = "Fin friction on the rocket's length gives Cf 0.0028 vs 0.0045 on the fin chord (DATCOM's choice); the only alternative reading adds drag, so any error reads apogee high."
+warned = false
+warned_by = ""
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 492
@@ -531,10 +537,13 @@ warned_by = "issues.rs #1198 warns transonic margin may read high, without namin
 [[issue]]
 number = 622
 title = "Size the supersonic drag error with fins' square trailing edges at measured blun"
-sort = "safe"
+sort = "mixed"
 bears_on = "apogee, top speed (supersonic fin trailing edge)"
-side = "drag reads low, apogee high"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
 evidence = "0.25/M charges less than measured blunt-edge base drag (0.125 vs 0.22 at Mach 2, NACA Report 1109); correcting it lowers apogees of square-finned supersonic flights."
+warned = false
+warned_by = ""
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 629
@@ -547,10 +556,13 @@ evidence = "Asks to fly Valetudo's published dispersion against RocketPaper's sp
 [[issue]]
 number = 633
 title = "Stop taking the motor case off the base under power; choose an exit or whole-bas"
-sort = "safe"
+sort = "mixed"
 bears_on = "apogee, top speed (power-on base drag)"
-side = "boost drag reads low, apogee high"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
 evidence = "Taking the case off the base reads 0.12-0.18 low vs cold-jet data at Mach 0.6-0.9 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
+warned = false
+warned_by = ""
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 635
@@ -690,10 +702,13 @@ warned_by = ""
 [[issue]]
 number = 678
 title = "Evidence G26: measured drag, or full RASAero II exports, for RocketPy's example "
-sort = "safe"
-bears_on = "drag (supersonic), so apogee and top speed"
-side = "drag reads low past Mach 1.2 against RASAero"
-evidence = "Row G26's linked accuracy page: against Calisto's RASAero II export, HPR Sim's supersonic drag reads -14.9% to -5.1% (low, so apogee high); the only measured miss is conservative, though code-to-code."
+sort = "unknown"
+bears_on = "supersonic drag, apogee"
+side = "sign against measurement not known"
+evidence = "Evidence G26: code to code only. HPR Sim reads -14.9% to -5.1% under RASAero II on Calisto past Mach 1.2; no measured drag of these rockets; the other rockets' fins and finish are guesses."
+warned = false
+warned_by = ""
+note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
 number = 679
@@ -1000,10 +1015,13 @@ evidence = "Missing feature: three-axis-only logs are withheld as axis_unstated 
 [[issue]]
 number = 782
 title = "Split the real-flight apogee bias between designs with printed outside parts and"
-sort = "safe"
-bears_on = "apogee"
-side = "apogee reads high"
-evidence = "HPR Sim's apogee runs +8.73% above the logs; unmodeled printed-layer roughness would add friction, the bias's own sign (drag low, apogee high)."
+sort = "mixed"
+bears_on = "apogee (surface roughness)"
+side = "printed parts: apogee high (safe); bare paper tubes: friction high, apogee low (flattering)"
+evidence = "The issue says printed parts and bare paper tubes pull on the +8.73% apogee bias in opposite directions; a paper tube is at most transitional, yet the 20 µm default sits on the fully rough constant."
+warned = false
+warned_by = "issues.rs KnownIssue::TurbulentFriction (#18) warns of friction reading high on every flight, not naming #782"
+note = "moved in review: its evidence shows a flattering side too"
 
 [[issue]]
 number = 787
@@ -1203,10 +1221,13 @@ evidence = "Changes the pad temperature fed to the validation report's OpenRocke
 [[issue]]
 number = 870
 title = "Give a rail button's screw head its drag"
-sort = "safe"
+sort = "mixed"
 bears_on = "apogee"
-side = "drag reads low, apogee high"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
 evidence = "Missing screw-head drag leaves the button's drag low: under 0.5% of apogee on 98 mm, up to about 1.3% on 54 mm, high side."
+warned = false
+warned_by = ""
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 871
@@ -1474,10 +1495,13 @@ warned_by = ""
 [[issue]]
 number = 1020
 title = "Fin-body carryover (K_B): the conditions before any option"
-sort = "safe"
-bears_on = "stability margin"
-side = "margin reads low"
-evidence = "Default omits fin-body carryover K_B, reading margin low (safe); adding K_B could flatter, so conditions are set before any option."
+sort = "mixed"
+bears_on = "stability margin (fin-body carryover)"
+side = "margin low on most rockets; high where fins stand past the body"
+evidence = "Leaving out K_B reads the margin low (safe); a 2026-10-30 comment finds adding it moves the margin 0.015 caliber forward on 3 configurations whose fins stand past the body's end."
+warned = false
+warned_by = ""
+note = "moved in review: its evidence shows a flattering side too"
 
 [[issue]]
 number = 1033
@@ -1637,7 +1661,7 @@ bears_on = "fit drag-scale interval"
 side = "too narrow when heights fit worse than 1 m; too wide when within 1 m"
 evidence = "Set B drag scale: 80% inside for heights fit 1 m or worse, 96% within 1 m (comment 2026-11-22); interval errs toward drag reading high, apogee low."
 warned = true
-warned_by = "the fit's interval caveat naming #1108 (hpr::fit::INTERVAL_ISSUE_URL)"
+warned_by = "the fit's interval caveat naming #1108 (crates/hpr/src/fit.rs, INTERVAL_ISSUE_URL)"
 
 [[issue]]
 number = 1116
@@ -2003,10 +2027,13 @@ warned_by = ""
 [[issue]]
 number = 1301
 title = "Cite the MS5607's ±1.0 mbar band over 300–1100 mbar and decide the synthetic gai"
-sort = "safe"
-bears_on = "log readings' bound; synthetic MS5607 gain"
-side = "bound and gain read wide (0.25% vs 0.125%)"
-evidence = "Datasheet span 300-1100 mbar gives 0.125%; shipped 0.25% is twice that, so synthetic gain and readings' bound (comment 2026-11-08) err wide; issue calls it not flattering."
+sort = "unknown"
+bears_on = "log readings' barometer gain bound"
+side = "bound narrow outside 0 to 50 °C"
+evidence = "The 0.25% gain bound sits under the datasheet's ±0.31% for its −20 to 85 °C row; the issue calls the gain reading an inference, so a cold or hot sensor's bound may be narrow."
+warned = false
+warned_by = ""
+note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
 number = 1308
@@ -2140,12 +2167,11 @@ evidence = "AltOS format 25 refused by number with a clear message until a licen
 [[issue]]
 number = 1352
 title = "Bound the deployed brake's own normal force in M6.4's margin"
-sort = "flattering"
-bears_on = "stability margin with a deployed air brake"
-side = "margin reads high"
-evidence = "A deployed brake's own normal force ahead of the CP lowers margin; WVU table 3.3 shows half-open set losing more margin; M6.4's check carries no term."
-warned = false
-warned_by = ""
+sort = "not-accuracy"
+bears_on = "none (M6.4 not built)"
+side = "-"
+evidence = "Asks M6.4's margin check to bound a deployed brake's own normal force; M6.4's airbrakes are not built, so nothing prints a braked margin, as for #866 and #867."
+note = "moved in review: the feature it bears on is not built"
 
 [[issue]]
 number = 1353
@@ -2393,10 +2419,13 @@ warned_by = "#68 BaseDrag warns drag reads high to Mach 1.2, not naming #1513"
 [[issue]]
 number = 1514
 title = "Square fins' trailing edges: HPR Sim's base-drag rule reads below two-dimensiona"
-sort = "safe"
+sort = "mixed"
 bears_on = "drag and apogee, square fin trailing edges"
-side = "base drag low, apogee high"
+side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires after apogee (flattering)"
 evidence = "0.25/M rule reads 21-61% below 2-D turbulent base-drag data (Hoerner, TN 3819, Report 1109); issue says low drag puts apogee high; unconfirmed for finite fins."
+warned = false
+warned_by = ""
+note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
 number = 1521
