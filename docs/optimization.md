@@ -26,10 +26,11 @@ Using any of them needs some Rust.
 
 What was checked:
 
-- **Tested:** four standard test functions of ten variables are run from 20 seeds each. Every
+- **Tested:** four standard test functions of ten variables are run from 20 seeds each, and
+  Rosenbrock's function from 300. Every
   run reaches a value of $10^{-10}$ or less, which puts its best point within $10^{-5}$ of the known
-  minimum ($10^{-4}$ for Rosenbrock's function). The exception is 3 of the 20 Rosenbrock runs, which
-  end in that function's known local minimum instead. An *evaluation* is one call of your model:
+  minimum ($10^{-4}$ for Rosenbrock's function). The exception is Rosenbrock's function: on a Mac
+  with Apple silicon, 10 of its 300 runs end in its known local minimum instead. An *evaluation* is one call of your model:
   here, one flight. Over the 20 seeds, the median number of evaluations is within 25% of
   pycma's, the method's author's own Python implementation run from the same starts. That 25% is
   the test's bound; measured, they agree within 5%. Twelve generations of a three-variable run are
@@ -165,15 +166,22 @@ Four test functions from CMA-ES's authors (N. Hansen, S. D. Müller and P. Koumo
 Each run starts with every variable at 1 (at 0 for Rosenbrock's function) and steps of 0.5. It
 goes until the value is $10^{-10}$ or less, the stopping value of the 2003 paper. The tests in
 [`tests/optimize.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-analysis/tests/optimize.rs)
-run each function from 20 seeds and check:
+run each function from 20 seeds, Rosenbrock's from 300, and check:
 
 - Every sphere and ellipsoid run reaches the minimum, which puts its best point within $10^{-5}$ of
   $x = 0$.
-- 17 of 20 Rosenbrock runs reach the minimum at $x = 1$. The other 3 end in the function's local
-  minimum near $(-1, 1, \ldots, 1)$. The test requires at least 17. CMA-ES's authors report 1 to 3
-  runs of 20 missing the global one at 4 to 16 variables (Kern, Hansen and Koumoutsakos, 2006). In 1
-  of 20 runs, pycma ends in the local minimum. Measured once over seeds 1 to 300, HPR Sim reaches
-  the global minimum in 290, a share of 97%. So 17 of 20 is at the low end of what chance gives.
+- On a Mac with Apple silicon, 290 of Rosenbrock's 300 runs reach the minimum at $x = 1$, a share
+  of 97%. The other 10 end in the function's local minimum near $(-1, 1, \ldots, 1)$. The test
+  requires at least 255 of 300, which is 85%, the same share as 17 of 20. CMA-ES's authors report 1
+  to 3 runs of 20 missing the global minimum at 4 to 16 variables (S. Kern, N. Hansen and
+  P. Koumoutsakos, "Local meta-models for optimization using evolution strategies", *PPSN IX*,
+  2006). In 1 of 20 runs, pycma ends in the local minimum.
+
+  The count is over 300 seeds because which seeds miss differs from one platform to the next:
+  seeds 1 to 20 alone gave 17 on a Mac with Apple silicon and 16 on an Intel Mac. The likely
+  cause, which hasn't been isolated, is each platform's math library rounding in the last bit
+  ([the decision record for the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md)
+  has both machines' figures).
 - The median number of evaluations is within 25% of pycma's from the same starts (the test's
   bound). Measured, they agree within 5%:
 

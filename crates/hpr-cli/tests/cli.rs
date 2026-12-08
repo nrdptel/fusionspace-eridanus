@@ -12195,8 +12195,9 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
         for line in out.lines() {
             assert!(line.chars().count() <= 100, "{line:?}");
         }
-        // The guide quotes this run's caveat: to the digit on macOS, where its outputs were
-        // written, and elsewhere with any number standing for a number.
+        // The guide quotes this run's caveat: to the digit on macOS on Apple silicon, where its
+        // outputs were written, and elsewhere, an Intel Mac too, with any number standing for a
+        // number (`xtask`'s `WRITING_PLATFORM` is the same rule).
         let guide = std::fs::read_to_string(repo_file("docs/fitting-a-flight.md")).unwrap();
         let quoted = format!("```text,wrap\nCaveat. {message}\n```\n");
         let numbers_masked = |text: &str| {
@@ -12213,7 +12214,7 @@ fn fit_says_the_second_answer_it_leaves_past_the_wind_scans_reach() {
             }
             masked
         };
-        if cfg!(target_os = "macos") {
+        if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
             assert!(guide.contains(&quoted), "the guide lacks\n{quoted}");
         } else {
             assert!(

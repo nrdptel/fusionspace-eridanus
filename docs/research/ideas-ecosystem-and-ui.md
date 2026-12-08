@@ -116,7 +116,7 @@ From the 2026-10-24 planning review ([ADR-289][adr-289]):
 - SOON: the same flight on every platform. User: a university team whose members fly one design on
   macOS, Windows and Linux and compare the numbers in a design review. Workflow: each CI target
   writes the apogee, burnout speed and landing time of the validation cases that have them; a job
-  compares the five targets (six once [#438][i-438] lets Intel macOS run) and reports the largest
+  compares the six targets (Intel Macs are checked each night, [ADR-411][adr-411]) and reports the largest
   relative difference. Moves: a new row, `determinism.platforms`. *Done when:* the report gives
   that number over every target CI runs, and CI fails when it passes 1e-6 of the value.
 
@@ -177,7 +177,7 @@ Placed by [ADR-196, the product guides][adr-196]; research in [product guides](p
 [i-879]: https://github.com/nrdptel/fusionspace-eridanus/issues/879
 [adr-289]: ../decisions/0289-the-2026-10-24-review-the-rocketpy-speed-and-apogee-gates-tightened.md
 [fixture-report]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
-[i-438]: https://github.com/nrdptel/fusionspace-eridanus/issues/438
+[adr-411]: ../decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md
 [adr-195]: ../decisions/0195-the-2026-10-07-guides-rocketry-explained.md
 [adr-196]: ../decisions/0196-the-2026-10-07-product-guides.md
 [adr-005]: ../decisions/0005-solid-motors-statistics-consumption-grains-file.md

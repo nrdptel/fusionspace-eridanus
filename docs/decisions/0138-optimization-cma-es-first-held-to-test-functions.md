@@ -1,6 +1,6 @@
 # ADR-138: Optimization: CMA-ES first, held to test functions and to pycma (2026-10-01)
 
-- **Status:** accepted
+- **Status:** accepted; amended 2026-12-08 by [ADR-411](0411-intel-macs-join-the-release-and-are-checked-each-night.md) (Rosenbrock's count of global minima runs over 300 seeds, not 20)
 - **Summary:** M6.2 split a to e; M6.2a: CMA-ES (Hansen's tutorial, Table 1, positive weights only) over continuous variables, worked in each variable divided by its step, with optional bounds by resampling, ask-and-tell (`Run::tell`), Jacobi eigen-decomposition each generation; held to four test functions' minima, to pycma 4.5.0's evaluation counts (medians within 25%) and to a dense recomputation of every generation; the 3,048 m problem re-flown from a fresh build and at 100× tighter tolerances
 
 **Context.** M6.2 asks for an optimization engine: continuous and discrete variables (motor

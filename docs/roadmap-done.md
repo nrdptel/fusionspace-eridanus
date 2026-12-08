@@ -472,12 +472,14 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.1d8 The new name's URLs ([Phase 8](#phase-8-releases-adr-162))
 - M10.1d9 FusionSpace HPR ([Phase 8](#phase-8-releases-adr-162))
 - M10.1d4 The checklist ([Phase 8](#phase-8-releases-adr-162))
+- M10.2a The release's issues ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a1 Four hostile inputs, #1234 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a2 Two hostile designs, #1237 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a3 The top speed from bad samples, #1441 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a4 The field temperature, #1199 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a5 The intervals on warm days, #1055, #1061 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2a6 The site checks on any runner, #695, #462, #504 ([Phase 8](#phase-8-releases-adr-162))
+- M10.2a7 Intel Macs, #438 ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2406,7 +2408,8 @@ One line per milestone or increment, in the order it was archived within its pha
     checklist holds at a commit on `main`, shown by a `Release` dispatch from that commit, and
     `CHANGELOG.md`'s known gaps list no flattering-side issue as unwarned.
 - **M10.2** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
-  - **M10.2a** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
+  - [x] **M10.2a The release's issues** (ADR-405: in seven; met when they are). *Done when:*
+    ADR-395's.
     - [x] **M10.2a1 Four hostile inputs, #1234** *Done when:* ADR-405 decision 1's for M10.2a1.
     - [x] **M10.2a2 Two hostile designs, #1237** *Done when:* ADR-405 decision 1's for M10.2a2.
     - [x] **M10.2a3 The top speed from bad samples, #1441** *Done when:* ADR-405's for M10.2a3.
@@ -2414,6 +2417,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - [x] **M10.2a5 The intervals on warm days, #1055, #1061** *Done when:* ADR-405's for M10.2a5.
     - [x] **M10.2a6 The site checks on any runner, #695, #462, #504** *Done when:* ADR-405's for
       M10.2a6.
+    - [x] **M10.2a7 Intel Macs, #438** *Done when:* ADR-405's for M10.2a7.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

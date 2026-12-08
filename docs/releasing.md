@@ -32,9 +32,10 @@ entry: what it holds, what works, how far to trust it, and its known gaps.
 | `fusionspace-hpr-<version>-x86_64-unknown-linux-gnu.tar.gz` | the `hpr` command line for Linux on x86-64 | the GitHub release |
 | `fusionspace-hpr-<version>-aarch64-unknown-linux-gnu.tar.gz` | the command line for Linux on 64-bit ARM, such as a Raspberry Pi 4 or 5 on a 64-bit system | the GitHub release |
 | `fusionspace-hpr-<version>-aarch64-apple-darwin.tar.gz` | the command line for Macs with Apple silicon | the GitHub release |
+| `fusionspace-hpr-<version>-x86_64-apple-darwin.tar.gz` | the command line for Intel Macs | the GitHub release |
 | `fusionspace-hpr-<version>-x86_64-pc-windows-msvc.zip` | the command line for Windows on x86-64 | the GitHub release |
 | `fusionspace-hpr-<version>-aarch64-pc-windows-msvc.zip` | the command line for Windows on ARM | the GitHub release |
-| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (CPython 3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr` | PyPI, as `fusionspace-hpr`, and the GitHub release |
+| `fusionspace_hpr-<version>-cp310-abi3-<platform>.whl` | the Python package, one wheel per platform, for CPython 3.10 and later (CPython 3.11 on Windows on ARM, its oldest); it imports as `fusionspace.hpr`. A Mac's `<platform>` is `macosx_11_0_arm64` with Apple silicon and `macosx_10_12_x86_64` on an Intel Mac | PyPI, as `fusionspace-hpr`, and the GitHub release |
 | `fusionspace_hpr-<version>.tar.gz` | the Python package's source; installing it compiles it, so it needs Rust | PyPI and the GitHub release |
 | `fusionspace-hpr.rb` | the Homebrew formula for the Mac and Linux archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the tap by hand | the GitHub release, then [the tap](https://github.com/nrdptel/homebrew-tap) |
 | `fusionspace-hpr.json` | the Scoop manifest for the Windows archives, from release 0.2; release 0.1's was written afterwards by the same script and put in the bucket by hand | the GitHub release, then [the bucket](https://github.com/nrdptel/scoop-bucket) |
@@ -42,10 +43,13 @@ entry: what it holds, what works, how far to trust it, and its known gaps.
 
 Each file is built and tested on the platform it's for, on that platform's own CPU
 ([the six platforms](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0222-six-platforms-tested-on-every-pull-request.md)).
-Five of the six run now: Linux and Windows, each on x86-64 and on 64-bit ARM, and Macs with Apple silicon. Release
-0.1 had the x86-64 Linux, Apple silicon and x86-64 Windows files only. The ARM Linux and ARM
-Windows files start with release 0.2. Intel Macs follow
-([issue #438](https://github.com/nrdptel/fusionspace-eridanus/issues/438)). Anywhere else,
+The six are Linux, Windows and Macs, each on x86-64 and on 64-bit ARM (Apple silicon, on a Mac). Release
+0.1 had the x86-64 Linux, Apple silicon and x86-64 Windows files only. The ARM Linux, ARM
+Windows and Intel Mac files start with release 0.2. CI checks five of the six on every pull request
+and the Intel Mac each night, and the release workflow builds and smoke-tests all six's files on
+every run
+([why the Intel Mac is nightly](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0411-intel-macs-join-the-release-and-are-checked-each-night.md)).
+Anywhere else,
 `pip install` builds the Python package from its source package, which needs
 [Rust](https://rustup.rs).
 
@@ -122,7 +126,7 @@ the repository provides the example design:
   and 3.13.
 - **The Homebrew formula** must pass `brew style` and `brew audit --strict`. Then it must install
   with `brew install` and pass its own `brew test` (`hpr --version` names the version). Each check
-  runs on a Mac with Apple silicon and on Linux on x86-64 and on 64-bit ARM. The release the
+  runs on a Mac with Apple silicon, on an Intel Mac, and on Linux on x86-64 and on 64-bit ARM. The release the
   formula names doesn't exist yet, so the install uses a copy whose addresses point at the run's
   own archives. The hashes stay as written (`scripts/release/smoke-homebrew.sh`).
 - **The Scoop manifest** must install with `scoop install` on Windows on x86-64 and on ARM, each

@@ -458,7 +458,7 @@ written in `report-check` alone (below). The flight censuses, `cargo xtask synth
 and `cargo xtask fit --check`, fly thousands of flights each, so CI runs them whole each night on
 main, not on every pull request
 ([the time budget](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0149-m0-5e-g-reviews-while-ci-runs-a-faster-gate-and.md)):
-the synthetic flights and two logs on all five platforms, in the `census` job, and the fit in
+the synthetic flights and two logs on all six platforms, in the `census` job, and the fit in
 parts on Linux.
 
 The synthetic census is written on macOS in `report-check` and held there byte for byte. One of

@@ -655,8 +655,8 @@ mod tests {
     }
 
     /// The formula, byte for byte, and the manifest, as parsed JSON with Unix line ends, for a
-    /// release with an archive for every target the script knows (issue #434): the five the
-    /// workflow builds and an Intel Mac's, which waits on issue #438. The wheels and the source
+    /// release with an archive for every target the script knows (issue #434): the six the
+    /// workflow builds. The wheels and the source
     /// package beside the archives are left alone. Each sha256 is the invented archive's:
     /// `shasum -a 256` gives the same.
     #[test]

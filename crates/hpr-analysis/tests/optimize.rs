@@ -23,6 +23,9 @@ const N: usize = 10;
 const TARGET: f64 = 1e-10;
 const MAX_EVALUATIONS: usize = 100_000;
 const SEEDS: std::ops::RangeInclusive<u64> = 1..=20;
+/// The seeds Rosenbrock's count of global minima runs from: enough that the count measures the
+/// method on any platform (ADR-411). The first 20 are [`SEEDS`].
+const ROSENBROCK_SEEDS: std::ops::RangeInclusive<u64> = 1..=300;
 
 #[derive(Deserialize)]
 struct Fixture {
@@ -183,11 +186,26 @@ fn ellipsoid_and_its_rotation_reach_their_minimum_alike() {
     assert!((turned / plain - 1.0).abs() <= 0.1, "{plain} vs {turned}");
 }
 
+/// Rosenbrock's function has a local minimum beside its global one, and which of the two a run
+/// ends in differs from one platform to the next. The likely cause, which hasn't been isolated,
+/// is that each platform's math library rounds some functions its own way in the last bit, and a
+/// run that starts a bit apart can take the other path. So a count over a few seeds belongs to
+/// one platform: seeds 1 to 20 reached the global minimum 17 times on Apple silicon, 20 in an
+/// Intel build run on Apple silicon, and 16 on an Intel Mac at an earlier commit (ADR-411). The
+/// count is taken over 300 seeds instead, and held to the low end of the rates Kern, Hansen and
+/// Koumoutsakos (2006) report, 17 to 19 of 20: at least 85% here, 255 of 300. Their runs started
+/// anywhere in [−5, 5]ⁿ and these start at 0, so 85% is a bar borrowed from the paper, not a rate
+/// published for this start. Every run, on every platform, must still end at one minimum or the
+/// other. The test prints its count and the seeds that end in the local minimum
+/// (`cargo test -p fusionspace-hpr-analysis --test optimize rosenbrock -- --nocapture`).
 #[test]
 fn rosenbrock_reaches_its_global_minimum_from_most_seeds() {
-    let runs = runs(0.0, rosenbrock);
+    let cmaes = cmaes(0.0);
+    let runs: Vec<Optimum> = ROSENBROCK_SEEDS
+        .map(|seed| cmaes.minimize(seed, rosenbrock).unwrap())
+        .collect();
     let mut global = 0;
-    for (seed, o) in SEEDS.zip(&runs) {
+    for (seed, o) in ROSENBROCK_SEEDS.zip(&runs) {
         if o.stop == Stop::Target {
             global += 1;
             assert!(
@@ -212,15 +230,35 @@ fn rosenbrock_reaches_its_global_minimum_from_most_seeds() {
             assert!((3.9..4.0).contains(&o.value), "seed {seed}: {}", o.value);
         }
     }
+    let local: Vec<u64> = ROSENBROCK_SEEDS
+        .zip(&runs)
+        .filter(|(_, o)| o.stop != Stop::Target)
+        .map(|(seed, _)| seed)
+        .collect();
+    let first = runs[..SEEDS.count()]
+        .iter()
+        .filter(|o| o.stop == Stop::Target)
+        .count();
+    println!(
+        "the global minimum from {global} of {} seeds, {first} of the first {}; the local one \
+         from seeds {local:?}",
+        runs.len(),
+        SEEDS.count()
+    );
     let pycma = fixture().runs["rosenbrock"]
         .iter()
         .filter(|r| r.reached)
         .count();
+    // 85% of the seeds, in whole numbers: 20 · global ≥ 17 · seeds.
     assert!(
-        global >= 17,
-        "global minimum from {global} of 20 seeds, pycma's from {pycma}"
+        20 * global >= 17 * runs.len(),
+        "global minimum from {global} of {} seeds, pycma's from {pycma} of 20",
+        runs.len()
     );
-    assert_near_pycma("rosenbrock", &runs);
+    // pycma ran seeds 1 to 20, so the evaluation counts are compared over the same 20, which are
+    // the first 20 here.
+    assert_eq!(ROSENBROCK_SEEDS.start(), SEEDS.start());
+    assert_near_pycma("rosenbrock", &runs[..SEEDS.count()]);
 }
 
 /// `a b` for `n × n` row-major matrices.
