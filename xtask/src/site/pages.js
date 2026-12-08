@@ -2345,14 +2345,16 @@
   }
 
   // Waits, from 720 px, for a sidebar put away when the page is first read to be shown, as the
-  // page's scripts may still show it after its load (#695): read again each time its slides
-  // have run, for at most `SIDEBAR_SETTLE_MS`. A sidebar still put away then is held put away
-  // by `probeHeader`, which says what the page stored and chose. Returns at once below 720 px,
-  // with no sidebar, or with scripts off.
+  // page's scripts may still show it after its load (#695): its slides run to their end first,
+  // as one may still be bringing it in, then it is read again each time they have run, for at
+  // most `SIDEBAR_SETTLE_MS`. A sidebar still put away then is held put away by `probeHeader`,
+  // which says what the page stored and chose. Returns at once below 720 px, with no sidebar,
+  // or with scripts off.
   async function sidebarSettled(win, doc) {
     const sidebar = doc.getElementById('mdbook-sidebar');
     if (!sidebar || win.innerWidth < SIDEBAR_OPEN_FROM_PX
       || !doc.documentElement.classList.contains('js')) return;
+    await settle(win, doc);
     const started = performance.now();
     while (!sidebarShown(win, sidebar) && performance.now() - started < SIDEBAR_SETTLE_MS) {
       await new Promise(function (resolve) { setTimeout(resolve, 50); });
@@ -2502,7 +2504,9 @@
     const from = win.innerWidth;
     frame.style.width = SIDEBAR_WIDENED_PX + 'px';
     await new Promise(function (resolve) { setTimeout(resolve, SIDEBAR_SLIDE_WAIT_MS); });
-    await nextFrames(win);
+    // Read where the slide ends: a sidebar put away stays laid out, so widening slides it in,
+    // and a busy frame may not yet have told the page its new width or drawn the slide's end.
+    await sidebarSettled(win, doc);
     const what = 'widened from ' + from + ' to ' + SIDEBAR_WIDENED_PX + ' px';
     const hidden = sidebar.getAttribute('aria-hidden') === 'true';
     const links = Array.from(sidebar.querySelectorAll('a[href]'));
