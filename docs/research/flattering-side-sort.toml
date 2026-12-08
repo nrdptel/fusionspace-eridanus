@@ -4,6 +4,7 @@
 # what it found; `cargo test -p xtask` (xtask/src/flattering_sort.rs) checks this file against
 # ADR-412's list, the note's counts, the audit's rule and the warnings in issues.rs.
 #
+# title: the issue's title, cut to 80 characters, in US spelling.
 # sort: flattering | mixed | unknown | safe | not-accuracy. warned: set for the first three only;
 # true when HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that
 # meets its condition (warned_by names it). warned_by on an unwarned row names a warning that
@@ -73,7 +74,7 @@ warned_by = "issues.rs KnownIssue::BaseDrag (hpr sim, compare, fit, Python)"
 
 [[issue]]
 number = 69
-title = "Fin-body interference drag is not modelled"
+title = "Fin-body interference drag is not modeled"
 sort = "mixed"
 bears_on = "fin interference drag, apogee"
 side = "drag low near Mach 1 and above; high below Mach 0.8"
@@ -125,7 +126,7 @@ warned_by = "issues.rs KnownIssue::RadiusStepFallback (hpr sim, compare, fit, Py
 
 [[issue]]
 number = 104
-title = "A deep boattail can drive the body's normal force through zero, and its centre o"
+title = "A deep boattail can drive the body's normal force through zero, and its center o"
 sort = "not-accuracy"
 bears_on = "none"
 side = "-"
@@ -133,11 +134,11 @@ evidence = "2026-10-08 comment: the body-alone CP is printed nowhere; the whole-
 
 [[issue]]
 number = 106
-title = "A component's station and its own centre of pressure disagree wherever the metho"
+title = "A component's station and its own center of pressure disagree wherever the metho"
 sort = "unknown"
 bears_on = "pitch and yaw damping, flight path"
 side = "sign turns with the case"
-evidence = "Component station differs from its own CP by 2.1 calibres inside the supersonic join; 2026-10-08 comment: the sign turns with the case."
+evidence = "Component station differs from its own CP by 2.1 calibers inside the supersonic join; 2026-10-08 comment: the sign turns with the case."
 warned = true
 warned_by = "issues.rs KnownIssue::BodyDampingStation (hpr sim, compare, fit, Python)"
 
@@ -213,7 +214,7 @@ warned_by = "issues.rs KnownIssue::SupersonicPressureDrag (hpr sim, compare, fit
 
 [[issue]]
 number = 228
-title = "Tube-fin drag and centre of pressure against a measurement"
+title = "Tube-fin drag and center of pressure against a measurement"
 sort = "unknown"
 bears_on = "tube-fin drag and center of pressure"
 side = "drag low; CP sign not measured"
@@ -1347,7 +1348,7 @@ title = "hpr mc: a 0.0 m landing ellipse holds 80% of the flights at its 50% lev
 sort = "safe"
 bears_on = "landing ellipse"
 side = "ellipse holds more than its level"
-evidence = "With millimetre spread the 50% ellipse holds 80% of flights: covers more than it claims (the wide side); 0.0 m is a display question."
+evidence = "With millimeter spread the 50% ellipse holds 80% of flights: covers more than it claims (the wide side); 0.0 m is a display question."
 
 [[issue]]
 number = 949
@@ -1866,7 +1867,7 @@ number = 1249
 title = "Print the margin on the pad, name the caliber's diameter, and give hpr mc's marg"
 sort = "flattering"
 bears_on = "stability margin"
-side = "printed margins exceed the pad's; unlabelled smaller caliber reads larger"
+side = "printed margins exceed the pad's; unlabeled smaller caliber reads larger"
 evidence = "Only rail-exit and later margins print, 0.065 to 0.102 cal above the pad's in a hand model; a nose-base caliber prints 1.17 where the widest body gives 1.00."
 warned = false
 warned_by = ""
