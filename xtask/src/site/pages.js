@@ -602,6 +602,9 @@
   // (240 ms, the system's slow step) is given to run.
   const SIDEBAR_WIDENED_PX = 800;
   const SIDEBAR_SLIDE_WAIT_MS = 400;
+  // The most the check waits, from 720 px, for a sidebar put away when it first reads the page to
+  // be shown by the page's scripts (#695), before it holds it put away.
+  const SIDEBAR_SETTLE_MS = 2000;
   // The system's motion (`foundations.md`, *Motion*): no motion, quick, base and slow, as
   // computed styles write them, and its two easings.
   const DURATIONS = ['0s', '0.1s', '0.16s', '0.24s'];
@@ -2288,7 +2291,8 @@
       const sel = selector(sidebar);
       const shown = drawn(win, sidebar) && sidebar.getBoundingClientRect().right > SLACK_PX;
       if (width >= SIDEBAR_OPEN_FROM_PX && !shown) {
-        note('header', sel, 'display', 'put away from ' + SIDEBAR_OPEN_FROM_PX + ' px');
+        note('header', sel, 'display', 'put away from ' + SIDEBAR_OPEN_FROM_PX + ' px ('
+          + sidebarWhy(win, doc) + ')');
       }
       const hidden = sidebar.getAttribute('aria-hidden') === 'true';
       const links = Array.from(sidebar.querySelectorAll('a[href]'));
@@ -2338,6 +2342,44 @@
   // Whether the sidebar `el` is drawn on the page: a box, not hidden, not wholly off the left.
   function sidebarShown(win, el) {
     return drawn(win, el) && el.getBoundingClientRect().right > SLACK_PX;
+  }
+
+  // Waits, from 720 px, for a sidebar put away when the page is first read to be shown, as the
+  // page's scripts may still show it after its load (#695): read again each time its slides
+  // have run, for at most `SIDEBAR_SETTLE_MS`. A sidebar still put away then is held put away
+  // by `probeHeader`, which says what the page stored and chose. Returns at once below 720 px,
+  // with no sidebar, or with scripts off.
+  async function sidebarSettled(win, doc) {
+    const sidebar = doc.getElementById('mdbook-sidebar');
+    if (!sidebar || win.innerWidth < SIDEBAR_OPEN_FROM_PX
+      || !doc.documentElement.classList.contains('js')) return;
+    const started = performance.now();
+    while (!sidebarShown(win, sidebar) && performance.now() - started < SIDEBAR_SETTLE_MS) {
+      await new Promise(function (resolve) { setTimeout(resolve, 50); });
+      await settle(win, doc);
+    }
+  }
+
+  // What the page held when its sidebar was read put away from 720 px (#695), for the note: its
+  // box ticked or not, what mdBook's `mdbook-sidebar` key stored, what mdBook's first script
+  // chose (its top-level `sidebar`), and what the width query answers now.
+  function sidebarWhy(win, doc) {
+    const box = doc.getElementById('mdbook-sidebar-toggle-anchor');
+    let stored = 'unread';
+    try {
+      const value = win.localStorage.getItem('mdbook-sidebar');
+      stored = value === null ? 'nothing' : '`' + value + '`';
+    } catch (err) { /* storage blocked: unread */ }
+    let chose = 'nothing';
+    try {
+      const value = new win.Function(
+        'return typeof sidebar === "string" ? sidebar : null')();
+      if (value !== null) chose = '`' + value + '`';
+    } catch (err) { /* no such script: nothing */ }
+    return 'its box ' + (box ? (box.checked ? 'ticked' : 'unticked') : 'missing')
+      + ', stored ' + stored + ', mdBook chose ' + chose + ' as it loaded, the width query '
+      + (win.matchMedia('(min-width: ' + SIDEBAR_OPEN_FROM_PX + 'px)').matches ? 'true' : 'false')
+      + ' now, after ' + SIDEBAR_SETTLE_MS + ' ms';
   }
 
   // The sidebar with scripts off (#384): read as the page's markup leaves it before any script
@@ -3308,6 +3350,7 @@
             throw new Error('its fonts ' + names.join(', ') + ' did not load, so it was not '
               + 'measured in its own fonts');
           }
+          await sidebarSettled(win, doc);
           const result = measure(win, doc);
           Object.assign(result, probeFrame(win, doc));
           const found = {

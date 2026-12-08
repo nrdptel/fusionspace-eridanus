@@ -134,9 +134,11 @@
 //!     leaves room after its last entry at least as deep as the bottom fade, so the list ends
 //!     whole above the fade, and scroll padding at least as deep as each fade, so an entry the
 //!     keyboard focuses scrolls clear of it (ADR-343 decision 14). The menu button is drawn at
-//!     every width, and the sidebar from 720 px on a first visit. Wherever the sidebar is drawn,
-//!     a screen reader and the keyboard reach it (not `aria-hidden`, every link in the tab
-//!     order), and wherever it is put away neither does. Read again with scripts off (the root
+//!     every width, and the sidebar from 720 px on a first visit: one put away when the page is
+//!     first read is waited for, up to 2 s, as the page's scripts may show it after the load,
+//!     and one still put away is held so with what the page stored and chose (#695). Wherever
+//!     the sidebar is drawn, a screen reader and the keyboard reach it (not `aria-hidden`, every
+//!     link in the tab order), and wherever it is put away neither does. Read again with scripts off (the root
 //!     without `js`, mdBook's sidebar box unticked, transitions held): from 720 px the sidebar is
 //!     drawn and no menu button is, and under 720 px the menu button is. And last, a window under
 //!     720 px is widened to 800 px: once the sidebar's slide has run, it must be drawn and
@@ -1420,7 +1422,7 @@ macro_rules! mono_faces {
 }
 
 /// The canaries ([`Canary`]), loaded on every run before the site's pages.
-static CANARIES: [Canary; 236] = [
+static CANARIES: [Canary; 237] = [
     Canary {
         file: "canary-ordinary.html",
         what: "an ordinary page, which must pass",
@@ -2770,6 +2772,26 @@ static CANARIES: [Canary; 236] = [
             lockup!(),
             "<nav id=\"mdbook-sidebar\" aria-hidden=\"true\"><a href=\"#\" tabindex=\"-1\">A \
              chapter</a></nav>",
+            ""
+        ),
+    },
+    Canary {
+        file: "canary-sidebar-late.html",
+        what: "a sidebar put away as a page 720 px wide or more loads, which its script shows \
+               a moment after the load (#695): the check must wait for it and pass",
+        expect: &[],
+        inside: "",
+        after: frame!(
+            "<style>#mdbook-sidebar.late { display: none !important; }</style>",
+            lockup!(),
+            concat!(
+                sidebar!(),
+                "<script>(function () { const s = document.getElementById('mdbook-sidebar'); \
+                 if (!matchMedia('(min-width: 720px)').matches) return; \
+                 s.classList.add('late'); addEventListener('load', function () { \
+                 setTimeout(function () { s.classList.remove('late'); }, 600); }); \
+                 })();</script>"
+            ),
             ""
         ),
     },

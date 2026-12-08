@@ -75,7 +75,9 @@ document.addEventListener('click', function (event) {
     const box = document.getElementById('mdbook-sidebar-toggle-anchor');
     if (!sidebar || !box) return;
     const wide = window.matchMedia('(min-width: 720px)');
-    wide.addEventListener('change', function () {
+    // Run once here too: a window that grew past 720 px after mdBook's first script read it,
+    // and before this one listened, would otherwise keep the sidebar put away (#695).
+    const widened = function () {
         let kept = null;
         try {
             kept = localStorage.getItem('mdbook-sidebar');
@@ -87,7 +89,9 @@ document.addEventListener('click', function (event) {
             box.checked = true;
             box.dispatchEvent(new Event('change'));
         }
-    });
+    };
+    wide.addEventListener('change', widened);
+    widened();
     // The menu button is mdBook's label for its box, which the keyboard never reaches: on a phone
     // the sidebar, its chapters and the theme switch were out of a keyboard's reach (ADR-345).
     // Here it is a button in the tab order that Enter or Space presses. The sidebar comes before
