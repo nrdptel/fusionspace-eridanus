@@ -444,7 +444,8 @@ flight has checked them yet ([evidence row G42](evidence.md#g42)). After the rea
 `warning:` line names each of four known issues where it bears on them: that unchecked state; the
 thermometer's error and a logger that counts its pad as sea level; a humid field's top speed; and
 on a day more than 7.9 K (14.2 °F) colder than standard, a height and descent rate that may read
-low. The line is 10 K less the 2.1 K a thermometer's error may move a day
+low. The line is 10 K less the 2.1 K a thermometer's error and the pad's pressure altitude may
+move a day
 ([the four warnings](cli.md#the-days-air)). A corrected reading states no
 bound. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside it, not
 the corrected apogee or its interval. That holds on a day within 15 K of standard.
