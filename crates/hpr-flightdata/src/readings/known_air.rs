@@ -205,7 +205,10 @@ pub struct KnownAir {
 /// less the reach of the thermometer's error and the pad's pressure altitude together,
 /// [`interval::KNOWN_AIR_EDGE_REACH_K`], taken negative. A day given within that
 /// reach of the edge may truly lie past it, as the shares near a band's edge already take it to.
-/// Until #1786 was fixed (ADR-416) the warning began at the cold band's edge less that reach.
+/// Until #1786 was fixed ([ADR-416][adr-416], the decision that set the cold band's upper limit
+/// farther out) the warning began at the cold band's edge less that reach.
+///
+/// [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
     -(interval::KNOWN_AIR_FITTED_DAYS_K - interval::KNOWN_AIR_EDGE_REACH_K);
 
