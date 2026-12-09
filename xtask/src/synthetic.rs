@@ -3906,6 +3906,55 @@ mod tests {
         }
     }
 
+    /// The flattering-side check on the committed report: no band of the day's air has more
+    /// than 1 in 20 truths above a corrected reading's interval on sets A and B together, the
+    /// cold band's apogee height 12 of 292. Two more above on set A, 14 of 292, still pass, as
+    /// 14 × 20 is under 292; a third, 15 of 292, fails by name. The check is by whole counts,
+    /// so it sees a lean that ADR-257's wide band for one band's counts lets through. On one
+    /// set alone it says nothing.
+    #[test]
+    fn more_than_1_in_20_truths_above_a_corrected_interval_is_a_problem() {
+        use intervals::AirBand;
+        let (report, _) = committed();
+        let made = report.intervals;
+        assert_eq!(known_air_above_problems(&made), Vec::<String>::new());
+        let height = intervals::KNOWN_AIR
+            .iter()
+            .position(|&q| q == Quantity::ApogeeHeight)
+            .unwrap();
+        let cold = known_air_above(&made)
+            .into_iter()
+            .find(|&(q, band, _, _)| q == Quantity::ApogeeHeight && band == AirBand::Cold)
+            .unwrap();
+        assert_eq!((cold.2, cold.3), (12, 292));
+        let moved = |more: u64| {
+            let mut made = made.clone();
+            let counts = made.sets[0].known_air[height]
+                .check
+                .by_air
+                .get_mut(&AirBand::Cold)
+                .unwrap();
+            counts.inside -= more;
+            counts.above += more;
+            made
+        };
+        assert_eq!(known_air_above_problems(&moved(2)), Vec::<String>::new());
+        let problems = known_air_above_problems(&moved(3));
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(
+            problems[0].starts_with(
+                "apogee height with the day's air, days colder than −10 K: the truth lies above \
+                 the interval on 15 of 292 readings"
+            ),
+            "{problems:?}"
+        );
+        assert!(problems[0].ends_with("the flattering side"), "{problems:?}");
+        // One set alone is half the pool: no verdict.
+        let mut one = moved(3);
+        one.sets.truncate(1);
+        assert_eq!(known_air_above_problems(&one), Vec::<String>::new());
+    }
+
     #[test]
     fn the_committed_report_reads_back_to_its_own_bytes_and_page() {
         // A partial check leaves other sets' sections as it read them, so this is what lets it
