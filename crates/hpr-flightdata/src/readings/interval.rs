@@ -364,7 +364,8 @@ pub fn fit(shares: &[f64]) -> Option<Shares> {
 /// so with 95% confidence over the flights the shares were fitted on, no more than 5% of such
 /// flights lie past it. The [`tail_rank`]-th holds 5% only on average over those draws: on 283
 /// flights it is the 14th and this is the 8th. `None` below 59 shares, where no rank holds it.
-/// `hpr mc`'s 95/95 bound takes the same order.
+/// `hpr mc`'s 95/95 bound takes the same order. It sums about `n / 20` terms, so its time
+/// grows with `n`: give it a count of shares held, not an arbitrary number.
 pub fn wilks_rank(n: usize) -> Option<usize> {
     // ln of P(X = j) for X ~ Binomial(n, 0.05), from j = 0 by the ratio of neighboring terms;
     // the rank is how many leading terms sum to no more than 0.05, P(X ≤ m − 1) ≤ 0.05.

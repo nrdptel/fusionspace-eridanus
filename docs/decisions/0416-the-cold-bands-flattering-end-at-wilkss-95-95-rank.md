@@ -7,7 +7,6 @@
 [adr-409]: 0409-the-intervals-on-a-given-days-air.md
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 [i1786]: https://github.com/nrdptel/fusionspace-eridanus/issues/1786
-[i1790]: https://github.com/nrdptel/fusionspace-eridanus/issues/1790
 [i1888]: https://github.com/nrdptel/fusionspace-eridanus/issues/1888
 [note]: ../research/known-air-height-error.md
 [report]: ../../validation/reports/synthetic-flights.md#with-the-days-air-given
@@ -33,14 +32,14 @@ Two things were known when this was decided.
   Statistics* 12(1), 91–96, 1941, derives it for limits set by order statistics). So a cold
   band whose true share above is 6% or 7% is an ordinary draw, and 17 of 292 can't tell it from
   5%.
-- **The cold band is where the flattering side is the real air's.** The corrected apogee height
-  and descent rate are moved by the error the real air's lapse leaves on a height at the
-  apogee. On cold days that error reads low, so the cold band's low share is its tail. The
-  soundings behind the draw say the error steepens with the offset inside the band, and the
-  synthetic days stop 15 K from standard ([the note][note]; [#1888][i1888]). Nothing like it
-  holds for the other ends: the warm band's large error is on its high side, and the top speed
-  is moved by the error at the height it is flown at, mostly the air's moisture
-  ([#1790][i1790]).
+- **Nothing in the synthetic air singles this end out.** A flight's lapse error is drawn by
+  its band alone, from soundings pooled over every day of the band: the cold band's from all
+  days colder than −10 K, the ones past −15 K among them ([the note][note]). A band's
+  calibration and test flights are then draws of one distribution, and 17 of 292 is the first
+  point's spread, which every end at the split-conformal rank carries alike. On cold days the
+  real air does make a corrected height read low, but that lean is in the shares already. What
+  sets this end apart is its count: it is the flattering end whose truths above passed 1 in 20
+  on the test sets. Days colder than any synthetic day are another matter ([#1888][i1888]).
 
 **Decision.**
 
@@ -48,20 +47,23 @@ Two things were known when this was decided.
    is the `m`-th lowest of the band's shares, with `m` the largest for which
    `P(Binomial(n, 0.05) ≥ m) ≥ 0.95`: Wilks's order for a one-sided 95/95 tolerance bound. The
    `m`-th share from an end lies at or past the true 5% point exactly when at least `m` of the
-   `n` do, so with 95% confidence over the flights fitted, no more than 5% of such days' truths
-   lie above the interval. Of 283 it is the 8th. `hpr mc`'s 95/95 bound takes the same order
+   `n` do. So with 95% confidence over the flights fitted, no more than 5% of the truths lie
+   above the interval on synthetic cold days drawn as the calibration set's are. Of 283 it is
+   the 8th. `hpr mc`'s 95/95 bound takes the same order
    (`Distribution::upper_95_95`); the library's is `interval::wilks_rank`, pinned at 58 (none),
    59, 100 and 1,000 shares, where `hpr mc`'s own test pins it, and at the bands' sizes from
    exact integer sums. A band of fewer than 59 flights has no such rank and fits no shares.
-2. **Only there.** Every other end keeps the split-conformal rank: the cold band's high shares,
-   the middle and warm bands', and all of the top speed's. The reason is the second point of
-   the context, not the count: the cold band's low share of these two readings is the one end
-   where the flattering side is the real air's own error and is known to be under-drawn.
-   The rank was also tried on every band's low share of all three readings, on the same
-   calibration set. The cold band's counts came out as below, but [ADR-257][adr-257]'s test then
-   failed on set B for the top speed and the descent rate, whose intervals held more truths
-   than a 90% interval may: 260 of 270 and 789 of 845. That run is not kept by a committed
-   report; its table is on [#1786][i1786].
+2. **Only where the test sets' count passed 1 in 20.** Every other end keeps the
+   split-conformal rank: the cold band's high shares, the middle and warm bands', and all of
+   the top speed's. The choice follows the outcome on sets A and B, not a property of the cold
+   band's air. Their 17 of 292 prompted the rank. The same rank on every band's low share of
+   all three readings was tried on the same calibration set and dropped: the cold band's counts
+   came out as below, but [ADR-257][adr-257]'s test then failed on set B for the top speed and
+   the descent rate, whose intervals held more truths than a 90% interval may, 260 of 270 and
+   789 of 845. That run is not kept by a committed report; its table is on [#1786][i1786]. So
+   sets A and B shaped this rule, and their 12 of 292 below is not an independent test of it:
+   the 95/95 statement rests on the calibration set alone. The other ends carry the same
+   sampling spread and are held only by decision 3's check.
 3. **A check on the flattering side.** `cargo xtask synthetic` now fails when, for a corrected
    reading in a band of the day's air, more than 1 in 20 truths lie above the interval on sets A
    and B together, by whole counts. ADR-257's test alone can pass a band that leans: its 99.9%
@@ -71,8 +73,8 @@ Two things were known when this was decided.
 4. **The warning.** `hpr analyze` warned of #1786 on a corrected apogee or descent rate on a day
    given more than 7.9 K colder than standard ([ADR-414][adr-414]). It now warns of
    [#1888][i1888] on a day given more than 12.9 K colder: the 15 K the synthetic days reach,
-   less the 2.1 K a thermometer and the pad's pressure altitude can be off by. A day in the
-   cold band and inside the days fitted no longer warns.
+   less the 2.1 K a thermometer and the pad's pressure altitude can be off by. A day given
+   between 7.9 and 12.9 K colder than standard no longer warns.
 
 **What it gives** ([the report][report]).
 
@@ -92,13 +94,17 @@ Two things were known when this was decided.
 **What it costs, and what is left.**
 
 - A cold day's interval reaches farther above its reading, by the two shares' moves, and so
-  holds the truth a little more than 90% of the time on the synthetic flights. That is the side
+  holds the truth more often than 9 times in 10 on the synthetic flights: on 277 of sets A's
+  and B's 292 for the apogee height and 278 for the descent rate, about 95%. That is the side
   it should err to.
 - The rank is fitted on days no colder than 15 K under standard. A colder day's truth may still
   lie above its interval too often ([#1888][i1888], which `hpr analyze` warns of).
 - The top speed's bands are fitted on 81, 384 and 96 flights and keep the split-conformal
   rank. Their truths above, A and B together, are within 1 in 20 now, and the new check holds
-  them there; decision 2's trial is why they aren't held at a 95/95 rank.
-- The twelve readings with no day's air given are fitted on 2,000 flights each and weren't
-  weighed here.
+  them there; decision 2's trial is why they aren't held at a 95/95 rank. The cold and warm
+  bands' rank is the 4th of 81 and of 96, where the first context point's standard deviation
+  is 2.4 and 2.0 points: a true 7% above is an ordinary draw there, and 3 of 84 and 1 of 102
+  can't rule it out.
+- The twelve readings with no day's air given keep the split-conformal rank on the whole
+  calibration set and weren't weighed here.
 - [The page][page] explains the cold band's upper limit and gives its counts.

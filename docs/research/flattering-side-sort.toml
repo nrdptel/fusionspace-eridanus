@@ -18,7 +18,7 @@ rule = "the 316 issues open with env-core on 2026-12-08 (ADR-412 decision 4), an
 added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
 closed = [
   { number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true },
-  { number = 1786, by = "ADR-416's pull request: the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
+  { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
 ]
 
 [audit]

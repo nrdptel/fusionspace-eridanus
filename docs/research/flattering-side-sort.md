@@ -107,8 +107,8 @@ error, as #866 and #867).
 | not an accuracy error | 155 | not needed | not needed |
 | all | 315 | 35 | 114 |
 
-The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts the
-four M10.2b9 has warned of since (#1782, #1786, #1788 and #1790) and the ten M10.2b10 has (#981, #1041, #1073,
+The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts three of the
+four M10.2b9 has warned of since (#1782, #1788 and #1790; not #1786) and the ten M10.2b10 has (#981, #1041, #1073,
 #1221, #1262, #1597, #1651, #1654, #1752 and #1760), and the lists below move them. #1726, of unknown sign, has
 left the table: M10.2b10 fixes it, so `hpr fit` and `hpr compare` now give the setup's warnings. #1786, flattering
 and warned by M10.2b9, has left it too: ADR-416 fixes it.

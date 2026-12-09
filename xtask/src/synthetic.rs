@@ -1809,22 +1809,33 @@ fn known_air_above(made: &Intervals) -> Vec<(Quantity, intervals::AirBand, u64, 
 /// The bands of [`known_air_above`] where more than 5% of the truths lie above the interval, as
 /// problems: 1 in 20 at the point estimate, by whole counts (ADR-416, #1786). A band may pass
 /// ADR-257's test, whose 99.9% band is wide for one band's counts, and still lean to the
-/// flattering side; this is the check that sees it. None unless both test sets are in `made`.
+/// flattering side; this is the check that sees it. A band with no reading compared is a
+/// problem too, as nothing then holds it. None unless both test sets are in `made`.
 fn known_air_above_problems(made: &Intervals) -> Vec<String> {
     if !made.sets.iter().map(|s| s.set).eq(TEST_SETS) {
         return Vec::new();
     }
     known_air_above(made)
         .into_iter()
-        .filter(|&(_, _, above, given)| above * 20 > given)
-        .map(|(quantity, band, above, given)| {
-            format!(
-                "{} with the day's air, days {}: the truth lies above the interval on {above} \
-                 of {given} readings on sets A and B together, more than 1 in 20, the \
-                 flattering side",
+        .filter_map(|(quantity, band, above, given)| {
+            let what = format!(
+                "{} with the day's air, days {}",
                 quantity.name(),
                 band.name()
-            )
+            );
+            if given == 0 {
+                Some(format!(
+                    "{what}: no reading is compared on sets A and B, so nothing holds its \
+                     flattering side"
+                ))
+            } else if above * 20 > given {
+                Some(format!(
+                    "{what}: the truth lies above the interval on {above} of {given} readings \
+                     on sets A and B together, more than 1 in 20, the flattering side"
+                ))
+            } else {
+                None
+            }
         })
         .collect()
 }
@@ -2830,9 +2841,11 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          as the reading is. One end is taken farther out: on days colder than −10 K the apogee \
          height's and the descent rate's 5% share, past which the truth lies above the \
          interval, the flattering side. It is the {} lowest of the band's {} shares, Wilks's \
-         rank for a one-sided 95/95 bound, where the other ends are the {} from theirs \
-         (ADR-416, #1786): with 95% confidence over the flights fitted, no more than 5% of such \
-         days' truths lie above the interval. The flyer's thermometer, with 0.1 K more for the pad's pressure \
+         rank for a one-sided 95/95 bound, where the split-conformal rank, which every other \
+         end takes of its own band's shares, would be the {} (ADR-416, #1786). With 95% \
+         confidence over the flights fitted, no more than 5% of truths lie above the interval \
+         on synthetic days drawn as that band's are. Sets A and B prompted the rank, so their \
+         counts below are not an independent test of it. The flyer's thermometer, with 0.1 K more for the pad's pressure \
          altitude, can put a day within {} K of a band's edge on either side of it. There the \
          library takes the lower of the two bands' 5% shares and the higher of their 95% shares \
          (#1786), so its interval holds what the day's own band's would. A reading **holds** \
@@ -3953,6 +3966,20 @@ mod tests {
         let mut one = moved(3);
         one.sets.truncate(1);
         assert_eq!(known_air_above_problems(&one), Vec::<String>::new());
+        // A band neither set compares a reading in is not passed for having none above.
+        let mut empty = made.clone();
+        for set in &mut empty.sets {
+            set.known_air[height].check.by_air.remove(&AirBand::Cold);
+        }
+        let problems = known_air_above_problems(&empty);
+        assert_eq!(problems.len(), 1, "{problems:?}");
+        assert!(
+            problems[0].starts_with(
+                "apogee height with the day's air, days colder than −10 K: no reading is \
+                 compared"
+            ),
+            "{problems:?}"
+        );
     }
 
     #[test]

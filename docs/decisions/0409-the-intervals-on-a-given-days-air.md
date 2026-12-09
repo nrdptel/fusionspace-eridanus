@@ -81,7 +81,7 @@ air; without it, the intervals and the guide stay as they are.
   ([#1785][i1785]).
 - As first decided, in the band colder than −10 K the truth lay above the corrected apogee's
   interval 27 times in 295 on A and B together: within the test, but more than 1 time in 20.
-  The second amendment below brings it to 17 ([#1786][i1786], still open).
+  The second amendment below brings it to 17 ([#1786][i1786], open then; ADR-416 has since met it).
 - As first decided, nothing checked for a pressure reduced to sea level, which for a high field
   makes the corrected heights read low. The third amendment below refuses one where the log
   states a ground elevation ([#1787][i1787]).

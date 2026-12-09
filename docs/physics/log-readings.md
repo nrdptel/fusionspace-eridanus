@@ -1186,9 +1186,9 @@ naming each where it applies, and its JSON holds them in `known_air.issues`
 The cold day's line is 12.9 K under standard, where the coldest day the intervals are fitted on
 is 15 K under it. A day given as up to 2.1 K warmer than that coldest day may truly lie past it.
 That reach is the thermometer's 2 K difference and 0.1 K more for the pad's pressure altitude.
-The intervals near a band's edge take the same one (*Near a band's edge*, below). A cold day
-inside the days fitted, more than 10 K under standard, doesn't warn. Its upper limit is set
-farther out (*The cold band's upper limit*, below).
+The intervals near a band's edge take the same 2.1 K reach (*Near a band's edge*, below). From
+10 K to 12.9 K under standard a day doesn't warn. Its upper limit is set farther out (*The
+cold band's upper limit*, below).
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them
@@ -1263,22 +1263,31 @@ The day's own band is one of the two while the thermometer and the pad's pressur
 no more than that. The interval near an edge is then at least as wide as the day's own band's.
 
 **The cold band's upper limit.** The truth above an interval's upper limit means the corrected
-reading was low. That is the flattering side for a waiver, and for how gentle a descent was. On a cold
-day that is also the side the real air pushes a corrected height to. So the cold band's upper
-limit for the apogee height and the descent rate is set farther out than every other limit.
+reading was low. That is the flattering side for a waiver, and for how gentle a descent was.
+For the apogee height and the descent rate on cold days, that limit is set farther out than
+every other limit.
 
-Every other limit sits where 5% of its band's calibration flights erred past it: of the cold
-band's 283 flights, the 14th from the end. That rank holds 5% only on average over the sets of
-flights one might have fitted on. With the upper limit there, the truth lay above the interval
-on 17 of the 292 cold days of test sets A and B ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
-The upper limit is now the 8th from the end. That is the rank of a one-sided 95/95 bound. With
-95% confidence over the 283 flights fitted, no more than 5% of such days' truths lie above it
-([ADR-416](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md) set it there).
+Every other limit sits where 5% of its band's calibration flights erred past it. In the cold
+band that is the 14th lowest of the 283 shares. That rank holds 5% only on average. Fitted on
+another 283 flights, the limit would sit elsewhere, and some such fits leave more than 5% of
+truths above it. With the upper limit there, the truth lay above the interval on 17 of test
+sets A's and B's 292 cold days. Issue
+[#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) reported it.
+The upper limit is the 8th lowest instead. That is the rank of a one-sided 95/95 bound. With
+95% confidence over the 283 flights fitted, no more than 5% of truths lie above it. That holds
+for synthetic cold days drawn as those flights' are
+([ADR-416](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md) set the rank).
 [`hpr mc`'s 95/95 line](../cli.md#hpr-mc) takes its rank the same way. On the same test days
 the truth then lay above on 12 of the 292.
 
+Sets A and B prompted this change, so their 12 of 292 is not an independent test of it. Nothing
+in the cold band's air singles this limit out. The other limits keep the rank that holds 5% on
+average and can lean the same way. The report's check holds each band's count above to 1 in 20
+on the two sets.
+
 It is fitted on days no colder than 15 K under standard, the coldest the synthetic flights
-draw. The soundings say a corrected height reads lower still on colder days. There the truth
+draw. The soundings say a corrected height reads lower still on colder days
+([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)). There the truth
 may lie above the interval more often
 ([#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), which `hpr analyze`
 warns of).

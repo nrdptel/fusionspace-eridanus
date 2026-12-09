@@ -225,8 +225,9 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// | #1790 | the moisture's share is drawn from nine dry stations, so on a humid field the corrected top speed reads lower than its interval allows | the top speed corrected |
 /// | #1888 | on days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still, so the truth may lie above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 ///
-/// The sign of each, from the issue's own evidence, is in `docs/research/flattering-side-sort.toml`:
-/// #1790 and #1888 flattering (the reading low), #1788 mixed, #1782 not yet known.
+/// The sign of each, from the issue's own evidence: #1790 and #1888 flattering (the reading
+/// low), #1788 mixed, #1782 not yet known. `docs/research/flattering-side-sort.toml` holds the
+/// first three's; #1888 was opened after that record's day and has no row there yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -1168,8 +1169,8 @@ mod tests {
     /// M10.2b9): #1782 and #1788 on any reading corrected; #1888 on a corrected apogee or
     /// descent rate past [`COLD_DAY_ISSUE_OFFSET_K`], its edge exclusive, and on an offset that
     /// isn't a number; #1790 on a corrected top speed alone. None warns with nothing corrected.
-    /// A day in the cold band the intervals are fitted on, 14 K under standard at most once the
-    /// thermometer's reach is taken off, doesn't warn (ADR-416).
+    /// A day given no more than 12.9 K under standard doesn't warn of #1888, in the cold band or
+    /// out of it (ADR-416).
     #[test]
     fn each_corrected_readings_issue_warns_on_its_side_of_its_condition() {
         let all = [true; 3];
@@ -1178,7 +1179,8 @@ mod tests {
         // The cold day's edge, −12.9 K: exclusive, as the envelope's edges are.
         assert!((COLD_DAY_ISSUE_OFFSET_K + 12.9).abs() < 1e-12);
         let edge = COLD_DAY_ISSUE_OFFSET_K;
-        // Past the cold band's edge and inside the days fitted: no warning of the cold day.
+        // Up to the line, on either side of the cold band's edge at −10 K: no warning of the
+        // cold day.
         for fitted in [-7.95, -10.5, -12.0] {
             assert_eq!(numbers(&corrected_air(fitted, all)), [1782, 1788, 1790]);
         }

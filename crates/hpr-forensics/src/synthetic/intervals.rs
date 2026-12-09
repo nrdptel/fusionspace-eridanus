@@ -1329,11 +1329,11 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
 /// Whether `quantity`'s low share on days in `band` is taken at Wilks's 95/95 rank
 /// (`interval::fit_low_95_95`) and not the split-conformal one: the cold band's corrected apogee
 /// height and descent rate. The low share is the flattering end, past which the truth lies above
-/// the interval, and on a cold day it is the real air's lapse that puts it there: the two
-/// readings are moved by the lapse's error at the apogee's height, which reads low on cold days
-/// and lower the colder the day within the band, while the synthetic days stop 15 K from
-/// standard (`docs/research/known-air-height-error.md`). The top speed is moved by the error at
-/// the height it is flown at, mostly the air's moisture (#1790), and keeps the conformal rank.
+/// the interval. These are the two ends where, at the split-conformal rank, more than 1 in 20
+/// truths lay above the interval on test sets A and B together (#1786). The choice follows that
+/// count and no property of the cold band's air: a band's flights all draw their lapse error
+/// from one distribution ([`lapse_error_share`]), so every other end carries the same sampling
+/// spread at its conformal rank. `cargo xtask synthetic` holds each to 1 in 20 on the two sets.
 pub fn low_share_at_95_95(quantity: Quantity, band: AirBand) -> bool {
     band == AirBand::Cold && matches!(quantity, Quantity::ApogeeHeight | Quantity::DescentRate)
 }
