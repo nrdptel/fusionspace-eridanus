@@ -1163,8 +1163,8 @@ No real flight has checked one yet ([evidence row G42](../evidence.md#g42), what
 
 Three words here have a meaning of their own:
 
-- A *band* is one of three ranges of the day's offset from standard: more than 10 K (18 °F)
-  colder, within 10 K, or more than 10 K warmer. The offset is the pad's temperature less the
+- A *band* is one of three ranges of the day's offset from standard. The bands meet at 10 K
+  (18 °F) colder than standard and 10 K warmer. The offset is the pad's temperature less the
   standard atmosphere's at the pad's pressure altitude. Each band has intervals of its own.
 - A *draw* is the real air's error that a synthetic flight takes at random from its band's
   soundings, to move its corrected readings.
@@ -1208,8 +1208,7 @@ altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. 
 $k = 300.15 / 286.33 = 1.0483$, and the apogee is 409.0 m (1,342 ft). Its 90% interval runs from
 397.8 to 412.4 m (1,305 to 1,353 ft). The log gives its top speed, 78.3 m/s (257 ft/s), at
 71.9 m (236 ft) above the pad. Turning that height from geopotential to geometric adds too little
-to show, so the corrected top speed is $k$ times the logged one: 82.1 m/s (269 ft/s), with a 90%
-interval of 77.9 to 83.3 m/s (255 to 274 ft/s).
+to show, so the corrected top speed is $k$ times the logged one, 82.1 m/s (269 ft/s).
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
 soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
@@ -1284,7 +1283,7 @@ On 714 and 712 of those flights the log's own top speed is withheld, before any 
 the tuning set, each flight logged by its own logger, it was withheld for two reasons only
 ([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#readings-withheld)). A GNSS-only tracker's log is withheld as `receiver_lag`,
 and a top speed of 227.7 m/s (747 ft/s) or more as `transonic` ([why](#each-reading)). The
-correction withholds 17 and 18 more, which it raises to 227.7 m/s or past.
+correction withholds 17 and 18 more, which it raises to 227.7 m/s (747 ft/s) or past.
 
 A band has as few as 34 top speeds, set A's on days colder than −10 K. On set A the truth lay
 below the top speed's interval 8 times, inside 251 and above 10 of 269. On set B it lay below 6
@@ -1301,7 +1300,7 @@ low: the flattering side for a fin's margin.
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.
   A little above that median, at 100 m (328 ft), the soundings' mean error on afternoons is within
-  0.02% of zero in each band. On about a third of soundings the first level is itself above 100 m, so the error there
+  0.02% of zero in each band. On about a third of soundings the first level is itself above 100 m (328 ft), so the error there
   still comes from the straight line.
 - A logger takes a speed over a span of heights. The top speed's draw takes the air's error at one
   height. How much that changes a top speed's error isn't measured.
