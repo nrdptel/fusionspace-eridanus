@@ -1070,6 +1070,31 @@
         }
       ]
     },
+    "KnownAirIssueReading": {
+      "description": "A known issue the readings corrected for the day's air meet\n(`hpr_flightdata::readings::KnownAirIssue`).",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "message": {
+          "description": "What it means for the corrected readings, starting `issue #<number>: `.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The issue's page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "message",
+        "url"
+      ]
+    },
     "KnownAirReading": {
       "description": "The readings corrected for the day's air the flyer gives. A barometric logger reads heights by\nthe 1976 standard atmosphere; the day's air keeping the standard's lapse through the pad's\ntemperature, a height above the pad is the logged one times the pad's temperature over the\nstandard's at the pad's pressure altitude, turned to geometric height. Each interval is fitted\non synthetic flights with the thermometer's error and the real air's lapse drawn.",
       "type": "object",
@@ -1086,6 +1111,13 @@
           "description": "The heights' factor before the turn to geometric height: the pad's temperature over the\nstandard's.",
           "type": "number",
           "format": "double"
+        },
+        "issues": {
+          "description": "The known issues the corrected readings meet, in the order of their numbers: where one of\nthem or its interval is known to lean, or isn't checked. Empty when nothing is corrected.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KnownAirIssueReading"
+          }
         },
         "offset_k": {
           "description": "The pad's temperature less the standard's, K: positive on a warm day, which the logger's\nheights, speeds and rates read low.",
@@ -1125,7 +1157,8 @@
         "factor",
         "apogee_height_m",
         "top_speed_m_s",
-        "descent_rate_m_s"
+        "descent_rate_m_s",
+        "issues"
       ]
     },
     "LandingReading": {

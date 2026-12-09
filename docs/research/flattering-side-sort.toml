@@ -8,7 +8,8 @@
 # sort: flattering | mixed | unknown | safe | not-accuracy. warned: set for the first three only;
 # true when HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that
 # meets its condition (warned_by names it). warned_by on an unwarned row names a warning that
-# covers some of the condition without naming the issue, where one does. audit: the blind audit's
+# covers some of the condition without naming the issue, where one does. M10.2b3's increments
+# (ADR-414) set warned on each issue they warn of, naming what warns. audit: the blind audit's
 # sort, on its 30 rows; before_audit: the record's sort where the audit's rule changed it.
 
 [population]
@@ -2849,8 +2850,8 @@ sort = "unknown"
 bears_on = "corrected apogee, top speed and descent rate intervals (hpr analyze --temperature)"
 side = "sign not measured on a real flight"
 evidence = "Intervals fitted on synthetic flights only; no real off-standard-day flight with an independent truth has checked them (2026-12-08 search found partial candidates)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::NoRealFlight (hpr analyze --temperature, text and JSON; M10.2b9)"
 
 [[issue]]
 number = 1786
@@ -2859,8 +2860,8 @@ sort = "flattering"
 bears_on = "corrected apogee and descent rate intervals, cold days"
 side = "truth above interval: height reads low"
 evidence = "Colder than -10 K, truth lies above the corrected height's interval on 17 of 292 (5.8%) after #1792 (2026-12-07), against the 5% aimed for."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ColdDay (hpr analyze --temperature, text and JSON; M10.2b9)"
 
 [[issue]]
 number = 1788
@@ -2869,8 +2870,8 @@ sort = "mixed"
 bears_on = "corrected apogee and its interval (day's air)"
 side = "flattering where the pad temperature comes from a distant station; reads high if a logger takes the pad as sea level"
 evidence = "Thermometer draw 1.15 K RMS sits under the note's 1.2 K fit at 10 km (interval narrow); PerfectFlite/Eggtimer taking the pad as sea level would read high."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ThermometerAndPad (hpr analyze --temperature, text and JSON; M10.2b9)"
 
 [[issue]]
 number = 1790
@@ -2879,8 +2880,8 @@ sort = "flattering"
 bears_on = "corrected top speed interval on a humid field"
 side = "top speed reads low; truth above interval more than 1 in 20"
 evidence = "Moisture's share is drawn from nine dry stations; humid air holds more water, so the corrected speed reads lower than the interval allows; unsized."
-warned = false
-warned_by = "log-readings page says so in words; hpr analyze prints nothing"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::HumidField (hpr analyze --temperature, text and JSON; M10.2b9)"
 
 [[issue]]
 number = 1791

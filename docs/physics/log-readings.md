@@ -1158,6 +1158,24 @@ standard, where the readings' own intervals miss on one side. Their intervals ar
 synthetic flights, with the real air's error drawn from weather balloons' soundings
 ([ADR-409](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md), the decision that made them).
 No real flight has checked one yet ([evidence row G42](../evidence.md#g42), what would check them).
+`hpr analyze` says so after the corrected readings, as a warning naming
+[#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782).
+
+**Its warnings.** Four known issues bear on the corrected readings. `hpr analyze` prints a warning
+naming each where it applies, and its JSON holds them in `known_air.issues`
+(`KnownAir::issues` in the library):
+
+| Issue | What it says | When it warns |
+|---|---|---|
+| [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | No real flight has checked the intervals | Any reading corrected |
+| [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) | On days more than 10 K colder than standard, the truth lay above the apogee's and the descent rate's intervals more often than 1 time in 20: both may read low | A corrected apogee or descent rate, on a day more than 7.9 K under standard |
+| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The intervals allow a difference of up to 2 K between the temperature given and the pad's air, which may be too narrow for a weather station's temperature. A logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, the standard's at sea level, and low where it is above | Any reading corrected |
+| [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | The moisture's share comes from nine dry stations: on a humid field the top speed may read lower than its interval allows | A corrected top speed |
+
+The cold day's line is 7.9 K, not 10 K. A day given as up to 2.1 K warmer than the cold band's
+edge may truly lie past it, as the intervals near an edge already take it (*Near a band's edge*,
+below): that reach is the thermometer's 2 K difference and 0.1 K more for the pad's pressure
+altitude.
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them
@@ -1238,7 +1256,8 @@ fitted on its own flights. The counts below are by that band.
 apogee height on set A, the truth lay below the interval 29 times, inside 757 and above 34 of 820.
 On days warmer than +10 K it lay above 3 times in 134. On days colder than −10 K it lay above 8
 times in 132, and 9 in 160 on set B. That is within the test, but still a little more than 1 time
-in 20, on the flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)).
+in 20, on the flattering side ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786),
+which `hpr analyze` warns of on such a day).
 Without the day's air, the log's own interval left the truth above it on 45 of 137 warm days. That
 count bands a day by the synthetic air's own offset, so it has three more warm days than the 134
 above. Each
@@ -1265,7 +1284,8 @@ reading was too low.
   How much that changes a top speed's error isn't measured.
 - The nine stations are dry. On a humid field the moisture's share is larger than the draw's, so a
   corrected top speed reads lower than its interval allows: the flattering side for a fin's margin.
-  By how much isn't measured ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790)).
+  By how much isn't measured ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790),
+  which `hpr analyze` warns of after every corrected top speed).
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
   field, or a station about 16 km (10 mi) away or nearer.
 - The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its
