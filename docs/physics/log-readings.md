@@ -1518,8 +1518,8 @@ throughout, or outside −100 to 100 °C.
 
 `hpr analyze` prints the note as a `note:` line after the readings, and `hpr compare` and
 `hpr fit` print it with their notes. `--json` holds the figures as `sensor_temperature`, with the
-sentence as its `note`. Take a column that holds 20 °C on the pad, warms by 5 °C at a steady
-rate over the 2 s after liftoff, and stays there:
+sentence as its `note`. Take a temperature column that holds 20 °C on the pad, is 5 °C warmer
+2 s after liftoff at a steady rate, and stays there:
 
 ```text
 note: the altimeter's own temperature (`Temperature (C)`) moved +5.0 K from its pad value before apogee, and changed by up to +2.50 K/s. That is past the 3 K or 1 K/s within which public logs back leaving the sensor's temperature out of the apogee. The apogee is as read; nothing sizes that term or its sign on a log like this one (https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-bay-temperature.md)
