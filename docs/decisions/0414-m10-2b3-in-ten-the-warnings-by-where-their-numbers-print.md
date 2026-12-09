@@ -18,7 +18,7 @@ sides of its condition. Or a merged fix that meets the issue's own *done when* c
 record gains a measurement or a cited source, checked by a physics review, that shows its sign is
 the safe one. ADR-412 lets M10.2b3 split once more if the list is more than a session holds.
 
-The list is 129 issues ([the note][note] §3). A survey on December 8, 2026 read each row's
+The list was 129 issues before this split ([the note][note] §3). A survey on December 8, 2026 read each row's
 `bears_on` and `warned_by`. It found three kinds of work:
 
 - **Readings of a log** (45 issues): `hpr analyze`'s readings, its smoother, the readings

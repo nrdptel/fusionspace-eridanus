@@ -70,9 +70,10 @@ number's flattering side, as this sort read it:
   ("can't take the day's temperature, so a hot day's apogee reads low") is an accuracy error.
 
 **Warned** means HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that meets its
-condition. Three places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
-`hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, and the fit's interval caveat naming
-#1108. A warning that covers part of an issue's condition without naming it is recorded in the row's `warned_by`
+condition. Four places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
+`hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming
+#1108, and `hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782,
+#1786, #1788 and #1790). A warning that covers part of an issue's condition without naming it is recorded in the row's `warned_by`
 and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the
