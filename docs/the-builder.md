@@ -342,7 +342,7 @@ OpenRocket's user guide asks for more margin at these speeds
 ([published guidance](stability-for-certification.md#compare-with-published-guidance)). It
 recommends a margin of at least 2.0 calibers for a [transonic](glossary.md#transonic-and-supersonic)
 flight, against 1.0 caliber for a subsonic one. This rocket's margin of 1.07 calibers is under the
-transonic figure. [`hpr sim`](cli.md#hpr-sim) warns of both errors on such a flight, as
+transonic figure. `hpr sim` warns of both errors on such a flight, as
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) from Mach 0.6 and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) past Mach 0.8. This example
 prints neither, but `flight.issue_warnings()` holds both, with any other known error the flight
