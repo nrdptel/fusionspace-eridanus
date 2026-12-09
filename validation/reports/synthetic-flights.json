@@ -13855,11 +13855,11 @@
         "band": "cold",
         "stated": 283,
         "fitted": {
-          "low": -0.908,
+          "low": -0.956,
           "high": 0.111
         },
         "library": {
-          "low": -0.908,
+          "low": -0.956,
           "high": 0.111
         }
       },
@@ -13933,11 +13933,11 @@
         "band": "cold",
         "stated": 283,
         "fitted": {
-          "low": -0.715,
+          "low": -0.764,
           "high": 0.0895
         },
         "library": {
-          "low": -0.715,
+          "low": -0.764,
           "high": 0.0895
         }
       },
@@ -16698,41 +16698,41 @@
                 "counts": {
                   "given": 820,
                   "below": 29,
-                  "inside": 757,
-                  "above": 34
+                  "inside": 759,
+                  "above": 32
                 },
                 "below": {
                   "low": 0.0178,
                   "high": 0.0618
                 },
                 "inside": {
-                  "low": 0.888,
-                  "high": 0.95
+                  "low": 0.891,
+                  "high": 0.952
                 },
                 "above": {
-                  "low": 0.0222,
-                  "high": 0.0695
+                  "low": 0.0204,
+                  "high": 0.0664
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 820,
-                    "below": 94,
-                    "inside": 668,
-                    "above": 58
+                    "below": 95,
+                    "inside": 670,
+                    "above": 55
                   },
                   "below": {
-                    "low": 0.0811,
-                    "high": 0.155
+                    "low": 0.0821,
+                    "high": 0.157
                   },
                   "inside": {
-                    "low": 0.767,
-                    "high": 0.857
+                    "low": 0.769,
+                    "high": 0.859
                   },
                   "above": {
-                    "low": 0.0447,
-                    "high": 0.105
+                    "low": 0.0418,
+                    "high": 0.101
                   }
                 },
                 "widened": {
@@ -16759,20 +16759,20 @@
                   "counts": {
                     "given": 820,
                     "below": 0,
-                    "inside": 667,
-                    "above": 153
+                    "inside": 673,
+                    "above": 147
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00923
                   },
                   "inside": {
-                    "low": 0.765,
-                    "high": 0.856
+                    "low": 0.773,
+                    "high": 0.862
                   },
                   "above": {
-                    "low": 0.144,
-                    "high": 0.235
+                    "low": 0.138,
+                    "high": 0.227
                   }
                 }
               },
@@ -16792,8 +16792,8 @@
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 82,
                   "below": 3,
-                  "inside": 76,
-                  "above": 3
+                  "inside": 77,
+                  "above": 2
                 },
                 "rocketpy-cavour": {
                   "given": 85,
@@ -16828,8 +16828,8 @@
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
                   "below": 7,
-                  "inside": 68,
-                  "above": 8
+                  "inside": 69,
+                  "above": 7
                 },
                 "rocketpy-valetudo": {
                   "given": 82,
@@ -16842,8 +16842,8 @@
                 "altos": {
                   "given": 185,
                   "below": 8,
-                  "inside": 168,
-                  "above": 9
+                  "inside": 170,
+                  "above": 7
                 },
                 "eggtimer": {
                   "given": 181,
@@ -16874,8 +16874,8 @@
                 "cold": {
                   "given": 132,
                   "below": 0,
-                  "inside": 124,
-                  "above": 8
+                  "inside": 126,
+                  "above": 6
                 },
                 "middle": {
                   "given": 554,
@@ -17105,81 +17105,81 @@
                 "counts": {
                   "given": 820,
                   "below": 31,
-                  "inside": 755,
-                  "above": 34
+                  "inside": 758,
+                  "above": 31
                 },
                 "below": {
                   "low": 0.0195,
                   "high": 0.0649
                 },
                 "inside": {
-                  "low": 0.885,
-                  "high": 0.948
+                  "low": 0.889,
+                  "high": 0.951
                 },
                 "above": {
-                  "low": 0.0222,
-                  "high": 0.0695
+                  "low": 0.0195,
+                  "high": 0.0649
                 }
               },
               "probes": {
                 "narrowed": {
                   "counts": {
                     "given": 820,
-                    "below": 99,
-                    "inside": 665,
-                    "above": 56
+                    "below": 100,
+                    "inside": 667,
+                    "above": 53
                   },
                   "below": {
-                    "low": 0.0863,
-                    "high": 0.162
+                    "low": 0.0873,
+                    "high": 0.164
                   },
                   "inside": {
-                    "low": 0.763,
-                    "high": 0.854
+                    "low": 0.765,
+                    "high": 0.856
                   },
                   "above": {
-                    "low": 0.0427,
-                    "high": 0.102
+                    "low": 0.0398,
+                    "high": 0.0976
                   }
                 },
                 "widened": {
                   "counts": {
                     "given": 820,
                     "below": 3,
-                    "inside": 799,
-                    "above": 18
+                    "inside": 800,
+                    "above": 17
                   },
                   "below": {
                     "low": 0.000183,
                     "high": 0.0169
                   },
                   "inside": {
-                    "low": 0.951,
-                    "high": 0.989
+                    "low": 0.953,
+                    "high": 0.99
                   },
                   "above": {
-                    "low": 0.00883,
-                    "high": 0.0442
+                    "low": 0.00808,
+                    "high": 0.0426
                   }
                 },
                 "shifted-down": {
                   "counts": {
                     "given": 820,
                     "below": 0,
-                    "inside": 681,
-                    "above": 139
+                    "inside": 687,
+                    "above": 133
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00923
                   },
                   "inside": {
-                    "low": 0.784,
-                    "high": 0.871
+                    "low": 0.792,
+                    "high": 0.878
                   },
                   "above": {
-                    "low": 0.129,
-                    "high": 0.216
+                    "low": 0.122,
+                    "high": 0.208
                   }
                 }
               },
@@ -17199,8 +17199,8 @@
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 82,
                   "below": 3,
-                  "inside": 77,
-                  "above": 2
+                  "inside": 79,
+                  "above": 0
                 },
                 "rocketpy-cavour": {
                   "given": 85,
@@ -17235,8 +17235,8 @@
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
                   "below": 9,
-                  "inside": 67,
-                  "above": 7
+                  "inside": 68,
+                  "above": 6
                 },
                 "rocketpy-valetudo": {
                   "given": 82,
@@ -17249,8 +17249,8 @@
                 "altos": {
                   "given": 185,
                   "below": 7,
-                  "inside": 169,
-                  "above": 9
+                  "inside": 171,
+                  "above": 7
                 },
                 "eggtimer": {
                   "given": 181,
@@ -17273,16 +17273,16 @@
                 "rrc3": {
                   "given": 139,
                   "below": 7,
-                  "inside": 123,
-                  "above": 9
+                  "inside": 124,
+                  "above": 8
                 }
               },
               "by_air": {
                 "cold": {
                   "given": 132,
                   "below": 0,
-                  "inside": 124,
-                  "above": 8
+                  "inside": 127,
+                  "above": 5
                 },
                 "middle": {
                   "given": 554,
@@ -20036,20 +20036,20 @@
                 "counts": {
                   "given": 845,
                   "below": 33,
-                  "inside": 774,
-                  "above": 38
+                  "inside": 777,
+                  "above": 35
                 },
                 "below": {
                   "low": 0.0206,
                   "high": 0.0659
                 },
                 "inside": {
-                  "low": 0.88,
-                  "high": 0.944
+                  "low": 0.884,
+                  "high": 0.947
                 },
                 "above": {
-                  "low": 0.025,
-                  "high": 0.0733
+                  "low": 0.0224,
+                  "high": 0.0689
                 }
               },
               "probes": {
@@ -20057,20 +20057,20 @@
                   "counts": {
                     "given": 845,
                     "below": 96,
-                    "inside": 682,
-                    "above": 67
+                    "inside": 685,
+                    "above": 64
                   },
                   "below": {
                     "low": 0.0807,
                     "high": 0.154
                   },
                   "inside": {
-                    "low": 0.759,
-                    "high": 0.849
+                    "low": 0.763,
+                    "high": 0.853
                   },
                   "above": {
-                    "low": 0.0519,
-                    "high": 0.114
+                    "low": 0.0491,
+                    "high": 0.11
                   }
                 },
                 "widened": {
@@ -20097,20 +20097,20 @@
                   "counts": {
                     "given": 845,
                     "below": 0,
-                    "inside": 673,
-                    "above": 172
+                    "inside": 678,
+                    "above": 167
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00895
                   },
                   "inside": {
-                    "low": 0.748,
-                    "high": 0.84
+                    "low": 0.754,
+                    "high": 0.845
                   },
                   "above": {
-                    "low": 0.16,
-                    "high": 0.252
+                    "low": 0.155,
+                    "high": 0.246
                   }
                 }
               },
@@ -20148,8 +20148,8 @@
                 "rocketpy-juno-iii": {
                   "given": 84,
                   "below": 2,
-                  "inside": 76,
-                  "above": 6
+                  "inside": 78,
+                  "above": 4
                 },
                 "rocketpy-lince": {
                   "given": 77,
@@ -20166,8 +20166,8 @@
                 "rocketpy-prometheus-2022-generic-motor": {
                   "given": 83,
                   "below": 7,
-                  "inside": 73,
-                  "above": 3
+                  "inside": 74,
+                  "above": 2
                 },
                 "rocketpy-valetudo": {
                   "given": 83,
@@ -20180,14 +20180,14 @@
                 "altos": {
                   "given": 186,
                   "below": 4,
-                  "inside": 177,
-                  "above": 5
+                  "inside": 179,
+                  "above": 3
                 },
                 "eggtimer": {
                   "given": 169,
                   "below": 7,
-                  "inside": 150,
-                  "above": 12
+                  "inside": 151,
+                  "above": 11
                 },
                 "imu-500hz": {
                   "given": 182,
@@ -20212,8 +20212,8 @@
                 "cold": {
                   "given": 160,
                   "below": 3,
-                  "inside": 148,
-                  "above": 9
+                  "inside": 151,
+                  "above": 6
                 },
                 "middle": {
                   "given": 535,
@@ -20455,20 +20455,20 @@
                 "counts": {
                   "given": 845,
                   "below": 29,
-                  "inside": 780,
-                  "above": 36
+                  "inside": 782,
+                  "above": 34
                 },
                 "below": {
                   "low": 0.0173,
                   "high": 0.06
                 },
                 "inside": {
-                  "low": 0.888,
-                  "high": 0.95
+                  "low": 0.891,
+                  "high": 0.952
                 },
                 "above": {
-                  "low": 0.0232,
-                  "high": 0.0704
+                  "low": 0.0215,
+                  "high": 0.0674
                 }
               },
               "probes": {
@@ -20476,60 +20476,60 @@
                   "counts": {
                     "given": 845,
                     "below": 98,
-                    "inside": 685,
-                    "above": 62
+                    "inside": 687,
+                    "above": 60
                   },
                   "below": {
                     "low": 0.0827,
                     "high": 0.156
                   },
                   "inside": {
-                    "low": 0.763,
-                    "high": 0.853
+                    "low": 0.766,
+                    "high": 0.855
                   },
                   "above": {
-                    "low": 0.0471,
-                    "high": 0.107
+                    "low": 0.0452,
+                    "high": 0.105
                   }
                 },
                 "widened": {
                   "counts": {
                     "given": 845,
                     "below": 7,
-                    "inside": 825,
-                    "above": 13
+                    "inside": 826,
+                    "above": 12
                   },
                   "below": {
                     "low": 0.0016,
                     "high": 0.0242
                   },
                   "inside": {
-                    "low": 0.954,
-                    "high": 0.99
+                    "low": 0.955,
+                    "high": 0.991
                   },
                   "above": {
-                    "low": 0.00508,
-                    "high": 0.0347
+                    "low": 0.00443,
+                    "high": 0.0331
                   }
                 },
                 "shifted-down": {
                   "counts": {
                     "given": 845,
                     "below": 0,
-                    "inside": 684,
-                    "above": 161
+                    "inside": 689,
+                    "above": 156
                   },
                   "below": {
                     "low": 0.0,
                     "high": 0.00895
                   },
                   "inside": {
-                    "low": 0.762,
-                    "high": 0.852
+                    "low": 0.768,
+                    "high": 0.857
                   },
                   "above": {
-                    "low": 0.148,
-                    "high": 0.238
+                    "low": 0.143,
+                    "high": 0.232
                   }
                 }
               },
@@ -20549,8 +20549,8 @@
                 "rocketpy-calisto-tests-motor-at-minus-1.373": {
                   "given": 102,
                   "below": 2,
-                  "inside": 96,
-                  "above": 4
+                  "inside": 97,
+                  "above": 3
                 },
                 "rocketpy-cavour": {
                   "given": 78,
@@ -20573,8 +20573,8 @@
                 "rocketpy-lince": {
                   "given": 77,
                   "below": 7,
-                  "inside": 59,
-                  "above": 11
+                  "inside": 60,
+                  "above": 10
                 },
                 "rocketpy-ndrt-2020-nose-to-tail": {
                   "given": 68,
@@ -20599,8 +20599,8 @@
                 "altos": {
                   "given": 186,
                   "below": 5,
-                  "inside": 173,
-                  "above": 8
+                  "inside": 174,
+                  "above": 7
                 },
                 "eggtimer": {
                   "given": 169,
@@ -20611,8 +20611,8 @@
                 "imu-500hz": {
                   "given": 182,
                   "below": 4,
-                  "inside": 174,
-                  "above": 4
+                  "inside": 175,
+                  "above": 3
                 },
                 "perfectflite": {
                   "given": 132,
@@ -20631,8 +20631,8 @@
                 "cold": {
                   "given": 160,
                   "below": 2,
-                  "inside": 149,
-                  "above": 9
+                  "inside": 151,
+                  "above": 7
                 },
                 "middle": {
                   "given": 535,

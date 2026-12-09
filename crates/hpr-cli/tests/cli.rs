@@ -6357,7 +6357,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     );
     assert!(!shown.contains("less sure than 90%"), "{shown}");
     // The corrected readings' known issues (ADR-414, M10.2b9), each a warning naming it and
-    // held in the JSON as the library gives them: a warm day's three, not the cold day's #1786.
+    // held in the JSON as the library gives them: a warm day's three, not the cold day's #1888.
     let issues = |document: &serde_json::Value| -> Vec<u64> {
         document["known_air"]["issues"]
             .as_array()
@@ -6386,7 +6386,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
             printed.err
         );
     }
-    assert!(!printed.err.contains("#1786"), "{}", printed.err);
+    assert!(!printed.err.contains("#1888"), "{}", printed.err);
     assert!(
         printed.err.ends_with(
             "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
@@ -6394,18 +6394,27 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
         "{}",
         printed.err
     );
-    // A day 13 K under standard is past the cold band's edge: #1786 joins them.
+    // A day 13 K under standard may be one colder than the 15 K the intervals are fitted on,
+    // the thermometer being off by up to 2.1 K: #1888 joins them.
     let cold_args = ["analyze", path, "--temperature", "0", "--pressure", "980"];
     let cold = json(&cold_args, 0, "analyze.schema.json");
     let offset = cold["known_air"]["offset_k"].as_f64().unwrap();
-    assert!((-15.0..-10.0).contains(&offset), "{offset}");
-    assert_eq!(issues(&cold), [1782, 1786, 1788, 1790]);
+    assert!((-15.0..-12.9).contains(&offset), "{offset}");
+    assert_eq!(issues(&cold), [1782, 1788, 1790, 1888]);
     assert!(
         streams(&cold_args)
             .err
-            .contains("warning: day's air, issue #1786: "),
+            .contains("warning: day's air, issue #1888: "),
         "cold day"
     );
+    // A day 11 K under standard is in the cold band and inside the days fitted: its interval
+    // takes the band's 95/95 low share, and no cold-day issue warns (#1786, ADR-416).
+    let fitted_args = ["analyze", path, "--temperature", "2", "--pressure", "980"];
+    let fitted = json(&fitted_args, 0, "analyze.schema.json");
+    let offset = fitted["known_air"]["offset_k"].as_f64().unwrap();
+    assert!((-12.9..-10.0).contains(&offset), "{offset}");
+    assert_eq!(issues(&fitted), [1782, 1788, 1790]);
+    assert!(!streams(&fitted_args).err.contains("#1888"), "fitted day");
     // 45 °C is past the 15 K the intervals were fitted on.
     // Past 15 K the note is on standard output, so `streams` can't take it: the exit is held here.
     let ran_ok = |args: &[&str]| -> (String, String) {
@@ -6438,7 +6447,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
         "{coldest}"
     );
     assert!(
-        coldest_err.contains("warning: day's air, issue #1786: "),
+        coldest_err.contains("warning: day's air, issue #1888: "),
         "{coldest_err}"
     );
     // A value out of range is refused in the units it was typed in, and a hostile one prints short.

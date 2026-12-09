@@ -174,11 +174,11 @@ By 5 K bin of ΔT, afternoons (32 soundings in bins under 20 left out): mean err
   and the warm-day high bias (+1.4%, +2.0% above +10 K) instead of treating the corrected height as exact.
 - **For a waiver-side bound:** 63–96% read low at 1–6 km below −10 K, and 72–78% at 3–6 km on late mornings
   within 10 K. A safety output could add §3's 5th-percentile size: 2.2% at 3 km within 10 K, 5.3% below.
-- **For [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) (Inference).** No correction of
-  2026-12-09 moves the afternoon cold band's draw (3 km p5 −5.29%, 90.7% low); late morning's cold rows already
-  take the 14's own shift. Below the band's 3 km p5 lie 2.7% of −15 to −10 K afternoons, 9.6% of −20 to −15 K
-  and 13.6% of colder ones (6 km: 1.3%, 10.0%, 25.2%). The synthetic sets draw by band, and only within ±15 K;
-  on a real day colder than −15 K the truth lies above its interval too often, on a −15 to −10 K one too rarely.
+- **For #1786 (fixed) and [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) (Inference).** No
+  correction of 2026-12-09 moves the afternoon cold band's draw (3 km p5 −5.29%, 90.7% low); late morning's cold rows
+  already take the 14's own shift. Below the band's 3 km p5 lie 2.7% of −15 to −10 K afternoons, 9.6% of −20 to −15 K
+  and 13.6% of colder ones (6 km: 1.3%, 10.0%, 25.2%). The synthetic sets draw by band, and only within ±15 K; on a
+  real day colder than −15 K the truth lies above its interval too often, on a −15 to −10 K one too rarely.
 
 ## Open questions
 

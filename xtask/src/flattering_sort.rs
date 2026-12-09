@@ -64,11 +64,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
         "\"issue #1782: the corrected readings' intervals are fitted",
     ),
     (
-        1786,
-        "crates/hpr-flightdata/src/readings/known_air.rs",
-        "\"issue #1786: on days more than 10 K colder",
-    ),
-    (
         1788,
         "crates/hpr-flightdata/src/readings/known_air.rs",
         "\"issue #1788: the intervals take the temperature given",
@@ -77,6 +72,12 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
         1790,
         "crates/hpr-flightdata/src/readings/known_air.rs",
         "\"issue #1790: the corrected top speed's interval takes",
+    ),
+    // Opened after the record's day, so it has no row yet; the text is still held to the file.
+    (
+        1888,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1888: on days more than 15 K colder",
     ),
     (
         981,

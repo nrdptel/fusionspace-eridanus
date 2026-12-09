@@ -275,7 +275,12 @@ pub fn draw(set: Set, index: u64) -> Draw {
     let azimuth_rad = between(&mut rail, 0.0, turn);
     let mut site = stream(seed, index, Key::Site);
     let elevation_m = between(&mut site, 0.0, 1_500.0);
-    let temperature_offset_k = between(&mut site, -15.0, 15.0);
+    // The days the given-air shares are fitted on: the library warns of a colder one (#1888).
+    let temperature_offset_k = between(
+        &mut site,
+        -hpr_flightdata::readings::interval::KNOWN_AIR_FITTED_DAYS_K,
+        hpr_flightdata::readings::interval::KNOWN_AIR_FITTED_DAYS_K,
+    );
     let model = if set.other_model(index) {
         let mut rng = stream(seed, index, Key::Model);
         Model::Other {

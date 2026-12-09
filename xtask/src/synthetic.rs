@@ -633,6 +633,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
         let (made, mut broken) = interval_check(&files)?;
         broken.extend(known_air_probe_problems(&made));
+        broken.extend(known_air_above_problems(&made));
         let mut page = String::new();
         intervals_section(&mut page, &made);
         print!("{page}");
@@ -691,7 +692,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         );
     }
     made.onto(&mut report);
-    let pooled = known_air_probe_problems(&report.intervals);
+    let mut pooled = known_air_probe_problems(&report.intervals);
+    pooled.extend(known_air_above_problems(&report.intervals));
     if !pooled.is_empty() {
         return Err(format!(
             "the readings' intervals (M7.2e) don't come out as they must:\n{}",
@@ -1784,6 +1786,49 @@ fn known_air_probe_problems(made: &Intervals) -> Vec<String> {
         .collect()
 }
 
+/// Each corrected reading's truths above its interval and its readings compared, on the test
+/// sets together, by band of the day's air: the flattering side, where the corrected reading is
+/// low ([`flatters_low`] holds for all three).
+fn known_air_above(made: &Intervals) -> Vec<(Quantity, intervals::AirBand, u64, u64)> {
+    let mut pooled = Vec::new();
+    for (k, &quantity) in intervals::KNOWN_AIR.iter().enumerate() {
+        for band in intervals::AirBand::ALL {
+            let (mut above, mut given) = (0, 0);
+            for set in &made.sets {
+                if let Some(counts) = set.known_air.get(k).and_then(|c| c.check.by_air.get(&band)) {
+                    above += counts.above;
+                    given += counts.given;
+                }
+            }
+            pooled.push((quantity, band, above, given));
+        }
+    }
+    pooled
+}
+
+/// The bands of [`known_air_above`] where more than 5% of the truths lie above the interval, as
+/// problems: 1 in 20 at the point estimate, by whole counts (ADR-416, #1786). A band may pass
+/// ADR-257's test, whose 99.9% band is wide for one band's counts, and still lean to the
+/// flattering side; this is the check that sees it. None unless both test sets are in `made`.
+fn known_air_above_problems(made: &Intervals) -> Vec<String> {
+    if !made.sets.iter().map(|s| s.set).eq(TEST_SETS) {
+        return Vec::new();
+    }
+    known_air_above(made)
+        .into_iter()
+        .filter(|&(_, _, above, given)| above * 20 > given)
+        .map(|(quantity, band, above, given)| {
+            format!(
+                "{} with the day's air, days {}: the truth lies above the interval on {above} \
+                 of {given} readings on sets A and B together, more than 1 in 20, the \
+                 flattering side",
+                quantity.name(),
+                band.name()
+            )
+        })
+        .collect()
+}
+
 /// ADR-257's test of `quantity` corrected for the day's air given, on `set`'s `flights` as
 /// [`FlightSaid::with_known_air`] views them: on the set as a whole and on each band of the day's
 /// air. What doesn't come out as it must goes to `broken`. Its probes are counted here and judged
@@ -2744,6 +2789,22 @@ fn intervals_section(page: &mut String, made: &Intervals) {
 
 /// The report's section on the readings corrected for the day's air given (#1055, #1061).
 fn known_air_section(page: &mut String, made: &Intervals) {
+    // The cold band's heights: how many were fitted, and the two ranks taken from them.
+    let cold_fitted = made
+        .known_air_shares
+        .iter()
+        .find(|s| s.quantity == Quantity::ApogeeHeight && s.band == intervals::AirBand::Cold)
+        .map_or(0, |s| s.stated as usize);
+    let ordinal = |rank: usize| match rank % 10 {
+        _ if (11..=13).contains(&(rank % 100)) => format!("{rank}th"),
+        1 => format!("{rank}st"),
+        2 => format!("{rank}nd"),
+        3 => format!("{rank}rd"),
+        _ => format!("{rank}th"),
+    };
+    let cold_wilks = hpr_flightdata::readings::interval::wilks_rank(cold_fitted)
+        .map_or_else(|| "no".to_owned(), ordinal);
+    let cold_conformal = ordinal(hpr_flightdata::readings::interval::tail_rank(cold_fitted));
     let _ = writeln!(
         page,
         "\n### With the day's air given\n\nWhen the flyer gives the pad's temperature, \
@@ -2766,7 +2827,12 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad \
          it reads low. Each band of the day's offset has its own shares, fitted on the \
          calibration set's flights of that band as the others are, of the reading's bound scaled \
-         as the reading is. The flyer's thermometer, with 0.1 K more for the pad's pressure \
+         as the reading is. One end is taken farther out: on days colder than −10 K the apogee \
+         height's and the descent rate's 5% share, past which the truth lies above the \
+         interval, the flattering side. It is the {} lowest of the band's {} shares, Wilks's \
+         rank for a one-sided 95/95 bound, where the other ends are the {} from theirs \
+         (ADR-416, #1786): with 95% confidence over the flights fitted, no more than 5% of such \
+         days' truths lie above the interval. The flyer's thermometer, with 0.1 K more for the pad's pressure \
          altitude, can put a day within {} K of a band's edge on either side of it. There the \
          library takes the lower of the two bands' 5% shares and the higher of their 95% shares \
          (#1786), so its interval holds what the day's own band's would. A reading **holds** \
@@ -2776,6 +2842,9 @@ fn known_air_section(page: &mut String, made: &Intervals) {
          correction reaches 227.7 m/s is withheld, as the reading itself would be.",
         number(intervals::THERMOMETER_ERROR_K),
         number(intervals::GIVEN_PRESSURE_ERROR_PA / 100.0),
+        cold_wilks,
+        cold_fitted,
+        cold_conformal,
         number(hpr_flightdata::readings::interval::KNOWN_AIR_EDGE_REACH_K),
     );
     page.push_str(
@@ -2835,6 +2904,27 @@ fn known_air_section(page: &mut String, made: &Intervals) {
                 if c.holds { "holds" } else { "**fails**" }
             );
         }
+    }
+    page.push_str(
+        "\nTruths above the interval on sets A and B together, of the readings compared, by the \
+         day's air: the flattering side, where the corrected reading is low. None may pass 1 in \
+         20 (ADR-416).\n\n| Reading |",
+    );
+    for band in intervals::AirBand::ALL {
+        let _ = write!(page, " {} |", band.name());
+    }
+    page.push_str("\n|---|");
+    for _ in intervals::AirBand::ALL {
+        page.push_str("---:|");
+    }
+    page.push('\n');
+    let above = known_air_above(made);
+    for quantity in intervals::KNOWN_AIR {
+        let _ = write!(page, "| {} |", quantity.name());
+        for (_, _, above, given) in above.iter().filter(|(q, _, _, _)| *q == quantity) {
+            let _ = write!(page, " {above} of {given}, {} |", percent(*above, *given));
+        }
+        page.push('\n');
     }
     page.push_str(
         "\nThe probes on sets A and B together, their counts summed: a set's top speeds number \

@@ -2821,11 +2821,12 @@ A warning withdraws no reading. It says what to trust less:
   below 1,013.25 hPa, the standard's at sea level, and low where it is above.
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
   its interval allows.
-- [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786), on a corrected apogee or descent rate, on a day more than 7.9 K
-  (14.2 °F) colder than standard. On the synthetic flights' days more than 10 K colder, the
-  truth lay above their intervals a little more often than 1 time in 20, within the test, so
-  both may read low. The line is at 7.9 K because a thermometer's error and the pad's pressure
-  altitude may put a day given there past 10 K ([why](physics/log-readings.md#with-the-days-air-given)).
+- [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
+  is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
+  flights' days within 15 K (27 °F) of the standard's temperature. On a colder day the
+  weather-balloon soundings put a corrected height lower still, so both may read low past their
+  intervals. The line is at 12.9 K because a thermometer's error and the pad's pressure
+  altitude may put a day given there past 15 K ([why](physics/log-readings.md#with-the-days-air-given)).
 
 The JSON holds them in `known_air.issues`, each with its `issue` number, `message` and `url`
 ([what each one means](physics/log-readings.md#with-the-days-air-given)).
