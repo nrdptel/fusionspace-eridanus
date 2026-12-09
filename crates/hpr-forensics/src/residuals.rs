@@ -688,9 +688,9 @@ pub struct Comparison {
     pub height_m: Residuals,
     /// The smoother's vertical speed less the simulated, or why the smoother is withheld.
     pub speed_m_s: Speed,
-    /// The known issues the smoothed speeds meet ([`smoother::SmootherIssue::bears_on_speed`]),
-    /// in the order of their numbers; empty where the smoother is withheld, and in a record
-    /// saved before they were kept.
+    /// The known issues the smoothed speeds meet (a [`smoother::SmootherIssue`]'s
+    /// `bears_on_speed`), in the order of their numbers; empty where the smoother is withheld,
+    /// and in a record saved before they were kept.
     #[serde(default)]
     pub speed_issues: Vec<smoother::SmootherIssue>,
     /// Each reading beside the simulation's.
