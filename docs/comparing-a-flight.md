@@ -274,7 +274,8 @@ A warning withdraws nothing. It says what to trust less.
 - **The smoother's**, on the speeds. No real flight has checked its intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). Its
   speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
   spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights
-  do ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041); [the smoother's warnings](physics/smoother.md#its-warnings)).
+  do ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)), and past 4,800 m (15,748 ft) the barometer's gain is allowed too little
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752); [the smoother's warnings](physics/smoother.md#its-warnings)).
 - **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
   the flight path is known to read wrong on a flight like this one.
 

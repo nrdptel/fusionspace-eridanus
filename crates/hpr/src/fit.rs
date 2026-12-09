@@ -206,8 +206,8 @@ impl Caveat {
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
-/// | #1221 | on some of the synthetic flights' designs the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
-/// | #1597 | one synthetic flight's fit stops before it settles on some platforms and settles on others | a fit that didn't settle ([`LogFit::converged`]) |
+/// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
+/// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
 /// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs | a fit of a log with a track |
 /// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a barometric log whose apogee is past [`GAIN_ISSUE_HEIGHT_M`] above its pad |
@@ -230,7 +230,7 @@ pub enum FitIssue {
     /// high.
     ImpulseInterval,
     /// [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597): the fit stopped
-    /// before it settled, and where a fit stops differs between platforms.
+    /// before it settled, and a fit can stop so on one platform and settle on another.
     Unsettled,
     /// [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651): the wind fitted
     /// from a track reads slow.
@@ -279,15 +279,15 @@ impl FitIssue {
     pub const fn message(self) -> &'static str {
         match self {
             Self::ImpulseInterval => {
-                "issue #1221: on some of the synthetic flights' designs the impulse scale's 90% \
+                "issue #1221: on some designs of one synthetic set the impulse scale's 90% \
                  interval held fewer of the truths than 90 in 100, most of the misses below it; \
                  on a rocket like those the fitted impulse reads high and its interval is too \
                  narrow"
             }
             Self::Unsettled => {
-                "issue #1597: the fit stopped before it settled; one synthetic flight's fit stops \
-                 so on some platforms and settles on others, and how far its answer moves between \
-                 the two isn't measured"
+                "issue #1597: the fit stopped before it settled; a fit can stop so on one \
+                 platform and settle on another, so its answer may not be the one another \
+                 computer gives"
             }
             Self::TrackWind => {
                 "issue #1651: the wind fitted from a track read slower than the wind flown on \

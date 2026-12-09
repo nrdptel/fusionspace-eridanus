@@ -104,8 +104,8 @@ warnings go to standard error.
    simulated flight in a comparison, the fitted flight in a fit. The fit flies one fitted wind
    at every height, so its warning speaks of the air table's top, not the wind's.
 8. **A number that isn't finite warns.** ADR-414 chose that for one cold-day line. Here it holds
-   for each measured condition: the air's share, a track's heights, a fit's apogee and a
-   liftoff's bound.
+   for each measured condition: the air's share, a track's heights, a fit's apogee, how far a
+   fit's wind moved and a liftoff's bound.
 9. **The record follows.** [The record][record] marks the ten `warned`, each naming the type
    that warns, and lists [#1726][i1726] as closed by this fix. [The note][note] counts 36 of 150
    warned by name and 114 not. `cargo test -p xtask` holds each warning's text to the issue
@@ -133,5 +133,5 @@ read the exit code instead. The JSON documents gain fields and lose none: the `s
 `speed_issues` and `warnings`, and a fit's `fit_issues` and `warnings`. Some sides are shown on
 values set by hand in a test and not by a run: [#1073][i1073]'s warned side, [#1597][i1597]'s
 warned side, [#1221][i1221]'s silent side and the fit's [#1752][i1752] past the line. The
-smoother's [#1041][i1041] and [#1752][i1752] are shown from both sides on smoothed synthetic
+smoother's [#1041][i1041] and [#1752][i1752] are shown from both sides on smoothed invented
 logs.

@@ -106,7 +106,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
     (
         1221,
         "crates/hpr/src/fit.rs",
-        "\"issue #1221: on some of the synthetic flights' designs",
+        "\"issue #1221: on some designs of one synthetic set",
     ),
     (
         1597,

@@ -619,7 +619,7 @@ fn own(fitted: &LogFit) -> Vec<u32> {
 /// The fit's own five issues (ADR-414, M10.2b10), each from both sides of its condition, on a
 /// fit of a log with a track: #1221 where the fit holds an impulse scale, #1597 where the
 /// fit didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept
-/// another answer, #1752 on a barometric log past the height the intervals were tested to. Each
+/// another answer, #1752 on a barometric log past its line of 4,800 m. Each
 /// is in the text under its own number.
 #[test]
 fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {

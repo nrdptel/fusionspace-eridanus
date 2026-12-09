@@ -12691,8 +12691,8 @@ fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
 
 /// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
 /// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
-/// them. #981 is on every smoothed log and #1041 on one with no trusted GNSS track. #1752 joins
-/// them past the height the intervals were tested to and not under it. The speed's #1760 isn't
+/// them. #981 is on every smoothed log and #1041 on one whose air rests on its prior. #1752
+/// joins them past its line of 4,800 m and not under it. The speed's #1760 isn't
 /// the apogee's. A log not smoothed warns of none, and two logs warn each under its own place.
 #[test]
 fn analyze_warns_of_the_smoothers_known_issues() {
@@ -12776,7 +12776,7 @@ fn analyze_warns_of_the_smoothers_known_issues() {
 }
 
 /// M10.2b10: `hpr compare` warns of issue #1262's two parts where each holds, and of the
-/// smoother's two issues that bear on the speeds its residuals take. A height read as a
+/// smoother's issues that bear on the speeds its residuals take. A height read as a
 /// barometer's carries the day's-air part, and a height climbed doesn't. A log in 3 m steps has
 /// its liftoff read more loosely than the simulation's and carries the liftoffs' part, and a
 /// noise-free log without steps doesn't.
