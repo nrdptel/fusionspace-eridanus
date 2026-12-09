@@ -8,7 +8,7 @@ any page can link straight to one; a site search jumps to it. Headings show as w
 in each name's own spelling. Where HPR Sim uses a term in a particular way (a
 sign, a frame, a reference point), the entry says so.
 
-> **How far to trust it.** These are definitions, not results: each of the 194 terms follows the
+> **How far to trust it.** These are definitions, not results: each of the 196 terms follows the
 > model page it links. The site's build checks that every link here, and every link other pages
 > make to a term's heading, leads somewhere. The spelling check reads every entry. If this page
 > and a model page ever disagree, the model page is the authority.
@@ -688,6 +688,15 @@ bound either way. See [Recovery](physics/recovery.md#inflation).
 ### Internal momentum
 
 The momentum of the propellant and gas moving inside a burning motor. A thrust curve measured on a test stand already includes its effect. HPR Sim's equations of motion, like RocketPy's, add it again, so it is counted twice. HPR Sim keeps it that way so the two codes can be compared like for like. On Valetudo it adds 21 N to the push at liftoff and changes the burnout speed by at most 0.05 m/s (0.2 ft/s). See [Rigid-body flight](physics/flight.md#equations-of-motion).
+
+### Inversion
+
+A layer of air that warms with height, where air usually cools. These pages mean a morning's,
+near the ground: the air at the pad cooler than the air a few hundred meters up. The standard
+atmosphere, and the standard shifted to a pad's air with `--temperature`, cool with height to
+11 km (6.8 mi) above sea level. So under an inversion the air aloft is warmer and thinner than the
+air flown, and the rocket can climb higher than the simulated apogee. See
+[a hot or cold day](cli.md#a-hot-or-cold-day).
 
 ### Jet damping
 
