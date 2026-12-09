@@ -119,8 +119,11 @@ a 29 mm reloadable motor (a propellant load for a reusable case). These are the 
 | recovery bay | [`MassComponent`](api/hpr_design/parts/struct.MassComponent.html) | 200 g standing in for the parachute, shock cord and altimeter, packed as a cylinder 0.15 m (5.9 in) long and 50 mm (2.0 in) across ([packing](#packing)), 7 cm (2.8 in) below the airframe's top |
 | motor | [`MountedMotor`](api/hpr_design/config/struct.MountedMotor.html) | the Cesaroni 168H54-10A from the bundled catalog, with a 10 s [ejection delay](glossary.md#ejection-delay) |
 
-Every size is in meters, and every round part takes a **radius**, not a diameter: halve the
-diameters on your drawings.
+Every size is in meters. A nose cone, a tube (tube fins too), a transition, a shoulder, a launch
+lug, a ring and a packing take a **radius**. Halve those diameters on your drawings. A motor, rail
+buttons, a parachute part's canopy and the flight's canopy (`DeviceDrag::canopy`,
+[below](#the-flight)) take their **diameter**, as drawn. A canopy given half its diameter flies
+with a quarter of its drag area.
 
 ### What it printed
 
@@ -169,7 +172,8 @@ So the CP is $5.313 \div 6.82 \approx 0.779\,\text{m}$ (30.7 in). The fins sit f
 more than twice the nose's slope, so they pull the CP toward the tail. Moving the CP aft (bigger
 fins, or fins farther aft) or the CG forward (a heavier nose) raises the margin.
 
-**How speed moves the CP.** In the simulator, only a fin set's terms change with the Mach number
+**How speed moves the CP.** In the simulator, below Mach 1.2 only a fin set's terms change with
+the Mach number. Past Mach 1.2 the bodies' terms can change too
 ([Aerodynamics](physics/aero.md#your-rockets-center-of-pressure)). The fin set's slope grows as the
 rocket speeds up toward Mach 1, and from Mach 0.8 its own CP moves aft too.
 
@@ -183,7 +187,8 @@ rocket speeds up toward Mach 1, and from Mach 0.8 its own CP moves aft too.
   ([Aerodynamics](physics/aero.md#fins-through-mach-1)). Niskanen's 2009 thesis, which the
   simulator's aerodynamics also draw on, starts moving the fins' CP at Mach 0.5. NASA's wind tunnel
   found an Arcas Robin rocket's CP moving forward, not aft, between Mach 0.6 and 0.8, so HPR Sim
-  doesn't. This rocket's top speed, Mach 0.56, is well below either.
+  doesn't. This rocket's top speed, Mach 0.56, is well below HPR Sim's Mach 0.8, and a little past
+  Niskanen's Mach 0.5.
 
 `Flow::axial(0.0)` in place of `Flow::axial(0.3)` gives the low-speed value Barrowman's method
 gives by hand.
@@ -550,10 +555,10 @@ It has eight steps.
        airframe's top, since the cylinder starts 7 cm (2.8 in) down.
      - Of the mass properties, the radius changes only the moments of inertia: how hard the mass
        is to turn.
-     - A cylinder a little wider than the tube's bore, within the
-       [fit tolerance](physics/design.md#wider-than-its-parent), gets a warning; any wider is an
-       error. `AutoDimension::PackedRadius` in the component's `auto` list fits it to the
-       bore instead.
+     - A cylinder that reaches past the tube's bore gets a warning, by any amount, and flies as
+       drawn, while its center is inside the bore. With its center past the bore, it's an error
+       ([A packed part wider than its bore](physics/design.md#a-packed-part-wider-than-its-bore)).
+       `AutoDimension::PackedRadius` in the component's `auto` list fits it to the bore instead.
      - `radial_offset_m` and `angle_rad` move it off the rocket's axis. Parachutes, streamers and
        shock cords have a packing too.
 3. **Materials.** `material("abs")` looks up one of the simulator's 49 built-in materials by its id,
@@ -697,8 +702,8 @@ What the example can't do yet, and where to go from here.
 - A rocket is built only in code or in JSON. [The builder](the-builder.md) builds the same rocket
   in fewer lines of Rust, and [the Python bindings](decisions-and-roadmap.md#m4-3) build one from
   [Python](python.md). [`hpr sim`](cli.md#hpr-sim) flies the JSON file from a terminal, but opens
-  no parachute. A design file can carry a parachute's weight as a mass part, but not the parachute
-  itself or when it opens.
+  no parachute. A design file holds a parachute as a part, with its size, fabric, lines and
+  packing. What it lacks is a recovery device: the parachute's drag in flight and when it opens.
 - HPR Sim imports designs from one other program. [OpenRocket](glossary.md#openrocket) `.ork`
   files are read ([`.ork` design files](format/ork.md)). On a file's own curves and the bundled
   motors alone, most motor configurations fly. `hpr sim` looks up a missing curve once and keeps
@@ -713,17 +718,25 @@ What the example can't do yet, and where to go from here.
   which measured from Mach 0.6 to 4.63. The simulator reads high there at every Mach number the
   tunnel measured, most of all with fins past Mach 1
   ([Aerodynamics](physics/aero.md#drag-against-the-arcas-robin-wind-tunnel)).
-- Against a worked example in a U.S. Army design handbook, the body alone reads a little low faster
-  than sound. Against [RASAero II](glossary.md#rasaero-ii)'s drag for
-  [Calisto](glossary.md#example-rockets), a rocket with a short, steep
-  [boattail](glossary.md#boattail), the whole rocket reads low faster than sound. From Mach 1.05
-  to 2, where the comparison stops, it reads 5% to 15% low
+- Against a worked example in a U.S. Army design handbook, the body alone reads 12.3% to 31.9%
+  high from Mach 0.9 to 1.2. From Mach 1.6 it reads 6.0% to 9.6% below the handbook
+  ([Aerodynamics](physics/aero.md#drag-against-mil-hdbk-762s-sample-calculation)). Drag that reads
+  high makes an apogee read low, the side that flatters a field's ceiling
+  ([Trusting a simulation](trusting-a-simulation.md#which-miss-flatters)). Against
+  [RASAero II](glossary.md#rasaero-ii)'s drag for [Calisto](glossary.md#example-rockets), a
+  rocket with a short, steep [boattail](glossary.md#boattail), the whole rocket reads low faster
+  than sound. From Mach 1.05 to 2, where the comparison stops, it reads 5% to 15% low
   ([Aerodynamics](physics/aero.md#drag-against-rasaero-ii-through-mach-2)). It read about a
   quarter low until the simulator modeled
   [a boattail's drag faster than sound](decisions-and-roadmap.md#m1-8b3), and the rest is only
   partly explained.
-- If your rocket goes supersonic, its drag there may be off either way. It may read low with a
-  steep boattail. With thin, sharp fins, the drag of all but the base read 29.8% to 154.1% high from
+- If your rocket goes supersonic, its drag there may be off either way. It reads low with Calisto's
+  steep boattail, and on the Basic Finner, a finned cone and cylinder with no boattail. There its
+  drag at zero angle of attack reads 16.5% to 21.3% below that measured in free flights, from
+  Mach 1.83 to 3.15. That's with its wedge fins' drag, which HPR Sim can't draw, added from
+  published figures, and the cause isn't found
+  ([Aerodynamics](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
+  With thin, sharp fins, the drag of all but the base read 29.8% to 154.1% high from
   Mach 1.2 against the wind tunnel above. Treat a supersonic flight's apogee as rough.
 - Staging needs its settings. A motor lights at launch unless its `ignition` says otherwise. So a
   two-stage design flies with both stages burning at once, until you give the sustainer its
@@ -734,7 +747,8 @@ What the example can't do yet, and where to go from here.
   `hpr::ork::separations`, and pass them to the flight. Give each part a recovery device too, since
   the simulator refuses the flight without them. The example
   [`ork_two_stage.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/ork_two_stage.rs)
-  does both. The flights of OpenRocket's two-stage, three-stage, cluster, air-start and
+  does both. It has one separation, so it takes the configuration's `staging` and maps it with
+  `hpr::ork::separation`. The flights of OpenRocket's two-stage, three-stage, cluster, air-start and
   parallel-booster examples are within 5% of OpenRocket's apogee and largest speed, with three
   cluster apogees compared with OpenRocket's flight without the cluster's parachute, which opened
   before apogee ([a two-stage and a cluster design against OpenRocket](decisions-and-roadmap.md#m1-9c);
