@@ -6328,30 +6328,86 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
         assert_eq!(known[key]["interval"]["high"], interval.high, "{key}");
         assert!(value > reading, "{key}: {value} from {reading}");
     }
-    let shown = text_ok(&args);
+    let printed = streams(&args);
+    let shown = &printed.out;
     assert!(
         shown.contains("with the day's air: the pad at 27.0 °C"),
         "{shown}"
     );
     assert!(!shown.contains("less sure than 90%"), "{shown}");
+    // The corrected readings' known issues (ADR-414, M10.2b9), each a warning naming it and
+    // held in the JSON as the library gives them: a warm day's three, not the cold day's #1786.
+    let issues = |document: &serde_json::Value| -> Vec<u64> {
+        document["known_air"]["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|issue| issue["issue"].as_u64().unwrap())
+            .collect()
+    };
+    let wanted: Vec<u64> = air.issues().iter().map(|i| u64::from(i.number())).collect();
+    assert_eq!(issues(&document), [1782, 1788, 1790]);
+    assert_eq!(issues(&document), wanted);
+    for issue in air.issues() {
+        let entry = &document["known_air"]["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["issue"] == issue.number())
+            .unwrap();
+        assert_eq!(entry["message"], issue.message());
+        assert_eq!(entry["url"], issue.url());
+        assert!(
+            printed
+                .err
+                .contains(&format!("warning: day's air, {}", issue.message())),
+            "{}",
+            printed.err
+        );
+    }
+    assert!(!printed.err.contains("#1786"), "{}", printed.err);
+    assert!(
+        printed.err.ends_with(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
+        ),
+        "{}",
+        printed.err
+    );
+    // A day 13 K under standard is past the cold band's edge: #1786 joins them.
+    let cold_args = ["analyze", path, "--temperature", "0", "--pressure", "980"];
+    let cold = json(&cold_args, 0, "analyze.schema.json");
+    let offset = cold["known_air"]["offset_k"].as_f64().unwrap();
+    assert!((-15.0..-10.0).contains(&offset), "{offset}");
+    assert_eq!(issues(&cold), [1782, 1786, 1788, 1790]);
+    assert!(
+        streams(&cold_args)
+            .err
+            .contains("warning: day's air, issue #1786: "),
+        "cold day"
+    );
     // 45 °C is past the 15 K the intervals were fitted on.
-    let hot = text_ok(&["analyze", path, "--temperature", "45", "--pressure", "980"]);
+    let hot = text(&hpr(&["analyze", path, "--temperature", "45", "--pressure", "980"]).stdout);
     assert!(hot.contains("less sure than 90%"), "{hot}");
 
     let plain = json(&["analyze", path], 0, "analyze.schema.json");
     assert!(plain["known_air"].is_null());
+    // Without the day's air, nothing is corrected and no day's-air issue warns.
+    assert!(!text_ok(&["analyze", path]).contains("issue #"));
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
     // The range's own ends are taken: −100 °C isn't refused for rounding under 173.15 K.
-    let coldest = text_ok(&[
-        "analyze",
-        path,
-        "--temperature",
-        "-100",
-        "--pressure",
-        "980",
-    ]);
+    let coldest = text(
+        &hpr(&[
+            "analyze",
+            path,
+            "--temperature",
+            "-100",
+            "--pressure",
+            "980",
+        ])
+        .stdout,
+    );
     assert!(
         coldest.contains("with the day's air: the pad at -100.0 °C"),
         "{coldest}"
@@ -6383,7 +6439,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
 
 /// `hpr analyze --pressure` refuses a pressure reduced to sea level given for a log that states
 /// a ground elevation of 1,200 m, saying why and what to give; it doesn't warn and go on. The
-/// station's own pressure at that field is taken, with no warning (#1787).
+/// station's own pressure at that field is taken, with no warning of the pressure (#1787).
 #[test]
 fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
     let folder = tempfile::tempdir().unwrap();
@@ -6451,9 +6507,20 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let document = json(&with(station), 0, "analyze.schema.json");
         assert_eq!(document["known_air"]["pad_altitude_from"], "given_pressure");
         assert_eq!(document["known_air"]["apogee_height_m"]["status"], "read");
-        // `text_ok` holds the error stream empty: no warning is written there either.
-        let shown = text_ok(&with(station));
+        // The error stream holds the corrected readings' known issues alone (ADR-414): no
+        // warning of the pressure.
+        let printed = streams(&with(station));
+        let shown = printed.out;
         assert!(!shown.contains("warning"), "{shown}");
+        assert!(
+            printed
+                .err
+                .lines()
+                .filter(|line| line.starts_with("warning: "))
+                .all(|line| line.starts_with("warning: day's air, issue #")),
+            "{}",
+            printed.err
+        );
         assert!(
             shown.contains("with the day's air: the pad at 20.0 °C"),
             "{shown}"

@@ -2720,6 +2720,22 @@ corrected height may still read low, so its interval reaches well above it. On a
 15 K (27 °F) from standard, the output adds a line: `note: the intervals were fitted on days
 within 15 K of standard; on this day, … K off, they are less sure than 90%`.
 
+Four known issues bear on the corrected readings. After the readings, `hpr analyze` prints a
+`warning:` line naming each one that applies, then a `help:` line with the issues' address:
+
+- [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782), on any reading corrected: no real flight has checked the intervals.
+- [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788), on any reading corrected: the thermometer's error is drawn within
+  2 °C, which may be too narrow for a weather station's temperature, and a logger that takes its
+  pad as sea level makes the corrected heights read high on a high field.
+- [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
+  its interval allows.
+- [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786), on a corrected apogee or descent rate, on a day more than 7.9 K
+  (14.2 °F) colder than standard: the truth lay above their intervals more often than 1 time
+  in 20, so both may read low.
+
+The JSON holds them in `known_air.issues`, each with its `issue` number, `message` and `url`
+([what each one means](physics/log-readings.md#with-the-days-air-given)).
+
 A corrected reading states no bound: its interval holds the truth about nine times in ten, not
 every time. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside
 it (`within …`), not the corrected apogee or its interval. That holds on a day within 15 K of
@@ -2786,6 +2802,10 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: day's air, issue #1782: the corrected readings' intervals are fitted on synthetic flights alone; no real flight has checked them
+warning: day's air, issue #1788: the intervals take the temperature given to be within 2 K of the pad's air, which may be too narrow for a weather station's; and a logger that takes its pad as sea level makes the corrected heights read high on a field above sea level
+warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations, none humid or coastal; on a humid field the speed may read lower than its interval allows
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->

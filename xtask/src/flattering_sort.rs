@@ -47,7 +47,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 2] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 6] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -57,6 +57,26 @@ const OTHER_WARNINGS: [(u32, &str, &str); 2] = [
         1108,
         "crates/hpr/src/fit.rs",
         "pub const INTERVAL_ISSUE_URL: &str = \"https://github.com/nrdptel/fusionspace-eridanus/issues/1108\";",
+    ),
+    (
+        1782,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1782: the corrected readings' intervals are fitted",
+    ),
+    (
+        1786,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1786: on days more than 10 K colder",
+    ),
+    (
+        1788,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1788: the intervals take the temperature given",
+    ),
+    (
+        1790,
+        "crates/hpr-flightdata/src/readings/known_air.rs",
+        "\"issue #1790: the corrected top speed's interval takes",
     ),
 ];
 

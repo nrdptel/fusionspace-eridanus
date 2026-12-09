@@ -1939,6 +1939,21 @@ pub struct KnownAirReading {
     pub top_speed_m_s: CorrectedReading,
     /// The mean descent rate from apogee to landing, m/s.
     pub descent_rate_m_s: CorrectedReading,
+    /// The known issues the corrected readings meet, in the order of their numbers: where one of
+    /// them or its interval is known to lean, or isn't checked. Empty when nothing is corrected.
+    pub issues: Vec<KnownAirIssueReading>,
+}
+
+/// A known issue the readings corrected for the day's air meet
+/// (`hpr_flightdata::readings::KnownAirIssue`).
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct KnownAirIssueReading {
+    /// The issue's number on GitHub.
+    pub issue: u32,
+    /// What it means for the corrected readings, starting `issue #<number>: `.
+    pub message: String,
+    /// The issue's page.
+    pub url: String,
 }
 
 /// Where a correction's pad pressure altitude came from.

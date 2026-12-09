@@ -440,7 +440,10 @@ between them are at 10 K (18 °F) colder and 10 K warmer. A thermometer is good 
 so a day given near a line could be on either side of it. Its interval then takes, on each side of the
 reading, the farther limit of the two kinds'. On a day more than 15 K from standard the intervals are
 less sure than 90%, and the output says so ([how far to trust them](physics/log-readings.md#with-the-days-air-given)). No real
-flight has checked them yet ([evidence row G42](evidence.md#g42)). A corrected reading states no
+flight has checked them yet ([evidence row G42](evidence.md#g42)). After the readings, a
+`warning:` line names each known issue that bears on them: that unchecked state, a humid field's
+top speed, and on a day more than 7.9 K (14.2 °F) colder than standard, a height and descent rate
+that may read low ([the four warnings](cli.md#the-days-air)). A corrected reading states no
 bound. For a waiver's ceiling, compare the log's own apogee plus the bound printed beside it, not
 the corrected apogee or its interval. That holds on a day within 15 K of standard.
 
