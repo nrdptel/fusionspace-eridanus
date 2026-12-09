@@ -5,7 +5,11 @@ rail.
 
 This page shows the shortest way to fly a rocket of your own with HPR Sim. The `hpr`
 [crate](glossary.md#crate) has four types for it: `Environment`, `Motor`, `Rocket` and `Flight`.
-Add it with `cargo add fusionspace-hpr`. Your code then says `use hpr::…`.
+Add it with `cargo add fusionspace-hpr`. Your code then says `use hpr::…`. That adds release
+0.1.0, and this page describes the `main` branch, which is ahead of it. Release 0.1.0 bundles 32
+motors, not the 924 with a thrust curve below. It also lacks the warnings that the flight margin
+may read high from Mach 0.6 and past Mach 0.8
+([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
 
 You describe the rocket part by part from the nose back, put a motor in it, and fly it from a
 rail. The page runs four example programs and walks through them. It needs the setup from
