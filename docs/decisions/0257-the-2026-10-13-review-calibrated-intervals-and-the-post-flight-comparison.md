@@ -62,7 +62,9 @@ apogee the log then records, and to compare that with the forward simulation on 
      when widened to 1.25 (for normal errors they then hold the truth about 81% and 96% of the
      time), and when every reading is shifted down by one stated standard error. In the same
      simulation no probe passed; computed exactly, the narrowed probe passes about 3 runs in a
-     million, the others far fewer. The fixed seeds pin that each fails.
+     million, the others far fewer. The fixed seeds pin that each fails. (Those rates came from a
+     normal approximation. Computed exactly, the widened probe passes more often than the narrowed
+     one; the amendment below gives the rates.)
    - **What a log can tell.** Thrust and drag act through their ratio to mass, so the fit takes
      the weighed mass, with its stated uncertainty, as an input (fitting mass only within that
      uncertainty) and fits the impulse and drag scales against it. A fit that ignores the log
@@ -103,3 +105,32 @@ apogee the log then records, and to compare that with the forward simulation on 
 gives the scoreboard a cell no compared tool fills. A Student Launch team gets its post-flight
 analysis from one command, and can check it: the report says how well a fit to the boost
 predicted apogee on flights anyone can download.
+
+**Amended 2026-12-09 ([#1810](https://github.com/nrdptel/fusionspace-eridanus/issues/1810)).**
+§1's pass rates for the mutation probes came from a normal approximation, and the widened probe,
+not the narrowed one, is the likeliest to pass. Summed exactly over the test's pass region, the
+narrowed probe passes about 1.2 runs in a million and the widened one about 5.2, more than four
+times as often.
+
+§1's "about 3 runs in a million" is what a normal approximation to the count inside gives
+for the narrowed probe: 3.3 in a million, with a continuity correction. The same approximation
+puts the widened probe at 0.76 in a million. At a 96% share the count inside is skewed toward low
+counts, so its tail below 930 is heavier than a normal's. That is why the exact sum puts the
+widened probe first.
+
+The table gives each probe's exact rate at 1,000 flights, with normal errors as §1 assumes. A run
+passes when each tail's count is 29 to 74 and the count inside is 868 to 930. Those are the counts
+whose 99.9% Clopper–Pearson bands hold 5% and 90%.
+
+| Probe | Truth below (%) | Truth inside (%) | Truth above (%) | Chance a run passes |
+|---|---:|---:|---:|---:|
+| none: a correct 90% interval | 5.0 | 90.0 | 5.0 | 0.9977 |
+| every interval narrowed to 0.8 of its width | 9.4 | 81.2 | 9.4 | $1.2 \times 10^{-6}$ |
+| every interval widened to 1.25 | 2.0 | 96.0 | 2.0 | $5.2 \times 10^{-6}$ |
+| every reading shifted down one standard error | 0.4 | 73.6 | 26.0 | $3.5 \times 10^{-64}$ |
+
+The correct interval's exact rate agrees with the simulation's 99.8%. Taken as independent, the
+14 intervals of §1's family all pass together with chance 0.969, the simulation's 97%. In §1's
+400,000 simulated runs the widened probe would pass about twice on average and the narrowed one
+about half a time, so §1's finding that no probe passed had a chance of about 8%. Every probe
+still fails almost surely, so the decision, the test and its fixed seeds stand.
