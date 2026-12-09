@@ -1169,12 +1169,13 @@ naming each where it applies, and its JSON holds them in `known_air.issues`
 |---|---|---|
 | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | No real flight has checked the intervals | Any reading corrected |
 | [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) | On days more than 10 K colder than standard, the truth lay above the apogee's and the descent rate's intervals more often than 1 time in 20: both may read low | A corrected apogee or descent rate, on a day more than 7.9 K under standard |
-| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The thermometer's error is drawn within 2 K, which may be too narrow for a weather station's temperature. A logger that takes its pad as sea level makes the corrected heights read high on a high field | Any reading corrected |
+| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The intervals allow a difference of up to 2 K between the temperature given and the pad's air, which may be too narrow for a weather station's. A logger that takes its pad as sea level makes the corrected heights read high on a high field | Any reading corrected |
 | [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | The moisture's share comes from nine dry stations: on a humid field the top speed may read lower than its interval allows | A corrected top speed |
 
-The cold day's line is 7.9 K, not 10 K. A day given within 2.1 K of the cold band's edge, the
-thermometer's 2 K and 0.1 K more, may truly lie past it, as the intervals near an edge already
-take it to. A day at 7.9 K under standard exactly doesn't warn: the line belongs to the warmer side.
+The cold day's line is 7.9 K, not 10 K. A day given as up to 2.1 K warmer than the cold band's
+edge may truly lie past it, as the intervals near an edge already take it: that reach is the
+thermometer's 2 K difference and 0.1 K more. A day whose offset is 7.9 K colder than standard
+exactly doesn't warn: the line belongs to the warmer side.
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them

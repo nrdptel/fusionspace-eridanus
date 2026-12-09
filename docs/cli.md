@@ -2724,9 +2724,10 @@ Four known issues bear on the corrected readings. After the readings, `hpr analy
 `warning:` line naming each one that applies, then a `help:` line with the issues' address:
 
 - [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782), on any reading corrected: no real flight has checked the intervals.
-- [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788), on any reading corrected: the thermometer's error is drawn within
-  2 °C, which may be too narrow for a weather station's temperature, and a logger that takes its
-  pad as sea level makes the corrected heights read high on a high field.
+- [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788), on any reading corrected: the intervals allow a difference of up to
+  2 °C between the temperature given and the pad's air, which may be too narrow for a weather
+  station's, and a logger that takes its pad as sea level makes the corrected heights read high
+  on a high field.
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
   its interval allows.
 - [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786), on a corrected apogee or descent rate, on a day more than 7.9 K
