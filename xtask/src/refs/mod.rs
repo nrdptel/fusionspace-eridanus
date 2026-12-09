@@ -214,6 +214,14 @@ pub fn pinned_commit(root: &Path, name: &str) -> Result<String, String> {
         .ok_or_else(|| format!("validation/refs.lock.toml pins no git checkout named {name}"))
 }
 
+/// Where `validation/refs.lock.toml` puts each git checkout it pins, relative to the workspace
+/// root with `/` separators, in lock order.
+#[cfg(test)]
+pub fn git_dests(root: &Path) -> Result<Vec<String>, String> {
+    let lock = Lock::load(root)?;
+    Ok(lock.git.into_iter().map(|source| source.dest).collect())
+}
+
 fn summary(command: &str, tally: &Tally) -> Result<(), String> {
     println!(
         "refs {command}: {} ok, {} fetched, {} skipped, {} failed",
