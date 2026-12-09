@@ -1161,6 +1161,17 @@ No real flight has checked one yet ([evidence row G42](../evidence.md#g42), what
 `hpr analyze` says so after the corrected readings, as a warning naming
 [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782).
 
+Three words here have a meaning of their own:
+
+- A *band* is one of three ranges of the day's offset from standard: more than 10 K (18 °F)
+  colder, within 10 K, or more than 10 K warmer. The offset is the pad's temperature less the
+  standard atmosphere's at the pad's pressure altitude. Each band has intervals of its own.
+- A *draw* is the real air's error that a synthetic flight takes at random from its band's
+  soundings, to move its corrected readings.
+- A *share* is a reading's error, the reading less the truth, over its bound. An interval's ends
+  are set by the 5% and 95% points of the shares ([The 90% intervals](#the-90-intervals)). The
+  *moisture's share* is something else: the part of a speed's error that the air's water makes.
+
 **Its warnings.** Four known issues bear on the corrected readings. `hpr analyze` prints a warning
 naming each where it applies, and its JSON holds them in `known_air.issues`
 (`KnownAir::issues` in the library):
@@ -1188,13 +1199,17 @@ $$z = k\,h, \qquad k = \frac{T_\text{pad}}{T_\text{std}(H_\text{pad})},$$
 where $H_\text{pad}$ is the pad's pressure altitude and $T_\text{std}(H) = 288.15\ \text{K} -
 6.5\ \text{K/km} \cdot H$. The height is then turned from geopotential to geometric, which adds
 about 0.1% at 3 km (1.9 mi) above a 1,500 m (4,921 ft) pad. The top speed and the mean descent rate
-are corrected by the same factor, taken at their own heights.
+are corrected by the same factor, taken at their own heights. For the top speed, that height is the
+one the log gives it at.
 
 **A worked example.** The synthetic Pnut log in the [guide](../cli.md#the-days-air) reads an apogee
 of 390.1 m (1,280 ft). Given 27 °C (80.6 °F) at the pad and a pressure of 980 hPa, its pressure
 altitude is 280.5 m (920 ft). The standard's temperature there is 286.3 kelvin. So
 $k = 300.15 / 286.33 = 1.0483$, and the apogee is 409.0 m (1,342 ft). Its 90% interval runs from
-397.8 to 412.4 m (1,305 to 1,353 ft).
+397.8 to 412.4 m (1,305 to 1,353 ft). The log gives its top speed, 78.3 m/s (257 ft/s), at
+71.9 m (236 ft) above the pad. Turning that height from geopotential to geometric adds too little
+to show, so the corrected top speed is $k$ times the logged one: 82.1 m/s (269 ft/s), with a 90%
+interval of 77.9 to 83.3 m/s (255 to 274 ft/s).
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
 soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
@@ -1203,9 +1218,9 @@ above the field on afternoons:
 
 | The day's offset from standard | Corrected height's error, mean ± 1σ | Reads low |
 |---|---:|---:|
-| colder than −10 K | −2.39 ± 1.69% | 91% |
-| −10 to +10 K | +0.08 ± 1.24% | 42% |
-| warmer than +10 K | +1.37 ± 0.75% | 6% |
+| colder by more than 10 K (18 °F) | −2.39 ± 1.69% | 91% |
+| within 10 K (18 °F) | +0.08 ± 1.24% | 42% |
+| warmer by more than 10 K (18 °F) | +1.37 ± 0.75% | 6% |
 
 On a cold day the air aloft is warmer than the standard's lapse makes it. The corrected height
 then still reads low: the flattering side for a waiver. On a warm afternoon the lapse is steeper, and it
@@ -1217,11 +1232,14 @@ are moved by that error at its apogee's height, drawn for the band of its day's 
 is off by up to 2 K (3.6 °F), evenly, an RMS of 1.15 kelvin. That holds a weather station at the
 field, which reads the air to 0.5 K RMS. It holds one 16 km (10 mi) away, 1.05 K RMS. It doesn't hold
 one 100 km (62 mi) away, 2.0 K RMS. Each band has its own
-shares, fitted on the calibration set's 2,000 flights, so a cold day's height interval reaches well above
-its reading. The top speed's error is drawn differently, next.
+shares, fitted on the calibration set's 2,000 flights. So on a cold day the height's and the
+descent rate's intervals reach well above their readings. A top speed's interval doesn't: in every
+band it reaches more than three times as far below its reading as above
+([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#with-the-days-air-given)).
+Its error is drawn differently, next.
 
-**How the top speed's error is drawn.** A flight's corrected top speed is moved by the air's error at the
-height the top speed is flown at. The same soundings give that error
+**How the top speed's error is drawn.** A synthetic flight's corrected top speed is moved by the air's
+error at the height where the flight truly reached its top speed. The same soundings give that error
 ([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-speed-error.md)).
 It is drawn at the same percentile as the flight's height error, and taken linearly between the heights
 the note gives. A speed is the height's rate of change, so its error is the air's at that one height. A height's
@@ -1230,9 +1248,7 @@ at 250 m (820 ft) above the field. A height's error at 3 km (1.9 mi) is +1.37%, 
 error is the air's moisture alone, −0.37 ± 0.21% on those afternoons. It reads low there, the
 flattering side for a fin's margin.
 
-**Near a band's edge.** The intervals come in three bands of the day's offset from standard.
-The bands meet at 10 K (18 °F) colder than standard and 10 K warmer. A thermometer good to 2 K
-(3.6 °F) can't say which side of an edge the day is on. A day given as 9 K cold may be 11 K cold,
+**Near a band's edge.** A thermometer good to 2 K (3.6 °F) can't say which side of an edge the day is on. A day given as 9 K cold may be 11 K cold,
 where a corrected height reads lower. So a day given near an edge takes, on each side of the
 reading, the limit farther from it of the two bands' intervals. The threshold for near is 2.1 K:
 the thermometer's error of 2 K, and 0.1 K for what an error in the pad's pressure altitude adds.
@@ -1245,9 +1261,8 @@ the outer band, the cold one or the warm one, whose interval is the wider on bot
 The day's own band is one of the two while the thermometer and the pad's pressure altitude err by
 no more than that. The interval near an edge is then at least as wide as the day's own band's.
 
-Each synthetic flight is placed in a band by its day's offset at the pad. That is the pad's true
-temperature less the standard's at the pad's pressure altitude. The soundings' bands are taken
-the same way. A flight's error is drawn from its band's soundings, and each band's intervals are
+Each synthetic flight is placed in a band by its day's offset at the pad, taken from the pad's
+true temperature. The soundings' bands are taken the same way. A flight's error is drawn from its band's soundings, and each band's intervals are
 fitted on its own flights. The counts below are by that band.
 
 **How well it held.** On sets A and B, 1,000 flights each, every corrected reading passed
@@ -1264,10 +1279,17 @@ above. Each
 interval narrowed to 0.8 of its width, widened to 1.25 or shifted down a standard error fails the
 test on A and B together.
 
-A top speed is compared on fewer flights: 731 of set A's 1,000 and 730 of set B's were withheld. On set A
-the truth lay below the top speed's interval 8 times, inside 251 and above 10 of 269. On set B it lay
-below 6 times, inside 254 and above 10 of 270. Above is the flattering side for a fin's margin: the
-reading was too low.
+A top speed is compared on fewer flights: 731 of set A's 1,000 and 730 of set B's were withheld.
+On 714 and 712 of those flights the log's own top speed is withheld, before any correction. On
+the tuning set, each flight logged by its own logger, it was withheld for two reasons only
+([the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/synthetic-flights.md#readings-withheld)). A GNSS-only tracker's log is withheld as `receiver_lag`,
+and a top speed of 227.7 m/s (747 ft/s) or more as `transonic` ([why](#each-reading)). The
+correction withholds 17 and 18 more, which it raises to 227.7 m/s or past.
+
+A band has as few as 34 top speeds, set A's on days colder than −10 K. On set A the truth lay
+below the top speed's interval 8 times, inside 251 and above 10 of 269. On set B it lay below 6
+times, inside 254 and above 10 of 270. Where the truth lay above the interval, the reading was too
+low: the flattering side for a fin's margin.
 
 **What it leaves out.**
 
@@ -1278,12 +1300,13 @@ reading was too low.
 - The soundings' first level above the ground is about 68 m (223 ft) up at the median. Below it the
   air's temperature is taken as a straight line from the ground's. A shallow layer of hot air
   against the ground is spread over that gap, and a top speed reached that low takes the spread error.
-  Just above that level, at 100 m (328 ft), the soundings' mean error on afternoons is within 0.02% of
-  zero in each band.
-- A logger takes a speed over a span of heights. The draw takes the air's error at one height.
-  How much that changes a top speed's error isn't measured.
-- The nine stations are dry. On a humid field the moisture's share is larger than the draw's, so a
-  corrected top speed reads lower than its interval allows: the flattering side for a fin's margin.
+  A little above that median, at 100 m (328 ft), the soundings' mean error on afternoons is within
+  0.02% of zero in each band. On about a third of soundings the first level is itself above 100 m, so the error there
+  still comes from the straight line.
+- A logger takes a speed over a span of heights. The top speed's draw takes the air's error at one
+  height. How much that changes a top speed's error isn't measured.
+- The nine stations are dry. On a humid field the moisture's share is larger than in the top
+  speed's draw. So a corrected top speed reads lower than its interval allows: the flattering side for a fin's margin.
   By how much isn't measured ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790),
   which `hpr analyze` warns of after every corrected top speed).
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
