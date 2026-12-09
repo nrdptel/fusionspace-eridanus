@@ -8,7 +8,8 @@ its regime print a warning naming it. This note is the sort that list comes from
 [ADR-412, the release in eight](../decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md)
 decision 1 sets it out. Each issue sits in
 [`flattering-side-sort.toml`](flattering-side-sort.toml) with its sort, the number it bears on, which way it errs,
-its evidence in a sentence, and whether something warns, as of the record's day, 2026-12-08.
+its evidence in a sentence, and whether something warns. The sorts are as of the record's day, 2026-12-08;
+the warnings are as of the latest of M10.2b3's increments (ADR-414), which mark each issue they warn of.
 
 How far to trust it: each sort rests on what the issue and its comments show, not on a new measurement. A
 validation audit sorted 30 of them again from the issues alone and agreed on 29 about whether a warning is needed
@@ -20,8 +21,9 @@ evidence does; [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue o
   the label. None was closed or unlabeled by the record's day, and none is `P-critical`.
 - **151 need a warning:** 47 flattering, 42 mixed and 62 of unknown sign. The other 166 are 11 on the safe side
   and 155 that are no accuracy error.
-- **22 of the 151 are warned by name, 129 are not.** Those 129 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
-  work: a warning, a merged fix, or evidence that the sign is safe.
+- **26 of the 151 are warned by name, 125 are not.** Those 125 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22 warned; [M10.2b9](../decisions-and-roadmap.md#m10-2b9) has warned
+  of four more since, #1782, #1786, #1788 and #1790, on the readings corrected for the day's air (ADR-414).
 - **The two warnings that name a closed issue still hold** (#1198 and #1290, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -68,9 +70,10 @@ number's flattering side, as this sort read it:
   ("can't take the day's temperature, so a hot day's apogee reads low") is an accuracy error.
 
 **Warned** means HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that meets its
-condition. Three places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
-`hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, and the fit's interval caveat naming
-#1108. A warning that covers part of an issue's condition without naming it is recorded in the row's `warned_by`
+condition. Four places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
+`hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming
+#1108, and `hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782,
+#1786, #1788 and #1790). A warning that covers part of an issue's condition without naming it is recorded in the row's `warned_by`
 and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the
@@ -89,29 +92,32 @@ error, as #866 and #867).
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 47 | 10 | 37 |
-| mixed | 42 | 7 | 35 |
-| unknown sign | 62 | 5 | 57 |
+| flattering | 47 | 12 | 35 |
+| mixed | 42 | 8 | 34 |
+| unknown sign | 62 | 6 | 56 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 155 | not needed | not needed |
-| all | 317 | 22 | 129 |
+| all | 317 | 26 | 125 |
+
+The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts the
+four M10.2b9 has warned of since (#1782, #1786, #1788 and #1790), and the lists below move them.
 
 Warned by name:
-- **flattering (10):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367.
-- **mixed (7):** #68, #73, #87, #120, #121, #222, #1108.
-- **unknown sign (5):** #8, #64, #106, #213, #219.
+- **flattering (12):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #1786, #1790.
+- **mixed (8):** #68, #73, #87, #120, #121, #222, #1108, #1788.
+- **unknown sign (6):** #8, #64, #106, #213, #219, #1782.
 
 Not warned, M10.2b3's list:
-- **flattering (37):** #585, #595, #635, #706, #709, #730, #756, #773, #774, #779, #787, #864, #872, #876, #1019,
+- **flattering (35):** #585, #595, #635, #706, #709, #730, #756, #773, #774, #779, #787, #864, #872, #876, #1019,
   #1041, #1056, #1062, #1201, #1220, #1221, #1236, #1249, #1251, #1253, #1262, #1272, #1344, #1353, #1474, #1494,
-  #1651, #1752, #1760, #1777, #1786, #1790.
-- **mixed (35):** #69, #484, #614, #616, #622, #633, #675, #725, #741, #755, #782, #789, #805, #858, #870, #913,
+  #1651, #1752, #1760, #1777.
+- **mixed (34):** #69, #484, #614, #616, #622, #633, #675, #725, #741, #755, #782, #789, #805, #858, #870, #913,
   #994, #1020, #1038, #1070, #1103, #1150, #1155, #1165, #1223, #1255, #1263, #1264, #1274, #1314, #1354, #1513,
-  #1514, #1552, #1788.
-- **unknown sign (57):** #228, #234, #618, #619, #665, #666, #667, #668, #670, #672, #673, #674, #676, #678, #679,
+  #1514, #1552.
+- **unknown sign (56):** #228, #234, #618, #619, #665, #666, #667, #668, #670, #672, #673, #674, #676, #678, #679,
   #680, #681, #701, #710, #717, #761, #767, #871, #875, #879, #890, #916, #958, #981, #1033, #1052, #1067, #1073,
   #1180, #1239, #1240, #1281, #1299, #1301, #1346, #1348, #1403, #1412, #1424, #1432, #1479, #1521, #1538, #1572,
-  #1597, #1654, #1726, #1727, #1767, #1769, #1774, #1782.
+  #1597, #1654, #1726, #1727, #1767, #1769, #1774.
 
 On the safe side (11): #804, #822, #828, #829, #936, #1074, #1219, #1345, #1347, #1486, #1502.
 

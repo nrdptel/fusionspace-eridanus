@@ -41,10 +41,10 @@ use crate::console::Level;
 use crate::output::{
     AccelerometerGravity, Analyze, AnalyzeMethod, AnalyzedAccelerometer, AnalyzedChannel,
     AnalyzedLog, ApogeeReading, BurnoutReading, CorrectedReading, CorrectedValue, DayAirReading,
-    DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirReading,
-    LandingReading, LiftoffReading, LogReading, LoggerStated, MaxAccelerationReading,
-    MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource, ReadingClip,
-    ReadingInterval, ReadingMethod, ReadingProvenance, ReadingSource, SmootherOutcome,
+    DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirIssueReading,
+    KnownAirReading, LandingReading, LiftoffReading, LogReading, LoggerStated,
+    MaxAccelerationReading, MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource,
+    ReadingClip, ReadingInterval, ReadingMethod, ReadingProvenance, ReadingSource, SmootherOutcome,
     SmootherReading, UncorrectedReading, UncorrectedReason, WithheldReading, WithheldReason,
 };
 use crate::units::{
@@ -194,8 +194,28 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .try_for_each(|note| diagnostics.line(Level::Note, note))?;
         ghosts
             .iter()
-            .try_for_each(|line| diagnostics.line(Level::Note, line))
+            .try_for_each(|line| diagnostics.line(Level::Note, line))?;
+        known_air_issue_lines(document.known_air.as_ref(), diagnostics)
     })
+}
+
+/// Each known issue the readings corrected for the day's air meet as a `warning:` line, then one
+/// `help:` line saying where each issue's page is, as `hpr sim` prints its flight's; none
+/// without `--temperature` or with nothing corrected.
+fn known_air_issue_lines(
+    air: Option<&KnownAirReading>,
+    diagnostics: &mut crate::console::Diagnostics<'_>,
+) -> std::io::Result<()> {
+    let Some(air) = air.filter(|air| !air.issues.is_empty()) else {
+        return Ok(());
+    };
+    for issue in &air.issues {
+        diagnostics.line(Level::Warning, &format!("day's air, {}", issue.message))?;
+    }
+    diagnostics.line(
+        Level::Help,
+        &format!("issues: {}<number>", crate::sim_text::ISSUES_URL),
+    )
 }
 
 /// Prints what the log's header states as a mapping to edit, unstamped so that it reads back as
@@ -599,6 +619,15 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
         apogee_height_m: corrected(air.apogee_height_m),
         top_speed_m_s: corrected(air.top_speed_m_s),
         descent_rate_m_s: corrected(air.descent_rate_m_s),
+        issues: air
+            .issues()
+            .into_iter()
+            .map(|issue| KnownAirIssueReading {
+                issue: issue.number(),
+                message: issue.message().to_owned(),
+                url: issue.url(),
+            })
+            .collect(),
     }))
 }
 
