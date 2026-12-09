@@ -351,10 +351,10 @@ laminate is not isotropic, so $E/(2(1 + \nu))$ doesn't apply to it.
 ### Moduli in a warm fin
 
 Every modulus in the table is a room-temperature value. MIL-HDBK-5J's tables give room-temperature
-values (its section 1.4.1.1), and its figures the effect of temperature, as on 6061's modulus
-(section 3.6.2.1). NCAMP tested its carbon ply at room temperature, 70 °F (21 °C). A fin in fast
-flight is warmer, and a warm material is softer. So a warm fin's $G_E$ is lower, and its flutter
-speed lower than the one given: the flattering side.
+values (its section 1.4.1.1), and its figures the effect of temperature, as on the modulus of the
+table's Aluminum 6061 (section 3.6.2.1). NCAMP tested its carbon ply at room temperature, 70 °F
+(21 °C). A fin in fast flight is warmer, and a warm material is softer. So a warm fin's $G_E$ is
+lower, and its flutter speed lower than the one given: the flattering side.
 
 The air slowed against the fin's surface turns its speed into heat. The surface heats toward the
 recovery temperature, the temperature at which it would stop taking in heat. Its rise above the
@@ -371,8 +371,8 @@ atmosphere, a fin at Mach 1.05 at sea level, the example rocket's top Mach numbe
 temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C) at Mach 1.5,
 460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3.
 
-The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2,
-3 km (1.9 mi) up, that temperature is 484 K (210 °C).
+The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2
+and an altitude of 3 km (1.9 mi), that temperature is 484 K (210 °C).
 
 How much a material softens depends on the material. NCAMP's carbon ply, soaked with moisture and
 tested at a temperature of 250 °F (121 °C), had $G_{12} = 0.34\,\mathrm{Msi}$. That's under half
@@ -382,9 +382,9 @@ temperature, where it turns soft, is 400 °F (204 °C) dry and 321 °F (161 °C)
 $V_f$ goes as $\sqrt{G_E}$ and the figure 3 ratio as $1/G_E$. Take the carbon fins of
 [A rocket's fins](#a-rockets-fins), and soften them as far as NCAMP's hot, wet ply. Their $V_f/V$
 would fall to $1.46\sqrt{0.34/0.70} = 1.02$, and their figure 3 ratio rise to
-$0.45 \cdot 0.70/0.34 = 0.93$. A fin at Mach 2, 3 km (1.9 mi) up, heats toward 460 K (187 °C), a
-temperature past this resin's wet glass transition. Its leading edge's temperature, 484 K
-(210 °C), is past the dry one too, so it could be softer still.
+$0.45 \cdot 0.70/0.34 = 0.93$. A fin at Mach 2 and an altitude of 3 km (1.9 mi) heats toward
+460 K (187 °C), a temperature past this resin's wet glass transition. Its leading edge's
+temperature, 484 K (210 °C), is past the dry one too, so it could be softer still.
 
 No source here gives a fin's temperature over a boost, so how far a fin softens in flight isn't
 measured. For a fin near Martin's band, a modulus measured at the fin's flight temperature is the
