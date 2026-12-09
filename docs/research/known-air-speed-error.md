@@ -14,8 +14,8 @@ at 250 m and given that error reads about a point too high against its truth. Th
 **How far to trust it.** This note's computation from public soundings; its script reproduces the height note's
 columns byte for byte. Two hours of the day, nine dry-climate stations at 697–1,619 m, none humid or coastal, and
 only 14 late-morning soundings in the cold band. Below the first level above the surface (about 68 m up at the
-median, under 250 m in 98.2% of soundings; `out/first-level.txt`) the temperature is a straight line from the
-shelter's reading, so a shallow layer of hot air against the ground is spread over that gap.
+median, under 100 m in 65.8% of soundings and under 250 m in 98.2%; `out/first-level.txt`) the temperature is a
+straight line from the shelter's reading, so a shallow layer of hot air against the ground is spread over that gap.
 
 ## 1. What the speed's error is
 
