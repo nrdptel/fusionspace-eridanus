@@ -1158,7 +1158,7 @@ standard, where the readings' own intervals miss on one side. Their intervals ar
 synthetic flights, with the real air's error drawn from weather balloons' soundings
 ([ADR-409](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md), the decision that made them).
 No real flight has checked one yet ([evidence row G42](../evidence.md#g42), what would check them).
-`hpr analyze` says so beside every corrected reading, as a warning naming
+`hpr analyze` says so after the corrected readings, as a warning naming
 [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782).
 
 **Its warnings.** Four known issues bear on the corrected readings. `hpr analyze` prints a warning
@@ -1169,13 +1169,13 @@ naming each where it applies, and its JSON holds them in `known_air.issues`
 |---|---|---|
 | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | No real flight has checked the intervals | Any reading corrected |
 | [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) | On days more than 10 K colder than standard, the truth lay above the apogee's and the descent rate's intervals more often than 1 time in 20: both may read low | A corrected apogee or descent rate, on a day more than 7.9 K under standard |
-| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The intervals allow a difference of up to 2 K between the temperature given and the pad's air, which may be too narrow for a weather station's. A logger that takes its pad as sea level makes the corrected heights read high on a high field | Any reading corrected |
+| [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The intervals allow a difference of up to 2 K between the temperature given and the pad's air, which may be too narrow for a weather station's temperature. A logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, the standard's at sea level, and low where it is above | Any reading corrected |
 | [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | The moisture's share comes from nine dry stations: on a humid field the top speed may read lower than its interval allows | A corrected top speed |
 
 The cold day's line is 7.9 K, not 10 K. A day given as up to 2.1 K warmer than the cold band's
-edge may truly lie past it, as the intervals near an edge already take it: that reach is the
-thermometer's 2 K difference and 0.1 K more. A day whose offset is 7.9 K colder than standard
-exactly doesn't warn: the line belongs to the warmer side.
+edge may truly lie past it, as the intervals near an edge already take it (*Near a band's edge*,
+below): that reach is the thermometer's 2 K difference and 0.1 K more for the pad's pressure
+altitude.
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them
@@ -1285,7 +1285,7 @@ reading was too low.
 - The nine stations are dry. On a humid field the moisture's share is larger than the draw's, so a
   corrected top speed reads lower than its interval allows: the flattering side for a fin's margin.
   By how much isn't measured ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790),
-  which `hpr analyze` warns of beside every corrected top speed).
+  which `hpr analyze` warns of after every corrected top speed).
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
   field, or a station about 16 km (10 mi) away or nearer.
 - The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its

@@ -22,15 +22,15 @@ The list is 129 issues ([the note][note] §3). A survey on December 8, 2026 read
 `bears_on` and `warned_by`. It found three kinds of work:
 
 - **Readings of a log** (45 issues): `hpr analyze`'s readings, its smoother, the readings
-  corrected for the day's air, the fit and the comparison. No warning there names an issue yet,
-  so the first of these builds the way one is printed.
-- **The simulated flight** (64 issues): drag, stability, recovery and flutter, the design
-  files and the weather. `crates/hpr-sim/src/issues.rs` already prints a warning by issue
+  corrected for the day's air, the fit and the comparison. Only the fit's interval caveat (#1108)
+  names an issue there yet, so the first of these builds the way the readings print one.
+- **The simulated flight** (64 issues): drag, stability, recovery and flutter, and the design
+  files. `crates/hpr-sim/src/issues.rs` already prints a warning by issue
   number on a flight that meets its condition, and the fit and the comparison carry them
   ([ADR-163][adr-163] §4, M10.2b1). Some of these already meet a warning under another number
   (#913's base drag beside #68's).
-- **The launch and the pages** (20 issues): the launch line, the Monte Carlo ellipse, Python's
-  checks and the guides.
+- **The weather, the wind and the launch** (20 issues): the weather and wind a flight is flown
+  in, the launch line, the rail, the Monte Carlo ellipse, Python's checks and a guide.
 
 Release 0.1's fifteen unwarned issues took four increments ([ADR-188][adr-188]). Here issues
 that print in one place share their code and their tests, so each increment groups those.
@@ -39,8 +39,9 @@ that print in one place share their code and their tests, so each increment grou
 
 1. **Ten increments.** Each *done when* below is the same rule over its own issues. Each issue
    it names meets one of [ADR-412][adr-412]'s three outcomes for M10.2b3. A warning names the
-   issue wherever HPR Sim prints the number it bears on: on a flight, fit or residual that meets
-   its condition, or for an issue in a log's reading, on that reading. Tests pin it on both sides
+   issue wherever HPR Sim prints the number it bears on: on a flight that meets its condition,
+   and on a fit or residual of such a flight; or, for an issue in a log's reading, on that
+   reading. Tests pin it on both sides
    of the condition. Or a merged fix that meets the issue's own *done when* closes it. Or the
    record gains a measurement or a cited source that shows its sign is the safe one, checked by
    a physics review. Taking a label off an issue meets none of these. The record marks each
@@ -71,8 +72,7 @@ that print in one place share their code and their tests, so each increment grou
      mixed or of unknown sign has one of the three outcomes.
 
 2. **The order.** The analyzer's issues come first (b9 to b12), since release 0.2 is the
-   analyzer's, and the three `P-high` issues on the list (#1786, #1788, #1790) are in b9. The
-   simulator's follow, drag before stability, since a drag warning's condition is a speed and a
+   analyzer's. The simulator's follow, drag before stability, since a drag warning's condition is a speed and a
    shape that `issues.rs` already reads.
 
 3. **M10.2b9 is met with this record.** `hpr_flightdata::readings::KnownAir::issues` gives the
@@ -89,7 +89,7 @@ that print in one place share their code and their tests, so each increment grou
      thermometer's 2 K and 0.1 K more, may truly lie past it. That is the reach the intervals
      near an edge already take ([ADR-409][adr-409]). The line itself warns of nothing, as the
      envelope's edges don't, and an offset that isn't a number warns.
-   - **No warning quotes a figure that can go stale.** #1786's says the truth lay above the
+   - **No warning quotes a measured count that can go stale.** #1786's says the truth lay above the
      intervals more often than 1 time in 20, which the report's counts show (17 of 292 on sets A
      and B together for the height, and 17 of 292 for the descent rate). The counts themselves
      stay in the issue and on the physics page, which the report backs.
@@ -98,8 +98,8 @@ that print in one place share their code and their tests, so each increment grou
 
 **Alternatives considered.**
 
-- **One increment an issue, as M10.2a had.** Rejected: 129 lines would pass the roadmap's
-  budget many times over, and issues that share a printing place share their code and tests.
+- **One increment an issue, as M10.2a had.** Rejected: 129 lines would not fit the roadmap's
+  budget, and issues that share a printing place share their code and tests.
 - **Increments by sort (flattering first).** Rejected: a flattering issue and a mixed one in the
   same reading need the same code; split by sort, each place would be opened three times.
 - **Fewer, larger increments.** Rejected: b18 already holds twenty issues, and b12 and b15
@@ -107,10 +107,11 @@ that print in one place share their code and their tests, so each increment grou
 - **A single warning for the whole correction, naming four issues.** Rejected: each issue has its
   own condition, and a warning that names an issue that doesn't apply says less than none.
 
-**Consequences.** The roadmap names the ten under M10.2b3 and points here for each *done when*.
+**Consequences.** The roadmap names the increments under M10.2b3 and points here for each
+*done when*; M10.2b9's line is archived with this record.
 They take the ids after M10.2b8, as M1.14b16 to M1.14b18 did under M1.14b7: a roadmap id holds
 one letter and a number, so an increment of M10.2b3 can't be `M10.2b3a`.
-To fit its budget, the lines of M10.2b3 to M10.2b8 point to ADR-412's *done when* without
-repeating their own ids; ADR-412 is unchanged. Issues opened since M10.2b2's record are M10.2b8's
+The lines of M10.2b3 to M10.2b8 point to ADR-412's *done when* without repeating their own ids,
+which leaves the roadmap more room under its budget; ADR-412 is unchanged. Issues opened since M10.2b2's record are M10.2b8's
 to sort ([ADR-412][adr-412]). An increment that finds an issue's sort was wrong changes the
 record's row only with the issue's own evidence, as M10.2b2's rules ask, and the note says so.

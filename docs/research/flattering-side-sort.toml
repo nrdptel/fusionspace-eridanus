@@ -8,7 +8,8 @@
 # sort: flattering | mixed | unknown | safe | not-accuracy. warned: set for the first three only;
 # true when HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that
 # meets its condition (warned_by names it). warned_by on an unwarned row names a warning that
-# covers some of the condition without naming the issue, where one does. audit: the blind audit's
+# covers some of the condition without naming the issue, where one does. M10.2b3's increments
+# (ADR-414) set warned on each issue they warn of, naming what warns. audit: the blind audit's
 # sort, on its 30 rows; before_audit: the record's sort where the audit's rule changed it.
 
 [population]

@@ -6386,7 +6386,13 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
         "cold day"
     );
     // 45 °C is past the 15 K the intervals were fitted on.
-    let hot = text(&hpr(&["analyze", path, "--temperature", "45", "--pressure", "980"]).stdout);
+    // Past 15 K the note is on standard output, so `streams` can't take it: the exit is held here.
+    let ran_ok = |args: &[&str]| -> (String, String) {
+        let output = hpr(args);
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {output:?}");
+        (text(&output.stdout), text(&output.stderr))
+    };
+    let (hot, _) = ran_ok(&["analyze", path, "--temperature", "45", "--pressure", "980"]);
     assert!(hot.contains("less sure than 90%"), "{hot}");
 
     let plain = json(&["analyze", path], 0, "analyze.schema.json");
@@ -6397,20 +6403,21 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
     // The range's own ends are taken: −100 °C isn't refused for rounding under 173.15 K.
-    let coldest = text(
-        &hpr(&[
-            "analyze",
-            path,
-            "--temperature",
-            "-100",
-            "--pressure",
-            "980",
-        ])
-        .stdout,
-    );
+    let (coldest, coldest_err) = ran_ok(&[
+        "analyze",
+        path,
+        "--temperature",
+        "-100",
+        "--pressure",
+        "980",
+    ]);
     assert!(
         coldest.contains("with the day's air: the pad at -100.0 °C"),
         "{coldest}"
+    );
+    assert!(
+        coldest_err.contains("warning: day's air, issue #1786: "),
+        "{coldest_err}"
     );
     // A value out of range is refused in the units it was typed in, and a hostile one prints short.
     for (temperature, pressure, echoed) in [
@@ -6512,12 +6519,13 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let printed = streams(&with(station));
         let shown = printed.out;
         assert!(!shown.contains("warning"), "{shown}");
+        let lines: Vec<&str> = printed.err.lines().collect();
         assert!(
-            printed
-                .err
-                .lines()
-                .filter(|line| line.starts_with("warning: "))
-                .all(|line| line.starts_with("warning: day's air, issue #")),
+            lines.len() > 1
+                && lines[..lines.len() - 1]
+                    .iter()
+                    .all(|line| line.starts_with("warning: day's air, issue #"))
+                && lines[lines.len() - 1].starts_with("help: issues: "),
             "{}",
             printed.err
         );

@@ -216,7 +216,7 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// |---|---|---|
 /// | #1782 | the intervals are fitted on synthetic flights alone; no real flight has checked them | any reading corrected |
 /// | #1786 | on days more than 10 K colder than standard the truth lay above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
-/// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high | any reading corrected |
+/// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below the standard's at sea level, 1,013.25 hPa, and low where it is above | any reading corrected |
 /// | #1790 | the moisture's share is drawn from nine dry stations, so on a humid field the corrected top speed reads lower than its interval allows | the top speed corrected |
 ///
 /// The sign of each, from the issue's own evidence, is in `docs/research/flattering-side-sort.toml`:
@@ -234,7 +234,7 @@ pub enum KnownAirIssue {
     ColdDay,
     /// [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788): the thermometer's
     /// drawn error may be narrow for a station's temperature, and a logger that takes its pad as
-    /// sea level makes the corrected heights read high.
+    /// sea level makes the corrected heights read high or low, by the pad's pressure.
     ThermometerAndPad,
     /// [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790): on a humid field the
     /// corrected top speed reads lower than its interval allows.
@@ -287,9 +287,9 @@ impl KnownAirIssue {
             }
             Self::ThermometerAndPad => {
                 "issue #1788: the intervals take the temperature given to be within 2 K of the \
-                 pad's air, which may be too narrow for a weather station's; and a logger that \
-                 takes its pad as sea level makes the corrected heights read high on a field \
-                 above sea level"
+                 pad's air, which may be too narrow for a weather station's temperature; and a \
+                 logger that takes its pad as sea level makes the corrected heights read high \
+                 where the pad's pressure is below 1,013.25 hPa, and low where it is above"
             }
             Self::HumidField => {
                 "issue #1790: the corrected top speed's interval takes the air's moisture from \
@@ -1213,6 +1213,14 @@ mod tests {
                 issue.message()
             );
             assert!(issue.url().ends_with(&format!("/issues/{number}")));
+        }
+        // The cold day's figures are the bands' own, so a band moved moves its message too.
+        let cold = KnownAirIssue::ColdDay.message();
+        for figure in [
+            interval::KNOWN_AIR_BAND_EDGE_K,
+            interval::KNOWN_AIR_EDGE_REACH_K,
+        ] {
+            assert!(cold.contains(&format!(" {figure} K ")), "{figure}: {cold}");
         }
         let mut numbers: Vec<u32> = KnownAirIssue::ALL.map(KnownAirIssue::number).to_vec();
         numbers.sort_unstable();

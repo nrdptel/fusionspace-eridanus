@@ -8,7 +8,8 @@ its regime print a warning naming it. This note is the sort that list comes from
 [ADR-412, the release in eight](../decisions/0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md)
 decision 1 sets it out. Each issue sits in
 [`flattering-side-sort.toml`](flattering-side-sort.toml) with its sort, the number it bears on, which way it errs,
-its evidence in a sentence, and whether something warns, as of the record's day, 2026-12-08.
+its evidence in a sentence, and whether something warns. The sorts are as of the record's day, 2026-12-08;
+the warnings are as of the latest of M10.2b3's increments (ADR-414), which mark each issue they warn of.
 
 How far to trust it: each sort rests on what the issue and its comments show, not on a new measurement. A
 validation audit sorted 30 of them again from the issues alone and agreed on 29 about whether a warning is needed
