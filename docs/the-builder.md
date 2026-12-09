@@ -188,8 +188,8 @@ Three more examples: choosing a motor, sizing the fins, and building the rocket 
 
 ### Which motor
 
-The second example flies the same rocket on each 29 mm motor that comes with the simulator, from a
-vertical rail. The parachute opens at apogee whatever the delay:
+The second example flies the same rocket on three of the simulator's 29 mm motors: an F15, an F52C
+and an H54. It flies from a vertical rail, and the parachute opens at apogee whatever the delay:
 
 ```bash
 cargo run --example motor_choice -p fusionspace-hpr
@@ -267,7 +267,7 @@ Because a rocket is a value built by a function, a design study is a loop. The e
 ### Parts from a catalog
 
 A rocket can also be built from a maker's parts, as sold, from a parts catalog. HPR Sim bundles
-the one OpenRocket ships: 3,449 parts from Estes, LOC Precision and a dozen more makers. It reads
+the one OpenRocket ships: 3,449 parts from Estes, LOC Precision and 14 more makers. It reads
 them as the [`.orc` page](format/orc.md) explains. The fourth example finds LOC Precision's 2.56 in
 (65 mm) airframe parts in the catalog by maker and part number. It builds the rocket from them and
 flies it on an AeroTech H170:
@@ -329,6 +329,24 @@ Mach 0.91, close to the speed of sound. There drag rises steeply and is least ce
 [stability margin](glossary.md#stability-margin), 1.07 [calibers](glossary.md#caliber), is
 taken at Mach 0.3, about 100 m/s (328 ft/s). That's more than three times the speed the rocket
 leaves the rail at.
+
+On a flight this fast, the margin itself may read high, the side that flatters
+([Accuracy of the margin](stability-for-certification.md#accuracy-of-the-margin)). On one of
+NASA's two wind-tunnel models, HPR Sim's [flight margin](glossary.md#stability-margin), the margin
+at the speed the rocket is flying, read high from Mach 0.6. At Mach 0.9 it read high on both: its
+center of pressure sat 0.67 to 1.35 calibers aft of the tunnel's. This flight reaches Mach 0.91.
+The example prints the margin only at Mach 0.3, below the tunnel's slowest point, so there the
+error is unmeasured.
+
+OpenRocket's user guide asks for more margin at these speeds
+([published guidance](stability-for-certification.md#compare-with-published-guidance)). It
+recommends a margin of at least 2.0 calibers for a [transonic](glossary.md#transonic-and-supersonic)
+flight, against 1.0 caliber for a subsonic one. This rocket's margin of 1.07 calibers is under the
+transonic figure. `hpr sim` warns of both errors on such a flight, as
+[#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) from Mach 0.6 and
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) past Mach 0.8. This example
+prints neither, but `flight.issue_warnings()` holds both, with any other known error the flight
+meets.
 
 The program is
 [`catalog_rocket.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/examples/catalog_rocket.rs).
