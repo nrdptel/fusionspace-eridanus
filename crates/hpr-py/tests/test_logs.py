@@ -151,6 +151,13 @@ def test_the_readings_are_the_commands(repo, hpr_cli):
             assert readings[name] == document[name], f"{log}: {name}"
         for name in METHOD:
             assert readings[name] == document["method"][name], f"{log}: {name}"
+        # The known issues the readings meet, and the altimeter's own temperature with its note.
+        assert readings["issues"] == document["reading_issues"], log
+        assert readings["sensor_temperature"] == document["sensor_temperature"], log
+        for issue in readings["issues"]:
+            assert issue["message"].startswith(f"issue #{issue['issue']}: ")
+            assert issue["url"].endswith(f"/issues/{issue['issue']}")
+            assert issue["bears_on"], issue["issue"]
     # The invented flight's apogee is 1,345.7 ft above the pad, between samples: the reading,
     # from the barometric altitude the mapping marks, is within its bound of it.
     flight = hpr.FlightLog.read(
@@ -194,6 +201,34 @@ def test_the_readings_are_the_commands(repo, hpr_cli):
     assert abs(burnout["time_s"] - 3.45) <= burnout["bound_s"]
 
 
+def test_the_readings_list_the_known_issues_they_meet(repo):
+    # The invented flight is a mapped altitude sampled 5 times a second, with a pad long enough
+    # to rule out a climb under way, under a drogue and then a main. It meets the slow track's
+    # issue (#1103) and the main opening's (#779). It doesn't meet the short pad's (#773) or one
+    # canopy's (#805), and with no top speed at that rate, not the top speed's (#872, #1281).
+    readings = hpr.FlightLog.read(
+        repo / OWN_LOGGER / "flight.csv", mapping=repo / OWN_LOGGER / "flight.mapping.json"
+    ).readings()
+    assert readings["max_speed"]["reason"] == "sampled_too_slowly"
+    assert readings["pad_noise_half_budgeted"] is False
+    assert {issue["issue"]: issue["bears_on"] for issue in readings["issues"]} == {
+        701: ["apogee_height", "descent_rate", "drogue_rate", "main_opening", "main_rate"],
+        761: ["apogee_height", "apogee_time"],
+        774: ["apogee_time"],
+        779: ["main_opening"],
+        1056: ["apogee_time_interval"],
+        1062: ["liftoff_interval", "landing_interval", "flight_time_interval"],
+        1103: ["apogee_height"],
+        1301: ["apogee_height", "descent_rate", "drogue_rate", "main_rate"],
+    }
+    # A GPS tracker's altitude gives no reading off a height track, so it meets none.
+    gps = hpr.FlightLog.read(
+        repo / OWN_LOGGER / "gps-track.csv", mapping=repo / OWN_LOGGER / "gps-track.mapping.json"
+    ).readings()
+    assert gps["issues"] == []
+    assert gps["sensor_temperature"] is None
+
+
 def hot_day_table(path):
     """An invented flight from a field at about 1,090 m, its pad 34 °C, 26 K over the standard
     atmosphere there: pressure by the standard atmosphere's troposphere, and a temperature cooling
@@ -232,6 +267,28 @@ def test_a_hot_day_reads_as_the_command_reads_it(tmp_path, hpr_cli):
     assert abs(air["offset_k"] - 26.085) < 0.1
     assert air["share"] > 15.0 / 216.65
     assert air == analyzed(hpr_cli, path)["day_air"]
+
+
+def test_an_altimeter_whose_temperature_moved_gets_the_commands_note(tmp_path, hpr_cli):
+    # The hot day's temperature column cools 6.5 K a kilometer up a climb of about 854 m: about
+    # 5.6 K under its pad value at apogee, past the 3 K the public logs back, at under 1 K/s.
+    path = tmp_path / "hot.csv"
+    hot_day_table(path)
+    readings = hpr.FlightLog.read(path).readings()
+    sensor = readings["sensor_temperature"]
+    assert sensor["column"] == "Temperature (C)"
+    assert abs(sensor["pad_k"] - 307.15) < 0.01
+    assert abs(sensor["largest_move_k"] + 5.55) < 0.1
+    assert abs(sensor["fastest_rate_k_per_s"]) < 1.0
+    assert sensor["outside_the_sample"] is True
+    assert sensor["note"].startswith(
+        "the altimeter's own temperature (`Temperature (C)`) moved -5."
+    )
+    assert "docs/research/altimeter-bay-temperature.md" in sensor["note"]
+    document = analyzed(hpr_cli, path)
+    assert sensor == document["sensor_temperature"]
+    # The apogee is as read: the note changes no reading.
+    assert readings["apogee"] == document["apogee"]
 
 
 def test_a_log_read_by_its_own_reader_is_the_commands(repo, hpr_cli):

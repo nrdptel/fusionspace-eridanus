@@ -284,13 +284,21 @@ fn analyze_writes_a_logs_notes_to_stderr() {
         "{}",
         printed.out
     );
-    // The note, then the warnings of the two known issues this barometer's smoothed apogee meets.
+    // The note, then the warnings of the known issues this log's readings meet, then of the two
+    // its barometer's smoothed apogee meets.
     use hpr::hpr_flightdata::smoother::SmootherIssue;
+    use hpr::hpr_flightdata::{perfectflite, readings};
+    let met = readings::read(&perfectflite::read(&log).unwrap()).issues();
+    assert!(met.len() > 1);
+    let of_readings: String = met
+        .iter()
+        .map(|issue| format!("warning: readings, {}\n", issue.message()))
+        .collect();
     assert_eq!(
         printed.err,
         format!(
-            "note: the file states 1 samples and holds 984\nwarning: smoother, {}\nwarning: \
-             smoother, {}\nhelp: issues: \
+            "note: the file states 1 samples and holds 984\n{of_readings}warning: smoother, \
+             {}\nwarning: smoother, {}\nhelp: issues: \
              https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n",
             SmootherIssue::NoRealFlight.message(),
             SmootherIssue::DaysAirPrior.message()

@@ -2334,8 +2334,9 @@ motor and the launch as `hpr sim` takes them. It prints how far the logged heigh
 the simulated, phase by phase, and each reading beside the simulation's. `--json` adds every sample's residual.
 The warnings of each [known issue](VALIDATION.md#operating-envelope) the simulated flight meets follow the
 result on the error stream, as `hpr sim` gives them, and `--json` holds them as `issues`.
-Before them come the comparison's own and the smoothed speeds', `comparison_issues` and
-`speed_issues` in `--json` ([what it warns of](comparing-a-flight.md#what-it-warns-of)). After the
+Before them come those of the log's readings it shows, the comparison's own and the smoothed
+speeds': `reading_issues`, `comparison_issues` and `speed_issues` in `--json`
+([what it warns of](comparing-a-flight.md#what-it-warns-of)). After the
 notes come the design's, the motor file's and the weather profile's warnings, as `hpr sim` gives
 them, `warnings` in `--json`.
 A log from another logger is read by `--mapping` or `--layout`, as `hpr analyze` reads it.
@@ -2383,7 +2384,8 @@ past the scan's limit of 12 m/s (27 mph) and fits the log better, a caveat says 
 as `wind_past_scan`
 ([the wind on a log with a track](fitting-a-flight.md#the-wind-on-a-log-with-a-track)). The warnings of each
 known issue the fitted flight meets follow the result, as `hpr sim` gives them. Before them come
-the fit's own, `fit_issues` in `--json`. After the notes come the design's, the motor file's and
+those of the log's liftoff and apogee, which the fit's window rests on, and the fit's own:
+`reading_issues` and `fit_issues` in `--json`. After the notes come the design's, the motor file's and
 the weather profile's warnings, `warnings` in `--json`
 ([the warnings](fitting-a-flight.md#the-warnings)). A fitted value
 outside the range the intervals were tested over prints with a `†`
@@ -2400,9 +2402,14 @@ only the log. It takes no design file and runs no simulation. So it answers "wha
 do?" for anyone who flew one, whatever they designed it in. Each reading comes with a bound and,
 where it can, a 90% interval, and the last rows are the smoother's apogee and health card
 ([what they mean](reading-a-flight-log.md#the-90-intervals-and-the-health-card)). After the
-readings, a `warning:` line on the error stream names each known issue the smoothed apogee meets
-([the smoother's warnings](physics/smoother.md#its-warnings)). `--json` holds them as the
-`smoother`'s `issues`.
+readings, a `warning:` line on the error stream names each known issue the readings meet
+([warnings that name an issue](physics/log-readings.md#warnings-that-name-an-issue)), then each
+one the smoothed apogee meets ([the smoother's warnings](physics/smoother.md#its-warnings)).
+`--json` holds them as `reading_issues` and the `smoother`'s `issues`. Before them, a `note:`
+line says so where the altimeter's own temperature moved further or faster before apogee than on
+the public logs that back leaving it out of the apogee
+([the altimeter's own temperature](physics/log-readings.md#the-altimeters-own-temperature)).
+`--json` holds its figures as `sensor_temperature`.
 
 It reads each layout HPR Sim knows by that layout's own reader. Another logger's file is read by a
 JSON file you write for it ([Reading your own logger](your-own-logger.md) works one through). A
@@ -2538,6 +2545,16 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: readings, issue #773: the log holds less of the pad than rules out a climb already under way, and the check that bounds how far up the rocket then was budgets half the pad noise its rise allows (on a zero only a mapping's or a header's word vouches for, none of the first sample's); liftoff may lie outside its bound, and the apogee height's, landing's and the flight time's bounds may be too narrow
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
+warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
+warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -2593,6 +2610,15 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
+warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
+warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -2665,6 +2691,13 @@ record or a certification, the altimeter's own reading is the one to log, and th
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 note: read from the sheet "Second" of an Excel workbook, its cells as stored
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: readings, issue #1103: the track is sampled slower than 10 times a second, where one or two bad first samples can pass for the pad or for the climb; high ones the climb reaches read the apogee low by more than its bound, and low ones read it high. No sample log is known to hold such samples, and none could be told on this one
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -2683,7 +2716,7 @@ another of the options that name one file can't be one of them yet
 ([#1085](https://github.com/nrdptel/fusionspace-eridanus/issues/1085)). `--stages` says that the
 logs are one logger to a stage, of a stack that left the pad together; it gives no spread, a
 booster's readings and a sustainer's being of different bodies. Each log's warnings print under
-its number, `warning: log 1, smoother, issue` and so on, with one `help:` line after them all.
+its number, `warning: log 1, readings, issue` and so on, with one `help:` line after them all.
 
 These two logs are invented, their clocks 53.5 s apart ([Reading a flight
 log](reading-a-flight-log.md#two-logs-of-one-flight) has a real pair). "Within" is a bound: no
@@ -2765,8 +2798,26 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: log 1, readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: log 1, readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: log 1, readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: log 1, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
+warning: log 1, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
+warning: log 1, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: log 1, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: log 1, readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
+warning: log 1, readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: log 1, smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: log 1, smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+warning: log 2, readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: log 2, readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: log 2, readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: log 2, readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
+warning: log 2, readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
+warning: log 2, readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: log 2, readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: log 2, readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
+warning: log 2, readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: log 2, smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: log 2, smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
@@ -2808,8 +2859,9 @@ within 15 K of standard; on this day, … K off, they are less sure than 90%`.
 
 Four known issues bear on the corrected readings. After the readings, `hpr analyze` prints a
 `warning:` line naming each one that applies, then a `help:` line with the issues' address: put a
-warning's number where it says `<number>`. The smoothed apogee's own warnings come before them
-([the smoother's](physics/smoother.md#its-warnings)). Those hold with `--temperature` or without:
+warning's number where it says `<number>`. The readings' own warnings and the smoothed apogee's
+come before them ([the readings'](physics/log-readings.md#warnings-that-name-an-issue),
+[the smoother's](physics/smoother.md#its-warnings)). Those hold with `--temperature` or without:
 the day's air you give corrects the readings, and the smoothed apogee still rests on its prior.
 A warning withdraws no reading. It says what to trust less:
 
@@ -2897,6 +2949,16 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: readings, issue #773: the log holds less of the pad than rules out a climb already under way, and the check that bounds how far up the rocket then was budgets half the pad noise its rise allows (on a zero only a mapping's or a header's word vouches for, none of the first sample's); liftoff may lie outside its bound, and the apogee height's, landing's and the flight time's bounds may be too narrow
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: readings, issue #779: the main's opening is read where the descent slows, and its bound takes the canopy as full the moment it opens; a real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher
+warning: readings, issue #872: the top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02; flight logs show steady port errors several times that, and on public flights with an accelerometer to check against, the barometer's top read high, on some by more than the bound holds
+warning: readings, issue #1056: the apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger; on logs whose sample rate drops at apogee, as an AltOS logger's does, the truth lay later than the interval more often than 1 time in 20, and on another logger's earlier, so the interval may hold less than it says
+warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: readings, issue #1281: a barometer's port error reads the top speed high and a vented bay's lag reads it low, and which of the two a log's climb shows hasn't been read on the logs that read low in the climb; which way this top speed leans isn't known
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 warning: day's air, issue #1782: the corrected readings' intervals are fitted on synthetic flights alone; no real flight has checked them

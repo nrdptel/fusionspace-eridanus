@@ -692,6 +692,12 @@ pub struct Comparison {
     /// and in a record saved before they were kept.
     #[serde(default)]
     pub speed_issues: Vec<smoother::SmootherIssue>,
+    /// The known issues the log's readings in [`rows`](Self::rows) meet, and its liftoff, which
+    /// sets the clock the residuals are on ([`Readings::issues_on`] over
+    /// [`timeline::READING_PARTS`]), in the order of their numbers; empty in a record saved
+    /// before they were kept.
+    #[serde(default)]
+    pub reading_issues: Vec<readings::ReadingsIssue>,
     /// Each reading beside the simulation's.
     pub rows: Vec<Row>,
 }
@@ -840,6 +846,7 @@ pub fn compare(
         height_m,
         speed_m_s,
         speed_issues,
+        reading_issues: read.issues_on(&timeline::READING_PARTS),
         rows,
     })
 }

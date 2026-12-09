@@ -40,7 +40,7 @@ use hpr_analysis::montecarlo::{FlightInputs, dispersed_motor};
 use hpr_atmos::{ConstantWind, PowerLawWind};
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings::interval::Interval;
-use hpr_flightdata::readings::{self, Provenance, Reading, Source};
+use hpr_flightdata::readings::{self, Part, Provenance, Reading, ReadingsIssue, Source};
 use hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M;
 use hpr_forensics::fit::{self as least_squares, Forward, Noise, Parameters, Prior, Stated};
 use hpr_forensics::residuals::{HeightKind, Simulated, Track};
@@ -508,6 +508,11 @@ pub struct TrackRead {
     pub bins_read: usize,
 }
 
+/// The parts of a log's readings a fit states ([`LogReadings`]): liftoff and the apogee's height
+/// and time, each with its bound and no 90% interval. A fit warns of the known issues the log's
+/// readings meet on these ([`LogFit::reading_issues`]).
+pub const READING_PARTS: [Part; 3] = [Part::Liftoff, Part::ApogeeHeight, Part::ApogeeTime];
+
 /// What the fit read from the log, each with where it came from.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct LogReadings {
@@ -571,6 +576,12 @@ pub struct LogFit {
     /// was kept.
     #[serde(default)]
     pub noise_from_another: bool,
+    /// The known issues the log's liftoff and apogee meet as the fit read them
+    /// ([`hpr_flightdata::readings::Readings::issues_on`] over [`READING_PARTS`]), in the order
+    /// of their numbers: the window the fit takes starts and ends by them. Empty in a record
+    /// saved before they were kept.
+    #[serde(default)]
+    pub reading_issues: Vec<ReadingsIssue>,
     /// Where the flight at the fitted parameters, flown to the ground with the launch's recovery,
     /// went past an end of its wind's or its air's table ([`Flight::beyond_tables`]): there it
     /// flew the end level's wind held, or the air carried on. Empty for a flight inside every
@@ -782,7 +793,12 @@ impl LogFit {
             lines.push(String::new());
             lines.push(format!("Caveat. {}", past.message()));
         }
-        // The fit's own issues first, then the fitted flight's.
+        // The issues of the readings the fit rests on first, then the fit's own, then the fitted
+        // flight's.
+        for issue in &self.reading_issues {
+            lines.push(String::new());
+            lines.push(format!("Warning. {}", issue.message()));
+        }
         for issue in self.fit_issues() {
             lines.push(String::new());
             lines.push(format!("Warning. {}", issue.message()));
@@ -1274,6 +1290,7 @@ pub fn fit(
         fitted_max_mach: warned.max_mach(),
         issue_warnings: warned.issue_warnings().to_vec(),
         noise_from_another: answer.noise_from_another,
+        reading_issues: read.issues_on(&READING_PARTS),
         beyond_tables: warned.beyond_tables().to_vec(),
     })
 }

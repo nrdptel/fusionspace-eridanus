@@ -87,6 +87,10 @@ say so. The 90% intervals were tested on synthetic flights only: no real flight 
 Don't size a flight to a waiver or a field's ceiling from a fitted scale alone; the altimeter's own
 reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/fitting-a-flight.html
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height where the logger filters or integrates, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time and their bounds were never held against one
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow; it held on the synthetic flights it was tuned on
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: fit, issue #1221: on some designs of one synthetic set the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
@@ -272,7 +276,12 @@ the fitted flight meets. Drag that reads high past Mach 0.8 is one
 ([the accuracy note on every result](cli.md#the-accuracy-note-on-every-result)). They matter more
 here. Where the simulation's drag is known to read wrong, the drag scale takes that error in.
 
-Before them come the fit's own, each starting `warning: fit, issue`. Every fit carries one, on
+First come those of the two readings the fit's window rests on, the log's liftoff and apogee,
+each starting `warning: readings, issue`
+([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). A liftoff or an
+apogee that leans moves where the window starts and ends.
+
+Then come the fit's own, each starting `warning: fit, issue`. Every fit carries one, on
 the impulse scale ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On some designs of one synthetic set its interval held fewer
 truths than it states, most of the misses below it. So the fitted impulse may read high. A fit
 of a log with latitude and longitude carries a second, on the wind fitted from a track
@@ -362,7 +371,8 @@ mass_scale: 1.003, 0.985 to 1.021
 wind on a log with no latitude and longitude. The example rounds each end of an interval to the
 nearest thousandth, where the command rounds it outward. The last line counts the
 [warnings](#the-warnings): `issue_warnings` holds each one's `issue` number, `message` and `url`.
-`fit_issues` holds the fit's own in the same shape.
+`fit_issues` holds the fit's own in the same shape, and `reading_issues` those of the log's
+liftoff and apogee, each with the readings it `bears_on`.
 The environment's wind, averaged over the climb, is what the fit is told before the log. The same
 floor holds on a log of height alone. Each parameter's `stated` holds that mean and its standard
 deviation. `tested_range` holds the range the intervals were tested over, and

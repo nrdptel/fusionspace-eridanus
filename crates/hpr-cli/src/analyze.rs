@@ -33,7 +33,8 @@ use hpr::hpr_flightdata::import;
 use hpr::hpr_flightdata::log::{FlightLog, Quantity};
 use hpr::hpr_flightdata::readings::{
     self, AIR_TEMPERATURE_SPREAD_K, Clip, DayAir, Descent, Gravity, GravityBy, Method,
-    PadHeightFrom, Provenance, Reading, Readings, Reason, Source, TEMPERATURE_SHARE,
+    PadHeightFrom, Part, Provenance, Reading, Readings, ReadingsIssue, Reason, Source,
+    TEMPERATURE_SHARE,
 };
 use hpr::hpr_flightdata::smoother::{self, INTERVAL_Z, Options};
 
@@ -44,9 +45,9 @@ use crate::output::{
     DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirReading,
     LandingReading, LiftoffReading, LogReading, LoggerStated, MaxAccelerationReading,
     MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource, ReadingClip,
-    ReadingInterval, ReadingIssue, ReadingMethod, ReadingProvenance, ReadingSource,
-    SmootherOutcome, SmootherReading, UncorrectedReading, UncorrectedReason, WithheldReading,
-    WithheldReason,
+    ReadingInterval, ReadingIssue, ReadingMethod, ReadingPart, ReadingProvenance, ReadingSource,
+    SensorTemperatureReading, SmootherOutcome, SmootherReading, UncorrectedReading,
+    UncorrectedReason, WithheldReading, WithheldReason,
 };
 use crate::units::{
     acceleration_bound, acceleration_interval, gravities, meters, meters_bound, meters_interval,
@@ -201,15 +202,25 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     })
 }
 
-/// Each known issue a log's smoothed apogee meets, then each the readings corrected for the
-/// day's air meet, as `warning:` lines that start with `before` (`log 2, ` beside other logs),
-/// in the order their rows print. It answers whether it wrote any: a log not smoothed has none
-/// of the smoother's, and one with nothing corrected none of the day's air's.
+/// The note of the altimeter's own temperature, where the log lies outside the sample behind
+/// leaving it out of the apogee (issue #871), as a `note:` line that starts with `before`. Then
+/// each known issue the log's readings meet, each its smoothed apogee meets, and each the
+/// readings corrected for the day's air meet, as `warning:` lines that start with `before`
+/// (`log 2, ` beside other logs), in the order their rows print. It answers whether it wrote a
+/// warning: a log with no reading has none of the readings', one not smoothed none of the
+/// smoother's, and one with nothing corrected none of the day's air's.
 pub(crate) fn issue_lines(
     document: &Analyze,
     before: &str,
     diagnostics: &mut crate::console::Diagnostics<'_>,
 ) -> std::io::Result<bool> {
+    if let Some(note) = document
+        .sensor_temperature
+        .as_ref()
+        .and_then(|sensor| sensor.note.as_deref())
+    {
+        diagnostics.line(Level::Note, &format!("{before}{note}"))?;
+    }
     let smoother: &[ReadingIssue] = match &document.smoother {
         SmootherOutcome::Read(read) => &read.issues,
         SmootherOutcome::Withheld(_) => &[],
@@ -218,7 +229,12 @@ pub(crate) fn issue_lines(
         .known_air
         .as_ref()
         .map_or(&[], |air| air.issues.as_slice());
-    for (about, issues) in [("smoother", smoother), ("day's air", air)] {
+    let groups = [
+        ("readings", document.reading_issues.as_slice()),
+        ("smoother", smoother),
+        ("day's air", air),
+    ];
+    for (about, issues) in groups {
         for issue in issues {
             diagnostics.line(
                 Level::Warning,
@@ -226,7 +242,52 @@ pub(crate) fn issue_lines(
             )?;
         }
     }
-    Ok(!smoother.is_empty() || !air.is_empty())
+    Ok(groups.iter().any(|(_, issues)| !issues.is_empty()))
+}
+
+/// The known issues a log's readings meet on the `parts` a surface prints
+/// (`Readings::issues_on`), as a document holds them, each with those of `parts` it is met on.
+pub(crate) fn readings_issues(
+    read: &Readings,
+    issues: &[ReadingsIssue],
+    parts: &[Part],
+) -> Vec<ReadingIssue> {
+    issues
+        .iter()
+        .copied()
+        .map(|issue| ReadingIssue {
+            issue: issue.number(),
+            message: issue.message().to_owned(),
+            url: issue.url(),
+            bears_on: read
+                .parts_meeting(issue)
+                .into_iter()
+                .filter(|part| parts.contains(part))
+                .map(reading_part)
+                .collect(),
+        })
+        .collect()
+}
+
+/// A part of the readings as a document names it.
+fn reading_part(part: Part) -> ReadingPart {
+    match part {
+        Part::Liftoff => ReadingPart::Liftoff,
+        Part::LiftoffInterval => ReadingPart::LiftoffInterval,
+        Part::ApogeeHeight => ReadingPart::ApogeeHeight,
+        Part::ApogeeTime => ReadingPart::ApogeeTime,
+        Part::ApogeeTimeInterval => ReadingPart::ApogeeTimeInterval,
+        Part::TopSpeed => ReadingPart::TopSpeed,
+        Part::Landing => ReadingPart::Landing,
+        Part::LandingInterval => ReadingPart::LandingInterval,
+        Part::DescentRate => ReadingPart::DescentRate,
+        Part::FlightTime => ReadingPart::FlightTime,
+        Part::FlightTimeInterval => ReadingPart::FlightTimeInterval,
+        Part::DrogueRate => ReadingPart::DrogueRate,
+        Part::MainOpening => ReadingPart::MainOpening,
+        Part::MainRate => ReadingPart::MainRate,
+        _ => ReadingPart::Other,
+    }
 }
 
 /// One `help:` line saying where each issue's page is, as `hpr sim` prints after its flight's
@@ -250,6 +311,7 @@ pub(crate) fn reading_issue(number: u32, message: &str, url: String) -> ReadingI
         issue: number,
         message: message.to_owned(),
         url,
+        bears_on: Vec::new(),
     }
 }
 
@@ -525,6 +587,18 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
         main_descent: reading(&read.main_descent, descent),
         day_air: read.day_air.as_ref().map(day_air),
         known_air: None,
+        sensor_temperature: read.sensor_temperature.as_ref().map(|sensor| {
+            SensorTemperatureReading {
+                column: sensor.column.clone(),
+                pad_k: sensor.pad_k,
+                largest_move_k: sensor.largest_move_k,
+                largest_move_time_s: sensor.largest_move_time_s,
+                fastest_rate_k_per_s: sensor.fastest_rate_k_per_s,
+                outside_the_sample: sensor.outside_the_sample,
+                note: sensor.note(),
+            }
+        }),
+        reading_issues: readings_issues(read, &read.issues(), Part::ALL),
         smoother: smoother_outcome(log, read),
     }
 }
@@ -657,11 +731,7 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
         issues: air
             .issues()
             .into_iter()
-            .map(|issue| ReadingIssue {
-                issue: issue.number(),
-                message: issue.message().to_owned(),
-                url: issue.url(),
-            })
+            .map(|issue| reading_issue(issue.number(), issue.message(), issue.url()))
             .collect(),
     }))
 }
@@ -1824,6 +1894,14 @@ mod tests {
         for from in Source::ALL.iter().copied() {
             let mapped = source(from);
             assert_ne!(mapped, ReadingSource::Other, "{from:?}");
+            assert_eq!(
+                serde_json::to_value(mapped).unwrap(),
+                serde_json::to_value(from).unwrap()
+            );
+        }
+        for from in Part::ALL.iter().copied() {
+            let mapped = reading_part(from);
+            assert_ne!(mapped, ReadingPart::Other, "{from:?}");
             assert_eq!(
                 serde_json::to_value(mapped).unwrap(),
                 serde_json::to_value(from).unwrap()

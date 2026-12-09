@@ -171,6 +171,24 @@
           "description": "How the readings were taken.",
           "$ref": "#/$defs/AnalyzeMethod"
         },
+        "reading_issues": {
+          "description": "The known issues the readings above meet, in the order of their numbers: where a reading\noff the height track, its bound or its 90% interval is known to lean, or isn't checked\n(decision record ADR-417). Each lists the readings it bears on. Empty for a log with no\nreading off its height track.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadingIssue"
+          }
+        },
+        "sensor_temperature": {
+          "description": "The altimeter's own temperature from the pad to apogee, and whether it moved further or\nfaster than on the public logs that back leaving the sensor's temperature out of the\napogee (issue #871); `null` where the log has no temperature, one that isn't a sensor's,\nor no apogee.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SensorTemperatureReading"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "smoother": {
           "description": "The smoother's run over every sensor, with its health card (decision record ADR-300).",
           "$ref": "#/$defs/SmootherOutcome"
@@ -199,6 +217,7 @@
         "flight_time",
         "drogue_descent",
         "main_descent",
+        "reading_issues",
         "smoother"
       ]
     },
@@ -2271,6 +2290,13 @@
       "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
       "type": "object",
       "properties": {
+        "bears_on": {
+          "description": "The readings it bears on, for an issue of a log's readings\n(`hpr_flightdata::readings::ReadingsIssue`): those the surface prints that meet it. Left\nout for the other kinds, which bear on the one result they are listed under.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadingPart"
+          }
+        },
         "issue": {
           "description": "The issue's number on GitHub.",
           "type": "integer",
@@ -2342,6 +2368,86 @@
         },
         {
           "description": "A method this build of `hpr` doesn't name.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "ReadingPart": {
+      "description": "A part of a log's readings a known issue bears on (`hpr_flightdata::readings::Part`).",
+      "oneOf": [
+        {
+          "description": "Liftoff's time and its bound.",
+          "type": "string",
+          "const": "liftoff"
+        },
+        {
+          "description": "Liftoff's 90% interval.",
+          "type": "string",
+          "const": "liftoff_interval"
+        },
+        {
+          "description": "The apogee's height, its bound and its 90% interval.",
+          "type": "string",
+          "const": "apogee_height"
+        },
+        {
+          "description": "The apogee's time and its bound.",
+          "type": "string",
+          "const": "apogee_time"
+        },
+        {
+          "description": "The apogee time's 90% interval.",
+          "type": "string",
+          "const": "apogee_time_interval"
+        },
+        {
+          "description": "The top speed, its bound and its 90% interval.",
+          "type": "string",
+          "const": "top_speed"
+        },
+        {
+          "description": "Landing's time and its bound.",
+          "type": "string",
+          "const": "landing"
+        },
+        {
+          "description": "Landing's 90% interval.",
+          "type": "string",
+          "const": "landing_interval"
+        },
+        {
+          "description": "The mean descent rate from apogee to landing, its bound and its 90% interval.",
+          "type": "string",
+          "const": "descent_rate"
+        },
+        {
+          "description": "The flight time and its bound.",
+          "type": "string",
+          "const": "flight_time"
+        },
+        {
+          "description": "The flight time's 90% interval.",
+          "type": "string",
+          "const": "flight_time_interval"
+        },
+        {
+          "description": "The drogue's descent rate, its bound and its 90% interval.",
+          "type": "string",
+          "const": "drogue_rate"
+        },
+        {
+          "description": "The main's opening: its time, its bound, its 90% interval and its height.",
+          "type": "string",
+          "const": "main_opening"
+        },
+        {
+          "description": "The main's descent rate, its bound and its 90% interval.",
+          "type": "string",
+          "const": "main_rate"
+        },
+        {
+          "description": "A part this build of `hpr` doesn't name.",
           "type": "string",
           "const": "other"
         }
@@ -2550,6 +2656,57 @@
         "rejected",
         "unweighed",
         "resets"
+      ]
+    },
+    "SensorTemperatureReading": {
+      "description": "The altimeter's own temperature from the pad to apogee\n(`hpr_flightdata::readings::SensorTemperature`).",
+      "type": "object",
+      "properties": {
+        "column": {
+          "description": "The temperature's column, as the file writes it.",
+          "type": "string"
+        },
+        "fastest_rate_k_per_s": {
+          "description": "The fastest it changed before apogee, K/s, between samples at least 1 s apart; `null`\nwhere no two lie that far apart.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "largest_move_k": {
+          "description": "The temperature furthest from the pad's before apogee, less the pad's, K: positive where\nthe sensor warmed. A running median over 1 s is taken first.",
+          "type": "number",
+          "format": "double"
+        },
+        "largest_move_time_s": {
+          "description": "When it read that, s on the log's clock.",
+          "type": "number",
+          "format": "double"
+        },
+        "note": {
+          "description": "The note the text form prints beside the readings where `outside_the_sample` holds;\n`null` inside the sample.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outside_the_sample": {
+          "description": "Whether the move passes 3 K or the rate 1 K/s: the log then lies outside the sample that\nbacks leaving the sensor's temperature out of the apogee.",
+          "type": "boolean"
+        },
+        "pad_k": {
+          "description": "Its value at the pad, K: the median over the pad's last 5 s.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "column",
+        "pad_k",
+        "largest_move_k",
+        "largest_move_time_s",
+        "outside_the_sample"
       ]
     },
     "SmootherOutcome": {

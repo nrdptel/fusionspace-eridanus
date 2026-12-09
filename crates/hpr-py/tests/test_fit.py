@@ -106,6 +106,8 @@ def same_fit(fitted, printed):
     ]
     # The fit's own warnings, as `hpr fit` prints them.
     assert fitted["fit_issues"] == printed["fit_issues"]
+    # And those of the log's readings the fit rests on: its liftoff and its apogee.
+    assert fitted["reading_issues"] == printed["reading_issues"]
     return True
 
 
@@ -232,6 +234,19 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
         assert warning["message"].startswith(f"issue #{warning['issue']}: ")
         assert warning["url"].endswith(f"/issues/{warning['issue']}")
         assert f"Warning. {warning['message']}" in fitted["text"]
+    # Before both, the known issues of the readings the fit rests on, each naming which of the
+    # liftoff, the apogee height and the apogee time it bears on.
+    read = fitted["reading_issues"]
+    assert read and all(
+        set(w["bears_on"]) <= {"liftoff", "apogee_height", "apogee_time"} and w["bears_on"]
+        for w in read
+    )
+    assert {w["issue"] for w in read} <= {w["issue"] for w in log.readings()["issues"]}
+    for warning in read:
+        assert f"Warning. {warning['message']}" in fitted["text"]
+    assert fitted["text"].index(f"Warning. {read[0]['message']}") < fitted["text"].index(
+        f"Warning. {own[0]['message']}"
+    )
     first_of_the_flights = fitted["text"].index(f"Warning. {warnings[0]['message']}")
     assert fitted["text"].index(f"Warning. {own[0]['message']}") < first_of_the_flights
 

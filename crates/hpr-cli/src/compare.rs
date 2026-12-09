@@ -23,7 +23,7 @@ use hpr::hpr_atmos::Ussa76;
 use hpr::hpr_flightdata::ghost::{self, PadFrom};
 use hpr::hpr_flightdata::log::FlightLog;
 use hpr::hpr_flightdata::readings::{self, Readings};
-use hpr::hpr_flightdata::timeline::What;
+use hpr::hpr_flightdata::timeline::{self, What};
 use hpr::hpr_forensics::residuals::{
     self, Comparison, HeightKind, Phase, Residuals, Simulated, Speed,
 };
@@ -194,7 +194,13 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         _ => None,
     };
 
-    let notes = notes(args, &log, &setup, stated);
+    let mut notes = notes(args, &log, &setup, stated);
+    // The log's apogee has a row: the note of its altimeter's own temperature goes with it.
+    notes.extend(
+        read.sensor_temperature
+            .as_ref()
+            .and_then(|sensor| sensor.note()),
+    );
     // The setup's warnings, as `hpr sim` gives them (#1726), and the simulated flight's reach
     // past an end of the launch day's profile: the flight every residual is against.
     let mut warnings = setup.read.warnings.clone();
@@ -252,6 +258,11 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .into_iter()
             .map(|issue| reading_issue(issue.number(), issue.message(), issue.url()))
             .collect(),
+        reading_issues: analyze::readings_issues(
+            &read,
+            &comparison.reading_issues,
+            &timeline::READING_PARTS,
+        ),
         speed_issues: comparison
             .speed_issues
             .iter()
@@ -290,6 +301,7 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         crate::sim_text::trust_lines(&document.trust, out)?;
         crate::sim_text::issue_lines_after(
             &[
+                ("readings", &document.reading_issues),
                 ("comparison", &document.comparison_issues),
                 ("smoother", &document.speed_issues),
             ],
