@@ -12665,10 +12665,10 @@ fn fit_fits_a_public_flight() {
 
 /// The numbers of the known issues a document lists under `at`, in its order.
 fn listed_issues(document: &Value, at: &[&str]) -> Vec<u64> {
-    at.iter()
-        .fold(document, |value, key| &value[*key])
-        .as_array()
-        .unwrap_or_else(|| panic!("no list at {at:?}: {document}"))
+    let list = at.iter().fold(document, |value, key| &value[*key]);
+    assert!(list.is_array(), "no list at {at:?}: {document}");
+    list.as_array()
+        .unwrap()
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect()
