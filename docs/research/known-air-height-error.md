@@ -1,18 +1,19 @@
 # A barometric height corrected by the pad's temperature: its error on every kind of day
 
+Re-checked 2026-12-09: 3 claims corrected. A separate extraction matched all counts, errors to 0.02, shares to 0.3.
+
 **In short: scaling a logger's standard-atmosphere height by T_pad / T_std(H_p) is right on average when the field
 sits within 10 K of the standard, reads high on warm days and reads low on cold ones.** Over 77,451 late-afternoon
 soundings at nine western and plains stations (1995–2026), the corrected height's error at 3 km above the field is
 −2.39 ± 1.69% when the field is more than 10 K colder than the standard, +0.08 ± 1.24% within 10 K, and
 +1.37 ± 0.75% when more than 10 K warmer (mean ± 1σ). It reads low, the flattering side for a waiver, in 91%, 42%
 and 6% of those soundings. The mean grows by about 0.08 points per kelvin of offset at 3 km and 0.12 at 6 km.
-Late-morning soundings read 0.3–1.1 points lower than afternoon ones at the same offset. A pad thermometer adds
-δT / T_pad: about 0.33% of height per kelvin. An airport sensor holds that to about 0.2% (1σ); a sunlit, unshielded
-one reads warm by several kelvin, so heights high. This feeds the height draw of
-[#1055](https://github.com/nrdptel/fusionspace-eridanus/issues/1055) and
-[#1061](https://github.com/nrdptel/fusionspace-eridanus/issues/1061). Two companion notes give the
-[equivalent lapse](known-air-height-error-lapse.md) and the
-[pad thermometer's error](known-air-height-error-pad-temperature.md).
+Late-morning soundings read 0.2–0.9 points lower than afternoon ones at the same offset, the 14 cold-band ones
+1.1–1.4 points lower at 3–6 km. A pad thermometer adds δT / T_pad: about 0.33% of height per kelvin (0.37% at
+−5 °C). An airport sensor holds that to about 0.2% (1σ); a sunlit, unshielded one reads warm by several kelvin, so
+heights high. This feeds the height draw of [#1055](https://github.com/nrdptel/fusionspace-eridanus/issues/1055) and
+[#1061](https://github.com/nrdptel/fusionspace-eridanus/issues/1061). Two companion notes give the equivalent
+[lapse](known-air-height-error-lapse.md) and the [pad thermometer's error](known-air-height-error-pad-temperature.md).
 
 **How far to trust it.** The error tables are this note's computation from public soundings, and they reproduce the
 earlier hot-afternoon figures exactly. Two hours of the day are sampled, nine dry-climate stations at 697–1,619 m,
@@ -25,30 +26,27 @@ published specifications and two field studies, and their translation into heigh
   [2], read from its cache with no new download. Nominal 00 or 23 UTC releases (99% at 23:xx UTC, about 15:05–16:25
   local solar time), and separately the 17 and 18 UTC releases (2,180 of 2,302 at 17:xx UTC).
 - **Screening, as in [2].** From 1995 on; a surface record with pressure, temperature and its own height; the
-  surface level first; the sounding reaching 3 km above it. Unlike [2], no surface-temperature filter. The script
-  logged 15,290 soundings with no usable surface record and 2,931 with no surface height; 79,760 passed.
-- **One added check.** Seven soundings (none of them hot ones) cool by more than g/R = 34.2 K/km over the lowest
-  500 m. Air that cooled that fast would grow denser with height (**Inference**, from the ideal gas law and
-  hydrostatic balance), so these were dropped as bad surface records. That leaves 77,451 afternoon and 2,302
-  late-morning soundings.
+  surface level first; the sounding reaching 3 km above it. Unlike [2], no surface-temperature filter. Left out:
+  15,290 with no usable surface record, 2,931 with no surface height, 19 short of 3 km or with no temperatures
+  aloft; 79,760 passed.
+- **One added check.** Seven soundings (none hot) cool by more than g/R = 34.2 K/km over the lowest 500 m. Air
+  cooling that fast would grow denser with height (**Inference**, from the ideal gas law and hydrostatic balance),
+  so they were dropped as bad surface records, leaving 77,451 afternoon and 2,302 late-morning soundings.
 - **Truth.** Heights integrated up from the surface with virtual temperature, as in [2]: geopotential, within about
   ±1 m of IGRA's reported heights. Pressure is log-linear in height between levels.
 - **The correction (construction A).** For the pressure p the sounding has at height z above the field,
   h_A = (T_f / Γ)(1 − (p / p_f)^(ΓR/g)) with Γ = 6.5 K/km, T_f and p_f the field's surface record. That equals the
   1976 standard's height difference [3] times T_f / T_std(H_p) exactly, below 11 km. The error is (h_A − z) / z.
 - **The offset.** ΔT = T_f − T_std(H_p), with H_p the field pressure's standard pressure altitude.
-- **The equivalent lapse,** the constant lapse that makes the conversion exact, is in the
-  [lapse companion](known-air-height-error-lapse.md).
+- **The equivalent lapse,** the constant one making h_A = z, is in the [companion](known-air-height-error-lapse.md).
 - **The check.** Afternoons above 30 °C give n = 19,351 and +0.79 ± 0.42%, +1.24 ± 0.46%, +1.67 ± 0.50% at 1, 2
-  and 3 km, the earlier note's §5 to the second decimal; at 6 km +2.53%, as in
-  [hot-day-lapse-above-3km](hot-day-lapse-above-3km.md).
+  and 3 km, the earlier note's §5 to 0.01 point; at 6 km +2.53%, as in [its sequel](hot-day-lapse-above-3km.md).
 
 ## 2. How far a day sits from the standard
 
 **These fields run warm in the afternoon.** ΔT has a mean of +13.5 K (1σ 10.8 K); its 1st, 5th, 50th, 95th and 99th
 percentiles are −12.3, −5.2, +14.3, +28.8 and +31.5 K. The three bands hold 1,351 (1.7%), 27,760 (35.8%) and 48,340
-(62.4%) afternoons, with mean field temperatures of −5.2 °C, 10.1 °C and 28.0 °C. Late morning: mean +14.6 K; 14,
-600 and 1,688 soundings.
+(62.4%) afternoons, their fields averaging −5.2, 10.1 and 28.0 °C. Late morning: mean +14.6 K; 14, 600 and 1,688.
 
 ## 3. The correction's height error, afternoons (00 UTC)
 
@@ -93,8 +91,9 @@ computation, `out/summary.txt`):
 
 ## 4. Late morning (17–18 UTC)
 
-**About six hours before the afternoon soundings, the error is 0.3–1.1 points lower at the same offset.** The set is
-small and recent: 1,544 of its 2,302 soundings are from 2025–2026. Same columns as §3:
+**About six hours before the afternoon soundings, the error is 0.24–0.90 points lower at the same offset** (5 K bins
+of ΔT, weighted by the morning count, at 0.5–6 km); the band means differ by 0.26–1.07 in the two warmer bands. The
+set is small and recent: 1,544 of its 2,302 soundings are from 2025–2026. Same columns as §3:
 
 | ΔT band | z | n | mean | 1σ | p1 | p5 | p50 | p95 | p99 | low |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -117,7 +116,8 @@ small and recent: 1,544 of its 2,302 soundings are from 2025–2026. Same column
 | | 4.5 km | 2,301 | +0.33 | 1.36 | −3.69 | −2.35 | +0.65 | +2.05 | +2.52 | 32.3% |
 | | 6 km | 2,298 | +0.45 | 1.49 | −3.85 | −2.44 | +0.76 | +2.34 | +2.91 | 31.5% |
 
-- **The cold band** has 14 soundings: −0.87%, −3.52% and −4.63% at 1, 3 and 6 km, low in 11, 14 and 14 of them.
+- **The cold band** has 14 soundings: −0.87%, −3.52% and −4.63% at 1, 3 and 6 km, low in 11, 14 and 14 of them;
+  1.13–1.31 points below the afternoon cold band at 3–6 km.
 - **Winter mornings** (268 soundings) read low in 79% at 3 km, mean −1.22%.
 
 ## 5. The error as a function of the offset
@@ -153,9 +153,8 @@ By 5 K bin of ΔT, afternoons (32 soundings in bins under 20 left out): mean err
 
 - **The crossing.** The fitted mean changes sign near ΔT = −4.2 K at 1 km, +2.6 K at 3 km and +3.5 K at 6 km
   (afternoons); late morning, near +12 K at 3 km (**Inference**, from the fits).
-- **A rule of thumb (Inference).** The error is about (Γ_eq − 6.5 K/km)·z / (2 T̄), Γ_eq the equivalent lapse and
-  T̄ the column's mean temperature: 1 K/km is about 0.5 point at 3 km. The warm band's 9.14 K/km gives +1.38% at
-  3 km, against +1.37% measured.
+- **A rule of thumb (Inference).** The error is about (Γ_eq − 6.5 K/km)·z / (2 T̄), Γ_eq the equivalent lapse,
+  T̄ the column's mean temperature; 1 K/km is about 0.5 point at 3 km. Warm band, 9.14 K/km: +1.38% (+1.37% measured).
 
 ## 6. Smaller terms in the comparison
 
@@ -168,29 +167,33 @@ By 5 K bin of ΔT, afternoons (32 soundings in bins under 20 left out): mean err
 
 ## What the project can use
 
-- **IGRA 2.2** states no license or use constraint [1]. It stays cached under `refs/`, and derived numbers are
-  publishable as US government data (**Inference**).
+- **IGRA 2.2** states no license; NCEI's metadata asks that it be cited as Durre et al. (2016), DOI 10.7289/V5X63K0Q,
+  and disclaims liability [1]. Cached under `refs/`; derived numbers publishable as US government data (**Inference**).
 - **For #1055 and #1061:** draw the conversion error as a + b·ΔT plus a normal residual from §5's fits, by height
   and hour. Expected effect: the fit carries the cold-day low bias (mean −2.4% at 3 km, −3.3% at 6 km below −10 K)
   and the warm-day high bias (+1.4%, +2.0% above +10 K) instead of treating the corrected height as exact.
-- **For a waiver-side bound:** the share reading low is 63–96% at 1–6 km below −10 K, and 72–78% at 3–6 km on late
-  mornings within 10 K. A safety output could add §3's 5th-percentile size: 2.2% at 3 km within 10 K, 5.3% below.
+- **For a waiver-side bound:** 63–96% read low at 1–6 km below −10 K, and 72–78% at 3–6 km on late mornings
+  within 10 K. A safety output could add §3's 5th-percentile size: 2.2% at 3 km within 10 K, 5.3% below.
+- **For [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) (Inference).** No correction of
+  2026-12-09 moves the afternoon cold band's draw (3 km p5 −5.29%, 90.7% low); late morning's cold rows already
+  take the 14's own shift. Below the band's 3 km p5 lie 2.7% of −15 to −10 K afternoons, 9.6% of −20 to −15 K
+  and 13.6% of colder ones (6 km: 1.3%, 10.0%, 25.2%). The synthetic sets draw by band, and only within ±15 K;
+  on a real day colder than −15 K the truth lies above its interval too often, on a −15 to −10 K one too rarely.
 
 ## Open questions
 
 - Midday, 12:00–14:00 local, between the two sampled hours; humid, coastal and high (above 1.7 km) fields.
-- Winter afternoons: 23 UTC is near sunset then (**Inference**), so an early evening inversion may deepen the cold
-  band's error beyond a midday launch's.
+- Winter: 23 UTC is near sunset (**Inference**), so an evening inversion may deepen the cold band's error past midday's.
 - Hold-out checks by station and by years, as the earlier notes made for the hot-afternoon subset.
 
 ## Sources
 
 Read 2026-12-07. Scripts (`extract_all.py`, `summarize.py`, `bins.py`, `geometric.py`) and outputs are in the
-gitignored `refs/research/known-air-height-error/`.
+gitignored `refs/research/known-air-height-error/`, the re-check's in `refs/research/verify-known-air-height-error/`.
 
 1. NOAA NCEI, IGRA 2.2: `access/data-por/` files for USM00072364, 72365, 72265, 72489, 72469, 72274, 72388, 72451
-   and 72572 (dated 2026-11-04), `doc/igra2-data-format.txt` (v2.2, 2023-01-19).
-   <https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/>
+   and 72572 (dated 2026-11-04), `doc/igra2-data-format.txt` (v2.2, 2023-01-19); the metadata record
+   gov.noaa.ncdc:C00975 (read 2026-12-09). <https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/>
 2. The project's notes [hot-day-lapse-rate](hot-day-lapse-rate.md) (§1, §3, §5) and
    [hot-day-lapse-above-3km](hot-day-lapse-above-3km.md) (§5), and their cache under `refs/research/`.
 3. NOAA, NASA, USAF, *U.S. Standard Atmosphere, 1976*, NOAA-S/T 76-1562, Table 4, as the project's
