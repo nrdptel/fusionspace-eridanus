@@ -1,9 +1,10 @@
 //! `cargo xtask ork-cli [--fetch] [--check]`: flies every motor configuration of every `.ork` in
 //! `cargo xtask ork`'s survey through `hpr sim` itself, offline, and writes how many fly (M4.5j).
 //!
-//! The survey is [`crate::ork::default_survey`]: every `.ork` under `refs/` but the generated
-//! scratch tree and the private flight collection, then the two older fixture repositories copied
-//! into that collection's `imported/`, then the example designs inside the pinned OpenRocket jar.
+//! The survey is [`crate::ork::default_survey`]: every `.ork` in the pinned checkouts that hold
+//! the reference library's designs ([`crate::ork::SURVEYED`]), then the two older fixture
+//! repositories copied into the private flight collection's `imported/`, then the example designs
+//! inside the pinned OpenRocket jar. No other folder under `refs/` is read.
 //! Each configuration is flown by `hpr_cli::run`, the function the `hpr` binary is a `main` around,
 //! as `hpr sim --json --offline --config ID FILE`: exit 0 is a flight. A
 //! configuration refused as saved is flown again with `--accept-design-errors`; one that flies

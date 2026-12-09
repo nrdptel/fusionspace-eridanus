@@ -7,9 +7,10 @@
 //! those counts, which may be published; the per-file detail names files in private corpora
 //! (CONTRIBUTING.md rule 4), so it goes to `corpus-out/design-checks.json`, which is gitignored.
 //!
-//! With no `--dir` it reads [`crate::ork`]'s default survey: every `.ork` under `refs/` but the
-//! scratch tree and the private flight collection, then the two older fixture repositories copied
-//! into that collection's `imported/`, then OpenRocket's examples inside its jar.
+//! With no `--dir` it reads [`crate::ork`]'s default survey: every `.ork` in the pinned checkouts
+//! that hold the reference library's designs ([`crate::ork::SURVEYED`]), then the two older
+//! fixture repositories copied into the private flight collection's `imported/`, then
+//! OpenRocket's examples inside its jar. No other folder under `refs/` is read.
 //! Pass `--dir refs/hpr-sim-fixtures` to read the collection.
 
 use std::collections::BTreeMap;
