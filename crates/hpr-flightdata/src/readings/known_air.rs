@@ -208,7 +208,9 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 
 /// A known issue the readings corrected for the day's air meet, by its number on GitHub: where
 /// a corrected reading or its interval is known to lean, or isn't checked
-/// ([`KnownAir::issues`]; ADR-412 and ADR-414, M10.2b9).
+/// ([`KnownAir::issues`]; [ADR-414][adr-414], the decision that made these warnings).
+///
+/// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
