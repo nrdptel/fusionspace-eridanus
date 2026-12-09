@@ -399,7 +399,15 @@ $$
   L9](../decisions-and-roadmap.md#l9)).
   [B66] puts a tangent ogive nose's CP at $0.466\,L$ instead, with $L$ the nose's length: 0.2–0.9%
   different at [fineness](../glossary.md#fineness-ratio) 2.8–5.
-- Slender-body theory's slope has no Mach term. [B67] p. 18 leaves body compressibility out as a conservative choice. [N09] p. 22 takes the body's normal force as the same at all speeds.
+- Slender-body theory's slope has no Mach term. [B67] p. 18 leaves body compressibility out,
+  calling that conservative "from a static stability point of view", since the slope rises near
+  Mach 1. For the margin, leaving it out errs the other way. On most rockets the body's slope is
+  the nose's, and the nose lifts ahead of the CP. Leaving its rise out puts the CP aft, so the
+  margin reads high, the side that flatters. A [flare](../glossary.md#flare) lifts aft of the CP,
+  so its own rise works the other way. Past Mach 0.8
+  [the transonic margin warning (#1198)](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)
+  says the margin reads high. Its issue names the fixed body slope as one cause, beside the fins'
+  straight-line join. [N09] p. 22 takes the body's normal force as the same at all speeds.
   Faster than Mach 1.2 a flight can use another method
   ([The body faster than sound in a flight](#the-body-faster-than-sound-in-a-flight)).
 - Body lift is zero at $\alpha = 0$, so Barrowman's worked examples don't test it.
@@ -3209,7 +3217,7 @@ The axial coefficient is $C_A = C_{D0}\, f(\alpha)$.
 
 | term | formula | area | source |
 |---|---|---|---|
-| Reynolds number | $R = V L/\nu$, $L$ nose tip to aft end of the last body component | | [N09] eq. 3.12, p. 42 |
+| Reynolds number | $R = V L/\nu$, $L$ nose tip to aft end of the last body component | | [N09] eq. 3.12, pp. 19–20 |
 | skin friction | $1.48 \times 10^{-2}$ for $R < 10^4$; $1/(1.50 \ln R - 5.6)^2$ to $R_{\mathrm{crit}}$; $0.032\,(R_s/L)^{0.2}$ from it | | [N09] eq. 3.78–3.81, [B67] eq. 4-4–4-8 |
 | roughness limit | $R_{\mathrm{crit}} = 51\,(R_s/L)^{-1.039}$ | | [N09] eq. 3.79, [B67] eq. 4-7 |
 | compressibility | $C_f\,(1 - 0.1\,M^2)$ for $M < 1$; $C_f/(1 + 0.15\,M^2)^{0.58}$ turbulent and $C_f/(1 + 0.18\,M^2)$ rough (not below turbulent) above | | [N09] eq. 3.82–3.84 |
