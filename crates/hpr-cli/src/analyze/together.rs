@@ -77,7 +77,14 @@ pub(super) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         }
         ghosts
             .iter()
-            .try_for_each(|line| diagnostics.line(Level::Note, line))
+            .try_for_each(|line| diagnostics.line(Level::Note, line))?;
+        // Each log's smoothed apogee has a cell in the rows above: its known issues, by log.
+        let mut warned = false;
+        for (index, log) in together.logs.iter().enumerate() {
+            // A comma after the log, so each warning keeps the one colon after its issue.
+            warned |= super::issue_lines(log, &format!("log {}, ", index + 1), diagnostics)?;
+        }
+        super::issues_help_line(warned, diagnostics)
     })
 }
 

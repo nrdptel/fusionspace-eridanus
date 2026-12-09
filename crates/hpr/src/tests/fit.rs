@@ -10,7 +10,8 @@ use hpr_sim::{Channel, Recorder};
 
 use super::{built, environment, trapezoid};
 use crate::fit::{
-    self, Caveat, INTERVAL_ISSUE_URL, LogFit, NoInterval, Parameter, Refused, WindPastScan,
+    self, Caveat, FitIssue, INTERVAL_ISSUE_URL, LogFit, NoInterval, Parameter, Refused,
+    WindPastScan,
 };
 use crate::rocket::{Fins, MotorTube, Nose, Transition, Tube, material};
 use crate::{
@@ -601,6 +602,105 @@ fn a_log_of_height_alone_is_told_at_least_the_wind_its_intervals_were_sized_in()
         width(&faster),
         width(&in_calm)
     );
+    // A log of height alone fits no wind from a track, so the track's wind issue isn't its.
+    assert!(!in_calm.fit_issues().contains(&FitIssue::TrackWind));
+    assert!(in_calm.readings.horizontal_track.is_none());
+}
+
+/// The numbers of the fit's own issues a fit meets.
+fn own(fitted: &LogFit) -> Vec<u32> {
+    fitted
+        .fit_issues()
+        .into_iter()
+        .map(FitIssue::number)
+        .collect()
+}
+
+/// The fit's own five issues (ADR-414, M10.2b10), each from both sides of its condition, on a
+/// fit of a log with a track: #1221 where the impulse scale states an interval, #1597 where the
+/// fit didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept
+/// another answer, #1752 on a barometric log past the height the intervals were tested to. Each
+/// is in the text under its own number.
+#[test]
+fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
+    let rocket = built();
+    let calm = environment();
+    let windy = Environment::new(32.99, -106.97, 1400.0)
+        .unwrap()
+        .with_constant_wind(5.0, 270.0)
+        .unwrap();
+    let log = logged(&Flight::builder(&rocket, &windy, 1.8), 1.0, true);
+    let launch = Flight::builder(&rocket, &calm, 1.8);
+    let fitted = fit::fit(&launch, &log, Some(HeightKind::Geometric)).unwrap();
+    // A settled fit of a low flight with a track, its impulse's interval stated.
+    assert!(fitted.converged);
+    assert!(!fitted.noise_from_another);
+    assert!(row(&fitted, Parameter::ImpulseScale).interval_90.is_some());
+    assert_eq!(own(&fitted), [1221, 1651]);
+    for issue in fitted.fit_issues() {
+        let said = format!("Warning. {}", issue.message());
+        assert!(
+            said.starts_with(&format!("Warning. issue #{}: ", issue.number())),
+            "{said}"
+        );
+        assert!(
+            issue
+                .url()
+                .ends_with(&format!("/issues/{}", issue.number()))
+        );
+        assert!(fitted.lines().contains(&said), "{said}");
+    }
+
+    // #1221: an impulse scale with no interval makes no claim about 90 in 100.
+    let mut no_interval = fitted.clone();
+    for row in &mut no_interval.parameters {
+        if row.parameter == Parameter::ImpulseScale {
+            row.interval_90 = None;
+            row.no_interval = Some(NoInterval::NoStandardError);
+        }
+    }
+    assert_eq!(own(&no_interval), [1651]);
+    // #1597: a fit that stopped before it settled.
+    let unsettled = LogFit {
+        converged: false,
+        ..fitted.clone()
+    };
+    assert_eq!(own(&unsettled), [1221, 1597, 1651]);
+    // #1651: the same fit with no track read.
+    let mut height_alone = fitted.clone();
+    height_alone.readings.horizontal_track = None;
+    assert_eq!(own(&height_alone), [1221]);
+    // #1654: the last pass kept another answer than the first's.
+    let another = LogFit {
+        noise_from_another: true,
+        ..fitted.clone()
+    };
+    assert_eq!(own(&another), [1221, 1651, 1654]);
+    // #1752: a barometric log past the line; at the line, or a height climbed, nothing.
+    let line = hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M;
+    let at = |height_m: f64, kind: HeightKind| {
+        let mut high = LogFit {
+            height_read_as: kind,
+            ..fitted.clone()
+        };
+        high.readings.apogee.height_m = height_m;
+        own(&high)
+    };
+    assert_eq!(at(line, HeightKind::Barometric), [1221, 1651]);
+    assert_eq!(at(line + 1.0, HeightKind::Barometric), [1221, 1651, 1752]);
+    assert_eq!(at(line + 1.0, HeightKind::Geometric), [1221, 1651]);
+    // An apogee that isn't a number can't be shown to lie under the line.
+    assert_eq!(at(f64::NAN, HeightKind::Barometric), [1221, 1651, 1752]);
+    // Every issue has a number of its own, rising, and a message that starts with it.
+    let numbers: Vec<u32> = FitIssue::ALL.iter().map(|issue| issue.number()).collect();
+    assert_eq!(numbers, [1221, 1597, 1651, 1654, 1752]);
+    for issue in FitIssue::ALL {
+        assert!(
+            issue
+                .message()
+                .starts_with(&format!("issue #{}: ", issue.number()))
+        );
+    }
 }
 
 /// ADR-163 §4's list, each issue on a fit whose flight meets its condition (M7.3f): #67, #68,

@@ -47,7 +47,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 6] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -77,6 +77,66 @@ const OTHER_WARNINGS: [(u32, &str, &str); 6] = [
         1790,
         "crates/hpr-flightdata/src/readings/known_air.rs",
         "\"issue #1790: the corrected top speed's interval takes",
+    ),
+    (
+        981,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #981: the smoother's 90% intervals are checked",
+    ),
+    (
+        1041,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1041: with no trusted GNSS track the smoothed heights",
+    ),
+    (
+        1073,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1073: the smoothed apogee lies past the reading's bound",
+    ),
+    (
+        1752,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1752: the track climbs past 4,800 m above its pad",
+    ),
+    (
+        1760,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1760: the smoothed vertical speed at apogee leans low",
+    ),
+    (
+        1221,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1221: on two of the synthetic flights' designs",
+    ),
+    (
+        1597,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1597: the fit stopped before it settled",
+    ),
+    (
+        1651,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1651: the wind fitted from a track read slower",
+    ),
+    (
+        1654,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1654: the fit kept another answer",
+    ),
+    (
+        1752,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1752: the log's apogee is past 4,800 m above its pad",
+    ),
+    (
+        1262,
+        "crates/hpr-forensics/src/residuals.rs",
+        "\"issue #1262: the log's liftoff is read at its pad's noise",
+    ),
+    (
+        1262,
+        "crates/hpr-forensics/src/residuals.rs",
+        "\"issue #1262: a barometric reading's interval is mostly",
     ),
 ];
 
@@ -320,6 +380,27 @@ fn known_issues() -> BTreeMap<u32, String> {
     }
     assert_eq!(found.len(), variants, "{ISSUES_RS}: arms {found:?}");
     found
+}
+
+/// The height past which the smoother and the fit warn of the barometer's gain (#1752,
+/// `hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M`) is the committed report's: the highest apogee
+/// of the three synthetic sets, to the 100 m below. A set that climbs higher, or a line moved
+/// without the report, fails here.
+#[test]
+fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
+    let report: serde_json::Value =
+        serde_json::from_str(&read("validation/reports/synthetic-flights.json")).unwrap();
+    let sets = report["sets"].as_array().unwrap();
+    assert_eq!(sets.len(), 3, "the tuning set and sets A and B");
+    let highest = sets
+        .iter()
+        .map(|set| set["apogee_m"]["max"].as_f64().unwrap())
+        .fold(f64::NEG_INFINITY, f64::max);
+    assert!(highest.is_finite(), "{highest}");
+    let line = hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M;
+    assert_eq!(line, (highest / 100.0).floor() * 100.0, "{highest}");
+    // The report rounds an apogee to three figures: the line still lies at or under the highest.
+    assert!(highest - line >= 5.0, "{highest} against {line}");
 }
 
 #[test]

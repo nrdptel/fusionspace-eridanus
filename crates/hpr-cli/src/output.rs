@@ -1941,16 +1941,18 @@ pub struct KnownAirReading {
     pub descent_rate_m_s: CorrectedReading,
     /// The known issues the corrected readings meet, in the order of their numbers: where one of
     /// them or its interval is known to lean, or isn't checked. Empty when nothing is corrected.
-    pub issues: Vec<KnownAirIssueReading>,
+    pub issues: Vec<ReadingIssue>,
 }
 
-/// A known issue the readings corrected for the day's air meet
-/// (`hpr_flightdata::readings::KnownAirIssue`).
+/// A known issue a number read from a log, fitted to one or compared with one meets: the
+/// readings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the
+/// smoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a
+/// comparison's (`hpr_forensics::residuals::ComparisonIssue`).
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
-pub struct KnownAirIssueReading {
+pub struct ReadingIssue {
     /// The issue's number on GitHub.
     pub issue: u32,
-    /// What it means for the corrected readings, starting `issue #<number>: `.
+    /// What it means for the numbers beside it, starting `issue #<number>: `.
     pub message: String,
     /// The issue's page.
     pub url: String,
@@ -2087,6 +2089,9 @@ pub struct SmootherReading {
     pub health: hpr::hpr_flightdata::smoother::Health,
     /// The health card as text, one entry a line.
     pub card: Vec<String>,
+    /// The known issues the smoothed apogee and its interval meet, in the order of their
+    /// numbers: where they are known to lean, or aren't checked.
+    pub issues: Vec<ReadingIssue>,
 }
 
 /// The log `hpr analyze` read.
@@ -2231,8 +2236,20 @@ pub struct Compare {
     /// A drag issue's error goes into the simulated side of each residual. Empty for a flight
     /// that meets none.
     pub issues: Vec<SimIssue>,
+    /// The known issues the comparison itself meets, where it is known to look closer than the
+    /// data support: the log's liftoff read more loosely than the simulation's, and a barometric
+    /// reading's interval that is mostly the day's air. Empty for a comparison that meets none.
+    pub comparison_issues: Vec<ReadingIssue>,
+    /// The known issues the smoothed speeds meet, which the speed's residuals are taken from.
+    /// Empty where the smoother is withheld.
+    pub speed_issues: Vec<ReadingIssue>,
     /// What to bear in mind in reading them, as the text form's notes say.
     pub notes: Vec<String>,
+    /// What the design's or the motor file's reader accepted with a caveat, what the design's
+    /// checks found unusual, and what the launch day's profile can't vouch for: a site far from
+    /// where it was measured, or a simulated flight that went past one of its ends. As `hpr sim`
+    /// gives them.
+    pub warnings: Vec<InputWarning>,
 }
 
 /// `hpr fit`, as JSON: a design's simulation fitted to its flight's log by least squares, each
@@ -2295,8 +2312,16 @@ pub struct Fit {
     /// The known issues the flight at the fitted parameters meets: where HPR Sim's drag or
     /// stability is known to read wrong on this flight, the fit's numbers take that error in.
     pub issues: Vec<SimIssue>,
+    /// The known issues the fit itself meets: where a fitted value or its interval is known to
+    /// lean, or isn't checked. Empty for a fit that meets none.
+    pub fit_issues: Vec<ReadingIssue>,
     /// What to bear in mind in reading them, as the text form's notes say.
     pub notes: Vec<String>,
+    /// What the design's or the motor file's reader accepted with a caveat, what the design's
+    /// checks found unusual, and what the launch day's profile can't vouch for: a site far from
+    /// where it was measured, or a fitted flight that went past one of its ends. As `hpr sim`
+    /// gives them.
+    pub warnings: Vec<InputWarning>,
 }
 
 /// What `hpr fit` read from the log.

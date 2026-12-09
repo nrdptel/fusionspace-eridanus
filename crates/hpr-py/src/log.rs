@@ -31,8 +31,20 @@ enum SmoothedOutcome {
         #[serde(flatten)]
         smoothed: Box<Smoothed>,
         card: String,
+        issues: Vec<SmoothedIssue>,
     },
     Withheld(Withheld),
+}
+
+/// A known issue a smoothed track meets, as ``FlightLog.smoothed`` lists it
+/// ([`smoother::SmootherIssue`]).
+#[derive(Serialize)]
+struct SmoothedIssue {
+    issue: u32,
+    message: &'static str,
+    url: String,
+    bears_on_height: bool,
+    bears_on_speed: bool,
 }
 
 /// A flight log read into one record, as ``hpr analyze --record`` prints it. It holds a clock,
@@ -331,10 +343,27 @@ impl FlightLog {
     /// ``health["apogee_past_reading_bound"]`` says the smoothed apogee passes the reading's bound:
     /// go by the reading. ``apogee_is_floor`` says the log ends on the climb, so the rocket may have
     /// gone higher.
+    ///
+    /// ``issues`` lists the known issues the track meets. Each says where a smoothed height, a
+    /// smoothed speed or one of their intervals is known to lean, or isn't checked. Each is a
+    /// dict of its ``issue`` number, its ``message`` and its ``url``. Its ``bears_on_height`` and
+    /// ``bears_on_speed`` say whether it is the heights' or the speeds'. No real flight has
+    /// checked the intervals, so every track lists that one.
     fn smoothed<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let outcome = match smoother::smooth(&self.log) {
             Ok(smoothed) => SmoothedOutcome::Read {
                 card: smoothed.health.card(),
+                issues: smoothed
+                    .issues()
+                    .into_iter()
+                    .map(|issue| SmoothedIssue {
+                        issue: issue.number(),
+                        message: issue.message(),
+                        url: issue.url(),
+                        bears_on_height: issue.bears_on_height(),
+                        bears_on_speed: issue.bears_on_speed(),
+                    })
+                    .collect(),
                 smoothed: Box::new(smoothed),
             },
             Err(withheld) => SmoothedOutcome::Withheld(withheld),
@@ -395,6 +424,13 @@ impl FlightLog {
     /// ``issue_warnings`` lists the known issues the flight at the fitted parameters meets, as
     /// ``Flight.issue_warnings`` gives them: where HPR Sim's drag or stability is known to read
     /// wrong on this flight, the fitted scales take that error in.
+    ///
+    /// ``fit_issues`` lists the known issues the fit itself meets, as ``hpr fit`` warns of them.
+    /// Each says where a fitted value or its interval is known to lean, or isn't checked. It is
+    /// a dict of its ``issue`` number, its ``message`` and its ``url``. ``noise_from_another`` says the fit
+    /// kept another answer than the one its noise was taken from, which one of them warns of.
+    /// ``beyond_tables`` lists where the fitted flight went past an end of the environment's
+    /// wind or air table.
     ///
     /// The dict also holds ``height_read_as``, in ``height_reads``' two words, the residual's
     /// ``rms_m`` and ``misfit_share``, ``converged``, ``clock_offset_s``, ``height_offset_m``,
@@ -486,6 +522,15 @@ impl FlightLog {
             warnings.append(said)?;
         }
         dict.set_item("issue_warnings", warnings)?;
+        let fit_issues = PyList::empty(py);
+        for issue in fitted.fit_issues() {
+            let said = PyDict::new(py);
+            said.set_item("issue", issue.number())?;
+            said.set_item("url", issue.url())?;
+            said.set_item("message", issue.message())?;
+            fit_issues.append(said)?;
+        }
+        dict.set_item("fit_issues", fit_issues)?;
         dict.set_item(
             "height_read_as",
             match fitted.height_read_as {

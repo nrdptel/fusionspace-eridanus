@@ -86,6 +86,10 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
+warning: comparison, issue #1262: the log's liftoff is read at its pad's noise and step and the simulation's at a noise-free track's, so the log's clock can read late against the simulation's; a climb the simulation over-predicts then shows smaller height residuals than it has
+warning: comparison, issue #1262: a barometric reading's interval is mostly the day's air; a simulation flown in the standard atmosphere leaves the day's air in the residuals, and one flown in the day's air has already taken it, so a simulated reading inside the log's interval agrees less closely than it looks
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1760: the smoothed vertical speed at apogee leans low on the synthetic flights, the truth above its 90% interval more often than below, cause not found; a speed near apogee may read slower than it was
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -249,6 +253,31 @@ The heights are the log's own samples, not smoothed. An ejection charge's pressu
 shows as a residual. The speeds are [the smoother's](physics/smoother.md), each with its standard error in
 `--json`, with any GPS set aside on a barometric log, so they stay on the height's scale. If the smoother can't
 read the log, the speed says why.
+
+## What it warns of
+
+After the result, `hpr compare` prints a warning for each known issue that bears on it, by number.
+A warning withdraws nothing. It says what to trust less.
+
+- **The comparison's own** ([#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262)), in two parts, each where it holds. A height read as a
+  barometer's carries an interval that is mostly the day's air. A simulation flown in the standard
+  atmosphere leaves the day's air in the residuals. One flown in the day's air has already taken
+  it. Either way, a simulated reading inside the log's interval agrees less closely than it looks.
+  The second part is about the clocks. The log's liftoff is read at its pad's noise and step, the
+  simulation's on a track with neither, so the log's clock can read late. A climb the simulation
+  over-predicts then shows smaller height residuals than it has. That part prints when the log's
+  liftoff bound is the wider of the two.
+- **The smoother's**, on the speeds: no real flight has checked its intervals
+  ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)), and its speed at apogee leans low on the synthetic flights
+  ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760); [the smoother's warnings](physics/smoother.md#its-warnings)).
+- **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
+  the flight path is known to read wrong on a flight like this one.
+
+`--json` holds them as `comparison_issues`, `speed_issues` and `issues`. The design's and the
+motor file's warnings follow the notes, as `hpr sim` gives them. So do the weather profile's. One
+is for a site more than 100 km (62 mi) from where the profile was measured. The other is for a
+simulated flight that rose past the profile's top level, where the top's wind is held. `--json`
+holds all of these as `warnings`.
 
 ## What it leaves out
 

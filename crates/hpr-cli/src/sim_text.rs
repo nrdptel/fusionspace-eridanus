@@ -17,8 +17,9 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, SimAirframeDrag,
-    SimDesign, SimDevice, SimEvent, SimFlight, SimIssue, SimMotor, SimMotorSource, Termination,
+    Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, ReadingIssue,
+    SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight, SimIssue, SimMotor, SimMotorSource,
+    Termination,
 };
 use crate::sim::{braked, first_opened, in_fall};
 use crate::units::{
@@ -355,6 +356,25 @@ pub(crate) fn issue_lines(
         diagnostics.line(Level::Warning, &format!("{kind}, {}", issue_text(issue)))?;
     }
     issue_help(issues, diagnostics)
+}
+
+/// Each known issue a result itself meets as a `warning:` line, what it is about first (`fit`,
+/// `comparison`, `smoother`), then each the flight meets as [`issue_lines`] prints them, then one
+/// `help:` line saying where each issue's page is: how `hpr fit` and `hpr compare` print theirs.
+pub(crate) fn issue_lines_after(
+    own: &[(&str, &[ReadingIssue])],
+    issues: &[SimIssue],
+    diagnostics: &mut Diagnostics<'_>,
+) -> io::Result<()> {
+    for (about, of) in own {
+        for issue in *of {
+            diagnostics.line(Level::Warning, &format!("{about}, {}", issue.message))?;
+        }
+    }
+    if issues.is_empty() && own.iter().any(|(_, of)| !of.is_empty()) {
+        return diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"));
+    }
+    issue_lines(issues, diagnostics)
 }
 
 /// After the known issues' warnings, one `help:` line saying where each issue's page is; none

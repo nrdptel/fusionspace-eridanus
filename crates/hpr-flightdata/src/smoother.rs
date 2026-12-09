@@ -51,7 +51,10 @@
 //! [adr-280]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0280-m7-2-in-seven-the-synthetic-flights-first.md
 //! [adr-300]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0300-the-smoother-and-its-check.md
 
+mod issues;
 mod kalman;
+
+pub use issues::{GAIN_ISSUE_HEIGHT_M, SmootherIssue};
 
 use hpr_atmos::Ussa76;
 use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
@@ -3100,6 +3103,12 @@ mod tests {
         let log = with_gnss(log());
         let trusted = smoothed(&log, Options::default());
         let from = trusted.health.gnss_trusted_s.expect("the descent agrees");
+        // With the receiver trusted the day's air is measured, so the prior's issue (#1041) isn't
+        // this track's; the same flight's barometer alone leaves the air on its prior.
+        assert!(!trusted.issues().contains(&SmootherIssue::DaysAirPrior));
+        let alone = smoothed(&super::tests::log(), Options::default());
+        assert_eq!(alone.health.gnss_trusted_s, None);
+        assert!(alone.issues().contains(&SmootherIssue::DaysAirPrior));
         // Its speed lags the coast's by 1.5 s of gravity, 14.7 m/s, until the descent's steady
         // 15 m/s, which the truth reaches 1.5 s after apogee and the receiver 1.5 s later.
         assert!(from > 17.0 + 1.5 + 1.5, "{from}");

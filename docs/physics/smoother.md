@@ -226,6 +226,43 @@ again. It does so on 6 of set B's 186 and on 1 of the tuning set's 33
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
 withheld, for this reason or another, and none is.
 
+## Its warnings
+
+Five known issues bear on a smoothed number. Wherever HPR Sim prints one, it prints a warning
+naming each issue the log meets, and a warning withdraws nothing. It says what to trust less.
+`Smoothed::issues` in the library gives them.
+
+| Issue | What it says | When it warns |
+|---|---|---|
+| [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | The 90% intervals are checked on synthetic flights alone. No real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say | Every smoothed track |
+| [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) | With no GNSS track, the day's air is held at a prior of 15 K (27 °F) either side of the standard atmosphere. No measurement of launch days backs that range. On a day hotter than it, the true height lies above the interval, so the height reads low | A track with no trusted GNSS |
+| [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073) | The smoothed apogee lies past the reading's bound, for causes not all traced. Go by the reading | A track whose health card says so |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The allowance for the barometer's gain falls short of the gain's error higher up ([the gain higher up](#the-gain-higher-up)), so the heights' intervals may be too narrow | A track with no trusted GNSS that climbs past 4,800 m (15,748 ft) above its pad |
+| [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | The vertical speed at apogee leans low on the synthetic flights, cause not found. A speed near apogee may read slower than it was | Every smoothed track, on its speeds |
+
+A log can't show that its day was hot, so [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) warns on every track whose air rests on the
+prior. A receiver's fixes count only once it is trusted, so a log whose receiver never was is
+such a track too.
+
+The gain's line is 4,800 m because no synthetic flight climbed higher. The highest apogee of the
+three sets is 4,810 m (15,781 ft) above the pad
+([the synthetic flights](synthetic-flights.md)). Below the line, the tests' logs carry a gain of
+the size the prior falls short of. So what the shortfall costs is inside the coverage counted
+above. Above it nothing is measured, and a test holds the line to the report.
+
+Each command prints the ones that bear on what it shows. `hpr analyze` shows the smoothed apogee,
+so it leaves out the speed's [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760). `hpr compare` takes the smoothed speeds for its speed
+residuals, so it prints [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) and [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760). Python's `FlightLog.smoothed()` gives the whole
+track, so its `issues` lists every one the track meets. Each is marked with whether it bears on
+the heights or the speeds. On the invented log `validation/fixtures/logs/synthetic-pnut.pf2`, a
+barometer alone that tops out at 390 m (1,281 ft), `hpr analyze` ends with two of the five:
+
+```text
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track the smoothed heights hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the true height lies above the interval, so the height reads low
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
+```
+
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the

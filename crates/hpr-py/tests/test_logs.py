@@ -413,6 +413,17 @@ def test_a_log_written_from_launch_is_smoothed_with_its_card(repo):
     index = smoothed["time_s"].index(smoothed["apogee_time_s"])
     assert abs(smoothed["height_m"][index] - apogee["height_m"]) <= apogee["bound_m"]
     assert apogee["height_interval_m"]["low"] < apogee["height_interval_m"]["high"]
+    # A barometer alone, far below the height the tests reached: the issues every track meets
+    # and the day's air's, each marked with the numbers it bears on.
+    issues = smoothed["issues"]
+    assert [(i["issue"], i["bears_on_height"], i["bears_on_speed"]) for i in issues] == [
+        (981, True, True),
+        (1041, True, False),
+        (1760, False, True),
+    ]
+    for issue in issues:
+        assert issue["message"].startswith(f"issue #{issue['issue']}: ")
+        assert issue["url"].endswith(f"/issues/{issue['issue']}")
 
 
 def test_a_log_with_no_barometer_says_why_it_is_not_smoothed(repo, tmp_path):
@@ -430,4 +441,5 @@ def test_a_log_with_no_barometer_says_why_it_is_not_smoothed(repo, tmp_path):
     smoothed = hpr.FlightLog.read(table).smoothed()
     assert smoothed["status"] == "withheld"
     assert smoothed["reason"] == "no_barometer"
+    assert "issues" not in smoothed
     assert smoothed["detail"]

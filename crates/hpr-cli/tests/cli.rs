@@ -159,6 +159,27 @@ fn json_of(args: &[&str], code: i32, schema: &str, run: impl Fn(&[&str]) -> Outp
     document
 }
 
+/// What `hpr analyze` writes to standard error for a low log smoothed with no GNSS track: the
+/// smoother's two known issues that bear on such a log's smoothed apogee, #981 and #1041, each a
+/// warning in the library's own words, then where the issues are (ADR-414, M10.2b10).
+fn smoother_warnings() -> String {
+    use hpr::hpr_flightdata::smoother::SmootherIssue;
+    format!(
+        "warning: smoother, {}\nwarning: smoother, {}\nhelp: issues: \
+         https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n",
+        SmootherIssue::NoRealFlight.message(),
+        SmootherIssue::DaysAirPrior.message()
+    )
+}
+
+/// Runs `hpr analyze` without `--json` on such a log, expects success and [`smoother_warnings`]
+/// alone on standard error, and returns the text.
+fn analyzed(args: &[&str]) -> String {
+    let printed = streams(args);
+    assert_eq!(printed.err, smoother_warnings(), "{args:?}");
+    printed.out
+}
+
 /// Runs `hpr` without `--json`, expects success and nothing on standard error, and returns the
 /// text.
 fn text_ok(args: &[&str]) -> String {
@@ -6397,8 +6418,9 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
 
     let plain = json(&["analyze", path], 0, "analyze.schema.json");
     assert!(plain["known_air"].is_null());
-    // Without the day's air, nothing is corrected and no day's-air issue warns.
-    assert!(!text_ok(&["analyze", path]).contains("issue #"));
+    // Without the day's air, nothing is corrected and no day's-air issue warns: the error
+    // stream holds the smoother's alone.
+    assert!(!analyzed(&["analyze", path]).contains("issue #"));
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
@@ -6514,18 +6536,20 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let document = json(&with(station), 0, "analyze.schema.json");
         assert_eq!(document["known_air"]["pad_altitude_from"], "given_pressure");
         assert_eq!(document["known_air"]["apogee_height_m"]["status"], "read");
-        // The error stream holds the corrected readings' known issues alone (ADR-414): no
-        // warning of the pressure.
+        // The error stream holds the smoother's known issues, then the corrected readings', and
+        // nothing else (ADR-414): no warning of the pressure.
         let printed = streams(&with(station));
         let shown = printed.out;
         assert!(!shown.contains("warning"), "{shown}");
         let lines: Vec<&str> = printed.err.lines().collect();
+        let smoothers: Vec<String> = smoother_warnings().lines().map(str::to_owned).collect();
         assert!(
-            lines.len() > 1
-                && lines[..lines.len() - 1]
+            lines.len() > 3
+                && lines[..2] == smoothers[..2]
+                && lines[2..lines.len() - 1]
                     .iter()
                     .all(|line| line.starts_with("warning: day's air, issue #"))
-                && lines[lines.len() - 1].starts_with("help: issues: "),
+                && lines[lines.len() - 1] == smoothers[2],
             "{}",
             printed.err
         );
@@ -6559,7 +6583,13 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         }
         let output = command.output().unwrap();
         assert_eq!(output.status.code(), Some(0), "{output:?}");
-        assert!(output.stderr.is_empty(), "{}", text(&output.stderr));
+        // The text ends with the smoother's known issues; the JSON holds them, and warns of none.
+        let warned = if json {
+            String::new()
+        } else {
+            smoother_warnings()
+        };
+        assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
     };
     let document: Value = serde_json::from_str(&run(true)).unwrap();
@@ -6691,7 +6721,13 @@ fn analyze_reads_an_axial_accelerometer() {
         }
         let output = command.output().unwrap();
         assert_eq!(output.status.code(), Some(0), "{output:?}");
-        assert!(output.stderr.is_empty(), "{}", text(&output.stderr));
+        // The text ends with the smoother's known issues; the JSON holds them, and warns of none.
+        let warned = if json {
+            String::new()
+        } else {
+            smoother_warnings()
+        };
+        assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
     };
     let document: Value = serde_json::from_str(&run(true)).unwrap();
@@ -6832,7 +6868,7 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
              so the top may have been higher",
         ),
     ] {
-        let printed = text_ok(&["analyze", path]);
+        let printed = analyzed(&["analyze", path]);
         let line = printed
             .lines()
             .find(|line| line.starts_with("top acceleration"))
@@ -7013,7 +7049,7 @@ fn analyze_gives_a_log_cut_on_the_climb_floors_with_no_interval() {
     assert_eq!(smoother["apogee_is_floor"], true, "{smoother}");
     assert!(smoother["apogee_height_interval_m"].is_null(), "{smoother}");
 
-    let printed = text_ok(&["analyze", path]);
+    let printed = analyzed(&["analyze", path]);
     for (row, said) in [
         ("top speed", "may have gone faster"),
         ("smoothed apogee", "may have gone higher"),
@@ -12269,6 +12305,23 @@ fn fit_finds_the_wind_a_track_was_flown_in_from_calm_air() {
             Value::Null,
             "{case}: {document}"
         );
+        // The fit's own known issues (ADR-414, M10.2b10). Every fit of a track carries the
+        // track's wind (#1651) beside the impulse's interval (#1221). Flown in 6 m/s and told
+        // calm air, the first pass favors a wrong low and the last pass keeps the other, so its
+        // noise and bins are another answer's (#1654); the slower winds' fits, and the same
+        // flight told its wind, keep the answer the first pass favored.
+        let own = listed_issues(&document, &["fit_issues"]);
+        assert!(
+            own.contains(&1221) && own.contains(&1651),
+            "{case}: {own:?}"
+        );
+        if rail == "1.5" && matches!((flown, told), ("2" | "4" | "6", "0") | ("6", "6")) {
+            assert_eq!(
+                own.contains(&1654),
+                (flown, told) == ("6", "0"),
+                "{case}: {own:?}"
+            );
+        }
         if flown == "9" && told == "0" && rail == "1.5" {
             // Where the search from calm air stopped: now within 0.5 m/s of the flight's wind.
             let east = fit_parameter(&document, "wind_east_m_s")["value"]
@@ -12608,6 +12661,367 @@ fn fit_fits_a_public_flight() {
         ),
         "{out}"
     );
+}
+
+/// The numbers of the known issues a document lists under `at`, in its order.
+fn listed_issues(document: &Value, at: &[&str]) -> Vec<u64> {
+    at.iter()
+        .fold(document, |value, key| &value[*key])
+        .as_array()
+        .unwrap_or_else(|| panic!("no list at {at:?}: {document}"))
+        .iter()
+        .map(|issue| issue["issue"].as_u64().unwrap())
+        .collect()
+}
+
+/// A copy of a two-column `Time,Altitude` log beside it, each altitude through `altitude`.
+fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
+    let text = std::fs::read_to_string(log).unwrap();
+    let mut lines = text.lines();
+    let mut out = format!("{}\n", lines.next().unwrap());
+    for line in lines {
+        let (time, height) = line.split_once(',').unwrap();
+        let height: f64 = height.parse().unwrap();
+        out.push_str(&format!("{time},{}\n", altitude(height)));
+    }
+    let path = Path::new(log).with_file_name(name);
+    std::fs::write(&path, out).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
+/// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
+/// them. #981 is on every smoothed log and #1041 on one with no trusted GNSS track. #1752 joins
+/// them past the height the intervals were tested to and not under it. The speed's #1760 isn't
+/// the apogee's. A log not smoothed warns of none, and two logs warn each under its own place.
+#[test]
+fn analyze_warns_of_the_smoothers_known_issues() {
+    use hpr::hpr_flightdata::smoother::{GAIN_ISSUE_HEIGHT_M, SmootherIssue};
+
+    let path = &repo_file(SYNTHETIC_LOG);
+    let document = json(&["analyze", path], 0, "analyze.schema.json");
+    assert_eq!(
+        listed_issues(&document, &["smoother", "issues"]),
+        [981, 1041]
+    );
+    let entries = document["smoother"]["issues"].as_array().unwrap();
+    for (entry, issue) in entries
+        .iter()
+        .zip([SmootherIssue::NoRealFlight, SmootherIssue::DaysAirPrior])
+    {
+        assert_eq!(entry["issue"], issue.number());
+        assert_eq!(entry["message"], issue.message());
+        assert_eq!(entry["url"], issue.url());
+    }
+    // The text's error stream is those two and where the issues are, and nothing else.
+    let shown = analyzed(&["analyze", path]);
+    assert!(shown.contains("smoothed apogee"), "{shown}");
+    assert!(!smoother_warnings().contains("#1760"));
+
+    // A flight's own log, its heights scaled to top out under the line and past it.
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    for (factor, numbers) in [(3.0, &[981, 1041][..]), (3.2, &[981, 1041, 1752][..])] {
+        let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
+        let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
+        let document = json(&args, 0, "analyze.schema.json");
+        let top = document["smoother"]["apogee_height_m"].as_f64().unwrap();
+        assert_eq!(top > GAIN_ISSUE_HEIGHT_M, factor > 3.1, "{factor}: {top}");
+        assert_eq!(
+            listed_issues(&document, &["smoother", "issues"]),
+            numbers,
+            "{factor}: {top}"
+        );
+        let warned = streams(&args).err;
+        assert_eq!(
+            warned.contains(&format!(
+                "warning: smoother, {}\n",
+                SmootherIssue::GainHigherUp.message()
+            )),
+            factor > 3.1,
+            "{factor}: {warned}"
+        );
+    }
+
+    // A log with no barometer isn't smoothed: no issue of the smoother's, and nothing warned.
+    let unsmoothed = &repo_file("validation/fixtures/logs/ghost/invented-unix-clock.csv");
+    let document = json(&["analyze", unsmoothed], 0, "analyze.schema.json");
+    assert_eq!(document["smoother"]["status"], "withheld", "{document}");
+    assert!(document["smoother"].get("issues").is_none(), "{document}");
+    let printed = streams(&["analyze", unsmoothed]);
+    assert!(!printed.err.contains("warning: "), "{}", printed.err);
+    assert!(!printed.err.contains("help: issues: "), "{}", printed.err);
+
+    // Two logs of one flight: each log's warnings under its own place, one line of help.
+    let first = &repo_file(FIRST_BOARD);
+    let second = &repo_file("validation/fixtures/logs/two-logs/second-board.csv");
+    let together = json(
+        &["analyze", first, second],
+        0,
+        "analyze-together.schema.json",
+    );
+    for log in together["logs"].as_array().unwrap() {
+        assert_eq!(listed_issues(log, &["smoother", "issues"]), [981, 1041]);
+    }
+    let warned = streams(&["analyze", first, second]).err;
+    for place in ["log 1", "log 2"] {
+        for issue in [SmootherIssue::NoRealFlight, SmootherIssue::DaysAirPrior] {
+            let line = format!("warning: {place}, smoother, {}\n", issue.message());
+            assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
+        }
+    }
+    assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+    assert!(warned.ends_with("issues/<number>\n"), "{warned}");
+}
+
+/// M10.2b10: `hpr compare` warns of issue #1262's two parts where each holds, and of the
+/// smoother's two issues that bear on the speeds its residuals take. A height read as a
+/// barometer's carries the day's-air part, and a height climbed doesn't. A log in 3 m steps has
+/// its liftoff read more loosely than the simulation's and carries the liftoffs' part, and a
+/// noise-free log without steps doesn't.
+#[test]
+fn compare_warns_of_what_makes_it_look_closer() {
+    use hpr::hpr_flightdata::smoother::SmootherIssue;
+    use hpr::hpr_forensics::residuals::ComparisonIssue;
+
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    let args = |log: &'_ str| -> Vec<String> {
+        [
+            "compare",
+            log,
+            design.as_str(),
+            "--mapping",
+            mapping.as_str(),
+        ]
+        .map(str::to_owned)
+        .to_vec()
+    };
+    let run = |log: &str, more: &[&str]| {
+        let args = args(log);
+        let mut args: Vec<&str> = args.iter().map(String::as_str).collect();
+        args.extend(more);
+        json(&args, 0, "compare.schema.json")
+    };
+    let messages = |document: &Value| -> Vec<String> {
+        document["comparison_issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|issue| {
+                assert_eq!(issue["issue"], 1262);
+                assert_eq!(issue["url"], ComparisonIssue::DaysAir.url());
+                issue["message"].as_str().unwrap().to_owned()
+            })
+            .collect()
+    };
+    // The export's own heights, read as a barometer's: the day's-air part alone.
+    let clean = run(&log, &[]);
+    assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
+    // The speeds are the smoother's: its intervals' issue and its speed's own.
+    assert_eq!(listed_issues(&clean, &["speed_issues"]), [981, 1760]);
+    // Read as a height climbed, neither part holds.
+    let climbed = run(&log, &["--height-reads", "height-climbed"]);
+    assert!(messages(&climbed).is_empty(), "{climbed}");
+    assert_eq!(listed_issues(&climbed, &["speed_issues"]), [981, 1760]);
+    // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
+    let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
+    assert_eq!(
+        messages(&run(&stepped, &[])),
+        [
+            ComparisonIssue::Liftoffs.message(),
+            ComparisonIssue::DaysAir.message()
+        ]
+    );
+    assert_eq!(
+        messages(&run(&stepped, &["--height-reads", "height-climbed"])),
+        [ComparisonIssue::Liftoffs.message()]
+    );
+
+    // The text gives each as a warning, what it is about first, before the simulated flight's.
+    let stepped_args = args(&stepped);
+    let stepped_args: Vec<&str> = stepped_args.iter().map(String::as_str).collect();
+    let warned = streams(&stepped_args).err;
+    let wanted = [
+        format!(
+            "warning: comparison, {}\n",
+            ComparisonIssue::Liftoffs.message()
+        ),
+        format!(
+            "warning: comparison, {}\n",
+            ComparisonIssue::DaysAir.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
+            SmootherIssue::NoRealFlight.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
+            SmootherIssue::SpeedAtApogee.message()
+        ),
+    ];
+    assert!(warned.starts_with(&wanted.concat()), "{warned}");
+    assert!(warned.contains("\nwarning: drag, issue #"), "{warned}");
+    assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+}
+
+/// M10.2b10: `hpr fit` warns of the fit's own known issues, each by number, in the text and in
+/// the JSON as the library gives them. A log of height alone that states its impulse scale's
+/// interval carries #1221 and not the track's #1651.
+#[test]
+fn fit_warns_of_its_own_known_issues() {
+    use hpr::fit::FitIssue;
+
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    let args = [
+        "fit",
+        log.as_str(),
+        design.as_str(),
+        "--mapping",
+        mapping.as_str(),
+    ];
+    let document = json(&args, 0, "fit.schema.json");
+    assert_eq!(document["converged"], true, "{document}");
+    assert!(
+        !fit_parameter(&document, "impulse_scale")["interval_90"].is_null(),
+        "{document}"
+    );
+    assert_eq!(listed_issues(&document, &["fit_issues"]), [1221]);
+    let entry = &document["fit_issues"][0];
+    assert_eq!(entry["message"], FitIssue::ImpulseInterval.message());
+    assert_eq!(entry["url"], FitIssue::ImpulseInterval.url());
+    // The text gives it as a warning before the fitted flight's, with one line of help.
+    let warned = streams(&args).err;
+    assert!(
+        warned.starts_with(&format!(
+            "warning: fit, {}\nwarning: ",
+            FitIssue::ImpulseInterval.message()
+        )),
+        "{warned}"
+    );
+    assert!(!warned.contains("#1651"), "{warned}");
+    assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+}
+
+/// Issue #1726: `hpr fit` and `hpr compare` give the setup's warnings, as `hpr sim` does. A
+/// site more than 100 km from where the `--weather` profile was measured is warned of at the
+/// profile's file, and so is a flight that rises past the profile's top: the simulated flight
+/// for a comparison, the fitted flight for a fit. A profile fetched for the site that reaches
+/// past the flight warns of nothing.
+#[test]
+fn fit_and_compare_give_the_setups_warnings() {
+    let scratch = tempfile::tempdir().unwrap();
+    let written = scratch.path().join("profile.json");
+    let written = written.to_str().unwrap();
+    let recording = repo_file("crates/hpr-net/tests/fixtures/replay/open-meteo-historical.json");
+    let fetched = hpr(&[
+        "weather",
+        "open-meteo",
+        "--time",
+        "2025-06-21T15:30Z",
+        "--from",
+        &recording,
+        "--output",
+        written,
+    ]);
+    assert_eq!(fetched.status.code(), Some(0));
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(scratch.path(), &design);
+    // The profile cut at its last level under 2,150 m above sea level, 750 m above the site:
+    // about half the flight's apogee.
+    let mut saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    let levels = saved["levels"].as_array_mut().unwrap();
+    levels.retain(|level| level["height_msl_m"].as_f64().unwrap() <= 2_150.0);
+    assert!(levels.len() >= 2, "{levels:?}");
+    let cut = scratch.path().join("cut.json");
+    std::fs::write(&cut, saved.to_string()).unwrap();
+    let cut = cut.to_str().unwrap();
+
+    let run = |command: &str, profile: &str, latitude: &str, json: bool| {
+        let mut args = vec![
+            command,
+            log.as_str(),
+            design.as_str(),
+            "--mapping",
+            mapping.as_str(),
+            "--weather",
+            profile,
+            "--latitude",
+            latitude,
+            "--longitude",
+            "-106.97",
+            "--elevation",
+            "1400",
+        ];
+        if json {
+            args.push("--json");
+        }
+        let output = hpr(&args);
+        assert_eq!(output.status.code(), Some(0), "{args:?}: {output:?}");
+        output
+    };
+    let warnings = |command: &str, profile: &str, latitude: &str| -> Vec<(String, String)> {
+        let output = run(command, profile, latitude, true);
+        let document: Value = serde_json::from_slice(&output.stdout).unwrap();
+        validate(&format!("{command}.schema.json"), &document);
+        document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| {
+                (
+                    w["at"].as_str().unwrap().to_owned(),
+                    w["message"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    // A comparison flies the profile's wind and air, so its flight passes the top of both: "the
+    // weather profile's". A fit flies one fitted wind at every height, so only the air's table
+    // ends under its flight.
+    for (command, named, table) in [
+        ("compare", "the simulated flight", "the weather profile's"),
+        ("fit", "the fitted flight", "the air table's"),
+    ] {
+        // The whole profile, fetched for this site: nothing to warn of.
+        let whole = warnings(command, written, "32.99");
+        assert!(whole.is_empty(), "{command}: {whole:?}");
+        // About 2° north of the profile's grid point: the distance, at the profile's file.
+        let far = warnings(command, written, "34.99");
+        let [(at, message)] = &far[..] else {
+            panic!("{command}: {far:?}")
+        };
+        assert_eq!(at, "profile.json");
+        assert!(
+            message.contains("km from the site at 34.99°, -106.97°: more than 100 km away"),
+            "{command}: {message}"
+        );
+        // The cut profile: the flight the numbers are against rose past its top.
+        let past = warnings(command, cut, "32.99");
+        let [(at, message)] = &past[..] else {
+            panic!("{command}: {past:?}")
+        };
+        assert_eq!(at, "cut.json");
+        assert!(
+            message.starts_with(&format!("{named} rose to ")),
+            "{command}: {message}"
+        );
+        assert!(
+            message.contains(&format!("above {table} highest level")),
+            "{command}: {message}"
+        );
+        // The text gives it as a warning at the file.
+        let text = text(&run(command, cut, "32.99", false).stderr);
+        assert!(
+            text.contains(&format!("warning: cut.json, {named} rose to ")),
+            "{command}: {text}"
+        );
+    }
 }
 
 /// Whether a trust note names a range: "range safety officer" names a role, not a range.

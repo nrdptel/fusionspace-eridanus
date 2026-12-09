@@ -472,6 +472,14 @@ pub struct Fit {
     /// An answer past the wind scan's reach that fits the log better than the one given here,
     /// and wasn't taken; `None` where the fit found none.
     pub past_scan: Option<PastScan>,
+    /// Whether the answer that stands was searched from another of the first pass's answers than
+    /// the one that stood there. The last pass's noise comes from the first pass's standing
+    /// answer's residuals, and the height bins it reads from that answer's flight, so the
+    /// standard errors then rest on noise and bins of an answer the fit didn't keep
+    /// ([#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654)). Only a log with a
+    /// track can: a log of height alone is searched from one start.
+    #[serde(default)]
+    pub noise_from_another: bool,
 }
 
 /// An answer a fit of a log with a track found and didn't take ([ADR-382][adr-382] §7): a search
@@ -516,6 +524,7 @@ impl Fit {
             read: Vec::new(),
             flown: 0,
             past_scan: None,
+            noise_from_another: false,
         }
     }
 }
@@ -1120,6 +1129,9 @@ fn fit_and_sample(
     };
     let mut starts = vec![(x, at_x.clone())];
     let mut past_scan = None;
+    // Which of the first pass's answers stood there, and whether the last pass keeps another.
+    let mut first_stood = None;
+    let mut noise_from_another = false;
     for pass in 0..passes {
         problem.read = observed
             .heights
@@ -1155,6 +1167,13 @@ fn fit_and_sample(
         // the one the answers are compared at.
         let best;
         (best, past_scan) = stands(&ends);
+        // The last pass searches on from each of the first's answers, in their order, so the
+        // same index is the same answer carried on.
+        if pass == 0 {
+            first_stood = Some(best);
+        } else {
+            noise_from_another = first_stood != Some(best);
+        }
         x = descents[best].x;
         at_x = descents[best].at_x.clone();
         converged = descents[best].converged;
@@ -1373,6 +1392,7 @@ fn fit_and_sample(
         read: problem.read,
         flown: flown.get(),
         past_scan,
+        noise_from_another,
     };
     (fit, posterior)
 }

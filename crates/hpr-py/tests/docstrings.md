@@ -282,6 +282,13 @@ from an ``Environment`` with that wind.
 ``Flight.issue_warnings`` gives them: where HPR Sim's drag or stability is known to read
 wrong on this flight, the fitted scales take that error in.
 
+``fit_issues`` lists the known issues the fit itself meets, as ``hpr fit`` warns of them.
+Each says where a fitted value or its interval is known to lean, or isn't checked. It is
+a dict of its ``issue`` number, its ``message`` and its ``url``. ``noise_from_another`` says the fit
+kept another answer than the one its noise was taken from, which one of them warns of.
+``beyond_tables`` lists where the fitted flight went past an end of the environment's
+wind or air table.
+
 The dict also holds ``height_read_as``, in ``height_reads``' two words, the residual's
 ``rms_m`` and ``misfit_share``, ``converged``, ``clock_offset_s``, ``height_offset_m``,
 ``flights_flown``, ``stated_apogee_m``, ``fitted_apogee_m``, ``fitted_apogee_time_s``
@@ -405,6 +412,12 @@ launch does, and the track then stands on the logger's zero.
 ``health["apogee_past_reading_bound"]`` says the smoothed apogee passes the reading's bound:
 go by the reading. ``apogee_is_floor`` says the log ends on the climb, so the rocket may have
 gone higher.
+
+``issues`` lists the known issues the track meets. Each says where a smoothed height, a
+smoothed speed or one of their intervals is known to lean, or isn't checked. Each is a
+dict of its ``issue`` number, its ``message`` and its ``url``. Its ``bears_on_height`` and
+``bears_on_speed`` say whether it is the heights' or the speeds'. No real flight has
+checked the intervals, so every track lists that one.
 
 ### `FlightLog.stated`
 
