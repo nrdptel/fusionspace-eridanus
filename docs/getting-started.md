@@ -234,7 +234,11 @@ Below the table:
   [Mach number](glossary.md#mach-number). The Mach number is the rocket's speed through the air as
   a fraction of the speed of sound. The top speed comes just before burnout, once the dwindling
   thrust no longer beats the drag and the weight.
-- Rail exit is the speed as the rocket leaves the rail. The slower it is in a crosswind, the
+- Rail exit is the speed as the last rail button leaves the rail, 16.2 m/s (53 ft/s) here. The
+  rocket starts to pivot on that button earlier, as the forward one leaves
+  ([tip-off](glossary.md#tip-off)), and it is slower then: 12.6 m/s (41 ft/s), a figure the
+  program doesn't print ([Flight metrics](physics/metrics.md#heights)). So the printed speed is
+  the higher of the two. The slower the exit is in a crosswind, the
   larger the [angle of attack](glossary.md#angle-of-attack) just after it. That's where the
   simulator's models are least trustworthy (see
   [what is left out](how-a-flight-is-simulated.md#what-is-left-out)). The simulator sets no minimum

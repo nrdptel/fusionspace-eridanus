@@ -38,9 +38,9 @@ stability margin and landing point.
   - The margin at the flight's [angle of attack](../glossary.md#angle-of-attack). Both margins
     take the air along the rocket's axis, in the weakest direction it can cross
     ([Stability margins](#stability-margins)). A rocket meets the air at an angle when it leaves
-    a rail in wind. In the simulator's model its margin there can be smaller or larger than these,
-    depending on where its body's lift acts. [Stability margins](#stability-margins) says why they
-    leave it out.
+    a rail in wind. In the simulator's model its margin there is smaller than these when its
+    center of pressure lies aft of its side-view centroid, as on a conventional rocket with fins at
+    its tail. [Stability margins](#stability-margins) gives the sizes and says why they leave it out.
 
 ## Purpose and use
 
@@ -150,9 +150,25 @@ height 0 by this measure.
 
 The rail exit speed is the center of mass's speed over the ground when the aft edge of the
 aft-most rail button or lug passes the rail's top, or the rocket's aft end does with no guides
-([Flight](flight.md#phases)). On the rail the rocket doesn't turn, so every point of it moves
-alike, but the center of mass also slides forward as the propellant burns. So the printed speed
-reads a little higher than the guides'.
+([Flight](flight.md#phases)). That is the last guide leaving, not the moment the rocket is first
+free to turn. With two or more guides at different stations, the rail stops holding it straight
+when the guide ahead of the last one leaves. From there the rocket pivots on its last guide
+([tip-off](flight.md#tip-off), on by default). The rocket is slower there, so the printed speed
+is the higher of the two. The gap grows with the guides' spacing, since on the rail the speed
+grows about as the square root of the distance traveled.
+
+**A worked example.** In the example above, Valetudo's two buttons are 1.154 m (3.786 ft) apart
+on a 3 m (9.8 ft) rail. It prints 16.2 m/s (53 ft/s) at 0.37 s, as the aft button leaves after
+2.91 m (9.55 ft) of travel. The forward button leaves at 0.29 s, after 1.76 m (5.77 ft), at
+12.6 m/s (41 ft/s). The simulator doesn't print that figure. It comes from a calculation along the
+rail, of the thrust curve against the weight as the propellant burns, which isn't committed and
+which no test pins. The same calculation gives the printed speed at the aft button. In the
+example's 5 m/s (16 ft/s) crosswind, the air meets the rocket about 22° off its axis where tip-off
+begins, against the 17.2° printed at rail exit.
+
+Until tip-off the rocket doesn't turn on the rail, so every point of it moves alike. But the
+center of mass also slides forward as the propellant burns, so the printed speed also reads a
+little higher than the last guide's own.
 
 ### Peaks
 
@@ -319,12 +335,28 @@ and $m$ and $s$ the coefficients of $M$ and $S$. The margin's conditioning (belo
 its own worst direction the same way. Each root and the 0° direction are evaluated through the
 model, and a direction where no margin can be given wins over any number.
 
-Both margins leave out the [angle of attack](../glossary.md#angle-of-attack). In the simulator,
-[body lift](aero.md#body-lift) grows with the angle and acts at each body's side-view centroid, and
-the center of pressure moves toward it. Where that centroid lies ahead of the zero-angle center of
-pressure, the margin at an angle shrinks. On a long body with small fins it can lie behind, and the
-margin grows. No test pins either direction. But the angle is not a steady property of
-the rocket. Valetudo leaves its rail 17.2° off the oncoming air in the example's 5 m/s (16 ft/s) crosswind.
+Both margins leave out the [angle of attack](../glossary.md#angle-of-attack), so on a
+conventional rocket with fins at its tail they read higher than its margin at an angle. In the
+simulator, [body lift](aero.md#body-lift) grows with the angle and acts at each body's side-view
+centroid, and the center of pressure moves toward it. On such a rocket that centroid lies ahead
+of the zero-angle center of pressure, so the margin at an angle is smaller. On a long body with
+small fins the centroid can lie behind, and the margin grows.
+
+**A worked example.** Take a rocket 18 calibers long: a tangent ogive nose 4 calibers long on a
+14-caliber tube, with four fins at its tail. Each fin has a root chord of 2 calibers ending at the
+aft end, a tip chord of 1, a span of 1 and its leading edge swept back 1. Barrowman's method puts
+its zero-angle center of pressure 14.23 calibers aft of the tip, with a slope of 11.49 per
+radian. Its body's side view, fins left out, is 21.2 reference areas, centered 9.64 calibers
+aft of the tip. Take body lift's factor $\eta C_{dn}$ ([Body lift](aero.md#body-lift)) from
+0.7, about Jorgensen's low-speed value for a body only 2 calibers long, to 1.1, Galejs's
+constant. The center of
+pressure then moves forward, and the margin shrinks, by 0.46 to 0.69 calibers at 5°, 1.12 to
+1.56 at 15° and 1.36 to 1.84 at 20°. These are low-speed sizes. The simulator's own factor for
+this body is 0.89 at low speed, and it grows with the crossflow Mach number, so the shift is
+larger at speed. They are a hand calculation of the model's terms, and no test pins them.
+
+The simulator still prints the margin with the air along the axis, because the angle is not a
+steady property of the rocket. Valetudo leaves its rail 17.2° off the oncoming air in the example's 5 m/s (16 ft/s) crosswind.
 Near apogee the angle swings toward 90° as the rocket slows and tips over. If the least margin
 followed the angle, it would land wherever the simulator chose to stop counting large angles. The
 simulator models no fin [stall](../glossary.md#stall) that could say where that is. For the
