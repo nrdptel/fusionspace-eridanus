@@ -222,6 +222,19 @@ pub fn git_dests(root: &Path) -> Result<Vec<String>, String> {
     Ok(lock.git.into_iter().map(|source| source.dest).collect())
 }
 
+/// Where `validation/refs.lock.toml` puts each item that is not a git checkout (a download or a
+/// capture), relative to the workspace root, in lock order.
+#[cfg(test)]
+pub fn file_dests(root: &Path) -> Result<Vec<String>, String> {
+    let lock = Lock::load(root)?;
+    Ok(lock
+        .items()
+        .iter()
+        .filter(|item| !matches!(item, Item::Git(_)))
+        .map(|item| item.dest().to_owned())
+        .collect())
+}
+
 fn summary(command: &str, tally: &Tally) -> Result<(), String> {
     println!(
         "refs {command}: {} ok, {} fetched, {} skipped, {} failed",

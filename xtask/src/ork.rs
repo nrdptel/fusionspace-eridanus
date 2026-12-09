@@ -11,9 +11,10 @@
 //! ([`SURVEYED`]), then the two older fixture repositories copied inside the private flight
 //! collection ([`IMPORTED`]), and the example designs inside the pinned OpenRocket jar
 //! (`datafiles/examples/`), which is a zip like any other. Nothing else under `refs/` is read:
-//! not the other pinned checkouts (`LEFT_OUT`, each with its reason), and no folder the lock
-//! file doesn't pin (`refs/scratch/`, the sources cached for research notes, found samples, a
-//! working folder), so a design saved there can't move the counts (issue #1875). Pass `--dir`
+//! not the other pinned checkouts (`LEFT_OUT`, each with its reason; [`NO_DESIGNS`], which the
+//! survey stops on if one ever holds a `.ork`), and no folder the lock file doesn't pin
+//! (`refs/scratch/`, the sources cached for research notes, found samples, a working folder), so
+//! a design saved in one can't move the counts (issue #1875). Pass `--dir`
 //! (`--dir refs/scratch`, `--dir refs/public-flights`, `--dir refs/hpr-sim-fixtures`) to read a
 //! folder whole. It fails when any file cannot be read, which is how milestone M3.1a's "every
 //! `.ork` opens" is checked.
@@ -48,41 +49,43 @@ pub(crate) const JAR: &str = "refs/openrocket/OpenRocket-24.12.jar";
 /// research notes, found samples, a working folder, or a stale checkout of the two fixture
 /// repositories the flight collection replaced (M2.3c4), whose files are read from [`IMPORTED`]
 /// instead. Until issue #1875 the survey read every folder under `refs/` but six it named, and a
-/// design saved in any other moved every count `docs/format/ork.md` quotes.
+/// design saved in any other moved the counts `docs/format/ork.md` quotes. A surveyed checkout is
+/// read whole, a file saved inside it too; `cargo xtask refs verify` refuses a checkout that
+/// holds an untracked file.
 pub(crate) const SURVEYED: [&str; 3] = [
     "refs/fusionspace-debrief",
     "refs/fusionspace-loft",
     "refs/openrocket-database",
 ];
 
-/// The pinned checkouts the default corpus leaves out, each with why: a `[[git]]` item of
-/// `validation/refs.lock.toml` at or under one of these folders is not read. A test fails when
-/// the lock file pins a checkout that is neither here nor in [`SURVEYED`], so pinning a
-/// repository is a choice made in this file, not a side effect of where it lands. Only that test
-/// reads the list: the survey reads [`SURVEYED`] and nothing else.
+/// The pinned checkouts that hold no `.ork` file, so the default corpus has nothing to read in
+/// them: RocketPy's two checkouts and the FusionSpace product system. [`default_survey`] stops
+/// if one of them holds a `.ork` (pinned again at a commit that adds one), as the walk of all of
+/// `refs/` did before issue #1875 by counting it: whether its designs join the library is then
+/// chosen here, in [`SURVEYED`] or `LEFT_OUT`.
+pub(crate) const NO_DESIGNS: [&str; 3] = [
+    "refs/rocketpy",
+    "refs/rocketpy-tip-off",
+    "refs/fusionspace-design",
+];
+
+/// The pinned checkouts that hold designs the default corpus leaves out, each with why: a
+/// `[[git]]` item of `validation/refs.lock.toml` at or under one of these folders is not read. A
+/// test fails when the lock file pins a checkout that is in none of [`SURVEYED`], [`NO_DESIGNS`]
+/// and this list, so pinning a repository is a choice made in this file, not a side effect of
+/// where it lands. Only that test reads the list.
 #[cfg(test)]
-const LEFT_OUT: [(&str, &str); 5] = [
-    (
-        "refs/rocketpy",
-        "RocketPy's source, flown as an oracle: its designs are not `.ork` files",
-    ),
-    (
-        "refs/rocketpy-tip-off",
-        "the second RocketPy checkout, for the rail's tip-off: the same",
-    ),
-    (
-        "refs/fusionspace-design",
-        "the product system the site and the CLI follow: no designs",
-    ),
+const LEFT_OUT: [(&str, &str); 2] = [
     (
         "refs/public-flights",
-        "the repositories pinned for the public flights predicted from a design file (ADR-337), \
-         whose designs `cargo xtask public-predictions` flies and which would move the survey's \
-         counts in `docs/format/ork.md` if the survey took them in",
+        "the repositories pinned for public flights' designs and logs, which `cargo xtask \
+         public-predictions` (ADR-337) and `cargo xtask descent-wind` (issue #1605) read; their \
+         `.ork` files would move the survey's counts in `docs/format/ork.md` if the survey took \
+         them in",
     ),
     (
         "refs/hpr-sim-fixtures",
-        "the private flight collection (ADR-151), whose designs would move every count \
+        "the private flight collection (ADR-151), whose designs would move the counts \
          `docs/format/ork.md` quotes and which joins a survey only through an increment of its \
          own; its two imported copies are read by name",
     ),
@@ -1419,9 +1422,22 @@ pub(crate) fn examples_in_jar(jar: &Path) -> Result<Vec<Case>, String> {
 
 /// The default survey's files: every `.ork` in the [`SURVEYED`] checkouts that are there, then
 /// those in the [`IMPORTED`] copies that are there, then the jar's examples when the jar is
-/// there. No other folder under `refs/` is read, pinned (`LEFT_OUT`) or not.
+/// there. No other folder under `refs/` is read, pinned (`LEFT_OUT`) or not; a `.ork` in a
+/// [`NO_DESIGNS`] checkout is an error that names the checkout and the count, not the file.
 /// `cargo xtask ork-cli` flies the same set.
 pub(crate) fn default_survey(root: &Path) -> Result<Vec<Case>, String> {
+    for dir in NO_DESIGNS {
+        let mut found = Vec::new();
+        collect(&root.join(dir), &mut found)?;
+        if !found.is_empty() {
+            return Err(format!(
+                "{dir} holds {} .ork file(s), and `ork::NO_DESIGNS` says it holds none: name it \
+                 in `ork::SURVEYED` (its designs join the reference library, and the counts \
+                 `docs/format/ork.md` quotes are taken again) or in `ork::LEFT_OUT` with why",
+                found.len()
+            ));
+        }
+    }
     let mut files = Vec::new();
     for dir in SURVEYED.into_iter().chain(IMPORTED) {
         collect(&root.join(dir), &mut files)?;
@@ -1463,8 +1479,8 @@ mod tests {
             write(file);
         }
         // The rest of the collection, another copy, stale checkouts of the retired repos, and
-        // folders nothing pins: a working folder, and one named like a surveyed checkout's
-        // start.
+        // what nothing pins: a working folder, a folder of found samples, a `vendor` folder,
+        // one named like a surveyed checkout's start, and a file loose in `refs/`.
         for file in [
             "refs/audit-2026-12-09/work/ork/demo/rocket.ork",
             "refs/samples-search/2026-11-08/found.ork",
@@ -1619,29 +1635,63 @@ mod tests {
         }
     }
 
-    /// Every checkout the lock file pins is either surveyed or left out by name, and never both;
-    /// and the survey names only checkouts the lock file pins. So pinning a repository whose
-    /// examples are `.ork` files makes someone choose, and no unpinned folder can be surveyed.
+    /// A checkout said to hold no design that holds one stops the survey, naming the checkout
+    /// and the count: the choice the walk of all of `refs/` forced by counting the file.
+    #[test]
+    fn a_design_in_a_checkout_said_to_hold_none_stops_the_survey() {
+        for dir in NO_DESIGNS {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            let kept = root.join("refs/fusionspace-loft/a.ork");
+            fs::create_dir_all(kept.parent().unwrap()).unwrap();
+            fs::write(&kept, b"a").unwrap();
+            assert_eq!(default_survey(root).unwrap().len(), 1, "{dir}");
+
+            for file in ["examples/deep/added.ork", "second.ORK"] {
+                let path = root.join(dir).join(file);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, b"added").unwrap();
+            }
+            let error = default_survey(root).unwrap_err();
+            assert!(
+                error.starts_with(&format!("{dir} holds 2 .ork file(s), and")),
+                "{error}"
+            );
+            assert!(
+                !error.contains("added") && !error.contains("second"),
+                "{error}"
+            );
+        }
+    }
+
+    /// Every checkout the lock file pins is named once: surveyed, said to hold no design, or
+    /// left out with why. The survey names only checkouts the lock file pins, and no pinned
+    /// single file is a design. So pinning a repository whose examples are `.ork` files makes
+    /// someone choose, and no unpinned folder can be surveyed.
     #[test]
     fn every_pinned_checkout_is_surveyed_or_left_out_by_name() {
-        let dests = crate::refs::git_dests(&root().unwrap()).unwrap();
+        let root = root().unwrap();
+        let dests = crate::refs::git_dests(&root).unwrap();
         assert!(!dests.is_empty());
         let covers = |dir: &str, dest: &str| dest == dir || inside(dest, dir);
         for dest in &dests {
-            let surveyed = SURVEYED.iter().filter(|dir| covers(dir, dest)).count();
+            // A surveyed or design-free checkout is named exactly, so a checkout pinned inside
+            // one is a new choice; a left-out folder covers what is pinned under it.
+            let surveyed = SURVEYED.iter().filter(|dir| *dir == dest).count();
+            let no_designs = NO_DESIGNS.iter().filter(|dir| *dir == dest).count();
             let left_out = LEFT_OUT.iter().filter(|(dir, _)| covers(dir, dest)).count();
             assert_eq!(
-                surveyed + left_out,
+                surveyed + no_designs + left_out,
                 1,
                 "{dest}: name it once, in `ork::SURVEYED` (its designs join the reference \
-                 library, and every count `docs/format/ork.md` quotes is taken again) or in \
-                 `ork::LEFT_OUT` with why"
+                 library, and the counts `docs/format/ork.md` quotes are taken again), in \
+                 `ork::NO_DESIGNS` (it holds no `.ork`) or in `ork::LEFT_OUT` with why"
             );
         }
-        for dir in SURVEYED {
+        for dir in SURVEYED.into_iter().chain(NO_DESIGNS) {
             assert!(
                 dests.iter().any(|dest| dest == dir),
-                "{dir} is surveyed but `validation/refs.lock.toml` pins no checkout there"
+                "{dir} is named but `validation/refs.lock.toml` pins no checkout there"
             );
         }
         for (dir, why) in LEFT_OUT {
@@ -1650,17 +1700,29 @@ mod tests {
                 "{dir} is left out but `validation/refs.lock.toml` pins nothing there"
             );
             assert!(!why.is_empty(), "{dir}");
-            // No folder is both, and none lies inside another: one rule decides each path.
-            assert!(
-                !SURVEYED
-                    .iter()
-                    .any(|other| covers(other, dir) || covers(dir, other)),
-                "{dir}"
-            );
+        }
+        // No named folder is another, or lies inside another: one rule decides each path.
+        let named: Vec<&str> = SURVEYED
+            .into_iter()
+            .chain(NO_DESIGNS)
+            .chain(LEFT_OUT.map(|(dir, _)| dir))
+            .collect();
+        for (index, dir) in named.iter().enumerate() {
+            for other in &named[index + 1..] {
+                assert!(!covers(other, dir) && !covers(dir, other), "{dir} {other}");
+            }
         }
         // The copies read by name lie inside a checkout that is otherwise left out.
         for copy in IMPORTED {
             assert!(inside(copy, "refs/hpr-sim-fixtures"), "{copy}");
+        }
+        // A design pinned as a single file or a capture would be read by no rule here.
+        for dest in crate::refs::file_dests(&root).unwrap() {
+            assert!(
+                !dest.to_ascii_lowercase().ends_with(".ork"),
+                "{dest}: a `.ork` pinned as a file is not in the default survey; give it a rule \
+                 in `ork::default_survey`"
+            );
         }
     }
 
