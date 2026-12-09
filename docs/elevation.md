@@ -137,11 +137,17 @@ fallen since.
 A flight's launch site takes its height above the [WGS 84](glossary.md#wgs-84) ellipsoid instead
 (its [ellipsoidal height](glossary.md#ellipsoidal-height)). The two differ by the *geoid undulation*
 $N$, the height of sea level above the ellipsoid there. Around the world, $N$ runs between about
-−107 m (−351 ft) and +86 m (+282 ft).
+−107 m (−351 ft) and +86 m (+282 ft). Those are EGM2008's lowest and highest values on a
+worldwide grid, as the WGS 84 standard gives them
+([NGA.STND.0036](https://earth-info.nga.mil/php/download.php?file=coord-wgs84), section 6.2.3,
+page 6-5).
 
 A geoid calculator gives $N$ for a place:
 [GeographicLib's GeoidEval](https://geographiclib.sourceforge.io/cgi-bin/GeoidEval) gives
-EGM2008's −23.85 m (−78.2 ft) at Spaceport America (32.99° N, 106.97° W). Then:
+EGM2008's −23.85 m (−78.2 ft) at Spaceport America (32.99° N, 106.97° W). It was looked up
+by hand, with GeoidEval version 2.5.2 on 9 December 2026 (UTC), and no test holds it.
+
+To place the site:
 
 - If you know $N$, place the site with `Geodetic::from_degrees(latitude, longitude, H + N)`,
   where $H$ is the height from this page. Then give the flight's environment $N$ with
