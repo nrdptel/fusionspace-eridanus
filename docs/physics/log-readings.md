@@ -1187,8 +1187,8 @@ The cold day's line is 12.9 K under standard, where the coldest day the interval
 is 15 K under it. A day given as up to 2.1 K warmer than that coldest day may truly lie past it.
 That reach is the thermometer's 2 K difference and 0.1 K more for the pad's pressure altitude.
 The intervals near a band's edge take the same 2.1 K reach (*Near a band's edge*, below). From
-10 K to 12.9 K under standard a day doesn't warn. Its upper limit is set farther out (*The
-cold band's upper limit*, below).
+10 K to 12.9 K under standard a day doesn't get the #1888 warning. The cold band's upper
+limit is set farther out (*The cold band's upper limit*, below).
 
 **The correction.** A logger turns pressure into height by the standard atmosphere. By the
 hypsometric equation, the height between two pressures goes as the air's temperature between them
@@ -1272,18 +1272,19 @@ band that is the 14th lowest of the 283 shares. That rank holds 5% only on avera
 another 283 flights, the limit would sit elsewhere, and some such fits leave more than 5% of
 truths above it. With the upper limit there, the truth lay above the interval on 17 of test
 sets A's and B's 292 cold days. Issue
-[#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) reported it.
-The upper limit is the 8th lowest instead. That is the rank of a one-sided 95/95 bound. With
+[#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786) asked for no more than 1 in 20.
+The upper limit is the 8th lowest instead (a low share is a reading below the truth). That is
+the rank of a one-sided 95/95 bound. With
 95% confidence over the 283 flights fitted, no more than 5% of truths lie above it. That holds
 for synthetic cold days drawn as those flights' are
 ([ADR-416](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md) set the rank).
 [`hpr mc`'s 95/95 line](../cli.md#hpr-mc) takes its rank the same way. On the same test days
 the truth then lay above on 12 of the 292.
 
-Sets A and B prompted this change, so their 12 of 292 is not an independent test of it. Nothing
-in the cold band's air singles this limit out. The other limits keep the rank that holds 5% on
-average and can lean the same way. The report's check holds each band's count above to 1 in 20
-on the two sets.
+Sets A and B prompted this change, so their 12 of 292 is not an independent test of it. The
+cold band is not special. The other bands' limits may also leave more than 1 in 20 truths above
+on a new set. The report's check holds each band's count of truths above the interval to 1 in
+20 on the two sets.
 
 It is fitted on days no colder than 15 K under standard, the coldest the synthetic flights
 draw. The soundings say a corrected height reads lower still on colder days
@@ -1302,7 +1303,7 @@ fitted on its own flights. The counts below are by that band.
 apogee height on set A, the truth lay below the interval 29 times, inside 759 and above 32 of 820.
 On days warmer than +10 K it lay above 3 times in 134. On days colder than −10 K it lay above 6
 times in 132, and on set B 6 in 160. That is 12 of the two sets' 292 cold days, under 1 time
-in 20 (*The cold band's upper limit*, above).
+in 20. It is not an independent test (*The cold band's upper limit*, above).
 Without the day's air, the log's own interval left the truth above it on 45 of 137 warm days. That
 count bands a day by the synthetic air's own offset, so it has three more warm days than the 134
 above. Each

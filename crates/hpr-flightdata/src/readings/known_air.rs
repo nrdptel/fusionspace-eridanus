@@ -226,8 +226,9 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// | #1888 | on days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still, so the truth may lie above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 ///
 /// The sign of each, from the issue's own evidence: #1790 and #1888 flattering (the reading
-/// low), #1788 mixed, #1782 not yet known. `docs/research/flattering-side-sort.toml` holds the
-/// first three's; #1888 was opened after that record's day and has no row there yet.
+/// low), #1788 mixed, #1782 not yet known. `docs/research/flattering-side-sort.toml` holds
+/// #1782's, #1788's and #1790's; #1888 was opened after that record's day and has no row there
+/// yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -1181,7 +1182,7 @@ mod tests {
         let edge = COLD_DAY_ISSUE_OFFSET_K;
         // Up to the line, on either side of the cold band's edge at −10 K: no warning of the
         // cold day.
-        for fitted in [-7.95, -10.5, -12.0] {
+        for fitted in [-7.95, -9.9, -10.5, -12.0] {
             assert_eq!(numbers(&corrected_air(fitted, all)), [1782, 1788, 1790]);
         }
         assert_eq!(numbers(&corrected_air(edge, all)), [1782, 1788, 1790]);

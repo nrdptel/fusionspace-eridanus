@@ -1331,9 +1331,10 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
 /// height and descent rate. The low share is the flattering end, past which the truth lies above
 /// the interval. These are the two ends where, at the split-conformal rank, more than 1 in 20
 /// truths lay above the interval on test sets A and B together (#1786). The choice follows that
-/// count and no property of the cold band's air: a band's flights all draw their lapse error
-/// from one distribution ([`lapse_error_share`]), so every other end carries the same sampling
-/// spread at its conformal rank. `cargo xtask synthetic` holds each to 1 in 20 on the two sets.
+/// count and no property of the cold band's air: a flight's lapse error is drawn for its band,
+/// not for the day's offset inside it ([`lapse_error_share`]), and every other end carries a
+/// sampling spread of its own at its conformal rank. `cargo xtask synthetic` fails when more
+/// than 1 in 20 truths lie above any of them on the two sets.
 pub fn low_share_at_95_95(quantity: Quantity, band: AirBand) -> bool {
     band == AirBand::Cold && matches!(quantity, Quantity::ApogeeHeight | Quantity::DescentRate)
 }

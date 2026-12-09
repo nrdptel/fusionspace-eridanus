@@ -32,14 +32,16 @@ Two things were known when this was decided.
   Statistics* 12(1), 91–96, 1941, derives it for limits set by order statistics). So a cold
   band whose true share above is 6% or 7% is an ordinary draw, and 17 of 292 can't tell it from
   5%.
-- **Nothing in the synthetic air singles this end out.** A flight's lapse error is drawn by
-  its band alone, from soundings pooled over every day of the band: the cold band's from all
-  days colder than −10 K, the ones past −15 K among them ([the note][note]). A band's
-  calibration and test flights are then draws of one distribution, and 17 of 292 is the first
-  point's spread, which every end at the split-conformal rank carries alike. On cold days the
-  real air does make a corrected height read low, but that lean is in the shares already. What
-  sets this end apart is its count: it is the flattering end whose truths above passed 1 in 20
-  on the test sets. Days colder than any synthetic day are another matter ([#1888][i1888]).
+- **Nothing in the synthetic air singles this end out.** A flight's lapse error is drawn for
+  its band, its hour and its apogee's height, not for the day's offset inside the band, from
+  soundings pooled over every day of the band: the cold band's from all days colder than
+  −10 K, the ones past −15 K among them ([the note][note]). The calibration and the test
+  flights of a band have their days and lapse errors drawn the same way, so the air doesn't
+  set the test sets apart from the calibration set. Every end at the split-conformal rank
+  carries the first point's spread, wider where fewer flights are fitted. On cold days the real air does make a corrected height read low, but that lean is in
+  the shares already. What sets this end apart is its count: it is the flattering end whose
+  truths above passed 1 in 20 on the test sets. Days colder than any synthetic day are another
+  matter ([#1888][i1888]).
 
 **Decision.**
 
@@ -62,8 +64,8 @@ Two things were known when this was decided.
    the descent rate, whose intervals held more truths than a 90% interval may, 260 of 270 and
    789 of 845. That run is not kept by a committed report; its table is on [#1786][i1786]. So
    sets A and B shaped this rule, and their 12 of 292 below is not an independent test of it:
-   the 95/95 statement rests on the calibration set alone. The other ends carry the same
-   sampling spread and are held only by decision 3's check.
+   the 95/95 statement rests on the calibration set alone. The other ends carry a sampling
+   spread of their own; ADR-257's test and decision 3's check are what hold them.
 3. **A check on the flattering side.** `cargo xtask synthetic` now fails when, for a corrected
    reading in a band of the day's air, more than 1 in 20 truths lie above the interval on sets A
    and B together, by whole counts. ADR-257's test alone can pass a band that leans: its 99.9%
@@ -103,8 +105,7 @@ Two things were known when this was decided.
   rank. Their truths above, A and B together, are within 1 in 20 now, and the new check holds
   them there; decision 2's trial is why they aren't held at a 95/95 rank. The cold and warm
   bands' rank is the 4th of 81 and of 96, where the first context point's standard deviation
-  is 2.4 and 2.0 points: a true 7% above is an ordinary draw there, and 3 of 84 and 1 of 102
-  can't rule it out.
+  is 2.4 and 2.0 points, against 1.3 at the 14th of 283.
 - The twelve readings with no day's air given keep the split-conformal rank on the whole
   calibration set and weren't weighed here.
 - [The page][page] explains the cold band's upper limit and gives its counts.
