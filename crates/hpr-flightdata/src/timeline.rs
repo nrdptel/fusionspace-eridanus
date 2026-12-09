@@ -41,7 +41,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::log::FlightLog;
 use crate::readings::interval::{Interval, Shares};
-use crate::readings::{self, Provenance, Reading, Readings, Source, Withheld};
+use crate::readings::{self, Part, Provenance, Reading, Readings, Source, Withheld};
 use crate::smoother::{self, INTERVAL_Z, Options};
 
 /// How the clocks are lined up, in the result itself rather than implied.
@@ -124,6 +124,22 @@ pub enum What {
     /// The rate of descent under the main, m/s.
     MainRate,
 }
+
+/// The parts of a log's readings the rows hold, and liftoff, which sets each log's clock: what
+/// a surface that prints the rows warns of ([`Readings::issues_on`]). The apogee's time is given
+/// after liftoff with no interval of its own, and the main's opening as its height; liftoff's and
+/// landing's own intervals and the mean descent rate have no row.
+pub const READING_PARTS: [Part; 9] = [
+    Part::Liftoff,
+    Part::ApogeeHeight,
+    Part::ApogeeTime,
+    Part::TopSpeed,
+    Part::FlightTime,
+    Part::FlightTimeInterval,
+    Part::DrogueRate,
+    Part::MainOpening,
+    Part::MainRate,
+];
 
 /// One log's cell in a row.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

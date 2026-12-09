@@ -464,16 +464,23 @@ macro_rules! with_all {
 }
 
 mod day_air;
+mod issues;
 pub mod known_air;
+mod sensor_temperature;
 
 pub(crate) use day_air::standard_temperature_k;
 pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
 };
+pub use issues::{FIRST_SAMPLES_ISSUE_INTERVAL_S, Part, ReadingsIssue};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
     PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air,
+};
+pub use sensor_temperature::{
+    SENSOR_MEDIAN_S, SENSOR_MOVE_K, SENSOR_PAD_S, SENSOR_RATE_K_PER_S, SENSOR_RATE_SPAN_S,
+    SensorTemperature,
 };
 
 with_all! {
@@ -1066,6 +1073,26 @@ pub struct Readings {
     /// Left out of a record written before the field was.
     #[serde(default)]
     pub stated_ground_elevation_m: Option<f64>,
+    /// Whether the log holds less of its pad than rules out a climb already under way once the
+    /// pad's noise is budgeted in full (#773). The pad's check bounds how far up the rocket may
+    /// be when the log starts from how long the track stays within half the rise of its start,
+    /// `v ≤ (r − A t²/2)/t`. The stay's two ends may each carry the noise the rise `r` was sized
+    /// for, a difference of up to `r`, and the track moves up to `r/2` more, so the climb is
+    /// held only under `3r/2`: the flag holds where `3r/2 − A t²/2 > 0`, a stay under
+    /// `√(3r/A)`, about 0.8 s. It holds too on a short pad whose zero only a mapping's or a
+    /// header's word vouches for, whose first sample's noise the zero's error leaves out. The
+    /// bounds are as the check gives them; [`ReadingsIssue::PadNoise`] warns where this holds.
+    /// `false` in a record written before the field was.
+    #[serde(default)]
+    pub pad_noise_half_budgeted: bool,
+    /// The altimeter's own temperature from the pad to apogee, where the log holds one and the
+    /// apogee is read: whether it moved further or faster than on the public logs that back
+    /// leaving the sensor's temperature term out of the apogee (#871). `None` where the log has
+    /// no temperature, one that isn't a sensor's ([`UNIT_ZEROS_K`], [`LOGGED_AIR_RANGE_K`]), no
+    /// sample of it from the pad to apogee, or no apogee. Left out of a record written before
+    /// the field was.
+    #[serde(default)]
+    pub sensor_temperature: Option<SensorTemperature>,
 }
 
 /// The height track the readings take.
@@ -1188,6 +1215,8 @@ fn heights(log: &FlightLog) -> Readings {
             .stated
             .ground_elevation_msl_m
             .filter(|height_m| height_m.is_finite()),
+        pad_noise_half_budgeted: false,
+        sensor_temperature: None,
     };
     if let Err(detail) = check_record(log) {
         return every(None, Reason::BadRecord, &detail);
@@ -1478,6 +1507,18 @@ fn heights(log: &FlightLog) -> Readings {
     };
     let pad_error_m = pad_error_m + level_gap_m;
     readings.pad_altitude_m = Some(pad);
+    // The stay's inequality above leaves room for half the noise the rise was sized for (#773):
+    // with it at both ends the climb is held only under `3 rise/2`. Written so that a stay that
+    // isn't a number counts as too short. A short pad on the logger's own zero takes no error
+    // from its samples; one on a word's zero leaves the first sample's noise out.
+    readings.pad_noise_half_budgeted = if short_pad {
+        by_word
+    } else {
+        !matches!(
+            (1.5 * rise - 0.5 * LIFTOFF_ACCELERATION_M_S2 * stay_s * stay_s).partial_cmp(&0.0),
+            Some(std::cmp::Ordering::Less | std::cmp::Ordering::Equal)
+        )
+    };
     // The day's air over the span the pad was taken from; a short pad's, at the log's start.
     let pad_span_s = if short_pad {
         (time[head], time[head])
@@ -1713,6 +1754,7 @@ fn heights(log: &FlightLog) -> Readings {
         provenance: Provenance::Measured,
         method: Method::HighestFiltered,
     });
+    readings.sensor_temperature = sensor_temperature::read(log, pad_span_s, apogee_s);
     readings.max_speed = max_speed(
         time,
         &filtered,
