@@ -484,6 +484,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b2 The flattering-side sort ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b9 The day's air given ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b10 The smoother, fit and comparison ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b11 The height track's readings ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2428,6 +2429,7 @@ One line per milestone or increment, in the order it was archived within its pha
     - **M10.2b3** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
       - [x] **M10.2b9 The day's air given** *Done when:* ADR-414's.
       - [x] **M10.2b10 The smoother, fit and comparison** *Done when:* ADR-414's.
+      - [x] **M10.2b11 The height track's readings** (ADR-417) *Done when:* ADR-414's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

@@ -61,7 +61,10 @@ withholds one instead of guessing.
   bound ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)). A top clipped at
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
-  out](#what-it-leaves-out)).
+  out](#what-it-leaves-out)). Twelve known issues of these readings print a warning on a log that
+  meets them ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
+  temperature isn't in the apogee, and a log where it moved far or fast gets a note
+  ([The altimeter's own temperature](#the-altimeters-own-temperature)).
 
 ## The method
 
@@ -1482,6 +1485,49 @@ the note gives the size for the flyer to weigh against the field's own weather r
   exactly 15 K is covered, and 15.01 K isn't. A log ending on the climb takes its share at
   216.65 K. Columns of one value, zeros in kelvin, °C or °F, give no check.
 
+### The altimeter's own temperature
+
+A pressure sensor reads a little differently as its own temperature changes, and the apogee
+leaves that term out. A measurement backs leaving it out, and only inside its sample. So a log
+whose sensor moved further or faster than that sample gets a note beside its apogee. The note
+changes no reading and sizes no error. No real log has checked the rule, only invented ones.
+
+The sample is 86 public logs from commercial altimeters
+([the altimeter's bay temperature](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-bay-temperature.md),
+§2). On 76 of them the sensor's temperature at apogee was within 0.6 K of its pad value. High,
+fast flights warmed it more: one rose 10.5 K in 8 s and read 6.7 K over its pad value at apogee.
+That research note draws the line: a log whose sensor moves over 3 K before apogee, or over
+1 K/s, is outside its sample (*What this suggests*, item 4;
+[#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871)).
+
+The rule reads the log's temperature column, the one the [day's air](#a-day-past-15-k) is checked
+from:
+
+- **The pad value** is the median over the pad's last 5 s, as the research note takes it. On a
+  log with no pad it is the sample nearest the log's start.
+- **The move** is the temperature furthest from the pad value, from there to apogee, after a
+  running median over 1 s. The median sets a short spike aside.
+- **The rate** is the fastest change between a sample and the first one at least 1 s after it. A
+  column written to a whole degree steps by 1 K between two samples, and a rate over less than a
+  second would read that step as a fast change.
+
+A move past 3 K or a rate past 1 K/s gets the note, each edge exclusive: exactly 3 K gets none.
+A value that isn't a number counts as past its line. A log with no temperature gets no note, so
+no note doesn't show the sensor held its temperature. Nor does a column at a unit's zero
+throughout, or outside −100 to 100 °C.
+
+`hpr analyze` prints the note as a `note:` line after the readings, and `hpr compare` and
+`hpr fit` print it with their notes. `--json` holds the figures as `sensor_temperature`, with the
+sentence as its `note`. Take a column that holds 20 °C on the pad and is 5 °C warmer 2 s after
+liftoff:
+
+```text
+note: the altimeter's own temperature (`Temperature (C)`) moved +5.0 K from its pad value before apogee, and changed by up to +2.50 K/s. That is past the 3 K or 1 K/s within which public logs back leaving the sensor's temperature out of the apogee. The apogee is as read; nothing sizes that term or its sign on a log like this one (https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-bay-temperature.md)
+```
+
+How large the term is on such a log isn't known. No maker states its sign, and at the stated
+coefficients it is of either sign (the research note's §5 to §7).
+
 ### Before any reading
 
 A log passes four checks before any reading is taken from it. Each keeps the readings inside the
@@ -1968,6 +2014,64 @@ truth beside the logs, that doesn't say how each rocket came down.
   model no charge's transient, so the bounds aren't tested against one
   ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)).
 
+### Warnings that name an issue
+
+Twelve known issues bear on the readings off the height track, and a log that meets one gets a
+warning naming it. A warning withdraws nothing. It says which reading to trust less, and which way
+it may lean where the issue's evidence gives a side. A lean no issue records still goes unsaid.
+
+`hpr analyze` prints them after the readings, each starting `warning: readings, issue`. `--json`
+holds them as `reading_issues`, each with the readings it bears on as `bears_on`. `hpr compare`
+and `hpr fit` print the ones that bear on the readings they show: the fit's are those of liftoff
+and the apogee. The library gives them as `Readings::issues`, and Python as
+`FlightLog.readings()["issues"]`.
+
+| Issue | What it says | When it warns | Bears on |
+|---|---|---|---|
+| [#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701) | The heights are the altitude the log's record holds, and nothing checks it against the height a logged pressure gives. Public logs' height columns have read above their own pressure's height where the logger filters or integrates. A pad reading taken off inside the logger can carry a step | The track is the record's own altitude or an altitude channel, not a pressure turned into a height here | The apogee's height, the top speed, every descent rate, the main's opening |
+| [#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761) | A charge's pressure transient that climbs into the track's top no faster than a coast reads as the apogee. No synthetic logger writes one, so the bounds were never held against one | Every apogee | The apogee's height and time |
+| [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | The pad's check budgets half the pad noise its rise allows. Liftoff may lie outside its bound, and the bounds that carry the pad's error may be too narrow | A log that holds less of the pad than rules out a climb already under way (below). Or a liftoff at the log's start whose zero only a mapping's or a header's word vouches for | Liftoff, the apogee's height, landing, the flight time |
+| [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The fit cuts a peak, by more the harder the boost and the drag. The true top may have passed the transonic cut with the reading still given | A top speed within its bound of 227.7 m/s (747 ft/s), the speed from which the readings withhold one | The top speed |
+| [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The apogee time's bound counts the track's noise once, where the other bounds count it at both ends. It may be too narrow | Every apogee time | The apogee's time |
+| [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779) | The opening's bound takes the canopy as full the moment it opens. A real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher | Every main opening | The main's opening |
+| [#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805) | A drogue no faster than the mark reads as one canopy. The rate given is then the whole descent's, higher than the main's own, and its bound may not reach the main's true rate | A descent read as one canopy's | The main's descent rate |
+| [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that | Every top speed | The top speed |
+| [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On logs whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
+| [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
+| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad first samples can pass for the pad or for the climb. High ones the climb reaches read the apogee low by more than its bound, and low ones read it high | A track sampled slower than 10 times a second | The apogee's height |
+| [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
+| [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
+
+Seven of them warn on every reading of their kind, because no log can show the condition is
+absent. A record doesn't say whether a transient stood in its top, how fast its canopy filled or
+how its port reads. The other five have a condition the log does show:
+
+- **The record's own heights** ([#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701)). A log read from its pressure channel is turned into
+  heights here and gets no warning. A record can't say whether its altitude is the logger's own
+  column or its reader's conversion of a pressure, so every record's own altitude warns.
+- **A short pad** ([#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773)). The pad's check holds the climb before the log's first sample
+  under $(r - \tfrac12 A t^2)/t$ times the stay $t$, with $r$ the rise the pad's noise was sized
+  for and $A$ the least acceleration off the pad ([The pad and the climb](#the-pad-and-the-climb)).
+  With that noise at both ends of the stay, and half the rise more, the climb is held only under
+  $\tfrac32 r$. So the warning comes where $\tfrac32 r - \tfrac12 A t^2 > 0$: a stay under
+  $\sqrt{3r/A}$, about 0.8 s at a rise of 2 m (6.6 ft).
+- **Near the transonic cut** ([#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774)). The top speed plus its bound reaches 227.7 m/s
+  (747 ft/s). Where the bound holds, a true top past the cut leaves the reading within its bound
+  of the cut. The issue estimates how far the fit cuts a peak: for example, about 20 m/s
+  (66 ft/s) on a 30 g boost with 13 g of drag.
+- **One canopy** ([#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805)). The warning is on a descent the readings took as one canopy's
+  (`one_canopy`). A descent read as two canopies' gets none.
+- **A slow track** ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)). The issue's sweep of four invented rockets ran from 20 samples
+  a second down to one every 2 s. Every failure it lists is at 5 a second or slower, and it lists none at
+  10 or 20. The rates between 5 and 10 weren't swept, so they warn. Not warning from 10 a second
+  up is a choice from that sweep, not a bound: the issue says the band reaches faster rates on a
+  faster boost.
+
+The choices are recorded in
+[the decision on the height track's warnings](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md).
+The sign each issue's evidence gives is in
+[the flattering-side sort](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md).
+
 ## Tests and references
 
 ### Tests
@@ -2018,6 +2122,15 @@ truth beside the logs, that doesn't say how each rocket came down.
   reading, in full, on a hot pad and a cold one; a day just past 15 K within the bound's share;
   none at 70 °F; the pad's pressure altitude named as such; and the drogue's line calling its
   rate the mean from apogee.
+- `hpr_flightdata::readings::issues`: a plain flight's list of issues, and none where nothing is
+  read. The record's own heights warning and a pressure's not. A pad on each side of the stay's
+  line, and a short pad on a word's zero. A top speed on each side of the cut. One canopy and two.
+  A track at 10 samples a second silent and at 5 warned. Each interval's issue only where the
+  interval is given. `crates/hpr-cli/tests/cli.rs` pins the lines `hpr analyze`, `hpr compare` and
+  `hpr fit` print.
+- `hpr_flightdata::readings::sensor_temperature`: on invented logs, a move just past 3 K noted
+  and one just inside it not; the same at 1 K/s; a cooling column; a spike set aside; a column
+  written to whole degrees; and no note with no temperature column.
 - `hpr_flightdata::synthetic`: the invented flight, its readings against the truth (burnout, the
   main's opening and both legs among them). The Hampel filter keeping the pulse the median
   removes.
