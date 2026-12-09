@@ -455,6 +455,24 @@ fn known_issues() -> BTreeMap<u32, String> {
     found
 }
 
+/// The log-readings page's example of the note on an altimeter whose own temperature moved
+/// (#871) is the sentence the library writes for the figures the page gives: a column 5 K over
+/// its pad value that changed by 2.5 K/s on the way.
+#[test]
+fn the_readings_pages_example_note_is_the_one_the_library_writes() {
+    let sensor = hpr_flightdata::readings::SensorTemperature {
+        column: "Temperature (C)".to_owned(),
+        pad_k: 293.15,
+        largest_move_k: 5.0,
+        largest_move_time_s: 12.0,
+        fastest_rate_k_per_s: Some(2.5),
+        outside_the_sample: true,
+    };
+    let note = sensor.note().expect("outside the sample");
+    let page = read("docs/physics/log-readings.md");
+    assert!(page.contains(&format!("\nnote: {note}\n")), "{note}");
+}
+
 /// The height past which the smoother and the fit warn of the barometer's gain (#1752,
 /// `hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M`) is the committed report's: the highest apogee
 /// of the three synthetic sets, to the 100 m below. A set that climbs higher, or a line moved

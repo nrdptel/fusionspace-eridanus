@@ -650,6 +650,23 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
         );
         assert!(fitted.lines().contains(&said), "{said}");
     }
+    // Before them, the issues of the readings the fit rests on: the log's liftoff and apogee,
+    // as the log's own readings give them for those parts.
+    let read = hpr_flightdata::readings::read(&log);
+    assert!(!fitted.reading_issues.is_empty());
+    assert_eq!(fitted.reading_issues, read.issues_on(&fit::READING_PARTS));
+    assert!(fitted.reading_issues.len() < read.issues().len());
+    let lines = fitted.lines();
+    let at = |said: String| {
+        lines
+            .iter()
+            .position(|line| *line == said)
+            .unwrap_or_else(|| panic!("{said}"))
+    };
+    let first_own = at(format!("Warning. {}", fitted.fit_issues()[0].message()));
+    for issue in &fitted.reading_issues {
+        assert!(at(format!("Warning. {}", issue.message())) < first_own);
+    }
 
     // #1221: an impulse scale with no interval still prints its value, which reads high, so it
     // warns; only a fit with no impulse scale to print doesn't.

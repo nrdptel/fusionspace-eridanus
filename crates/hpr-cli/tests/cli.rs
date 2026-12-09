@@ -10558,6 +10558,97 @@ fn compare_log(folder: &Path, design: &str) -> (String, String) {
     (log_path, mapping_path)
 }
 
+/// `hpr compare` and `hpr fit` show the log's apogee, so each gives the note of an altimeter
+/// whose own temperature moved past what the public logs back (#871), once, as `hpr analyze`
+/// words it, and none on the same log without the temperature.
+#[test]
+fn compare_and_fit_note_an_altimeter_whose_temperature_moved() {
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    // The same log with a temperature that is 4 K over its pad value 8 s after liftoff at 10 s.
+    let rows = std::fs::read_to_string(&log).unwrap();
+    let mut warmed = String::from("Time,Altitude,Temp\n");
+    for row in rows.lines().skip(1) {
+        let t: f64 = row.split(',').next().unwrap().parse().unwrap();
+        let kelvin = 300.0 + (0.5 * (t - 10.0).max(0.0)).min(4.0);
+        warmed.push_str(&format!("{row},{kelvin}\n"));
+    }
+    let warm_log = folder
+        .path()
+        .join("warm.csv")
+        .to_string_lossy()
+        .into_owned();
+    std::fs::write(&warm_log, warmed).unwrap();
+    let mut described: Value =
+        serde_json::from_str(&std::fs::read_to_string(&mapping).unwrap()).unwrap();
+    described["columns"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name": "Temp", "quantity": "temperature", "unit": "K"}));
+    let warm_mapping = folder
+        .path()
+        .join("warm.mapping.json")
+        .to_string_lossy()
+        .into_owned();
+    std::fs::write(&warm_mapping, described.to_string()).unwrap();
+
+    let analyzed = json(
+        &[
+            "analyze",
+            warm_log.as_str(),
+            "--mapping",
+            warm_mapping.as_str(),
+        ],
+        0,
+        "analyze.schema.json",
+    );
+    let note = analyzed["sensor_temperature"]["note"].as_str().unwrap();
+    assert!(note.contains("moved +4.0 K from its pad value"), "{note}");
+    for (command, schema) in [
+        ("compare", "compare.schema.json"),
+        ("fit", "fit.schema.json"),
+    ] {
+        let with = [
+            command,
+            warm_log.as_str(),
+            design.as_str(),
+            "--mapping",
+            warm_mapping.as_str(),
+        ];
+        let document = json(&with, 0, schema);
+        let notes = document["notes"].as_array().unwrap();
+        assert_eq!(notes.iter().filter(|said| *said == note).count(), 1);
+        let printed = streams(&with).err;
+        let line = format!("note: {note}\n");
+        assert_eq!(printed.matches(&line).count(), 1, "{command}: {printed}");
+
+        let without = [
+            command,
+            log.as_str(),
+            design.as_str(),
+            "--mapping",
+            mapping.as_str(),
+        ];
+        let plain = json(&without, 0, schema);
+        let said = |notes: &Value| {
+            notes.as_array().unwrap().iter().any(|note| {
+                note.as_str()
+                    .unwrap()
+                    .contains("altimeter's own temperature")
+            })
+        };
+        assert!(!said(&plain["notes"]), "{command}: {plain}");
+        assert!(
+            !streams(&without)
+                .err
+                .contains("altimeter's own temperature")
+        );
+        // The temperature changes no reading and no warning.
+        assert_eq!(document["reading_issues"], plain["reading_issues"]);
+    }
+}
+
 /// A log of the simulation's own flight compares as almost nothing, each reading keeps its
 /// provenance, and the document is what its schema says.
 #[test]
