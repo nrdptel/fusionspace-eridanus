@@ -201,7 +201,8 @@ pub struct KnownAir {
 
 /// How far under standard at the pad a day given may lie before the corrected heights warn of
 /// [`KnownAirIssue::ColdDay`] (#1786), K: the cold band's edge, [`interval::KNOWN_AIR_BAND_EDGE_K`],
-/// less the thermometer's reach, [`interval::KNOWN_AIR_EDGE_REACH_K`]. A day given within that
+/// less the reach of the thermometer's error and the pad's pressure altitude together,
+/// [`interval::KNOWN_AIR_EDGE_REACH_K`]. A day given within that
 /// reach of the edge may truly lie past it, as the shares near an edge already take it to.
 pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
     -(interval::KNOWN_AIR_BAND_EDGE_K - interval::KNOWN_AIR_EDGE_REACH_K);

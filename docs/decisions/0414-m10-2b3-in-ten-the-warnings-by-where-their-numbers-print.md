@@ -22,8 +22,8 @@ The list is 129 issues ([the note][note] §3). A survey on December 8, 2026 read
 `bears_on` and `warned_by`. It found three kinds of work:
 
 - **Readings of a log** (45 issues): `hpr analyze`'s readings, its smoother, the readings
-  corrected for the day's air, the fit and the comparison. No reading of a log names an issue yet,
-  so the first of these builds the way the readings print one.
+  corrected for the day's air, the fit and the comparison. None of these 45 issues is named by a
+  warning yet, so the first of these builds the way the readings print one.
 - **The simulated flight** (64 issues): drag, stability, recovery and flutter, and the design
   files. `crates/hpr-sim/src/issues.rs` already prints a warning by issue
   number on a flight that meets its condition, and the fit and the comparison carry them
