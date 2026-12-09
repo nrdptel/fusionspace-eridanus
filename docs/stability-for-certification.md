@@ -9,22 +9,27 @@ preparing a certification flight, and the rules it quotes are Level 1's. HPR Sim
 The safety codes ask *you* to check stability, and the range safety officer (RSO) and your
 certifying member decide.
 
-HPR Sim's margin at rod clearance agrees with OpenRocket 24.12's to within 0.02
-[calibers](glossary.md#caliber) on 41 of OpenRocket's 53 example flights. But no margin of HPR
-Sim's has been checked against a measured rocket. On OpenRocket's two pod examples it reads 0.070 to
-0.076 calibers above OpenRocket's. Near the speed of sound HPR Sim's flight margin also reads high
-([accuracy of the margin](#accuracy-of-the-margin)). The outputs on this page are made by running
-each command, and CI checks that they still match what `hpr` prints.
+HPR Sim's margin as the rocket leaves the rail agrees with OpenRocket 24.12's to within 0.02
+[calibers](glossary.md#caliber) on 41 of OpenRocket's 53 example flights. But the margin `hpr sim`
+prints, computed at Mach 0, hasn't been checked against a measured rocket. On OpenRocket's two pod
+examples it reads 0.070 to 0.076 calibers above OpenRocket's.
 
-> **How far to trust it.** A computed margin, compared with OpenRocket's, not with a measured
-> rocket. Both programs start from Barrowman's method, so agreement says HPR Sim computes it as
-> OpenRocket does, not that either is right ([Accuracy](accuracy.md#the-census)).
+From Mach 0.6, HPR Sim's [flight margin](glossary.md#stability-margin), taken at the flight's own
+speed, may read high too. On one of two models in NASA's wind
+tunnel, it read 0.12 calibers high at Mach 0.6 and 0.91 at Mach 0.8. At Mach 0.9 it read high on
+both, by 0.67 to 1.35 calibers ([accuracy of the margin](#accuracy-of-the-margin)). The outputs on
+this page are made by running each command, and CI checks that they still match what `hpr` prints.
+
+> **How far to trust it.** A computed margin, within 0.02 calibers of OpenRocket's on 41 of 53
+> examples. No measured rocket checks it at low speed. Both start from Barrowman's method, so
+> agreement says they compute alike, not that either is right
+> ([Accuracy](accuracy.md#the-census)).
 >
-> On OpenRocket's examples it is within 0.02 calibers on 41 of 53 flights. On four private designs
-> it reads 0.0350 to 0.1108 calibers above OpenRocket's, and it reads high near the speed of
-> sound. That's the flattering side, so leave room for it near any limit. On a design with tube
-> fins, pods or freeform fins, check the margin in both programs. Treat the smaller as the more
-> cautious figure, not a bound.
+> On four private designs it reads 0.0350 to 0.1108 calibers above OpenRocket's. Against one of two
+> wind-tunnel models, the flight margin read 0.12 to 0.91 calibers high from Mach 0.6 to 0.8. At
+> Mach 0.9 it read 0.67 to 1.35 high on both. That's the flattering side, so leave room near any
+> limit. With tube fins, pods or freeform fins, check both programs' margins. Treat the smaller as
+> the more cautious figure, not a bound.
 
 The steps:
 
@@ -60,8 +65,9 @@ points, as the rocket leaves the rail, and their separation. `--json` and `--exp
 
 **The `static margin` line is the distance from the center of gravity back to the center of
 pressure, in body diameters (calibers). It gives that first as the rocket leaves the rail, then as
-its least value up to apogee.** A positive margin turns the nose back into the oncoming air when
-the rocket is disturbed ([stability margin](glossary.md#stability-margin)). This flies the guides' own rocket,
+its least value up to apogee or the first deployment, whichever comes first.** A positive margin
+turns the nose back into the oncoming air when the rocket is disturbed
+([stability margin](glossary.md#stability-margin)). This flies the guides' own rocket,
 [`level-1.ork`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/guides/level-1.ork),
 on its default motor, an AeroTech H170M:
 
@@ -143,6 +149,11 @@ margin grows as propellant burns and the center of gravity moves forward. So its
 flight is usually the one at the rail. `--json` also gives the flight margin, at the flight's own
 Mach number (`min_flight_margin_cal`), and where each least value falls
 ([Flight metrics](physics/metrics.md#stability-margins)).
+
+The output's warnings for [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) are about that flight margin.
+This flight passes Mach 0.8, so its flight margin may read high
+([accuracy of the margin](#accuracy-of-the-margin)).
 
 ## Check every motor you might fly
 
@@ -241,7 +252,7 @@ the sources' guidance, not the simulator's judgment.**
   The minimum rises to 10% if the flight is supersonic at any point. Both hold from launch through
   motor burnout. Section 10.3.1 (page 44) allows at most 18% at launch. The 2026 guide held the
   minimum longer, until the first recovery deployment. HPR Sim's least margin runs on past burnout
-  to apogee, so it can read below the guide's.
+  to apogee or the first deployment, whichever comes first, so it can read below the guide's.
 
 **A large margin isn't free.** A very stable rocket turns into a crosswind as it leaves the rail
 ([weathercocking](glossary.md#weathercocking)), and so flies off the vertical.
@@ -272,6 +283,26 @@ with the air along the axis, at no angle at all. A longer rail raises the exit s
 standoff the rocket sits on, and `--wind` sets the wind
 ([Fly your .ork](fly-your-ork.md#choose-the-configuration-and-the-launch)).
 
+The speed `hpr sim` prints can read high. Beside a minimum, that's the flattering side, and it
+makes the angle above read small. Three things lean it high:
+
+- HPR Sim's rail has no friction, and no option of `hpr sim` adds any.
+- HPR Sim takes the speed as the aft-most [guide](glossary.md#rail-button-launch-lug-and-guide)
+  passes the rail's top. On two guides, the rocket starts to pivot earlier, as the forward one
+  leaves, at a lower speed ([tip-off](glossary.md#tip-off), on by default;
+  [#1808](https://github.com/nrdptel/fusionspace-eridanus/issues/1808)). The guide rocket's file
+  draws no rail buttons or lugs. So its speed is taken as its aft end passes the top, the longest
+  travel ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)).
+- It's the speed of the center of mass, which also slides forward as propellant burns. So it reads
+  a little higher than the airframe's ([Flight metrics](physics/metrics.md#heights)).
+
+No measured launch checks this speed, only two other codes. HPR Sim's speed up the rail agrees
+with RocketPy's and MAPLEAF's within 0.04%
+([RocketPy](accuracy.md#whole-flights-against-rocketpy),
+[MAPLEAF](accuracy.md#three-flights-against-mapleaf)). Neither checks where the guided travel
+ends. Against RocketPy it's compared as the forward guide leaves, and MAPLEAF is handed HPR Sim's
+own guided travel. So leave room above any minimum.
+
 ### Fly the rocket you built
 
 **A design's center of gravity is a calculation. Your built rocket's is a measurement, and the
@@ -292,11 +323,12 @@ The margin's checks, case by case:
 
 - On OpenRocket's examples, HPR Sim's margin is within 0.02 calibers on 41 of 53 flights. For
   this comparison it's taken with the air along the rocket's axis, as OpenRocket's is. The margin
-  `hpr sim` prints is the weakest plane's, which on a rocket with a fin set of one or two fins can
-  be lower.
+  `hpr sim` prints is the least over every direction the air can cross the rocket from. On a rocket
+  with a fin set of one or two fins, that can be lower
+  ([Flight metrics](physics/metrics.md#stability-margins)).
 - On the three flights of the three-stage example, HPR Sim's margin is 0.039 to 0.058 calibers
-  below OpenRocket's. HPR Sim's center of mass at rod clearance sits 0.043 to 0.062 calibers further
-  aft than OpenRocket's there, where OpenRocket's recorded mass reads light
+  below OpenRocket's. As the rocket leaves the rail, HPR Sim's center of mass sits 0.043 to 0.062
+  calibers further aft than OpenRocket's. OpenRocket's recorded mass reads light there
   ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). That cause is not yet sized.
 - On the tube-fin example, a rocket with tube fins, HPR Sim's margin is 1.08 calibers below
   OpenRocket's. HPR Sim gives 0.79 calibers to OpenRocket's 1.87 calibers. Neither program has been
@@ -319,17 +351,29 @@ The margin's checks, case by case:
   OpenRocket's to 0.1108 above. Four designs read 0.0350 to 0.1108 calibers more stable in HPR Sim
   than in OpenRocket
   ([the private designs](format/ork.md#the-simulators-flights-of-the-private-designs)). None of
-  the four has a measured cause yet.
-  [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172) and
-  [#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186) are two of the open causes.
+  the four has a measured cause yet. Two have no traced cause
+  ([#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172)). The other two have leads,
+  one of them in [#186](https://github.com/nrdptel/fusionspace-eridanus/issues/186).
 
   A fifth, launched from a tilted rod, reads 0.0125 to 0.0366 calibers above
   OpenRocket's, most of it traced to the tilt.
   Reading more stable is the flattering side, so leave room for it near any limit.
-- Near the speed of sound, between Mach 0.8 and 1.2, HPR Sim's center of pressure is up to 2.36
-  calibers behind NASA's wind-tunnel data ([Known gaps](accuracy.md#known-gaps)). Between those
-  speeds, wherever it misses by more than half a caliber, it sits behind. So the flight margin
-  there reads high: the flattering side ([Stability in flight](stability-in-flight.md) shows it
-  against the tunnel). The
-  static margin is computed at Mach 0, so it says nothing about the rocket's stability in that
-  range. Use the transonic guidance [above](#compare-with-published-guidance).
+- From Mach 0.6, HPR Sim's flight margin may read high, the flattering side. On one of NASA's two
+  wind-tunnel models, its center of pressure sat 0.12 calibers aft of the tunnel's at Mach 0.6 and
+  0.91 at 0.8. The warning `hpr sim` prints for it,
+  [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290), rounds these outward, to
+  0.11 to 0.92. Fitted on the tunnel's plotted points instead, the miss at Mach 0.8 depends on the
+  angles. It's 0.87 calibers over −2° to 2° and about 0.08 over −3° to 4°. The tunnel has no
+  slower point, so below Mach 0.6 the error is unmeasured.
+
+  Past Mach 0.8 it can sit further aft. At Mach 0.9 it sat 0.67 to 1.35 calibers aft on both
+  models, as the warning for
+  [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198) says.
+  Between Mach 0.8 and 1.2 it is up to 2.36 calibers behind NASA's wind-tunnel data
+  ([Known gaps](accuracy.md#known-gaps)). Between those speeds, wherever it misses by more than
+  half a caliber, it sits behind.
+
+  So between Mach 0.8 and 1.2 the flight margin reads high
+  ([Stability in flight](stability-in-flight.md#against-a-wind-tunnel) shows it against the
+  tunnel). The static margin is computed at Mach 0, so it says nothing about the rocket's
+  stability at those speeds. Use the transonic guidance [above](#compare-with-published-guidance).
