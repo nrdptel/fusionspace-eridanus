@@ -49,7 +49,7 @@ The guides use these, which 0.1.0's tagged source lacks:
 - `hpr compare`, `hpr fit` and `hpr motors update`
   ([Comparing a flight](comparing-a-flight.md), [Fitting a flight](fitting-a-flight.md)). In
   0.1.0, `hpr compare` says it isn't available yet.
-- The apogee's 50% and 90% ranges, the two lines `hpr sim` prints under the apogee.
+- The `apogee, 50% range` and `apogee, 90% range` lines that `hpr sim` prints under the apogee.
 - Reading a log other than a PerfectFlite `.pf2`, with a mapping or a layout
   ([Reading a flight log](reading-a-flight-log.md), [Your own logger](your-own-logger.md)).
 - In Python, `MonteCarlo.spread`, `tip_off=`, `Motor.warnings`, `FlightLog` and `log.fit`
