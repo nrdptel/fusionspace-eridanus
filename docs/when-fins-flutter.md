@@ -152,7 +152,8 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
   stiff;
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
-Two choices can go the other way. A fin with an airfoil section reads a few percent high. A
+Two choices can go the other way. A fin with an airfoil section reads a few percent high, and one
+sharpened to a wedge or beveled over much of its chord reads higher still. A
 booster's fins are held to the whole flight's max q, without a check of the booster's own after
 it separates.
 
@@ -175,6 +176,10 @@ has measured.
   the body tube's own bending.
 - **Speed effects near the speed of sound**, where flutter speeds can dip, and stall flutter at
   large angles of attack.
+- **Heating in flight.** HPR Sim's shear moduli are room-temperature values. A fin flown well past
+  the speed of sound heats toward the boiling point of water and beyond ([the
+  temperatures][warm]). A warm fin is softer, so its flutter speed is lower than the one given, on
+  the flattering side. No measurement known to this project says how far a fin softens in flight.
 - **A rule for how much margin is enough.** That's the safety code's, the RSO's and the fin
   maker's, not this guide's.
 
@@ -185,6 +190,7 @@ has measured.
 [band]: physics/flutter.md#the-line-in-martins-data
 [readings]: physics/flutter.md#readings-where-the-source-leaves-room
 [moduli]: physics/flutter.md#shear-moduli
+[warm]: physics/flutter.md#moduli-in-a-warm-fin
 [rocket-fins]: physics/flutter.md#a-rockets-fins
 [flutter-panel]: api/hpr_sim/flutter/struct.FlutterPanel.html
 [pof-291]: https://www.apogeerockets.com/education/downloads/Newsletter291.pdf

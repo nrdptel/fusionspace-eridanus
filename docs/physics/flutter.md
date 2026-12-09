@@ -23,7 +23,8 @@ other, to your fins and your rocket's flight.
   ([The line in Martin's data](#the-line-in-martins-data)). His unfailed wings flew to at least
   Mach 1.3. Nothing here is checked against a hobby rocket, but for one fin seen fluttering in
   flight whose material is inferred (below; [evidence row G22](../evidence.md#g22)). Where the
-  source allows two readings, the simulator takes the one with the lower flutter speed. That
+  source allows two readings, the simulator takes the one with the lower flutter speed, with two
+  exceptions ([Readings where the source leaves room](#readings-where-the-source-leaves-room)). That
   doesn't make the whole result conservative: nothing shows that it is. Of the published tests the project has set against
   HPR Sim's speed, at least four kinds of fin or wing fluttered below it, the flattering side. Each
   figure is HPR Sim's speed (from eq. 18, with the thickness ratio taken over the root chord) over
@@ -67,8 +68,12 @@ other, to your fins and your rocket's flight.
 - **What it leaves out:** sweep, and how the fin is mounted. Martin's wings were clamped at the
   root, and a fin glued to a tube is less stiff there. Also left out are stall flutter at high
   angles of attack and Mach-number effects, such as a dip near Mach 1. So are the rocket body's
-  own bending and fins that aren't trapezoids. G10/FR-4, the commonest fiberglass fin sheet, has
-  no built-in modulus ([Shear moduli](#shear-moduli)).
+  own bending and fins that aren't trapezoids. Aerodynamic heating is left out too: every built-in
+  modulus is a room-temperature value. A fin's surface temperature climbs toward about 345 K
+  (72 °C) at Mach 1.05 at sea level. At Mach 2 and 3 km (1.9 mi) up, that temperature is 460 K
+  (187 °C). A warm fin is softer, so its flutter speed is lower than the one given: the flattering
+  side, by an amount not measured here ([Moduli in a warm fin](#moduli-in-a-warm-fin)). G10/FR-4,
+  the commonest fiberglass fin sheet, has no built-in modulus ([Shear moduli](#shear-moduli)).
 
 ## The model
 
@@ -261,18 +266,34 @@ Readings and shear moduli.
 ### Readings where the source leaves room
 
 Most of these give the lower of the flutter speeds the source allows. Two can go the other way:
-an airfoiled fin's modulus, and a booster's max q.
+the modulus of a fin that thins toward its edges, and a booster's max q.
 
 - **Thickness ratio at the root.** Martin's wings keep one thickness ratio from root to tip. A
   hobby fin keeps one thickness, so its ratio grows toward the tip. The simulator takes the root's,
   the smallest.
 - **A solid fin's $G_E$ is its material's $G$.** Martin says a solid wing of aluminum plots at
   aluminum's modulus (p. 6), and the simulator does the same. His definition,
-  $G_E = 6JG/(c t^3)$ (eq. 12), assumes a thin airfoil's torsion constant $J \approx c t^3/6$ (eq. 10).
-  A flat plate's is $c t^3/3$, which would double $G_E$ and raise the flutter speed by $\sqrt{2}$. The
-  simulator keeps the lower reading. The exception runs the other way. For a fin with a NACA four-digit
-  section, eq. 12 gives $0.946\,G$. The simulator's $V_f$ for such a fin is then up to 2.9% high
-  (rounded up from $1/\sqrt{0.946} = 1.0281$).
+  $G_E = 6JG/(c t^3)$ (eq. 12, p. 13), assumes a thin airfoil's torsion constant
+  $J \approx c t^3/6$ (eq. 10, p. 12). A flat plate's is $c t^3/3$, which would double $G_E$ and
+  raise the flutter speed by $\sqrt{2}$. The simulator keeps the lower reading. But a fin that
+  thins toward its edges can have a $G_E$ below $G$, as the next reading shows.
+- **A fin that thins toward its edges.** Summed over thin strips of the chord, a thin section's
+  torsion constant is $J = \tfrac13 \int t^3\,\mathrm{d}x$. NASA's *Astronautic Structures Manual*
+  adds up $bt^3/3$ over a section's thin elements, each at least ten times as long as it is thick,
+  and allows a section whose thickness varies (section B8.4, pp. 8–12). Take $\tau$ as the local
+  thickness over the largest, at a share $\xi$ of the chord. Eq. 12 then gives
+
+  $$
+  \frac{G_E}{G} = 2\int_0^1 \tau^3\,\mathrm{d}\xi
+  $$
+
+  A flat plate gives 2, the reading above. A NACA four-digit section gives $G_E/G = 0.946$, so
+  the simulator's $V_f$ for it is up to 2.9% high (rounded up from $1/\sqrt{0.946} = 1.0281$). A
+  double wedge, thinning from mid-chord to a sharp edge at each end, gives $G_E/G = 0.5$: its
+  $V_f$ is 41.4% high. A plate beveled over a share $b$ of the chord at each edge gives $2 - 3b$.
+  That's below 1 once $b$ passes a third, and at $b = 0.4$, $V_f$ is 12% high. For a wedge or a
+  long-beveled fin, pass its $G$ times this ratio as $G_E$, the `g` in the code above. Passed the
+  material's $G$, its $V_f$ reads high, on the flattering side.
 - **Martin's taper factor.** His derivation carries a factor $1/(f_1^2 f_2^2)$. Here $f_1$ corrects the
   twisting frequency for taper (his eq. 8) and $f_2$ gives the chord three-quarters of the way out
   (his eq. 14). He replaces the factor with $(\lambda + 1)/2$. The two agree at $\lambda = 1$ and are 3% apart
@@ -327,6 +348,48 @@ only. There is none for PLA, ABS, PETG, polycarbonate or acrylic
 either. For those, pass your own $G_E$ from a measurement or your supplier. A woven glass/epoxy
 laminate is not isotropic, so $E/(2(1 + \nu))$ doesn't apply to it.
 
+### Moduli in a warm fin
+
+Every modulus in the table is a room-temperature value. MIL-HDBK-5J's tables give room-temperature
+values (its section 1.4.1.1), and its figures the effect of temperature, as on the modulus of the
+table's Aluminum 6061 (section 3.6.2.1). NCAMP tested its carbon ply at room temperature, 70 °F
+(21 °C). A fin in fast flight is warmer, and a warm material is softer. So a warm fin's $G_E$ is
+lower, and its flutter speed lower than the one given: the flattering side.
+
+The air slowed against the fin's surface turns its speed into heat. The surface heats toward the
+recovery temperature, the temperature at which it would stop taking in heat. Its rise above the
+air's temperature grows with the square of the Mach number $M$ (NACA TN 2077, eq. 1, p. 2):
+
+$$
+T_{\mathrm{aw}} = T\left(1 + r\,\frac{\gamma - 1}{2}\,M^2\right)
+$$
+
+Here $T_{\mathrm{aw}}$ is the recovery temperature, $T$ the air's, $\gamma = 1.4$ air's ratio of
+specific heats, and $r$ the recovery factor. In the turbulent boundary layer of a flat plate at
+Mach 2.4, TN 2077 measured $0.884 \le r \le 0.897$ (p. 1). With $r = 0.89$ in the standard
+atmosphere, a fin at Mach 1.05 at sea level, the example rocket's top Mach number, heats toward a
+temperature of 345 K (72 °C). At 3 km (1.9 mi) up, that temperature is 376 K (103 °C) at Mach 1.5,
+460 K (187 °C) at Mach 2 and 699 K (426 °C) at Mach 3.
+
+The leading edge, where the air stops, heats toward the stagnation temperature, $r = 1$. At Mach 2
+and an altitude of 3 km (1.9 mi), that temperature is 484 K (210 °C).
+
+How much a material softens depends on the material. NCAMP's carbon ply, soaked with moisture and
+tested at a temperature of 250 °F (121 °C), had $G_{12} = 0.34\,\mathrm{Msi}$. That's under half
+its $0.70\,\mathrm{Msi}$ at room temperature (Table 3-3). Its resin's glass transition
+temperature, where it turns soft, is 400 °F (204 °C) dry and 321 °F (161 °C) wet.
+
+$V_f$ goes as $\sqrt{G_E}$ and the figure 3 ratio as $1/G_E$. Take the carbon fins of
+[A rocket's fins](#a-rockets-fins), and soften them as far as NCAMP's hot, wet ply. Their $V_f/V$
+would fall to $1.46\sqrt{0.34/0.70} = 1.02$, and their figure 3 ratio rise to
+$0.45 \cdot 0.70/0.34 = 0.93$. A fin at Mach 2 and an altitude of 3 km (1.9 mi) heats toward
+460 K (187 °C), a temperature past this resin's wet glass transition. Its leading edge's
+temperature, 484 K (210 °C), is past the dry one too, so it could be softer still.
+
+No source here gives a fin's temperature over a boost, so how far a fin softens in flight isn't
+measured. For a fin near Martin's band, a modulus measured at the fin's flight temperature is the
+one to pass.
+
 ## Tests and references
 
 The tests that pin the criterion, and the sources it comes from.
@@ -358,6 +421,11 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 - Forest Products Laboratory, *Wood Handbook*, FPL-GTR-190, 2010, Tables 5-1, 5-3a and 5-5a.
 - NCAMP, *Hexcel 8552 AS4 Unidirectional Prepreg Qualification Statistical Analysis Report*,
   NCP-RP-2010-008 Rev D, 2011, Table 3-3.
+- J. R. Stalder, M. W. Rubesin and T. Tendeland, *A Determination of the Laminar-,
+  Transitional-, and Turbulent-Boundary-Layer Temperature-Recovery Factors on a Flat Plate in
+  Supersonic Flow*, NACA TN 2077, 1950. Eq. 1, p. 2; the measured factors, p. 1 and p. 13.
+- NASA Marshall Space Flight Center, *Astronautic Structures Manual*, volume II, NASA TM X-73306,
+  1975. Section B8.4, torsion of thin-walled open sections, pp. 8–12.
 - Riga Wood, *Plywood Handbook*, 2022, Table 4.11.
 - Celanese, Zytel 101L NC010 data sheet, 2023; Delrin 100P NC010 data sheet.
 
