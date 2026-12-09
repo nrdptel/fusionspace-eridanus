@@ -226,7 +226,7 @@ again. It does so on 6 of set B's 186 and on 1 of the tuning set's 33
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
 withheld, for this reason or another, and none is.
 
-## Its warnings
+### Its warnings
 
 Five known issues bear on a smoothed number. Wherever HPR Sim prints one, it prints a warning
 naming each issue the log meets, and a warning withdraws nothing. It says what to trust less.
@@ -244,8 +244,8 @@ A log can't show that its day was hot, so [#1041](https://github.com/nrdptel/fus
 prior. A receiver's fixes count only once it is trusted, so a log whose receiver never was is
 such a track too.
 
-The gain's line is 4,800 m because no synthetic flight climbed higher. The highest apogee of the
-three sets is 4,810 m (15,781 ft) above the pad
+The gain's line is 4,800 m (15,748 ft) because no synthetic flight climbed higher. The highest
+apogee of the three sets is 4,810 m (15,781 ft) above the pad
 ([the synthetic flights](synthetic-flights.md)). Below the line, the tests' logs carry a gain of
 the size the prior falls short of. So what the shortfall costs is inside the coverage counted
 above. Above it nothing is measured, and a test holds the line to the report.

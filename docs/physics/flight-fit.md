@@ -299,8 +299,8 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 
 The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the highest any
 synthetic flight climbed. [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654)'s condition is exact. The fit records whether the answer that
-stands was searched from another of the first pass's answers than the one that stood there. The
-54 mm synthetic design flown in 6 m/s (13 mph) and fitted from calm air meets it. The same
+stands was searched from another of the first pass's answers than the one that stood there. A
+synthetic flight flown in 6 m/s (13 mph), its fit told the air was calm, meets it. The same
 flight told its own wind doesn't (`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
 
 ## The Bayesian option
