@@ -9,6 +9,10 @@
 //! answer. The site is the one given, or,
 //! where none is, the log's GNSS fixes before liftoff, as `hpr analyze --ghost` places its pad.
 //!
+//! After the result come the warnings: the comparison's own known issues and the smoothed
+//! speeds', then the simulated flight's, each by its number, and after the notes the design's,
+//! the motor file's and the weather's, as `hpr sim` gives them (ADR-415).
+//!
 //! [m7-3e]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-3e
 
 use std::path::Path;
@@ -26,11 +30,10 @@ use hpr::hpr_forensics::residuals::{
 use hpr::hpr_net::open_meteo;
 
 use crate::analyze::{self, AnalyzeArgs};
-use crate::console::Level;
 use crate::output::{
     Compare, CompareConditions, CompareFlownIn, ComparePhase, ComparePlot, ComparePoint,
     CompareResiduals, CompareRow, CompareSite, CompareSpeed, ExportMeta, HeightReadAs,
-    ResidualPhase, SiteFrom, TimelineCell, TimelineWhat,
+    InputWarning, ResidualPhase, SiteFrom, TimelineCell, TimelineWhat, WarningKind,
 };
 use crate::sim::{FlightArgs, Setup, file_name, flight_refused, same_file};
 use crate::typed::as_given;
@@ -192,6 +195,15 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     };
 
     let notes = notes(args, &log, &setup, stated);
+    // The setup's warnings, as `hpr sim` gives them (#1726), and the simulated flight's reach
+    // past an end of the launch day's profile: the flight every residual is against.
+    let mut warnings = setup.read.warnings.clone();
+    warnings.extend(beyond_day(
+        args,
+        flown.flight().beyond_tables(),
+        "the simulated flight",
+    ));
+    let reading_issue = crate::analyze::reading_issue;
     let designed_said = DESIGNED.to_owned();
     let mut document = Compare {
         kind: crate::trust::Kind::Compared,
@@ -235,7 +247,18 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         rows: comparison.rows.iter().map(row_document).collect(),
         plot: None,
         issues,
+        comparison_issues: comparison
+            .issues()
+            .into_iter()
+            .map(|issue| reading_issue(issue.number(), issue.message(), issue.url()))
+            .collect(),
+        speed_issues: comparison
+            .speed_issues
+            .iter()
+            .map(|issue| reading_issue(issue.number(), issue.message(), issue.url()))
+            .collect(),
         notes,
+        warnings,
     };
     if let Some(files) = &plot {
         let (designed_simulated, designed_comparison, day) = match &designed {
@@ -265,12 +288,38 @@ pub(crate) fn run(args: &CompareArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         out.lines(&lines, &[])?;
         crate::sim_text::trust_lines(&document.trust, out)?;
-        crate::sim_text::issue_lines(&document.issues, diagnostics)?;
-        document
-            .notes
-            .iter()
-            .try_for_each(|note| diagnostics.line(Level::Note, note))
+        crate::sim_text::issue_lines_after(
+            &[
+                ("comparison", &document.comparison_issues),
+                ("smoother", &document.speed_issues),
+            ],
+            &document.issues,
+            diagnostics,
+        )?;
+        crate::sim_text::note_lines(&document.notes, &document.warnings, diagnostics)
     })
+}
+
+/// The warnings for where `named`, the flight a comparison or a fit is against, went past an end
+/// of the launch day's profile, as `hpr sim` gives them for `--weather` (#1222, #1726): at the
+/// profile's file, or at Open-Meteo's answer for `--launch-time`. None where the air and the wind
+/// are given at every height.
+pub(crate) fn beyond_day(
+    args: &CompareArgs,
+    beyond: &[hpr::hpr_sim::BeyondTable],
+    named: &str,
+) -> Vec<InputWarning> {
+    if args.launch_time.is_none() {
+        return crate::sim::beyond_profile(args.flight.weather.as_deref(), beyond, named);
+    }
+    hpr::hpr_sim::beyond_table_messages(beyond, named)
+        .into_iter()
+        .map(|message| InputWarning {
+            at: "Open-Meteo's answer".to_owned(),
+            kind: WarningKind::Unusual,
+            message,
+        })
+        .collect()
 }
 
 /// Which conditions a simulation flew in.

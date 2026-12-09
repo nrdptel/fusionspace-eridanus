@@ -2334,6 +2334,10 @@ motor and the launch as `hpr sim` takes them. It prints how far the logged heigh
 the simulated, phase by phase, and each reading beside the simulation's. `--json` adds every sample's residual.
 The warnings of each [known issue](VALIDATION.md#operating-envelope) the simulated flight meets follow the
 result on the error stream, as `hpr sim` gives them, and `--json` holds them as `issues`.
+Before them come the comparison's own and the smoothed speeds', `comparison_issues` and
+`speed_issues` in `--json` ([what it warns of](comparing-a-flight.md#what-it-warns-of)). After the
+notes come the design's, the motor file's and the weather profile's warnings, as `hpr sim` gives
+them, `warnings` in `--json`.
 A log from another logger is read by `--mapping` or `--layout`, as `hpr analyze` reads it.
 [Comparing a flight with its simulation](comparing-a-flight.md) says how to read the result.
 
@@ -2378,7 +2382,10 @@ and longitude the fit scans the wind for a second answer before it settles. Wher
 past the scan's limit of 12 m/s (27 mph) and fits the log better, a caveat says so, and `--json` gives it
 as `wind_past_scan`
 ([the wind on a log with a track](fitting-a-flight.md#the-wind-on-a-log-with-a-track)). The warnings of each
-known issue the fitted flight meets follow the result, as `hpr sim` gives them. A fitted value
+known issue the fitted flight meets follow the result, as `hpr sim` gives them. Before them come
+the fit's own, `fit_issues` in `--json`. After the notes come the design's, the motor file's and
+the weather profile's warnings, `warnings` in `--json`
+([the warnings](fitting-a-flight.md#the-warnings)). A fitted value
 outside the range the intervals were tested over prints with a `†`
 ([the mark](fitting-a-flight.md#the-mark-on-a-value-outside-the-tested-range)). A log with no
 apogee, a flight that separates and a log no flight of the design passes through are refused, each
@@ -2392,7 +2399,10 @@ when the rocket lifted off, how high it went, how fast it climbed, and when it l
 only the log. It takes no design file and runs no simulation. So it answers "what did my rocket
 do?" for anyone who flew one, whatever they designed it in. Each reading comes with a bound and,
 where it can, a 90% interval, and the last rows are the smoother's apogee and health card
-([what they mean](reading-a-flight-log.md#the-90-intervals-and-the-health-card)).
+([what they mean](reading-a-flight-log.md#the-90-intervals-and-the-health-card)). After the
+readings, a `warning:` line on the error stream names each known issue the smoothed apogee meets
+([the smoother's warnings](physics/smoother.md#its-warnings)). `--json` holds them as the
+`smoother`'s `issues`.
 
 It reads each layout HPR Sim knows by that layout's own reader. Another logger's file is read by a
 JSON file you write for it ([Reading your own logger](your-own-logger.md) works one through). A
@@ -2528,6 +2538,9 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -2580,6 +2593,9 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -2649,6 +2665,9 @@ record or a certification, the altimeter's own reading is the one to log, and th
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
 note: read from the sheet "Second" of an Excel workbook, its cells as stored
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -2663,7 +2682,8 @@ liftoff, such as a GPS track, says so and sits on no timeline
 another of the options that name one file can't be one of them yet
 ([#1085](https://github.com/nrdptel/fusionspace-eridanus/issues/1085)). `--stages` says that the
 logs are one logger to a stage, of a stack that left the pad together; it gives no spread, a
-booster's readings and a sustainer's being of different bodies.
+booster's readings and a sustainer's being of different bodies. Each log's warnings print under
+its number, `warning: log 1, smoother, issue` and so on, with one `help:` line after them all.
 
 These two logs are invented, their clocks 53.5 s apart ([Reading a flight
 log](reading-a-flight-log.md#two-logs-of-one-flight) has a real pair). "Within" is a bound: no
@@ -2745,6 +2765,11 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: log 1, smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: log 1, smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+warning: log 2, smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: log 2, smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -2783,8 +2808,10 @@ within 15 K of standard; on this day, … K off, they are less sure than 90%`.
 
 Four known issues bear on the corrected readings. After the readings, `hpr analyze` prints a
 `warning:` line naming each one that applies, then a `help:` line with the issues' address: put a
-warning's number where it says `<number>`. A warning withdraws no reading. It says what to trust
-less:
+warning's number where it says `<number>`. The smoothed apogee's own warnings come before them
+([the smoother's](physics/smoother.md#its-warnings)). Those hold with `--temperature` or without:
+the day's air you give corrects the readings, and the smoothed apogee still rests on its prior.
+A warning withdraws no reading. It says what to trust less:
 
 - [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782), on any reading corrected: no real flight has checked the intervals.
 - [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788), on any reading corrected: the intervals allow a difference of up to
@@ -2869,6 +2896,8 @@ heights, and withheld from Mach 0.8, where a barometer's port may read the flow 
 record or a certification, the altimeter's own reading is the one to log, and the range safety
 officer decides.
 More: https://hpr.fusionspace.co/reading-a-flight-log.html
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 warning: day's air, issue #1782: the corrected readings' intervals are fitted on synthetic flights alone; no real flight has checked them
 warning: day's air, issue #1788: the intervals take the temperature given to be within 2 K of the pad's air, which may be too narrow for a weather station's temperature; and a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, and low where it is above
 warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations, none humid or coastal; on a humid field the speed may read lower than its interval allows

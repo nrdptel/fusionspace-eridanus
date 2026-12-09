@@ -588,6 +588,74 @@ pub struct Row {
     pub logged_minus_simulated: Option<f64>,
 }
 
+/// How far the log's liftoff bound may pass the simulation's, as a share of it, and still count
+/// as read alike ([`Comparison::log_liftoff_reads_looser`]): rounding's reach.
+const LIFTOFF_BOUND_ROUNDING: f64 = 1e-9;
+
+/// A known issue a comparison meets, by its number on GitHub: where a residual or a reading
+/// beside the simulation's is known to look closer than the data support
+/// ([`Comparison::issues`]; [ADR-414][adr-414]). Both are parts of
+/// [#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262), each with its own
+/// condition.
+///
+/// | part | what it says | where it warns |
+/// |---|---|---|
+/// | the liftoffs | the log's liftoff is read at its pad's noise and step, the simulated one at a noise-free track's [`readings::LIFTOFF_ALLOWANCE_M`], so the log's clock can read late and an over-predicted climb's residuals read smaller than they are | a comparison whose log's liftoff is read more loosely than the simulation's ([`Comparison::log_liftoff_reads_looser`]) |
+/// | the day's air | a barometric reading's interval is mostly the day's air: a simulation in standard air leaves the day's air in the residuals, and one in the day's air has already taken it | a comparison of a height read as a barometer's |
+///
+/// The sign, from the issue's own evidence, is in `docs/research/flattering-side-sort.toml`:
+/// flattering, the comparison looks closer than the data support.
+///
+/// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum ComparisonIssue {
+    /// The log's liftoff is read more loosely than the simulation's.
+    Liftoffs,
+    /// A barometric reading's interval is mostly the day's air.
+    DaysAir,
+}
+
+impl ComparisonIssue {
+    /// Both parts, the liftoffs' first.
+    pub const ALL: [Self; 2] = [Self::Liftoffs, Self::DaysAir];
+
+    /// The issue's number on GitHub: both parts are #1262's.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        1262
+    }
+
+    /// The issue's page.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// What the part means for the comparison, in a sentence that starts with the issue's number.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::Liftoffs => {
+                "issue #1262: the log's liftoff is read at its pad's noise and step and the \
+                 simulation's at a noise-free track's, so the log's clock can read late against \
+                 the simulation's; a climb the simulation over-predicts then shows smaller height \
+                 residuals than it has"
+            }
+            Self::DaysAir => {
+                "issue #1262: a barometric reading's interval is mostly the day's air; a \
+                 simulation flown in the standard atmosphere leaves the day's air in the \
+                 residuals, and one flown in the day's air has already taken it, so a simulated \
+                 reading inside the log's interval agrees less closely than it looks"
+            }
+        }
+    }
+}
+
 /// A log against its simulation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Comparison {
@@ -602,6 +670,15 @@ pub struct Comparison {
     /// The simulation's clock against the log's: the offset's size is arbitrary, its bound says
     /// how well the two are lined up.
     pub clock: Offset,
+    /// Whether the log's liftoff is read more loosely than the simulation's: its bound, which
+    /// grows with the pad's allowance and the samples' spacing
+    /// ([`hpr_flightdata::readings::Liftoff::bound_s`]), is the larger by more than rounding, or
+    /// either isn't a number. The simulated track is noise-free and has no steps, so its
+    /// allowance is the least there is; a log's pad noise or steps widen the log's, which reads
+    /// its liftoff later ([`ComparisonIssue::Liftoffs`]). `false` in a record saved before it
+    /// was kept.
+    #[serde(default)]
+    pub log_liftoff_reads_looser: bool,
     /// The sample interval the simulation was read at, s.
     pub simulated_interval_s: f64,
     /// Whether the residuals run to a landing read from the log, not just to the log's end.
@@ -610,8 +687,38 @@ pub struct Comparison {
     pub height_m: Residuals,
     /// The smoother's vertical speed less the simulated, or why the smoother is withheld.
     pub speed_m_s: Speed,
+    /// The known issues the smoothed speeds meet (a [`smoother::SmootherIssue`]'s
+    /// `bears_on_speed`), in the order of their numbers; empty where the smoother is withheld,
+    /// and in a record saved before they were kept.
+    #[serde(default)]
+    pub speed_issues: Vec<smoother::SmootherIssue>,
     /// Each reading beside the simulation's.
     pub rows: Vec<Row>,
+}
+
+impl Comparison {
+    /// The known issues this comparison meets ([`ComparisonIssue`]), the liftoffs' first. The
+    /// smoothed speeds' are [`Comparison::speed_issues`].
+    #[must_use]
+    pub fn issues(&self) -> Vec<ComparisonIssue> {
+        ComparisonIssue::ALL
+            .into_iter()
+            .filter(|issue| match issue {
+                ComparisonIssue::Liftoffs => self.log_liftoff_reads_looser,
+                ComparisonIssue::DaysAir => self.height_read_as == HeightKind::Barometric,
+            })
+            .collect()
+    }
+}
+
+/// The known issues of a smoothed track that bear on its speeds, which are what a comparison
+/// takes from it: all it meets but the apogee's place past its reading's bound.
+fn issues_of_the_speeds(smoothed: &smoother::Smoothed) -> Vec<smoother::SmootherIssue> {
+    smoothed
+        .issues()
+        .into_iter()
+        .filter(|issue| issue.bears_on_speed())
+        .collect()
 }
 
 /// `log`, read as `read`, against `simulated`.
@@ -644,6 +751,10 @@ pub fn compare(
         }
     };
     let simulated_liftoff_s = simulated_liftoff.time_s - PAD_S;
+    // Two bounds from one allowance and one spacing differ by rounding at most; a bound that
+    // isn't a number can't be shown alike, so it counts as looser.
+    let alike = liftoff.bound_s <= simulated_liftoff.bound_s * (1.0 + LIFTOFF_BOUND_ROUNDING);
+    let log_liftoff_reads_looser = !alike;
     let side = timeline::side_by_side_read(
         &[(log, read), (&simulated_log, &simulated_read)],
         Flew::OneAirframe,
@@ -691,8 +802,10 @@ pub fn compare(
         );
     // Fused with a GNSS receiver, the smoother's speed leaves the barometer's scale for the height
     // climbed, which is neither side's here: set aside, it stands on the log's height.
+    let mut speed_issues = Vec::new();
     let speed_m_s = match smoothed(log, kind) {
         Ok(smoothed) => {
+            speed_issues = issues_of_the_speeds(&smoothed);
             let samples = smoothed
                 .time_s
                 .iter()
@@ -721,10 +834,12 @@ pub fn compare(
         log_liftoff_s: liftoff.time_s,
         simulated_liftoff_s,
         clock,
+        log_liftoff_reads_looser,
         simulated_interval_s: median_interval_s(&simulated_log.time_s).unwrap_or(0.0),
         reaches_landing: read.landing.value().is_some(),
         height_m,
         speed_m_s,
+        speed_issues,
         rows,
     })
 }
@@ -1152,6 +1267,65 @@ mod tests {
                 "{apogee:?}"
             );
         }
+    }
+
+    /// Issue #1262's two parts, each from both sides of its condition. A noise-free, stepless log
+    /// has its liftoff read as the simulation's is, so the liftoffs' part is silent; a log in 3 m
+    /// steps has a wider allowance, reads its liftoff no earlier, and warns. The day's-air part
+    /// warns on a height read as a barometer's and not on a height climbed. The smoothed speeds
+    /// carry the smoother's issues that bear on a speed.
+    #[test]
+    fn a_comparison_warns_of_what_makes_it_look_closer() {
+        let environment = environment(None);
+        let simulation = simulated(&environment, flown);
+        let against = |log: &FlightLog, kind: HeightKind| {
+            compare(log, &readings::read(log), &simulation, Some(kind)).unwrap()
+        };
+        let clean = logged(20.0, |t| flown(t).0);
+        let climbed = against(&clean, HeightKind::Geometric);
+        assert!(!climbed.log_liftoff_reads_looser);
+        assert_eq!(climbed.issues(), []);
+        let barometric = against(&clean, HeightKind::Barometric);
+        assert!(!barometric.log_liftoff_reads_looser);
+        assert_eq!(barometric.issues(), [ComparisonIssue::DaysAir]);
+
+        let stepped = logged(20.0, |t| (flown(t).0 / 3.0).round() * 3.0);
+        let climbed_in_steps = against(&stepped, HeightKind::Geometric);
+        assert!(climbed_in_steps.log_liftoff_reads_looser);
+        assert_eq!(climbed_in_steps.issues(), [ComparisonIssue::Liftoffs]);
+        // The wider allowance reads the stepped log's liftoff no earlier than the clean log's.
+        assert!(
+            climbed_in_steps.log_liftoff_s >= climbed.log_liftoff_s,
+            "{} against {}",
+            climbed_in_steps.log_liftoff_s,
+            climbed.log_liftoff_s
+        );
+        assert_eq!(
+            against(&stepped, HeightKind::Barometric).issues(),
+            [ComparisonIssue::Liftoffs, ComparisonIssue::DaysAir]
+        );
+        for issue in ComparisonIssue::ALL {
+            assert_eq!(issue.number(), 1262);
+            assert!(issue.message().starts_with("issue #1262: "));
+            assert!(issue.url().ends_with("/issues/1262"));
+        }
+
+        // The speeds are the smoother's, of a barometer alone: its intervals' issue, the day's
+        // air on its prior, and its speed's own. The apogee's isn't a speed's.
+        assert!(matches!(climbed.speed_m_s, Speed::Read(_)));
+        let numbers: Vec<u32> = climbed.speed_issues.iter().map(|i| i.number()).collect();
+        assert_eq!(numbers, [981, 1041, 1760]);
+        // A track whose apogee is past its reading's bound: that issue is a height's, and the
+        // speeds leave it out.
+        let mut past = smoother::smooth(&clean).unwrap();
+        past.health.apogee_past_reading_bound = true;
+        let met: Vec<u32> = past.issues().iter().map(|i| i.number()).collect();
+        assert_eq!(met, [981, 1041, 1073, 1760]);
+        let of_the_speeds: Vec<u32> = issues_of_the_speeds(&past)
+            .iter()
+            .map(|i| i.number())
+            .collect();
+        assert_eq!(of_the_speeds, [981, 1041, 1760]);
     }
 
     /// With ignition between a slower log's samples, the clocks' offset is all that's left, and it

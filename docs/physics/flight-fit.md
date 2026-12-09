@@ -283,6 +283,28 @@ Those counts have limits:
 - A wind on a log of height alone isn't counted and shouldn't be read. Height alone can't tell a
   steady wind from one that changes with height.
 
+### Its warnings
+
+Five known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
+meets, before the warnings of the fitted flight, and `--json` holds them as `fit_issues`.
+`LogFit::fit_issues` in the library gives them, and Python's `fit` lists them under the same name.
+
+| Issue | What it says | When it warns |
+|---|---|---|
+| [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
+| [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
+| [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found | A fit of a log with a track |
+| [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,800 m (15,748 ft) above its pad |
+
+The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the top of the
+synthetic flights' census. The apogees of the flights the fit's own intervals were counted on
+are in no report, so the line says nothing of how high those reached. For
+[#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654), another answer is one whose wind lies more than a step of the wind's scan from the
+first's, as the scan's own lows are told apart. A synthetic flight flown in 6 m/s (13 mph), its
+fit told the air was calm, meets it. The same flight told its own wind doesn't
+(`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
+
 ## The Bayesian option
 
 `hpr_forensics::fit::bayesian` runs the least-squares fit, then draws the posterior of the same

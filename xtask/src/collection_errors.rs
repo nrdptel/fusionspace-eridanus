@@ -1623,6 +1623,7 @@ mod tests {
             read: Vec::new(),
             flown: 1,
             past_scan: None,
+            noise_from_another: false,
         }
     }
 

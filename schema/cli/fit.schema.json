@@ -21,6 +21,13 @@
       "description": "The design's file.",
       "type": "string"
     },
+    "fit_issues": {
+      "description": "The known issues the fit itself meets: where a fitted value or its interval is known to\nlean, or isn't checked. Empty for a fit that meets none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReadingIssue"
+      }
+    },
     "fitted_apogee_m": {
       "description": "The apogee of the climb at the fitted parameters, m above the pad, flown the same way;\nnull if it reaches none.",
       "type": [
@@ -148,6 +155,13 @@
       "description": "The trust note the text form ends with.",
       "type": "string"
     },
+    "warnings": {
+      "description": "What the design's or the motor file's reader accepted with a caveat, what the design's\nchecks found unusual, and what the launch day's profile can't vouch for: a site far from\nwhere it was measured, or a fitted flight that went past one of its ends. As `hpr sim`\ngives them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InputWarning"
+      }
+    },
     "wind_past_scan": {
       "description": "A second answer in the wind that fits the log better than the wind in `parameters` and\nwasn't taken, as it lies past the 12 m/s the fit's scan of the wind reaches. Null where\nthe fit found none, as on every log of height alone. Where it is given, the fitted wind\nand the scales fitted with it are unsettled.",
       "anyOf": [
@@ -181,7 +195,9 @@
     "flights_flown",
     "stated_apogee_m",
     "issues",
-    "notes"
+    "fit_issues",
+    "notes",
+    "warnings"
   ],
   "$defs": {
     "CompareConditions": {
@@ -625,6 +641,29 @@
         }
       ]
     },
+    "InputWarning": {
+      "description": "Something a reader accepted with a caveat, or the design's checks found unusual.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Where: in a `.ork` file, a path of element names from the root or a zip entry's name; in a\nmotor file, its name and line; `design checks` for a check's finding; `ThrustCurve.org`\nfor a fetched file checked against ThrustCurve.org's record.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "How serious it is.",
+          "$ref": "#/$defs/WarningKind"
+        },
+        "message": {
+          "description": "What was found, and how it was read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "message"
+      ]
+    },
     "IssueKind": {
       "description": "Which numbers a known issue bears on.",
       "oneOf": [
@@ -734,6 +773,31 @@
       "required": [
         "low",
         "high"
+      ]
+    },
+    "ReadingIssue": {
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "message": {
+          "description": "What it means for the numbers beside it, starting `issue #<number>: `.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The issue's page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "message",
+        "url"
       ]
     },
     "ReadingProvenance": {
@@ -861,6 +925,26 @@
           "description": "Neither: no site was given and the log holds no GNSS fix, so 0° N, 0° E.",
           "type": "string",
           "const": "default"
+        }
+      ]
+    },
+    "WarningKind": {
+      "description": "How serious a warning is.",
+      "oneOf": [
+        {
+          "description": "A whole motor had an error and was left out.",
+          "type": "string",
+          "const": "skipped"
+        },
+        {
+          "description": "A value was left out.",
+          "type": "string",
+          "const": "dropped"
+        },
+        {
+          "description": "Something unusual was read as it stands.",
+          "type": "string",
+          "const": "unusual"
         }
       ]
     }

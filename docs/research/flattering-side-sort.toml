@@ -16,7 +16,7 @@
 day = "2026-12-08"
 rule = "the 316 issues open with env-core on 2026-12-08 (ADR-412 decision 4), and every issue opened, reopened or labeled P-critical or env-core from then to this day"
 added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
-closed = []
+closed = [{ number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true }]
 
 [audit]
 rule = "the 30 of the population whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text"
@@ -1437,8 +1437,8 @@ sort = "unknown"
 bears_on = "smoother's intervals"
 side = "coverage on real flights not measured"
 evidence = "Evidence-register gap G33: no real flight with an independent truth yet; no miss on a real flight is measured, only searches for samples."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::NoRealFlight (hpr analyze, hpr compare and Python's smoothed(), on every smoothed track; M10.2b10)"
 note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
 
 [[issue]]
@@ -1539,8 +1539,8 @@ sort = "flattering"
 bears_on = "smoother apogee interval"
 side = "interval too narrow on hot days"
 evidence = "15 K day's-air prior unmeasured; Prometheus (2022, public) needs 14.9 K warm, 1.65 SD; a warmer day puts barometer-only apogee truth above the interval."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::DaysAirPrior (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track whose air rests on its prior; M10.2b10)"
 audit = "flattering"
 
 [[issue]]
@@ -1617,8 +1617,8 @@ sort = "unknown"
 bears_on = "smoothed apogee (log analyzer)"
 side = "sign not measured"
 evidence = "Smoothed apogee falls outside the reading's bound on 32 of 554 sample records (30 after #1591); causes untraced, direction not given."
-warned = false
-warned_by = "health card flags apogee_past_reading_bound without naming #1073 (comment 2026-11-21: one of three runaways unmarked)"
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::ApogeePastReadingBound (hpr analyze and Python's smoothed(), where the health card flags it; M10.2b10)"
 
 [[issue]]
 number = 1074
@@ -1811,8 +1811,8 @@ sort = "flattering"
 bears_on = "fit impulse and drag intervals"
 side = "impulse reads high; intervals under 90%"
 evidence = "Set B least-squares impulse on two designs holds 68.5 to 85.9% and 71.7 to 88.4% (Clopper-Pearson), truths below; Bayesian wind prior mean square 2.1x the draws'."
-warned = false
-warned_by = "fit caveat names #1108 for the drag scale, not this issue"
+warned = true
+warned_by = "crates/hpr/src/fit.rs FitIssue::ImpulseInterval (hpr fit and Python's fit(), on every fit; M10.2b10)"
 
 [[issue]]
 number = 1223
@@ -1935,8 +1935,8 @@ sort = "flattering"
 bears_on = "hpr compare residuals"
 side = "comparison looks closer than the data support"
 evidence = "Liftoff read at different allowances always hides an over-prediction (64 m shows as -10.9 not -26.1 m); log interval about 93% day's air hides a 4.7% miss."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-forensics/src/residuals.rs ComparisonIssue::Liftoffs and ComparisonIssue::DaysAir (hpr compare, text and JSON; M10.2b10)"
 
 [[issue]]
 number = 1263
@@ -2556,8 +2556,8 @@ sort = "unknown"
 bears_on = "fit's drag, impulse and wind"
 side = "sign not measured; answer depends on platform's stop"
 evidence = "2026-11-28 probe: stopping at the step limit versus converging moves the fit by up to one standard error and narrows the wind intervals by a third; neither stop is consistently nearer truth."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr/src/fit.rs FitIssue::Unsettled (hpr fit and Python's fit(), on a fit that stopped before it settled; M10.2b10)"
 
 [[issue]]
 number = 1608
@@ -2598,8 +2598,8 @@ sort = "flattering"
 bears_on = "fitted wind (log with a track), drift"
 side = "wind reads 0.05 to 0.43 m/s slow; 90% interval misses past 12 m/s"
 evidence = "Noise-free synthetic logs: fitted wind slow on every row, intervals miss the flown wind at 12 m/s and up; the 9 m/s row holds by 0.03 m/s."
-warned = false
-warned_by = "hpr fit's dagger note for winds past the tested range, not naming the issue"
+warned = true
+warned_by = "crates/hpr/src/fit.rs FitIssue::TrackWind (hpr fit and Python's fit(), on a log with a track; M10.2b10)"
 
 [[issue]]
 number = 1652
@@ -2624,8 +2624,8 @@ sort = "unknown"
 bears_on = "fit's standard errors and intervals"
 side = "sign not measured"
 evidence = "Second pass takes noise and bins from the first pass's answer even when another is kept; the issue says no wrong number is known but how often it matters is unmeasured."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr/src/fit.rs FitIssue::NoiseFromAnother (hpr fit and Python's fit(), where the last pass kept another answer; M10.2b10)"
 
 [[issue]]
 number = 1672
@@ -2676,16 +2676,6 @@ side = "-"
 evidence = "A docs table's figures lack a committed source; documentation sourcing."
 
 [[issue]]
-number = 1726
-title = "hpr fit and hpr compare drop the setup's warnings, the weather profile's among t"
-sort = "unknown"
-bears_on = "flight against a weather profile far away or past its top (wind)"
-side = "sign not given"
-evidence = "hpr fit and hpr compare drop the setup's warnings, so a site far from the profile or a flight past its top flies held wind silently there."
-warned = false
-warned_by = "hpr sim and hpr mc warn of both conditions (#1222), not naming this issue"
-
-[[issue]]
 number = 1727
 title = "hpr sim's apogee-range flights aren't checked against the weather profile's top"
 sort = "unknown"
@@ -2734,8 +2724,8 @@ sort = "flattering"
 bears_on = "smoother and fit intervals on high flights"
 side = "barometer gain prior too narrow higher up"
 evidence = "Flat gain prior falls short of the gain's effect by up to 0.21% of height at 9 km; the synthetic gain's 0.43% sits near 3 prior standard deviations; cost to intervals untested."
-warned = false
-warned_by = "the smoother page states the shortfall; nothing printed"
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::GainHigherUp (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track whose air rests on its prior) and crates/hpr/src/fit.rs FitIssue::GainHigherUp (hpr fit and Python's fit(), on a barometric log), each past 4,800 m above the pad; M10.2b10"
 
 [[issue]]
 number = 1754
@@ -2760,8 +2750,8 @@ sort = "flattering"
 bears_on = "log speed at apogee (smoother), deployment speed"
 side = "speed at apogee reads low on average"
 evidence = "After #1664's fix the smoother's speed at true apogee averages -0.31 m/s low on 1,638 calibration logs; misses 8 above, 2 below the 90% interval."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SpeedAtApogee (hpr compare's speed residuals and Python's smoothed(), on every smoothed track; M10.2b10)"
 
 [[issue]]
 number = 1763

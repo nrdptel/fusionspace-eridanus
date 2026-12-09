@@ -475,6 +475,15 @@ was assumed, as on a log that starts at launch, or the accelerometer set aside. 
 of you, though the track then rests on less. If it says the smoothed apogee is past the reading's
 bound, go by the reading.
 
+After the readings, a `warning:` line names each known issue the smoothed apogee meets. Every
+smoothed log has the first, that no real flight has checked the intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). A log with
+no trusted GNSS (GPS) track across its heights has a second ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)). The day's air is held
+within 15 K (27 °F) of standard, and on a hotter day the true height lies above the interval. Two
+more come only where they apply. One is a smoothed apogee past the reading's bound. The other is
+a flight past 4,800 m (15,748 ft) with no such track
+([the smoother's warnings](physics/smoother.md#its-warnings)). From Python,
+`log.smoothed()["issues"]` lists them, with the one that bears on the smoothed speeds.
+
 ## Two logs of one flight
 
 Fly two altimeters and you have two logs, each counting from a zero of its own: when the board was

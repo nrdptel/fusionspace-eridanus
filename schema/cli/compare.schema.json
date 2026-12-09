@@ -9,6 +9,13 @@
       "type": "number",
       "format": "double"
     },
+    "comparison_issues": {
+      "description": "The known issues the comparison itself meets, where it is known to look closer than the\ndata support: the log's liftoff read more loosely than the simulation's, and a barometric\nreading's interval that is mostly the day's air. Empty for a comparison that meets none.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReadingIssue"
+      }
+    },
     "configuration": {
       "description": "The configuration flown.",
       "type": "string"
@@ -100,6 +107,13 @@
       "description": "The launch site flown from, and where its place came from.",
       "$ref": "#/$defs/CompareSite"
     },
+    "speed_issues": {
+      "description": "The known issues the smoothed speeds meet, which the speed's residuals are taken from.\nEmpty where the smoother is withheld.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReadingIssue"
+      }
+    },
     "speed_m_s": {
       "description": "The smoother's vertical speed less the simulated, m/s, up; or why it is withheld.",
       "$ref": "#/$defs/CompareSpeed"
@@ -131,6 +145,13 @@
     "trust": {
       "description": "The trust note the text form ends with.",
       "type": "string"
+    },
+    "warnings": {
+      "description": "What the design's or the motor file's reader accepted with a caveat, what the design's\nchecks found unusual, and what the launch day's profile can't vouch for: a site far from\nwhere it was measured, or a simulated flight that went past one of its ends. As `hpr sim`\ngives them.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/InputWarning"
+      }
     }
   },
   "required": [
@@ -154,7 +175,10 @@
     "speed_m_s",
     "rows",
     "issues",
-    "notes"
+    "comparison_issues",
+    "speed_issues",
+    "notes",
+    "warnings"
   ],
   "$defs": {
     "CompareConditions": {
@@ -461,6 +485,29 @@
         }
       ]
     },
+    "InputWarning": {
+      "description": "Something a reader accepted with a caveat, or the design's checks found unusual.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Where: in a `.ork` file, a path of element names from the root or a zip entry's name; in a\nmotor file, its name and line; `design checks` for a check's finding; `ThrustCurve.org`\nfor a fetched file checked against ThrustCurve.org's record.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "How serious it is.",
+          "$ref": "#/$defs/WarningKind"
+        },
+        "message": {
+          "description": "What was found, and how it was read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "kind",
+        "message"
+      ]
+    },
     "IssueKind": {
       "description": "Which numbers a known issue bears on.",
       "oneOf": [
@@ -570,6 +617,31 @@
       "required": [
         "low",
         "high"
+      ]
+    },
+    "ReadingIssue": {
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "message": {
+          "description": "What it means for the numbers beside it, starting `issue #<number>: `.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The issue's page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "message",
+        "url"
       ]
     },
     "ReadingProvenance": {
@@ -870,6 +942,26 @@
           "description": "The rate of descent under the main.",
           "type": "string",
           "const": "main_rate"
+        }
+      ]
+    },
+    "WarningKind": {
+      "description": "How serious a warning is.",
+      "oneOf": [
+        {
+          "description": "A whole motor had an error and was left out.",
+          "type": "string",
+          "const": "skipped"
+        },
+        {
+          "description": "A value was left out.",
+          "type": "string",
+          "const": "dropped"
+        },
+        {
+          "description": "Something unusual was read as it stands.",
+          "type": "string",
+          "const": "unusual"
         }
       ]
     }

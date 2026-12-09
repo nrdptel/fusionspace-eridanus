@@ -940,6 +940,12 @@
           "description": "Whether the log's accelerometer had too little of the pad to take its level from, and was\nset aside: it isn't in [`Health::sensors`].",
           "type": "boolean"
         },
+        "air_sd_over_prior": {
+          "description": "The standard deviation the day's air ends the log with, over its prior's: 1 where no\nfix measured the air, less the more of the flight's heights a trusted receiver's fixes\nspan. The air is one number for the whole flight, so what the log's end knows of it is\nwhat every moment's smoothed height and speed carry. A receiver trusted for a few seconds\ntells it little, its fixes' own offset being free: the share then stays near 1, and the\nheights still rest on the prior ([`SmootherIssue::DaysAirPrior`]). A record saved before\nthis was kept reads as 1.",
+          "type": "number",
+          "format": "double",
+          "default": 1.0
+        },
         "apogee_less_reading_m": {
           "description": "The smoothed apogee's height less the reading's, m; `None` where the apogee isn't read.",
           "type": [
@@ -1070,31 +1076,6 @@
         }
       ]
     },
-    "KnownAirIssueReading": {
-      "description": "A known issue the readings corrected for the day's air meet\n(`hpr_flightdata::readings::KnownAirIssue`).",
-      "type": "object",
-      "properties": {
-        "issue": {
-          "description": "The issue's number on GitHub.",
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "message": {
-          "description": "What it means for the corrected readings, starting `issue #<number>: `.",
-          "type": "string"
-        },
-        "url": {
-          "description": "The issue's page.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "issue",
-        "message",
-        "url"
-      ]
-    },
     "KnownAirReading": {
       "description": "The readings corrected for the day's air the flyer gives. A barometric logger reads heights by\nthe 1976 standard atmosphere; the day's air keeping the standard's lapse through the pad's\ntemperature, a height above the pad is the logged one times the pad's temperature over the\nstandard's at the pad's pressure altitude, turned to geometric height. Each interval is fitted\non synthetic flights with the thermometer's error and the real air's lapse drawn.",
       "type": "object",
@@ -1116,7 +1097,7 @@
           "description": "The known issues the corrected readings meet, in the order of their numbers: where one of\nthem or its interval is known to lean, or isn't checked. Empty when nothing is corrected.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/KnownAirIssueReading"
+            "$ref": "#/$defs/ReadingIssue"
           }
         },
         "offset_k": {
@@ -2286,6 +2267,31 @@
         "high"
       ]
     },
+    "ReadingIssue": {
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "message": {
+          "description": "What it means for the numbers beside it, starting `issue #<number>: `.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The issue's page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "message",
+        "url"
+      ]
+    },
     "ReadingMethod": {
       "description": "How a reading was read off the track.",
       "oneOf": [
@@ -2624,6 +2630,13 @@
           "description": "The health card's figures.",
           "$ref": "#/$defs/Health"
         },
+        "issues": {
+          "description": "The known issues the smoothed apogee and its interval meet, in the order of their\nnumbers: where they are known to lean, or aren't checked.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadingIssue"
+          }
+        },
         "liftoff": {
           "description": "Liftoff, as the smoother holds it.",
           "$ref": "#/$defs/Liftoff"
@@ -2636,7 +2649,8 @@
         "apogee_is_floor",
         "liftoff",
         "health",
-        "card"
+        "card",
+        "issues"
       ]
     },
     "Span": {

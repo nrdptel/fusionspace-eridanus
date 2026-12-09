@@ -3,8 +3,10 @@
 //!
 //! It prints each fitted parameter with its least-squares 90% interval, or why it states none;
 //! each thing it read from the log with its source and provenance; the caveat an interval that
-//! fails its test carries (ADR-368), beside the interval; and the known issues the fitted flight
-//! meets, as `hpr sim` warns of them (ADR-163 §4).
+//! fails its test carries (ADR-368), beside the interval; the fit's own known issues, each by its
+//! number (ADR-415); and the known issues the fitted flight meets, as `hpr sim` warns of them
+//! (ADR-163 §4). After the notes come the design's, the motor file's and the weather's warnings,
+//! as `hpr sim` gives them.
 //!
 //! The log, the design and the launch are given as `hpr compare` takes them, and the launch
 //! day's conditions come from the same places: Open-Meteo's archive at `--launch-time`, a weather
@@ -21,7 +23,6 @@ use hpr::hpr_forensics::residuals::HeightKind;
 
 use crate::analyze;
 use crate::compare::{self, CompareArgs, HeightReads};
-use crate::console::Level;
 use crate::output::{
     CompareConditions, CompareFlownIn, CompareSite, Fit, FitApogee, FitCaveat, FitLiftoff,
     FitNoInterval, FitParameter, FitParameterName, FitReadings, FitTrack, FitWindPastScan,
@@ -155,6 +156,14 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     })?;
     drop(builder);
 
+    // The setup's warnings, as `hpr sim` gives them (#1726), and the fitted flight's reach past
+    // an end of the launch day's profile.
+    let mut warnings = setup.read.warnings.clone();
+    warnings.extend(compare::beyond_day(
+        &given,
+        &fitted.beyond_tables,
+        "the fitted flight",
+    ));
     let mut notes = setup.read.notes.clone();
     notes.extend(log.notes.iter().map(|note| format!("the log: {note}")));
     if args.mapping.is_some() || args.layout.is_some() {
@@ -233,18 +242,25 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             ),
         }),
         issues: crate::sim::issue_documents(&fitted.issue_warnings, fitted.fitted_apogee_time_s),
+        fit_issues: fitted
+            .fit_issues()
+            .into_iter()
+            .map(|issue| analyze::reading_issue(issue.number(), issue.message(), issue.url()))
+            .collect(),
         notes,
+        warnings,
     };
     let (lines, head) = text_lines(&document);
     let lines: Vec<String> = lines.iter().map(|line| crate::printable(line)).collect();
     to.emit(&document, |out, diagnostics| {
         out.lines(&lines, &head)?;
         crate::sim_text::trust_lines(&document.trust, out)?;
-        crate::sim_text::issue_lines(&document.issues, diagnostics)?;
-        document
-            .notes
-            .iter()
-            .try_for_each(|note| diagnostics.line(Level::Note, note))
+        crate::sim_text::issue_lines_after(
+            &[("fit", &document.fit_issues)],
+            &document.issues,
+            diagnostics,
+        )?;
+        crate::sim_text::note_lines(&document.notes, &document.warnings, diagnostics)
     })
 }
 

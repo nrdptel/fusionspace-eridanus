@@ -226,6 +226,53 @@ again. It does so on 6 of set B's 186 and on 1 of the tuning set's 33
 rest, as it must. As shipped, the check fails if a single synthetic log with a barometer is
 withheld, for this reason or another, and none is.
 
+### Its warnings
+
+Five known issues bear on a smoothed number. Each command that prints one prints a warning naming
+each issue that bears on what it shows and that the log meets. A warning withdraws nothing. It
+says what to trust less. `Smoothed::issues` in the library gives them.
+
+| Issue | What it says | When it warns |
+|---|---|---|
+| [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | The 90% intervals are checked on synthetic flights alone. No real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say | Every smoothed track |
+| [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) | The day's air is held at a prior of 15 K (27 °F) either side of the standard atmosphere. No measurement of launch days backs that range. On a day hotter than it the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large | A track whose air rests on its prior |
+| [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073) | The smoothed apogee lies past the reading's bound, for causes not all traced. Go by the reading | A track whose health card says so |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The allowance for the barometer's gain falls short of the gain's error by more the higher the track ([the gain higher up](#the-gain-higher-up)). What that costs is untested up there, so the intervals may be too narrow | A track whose air rests on its prior and that climbs past 4,800 m (15,748 ft) above its pad |
+| [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | The vertical speed at apogee leans low on the synthetic flights, cause not found. Near apogee a climb may read slower than it was and a fall faster | Every smoothed track, on its speeds |
+
+**When the air rests on its prior.** Only a trusted GNSS receiver's fixes measure the day's air,
+and only by the heights they span, as the receiver's own offset is free. So a receiver trusted at
+some moment isn't enough. The health card's figures hold the spread the air ends the log with,
+as a share of its prior's (`air_sd_over_prior`). The air counts as measured under a half, which is
+HPR Sim's choice. At a half the prior holds a quarter of what the log knows of the air. A log
+with no receiver, or one never trusted, ends at 1. A log can't show that its day was hot, so
+[#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) warns on every track whose air rests on the prior. The smoother's tests show both
+sides on invented logs. Fixes across a descent from past 4,800 m (15,748 ft) end under 0.2, and
+the warning leaves. Fixes kept for 3 s near the top of a low flight end over 0.99, and it stays
+(`a_receivers_fixes_measure_the_air_only_across_enough_height`).
+
+**The gain's line.** The shortfall grows with the height, and what it costs the intervals is
+untested where no synthetic flight climbs. The highest apogee in
+[the synthetic flights](synthetic-flights.md)' census is 4,810 m (15,781 ft) above the pad. The
+line is that, to the 100 m (328 ft) below, and a test holds it to the report. Below the line
+the warning isn't printed. That is HPR Sim's choice: the coverage counted above pools flights of
+every height, so it doesn't measure the shortfall's cost just under the line.
+
+Each command prints the ones that bear on what it shows. `hpr analyze` shows the smoothed apogee,
+so it leaves out the speed's [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760). `hpr compare` takes the smoothed speeds for its speed
+residuals, so it leaves out the apogee's [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073). Python's `FlightLog.smoothed()` gives the
+whole track, so its `issues` lists every one the track meets. Each is marked with whether it
+bears on the heights or the speeds. On the invented log
+`validation/fixtures/logs/synthetic-pnut.pf2`, a barometer alone that tops out at 390 m
+(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with two of the five. Put a warning's
+number where the last line says `<number>` for its page:
+
+```text
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
+```
+
 ## A log written from launch
 
 Many loggers write little before they detect the launch. Of the

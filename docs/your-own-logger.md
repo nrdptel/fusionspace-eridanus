@@ -222,6 +222,9 @@ from Mach 0.8, where a barometer's port may read the flow over the nose. Those b
 the units are right. Check a unit against a known height, such as the launch site's elevation from a
 GPS altitude. For a record, go by the logger's own figures.
 More: https://hpr.fusionspace.co/your-own-logger.html
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -315,6 +318,9 @@ the units are right. Check a unit against a known height, such as the launch sit
 GPS altitude. For a record, go by the logger's own figures.
 More: https://hpr.fusionspace.co/your-own-logger.html
 note: read under a header line the caller stated, the rows' own header missing
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -388,6 +394,9 @@ the units are right. Check a unit against a known height, such as the launch sit
 GPS altitude. For a record, go by the logger's own figures.
 More: https://hpr.fusionspace.co/your-own-logger.html
 note: 251 binary records read by the caller's layout, written out as a table and read by its header
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->
@@ -435,6 +444,9 @@ GPS altitude. For a record, go by the logger's own figures.
 More: https://hpr.fusionspace.co/your-own-logger.html
 note: read from the block `flight` of a console capture, line 2: 4016 bytes of base64 decoded
 note: 251 binary records read by the caller's layout, written out as a table and read by its header
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
 <!-- cli: end -->

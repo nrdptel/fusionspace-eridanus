@@ -41,11 +41,12 @@ use crate::console::Level;
 use crate::output::{
     AccelerometerGravity, Analyze, AnalyzeMethod, AnalyzedAccelerometer, AnalyzedChannel,
     AnalyzedLog, ApogeeReading, BurnoutReading, CorrectedReading, CorrectedValue, DayAirReading,
-    DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirIssueReading,
-    KnownAirReading, LandingReading, LiftoffReading, LogReading, LoggerStated,
-    MaxAccelerationReading, MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource,
-    ReadingClip, ReadingInterval, ReadingMethod, ReadingProvenance, ReadingSource, SmootherOutcome,
-    SmootherReading, UncorrectedReading, UncorrectedReason, WithheldReading, WithheldReason,
+    DescentReading, FlightTimeReading, GravitySettledBy, HighestSample, KnownAirReading,
+    LandingReading, LiftoffReading, LogReading, LoggerStated, MaxAccelerationReading,
+    MaxSpeedReading, OpeningReading, PadAltitudeSource, PadHeightSource, ReadingClip,
+    ReadingInterval, ReadingIssue, ReadingMethod, ReadingProvenance, ReadingSource,
+    SmootherOutcome, SmootherReading, UncorrectedReading, UncorrectedReason, WithheldReading,
+    WithheldReason,
 };
 use crate::units::{
     acceleration_bound, acceleration_interval, gravities, meters, meters_bound, meters_interval,
@@ -195,27 +196,61 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         ghosts
             .iter()
             .try_for_each(|line| diagnostics.line(Level::Note, line))?;
-        known_air_issue_lines(document.known_air.as_ref(), diagnostics)
+        let warned = issue_lines(&document, "", diagnostics)?;
+        issues_help_line(warned, diagnostics)
     })
 }
 
-/// Each known issue the readings corrected for the day's air meet as a `warning:` line, then one
-/// `help:` line saying where each issue's page is, as `hpr sim` prints its flight's; none
-/// without `--temperature` or with nothing corrected.
-fn known_air_issue_lines(
-    air: Option<&KnownAirReading>,
+/// Each known issue a log's smoothed apogee meets, then each the readings corrected for the
+/// day's air meet, as `warning:` lines that start with `before` (`log 2, ` beside other logs),
+/// in the order their rows print. It answers whether it wrote any: a log not smoothed has none
+/// of the smoother's, and one with nothing corrected none of the day's air's.
+pub(crate) fn issue_lines(
+    document: &Analyze,
+    before: &str,
+    diagnostics: &mut crate::console::Diagnostics<'_>,
+) -> std::io::Result<bool> {
+    let smoother: &[ReadingIssue] = match &document.smoother {
+        SmootherOutcome::Read(read) => &read.issues,
+        SmootherOutcome::Withheld(_) => &[],
+    };
+    let air: &[ReadingIssue] = document
+        .known_air
+        .as_ref()
+        .map_or(&[], |air| air.issues.as_slice());
+    for (about, issues) in [("smoother", smoother), ("day's air", air)] {
+        for issue in issues {
+            diagnostics.line(
+                Level::Warning,
+                &format!("{before}{about}, {}", issue.message),
+            )?;
+        }
+    }
+    Ok(!smoother.is_empty() || !air.is_empty())
+}
+
+/// One `help:` line saying where each issue's page is, as `hpr sim` prints after its flight's
+/// warnings; none where no warning named an issue.
+pub(crate) fn issues_help_line(
+    warned: bool,
     diagnostics: &mut crate::console::Diagnostics<'_>,
 ) -> std::io::Result<()> {
-    let Some(air) = air.filter(|air| !air.issues.is_empty()) else {
+    if !warned {
         return Ok(());
-    };
-    for issue in &air.issues {
-        diagnostics.line(Level::Warning, &format!("day's air, {}", issue.message))?;
     }
     diagnostics.line(
         Level::Help,
         &format!("issues: {}<number>", crate::sim_text::ISSUES_URL),
     )
+}
+
+/// A known issue as the document holds it.
+pub(crate) fn reading_issue(number: u32, message: &str, url: String) -> ReadingIssue {
+    ReadingIssue {
+        issue: number,
+        message: message.to_owned(),
+        url,
+    }
 }
 
 /// Prints what the log's header states as a mapping to edit, unstamped so that it reads back as
@@ -622,7 +657,7 @@ fn known_air(args: &AnalyzeArgs, read: &Readings) -> Result<Option<KnownAirReadi
         issues: air
             .issues()
             .into_iter()
-            .map(|issue| KnownAirIssueReading {
+            .map(|issue| ReadingIssue {
                 issue: issue.number(),
                 message: issue.message().to_owned(),
                 url: issue.url(),
@@ -1208,6 +1243,13 @@ fn smoother_outcome(log: &FlightLog, read: &Readings) -> SmootherOutcome {
         apogee_is_floor: smoothed.apogee_is_floor,
         liftoff: smoothed.liftoff,
         card: card.lines().map(str::to_owned).collect(),
+        // The document holds the track's apogee height alone, so the speed's issue isn't its.
+        issues: smoothed
+            .issues()
+            .into_iter()
+            .filter(|issue| issue.bears_on_height())
+            .map(|issue| reading_issue(issue.number(), issue.message(), issue.url()))
+            .collect(),
         health: smoothed.health,
     }))
 }

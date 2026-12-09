@@ -284,9 +284,17 @@ fn analyze_writes_a_logs_notes_to_stderr() {
         "{}",
         printed.out
     );
+    // The note, then the warnings of the two known issues this barometer's smoothed apogee meets.
+    use hpr::hpr_flightdata::smoother::SmootherIssue;
     assert_eq!(
         printed.err,
-        "note: the file states 1 samples and holds 984\n"
+        format!(
+            "note: the file states 1 samples and holds 984\nwarning: smoother, {}\nwarning: \
+             smoother, {}\nhelp: issues: \
+             https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n",
+            SmootherIssue::NoRealFlight.message(),
+            SmootherIssue::DaysAirPrior.message()
+        )
     );
 }
 

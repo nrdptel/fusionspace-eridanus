@@ -14,7 +14,7 @@
 //! to one stated range ([`hpr_forensics::synthetic::fits::stated`]), so the fit holds a real
 //! flight's to the same: a drag scale and an impulse scale about 1, the mass about the design's,
 //! and the wind about the wind the launch gives. On a log of height alone that wind is at least
-//! the one the shares were fitted in ([`fit`]). Three things come with the numbers:
+//! the one the shares were fitted in ([`fit`]). Four things come with the numbers:
 //!
 //! - **Where each reading came from.** The fit reads the log from a second before its liftoff to
 //!   its apogee, so [`LogFit::readings`] gives both, and the tracks read, each with its sensor
@@ -24,6 +24,9 @@
 //!   takes that error in.
 //! - **A caveat on an interval that fails its test** ([`Caveat`]): the drag scale's does, on
 //!   synthetic flights flown with a model unlike the fit's own ([ADR-368][adr-368]).
+//! - **The known issues the fit itself meets** ([`LogFit::fit_issues`]): where a fitted value or
+//!   its interval is known to lean or isn't checked, such as the wind fitted from a track, which
+//!   reads slow on noise-free synthetic logs.
 //!
 //! **How far to trust it.** The intervals are tested on synthetic flights only; no real flight
 //! has checked them. A scale is the factor that best fits one flight, not the rocket's drag at
@@ -38,6 +41,7 @@ use hpr_atmos::{ConstantWind, PowerLawWind};
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings::interval::Interval;
 use hpr_flightdata::readings::{self, Provenance, Reading, Source};
+use hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M;
 use hpr_forensics::fit::{self as least_squares, Forward, Noise, Parameters, Prior, Stated};
 use hpr_forensics::residuals::{HeightKind, Simulated, Track};
 use hpr_forensics::synthetic::BURN_TIME_SCALE_DRAWN;
@@ -192,6 +196,115 @@ impl Caveat {
             below = grouped(self.below),
             meant = grouped(self.meant),
         )
+    }
+}
+
+/// A known issue a fit meets, by its number on GitHub: where a fitted value or its interval is
+/// known to lean, or isn't checked ([`LogFit::fit_issues`]; [ADR-414][adr-414]). These are the
+/// fit's own. The fitted flight's, where HPR Sim's model is known to read wrong on it, are
+/// [`LogFit::issue_warnings`], and the drag scale's failed test is its [`Caveat`].
+///
+/// | issue | what it says | where it warns |
+/// |---|---|---|
+/// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
+/// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
+/// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs | a fit of a log with a track |
+/// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
+/// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a barometric log whose apogee is past [`GAIN_ISSUE_HEIGHT_M`] above its pad |
+///
+/// The gain's line is the smoother's, the top of the synthetic flights' census. The apogees of
+/// the flights the fit's own intervals were counted on are in no report, so the line says
+/// nothing of how high those reached.
+///
+/// The sign of each, from the issue's own evidence, is in
+/// `docs/research/flattering-side-sort.toml`: #1221, #1651 and #1752 flattering, #1597 and #1654
+/// not yet known.
+///
+/// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum FitIssue {
+    /// [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221): on some designs the
+    /// impulse scale's interval holds fewer truths than it states, and the fitted impulse reads
+    /// high.
+    ImpulseInterval,
+    /// [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597): the fit stopped
+    /// before it settled, and a fit can stop so on one platform and settle on another.
+    Unsettled,
+    /// [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651): the wind fitted
+    /// from a track reads slow.
+    TrackWind,
+    /// [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654): the noise and the
+    /// height bins come from an answer the fit didn't keep.
+    NoiseFromAnother,
+    /// [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752): the gain's prior
+    /// falls short of the gain's error higher up.
+    GainHigherUp,
+}
+
+impl FitIssue {
+    /// Every issue, in the order of their numbers.
+    pub const ALL: [Self; 5] = [
+        Self::ImpulseInterval,
+        Self::Unsettled,
+        Self::TrackWind,
+        Self::NoiseFromAnother,
+        Self::GainHigherUp,
+    ];
+
+    /// The issue's number on GitHub.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        match self {
+            Self::ImpulseInterval => 1221,
+            Self::Unsettled => 1597,
+            Self::TrackWind => 1651,
+            Self::NoiseFromAnother => 1654,
+            Self::GainHigherUp => 1752,
+        }
+    }
+
+    /// The issue's page.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// What the issue means for the fit's numbers, in a sentence that starts with its number.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::ImpulseInterval => {
+                "issue #1221: on some designs of one synthetic set the impulse scale's 90% \
+                 interval held fewer of the truths than 90 in 100, most of the misses below it; \
+                 on a rocket like those the fitted impulse reads high and its interval is too \
+                 narrow"
+            }
+            Self::Unsettled => {
+                "issue #1597: the fit stopped before it settled; a fit can stop so on one \
+                 platform and settle on another, so its answer may not be the one another \
+                 computer gives"
+            }
+            Self::TrackWind => {
+                "issue #1651: the wind fitted from a track read slower than the wind flown on \
+                 every noise-free synthetic log tried, and in the fastest of those winds its 90% \
+                 interval missed the wind flown; the cause isn't found"
+            }
+            Self::NoiseFromAnother => {
+                "issue #1654: the fit kept another answer than the one its noise and height bins \
+                 were taken from, so its standard errors and intervals rest on an answer it didn't \
+                 keep; how far that moves them isn't measured"
+            }
+            Self::GainHigherUp => {
+                "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \
+                 for the barometer's gain falls short of the gain's error by more the higher the \
+                 flight, so on a high flight the rest can go into the fitted parameters"
+            }
+        }
     }
 }
 
@@ -452,6 +565,18 @@ pub struct LogFit {
     /// the ground with the launch's recovery: where HPR Sim's drag or stability is known to read
     /// wrong on this flight, the fit's numbers take that error in.
     pub issue_warnings: Vec<IssueWarning>,
+    /// Whether the answer that stands is another than the one its noise and height bins were
+    /// taken from, its wind more than a step of the wind's scan away
+    /// ([`hpr_forensics::fit::Fit::noise_from_another`]); `false` in a record saved before it
+    /// was kept.
+    #[serde(default)]
+    pub noise_from_another: bool,
+    /// Where the flight at the fitted parameters, flown to the ground with the launch's recovery,
+    /// went past an end of its wind's or its air's table ([`Flight::beyond_tables`]): there it
+    /// flew the end level's wind held, or the air carried on. Empty for a flight inside every
+    /// table, for air and wind given at every height, and in a record saved before it was kept.
+    #[serde(default)]
+    pub beyond_tables: Vec<hpr_sim::BeyondTable>,
 }
 
 impl LogFit {
@@ -459,6 +584,27 @@ impl LogFit {
     #[must_use]
     pub fn parameter(&self, parameter: Parameter) -> Option<&Fitted> {
         self.parameters.iter().find(|f| f.parameter == parameter)
+    }
+
+    /// The known issues this fit meets, in the order of their numbers ([`FitIssue`]). An apogee
+    /// that isn't a number warns of the gain higher up, so a broken number can't hide it.
+    #[must_use]
+    pub fn fit_issues(&self) -> Vec<FitIssue> {
+        let apogee_m = self.readings.apogee.height_m;
+        FitIssue::ALL
+            .into_iter()
+            .filter(|issue| match issue {
+                // The fitted impulse reads high with its interval stated or not.
+                FitIssue::ImpulseInterval => self.parameter(Parameter::ImpulseScale).is_some(),
+                FitIssue::Unsettled => !self.converged,
+                FitIssue::TrackWind => self.readings.horizontal_track.is_some(),
+                FitIssue::NoiseFromAnother => self.noise_from_another,
+                FitIssue::GainHigherUp => {
+                    self.height_read_as == HeightKind::Barometric
+                        && (apogee_m.is_nan() || apogee_m > GAIN_ISSUE_HEIGHT_M)
+                }
+            })
+            .collect()
     }
 
     /// The fit as lines of text, in SI units: what was read with its source and provenance,
@@ -635,6 +781,11 @@ impl LogFit {
         if let Some(past) = &self.wind_past_scan {
             lines.push(String::new());
             lines.push(format!("Caveat. {}", past.message()));
+        }
+        // The fit's own issues first, then the fitted flight's.
+        for issue in self.fit_issues() {
+            lines.push(String::new());
+            lines.push(format!("Warning. {}", issue.message()));
         }
         for warning in &self.issue_warnings {
             lines.push(String::new());
@@ -1122,5 +1273,7 @@ pub fn fit(
         fitted_apogee_time_s: fitted_climb.apogee_time_s(),
         fitted_max_mach: warned.max_mach(),
         issue_warnings: warned.issue_warnings().to_vec(),
+        noise_from_another: answer.noise_from_another,
+        beyond_tables: warned.beyond_tables().to_vec(),
     })
 }

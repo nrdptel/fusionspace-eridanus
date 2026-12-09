@@ -86,6 +86,11 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
+warning: comparison, issue #1262: the log's liftoff is read at its pad's noise and step and the simulation's at a noise-free track's, so the log's clock can read late against the simulation's; a climb the simulation over-predicts then shows smaller height residuals than it has
+warning: comparison, issue #1262: a barometric reading's interval is mostly the day's air; a simulation flown in the standard atmosphere leaves the day's air in the residuals, and one flown in the day's air has already taken it, so a simulated reading inside the log's interval agrees less closely than it looks
+warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
+warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
+warning: smoother, issue #1760: the smoothed vertical speed at apogee leans low on the synthetic flights, the truth above its 90% interval more often than below, cause not found; near apogee a climb may read slower than it was and a fall faster
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -105,12 +110,14 @@ and it shrinks with the height on the way down. A reading says "withheld" when t
 the reason beside it, as here for the top speed and the acceleration. A reading marked ["a floor"](glossary.md#floor), which this log has none of,
 means the true value may lie any amount above it. The warnings and the notes at the end go to the error stream.
 
-**Each warning names a known issue the simulated flight meets: a place where the simulation is known
-to read wrong, or may, on a flight like this one.** [The list](VALIDATION.md#operating-envelope) has
-each issue's condition. The warnings are those of the flight the residuals are against: the launch day's
-where you give its conditions, else the flight as designed. `hpr sim` prints the same ones for that
-flight, given the same site and options. The `help:` line gives the issues' address, with a warning's
-number in place of `<number>`.
+**Each warning names a known issue.** The first are the comparison's own and the smoothed speeds'
+([what it warns of](#what-it-warns-of)). The rest name a known issue the simulated flight meets: a
+place where the simulation is known to read wrong, or may, on a flight like this one.
+[The list](VALIDATION.md#operating-envelope) has each of those issues' conditions. They are those
+of the flight the residuals are against: the launch day's where you give its conditions, else the
+flight as designed. `hpr sim` prints the same ones for that flight, given the same site and
+options. The `help:` line gives the issues' address, with a warning's number in place of
+`<number>`.
 
 A drag warning bears on the residuals directly. A residual is logged less simulated, so an error in the
 simulated height goes into it whole. Here the flight passes Mach 0.8, where the drag is known to read high
@@ -124,8 +131,9 @@ says which way a number leans, not by how much on your flight.
 
 The simulation flies the conditions you give it. With no wind or air given, it flies a calm standard day,
 which isn't the day you flew. `--json` adds every sample's residual, for a plot of your own, and holds the
-notes. It holds the warnings as `issues`, each with the fields
+notes. It holds the simulated flight's warnings as `issues`, each with the fields
 [`hpr sim`'s JSON](cli.md#flying-a-design) gives them: its `issue` number, `kind`, `url` and `message` among them.
+The comparison's own are `comparison_issues` and the smoothed speeds' `speed_issues`.
 A logger HPR Sim has no reader for is read by `--mapping` or `--layout`, as in
 [Reading your own logger](your-own-logger.md).
 
@@ -250,6 +258,34 @@ shows as a residual. The speeds are [the smoother's](physics/smoother.md), each 
 `--json`, with any GPS set aside on a barometric log, so they stay on the height's scale. If the smoother can't
 read the log, the speed says why.
 
+## What it warns of
+
+After the result, `hpr compare` prints a warning for each known issue that bears on it, by number.
+A warning withdraws nothing. It says what to trust less.
+
+- **The comparison's own** ([#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262)), in two parts, each where it holds. A height read as a
+  barometer's carries an interval that is mostly the day's air. A simulation flown in the standard
+  atmosphere leaves the day's air in the residuals. One flown in the day's air has already taken
+  it. Either way, a simulated reading inside the log's interval agrees less closely than it looks.
+  The second part is about the clocks. The log's liftoff is read at its pad's noise and step, the
+  simulation's on a track with neither, so the log's clock can read late. A climb the simulation
+  over-predicts then shows smaller height residuals than it has. That part prints when the log's
+  liftoff bound is the wider of the two.
+- **The smoother's**, on the speeds. No real flight has checked its intervals ([#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981)). Its
+  speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
+  spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights
+  do ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)), and past 4,800 m (15,748 ft) the barometer's gain is allowed too little
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752); [the smoother's warnings](physics/smoother.md#its-warnings)).
+- **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
+  the flight path is known to read wrong on a flight like this one.
+
+`--json` holds them as `comparison_issues`, `speed_issues` and `issues`. The design's and the
+motor file's warnings follow the notes, as `hpr sim` gives them. So do the weather profile's. One
+is for a site more than 100 km (62 mi) from where the profile was measured. The other is for a
+simulated flight that rose past the profile's top level, where the top's wind is held. `--json`
+holds all of these as `warnings`. A figure `--plot` writes holds no warning. The run that writes
+it prints them.
+
 ## What it leaves out
 
 - A log that reads no landing stops at its end, and says so. A log that outlasts the simulated flight counts
@@ -264,7 +300,7 @@ read the log, the speed says why.
 - The weather source's air and wind are a model's, hourly, on a grid some kilometers wide, not a
   measurement at the pad. The figure shows the gap between the log and each simulation; it doesn't
   say which part is the weather's.
-- The warnings are those of the flight the residuals are against. With `--plot` under the launch
+- The simulated flight's warnings are those of the flight the residuals are against. With `--plot` under the launch
   day's conditions, the command prints the launch day's warnings only, and the figure itself holds
   none. `hpr sim` at the same site, without the launch day's conditions, prints those of the
   flight as designed.

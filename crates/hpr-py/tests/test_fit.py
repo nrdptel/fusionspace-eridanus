@@ -104,6 +104,8 @@ def same_fit(fitted, printed):
     assert [w["message"] for w in fitted["issue_warnings"]] == [
         w["message"] for w in printed["issues"]
     ]
+    # The fit's own warnings, as `hpr fit` prints them.
+    assert fitted["fit_issues"] == printed["fit_issues"]
     return True
 
 
@@ -222,6 +224,16 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
     # higher and so faster, meets at least these.
     stated = hpr.Flight(rocket, site, RAIL_M)
     assert {w["issue"] for w in warnings} <= {w["issue"] for w in stated.issue_warnings}
+    # The fit's own come first. This log is of height alone, read to the height the tests
+    # reached, and its fit settled: it meets the impulse interval's issue and no other.
+    own = fitted["fit_issues"]
+    assert [w["issue"] for w in own] == [1221]
+    for warning in own:
+        assert warning["message"].startswith(f"issue #{warning['issue']}: ")
+        assert warning["url"].endswith(f"/issues/{warning['issue']}")
+        assert f"Warning. {warning['message']}" in fitted["text"]
+    first_of_the_flights = fitted["text"].index(f"Warning. {warnings[0]['message']}")
+    assert fitted["text"].index(f"Warning. {own[0]['message']}") < first_of_the_flights
 
 
 def test_a_fit_refuses_what_it_cant_fit(repo, tmp_path):
