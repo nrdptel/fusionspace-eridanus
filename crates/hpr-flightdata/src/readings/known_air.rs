@@ -200,12 +200,17 @@ pub struct KnownAir {
 }
 
 /// The day's offset from standard at the pad (negative: colder) below which the corrected heights warn of
-/// [`KnownAirIssue::ColdDay`] (#1786), K: the cold band's edge, [`interval::KNOWN_AIR_BAND_EDGE_K`],
+/// [`KnownAirIssue::ColdDay`] (#1888), K: the coldest day the shares are fitted on,
+/// [`interval::KNOWN_AIR_FITTED_DAYS_K`] under standard,
 /// less the reach of the thermometer's error and the pad's pressure altitude together,
 /// [`interval::KNOWN_AIR_EDGE_REACH_K`], taken negative. A day given within that
-/// reach of the edge may truly lie past it, as the shares near an edge already take it to.
+/// reach of the edge may truly lie past it, as the shares near a band's edge already take it to.
+/// Until #1786 was fixed ([ADR-416][adr-416], the decision that set the cold band's upper limit
+/// farther out) the warning began at the cold band's edge less that reach.
+///
+/// [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
-    -(interval::KNOWN_AIR_BAND_EDGE_K - interval::KNOWN_AIR_EDGE_REACH_K);
+    -(interval::KNOWN_AIR_FITTED_DAYS_K - interval::KNOWN_AIR_EDGE_REACH_K);
 
 /// A known issue the readings corrected for the day's air meet, by its number on GitHub: where
 /// a corrected reading or its interval is known to lean, or isn't checked
@@ -216,12 +221,14 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// | issue | what it says | where it warns |
 /// |---|---|---|
 /// | #1782 | the intervals are fitted on synthetic flights alone; no real flight has checked them | any reading corrected |
-/// | #1786 | on days more than 10 K colder than standard the truth lay above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 /// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below the standard's at sea level, 1,013.25 hPa, and low where it is above | any reading corrected |
 /// | #1790 | the moisture's share is drawn from nine dry stations, so on a humid field the corrected top speed reads lower than its interval allows | the top speed corrected |
+/// | #1888 | on days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still, so the truth may lie above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 ///
-/// The sign of each, from the issue's own evidence, is in `docs/research/flattering-side-sort.toml`:
-/// #1786 and #1790 flattering (the reading low), #1788 mixed, #1782 not yet known.
+/// The sign of each, from the issue's own evidence: #1790 and #1888 flattering (the reading
+/// low), #1788 mixed, #1782 not yet known. `docs/research/flattering-side-sort.toml` holds
+/// #1782's, #1788's and #1790's; #1888 was opened after that record's day and has no row there
+/// yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -229,10 +236,6 @@ pub enum KnownAirIssue {
     /// [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782): no real flight has
     /// checked the corrected readings' intervals.
     NoRealFlight,
-    /// [#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786): on a cold day the
-    /// truth lies above the corrected height's and descent rate's intervals more often than
-    /// they allow.
-    ColdDay,
     /// [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788): the thermometer's
     /// drawn error may be narrow for a station's temperature, and a logger that takes its pad as
     /// sea level makes the corrected heights read high or low, by the pad's pressure.
@@ -240,15 +243,19 @@ pub enum KnownAirIssue {
     /// [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790): on a humid field the
     /// corrected top speed reads lower than its interval allows.
     HumidField,
+    /// [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888): on a day colder
+    /// than any the intervals are fitted on, more than 15 K under standard, the truth may lie
+    /// above the corrected height's and descent rate's intervals more often than they allow.
+    ColdDay,
 }
 
 impl KnownAirIssue {
     /// Every issue, in the order of their numbers.
     pub const ALL: [Self; 4] = [
         Self::NoRealFlight,
-        Self::ColdDay,
         Self::ThermometerAndPad,
         Self::HumidField,
+        Self::ColdDay,
     ];
 
     /// The issue's number on GitHub.
@@ -256,9 +263,9 @@ impl KnownAirIssue {
     pub const fn number(self) -> u32 {
         match self {
             Self::NoRealFlight => 1782,
-            Self::ColdDay => 1786,
             Self::ThermometerAndPad => 1788,
             Self::HumidField => 1790,
+            Self::ColdDay => 1888,
         }
     }
 
@@ -280,12 +287,6 @@ impl KnownAirIssue {
                 "issue #1782: the corrected readings' intervals are fitted on synthetic flights \
                  alone; no real flight has checked them"
             }
-            Self::ColdDay => {
-                "issue #1786: on days more than 10 K colder than standard, the truth lay above the \
-                 corrected apogee's and descent rate's intervals more often than 1 time in 20 on \
-                 the synthetic flights, so both may read low; a day given within 2.1 K of that \
-                 edge may lie past it"
-            }
             Self::ThermometerAndPad => {
                 "issue #1788: the intervals take the temperature given to be within 2 K of the \
                  pad's air, which may be too narrow for a weather station's temperature; and a \
@@ -296,6 +297,12 @@ impl KnownAirIssue {
                 "issue #1790: the corrected top speed's interval takes the air's moisture from \
                  nine stations, none humid or coastal; on a humid field the speed may read lower \
                  than its interval allows"
+            }
+            Self::ColdDay => {
+                "issue #1888: on days more than 15 K colder than standard, colder than any day \
+                 the intervals are fitted on, the soundings put a corrected height lower still, \
+                 so the corrected apogee and descent rate may read low past their intervals; a \
+                 day given within 2.1 K of that edge may lie past it"
             }
         }
     }
@@ -314,11 +321,11 @@ impl KnownAir {
             .into_iter()
             .filter(|issue| match issue {
                 KnownAirIssue::NoRealFlight | KnownAirIssue::ThermometerAndPad => any,
+                KnownAirIssue::HumidField => read(&self.top_speed_m_s),
                 KnownAirIssue::ColdDay => {
                     height_or_rate
                         && (self.offset_k.is_nan() || self.offset_k < COLD_DAY_ISSUE_OFFSET_K)
                 }
-                KnownAirIssue::HumidField => read(&self.top_speed_m_s),
             })
             .collect()
     }
@@ -1160,17 +1167,24 @@ mod tests {
     }
 
     /// Each issue warns on its own side of its condition and not on the other (ADR-414,
-    /// M10.2b9): #1782 and #1788 on any reading corrected; #1786 on a corrected apogee or
+    /// M10.2b9): #1782 and #1788 on any reading corrected; #1888 on a corrected apogee or
     /// descent rate past [`COLD_DAY_ISSUE_OFFSET_K`], its edge exclusive, and on an offset that
     /// isn't a number; #1790 on a corrected top speed alone. None warns with nothing corrected.
+    /// A day given no more than 12.9 K under standard doesn't warn of #1888, in the cold band or
+    /// out of it (ADR-416).
     #[test]
     fn each_corrected_readings_issue_warns_on_its_side_of_its_condition() {
         let all = [true; 3];
         assert_eq!(numbers(&corrected_air(0.0, all)), [1782, 1788, 1790]);
         assert_eq!(numbers(&corrected_air(25.0, all)), [1782, 1788, 1790]);
-        // The cold day's edge, −7.9 K: exclusive, as the envelope's edges are.
-        assert!((COLD_DAY_ISSUE_OFFSET_K + 7.9).abs() < 1e-12);
+        // The cold day's edge, −12.9 K: exclusive, as the envelope's edges are.
+        assert!((COLD_DAY_ISSUE_OFFSET_K + 12.9).abs() < 1e-12);
         let edge = COLD_DAY_ISSUE_OFFSET_K;
+        // Up to the line, on either side of the cold band's edge at −10 K: no warning of the
+        // cold day.
+        for fitted in [-7.95, -9.9, -10.5, -12.0] {
+            assert_eq!(numbers(&corrected_air(fitted, all)), [1782, 1788, 1790]);
+        }
         assert_eq!(numbers(&corrected_air(edge, all)), [1782, 1788, 1790]);
         assert_eq!(
             numbers(&corrected_air(edge + 0.05, all)),
@@ -1178,21 +1192,21 @@ mod tests {
         );
         assert_eq!(
             numbers(&corrected_air(edge - 0.05, all)),
-            [1782, 1786, 1788, 1790]
+            [1782, 1788, 1790, 1888]
         );
         assert_eq!(
             numbers(&corrected_air(f64::NAN, all)),
-            [1782, 1786, 1788, 1790]
+            [1782, 1788, 1790, 1888]
         );
         // The cold day bears on the height and the descent rate: either one corrected warns.
         let cold = -14.0;
         assert_eq!(
             numbers(&corrected_air(cold, [true, false, false])),
-            [1782, 1786, 1788]
+            [1782, 1788, 1888]
         );
         assert_eq!(
             numbers(&corrected_air(cold, [false, false, true])),
-            [1782, 1786, 1788]
+            [1782, 1788, 1888]
         );
         // A top speed alone: the humid field, not the cold day.
         assert_eq!(
@@ -1215,10 +1229,10 @@ mod tests {
             );
             assert!(issue.url().ends_with(&format!("/issues/{number}")));
         }
-        // The cold day's figures are the bands' own, so a band moved moves its message too.
+        // The cold day's figures are the library's own, so one moved moves its message too.
         let cold = KnownAirIssue::ColdDay.message();
         for figure in [
-            interval::KNOWN_AIR_BAND_EDGE_K,
+            interval::KNOWN_AIR_FITTED_DAYS_K,
             interval::KNOWN_AIR_EDGE_REACH_K,
         ] {
             assert!(cold.contains(&format!(" {figure} K ")), "{figure}: {cold}");
@@ -1228,12 +1242,14 @@ mod tests {
         assert_eq!(numbers, KnownAirIssue::ALL.map(KnownAirIssue::number));
     }
 
-    /// Through the log: a day 14 K colder than standard warns of #1786 and one 14 K warmer
-    /// doesn't; both warn of the other three, the log's three readings all corrected.
+    /// Through the log: a day 14 K colder than standard warns of #1888 and one 14 K warmer
+    /// doesn't, nor one 12 K colder, inside the days fitted; each warns of the other three, the
+    /// log's three readings all corrected.
     #[test]
     fn a_cold_logged_day_warns_of_its_band_and_a_warm_one_does_not() {
         for (offset, want) in [
-            (-14.0, vec![1782, 1786, 1788, 1790]),
+            (-14.0, vec![1782, 1788, 1790, 1888]),
+            (-12.0, vec![1782, 1788, 1790]),
             (14.0, vec![1782, 1788, 1790]),
         ] {
             let (log, pad_temperature) = flight_log(offset, 1_000.0, true);

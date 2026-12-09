@@ -17,15 +17,16 @@ validation audit sorted 30 of them again from the issues alone and agreed on 29 
 evidence does; [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **316 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with
-  the label, less #1726, which [M10.2b10](../decisions-and-roadmap.md#m10-2b10)'s fix closes. None was
-  closed or unlabeled by the record's day, and none is `P-critical`.
-- **150 need a warning:** 47 flattering, 42 mixed and 61 of unknown sign. The other 166 are 11 on the safe side
+- **315 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with
+  the label, less #1726, which [M10.2b10](../decisions-and-roadmap.md#m10-2b10)'s fix closes, and #1786, which
+  ADR-416's does. None was closed or unlabeled by the record's day, and none is `P-critical`.
+- **149 need a warning:** 46 flattering, 42 mixed and 61 of unknown sign. The other 166 are 11 on the safe side
   and 155 that are no accuracy error.
-- **36 of the 150 are warned by name, 114 are not.** Those 114 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+- **35 of the 149 are warned by name, 114 are not.** Those 114 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22 warned; [M10.2b9](../decisions-and-roadmap.md#m10-2b9) has warned
   of four more since, #1782, #1786, #1788 and #1790, on the readings corrected for the day's air (ADR-414).
   M10.2b10 has warned of ten more, on the smoother, the fit and the comparison (§3), and fixed #1726.
+  ADR-416 has since fixed #1786, one of M10.2b9's four; its warning now names #1888, opened after the record's day.
 - **The two warnings that name a closed issue still hold** (#1198 and #1290, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -35,7 +36,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or
 labeled `P-critical` or `env-core` from that day to the record's. On the record's day, 2026-12-08, the same query
 gives 317: the 316 and #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or
-lost its label by then; M10.2b10's fix closes #1726, and the record lists it as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and
+lost its label by then; M10.2b10's fix closes #1726 and ADR-416's closes #1786, and the record lists each as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and
 closed before the population's day.
 
 ## 2. The five sorts and the flattering side
@@ -75,7 +76,8 @@ number's flattering side, as this sort read it:
 condition. Seven places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
 `hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming
 #1108, and `hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782,
-#1786, #1788 and #1790). M10.2b10 added three: the smoother's, from
+#1788, #1790 and, until ADR-416 fixed it, #1786; the cold-day warning now names #1888, which is not of this
+population). M10.2b10 added three: the smoother's, from
 `crates/hpr-flightdata/src/smoother/issues.rs` (#981, #1041, #1073, #1752 and #1760, on `hpr analyze`,
 `hpr compare` and Python); the fit's own, from `crates/hpr/src/fit.rs` (#1221, #1597, #1651, #1654 and #1752, on
 `hpr fit` and Python); and the comparison's, from `crates/hpr-forensics/src/residuals.rs` (#1262, on
@@ -98,21 +100,22 @@ error, as #866 and #867).
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 47 | 18 | 29 |
+| flattering | 46 | 17 | 29 |
 | mixed | 42 | 8 | 34 |
 | unknown sign | 61 | 10 | 51 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 155 | not needed | not needed |
-| all | 316 | 36 | 114 |
+| all | 315 | 35 | 114 |
 
-The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts the
-four M10.2b9 has warned of since (#1782, #1786, #1788 and #1790) and the ten M10.2b10 has (#981, #1041, #1073,
+The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts three of the
+four M10.2b9 has warned of since (#1782, #1788 and #1790; not #1786) and the ten M10.2b10 has (#981, #1041, #1073,
 #1221, #1262, #1597, #1651, #1654, #1752 and #1760), and the lists below move them. #1726, of unknown sign, has
-left the table: M10.2b10 fixes it, so `hpr fit` and `hpr compare` now give the setup's warnings.
+left the table: M10.2b10 fixes it, so `hpr fit` and `hpr compare` now give the setup's warnings. #1786, flattering
+and warned by M10.2b9, has left it too: ADR-416 fixes it.
 
 Warned by name:
-- **flattering (18):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #1041, #1221, #1262, #1651, #1752,
-  #1760, #1786, #1790.
+- **flattering (17):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #1041, #1221, #1262, #1651, #1752,
+  #1760, #1790.
 - **mixed (8):** #68, #73, #87, #120, #121, #222, #1108, #1788.
 - **unknown sign (10):** #8, #64, #106, #213, #219, #981, #1073, #1597, #1654, #1782.
 

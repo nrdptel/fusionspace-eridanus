@@ -86,9 +86,9 @@ nine measurements against the logs already wait in [the queue](../ROADMAP.md#que
 
 - SOON: the corrected apogee held to published barometer-and-satellite pairs. User: a flyer who logs on a cold or hot day and
   reads `hpr analyze --temperature`'s corrected apogee beside a record or a waiver's ceiling. Its intervals were fitted on
-  synthetic flights; no real flight has checked one ([evidence row G42](../evidence.md#g42)), and on the coldest synthetic days
-  the truth lay above the interval a little more than 1 time in 20, the flattering side
-  ([#1786](https://github.com/nrdptel/fusionspace-eridanus/issues/1786)). A flyer's public page gives over forty flights'
+  synthetic flights; no real flight has checked one ([evidence row G42](../evidence.md#g42)), and on days colder than any
+  fitted, more than 15 K below standard, the corrected apogee may read low past its interval, the flattering side
+  ([#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888)). A flyer's public page gives over forty flights'
   barometric and satellite apogees with the day's ground temperature, from about −25 °C to +30 °C (−13 °F to 86 °F) ([its
   page](https://www.nakka-rocketry.net/apogee.html), read December 8, 2026; it states no license, so it is cited only and only
   aggregates of its pairs are published). Workflow: each pair's barometric apogee is corrected by the analyzer's own rule from

@@ -7,6 +7,7 @@
 [adr-163]: 0163-the-second-pass-products-and-priorities.md
 [adr-188]: 0188-release-notes-and-the-flattering-side-survey.md
 [adr-409]: 0409-the-intervals-on-a-given-days-air.md
+[adr-416]: 0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 [adr-412]: 0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
 [record]: ../research/flattering-side-sort.toml
 [note]: ../research/flattering-side-sort.md
@@ -93,6 +94,9 @@ that print in one place share their code and their tests, so each increment grou
      intervals more often than 1 time in 20, which the report's counts show (17 of 292 on sets A
      and B together for the height, and 17 of 292 for the descent rate). The counts themselves
      stay in the issue and on the physics page, which the report backs.
+   - **Amended 2026-12-09 ([ADR-416][adr-416]).** #1786 is fixed. The cold-day warning now names
+     #1888, days colder than the 15 K the intervals are fitted on, and its line is 12.9 K under
+     standard: 15 K less the same 2.1 K.
    - **The warnings go to standard error,** as `hpr sim`'s do, so the readings on standard
      output read the same with or without them.
 

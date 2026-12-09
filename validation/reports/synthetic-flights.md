@@ -1092,17 +1092,17 @@ Set B:
 
 ### With the day's air given
 
-When the flyer gives the pad's temperature, `hpr_flightdata::readings::known_air` corrects the apogee height, the top speed and the mean descent rate for it: the log's heights above the pad times the pad's temperature over the standard atmosphere's at the pad's pressure altitude, exact for air that keeps the standard's lapse, as the synthetic flights' does (ADR-409). The pad's pressure altitude comes from the log's pressure, or, for a logger that writes heights alone, from the pad's pressure the flyer gives. Each flight's given air is drawn on a stream of its own: the pad's true temperature off by the thermometer's ±2 K, evenly, and, where the log has no pressure, the pad's pressure off by ±1 hPa. The real air doesn't keep the standard's lapse, so the flight's corrected apogee height and descent rate are then moved by the share that leaves on a height at its apogee, drawn for the band of its day's offset at the pad (the pad's true temperature less the standard's at the pad's pressure altitude, as the soundings' bands are taken) from the percentiles of that error on IGRA's soundings at nine US stations, afternoon and late morning equally (`docs/research/known-air-height-error.md`): on cold days it reads low, on warm afternoons high. Its corrected top speed is moved by the share the same soundings leave on a speed at the height the top speed is flown at, drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad it reads low. Each band of the day's offset has its own shares, fitted on the calibration set's flights of that band as the others are, of the reading's bound scaled as the reading is. The flyer's thermometer, with 0.1 K more for the pad's pressure altitude, can put a day within 2.1 K of a band's edge on either side of it. There the library takes the lower of the two bands' 5% shares and the higher of their 95% shares (#1786), so its interval holds what the day's own band's would. A reading **holds** when the test above passes on the set as a whole and on each band of the day's offset at the pad, the bands the tables below count by; its probes must fail on sets A and B together (below). A top speed whose correction reaches 227.7 m/s is withheld, as the reading itself would be.
+When the flyer gives the pad's temperature, `hpr_flightdata::readings::known_air` corrects the apogee height, the top speed and the mean descent rate for it: the log's heights above the pad times the pad's temperature over the standard atmosphere's at the pad's pressure altitude, exact for air that keeps the standard's lapse, as the synthetic flights' does (ADR-409). The pad's pressure altitude comes from the log's pressure, or, for a logger that writes heights alone, from the pad's pressure the flyer gives. Each flight's given air is drawn on a stream of its own: the pad's true temperature off by the thermometer's ±2 K, evenly, and, where the log has no pressure, the pad's pressure off by ±1 hPa. The real air doesn't keep the standard's lapse, so the flight's corrected apogee height and descent rate are then moved by the share that leaves on a height at its apogee, drawn for the band of its day's offset at the pad (the pad's true temperature less the standard's at the pad's pressure altitude, as the soundings' bands are taken) from the percentiles of that error on IGRA's soundings at nine US stations, afternoon and late morning equally (`docs/research/known-air-height-error.md`): on cold days it reads low, on warm afternoons high. Its corrected top speed is moved by the share the same soundings leave on a speed at the height the top speed is flown at, drawn at the same probability (`docs/research/known-air-speed-error.md`): at the pad it reads low. Each band of the day's offset has its own shares, fitted on the calibration set's flights of that band as the others are, of the reading's bound scaled as the reading is. One end is taken farther out: on days colder than −10 K the apogee height's and the descent rate's 5% share, past which the truth lies above the interval, the flattering side. It is the 8th lowest of the band's 283 shares, Wilks's rank for a one-sided 95/95 bound, where the split-conformal rank, which every other end takes of its own band's shares, would be the 14th (ADR-416, #1786). With 95% confidence over the flights fitted, no more than 5% of truths lie above the interval on synthetic days drawn as that band's are. Sets A and B prompted the rank, so their counts below are not an independent test of it. The flyer's thermometer, with 0.1 K more for the pad's pressure altitude, can put a day within 2.1 K of a band's edge on either side of it. There the library takes the lower of the two bands' 5% shares and the higher of their 95% shares (#1786), so its interval holds what the day's own band's would. A reading **holds** when the test above passes on the set as a whole and on each band of the day's offset at the pad, the bands the tables below count by; its probes must fail on sets A and B together (below). A top speed whose correction reaches 227.7 m/s is withheld, as the reading itself would be.
 
 | Reading | The day's air | Readings fitted | 5% share | 95% share |
 |---|---|---:|---:|---:|
-| apogee height | colder than −10 K | 283 | -0.908 | 0.111 |
+| apogee height | colder than −10 K | 283 | -0.956 | 0.111 |
 | apogee height | −10 to +10 K | 1095 | -0.375 | 0.239 |
 | apogee height | warmer than +10 K | 260 | -0.0988 | 0.334 |
 | top speed | colder than −10 K | 81 | -0.0537 | 0.179 |
 | top speed | −10 to +10 K | 384 | -0.0486 | 0.16 |
 | top speed | warmer than +10 K | 96 | -0.055 | 0.192 |
-| descent rate | colder than −10 K | 283 | -0.715 | 0.0895 |
+| descent rate | colder than −10 K | 283 | -0.764 | 0.0895 |
 | descent rate | −10 to +10 K | 1095 | -0.296 | 0.195 |
 | descent rate | warmer than +10 K | 260 | -0.0635 | 0.275 |
 
@@ -1110,17 +1110,25 @@ Below / inside / above, and in bold where a band's counts fail the test.
 
 | Set | Reading | Compared | Below / inside / above | colder than −10 K | −10 to +10 K | warmer than +10 K | Withheld | Result |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| A | apogee height | 820 | 29 / 757 / 34 | 0 / 124 / 8 | 20 / 511 / 23 | 9 / 122 / 3 | 180 | holds |
+| A | apogee height | 820 | 29 / 759 / 32 | 0 / 126 / 6 | 20 / 511 / 23 | 9 / 122 / 3 | 180 | holds |
 | A | top speed | 269 | 8 / 251 / 10 | 0 / 33 / 1 | 8 / 173 / 9 | 0 / 45 / 0 | 731 | holds |
-| A | descent rate | 820 | 31 / 755 / 34 | 0 / 124 / 8 | 21 / 511 / 22 | 10 / 120 / 4 | 180 | holds |
-| B | apogee height | 845 | 33 / 774 / 38 | 3 / 148 / 9 | 21 / 488 / 26 | 9 / 138 / 3 | 155 | holds |
+| A | descent rate | 820 | 31 / 758 / 31 | 0 / 127 / 5 | 21 / 511 / 22 | 10 / 120 / 4 | 180 | holds |
+| B | apogee height | 845 | 33 / 777 / 35 | 3 / 151 / 6 | 21 / 488 / 26 | 9 / 138 / 3 | 155 | holds |
 | B | top speed | 270 | 6 / 254 / 10 | 0 / 48 / 2 | 4 / 152 / 7 | 2 / 54 / 1 | 730 | holds |
-| B | descent rate | 845 | 29 / 780 / 36 | 2 / 149 / 9 | 21 / 490 / 24 | 6 / 141 / 3 | 155 | holds |
+| B | descent rate | 845 | 29 / 782 / 34 | 2 / 151 / 7 | 21 / 490 / 24 | 6 / 141 / 3 | 155 | holds |
+
+Truths above the interval on sets A and B together, of the readings compared, by the day's air: the flattering side, where the corrected reading is low. None may pass 1 in 20 (ADR-416).
+
+| Reading | colder than −10 K | −10 to +10 K | warmer than +10 K |
+|---|---:|---:|---:|
+| apogee height | 12 of 292, 4.11% | 49 of 1089, 4.5% | 6 of 284, 2.11% |
+| top speed | 3 of 84, 3.57% | 16 of 353, 4.53% | 1 of 102, 0.98% |
+| descent rate | 12 of 292, 4.11% | 46 of 1089, 4.22% | 7 of 284, 2.46% |
 
 The probes on sets A and B together, their counts summed: a set's top speeds number under 300, too few for the test to tell an interval narrowed to 0.8 from its own. ADR-409 takes ADR-257's remedy for a coverage test a correct implementation fails, the flights doubled on a second seed fixed the same way, which set B is, to these probes. Each must fail the test. Below / inside / above.
 
 | Reading | narrowed to 0.8 | widened to 1.25 | shifted down one standard error |
 |---|---:|---:|---:|
-| apogee height | 190 / 1350 / 125, fails | 9 / 1626 / 30, fails | 0 / 1340 / 325, fails |
+| apogee height | 191 / 1355 / 119, fails | 9 / 1626 / 30, fails | 0 / 1351 / 314, fails |
 | top speed | 36 / 458 / 45, fails | 9 / 520 / 10, fails | 0 / 383 / 156, fails |
-| descent rate | 197 / 1350 / 118, fails | 10 / 1624 / 31, fails | 0 / 1365 / 300, fails |
+| descent rate | 198 / 1354 / 113, fails | 10 / 1626 / 29, fails | 0 / 1376 / 289, fails |

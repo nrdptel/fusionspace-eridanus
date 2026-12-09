@@ -27,7 +27,8 @@
 //! descent was (#1061); for flights at or past the top speed's transonic mark, only its low
 //! readings are given. Where the flyer gives the pad's temperature, [`super::known_air()`]
 //! corrects those three for the day's air, with intervals of their own fitted band by band of the
-//! day's air ([`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] and its kin); these intervals stay as they are. The times lean by logger: on the AltOS logs, the apogee time's interval
+//! day's air ([`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] and its kin; the cold band's height and descent
+//! rate take their flattering end at [`wilks_rank`]); these intervals stay as they are. The times lean by logger: on the AltOS logs, the apogee time's interval
 //! misses late about one time in six or seven (#1056), and liftoff, landing and the flight time
 //! lean on others (#1062). The top acceleration's interval leans by logger too: on the AltOS logs
 //! the truth misses about one time in five, and on the 500 Hz IMU's it never did (#1070). The
@@ -202,6 +203,12 @@ pub const KNOWN_AIR_BAND_EDGE_K: f64 = 10.0;
 /// day given as 9 K cold may be one 11 K cold, whose heights read lower than a middle day's.
 pub const KNOWN_AIR_EDGE_REACH_K: f64 = 2.1;
 
+/// How far from standard at the pad the days reach that the shares for a given day's air are
+/// fitted and tested on, K: the synthetic flights' days, drawn evenly within it. A day farther
+/// off takes its band's shares all the same, fitted on no day like it; a colder one warns
+/// (`KnownAirIssue::ColdDay`).
+pub const KNOWN_AIR_FITTED_DAYS_K: f64 = 15.0;
+
 // `BandShares::for_offset` reaches one band either way: the reach must stay under the middle
 // band's width, or a day could lie in a band it doesn't look at.
 const _: () = assert!(KNOWN_AIR_EDGE_REACH_K < 2.0 * KNOWN_AIR_BAND_EDGE_K);
@@ -255,12 +262,16 @@ impl BandShares {
 /// The apogee height's shares when the day's air is given ([`super::known_air()`]): fitted on the
 /// calibration set's corrected heights, band by band of the day's air, with the flyer's
 /// thermometer and the real air's lapse drawn ([ADR-409][adr-409]), as shares of the reading's
-/// own bound scaled as the height is.
+/// own bound scaled as the height is. The cold band's low share, past which the truth lies above
+/// the interval, is the [`wilks_rank`]-th lowest of its band's shares, the 8th of 283, where the
+/// other ends are the [`tail_rank`]-th, there the 14th ([ADR-416][adr-416]): on the 14th the
+/// truth lay above the interval on 17 of sets A's and B's 292 cold days, on the 8th on 12.
 ///
 /// [adr-409]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0409-the-intervals-on-a-given-days-air.md
+/// [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.908,
+        low: -0.956,
         high: 0.111,
     },
     middle: Shares {
@@ -276,7 +287,7 @@ pub const KNOWN_AIR_APOGEE_HEIGHT_SHARES: BandShares = BandShares {
 /// The top speed's shares when the day's air is given, fitted as
 /// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are, with the real air's error on a speed drawn at the
 /// height the top speed is flown at, not at the apogee's
-/// (`docs/research/known-air-speed-error.md`).
+/// (`docs/research/known-air-speed-error.md`). Every end is the [`tail_rank`]-th.
 pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
     cold: Shares {
         low: -0.0537,
@@ -293,10 +304,10 @@ pub const KNOWN_AIR_TOP_SPEED_SHARES: BandShares = BandShares {
 };
 
 /// The mean descent rate's shares when the day's air is given, fitted as
-/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are.
+/// [`KNOWN_AIR_APOGEE_HEIGHT_SHARES`] are, the cold band's low share at the [`wilks_rank`] too.
 pub const KNOWN_AIR_DESCENT_RATE_SHARES: BandShares = BandShares {
     cold: Shares {
-        low: -0.715,
+        low: -0.764,
         high: 0.0895,
     },
     middle: Shares {
@@ -342,6 +353,51 @@ pub fn fit(shares: &[f64]) -> Option<Shares> {
     Some(Shares {
         low: sorted[k - 1],
         high: sorted[sorted.len() - k],
+    })
+}
+
+/// The rank from an end of `n` sorted shares that holds the 5% point with 95% confidence,
+/// counted from 1: Wilks's order for a one-sided 95/95 tolerance bound, the largest `m` with
+/// `P(Binomial(n, 0.05) ≥ m) ≥ 0.95` (S. S. Wilks, "Determination of sample sizes for setting
+/// tolerance limits", *Annals of Mathematical Statistics* 12(1), 91–96, 1941). The `m`-th share
+/// from an end lies at or past the true 5% point exactly when at least `m` of the `n` shares do,
+/// so with 95% confidence over the flights the shares were fitted on, no more than 5% of such
+/// flights lie past it. The [`tail_rank`]-th holds 5% only on average over those draws: on 283
+/// flights it is the 14th and this is the 8th. `None` below 59 shares, where no rank holds it.
+/// `hpr mc`'s 95/95 bound takes the same order. It sums about `n / 20` terms, so its time
+/// grows with `n`: give it a count of shares held, not an arbitrary number.
+pub fn wilks_rank(n: usize) -> Option<usize> {
+    // ln of P(X = j) for X ~ Binomial(n, 0.05), from j = 0 by the ratio of neighboring terms;
+    // the rank is how many leading terms sum to no more than 0.05, P(X ≤ m − 1) ≤ 0.05.
+    let (ln_p, ln_q) = (0.05_f64.ln(), 0.95_f64.ln());
+    // Cast: counts far below 2⁵³.
+    let mut ln_term = n as f64 * ln_q;
+    let (mut below, mut rank) = (0.0_f64, 0_usize);
+    while rank <= n {
+        below += ln_term.exp();
+        if below > 0.05 {
+            break;
+        }
+        ln_term += ((n - rank) as f64).ln() - ((rank + 1) as f64).ln() + ln_p - ln_q;
+        rank += 1;
+    }
+    (rank > 0).then_some(rank)
+}
+
+/// The shares for a reading whose low share is its flattering end, the one past which the truth
+/// lies above the interval: the low share the [`wilks_rank`]-th from the bottom, the high share
+/// the [`tail_rank`]-th from the top as [`fit`] takes it. `None` when there are fewer than 59
+/// shares or any isn't finite.
+pub fn fit_low_95_95(shares: &[f64]) -> Option<Shares> {
+    if shares.iter().any(|s| !s.is_finite()) {
+        return None;
+    }
+    let held = wilks_rank(shares.len())?;
+    let mut sorted = shares.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    Some(Shares {
+        low: sorted[held - 1],
+        high: sorted[sorted.len() - tail_rank(sorted.len())],
     })
 }
 
@@ -444,6 +500,57 @@ mod tests {
         // The case the old rule failed.
         assert_eq!(BANDS.of_band(-9.5), BANDS.middle);
         assert_eq!(BANDS.for_offset(-9.5).low, BANDS.cold.low);
+    }
+
+    /// Wilks's order at the sizes `hpr mc`'s own test pins (58 none, 59 the first, 100 the
+    /// second, 1,000 the 39th) and at the day's-air bands' sizes, each from exact integer sums of
+    /// `C(n, j) 19^(n − j)` against `20^n / 20`; and where the order steps, 92 to 93 and 123 to
+    /// 124.
+    #[test]
+    fn the_wilks_rank_is_the_95_95_order() {
+        for (n, rank) in [
+            (0, None),
+            (58, None),
+            (59, Some(1)),
+            (81, Some(1)),
+            (92, Some(1)),
+            (93, Some(2)),
+            (96, Some(2)),
+            (100, Some(2)),
+            (123, Some(2)),
+            (124, Some(3)),
+            (260, Some(8)),
+            (283, Some(8)),
+            (384, Some(12)),
+            (1000, Some(39)),
+            (1095, Some(43)),
+            (2000, Some(84)),
+        ] {
+            assert_eq!(wilks_rank(n), rank, "{n}");
+        }
+    }
+
+    /// Which way the 95/95 share errs: it is never nearer the middle than the split-conformal
+    /// one, so the interval it gives is never the narrower on the flattering side; the high
+    /// share is [`fit`]'s own.
+    #[test]
+    fn the_95_95_low_share_lies_at_or_below_the_conformal_one() {
+        for n in 59..=3000 {
+            let held = wilks_rank(n).unwrap();
+            assert!((1..=tail_rank(n)).contains(&held), "{n}");
+        }
+        // Ranks of their own: 283 shares, the 8th lowest against the 14th, the 14th highest.
+        let shares: Vec<f64> = (1..=283).rev().map(f64::from).collect();
+        let held = fit_low_95_95(&shares).unwrap();
+        let conformal = fit(&shares).unwrap();
+        assert_eq!((held.low, held.high), (8.0, 270.0));
+        assert_eq!((conformal.low, conformal.high), (14.0, 270.0));
+        // Too few to hold the point, or a share that isn't a number: none.
+        assert_eq!(fit_low_95_95(&shares[..58]), None);
+        assert!(fit_low_95_95(&shares[..59]).is_some());
+        let mut broken = shares.clone();
+        broken[7] = f64::NAN;
+        assert_eq!(fit_low_95_95(&broken), None);
     }
 
     #[test]

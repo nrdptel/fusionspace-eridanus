@@ -1326,8 +1326,22 @@ pub fn fitted(quantity: Quantity, flights: &[FlightSaid]) -> Option<Shares> {
     interval::fit(&shares)
 }
 
+/// Whether `quantity`'s low share on days in `band` is taken at Wilks's 95/95 rank
+/// (`interval::fit_low_95_95`) and not the split-conformal one: the cold band's corrected apogee
+/// height and descent rate. The low share is the flattering end, past which the truth lies above
+/// the interval. These are the two ends where, at the split-conformal rank, more than 1 in 20
+/// truths lay above the interval on test sets A and B together (#1786). The choice follows that
+/// count and no property of the cold band's air: a flight's lapse error is drawn for its band,
+/// not for the day's offset inside it ([`lapse_error_share`]), and every other end carries a
+/// sampling spread of its own at its conformal rank. `cargo xtask synthetic` fails when more
+/// than 1 in 20 truths lie above any of them on the two sets.
+pub fn low_share_at_95_95(quantity: Quantity, band: AirBand) -> bool {
+    band == AirBand::Cold && matches!(quantity, Quantity::ApogeeHeight | Quantity::DescentRate)
+}
+
 /// `quantity`'s shares fitted again on those of `flights` whose day lies in `band`
-/// (`FlightSaid::day_offset_k`, the band their lapse was drawn for); `None` as [`fitted`]. The
+/// (`FlightSaid::day_offset_k`, the band their lapse was drawn for); `None` as [`fitted`], or
+/// with fewer than 59 where [`low_share_at_95_95`] holds the low share. The
 /// library picks by the offset the flyer's air gives, and within its reach of a band's edge
 /// takes the wider of the two bands' ends (`BandShares::for_offset`). A flight's interval then
 /// holds its own band's where the offset given lies within that reach of the day's.
@@ -1341,7 +1355,11 @@ pub fn fitted_in_band(quantity: Quantity, band: AirBand, flights: &[FlightSaid])
             _ => None,
         })
         .collect();
-    interval::fit(&shares)
+    if low_share_at_95_95(quantity, band) {
+        interval::fit_low_95_95(&shares)
+    } else {
+        interval::fit(&shares)
+    }
 }
 
 /// `quantity`'s floor shares fitted again on `flights`; `None` when fewer than 20 floors are read
@@ -1409,6 +1427,23 @@ impl AirBand {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The cold band's rank is the order `hpr mc`'s 95/95 bound takes, at every count of flights
+    /// to 2,500: two codes for one rule, Wilks's, summed two ways (the library's in logs, term by
+    /// term; the Monte Carlo's by its binomial tail).
+    #[test]
+    fn the_wilks_rank_is_the_monte_carlos_95_95_order() {
+        use hpr_analysis::statistics::{CountedQuantile, Distribution};
+        use hpr_flightdata::readings::interval::wilks_rank;
+        for n in 1..=2500_usize {
+            let values = (1..=n).map(|i| i as f64).collect::<Vec<_>>();
+            let bound = Distribution::new(values, n)
+                .expect("a sample")
+                .upper_95_95();
+            let expected = wilks_rank(n).map(|rank| CountedQuantile::Value((n - rank + 1) as f64));
+            assert_eq!(bound, expected, "{n} flights");
+        }
+    }
 
     /// The library's bands are the report's, at the band's edges too. A day further than the
     /// library's reach from an edge takes the shares of the band the fit and the check put it in
@@ -1727,12 +1762,13 @@ mod tests {
     }
 
     /// A corrected reading is fitted and counted in the band of its day's offset at the pad,
-    /// not in the synthetic air's own: 20 flights whose day is colder than −10 K and whose
+    /// not in the synthetic air's own: 60 flights whose day is colder than −10 K and whose
     /// synthetic air is not fit the cold band's shares and no other's, and the check counts
-    /// them in the cold band.
+    /// them in the cold band. The cold band's apogee height takes its low share at Wilks's
+    /// 95/95 rank, which 58 flights can't give and 59 can (ADR-416): 58 of them fit none.
     #[test]
     fn a_corrected_reading_is_fitted_and_counted_in_its_days_band() {
-        let flights: Vec<FlightSaid> = (0..20_u32)
+        let flights: Vec<FlightSaid> = (0..60_u32)
             .map(|index| FlightSaid {
                 index: u64::from(index),
                 design: 0,
@@ -1757,9 +1793,11 @@ mod tests {
         let known: Vec<FlightSaid> = flights.iter().map(FlightSaid::with_known_air).collect();
         assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Cold, &known).is_some());
         assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Middle, &known).is_none());
+        assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Cold, &known[..59]).is_some());
+        assert!(fitted_in_band(Quantity::ApogeeHeight, AirBand::Cold, &known[..58]).is_none());
         let by_air = check(Quantity::ApogeeHeight, &known).by_air;
         assert_eq!(by_air.keys().copied().collect::<Vec<_>>(), [AirBand::Cold]);
-        assert_eq!(by_air[&AirBand::Cold].given, 20);
+        assert_eq!(by_air[&AirBand::Cold].given, 60);
         // The readings as the log said them keep the synthetic air's band.
         assert!(
             flights

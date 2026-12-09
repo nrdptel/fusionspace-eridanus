@@ -16,7 +16,10 @@
 day = "2026-12-08"
 rule = "the 316 issues open with env-core on 2026-12-08 (ADR-412 decision 4), and every issue opened, reopened or labeled P-critical or env-core from then to this day"
 added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
-closed = [{ number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true }]
+closed = [
+  { number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true },
+  { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
+]
 
 [audit]
 rule = "the 30 of the population whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text"
@@ -2842,16 +2845,6 @@ side = "sign not measured on a real flight"
 evidence = "Intervals fitted on synthetic flights only; no real off-standard-day flight with an independent truth has checked them (2026-12-08 search found partial candidates)."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::NoRealFlight (hpr analyze --temperature, text and JSON; M10.2b9)"
-
-[[issue]]
-number = 1786
-title = "Corrected apogee on cold days: the truth lies above the interval about 9% of the"
-sort = "flattering"
-bears_on = "corrected apogee and descent rate intervals, cold days"
-side = "truth above interval: height reads low"
-evidence = "Colder than -10 K, truth lies above the corrected height's interval on 17 of 292 (5.8%) after #1792 (2026-12-07), against the 5% aimed for."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ColdDay (hpr analyze --temperature, text and JSON; M10.2b9)"
 
 [[issue]]
 number = 1788

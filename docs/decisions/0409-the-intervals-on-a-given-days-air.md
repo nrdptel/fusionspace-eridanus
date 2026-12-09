@@ -6,6 +6,7 @@
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-308]: 0308-m7-2e-in-four-the-intervals-by-reading-then-the-surfaces.md
 [adr-405]: 0405-m10-2a-in-seven-the-releases-issues-one-increment-each.md
+[adr-416]: 0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 [i1055]: https://github.com/nrdptel/fusionspace-eridanus/issues/1055
 [i1061]: https://github.com/nrdptel/fusionspace-eridanus/issues/1061
 [i1785]: https://github.com/nrdptel/fusionspace-eridanus/issues/1785
@@ -80,7 +81,7 @@ air; without it, the intervals and the guide stay as they are.
   ([#1785][i1785]).
 - As first decided, in the band colder than −10 K the truth lay above the corrected apogee's
   interval 27 times in 295 on A and B together: within the test, but more than 1 time in 20.
-  The second amendment below brings it to 17 ([#1786][i1786], still open).
+  The second amendment below brings it to 17 ([#1786][i1786], open then; ADR-416 has since met it).
 - As first decided, nothing checked for a pressure reduced to sea level, which for a high field
   makes the corrected heights read low. The third amendment below refuses one where the log
   states a ground elevation ([#1787][i1787]).
@@ -159,6 +160,8 @@ of the bound against −0.908 for the apogee height.
   together: no count takes one of them alone.
 - **The target not met.** [#1786][i1786] asked for no more than 5% above in that band on A and B
   together. That is 14 of the band's 292 readings, and it is 17, or 5.8%. The issue stays open.
+  (Met on 2026-12-09 by [ADR-416][adr-416], which sets the cold band's low share of the height
+  and the descent rate at a 95/95 rank: 12 of 292.)
 - All three corrected readings still pass in every band on both sets, and every probe fails on
   A and B together. The apogee height's counts below, inside and above are 29, 757 and 34 of 820
   on set A and 33, 774 and 38 of 845 on set B.
