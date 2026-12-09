@@ -617,7 +617,7 @@ fn own(fitted: &LogFit) -> Vec<u32> {
 }
 
 /// The fit's own five issues (ADR-414, M10.2b10), each from both sides of its condition, on a
-/// fit of a log with a track: #1221 where the impulse scale states an interval, #1597 where the
+/// fit of a log with a track: #1221 where the fit holds an impulse scale, #1597 where the
 /// fit didn't settle, #1651 where the wind comes from a track, #1654 where the last pass kept
 /// another answer, #1752 on a barometric log past the height the intervals were tested to. Each
 /// is in the text under its own number.
@@ -651,7 +651,8 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
         assert!(fitted.lines().contains(&said), "{said}");
     }
 
-    // #1221: an impulse scale with no interval makes no claim about 90 in 100.
+    // #1221: an impulse scale with no interval still prints its value, which reads high, so it
+    // warns; only a fit with no impulse scale to print doesn't.
     let mut no_interval = fitted.clone();
     for row in &mut no_interval.parameters {
         if row.parameter == Parameter::ImpulseScale {
@@ -659,7 +660,12 @@ fn a_fit_warns_of_each_of_its_own_issues_only_where_its_condition_holds() {
             row.no_interval = Some(NoInterval::NoStandardError);
         }
     }
-    assert_eq!(own(&no_interval), [1651]);
+    assert_eq!(own(&no_interval), [1221, 1651]);
+    let mut no_impulse = fitted.clone();
+    no_impulse
+        .parameters
+        .retain(|row| row.parameter != Parameter::ImpulseScale);
+    assert_eq!(own(&no_impulse), [1651]);
     // #1597: a fit that stopped before it settled.
     let unsettled = LogFit {
         converged: false,

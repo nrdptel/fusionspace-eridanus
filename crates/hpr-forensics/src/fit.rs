@@ -472,12 +472,12 @@ pub struct Fit {
     /// An answer past the wind scan's reach that fits the log better than the one given here,
     /// and wasn't taken; `None` where the fit found none.
     pub past_scan: Option<PastScan>,
-    /// Whether the answer that stands was searched from another of the first pass's answers than
-    /// the one that stood there. The last pass's noise comes from the first pass's standing
-    /// answer's residuals, and the height bins it reads from that answer's flight, so the
-    /// standard errors then rest on noise and bins of an answer the fit didn't keep
-    /// ([#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654)). Only a log with a
-    /// track can: a log of height alone is searched from one start.
+    /// Whether the answer that stands is another than the first pass's: its wind more than a
+    /// step of the wind's scan from the wind of the answer that stood there, as the scan's own
+    /// lows are told apart. The last pass's noise comes from the first
+    /// pass's standing answer's residuals, and the height bins it reads from that answer's
+    /// flight, so the standard errors then rest on noise and bins of an answer the fit didn't
+    /// keep ([#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654)).
     #[serde(default)]
     pub noise_from_another: bool,
 }
@@ -1005,7 +1005,9 @@ pub struct Bayesian {
 /// answer; the rest about where one Gauss-Newton step puts them in that wind, from their
 /// covariance given the wind; a pilot widens either block's scale where the posterior reaches
 /// further. Its 90% credible intervals are the posterior's 5% and 95% points as they come: no
-/// shares widen them.
+/// shares widen them. The wind prior it takes on a log of height alone may be a second cause of
+/// its low drag on set A, not yet measured
+/// ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)).
 ///
 /// [adr-317]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0317-m7-3c-in-two-the-sampler-then-the-test.md
 /// [adr-320]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0320-m7-3c2-the-bayesian-option-in-two-blocks.md
@@ -1129,8 +1131,8 @@ fn fit_and_sample(
     };
     let mut starts = vec![(x, at_x.clone())];
     let mut past_scan = None;
-    // Which of the first pass's answers stood there, and whether the last pass keeps another.
-    let mut first_stood = None;
+    // The wind of the first pass's standing answer, and whether the last pass keeps another.
+    let mut first_stood: Option<(f64, f64)> = None;
     let mut noise_from_another = false;
     for pass in 0..passes {
         problem.read = observed
@@ -1167,14 +1169,17 @@ fn fit_and_sample(
         // the one the answers are compared at.
         let best;
         (best, past_scan) = stands(&ends);
-        // The last pass searches on from each of the first's answers, in their order, so the
-        // same index is the same answer carried on.
-        if pass == 0 {
-            first_stood = Some(best);
-        } else {
-            noise_from_another = first_stood != Some(best);
-        }
         x = descents[best].x;
+        // Another answer is one whose wind lies more than a step of the scan from the first
+        // pass's, as `stands` tells two lows apart: nearer, it is the same low searched on, or
+        // found twice a rounding apart. A wind that isn't a number can't be shown to be near.
+        match first_stood {
+            None => first_stood = Some((x[WIND_EAST], x[WIND_NORTH])),
+            Some((east, north)) => {
+                let apart = (x[WIND_EAST] - east).hypot(x[WIND_NORTH] - north);
+                noise_from_another = apart.is_nan() || apart > WIND_SCAN_STEP_M_S;
+            }
+        }
         at_x = descents[best].at_x.clone();
         converged = descents[best].converged;
         starts = descents.into_iter().map(|d| (d.x, d.at_x)).collect();

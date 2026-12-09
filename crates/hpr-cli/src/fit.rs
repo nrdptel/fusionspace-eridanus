@@ -3,8 +3,10 @@
 //!
 //! It prints each fitted parameter with its least-squares 90% interval, or why it states none;
 //! each thing it read from the log with its source and provenance; the caveat an interval that
-//! fails its test carries (ADR-368), beside the interval; and the known issues the fitted flight
-//! meets, as `hpr sim` warns of them (ADR-163 §4).
+//! fails its test carries (ADR-368), beside the interval; the fit's own known issues, each by its
+//! number (ADR-415); and the known issues the fitted flight meets, as `hpr sim` warns of them
+//! (ADR-163 §4). After the notes come the design's, the motor file's and the weather's warnings,
+//! as `hpr sim` gives them.
 //!
 //! The log, the design and the launch are given as `hpr compare` takes them, and the launch
 //! day's conditions come from the same places: Open-Meteo's archive at `--launch-time`, a weather

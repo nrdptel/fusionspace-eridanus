@@ -87,7 +87,7 @@ say so. The 90% intervals were tested on synthetic flights only: no real flight 
 Don't size a flight to a waiver or a field's ceiling from a fitted scale alone; the altimeter's own
 reading is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/fitting-a-flight.html
-warning: fit, issue #1221: on two of the synthetic flights' designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
+warning: fit, issue #1221: on some of the synthetic flights' designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -272,14 +272,14 @@ the fitted flight meets. Drag that reads high past Mach 0.8 is one
 ([the accuracy note on every result](cli.md#the-accuracy-note-on-every-result)). They matter more
 here. Where the simulation's drag is known to read wrong, the drag scale takes that error in.
 
-Before them come the fit's own, each starting `warning: fit, issue`. Every fit that states the
-impulse scale's interval carries one ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On two of the synthetic flights' designs that
-interval held fewer truths than it states, the misses below it. So the fitted impulse may read
-high. A fit of a log with latitude and longitude carries a second, on the wind fitted from a
-track ([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. Three
-more come only where they apply ([the five warnings](physics/flight-fit.md#its-warnings)). One is
-for a fit that stopped before it settled. One is for a fit whose noise came from an answer it
-didn't keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).
+Before them come the fit's own, each starting `warning: fit, issue`. Every fit carries one, on
+the impulse scale ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On some of the synthetic flights' designs its interval held fewer
+truths than it states, most of the misses below it. So the fitted impulse may read high. A fit
+of a log with latitude and longitude carries a second, on the wind fitted from a track
+([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. Three more
+come only where they apply ([the five warnings](physics/flight-fit.md#its-warnings)). One is for
+a fit that stopped before it settled. One is for a fit whose noise came from an answer it didn't
+keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).
 
 The design's and the motor file's warnings follow the notes, as `hpr sim` gives them. So do the
 weather profile's. One is for a site more than 100 km (62 mi) from where the profile was

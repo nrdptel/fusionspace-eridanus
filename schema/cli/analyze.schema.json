@@ -857,6 +857,12 @@
           "description": "Whether the log's accelerometer had too little of the pad to take its level from, and was\nset aside: it isn't in [`Health::sensors`].",
           "type": "boolean"
         },
+        "air_sd_over_prior": {
+          "description": "The standard deviation the day's air ends the log with, over its prior's: 1 where no\nfix measured the air, less the more of the flight's heights a trusted receiver's fixes\nspan. The air is one number for the whole flight, so what the log's end knows of it is\nwhat every moment's smoothed height and speed carry. A receiver trusted for a few seconds\ntells it little, its fixes' own offset being free: the share then stays near 1, and the\nheights still rest on the prior ([`SmootherIssue::DaysAirPrior`]). A record saved before\nthis was kept reads as 1.",
+          "type": "number",
+          "format": "double",
+          "default": 1.0
+        },
         "apogee_less_reading_m": {
           "description": "The smoothed apogee's height less the reading's, m; `None` where the apogee isn't read.",
           "type": [

@@ -16,7 +16,7 @@
 day = "2026-12-08"
 rule = "the 316 issues open with env-core on 2026-12-08 (ADR-412 decision 4), and every issue opened, reopened or labeled P-critical or env-core from then to this day"
 added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
-closed = [{ number = 1726, by = "M10.2b10's pull request: hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true }]
+closed = [{ number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true }]
 
 [audit]
 rule = "the 30 of the population whose SHA-256 of `ADR-412:<n>` is lowest, as hexadecimal text"
@@ -1540,7 +1540,7 @@ bears_on = "smoother apogee interval"
 side = "interval too narrow on hot days"
 evidence = "15 K day's-air prior unmeasured; Prometheus (2022, public) needs 14.9 K warm, 1.65 SD; a warmer day puts barometer-only apogee truth above the interval."
 warned = true
-warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::DaysAirPrior (hpr analyze and Python's smoothed(), on a track with no trusted GNSS; M10.2b10)"
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::DaysAirPrior (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track whose air rests on its prior; M10.2b10)"
 audit = "flattering"
 
 [[issue]]
@@ -1812,7 +1812,7 @@ bears_on = "fit impulse and drag intervals"
 side = "impulse reads high; intervals under 90%"
 evidence = "Set B least-squares impulse on two designs holds 68.5 to 85.9% and 71.7 to 88.4% (Clopper-Pearson), truths below; Bayesian wind prior mean square 2.1x the draws'."
 warned = true
-warned_by = "crates/hpr/src/fit.rs FitIssue::ImpulseInterval (hpr fit and Python's fit(), where the impulse scale states an interval; M10.2b10)"
+warned_by = "crates/hpr/src/fit.rs FitIssue::ImpulseInterval (hpr fit and Python's fit(), on every fit; M10.2b10)"
 
 [[issue]]
 number = 1223
@@ -2725,7 +2725,7 @@ bears_on = "smoother and fit intervals on high flights"
 side = "barometer gain prior too narrow higher up"
 evidence = "Flat gain prior falls short of the gain's effect by up to 0.21% of height at 9 km; the synthetic gain's 0.43% sits near 3 prior standard deviations; cost to intervals untested."
 warned = true
-warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::GainHigherUp (hpr analyze and Python's smoothed()) and crates/hpr/src/fit.rs FitIssue::GainHigherUp (hpr fit and Python's fit()), past 4,800 m above the pad on a barometric log; M10.2b10"
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::GainHigherUp (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track whose air rests on its prior) and crates/hpr/src/fit.rs FitIssue::GainHigherUp (hpr fit and Python's fit(), on a barometric log), each past 4,800 m above the pad; M10.2b10"
 
 [[issue]]
 number = 1754

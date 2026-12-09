@@ -12820,12 +12820,16 @@ fn compare_warns_of_what_makes_it_look_closer() {
     // The export's own heights, read as a barometer's: the day's-air part alone.
     let clean = run(&log, &[]);
     assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
-    // The speeds are the smoother's: its intervals' issue and its speed's own.
-    assert_eq!(listed_issues(&clean, &["speed_issues"]), [981, 1760]);
+    // The speeds are the smoother's, of a barometer alone: its intervals' issue, the day's air
+    // on its prior, and its speed's own.
+    assert_eq!(listed_issues(&clean, &["speed_issues"]), [981, 1041, 1760]);
     // Read as a height climbed, neither part holds.
     let climbed = run(&log, &["--height-reads", "height-climbed"]);
     assert!(messages(&climbed).is_empty(), "{climbed}");
-    assert_eq!(listed_issues(&climbed, &["speed_issues"]), [981, 1760]);
+    assert_eq!(
+        listed_issues(&climbed, &["speed_issues"]),
+        [981, 1041, 1760]
+    );
     // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
     let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
     assert_eq!(
@@ -12856,6 +12860,10 @@ fn compare_warns_of_what_makes_it_look_closer() {
         format!(
             "warning: smoother, {}\n",
             SmootherIssue::NoRealFlight.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
+            SmootherIssue::DaysAirPrior.message()
         ),
         format!(
             "warning: smoother, {}\n",

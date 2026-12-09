@@ -54,7 +54,7 @@
 mod issues;
 mod kalman;
 
-pub use issues::{GAIN_ISSUE_HEIGHT_M, SmootherIssue};
+pub use issues::{AIR_ON_PRIOR_SHARE, GAIN_ISSUE_HEIGHT_M, SmootherIssue};
 
 use hpr_atmos::Ussa76;
 use hpr_core::gravity::STANDARD_GRAVITY_MPS2;
@@ -494,6 +494,15 @@ pub struct Health {
     /// When the GNSS receiver was first trusted, s on the log's clock; `None` if never, or if the
     /// log has none.
     pub gnss_trusted_s: Option<f64>,
+    /// The standard deviation the day's air ends the log with, over its prior's: 1 where no
+    /// fix measured the air, less the more of the flight's heights a trusted receiver's fixes
+    /// span. The air is one number for the whole flight, so what the log's end knows of it is
+    /// what every moment's smoothed height and speed carry. A receiver trusted for a few seconds
+    /// tells it little, its fixes' own offset being free: the share then stays near 1, and the
+    /// heights still rest on the prior ([`SmootherIssue::DaysAirPrior`]). A record saved before
+    /// this was kept reads as 1.
+    #[serde(default = "one")]
+    pub air_sd_over_prior: f64,
     /// The barometer's height less the accelerometer's alone, integrated from liftoff with its
     /// pad's reading taken out, at the smoothed apogee, m; `None` with no accelerometer.
     pub baro_minus_inertial_at_apogee_m: Option<f64>,
@@ -525,6 +534,11 @@ impl Sensor {
             Self::Gnss => "GNSS",
         }
     }
+}
+
+/// A record's [`Health::air_sd_over_prior`] where it holds none: the air on its prior.
+fn one() -> f64 {
+    1.0
 }
 
 impl Health {
@@ -2469,9 +2483,13 @@ fn run(
     let mut speed_m_s = vec![0.0; n];
     let mut speed_sd_m_s = vec![0.0; n];
     let mut unsmoothed_steps = 0;
+    // The air has no process noise, so what the forward pass ends with is what the whole log
+    // tells of it.
+    let mut air_sd_over_prior = 1.0;
     if n > 0 {
         let mut xs = x_filt[n - 1];
         let mut ps = kalman::unpack(&p_filt[(n - 1) * PACKED..n * PACKED]);
+        air_sd_over_prior = ps[AIR][AIR].max(0.0).sqrt() / air_sd;
         // Off the barometer's scale: `h = h_b − k ψ(h_b)` and `v = v_b (1 − k ψ')`, `ψ' = T_pad/T`,
         // each with its variance `c P cᵀ` along its row `c`.
         let t_pad = standard_temperature_k(pad_msl_for_air_m);
@@ -2587,6 +2605,7 @@ fn run(
             deweighted,
             rejected,
             gnss_trusted_s: trust.first_s,
+            air_sd_over_prior,
             baro_minus_inertial_at_apogee_m,
             unsmoothed_steps,
             assumed_pad: inputs.assumed_pad,
@@ -3098,6 +3117,71 @@ mod tests {
         }
     }
 
+    /// The invented flight stretched in time by `stretch`, so `stretch²` as high at the same
+    /// accelerations, with the lagging receiver's track or without.
+    fn stretched(stretch: f64, gnss: bool) -> FlightLog {
+        let high = |t: f64| stretch * stretch * truth(t / stretch).0;
+        let mut state = 7;
+        let mut log = log();
+        log.time_s = (0..(1460.0 * stretch) as u32)
+            .map(|i| f64::from(i) * DT)
+            .collect();
+        log.altitude_m = log
+            .time_s
+            .iter()
+            .map(|&t| high(t) + noise(&mut state))
+            .collect();
+        if gnss {
+            let times: Vec<f64> = (0..(730.0 * stretch) as u32)
+                .map(|i| f64::from(i) * 0.1)
+                .collect();
+            let values = times.iter().map(|&t| 300.0 + high(t - 1.5)).collect();
+            log.channels
+                .push(Channel::new("gnss", Quantity::GnssAltitude, times, values));
+        }
+        log
+    }
+
+    /// The day's air is measured only where a trusted receiver's fixes span enough height
+    /// (#1041, #1752): across a descent from past 5 km they bring its spread under
+    /// [`AIR_ON_PRIOR_SHARE`] of its prior's, and the prior's two issues leave the track; kept
+    /// for 3 s near the top of a low flight they tell the air nothing, though the receiver is
+    /// trusted, and both sides of the line warn as their heights say.
+    #[test]
+    fn a_receivers_fixes_measure_the_air_only_across_enough_height() {
+        let numbers = |s: &Smoothed| -> Vec<u32> {
+            s.issues().into_iter().map(SmootherIssue::number).collect()
+        };
+        let top = |s: &Smoothed| s.height_m.iter().copied().fold(0.0, f64::max);
+        // Three times as long and nine times as high, past the gain's line.
+        let measured = smoothed(&stretched(3.0, true), Options::default());
+        assert!(top(&measured) > GAIN_ISSUE_HEIGHT_M, "{}", top(&measured));
+        assert!(measured.health.gnss_trusted_s.is_some());
+        let share = measured.health.air_sd_over_prior;
+        assert!(share < 0.2, "{share}");
+        assert_eq!(numbers(&measured), [981, 1760]);
+        // The same flight's barometer alone.
+        let alone = smoothed(&stretched(3.0, false), Options::default());
+        assert!(top(&alone) > GAIN_ISSUE_HEIGHT_M, "{}", top(&alone));
+        assert_eq!(numbers(&alone), [981, 1041, 1752, 1760]);
+        // The low flight, its receiver's fixes kept from 22 s to 25 s alone.
+        let mut brief = with_gnss(log());
+        for channel in &mut brief.channels {
+            if channel.quantity == Quantity::GnssAltitude {
+                let kept: Vec<usize> = (0..channel.time_s.len())
+                    .filter(|&i| (22.0..=25.0).contains(&channel.time_s[i]))
+                    .collect();
+                channel.time_s = kept.iter().map(|&i| channel.time_s[i]).collect();
+                channel.values = kept.iter().map(|&i| channel.values[i]).collect();
+            }
+        }
+        let brief = smoothed(&brief, Options::default());
+        assert!(brief.health.gnss_trusted_s.is_some());
+        let share = brief.health.air_sd_over_prior;
+        assert!(share > 0.99 && share <= 1.0, "{share}");
+        assert_eq!(numbers(&brief), [981, 1041, 1760]);
+    }
+
     #[test]
     fn a_lagging_gnss_receiver_is_trusted_only_once_its_speed_agrees() {
         let log = with_gnss(log());
@@ -3105,9 +3189,16 @@ mod tests {
         let from = trusted.health.gnss_trusted_s.expect("the descent agrees");
         // With the receiver trusted the day's air is measured, so the prior's issue (#1041) isn't
         // this track's; the same flight's barometer alone leaves the air on its prior.
-        assert!(!trusted.issues().contains(&SmootherIssue::DaysAirPrior));
+        // A receiver trusted isn't yet an air measured. This flight tops out near 590 m, and its
+        // receiver's fixes, their own offset free, span too little height to tell the air: its
+        // spread ends at 0.59 of its prior's, so the prior's issue (#1041) is still this
+        // track's. The same flight's barometer alone leaves the air on its prior whole.
+        let share = trusted.health.air_sd_over_prior;
+        assert!((0.55..0.65).contains(&share), "{share}");
+        assert!(trusted.issues().contains(&SmootherIssue::DaysAirPrior));
         let alone = smoothed(&super::tests::log(), Options::default());
         assert_eq!(alone.health.gnss_trusted_s, None);
+        assert!((alone.health.air_sd_over_prior - 1.0).abs() < 1e-12);
         assert!(alone.issues().contains(&SmootherIssue::DaysAirPrior));
         // Its speed lags the coast's by 1.5 s of gravity, 14.7 m/s, until the descent's steady
         // 15 m/s, which the truth reaches 1.5 s after apogee and the receiver 1.5 s later.
@@ -4005,6 +4096,7 @@ mod tests {
             }],
             rejected: Vec::new(),
             gnss_trusted_s: None,
+            air_sd_over_prior: 1.0,
             baro_minus_inertial_at_apogee_m: None,
             unsmoothed_steps: 0,
             assumed_pad: false,

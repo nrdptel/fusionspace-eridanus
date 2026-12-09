@@ -86,7 +86,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
     (
         1041,
         "crates/hpr-flightdata/src/smoother/issues.rs",
-        "\"issue #1041: with no trusted GNSS track the smoothed heights",
+        "\"issue #1041: with no trusted GNSS track across the flight's heights",
     ),
     (
         1073,
@@ -106,7 +106,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
     (
         1221,
         "crates/hpr/src/fit.rs",
-        "\"issue #1221: on two of the synthetic flights' designs",
+        "\"issue #1221: on some of the synthetic flights' designs",
     ),
     (
         1597,

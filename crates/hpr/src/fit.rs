@@ -206,11 +206,15 @@ impl Caveat {
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
-/// | #1221 | on two of the synthetic flights' designs the impulse scale's 90% interval held fewer truths than it states, the misses below it | a fit that states the impulse scale's interval |
-/// | #1597 | a fit that stops before it settles on one platform settles on another, with another answer | a fit that didn't settle ([`LogFit::converged`]) |
+/// | #1221 | on some of the synthetic flights' designs the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
+/// | #1597 | one synthetic flight's fit stops before it settles on some platforms and settles on others | a fit that didn't settle ([`LogFit::converged`]) |
 /// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs | a fit of a log with a track |
 /// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a barometric log whose apogee is past [`GAIN_ISSUE_HEIGHT_M`] above its pad |
+///
+/// The gain's line is the smoother's, the top of the synthetic flights' census. The apogees of
+/// the flights the fit's own intervals were counted on are in no report, so the line says
+/// nothing of how high those reached.
 ///
 /// The sign of each, from the issue's own evidence, is in
 /// `docs/research/flattering-side-sort.toml`: #1221, #1651 and #1752 flattering, #1597 and #1654
@@ -275,14 +279,15 @@ impl FitIssue {
     pub const fn message(self) -> &'static str {
         match self {
             Self::ImpulseInterval => {
-                "issue #1221: on two of the synthetic flights' designs the impulse scale's 90% \
-                 interval held fewer of the truths than 90 in 100, the misses below it; on a \
-                 rocket like those the fitted impulse reads high and its interval is too narrow"
+                "issue #1221: on some of the synthetic flights' designs the impulse scale's 90% \
+                 interval held fewer of the truths than 90 in 100, most of the misses below it; \
+                 on a rocket like those the fitted impulse reads high and its interval is too \
+                 narrow"
             }
             Self::Unsettled => {
-                "issue #1597: the fit stopped before it settled; a fit that stops so on one \
-                 platform has settled on another, with another answer, and which lies nearer the \
-                 truth isn't known"
+                "issue #1597: the fit stopped before it settled; one synthetic flight's fit stops \
+                 so on some platforms and settles on others, and how far its answer moves between \
+                 the two isn't measured"
             }
             Self::TrackWind => {
                 "issue #1651: the wind fitted from a track read slower than the wind flown on \
@@ -295,10 +300,9 @@ impl FitIssue {
                  keep; how far that moves them isn't measured"
             }
             Self::GainHigherUp => {
-                "issue #1752: the log's apogee is past 4,800 m above its pad, higher than any \
-                 synthetic flight the fit's intervals were tested on; the fit's allowance for the \
-                 barometer's gain falls short of the gain's error higher up, so the rest can go \
-                 into the fitted drag, impulse and mass"
+                "issue #1752: the log's apogee is past 4,800 m above its pad; the fit's allowance \
+                 for the barometer's gain falls short of the gain's error by more the higher the \
+                 flight, so on a high flight the rest can go into the fitted parameters"
             }
         }
     }
@@ -561,8 +565,8 @@ pub struct LogFit {
     /// the ground with the launch's recovery: where HPR Sim's drag or stability is known to read
     /// wrong on this flight, the fit's numbers take that error in.
     pub issue_warnings: Vec<IssueWarning>,
-    /// Whether the answer that stands was searched from another of the first pass's answers than
-    /// the one its noise and height bins were taken from
+    /// Whether the answer that stands is another than the one its noise and height bins were
+    /// taken from, its wind more than a step of the wind's scan away
     /// ([`hpr_forensics::fit::Fit::noise_from_another`]); `false` in a record saved before it
     /// was kept.
     #[serde(default)]
@@ -590,9 +594,8 @@ impl LogFit {
         FitIssue::ALL
             .into_iter()
             .filter(|issue| match issue {
-                FitIssue::ImpulseInterval => self
-                    .parameter(Parameter::ImpulseScale)
-                    .is_some_and(|fitted| fitted.interval_90.is_some()),
+                // The fitted impulse reads high with its interval stated or not.
+                FitIssue::ImpulseInterval => self.parameter(Parameter::ImpulseScale).is_some(),
                 FitIssue::Unsettled => !self.converged,
                 FitIssue::TrackWind => self.readings.horizontal_track.is_some(),
                 FitIssue::NoiseFromAnother => self.noise_from_another,

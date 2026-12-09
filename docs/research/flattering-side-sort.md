@@ -18,7 +18,7 @@ evidence does; [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue o
 
 **In short.**
 - **316 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with
-  the label, less #1726, which a merged fix closed ([M10.2b10](../decisions-and-roadmap.md#m10-2b10)). None was
+  the label, less #1726, which [M10.2b10](../decisions-and-roadmap.md#m10-2b10)'s fix closes. None was
   closed or unlabeled by the record's day, and none is `P-critical`.
 - **150 need a warning:** 47 flattering, 42 mixed and 61 of unknown sign. The other 166 are 11 on the safe side
   and 155 that are no accuracy error.
@@ -35,7 +35,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or
 labeled `P-critical` or `env-core` from that day to the record's. On the record's day, 2026-12-08, the same query
 gives 317: the 316 and #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or
-lost its label by then; #1726 has since, closed by M10.2b10's fix, and the record lists it as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and
+lost its label by then; M10.2b10's fix closes #1726, and the record lists it as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and
 closed before the population's day.
 
 ## 2. The five sorts and the flattering side
@@ -108,7 +108,7 @@ error, as #866 and #867).
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table counts the
 four M10.2b9 has warned of since (#1782, #1786, #1788 and #1790) and the ten M10.2b10 has (#981, #1041, #1073,
 #1221, #1262, #1597, #1651, #1654, #1752 and #1760), and the lists below move them. #1726, of unknown sign, has
-left the table: M10.2b10's fix closed it, so `hpr fit` and `hpr compare` now give the setup's warnings.
+left the table: M10.2b10 fixes it, so `hpr fit` and `hpr compare` now give the setup's warnings.
 
 Warned by name:
 - **flattering (18):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #1041, #1221, #1262, #1651, #1752,

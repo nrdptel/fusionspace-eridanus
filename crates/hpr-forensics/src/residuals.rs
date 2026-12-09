@@ -589,8 +589,7 @@ pub struct Row {
 }
 
 /// How far the log's liftoff bound may pass the simulation's, as a share of it, and still count
-/// as read alike ([`Comparison::log_liftoff_reads_looser`]): rounding's reach, a million times
-/// below any step of a log's clock.
+/// as read alike ([`Comparison::log_liftoff_reads_looser`]): rounding's reach.
 const LIFTOFF_BOUND_ROUNDING: f64 = 1e-9;
 
 /// A known issue a comparison meets, by its number on GitHub: where a residual or a reading
@@ -712,6 +711,16 @@ impl Comparison {
     }
 }
 
+/// The known issues of a smoothed track that bear on its speeds, which are what a comparison
+/// takes from it: all it meets but the apogee's place past its reading's bound.
+fn issues_of_the_speeds(smoothed: &smoother::Smoothed) -> Vec<smoother::SmootherIssue> {
+    smoothed
+        .issues()
+        .into_iter()
+        .filter(|issue| issue.bears_on_speed())
+        .collect()
+}
+
 /// `log`, read as `read`, against `simulated`.
 ///
 /// `height_read_as` overrides what the log's height is taken to stand for, for a log whose sensor
@@ -796,11 +805,7 @@ pub fn compare(
     let mut speed_issues = Vec::new();
     let speed_m_s = match smoothed(log, kind) {
         Ok(smoothed) => {
-            speed_issues = smoothed
-                .issues()
-                .into_iter()
-                .filter(|issue| issue.bears_on_speed())
-                .collect();
+            speed_issues = issues_of_the_speeds(&smoothed);
             let samples = smoothed
                 .time_s
                 .iter()
@@ -1266,9 +1271,9 @@ mod tests {
 
     /// Issue #1262's two parts, each from both sides of its condition. A noise-free, stepless log
     /// has its liftoff read as the simulation's is, so the liftoffs' part is silent; a log in 3 m
-    /// steps has a wider allowance, reads its liftoff later, and warns. The day's-air part warns
-    /// on a height read as a barometer's and not on a height climbed. The smoothed speeds carry
-    /// the smoother's two issues that bear on a speed.
+    /// steps has a wider allowance, reads its liftoff no earlier, and warns. The day's-air part
+    /// warns on a height read as a barometer's and not on a height climbed. The smoothed speeds
+    /// carry the smoother's issues that bear on a speed.
     #[test]
     fn a_comparison_warns_of_what_makes_it_look_closer() {
         let environment = environment(None);
@@ -1305,10 +1310,22 @@ mod tests {
             assert!(issue.url().ends_with("/issues/1262"));
         }
 
-        // The speeds are the smoother's: its intervals' issue and its speed's own.
+        // The speeds are the smoother's, of a barometer alone: its intervals' issue, the day's
+        // air on its prior, and its speed's own. The apogee's isn't a speed's.
         assert!(matches!(climbed.speed_m_s, Speed::Read(_)));
         let numbers: Vec<u32> = climbed.speed_issues.iter().map(|i| i.number()).collect();
-        assert_eq!(numbers, [981, 1760]);
+        assert_eq!(numbers, [981, 1041, 1760]);
+        // A track whose apogee is past its reading's bound: that issue is a height's, and the
+        // speeds leave it out.
+        let mut past = smoother::smooth(&clean).unwrap();
+        past.health.apogee_past_reading_bound = true;
+        let met: Vec<u32> = past.issues().iter().map(|i| i.number()).collect();
+        assert_eq!(met, [981, 1041, 1073, 1760]);
+        let of_the_speeds: Vec<u32> = issues_of_the_speeds(&past)
+            .iter()
+            .map(|i| i.number())
+            .collect();
+        assert_eq!(of_the_speeds, [981, 1041, 1760]);
     }
 
     /// With ignition between a slower log's samples, the clocks' offset is all that's left, and it

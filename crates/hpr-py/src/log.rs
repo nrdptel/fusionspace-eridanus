@@ -347,8 +347,8 @@ impl FlightLog {
     /// ``issues`` lists the known issues the track meets. Each says where a smoothed height, a
     /// smoothed speed or one of their intervals is known to lean, or isn't checked. Each is a
     /// dict of its ``issue`` number, its ``message`` and its ``url``. Its ``bears_on_height`` and
-    /// ``bears_on_speed`` say whether it is the heights' or the speeds'. No real flight has
-    /// checked the intervals, so every track lists that one.
+    /// ``bears_on_speed`` say whether it bears on the heights, the speeds or both. No real
+    /// flight has checked the intervals, so every track lists that one.
     fn smoothed<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let outcome = match smoother::smooth(&self.log) {
             Ok(smoothed) => SmoothedOutcome::Read {

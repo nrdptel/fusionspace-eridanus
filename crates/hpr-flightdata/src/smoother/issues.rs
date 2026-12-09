@@ -16,25 +16,36 @@ use serde::{Deserialize, Serialize};
 
 use super::Smoothed;
 
-/// The height above the pad past which a track with no trusted GNSS warns of
-/// [`SmootherIssue::GainHigherUp`] (#1752), m: the highest apogee of the synthetic flights the
-/// smoother's intervals were tested on, 4,810 m on set B (`validation/reports/synthetic-flights.md`,
-/// the sets' apogees, to three figures), taken down to the 100 m below. `cargo test -p xtask`
-/// holds it to that report.
+/// The height above the pad past which a track whose air rests on its prior warns of
+/// [`SmootherIssue::GainHigherUp`] (#1752), m: the highest apogee in the synthetic flights'
+/// census, 4,810 m on set B (`validation/reports/synthetic-flights.md`, the sets' apogees, to
+/// three figures), taken down to the 100 m below. `cargo test -p xtask` holds it to that report.
 ///
-/// Below it the tests' logs carry a gain of the size the prior falls short of, so the shortfall's
-/// cost is inside what the coverage counts measure. Above it nothing is measured.
+/// The prior's shortfall grows with the height (`the_gains_part_of_the_air_prior_falls_short_higher_up`
+/// in the smoother's tests prints it), and the issue records what it costs the intervals as
+/// untested where no synthetic flight climbs. The line is HPR Sim's choice of where that begins.
 pub const GAIN_ISSUE_HEIGHT_M: f64 = 4_800.0;
+
+/// The share of its prior's standard deviation the day's air must end the log under
+/// ([`super::Health::air_sd_over_prior`]) for the track's air to count as measured: a half, HPR
+/// Sim's choice. The prior then holds a quarter of what the log knows of the air, the rest a
+/// trusted receiver's fixes. At or over it the heights still rest on the prior, and the track
+/// warns of [`SmootherIssue::DaysAirPrior`] and, high enough, of [`SmootherIssue::GainHigherUp`].
+pub const AIR_ON_PRIOR_SHARE: f64 = 0.5;
 
 /// A known issue a smoothed track meets, by its number on GitHub ([`Smoothed::issues`]).
 ///
 /// | issue | what it says | where it warns |
 /// |---|---|---|
 /// | #981 | the 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them | every smoothed track |
-/// | #1041 | the day's air is held at a prior of 15 K either side of standard that no measurement of launch days backs; on a hotter day the true height lies above the interval | a track with no trusted GNSS |
+/// | #1041 | the day's air is held at a prior of 15 K either side of standard that no measurement of launch days backs; on a hotter day the true height lies above the interval | a track whose air rests on its prior |
 /// | #1073 | the smoothed apogee lies past the reading's bound, for causes not all traced | a track whose health card says so |
-/// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a track with no trusted GNSS that climbs past [`GAIN_ISSUE_HEIGHT_M`] |
+/// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a track whose air rests on its prior that climbs past [`GAIN_ISSUE_HEIGHT_M`] |
 /// | #1760 | the vertical speed at apogee leans low on the synthetic flights | every smoothed track, on its speeds |
+///
+/// A track's air rests on its prior unless a trusted receiver's fixes brought its spread under
+/// [`AIR_ON_PRIOR_SHARE`] of the prior's: with no receiver, with one never trusted, and with one
+/// trusted over too little of the flight's heights to tell the air.
 ///
 /// A condition a log can't show warns wherever it may hold, as the day's-air warnings do
 /// ([`crate::readings::KnownAirIssue`]): nothing in a log says the day was hot, so #1041 warns on
@@ -100,12 +111,12 @@ impl SmootherIssue {
     }
 
     /// Whether the issue bears on a smoothed speed or its standard error: what `hpr compare`
-    /// takes from a smoothed track, its speed residuals. The day's air and the barometer's gain
-    /// scale a barometric speed as they scale the simulation's, read the same way, so they
-    /// don't; the apogee's place past a reading's bound is a height's.
+    /// takes from a smoothed track, its speed residuals. A smoothed speed is taken off the
+    /// barometer's scale by the day's air as a height is, and carries the air's spread, so the
+    /// prior's two issues bear on it too. The apogee's place past a reading's bound is a height's.
     #[must_use]
     pub const fn bears_on_speed(self) -> bool {
-        matches!(self, Self::NoRealFlight | Self::SpeedAtApogee)
+        !matches!(self, Self::ApogeePastReadingBound)
     }
 
     /// What the issue means for the smoothed numbers, in a sentence that starts with its number.
@@ -118,25 +129,27 @@ impl SmootherIssue {
                  real logger's port, noise or charges may make them miss more often than they say"
             }
             Self::DaysAirPrior => {
-                "issue #1041: with no trusted GNSS track the smoothed heights hold the day's air \
-                 at a prior of 15 K either side of the standard atmosphere, which no measurement \
-                 of launch days backs; on a day hotter than that the true height lies above the \
-                 interval, so the height reads low"
+                "issue #1041: with no trusted GNSS track across the flight's heights, the \
+                 smoothed heights and speeds hold the day's air at a prior of 15 K either side of \
+                 the standard atmosphere, which no measurement of launch days backs; on a day \
+                 hotter than that the truth lies outside the interval, the heights and speeds \
+                 reading too small, and on a colder day too large"
             }
             Self::ApogeePastReadingBound => {
                 "issue #1073: the smoothed apogee lies past the reading's bound, so the track has \
                  gone wrong around its top, for causes not all traced; go by the reading"
             }
             Self::GainHigherUp => {
-                "issue #1752: the track climbs past 4,800 m above its pad, higher than any \
-                 synthetic flight the intervals were tested on; with no trusted GNSS track the \
-                 allowance for the barometer's gain falls short of the gain's error higher up, \
-                 so the heights' intervals may be too narrow"
+                "issue #1752: the track climbs past 4,800 m above its pad, near the top of the \
+                 synthetic flights the intervals were tested on; with no trusted GNSS track \
+                 across the flight's heights, the allowance for the barometer's gain falls short \
+                 of the gain's error by more the higher the track, and what that costs is \
+                 untested up there, so the intervals may be too narrow"
             }
             Self::SpeedAtApogee => {
                 "issue #1760: the smoothed vertical speed at apogee leans low on the synthetic \
                  flights, the truth above its 90% interval more often than below, cause not \
-                 found; a speed near apogee may read slower than it was"
+                 found; near apogee a climb may read slower than it was and a fall faster"
             }
         }
     }
@@ -145,13 +158,20 @@ impl SmootherIssue {
 impl Smoothed {
     /// The known issues this track meets, in the order of their numbers ([`SmootherIssue`]).
     ///
-    /// A track with no trusted GNSS holds the day's air at its prior
-    /// ([`super::Health::gnss_trusted_s`] is `None`): a receiver's fixes aren't weighed before it
-    /// is trusted, so nothing else in the log measures the air. A height that isn't a number
-    /// warns of the gain higher up, so a broken number can't hide it.
+    /// A track's air rests on its prior unless the log ends with the air's spread under
+    /// [`AIR_ON_PRIOR_SHARE`] of the prior's ([`super::Health::air_sd_over_prior`]). Only a
+    /// trusted receiver's fixes narrow it, and only by the heights they span: one trusted for a
+    /// few seconds leaves the air where the prior put it. A share or a height that isn't a number
+    /// warns, so a broken number can't hide an issue.
     #[must_use]
     pub fn issues(&self) -> Vec<SmootherIssue> {
-        let air_on_its_prior = self.health.gnss_trusted_s.is_none();
+        // Written so that a share that isn't a number counts as on the prior.
+        let air_on_its_prior = !matches!(
+            self.health
+                .air_sd_over_prior
+                .partial_cmp(&AIR_ON_PRIOR_SHARE),
+            Some(std::cmp::Ordering::Less)
+        );
         let past_the_tested = self
             .height_m
             .iter()
@@ -173,9 +193,10 @@ mod tests {
     use super::super::{Health, Liftoff, LiftoffFrom};
     use super::*;
 
-    /// A track of three moments that tops out at `top_m`, its GNSS first trusted at `trusted_s`
-    /// and its apogee past the reading's bound or not: what [`Smoothed::issues`] reads.
-    fn track(top_m: f64, trusted_s: Option<f64>, past_bound: bool) -> Smoothed {
+    /// A track of three moments that tops out at `top_m`, its air ending at `air_share` of its
+    /// prior's spread and its apogee past the reading's bound or not: what [`Smoothed::issues`]
+    /// reads.
+    fn track(top_m: f64, air_share: f64, past_bound: bool) -> Smoothed {
         Smoothed {
             time_s: vec![0.0, 10.0, 20.0],
             height_m: vec![0.0, top_m, 0.0],
@@ -193,7 +214,9 @@ mod tests {
                 sensors: Vec::new(),
                 deweighted: Vec::new(),
                 rejected: Vec::new(),
-                gnss_trusted_s: trusted_s,
+                // Whether a receiver was trusted at all isn't the condition: its share is.
+                gnss_trusted_s: (air_share < 1.0).then_some(12.0),
+                air_sd_over_prior: air_share,
                 baro_minus_inertial_at_apogee_m: None,
                 unsmoothed_steps: 0,
                 assumed_pad: false,
@@ -213,47 +236,56 @@ mod tests {
     }
 
     /// Each issue's own condition, from both sides: the interval's and the speed's two warn on
-    /// every track; the day's air only where no GNSS was trusted; the apogee's only on the card's
-    /// flag; the gain's only past the line and with no GNSS trusted.
+    /// every track; the day's air only where the air rests on its prior; the apogee's only on the
+    /// card's flag; the gain's only past the line with the air on its prior.
     #[test]
     fn a_track_warns_of_each_issue_only_where_its_condition_holds() {
         // A low barometric track, its apogee within the reading's bound.
-        assert_eq!(numbers(&track(1_500.0, None, false)), [981, 1041, 1760]);
-        // The same with a receiver trusted: the air is measured.
-        assert_eq!(numbers(&track(1_500.0, Some(12.0), false)), [981, 1760]);
-        // The apogee past the reading's bound, with a receiver or without.
-        assert_eq!(
-            numbers(&track(1_500.0, Some(12.0), true)),
-            [981, 1073, 1760]
-        );
-        assert_eq!(
-            numbers(&track(1_500.0, None, true)),
-            [981, 1041, 1073, 1760]
-        );
+        assert_eq!(numbers(&track(1_500.0, 1.0, false)), [981, 1041, 1760]);
+        // The same with a receiver's fixes across its heights: the air is measured.
+        assert_eq!(numbers(&track(1_500.0, 0.1, false)), [981, 1760]);
+        // The apogee past the reading's bound, with the air measured or not.
+        assert_eq!(numbers(&track(1_500.0, 0.1, true)), [981, 1073, 1760]);
+        assert_eq!(numbers(&track(1_500.0, 1.0, true)), [981, 1041, 1073, 1760]);
         // The gain's line: at it nothing, a meter past it the warning, and none with the air
         // measured however high.
         assert_eq!(
-            numbers(&track(GAIN_ISSUE_HEIGHT_M, None, false)),
+            numbers(&track(GAIN_ISSUE_HEIGHT_M, 1.0, false)),
             [981, 1041, 1760]
         );
         assert_eq!(
-            numbers(&track(GAIN_ISSUE_HEIGHT_M + 1.0, None, false)),
+            numbers(&track(GAIN_ISSUE_HEIGHT_M + 1.0, 1.0, false)),
             [981, 1041, 1752, 1760]
         );
-        assert_eq!(numbers(&track(9_000.0, Some(12.0), false)), [981, 1760]);
+        assert_eq!(numbers(&track(9_000.0, 0.1, false)), [981, 1760]);
+    }
+
+    /// A receiver trusted at some moment isn't an air measured: the share its fixes left decides,
+    /// from both sides of the line and at it.
+    #[test]
+    fn a_receiver_that_told_the_air_little_leaves_it_on_its_prior() {
+        let just_under = AIR_ON_PRIOR_SHARE - 1e-9;
+        assert_eq!(numbers(&track(9_000.0, just_under, false)), [981, 1760]);
+        for share in [AIR_ON_PRIOR_SHARE, 0.9, 0.999] {
+            let warned = track(9_000.0, share, false);
+            assert!(warned.health.gnss_trusted_s.is_some());
+            assert_eq!(numbers(&warned), [981, 1041, 1752, 1760], "{share}");
+        }
+        // A share that isn't a number can't be shown to lie under the line.
+        assert_eq!(numbers(&track(1_500.0, f64::NAN, false)), [981, 1041, 1760]);
     }
 
     /// A height that isn't a number can't be shown to lie under the line, so it warns.
     #[test]
     fn a_height_that_isnt_a_number_warns_of_the_gain() {
         assert!(
-            track(f64::NAN, None, false)
+            track(f64::NAN, 1.0, false)
                 .issues()
                 .contains(&SmootherIssue::GainHigherUp)
         );
         // With the air measured the gain's part isn't the prior's to fall short of.
         assert!(
-            !track(f64::NAN, Some(12.0), false)
+            !track(f64::NAN, 0.1, false)
                 .issues()
                 .contains(&SmootherIssue::GainHigherUp)
         );
@@ -284,8 +316,8 @@ mod tests {
         assert!((GAIN_ISSUE_HEIGHT_M - 4_800.0).abs() < f64::EPSILON);
     }
 
-    /// What each surface prints: the speed's issue isn't a height's, and of a track's speeds only
-    /// the intervals' and the speed's own bear.
+    /// What each surface prints: the speed's issue isn't a height's, and the apogee's place past
+    /// its reading's bound isn't a speed's.
     #[test]
     fn the_heights_and_the_speeds_issues_are_told_apart() {
         let on_height: Vec<u32> = SmootherIssue::ALL
@@ -299,6 +331,6 @@ mod tests {
             .filter(|i| i.bears_on_speed())
             .map(SmootherIssue::number)
             .collect();
-        assert_eq!(on_speed, [981, 1760]);
+        assert_eq!(on_speed, [981, 1041, 1752, 1760]);
     }
 }

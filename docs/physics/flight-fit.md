@@ -291,17 +291,19 @@ meets, before the warnings of the fitted flight, and `--json` holds them as `fit
 
 | Issue | What it says | When it warns |
 |---|---|---|
-| [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On two of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | A fit that states the impulse scale's interval |
-| [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | A fit that stops before it settles on one platform has settled on another, with another answer. Which lies nearer the truth isn't known | A fit that stopped before it settled |
+| [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of the synthetic flights' designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
+| [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. One synthetic flight's fit stops so on some platforms and settles on others. How far its answer moves between the two isn't measured | A fit that stopped before it settled |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found | A fit of a log with a track |
-| [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The last pass's noise and height bins come from the answer the first pass favored. Where the last pass keeps another, the standard errors and intervals rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit whose last pass kept another answer |
-| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error higher up, so the rest can go into the fitted drag, impulse and mass | A barometric log whose apogee is past 4,800 m (15,748 ft) above its pad |
+| [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
+| [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The fit's allowance for the barometer's gain falls short of the gain's error by more the higher the flight. On a high flight the rest can go into the fitted parameters | A barometric log whose apogee is past 4,800 m (15,748 ft) above its pad |
 
-The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the highest any
-synthetic flight climbed. [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654)'s condition is exact. The fit records whether the answer that
-stands was searched from another of the first pass's answers than the one that stood there. A
-synthetic flight flown in 6 m/s (13 mph), its fit told the air was calm, meets it. The same
-flight told its own wind doesn't (`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
+The gain's line is the one [the smoother](smoother.md#its-warnings) warns at, the top of the
+synthetic flights' census. The apogees of the flights the fit's own intervals were counted on
+are in no report, so the line says nothing of how high those reached. For
+[#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654), another answer is one whose wind lies more than a step of the wind's scan from the
+first's, as the scan's own lows are told apart. A synthetic flight flown in 6 m/s (13 mph), its
+fit told the air was calm, meets it. The same flight told its own wind doesn't
+(`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
 
 ## The Bayesian option
 

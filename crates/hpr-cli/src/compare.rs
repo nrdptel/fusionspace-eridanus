@@ -9,6 +9,10 @@
 //! answer. The site is the one given, or,
 //! where none is, the log's GNSS fixes before liftoff, as `hpr analyze --ghost` places its pad.
 //!
+//! After the result come the warnings: the comparison's own known issues and the smoothed
+//! speeds', then the simulated flight's, each by its number, and after the notes the design's,
+//! the motor file's and the weather's, as `hpr sim` gives them (ADR-415).
+//!
 //! [m7-3e]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m7-3e
 
 use std::path::Path;
