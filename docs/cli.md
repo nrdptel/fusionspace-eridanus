@@ -1039,8 +1039,8 @@ one, the other is the standard's value at `--elevation`. Give the station's own 
 barometer at the field reads it, not one reduced to sea level as a weather report gives it.
 
 A pressure more than 15% off the standard's at `--elevation` is refused. That catches a report's
-1,013 hPa only at a field above about 1,160 m (3,810 ft). At 1,400 m (4,593 ft), it is 18% over
-the standard's 856 hPa. Lower down, a reduced pressure is taken. It flies
+1,013 hPa only at a field above about 1,160 m (3,810 ft). At 1,400 m (4,593 ft), the two differ by
+18%: 1,013 hPa against the standard's 856 hPa. Lower down, a reduced pressure is taken. It flies
 air denser than the day's, so the apogee reads low, the side that flatters a ceiling. A temperature
 outside −90 to 60 °C (−130 to 140 °F) is refused too, and so is either option beside `--weather`.
 
@@ -1093,8 +1093,8 @@ To 6 km (3.7 mi) or 9 km (5.6 mi), it's 0.6 to 1.2% on the project's own drag fi
 invented example rockets it's 1.4 to 1.5%, and none of their flights read low. High is the safe
 side for a waiver's ceiling.
 
-That lean assumes the pad's temperature is right. Each 1 °C (1.8 °F) entered too low makes the air
-about 0.3% denser near the pad, against the lean.
+That lean assumes the pad's temperature is right. At the soundings' fields, each 1 °C (1.8 °F)
+entered too low makes the air about 0.3% denser near the pad, against the lean.
 
 The soundings are of hot days alone: the ground was above 30 °C (86 °F) at every one. Besides the
 afternoons, 468 late-morning soundings, about 9:25 to 10:25 local solar time, lean the same way,
