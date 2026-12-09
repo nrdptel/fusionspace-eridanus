@@ -82,10 +82,13 @@ can't fly as written, such as a payload that would coast with no drag after its 
   ([#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325),
   [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326)). Where nothing named
   explains a difference, HPR Sim's apogee is from 4.34% low to 1.95% high. Eight apogees are more
-  than 5% off, each with a named cause. The eighth, 37.93% low, is a pod example's sustainer that
-  turns over before apogee in both programs. OpenRocket aborts it, so HPR Sim's is compared at two points up to the abort, weaker evidence than
-  an apogee. At OpenRocket's last row, 1.81 s, its height is 1.18% below OpenRocket's and its speed
-  4.02% above ([flights OpenRocket aborted](#flights-openrocket-aborted)). The rest is in
+  than 5% off, each with a named cause. The eighth, 37.93% low, is *Pods-\-powered with recovery
+  deployment* on `[C6-7; B6-0]`. Its sustainer turns over before apogee in both programs, and
+  OpenRocket's record of it has an apogee to compare. OpenRocket aborts the same example's first
+  configuration, `[C6-7; 2× A3-4, B6-0]`, which isn't among the 53. So HPR Sim's flight of that
+  one is compared at two points up to the abort, weaker evidence than an apogee. At OpenRocket's
+  last row, 1.81 s, its height is 1.18% below OpenRocket's and its speed 4.02% above
+  ([flights OpenRocket aborted](#flights-openrocket-aborted)). The rest is in
   [HPR Sim's flights against OpenRocket's](#the-simulators-flights-against-openrockets).
 - **One private flight is far off, and it is the supersonic one.** On the private designs, one
   apogee is more than 5% from OpenRocket's. It is `C06/1` (a private design's first motor
@@ -875,24 +878,33 @@ and a booster came out as whatever number happened to be cached. A stated wall i
 the radius it sits in is automatic. Judging the wall against a radius that is not known yet threw
 it away, which is half of [Loft lesson L61](../decisions-and-roadmap.md#l61).
 
-**The shape parameter is not the same number.** OpenRocket writes the ogive's parameter as
-$\kappa = \rho_{\mathrm{tangent}}/\rho$ (a tangent ogive's radius of curvature over this one's).
-So $\kappa = 1$ is a tangent ogive and $\kappa = 0$ an infinite radius, which is a cone.
-`hpr-design` states the same shape the other way up, as $\rho/\rho_{\mathrm{tangent}}$. The two are
-reciprocals: reading one as the other turns every secant ogive into a bulged one. The power, parabolic and Haack parameters carry over unchanged. All four
-are Niskanen's appendix A, equations A.3 and A.7 to A.9.
+**The shape parameter is not the same number.** HPR Sim reads OpenRocket's ogive parameter as
+equation A.3 of OpenRocket's [technical documentation][techdoc] defines it, in Niskanen's
+appendix A: $\kappa = \rho_{\mathrm{tangent}}/\rho$, a tangent ogive's radius of curvature over this
+one's. So $\kappa = 1$ is a tangent ogive and $\kappa = 0$ an infinite radius, which is a cone.
+`hpr-design` states the same shape the other way up, as $\rho/\rho_{\mathrm{tangent}}$, so reading
+one as the other turns every secant ogive into a bulged one. The power, parabolic and Haack
+parameters carry over unchanged, from the appendix's equations A.7 to A.9.
+
+For a secant ogive, with $\kappa$ between 0 and 1, the A.3 reading isn't settled. The same
+appendix's equations A.4 and A.5 draw another arc for the same $\kappa$: the first $L$ of a
+tangent ogive $L/\kappa$ long. On a nose at least as long as its base radius, that arc passes
+through the same tip and base rim. Its radius is larger, though, so it's a slimmer nose, nearer
+the cone. No probe design has run a secant ogive through OpenRocket yet
+([the table below](#not-settled)).
 
 <a id="not-settled"></a>
 
 **Readings this page is not sure of**, every one of them for the OpenRocket oracle
-([M2.2](../decisions-and-roadmap.md#m2-2)) to settle. The first is the spine's; the rest come from
-the parts. Two readings this table held are settled. A shoulder, and a tube, of zero wall thickness
-weigh nothing, as in OpenRocket 24.12. That was measured in
+([M2.2](../decisions-and-roadmap.md#m2-2)) to settle. The first two are the spine's; the rest come
+from the parts. Two readings this table held are settled. A shoulder, and a tube, of zero wall
+thickness weigh nothing, as in OpenRocket 24.12. That was measured in
 [M2.2b1](../decisions-and-roadmap.md#m2-2b1) ([ADR-061][adr-061]).
 
 | what the file says | how it is read | why it is in doubt |
 | --- | --- | --- |
 | no `shapeclipped` on a transition | clipped | it is the shape that reaches both radii; only 1 of the 23 transitions in the corpus states it |
+| an ogive's `shapeparameter` between 0 and 1 | as equation A.3 defines it: the arc's radius is the tangent ogive's over the parameter | for a nose of length $L$ and base radius $R$, the same appendix's equations A.4 and A.5 draw another arc for the same $\kappa$, slimmer wherever $L \ge R$. At $L = 4R$ and $\kappa = \tfrac12$ its radius is $24.8R$, where A.3 gives $17.0R$. No probe design has run a secant ogive through OpenRocket. One probe would settle it: a filled ogive with $\kappa = \tfrac12$, $L = 0.3\,\mathrm{m}$, $R = 0.05\,\mathrm{m}$ and a density of $1{,}000\,\mathrm{kg/m^3}$. Its mass is the volume each arc sweeps about the axis, times the density: 1.00 kg as A.3 reads it and 0.93 kg as A.4 and A.5 draw it ([the shapes page](../physics/shapes.md#profiles)) |
 | an angle, **which way it turns** | the same way HPR Sim's own frames turn | HPR Sim measures a roll angle right-handed about an axis pointing at the **nose**; OpenRocket's technical documentation puts its own $x$ axis along the centerline pointing **aft** and leaves the rest unstated. If it means what that implies, every angle read here is mirrored; see [below](#which-way-round) |
 | a `polished` finish | 2 µm | the number is the author's, from 2013; a newer OpenRocket may have moved it ([below](#the-surface-finish)) |
 
