@@ -396,8 +396,8 @@ the day's air may put the true height up to 289.2 m (949 ft) above the reading, 
 ```
 
 That figure is from the worked example on the physics page, not a real log. Its "up to" assumes the
-pad's offset from the standard holds up the climb; under an inversion the day's air can move the
-reading more. On a low flight, a
+pad's offset from the standard holds up the climb; under an [inversion](glossary.md#inversion)
+the day's air can move the reading more. On a low flight, a
 day just past 15 K can move a reading by less than the bound's 6.92%. The note then says the day
 is past 15 K, but within the bound's share at this flight's height. What to do then:
 

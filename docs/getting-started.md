@@ -373,10 +373,13 @@ You don't have to take these numbers on trust. Four ways to test them:
   altimeters measure air pressure and turn it into height with the standard atmosphere. So on a day
   warmer or colder than standard, they read off by roughly 3 to 4% of the height for every 10 °C of
   difference. The day's air changes the flight itself as well, so give the simulator its
-  temperature: [`hpr sim --temperature 31`](cli.md#a-hot-or-cold-day) (°C, and
-  `--pressure` in hPa if you measured it) flies the standard atmosphere shifted to pass through
-  the pad's air. From the library, `Ussa76::anchored` makes that air, and
-  `hpr::Environment::with_atmosphere` takes it.
+  temperature. `hpr sim my-rocket.ork --elevation 1400 --temperature 31` flies the standard
+  atmosphere shifted to pass through the pad's air. `--elevation` is the field's height above sea
+  level in meters, and `--temperature` its temperature in °C. Add `--pressure` in hPa, the
+  station's own, if you measured it ([a hot or cold day](cli.md#a-hot-or-cold-day)). From the library,
+  [`Ussa76::anchored(height_msl_m, temperature_k, pressure_pa)`](api/hpr_atmos/ussa76/struct.Ussa76.html#method.anchored)
+  makes that air from the field's height above sea level in meters, its temperature in kelvins
+  and its pressure in pascals. `hpr::Environment::with_atmosphere` takes it.
 
   The analyzer, `hpr analyze`, reads your altimeter's log, in any of
   [the layouts it reads](format/flight-logs.md). From its barometric altitude or pressure, it takes
