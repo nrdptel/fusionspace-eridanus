@@ -324,7 +324,9 @@ machines, use the run's steps yourself ([`Run`]). `Cmaes::start` draws the first
 A design usually has limits as well as a goal. It needs a stability margin of at least 1.5
 calibers, say, or a rail-exit speed of at least 15 m/s (49 ft/s). The optimizer takes them as
 constraints, each written as a number $g$ that must not be above zero. A margin of at least 1.5
-calibers is $g = 1.5 - \mathrm{margin}$.
+calibers is $g = 1.5 - \mathrm{margin}$. The simulator's rail-exit speed is taken as the last
+guide leaves. With two or more guides at different stations, it reads higher than the speed where
+[tip-off](glossary.md#tip-off) begins ([Flight metrics](physics/metrics.md#heights)).
 
 Your model returns an [`Evaluation`]: the value, and the *violation*, the sum of every $g$ that is
 above zero. `Evaluation::constrained(value, &[g1, g2])` adds them up.

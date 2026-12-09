@@ -999,9 +999,11 @@ the rail. See
 
 Rail exit is the moment the rocket leaves the launch rail and starts to fly free; the rail-exit
 velocity is its speed then. HPR Sim holds the rocket to the rail until the aft edge of its aft-most rail
-button or launch lug passes the top of the rail. RocketPy stops guiding it at the forward button. A rocket
+button or launch lug passes the top of the rail, and prints its speed then. RocketPy stops guiding it at the forward button. A rocket
 with two or more guides at different stations leaves turning slightly, since it pivots on its last guide once the other has left
-([tip-off](#tip-off)). With one guide, or with tip-off turned off, it leaves with no rotation.
+([tip-off](#tip-off)). The rocket is slower where tip-off begins, so the printed speed is the higher of the two. In
+[Getting started](getting-started.md)'s flight it prints 16.2 m/s (53 ft/s) as the last button leaves; the
+forward button leaves at 12.6 m/s (41 ft/s) ([Flight metrics](physics/metrics.md#heights)). With one guide, or with tip-off turned off, it leaves with no rotation.
 Against RocketPy's tip-off phase, leaving tip-off
 out moves the landing point by as much as 3.765% of the apogee
 ([what leaving tip-off out costs](physics/flight.md#what-leaving-tip-off-out-costs)). The slower the exit in a
