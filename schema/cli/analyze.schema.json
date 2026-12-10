@@ -75,7 +75,7 @@
       "$ref": "#/$defs/AnalyzeMethod"
     },
     "reading_issues": {
-      "description": "The known issues the readings above meet, in the order of their numbers: where a reading\noff the height track, its bound or its 90% interval is known to lean, or isn't checked\n(decision record ADR-417). Each lists the readings it bears on. Empty for a log with no\nreading off its height track.",
+      "description": "The known issues the readings above meet, in the order of their numbers: where a reading\noff the height track or the accelerometer, its bound or its 90% interval is known to lean,\nor isn't checked (decision records ADR-417 and ADR-418). Each lists the readings it bears\non. Empty for a log with no reading off its height track or its accelerometer.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/ReadingIssue"

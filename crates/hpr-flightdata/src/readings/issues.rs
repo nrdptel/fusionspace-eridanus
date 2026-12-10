@@ -87,7 +87,7 @@ with_all! {
 /// | #774 | the apogee time's bound counts the noise once, where the other bounds count it at both ends | every apogee time, and the mean descent rate, whose bound carries it |
 /// | #779 | the main's opening bound leaves out the time a canopy takes to fill | every main's opening |
 /// | #787 | burnout's bound takes its averaged noise as each sample's own | burnout from the accelerometer, and its interval |
-/// | #789 | a burn is told from a shock by how long it holds past 2 g, a line no flight with a truth checks | the top acceleration and burnout, with their intervals and lower ends, where the accelerometer's trace rises past 2 g more than once before apogee ([`Accelerometer::spans`](super::Accelerometer::spans)) |
+/// | #789 | a burn is told from a shock by how long it holds past 2 g, a line no flight with a truth checks | the top acceleration and burnout, with their intervals and lower ends, where the accelerometer's trace rises past 2 g again before apogee after its running mean has fallen through zero: more than one of its [`Accelerometer::spans`](super::Accelerometer::spans) |
 /// | #805 | a drogue no faster than the walk's mark reads as one canopy, and the rate given is then the whole descent's | the main's rate of a descent read as one canopy's |
 /// | #872 | the top speed's bound carries the port's error at a tunnel's coefficient, under what flight logs show | every top speed |
 /// | #1056 | the apogee time's 90% interval leans by logger | every apogee time's interval |
@@ -329,9 +329,9 @@ impl ReadingsIssue {
                  show it"
             }
             Self::BurnOrShock => {
-                "issue #789: the accelerometer's cleaned trace rises past 2 g more than once \
-                 before apogee, and the readings tell a burn from a shock by whether it holds \
-                 there for 0.5 s in all, a line set on logs with no truth; a sustainer's or an \
+                "issue #789: the accelerometer's cleaned trace rises past 2 g again before apogee \
+                 after its running mean has fallen through zero, and the readings tell a burn \
+                 from a shock by whether it holds there for 0.5 s in all, a line set on logs with no truth; a sustainer's or an \
                  air start's burn that holds there for less is taken for a shock, its top missed \
                  and burnout read at the first burn's end, and a shock that holds there longer \
                  reads as a burn, can be taken for the top, and sends burnout to the speed's \
@@ -458,10 +458,12 @@ impl Readings {
                 .burnout
                 .value()
                 .is_some_and(|burnout| burnout.source == Source::Accelerometer),
+            // A read gives one span or more; 0 is a record written before the count was, which
+            // can't say there was only one.
             ReadingsIssue::BurnOrShock => self
                 .accelerometer
                 .as_ref()
-                .is_some_and(|accelerometer| accelerometer.spans > 1),
+                .is_some_and(|accelerometer| accelerometer.spans != 1),
             // A main read with no opening is the whole descent's leg, from the apogee's sample.
             ReadingsIssue::ChargeTransient => {
                 part != Part::MainRate

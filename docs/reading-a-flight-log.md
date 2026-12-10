@@ -484,7 +484,8 @@ barometer's port error in the top speed another
 ([#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872)). Others print
 only where the log shows their condition, such as a short pad or a descent read as one canopy's
 ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). Another is an
-accelerometer that reads past 2 g more than once before apogee. A short second burn and a long
+accelerometer trace that passes 2 g, falls back through zero on average, then passes 2 g again
+before apogee. A short second burn and a long
 shock can then be taken for each other. A warning
 withdraws no reading. It tells you which to trust less.
 

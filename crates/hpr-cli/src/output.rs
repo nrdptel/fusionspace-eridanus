@@ -1914,9 +1914,9 @@ pub struct Analyze {
     /// or no apogee.
     pub sensor_temperature: Option<SensorTemperatureReading>,
     /// The known issues the readings above meet, in the order of their numbers: where a reading
-    /// off the height track, its bound or its 90% interval is known to lean, or isn't checked
-    /// (decision record ADR-417). Each lists the readings it bears on. Empty for a log with no
-    /// reading off its height track.
+    /// off the height track or the accelerometer, its bound or its 90% interval is known to lean,
+    /// or isn't checked (decision records ADR-417 and ADR-418). Each lists the readings it bears
+    /// on. Empty for a log with no reading off its height track or its accelerometer.
     pub reading_issues: Vec<ReadingIssue>,
     /// The smoother's run over every sensor, with its health card (decision record ADR-300).
     pub smoother: SmootherOutcome,

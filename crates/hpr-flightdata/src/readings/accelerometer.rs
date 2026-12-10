@@ -1976,9 +1976,10 @@ mod tests {
 
     /// The accelerometer's known issues follow what it reads ([ADR-418]). Burnout read off it
     /// warns of its averaged noise (#787), and burnout from the speed's peak doesn't. A trace
-    /// that rises past 2 g more than once before apogee warns that a burn is told from a shock
-    /// by how long it holds there (#789), whichever the second span is read as; one that rises
-    /// once doesn't, nor one whose spike the filter takes out. Every interval and lower end of
+    /// that rises past 2 g again before apogee, after its running mean has fallen through zero,
+    /// warns that a burn is told from a shock by how long it holds there (#789), whichever the
+    /// second span is read as; one that rises once doesn't, nor one whose spike the filter
+    /// takes out. Every interval and lower end of
     /// the top and burnout warns that it leans by logger (#1070), and nothing else of theirs.
     ///
     /// [ADR-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
@@ -2118,6 +2119,21 @@ mod tests {
         assert_eq!(
             rows(&sustained, AccelerationByLogger),
             [TopAccelerationInterval]
+        );
+        // A record written before the count was reads it as 0, which a read never gives (no span
+        // past 2 g withholds the readings): #789 warns there rather than go quiet.
+        let mut old = once.clone();
+        if let Some(accelerometer) = &mut old.accelerometer {
+            accelerometer.spans = 0;
+        }
+        assert_eq!(
+            old.parts_meeting(BurnOrShock),
+            [
+                TopAcceleration,
+                TopAccelerationInterval,
+                BurnoutPart,
+                BurnoutInterval
+            ]
         );
         // With no accelerometer, nothing of #789's: its spans aren't counted.
         let mut unread = once.clone();

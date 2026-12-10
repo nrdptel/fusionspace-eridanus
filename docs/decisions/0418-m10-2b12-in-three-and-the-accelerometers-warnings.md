@@ -1,7 +1,7 @@
 # ADR-418: M10.2b12 in three, and the accelerometer's warnings (2026-12-10)
 
 - **Status:** accepted; splits [M10.2b12][m10-2b12] ([ADR-414][adr-414] decision 1) into M10.2b12, M10.2b19 and M10.2b20, each with its own *done when*; meets M10.2b12; changes no sort, tolerance or reference
-- **Summary:** ADR-414 gave M10.2b12 seventeen issues, and their numbers print in four places: the accelerometer's readings, a Blue Raven log's events, every interval the readings and the smoother print, and the validation reports with the accuracy page that quotes them. That is more than a session holds, so M10.2b12 is cut in three by where the numbers print. The first is met with this record. Three issues of the accelerometer's top acceleration and burnout now print a warning by number where `hpr analyze`, `hpr compare` and Python print those readings, each on its own condition. The Blue Raven reader now says that each `*_fired` event comes 1.5 s after its output first turns on, which fixes [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180).
+- **Summary:** ADR-414 gave M10.2b12 seventeen issues, and their numbers print in four places: the accelerometer's readings, a Blue Raven log's events, every interval the readings and the smoother print, and the validation reports with the accuracy page that quotes them. M10.2b12 is cut in three by where they print, and the first is met here. Three issues of the accelerometer's top acceleration and burnout now print a warning by number where `hpr analyze`, `hpr compare` and Python print those readings: two on a condition the log shows, and the third on every interval and lower end. The Blue Raven reader now says that each `*_fired` event comes 1.5 s after its output first turns on, which fixes [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180).
 
 [m10-2b12]: ../decisions-and-roadmap.md#m10-2b12
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
@@ -14,6 +14,7 @@
 [i789]: https://github.com/nrdptel/fusionspace-eridanus/issues/789
 [i1070]: https://github.com/nrdptel/fusionspace-eridanus/issues/1070
 [i1180]: https://github.com/nrdptel/fusionspace-eridanus/issues/1180
+[i1933]: https://github.com/nrdptel/fusionspace-eridanus/issues/1933
 
 **Context.** [ADR-414][adr-414] gives each issue of an increment three outcomes. HPR Sim prints a
 warning naming it wherever it prints the number the issue bears on, with tests on both sides of
@@ -64,8 +65,8 @@ places, two of them new kinds of surface, are more than a session holds.
      the samples averaged. Noise that runs from sample to sample keeps more of itself, so the
      bound may be too narrow. The log shows where burnout came from. Burnout from the speed's
      peak averages no accelerometer trace and gets none.
-   - **[#789][i789] warns where the accelerometer's trace rises past 2 g more than once before
-     apogee.** The readings find the spans of the cleaned trace past 2 g from liftoff's earliest
+   - **[#789][i789] warns where the accelerometer's trace rises past 2 g again before apogee,
+     after its running mean has fallen through zero.** The readings find the spans of the cleaned trace past 2 g from liftoff's earliest
      time to apogee, each ending where the trace's running mean next falls through zero. They
      tell a burn from a shock by whether a span holds past 2 g for 0.5 s in all. With one span
      there is nothing to tell apart. A second burn that starts before the mean falls through
@@ -124,4 +125,6 @@ under M10.2b3, each pointing here for its *done when*. The JSON documents gain s
 `bears_on` and lose none, and the readings' `Accelerometer` gains `spans`. No reading, bound or
 interval changes. A log whose top speed is read now warns of [#1070][i1070] on its burnout
 floor's lower end, with or without an accelerometer. A Blue Raven record whose `*_fired` flags
-rise gains a note for each.
+rise gains a note for each. The smoother still opens a charge's window at the `Main_fired`
+event's time, 1.5 s after the charge, and reads no charge from `Apo_fired`: [#1933][i1933]
+moves it to the output's firing.

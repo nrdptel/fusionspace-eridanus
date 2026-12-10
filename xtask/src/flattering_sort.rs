@@ -179,7 +179,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 34] = [
     (
         789,
         "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #789: the accelerometer's cleaned trace rises past 2 g more than once \\",
+        "\"issue #789: the accelerometer's cleaned trace rises past 2 g again before apogee \\",
     ),
     (
         805,

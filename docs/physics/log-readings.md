@@ -62,7 +62,8 @@ withholds one instead of guessing.
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
   out](#what-it-leaves-out)). Fifteen known issues of these readings print a warning on a log that
-  meets them, #787 among them ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
+  meets them, three of them on the accelerometer's top acceleration and burnout (#787, #789 and
+  #1070; [Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
   temperature isn't in the apogee, and a log where it moved far or fast gets a note
   ([The altimeter's own temperature](#the-altimeters-own-temperature)).
 
@@ -2041,12 +2042,12 @@ fit's readings are liftoff and the apogee. The library gives them as `Readings::
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The apogee time's bound counts the track's noise once, where the other bounds count it at both ends. It may be too narrow | Every apogee time | The apogee's time and its interval. The mean descent rate, whose bound carries the time's |
 | [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779) | The opening's bound takes the canopy as full the moment it opens. A real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher | Every main opening | The main's opening |
 | [#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787) | Burnout's bound takes the noise of the averaged trace as the samples' noise over the square root of the samples averaged. That holds only where each sample's noise is its own. Noise that runs from sample to sample, through a part's own filter or a slow drift, keeps more of itself through the average, so the bound may be too narrow | Burnout read off the accelerometer | Burnout and its interval |
-| [#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789) | A burn is told from a shock by whether its acceleration holds past 2 g for 0.5 s in all, a line set on logs with no truth. A short second burn can be taken for a shock, its top missed and burnout read at the first burn's end. A long shock can read as a burn and be taken for the top | The accelerometer's trace rises past 2 g more than once before apogee (below) | The top acceleration and burnout, with their intervals and lower ends |
+| [#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789) | A burn is told from a shock by whether its acceleration holds past 2 g for 0.5 s in all, a line set on logs with no truth. A short second burn can be taken for a shock, its top missed and burnout read at the first burn's end. A long shock can read as a burn and be taken for the top | The accelerometer's trace rises past 2 g again before apogee after its running mean falls through zero (below) | The top acceleration and burnout, with their intervals and lower ends |
 | [#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805) | A drogue no faster than [the mark](#the-canopies) reads as one canopy. The rate given is then the whole descent's, higher than the main's own, and its bound may not reach the main's true rate | A descent read as one canopy's | The main's descent rate |
 | [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that. On public flights with an accelerometer to check against, the barometer's top read high | Every top speed | The top speed |
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
-| [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, and leans by logger. On the synthetic AltOS logs the truth lay above it more often than 1 time in 10, the flattering side for a load. Burnout's interval, a clipped top's lower end and a burnout floor's lower end lean too | Every interval and lower end of the top acceleration and burnout | Those intervals and lower ends |
+| [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, the AltOS and 500 Hz IMU logs, and leans by logger. On the AltOS logs the truth lay above it in 22 of 185 and 20 of 186, more often than 1 time in 10, the flattering side for a load ([the counts](#the-90-intervals)). Burnout's interval, a clipped top's lower end and a burnout floor's [lower end](#a-floors-lower-end) lean too | Every interval and lower end of the top acceleration and burnout. A log with no accelerometer gets it once, on the lower end of burnout's floor from the speed's peak | Those intervals and lower ends |
 | [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound | Every apogee | The apogee's height, the top speed, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
@@ -2079,11 +2080,13 @@ accelerometer leans. The other six have a condition the log does show:
 - **Burnout off the accelerometer** ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)).
   Burnout from the speed's peak, a floor, averages no accelerometer trace and gets none.
 - **More than one span past 2 g** ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
-  The accelerometer's trace, cleaned of spikes, rises past 2 g more than once from liftoff's
-  earliest time to apogee, its running mean falling through zero between. Only then do the
-  readings have a burn to tell from a shock. A trace whose acceleration rises past 2 g once gets
-  none, nor one whose other pulse the spike filter takes out, as it does a charge's 30 ms
-  shock. The count is the accelerometer's `spans` in the library.
+  A span starts where the accelerometer's trace, cleaned of spikes
+  ([the accelerometer](#the-accelerometer)), passes 2 g. It ends where the trace's running mean
+  next falls through zero. The warning prints when the trace holds more than one span from
+  liftoff's earliest time to apogee. Only then do the readings have a burn to tell from a shock.
+  A trace whose acceleration rises past 2 g once gets none, nor one whose other pulse the spike
+  filter takes out, as it does a charge's 30 ms shock. The count is the accelerometer's `spans`
+  in the library, and `accelerometer.spans` in `hpr analyze --json`.
 
 Bad first samples ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)) warn on every apogee, whatever the sample rate. The issue
 lists its cases at 5 samples a second and slower. A test here pins the same misreading at 10

@@ -947,7 +947,8 @@ pub struct Accelerometer {
     /// earliest time to apogee, each from a reading past it to where the trace's running mean
     /// next falls through zero: the burns, and the shocks the readings tell from a burn by
     /// [`BURN_LEAST_S`]. Past one, a short second burn can be taken for a shock, or a long shock
-    /// for a burn ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
+    /// for a burn ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)). A read
+    /// gives 1 or more; 0 in a record written before the field was, which #789 warns on too.
     #[serde(default)]
     pub spans: usize,
 }
