@@ -482,10 +482,10 @@ charge's pressure transient in the track's top is one
 ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)), and a
 barometer's port error in the top speed another
 ([#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872)). Others print
-only where the log shows their condition, such as a short pad, a descent read as one canopy's,
-or an accelerometer that reads past 2 g more than once before apogee, where a short second burn
-and a long shock can be taken for each other
-([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). A warning
+only where the log shows their condition, such as a short pad or a descent read as one canopy's
+([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). Another is an
+accelerometer that reads past 2 g more than once before apogee. A short second burn and a long
+shock can then be taken for each other. A warning
 withdraws no reading. It tells you which to trust less.
 
 The apogee leaves the altimeter's own temperature out, which a research note on public logs

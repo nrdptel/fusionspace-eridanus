@@ -23,11 +23,9 @@ evidence does; [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue o
 - **147 need a warning:** 46 flattering, 42 mixed and 59 of unknown sign. The other 166 are 11 on the safe side
   and 155 that are no accuracy error.
 - **50 of the 147 are warned by name, 97 are not.** Those 97 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
-  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22 warned. Since then
-  [M10.2b9](../decisions-and-roadmap.md#m10-2b9) has warned of four more (ADR-414), M10.2b10 of ten,
-  [M10.2b11](../decisions-and-roadmap.md#m10-2b11) of twelve and M10.2b12 of three, each named in §2, and fixes
-  have closed #1726, #1786 (one of M10.2b9's four; its warning now names #1888, opened after the record's day),
-  #871 and #1180.
+  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22 warned; since then
+  [M10.2b9](../decisions-and-roadmap.md#m10-2b9) to M10.2b12 have warned of 29 more (§2). Fixes have closed #1786,
+  one of those (its warning now names #1888, opened after the record's day), and #1726, #871 and #1180 (§3).
 - **The two warnings that name a closed issue still hold** (#1198 and #1290, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -84,9 +82,9 @@ on `hpr analyze`, `hpr compare` and Python); the fit's own, from `crates/hpr/src
 and #1752, on `hpr fit` and Python); and the comparison's, from `crates/hpr-forensics/src/residuals.rs` (#1262, on
 `hpr compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs`
 (#701, #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on
-`hpr compare` and `hpr fit` for the readings each prints); M10.2b12 added #787, #789 and #1070 to it, on the
-accelerometer's top acceleration and burnout (on `hpr analyze`, `hpr compare` and Python). A warning that covers
-part of an issue's condition without naming it is recorded in the row's `warned_by` and leaves the issue unwarned.
+`hpr compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
+A warning that covers part of an issue's condition without naming it is recorded in the row's `warned_by` and leaves
+the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the
 [evidence register](../evidence.md), each a printed number resting on a model no reference has checked) are
@@ -113,11 +111,9 @@ error, as #866 and #867).
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and the lists below also
 count three of M10.2b9's four (#1782, #1788 and #1790), M10.2b10's ten, M10.2b11's twelve and M10.2b12's three, each
-named in §2. Four have left the table, each fixed: #1726, of unknown sign (M10.2b10: `hpr fit` and `hpr compare` now
-give the setup's warnings); #1786, flattering and warned by M10.2b9 (ADR-416); #871, of unknown sign (M10.2b11: a
-log whose altimeter's own temperature moves past what the public logs back gets a note beside its apogee); and
-#1180, of unknown sign (M10.2b12: the Blue Raven reader says each `*_fired` event comes 1.5 s after its output first
-turns on).
+named in §2. Four have left the table, each fixed: #1726 (unknown sign; M10.2b10: the fit and the comparison give the
+setup's warnings), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown; M10.2b11: a note beside the apogee
+of an altimeter whose own temperature moved) and #1180 (unknown; M10.2b12: a note on a Blue Raven's `*_fired` events).
 
 Warned by name:
 - **flattering (24):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #773, #774, #779, #787, #872,
