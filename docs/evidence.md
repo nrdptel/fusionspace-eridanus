@@ -54,9 +54,26 @@ evidence by date: each place it looked and what it found, so the next doesn't re
 ## Sending a sample
 
 If you have a file a row asks for, attach it to the row's issue. Or say there where it can be
-downloaded, and under what license. A sample is kept outside the repository, in the `refs/` folder
-the checks fetch into. Its hash lets every check confirm it reads the same bytes.
-[Checking a claim](checking-a-claim.md) shows how a pinned file is fetched and verified.
+downloaded, and under what license. A sample is kept outside the repository, in the `refs/` folder,
+which is never committed. The register lists its SHA-256 hash. `cargo xtask evidence --samples`
+checks that the file is there with that hash, and that its test reads it without skipping.
+
+That check runs in the maintainer's gate, not in CI. The gate, `scripts/gate.sh`, runs on the
+maintainer's machine. It repeats most of CI's commands and adds the checks that read `refs/`
+([how a change ships](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CONTRIBUTING.md#how-a-change-ships)).
+CI doesn't fill `refs/`, so it doesn't run the check.
+
+Whether you can check a sample yourself depends on where it came from. A file from a source the
+[reference lock](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/refs.lock.toml)
+pins comes with `cargo xtask refs fetch`, and `cargo xtask refs verify` checks its bytes
+([Checking a claim](checking-a-claim.md) shows how). [G37](#g37)'s flight logs are such files,
+from RocketPy's repository at the pinned commit. CI's Linux rows fetch them too, each file's
+hash checked, into a scratch folder for the tests that read them.
+
+[G23](#g23)'s sample has no entry in the lock. It's a dated capture: ThrustCurve.org's answer to a
+search on October 28, 2026. Running the script that recorded it asks the site again, which
+answers with today's catalog. So an outside reader can't fetch those bytes again. Without the
+file, G23's test skips and passes, as it does in CI.
 
 ## The register
 
