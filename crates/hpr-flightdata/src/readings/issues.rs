@@ -75,7 +75,7 @@ with_all! {
 /// | #872 | the top speed's bound carries the port's error at a tunnel's coefficient, under what flight logs show | every top speed |
 /// | #1056 | the apogee time's 90% interval leans by logger | every apogee time's interval |
 /// | #1062 | liftoff's, landing's and the flight time's 90% intervals lean by logger | each of those intervals |
-/// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the mean descent rate, the flight time and the main's opening height, which rest on the same pad, and the top speed, whose fit starts at liftoff |
+/// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the mean descent rate, the flight time and the main's opening height, which rest on the same pad, and the top speed, whose first fits hold a log's first samples where it starts at launch |
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
 ///
@@ -828,12 +828,13 @@ mod tests {
         assert!(low.meets(FirstSamples, Part::DescentRate));
     }
 
-    /// #1103 on the top speed, pinned so its reach there rests on a measurement: on a log written
-    /// from launch, a first pair of samples below the pad reads as the pad, liftoff moves to the
-    /// last of them, and the climb's fit takes the step up to the real pad as speed. At 10
-    /// samples a second a flight that tops out at 40 m/s then reads its top speed high by more
-    /// than its bound; the clean log holds it. This pins the misreading, not what the readings
-    /// should do: its fix turns these assertions over, and the test goes with the warning.
+    /// #1103 on the top speed, pinned so its reach there rests on a measurement: the top speed is
+    /// the fastest of the climb's fits over 0.5 s, centred on its samples from liftoff on, and on
+    /// a log written from launch the first of them hold its first samples. At 10 samples a second
+    /// a flight that tops out at 40 m/s, its first two samples set to -20 m, reads its top speed
+    /// high by more than its bound: those fits take the step up to the real track as speed. The
+    /// clean log holds its bound. This pins the misreading, not what the readings should do: its
+    /// fix turns these assertions over, and the test goes with the warning.
     #[test]
     fn bad_first_samples_read_the_top_speed_high_at_ten_samples_a_second() {
         // 200 m/s² for 0.2 s at 10 samples a second, the first two samples at -20 m.
@@ -847,8 +848,6 @@ mod tests {
         bad.altitude_m[1] = -20.0;
         let low = read(&bad);
         let top = low.max_speed.value().unwrap();
-        let liftoff_s = low.liftoff.value().unwrap().time_s;
-        assert!((liftoff_s - bad.time_s[1]).abs() < 1e-9, "{liftoff_s}");
         let high_m_s = top.speed_m_s - true_m_s;
         assert!(
             high_m_s > top.bound_m_s,

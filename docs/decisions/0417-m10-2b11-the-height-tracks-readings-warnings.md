@@ -46,8 +46,9 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
      error. So [#761][i761], [#773][i773] and [#774][i774]'s third point bear on it. The rate
      is taken to the landing mark, which is set from the pad's level. So [#1103][i1103] bears
      on it too.
-   - The top speed is fitted over the climb from the liftoff sample, which is set from the
-     pad's level. So [#1103][i1103] bears on it.
+   - The top speed is the fastest of the climb's fits over 0.5 s, centred on its samples from
+     liftoff on. On a log written from launch, the first of them hold its first samples. So
+     [#1103][i1103] bears on it.
    - A canopy's leg that starts at the apogee is measured from the apogee's own sample. So
      [#761][i761] bears on the drogue's rate, and on the main's where the descent reads as one
      canopy's.
@@ -115,11 +116,11 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    the warning bears on the mean descent rate as well. A second physics review found the top
    speed left out, and a second test pins it at 10 samples a second
    (`bad_first_samples_read_the_top_speed_high_at_ten_samples_a_second`). A flight that tops out
-   at 40 m/s (131 ft/s), its first two samples set to −20 m (−66 ft), reads liftoff at the
-   second of them, and its top speed high by more than its bound. So the warning bears on the
-   top speed too. The issue's own cases list neither the rate of 10 a second nor landing, the
-   flight time and the top speed. The tests pin the misreading, not what the readings should
-   do: the issue's fix turns them over.
+   at 40 m/s (131 ft/s), its first two samples set to −20 m (−66 ft), reads its top speed high
+   by more than its bound: the climb's first fits hold both samples and take the step up to the
+   real track as speed. So the warning bears on the top speed too. The issue's own cases list
+   neither the rate of 10 a second nor landing, the flight time and the top speed. The tests pin
+   the misreading, not what the readings should do: the issue's fix turns them over.
 8. **Each surface prints the issues of the readings it shows.** `hpr analyze` and Python's
    `FlightLog.readings()` show every reading, so they give all a log meets. `hpr compare` shows
    liftoff, the apogee, the top speed, the flight time with its interval and the canopies, and
