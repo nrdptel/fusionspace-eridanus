@@ -527,6 +527,48 @@ very low subsonic Mach numbers" (p. 17). The other: the tunnel tripped its bound
 move the flow past the critical crossflow Reynolds number, where $C_{dn}$ falls to "between about
 0.15 and 0.30" (p. 15).
 
+**Bodies alone up to Mach 0.6.** Published tunnel tests of bodies without fins need a smaller
+$\eta C_{dn}$ than HPR Sim's on eleven runs
+([the research note that gathers them](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)).
+A test needs the $\eta C_{dn}$ that makes HPR Sim's formula give its measured normal force. The
+eleven are at Mach 0.25 to 0.6, on bodies of fineness 10 to 16.5. From 12° to 26° of angle of
+attack they need $\eta C_{dn} = 0.25$ to $0.66$, one zero-shifted reading aside, where HPR Sim's
+is $0.83$ to $0.88$. So HPR Sim's body alone reads 23% to 75% above the body's whole measured
+normal force there.
+
+One run at Mach 0.6 needs more: from 20° to 26° of angle its measured force needs $1.00$ to
+$1.04$, 16% to 20% above HPR Sim's. A second body in the same tunnel, at the same Reynolds
+number, needs $1.09$ at 26.8° of angle, 28% above. The two longest bodies, of fineness about 18
+and 24 at Mach 0.6, were tripped and boattailed. If their boattails lose lift as HPR Sim computes,
+they need $0.70$ to $0.90$ from 8° to 21° of angle; if they lose none, $0.41$ to $0.59$ from 8° to 17°.
+
+A crossflow Reynolds number of $2 \times 10^5$ doesn't mark where the needed coefficient changes
+in these tests. On nine of the eleven runs that need less, the crossflow Reynolds number,
+$Re_d \sin\alpha$ with $Re_d$ the Reynolds number on the body's diameter, never reaches it. In two
+tunnels that swept $Re_d$ at Mach 0.59 and 0.6, the needed coefficient drops between
+$Re_d = 1.3 \times 10^5$ and $2.3 \times 10^5$ in one and $2.2 \times 10^5$ and $4.3 \times 10^5$
+in the other. In the first, the crossflow Reynolds number is below $0.8 \times 10^5$ where it
+drops. Below each drop, at $Re_d = 1.0 \times 10^5$ to $2.2 \times 10^5$, three runs need a
+coefficient that grows with angle and reaches HPR Sim's between 15° and 19.5°.
+
+No test covers a hobby rocket leaving the rail. None is below Mach 0.3 at fineness 10 to 25 with
+the boundary layer shown to separate while laminar. That is the flow Jorgensen's $C_{dn} = 1.2$
+is for ([J77] p. 15). None is below $Re_d = 1.0 \times 10^5$, where rockets on 38 mm (1.5 in)
+tubes sit from 15° of angle up in a 20 mph (8.9 m/s) crosswind, and on 54 mm (2.1 in) tubes from
+20°.
+
+One test at Mach 0.12, a body of fineness 8.4 at $Re_d = 1.6 \times 10^5$ in a Cranfield tunnel,
+needs a level $\eta C_{dn} = 0.23 \pm 0.025$ from 5° to 17° of angle, where HPR Sim's is $0.81$.
+By its $Re_d$ it belongs with the runs whose need grows, and by its level need with the low ones.
+So the growing need isn't shown at a hobby rocket's Mach number.
+
+Whether a hobby rocket's body needs the lower values or the higher is unknown, and the answer
+moves its center of pressure. On the note's two generic finned rockets, the lower values put it
+aft of HPR Sim's, so HPR Sim's margin reads smaller than theirs, the cautious side. Where a body
+needs more, as one run does from 20° of angle up, HPR Sim's margin reads larger, the flattering
+side. None of the published methods the note read says when the low values apply. A switch that
+picked them wrongly would flatter, so HPR Sim keeps Jorgensen's coefficient.
+
 **What it leaves out.** HPR Sim omits that fall past the critical crossflow Reynolds number (about
 $2 \times 10^5$, [J77] Fig. 2), which Jorgensen computes only for illustration. It omits roughness
 and fins' effect on the body's crossflow. It also omits Jorgensen's own attached-flow term,
