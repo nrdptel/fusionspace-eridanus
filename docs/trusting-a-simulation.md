@@ -11,7 +11,8 @@ flight, how big its misses have been, and which miss to plan for. It's the first
 > **How far to trust it.** A test reads every number in this guide's text from a committed report,
 > and CI reruns the worked example's command. The reports set HPR Sim's apogees against 60 logged
 > flights of fliers' own designs ([report][fixture-report]), and against 12 public flights
-> ([report][real-report]). They measure apogee alone: no comparison here checks a top speed, a
+> ([report][real-report]). The second also compares the climb on some of them, the height through
+> the ascent ([Accuracy](accuracy.md#real-flights)). No comparison here checks a top speed, a
 > descent or a landing place against a real flight.
 >
 > The guide gives ranges, not verdicts. The safety code and the range safety officer (the RSO)
@@ -74,8 +75,13 @@ days' weather, one of those in another year's. That rocket's two are flown as th
 simulations stored in its design file, in standard air. HPR Sim's apogee missed them by 8.8% on
 average without signs, from −29.16% to +10.39% one by one. With signs the misses averaged −4.6%,
 low on 7 of the 12. The average without signs is still outside the project's own 5% target
-([Accuracy](accuracy.md#real-flights)). The note HPR Sim prints with every apogee quotes the 60,
-the larger set and the less flattering one ([the trust note's decision record][adr-211]).
+([Accuracy](accuracy.md#real-flights)).
+
+The note HPR Sim prints with every apogee quotes the 60, the larger set, and the one with the
+larger miss without signs ([the trust note's decision record][adr-211]). On the low side, the one
+that flatters a ceiling, the public flights missed by more. They read lower on average and low
+more often, and their lowest read further low than any of the 60 logged flights. So the note's
+lowest miss isn't the furthest a simulated apogee has read below a real one.
 
 ## Which miss flatters
 
@@ -190,10 +196,17 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 Read it in three parts. The table's `5%` and `95%` rows are
 [percentiles](glossary.md#percentile): most runs fell between them, a few on either side. The
-`95/95` line under it is the one to plan a ceiling with. The first line's bound on the failed
-flights says how many of all such flights could fail, even where none of these did
-([the command line](cli.md#scattering-a-flight)). The
-warnings name the known model gaps that bear on this flight, each with the side it pushes the
+`95/95` line under it reaches past these runs to all the flights this scatter could give, at the
+share and confidence its parentheses name. The first line's bound on the failed flights says how
+many of all such flights could fail, even where none of these did
+([the command line](cli.md#scattering-a-flight)).
+
+Like the table, the `95/95` line holds only the scatter the command was given, not the model's
+miss. So a ceiling needs room above it for that miss too. The note at the end gives the miss on
+the 60 logged flights, and a public flight has read further low than the note's lowest. This
+guide has no number for that room ([which miss flatters](#which-miss-flatters)).
+
+The warnings name the known model gaps that bear on this flight, each with the side it pushes the
 numbers to. Here the drag may read high. If it does, the apogee reads low, the side that flatters
 a ceiling.
 
@@ -220,7 +233,8 @@ below the range, the same lean high as the miss above
 
 ## What this guide leaves out
 
-- It checks nothing but apogee against real flights. No comparison here checks a top speed, a
+- It checks the apogee against real flights, and the public flights' report adds the climb on
+  some of them ([Accuracy](accuracy.md#real-flights)). No comparison here checks a top speed, a
   descent, a drift or a landing place against one. Those are checked against other programs, which
   shows that HPR Sim computes what they compute, not that any of them matches the world
   ([Accuracy](accuracy.md)).
