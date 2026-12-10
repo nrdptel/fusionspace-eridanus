@@ -197,10 +197,12 @@ altitude. So its record's [primary track](#the-record) is empty and its channels
 The low-rate file of the same flight holds the altitude. The app's summary of the flight is read
 too, as a record of figures with no samples ([below](#featherweights-summaries)).
 
-The low-rate file's `Apo_fired`, `Main_fired`, `3rd_fired` and `4th_fired` columns give events,
-and each turns true 1.5 s after its output first turns on (the guide, p15). So the output fired
-1.5 s before the event's time. The reader keeps the time the file writes and adds a note to the record
-for each such column ([#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)).
+The low-rate file's `Apo_fired`, `Main_fired`, `3rd_fired` and `4th_fired` columns give events.
+The guide has the apogee event turn true 1.5 s after the apogee output first turns on, and the
+other three as similar (*Blue Raven User's Guide*, p15). The reader takes each as 1.5 s, so each
+output fired 1.5 s before its event's time. It keeps the time the file writes, and adds a note to
+the record for each such column, which `hpr analyze` prints
+([#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)).
 
 Some files among the sample logs aren't flight logs, and are counted apart as such. They are:
 

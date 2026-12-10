@@ -485,8 +485,7 @@ barometer's port error in the top speed another
 only where the log shows their condition, such as a short pad or a descent read as one canopy's
 ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). Another is an
 accelerometer trace that passes 2 g, falls back through zero on average, then passes 2 g again
-before apogee. A short second burn and a long
-shock can then be taken for each other. A warning
+before apogee. A short second burn and a long shock can then be taken for each other. A warning
 withdraws no reading. It tells you which to trust less.
 
 The apogee leaves the altimeter's own temperature out, which a research note on public logs
