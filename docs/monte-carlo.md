@@ -134,7 +134,8 @@ How to read it:
   covers only the scatter the run was given, not the model's own error. [Accuracy](accuracy.md)
   gives the apogee's, against logged flights; the landing distance's hasn't been compared with real
   flights yet. A waiver needs room for that error too. The landing distance's bound says how far
-  from the pad; the next-flight ellipse below says whether the landings fit the field's shape.
+  from the pad. The next-flight ellipse below shows where the simulated landings sit against the
+  field's boundary, for the range safety officer to judge.
 - **At least**, beside each ellipse, is a lower bound on the share of all such flights it holds,
   at about 95% confidence: the 200 flights' own share, 94.5% for the 95% ellipse, could be luck.
   The bound would be exact for an ellipse drawn before the run; these are fitted to the same
@@ -190,9 +191,11 @@ can't be read from Python yet, so it runs only from Rust and `hpr mc`.
 ## Landing ellipses
 
 A [landing ellipse](glossary.md#landing-ellipse) is the outline a range safety officer or a
-competition asks for. It's an area the rocket lands inside, say, 95 times in 100. Comparing it with
-the field's boundary says whether the field is big enough for this rocket in this wind. For that
-check, use the *next-flight* ellipse below ([`Scatter::prediction_ellipse`]).
+competition asks for. It's an area the rocket lands inside, say, 95 times in 100. The safety code
+and the range safety officer decide whether a field is big enough. Drawn on a map, the
+*next-flight* ellipse below ([`Scatter::prediction_ellipse`]) shows where the simulated landings
+sit against the field's boundary in this wind. How close they come to real landings hasn't been
+tested.
 
 The ellipse assumes the landings follow a [normal distribution](glossary.md#normal-distribution).
 It's only as good as the run's landings, which carry the flight models' errors and those of the
@@ -427,12 +430,17 @@ sets out the draws.
 
 On the development machine, an Apple M5 with 10 cores, these are the times for 10,000 flights of
 a Level 2 rocket. That's a rocket on a J, K or L [impulse class](glossary.md#impulse-class) motor.
-Each flight runs from ignition to the ground, under a drogue and a main:
+Each flight runs from ignition to the ground, under a drogue and a main. The figures are the
+newest recorded, from October 2026:
 
 | rocket | peak Mach | 10,000 flights, 10 threads | one flight, one thread |
 |---|--:|--:|--:|
-| Valetudo, one of RocketPy's examples: 9.7 kg on a K400C | 0.3 to 0.4 | 3.0 s | 1.9 ms |
-| a 66 mm (2.6 in) rocket with a 54 mm motor mount on a K940 | 1.6 to 2.0 | 9.4 s | 5.7 ms |
+| Valetudo, one of RocketPy's examples: 9.7 kg on a K400C | 0.3 to 0.4 | 2.36 to 2.38 s | 1.65 ms |
+| a 66 mm (2.6 in) rocket with a 54 mm motor mount on a K940 | 1.6 to 2.0 | 7.18 to 7.33 s | 4.86 ms |
+
+The 10,000 flights were timed in two runs on October 20, 2026, after a change that made each
+flight faster. Each range spans the two runs. One flight alone was last recorded on October 15,
+before that change, so those times err slow.
 
 No flight failed. These are release builds, with optimization on: add `--release` to
 `cargo run`, or build your program with it. A debug build, what plain `cargo run` gives, is
