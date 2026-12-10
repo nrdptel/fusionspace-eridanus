@@ -2078,7 +2078,7 @@ lists its cases at 5 samples a second and slower. A test here pins the same misr
 a second, which the issue doesn't list. An invented flight to 86 m (282 ft), written from
 launch, has its first two samples set to 16 m (52 ft). It then reads its apogee low by more
 than its bound. Another test pins the top speed at the same rate. The top speed is the fastest
-of the climb's fits over 0.5 s, centred on its samples from liftoff on, and on a log written
+of the climb's fits over 0.5 s, centered on its samples from liftoff on, and on a log written
 from launch the first of them hold its first samples. A flight that tops out at 40 m/s
 (131 ft/s), its first two samples set to −20 m (−66 ft), reads its top speed high by more than
 its bound: those fits take the step up to the real track as speed. No rate has been shown

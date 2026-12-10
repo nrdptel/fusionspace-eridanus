@@ -46,7 +46,7 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
      error. So [#761][i761], [#773][i773] and [#774][i774]'s third point bear on it. The rate
      is taken to the landing mark, which is set from the pad's level. So [#1103][i1103] bears
      on it too.
-   - The top speed is the fastest of the climb's fits over 0.5 s, centred on its samples from
+   - The top speed is the fastest of the climb's fits over 0.5 s, centered on its samples from
      liftoff on. On a log written from launch, the first of them hold its first samples. So
      [#1103][i1103] bears on it.
    - A canopy's leg that starts at the apogee is measured from the apogee's own sample. So

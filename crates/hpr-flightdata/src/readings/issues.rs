@@ -829,7 +829,7 @@ mod tests {
     }
 
     /// #1103 on the top speed, pinned so its reach there rests on a measurement: the top speed is
-    /// the fastest of the climb's fits over 0.5 s, centred on its samples from liftoff on, and on
+    /// the fastest of the climb's fits over 0.5 s, centered on its samples from liftoff on, and on
     /// a log written from launch the first of them hold its first samples. At 10 samples a second
     /// a flight that tops out at 40 m/s, its first two samples set to -20 m, reads its top speed
     /// high by more than its bound: those fits take the step up to the real track as speed. The
