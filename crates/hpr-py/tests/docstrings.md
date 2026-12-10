@@ -407,10 +407,10 @@ climb already under way. One of the issues warns of that.
 
 ``sensor_temperature`` is the altimeter's own temperature from the pad to apogee, or
 ``None`` where the log has none or no apogee. ``largest_move_k`` is the furthest it moved
-from ``pad_k`` and ``fastest_rate_k_per_s`` the fastest it changed. ``outside_the_sample``
-says one of them passed 3 K or 1 K/s. Past those lines, the public logs no longer back
-leaving the sensor's temperature out of the apogee. Its ``note`` then says so in a
-sentence, and is ``None`` otherwise.
+from ``pad_k`` and ``fastest_rate_k_per_s`` the fastest it changed. ``past_the_lines``
+says one of them passed 3 K or 1 K/s. Those are the lines at which the research note
+behind leaving the sensor's temperature out of the apogee asks for a note. Its ``note``
+then names the change in a sentence, and is ``None`` otherwise.
 
 ### `FlightLog.serial_number`
 

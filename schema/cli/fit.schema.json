@@ -784,7 +784,7 @@
       ]
     },
     "ReadingIssue": {
-      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings' own (`hpr_flightdata::readings::ReadingsIssue`), the readings corrected for the\nday's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
       "type": "object",
       "properties": {
         "bears_on": {

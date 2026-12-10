@@ -482,13 +482,13 @@ charge's pressure transient in the track's top is one
 ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)), and a
 barometer's port error in the top speed another
 ([#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872)). Others print
-only where the log shows their condition, such as a short pad or a track sampled slowly
+only where the log shows their condition, such as a short pad or a descent read as one canopy's
 ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). A warning
 withdraws no reading. It tells you which to trust less.
 
-The apogee leaves the altimeter's own temperature out, which a sample of public logs backs.
-Before the warnings, a `note:` line tells you if this log's moved further or faster before
-apogee than that sample covers
+The apogee leaves the altimeter's own temperature out, which a research note on public logs
+backs. The row under the apogee's tells you if this log's sensor moved more than 3 K from its pad
+value before apogee, or faster than 1 K/s
 ([why](physics/log-readings.md#the-altimeters-own-temperature)).
 
 Then a `warning:` line names each known issue the smoothed apogee meets. Every

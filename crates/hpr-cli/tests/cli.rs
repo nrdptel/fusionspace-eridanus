@@ -10559,7 +10559,7 @@ fn compare_log(folder: &Path, design: &str) -> (String, String) {
 }
 
 /// `hpr compare` and `hpr fit` show the log's apogee, so each gives the note of an altimeter
-/// whose own temperature moved past what the public logs back (#871), once, as `hpr analyze`
+/// whose own temperature moved past the research note's lines (#871), once, as `hpr analyze`
 /// words it, and none on the same log without the temperature.
 #[test]
 fn compare_and_fit_note_an_altimeter_whose_temperature_moved() {
@@ -10604,7 +10604,7 @@ fn compare_and_fit_note_an_altimeter_whose_temperature_moved() {
         "analyze.schema.json",
     );
     let note = analyzed["sensor_temperature"]["note"].as_str().unwrap();
-    assert!(note.contains("moved +4.0 K from its pad value"), "{note}");
+    assert!(note.contains("moved +4.00 K from its pad value"), "{note}");
     for (command, schema) in [
         ("compare", "compare.schema.json"),
         ("fit", "fit.schema.json"),
@@ -13263,9 +13263,8 @@ fn canopy_log(
 
 /// M10.2b11 (ADR-414, ADR-417): `hpr analyze` warns of the known issues its readings meet, each
 /// by number, in the text and in the JSON as the library gives them, each with the readings it
-/// bears on. A track sampled slower than 10 times a second adds #1103 on its apogee and loses
-/// the top speed's, which it can't read. A log with no reading warns of none, and two logs warn
-/// each under its own place.
+/// bears on. A track too slow for the top speed's fit loses the top speed's issues with it. A
+/// log with no reading warns of none, and two logs warn each under its own place.
 #[test]
 fn analyze_warns_of_the_readings_known_issues() {
     use hpr::hpr_flightdata::readings::{self, ReadingsIssue};
@@ -13279,7 +13278,7 @@ fn analyze_warns_of_the_readings_known_issues() {
     // A log from launch on its logger's zero, a whole flight under two canopies.
     assert_eq!(
         listed_issues(&document, &["reading_issues"]),
-        [701, 761, 773, 774, 779, 872, 1056, 1062, 1281, 1301]
+        [701, 761, 773, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
     );
     let met = read.issues();
     assert!(met.contains(&ReadingsIssue::ApogeeTimeNoise));
@@ -13325,7 +13324,7 @@ fn analyze_warns_of_the_readings_known_issues() {
     };
     assert_eq!(
         numbers(0.05, "fast"),
-        [701, 761, 774, 779, 872, 1056, 1062, 1281, 1301]
+        [701, 761, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
     );
     assert_eq!(
         numbers(0.2, "slow"),
@@ -13375,9 +13374,9 @@ fn analyze_warns_of_the_readings_known_issues() {
 }
 
 /// Issue #871: a log whose altimeter's own temperature moves more than 3 K from its pad value
-/// before apogee, or faster than 1 K/s, gets a note beside its readings that names the change
-/// and links the research note; one that holds its temperature, or has none, gets no note. The
-/// readings are the same with it or without.
+/// before apogee, or faster than 1 K/s, gets a note beside its apogee, the row under it, that
+/// names the change and links the research note; one that holds its temperature, or has none,
+/// gets no note. The readings are the same with it or without.
 #[test]
 fn analyze_notes_an_altimeter_whose_temperature_moved() {
     let folder = tempfile::tempdir().unwrap();
@@ -13389,6 +13388,8 @@ fn analyze_notes_an_altimeter_whose_temperature_moved() {
     let (without, plain) = run("none", None);
     assert!(without["sensor_temperature"].is_null(), "{without}");
     assert!(!plain.err.contains("note: "), "{}", plain.err);
+    let said_in = |text: &str| text.contains("taken as the altimeter's own");
+    assert!(!said_in(&plain.out));
 
     // Liftoff at 10 s: a ramp of `rate` K/s that stops `most` K above the pad's 300 K.
     let ramp = |rate: f64, most: f64| move |t: f64| 300.0 + (rate * (t - 10.0).max(0.0)).min(most);
@@ -13397,22 +13398,23 @@ fn analyze_notes_an_altimeter_whose_temperature_moved() {
     assert_eq!(sensor["column"], "Temp");
     assert_eq!(sensor["pad_k"], 300.0);
     assert_eq!(sensor["largest_move_k"], 3.0);
-    assert_eq!(sensor["outside_the_sample"], false);
+    assert_eq!(sensor["past_the_lines"], false);
     assert!(sensor["note"].is_null(), "{sensor}");
     assert!(!quiet.err.contains("note: "), "{}", quiet.err);
+    assert!(!said_in(&quiet.out), "{}", quiet.out);
 
     for (name, rate, most, said) in [
         (
             "moved",
             0.5,
             3.1,
-            "moved +3.1 K from its pad value before apogee",
+            "moved +3.10 K from its pad value before apogee",
         ),
         ("fast", 1.2, 2.0, "changed by up to +1.20 K/s"),
     ] {
         let (document, printed) = run(name, Some(&ramp(rate, most)));
         let sensor = &document["sensor_temperature"];
-        assert_eq!(sensor["outside_the_sample"], true, "{sensor}");
+        assert_eq!(sensor["past_the_lines"], true, "{sensor}");
         let note = sensor["note"].as_str().unwrap();
         assert!(note.contains(said), "{note}");
         assert!(note.contains("(`Temp`)"), "{note}");
@@ -13420,20 +13422,25 @@ fn analyze_notes_an_altimeter_whose_temperature_moved() {
             note.contains("docs/research/altimeter-bay-temperature.md"),
             "{note}"
         );
-        assert_eq!(
-            printed.err.matches(&format!("note: {note}\n")).count(),
-            1,
-            "{}",
-            printed.err
-        );
+        // The note is the row under the apogee's, and no line of the diagnostics.
+        let row = format!("{:<18}{note}\n", "");
+        assert_eq!(printed.out.matches(&row).count(), 1, "{}", printed.out);
+        let from_apogee = &printed.out[printed.out.find("\napogee ").unwrap() + 1..];
+        let under = from_apogee.split('\n').nth(1).unwrap();
+        assert_eq!(format!("{under}\n"), row, "{}", printed.out);
+        assert!(!printed.err.contains("note: "), "{}", printed.err);
         // The readings are as they are without the temperature.
         for reading in ["apogee", "max_speed", "landing", "main_descent"] {
             assert_eq!(document[reading], without[reading], "{reading}");
         }
         assert_eq!(document["reading_issues"], without["reading_issues"]);
-        // So is the text, after its head's lines about the file and its channels.
+        // So is the text but for that row, after its head's lines about the file and its
+        // channels.
         let after_head = |text: &str| text.split_once("\n\n").unwrap().1.to_owned();
-        assert_eq!(after_head(&printed.out), after_head(&plain.out));
+        assert_eq!(
+            after_head(&printed.out.replace(&row, "")),
+            after_head(&plain.out)
+        );
     }
 }
 
@@ -13460,7 +13467,7 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
     assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
     assert_eq!(
         listed_issues(&analyzed, &["reading_issues"]),
-        [701, 761, 774, 779, 1056, 1062, 1301]
+        [701, 761, 774, 779, 1056, 1062, 1103, 1301]
     );
     let check = |command: &str, schema: &str, parts: &[Part], numbers: &[u64]| {
         let names: Vec<Value> = parts
@@ -13515,12 +13522,12 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         "compare",
         "compare.schema.json",
         &timeline::READING_PARTS,
-        &[701, 761, 774, 779, 1062, 1301],
+        &[701, 761, 774, 779, 1062, 1103, 1301],
     );
     check(
         "fit",
         "fit.schema.json",
         &hpr::fit::READING_PARTS,
-        &[701, 761, 774, 1301],
+        &[701, 761, 774, 1103, 1301],
     );
 }

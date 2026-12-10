@@ -21,7 +21,7 @@ added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
 closed = [
   { number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true },
   { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
-  { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, sort = "unknown", audit = "unknown" },
+  { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, first_sort = "unknown", audit = "unknown" },
 ]
 
 [audit]
@@ -944,7 +944,7 @@ bears_on = "log apogee reading and its bound"
 side = "sign not measured"
 evidence = "A transient rising into the top at a coast's rate reads as apogee; the bounds were never tested against one, so whether any reading or bound is wrong is unmeasured."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ChargeTransient (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track; M10.2b11)"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ChargeTransient (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track and on the rates of descent measured from it; M10.2b11)"
 audit = "mixed"
 
 [[issue]]
@@ -991,7 +991,7 @@ bears_on = "log top speed and apogee-time bound"
 side = "top speed fit reads low; bound narrow"
 evidence = "The 0.5 s fit reads a peak about 20 m/s low near the transonic cut; the apogee time bound counts noise once. None falls outside its bound on the tuning set."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TopSpeedNearTheCut and ReadingsIssue::ApogeeTimeNoise (hpr analyze, hpr compare, hpr fit and Python, on a top speed within its bound of the transonic cut and on every apogee time; M10.2b11)"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TopSpeedNearTheCut and ReadingsIssue::ApogeeTimeNoise (hpr analyze, hpr compare and Python on a top speed within its bound of the transonic cut; those and hpr fit on every apogee time; M10.2b11)"
 
 [[issue]]
 number = 779
@@ -1575,7 +1575,7 @@ bears_on = "log liftoff, landing and flight-time intervals"
 side = "interval covers less than 90% for some loggers"
 evidence = "By-logger counts fail ADR-257's test though pooled passes; the 500 Hz IMU's flight-time interval holds about 87% on set A and 82% on set B."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TimesByLogger (hpr analyze, hpr compare and Python, on every 90% interval of liftoff, landing or the flight time; M10.2b11)"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TimesByLogger (hpr analyze and Python, on every 90% interval of liftoff, landing or the flight time; hpr compare on the flight time's; M10.2b11)"
 
 [[issue]]
 number = 1067
@@ -1647,7 +1647,7 @@ bears_on = "log apogee reading"
 side = "high first samples read apogee low at slow rates; low ones read high"
 evidence = "Low bad first samples read about +999 m vs 75 m bound (safe); high samples the climb reaches read up to 318 m low at 0.5 to 5 samples/s (flattering)."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::FirstSamples (hpr analyze, hpr compare, hpr fit and Python, on a track sampled slower than 10 times a second; M10.2b11)"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::FirstSamples (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track; M10.2b11)"
 
 [[issue]]
 number = 1108

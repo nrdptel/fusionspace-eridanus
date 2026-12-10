@@ -203,9 +203,11 @@ def test_the_readings_are_the_commands(repo, hpr_cli):
 
 def test_the_readings_list_the_known_issues_they_meet(repo):
     # The invented flight is a mapped altitude sampled 5 times a second, with a pad long enough
-    # to rule out a climb under way, under a drogue and then a main. It meets the slow track's
-    # issue (#1103) and the main opening's (#779). It doesn't meet the short pad's (#773) or one
-    # canopy's (#805), and with no top speed at that rate, not the top speed's (#872, #1281).
+    # to rule out a climb under way, under a drogue and then a main. It meets the first samples'
+    # issue (#1103), as every apogee does, and the main opening's (#779). It doesn't meet the
+    # short pad's (#773) or one canopy's (#805), and with no top speed at that rate, not the top
+    # speed's (#872, #1281). A charge's transient (#761) bears on the rates measured from the
+    # apogee: the mean and the drogue's, not a main's that starts at its opening.
     readings = hpr.FlightLog.read(
         repo / OWN_LOGGER / "flight.csv", mapping=repo / OWN_LOGGER / "flight.mapping.json"
     ).readings()
@@ -213,12 +215,27 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
     assert readings["pad_noise_half_budgeted"] is False
     assert {issue["issue"]: issue["bears_on"] for issue in readings["issues"]} == {
         701: ["apogee_height", "descent_rate", "drogue_rate", "main_opening", "main_rate"],
-        761: ["apogee_height", "apogee_time"],
-        774: ["apogee_time"],
+        761: [
+            "apogee_height",
+            "apogee_time",
+            "apogee_time_interval",
+            "descent_rate",
+            "drogue_rate",
+        ],
+        774: ["apogee_time", "apogee_time_interval", "descent_rate"],
         779: ["main_opening"],
         1056: ["apogee_time_interval"],
         1062: ["liftoff_interval", "landing_interval", "flight_time_interval"],
-        1103: ["apogee_height"],
+        1103: [
+            "liftoff",
+            "liftoff_interval",
+            "apogee_height",
+            "landing",
+            "landing_interval",
+            "flight_time",
+            "flight_time_interval",
+            "main_opening",
+        ],
         1301: ["apogee_height", "descent_rate", "drogue_rate", "main_rate"],
     }
     # A GPS tracker's altitude gives no reading off a height track, so it meets none.
@@ -271,7 +288,7 @@ def test_a_hot_day_reads_as_the_command_reads_it(tmp_path, hpr_cli):
 
 def test_an_altimeter_whose_temperature_moved_gets_the_commands_note(tmp_path, hpr_cli):
     # The hot day's temperature column cools 6.5 K a kilometer up a climb of about 854 m: about
-    # 5.6 K under its pad value at apogee, past the 3 K the public logs back, at under 1 K/s.
+    # 5.6 K under its pad value at apogee, past the research note's 3 K, at under 1 K/s.
     path = tmp_path / "hot.csv"
     hot_day_table(path)
     readings = hpr.FlightLog.read(path).readings()
@@ -280,9 +297,9 @@ def test_an_altimeter_whose_temperature_moved_gets_the_commands_note(tmp_path, h
     assert abs(sensor["pad_k"] - 307.15) < 0.01
     assert abs(sensor["largest_move_k"] + 5.55) < 0.1
     assert abs(sensor["fastest_rate_k_per_s"]) < 1.0
-    assert sensor["outside_the_sample"] is True
+    assert sensor["past_the_lines"] is True
     assert sensor["note"].startswith(
-        "the altimeter's own temperature (`Temperature (C)`) moved -5."
+        "the log's temperature (`Temperature (C)`), taken as the altimeter's own, moved -5."
     )
     assert "docs/research/altimeter-bay-temperature.md" in sensor["note"]
     document = analyzed(hpr_cli, path)

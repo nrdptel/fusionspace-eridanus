@@ -17,21 +17,14 @@ use serde::{Deserialize, Serialize};
 
 use super::{Reading, Readings, Reason, Source, TRANSONIC_SPEED_M_S};
 
-/// The longest interval between a track's samples at which the apogee doesn't warn of
-/// [`ReadingsIssue::FirstSamples`] (#1103), s: 10 samples a second. The issue's sweep of invented
-/// flights ran 20, 10, 5, 2.5, 1.25 and 0.5 samples a second. Every case it lists of bad first
-/// samples reading the apogee outside its bound is at 5 a second or slower, and it lists none at
-/// 10 or 20. The rates between 5 and 10 weren't swept, so they warn. Not warning at 10 a second
-/// and faster is a choice from that sweep's four rockets, not a bound: the issue says the band
-/// reaches faster rates on a faster boost. A clock a part in a thousand slower, as a logger's rounding of
-/// its own clock may be, still counts as 10 a second ([`super::MIN_INTERVAL_S`] is held so).
-pub const FIRST_SAMPLES_ISSUE_INTERVAL_S: f64 = 0.1;
-
 with_all! {
 /// A part of a log's readings that a surface prints: what a known issue bears on
 /// ([`Readings::meets`]). A time and its 90% interval are told apart where an issue bears on the
 /// interval alone, so a surface that prints a time without its interval, as `hpr fit` does, can
-/// leave that issue out.
+/// leave that issue out. An issue that bears on a time bears on its interval too, which is a
+/// share of the time's bound, and one that bears on a reading bears on the readings built from
+/// it: the mean descent rate's bound carries the apogee's height and time bounds and the pad's
+/// error, and a canopy's leg from the apogee is measured from the apogee's own sample.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -73,22 +66,22 @@ with_all! {
 /// | issue | what it says | where it warns |
 /// |---|---|---|
 /// | #701 | the heights are the altitude the log's record holds, not taken from a logged pressure, and public logs' height columns have read above their own pressure's height | a height, speed or rate off a track that is the record's own altitude or an altitude channel |
-/// | #761 | a charge's transient that climbs into the top no faster than a coast reads as the apogee, and no synthetic logger writes one | every apogee |
-/// | #773 | the pad's check budgets half the pad noise its rise allows | liftoff, the apogee's height, landing and the flight time of a log that holds too little of its pad ([`Readings::pad_noise_half_budgeted`]) |
+/// | #761 | a charge's transient that climbs into the top no faster than a coast reads as the apogee, and no synthetic logger writes one | every apogee, and each rate of descent measured from it: the mean rate, the drogue's, and the main's where the descent reads as one canopy's |
+/// | #773 | the pad's check budgets half the pad noise its rise allows | liftoff, the apogee's height, landing, the mean descent rate, the flight time and the main's opening height of a log that holds too little of its pad ([`Readings::pad_noise_half_budgeted`]) |
 /// | #774 | the top speed's fit cuts a peak, so a top near the speed the readings withhold one from may have passed it | a top speed whose bound reaches [`TRANSONIC_SPEED_M_S`] |
-/// | #774 | the apogee time's bound counts the noise once, where the other bounds count it at both ends | every apogee time |
+/// | #774 | the apogee time's bound counts the noise once, where the other bounds count it at both ends | every apogee time, and the mean descent rate, whose bound carries it |
 /// | #779 | the main's opening bound leaves out the time a canopy takes to fill | every main's opening |
 /// | #805 | a drogue no faster than the walk's mark reads as one canopy, and the rate given is then the whole descent's | the main's rate of a descent read as one canopy's |
 /// | #872 | the top speed's bound carries the port's error at a tunnel's coefficient, under what flight logs show | every top speed |
 /// | #1056 | the apogee time's 90% interval leans by logger | every apogee time's interval |
 /// | #1062 | liftoff's, landing's and the flight time's 90% intervals lean by logger | each of those intervals |
-/// | #1103 | bad first samples can pass for the pad or the climb at slow sample rates | the apogee's height on a track sampled slower than [`FIRST_SAMPLES_ISSUE_INTERVAL_S`] |
+/// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the flight time and the main's opening height, which stand on the same pad |
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
 ///
 /// A condition a log can't show warns wherever it may hold, as the day's-air warnings do
 /// ([`super::KnownAirIssue`]): no log shows that its top held no charge's transient, so #761
-/// warns on every apogee.
+/// warns on every apogee, nor that its first samples are good, so #1103 does too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[non_exhaustive]
@@ -124,7 +117,7 @@ pub enum ReadingsIssue {
     /// landing's and the flight time's intervals lean by logger.
     TimesByLogger,
     /// [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103): bad first samples
-    /// at slow sample rates.
+    /// that pass for the pad or the climb.
     FirstSamples,
     /// [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281): a barometer's top
     /// speed reads high for its port or low for its bay's lag, and which isn't read.
@@ -167,7 +160,8 @@ impl ReadingsIssue {
     }
 
     /// The parts of the readings the issue bears on: where it warns once its own condition holds
-    /// on the log ([`Readings::meets`]).
+    /// on the log ([`Readings::meets`]). #761 bears on the main's rate only where the descent
+    /// reads as one canopy's, the main's leg then being measured from the apogee.
     #[must_use]
     pub const fn parts(self) -> &'static [Part] {
         match self {
@@ -179,15 +173,31 @@ impl ReadingsIssue {
                 Part::MainOpening,
                 Part::MainRate,
             ],
-            Self::ChargeTransient => &[Part::ApogeeHeight, Part::ApogeeTime],
+            Self::ChargeTransient => &[
+                Part::ApogeeHeight,
+                Part::ApogeeTime,
+                Part::ApogeeTimeInterval,
+                Part::DescentRate,
+                Part::DrogueRate,
+                Part::MainRate,
+            ],
             Self::PadNoise => &[
                 Part::Liftoff,
+                Part::LiftoffInterval,
                 Part::ApogeeHeight,
                 Part::Landing,
+                Part::LandingInterval,
+                Part::DescentRate,
                 Part::FlightTime,
+                Part::FlightTimeInterval,
+                Part::MainOpening,
             ],
             Self::TopSpeedNearTheCut | Self::PortCoefficient | Self::PortOrLag => &[Part::TopSpeed],
-            Self::ApogeeTimeNoise => &[Part::ApogeeTime],
+            Self::ApogeeTimeNoise => &[
+                Part::ApogeeTime,
+                Part::ApogeeTimeInterval,
+                Part::DescentRate,
+            ],
             Self::CanopyFilling => &[Part::MainOpening],
             Self::SlowDrogue => &[Part::MainRate],
             Self::ApogeeTimeByLogger => &[Part::ApogeeTimeInterval],
@@ -196,7 +206,16 @@ impl ReadingsIssue {
                 Part::LandingInterval,
                 Part::FlightTimeInterval,
             ],
-            Self::FirstSamples => &[Part::ApogeeHeight],
+            Self::FirstSamples => &[
+                Part::Liftoff,
+                Part::LiftoffInterval,
+                Part::ApogeeHeight,
+                Part::Landing,
+                Part::LandingInterval,
+                Part::FlightTime,
+                Part::FlightTimeInterval,
+                Part::MainOpening,
+            ],
             Self::GainBand => &[
                 Part::ApogeeHeight,
                 Part::TopSpeed,
@@ -215,23 +234,25 @@ impl ReadingsIssue {
                 "issue #701: the heights are the altitude the log's record holds, for most \
                  loggers the logger's own height column, and nothing here checks it against the \
                  height a logged pressure gives; public logs' height columns have read above \
-                 their own pressure's height where the logger filters or integrates, and a pad \
-                 reading taken off inside the logger can carry a step, so a height, speed or \
-                 rate off the track may be off by more than its bound"
+                 their own pressure's height, and a pad reading taken off inside the logger can \
+                 carry a step, so a height, speed or rate off the track may be off by more than \
+                 its bound"
             }
             Self::ChargeTransient => {
                 "issue #761: a charge's pressure transient that climbs into the track's top no \
                  faster than a coast can reads as the apogee, however high it stands; no \
-                 synthetic logger writes one, so the apogee's height, its time and their bounds \
-                 were never held against one"
+                 synthetic logger writes one, so the apogee's height, its time, their bounds and \
+                 the rates of descent measured from the apogee were never held against one"
             }
             Self::PadNoise => {
                 "issue #773: the log holds less of the pad than rules out a climb already under \
                  way, and the check that bounds how far up the rocket then was budgets half the \
                  pad noise its rise allows (on a zero only a mapping's or a header's word \
-                 vouches for, none of the first sample's); liftoff may lie outside its bound, \
-                 and the apogee height's, landing's and the flight time's bounds may be too \
-                 narrow"
+                 vouches for, none of the first sample's); on a synthetic climb a pad that \
+                 drifted within that noise read liftoff outside its bound, and the readings \
+                 that carry the same pad error, the apogee's height, landing, the mean descent \
+                 rate, the flight time and the main's opening height, were never checked \
+                 against it"
             }
             Self::TopSpeedNearTheCut => {
                 "issue #774: the top speed lies within its bound of 227.7 m/s, the speed from \
@@ -241,8 +262,9 @@ impl ReadingsIssue {
             }
             Self::ApogeeTimeNoise => {
                 "issue #774: the apogee time's bound counts the track's noise once where the \
-                 other bounds count it at both ends, so it may be too narrow; it held on the \
-                 synthetic flights it was tuned on"
+                 other bounds count it at both ends, so it may be too narrow, and the mean \
+                 descent rate's bound, which carries it, with it; it held on the synthetic \
+                 flights it was tuned on"
             }
             Self::CanopyFilling => {
                 "issue #779: the main's opening is read where the descent slows, and its bound \
@@ -253,9 +275,9 @@ impl ReadingsIssue {
             Self::SlowDrogue => {
                 "issue #805: the descent reads as one canopy's, and so does one under a drogue \
                  no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s \
-                 more; if the rocket fell under a drogue first, the rate given is the whole \
-                 descent's, higher than the main's own, and its bound may not reach the main's \
-                 true rate"
+                 more, whichever is more; if the rocket fell under a drogue first, the rate \
+                 given is the whole descent's, higher than the main's own, and its bound may \
+                 not reach the main's true rate"
             }
             Self::PortCoefficient => {
                 "issue #872: the top speed's bound carries the barometer's port error at a wind \
@@ -265,10 +287,10 @@ impl ReadingsIssue {
             }
             Self::ApogeeTimeByLogger => {
                 "issue #1056: the apogee time's 90% interval is fitted over the synthetic \
-                 loggers together and leans by logger; on logs whose sample rate drops at \
-                 apogee, as an AltOS logger's does, the truth lay later than the interval more \
-                 often than 1 time in 20, and on another logger's earlier, so the interval may \
-                 hold less than it says"
+                 loggers together and leans by logger; on the synthetic AltOS logs, whose \
+                 sample rate drops at apogee, the truth lay later than the interval more often \
+                 than 1 time in 20, and on another synthetic logger's earlier, so the interval \
+                 may hold less than it says"
             }
             Self::TimesByLogger => {
                 "issue #1062: the 90% intervals of liftoff, landing and the flight time are \
@@ -277,11 +299,12 @@ impl ReadingsIssue {
                  follow, so on some loggers an interval holds less than it says"
             }
             Self::FirstSamples => {
-                "issue #1103: the track is sampled slower than 10 times a second, where one or \
-                 two bad first samples can pass for the pad or for the climb; high ones the \
-                 climb reaches read the apogee low by more than its bound, and low ones read it \
-                 high. No sample log is known to hold such samples, and none could be told on \
-                 this one"
+                "issue #1103: one or two bad samples at a log's start can pass for the pad or \
+                 for the climb, and no log shows that its first samples are good; on invented \
+                 flights, high ones the climb reaches read the apogee low and landing early, \
+                 each by more than its bound, and low ones read the apogee high. Liftoff, the \
+                 flight time and the main's opening height stand on the same pad. No sample log \
+                 is known to hold such samples"
             }
             Self::PortOrLag => {
                 "issue #1281: a barometer's port error reads the top speed high and a vented \
@@ -357,12 +380,16 @@ impl Readings {
                 )
             }),
             ReadingsIssue::SlowDrogue => self.drogue_descent.reason() == Some(Reason::OneCanopy),
-            // Written so that an interval that isn't a number, or none stated, counts as slow.
-            ReadingsIssue::FirstSamples => !self
-                .sample_interval_s
-                .is_some_and(|interval| interval <= FIRST_SAMPLES_ISSUE_INTERVAL_S * (1.0 + 1e-3)),
-            ReadingsIssue::ChargeTransient
-            | ReadingsIssue::ApogeeTimeNoise
+            // A main read with no opening is the whole descent's leg, from the apogee's sample.
+            ReadingsIssue::ChargeTransient => {
+                part != Part::MainRate
+                    || self
+                        .main_descent
+                        .value()
+                        .is_some_and(|main| main.opening.is_none())
+            }
+            ReadingsIssue::ApogeeTimeNoise
+            | ReadingsIssue::FirstSamples
             | ReadingsIssue::CanopyFilling
             | ReadingsIssue::PortCoefficient
             | ReadingsIssue::ApogeeTimeByLogger
@@ -489,16 +516,22 @@ mod tests {
                 PortCoefficient,
                 ApogeeTimeByLogger,
                 TimesByLogger,
+                FirstSamples,
                 PortOrLag,
                 GainBand,
             ]
         );
         assert!(!read.pad_noise_half_budgeted);
-        // Each on the parts it bears on, all read here.
+        // Each on the parts it bears on, all read here: but the main's leg starts at its
+        // opening, not at the apogee a charge's transient would move.
         for issue in read.issues() {
-            assert_eq!(read.parts_meeting(issue), issue.parts(), "{issue:?}");
+            let mut parts = issue.parts().to_vec();
+            if issue == ChargeTransient {
+                parts.retain(|part| *part != Part::MainRate);
+            }
+            assert_eq!(read.parts_meeting(issue), parts, "{issue:?}");
         }
-        for issue in [PadNoise, TopSpeedNearTheCut, SlowDrogue, FirstSamples] {
+        for issue in [PadNoise, TopSpeedNearTheCut, SlowDrogue] {
             assert!(read.parts_meeting(issue).is_empty(), "{issue:?}");
         }
     }
@@ -644,49 +677,236 @@ mod tests {
         assert!(!two.issues().contains(&SlowDrogue));
         // #701 bears on the opening's height too.
         assert!(two.meets(OwnHeightColumn, Part::MainOpening));
+        // #761: the drogue's leg is measured from the apogee, the main's from its opening.
+        assert!(two.meets(ChargeTransient, Part::DrogueRate));
+        assert!(two.meets(ChargeTransient, Part::DescentRate));
+        assert!(!two.meets(ChargeTransient, Part::MainRate));
 
         // A drogue at 9 m/s over a main at 6 m/s, the issue's own case.
         let one = read(&log(0.05, 120.0, flight(2.0, 4.0, 9.0, 150.0, 6.0)));
         assert_eq!(one.drogue_descent.reason(), Some(Reason::OneCanopy));
         assert!(one.main_descent.value().unwrap().opening.is_none());
         assert_eq!(one.parts_meeting(SlowDrogue), [Part::MainRate]);
+        // The whole descent's leg is measured from the apogee.
+        assert!(one.meets(ChargeTransient, Part::MainRate));
+        assert!(!one.meets(ChargeTransient, Part::DrogueRate));
         assert!(!one.issues().contains(&CanopyFilling));
         assert!(!one.meets(OwnHeightColumn, Part::MainOpening));
         assert!(!one.meets(OwnHeightColumn, Part::DrogueRate));
         assert!(!one.meets(GainBand, Part::DrogueRate));
     }
 
-    /// #1103: a track sampled slower than 10 times a second warns on its apogee; at 10 a second
-    /// it doesn't. A track too slow for the top speed's fit has none to warn of.
+    /// #1103 warns on every apogee, at any sample rate: no log shows that its first samples are
+    /// good. A track too slow for the top speed's fit has no top speed to warn of.
     #[test]
-    fn a_slow_track_warns_of_bad_first_samples() {
+    fn every_apogee_warns_of_bad_first_samples() {
         let climb = flight(2.0, 4.0, 25.0, 150.0, 6.0);
-        let at = |dt: f64| read(&log(dt, 120.0, &climb));
-        let ten = at(0.1);
-        // The interval is the median of the clock's differences, a rounding off a tenth.
-        assert!((ten.sample_interval_s.unwrap() - 0.1).abs() < 1e-12);
-        assert!(ten.apogee.value().is_some());
-        assert!(!ten.issues().contains(&FirstSamples));
-        let five = at(0.2);
-        assert!(five.apogee.value().is_some());
-        assert_eq!(five.parts_meeting(FirstSamples), [Part::ApogeeHeight]);
+        for dt in [0.01, 0.05, 0.1, 0.2, 0.4] {
+            let read = read(&log(dt, 120.0, &climb));
+            assert!(read.apogee.value().is_some(), "{dt}");
+            assert!(read.meets(FirstSamples, Part::ApogeeHeight), "{dt}");
+        }
+        let whole = read(&two_canopies());
+        assert_eq!(whole.parts_meeting(FirstSamples), FirstSamples.parts());
+        let five = read(&log(0.2, 120.0, &climb));
         assert!(five.max_speed.value().is_none());
         for issue in [PortCoefficient, PortOrLag, TopSpeedNearTheCut] {
             assert!(!five.issues().contains(&issue), "{issue:?}");
         }
-        // The line itself, and an interval that isn't a number or isn't stated.
-        let with = |interval: Option<f64>| {
-            let mut set = ten.clone();
-            set.sample_interval_s = interval;
-            set.meets(FirstSamples, Part::ApogeeHeight)
+    }
+
+    /// A flight written from launch at 20 samples a second, with noise uniform in ±0.5 m the
+    /// same every run, every `every`th sample of it: `boost` m/s² for `burn` s, a coast without
+    /// drag, a fall to 15 m/s and down at that. With it, the true apogee's height, and the true
+    /// times of liftoff and landing on its clock.
+    fn from_launch(boost: f64, burn: f64, every: usize) -> (FlightLog, f64, f64, f64) {
+        const LIFTOFF_S: f64 = 5.0;
+        const DOWN_M_S: f64 = 15.0;
+        let burnt_m_s = boost * burn;
+        let top_m = 0.5 * boost * burn * burn + burnt_m_s * burnt_m_s / (2.0 * G);
+        let apogee_s = LIFTOFF_S + burn + burnt_m_s / G;
+        let fall_s = DOWN_M_S / G;
+        let landing_s = apogee_s + fall_s + (top_m - 0.5 * G * fall_s * fall_s) / DOWN_M_S;
+        let truth = |t: f64| {
+            if t <= LIFTOFF_S {
+                0.0
+            } else if t <= LIFTOFF_S + burn {
+                0.5 * boost * (t - LIFTOFF_S).powi(2)
+            } else if t <= apogee_s {
+                let c = t - LIFTOFF_S - burn;
+                0.5 * boost * burn * burn + burnt_m_s * c - 0.5 * G * c * c
+            } else if t - apogee_s < fall_s {
+                top_m - 0.5 * G * (t - apogee_s).powi(2)
+            } else {
+                (top_m - 0.5 * G * fall_s * fall_s - DOWN_M_S * (t - apogee_s - fall_s)).max(0.0)
+            }
         };
-        // The line is 10 a second, with a part in a thousand for a clock's rounding.
-        assert!(!with(Some(FIRST_SAMPLES_ISSUE_INTERVAL_S)));
-        assert!(!with(Some(FIRST_SAMPLES_ISSUE_INTERVAL_S * (1.0 + 1e-3))));
-        assert!(with(Some(FIRST_SAMPLES_ISSUE_INTERVAL_S * (1.0 + 2e-3))));
-        assert!(with(Some(1.0 / 9.0)));
-        assert!(with(Some(f64::NAN)));
-        assert!(with(None));
+        // The noise runs from the clock's zero, as on a logger that drops its pad's samples.
+        let mut state: u64 = 7;
+        let mut noise = move || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            #[expect(clippy::cast_precision_loss, reason = "53 bits, exact in an f64")]
+            let unit = (state >> 11) as f64 / (1_u64 << 53) as f64;
+            unit - 0.5
+        };
+        let mut written = log(0.05, landing_s + 20.0, truth);
+        for height in &mut written.altitude_m {
+            *height += noise();
+        }
+        let first = written.time_s.partition_point(|t| *t < LIFTOFF_S);
+        written.time_s = written.time_s[first..]
+            .iter()
+            .copied()
+            .step_by(every)
+            .collect();
+        written.altitude_m = written.altitude_m[first..]
+            .iter()
+            .copied()
+            .step_by(every)
+            .collect();
+        (written, top_m, LIFTOFF_S, landing_s)
+    }
+
+    /// #1103's own case, pinned so the warning's reach rests on a measurement: on a log written
+    /// from launch, a first pair of samples at a level the climb reaches reads as the pad. At 10
+    /// samples a second a flight to 86 m then reads its apogee low by more than its bound, and
+    /// at 2.5 a second a flight to 514 m reads landing early and the flight time short, each by
+    /// more than its bound. The clean logs hold theirs. This pins what the issue reports, not
+    /// what the readings should do: its fix turns these assertions over, and the test goes with
+    /// the warning.
+    #[test]
+    fn bad_first_samples_read_as_the_pad_at_ten_samples_a_second_and_slower() {
+        // 200 m/s² for 0.2 s at 10 samples a second, the first two samples at 16 m.
+        let (clean, top_m, _, _) = from_launch(200.0, 0.2, 2);
+        let held = read(&clean);
+        let apogee = held.apogee.value().unwrap();
+        assert!((apogee.height_m - top_m).abs() <= apogee.bound_m);
+        let mut bad = clean;
+        bad.altitude_m[0] = 16.0;
+        bad.altitude_m[1] = 16.0;
+        let low = read(&bad);
+        let apogee = low.apogee.value().unwrap();
+        let short_m = top_m - apogee.height_m;
+        assert!(
+            short_m > apogee.bound_m + 3.0,
+            "{short_m} against {}",
+            apogee.bound_m
+        );
+        assert!(low.meets(FirstSamples, Part::ApogeeHeight));
+
+        // 196 m/s² for 0.5 s at 2.5 samples a second, the first two samples at 95 m.
+        let (clean, top_m, liftoff_s, landing_s) = from_launch(196.0, 0.5, 8);
+        let held = read(&clean);
+        let landing = held.landing.value().unwrap();
+        assert!((landing.time_s - landing_s).abs() <= landing.bound_s);
+        let mut bad = clean;
+        bad.altitude_m[0] = 95.0;
+        bad.altitude_m[1] = 95.0;
+        let low = read(&bad);
+        let apogee = low.apogee.value().unwrap();
+        assert!(top_m - apogee.height_m > apogee.bound_m + 30.0);
+        let landing = low.landing.value().unwrap();
+        let early_s = landing_s - landing.time_s;
+        assert!(early_s > landing.bound_s + 2.0, "{early_s}");
+        let flight_time = low.flight_time.value().unwrap();
+        let short_s = landing_s - liftoff_s - flight_time.time_s;
+        assert!(short_s > flight_time.bound_s + 2.0, "{short_s}");
+        for part in [Part::Landing, Part::FlightTime, Part::Liftoff] {
+            assert!(low.meets(FirstSamples, part), "{part:?}");
+        }
+        // The mean descent rate is a drop over a time, and the misread pad leaves it in its bound.
+        let rate = landing.mean_descent_rate_m_s;
+        let true_rate = top_m / (landing_s - (liftoff_s + 0.5 + 196.0 * 0.5 / G));
+        assert!((rate - true_rate).abs() <= landing.mean_descent_rate_bound_m_s);
+        assert!(!FirstSamples.parts().contains(&Part::DescentRate));
+    }
+
+    /// Each issue bears on its own reading and on the readings built from it, pinned whole: the
+    /// mean descent rate's bound carries the apogee's bounds and the pad's error, a leg from the
+    /// apogee is measured from its sample, a height above the pad stands on the pad, and a
+    /// time's interval is a share of its bound.
+    #[test]
+    fn each_issue_bears_on_its_reading_and_on_those_built_from_it() {
+        use Part::{
+            ApogeeHeight, ApogeeTime, ApogeeTimeInterval, DescentRate, DrogueRate, FlightTime,
+            FlightTimeInterval, Landing, LandingInterval, Liftoff, LiftoffInterval, MainOpening,
+            MainRate, TopSpeed,
+        };
+        let on: [(ReadingsIssue, &[Part]); 13] = [
+            (
+                OwnHeightColumn,
+                &[
+                    ApogeeHeight,
+                    TopSpeed,
+                    DescentRate,
+                    DrogueRate,
+                    MainOpening,
+                    MainRate,
+                ],
+            ),
+            (
+                ChargeTransient,
+                &[
+                    ApogeeHeight,
+                    ApogeeTime,
+                    ApogeeTimeInterval,
+                    DescentRate,
+                    DrogueRate,
+                    MainRate,
+                ],
+            ),
+            (
+                PadNoise,
+                &[
+                    Liftoff,
+                    LiftoffInterval,
+                    ApogeeHeight,
+                    Landing,
+                    LandingInterval,
+                    DescentRate,
+                    FlightTime,
+                    FlightTimeInterval,
+                    MainOpening,
+                ],
+            ),
+            (TopSpeedNearTheCut, &[TopSpeed]),
+            (
+                ApogeeTimeNoise,
+                &[ApogeeTime, ApogeeTimeInterval, DescentRate],
+            ),
+            (CanopyFilling, &[MainOpening]),
+            (SlowDrogue, &[MainRate]),
+            (PortCoefficient, &[TopSpeed]),
+            (ApogeeTimeByLogger, &[ApogeeTimeInterval]),
+            (
+                TimesByLogger,
+                &[LiftoffInterval, LandingInterval, FlightTimeInterval],
+            ),
+            (
+                FirstSamples,
+                &[
+                    Liftoff,
+                    LiftoffInterval,
+                    ApogeeHeight,
+                    Landing,
+                    LandingInterval,
+                    FlightTime,
+                    FlightTimeInterval,
+                    MainOpening,
+                ],
+            ),
+            (PortOrLag, &[TopSpeed]),
+            (
+                GainBand,
+                &[ApogeeHeight, TopSpeed, DescentRate, DrogueRate, MainRate],
+            ),
+        ];
+        assert_eq!(on.map(|(issue, _)| issue), *ReadingsIssue::ALL);
+        for (issue, parts) in on {
+            assert_eq!(issue.parts(), parts, "{issue:?}");
+        }
     }
 
     /// #1056 and #1062 bear on the intervals alone: a log cut on the climb states no apogee
@@ -706,9 +926,13 @@ mod tests {
         let apogee = cut.apogee.value().unwrap();
         assert!(apogee.is_floor && apogee.time_interval_s.is_none());
         assert!(!cut.issues().contains(&ApogeeTimeByLogger));
-        // The time and its bound are still given, and the height's issues with them.
-        assert!(cut.issues().contains(&ApogeeTimeNoise));
-        assert!(cut.issues().contains(&ChargeTransient));
+        // The time and its bound are still given, and the height's issues with them: on the
+        // time alone, with no interval stated and no landing to take a rate to.
+        assert_eq!(cut.parts_meeting(ApogeeTimeNoise), [Part::ApogeeTime]);
+        assert_eq!(
+            cut.parts_meeting(ChargeTransient),
+            [Part::ApogeeHeight, Part::ApogeeTime]
+        );
         assert_eq!(cut.parts_meeting(TimesByLogger), [Part::LiftoffInterval]);
 
         // Ended under the drogue: no landing, no flight time.
@@ -734,7 +958,13 @@ mod tests {
         let shown = [Part::Liftoff, Part::ApogeeHeight, Part::ApogeeTime];
         assert_eq!(
             read.issues_on(&shown),
-            [OwnHeightColumn, ChargeTransient, ApogeeTimeNoise, GainBand]
+            [
+                OwnHeightColumn,
+                ChargeTransient,
+                ApogeeTimeNoise,
+                FirstSamples,
+                GainBand
+            ]
         );
         assert_eq!(read.issues_on(&[]), []);
         assert_eq!(read.issues_on(Part::ALL), read.issues());
@@ -776,12 +1006,6 @@ mod tests {
         // The lines the messages state are the constants'.
         assert!(TopSpeedNearTheCut.message().contains("227.7 m/s"));
         assert!((TRANSONIC_SPEED_M_S - 227.7).abs() < 0.05);
-        assert!(
-            FirstSamples
-                .message()
-                .contains("slower than 10 times a second")
-        );
-        assert!((1.0 / FIRST_SAMPLES_ISSUE_INTERVAL_S - 10.0).abs() < 1e-12);
         assert!(GainBand.message().contains("0.25%"));
         assert!((crate::readings::BAROMETER_GAIN - 0.0025).abs() < 1e-15);
         assert!(PortCoefficient.message().contains("coefficient of 0.02"));

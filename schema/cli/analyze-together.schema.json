@@ -179,7 +179,7 @@
           }
         },
         "sensor_temperature": {
-          "description": "The altimeter's own temperature from the pad to apogee, and whether it moved further or\nfaster than on the public logs that back leaving the sensor's temperature out of the\napogee (issue #871); `null` where the log has no temperature, one that isn't a sensor's,\nor no apogee.",
+          "description": "The altimeter's own temperature from the pad to apogee, and whether it moved further or\nfaster than the lines at which a research note on public logs asks for a note beside the\napogee (issue #871); `null` where the log has no temperature, one that isn't a sensor's,\nor no apogee.",
           "anyOf": [
             {
               "$ref": "#/$defs/SensorTemperatureReading"
@@ -2287,7 +2287,7 @@
       ]
     },
     "ReadingIssue": {
-      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings' own (`hpr_flightdata::readings::ReadingsIssue`), the readings corrected for the\nday's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
       "type": "object",
       "properties": {
         "bears_on": {
@@ -2685,20 +2685,20 @@
           "format": "double"
         },
         "note": {
-          "description": "The note the text form prints beside the readings where `outside_the_sample` holds;\n`null` inside the sample.",
+          "description": "The note the text form prints under the apogee where `past_the_lines` holds; `null`\ninside both lines.",
           "type": [
             "string",
             "null"
           ]
         },
-        "outside_the_sample": {
-          "description": "Whether the move passes 3 K or the rate 1 K/s: the log then lies outside the sample that\nbacks leaving the sensor's temperature out of the apogee.",
-          "type": "boolean"
-        },
         "pad_k": {
           "description": "Its value at the pad, K: the median over the pad's last 5 s.",
           "type": "number",
           "format": "double"
+        },
+        "past_the_lines": {
+          "description": "Whether the move passes 3 K or the rate 1 K/s: the lines at which the research note\nbehind leaving the sensor's temperature out of the apogee asks for a note.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -2706,7 +2706,7 @@
         "pad_k",
         "largest_move_k",
         "largest_move_time_s",
-        "outside_the_sample"
+        "past_the_lines"
       ]
     },
     "SmootherOutcome": {

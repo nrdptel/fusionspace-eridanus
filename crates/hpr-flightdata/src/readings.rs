@@ -473,7 +473,7 @@ pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
 };
-pub use issues::{FIRST_SAMPLES_ISSUE_INTERVAL_S, Part, ReadingsIssue};
+pub use issues::{Part, ReadingsIssue};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
     PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air,
@@ -1079,15 +1079,17 @@ pub struct Readings {
     /// `v ≤ (r − A t²/2)/t`. The stay's two ends may each carry the noise the rise `r` was sized
     /// for, a difference of up to `r`, and the track moves up to `r/2` more, so the climb is
     /// held only under `3r/2`: the flag holds where `3r/2 − A t²/2 > 0`, a stay under
-    /// `√(3r/A)`, about 0.8 s. It holds too on a short pad whose zero only a mapping's or a
-    /// header's word vouches for, whose first sample's noise the zero's error leaves out. The
-    /// bounds are as the check gives them; [`ReadingsIssue::PadNoise`] warns where this holds.
+    /// `√(3r/A)`, 0.78 s at the least rise of 4 m and longer on a coarser step. It holds too on
+    /// a short pad whose zero only a mapping's or a header's word vouches for, whose first
+    /// sample's noise the zero's error leaves out. A short pad on the logger's own zero takes no
+    /// error from its samples, and the flag is `false` there. The bounds are as the check gives
+    /// them; [`ReadingsIssue::PadNoise`] warns where this holds.
     /// `false` in a record written before the field was.
     #[serde(default)]
     pub pad_noise_half_budgeted: bool,
     /// The altimeter's own temperature from the pad to apogee, where the log holds one and the
-    /// apogee is read: whether it moved further or faster than on the public logs that back
-    /// leaving the sensor's temperature term out of the apogee (#871). `None` where the log has
+    /// apogee is read: whether it moved further or faster than the lines at which a research
+    /// note on public logs asks for a note beside the apogee (#871). `None` where the log has
     /// no temperature, one that isn't a sensor's ([`UNIT_ZEROS_K`], [`LOGGED_AIR_RANGE_K`]), no
     /// sample of it from the pad to apogee, or no apogee. Left out of a record written before
     /// the field was.

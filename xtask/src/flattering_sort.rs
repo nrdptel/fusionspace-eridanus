@@ -194,7 +194,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 31] = [
     (
         1103,
         "crates/hpr-flightdata/src/readings/issues.rs",
-        "\"issue #1103: the track is sampled slower than 10 times a second, where one or \\",
+        "\"issue #1103: one or two bad samples at a log's start can pass for the pad or \\",
     ),
     (
         1281,
@@ -228,8 +228,8 @@ struct Added {
 }
 
 /// An issue of the population closed or unlabeled since: `by` is the pull request that closed
-/// it or why its label went; `fixed` when a merged fix closed it, so it has no row. `sort` and
-/// `audit` are the record's sort and the audit's of a fixed issue that is one of the audit's 30,
+/// it or why its label went; `fixed` when a merged fix closed it, so it has no row. `first_sort`
+/// and `audit` are the record's sort and the audit's of a fixed issue that is one of the audit's 30,
 /// and of no other: the audit drew its sample and counted its agreements before the fix.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -237,7 +237,7 @@ struct Closed {
     number: u32,
     by: String,
     fixed: bool,
-    sort: Option<String>,
+    first_sort: Option<String>,
     audit: Option<String>,
 }
 
@@ -455,6 +455,31 @@ fn known_issues() -> BTreeMap<u32, String> {
     found
 }
 
+/// Each issue the readings warn of (`ReadingsIssue::ALL`) has its needle above, the start of its
+/// own message: a variant added without one fails here.
+#[test]
+fn each_issue_the_readings_warn_of_has_its_needle() {
+    use hpr_flightdata::readings::ReadingsIssue;
+    const FILE: &str = "crates/hpr-flightdata/src/readings/issues.rs";
+    let needles: Vec<(u32, &str)> = OTHER_WARNINGS
+        .iter()
+        .filter(|(_, file, _)| *file == FILE)
+        .map(|(number, _, needle)| {
+            let start = needle.trim_start_matches('"').trim_end_matches('\\');
+            (*number, start.trim_end())
+        })
+        .collect();
+    assert_eq!(needles.len(), ReadingsIssue::ALL.len());
+    for issue in ReadingsIssue::ALL {
+        let message = issue.message();
+        let own = needles
+            .iter()
+            .filter(|(number, start)| *number == issue.number() && message.starts_with(start))
+            .count();
+        assert_eq!(own, 1, "{issue:?}");
+    }
+}
+
 /// The log-readings page's example of the note on an altimeter whose own temperature moved
 /// (#871) is the sentence the library writes for the figures the page gives: a column 5 K over
 /// its pad value that changed by 2.5 K/s on the way.
@@ -466,9 +491,9 @@ fn the_readings_pages_example_note_is_the_one_the_library_writes() {
         largest_move_k: 5.0,
         largest_move_time_s: 12.0,
         fastest_rate_k_per_s: Some(2.5),
-        outside_the_sample: true,
+        past_the_lines: true,
     };
-    let note = sensor.note().expect("outside the sample");
+    let note = sensor.note().expect("past the lines");
     let page = read("docs/physics/log-readings.md");
     assert!(page.contains(&format!("\nnote: {note}\n")), "{note}");
 }
@@ -558,7 +583,7 @@ fn audited(record: &Record) -> Vec<(u32, &str, &str)> {
         .population
         .closed
         .iter()
-        .filter_map(|c| Some((c.number, c.sort.as_deref()?, c.audit.as_deref()?)));
+        .filter_map(|c| Some((c.number, c.first_sort.as_deref()?, c.audit.as_deref()?)));
     let mut all: Vec<_> = rows.chain(closed).collect();
     all.sort_unstable();
     all
@@ -607,11 +632,11 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
             "closed #{n}: an audit sort only on a fixed issue of the 30"
         );
         assert_eq!(
-            closed.sort.is_some(),
+            closed.first_sort.is_some(),
             closed.audit.is_some(),
             "closed #{n}: the record's sort beside the audit's, and nowhere else"
         );
-        for sort in closed.sort.iter().chain(&closed.audit) {
+        for sort in closed.first_sort.iter().chain(&closed.audit) {
             assert!(SORTS.contains(&sort.as_str()), "closed #{n}: sort {sort:?}");
         }
     }

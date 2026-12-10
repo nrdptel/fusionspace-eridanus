@@ -202,9 +202,7 @@ pub(crate) fn run(args: &AnalyzeArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     })
 }
 
-/// The note of the altimeter's own temperature, where the log lies outside the sample behind
-/// leaving it out of the apogee (issue #871), as a `note:` line that starts with `before`. Then
-/// each known issue the log's readings meet, each its smoothed apogee meets, and each the
+/// Each known issue the log's readings meet, each its smoothed apogee meets, and each the
 /// readings corrected for the day's air meet, as `warning:` lines that start with `before`
 /// (`log 2, ` beside other logs), in the order their rows print. It answers whether it wrote a
 /// warning: a log with no reading has none of the readings', one not smoothed none of the
@@ -214,13 +212,6 @@ pub(crate) fn issue_lines(
     before: &str,
     diagnostics: &mut crate::console::Diagnostics<'_>,
 ) -> std::io::Result<bool> {
-    if let Some(note) = document
-        .sensor_temperature
-        .as_ref()
-        .and_then(|sensor| sensor.note.as_deref())
-    {
-        diagnostics.line(Level::Note, &format!("{before}{note}"))?;
-    }
     let smoother: &[ReadingIssue] = match &document.smoother {
         SmootherOutcome::Read(read) => &read.issues,
         SmootherOutcome::Withheld(_) => &[],
@@ -594,7 +585,7 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
                 largest_move_k: sensor.largest_move_k,
                 largest_move_time_s: sensor.largest_move_time_s,
                 fastest_rate_k_per_s: sensor.fastest_rate_k_per_s,
-                outside_the_sample: sensor.outside_the_sample,
+                past_the_lines: sensor.past_the_lines,
                 note: sensor.note(),
             }
         }),
@@ -1423,6 +1414,14 @@ fn reading_rows(document: &Analyze, row: &dyn Fn(&str, String) -> String) -> Vec
             if let Some(air) = air {
                 let size = meters_bound(air.share * apogee.height_m.abs());
                 lines.push(row("", day_air_note(air, "height", &size)));
+            }
+            // The altimeter's own temperature moved past a line (#871): said beside the apogee.
+            if let Some(note) = document
+                .sensor_temperature
+                .as_ref()
+                .and_then(|sensor| sensor.note.as_deref())
+            {
+                lines.push(row("", note.to_owned()));
             }
             // Above what the median's own rounding of the peak, the track's step and its noise
             // explain, the median set a pulse aside.

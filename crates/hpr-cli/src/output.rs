@@ -1909,7 +1909,7 @@ pub struct Analyze {
     /// decision record ADR-409); `null` without `--temperature`.
     pub known_air: Option<KnownAirReading>,
     /// The altimeter's own temperature from the pad to apogee, and whether it moved further or
-    /// faster than on the public logs that back leaving the sensor's temperature out of the
+    /// faster than the lines at which a research note on public logs asks for a note beside the
     /// apogee (issue #871); `null` where the log has no temperature, one that isn't a sensor's,
     /// or no apogee.
     pub sensor_temperature: Option<SensorTemperatureReading>,
@@ -1938,11 +1938,11 @@ pub struct SensorTemperatureReading {
     /// The fastest it changed before apogee, K/s, between samples at least 1 s apart; `null`
     /// where no two lie that far apart.
     pub fastest_rate_k_per_s: Option<f64>,
-    /// Whether the move passes 3 K or the rate 1 K/s: the log then lies outside the sample that
-    /// backs leaving the sensor's temperature out of the apogee.
-    pub outside_the_sample: bool,
-    /// The note the text form prints beside the readings where `outside_the_sample` holds;
-    /// `null` inside the sample.
+    /// Whether the move passes 3 K or the rate 1 K/s: the lines at which the research note
+    /// behind leaving the sensor's temperature out of the apogee asks for a note.
+    pub past_the_lines: bool,
+    /// The note the text form prints under the apogee where `past_the_lines` holds; `null`
+    /// inside both lines.
     pub note: Option<String>,
 }
 
@@ -1979,7 +1979,8 @@ pub struct KnownAirReading {
 }
 
 /// A known issue a number read from a log, fitted to one or compared with one meets: the
-/// readings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the
+/// readings' own (`hpr_flightdata::readings::ReadingsIssue`), the readings corrected for the
+/// day's air (`hpr_flightdata::readings::KnownAirIssue`), the
 /// smoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a
 /// comparison's (`hpr_forensics::residuals::ComparisonIssue`).
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]

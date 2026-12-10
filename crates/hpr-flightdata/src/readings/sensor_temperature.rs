@@ -1,18 +1,18 @@
 //! The altimeter's own temperature from the pad to apogee, and whether it moved further or
-//! faster than on the logs that back leaving its term out of the apogee (#871).
+//! faster than the lines at which a research note asks for a note beside the apogee (#871).
 //!
 //! **What it is for.** A pressure sensor carries a temperature coefficient, and the readings'
 //! apogee leaves that term out. What backs that is a measurement: on 86 public logs from
 //! commercial altimeters the sensor's temperature at apogee lay within 0.6 K of its pad value on
 //! 76, and at 8 Pa/K, the largest coefficient that note works with, the term stayed under 0.15%
 //! of the apogee on all of them (`docs/research/altimeter-bay-temperature.md` §2 and *What this
-//! suggests*). High, fast flights warm the sensor: one of those logs rose 10.5 K in 8 s. The
-//! note's own rule is that a log whose sensor moves more than [`SENSOR_MOVE_K`] from its pad
-//! value before apogee, or faster than [`SENSOR_RATE_K_PER_S`], lies outside what the sample
-//! backs. Such a log gets a note beside its apogee ([`SensorTemperature::note`]); the apogee
-//! itself is as read.
+//! suggests*). High, fast flights warm the sensor: one of those logs rose 10.5 K in 8 s and
+//! read 6.7 K over its pad value at apogee, past both of the lines here. The research note's
+//! own rule is that a log whose sensor moves more than [`SENSOR_MOVE_K`] from its pad value
+//! before apogee, or faster than [`SENSOR_RATE_K_PER_S`], is worth a note beside its apogee.
+//! Such a log gets one ([`SensorTemperature::note`]); the apogee itself is as read.
 //!
-//! **How far to trust it.** The note says only that the log is outside the sample: it sizes no
+//! **How far to trust it.** The note says only that the sensor moved past a line: it sizes no
 //! error and gives no sign. No maker states one, and at the stated coefficients the term is of
 //! either sign (the same research note, §5 to §7). A log with no temperature gets no note, so no
 //! note doesn't show that the sensor held its temperature. The lines are the research note's,
@@ -26,15 +26,15 @@ use crate::filter::{median, running_median};
 use crate::log::FlightLog;
 
 /// How far the altimeter's own temperature may move from its pad value before apogee, K, before
-/// the log lies outside the sample that backs leaving the sensor's term out
-/// (`docs/research/altimeter-bay-temperature.md`, *What this suggests*, item 4). The sample's
-/// largest change at apogee is +6.7 K, on one log.
+/// the log gets a note (`docs/research/altimeter-bay-temperature.md`, *What this suggests*,
+/// item 4). The sample's largest change at apogee is +6.7 K, on one log, itself past the line.
 pub const SENSOR_MOVE_K: f64 = 3.0;
 /// How fast it may change, K/s, by the same rule, over [`SENSOR_RATE_SPAN_S`].
 pub const SENSOR_RATE_K_PER_S: f64 = 1.0;
 /// The least time between the two samples a rate is taken over, s: HPR Sim's choice. A column
-/// written to a whole degree steps by 1 K between two samples, so a rate over less than a second
-/// would read a step as a fast change.
+/// written to a whole degree steps by 1 K between two samples however slowly it changes, so a
+/// rate over less than a second would read one step as a fast change. Over a second or more one
+/// step reads 1 K/s at most, which is inside the line.
 pub const SENSOR_RATE_SPAN_S: f64 = 1.0;
 /// The most of the pad the pad's temperature is taken over, s, back from the pad's last sample:
 /// the 5 s before liftoff the research note takes it over (its §2). A board may warm for minutes
@@ -66,17 +66,17 @@ pub struct SensorTemperature {
     /// lie that far apart.
     pub fastest_rate_k_per_s: Option<f64>,
     /// Whether the move passes [`SENSOR_MOVE_K`] or the rate [`SENSOR_RATE_K_PER_S`], each edge
-    /// exclusive: the log lies outside the sample that backs leaving the sensor's temperature
-    /// term out of the apogee. A move or a rate that isn't a number counts as past its line.
-    pub outside_the_sample: bool,
+    /// exclusive: the lines at which the research note asks for a note beside the apogee.
+    pub past_the_lines: bool,
 }
 
 impl SensorTemperature {
-    /// The note beside the apogee where the log lies outside the sample, naming the change and
-    /// where the sample is; `None` inside it.
+    /// The note beside the apogee where the sensor moved past a line, naming the change and
+    /// where the research note is; `None` inside both. The column is the log's temperature,
+    /// which the readings take as the altimeter's own.
     #[must_use]
     pub fn note(&self) -> Option<String> {
-        if !self.outside_the_sample {
+        if !self.past_the_lines {
             return None;
         }
         let rate = self
@@ -84,11 +84,11 @@ impl SensorTemperature {
             .map(|rate| format!(", and changed by up to {rate:+.2} K/s"))
             .unwrap_or_default();
         Some(format!(
-            "the altimeter's own temperature (`{}`) moved {:+.1} K from its pad value before \
-             apogee{rate}. That is past the {SENSOR_MOVE_K} K or {SENSOR_RATE_K_PER_S} K/s within \
-             which public logs back leaving the sensor's temperature out of the apogee. The \
-             apogee is as read; nothing sizes that term or its sign on a log like this one \
-             ({NOTE_URL})",
+            "the log's temperature (`{}`), taken as the altimeter's own, moved {:+.2} K from \
+             its pad value before apogee{rate}. That is past the {SENSOR_MOVE_K} K or \
+             {SENSOR_RATE_K_PER_S} K/s at which the research note behind leaving the sensor's \
+             temperature out of the apogee asks for a note. The apogee is as read; nothing \
+             sizes that term or its sign on a log like this one ({NOTE_URL})",
             self.column, self.largest_move_k
         ))
     }
@@ -158,7 +158,7 @@ pub(super) fn read(
         largest_move_k,
         largest_move_time_s,
         fastest_rate_k_per_s: fastest,
-        outside_the_sample: !within(largest_move_k, SENSOR_MOVE_K)
+        past_the_lines: !within(largest_move_k, SENSOR_MOVE_K)
             || fastest.is_some_and(|rate| !within(rate, SENSOR_RATE_K_PER_S)),
     })
 }
@@ -237,7 +237,7 @@ mod tests {
     }
 
     /// A log with no temperature gets none, and no note; one whose sensor holds its pad value is
-    /// read and is inside the sample.
+    /// read and is inside both lines.
     #[test]
     fn a_sensor_that_holds_its_pad_value_gets_no_note() {
         let without = read_log(&log(None));
@@ -249,27 +249,28 @@ mod tests {
         assert_eq!(held.pad_k, 300.0);
         assert_eq!(held.largest_move_k, 0.0);
         assert_eq!(held.fastest_rate_k_per_s, Some(0.0));
-        assert!(!held.outside_the_sample);
+        assert!(!held.past_the_lines);
         assert_eq!(held.note(), None);
     }
 
     /// The move's line is 3 K from the pad's value, its edge inside, warming or cooling.
     #[test]
-    fn a_move_past_three_kelvin_is_outside_the_sample() {
+    fn a_move_past_three_kelvin_gets_a_note() {
         for sign in [1.0, -1.0] {
             let at = sensor(0.05, ramp(sign * 0.5, 3.0));
             assert_eq!(at.largest_move_k, sign * 3.0);
-            assert!(!at.outside_the_sample, "{at:?}");
+            assert!(!at.past_the_lines, "{at:?}");
             let past = sensor(0.05, ramp(sign * 0.5, 3.01));
             assert!((past.largest_move_k - sign * 3.01).abs() < 1e-9);
-            assert!(past.outside_the_sample);
+            assert!(past.past_the_lines);
             // The rate stayed inside its own line: the move alone fires.
             assert!(past.fastest_rate_k_per_s.unwrap().abs() < 0.51);
             let note = past.note().unwrap();
+            // Two decimals, so a move just past the line doesn't print as the line itself.
             let moved = if sign > 0.0 {
-                "moved +3.0 K"
+                "moved +3.01 K"
             } else {
-                "moved -3.0 K"
+                "moved -3.01 K"
             };
             assert!(note.contains(moved), "{note}");
             assert!(note.contains("`Temp (K)`"), "{note}");
@@ -279,28 +280,28 @@ mod tests {
 
     /// The rate's line is 1 K/s over a second, its edge inside, with the move under 3 K.
     #[test]
-    fn a_rate_past_one_kelvin_a_second_is_outside_the_sample() {
+    fn a_rate_past_one_kelvin_a_second_gets_a_note() {
         // Every half second, so the ramp's samples are exact and a second apart in pairs.
         let at = sensor(0.5, ramp(1.0, 2.0));
         assert_eq!(at.largest_move_k, 2.0);
         assert_eq!(at.fastest_rate_k_per_s, Some(1.0));
-        assert!(!at.outside_the_sample, "{at:?}");
+        assert!(!at.past_the_lines, "{at:?}");
         let past = sensor(0.5, ramp(1.02, 2.0));
         assert!((past.fastest_rate_k_per_s.unwrap() - 1.02).abs() < 1e-9);
         assert_eq!(past.largest_move_k, 2.0);
-        assert!(past.outside_the_sample);
+        assert!(past.past_the_lines);
         assert!(past.note().unwrap().contains("up to +1.02 K/s"));
         let cooling = sensor(0.5, ramp(-1.02, 2.0));
-        assert!(cooling.outside_the_sample);
+        assert!(cooling.past_the_lines);
         assert!(cooling.note().unwrap().contains("up to -1.02 K/s"));
         // A column written to a whole degree steps by 1 K between two samples: no fast change.
         let stepped = sensor(0.05, |t| (300.0 + 0.2 * (t - LIFTOFF_S).max(0.0)).floor());
         assert!(stepped.fastest_rate_k_per_s.unwrap() <= 1.0, "{stepped:?}");
-        assert!(!stepped.outside_the_sample);
+        assert!(!stepped.past_the_lines);
     }
 
     /// What isn't the climb's change doesn't count: a spike of two samples, the cooling after
-    /// apogee, and a pad that warmed for a minute before liftoff.
+    /// apogee, and a pad that warmed for its 8 s up to liftoff.
     #[test]
     fn spikes_the_descent_and_a_warming_pad_are_not_the_climbs_change() {
         let spike = sensor(0.05, |t| {
@@ -311,17 +312,17 @@ mod tests {
             }
         });
         assert_eq!(spike.largest_move_k, 0.0);
-        assert!(!spike.outside_the_sample);
+        assert!(!spike.past_the_lines);
 
         let after = sensor(0.05, |t| 300.0 - 2.0 * (t - APOGEE_S - 0.5).max(0.0));
         assert!(after.largest_move_k.abs() < 1e-9, "{after:?}");
-        assert!(!after.outside_the_sample);
+        assert!(!after.past_the_lines);
 
         // +4.8 K over the 8 s pad, then held: the pad's value is its last 5 s'.
         let warmed = sensor(0.05, |t| 300.0 + 0.6 * t.min(LIFTOFF_S));
         assert!((warmed.pad_k - (300.0 + 0.6 * (LIFTOFF_S - 2.5))).abs() < 0.2);
         assert!(warmed.largest_move_k.abs() <= 3.0, "{warmed:?}");
-        assert!(!warmed.outside_the_sample);
+        assert!(!warmed.past_the_lines);
     }
 
     /// A column that isn't a sensor's gives none: a unit's zero throughout, or a pad value no
@@ -335,10 +336,10 @@ mod tests {
         // At one sample a second nothing is filtered, and a reading of 0 K is still no sensor's.
         let dropout = sensor(1.0, |t| if (t - 12.0).abs() < 0.1 { 0.0 } else { 300.0 });
         assert_eq!(dropout.largest_move_k, 0.0);
-        assert!(!dropout.outside_the_sample);
+        assert!(!dropout.past_the_lines);
     }
 
-    /// The lines are the research note's, and a move or rate that isn't a number is past them.
+    /// The lines are the research note's, and the note goes by the flag alone.
     #[test]
     fn the_lines_are_three_kelvin_and_one_kelvin_a_second() {
         assert_eq!(SENSOR_MOVE_K, 3.0);
@@ -347,13 +348,13 @@ mod tests {
         assert!(held.note().is_none());
         // `note` goes by the flag alone.
         let flagged = SensorTemperature {
-            outside_the_sample: true,
+            past_the_lines: true,
             fastest_rate_k_per_s: None,
             ..held
         };
         let note = flagged.note().unwrap();
         assert!(
-            note.contains("moved +0.0 K") && !note.contains("K/s."),
+            note.contains("moved +0.00 K") && !note.contains("K/s."),
             "{note}"
         );
         assert!(note.contains("past the 3 K or 1 K/s"), "{note}");

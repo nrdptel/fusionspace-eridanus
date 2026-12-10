@@ -1,7 +1,7 @@
 # ADR-417: M10.2b11: the height track's readings' warnings (2026-12-09)
 
 - **Status:** accepted; meets M10.2b11 ([ADR-414][adr-414]); changes no sort, tolerance or reference
-- **Summary:** M10.2b11 holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved further or faster before apogee than on the public logs gets a note beside its apogee.
+- **Summary:** M10.2b11 holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note beside its apogee.
 
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 [adr-415]: 0415-m10-2b10-the-smoother-s-the-fit-s-and-the-comparison-s-warnings.md
@@ -40,12 +40,25 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    `crates/hpr-flightdata/src/readings/issues.rs`). Each names the readings it bears on, as
    parts: a time and its 90% interval are separate parts where an issue bears on the interval
    alone. `Readings::issues` gives the ones a log meets, and `Readings::issues_on` those that
-   bear on the parts a surface prints.
-2. **Seven warn on every reading of their kind.** No log can show their condition is absent.
+   bear on the parts a surface prints. An issue bears on its own reading and on the readings
+   built from it, as the code builds them:
+   - The mean descent rate's bound carries the apogee's height and time bounds and the pad's
+     error. So [#761][i761], [#773][i773] and [#774][i774]'s third point bear on it.
+   - A canopy's leg that starts at the apogee is measured from the apogee's own sample. So
+     [#761][i761] bears on the drogue's rate, and on the main's where the descent reads as one
+     canopy's.
+   - The main's opening height is above the pad the log's start gives. So [#773][i773] and
+     [#1103][i1103] bear on it.
+   - A time's 90% interval is a share of its bound. So an issue of a time bears on its interval.
+
+   One test pins the whole table (`each_issue_bears_on_its_reading_and_on_those_built_from_it`).
+2. **Nine warn on every reading of their kind.** No log can show their condition is absent.
    - [#761][i761], on every apogee. A record doesn't say whether a charge's transient stood in
      its top.
-   - [#774][i774]'s second part, on every apogee time. Its bound counts the track's noise once
+   - [#774][i774]'s third point, on every apogee time. Its bound counts the track's noise once
      on every track.
+   - [#1103][i1103], on every apogee. A log doesn't show that its first samples are good
+     (decision 7).
    - [#779][i779], on every main opening. A track doesn't show how long the canopy took to fill.
    - [#872][i872] and [#1281][i1281], on every top speed. A log doesn't show its port's
      coefficient, or whether its climb reads high by a port or low by a lag.
@@ -69,10 +82,11 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    the track moves up to $\tfrac12 r$ more, so the climb is held only under $\tfrac32 r$. The
    warning comes where $\tfrac32 r - \tfrac12 A t^2 > 0$: a stay under $\sqrt{3r/A}$. It also
    comes on a liftoff at the log's start whose zero only a mapping's or a header's word vouches
-   for, where the zero's error leaves out the first sample's noise. A longer pad gets none: its
-   bound already takes the full noise. The readings record which holds
-   (`pad_noise_half_budgeted`).
-5. **[#774][i774]'s first part warns where the top speed plus its whole bound reaches
+   for, where the zero's error leaves out the first sample's noise. A longer pad gets none. That
+   is this record's own working from the inequality, not a measurement: past $\sqrt{3r/A}$ the
+   check holds no climb with the noise in full. The rise is never under 4 m (13 ft), where that
+   stay is 0.78 s. The readings record which holds (`pad_noise_half_budgeted`).
+5. **[#774][i774]'s first point warns where the top speed plus its whole bound reaches
    227.7 m/s** (747 ft/s), the speed from which the readings withhold a top speed for the
    barometer's port. The issue works the fit's cut of a peak out at about 20 m/s (66 ft/s) for
    a 30 g boost with 13 g of drag, and asks that the top plus an allowance be held against the
@@ -82,12 +96,19 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
 6. **[#805][i805] warns on a descent the readings took as one canopy's.** That is the case the
    issue describes: a drogue no faster than the mark reads as one canopy, and the rate given is
    the whole descent's. A descent read as two canopies' gets none.
-7. **[#1103][i1103] warns on a track sampled slower than 10 times a second.** The issue's sweep
-   of four invented rockets ran 20, 10, 5, 2.5, 1.25 and 0.5 samples a second. Every failure
-   the issue lists is at 5 a second or slower, and it lists none at 10 or 20. The rates between
-   5 and 10 weren't swept, so they warn. Not warning from 10 a second up is a choice from that
-   sweep, not a bound: the issue says the band reaches faster rates on a faster boost. A clock a part in a thousand slow still counts
-   as 10 a second, as the readings' own rate limits allow.
+7. **[#1103][i1103] warns on every apogee.** No log shows that its first samples are good. The
+   issue lists its cases at 5 samples a second and slower, and says the band reaches faster
+   rates on a faster boost. This increment first warned only on a track sampled slower than 10
+   times a second. A physics review asked for the boost's part, and a test now pins a case at
+   10 a second (`bad_first_samples_read_as_the_pad_at_ten_samples_a_second_and_slower`). An
+   invented flight to 86 m (282 ft), written from launch, has its first two samples set to 16 m
+   (52 ft), and reads its apogee low by more than its bound. The band follows the apogee's
+   bound as well as the boost, and no rate has been shown clear across rockets. The same test
+   reads landing early and the flight time short, each by more than its bound, on a flight to
+   514 m (1,686 ft) at 2.5 samples a second, with the mean descent rate inside its own. So the
+   warning bears on liftoff, landing and the flight time too, which stand on the same pad, and
+   not on the mean descent rate. The test pins what the issue reports, not what the readings
+   should do: the issue's fix turns it over.
 8. **Each surface prints the issues of the readings it shows.** `hpr analyze` and Python's
    `FlightLog.readings()` show every reading, so they give all a log meets. `hpr compare` shows
    liftoff, the apogee, the top speed, the flight time with its interval and the canopies, and
@@ -108,8 +129,11 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
      a whole degree steps by 1 K between two samples, and a shorter span would read each step as
      a fast change.
 
-   `hpr analyze` prints it as a `note:` line and `hpr compare` and `hpr fit` with their notes.
-   The note sizes no error and gives no sign: the research note finds none stated by any maker.
+   `hpr analyze` prints it in the row under the apogee's, and `hpr compare` and `hpr fit` with
+   their notes. The note sizes no error and gives no sign: the research note finds none stated
+   by any maker. The lines are a choice from one sample, not its edge: the sample's warmest log
+   rose 10.5 K in 8 s and read 6.7 K over its pad value at apogee, past both. So the readings
+   call the flag `past_the_lines`, and no page says such a log lies outside the sample.
 10. **The record follows, and its check keeps the audit's 30.** [The record][record] marks the
     twelve `warned`, each naming the variant that warns, and lists [#871][i871] as closed by
     this fix. [#871][i871] is one of the blind audit's 30, the first of them a fix has closed.
@@ -122,15 +146,17 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
 **Alternatives considered.**
 
 - **Evidence that a sign is safe, for any of the twelve.** Rejected: six are sorted flattering
-  on their own evidence, and none of the others has a measurement that shows a safe side.
+  and two mixed on their own evidence, and the four of unknown sign have no measurement that
+  shows a safe side.
 - **Fix [#773][i773] by widening the pad's bound.** Rejected for this increment: the bound
   feeds every reading that carries the pad's error, and the synthetic report's shares would
   move. A warning says the same thing without changing a number.
 - **Warn of [#1056][i1056] only on AltOS logs.** Rejected: the issue found a second synthetic
   logger leaning the other way, and a logger the synthetic sets don't model may lean either
   way.
-- **Warn of [#1103][i1103] at every rate.** Rejected: the issue lists no failure at 10 or 20
-  samples a second, and a warning on every log says nothing about this one.
+- **Warn of [#1103][i1103] only on a track sampled slower than 10 times a second.** Rejected
+  after a physics review: decision 7's test reads an apogee low at 10 a second, so a line by
+  rate alone leaves a flattering-side case unwarned.
 - **Withhold the apogee past the sensor's lines.** Rejected: [#871][i871] asks that the reading
   stay as read, and nothing sizes the term.
 - **Keep [#871][i871]'s row in the record after its fix.** Rejected: the record sorts open
