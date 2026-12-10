@@ -196,10 +196,35 @@ Highest recorded height: 1118.3 m at 13.67 s
    trigger at 13.500 s
 ```
 
-The columns are the ones [Recording a trajectory](recording-a-trajectory.md) lists. They're time,
-position and velocity east, north and up of the pad, attitude, height, airspeed, Mach number, angle
-of attack, thrust, mass and more. Heights are the center of gravity's, above the pad. The rocket
-stands on the rail at the start, so the first height isn't zero.
+Of the recording's 30 columns, those tied to a point on the rocket follow one of two. The position,
+velocity and acceleration columns are the nose tip's, the origin of the [body
+frame](glossary.md#body-frame). The `cg_*` columns, the height, the vertical speed, the airspeed,
+the Mach number and the angle of attack are the [center of
+gravity's](glossary.md#center-of-gravity-cg). On the pad the tip stands above the center of
+gravity, so `position_up_m` reads higher than `cg_up_m`. When the rocket turns, the tip's velocity
+differs from the center of gravity's by the turn rate crossed with the arm between them.
+
+| column | what it is | unit |
+|---|---|---|
+| `time_s` | Time since launch | s |
+| `position_east_m`, `position_north_m`, `position_up_m` | Where the nose tip is: east, north and up of the pad, in the [launch frame](glossary.md#launch-frame-enu) | m |
+| `velocity_east_m_s`, `velocity_north_m_s`, `velocity_up_m_s` | The nose tip's velocity in the launch frame | m/s |
+| `attitude_w`, `attitude_x`, `attitude_y`, `attitude_z` | The [attitude](physics/frames.md#attitude), a unit quaternion that turns the rocket's own axes into the launch frame's | none |
+| `body_rate_x_rad_s`, `body_rate_y_rad_s`, `body_rate_z_rad_s` | How fast the rocket turns, about the body frame's axes ($z$ along the rocket, toward the nose) | rad/s |
+| `cg_east_m`, `cg_north_m`, `cg_up_m` | Where the center of gravity is, in the launch frame | m |
+| `height_above_ground_m` | The center of gravity's height above the pad | m |
+| `vertical_speed_m_s` | How fast that height changes: positive going up | m/s |
+| `acceleration_east_m_s2`, `acceleration_north_m_s2`, `acceleration_up_m_s2` | The nose tip's acceleration in the launch frame | m/s² |
+| `airspeed_m_s` | The center of gravity's speed through the air | m/s |
+| `mach` | That airspeed's [Mach number](glossary.md#mach-number) | none |
+| `angle_of_attack_rad` | The total [angle of attack](glossary.md#angle-of-attack), at the center of gravity | rad |
+| `dynamic_pressure_pa` | The [dynamic pressure](glossary.md#dynamic-pressure) | Pa |
+| `axial_coefficient` | The [axial force](physics/frames.md#aerodynamic-angles) coefficient $C_A$, on the reference area | none |
+| `thrust_n` | The thrust | N |
+| `mass_kg` | The rocket's mass | kg |
+| `recovery_drag_area_m2` | The open recovery devices' [drag area](glossary.md#drag-area), zero before the first opens | m² |
+
+The rocket stands on the rail at the start, so the first height isn't zero.
 
 The arrays are read-only copies, so a slip can't change the flight's record. To plot one, hand the
 arrays to any plotting library, for example `matplotlib.pyplot.plot(time_s, height_m)`.
@@ -636,10 +661,16 @@ no motor in the bundled catalog matches `Z9000`
 
 ### Names and units
 
-Every value is in SI units. Every argument and attribute that carries one names it, as the Rust
-API does: `length_m`, `mass_kg`, `apogee_m`, `max_speed_m_s`, `wind_from_deg`. Names that pick one
-of several things are strings, in any case. A space or hyphen is allowed where the name has an
-underscore:
+Every argument and attribute that carries a unit names it, as the Rust API does: `length_m`,
+`mass_kg`, `apogee_m`, `max_speed_m_s`, `wind_from_deg`. The units are SI's, except where an
+angle is in degrees. An angle you give is in degrees: `latitude_deg`, `wind_from_deg`,
+`inclination_deg`, `heading_deg`, `cant_deg` and the Monte Carlo's `*_sd_deg`. An angle you get
+back is in radians, such as `angle_of_attack_rad`, an angle of attack in `envelope_flags` and a
+Monte Carlo run's `wind_turn_rad`. A landing's `latitude_deg` and `longitude_deg` stay in degrees,
+as does a wind's `from_deg` in what `log.fit` returns.
+
+Names that pick one of several things are strings, in any case. A space or hyphen is allowed
+where the name has an underscore:
 
 | argument | the choices |
 |---|---|
