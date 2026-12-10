@@ -2081,8 +2081,8 @@ than its bound. Another test pins the top speed at the same rate. The top speed 
 of the climb's fits over 0.5 s, centred on its samples from liftoff on, and on a log written
 from launch the first of them hold its first samples. A flight that tops out at 40 m/s
 (131 ft/s), its first two samples set to −20 m (−66 ft), reads its top speed high by more than
-its bound: those fits take the step up to the real track as speed. No sample rate has been
-shown clear across rockets, and no log shows that its first samples are good.
+its bound: those fits take the step up to the real track as speed. No rate has been shown
+clear across rockets, and no log shows that its first samples are good.
 
 The choices are recorded in
 [the decision on the height track's warnings](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md).
