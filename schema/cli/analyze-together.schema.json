@@ -318,6 +318,12 @@
           "type": "number",
           "format": "double"
         },
+        "spans": {
+          "description": "How many spans its cleaned trace holds past 2 g from liftoff's earliest time to apogee,\neach ending where the trace's running mean next falls through zero: the burns, and the\nshocks told from a burn by holding past 2 g for 0.5 s. Past one, a short second burn can be\ntaken for a shock, or a long shock for a burn\n([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
         "step_m_s2": {
           "description": "Its step, m/s².",
           "type": "number",
@@ -334,7 +340,8 @@
         "gravity_by",
         "turned_over",
         "sample_interval_s",
-        "step_m_s2"
+        "step_m_s2",
+        "spans"
       ]
     },
     "AnalyzedChannel": {

@@ -495,6 +495,7 @@ fn document(args: &AnalyzeArgs, log: &FlightLog, read: &Readings) -> Analyze {
                     turned_over: accelerometer.turned_over,
                     sample_interval_s: accelerometer.sample_interval_s,
                     step_m_s2: accelerometer.step_m_s2,
+                    spans: accelerometer.spans,
                 }),
         },
         liftoff: reading(&read.liftoff, |liftoff| LiftoffReading {

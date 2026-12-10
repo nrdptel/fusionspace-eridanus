@@ -3282,6 +3282,12 @@ pub struct AnalyzedAccelerometer {
     pub sample_interval_s: f64,
     /// Its step, m/s².
     pub step_m_s2: f64,
+    /// How many spans its cleaned trace holds past 2 g from liftoff's earliest time to apogee,
+    /// each ending where the trace's running mean next falls through zero: the burns, and the
+    /// shocks told from a burn by holding past 2 g for 0.5 s. Past one, a short second burn can be
+    /// taken for a shock, or a long shock for a burn
+    /// ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
+    pub spans: usize,
 }
 
 /// Landing, and the descent before it.
