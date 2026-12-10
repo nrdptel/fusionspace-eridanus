@@ -187,8 +187,8 @@ copies stay in the gitignored cache. NASA's handbooks are US-government works.
 4. **U** Purdue 2020 CDR and FRR, <https://purdueseds.space/wp-content/uploads/psp-sl/casper/>.
 5. **F** USF SOAR, archived: <https://web.archive.org/web/2022id_/http://www.usfsoar.com/wp-content/uploads/>
    `2016/01/SOAR_NSL_CDR_Final.pdf`, `2017/01/CDR-Report-2017.pdf`, `2017/03/FRR-Report-2017.pdf` (partial copy),
-   `2016/09/PLAR-Report-2017.pdf`, `2018/03/Univ-of-S-Florida-2018-FRR.pdf`, `2019/04/PLAR-Final.pdf`. F18w: team
-   post of 2018-03-19, <https://web.archive.org/web/20231128165645/https://www.usfsoar.com/projects/nsl-2017-2018/>.
+   `2016/09/PLAR-Report-2017.pdf`, `2018/03/Univ-of-S-Florida-2018-FRR.pdf`, `2019/04/PLAR-Final.pdf`. F18w: team post
+   of 2018-03-19, <https://web.archive.org/web/20181014131848/http://www.usfsoar.com/completed-projects/nsl-2017-2018/>.
 6. **T** Toledo, <https://www.utrocketry.club/projects/nasa-usli-2024> (and `-2025`, `-2026`).
 7. **P** FSU Panama City, <https://web1.eng.famu.fsu.edu/me/senior_design/2026/team533pc/files/>.
 8. **M** FAMU-FSU, <https://eng-web1.eng.famu.fsu.edu/me/senior_design/2024/team502/documents/NASA/> (cited by section).
