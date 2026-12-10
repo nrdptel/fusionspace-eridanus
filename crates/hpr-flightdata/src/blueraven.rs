@@ -192,15 +192,16 @@ pub const FIRED_DELAY_S: f64 = 1.5;
 /// [`FIRED_DELAY_S`] after its output first turns on.
 const FIRED: [&str; 4] = ["apo_fired", "main_fired", "3rd_fired", "4th_fired"];
 
-/// When the output behind a Blue Raven `*_fired` event first turned on, s: the event's time less
-/// [`FIRED_DELAY_S`] (the guide, p15). `None` for an event of any other name, so a charge another
-/// logger names keeps its own time. The names are the low-rate file's columns (`Apo_fired`,
-/// `Main_fired`, `3rd_fired`, `4th_fired`), matched without regard to case
+/// When the output behind a Blue Raven low-rate file's `*_fired` event first turned on, s: the
+/// event's time less [`FIRED_DELAY_S`] (the guide, p15, states it for the apogee output and calls
+/// the others similar). `None` for an event of any other name. The names are the file's columns
+/// (`Apo_fired`, `Main_fired`, `3rd_fired`, `4th_fired`), matched as the reader matches them, by
+/// `key`: spaces out, in any case. Only for a [`LogFormat::BlueRavenCsv`] log's events: another
+/// logger's event of the same name keeps its own time
 /// ([#1933](https://github.com/nrdptel/fusionspace-eridanus/issues/1933)).
-pub fn output_fired_s(event_name: &str, event_time_s: f64) -> Option<f64> {
+pub(crate) fn output_fired_s(event_name: &str, event_time_s: f64) -> Option<f64> {
     FIRED
-        .iter()
-        .any(|key| event_name.eq_ignore_ascii_case(key))
+        .contains(&key(event_name).as_str())
         .then_some(event_time_s - FIRED_DELAY_S)
 }
 
