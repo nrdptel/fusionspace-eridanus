@@ -2407,6 +2407,36 @@
           "const": "top_speed"
         },
         {
+          "description": "The top acceleration and its bound.",
+          "type": "string",
+          "const": "top_acceleration"
+        },
+        {
+          "description": "The top acceleration's 90% interval.",
+          "type": "string",
+          "const": "top_acceleration_interval"
+        },
+        {
+          "description": "A clipped top acceleration's lower end.",
+          "type": "string",
+          "const": "top_acceleration_lower_end"
+        },
+        {
+          "description": "Burnout's time and its bound, and the burn's length after liftoff.",
+          "type": "string",
+          "const": "burnout"
+        },
+        {
+          "description": "Burnout's 90% interval.",
+          "type": "string",
+          "const": "burnout_interval"
+        },
+        {
+          "description": "A burnout floor's lower end.",
+          "type": "string",
+          "const": "burnout_lower_end"
+        },
+        {
           "description": "Landing's time and its bound.",
           "type": "string",
           "const": "landing"

@@ -1,10 +1,12 @@
-//! The known issues a log's readings meet: where a reading off the height track, its bound or
-//! its 90% interval is known to lean, or isn't checked ([ADR-414][adr-414], [ADR-417][adr-417]).
+//! The known issues a log's readings meet: where a reading off the height track or the
+//! accelerometer, its bound or its 90% interval is known to lean, or isn't checked
+//! ([ADR-414][adr-414], [ADR-417][adr-417], [ADR-418][adr-418]).
 //!
-//! **What it is for.** A reading is a claim, and twelve open issues bear on the height track's.
-//! A flyer reading an apogee, a top speed or a descent rate should see which of them this log
-//! meets, by number, beside the number itself: [`Readings::issues`] gives them, and
-//! `hpr analyze`, `hpr compare`, `hpr fit` and Python's `FlightLog.readings()` print them.
+//! **What it is for.** A reading is a claim. Twelve open issues bear on the height track's, and
+//! three on the accelerometer's top acceleration and burnout. A flyer reading an apogee, a top
+//! speed or a burnout should see which of them this log meets, by number, beside the number
+//! itself: [`Readings::issues`] gives them, and `hpr analyze`, `hpr compare`, `hpr fit` and
+//! Python's `FlightLog.readings()` print them.
 //!
 //! **How far to trust it.** A warning says which way a number may lean, not by how much on this
 //! log. A lean no issue records still goes unsaid. The sign of each, from the issue's own
@@ -12,6 +14,7 @@
 //!
 //! [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 //! [adr-417]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md
+//! [adr-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
 
 use serde::{Deserialize, Serialize};
 
@@ -41,6 +44,18 @@ pub enum Part {
     ApogeeTimeInterval,
     /// The top speed, its bound and its 90% interval.
     TopSpeed,
+    /// The top acceleration and its bound.
+    TopAcceleration,
+    /// The top acceleration's 90% interval.
+    TopAccelerationInterval,
+    /// A clipped top acceleration's lower end.
+    TopAccelerationLowerEnd,
+    /// Burnout's time and its bound, and the burn's length after liftoff.
+    Burnout,
+    /// Burnout's 90% interval.
+    BurnoutInterval,
+    /// A burnout floor's lower end.
+    BurnoutLowerEnd,
     /// Landing's time and its bound.
     Landing,
     /// Landing's 90% interval.
@@ -71,10 +86,13 @@ with_all! {
 /// | #774 | the top speed's fit cuts a peak, so a top near the speed the readings withhold one from may have passed it | a top speed whose bound reaches [`TRANSONIC_SPEED_M_S`] |
 /// | #774 | the apogee time's bound counts the noise once, where the other bounds count it at both ends | every apogee time, and the mean descent rate, whose bound carries it |
 /// | #779 | the main's opening bound leaves out the time a canopy takes to fill | every main's opening |
+/// | #787 | burnout's bound takes its averaged noise as each sample's own | burnout from the accelerometer, and its interval |
+/// | #789 | a burn is told from a shock by how long it holds past 2 g, a line no flight with a truth checks | the top acceleration and burnout, with their intervals and lower ends, where the accelerometer's trace rises past 2 g more than once before apogee ([`Accelerometer::spans`](super::Accelerometer::spans)) |
 /// | #805 | a drogue no faster than the walk's mark reads as one canopy, and the rate given is then the whole descent's | the main's rate of a descent read as one canopy's |
 /// | #872 | the top speed's bound carries the port's error at a tunnel's coefficient, under what flight logs show | every top speed |
 /// | #1056 | the apogee time's 90% interval leans by logger | every apogee time's interval |
 /// | #1062 | liftoff's, landing's and the flight time's 90% intervals lean by logger | each of those intervals |
+/// | #1070 | the top acceleration's 90% interval leans by logger, and burnout's interval and the two lower ends lean too | every interval and lower end of the top acceleration and burnout |
 /// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the mean descent rate, the flight time and the main's opening height, which rest on the same pad, and the top speed, whose first fits hold a log's first samples where it starts at launch |
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
@@ -104,6 +122,12 @@ pub enum ReadingsIssue {
     /// [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779): the main's opening
     /// bound leaves out a canopy's filling time.
     CanopyFilling,
+    /// [#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787): burnout's bound takes
+    /// its averaged noise as each sample's own.
+    AveragedNoise,
+    /// [#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789): a short second burn
+    /// can be taken for a shock, or a long shock for a burn.
+    BurnOrShock,
     /// [#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805): a drogue no faster
     /// than the walk's mark reads as one canopy.
     SlowDrogue,
@@ -116,6 +140,9 @@ pub enum ReadingsIssue {
     /// [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062): liftoff's,
     /// landing's and the flight time's intervals lean by logger.
     TimesByLogger,
+    /// [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070): the top
+    /// acceleration's interval leans by logger, and burnout's and the lower ends lean too.
+    AccelerationByLogger,
     /// [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103): bad first samples
     /// that pass for the pad or the climb.
     FirstSamples,
@@ -140,10 +167,13 @@ impl ReadingsIssue {
             Self::PadNoise => 773,
             Self::TopSpeedNearTheCut | Self::ApogeeTimeNoise => 774,
             Self::CanopyFilling => 779,
+            Self::AveragedNoise => 787,
+            Self::BurnOrShock => 789,
             Self::SlowDrogue => 805,
             Self::PortCoefficient => 872,
             Self::ApogeeTimeByLogger => 1056,
             Self::TimesByLogger => 1062,
+            Self::AccelerationByLogger => 1070,
             Self::FirstSamples => 1103,
             Self::PortOrLag => 1281,
             Self::GainBand => 1301,
@@ -199,6 +229,21 @@ impl ReadingsIssue {
                 Part::DescentRate,
             ],
             Self::CanopyFilling => &[Part::MainOpening],
+            Self::AveragedNoise => &[Part::Burnout, Part::BurnoutInterval],
+            Self::BurnOrShock => &[
+                Part::TopAcceleration,
+                Part::TopAccelerationInterval,
+                Part::TopAccelerationLowerEnd,
+                Part::Burnout,
+                Part::BurnoutInterval,
+                Part::BurnoutLowerEnd,
+            ],
+            Self::AccelerationByLogger => &[
+                Part::TopAccelerationInterval,
+                Part::TopAccelerationLowerEnd,
+                Part::BurnoutInterval,
+                Part::BurnoutLowerEnd,
+            ],
             Self::SlowDrogue => &[Part::MainRate],
             Self::ApogeeTimeByLogger => &[Part::ApogeeTimeInterval],
             Self::TimesByLogger => &[
@@ -274,6 +319,24 @@ impl ReadingsIssue {
                  stretch its lines and fill, so the main may have opened earlier than the bound \
                  allows, and higher"
             }
+            Self::AveragedNoise => {
+                "issue #787: burnout's bound from the accelerometer takes the noise of its \
+                 averaged trace as the samples' noise over the square root of the samples \
+                 averaged, which holds only where each sample's noise is its own; a part whose \
+                 noise runs from sample to sample, through its own filter or a slow drift, keeps \
+                 more of it through the average, so burnout's bound and its interval may be too \
+                 narrow, and the synthetic flights, which draw each sample's noise apart, can't \
+                 show it"
+            }
+            Self::BurnOrShock => {
+                "issue #789: the accelerometer's cleaned trace rises past 2 g more than once \
+                 before apogee, and the readings tell a burn from a shock by whether it holds \
+                 there for 0.5 s in all, a line set on logs with no truth; a sustainer's or an \
+                 air start's burn that holds there for less is taken for a shock, its top missed \
+                 and burnout read at the first burn's end, and a shock that holds there longer \
+                 reads as a burn, can be taken for the top, and sends burnout to the speed's \
+                 peak; the synthetic flights burn once, so neither is checked"
+            }
             Self::SlowDrogue => {
                 "issue #805: the descent reads as one canopy's, and so does one under a drogue \
                  no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s \
@@ -299,6 +362,14 @@ impl ReadingsIssue {
                  fitted over the synthetic loggers together and lean by logger; a logger's \
                  sample rate and step move each reading in ways one share of its bound doesn't \
                  follow, so on some loggers an interval holds less than it says"
+            }
+            Self::AccelerationByLogger => {
+                "issue #1070: the top acceleration's 90% interval is fitted over the two \
+                 synthetic loggers with an accelerometer together and leans by logger; on the \
+                 synthetic AltOS logs the truth lay above it more often than 1 time in 10, the \
+                 flattering side for a load, and on the 500 Hz inertial logs never outside it. \
+                 Burnout's interval, a clipped top's lower end and a burnout floor's lower end \
+                 lean too, so on some loggers or designs each holds less than it says"
             }
             Self::FirstSamples => {
                 "issue #1103: one or two bad samples at a log's start can pass for the pad or \
@@ -383,6 +454,14 @@ impl Readings {
                 )
             }),
             ReadingsIssue::SlowDrogue => self.drogue_descent.reason() == Some(Reason::OneCanopy),
+            ReadingsIssue::AveragedNoise => self
+                .burnout
+                .value()
+                .is_some_and(|burnout| burnout.source == Source::Accelerometer),
+            ReadingsIssue::BurnOrShock => self
+                .accelerometer
+                .as_ref()
+                .is_some_and(|accelerometer| accelerometer.spans > 1),
             // A main read with no opening is the whole descent's leg, from the apogee's sample.
             ReadingsIssue::ChargeTransient => {
                 part != Part::MainRate
@@ -397,6 +476,7 @@ impl Readings {
             | ReadingsIssue::PortCoefficient
             | ReadingsIssue::ApogeeTimeByLogger
             | ReadingsIssue::TimesByLogger
+            | ReadingsIssue::AccelerationByLogger
             | ReadingsIssue::PortOrLag
             | ReadingsIssue::GainBand => true,
         }
@@ -413,6 +493,16 @@ impl Readings {
             Part::ApogeeHeight | Part::ApogeeTime => given(&self.apogee, |_| true),
             Part::ApogeeTimeInterval => given(&self.apogee, |a| a.time_interval_s.is_some()),
             Part::TopSpeed => given(&self.max_speed, |_| true),
+            Part::TopAcceleration => given(&self.max_acceleration, |_| true),
+            Part::TopAccelerationInterval => {
+                given(&self.max_acceleration, |a| a.interval_m_s2.is_some())
+            }
+            Part::TopAccelerationLowerEnd => {
+                given(&self.max_acceleration, |a| a.lower_end_m_s2.is_some())
+            }
+            Part::Burnout => given(&self.burnout, |_| true),
+            Part::BurnoutInterval => given(&self.burnout, |b| b.interval_s.is_some()),
+            Part::BurnoutLowerEnd => given(&self.burnout, |b| b.lower_end_s.is_some()),
             Part::Landing | Part::DescentRate => given(&self.landing, |_| true),
             Part::LandingInterval => given(&self.landing, |l| l.interval_s.is_some()),
             Part::FlightTime => given(&self.flight_time, |_| true),
@@ -498,13 +588,14 @@ mod tests {
     }
 
     use ReadingsIssue::{
-        ApogeeTimeByLogger, ApogeeTimeNoise, CanopyFilling, ChargeTransient, FirstSamples,
-        GainBand, OwnHeightColumn, PadNoise, PortCoefficient, PortOrLag, SlowDrogue, TimesByLogger,
-        TopSpeedNearTheCut,
+        AccelerationByLogger, ApogeeTimeByLogger, ApogeeTimeNoise, AveragedNoise, BurnOrShock,
+        CanopyFilling, ChargeTransient, FirstSamples, GainBand, OwnHeightColumn, PadNoise,
+        PortCoefficient, PortOrLag, SlowDrogue, TimesByLogger, TopSpeedNearTheCut,
     };
 
     /// A whole flight under two canopies off a long pad, at 20 samples a second: every issue
-    /// whose condition no log can show, and none of those a log can.
+    /// whose condition no log can show, and none of those a log can. With no accelerometer,
+    /// burnout is the speed's peak, a floor with a lower end, which #1070 bears on.
     #[test]
     fn a_plain_flight_warns_of_what_no_log_can_show_and_nothing_else() {
         let read = read(&two_canopies());
@@ -519,22 +610,36 @@ mod tests {
                 PortCoefficient,
                 ApogeeTimeByLogger,
                 TimesByLogger,
+                AccelerationByLogger,
                 FirstSamples,
                 PortOrLag,
                 GainBand,
             ]
         );
         assert!(!read.pad_noise_half_budgeted);
+        assert!(read.accelerometer.is_none());
+        assert_eq!(read.burnout.value().unwrap().source, Source::Barometer);
         // Each on the parts it bears on, all read here: but the main's leg starts at its
-        // opening, not at the apogee a charge's transient would move.
+        // opening, not at the apogee a charge's transient would move, and with no
+        // accelerometer the only interval or lower end of the top acceleration and burnout is
+        // the burnout floor's lower end.
         for issue in read.issues() {
             let mut parts = issue.parts().to_vec();
             if issue == ChargeTransient {
                 parts.retain(|part| *part != Part::MainRate);
             }
+            if issue == AccelerationByLogger {
+                parts.retain(|part| *part == Part::BurnoutLowerEnd);
+            }
             assert_eq!(read.parts_meeting(issue), parts, "{issue:?}");
         }
-        for issue in [PadNoise, TopSpeedNearTheCut, SlowDrogue] {
+        for issue in [
+            PadNoise,
+            TopSpeedNearTheCut,
+            AveragedNoise,
+            BurnOrShock,
+            SlowDrogue,
+        ] {
             assert!(read.parts_meeting(issue).is_empty(), "{issue:?}");
         }
     }
@@ -864,11 +969,12 @@ mod tests {
     #[test]
     fn each_issue_bears_on_its_reading_and_on_those_built_from_it() {
         use Part::{
-            ApogeeHeight, ApogeeTime, ApogeeTimeInterval, DescentRate, DrogueRate, FlightTime,
-            FlightTimeInterval, Landing, LandingInterval, Liftoff, LiftoffInterval, MainOpening,
-            MainRate, TopSpeed,
+            ApogeeHeight, ApogeeTime, ApogeeTimeInterval, Burnout, BurnoutInterval,
+            BurnoutLowerEnd, DescentRate, DrogueRate, FlightTime, FlightTimeInterval, Landing,
+            LandingInterval, Liftoff, LiftoffInterval, MainOpening, MainRate, TopAcceleration,
+            TopAccelerationInterval, TopAccelerationLowerEnd, TopSpeed,
         };
-        let on: [(ReadingsIssue, &[Part]); 13] = [
+        let on: [(ReadingsIssue, &[Part]); 16] = [
             (
                 OwnHeightColumn,
                 &[
@@ -911,12 +1017,33 @@ mod tests {
                 &[ApogeeTime, ApogeeTimeInterval, DescentRate],
             ),
             (CanopyFilling, &[MainOpening]),
+            (AveragedNoise, &[Burnout, BurnoutInterval]),
+            (
+                BurnOrShock,
+                &[
+                    TopAcceleration,
+                    TopAccelerationInterval,
+                    TopAccelerationLowerEnd,
+                    Burnout,
+                    BurnoutInterval,
+                    BurnoutLowerEnd,
+                ],
+            ),
             (SlowDrogue, &[MainRate]),
             (PortCoefficient, &[TopSpeed]),
             (ApogeeTimeByLogger, &[ApogeeTimeInterval]),
             (
                 TimesByLogger,
                 &[LiftoffInterval, LandingInterval, FlightTimeInterval],
+            ),
+            (
+                AccelerationByLogger,
+                &[
+                    TopAccelerationInterval,
+                    TopAccelerationLowerEnd,
+                    BurnoutInterval,
+                    BurnoutLowerEnd,
+                ],
             ),
             (
                 FirstSamples,
@@ -1022,7 +1149,8 @@ mod tests {
         assert_eq!(
             numbers,
             [
-                701, 761, 773, 774, 774, 779, 805, 872, 1056, 1062, 1103, 1281, 1301
+                701, 761, 773, 774, 774, 779, 787, 789, 805, 872, 1056, 1062, 1070, 1103, 1281,
+                1301
             ]
         );
         for issue in ReadingsIssue::ALL {
@@ -1045,6 +1173,15 @@ mod tests {
         assert!(GainBand.message().contains("0.25%"));
         assert!((crate::readings::BAROMETER_GAIN - 0.0025).abs() < 1e-15);
         assert!(PortCoefficient.message().contains("coefficient of 0.02"));
+        let burn = BurnOrShock.message();
+        assert!(burn.contains("past 2 g") && burn.contains("for 0.5 s in all"));
+        assert!(
+            (crate::readings::LIFTOFF_ACCELERATION_M_S2
+                - 2.0 * hpr_core::gravity::STANDARD_GRAVITY_MPS2)
+                .abs()
+                < 1e-12
+        );
+        assert!((crate::readings::BURN_LEAST_S - 0.5).abs() < 1e-15);
         assert!((crate::readings::PORT_PRESSURE_COEFFICIENT - 0.02).abs() < 1e-15);
         let slow = SlowDrogue.message();
         assert!(slow.contains("1.6 times") && slow.contains("3 m/s more"));

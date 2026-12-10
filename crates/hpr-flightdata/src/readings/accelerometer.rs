@@ -517,6 +517,12 @@ pub(super) fn read(
     let f: Vec<f64> = turned.iter().map(|v| v + gravity_m_s2).collect();
     let f_clean: Vec<f64> = turned_clean.iter().map(|v| v + gravity_m_s2).collect();
     let step = smallest_step(&raw);
+    // The burns: each a span of the cleaned trace past [`LIFTOFF_ACCELERATION_M_S2`] ([`spans`])
+    // that holds past there for [`BURN_LEAST_S`], as a canopy's or a charge's shock doesn't, or
+    // the first such span where none does, searched from liftoff's earliest time. The top is
+    // searched over the burns, so a shock in a coast isn't taken for it, nor a bump on the pad.
+    let mean = running_mean(&f_clean, half_mean);
+    let spans = spans(&f_clean, &mean, from, end, interval);
     let accelerometer = Accelerometer {
         column: channel.column.clone(),
         gravity: gravity.0,
@@ -524,13 +530,8 @@ pub(super) fn read(
         turned_over: sign < 0.0,
         sample_interval_s: interval,
         step_m_s2: step,
+        spans: spans.len(),
     };
-    // The burns: each a span of the cleaned trace past [`LIFTOFF_ACCELERATION_M_S2`] ([`spans`])
-    // that holds past there for [`BURN_LEAST_S`], as a canopy's or a charge's shock doesn't, or
-    // the first such span where none does, searched from liftoff's earliest time. The top is
-    // searched over the burns, so a shock in a coast isn't taken for it, nor a bump on the pad.
-    let mean = running_mean(&f_clean, half_mean);
-    let spans = spans(&f_clean, &mean, from, end, interval);
     // A trace so turned, gravity put back, that never passes [`LIFTOFF_ACCELERATION_M_S2`]
     // shows no thrust, as a rocket leaving the pad does, and no top to read: which way up the
     // witnesses settled is then borne out by nothing.
@@ -1971,6 +1972,157 @@ mod tests {
             (burnout.time_s - 4.1).abs() <= burnout.bound_s,
             "{burnout:?}"
         );
+    }
+
+    /// The accelerometer's known issues follow what it reads ([ADR-418]). Burnout read off it
+    /// warns of its averaged noise (#787), and burnout from the speed's peak doesn't. A trace
+    /// that rises past 2 g more than once before apogee warns that a burn is told from a shock
+    /// by how long it holds there (#789), whichever the second span is read as; one that rises
+    /// once doesn't, nor one whose spike the filter takes out. Every interval and lower end of
+    /// the top and burnout warns that it leans by logger (#1070), and nothing else of theirs.
+    ///
+    /// [ADR-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
+    #[test]
+    fn the_accelerometers_issues_follow_its_burnout_and_its_spans() {
+        use super::super::Part::{
+            Burnout as BurnoutPart, BurnoutInterval, BurnoutLowerEnd, TopAcceleration,
+            TopAccelerationInterval, TopAccelerationLowerEnd,
+        };
+        use super::super::ReadingsIssue::{AccelerationByLogger, AveragedNoise, BurnOrShock};
+        // The trace, with `pulse` g, ramped over 0.05 s at each end, from `from` to `to` s.
+        let with = |pulse: Option<(f64, f64, f64)>| {
+            read_all(&log(
+                LogFormat::GenericTable,
+                "Axial accel",
+                0.01,
+                |k, t| {
+                    let value = match pulse {
+                        Some((from, to, peak_g)) if (from..to).contains(&t) => {
+                            peak_g * G * ((t - from) / 0.05).min((to - t) / 0.05).min(1.0)
+                        }
+                        _ => specific_force(t),
+                    };
+                    value + jitter(k, 0.3)
+                },
+            ))
+        };
+        let spans = |readings: &Readings| readings.accelerometer.as_ref().unwrap().spans;
+
+        // One burn and nothing else past 2 g: burnout off the accelerometer, its interval and
+        // the top's stated, no lower end.
+        let once = with(None);
+        assert_eq!(spans(&once), 1);
+        assert_eq!(once.burnout.value().unwrap().source, Source::Accelerometer);
+        assert_eq!(
+            once.parts_meeting(AveragedNoise),
+            [BurnoutPart, BurnoutInterval]
+        );
+        assert_eq!(once.parts_meeting(BurnOrShock), []);
+        assert_eq!(
+            once.parts_meeting(AccelerationByLogger),
+            [TopAccelerationInterval, BurnoutInterval]
+        );
+
+        // A charge's shock at 12 g for 30 ms at 7.5 s: the filter takes it out, so no second
+        // span, and no line drawn.
+        let spike = read_all(&log(
+            LogFormat::GenericTable,
+            "Axial accel",
+            0.01,
+            |k, t| {
+                if (7.5..7.53).contains(&t) {
+                    12.0 * G
+                } else {
+                    specific_force(t) + jitter(k, 0.3)
+                }
+            },
+        ));
+        assert_eq!(spans(&spike), 1);
+        assert!(!spike.issues().contains(&BurnOrShock));
+
+        // A canopy's shock at 10 g for 0.4 s from 7 s: a second span, held there for less than
+        // [`BURN_LEAST_S`], so read as a shock. Had it been a short second burn, its top and
+        // the burn's end would be missed: the top acceleration and burnout both warn.
+        let shock = with(Some((7.0, 7.4, 10.0)));
+        assert_eq!(spans(&shock), 2);
+        let burnout = shock.burnout.value().unwrap();
+        assert_eq!(burnout.source, Source::Accelerometer);
+        assert!(
+            (burnout.time_s - 4.1).abs() <= burnout.bound_s,
+            "{burnout:?}"
+        );
+        assert_eq!(
+            shock.parts_meeting(BurnOrShock),
+            [
+                TopAcceleration,
+                TopAccelerationInterval,
+                BurnoutPart,
+                BurnoutInterval
+            ]
+        );
+        assert!(shock.issues().contains(&AveragedNoise));
+
+        // A sustainer's burn at 8 g from 5 s to 6.5 s: two burns, so burnout is the speed's
+        // peak, a floor with a lower end. #789 bears on it, #787 doesn't, and #1070 on the
+        // floor's lower end in place of an interval.
+        let sustained = with(Some((5.0, 6.5, 8.0)));
+        assert_eq!(spans(&sustained), 2);
+        let burnout = sustained.burnout.value().unwrap();
+        assert!(burnout.is_floor && burnout.source != Source::Accelerometer);
+        assert_eq!(sustained.parts_meeting(AveragedNoise), []);
+        assert_eq!(
+            sustained.parts_meeting(BurnOrShock),
+            [
+                TopAcceleration,
+                TopAccelerationInterval,
+                BurnoutPart,
+                BurnoutLowerEnd
+            ]
+        );
+        assert_eq!(
+            sustained.parts_meeting(AccelerationByLogger),
+            [TopAccelerationInterval, BurnoutLowerEnd]
+        );
+
+        // #1070 follows what is stated: a top with no interval meets it on neither, and a
+        // clipped top's lower end meets it there; the parts are read off the fields, so a
+        // reading changed by hand changes them.
+        let mut floor = once.clone();
+        if let Reading::Read(top) = &mut floor.max_acceleration {
+            top.interval_m_s2 = None;
+            top.lower_end_m_s2 = Some(top.acceleration_m_s2 - top.bound_m_s2);
+        }
+        assert_eq!(
+            floor.parts_meeting(AccelerationByLogger),
+            [TopAccelerationLowerEnd, BurnoutInterval]
+        );
+        if let Reading::Read(top) = &mut floor.max_acceleration {
+            top.lower_end_m_s2 = None;
+        }
+        assert_eq!(floor.parts_meeting(AccelerationByLogger), [BurnoutInterval]);
+        // `hpr compare`'s rows print the top with its interval, and burnout with no interval
+        // or lower end: its warnings are those of these parts (`timeline::READING_PARTS`).
+        let rows = |readings: &Readings, issue| -> Vec<_> {
+            readings
+                .parts_meeting(issue)
+                .into_iter()
+                .filter(|part| crate::timeline::READING_PARTS.contains(part))
+                .collect()
+        };
+        assert_eq!(rows(&once, AveragedNoise), [BurnoutPart]);
+        assert_eq!(rows(&once, AccelerationByLogger), [TopAccelerationInterval]);
+        assert_eq!(
+            rows(&shock, BurnOrShock),
+            [TopAcceleration, TopAccelerationInterval, BurnoutPart]
+        );
+        assert_eq!(
+            rows(&sustained, AccelerationByLogger),
+            [TopAccelerationInterval]
+        );
+        // With no accelerometer, nothing of #789's: its spans aren't counted.
+        let mut unread = once.clone();
+        unread.accelerometer = None;
+        assert_eq!(unread.parts_meeting(BurnOrShock), []);
     }
 
     /// A span past 2 g that holds there for less than [`BURN_LEAST_S`] is no burn, as a knock on

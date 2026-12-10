@@ -2015,6 +2015,18 @@ pub enum ReadingPart {
     ApogeeTimeInterval,
     /// The top speed, its bound and its 90% interval.
     TopSpeed,
+    /// The top acceleration and its bound.
+    TopAcceleration,
+    /// The top acceleration's 90% interval.
+    TopAccelerationInterval,
+    /// A clipped top acceleration's lower end.
+    TopAccelerationLowerEnd,
+    /// Burnout's time and its bound, and the burn's length after liftoff.
+    Burnout,
+    /// Burnout's 90% interval.
+    BurnoutInterval,
+    /// A burnout floor's lower end.
+    BurnoutLowerEnd,
     /// Landing's time and its bound.
     Landing,
     /// Landing's 90% interval.
