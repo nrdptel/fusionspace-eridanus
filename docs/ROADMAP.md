@@ -646,7 +646,6 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   §4's list carries its warning.
   - [ ] **M10.2b The release** (ADR-412: in eight; met when they are). *Done when:* M10.2's, whole.
     - [ ] **M10.2b3 The warnings the sort asks for** (ADR-414: in ten). *Done when:* ADR-412's.
-      - [ ] **M10.2b11 The height track's readings** *Done when:* ADR-414's.
       - [ ] **M10.2b12 Accelerometer, synthetic logs, evidence** *Done when:* ADR-414's.
       - [ ] **M10.2b13 Subsonic drag** *Done when:* ADR-414's.
       - [ ] **M10.2b14 Fast drag** *Done when:* ADR-414's.

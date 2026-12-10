@@ -10,7 +10,7 @@ use hpr::hpr_flightdata::custom;
 use hpr::hpr_flightdata::error::LogError;
 use hpr::hpr_flightdata::import;
 use hpr::hpr_flightdata::log::FlightLog as Record;
-use hpr::hpr_flightdata::readings;
+use hpr::hpr_flightdata::readings::{self, Part, Readings, ReadingsIssue};
 use hpr::hpr_flightdata::smoother::{self, Smoothed, Withheld};
 use hpr::hpr_forensics::residuals::HeightKind;
 use numpy::{PyArray1, PyArrayMethods};
@@ -45,6 +45,32 @@ struct SmoothedIssue {
     url: String,
     bears_on_height: bool,
     bears_on_speed: bool,
+}
+
+/// The known issues of a log's readings as a list of dicts, each with its ``issue`` number, its
+/// ``url``, its ``message`` and ``bears_on``, those of `parts` that meet it
+/// ([`Readings::parts_meeting`]).
+fn reading_issues<'py>(
+    py: Python<'py>,
+    read: &Readings,
+    issues: &[ReadingsIssue],
+    parts: &[Part],
+) -> PyResult<Bound<'py, PyList>> {
+    let list = PyList::empty(py);
+    for issue in issues {
+        let bears_on: Vec<Part> = read
+            .parts_meeting(*issue)
+            .into_iter()
+            .filter(|part| parts.contains(part))
+            .collect();
+        let said = PyDict::new(py);
+        said.set_item("issue", issue.number())?;
+        said.set_item("url", issue.url())?;
+        said.set_item("message", issue.message())?;
+        said.set_item("bears_on", to_python(py, &bears_on)?)?;
+        list.append(said)?;
+    }
+    Ok(list)
 }
 
 /// A flight log read into one record, as ``hpr analyze --record`` prints it. It holds a clock,
@@ -326,8 +352,36 @@ impl FlightLog {
     /// 0 °C or 0 °F: no sensor), or the pad isn't found. ``offset_k`` is the difference,
     /// ``covered`` whether the bounds' 15 K allowance covers it, and ``share`` how much the day's
     /// air may move a barometric height, speed or rate.
+    ///
+    /// ``issues`` lists the known issues the readings meet, as ``hpr analyze`` warns of them.
+    /// Each says where a reading off the height track, its bound or its 90% interval is known to
+    /// lean, or isn't checked. Each is a dict of its ``issue`` number, its ``message``, its
+    /// ``url`` and ``bears_on``. ``bears_on`` names the readings it bears on, such as
+    /// ``"apogee_height"`` or ``"top_speed"``. A log with no reading off its height track lists
+    /// none. ``pad_noise_half_budgeted`` says the log holds too little of its pad to rule out a
+    /// climb already under way. One of the issues warns of that.
+    ///
+    /// ``sensor_temperature`` is the altimeter's own temperature from the pad to apogee, or
+    /// ``None`` where the log has none or no apogee. ``largest_move_k`` is the furthest it moved
+    /// from ``pad_k`` and ``fastest_rate_k_per_s`` the fastest it changed. ``past_the_lines``
+    /// says one of them passed 3 K or 1 K/s. Those are the lines at which the research note
+    /// behind leaving the sensor's temperature out of the apogee asks for a note. Its ``note``
+    /// then names the change in a sentence, and is ``None`` otherwise.
     fn readings<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        to_python(py, &readings::read(&self.log))
+        let read = readings::read(&self.log);
+        let said = to_python(py, &read)?;
+        let dict = said.cast::<PyDict>()?;
+        dict.set_item(
+            "issues",
+            reading_issues(py, &read, &read.issues(), Part::ALL)?,
+        )?;
+        if let (Some(sensor), Some(held)) = (
+            &read.sensor_temperature,
+            dict.get_item("sensor_temperature")?,
+        ) {
+            held.cast::<PyDict>()?.set_item("note", sensor.note())?;
+        }
+        Ok(said)
     }
 
     /// The flight smoothed over every sensor, as ``hpr analyze`` smooths it, as a dict. Its
@@ -429,6 +483,10 @@ impl FlightLog {
     /// Each says where a fitted value or its interval is known to lean, or isn't checked. It is
     /// a dict of its ``issue`` number, its ``message`` and its ``url``. ``noise_from_another`` says the fit
     /// kept another answer than the one its noise was taken from, which one of them warns of.
+    ///
+    /// ``reading_issues`` lists the known issues the log's liftoff and apogee meet. The fit's
+    /// window starts and ends by those two readings. Each is a dict as ``FlightLog.readings``
+    /// gives it: its ``issue`` number, ``message``, ``url`` and the readings it ``bears_on``.
     /// ``beyond_tables`` lists where the fitted flight went past an end of the environment's
     /// wind or air table.
     ///
@@ -531,6 +589,15 @@ impl FlightLog {
             fit_issues.append(said)?;
         }
         dict.set_item("fit_issues", fit_issues)?;
+        dict.set_item(
+            "reading_issues",
+            reading_issues(
+                py,
+                &readings::read(&self.log),
+                &fitted.reading_issues,
+                &hpr::fit::READING_PARTS,
+            )?,
+        )?;
         dict.set_item(
             "height_read_as",
             match fitted.height_read_as {

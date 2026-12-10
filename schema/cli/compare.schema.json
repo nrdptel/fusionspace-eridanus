@@ -86,6 +86,13 @@
       "description": "Whether the residuals run to a landing read from the log, not just to the log's end.",
       "type": "boolean"
     },
+    "reading_issues": {
+      "description": "The known issues the log's readings in `rows` meet, and its liftoff, which sets the clock\nthe residuals are on: where a reading, its bound or its 90% interval is known to lean, or\nisn't checked, as `hpr analyze` warns of them. Each lists the readings it bears on.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ReadingIssue"
+      }
+    },
     "rows": {
       "description": "Each reading beside the simulation's.",
       "type": "array",
@@ -176,6 +183,7 @@
     "rows",
     "issues",
     "comparison_issues",
+    "reading_issues",
     "speed_issues",
     "notes",
     "warnings"
@@ -620,9 +628,16 @@
       ]
     },
     "ReadingIssue": {
-      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
+      "description": "A known issue a number read from a log, fitted to one or compared with one meets: the\nreadings' own (`hpr_flightdata::readings::ReadingsIssue`), the readings corrected for the\nday's air (`hpr_flightdata::readings::KnownAirIssue`), the\nsmoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a\ncomparison's (`hpr_forensics::residuals::ComparisonIssue`).",
       "type": "object",
       "properties": {
+        "bears_on": {
+          "description": "The readings it bears on, for an issue of a log's readings\n(`hpr_flightdata::readings::ReadingsIssue`): those the surface prints that meet it. Left\nout for the other kinds, which bear on the one result they are listed under.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadingPart"
+          }
+        },
         "issue": {
           "description": "The issue's number on GitHub.",
           "type": "integer",
@@ -642,6 +657,86 @@
         "issue",
         "message",
         "url"
+      ]
+    },
+    "ReadingPart": {
+      "description": "A part of a log's readings a known issue bears on (`hpr_flightdata::readings::Part`).",
+      "oneOf": [
+        {
+          "description": "Liftoff's time and its bound.",
+          "type": "string",
+          "const": "liftoff"
+        },
+        {
+          "description": "Liftoff's 90% interval.",
+          "type": "string",
+          "const": "liftoff_interval"
+        },
+        {
+          "description": "The apogee's height, its bound and its 90% interval.",
+          "type": "string",
+          "const": "apogee_height"
+        },
+        {
+          "description": "The apogee's time and its bound.",
+          "type": "string",
+          "const": "apogee_time"
+        },
+        {
+          "description": "The apogee time's 90% interval.",
+          "type": "string",
+          "const": "apogee_time_interval"
+        },
+        {
+          "description": "The top speed, its bound and its 90% interval.",
+          "type": "string",
+          "const": "top_speed"
+        },
+        {
+          "description": "Landing's time and its bound.",
+          "type": "string",
+          "const": "landing"
+        },
+        {
+          "description": "Landing's 90% interval.",
+          "type": "string",
+          "const": "landing_interval"
+        },
+        {
+          "description": "The mean descent rate from apogee to landing, its bound and its 90% interval.",
+          "type": "string",
+          "const": "descent_rate"
+        },
+        {
+          "description": "The flight time and its bound.",
+          "type": "string",
+          "const": "flight_time"
+        },
+        {
+          "description": "The flight time's 90% interval.",
+          "type": "string",
+          "const": "flight_time_interval"
+        },
+        {
+          "description": "The drogue's descent rate, its bound and its 90% interval.",
+          "type": "string",
+          "const": "drogue_rate"
+        },
+        {
+          "description": "The main's opening: its time, its bound, its 90% interval and its height.",
+          "type": "string",
+          "const": "main_opening"
+        },
+        {
+          "description": "The main's descent rate, its bound and its 90% interval.",
+          "type": "string",
+          "const": "main_rate"
+        },
+        {
+          "description": "A part this build of `hpr` doesn't name.",
+          "type": "string",
+          "const": "other"
+        }
       ]
     },
     "ReadingProvenance": {

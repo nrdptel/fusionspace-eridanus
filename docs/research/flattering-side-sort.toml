@@ -11,6 +11,8 @@
 # covers some of the condition without naming the issue, where one does. M10.2b3's increments
 # (ADR-414) set warned on each issue they warn of, naming what warns. audit: the blind audit's
 # sort, on its 30 rows; before_audit: the record's sort where the audit's rule changed it.
+# closed: an issue a merged fix closed has no row. Where it is one of the audit's 30, its entry
+# keeps the record's sort and the audit's, so the sample and its agreements stay the audit's.
 
 [population]
 day = "2026-12-08"
@@ -19,6 +21,7 @@ added = [{ number = 1800, why = "opened 2026-12-08 with env-core" }]
 closed = [
   { number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true },
   { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
+  { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, first_sort = "unknown", audit = "unknown" },
 ]
 
 [audit]
@@ -759,8 +762,8 @@ sort = "unknown"
 bears_on = "log apogee reading"
 side = "columns read high on public logs; pad-step sign not given"
 evidence = "Logger height columns read 21% and 5.8% above their own pressure and an integrated altitude 16.9% high; two RRC3 flights carry a ~40 ft pad-reading step of unstated sign."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::OwnHeightColumn (hpr analyze, hpr compare, hpr fit and Python, on a track that is the record's own altitude or an altitude channel; M10.2b11)"
 
 [[issue]]
 number = 703
@@ -940,8 +943,8 @@ sort = "unknown"
 bears_on = "log apogee reading and its bound"
 side = "sign not measured"
 evidence = "A transient rising into the top at a coast's rate reads as apogee; the bounds were never tested against one, so whether any reading or bound is wrong is unmeasured."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ChargeTransient (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track and on the rates of descent measured from it; M10.2b11)"
 audit = "mixed"
 
 [[issue]]
@@ -977,8 +980,8 @@ sort = "flattering"
 bears_on = "log liftoff reading's bound"
 side = "bound too narrow with correlated pad noise"
 evidence = "A physics review's synthetic probe: correlated pad noise of ±1.5 to ±2 m, within the allowance, puts liftoff at up to 1.22 of its bound; the issue names the flattering side."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::PadNoise (hpr analyze, hpr compare, hpr fit and Python, on a pad too short to rule out a climb under way, or a liftoff taken on a zero by its column's word; M10.2b11)"
 
 [[issue]]
 number = 774
@@ -987,8 +990,8 @@ sort = "flattering"
 bears_on = "log top speed and apogee-time bound"
 side = "top speed fit reads low; bound narrow"
 evidence = "The 0.5 s fit reads a peak about 20 m/s low near the transonic cut; the apogee time bound counts noise once. None falls outside its bound on the tuning set."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TopSpeedNearTheCut and ReadingsIssue::ApogeeTimeNoise (hpr analyze, hpr compare and Python on a top speed within its bound of the transonic cut; those and hpr fit on every apogee time; M10.2b11)"
 
 [[issue]]
 number = 779
@@ -997,8 +1000,8 @@ sort = "flattering"
 bears_on = "main opening time bound"
 side = "bound too narrow"
 evidence = "The bound assumes an instantly full canopy; public 500 Hz logs show opening humps 0.6 to 3.8 s after firing (2026-10-29), so the true opening can fall outside the bound."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::CanopyFilling (hpr analyze, hpr compare and Python, on every main opening read; M10.2b11)"
 
 [[issue]]
 number = 780
@@ -1078,8 +1081,8 @@ sort = "mixed"
 bears_on = "log main descent rate and its bound"
 side = "rate reads high; bound misses the true rate"
 evidence = "Review probe: 9 m/s drogue over 6 m/s main reads one_canopy at 7.55 ± 0.69 m/s; the rate is high (safe) but the stated bound excludes the true 6.0."
-warned = false
-warned_by = "the drogue is withheld as one_canopy, not naming #805"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::SlowDrogue (hpr analyze, hpr compare and Python, on a descent read as one canopy's; M10.2b11)"
 
 [[issue]]
 number = 810
@@ -1234,25 +1237,14 @@ warned_by = ""
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
-number = 871
-title = "Readings: note beside the apogee when the altimeter's own temperature moves outs"
-sort = "unknown"
-bears_on = "log apogee reading"
-side = "sign not measured"
-evidence = "Sensor temperature term omitted; backed only inside the sample (76 of 86 logs within 0.6 K). Hot fast flights move the sensor up to 6.7 K; no sign for the reading given."
-warned = false
-warned_by = ""
-audit = "unknown"
-
-[[issue]]
 number = 872
 title = "Readings: size the top speed's port term from flight logs, not the tunnel's 0.02"
 sort = "flattering"
 bears_on = "top-speed reading's bound"
 side = "bound too narrow"
 evidence = "Bound carries port Cp 0.02; public logs show Cp -0.13 to +0.15 while rising. 2026-11-06 comment: six flights' tops read +2.1 to +28.5% high, outside the bound."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::PortCoefficient (hpr analyze, hpr compare and Python, on every top speed read from the barometer; M10.2b11)"
 
 [[issue]]
 number = 874
@@ -1572,8 +1564,8 @@ sort = "flattering"
 bears_on = "apogee time interval"
 side = "interval covers less than 90%"
 evidence = "On AltOS synthetic logs the 90% apogee-time interval holds about 84% (156 of 185 on A), misses late three to one."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ApogeeTimeByLogger (hpr analyze and Python, on every apogee time's 90% interval; M10.2b11)"
 
 [[issue]]
 number = 1062
@@ -1582,8 +1574,8 @@ sort = "flattering"
 bears_on = "log liftoff, landing and flight-time intervals"
 side = "interval covers less than 90% for some loggers"
 evidence = "By-logger counts fail ADR-257's test though pooled passes; the 500 Hz IMU's flight-time interval holds about 87% on set A and 82% on set B."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TimesByLogger (hpr analyze and Python, on every 90% interval of liftoff, landing or the flight time; hpr compare on the flight time's; M10.2b11)"
 
 [[issue]]
 number = 1067
@@ -1654,8 +1646,8 @@ sort = "mixed"
 bears_on = "log apogee reading"
 side = "high first samples read apogee low at slow rates; low ones read high"
 evidence = "Low bad first samples read about +999 m vs 75 m bound (safe); high samples the climb reaches read up to 318 m low at 0.5 to 5 samples/s (flattering)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::FirstSamples (hpr analyze, hpr compare, hpr fit and Python, on every apogee read from a height track; M10.2b11)"
 
 [[issue]]
 number = 1108
@@ -1996,8 +1988,8 @@ sort = "unknown"
 bears_on = "log top speed reading"
 side = "sign not measured on the low readers"
 evidence = "Port error reads the baro top 2.1-28.5% high, a lag would read it 1.6-5.9% low (flattering); which applies to the low climb readers is unread."
-warned = false
-warned_by = "analyze withholds top speed from Mach 0.8 for the port, not naming #1281"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::PortOrLag (hpr analyze, hpr compare and Python, on every top speed read from the barometer; M10.2b11)"
 audit = "unknown"
 before_audit = "not-accuracy"
 note = "sorted not-accuracy at first; the blind audit sorted it unknown, and the issue's own text doesn't settle it, so it takes the warning-needing sort (ADR-412 decision 1)"
@@ -2035,8 +2027,8 @@ sort = "unknown"
 bears_on = "log readings' barometer gain bound"
 side = "bound narrow outside 0 to 50 °C"
 evidence = "The 0.25% gain bound sits under the datasheet's ±0.31% for its −20 to 85 °C row; the issue calls the gain reading an inference, so a cold or hot sensor's bound may be narrow."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::GainBand (hpr analyze, hpr compare, hpr fit and Python, on every bound that takes the barometer's gain; M10.2b11)"
 note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]

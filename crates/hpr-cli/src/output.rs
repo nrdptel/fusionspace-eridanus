@@ -1908,8 +1908,43 @@ pub struct Analyze {
     /// that `--temperature` gives, each with a 90% interval of its own (issues #1055 and #1061,
     /// decision record ADR-409); `null` without `--temperature`.
     pub known_air: Option<KnownAirReading>,
+    /// The altimeter's own temperature from the pad to apogee, and whether it moved further or
+    /// faster than the lines at which a research note on public logs asks for a note beside the
+    /// apogee (issue #871); `null` where the log has no temperature, one that isn't a sensor's,
+    /// or no apogee.
+    pub sensor_temperature: Option<SensorTemperatureReading>,
+    /// The known issues the readings above meet, in the order of their numbers: where a reading
+    /// off the height track, its bound or its 90% interval is known to lean, or isn't checked
+    /// (decision record ADR-417). Each lists the readings it bears on. Empty for a log with no
+    /// reading off its height track.
+    pub reading_issues: Vec<ReadingIssue>,
     /// The smoother's run over every sensor, with its health card (decision record ADR-300).
     pub smoother: SmootherOutcome,
+}
+
+/// The altimeter's own temperature from the pad to apogee
+/// (`hpr_flightdata::readings::SensorTemperature`).
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct SensorTemperatureReading {
+    /// The temperature's column, as the file writes it.
+    pub column: String,
+    /// Its value at the pad, K: the median over the pad's last 5 s, or the sample nearest the
+    /// log's start where the log holds no pad.
+    pub pad_k: f64,
+    /// The temperature furthest from the pad's before apogee, less the pad's, K: positive where
+    /// the sensor warmed. A running median over 1 s is taken first.
+    pub largest_move_k: f64,
+    /// When it read that, s on the log's clock.
+    pub largest_move_time_s: f64,
+    /// The fastest it changed before apogee, K/s, between samples at least 1 s apart; `null`
+    /// where no two lie that far apart.
+    pub fastest_rate_k_per_s: Option<f64>,
+    /// Whether the move passes 3 K or the rate 1 K/s: the lines at which the research note
+    /// behind leaving the sensor's temperature out of the apogee asks for a note.
+    pub past_the_lines: bool,
+    /// The note the text form prints under the apogee where `past_the_lines` holds; `null`
+    /// inside both lines.
+    pub note: Option<String>,
 }
 
 /// The readings corrected for the day's air the flyer gives. A barometric logger reads heights by
@@ -1945,7 +1980,8 @@ pub struct KnownAirReading {
 }
 
 /// A known issue a number read from a log, fitted to one or compared with one meets: the
-/// readings corrected for the day's air (`hpr_flightdata::readings::KnownAirIssue`), the
+/// readings' own (`hpr_flightdata::readings::ReadingsIssue`), the readings corrected for the
+/// day's air (`hpr_flightdata::readings::KnownAirIssue`), the
 /// smoother's (`hpr_flightdata::smoother::SmootherIssue`), a fit's (`hpr::fit::FitIssue`) or a
 /// comparison's (`hpr_forensics::residuals::ComparisonIssue`).
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
@@ -1956,6 +1992,47 @@ pub struct ReadingIssue {
     pub message: String,
     /// The issue's page.
     pub url: String,
+    /// The readings it bears on, for an issue of a log's readings
+    /// (`hpr_flightdata::readings::ReadingsIssue`): those the surface prints that meet it. Left
+    /// out for the other kinds, which bear on the one result they are listed under.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bears_on: Vec<ReadingPart>,
+}
+
+/// A part of a log's readings a known issue bears on (`hpr_flightdata::readings::Part`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReadingPart {
+    /// Liftoff's time and its bound.
+    Liftoff,
+    /// Liftoff's 90% interval.
+    LiftoffInterval,
+    /// The apogee's height, its bound and its 90% interval.
+    ApogeeHeight,
+    /// The apogee's time and its bound.
+    ApogeeTime,
+    /// The apogee time's 90% interval.
+    ApogeeTimeInterval,
+    /// The top speed, its bound and its 90% interval.
+    TopSpeed,
+    /// Landing's time and its bound.
+    Landing,
+    /// Landing's 90% interval.
+    LandingInterval,
+    /// The mean descent rate from apogee to landing, its bound and its 90% interval.
+    DescentRate,
+    /// The flight time and its bound.
+    FlightTime,
+    /// The flight time's 90% interval.
+    FlightTimeInterval,
+    /// The drogue's descent rate, its bound and its 90% interval.
+    DrogueRate,
+    /// The main's opening: its time, its bound, its 90% interval and its height.
+    MainOpening,
+    /// The main's descent rate, its bound and its 90% interval.
+    MainRate,
+    /// A part this build of `hpr` doesn't name.
+    Other,
 }
 
 /// Where a correction's pad pressure altitude came from.
@@ -2240,6 +2317,10 @@ pub struct Compare {
     /// data support: the log's liftoff read more loosely than the simulation's, and a barometric
     /// reading's interval that is mostly the day's air. Empty for a comparison that meets none.
     pub comparison_issues: Vec<ReadingIssue>,
+    /// The known issues the log's readings in `rows` meet, and its liftoff, which sets the clock
+    /// the residuals are on: where a reading, its bound or its 90% interval is known to lean, or
+    /// isn't checked, as `hpr analyze` warns of them. Each lists the readings it bears on.
+    pub reading_issues: Vec<ReadingIssue>,
     /// The known issues the smoothed speeds meet, which the speed's residuals are taken from.
     /// Empty where the smoother is withheld.
     pub speed_issues: Vec<ReadingIssue>,
@@ -2315,6 +2396,10 @@ pub struct Fit {
     /// The known issues the fit itself meets: where a fitted value or its interval is known to
     /// lean, or isn't checked. Empty for a fit that meets none.
     pub fit_issues: Vec<ReadingIssue>,
+    /// The known issues the log's liftoff and apogee in `readings` meet, each read with a bound:
+    /// where one is known to lean, or isn't checked, as `hpr analyze` warns of them. Each lists
+    /// the readings it bears on.
+    pub reading_issues: Vec<ReadingIssue>,
     /// What to bear in mind in reading them, as the text form's notes say.
     pub notes: Vec<String>,
     /// What the design's or the motor file's reader accepted with a caveat, what the design's

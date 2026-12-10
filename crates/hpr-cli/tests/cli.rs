@@ -172,11 +172,33 @@ fn smoother_warnings() -> String {
     )
 }
 
-/// Runs `hpr analyze` without `--json` on such a log, expects success and [`smoother_warnings`]
-/// alone on standard error, and returns the text.
+/// The known issues of a log's readings as `hpr analyze` warns of them on standard error: a
+/// `warning:` line for each the same run's JSON lists under `reading_issues`, in its order.
+/// Which issues a log meets is pinned by `analyze_warns_of_the_readings_known_issues`.
+fn readings_warnings(args: &[&str]) -> String {
+    let document = json(args, 0, "analyze.schema.json");
+    document["reading_issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| {
+            format!(
+                "warning: readings, {}\n",
+                issue["message"].as_str().unwrap()
+            )
+        })
+        .collect()
+}
+
+/// Runs `hpr analyze` without `--json` on such a log, expects success and, on standard error,
+/// [`readings_warnings`] then [`smoother_warnings`] and nothing else, and returns the text.
 fn analyzed(args: &[&str]) -> String {
     let printed = streams(args);
-    assert_eq!(printed.err, smoother_warnings(), "{args:?}");
+    assert_eq!(
+        printed.err,
+        readings_warnings(args) + &smoother_warnings(),
+        "{args:?}"
+    );
     printed.out
 }
 
@@ -6545,17 +6567,22 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let document = json(&with(station), 0, "analyze.schema.json");
         assert_eq!(document["known_air"]["pad_altitude_from"], "given_pressure");
         assert_eq!(document["known_air"]["apogee_height_m"]["status"], "read");
-        // The error stream holds the smoother's known issues, then the corrected readings', and
-        // nothing else (ADR-414): no warning of the pressure.
+        // The error stream holds the readings' known issues, the smoother's, then the corrected
+        // readings', and nothing else (ADR-414): no warning of the pressure.
         let printed = streams(&with(station));
         let shown = printed.out;
         assert!(!shown.contains("warning"), "{shown}");
         let lines: Vec<&str> = printed.err.lines().collect();
+        let readings = readings_warnings(&with(station));
+        let readings: Vec<&str> = readings.lines().collect();
         let smoothers: Vec<String> = smoother_warnings().lines().map(str::to_owned).collect();
+        let after = readings.len();
         assert!(
-            lines.len() > 3
-                && lines[..2] == smoothers[..2]
-                && lines[2..lines.len() - 1]
+            !readings.is_empty()
+                && lines.len() > after + 3
+                && lines[..after] == readings[..]
+                && lines[after..after + 2] == smoothers[..2]
+                && lines[after + 2..lines.len() - 1]
                     .iter()
                     .all(|line| line.starts_with("warning: day's air, issue #"))
                 && lines[lines.len() - 1] == smoothers[2],
@@ -6592,11 +6619,12 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         }
         let output = command.output().unwrap();
         assert_eq!(output.status.code(), Some(0), "{output:?}");
-        // The text ends with the smoother's known issues; the JSON holds them, and warns of none.
+        // The text ends with the readings' and the smoother's known issues; the JSON holds them,
+        // and warns of none.
         let warned = if json {
             String::new()
         } else {
-            smoother_warnings()
+            readings_warnings(&["analyze", &repo_file(SYNTHETIC_LOG)]) + &smoother_warnings()
         };
         assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
@@ -6730,11 +6758,12 @@ fn analyze_reads_an_axial_accelerometer() {
         }
         let output = command.output().unwrap();
         assert_eq!(output.status.code(), Some(0), "{output:?}");
-        // The text ends with the smoother's known issues; the JSON holds them, and warns of none.
+        // The text ends with the readings' and the smoother's known issues; the JSON holds them,
+        // and warns of none.
         let warned = if json {
             String::new()
         } else {
-            smoother_warnings()
+            readings_warnings(&["analyze", &repo_file(AXIAL_LOG)]) + &smoother_warnings()
         };
         assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
@@ -10529,6 +10558,97 @@ fn compare_log(folder: &Path, design: &str) -> (String, String) {
     (log_path, mapping_path)
 }
 
+/// `hpr compare` and `hpr fit` show the log's apogee, so each gives the note of an altimeter
+/// whose own temperature moved past the research note's lines (#871), once, as `hpr analyze`
+/// words it, and none on the same log without the temperature.
+#[test]
+fn compare_and_fit_note_an_altimeter_whose_temperature_moved() {
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    // The same log with a temperature that is 4 K over its pad value 8 s after liftoff at 10 s.
+    let rows = std::fs::read_to_string(&log).unwrap();
+    let mut warmed = String::from("Time,Altitude,Temp\n");
+    for row in rows.lines().skip(1) {
+        let t: f64 = row.split(',').next().unwrap().parse().unwrap();
+        let kelvin = 300.0 + (0.5 * (t - 10.0).max(0.0)).min(4.0);
+        warmed.push_str(&format!("{row},{kelvin}\n"));
+    }
+    let warm_log = folder
+        .path()
+        .join("warm.csv")
+        .to_string_lossy()
+        .into_owned();
+    std::fs::write(&warm_log, warmed).unwrap();
+    let mut described: Value =
+        serde_json::from_str(&std::fs::read_to_string(&mapping).unwrap()).unwrap();
+    described["columns"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"name": "Temp", "quantity": "temperature", "unit": "K"}));
+    let warm_mapping = folder
+        .path()
+        .join("warm.mapping.json")
+        .to_string_lossy()
+        .into_owned();
+    std::fs::write(&warm_mapping, described.to_string()).unwrap();
+
+    let analyzed = json(
+        &[
+            "analyze",
+            warm_log.as_str(),
+            "--mapping",
+            warm_mapping.as_str(),
+        ],
+        0,
+        "analyze.schema.json",
+    );
+    let note = analyzed["sensor_temperature"]["note"].as_str().unwrap();
+    assert!(note.contains("moved +4.00 K from its pad value"), "{note}");
+    for (command, schema) in [
+        ("compare", "compare.schema.json"),
+        ("fit", "fit.schema.json"),
+    ] {
+        let with = [
+            command,
+            warm_log.as_str(),
+            design.as_str(),
+            "--mapping",
+            warm_mapping.as_str(),
+        ];
+        let document = json(&with, 0, schema);
+        let notes = document["notes"].as_array().unwrap();
+        assert_eq!(notes.iter().filter(|said| *said == note).count(), 1);
+        let printed = streams(&with).err;
+        let line = format!("note: {note}\n");
+        assert_eq!(printed.matches(&line).count(), 1, "{command}: {printed}");
+
+        let without = [
+            command,
+            log.as_str(),
+            design.as_str(),
+            "--mapping",
+            mapping.as_str(),
+        ];
+        let plain = json(&without, 0, schema);
+        let said = |notes: &Value| {
+            notes.as_array().unwrap().iter().any(|note| {
+                note.as_str()
+                    .unwrap()
+                    .contains("altimeter's own temperature")
+            })
+        };
+        assert!(!said(&plain["notes"]), "{command}: {plain}");
+        assert!(
+            !streams(&without)
+                .err
+                .contains("altimeter's own temperature")
+        );
+        // The temperature changes no reading and no warning.
+        assert_eq!(document["reading_issues"], plain["reading_issues"]);
+    }
+}
+
 /// A log of the simulation's own flight compares as almost nothing, each reading keeps its
 /// provenance, and the document is what its schema says.
 #[test]
@@ -12857,7 +12977,22 @@ fn compare_warns_of_what_makes_it_look_closer() {
     let stepped_args = args(&stepped);
     let stepped_args: Vec<&str> = stepped_args.iter().map(String::as_str).collect();
     let warned = streams(&stepped_args).err;
+    // The log's readings' first, as the document lists them (pinned in
+    // `compare_and_fit_warn_of_the_readings_they_print`).
+    let of_readings: String = run(&stepped, &[])["reading_issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| {
+            format!(
+                "warning: readings, {}\n",
+                issue["message"].as_str().unwrap()
+            )
+        })
+        .collect();
+    assert!(!of_readings.is_empty());
     let wanted = [
+        of_readings,
         format!(
             "warning: comparison, {}\n",
             ComparisonIssue::Liftoffs.message()
@@ -12911,11 +13046,24 @@ fn fit_warns_of_its_own_known_issues() {
     let entry = &document["fit_issues"][0];
     assert_eq!(entry["message"], FitIssue::ImpulseInterval.message());
     assert_eq!(entry["url"], FitIssue::ImpulseInterval.url());
-    // The text gives it as a warning before the fitted flight's, with one line of help.
+    // The text gives it as a warning after the log's readings' and before the fitted flight's,
+    // with one line of help.
     let warned = streams(&args).err;
+    let of_readings: String = document["reading_issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| {
+            format!(
+                "warning: readings, {}\n",
+                issue["message"].as_str().unwrap()
+            )
+        })
+        .collect();
+    assert!(!of_readings.is_empty());
     assert!(
         warned.starts_with(&format!(
-            "warning: fit, {}\nwarning: ",
+            "{of_readings}warning: fit, {}\nwarning: ",
             FitIssue::ImpulseInterval.message()
         )),
         "{warned}"
@@ -13044,4 +13192,342 @@ fn fit_and_compare_give_the_setups_warnings() {
 /// Whether a trust note names a range: "range safety officer" names a role, not a range.
 fn names_a_range(note: &str) -> bool {
     note.replace("range safety officer", "").contains("range")
+}
+
+/// A mapped table of a 4 g climb off a 10 s pad to 392 m, a drogue at 25 m/s to 150 m and a
+/// main at 6 m/s, every `dt` s, with a temperature in kelvin from `temperature` if it gives
+/// one: the log's path and its mapping's.
+fn canopy_log(
+    folder: &Path,
+    name: &str,
+    dt: f64,
+    temperature: Option<&dyn Fn(f64) -> f64>,
+) -> (String, String) {
+    const G: f64 = 9.806_65;
+    let height = |t: f64| {
+        let t = t - 10.0;
+        let top = 40.0 * G;
+        if t <= 0.0 {
+            0.0
+        } else if t < 2.0 {
+            2.0 * G * t * t
+        } else if t < 10.0 {
+            let c = t - 2.0;
+            8.0 * G + 8.0 * G * c - 0.5 * G * c * c
+        } else {
+            let fallen = t - 10.0;
+            let opened = (top - 150.0) / 25.0;
+            if fallen < opened {
+                top - 25.0 * fallen
+            } else {
+                (150.0 - 6.0 * (fallen - opened)).max(0.0)
+            }
+        }
+    };
+    let mut log = String::from(if temperature.is_some() {
+        "Time,Altitude,Temp\n"
+    } else {
+        "Time,Altitude\n"
+    });
+    let mut t = 0.0;
+    while t <= 70.0 {
+        match temperature {
+            Some(value) => log.push_str(&format!("{t:.3},{:.4},{:.4}\n", height(t), value(t))),
+            None => log.push_str(&format!("{t:.3},{:.4}\n", height(t))),
+        }
+        t += dt;
+    }
+    let mut columns = vec![
+        json!({"name": "Time", "quantity": null, "unit": "s"}),
+        json!({"name": "Altitude", "quantity": "altitude_above_ground", "unit": "m"}),
+    ];
+    if temperature.is_some() {
+        columns.push(json!({"name": "Temp", "quantity": "temperature", "unit": "K"}));
+    }
+    let mapping = json!({
+        "header_line": 1,
+        "separator": ",",
+        "decimal_comma": false,
+        "clock": 0,
+        "columns": columns,
+    });
+    let log_path = folder.join(format!("{name}.csv"));
+    let mapping_path = folder.join(format!("{name}.json"));
+    std::fs::write(&log_path, log).unwrap();
+    std::fs::write(&mapping_path, mapping.to_string()).unwrap();
+    (
+        log_path.to_string_lossy().into_owned(),
+        mapping_path.to_string_lossy().into_owned(),
+    )
+}
+
+/// M10.2b11 (ADR-414, ADR-417): `hpr analyze` warns of the known issues its readings meet, each
+/// by number, in the text and in the JSON as the library gives them, each with the readings it
+/// bears on. A track too slow for the top speed's fit loses the top speed's issues with it. A
+/// log with no reading warns of none, and two logs warn each under its own place.
+#[test]
+fn analyze_warns_of_the_readings_known_issues() {
+    use hpr::hpr_flightdata::readings::{self, ReadingsIssue};
+    use hpr::hpr_flightdata::{import, perfectflite};
+
+    let path = &repo_file(SYNTHETIC_LOG);
+    let log =
+        perfectflite::read(&std::fs::read_to_string(root().join(SYNTHETIC_LOG)).unwrap()).unwrap();
+    let read = readings::read(&log);
+    let document = json(&["analyze", path], 0, "analyze.schema.json");
+    // A log from launch on its logger's zero, a whole flight under two canopies.
+    assert_eq!(
+        listed_issues(&document, &["reading_issues"]),
+        [701, 761, 773, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
+    );
+    let met = read.issues();
+    assert!(met.contains(&ReadingsIssue::ApogeeTimeNoise));
+    assert!(!met.contains(&ReadingsIssue::TopSpeedNearTheCut));
+    let entries = document["reading_issues"].as_array().unwrap();
+    assert_eq!(entries.len(), met.len());
+    for (entry, issue) in entries.iter().zip(&met) {
+        assert_eq!(entry["issue"], issue.number());
+        assert_eq!(entry["message"], issue.message());
+        assert_eq!(entry["url"], issue.url());
+        assert_eq!(
+            entry["bears_on"],
+            serde_json::to_value(read.parts_meeting(*issue)).unwrap(),
+            "{issue:?}"
+        );
+        assert!(!entry["bears_on"].as_array().unwrap().is_empty());
+    }
+    // The text's error stream is those, each a warning of the readings, then the smoother's.
+    let wanted: String = met
+        .iter()
+        .map(|issue| format!("warning: readings, {}\n", issue.message()))
+        .collect();
+    assert_eq!(
+        streams(&["analyze", path]).err,
+        wanted + &smoother_warnings()
+    );
+
+    // The same flight's shape every 0.05 s and every 0.2 s, mapped with its pad held.
+    let folder = tempfile::tempdir().unwrap();
+    let numbers = |dt: f64, name: &str| {
+        let (log, mapping) = canopy_log(folder.path(), name, dt, None);
+        let args = ["analyze", log.as_str(), "--mapping", mapping.as_str()];
+        let document = json(&args, 0, "analyze.schema.json");
+        let warned = streams(&args).err;
+        for entry in document["reading_issues"].as_array().unwrap() {
+            let line = format!(
+                "warning: readings, {}\n",
+                entry["message"].as_str().unwrap()
+            );
+            assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
+        }
+        listed_issues(&document, &["reading_issues"])
+    };
+    assert_eq!(
+        numbers(0.05, "fast"),
+        [701, 761, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
+    );
+    assert_eq!(
+        numbers(0.2, "slow"),
+        [701, 761, 774, 779, 1056, 1062, 1103, 1301]
+    );
+
+    // A log with no height track read has no reading, and no issue of one.
+    let unread = &repo_file("validation/fixtures/logs/ghost/invented-unix-clock.csv");
+    let document = json(&["analyze", unread], 0, "analyze.schema.json");
+    assert_eq!(document["apogee"]["status"], "withheld", "{document}");
+    assert!(listed_issues(&document, &["reading_issues"]).is_empty());
+
+    // Two logs of one flight: each log's warnings under its own place, as its own JSON lists.
+    let (first, second) = (&repo_file(FIRST_BOARD), &repo_file(SECOND_BOARD));
+    let together = json(
+        &["analyze", first, second],
+        0,
+        "analyze-together.schema.json",
+    );
+    let warned = streams(&["analyze", first, second]).err;
+    for (place, (log, board)) in together["logs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .zip([FIRST_BOARD, SECOND_BOARD])
+        .enumerate()
+    {
+        let read =
+            readings::read(&import::read(&std::fs::read(root().join(board)).unwrap()).unwrap());
+        let numbers: Vec<u64> = read
+            .issues()
+            .iter()
+            .map(|issue| u64::from(issue.number()))
+            .collect();
+        assert!(!numbers.is_empty());
+        assert_eq!(listed_issues(log, &["reading_issues"]), numbers);
+        for issue in read.issues() {
+            let line = format!(
+                "warning: log {}, readings, {}\n",
+                place + 1,
+                issue.message()
+            );
+            assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
+        }
+    }
+    assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+}
+
+/// Issue #871: a log whose altimeter's own temperature moves more than 3 K from its pad value
+/// before apogee, or faster than 1 K/s, gets a note beside its apogee, the row under it, that
+/// names the change and links the research note; one that holds its temperature, or has none,
+/// gets no note. The readings are the same with it or without.
+#[test]
+fn analyze_notes_an_altimeter_whose_temperature_moved() {
+    let folder = tempfile::tempdir().unwrap();
+    let run = |name: &str, temperature: Option<&dyn Fn(f64) -> f64>| {
+        let (log, mapping) = canopy_log(folder.path(), name, 0.05, temperature);
+        let args = ["analyze", log.as_str(), "--mapping", mapping.as_str()];
+        (json(&args, 0, "analyze.schema.json"), streams(&args))
+    };
+    let (without, plain) = run("none", None);
+    assert!(without["sensor_temperature"].is_null(), "{without}");
+    assert!(!plain.err.contains("note: "), "{}", plain.err);
+    let said_in = |text: &str| text.contains("taken as the altimeter's own");
+    assert!(!said_in(&plain.out));
+
+    // Liftoff at 10 s: a ramp of `rate` K/s that stops `most` K above the pad's 300 K.
+    let ramp = |rate: f64, most: f64| move |t: f64| 300.0 + (rate * (t - 10.0).max(0.0)).min(most);
+    let (held, quiet) = run("held", Some(&ramp(0.5, 3.0)));
+    let sensor = &held["sensor_temperature"];
+    assert_eq!(sensor["column"], "Temp");
+    assert_eq!(sensor["pad_k"], 300.0);
+    assert_eq!(sensor["largest_move_k"], 3.0);
+    assert_eq!(sensor["past_the_lines"], false);
+    assert!(sensor["note"].is_null(), "{sensor}");
+    assert!(!quiet.err.contains("note: "), "{}", quiet.err);
+    assert!(!said_in(&quiet.out), "{}", quiet.out);
+
+    for (name, rate, most, said) in [
+        (
+            "moved",
+            0.5,
+            3.1,
+            "moved +3.10 K from its pad value before apogee",
+        ),
+        ("fast", 1.2, 2.0, "changed by up to +1.20 K/s"),
+    ] {
+        let (document, printed) = run(name, Some(&ramp(rate, most)));
+        let sensor = &document["sensor_temperature"];
+        assert_eq!(sensor["past_the_lines"], true, "{sensor}");
+        let note = sensor["note"].as_str().unwrap();
+        assert!(note.contains(said), "{note}");
+        assert!(note.contains("(`Temp`)"), "{note}");
+        assert!(
+            note.contains("docs/research/altimeter-bay-temperature.md"),
+            "{note}"
+        );
+        // The note is the row under the apogee's, and no line of the diagnostics.
+        let row = format!("{:<18}{note}\n", "");
+        assert_eq!(printed.out.matches(&row).count(), 1, "{}", printed.out);
+        let from_apogee = &printed.out[printed.out.find("\napogee ").unwrap() + 1..];
+        let under = from_apogee.split('\n').nth(1).unwrap();
+        assert_eq!(format!("{under}\n"), row, "{}", printed.out);
+        assert!(!printed.err.contains("note: "), "{}", printed.err);
+        // The readings are as they are without the temperature.
+        for reading in ["apogee", "max_speed", "landing", "main_descent"] {
+            assert_eq!(document[reading], without[reading], "{reading}");
+        }
+        assert_eq!(document["reading_issues"], without["reading_issues"]);
+        // So is the text but for that row, after its head's lines about the file and its
+        // channels.
+        let after_head = |text: &str| text.split_once("\n\n").unwrap().1.to_owned();
+        assert_eq!(
+            after_head(&printed.out.replace(&row, "")),
+            after_head(&plain.out)
+        );
+    }
+}
+
+/// M10.2b11: `hpr compare` and `hpr fit` warn of the known issues of the log's readings they
+/// print, those `hpr analyze` lists for the same log on the parts each prints, and of no other
+/// reading's. A comparison's rows hold no interval of the apogee's time; a fit states liftoff
+/// and the apogee with their bounds alone.
+#[test]
+fn compare_and_fit_warn_of_the_readings_they_print() {
+    use hpr::hpr_flightdata::readings::Part;
+    use hpr::hpr_flightdata::timeline;
+
+    let folder = tempfile::tempdir().unwrap();
+    let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let (log, mapping) = compare_log(folder.path(), &design);
+    // The whole log's, as `hpr analyze` lists them (held to the library's in
+    // `analyze_warns_of_the_readings_known_issues`).
+    let analyzed = json(
+        &["analyze", log.as_str(), "--mapping", mapping.as_str()],
+        0,
+        "analyze.schema.json",
+    );
+    // A flight past the transonic cut, so with no top speed, under two canopies.
+    assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
+    assert_eq!(
+        listed_issues(&analyzed, &["reading_issues"]),
+        [701, 761, 774, 779, 1056, 1062, 1103, 1301]
+    );
+    let check = |command: &str, schema: &str, parts: &[Part], numbers: &[u64]| {
+        let names: Vec<Value> = parts
+            .iter()
+            .map(|part| serde_json::to_value(part).unwrap())
+            .collect();
+        // Each of the log's issues that bears on a part the surface prints, with those parts.
+        let wanted: Vec<Value> = analyzed["reading_issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|issue| {
+                let on: Vec<Value> = issue["bears_on"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|part| names.contains(part))
+                    .cloned()
+                    .collect();
+                (!on.is_empty()).then(|| {
+                    let mut issue = issue.clone();
+                    issue["bears_on"] = Value::Array(on);
+                    issue
+                })
+            })
+            .collect();
+        let args = [
+            command,
+            log.as_str(),
+            design.as_str(),
+            "--mapping",
+            mapping.as_str(),
+        ];
+        let document = json(&args, 0, schema);
+        assert_eq!(listed_issues(&document, &["reading_issues"]), numbers);
+        assert_eq!(document["reading_issues"], Value::Array(wanted.clone()));
+        let warned = streams(&args).err;
+        let lines: String = wanted
+            .iter()
+            .map(|issue| {
+                format!(
+                    "warning: readings, {}\n",
+                    issue["message"].as_str().unwrap()
+                )
+            })
+            .collect();
+        assert!(warned.starts_with(&lines), "{warned}");
+        assert_eq!(warned.matches("warning: readings, ").count(), wanted.len());
+        assert_eq!(warned.matches("help: issues: ").count(), 1, "{warned}");
+    };
+    check(
+        "compare",
+        "compare.schema.json",
+        &timeline::READING_PARTS,
+        &[701, 761, 774, 779, 1062, 1103, 1301],
+    );
+    check(
+        "fit",
+        "fit.schema.json",
+        &hpr::fit::READING_PARTS,
+        &[701, 761, 774, 1103, 1301],
+    );
 }

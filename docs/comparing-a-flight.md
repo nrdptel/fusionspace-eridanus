@@ -86,6 +86,13 @@ reason. The top speed is derived from the heights, and withheld from Mach 0.8, w
 port may read the flow over the nose. For a record or a certification, the altimeter's own reading
 is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/comparing-a-flight.html
+warning: readings, issue #701: the heights are the altitude the log's record holds, for most loggers the logger's own height column, and nothing here checks it against the height a logged pressure gives; public logs' height columns have read above their own pressure's height, and a pad reading taken off inside the logger can carry a step, so a height, speed or rate off the track may be off by more than its bound
+warning: readings, issue #761: a charge's pressure transient that climbs into the track's top no faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes one, so the apogee's height, its time, their bounds and the rates of descent measured from the apogee were never held against one
+warning: readings, issue #774: the apogee time's bound counts the track's noise once where the other bounds count it at both ends, so it may be too narrow, and the mean descent rate's bound, which carries it, with it; it held on the synthetic flights it was tuned on
+warning: readings, issue #805: the descent reads as one canopy's, and so does one under a drogue no faster than the walk's mark, 1.6 times the rate near the ground or 3 m/s more, whichever is more; if the rocket fell under a drogue first, the rate given is the whole descent's, higher than the main's own, and its bound may not reach the main's true rate
+warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are fitted over the synthetic loggers together and lean by logger; a logger's sample rate and step move each reading in ways one share of its bound doesn't follow, so on some loggers an interval holds less than it says
+warning: readings, issue #1103: one or two bad samples at a log's start can pass for the pad or for the climb, and no log shows that its first samples are good; on invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound, and low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound. Liftoff, the flight time, the mean descent rate and the main's opening height rest on the same pad and landing. No sample log is known to hold such samples
+warning: readings, issue #1301: the bounds take the barometer's gain error as 0.25% of the pressure's change from the pad, a reading of the MS5607 datasheet's band for a sensor at 0 to 50 °C that the sheet doesn't state as a gain; for a colder or hotter sensor the sheet's band is wider than the bounds take, so the heights', the top speed's and the descent rates' bounds may be too narrow
 warning: comparison, issue #1262: the log's liftoff is read at its pad's noise and step and the simulation's at a noise-free track's, so the log's clock can read late against the simulation's; a climb the simulation over-predicts then shows smaller height residuals than it has
 warning: comparison, issue #1262: a barometric reading's interval is mostly the day's air; a simulation flown in the standard atmosphere leaves the day's air in the residuals, and one flown in the day's air has already taken it, so a simulated reading inside the log's interval agrees less closely than it looks
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
@@ -110,8 +117,8 @@ and it shrinks with the height on the way down. A reading says "withheld" when t
 the reason beside it, as here for the top speed and the acceleration. A reading marked ["a floor"](glossary.md#floor), which this log has none of,
 means the true value may lie any amount above it. The warnings and the notes at the end go to the error stream.
 
-**Each warning names a known issue.** The first are the comparison's own and the smoothed speeds'
-([what it warns of](#what-it-warns-of)). The rest name a known issue the simulated flight meets: a
+**Each warning names a known issue.** The first are the log's readings', the comparison's own and
+the smoothed speeds' ([what it warns of](#what-it-warns-of)). The rest name a known issue the simulated flight meets: a
 place where the simulation is known to read wrong, or may, on a flight like this one.
 [The list](VALIDATION.md#operating-envelope) has each of those issues' conditions. They are those
 of the flight the residuals are against: the launch day's where you give its conditions, else the
@@ -133,7 +140,8 @@ The simulation flies the conditions you give it. With no wind or air given, it f
 which isn't the day you flew. `--json` adds every sample's residual, for a plot of your own, and holds the
 notes. It holds the simulated flight's warnings as `issues`, each with the fields
 [`hpr sim`'s JSON](cli.md#flying-a-design) gives them: its `issue` number, `kind`, `url` and `message` among them.
-The comparison's own are `comparison_issues` and the smoothed speeds' `speed_issues`.
+The readings' are `reading_issues`, the comparison's own `comparison_issues` and the smoothed
+speeds' `speed_issues`.
 A logger HPR Sim has no reader for is read by `--mapping` or `--layout`, as in
 [Reading your own logger](your-own-logger.md).
 
@@ -263,6 +271,11 @@ read the log, the speed says why.
 After the result, `hpr compare` prints a warning for each known issue that bears on it, by number.
 A warning withdraws nothing. It says what to trust less.
 
+- **The log's readings'**, each starting `warning: readings, issue`. They are the known issues of
+  the readings this comparison shows from the log: its liftoff, apogee, top speed, flight time
+  and canopies. Each says where a reading, its bound or its interval may lean, or was never
+  checked ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). A
+  reading that leans moves its row's difference from the simulation by as much.
 - **The comparison's own** ([#1262](https://github.com/nrdptel/fusionspace-eridanus/issues/1262)), in two parts, each where it holds. A height read as a
   barometer's carries an interval that is mostly the day's air. A simulation flown in the standard
   atmosphere leaves the day's air in the residuals. One flown in the day's air has already taken
@@ -279,7 +292,7 @@ A warning withdraws nothing. It says what to trust less.
 - **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
   the flight path is known to read wrong on a flight like this one.
 
-`--json` holds them as `comparison_issues`, `speed_issues` and `issues`. The design's and the
+`--json` holds them as `reading_issues`, `comparison_issues`, `speed_issues` and `issues`. The design's and the
 motor file's warnings follow the notes, as `hpr sim` gives them. So do the weather profile's. One
 is for a site more than 100 km (62 mi) from where the profile was measured. The other is for a
 simulated flight that rose past the profile's top level, where the top's wind is held. `--json`

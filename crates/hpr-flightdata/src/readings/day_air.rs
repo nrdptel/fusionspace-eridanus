@@ -163,12 +163,22 @@ pub(crate) fn day_air(log: &FlightLog, pad_span_s: (f64, f64)) -> Option<DayAir>
     })
 }
 
-/// The log's temperature at the pad, K, and the column it came from: the first temperature
-/// channel, or the record's own temperature on its clock. `None` where that channel's finite
-/// samples are all one value over the whole log and that value a unit's zero ([`UNIT_ZEROS_K`]):
-/// a column of zeros written by a logger with no sensor, which may read as air in range once
-/// turned into kelvin.
+/// The log's temperature at the pad, K, and the column it came from ([`temperature_channel`]),
+/// where it lies within [`LOGGED_AIR_RANGE_K`].
 fn pad_temperature(log: &FlightLog, span: (f64, f64)) -> Option<(String, f64)> {
+    let (column, time_s, values) = temperature_channel(log)?;
+    let value = over_span(time_s, values, span)?;
+    (LOGGED_AIR_RANGE_K.0..=LOGGED_AIR_RANGE_K.1)
+        .contains(&value)
+        .then_some((column, value))
+}
+
+/// The log's temperature, its column, clock and values: the first temperature channel, or the
+/// record's own temperature on its clock. `None` where the log has none, or that channel's
+/// finite samples are all one value over the whole log and that value a unit's zero
+/// ([`UNIT_ZEROS_K`]): a column of zeros written by a logger with no sensor, which may read as
+/// air in range once turned into kelvin.
+pub(super) fn temperature_channel(log: &FlightLog) -> Option<(String, &[f64], &[f64])> {
     let (column, time_s, values) = match log.channels_of(Quantity::Temperature).next() {
         Some(channel) => (
             channel.column.clone(),
@@ -181,13 +191,7 @@ fn pad_temperature(log: &FlightLog, span: (f64, f64)) -> Option<(String, f64)> {
             log.temperature_k.as_deref()?,
         ),
     };
-    if is_unit_zero_column(time_s, values) {
-        return None;
-    }
-    let value = over_span(time_s, values, span)?;
-    (LOGGED_AIR_RANGE_K.0..=LOGGED_AIR_RANGE_K.1)
-        .contains(&value)
-        .then_some((column, value))
+    (!is_unit_zero_column(time_s, values)).then_some((column, time_s, values))
 }
 
 /// Whether a channel's samples, those with a finite time and value as [`over_span`] takes them,
@@ -255,7 +259,7 @@ pub(crate) fn pad_pressure_altitude(
 /// The median of a channel's finite samples within `[from, to]` s; with none there, its finite
 /// sample nearest the span, if within [`MAX_INTERVAL_S`] of it, as a channel sampled more slowly
 /// than the track may hold none on a short pad.
-fn over_span(time_s: &[f64], values: &[f64], (from, to): (f64, f64)) -> Option<f64> {
+pub(super) fn over_span(time_s: &[f64], values: &[f64], (from, to): (f64, f64)) -> Option<f64> {
     // A span the wrong way round, or not a number, holds no time.
     if from.partial_cmp(&to).is_none_or(std::cmp::Ordering::is_gt) {
         return None;

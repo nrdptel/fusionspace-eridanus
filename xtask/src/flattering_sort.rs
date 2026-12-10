@@ -11,7 +11,9 @@
 //! - The audit's 30 are ADR-412's rule's: the lowest SHA-256 of `ADR-412:<n>`, as hexadecimal
 //!   text. A row records the record's first sort only where the audit's rule changed it, and
 //!   where the audit and that first sort disagree on whether a warning is needed, there are at
-//!   most 3 such rows and each now holds a sort that needs one.
+//!   most 3 such rows and each now holds a sort that needs one. One of the 30 that a merged fix
+//!   closed since keeps its two sorts in the closed list, so the sample and its agreements stay
+//!   the audit's.
 //! - The note's *In short* counts, its §3 table and lists, and its §5 sample, agreements and
 //!   disagreements are the record's.
 //!
@@ -47,7 +49,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 31] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -139,6 +141,71 @@ const OTHER_WARNINGS: [(u32, &str, &str); 18] = [
         "crates/hpr-forensics/src/residuals.rs",
         "\"issue #1262: a barometric reading's interval is mostly",
     ),
+    (
+        701,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #701: the heights are the altitude the log's record holds, for most \\",
+    ),
+    (
+        761,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #761: a charge's pressure transient that climbs into the track's top no \\",
+    ),
+    (
+        773,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #773: the log holds less of the pad than rules out a climb already under \\",
+    ),
+    (
+        774,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #774: the top speed lies within its bound of 227.7 m/s, the speed from \\",
+    ),
+    (
+        774,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #774: the apogee time's bound counts the track's noise once where the \\",
+    ),
+    (
+        779,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #779: the main's opening is read where the descent slows, and its bound \\",
+    ),
+    (
+        805,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #805: the descent reads as one canopy's, and so does one under a drogue \\",
+    ),
+    (
+        872,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #872: the top speed's bound carries the barometer's port error at a wind \\",
+    ),
+    (
+        1056,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1056: the apogee time's 90% interval is fitted over the synthetic \\",
+    ),
+    (
+        1062,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1062: the 90% intervals of liftoff, landing and the flight time are \\",
+    ),
+    (
+        1103,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1103: one or two bad samples at a log's start can pass for the pad or \\",
+    ),
+    (
+        1281,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1281: a barometer's port error reads the top speed high and a vented \\",
+    ),
+    (
+        1301,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1301: the bounds take the barometer's gain error as 0.25% of the \\",
+    ),
 ];
 
 #[derive(Deserialize)]
@@ -161,12 +228,17 @@ struct Added {
 }
 
 /// An issue of the population closed or unlabeled since: `by` is the pull request that closed
-/// it or why its label went; `fixed` when a merged fix closed it, so it has no row.
+/// it or why its label went; `fixed` when a merged fix closed it, so it has no row. `first_sort`
+/// and `audit` are the record's sort and the audit's of a fixed issue that is one of the audit's 30,
+/// and of no other: the audit drew its sample and counted its agreements before the fix.
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Closed {
     number: u32,
     by: String,
     fixed: bool,
+    first_sort: Option<String>,
+    audit: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -383,6 +455,49 @@ fn known_issues() -> BTreeMap<u32, String> {
     found
 }
 
+/// Each issue the readings warn of (`ReadingsIssue::ALL`) has its needle above, the start of its
+/// own message: a variant added without one fails here.
+#[test]
+fn each_issue_the_readings_warn_of_has_its_needle() {
+    use hpr_flightdata::readings::ReadingsIssue;
+    const FILE: &str = "crates/hpr-flightdata/src/readings/issues.rs";
+    let needles: Vec<(u32, &str)> = OTHER_WARNINGS
+        .iter()
+        .filter(|(_, file, _)| *file == FILE)
+        .map(|(number, _, needle)| {
+            let start = needle.trim_start_matches('"').trim_end_matches('\\');
+            (*number, start.trim_end())
+        })
+        .collect();
+    assert_eq!(needles.len(), ReadingsIssue::ALL.len());
+    for issue in ReadingsIssue::ALL {
+        let message = issue.message();
+        let own = needles
+            .iter()
+            .filter(|(number, start)| *number == issue.number() && message.starts_with(start))
+            .count();
+        assert_eq!(own, 1, "{issue:?}");
+    }
+}
+
+/// The log-readings page's example of the note on an altimeter whose own temperature moved
+/// (#871) is the sentence the library writes for the figures the page gives: a column 5 K over
+/// its pad value that changed by 2.5 K/s on the way.
+#[test]
+fn the_readings_pages_example_note_is_the_one_the_library_writes() {
+    let sensor = hpr_flightdata::readings::SensorTemperature {
+        column: "Temperature (C)".to_owned(),
+        pad_k: 293.15,
+        largest_move_k: 5.0,
+        largest_move_time_s: 12.0,
+        fastest_rate_k_per_s: Some(2.5),
+        past_the_lines: true,
+    };
+    let note = sensor.note().expect("past the lines");
+    let page = read("docs/physics/log-readings.md");
+    assert!(page.contains(&format!("\nnote: {note}\n")), "{note}");
+}
+
 /// The height past which the smoother and the fit warn of the barometer's gain (#1752,
 /// `hpr_flightdata::smoother::GAIN_ISSUE_HEIGHT_M`) is the committed report's: the highest apogee
 /// of the three synthetic sets, to the 100 m below. A set that climbs higher, or a line moved
@@ -437,17 +552,18 @@ fn every_issue_a_warning_names_is_marked_warned_and_every_warned_row_has_one() {
     }
 }
 
-/// The 30 rows of ADR-412's sample: the lowest SHA-256 of `ADR-412:<n>` over the record's rows.
+/// The 30 of ADR-412's sample: the lowest SHA-256 of `ADR-412:<n>` over the record's rows and
+/// the issues a merged fix closed, which had rows when the audit drew it.
 fn sample(record: &Record) -> Vec<u32> {
+    let fixed = record.population.closed.iter().filter(|c| c.fixed);
     let mut digests: Vec<(String, u32)> = record
         .issue
         .iter()
-        .map(|r| {
-            let digest = Sha256::digest(format!("ADR-412:{}", r.number).as_bytes());
-            (
-                digest.iter().map(|b| format!("{b:02x}")).collect(),
-                r.number,
-            )
+        .map(|r| r.number)
+        .chain(fixed.map(|c| c.number))
+        .map(|number| {
+            let digest = Sha256::digest(format!("ADR-412:{number}").as_bytes());
+            (digest.iter().map(|b| format!("{b:02x}")).collect(), number)
         })
         .collect();
     digests.sort();
@@ -456,18 +572,29 @@ fn sample(record: &Record) -> Vec<u32> {
     sample
 }
 
-/// The rows of the 30 whose first sort and the audit's disagree on whether a warning is needed.
-fn disagreements(record: &Record) -> Vec<u32> {
-    record
-        .issue
+/// The record's first sort and the audit's for each of the 30: a row's, or a fixed issue's from
+/// the closed list.
+fn audited(record: &Record) -> Vec<(u32, &str, &str)> {
+    let rows = record.issue.iter().filter_map(|r| {
+        let first = r.before_audit.as_deref().unwrap_or(&r.sort);
+        Some((r.number, first, r.audit.as_deref()?))
+    });
+    let closed = record
+        .population
+        .closed
         .iter()
-        .filter(|r| {
-            r.audit.as_deref().is_some_and(|audit| {
-                let first = r.before_audit.as_deref().unwrap_or(&r.sort);
-                needs_warning(first) != needs_warning(audit)
-            })
-        })
-        .map(|r| r.number)
+        .filter_map(|c| Some((c.number, c.first_sort.as_deref()?, c.audit.as_deref()?)));
+    let mut all: Vec<_> = rows.chain(closed).collect();
+    all.sort_unstable();
+    all
+}
+
+/// Those of the 30 whose first sort and the audit's disagree on whether a warning is needed.
+fn disagreements(record: &Record) -> Vec<u32> {
+    audited(record)
+        .into_iter()
+        .filter(|(_, first, audit)| needs_warning(first) != needs_warning(audit))
+        .map(|(number, _, _)| number)
         .collect()
 }
 
@@ -497,13 +624,33 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
             );
         }
     }
+    for closed in &record.population.closed {
+        let n = closed.number;
+        assert_eq!(
+            closed.audit.is_some(),
+            closed.fixed && sample.contains(&n),
+            "closed #{n}: an audit sort only on a fixed issue of the 30"
+        );
+        assert_eq!(
+            closed.first_sort.is_some(),
+            closed.audit.is_some(),
+            "closed #{n}: the record's sort beside the audit's, and nowhere else"
+        );
+        for sort in closed.first_sort.iter().chain(&closed.audit) {
+            assert!(SORTS.contains(&sort.as_str()), "closed #{n}: sort {sort:?}");
+        }
+    }
+    let audited: Vec<u32> = audited(&record).iter().map(|(n, _, _)| *n).collect();
+    assert_eq!(audited, sample, "each of the 30 has both sorts, once");
     let disagreements = disagreements(&record);
     for n in &disagreements {
-        let row = record.issue.iter().find(|r| r.number == *n).expect("a row");
-        assert!(
-            needs_warning(&row.sort),
-            "#{n}: the audit disagrees and the sort needs no warning"
-        );
+        // A fixed issue has no row, and its fix leaves nothing to warn of.
+        if let Some(row) = record.issue.iter().find(|r| r.number == *n) {
+            assert!(
+                needs_warning(&row.sort),
+                "#{n}: the audit disagrees and the sort needs no warning"
+            );
+        }
     }
     assert!(
         disagreements.len() <= 3,
@@ -647,10 +794,9 @@ fn the_notes_counts_table_lists_and_audit_are_the_records() {
         "§5's 30",
     );
     assert_eq!(listed, record.audit.sample, "{NOTE}: §5's list of the 30");
-    let agree = record
-        .issue
+    let agree = audited(&record)
         .iter()
-        .filter(|r| r.audit.as_deref() == Some(r.before_audit.as_deref().unwrap_or(&r.sort)))
+        .filter(|(_, first, audit)| first == audit)
         .count();
     let agreement = format!("**{agree} agree with the record's first sort.**");
     assert!(audit.contains(&agreement), "{NOTE}: §5 lacks {agreement:?}");

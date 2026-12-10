@@ -286,6 +286,10 @@ wrong on this flight, the fitted scales take that error in.
 Each says where a fitted value or its interval is known to lean, or isn't checked. It is
 a dict of its ``issue`` number, its ``message`` and its ``url``. ``noise_from_another`` says the fit
 kept another answer than the one its noise was taken from, which one of them warns of.
+
+``reading_issues`` lists the known issues the log's liftoff and apogee meet. The fit's
+window starts and ends by those two readings. Each is a dict as ``FlightLog.readings``
+gives it: its ``issue`` number, ``message``, ``url`` and the readings it ``bears_on``.
 ``beyond_tables`` lists where the fitted flight went past an end of the environment's
 wind or air table.
 
@@ -392,6 +396,21 @@ height, a temperature outside −100 to 100 °C, a column of one value at a unit
 0 °C or 0 °F: no sensor), or the pad isn't found. ``offset_k`` is the difference,
 ``covered`` whether the bounds' 15 K allowance covers it, and ``share`` how much the day's
 air may move a barometric height, speed or rate.
+
+``issues`` lists the known issues the readings meet, as ``hpr analyze`` warns of them.
+Each says where a reading off the height track, its bound or its 90% interval is known to
+lean, or isn't checked. Each is a dict of its ``issue`` number, its ``message``, its
+``url`` and ``bears_on``. ``bears_on`` names the readings it bears on, such as
+``"apogee_height"`` or ``"top_speed"``. A log with no reading off its height track lists
+none. ``pad_noise_half_budgeted`` says the log holds too little of its pad to rule out a
+climb already under way. One of the issues warns of that.
+
+``sensor_temperature`` is the altimeter's own temperature from the pad to apogee, or
+``None`` where the log has none or no apogee. ``largest_move_k`` is the furthest it moved
+from ``pad_k`` and ``fastest_rate_k_per_s`` the fastest it changed. ``past_the_lines``
+says one of them passed 3 K or 1 K/s. Those are the lines at which the research note
+behind leaving the sensor's temperature out of the apogee asks for a note. Its ``note``
+then names the change in a sentence, and is ``None`` otherwise.
 
 ### `FlightLog.serial_number`
 

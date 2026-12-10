@@ -165,6 +165,12 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         "the fitted flight",
     ));
     let mut notes = setup.read.notes.clone();
+    // The fit states the log's apogee: the note of its altimeter's own temperature goes with it.
+    notes.extend(
+        read.sensor_temperature
+            .as_ref()
+            .and_then(|sensor| sensor.note()),
+    );
     notes.extend(log.notes.iter().map(|note| format!("the log: {note}")));
     if args.mapping.is_some() || args.layout.is_some() {
         notes.push(
@@ -247,6 +253,11 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             .into_iter()
             .map(|issue| analyze::reading_issue(issue.number(), issue.message(), issue.url()))
             .collect(),
+        reading_issues: analyze::readings_issues(
+            &read,
+            &fitted.reading_issues,
+            &library::READING_PARTS,
+        ),
         notes,
         warnings,
     };
@@ -256,7 +267,10 @@ pub(crate) fn run(args: &FitArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         out.lines(&lines, &head)?;
         crate::sim_text::trust_lines(&document.trust, out)?;
         crate::sim_text::issue_lines_after(
-            &[("fit", &document.fit_issues)],
+            &[
+                ("readings", &document.reading_issues),
+                ("fit", &document.fit_issues),
+            ],
             &document.issues,
             diagnostics,
         )?;
