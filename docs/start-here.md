@@ -34,8 +34,11 @@ Python and used as a Python library. HPR Sim has a Python package too ([Python](
 graphical app is planned. It reads OpenRocket `.ork` design files today.
 
 The command-line tool, `hpr`, flies a `.ork` or a rocket's JSON. It looks up and converts motor
-files, searches vendors' motor stock and prices, and re-runs the validation. It also reads an
-altimeter's flight log and fetches a launch day's weather ([The command line](cli.md)).
+files, and searches vendors' motor stock and prices. It also reads an altimeter's flight log and
+fetches a launch day's weather. `hpr compare` sets a log beside a simulation of its flight, and
+`hpr fit` fits that simulation to the log ([The command line](cli.md)). It doesn't re-run the
+validation. To fly the validation's cases again and check the committed report, clone the
+repository and run `cargo xtask validate --check` ([what it checks](accuracy.md#the-census)).
 [HPR Sim](the-simulator.md) is the simulator's guide. [A tour of HPR Sim](simulator-tour.md) shows
 it working on a small rocket and a public flight, and
 [Compared with other simulators](simulator-compared.md) sets it beside OpenRocket, RocketPy and
@@ -250,9 +253,11 @@ liftoff, the apogee's height and time, the top speed, landing, the flight time, 
 the top acceleration, burnout, each canopy's rate and the main's opening. Each passes a two-sided test
 on synthetic flights held apart from the 2,000 its points were fitted on; the top speed only below
 227.7 m/s (747 ft/s), on 286 and 288 readings, where the height's have 820 and 845. A floor, whose truth
-may lie any amount above it, states a lower end in its place, tested on that test's lower tail; a
-clipped top's on tops written near a clip imposed on the log. The misses of the
-height, the top speed and the rates of descent fall on the coldest and warmest days, a warm day reading
+may lie any amount above it, states a lower end in its place, tested on that test's lower tail. A
+clipped top, a top acceleration at the accelerometer's range or held flat at its top, is a floor
+too ([floor](glossary.md#floor)). Its lower end is tested on tops written near a clip imposed on
+the log. The misses of the height, the top speed and the rates of descent fall on the coldest and
+warmest days, a warm day reading
 low; the times lean by logger, and the top acceleration most. So a waiver goes by the apogee plus its
 bound, a fin's margin by the top speed plus its bound, and a load by the top acceleration plus its
 bound, unless the reading is a floor, which has no upper figure ([The
@@ -675,8 +680,9 @@ zero while a motor burns says its apogee isn't a prediction. The results so far:
   base drag, four fifths of it while the motor burns ([by term](accuracy.md#the-slowest-band-by-term)).
   On a NACA missile model's measured flight below Mach 0.8, HPR Sim's rule leaves no base drag
   under power, too little. Coasting, behind its long boattail, HPR Sim read the base 5 to 8 times
-  the measured; it now keeps $d_B/d_1$ of the flat-base value behind a boattail, on Stoney's rule,
-  and reads 3.0 to 5.1 times
+  the measured. Behind a boattail it now keeps $d_B/d_1$ of the flat-base value, on Stoney's rule.
+  Here $d_B$ is the base's diameter and $d_1$ the boattail's fore diameter. Coasting, its base now
+  reads 3.0 to 5.1 times the measured
   ([the base under power](accuracy.md#the-base-under-power-against-a-measured-flight)).
   On the 5 that only just pass Mach 1 (1.06 on average) with a tangent-ogive nose, flying OpenRocket's nose pressure
   drag in HPR Sim lifts its apogee by 1.28% of OpenRocket's on average. That sizes a
