@@ -337,6 +337,17 @@ mod tests {
         let dropout = sensor(1.0, |t| if (t - 12.0).abs() < 0.1 { 0.0 } else { 300.0 });
         assert_eq!(dropout.largest_move_k, 0.0);
         assert!(!dropout.past_the_lines);
+        // Nor is a sample that isn't a number: it is left out, and moves nothing.
+        let broken = sensor(1.0, |t| {
+            if (t - 12.0).abs() < 0.1 {
+                f64::NAN
+            } else {
+                300.0
+            }
+        });
+        assert_eq!(broken.largest_move_k, 0.0);
+        assert_eq!(broken.fastest_rate_k_per_s, Some(0.0));
+        assert!(!broken.past_the_lines);
     }
 
     /// The lines are the research note's, and the note goes by the flag alone.

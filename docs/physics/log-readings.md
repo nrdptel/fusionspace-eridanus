@@ -195,10 +195,11 @@ taken before the rocket moved. Three rules do it, each with a number set from th
    climb: a disturbed pad, below.
 
    Samples low at the start are not left out, as a logger's zero before the climb looks the same.
-   At 5 and 2.5 samples a second they read the apogee high. At those rates on a log from launch, and
-   more so the faster the rocket climbs, two high samples at a level the climb itself soon reaches
-   can read it low, past its bound
-   ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)).
+   At 5 and 2.5 samples a second they read the apogee high. On a log from launch, two high
+   samples at a level the climb itself soon reaches can read it low, past its bound. The issue
+   lists that at those rates, and a test pins it at 10 samples a second on a low flight
+   ([an open issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1103),
+   [its warning](#warnings-that-name-an-issue)).
 3. **The pad** is the median of the samples up to the last one within half that rise of the start,
    before the climb. Half the rise is 2.30 m (7.6 ft) on a PerfectFlite. The median means that no
    one sample's jitter sets the pad, and the half rise means the climb lends it few samples. A
@@ -2033,7 +2034,7 @@ and the apogee. The library gives them as `Readings::issues`, and Python as
 |---|---|---|---|
 | [#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701) | The heights are the altitude the log's record holds, and nothing checks it against the height a logged pressure gives. Public logs' height columns have read above their own pressure's height. A pad reading taken off inside the logger can carry a step | The track is the record's own altitude or an altitude channel, not a pressure turned into a height here | The apogee's height, the top speed, every descent rate, the main's opening |
 | [#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761) | A charge's pressure transient that climbs into the track's top no faster than a coast reads as the apogee. No synthetic logger writes one, so the bounds were never held against one | Every apogee | The apogee's height, its time and the time's interval. The rates of descent measured from the apogee: the mean rate, the drogue's, and the main's where the descent reads as one canopy's |
-| [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | The pad's check budgets half the pad noise its rise allows. On a synthetic climb, a pad that drifted within that noise read liftoff outside its bound. The other readings that carry the pad's error were never checked against it | A log that holds less of the pad than rules out a climb already under way (below). Or a liftoff at the log's start whose zero only a mapping's or a header's word vouches for | Liftoff, the apogee's height, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
+| [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | The pad's check budgets half the pad noise its rise allows. A pad that drifts within that noise can read liftoff outside its bound, as a synthetic climb showed. The other readings that carry the pad's error were never checked against it | A log that holds less of the pad than rules out a climb already under way (below). Or a liftoff at the log's start whose zero only a mapping's or a header's word vouches for | Liftoff, the apogee's height, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The top speed's fit cuts a peak, by more the harder the boost and the drag, so the top reads low. The true top may have passed [the transonic cut](#each-reading) with the reading still given | A top speed within its bound of 227.7 m/s (747 ft/s), the speed from which the readings withhold one | The top speed |
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The apogee time's bound counts the track's noise once, where the other bounds count it at both ends. It may be too narrow | Every apogee time | The apogee's time and its interval. The mean descent rate, whose bound carries the time's |
 | [#779](https://github.com/nrdptel/fusionspace-eridanus/issues/779) | The opening's bound takes the canopy as full the moment it opens. A real canopy takes time to stretch its lines and fill, so the main may have opened earlier than the bound allows, and higher | Every main opening | The main's opening |
@@ -2041,7 +2042,7 @@ and the apogee. The library gives them as `Readings::issues`, and Python as
 | [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that. On public flights with an accelerometer to check against, the barometer's top read high | Every top speed | The top speed |
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
-| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high | Every apogee | The apogee's height, liftoff, landing and the flight time, with their intervals. The main's opening height |
+| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high | Every apogee | The apogee's height, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
 
@@ -2072,10 +2073,11 @@ condition the log does show:
   (`one_canopy`). A descent read as two canopies' gets none.
 
 Bad first samples ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103)) warn on every apogee, whatever the sample rate. The issue
-lists its cases at 5 samples a second and slower. A test here pins one at 10 a second. An
-invented flight to 86 m (282 ft), written from launch, has its first two samples set to 16 m
-(52 ft). It then reads its apogee low by more than its bound. No rate has been shown clear
-across rockets, and no log shows that its first samples are good.
+lists its cases at 5 samples a second and slower. A test here pins the same misreading at 10
+a second, which the issue doesn't list. An invented flight to 86 m (282 ft), written from
+launch, has its first two samples set to 16 m (52 ft). It then reads its apogee low by more
+than its bound. No rate has been shown clear across rockets, and no log shows that its first
+samples are good.
 
 The choices are recorded in
 [the decision on the height track's warnings](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md).
@@ -2135,7 +2137,7 @@ The sign each issue's evidence gives is in
 - `hpr_flightdata::readings::issues`: a plain flight's list of issues, and none where nothing is
   read. The record's own heights warning and a pressure's not. A pad on each side of the stay's
   line, and a short pad on a word's zero. A top speed on each side of the cut. One canopy and two.
-  Bad first samples warned on every apogee, with the issue's case pinned at 10 samples a second
+  Bad first samples warned on every apogee, with their misreading pinned at 10 samples a second
   and at 2.5. Each issue's readings pinned whole. Each interval's issue only where the
   interval is given. `crates/hpr-cli/tests/cli.rs` pins the lines `hpr analyze`, `hpr compare` and
   `hpr fit` print.

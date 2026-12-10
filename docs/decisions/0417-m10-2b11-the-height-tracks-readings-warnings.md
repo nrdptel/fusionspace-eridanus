@@ -1,7 +1,7 @@
 # ADR-417: M10.2b11: the height track's readings' warnings (2026-12-09)
 
 - **Status:** accepted; meets M10.2b11 ([ADR-414][adr-414]); changes no sort, tolerance or reference
-- **Summary:** M10.2b11 holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note beside its apogee.
+- **Summary:** M10.2b11 holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note: under its apogee in `hpr analyze`, and among the notes of `hpr compare` and `hpr fit`.
 
 [adr-414]: 0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 [adr-415]: 0415-m10-2b10-the-smoother-s-the-fit-s-and-the-comparison-s-warnings.md
@@ -43,7 +43,9 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    bear on the parts a surface prints. An issue bears on its own reading and on the readings
    built from it, as the code builds them:
    - The mean descent rate's bound carries the apogee's height and time bounds and the pad's
-     error. So [#761][i761], [#773][i773] and [#774][i774]'s third point bear on it.
+     error. So [#761][i761], [#773][i773] and [#774][i774]'s third point bear on it. The rate
+     is taken to the landing mark, which is set from the pad's level. So [#1103][i1103] bears
+     on it too.
    - A canopy's leg that starts at the apogee is measured from the apogee's own sample. So
      [#761][i761] bears on the drogue's rate, and on the main's where the descent reads as one
      canopy's.
@@ -105,10 +107,12 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    (52 ft), and reads its apogee low by more than its bound. The band follows the apogee's
    bound as well as the boost, and no rate has been shown clear across rockets. The same test
    reads landing early and the flight time short, each by more than its bound, on a flight to
-   514 m (1,686 ft) at 2.5 samples a second, with the mean descent rate inside its own. So the
-   warning bears on liftoff, landing and the flight time too, which stand on the same pad, and
-   not on the mean descent rate. The test pins what the issue reports, not what the readings
-   should do: the issue's fix turns it over.
+   514 m (1,686 ft) at 2.5 samples a second. So the warning bears on liftoff, landing and the
+   flight time too, which rest on the same pad. That test's fall is at one rate, which leaves
+   its mean descent rate inside its bound. A fall that slows near the ground isn't pinned, so
+   the warning bears on the mean descent rate as well. The issue's own cases list neither the
+   rate of 10 a second nor landing and the flight time. The test pins the misreading, not what
+   the readings should do: the issue's fix turns it over.
 8. **Each surface prints the issues of the readings it shows.** `hpr analyze` and Python's
    `FlightLog.readings()` show every reading, so they give all a log meets. `hpr compare` shows
    liftoff, the apogee, the top speed, the flight time with its interval and the canopies, and
@@ -133,7 +137,8 @@ surface prints the issues of the numbers it shows, and that a number that isn't 
    their notes. The note sizes no error and gives no sign: the research note finds none stated
    by any maker. The lines are a choice from one sample, not its edge: the sample's warmest log
    rose 10.5 K in 8 s and read 6.7 K over its pad value at apogee, past both. So the readings
-   call the flag `past_the_lines`, and no page says such a log lies outside the sample.
+   call the flag `past_the_lines`, and their pages don't say such a log lies outside the
+   sample. The research note's own item 4 still words it so.
 10. **The record follows, and its check keeps the audit's 30.** [The record][record] marks the
     twelve `warned`, each naming the variant that warns, and lists [#871][i871] as closed by
     this fix. [#871][i871] is one of the blind audit's 30, the first of them a fix has closed.

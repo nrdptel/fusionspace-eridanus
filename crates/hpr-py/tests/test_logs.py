@@ -232,6 +232,7 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
             "apogee_height",
             "landing",
             "landing_interval",
+            "descent_rate",
             "flight_time",
             "flight_time_interval",
             "main_opening",

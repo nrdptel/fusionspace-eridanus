@@ -75,7 +75,7 @@ with_all! {
 /// | #872 | the top speed's bound carries the port's error at a tunnel's coefficient, under what flight logs show | every top speed |
 /// | #1056 | the apogee time's 90% interval leans by logger | every apogee time's interval |
 /// | #1062 | liftoff's, landing's and the flight time's 90% intervals lean by logger | each of those intervals |
-/// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the flight time and the main's opening height, which stand on the same pad |
+/// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the mean descent rate, the flight time and the main's opening height, which rest on the same pad |
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
 ///
@@ -212,6 +212,7 @@ impl ReadingsIssue {
                 Part::ApogeeHeight,
                 Part::Landing,
                 Part::LandingInterval,
+                Part::DescentRate,
                 Part::FlightTime,
                 Part::FlightTimeInterval,
                 Part::MainOpening,
@@ -248,11 +249,11 @@ impl ReadingsIssue {
                 "issue #773: the log holds less of the pad than rules out a climb already under \
                  way, and the check that bounds how far up the rocket then was budgets half the \
                  pad noise its rise allows (on a zero only a mapping's or a header's word \
-                 vouches for, none of the first sample's); on a synthetic climb a pad that \
-                 drifted within that noise read liftoff outside its bound, and the readings \
-                 that carry the same pad error, the apogee's height, landing, the mean descent \
-                 rate, the flight time and the main's opening height, were never checked \
-                 against it"
+                 vouches for, none of the first sample's); a pad that drifts within that noise \
+                 can read liftoff outside its bound, as a synthetic climb showed, and the \
+                 readings that carry the same pad error, the apogee's height, landing, the mean \
+                 descent rate, the flight time and the main's opening height, were never \
+                 checked against it"
             }
             Self::TopSpeedNearTheCut => {
                 "issue #774: the top speed lies within its bound of 227.7 m/s, the speed from \
@@ -303,8 +304,8 @@ impl ReadingsIssue {
                  for the climb, and no log shows that its first samples are good; on invented \
                  flights, high ones the climb reaches read the apogee low and landing early, \
                  each by more than its bound, and low ones read the apogee high. Liftoff, the \
-                 flight time and the main's opening height stand on the same pad. No sample log \
-                 is known to hold such samples"
+                 flight time, the mean descent rate and the main's opening height rest on the \
+                 same pad and landing. No sample log is known to hold such samples"
             }
             Self::PortOrLag => {
                 "issue #1281: a barometer's port error reads the top speed high and a vented \
@@ -769,11 +770,12 @@ mod tests {
         (written, top_m, LIFTOFF_S, landing_s)
     }
 
-    /// #1103's own case, pinned so the warning's reach rests on a measurement: on a log written
+    /// The misreading #1103 describes, pinned so the warning's reach rests on a measurement, at a
+    /// rate and on readings the issue's own cases don't list: on a log written
     /// from launch, a first pair of samples at a level the climb reaches reads as the pad. At 10
     /// samples a second a flight to 86 m then reads its apogee low by more than its bound, and
     /// at 2.5 a second a flight to 514 m reads landing early and the flight time short, each by
-    /// more than its bound. The clean logs hold theirs. This pins what the issue reports, not
+    /// more than its bound. The clean logs hold theirs. This pins the misreading, not
     /// what the readings should do: its fix turns these assertions over, and the test goes with
     /// the warning.
     #[test]
@@ -816,11 +818,12 @@ mod tests {
         for part in [Part::Landing, Part::FlightTime, Part::Liftoff] {
             assert!(low.meets(FirstSamples, part), "{part:?}");
         }
-        // The mean descent rate is a drop over a time, and the misread pad leaves it in its bound.
+        // This fall is at one rate, so a landing marked early leaves the mean descent rate in its
+        // bound. A fall that slows near the ground isn't pinned, so the warning bears on it too.
         let rate = landing.mean_descent_rate_m_s;
         let true_rate = top_m / (landing_s - (liftoff_s + 0.5 + 196.0 * 0.5 / G));
         assert!((rate - true_rate).abs() <= landing.mean_descent_rate_bound_m_s);
-        assert!(!FirstSamples.parts().contains(&Part::DescentRate));
+        assert!(low.meets(FirstSamples, Part::DescentRate));
     }
 
     /// Each issue bears on its own reading and on the readings built from it, pinned whole: the
@@ -892,6 +895,7 @@ mod tests {
                     ApogeeHeight,
                     Landing,
                     LandingInterval,
+                    DescentRate,
                     FlightTime,
                     FlightTimeInterval,
                     MainOpening,
