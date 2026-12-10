@@ -346,8 +346,8 @@ The text gives SI first. The US units a flyer in the United States reads follow 
 line of `hpr sim` and `hpr mc` and the `--plot` figure. Some `note:` and `warning:` lines carry
 brackets too, but many give SI alone. Other lines that give SI alone include these:
 
-- The reason a top speed is withheld, in `hpr analyze`, `hpr compare` and its `--plot` figure, such
-  as one that reaches 227.7 m/s.
+- A top speed withheld in `hpr analyze`, `hpr compare` or its `--plot` figure: the reason gives the
+  speed in m/s alone.
 - `hpr analyze`'s line on how it read the log, which gives the logger's step in meters.
 - `hpr compare`'s line on the site, with its height and the rail's length.
 - The wind entered, on the launch-day line of `hpr compare` and `hpr fit`.
