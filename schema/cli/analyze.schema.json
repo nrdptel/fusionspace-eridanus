@@ -75,7 +75,7 @@
       "$ref": "#/$defs/AnalyzeMethod"
     },
     "reading_issues": {
-      "description": "The known issues the readings above meet, in the order of their numbers: where a reading\noff the height track, its bound or its 90% interval is known to lean, or isn't checked\n(decision record ADR-417). Each lists the readings it bears on. Empty for a log with no\nreading off its height track.",
+      "description": "The known issues the readings above meet, in the order of their numbers: where a reading\noff the height track or the accelerometer, its bound or its 90% interval is known to lean,\nor isn't checked (decision records ADR-417 and ADR-418). Each lists the readings it bears\non. Empty for a log with no reading off its height track or its accelerometer.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/ReadingIssue"
@@ -266,6 +266,12 @@
           "type": "number",
           "format": "double"
         },
+        "spans": {
+          "description": "How many spans its cleaned trace holds past 2 g from liftoff's earliest time to apogee,\neach ending where the trace's running mean next falls through zero: the burns, and the\nshocks told from a burn by holding past 2 g for 0.5 s. Past one, a short second burn can be\ntaken for a shock, or a long shock for a burn\n([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
         "step_m_s2": {
           "description": "Its step, m/s².",
           "type": "number",
@@ -282,7 +288,8 @@
         "gravity_by",
         "turned_over",
         "sample_interval_s",
-        "step_m_s2"
+        "step_m_s2",
+        "spans"
       ]
     },
     "AnalyzedChannel": {
@@ -2289,6 +2296,36 @@
           "description": "The top speed, its bound and its 90% interval.",
           "type": "string",
           "const": "top_speed"
+        },
+        {
+          "description": "The top acceleration and its bound.",
+          "type": "string",
+          "const": "top_acceleration"
+        },
+        {
+          "description": "The top acceleration's 90% interval.",
+          "type": "string",
+          "const": "top_acceleration_interval"
+        },
+        {
+          "description": "A clipped top acceleration's lower end.",
+          "type": "string",
+          "const": "top_acceleration_lower_end"
+        },
+        {
+          "description": "Burnout's time and its bound, and the burn's length after liftoff.",
+          "type": "string",
+          "const": "burnout"
+        },
+        {
+          "description": "Burnout's 90% interval.",
+          "type": "string",
+          "const": "burnout_interval"
+        },
+        {
+          "description": "A burnout floor's lower end.",
+          "type": "string",
+          "const": "burnout_lower_end"
         },
         {
           "description": "Landing's time and its bound.",

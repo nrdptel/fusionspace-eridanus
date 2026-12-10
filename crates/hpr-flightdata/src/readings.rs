@@ -943,6 +943,14 @@ pub struct Accelerometer {
     pub sample_interval_s: f64,
     /// Its step, m/s²: the smallest gap between two of its values.
     pub step_m_s2: f64,
+    /// How many spans its cleaned trace holds past [`LIFTOFF_ACCELERATION_M_S2`] from liftoff's
+    /// earliest time to apogee, each from a reading past it to where the trace's running mean
+    /// next falls through zero: the burns, and the shocks the readings tell from a burn by
+    /// [`BURN_LEAST_S`]. Past one, a short second burn can be taken for a shock, or a long shock
+    /// for a burn ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)). A read
+    /// gives 1 or more; 0 in a record written before the field was, which #789 warns on too.
+    #[serde(default)]
+    pub spans: usize,
 }
 
 with_all! {

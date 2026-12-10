@@ -1914,9 +1914,9 @@ pub struct Analyze {
     /// or no apogee.
     pub sensor_temperature: Option<SensorTemperatureReading>,
     /// The known issues the readings above meet, in the order of their numbers: where a reading
-    /// off the height track, its bound or its 90% interval is known to lean, or isn't checked
-    /// (decision record ADR-417). Each lists the readings it bears on. Empty for a log with no
-    /// reading off its height track.
+    /// off the height track or the accelerometer, its bound or its 90% interval is known to lean,
+    /// or isn't checked (decision records ADR-417 and ADR-418). Each lists the readings it bears
+    /// on. Empty for a log with no reading off its height track or its accelerometer.
     pub reading_issues: Vec<ReadingIssue>,
     /// The smoother's run over every sensor, with its health card (decision record ADR-300).
     pub smoother: SmootherOutcome,
@@ -2015,6 +2015,18 @@ pub enum ReadingPart {
     ApogeeTimeInterval,
     /// The top speed, its bound and its 90% interval.
     TopSpeed,
+    /// The top acceleration and its bound.
+    TopAcceleration,
+    /// The top acceleration's 90% interval.
+    TopAccelerationInterval,
+    /// A clipped top acceleration's lower end.
+    TopAccelerationLowerEnd,
+    /// Burnout's time and its bound, and the burn's length after liftoff.
+    Burnout,
+    /// Burnout's 90% interval.
+    BurnoutInterval,
+    /// A burnout floor's lower end.
+    BurnoutLowerEnd,
     /// Landing's time and its bound.
     Landing,
     /// Landing's 90% interval.
@@ -3270,6 +3282,12 @@ pub struct AnalyzedAccelerometer {
     pub sample_interval_s: f64,
     /// Its step, m/s².
     pub step_m_s2: f64,
+    /// How many spans its cleaned trace holds past 2 g from liftoff's earliest time to apogee,
+    /// each ending where the trace's running mean next falls through zero: the burns, and the
+    /// shocks told from a burn by holding past 2 g for 0.5 s. Past one, a short second burn can be
+    /// taken for a shock, or a long shock for a burn
+    /// ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
+    pub spans: usize,
 }
 
 /// Landing, and the descent before it.

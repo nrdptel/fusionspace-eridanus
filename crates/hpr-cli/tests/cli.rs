@@ -6797,6 +6797,24 @@ fn analyze_reads_an_axial_accelerometer() {
     assert_eq!(document["burnout"]["source"], "accelerometer");
     assert_eq!(document["burnout"]["provenance"], "measured");
     assert_eq!(document["burnout"]["method"], "least_after_thrust");
+    // The accelerometer's known issues (M10.2b12, ADR-418): burnout read off it warns of its
+    // averaged noise (#787), and the top's and burnout's intervals of their lean by logger
+    // (#1070). Its trace rises past 2 g once, so no burn is told from a shock (#789).
+    assert_eq!(read.accelerometer.as_ref().unwrap().spans, 1);
+    let bears_on = |number: u64| {
+        document["reading_issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|issue| issue["issue"] == number)
+            .map_or(Value::Null, |issue| issue["bears_on"].clone())
+    };
+    assert_eq!(bears_on(787), json!(["burnout", "burnout_interval"]));
+    assert_eq!(bears_on(789), Value::Null);
+    assert_eq!(
+        bears_on(1070),
+        json!(["top_acceleration_interval", "burnout_interval"])
+    );
 
     // The invented motor's thrust ends 3.45 s into the log, and its specific force tops out near
     // 6.7 g, gravity in (`make.py` beside the log).
@@ -13278,7 +13296,9 @@ fn analyze_warns_of_the_readings_known_issues() {
     // A log from launch on its logger's zero, a whole flight under two canopies.
     assert_eq!(
         listed_issues(&document, &["reading_issues"]),
-        [701, 761, 773, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
+        [
+            701, 761, 773, 774, 779, 872, 1056, 1062, 1070, 1103, 1281, 1301
+        ]
     );
     let met = read.issues();
     assert!(met.contains(&ReadingsIssue::ApogeeTimeNoise));
@@ -13324,7 +13344,7 @@ fn analyze_warns_of_the_readings_known_issues() {
     };
     assert_eq!(
         numbers(0.05, "fast"),
-        [701, 761, 774, 779, 872, 1056, 1062, 1103, 1281, 1301]
+        [701, 761, 774, 779, 872, 1056, 1062, 1070, 1103, 1281, 1301]
     );
     assert_eq!(
         numbers(0.2, "slow"),

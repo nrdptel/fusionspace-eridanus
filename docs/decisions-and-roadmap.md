@@ -446,6 +446,7 @@ until someone rewrites it in plainer words.
 | [ADR-415: M10.2b10: the smoother's, the fit's and the comparison's warnings][adr-415] | [M10.2b10](#m10-2b10) holds eleven issues that bear on the smoothed track, the fit and the comparison. Ten now print a warning by number wherever HPR Sim prints the number each bears on, each on its own condition. The eleventh, [#1726](https://github.com/nrdptel/fusionspace-eridanus/issues/1726), is fixed, in that `hpr fit` and `hpr compare` give the setup's warnings, as `hpr sim` does. This record says which condition each warning has, and why. |  |
 | [ADR-416: The cold band's flattering end at Wilks's 95/95 rank][adr-416] | On days more than 10 K colder than standard, the upper limit of a corrected apogee height's and descent rate's 90% interval is now set by the 8th lowest of the band's 283 calibration shares, not the 14th: Wilks's rank for a one-sided 95/95 bound. The truth then lies above the interval on 12 of sets A's and B's 292 cold days, where it lay above on 17. A new check holds every band to no more than 1 in 20 on that side, and the cold-day warning of `hpr analyze` now names [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), days colder than the intervals are fitted on. |  |
 | [ADR-417: M10.2b11: the height track's readings' warnings][adr-417] | [M10.2b11](#m10-2b11) holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note: under its apogee in `hpr analyze`, and among the notes of `hpr compare` and `hpr fit`. |  |
+| [ADR-418: M10.2b12 in three, and the accelerometer's warnings][adr-418] | [ADR-414][adr-414] gave [M10.2b12](#m10-2b12) seventeen issues, and their numbers print in four places: the accelerometer's readings, a Blue Raven log's events, every interval the readings and the smoother print, and the validation reports with the accuracy page that quotes them. [M10.2b12](#m10-2b12) is cut in three by where they print, and the first is met here. Three issues of the accelerometer's top acceleration and burnout now print a warning by number where `hpr analyze`, `hpr compare` and Python print those readings: two on a condition the log shows, and the third on every interval and lower end. The Blue Raven reader now says that each `*_fired` event comes 1.5 s after its output first turns on, which fixes [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180). |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1105,13 +1106,15 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b9"></a>[M10.2b9][done-8] | The day's air given | done |
 | <a id="m10-2b10"></a>[M10.2b10][done-8] | The smoother, fit and comparison | done |
 | <a id="m10-2b11"></a>[M10.2b11][done-8] | The height track's readings | done |
-| <a id="m10-2b12"></a>[M10.2b12][phase-8] | Accelerometer, synthetic logs, evidence | not yet done |
+| <a id="m10-2b12"></a>[M10.2b12][done-8] | The accelerometer and Blue Raven events | done |
 | <a id="m10-2b13"></a>[M10.2b13][phase-8] | Subsonic drag | not yet done |
 | <a id="m10-2b14"></a>[M10.2b14][phase-8] | Fast drag | not yet done |
 | <a id="m10-2b15"></a>[M10.2b15][phase-8] | Stability | not yet done |
 | <a id="m10-2b16"></a>[M10.2b16][phase-8] | Recovery and flutter | not yet done |
 | <a id="m10-2b17"></a>[M10.2b17][phase-8] | Design files and masses | not yet done |
 | <a id="m10-2b18"></a>[M10.2b18][phase-8] | Weather, wind and launch | not yet done |
+| <a id="m10-2b19"></a>[M10.2b19][phase-8] | Synthetic logs, GNSS and the intervals' evidence | not yet done |
+| <a id="m10-2b20"></a>[M10.2b20][phase-8] | The boost cut and the accuracy page | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1644,6 +1647,7 @@ is the milestone that added or will add that test.
 [adr-415]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0415-m10-2b10-the-smoother-s-the-fit-s-and-the-comparison-s-warnings.md
 [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 [adr-417]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md
+[adr-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

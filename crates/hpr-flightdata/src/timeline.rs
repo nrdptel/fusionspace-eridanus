@@ -126,14 +126,18 @@ pub enum What {
 }
 
 /// The parts of a log's readings the rows hold, and liftoff, which sets each log's clock: what
-/// a surface that prints the rows warns of ([`Readings::issues_on`]). The apogee's time is given
-/// after liftoff with no interval of its own, and the main's opening as its height; liftoff's and
-/// landing's own intervals and the mean descent rate have no row.
-pub const READING_PARTS: [Part; 9] = [
+/// a surface that prints the rows warns of ([`Readings::issues_on`]). The apogee's time and
+/// burnout are given after liftoff with no interval of their own, and the main's opening as its
+/// height; liftoff's and landing's own intervals, the mean descent rate and the lower ends have
+/// no row.
+pub const READING_PARTS: [Part; 12] = [
     Part::Liftoff,
     Part::ApogeeHeight,
     Part::ApogeeTime,
     Part::TopSpeed,
+    Part::TopAcceleration,
+    Part::TopAccelerationInterval,
+    Part::Burnout,
     Part::FlightTime,
     Part::FlightTimeInterval,
     Part::DrogueRate,

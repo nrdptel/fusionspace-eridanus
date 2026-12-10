@@ -100,7 +100,14 @@
 //!
 //! Seven flags mark a moment and become an [`Event`], named as the column, at each row where the
 //! flag goes from 0 to 1: `Liftoff`, `Apogee`, `Burnout_Coast`, `Apo_fired`, `Main_fired`,
-//! `3rd_fired` and `4th_fired`. As of 2026-10-12, in the 45 low-rate files among the project's
+//! `3rd_fired` and `4th_fired`. The four `*_fired` events don't rise when their output fires.
+//! The guide defines the apogee channel's as turning true "1.5 seconds after the apogee
+//! deployment channel first turns on", and the other three's as similar (p15), so an output
+//! fired at its event's time less 1.5 s. The record notes so for each such column that gives an
+//! event ([`FIRED_DELAY_S`]). In the 15 public low-rate logs whose apogee output's voltage
+//! `Apo_Volts` collapses, it collapses 1.50 to 1.52 s before `Apo_fired` rises
+//! (`docs/research/apogee-fire-latency-in-logs.md` §5;
+//! [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)). As of 2026-10-12, in the 45 low-rate files among the project's
 //! sample logs, each rises at most 15 times in a file, and in most once or twice (twice in a file
 //! holding two flights, or a stage's second burn). The others stay channels only: `Press_Increasing`,
 //! `Normal_Ascent`, `Accel_Vel_LE_0`, `ECI_Vvel_le_0` and `Tilt Exceeded 90deg` state a condition
@@ -173,6 +180,27 @@ const ATM_PA: f64 = 101_325.0;
 /// The most events one flag column gives; past it, its rises are counted in a note. The files
 /// read rise at most 15 times in a column.
 pub const MAX_EVENTS_PER_FLAG: usize = 16;
+
+/// How long after its output first turns on a `*_fired` flag rises, s: the guide's "1.5 seconds
+/// after the apogee deployment channel first turns on", the other channels' "similar"
+/// (Featherweight, *Blue Raven User's Guide*, updated May 12 2026, p15;
+/// [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)). An output fired at its
+/// event's time less this.
+pub const FIRED_DELAY_S: f64 = 1.5;
+
+/// The flags whose rise is an output's fired event, by their keys: each rises
+/// [`FIRED_DELAY_S`] after its output first turns on.
+const FIRED: [&str; 4] = ["apo_fired", "main_fired", "3rd_fired", "4th_fired"];
+
+/// The note a `*_fired` column that gives an event adds to the record: when its output fired.
+fn fired_note(name: &str) -> String {
+    format!(
+        "each {:?} event rises {FIRED_DELAY_S} s after its output first turns on, as the Blue \
+         Raven's guide defines a channel's fired event (p15), not when the output fires: the \
+         output fired {FIRED_DELAY_S} s before the event's time",
+        short(name)
+    )
+}
 
 /// How far `Inertial_Altitude` may step between two rows, ft, before the step is counted as a
 /// wrap: half the span of a 16-bit count of feet.
@@ -662,6 +690,9 @@ fn build(
                 column.rises_left_out
             ));
         }
+        if column.events_kept > 0 && FIRED.contains(&column.key.as_str()) {
+            notes.push(fired_note(&column.name));
+        }
         match column.role {
             Role::TimeOfDay => {
                 let (backs, largest) = steps_back(&column.values);
@@ -1131,7 +1162,61 @@ mod tests {
             "12 columns named `Reserved…` hold what the manual doesn't describe, and were kept as \
              written"
         );
-        assert_eq!(log.notes.len(), 3, "{:?}", log.notes);
+        // #1180: `Apo_fired` rose, and its event comes 1.5 s after the output fired; the other
+        // three `*_fired` flags gave no event, and no note.
+        assert_eq!(
+            log.notes[3],
+            "each \"Apo_fired\" event rises 1.5 s after its output first turns on, as the Blue \
+             Raven's guide defines a channel's fired event (p15), not when the output fires: the \
+             output fired 1.5 s before the event's time"
+        );
+        assert_eq!(log.notes.len(), 4, "{:?}", log.notes);
+    }
+
+    /// #1180: every `*_fired` flag that rises gives one note, naming it, however often it rises;
+    /// the rocket's other flags, rising, give none; and the delay is the guide's.
+    #[test]
+    fn each_fired_flag_that_rises_notes_its_output_fired_earlier() {
+        assert!((FIRED_DELAY_S - 1.5).abs() < 1e-15);
+        // Liftoff, Apogee and the four `*_fired` flags, set, cleared and set again: each rises
+        // twice.
+        const ALL_FIRED: [u8; 13] = [1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0];
+        let text = format!(
+            "{}\r\n{}\r\n{}\r\n{}\r\n{}\r\n",
+            low_header(),
+            low_row(-0.02, "10:00:00.000", 0.0, 0.0, [0; 13]),
+            low_row(0.0, "10:00:00.020", 1.0, 10.0, ALL_FIRED),
+            low_row(0.02, "10:00:00.040", 2.0, 20.0, [0; 13]),
+            low_row(0.04, "10:00:00.060", 3.0, 30.0, ALL_FIRED),
+        );
+        let log = read(&text).unwrap();
+        let names = ["Apo_fired", "Main_fired", "3rd_fired", "4th_fired"];
+        for name in names {
+            let events = log.events.iter().filter(|e| e.name == name).count();
+            assert_eq!(events, 2, "{name}: {:?}", log.events);
+        }
+        let fired: Vec<&String> = log
+            .notes
+            .iter()
+            .filter(|note| note.contains("fired event"))
+            .collect();
+        let wanted: Vec<String> = names.iter().map(|name| fired_note(name)).collect();
+        assert_eq!(fired, wanted.iter().collect::<Vec<_>>(), "{:?}", log.notes);
+        assert!(
+            !log.notes
+                .iter()
+                .any(|note| note.contains("\"Liftoff\" event"))
+        );
+        for (name, note) in names.iter().zip(&wanted) {
+            assert!(
+                note.contains(&format!("{name:?} event rises 1.5 s after")),
+                "{note}"
+            );
+            assert!(
+                note.contains("(p15)") && note.contains("1.5 s before"),
+                "{note}"
+            );
+        }
     }
 
     /// The high-rate file: no altitude, so an empty primary track with a note, and the inertial

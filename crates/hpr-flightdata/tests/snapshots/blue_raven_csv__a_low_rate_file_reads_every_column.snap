@@ -2681,6 +2681,7 @@ expression: log
   "notes": [
     "`Velocity_Up`, `Velocity_DR` and `Velocity_CR` read in feet per second, from the manual and the summary: over the climb to the barometer's highest sample, `Velocity_Up` integrates to 4 ft against the barometer's rise of 4 ft, a ratio of 1.00",
     "`Inertial_Altitude`, `Inertial_DR_Position` and `Inertial_CR_position` read in feet, from the manual and the summary: `Inertial_Altitude` peaks at 5 ft against the barometric altitude's 4 ft",
-    "12 columns named `Reserved…` hold what the manual doesn't describe, and were kept as written"
+    "12 columns named `Reserved…` hold what the manual doesn't describe, and were kept as written",
+    "each \"Apo_fired\" event rises 1.5 s after its output first turns on, as the Blue Raven's guide defines a channel's fired event (p15), not when the output fires: the output fired 1.5 s before the event's time"
   ]
 }
