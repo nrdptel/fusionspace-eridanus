@@ -1,13 +1,18 @@
 # A barometric speed corrected by the pad's temperature: its error at the height it is flown
 
+Re-checked 2026-12-10: 4 claims corrected, 3 caveats added. A separate extraction matched every count, and every
+table cell to the printed digit but one rounding tie.
+
 **In short: a vertical speed taken from heights corrected by T_pad / T_std(H_p) is wrong by the air's error at the
 height the rocket is passing, not by the corrected apogee's error.** Low in the climb that is small and of either
 sign. Over 77,451 late-afternoon soundings at nine western and plains stations (1995–2026), the speed's error
 250 m above the field is +0.03 ± 0.55% when the field is more than 10 K colder than the standard, +0.12 ± 0.50%
 within 10 K and +0.28 ± 0.45% when more than 10 K warmer (mean ± 1σ). At the pad it is the air's moisture alone,
-−0.13%, −0.23% and −0.37%, and reads low, the flattering side for a fin's margin, on every sounding but one, which
-gives no dew point there. A warm afternoon's corrected height at 3 km reads +1.37% high, so a top speed flown
-at 250 m and given that error reads about a point too high against its truth. This feeds the top speed's draw of
+−0.13%, −0.23% and −0.37%, and reads low, the flattering side for a fin's margin, on every sounding but two (one
+afternoon, one late morning), which give no dew point there. A warm afternoon's corrected height at 3 km reads
++1.37% high, so a top speed flown at 250 m and given that error would read 1.1 points higher than its own error
+there (+0.28%). Against geometric truth every error here is 0.08–0.17 point lower at 0–250 m, 0.04–0.12 once
+`hpr analyze` turns heights to geometric (§4). This feeds the top speed's draw of
 [#1785](https://github.com/nrdptel/fusionspace-eridanus/issues/1785). It is the companion to
 [known-air-height-error](known-air-height-error.md), whose soundings, screening, bands and correction it shares.
 
@@ -33,6 +38,10 @@ straight line from the shelter's reading, so a shallow layer of hot air against 
 - **At the pad** p = p_f and T_A = T_f, so the error is T_f / T_v − 1. A thermometer reads the air's temperature,
   and moist air is as light as drier air that is warmer (T_v > T_f), so the error is below zero wherever the air
   holds water. A sounding with no dew point at the surface is taken as dry there: one afternoon, one late morning.
+  Both report a relative humidity of 0.0–0.2% under moister air just above, so their pad error of 0 is unlikely
+  real (**Inference**).
+- **Moisture.** Vapor pressure from the dew point by Bolton's (1980) formula over water [3], 6.112 exp(17.67 T_d /
+  (T_d + 243.5)) hPa; T_v = T (1 + 0.6078 q) with q from ε = 0.622. Relative humidity is not used.
 - **Computed** at 0, 100, 250 and 500 m and 1, 2, 3, 4.5 and 6 km above the field, with T and T_v linear in
   height between levels, on the soundings the height note kept (77,451 afternoon, 2,302 late-morning).
 
@@ -111,7 +120,14 @@ as the height's draw does.
 
 - **Humidity.** With the air's temperature in place of its virtual temperature the error at the pad is zero, and
   at 250 m on afternoons it is +0.14%, +0.32% and +0.62% in the three bands: moisture pulls a corrected speed
-  down by 0.11, 0.20 and 0.34 points there.
+  down by 0.11, 0.20 and 0.33 points there (from the unrounded means).
+- **Geometric speed.** The truth here is geopotential, as in the height note (§1 and §6 there). Against a
+  geometric speed the error is lower by 1 − g/g₀, with g₀ = 9.80665 m/s² the standard's gravity and g the WGS 84
+  normal gravity where the rocket is (latitudes 31.9–40.8° N; formulas on the project's
+  [gravity page](../physics/gravity.md)): 0.08–0.17 point at 0–250 m above these fields, 0.18–0.26 at 3 km. A turn
+  to geometric height by the 1976 standard's radius, as `hpr analyze` makes, removes the part from height above sea
+  level. The latitude's part, 1 − γ(φ)/g₀ with γ(φ) the normal gravity on the ellipsoid, stays: 0.04–0.12 point
+  at these stations, the corrected speed reading low.
 - **How the speed's error goes with the height's.** The rank correlation between a sounding's speed error at
   250 m and its height error at 3 km is 0.07, 0.56 and 0.80 in the three bands on afternoons; at 1 km it is
   0.86–0.90. A draw that takes both at one probability overstates the tie on cold days. A test that counts each
@@ -124,7 +140,12 @@ as the height's draw does.
 - **A low-side note for a speed near the pad.** A top speed reached about 100 m up reads low more often than
   high on late mornings above +10 K (62%). At the pad the moisture's share reaches −1.0% of speed at the 1st
   percentile there, the flattering side for a flutter margin taken from it.
-- **IGRA 2.2** states no license or use constraint [1]; it stays cached under `refs/`.
+- **The latitude's part** is in neither the draw nor the synthetic air, which keeps the standard's gravity. So
+  at these latitudes the top speed's interval sits 0.04–0.12% of the speed too low, the flattering side for a
+  fin's margin, though small beside the 0.45–0.55% 1σ at 250 m. Stating or drawing the geometric term was an
+  unticked item of the closed [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788).
+- **IGRA 2.2** states no license; NCEI's metadata asks that it be cited as Durre et al. (2016), DOI 10.7289/V5X63K0Q,
+  and disclaims liability [1]. It stays cached under `refs/`.
 
 ## Open questions
 
@@ -134,11 +155,17 @@ as the height's draw does.
 
 ## Sources
 
-Read 2026-12-07. Scripts (`extract_slope.py`, `summarize_slope.py`, `table.py`, `first_level.py`) and outputs are
-in the gitignored `refs/research/known-air-speed-error/`.
+Read 2026-12-07; re-checked 2026-12-10 against the same files, NCEI's metadata record and [3]. Scripts
+(`extract_slope.py`, `summarize_slope.py`, `table.py`, `first_level.py`) and outputs are in the gitignored
+`refs/research/known-air-speed-error/`, the re-check's separate extraction in
+`refs/research/verify-known-air-speed-error/`.
 
-1. NOAA NCEI, IGRA 2.2: the nine stations' `access/data-por/` files (dated 2026-11-04) and
-   `doc/igra2-data-format.txt`, as [known-air-height-error](known-air-height-error.md) lists them.
+1. NOAA NCEI, IGRA 2.2: the nine stations' `access/data-por/` files (dated 2026-11-04),
+   `doc/igra2-data-format.txt`, as [known-air-height-error](known-air-height-error.md) lists them, and the metadata
+   record gov.noaa.ncdc:C00975.
    <https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/>
 2. The project's note [known-air-height-error](known-air-height-error.md) (§1 the method and screening, §3 and §4
    the height's error) and its cache under `refs/research/`.
+3. Bolton, "The computation of equivalent potential temperature", Mon. Wea. Rev. 108 (1980), 1046–1053, eq. 10,
+   p. 1047, read in the Internet Archive's copy (October 28, 2023) of the journal's PDF:
+   <https://journals.ametsoc.org/downloadpdf/journals/mwre/108/7/1520-0493_1980_108_1046_tcoept_2_0_co_2.pdf>
