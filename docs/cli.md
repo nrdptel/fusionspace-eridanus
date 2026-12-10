@@ -342,8 +342,20 @@ though: `hpr convert` printed those.
 #### Units
 
 The text gives SI first. The US units a flyer in the United States reads follow in brackets
-(parentheses): `1065.1 m (3494 ft)`. Every command that prints a height, speed, temperature, wind,
-acceleration or size does this. So do the `--plot` figure and their `note:` and `warning:` lines.
+(parentheses): `1065.1 m (3494 ft)`. The figures of a command's result do this, as do the launch
+line of `hpr sim` and `hpr mc` and the `--plot` figure. Some `note:` and `warning:` lines carry
+brackets too, but many give SI alone. Other lines that give SI alone include these:
+
+- A top speed withheld in `hpr analyze`, `hpr compare` or its `--plot` figure: the reason gives the
+  speed in m/s alone.
+- `hpr analyze`'s line on how it read the log, which gives the logger's step in meters.
+- `hpr compare`'s line on the site, with its height and the rail's length.
+- The wind entered, on the launch-day line of `hpr compare` and `hpr fit`.
+- `hpr sim`'s note on a motor narrower than its mount, in millimeters.
+- The design checks' warnings, which give lengths in millimeters.
+
+The wind `hpr fit` fits and the air in `hpr analyze`'s lines on the day's air have rows of their
+own in the table below.
 
 A table's heading names both units, `m MSL (ft)`. Each cell gives the US figure in brackets after
 the SI one, `1476.4 (4844)`:
@@ -354,10 +366,12 @@ the SI one, `1476.4 (4844)`:
 | the rail's length | meters to a tenth | feet to a tenth |
 | a speed | m/s to a tenth | whole ft/s |
 | the wind | m/s | whole mph |
+| the wind `hpr fit` fits | m/s to a tenth; the least it's told, to a hundredth | whole ft/s; the least it's told, ft/s to a tenth; mph to a tenth in its caveat on a second answer |
 | a station along the rocket (the CG and CP) | meters to the millimeter | inches to a tenth |
 | a motor's diameter and length | millimeters | inches to a hundredth and a tenth |
 | an acceleration (`hpr analyze`) | m/s² to a tenth | g to a tenth |
 | the air's temperature (`hpr weather`; the pad's in `hpr sim` and `hpr mc`) | °C to a tenth | whole °F |
+| the pad's air in `hpr analyze`'s lines on the day's air | °C to a tenth from `--temperature`, kelvin to a tenth from the log's column; the offset from standard in kelvin | none |
 | the air's pressure (`hpr weather`; the pad's in `hpr sim` and `hpr mc`) | hPa | none: weather pressure is given in hPa |
 | a motor's masses | grams to a tenth | ounces to a tenth, pounds to a hundredth from one pound |
 | thrust and impulse | N and N·s | none: motors are rated in them |
