@@ -8,7 +8,7 @@ any page can link straight to one; a site search jumps to it. Headings show as w
 in each name's own spelling. Where HPR Sim uses a term in a particular way (a
 sign, a frame, a reference point), the entry says so.
 
-> **How far to trust it.** These are definitions, not results: each of the 196 terms follows the
+> **How far to trust it.** These are definitions, not results: each of the 202 terms follows the
 > model page it links. The site's build checks that every link here, and every link other pages
 > make to a term's heading, leads somewhere. The spelling check reads every entry. If this page
 > and a model page ever disagree, the model page is the authority.
@@ -21,6 +21,18 @@ A simulation that follows all six ways a rigid body can move: its position along
 rotation about three. HPR Sim flies a rocket in 6-DOF from rail exit on. On the rail it has one
 degree of freedom, along the rail. Under an open parachute it is a point mass whose attitude is
 frozen. See [Rigid-body flight](physics/flight.md#phases).
+
+### 90% interval
+
+A range meant to hold the true value nine times in ten. The nine in ten is a claim about a set of
+flights like those it was checked on, not about every flight. How often it really holds is its
+[coverage](#coverage). HPR Sim's are checked on [synthetic flights](physics/synthetic-flights.md),
+whose truth is known. No real flight has checked them yet. A reading's 90% interval is narrower
+than its [bound](physics/log-readings.md#what-each-bound-holds), the size every error stayed
+within on the tuning set. It need not hold its own reading: liftoff is read late, so its
+interval lies before it. `hpr analyze` gives one for twelve readings, the
+[smoother](physics/smoother.md) one for each estimate, and `hpr fit` one for most of what it fits.
+See [Flight-log readings](physics/log-readings.md#the-90-intervals).
 
 ### Accuracy census
 
@@ -88,7 +100,10 @@ to be built; see [The API reference](api.md).
 The highest point of a flight, where the rocket stops climbing. HPR Sim finds it as the moment the
 center of mass's rate of climb above the [WGS 84](#wgs-84) ellipsoid falls through zero. It does
 not use the launch frame's up axis, whose flat plane rises above the curved Earth with
-distance. The rise is 7.8 m (26 ft) at 10 km (6.2 mi). See [Rigid-body flight](physics/flight.md#events-and-termination).
+distance. The rise is 7.8 m (26 ft) at 10 km (6.2 mi). From a [flight log](#flight-log),
+`hpr analyze` reads it by another rule. It takes the filtered height track's highest value, at
+the middle of the run of samples that hold it. See [Rigid-body flight](physics/flight.md#events-and-termination)
+and [Flight-log readings](physics/log-readings.md#each-reading).
 
 ### Average thrust
 
@@ -141,6 +156,17 @@ distance and a bearing from the pad. A [wind direction](#wind-direction) is a be
 the wind blows from. A compass gives a magnetic bearing; add the
 [declination](#declination-magnetic) to make it true.
 
+### Bias
+
+The mean of an error with its sign kept, over a set of flights: a steady lean one way. On the
+[scoreboard](#scoreboard) it is the mean apogee error over a set of logged flights, as a
+percentage of the logged apogee. Above zero, the simulated apogee comes out higher than the log
+on average. Misses either side cancel in the mean, so a bias near zero can hide large ones. The
+mean absolute error drops the signs and shows their size. A [residual](#residual)'s mean shows a
+lean too, over one phase of one flight. Its sign is the other way round: logged less simulated. See
+[Accuracy: the scoreboard](accuracy.md#the-scoreboard) and the scoreboard's
+[bias table][scoreboard-bias].
+
 ### Boattail
 
 A transition at the tail that narrows toward the aft end. Its normal-force slope is negative, so it moves the [center of pressure](#center-of-pressure-cp) forward. Below Mach 0.8 HPR Sim counts its pressure drag as a share of the base drag on the area it removes. The share is all of it for a short, steep boattail and none for a long, gentle one. Faster than sound a boattail has its own [wave drag](#wave-drag), which the simulator takes from a handbook chart. The chart matches measured boattails of 3° to 10° within about a quarter, and reads high for steeper ones. See [Boattails faster than sound](physics/aero.md#boattails-faster-than-sound).
@@ -189,14 +215,22 @@ It is not the time of the thrust curve's last point, which is [burnout](#burnout
 
 The moment a motor stops producing thrust. In HPR Sim it is the time of the thrust curve's last
 point. From then on the thrust, the propellant flow and the propellant left are all zero. A flight
-records a burnout event and steps exactly to it, because the equations change there. See
-[Solid motors](physics/motor.md#thrust-curve).
+records a burnout event and steps exactly to it, because the equations change there. From a
+[flight log](#flight-log), `hpr analyze` reads it from the accelerometer. It is where the reading
+is least after it falls through zero, the end of the thrust's fall. A log with no accelerometer
+gives only a [floor](#floor), the top speed's time less its bound. See
+[Solid motors](physics/motor.md#thrust-curve) and
+[Flight-log readings](physics/log-readings.md#each-reading).
 
 ### Caliber
 
-A length measured in body diameters. A [stability margin](#stability-margin) is usually quoted in
-calibers, and a nose cone three calibers long is three times as long as its base diameter. See
-[Shapes](physics/shapes.md#solids-of-revolution).
+A length measured in body diameters. A nose cone three calibers long is three times as long as its
+base diameter. A [stability margin](#stability-margin) is usually quoted in calibers, and there the
+caliber is the rocket's [reference diameter](#reference-area). That is the widest body by default,
+or the first nose cone's base or a given diameter if the design says so. After a powered
+separation the margins are the sustainer's, in its own diameter. See
+[Shapes](physics/shapes.md#solids-of-revolution) and
+[Flight metrics](physics/metrics.md#stability-margins).
 
 ### Canard
 
@@ -240,7 +274,7 @@ The formula for moist air's density, from its temperature, pressure and humidity
 
 ### Clopper-Pearson bound
 
-A bound on a share that was counted on a sample: 50 flights of 60 is one sample's share, and the share over all such flights could be higher or lower. The Clopper-Pearson interval gives the shares the count could have come from, at a stated confidence, with no assumption beyond each flight counting or not (C. J. Clopper and E. S. Pearson, *Biometrika* 26(4), 404–413, 1934). It is never narrower than its confidence claims, so it errs wide. How often a range holds what it claims to hold is its *coverage*; a bound like this one says how well a count of flights pins that down. [Monte Carlo](monte-carlo.md#failed-flights-are-counted) uses its one-sided form for the share of flights that reach a height, and [Accuracy](accuracy.md#how-often-the-apogee-ranges-hold-the-logs) its two-sided form for how often a run's apogee ranges hold real flights.
+A bound on a share that was counted on a sample: 50 flights of 60 is one sample's share, and the share over all such flights could be higher or lower. The Clopper-Pearson interval gives the shares the count could have come from, at a stated confidence, with no assumption beyond each flight counting or not (C. J. Clopper and E. S. Pearson, *Biometrika* 26(4), 404–413, 1934). It is never narrower than its confidence claims, so it errs wide. How often a range holds what it claims to hold is its [coverage](#coverage); a bound like this one says how well a count of flights pins that down. [Monte Carlo](monte-carlo.md#failed-flights-are-counted) uses its one-sided form for the share of flights that reach a height, and [Accuracy](accuracy.md#how-often-the-apogee-ranges-hold-the-logs) its two-sided form for how often a run's apogee ranges hold real flights.
 
 ### Closed form
 
@@ -285,6 +319,16 @@ catalog of them, and flies each with a curve file by name ([The bundled motors](
 ### Covariance
 
 How two quantities vary together. It is positive when both tend to be high together and negative when one tends to be high while the other is low. It is zero when neither says anything about the other. For distances on the ground it is in square meters (m²). A spread of points on the ground has three numbers: the variance east (the square of the [standard deviation](#standard-deviation)), the variance north, and their covariance. Together they give the shape and the turn of a [landing ellipse](#landing-ellipse). See [Monte Carlo dispersion](monte-carlo.md#landing-ellipses).
+
+### Coverage
+
+How often a range holds the true value, as a share of the cases checked. A
+[90% interval](#90-interval) with the coverage it claims holds the truth on nine flights in ten.
+Coverage holds over a set, not on each flight or each design. A count on a sample pins it down
+only so far, and a [Clopper-Pearson bound](#clopper-pearson-bound) says how far. HPR Sim measures
+it on synthetic flights for its 90% intervals, and on logged flights for a
+[Monte Carlo](#monte-carlo) run's apogee ranges. See
+[Accuracy](accuracy.md#how-often-the-apogee-ranges-hold-the-logs).
 
 ### Crate
 
@@ -346,7 +390,7 @@ canopy with $C_D$ 0.8, in air of 1.225 kg/m³. It falls at 5.294 m/s (17.37 ft/s
 
 ### Design file
 
-A rocket design saved as text, so it can be kept, shared and read back. HPR Sim's own is the [HPR design format](format/hpr.md), in a `.hpr` file. That is one JSON document with a versioned header, the rocket, its motor configurations, recovery and stored simulations. A `.hprz` is the same document in a zip archive, with other files beside it, such as flight logs. `hpr sim` flies both, and `hpr convert` writes them from a `.ork`. The `rocket` inside it is the JSON of the simulator's `Rocket` type, which `hpr sim` also reads on its own. Each key is a Rust field's name, with its unit in the name (`length_m`). A mounted motor is written out in full, thrust curve included. The format is version 0.2, a draft until FusionSpace HPR's first release. An older document is migrated when it is read, but keep the source file too. See [Your own rocket](your-own-rocket.md#as-a-design-file).
+A rocket design saved as text, so it can be kept, shared and read back. HPR Sim's own is the [HPR design format](format/hpr.md), in a `.hpr` file. That is one JSON document with a versioned header, the rocket, its motor configurations, recovery and stored simulations. A `.hprz` is the same document in a zip archive, with other files beside it, such as flight logs. `hpr sim` flies both, and `hpr convert` writes them from a `.ork`. The `rocket` inside it is the JSON of the simulator's `Rocket` type, which `hpr sim` also reads on its own. Each key is a Rust field's name, with its unit in the name (`length_m`). A mounted motor is written out in full, thrust curve included. The format is version 0.2, and while its major number is 0 it can still change ([versions](format/hpr.md#versions)). An older document is migrated when it is read, but keep the source file too. See [Your own rocket](your-own-rocket.md#as-a-design-file).
 
 ### Digest
 
@@ -390,10 +434,14 @@ A sudden fall in a blunt body's drag coefficient over a narrow range of [Reynold
 
 ### Drift
 
-How far the wind carries a rocket sideways while it descends, in meters. In the comparison with
-RocketPy it is the horizontal distance from where the descent starts to the landing point. It has
-an east and a north part. In still air a small drift remains from the
-[Coriolis acceleration](#coriolis-acceleration): 0.19 m (0.6 ft) for Valetudo's descent. See
+How far a rocket ends up sideways from where it started, in meters: a horizontal distance, with
+an east and a north part. The whole-flight reports measure it from the pad, from where the
+[center of dry mass](#center-of-dry-mass) starts on the rail. Their apogee drift
+(`apogee_drift_m`) runs from there to apogee, and their landing drift (`landing_drift_m`) to the
+landing point. The recovery comparison with RocketPy flies the descent alone, so there it runs
+from the shared start near apogee to the landing point. In still air a small drift remains from
+the [Coriolis acceleration](#coriolis-acceleration): 0.19 m (0.6 ft) for Valetudo's descent. See
+[Accuracy](accuracy.md#whole-flights-against-rocketpy) and
 [Recovery](physics/recovery.md#against-rocketpy).
 
 ### Drogue and main
@@ -530,6 +578,16 @@ stops, which is not where that shock detaches, is in
 [Where a flare's march stops](physics/aero.md#where-a-flares-march-stops). A flare shallow enough
 that its element is *reduced* is read by the older generalized method instead:
 [A near-flat flare](physics/aero.md#a-near-flat-flare).
+
+### Flattering side
+
+The side of an error that makes a rocket look safer, or a plan surer, than it is. Which side that
+is depends on the number and the plan. A flutter speed or a stability margin that reads high
+flatters, and so does a load that reads low. A drift that reads short flatters a field's size. An
+apogee that reads low flatters a waiver or a field's ceiling. For a contest's lowest altitude, or
+a motor picked to reach a height, the high side flatters instead. See
+[Trusting a simulation](trusting-a-simulation.md#which-miss-flatters) and
+[Stability in flight](stability-in-flight.md#which-error-flatters).
 
 ### Flow separation
 
@@ -765,8 +823,11 @@ halves the fin's lift inside the cone from each tip. See
 
 Airspeed divided by the local speed of sound, which the atmosphere gives from the air's
 temperature. HPR Sim's normal force and drag both cover Mach 0 to 5, and a flight that reaches Mach
-5 stops with an error. Both were checked against a wind tunnel from Mach 0.6 to 4.63, where the drag
-reads high at most speeds. The drag was also checked at Mach 0.3 against other programs' curves. See
+5 stops with an error. Both were checked against a wind tunnel from Mach 0.6 to 4.63. The tunnel
+measured the forebody alone, and every drag reading there is high. Past Mach 1.6 the drag reads low instead
+against three other references: [RASAero II](#rasaero-ii), [MIL-HDBK-762](#mil-hdbk-762)'s worked
+example and the Basic Finner's free flights. The drag was also checked at Mach 0.3 against other
+programs' curves. See
 [Aerodynamics](physics/aero.md#fins-through-mach-1) and
 [Aerodynamics](physics/aero.md#drag-through-mach-1).
 
@@ -873,7 +934,7 @@ A range of frequencies, or of wavelengths, whose top is twice its bottom. The tu
 
 ### Opening load
 
-The peak force a parachute puts on the rocket as it opens. Knacke writes it as $F = (C_D S)\, q\, C_x X_1$: the steady drag at the [dynamic pressure](#dynamic-pressure) $q$ at line stretch, times two factors. $C_x$ is for the canopy's overshoot when the load doesn't slow (1.7 for a flat circular canopy). $X_1$ is for how much the rocket slows while the canopy fills. HPR Sim leaves out the overshoot. With a filling time it already includes the slowing, so $X_1$ must not be applied on top; a canopy that opens at once has none. So the opening load it reports is no safe bound either way: don't size recovery hardware from it. See [Recovery](physics/recovery.md#the-opening-load).
+The peak force a parachute puts on the rocket as it opens. Knacke writes it as $F = (C_D S)\, q\, C_x X_1$: the steady drag at the [dynamic pressure](#dynamic-pressure) $q$ at line stretch, times two factors. $C_x$ is for the canopy's overshoot when the load doesn't slow (1.7 for a flat circular canopy). $X_1$ is for how much the rocket slows while the canopy fills. HPR Sim leaves out the overshoot. With a filling time it already includes the slowing, so $X_1$ must not be applied on top; a canopy that opens at once has none. So the opening load it reports is no safe bound either way: don't size recovery hardware from it. HPR Sim reports the peak as the *opening shock*, an acceleration in m/s² (`max_descent_acceleration_m_s2`). It is the load over the mass of the part hanging from the canopy, without gravity. `hpr mc` prints it in m/s² and in g. See [Recovery](physics/recovery.md#the-opening-load).
 
 ### OpenRocket
 
@@ -891,8 +952,9 @@ Searching for the design that makes a chosen number as small (or as large) as it
 ### Oracle
 
 An independent program run to produce [reference values](#reference-value-and-fixture) for HPR Sim's
-tests. Usually it is another simulator: RocketPy 1.13.0, and OpenRocket 24.12. OpenRocket serves so far for mass,
-flights, and the reading of `.ork` design files and `.orc` parts catalogs. Other oracles are scripts that
+tests. Usually it is another simulator: RocketPy 1.13.0, OpenRocket 24.12 and MAPLEAF 0.8.16. OpenRocket serves so far for mass,
+flights, and the reading of `.ork` design files and `.orc` parts catalogs. MAPLEAF flies three
+subsonic flights straight up in calm air ([Three flights against MAPLEAF](accuracy.md#three-flights-against-mapleaf)). Other oracles are scripts that
 evaluate a published formula in high precision, ThrustCurve.org's own statistics code, and GDAL
 (through rasterio) for elevation files. All the oracles live under `validation/oracles/`. See
 [Recovery](physics/recovery.md#against-rocketpy) and the [list of simulator oracles][oracles].
@@ -1060,6 +1122,16 @@ write them: a reference changes only when its generator runs again. See
 
 Two ways to say how far a result is from its reference. An absolute difference carries a unit, such as 2e-8 m. A relative difference is the gap as a fraction of the reference value. So 2e-14 relative means two parts in a hundred million million. A percentage is a relative difference in hundredths. These pages mark relative differences with the word *relative* or a percent sign. See [Accuracy](accuracy.md#how-to-read-the-numbers).
 
+### Residual
+
+The logged value less the simulated one, at one moment of a flight. A positive height residual
+means the log read higher than the simulation did. A positive speed residual means the log read
+faster upward, so in the descent it means a slower fall. A descent rate is a size, so there a
+positive residual means the log fell faster. `hpr compare` gives them by phase, cut at
+the log's own burnout and apogee. Each phase has a mean with its sign, a root mean square (RMS)
+and a largest. See
+[Comparing a flight with its simulation](comparing-a-flight.md#what-a-residual-is).
+
 ### Reynolds number
 
 The ratio of the air's inertia to its viscosity over a length, $R = VL/\nu$ (often written $\mathrm{Re}$),
@@ -1106,6 +1178,16 @@ known to be right, so those results are held to a [target, not a gate](#gate-and
 ### Scientific notation
 
 Writing a very small or very large number as a power of ten, the way programs print it. The number after the `e` says how many places the decimal point moves, to the left when it is negative. So `1e-12` is a millionth of a millionth, and `1e6` is a million. $2^{20}$ is 2 multiplied by itself 20 times, about a million. See [Accuracy](accuracy.md#how-to-read-the-numbers).
+
+### Scoreboard
+
+A report that sets HPR Sim beside OpenRocket and RocketPy, one table for each axis the project
+judges itself by. Its axes are accuracy against logged flights, [bias](#bias), whether predicted ranges hold
+real flights, speed, design-file round trips, features and steps to a first answer.
+`cargo xtask scoreboard` writes it from the committed reports. It is a check too. CI fails when
+one of HPR Sim's numbers gets worse than main's, counts fewer flights, or stops being measured.
+The exception is a cell a decision record accepts. The other tools' numbers, and HPR Sim's on
+held-out flights, are shown, not held. See [Accuracy: the scoreboard](accuracy.md#the-scoreboard).
 
 ### Seed
 
@@ -1478,3 +1560,4 @@ WMM2025, valid from the start of 2025 to the start of 2030, and gives the field'
 [oracles]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/VALIDATION.md#reference-simulators-oracles
 [report]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md
 [roadmap]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/ROADMAP.md
+[scoreboard-bias]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md#bias
