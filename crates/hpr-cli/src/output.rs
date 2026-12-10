@@ -1928,7 +1928,8 @@ pub struct Analyze {
 pub struct SensorTemperatureReading {
     /// The temperature's column, as the file writes it.
     pub column: String,
-    /// Its value at the pad, K: the median over the pad's last 5 s.
+    /// Its value at the pad, K: the median over the pad's last 5 s, or the sample nearest the
+    /// log's start where the log holds no pad.
     pub pad_k: f64,
     /// The temperature furthest from the pad's before apogee, less the pad's, K: positive where
     /// the sensor warmed. A running median over 1 s is taken first.

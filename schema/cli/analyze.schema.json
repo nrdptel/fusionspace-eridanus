@@ -2576,7 +2576,7 @@
           ]
         },
         "pad_k": {
-          "description": "Its value at the pad, K: the median over the pad's last 5 s.",
+          "description": "Its value at the pad, K: the median over the pad's last 5 s, or the sample nearest the\nlog's start where the log holds no pad.",
           "type": "number",
           "format": "double"
         },

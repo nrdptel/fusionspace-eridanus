@@ -477,7 +477,7 @@ bound, go by the reading.
 
 After the readings, the first `warning:` lines are the readings' own. Each names a known issue
 of a reading off the height track. The issue says where the reading, its bound or its interval
-may lean, or was never checked. Most print on every log, because a log can't show the condition is absent. A
+may lean, or was never checked. Most print on every reading of their kind, because a log can't show the condition is absent. A
 charge's pressure transient in the track's top is one
 ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)), and a
 barometer's port error in the top speed another

@@ -2021,7 +2021,8 @@ truth beside the logs, that doesn't say how each rocket came down.
 ### Warnings that name an issue
 
 Twelve known issues bear on the readings off the height track, and a log that meets one gets a
-warning naming it. A warning withdraws nothing. It says which reading to trust less, and which way
+warning naming it. They give thirteen warnings, because #774 gives two: the top speed's and the
+apogee time's. A warning withdraws nothing. It says which reading to trust less, and which way
 it may lean where the issue's evidence gives a side. A lean no issue records still goes unsaid.
 
 `hpr analyze` prints them after the readings, each starting `warning: readings, issue`. `--json`
@@ -2042,7 +2043,7 @@ and the apogee. The library gives them as `Readings::issues`, and Python as
 | [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that. On public flights with an accelerometer to check against, the barometer's top read high | Every top speed | The top speed |
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
-| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high | Every apogee | The apogee's height, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
+| [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound | Every apogee | The apogee's height, the top speed, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
 
@@ -2076,7 +2077,10 @@ Bad first samples ([#1103](https://github.com/nrdptel/fusionspace-eridanus/issue
 lists its cases at 5 samples a second and slower. A test here pins the same misreading at 10
 a second, which the issue doesn't list. An invented flight to 86 m (282 ft), written from
 launch, has its first two samples set to 16 m (52 ft). It then reads its apogee low by more
-than its bound. No rate has been shown clear across rockets, and no log shows that its first
+than its bound. Another test pins the top speed at the same rate: a flight that tops out at
+40 m/s (131 ft/s), its first two samples set to −20 m (−66 ft), reads liftoff at the second of
+them. The climb's fit, which starts at liftoff, takes the step up to the real track as speed and
+reads the top speed high by more than its bound. No rate has been shown clear across rockets, and no log shows that its first
 samples are good.
 
 The choices are recorded in
@@ -2138,7 +2142,7 @@ The sign each issue's evidence gives is in
   read. The record's own heights warning and a pressure's not. A pad on each side of the stay's
   line, and a short pad on a word's zero. A top speed on each side of the cut. One canopy and two.
   Bad first samples warned on every apogee, with their misreading pinned at 10 samples a second
-  and at 2.5. Each issue's readings pinned whole. Each interval's issue only where the
+  and at 2.5, and on the top speed at 10. Each issue's readings pinned whole. Each interval's issue only where the
   interval is given. `crates/hpr-cli/tests/cli.rs` pins the lines `hpr analyze`, `hpr compare` and
   `hpr fit` print.
 - `hpr_flightdata::readings::sensor_temperature`: on invented logs, a move just past 3 K noted
