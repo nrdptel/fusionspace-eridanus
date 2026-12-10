@@ -476,13 +476,15 @@ of you, though the track then rests on less. If it says the smoothed apogee is p
 bound, go by the reading.
 
 After the readings, the first `warning:` lines are the readings' own. Each names a known issue
-of a reading off the height track. The issue says where the reading, its bound or its interval
-may lean, or was never checked. Most print on every reading of their kind, because a log can't show the condition is absent. A
+of a reading off the height track or the accelerometer. The issue says where the reading, its
+bound or its interval may lean, or was never checked. Most print on every reading of their kind, because a log can't show the condition is absent. A
 charge's pressure transient in the track's top is one
 ([#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761)), and a
 barometer's port error in the top speed another
 ([#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872)). Others print
-only where the log shows their condition, such as a short pad or a descent read as one canopy's
+only where the log shows their condition, such as a short pad, a descent read as one canopy's,
+or an accelerometer that reads past 2 g more than once before apogee, where a short second burn
+and a long shock can be taken for each other
 ([each one's condition](physics/log-readings.md#warnings-that-name-an-issue)). A warning
 withdraws no reading. It tells you which to trust less.
 
