@@ -61,11 +61,16 @@ flight path as a map, see [Exporting a flight](exporting-a-flight.md).
 
 | column | what it is | unit |
 |---|---|---|
-| `time_s` | Time since the motor lit | s |
-| `height_above_ground_m` | The height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch pad | m |
-| `vertical_speed_m_s` | How fast that height changes: positive going up, negative coming down | m/s |
-| `airspeed_m_s` | The rocket's speed through the air, which the wind adds to or takes from | m/s |
-| `cg_east_m`, `cg_north_m`, `cg_up_m` | Where the center of gravity is: meters east, north and up of the pad, in the [launch frame](glossary.md#launch-frame-enu) | m |
+| `time [s]` | Time since the motor lit | s |
+| `height above ground [m]` | The height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch pad | m |
+| `vertical speed [m/s]` | How fast that height changes: positive going up, negative coming down | m/s |
+| `airspeed [m/s]` | The rocket's speed through the air, which the wind adds to or takes from | m/s |
+| `cg east [m]`, `cg north [m]`, `cg up [m]` | Where the center of gravity is: meters east, north and up of the pad, in the [launch frame](glossary.md#launch-frame-enu) | m |
+
+The program's recorder and a JSON export call the same columns `time_s`, `height_above_ground_m`,
+`vertical_speed_m_s`, `airspeed_m_s`, `cg_east_m`, `cg_north_m` and `cg_up_m`: underscores for
+spaces, and the unit last. [The program](#the-program) turns each one into its header with
+`export::csv_header`.
 
 There's a row every 5 seconds, and one at every [event](glossary.md#event), at the moment it
 happened:
@@ -86,20 +91,20 @@ What the numbers show:
 - On the pad the airspeed is 5.0 m/s (11 mph) with the rocket standing still. That's the wind.
 - The rocket climbs into the wind. The wind blows from the west, and off the rail a stable rocket
   turns its nose toward the wind it feels ([weathercocking](glossary.md#weathercocking)). So it
-  drifts west: `cg_east_m` is −70.5 m (−231 ft) at apogee.
+  drifts west: `cg east [m]` is −70.5 m (−231 ft) at apogee.
 - Under the drogue alone it falls at about 27 m/s (89 ft/s), and the wind carries it east.
 - The main slows it from 26.5 m/s (87 ft/s) to 6.4 m/s (21 ft/s) between the row where it opens
   (at 40.259 s) and the next (at 45.000 s).
 - It lands at 6.4 m/s (21 ft/s), 113.8 m (373 ft) east of the pad.
-- `cg_north_m` is not exactly zero, though there is no wind from the south. The Earth's rotation
+- `cg north [m]` is not exactly zero, though there is no wind from the south. The Earth's rotation
   nudges a moving rocket sideways, to the right of its motion in the northern hemisphere
   ([Coriolis acceleration](glossary.md#coriolis-acceleration)). While the rocket moves west, that's
   north. In every row here the drift is under 5 cm (2 in), which the table rounds to zero.
-- `cg_up_m` and `height_above_ground_m` agree here, and don't in general. The launch frame is a
-  flat plane, and the Earth curves away below it. So `cg_up_m` reads low far from the pad.
+- `cg up [m]` and `height above ground [m]` agree here, and don't in general. The launch frame is
+  a flat plane, and the Earth curves away below it. So `cg up [m]` reads low far from the pad.
 
   On the ground 10 km (6.2 mi) from the pad, it's −7.8 m (−26 ft). At this landing, 113.8 m (373 ft)
-  out, it's about 1 mm (0.04 in) low. For heights, use `height_above_ground_m`.
+  out, it's about 1 mm (0.04 in) low. For heights, use `height above ground [m]`.
 
 ## Record something else
 
