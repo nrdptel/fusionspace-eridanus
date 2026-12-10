@@ -17,7 +17,8 @@ can be plain functions ([Python](python.md#drag-and-wind-of-your-own)).
 > ([Accuracy](accuracy.md)).
 >
 > - The simulator refuses a drag coefficient that's negative or not finite, and wind or air it
->   can't use. Each error names the field and the height.
+>   can't use. A refused drag names the coefficient and its value, but not the height. A refused
+>   wind or air names the field and the height.
 > - Nothing checks whether your model is right. The simulator can't know.
 > - The drag curve and the wind on this page are invented. They aren't measurements of any rocket
 >   or any day.
@@ -25,8 +26,14 @@ can be plain functions ([Python](python.md#drag-and-wind-of-your-own)).
 A test
 ([`a_drag_model_is_flown_in_place_of_hprs_drag`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr/src/tests.rs))
 pins two things. A model that returns the simulator's own drag flies the same flight, bit for
-bit, as flying without one. A model with the same drag at every speed flies exactly as a drag
-table of that value does.
+bit, as flying without one. A model that returns 0.5 at every speed flies, bit for bit, as a drag
+table of 0.5 does.
+
+Not every constant matches to the bit. A table interpolates between its rows, and that arithmetic
+can round a constant to a neighboring number the computer can store. With 0.3 or 0.45, the two
+flights' apogees agree to one part in ten billion, so they can differ in the eleventh digit. A
+Python test pins this, with a drag function the simulator flies as a drag model
+([`test_other_constants_fly_as_a_table_to_its_rounding`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-py/tests/test_models.py)).
 
 ## Which models you can replace
 
@@ -230,9 +237,9 @@ The simulator can't tell whether air that passes is right. That's up to the mode
 
 ## Where next
 
-- The API reference's [`guide`](api/hpr/guide/index.html) module says the same in five short
-  chapters, each with code that CI runs. [`hpr_aero::custom`](api/hpr_aero/custom/index.html)
-  documents the drag trait.
+- The API reference's [`guide`](api/hpr/guide/index.html) module has a short chapter on this,
+  [`custom_models`](api/hpr/guide/custom_models/index.html), with code that CI runs.
+  [`hpr_aero::custom`](api/hpr_aero/custom/index.html) documents the drag trait.
 - [The builder](the-builder.md) builds the rocket these examples fly.
 - [Accuracy](accuracy.md) says how well the simulator's own models have been checked, which is what
   a model of your own replaces.
