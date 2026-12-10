@@ -38,7 +38,8 @@
 //!
 //! - **The barometer** is de-weighted from [`TRANSONIC_FROM_MACH`] to [`TRANSONIC_FULL_MACH`] and
 //!   above, where its port's pressure coefficient jumps (`docs/research/altimeter-mach-error.md`
-//!   §1–2), for [`CHARGE_WINDOW_S`] after each charge the log records, and around its own apogee
+//!   §1–2), for [`CHARGE_WINDOW_S`] after each charge the log records (from 1.5 s before a Blue
+//!   Raven's `*_fired` event, when its output fired: #1933), and around its own apogee
 //!   ([`APOGEE_CHARGE_SPAN_M`]), where a charge fires whether or not the log names it.
 //! - **The GNSS receiver** is fused at zero weight from liftoff until its vertical speed has
 //!   agreed with the smoother's for [`GNSS_AGREE_WINDOW_S`] (`gnss-in-boost.md` §5), then with
@@ -895,6 +896,30 @@ struct Inputs {
     descent_from_s: f64,
 }
 
+/// The spans the barometer is de-weighted in for the charges the log's events name, s: each
+/// [`CHARGE_WINDOW_S`] long from when its charge fired. That is the event's time where a charge
+/// word names it ([`CHARGE_WORDS`]), and for a Blue Raven's `*_fired` event, which rises
+/// [`blueraven::FIRED_DELAY_S`](crate::blueraven::FIRED_DELAY_S) after its output first turns on
+/// (the guide, p15), that time less the delay
+/// ([#1933](https://github.com/nrdptel/fusionspace-eridanus/issues/1933)). An event whose time
+/// isn't finite opens none.
+fn charge_spans(events: &[crate::log::Event]) -> Vec<(f64, f64)> {
+    events
+        .iter()
+        .filter(|e| e.time_s.is_finite())
+        .filter_map(|e| {
+            let fired = crate::blueraven::output_fired_s(&e.name, e.time_s).or_else(|| {
+                let name = e.name.to_lowercase();
+                CHARGE_WORDS
+                    .iter()
+                    .any(|w| name.contains(w))
+                    .then_some(e.time_s)
+            })?;
+            Some((fired, fired + CHARGE_WINDOW_S))
+        })
+        .collect()
+}
+
 /// The landing: the first time past the barometer's highest reading from which its running median
 /// stays within [`LANDED_SPAN_M`] for [`LANDED_S`]. `None` if it never does.
 fn landing(baro: &[Baro], liftoff_s: f64) -> Option<f64> {
@@ -1166,15 +1191,7 @@ impl Inputs {
             GNSS_SD_DEFAULT_M
         };
 
-        let mut charges: Vec<(f64, f64)> = log
-            .events
-            .iter()
-            .filter(|e| {
-                let name = e.name.to_lowercase();
-                e.time_s.is_finite() && CHARGE_WORDS.iter().any(|w| name.contains(w))
-            })
-            .map(|e| (e.time_s, e.time_s + CHARGE_WINDOW_S))
-            .collect();
+        let mut charges = charge_spans(&log.events);
         charges.extend(apogee_span);
 
         let landing_s = landing(&baro, liftoff.time_s);
@@ -4127,6 +4144,70 @@ mod tests {
              smoothed apogee -412 m from the reading, past the reading's bound: go by the reading\n\
              barometer de-weighted: transonic 9.50–14.2 s\n\
              pass back: every step smoothed\n"
+        );
+    }
+
+    /// #1933: a Blue Raven's `*_fired` event rises 1.5 s after its output first turns on, so the
+    /// barometer's charge window opens 1.5 s before the event, where the charge fired; every
+    /// `*_fired` event opens one, `Apo_fired` included, which names no charge word. A charge
+    /// another logger names keeps its own time, Silly Goose's `mainFired` among them.
+    #[test]
+    fn a_blue_raven_charge_window_opens_when_its_output_fired() {
+        use crate::log::Event;
+        let event = |name: &str, time_s: f64| Event {
+            time_s,
+            name: name.to_owned(),
+        };
+        // The public Hyperion II low-rate log (#1933): `Apo_Volts` collapses at 25.40 s and
+        // `Apo_fired` rises at 26.92 s; `Main_Volts` collapses at 47.80 s, `Main_fired` at 49.30 s.
+        let events = [
+            event("Liftoff", 0.0),
+            event("Apogee", 25.3),
+            event("Apo_fired", 26.92),
+            event("Main_fired", 49.30),
+            event("3rd_fired", 60.0),
+            event("4TH_FIRED", 61.0),
+            event("main", 70.0),
+            event("mainFired", 80.0),
+            event("Apo_fired", f64::NAN),
+        ];
+        let spans = charge_spans(&events);
+        let want = [
+            (25.3, 25.8),
+            (25.42, 25.92),
+            (47.8, 48.3),
+            (58.5, 59.0),
+            (59.5, 60.0),
+            (70.0, 70.5),
+            (80.0, 80.5),
+        ];
+        assert_eq!(spans.len(), want.len(), "{spans:?}");
+        for ((from, to), (want_from, want_to)) in spans.iter().zip(want) {
+            assert!(
+                (from - want_from).abs() < 1e-9 && (to - want_to).abs() < 1e-9,
+                "{spans:?}"
+            );
+        }
+        // The main's window now holds the voltage's collapse, which the event's own time missed.
+        assert!(spans.iter().any(|&(from, to)| (from..=to).contains(&47.80)));
+        assert!(!(49.30..=49.80).contains(&47.80));
+
+        // On the committed low-rate sample, read as `hpr analyze` reads it.
+        let log = crate::import::read(include_bytes!("../tests/samples/blueraven-low-rate.csv"))
+            .expect("the sample reads");
+        let fired: Vec<f64> = log
+            .events
+            .iter()
+            .filter(|e| e.name == "Apo_fired")
+            .map(|e| e.time_s)
+            .collect();
+        assert_eq!(fired.len(), 1, "{:?}", log.events);
+        let spans = charge_spans(&log.events);
+        assert!(
+            spans.iter().any(
+                |&(from, _)| (from - (fired[0] - crate::blueraven::FIRED_DELAY_S)).abs() < 1e-12
+            ),
+            "{spans:?}"
         );
     }
 }

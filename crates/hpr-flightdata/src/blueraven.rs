@@ -192,6 +192,18 @@ pub const FIRED_DELAY_S: f64 = 1.5;
 /// [`FIRED_DELAY_S`] after its output first turns on.
 const FIRED: [&str; 4] = ["apo_fired", "main_fired", "3rd_fired", "4th_fired"];
 
+/// When the output behind a Blue Raven `*_fired` event first turned on, s: the event's time less
+/// [`FIRED_DELAY_S`] (the guide, p15). `None` for an event of any other name, so a charge another
+/// logger names keeps its own time. The names are the low-rate file's columns (`Apo_fired`,
+/// `Main_fired`, `3rd_fired`, `4th_fired`), matched without regard to case
+/// ([#1933](https://github.com/nrdptel/fusionspace-eridanus/issues/1933)).
+pub fn output_fired_s(event_name: &str, event_time_s: f64) -> Option<f64> {
+    FIRED
+        .iter()
+        .any(|key| event_name.eq_ignore_ascii_case(key))
+        .then_some(event_time_s - FIRED_DELAY_S)
+}
+
 /// The note a `*_fired` column that gives an event adds to the record: when its output fired.
 fn fired_note(name: &str) -> String {
     format!(
