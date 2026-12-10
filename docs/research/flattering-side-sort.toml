@@ -22,6 +22,7 @@ closed = [
   { number = 1726, by = "pull request #1822 (M10.2b10): hpr fit and hpr compare give the setup's warnings, as hpr sim does", fixed = true },
   { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
   { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, first_sort = "unknown", audit = "unknown" },
+  { number = 1180, by = "M10.2b12's pull request (ADR-418): the Blue Raven reader's docs and a note on each *_fired column that rises say its event comes 1.5 s after the output first turns on (the guide, p15)", fixed = true },
 ]
 
 [audit]
@@ -1037,8 +1038,8 @@ sort = "flattering"
 bears_on = "accelerometer burnout bound"
 side = "bound too narrow for correlated noise"
 evidence = "Averaged noise is taken as sigma over the square root of the samples; noise correlated sample to sample keeps more, so N comes out small and burnout's bound too narrow. Size unmeasured."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::AveragedNoise (hpr analyze, hpr compare and Python, on every burnout read from the accelerometer; M10.2b12)"
 
 [[issue]]
 number = 788
@@ -1055,8 +1056,8 @@ sort = "mixed"
 bears_on = "log top acceleration and burnout"
 side = "short second burn missed: top reads low"
 evidence = "A second burn under 0.5 s past 2 g is taken for a shock, so its top is missed; a long shock instead reads as a burn and can be taken for the top (high)."
-warned = false
-warned_by = "BURN_LEAST_S doc comment names #789; not a printed warning"
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::BurnOrShock (hpr analyze, hpr compare and Python, on the top acceleration and burnout where the accelerometer's trace rises past 2 g more than once before apogee; M10.2b12)"
 
 [[issue]]
 number = 797
@@ -1594,8 +1595,8 @@ sort = "mixed"
 bears_on = "log top acceleration interval"
 side = "reads low (truth above) on AltOS logs; over-covers on 500 Hz IMU"
 evidence = "AltOS: 34/185 (A) and 38/186 (B) truths outside, 22 and 20 above, the flattering side for a load; IMU logs: none of 171 and 182 outside."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::AccelerationByLogger (hpr analyze and Python, on every interval and lower end of the top acceleration and burnout, hpr compare on the top acceleration's interval; M10.2b12)"
 
 [[issue]]
 number = 1071
@@ -1726,16 +1727,6 @@ sort = "mixed"
 bears_on = "streamer descent rate and drift"
 side = "pleated: descent high, drift short; rolled: descent low"
 evidence = "Default model predicts Stenberg's pleated streamers +37% to +109% fast (drift short, comment says drift flattered) and the rolled one 9% slow."
-warned = false
-warned_by = ""
-
-[[issue]]
-number = 1180
-title = "Say that a Blue Raven *_fired event rises 1.5 s after its output fires"
-sort = "unknown"
-bears_on = "Blue Raven log event times"
-side = "events 1.5 s after output fires; no flattering direction established"
-evidence = "Manual p. 15 and 15 public logs: Apo_Volts collapses 1.50 to 1.52 s before Apo_fired rises, yet the event is described as the output firing."
 warned = false
 warned_by = ""
 

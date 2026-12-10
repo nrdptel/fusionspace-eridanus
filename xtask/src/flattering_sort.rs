@@ -49,7 +49,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 31] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 34] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -172,6 +172,16 @@ const OTHER_WARNINGS: [(u32, &str, &str); 31] = [
         "\"issue #779: the main's opening is read where the descent slows, and its bound \\",
     ),
     (
+        787,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #787: burnout's bound from the accelerometer takes the noise of its \\",
+    ),
+    (
+        789,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #789: the accelerometer's cleaned trace rises past 2 g more than once \\",
+    ),
+    (
         805,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #805: the descent reads as one canopy's, and so does one under a drogue \\",
@@ -190,6 +200,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 31] = [
         1062,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #1062: the 90% intervals of liftoff, landing and the flight time are \\",
+    ),
+    (
+        1070,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1070: the top acceleration's 90% interval is fitted over the two \\",
     ),
     (
         1103,
