@@ -21,26 +21,37 @@ breaks, that's a bug, and the last section says how to report it.
    it comes from, how well it's validated and what it leaves out. Below that, each section gives
    the equations in words and symbols, and cites its source by a short key in square brackets,
    such as **[NGA]**.
-2. **The source.** Near the top of the page, under *Code and sources* (or *Sources*), each key's
-   full reference is listed. Downloadable sources are pinned in the [reference lock file][lock]
-   by address and SHA-256 hash, so everyone checks the same file. A hash is a fingerprint of the
-   file's exact bytes ([the reference library decision][adr-002]). `cargo xtask refs fetch`
-   downloads them into the repository's `refs/` folder, which is never committed, and
-   `cargo xtask refs verify` checks their hashes again. A few sources couldn't be fetched, such as
-   Dormand and Prince's 1980 paper, and the page says so: "cited, not fetched".
-3. **The test.** The page's *Verification* or *Tests that pin this* section names the tests that
-   hold the code to the source, with each one's [tolerance](glossary.md#tolerance). A tolerance is
-   how far a result may be from its reference and still pass. `cargo test` runs all of them, on
-   every change, on macOS, Windows and Linux.
+2. **The source.** The page lists each key's full reference. Most pages do it near the top, under
+   *Code and sources* or *Sources*. Others do it at the end, under *References* or *Sources*.
+   Downloadable sources are pinned in the [reference lock file][lock] by address and SHA-256 hash,
+   so everyone checks the same file. A hash is a fingerprint of the file's exact bytes
+   ([the reference library decision][adr-002]). `cargo xtask refs fetch` downloads them into the
+   repository's `refs/` folder, which is never committed, and `cargo xtask refs verify` checks
+   their hashes again. A few sources couldn't be fetched, such as Dormand and Prince's 1980 paper,
+   and the page says so: "cited, not fetched".
+3. **The test.** A section of the page names the tests that hold the code to the source, with
+   each one's [tolerance](glossary.md#tolerance). A tolerance is how far a result may be from its
+   reference and still pass. Many pages head it *Verification* or *Tests that pin this*. Others
+   use *Tests*, *Validation*, *How it is checked* or a heading of their own. CI runs the tests on
+   every change, on macOS, Windows and Linux. CI fetches nothing into `refs/`, though, so a test
+   that reads a file there skips its check and passes. One is the test of
+   [Karney's whole geodesic test set](physics/geodesy.md#distance-and-bearing-geodesics). It runs
+   only where `cargo xtask refs fetch karney-geodtest` has fetched the set, and CI checks a
+   committed sample of its lines instead. RocketPy's flight logs are fetched on CI's Linux rows
+   only, so the tests that read them run there.
 4. **The comparison.** Where a model is compared with another program or a high-precision
    calculation:
    - The reference values are a [fixture](glossary.md#reference-value-and-fixture), a file under
      [`validation/fixtures/`][fixtures].
    - A program under [`validation/oracles/`][oracles], an [oracle](glossary.md#oracle), writes
      each fixture, with a record of how.
-   - The model page's verification section names the fixture and the test that reads it.
-   - Some comparisons, today the descents under a parachute, are also run by the validation
-     harness. That's the program behind `cargo xtask validate`, which flies them again and
+   - The model page's tests section names the fixture and the test that reads it.
+   - Some comparisons with RocketPy are also run by the validation harness. It flies RocketPy's
+     example rockets [under a parachute](accuracy.md#the-descent-under-a-parachute-against-rocketpy)
+     and [whole, from the pad to the ground](accuracy.md#whole-flights-against-rocketpy). The
+     whole flights are flown on a drag both codes share, and again on
+     [each code's own drag](accuracy.md#whole-flights-with-each-codes-own-drag). The harness is
+     the program behind `cargo xtask validate`, which flies them again and
      rewrites the committed [validation report][report], one row per number. To fly them again and
      check the report without rewriting it, clone the repository and run
      `cargo xtask validate --check` ([what it checks](accuracy.md#the-census)).
@@ -135,11 +146,15 @@ far stop at apogee, so no descent has been checked against one yet.
     decimal point, an exponent or a percent sign. The file can be the validation report, a case
     file or a model page outside its *In short*. A guide page such as this one doesn't count, so
     no page can vouch for itself.
-  - It must appear there written the same way: the same digits, and the same sign and percent sign
-    where Accuracy writes them. So `2.8` doesn't match `2.865`, and `−2.865%` doesn't match
-    `+2.865%`.
-  - Accuracy's table of the descent results must match the validation report cell by cell, and
-    hold every result in it.
+  - It must appear there with the same digits, or rounded once to fewer places, as the house
+    style's [Digits](writing.md#digits) rule asks. A rounded figure keeps a decimal or three
+    significant digits. So `2.9` matches `2.865`, but `2.8` and `3` don't. A bound, a figure after
+    a word such as "within", may also be rounded up to one significant digit, never down:
+    `within 0.02 m` matches `0.019 m`. The sign and the percent sign must be the same where
+    Accuracy writes them, so `−2.865%` doesn't match `+2.865%`.
+  - Accuracy's results tables, the ones whose first column is `case`, must hold every result in
+    the validation report between them. Each cell must be the report's difference as written
+    there, or rounded.
   - Every number in a model page's *In short* must appear in the rest of that page, or in a file
     its item links to.
 - That check has two blind spots. When a number changes at its source, the build fails until the
