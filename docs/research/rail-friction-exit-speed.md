@@ -126,8 +126,8 @@ unsigned: 1. No team laid a measured miss to friction.
 
 ## 6. What the misses come from
 
-- **The motor's start** sets the sign most often: a slow start makes the simulation fast (case 3), a harder start than
-  the file, or a lighter rocket, slow (case 5). A thrust file has no term for a hang-fire.
+- **The motor's start** sets the sign most often: a harder start than the file, or a lighter rocket, makes the
+  simulation slow (case 5); case 3's sign rests on an unstated travel ([motor start](motor-start-rail-exit.md) §7).
 - **The point of travel.** At near-constant acceleration Δv/v ≈ Δs/(2s). At the aft button's travel, case 5's logs give
   27.61 and 27.97 m/s, 5% faster; case 6's 14.6 to 15.9 m/s, about 17% faster (**Inference**). HPR Sim prints the speed
   as its aft-most guide leaves, RocketPy as the forward one does, and the Spaceport America Cup's minimum counts the
