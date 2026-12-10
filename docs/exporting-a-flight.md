@@ -11,9 +11,12 @@ page's setup, and a little Rust.
 
 Without writing Rust, `hpr sim --export` writes the same five formats for a `.ork` or HPR design
 file. It puts every quantity HPR Sim tracks in each
-([The command line](cli.md#exporting-the-recording)). Its maps mark the landing when a parachute
-or streamer opened, as a `.ork` file's do, and no landing otherwise
-([the landing](cli.md#the-landing)).
+([The command line](cli.md#exporting-the-recording)). Its maps mark the landing only when the
+rocket's first parachute or streamer opened no more than 1 s after apogee
+([the landing](cli.md#the-landing)). A later first opening, such as a main parachute alone at
+150 m (492 ft), leaves no mark: the rocket falls unbraked so long first that its landing isn't a
+prediction. The maps also never mark where a separated part lands, since that part's own flight is
+rough ([separation](cli.md#separation)).
 
 > **How far to trust it.** Exact copies of a simulation that isn't validated
 > ([the evidence register's row on real flights](evidence.md#g24)). Every number in a file reads
@@ -59,16 +62,17 @@ program prints a rounded summary instead of the files.
 |---|---|---|
 | `flight.csv` | a header giving each column in words with its unit in brackets (`time [s]`, `cg east [m]`, ...), then one line per recorded moment, lines ending in CRLF as RFC 4180 says | a spreadsheet, pandas, any plotting tool |
 | `flight.json` | the same table as `{"tool": {...}, "columns": [...], "rows": [[...], ...]}`, each column's unit in its name (`time_s`, `cg_east_m`) | any programming language |
-| `flight.parquet` | the same table in [Apache Parquet](https://parquet.apache.org/), a binary format that stores it column by column: one column of 64-bit numbers per recorded column, named as in the JSON (`time_s`), not as in the CSV's header (`time [s]`), and the program that wrote it, the motor catalog's date and how far to trust the numbers in the file's key-value metadata | [pandas](https://pandas.pydata.org/) with [pyarrow](https://arrow.apache.org/docs/python/) (Apache Arrow's Python library), [DuckDB](https://duckdb.org/) |
-| `flight.geojson` | the flight path as a line, and a point for each landing: the rocket's and any separated body's; a `tool` object naming the program that wrote it; and the motor catalog's date and how far to trust the numbers | QGIS, geojson.io, web maps |
+| `flight.parquet` | the same table in [Apache Parquet](https://parquet.apache.org/), a binary format that stores it column by column: one column of 64-bit numbers per recorded column, named as in the JSON (`time_s`), not as in the CSV's header (`time [s]`), and the program that wrote it in the file's key-value metadata | [pandas](https://pandas.pydata.org/) with [pyarrow](https://arrow.apache.org/docs/python/) (Apache Arrow's Python library), [DuckDB](https://duckdb.org/) |
+| `flight.geojson` | the flight path as a line, and a point for each landing: the rocket's and any separated body's; and a `tool` object naming the program that wrote it | QGIS, geojson.io, web maps |
 | `flight.kml` | the same path and landing | Google Earth |
 
 ### Which program wrote a file
 
 Each file but the CSV carries its provenance, where it came from. Like a drawing's title block, the
 provenance names the tool that made the file. That's the program, its version and its designation
-in the FusionSpace product system. It also carries the motor catalog's date and how far to trust it,
-which come further below. The tool is named this way:
+in the FusionSpace product system. The example's files carry only that. A file `hpr sim` writes
+also carries the motor catalog's date and how far to trust it, which come further below. The tool
+is named this way:
 
 - In JSON and GeoJSON, it's a `tool` object at the top,
   `{"name": "FusionSpace HPR", "version": "0.1.0", "designation": "FS-ACHERNAR \u00b7 SW \u00b7 TOOL 001"}`.
@@ -94,11 +98,12 @@ of rows, and:
 
 - `catalog_as_of`: the day the bundled motor catalog's curve files were downloaded, such as
   `2026-10-28`, which a build fixes. Whether a motor came from the catalog is in `hpr sim
-  --json`'s `motors`. Each motor's `source` is `{"kind": "catalog", "as_of": "2026-10-28"}` for
-  one that did. And `hpr sim`'s motor line says `from the bundled catalog, as of October 28,
-  2026`: `hpr`'s own sentences write the day in words, and a JSON field or a file it exports
-  keeps `2026-10-28`. The day of the run itself is left out, so the same run writes the same
-  bytes.
+  --json`'s `motors`. For one that did, its `source` holds `"kind": "catalog"`,
+  `"as_of": "2026-10-28"` and ThrustCurve.org's ids of the motor and the curve file flown
+  (`motor_id` and `simfile_id`). And `hpr sim`'s motor line says `from the bundled catalog, as
+  of October 28, 2026`: `hpr`'s own sentences write the day in words, and a JSON field or a file
+  it exports keeps `2026-10-28`. The day of the run itself is left out, so the same run writes the
+  same bytes.
 - `kind` and `trust`: what the numbers are, and the
   [accuracy note](cli.md#the-accuracy-note-on-every-result) `hpr sim` ends with, word for word.
   The kind is `simulated` for a flight, and `hpr motors show` says `copied` of a catalog motor's
@@ -143,8 +148,9 @@ center of gravity's position (`Channel::Time` and `Channel::CgPosition`). They p
 position on the Earth, with the same conversion as the landing point in
 [Flight metrics](physics/metrics.md).
 
-A map line in KML looks like this, one `longitude,latitude,height` per recorded moment (the digits
-here are cut short):
+A map line in KML looks like this, one `longitude,latitude,height` per recorded moment. The
+excerpt shows the first, at the start, and the third, at the rail exit. It leaves out the second,
+at liftoff, and cuts the digits short:
 
 ```xml
 <LineString>
