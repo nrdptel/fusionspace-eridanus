@@ -309,10 +309,30 @@ $$
   where cant and damping balance, as the closed form gives
   (`tests::canted_fins_spin_to_the_analytic_balance`).
 - Limits:
-  - The models are small-angle: no stall, and body lift and fins extended by $\sin\alpha$. They
-    overstate the forces at large $\alpha$. In normal flights large $\alpha$ occurs near apogee, where the
-    dynamic pressure is small, and off the rail in strong crosswinds. `Sample::angle_of_attack_rad`
-    shows where it happens.
+  - The models are small-angle: no stall, and body lift and fins extended by $\sin\alpha$. In
+    normal flights large $\alpha$ occurs near apogee, where the dynamic pressure is small, and off
+    the rail in strong crosswinds. `Sample::angle_of_attack_rad` shows where it happens.
+  - Against wind-tunnel tests of finned bodies at Mach 0.118 to 0.80, the normal force reads low
+    below the fins' break and mostly high past it. The break is the angle past which the fins'
+    own force stops growing.
+    - Below the break the fins' small-angle term falls short of their measured share, the force
+      with fins on less fins off. The body's term mostly reads high, but not by enough to make it
+      up. On NASA's two Arcas models at Mach 0.60 and 0.80, the normal force reads 0.5% to 22%
+      below the measured from 8° to 12.5°. The fin term reads 14% to 31% below the fins' share
+      ([the Arcas to 21°][arcas-21]). Cranfield tested a model rocket at Mach 0.118 with three
+      sizes of fin. There the normal force reads 1% to 19% below the measured from 10° to 17°.
+      The rocket's largest fins don't stall by 17° ([Cranfield's rocket][fins-case-1]).
+    - At roll 0°, at Mach 0.60 and 0.80, the Arcas's fins break between the test points at 12°
+      and 16.5°. From 16.4° to 21.4° the normal force there reads 8% to 17% above the measured.
+      With the fins rolled 22.5° or 45°, it reads from 8% below the measured to 8% above.
+    - Fins whose pair, joined at the root, has an aspect ratio (span squared over area) near 3
+      stall between 14° and 19°. Two such bodies were tested, at Mach 0.156 and 0.6:
+      [NASA's Trailblazer II model][fins-case-2] and [a winged body of Jorgensen's][fins-case-3].
+      Past the stall, at 20° to 25°, the normal force on them reads 28% to 57% above the measured.
+    - On the Arcas from 8° up and on Cranfield's rocket, the center of pressure sits 0.4 to 2.1
+      calibers ahead of the measured. That side doesn't flatter a stability margin. On the
+      Trailblazer II model it sits 0.26 to 0.94 caliber aft of the measured from 10° to 25°, most
+      past the stall. That side flatters one.
   - The normal force and the drag buildup cover Mach 0 to 5
     ([Fins through Mach 1](aero.md#fins-through-mach-1),
     [Drag through Mach 1](aero.md#drag-through-mach-1), [the drag's decision][adr-028]). A fin
@@ -1137,3 +1157,7 @@ record][adr-364]); the gate holds it (`--check`).
 [adr-026]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0026-the-path-in-wind-rocketpys-corrected-equations.md
 [adr-028]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0028-drag-through-mach-1-niskanens-appendix-b-stoneys.md
 [accuracy]: ../accuracy.md#whole-flights-against-rocketpy
+[arcas-21]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-arcas-normal-force-to-21-degrees.md#the-two-forms-beside-the-measurement
+[fins-case-1]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle.md#case-1-cranfields-235-in-rocket-072-caliber-fins-mach-0118
+[fins-case-2]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle.md#case-2-nasas-trailblazer-ii-model-165-caliber-fins-mach-0156
+[fins-case-3]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/finned-normal-force-at-angle.md#case-3-jorgensens-winged-body-at-mach-06
