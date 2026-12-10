@@ -29,7 +29,7 @@ from the schema, each with a reader that checks a document
 > counts include private designs; the automatic checks repeat the checks, not the counts,
 > on the 17 public ones ([checked on real designs](#checked-on-real-designs)).
 
-**Keep your `.ork` too.** The format is version 0.2, a draft until FusionSpace HPR's first release.
+**Keep your `.ork` too.** The format is version 0.2, and while its major number is 0 it can still change.
 A document of version 0.1 still reads, but version 0.1 didn't record whether the rocket's airframe was read
 exactly as written. When the document can't show it either, `hpr sim` refuses to fly another motor
 in it until the `.ork` is converted again ([versions](#versions)).
@@ -323,8 +323,7 @@ Three limits come first:
 
 - The readers check what the schema checks, not everything the simulator does ([how they are
   checked](#how-the-readers-are-checked)).
-- They read version 0.2 only, which is a draft, so copy the file again when the HPR design format's
-  version changes.
+- They read version 0.2 only, so copy the file again when the HPR design format's version changes.
 - They read designs; they don't fly them. To fly a design from Python, use the `fusionspace-hpr` package
   ([Python](../python.md)).
 
