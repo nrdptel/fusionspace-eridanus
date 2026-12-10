@@ -88,7 +88,8 @@ mode = "fetched"
 
 # Public, MIT: Hyperion-II's 2025-08-21 flight logs, a Blue Raven's and a TeleMega's
 # (werocketry). `cargo xtask descent-wind` reads the TeleMega's GPS fixes in the descent
-# (issue #1605); no file of it is committed, and no wind: it fell too fast for the method.
+# (issue #1605), and no wind is committed: it fell too fast for the method. Only a 101-row
+# excerpt of the Blue Raven log is committed, a test sample (THIRD-PARTY-NOTICES.md, #1933).
 [[git]]
 name = "hyperion-ii"
 url = "https://github.com/werocketry/Hyperion-II.git"

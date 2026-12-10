@@ -411,6 +411,34 @@ adds a source.
   under a three-line header naming the source: every 500th line, 1,000 of its 500,000 WGS 84
   geodesics, unchanged; and its 21 mirror lines, each unchanged after its line number. Karney dedicates the set to the public domain under CC0 1.0
   (<https://creativecommons.org/publicdomain/zero/1.0/>); the whole file stays in `refs/`.
+- **An excerpt of Hyperion-II's Blue Raven log**
+  (`crates/hpr-flightdata/tests/samples/blueraven-low-rate-hyperion-main.csv`): the header and
+  the 101 rows from 47.40 to 49.40 s of `flight-data/2025-08-21_primary_blueraven_lr.csv` in
+  [`werocketry/Hyperion-II`](https://github.com/werocketry/Hyperion-II) at `efda132f`, unchanged,
+  around the main charge, for the smoother's charge-window test
+  ([#1933](https://github.com/nrdptel/fusionspace-eridanus/issues/1933)), under the repository's
+  MIT License (<https://github.com/werocketry/Hyperion-II/blob/efda132f/LICENSE>):
+
+  > MIT License
+  >
+  > Copyright (c) 2024 Western Engineering Rocketry Team
+  >
+  > Permission is hereby granted, free of charge, to any person obtaining a copy of this
+  > software and associated documentation files (the "Software"), to deal in the Software
+  > without restriction, including without limitation the rights to use, copy, modify, merge,
+  > publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+  > to whom the Software is furnished to do so, subject to the following conditions:
+  >
+  > The above copyright notice and this permission notice shall be included in all copies or
+  > substantial portions of the Software.
+  >
+  > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+  > INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+  > PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+  > FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+  > DEALINGS IN THE SOFTWARE.
+
 - **USGS terrain cut into GeoTIFF fixtures** (`crates/hpr-io/tests/fixtures/geotiff/usgs-*.tif`):
   70 by 50 pixels around Spaceport America from the USGS 3D Elevation Program's 1-arc-second tile
   `USGS_1_n33w107.tif`, written in seven encodings (and some pixels blanked as nodata) by
@@ -626,7 +654,7 @@ same license and mode.
 | `fusionspace-debrief` | `nrdptel/fusionspace-debrief` (the project owner's own) | MIT | fetched | ported with a note; the flight-log format knowledge behind Phase 5. Its twelve public flight-log fixtures come from publicly shared flights whose upstream terms are unrecorded, so none is committed; a test reads its Pnut log where it is fetched (ADR-108) |
 | `fusionspace-design` | `nrdptel/fusionspace-design` (the project owner's own), product system Rev E | Apache-2.0 (code-like files); brand files all rights reserved | fetched | the design rules HPR Sim's CLI, docs site, plots and apps follow (ADR-164); its Apache-2.0 files (tokens, stylesheets, CLI styles) may be copied in with their SPDX lines and a row under Bundled; its brand files only as listed under Bundled |
 | `rocketry-files` | [`rlhatcher/rocketry-files`](https://github.com/rlhatcher/rocketry-files) at `2ddcaf88` (an OpenRocket design, `macie/macie-xl.ork`, and its two flights' logs) | MIT | fetched | read from the checkout under `refs/public-flights/` and not committed: `cargo xtask public-predictions` flies the design as saved and commits each flight's inputs, predicted apogee and the files' SHA-256 (M2.3d5, ADR-337). `cargo xtask ork-curves` commits the ids of the two bundled curve files its motors' digests name. The repository's other designs are not read |
-| `hyperion-ii` | [`werocketry/Hyperion-II`](https://github.com/werocketry/Hyperion-II) at `efda132f` (Hyperion-II's flight logs of 2025-08-21) | MIT | fetched | read from the checkout under `refs/public-flights/` and not committed: `cargo xtask descent-wind` reads the TeleMega's GPS fixes in the descent, which fell too fast for the method, so no wind is read or committed (issue #1605) |
+| `hyperion-ii` | [`werocketry/Hyperion-II`](https://github.com/werocketry/Hyperion-II) at `efda132f` (Hyperion-II's flight logs of 2025-08-21) | MIT | fetched | read from the checkout under `refs/public-flights/`; only a 101-row excerpt of the Blue Raven log is committed (see Bundled). `cargo xtask descent-wind` reads the TeleMega's GPS fixes in the descent, which fell too fast for the method, so no wind is read or committed (issue #1605) |
 | `rl-rocketpy-notebook` | [`Lmx154/RL-RocketPy-Notebook`](https://github.com/Lmx154/RL-RocketPy-Notebook) at `80c9cd6a` (UTRGV's Itzamna flight logs, `data/Lonestar_2026_Itzamina/`) | MIT | fetched | read from the checkout under `refs/public-flights/` and not committed: `cargo xtask descent-wind` reads the Featherweight GPS tracker's fixes in the descent and commits the wind each read fix gives (issue #1605); its designs are not read |
 | `rit-flight-data` | [`RIT-Launch-Initiative/flight-data`](https://github.com/RIT-Launch-Initiative/flight-data) at `ffa9f44f` (RIT Launch Initiative's flight logs) | MIT | fetched | read from the checkout under `refs/public-flights/` and not committed: `cargo xtask descent-wind` reads Testbed 2's Featherweight GPS fixes in the descent (`2026/Testbed/Testbed2/`) and commits the wind each read fix gives (issue #1605); its other flights and designs are not read |
 | `hpr-sim-fixtures` | `nrdptel/hpr-sim-fixtures` | private; third-party designs paired with flight logs | fetched | never committed; only aggregate statistics are published, crediting the sources collectively (its `LICENSING.md`). Its flight ids carry the rocket's name, so they are not anonymised case ids. Its ERA5 files are Copernicus data under the CDS licence: anything derived from them carries the Copernicus attribution and the ERA5 citation its `LICENSING.md` gives (ADR-151). Since M2.3c4 it also holds, under `imported/`, byte-exact copies of the two older private repositories, `nrdptel/loft-fixtures` (third-party design files) and `nrdptel/debrief-fixtures` (third-party flight logs), whose terms carry over unchanged: never committed; only derived statistics and anonymised case ids are published. |
