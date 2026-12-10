@@ -116,7 +116,7 @@ On 1.5 kg at sea level (ISA, 1.225 kg/m³); w 0.152 m, l 1.829 m, S 0.279 m², A
 | reading or estimate | C_D | m/s | held against it |
 |---|--:|--:|--:|
 | Kidwell's drop, carried by AR^−0.494 only | 0.142 | 24.7 | +9% |
-| **held curve (HPR Sim's default)** | 0.119 | 26.9 | — |
+| **held curve (HPR Sim's default)** | 0.119 | 26.9 | 0% |
 | Kidwell's drop, carried by AR^−0.494 and S^−0.326 | 0.102 | 29.0 | −7% |
 | Stenberg's rolled drop, by AR^−0.494 only | 0.099 | 29.6 | −9% |
 | Stenberg's rolled drop, by AR^−0.494 and S^−0.326 | 0.083 | 32.3 | −17% |
