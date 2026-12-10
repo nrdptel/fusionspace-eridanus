@@ -112,8 +112,8 @@ places, two of them new kinds of surface, are more than a session holds.
 - **The evidence register's four rows together** (#674, #676, #1052, #1403). Rejected: their
   numbers print in two places, #1052's on the readings' intervals and the other three's on the
   accuracy page, so each place's code would be opened twice.
-- **[#789][i789] on every top acceleration.** Rejected: a log shows how many times its trace
-  rose past 2 g, and with one span no burn is told from a shock.
+- **[#789][i789] on every top acceleration.** Rejected: a log shows how many spans its trace
+  holds past 2 g, and with one no burn is told from a shock.
 - **[#1070][i1070] on the accelerometer's own intervals alone.** Rejected: the issue's text
   reports a burnout floor's lower end leaning too, on one synthetic design.
 - **Move each `*_fired` event 1.5 s earlier.** Rejected: [#1180][i1180] asks for the docs and a

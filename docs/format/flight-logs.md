@@ -199,8 +199,8 @@ too, as a record of figures with no samples ([below](#featherweights-summaries))
 
 The low-rate file's `Apo_fired`, `Main_fired`, `3rd_fired` and `4th_fired` columns give events,
 and each turns true 1.5 s after its output first turns on (the guide, p15). So the output fired
-1.5 s before the event's time. The reader keeps the time the file writes and adds a note saying so
-beside each such event ([#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)).
+1.5 s before the event's time. The reader keeps the time the file writes and adds a note to the record
+for each such column ([#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180)).
 
 Some files among the sample logs aren't flight logs, and are counted apart as such. They are:
 
