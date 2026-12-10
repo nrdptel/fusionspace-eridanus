@@ -27,9 +27,53 @@ The drag and the drift in a wind are the least certain numbers it prints
 
 Install a release, or gather what you need to build HPR Sim yourself.
 
+### Which version these pages describe
+
+These pages describe the repository's `main` branch, which is ahead of release 0.1.0, the latest
+release. Until release 0.2.0 comes out, every install line on this site and in the README installs
+0.1.0. So a page may show a command, an option or a line of output that 0.1.0 doesn't have. The
+outputs in the guides are `main`'s, and CI checks them against `main`'s `hpr`.
+
+The guides use these, which 0.1.0's tagged source lacks:
+
+- The warnings that the [flight margin](glossary.md#stability-margin) may read high from Mach 0.6
+  ([issue #1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
+  ([issue #1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). On 0.1.0,
+  `hpr sim` prints the margin without these two. So on a flight past Mach 0.6, nothing says the
+  margin may read high for that speed, the side that flatters.
+  [Stability for certification](stability-for-certification.md#accuracy-of-the-margin) says by how
+  much.
+- The catalog of 1,004 motors, ThrustCurve.org's as of October 28, 2026. Release 0.1.0 bundles 32,
+  so of the six Loki 38 mm H motors in [Pick a motor](pick-a-motor.md) it has one, the H125-CT.
+  Its `hpr motors fetch` gets a motor it lacks from ThrustCurve.org by name.
+- `hpr compare`, `hpr fit` and `hpr motors update`
+  ([Comparing a flight](comparing-a-flight.md), [Fitting a flight](fitting-a-flight.md)). In
+  0.1.0, `hpr compare` says it isn't available yet.
+- The `apogee, 50% range` and `apogee, 90% range` lines that `hpr sim` prints under the apogee.
+- Reading a log other than a PerfectFlite `.pf2`, with a mapping or a layout
+  ([Reading a flight log](reading-a-flight-log.md), [Your own logger](your-own-logger.md)).
+- In Python, `MonteCarlo.spread`, `tip_off=`, `Motor.warnings`, `FlightLog` and `log.fit`
+  ([Python](python.md)).
+
+To use what these pages show, build from a clone of the repository. [What you
+need](#what-you-need) lists the tools. For the command line:
+
+```bash
+git clone https://github.com/nrdptel/fusionspace-eridanus
+cd fusionspace-eridanus
+cargo install --path crates/hpr-cli --locked
+```
+
+For Python, `maturin develop` builds the package into a virtual environment
+([Install it](python.md#install-it)). A Rust program can depend on a commit of `main`
+([Using it from your own program](api.md#using-it-from-your-own-program)). Anything on `main` can
+change from one commit to the next.
+
 ### Install a release
 
-Release 0.1.0 is out. Each part installs without a copy of the repository. The rest of this page
+Release 0.1.0 is out. Each part installs without a copy of the repository. It lacks some of what
+these pages show, the margin warnings among it
+([which version these pages describe](#which-version-these-pages-describe)). The rest of this page
 builds HPR Sim from the repository instead, which works too.
 
 Release 0.1 has files for Linux on x86-64, Macs with Apple silicon, and Windows on x86-64. From

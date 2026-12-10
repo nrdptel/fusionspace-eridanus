@@ -14,8 +14,8 @@ already have.
 >
 > `hpr sim` gives these figures under each flight below. [Accuracy](accuracy.md) says how close it
 > comes elsewhere. The outputs on this page are made by running each command, and CI checks that
-> they still match what `hpr` prints. The motor's printed data and your range safety officer have
-> the last word.
+> they still match what the `main` branch's `hpr` prints. The motor's printed data and your range
+> safety officer have the last word.
 
 The steps:
 
@@ -28,6 +28,12 @@ The steps:
 The examples use the guides' own rocket,
 [`level-1.ork`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/guides/level-1.ork),
 with a 38 mm motor mount. [Fly your .ork](fly-your-ork.md) introduces it.
+
+Release 0.1.0 bundles 32 motors, so of the six Loki motors listed below it has one, the H125-CT.
+Its `hpr sim` doesn't print the warnings that the flight margin may read high from Mach 0.6 and
+past Mach 0.8, which the flights below show. Build `hpr` from the repository to follow this page
+as it is
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
 
 ## List the motors that fit
 

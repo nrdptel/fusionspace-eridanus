@@ -227,6 +227,10 @@ the front door, which your code calls `hpr` and which re-exports the crates unde
 worker threads ([Install a release](getting-started.md#install-a-release)). Until version 1.0, a
 new minor version, such as 0.2, may change the API.
 
+This site describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks some of what
+the pages show ([what 0.1.0 lacks](getting-started.md#which-version-these-pages-describe)).
+Among them are the warnings that the flight margin may read high from Mach 0.6 and past Mach 0.8.
+
 To follow `main` instead of a release, a program outside this repository can depend on a crate
 straight from GitHub. Pin it to a commit, since anything can change between commits. Take its hash from
 [the history of `main`](https://github.com/nrdptel/fusionspace-eridanus/commits/main), and change it only on

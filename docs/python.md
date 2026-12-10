@@ -47,6 +47,15 @@ The Linux wheel needs glibc 2.17 or later. On any other system, or on Linux with
 pip builds the source package, which needs Rust
 ([Install a release](getting-started.md#install-a-release)).
 
+This page describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks
+`MonteCarlo.spread`, the `tip_off=` argument, `Motor.warnings`, `FlightLog` and `log.fit`. Its
+`flight.issue_warnings` lacks issues
+[#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). They warn that the flight
+margin may read high from Mach 0.6 and past Mach 0.8
+([the full list](getting-started.md#which-version-these-pages-describe)).
+To use them, build the package from the repository, as below.
+
 You can also build it from this repository. You need the Rust toolchain
 from [Getting started](getting-started.md) and [maturin](https://www.maturin.rs/), the tool that
 builds Python packages from Rust. From the repository's root, make a

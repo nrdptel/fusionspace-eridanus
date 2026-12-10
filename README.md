@@ -102,6 +102,14 @@ Release 0.1.0 is out, four ways:
 the details, and [the changelog](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CHANGELOG.md) says
 what 0.1.0 does, how far to trust it, and its known gaps.
 
+This README and the site describe the `main` branch, which is ahead of 0.1.0. On 0.1.0, `hpr sim`
+doesn't warn that the flight margin may read high from Mach 0.6 and past Mach 0.8
+([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290),
+[#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)). Release 0.1.0's catalog
+holds 32 motors, not 1,004, and it has no `hpr compare` or `hpr fit`.
+[Which version these pages describe](https://hpr.fusionspace.co/getting-started.html#which-version-these-pages-describe)
+lists the rest. The build below has them all.
+
 To build it yourself instead, clone this repository. You need [Git](https://git-scm.com) and
 [rustup](https://rustup.rs), Rust's installer. The first build fetches the pinned Rust version and
 takes a few minutes.
