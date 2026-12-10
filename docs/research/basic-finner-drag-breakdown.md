@@ -124,11 +124,11 @@ lower the body's base pressure, about in proportion to thickness, less at higher
 
 **The Basic Finner's fins differ.** Every tested fin expands toward a sharp trailing edge, and the tests trace the
 added base drag to those low pressures acting on the dead-air region [S13 pp. 6–9]; this wedge compresses all the
-way to a blunt base. Spahr and Dickey's superposition, right in trend but not in size by their account, gives −0.4
-times the sharp-fin values here: −0.005 to −0.009 at Mach 2.375 (**Inference**). No source measures a fin's own base
-pressure beside a body's base; the X-15's upper vertical fin, a blunt-based wedge, matched two-dimensional blunt-edge
-data in flight from Mach 1.1 to 3.2 [S14] pp. 6, 9. **Band, body plus fins over 0.25/M:** −0.001 to +0.070,
-−0.001 to +0.045, −0.001 to +0.037 and −0.002 to +0.028 at the four Mach numbers.
+way to a blunt base. No test bounds its sign: Spahr and Dickey's superposition, re-derived in full, gives about
+−0.05 but fails Wilcox's sharp fins above Mach 2 ([blunt-fin-base-interaction](blunt-fin-base-interaction.md) §4).
+The X-15's blunt-based wedge fins, beside its fuselage's base, read two-dimensional values in flight [S14] pp. 6, 9.
+**Band, body plus fins over 0.25/M:** −0.001 to +0.070, −0.001 to +0.045, −0.001 to +0.037 and −0.002 to +0.028;
+the lower ends rest on an earlier −0.4 scaling of that superposition and are not bounds.
 
 ## 5. Adding it up
 

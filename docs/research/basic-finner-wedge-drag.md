@@ -80,7 +80,9 @@ estimates [S4] p. 34 (PDF p. 36). Both read by pixels, checked on their vacuum c
 
 ## 5. Fins flush with the body's base
 
-**No source read measures the fin's own base pressure there; it is unbounded.** They measure the body's base instead.
+**No source read here measures the fin's own base pressure there.** They measure the body's base instead. The X-15's
+wedge fins, beside its fuselage's base, read two-dimensional values in flight
+([blunt-fin-base-interaction](blunt-fin-base-interaction.md) §2).
 
 - **Hoerner:** fins move a straight body's base-pressure coefficient by about ±10%; their pressure field matters little
   when they adjoin or sit ahead of the base [S3] p. 16-11.
