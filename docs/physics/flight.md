@@ -322,17 +322,19 @@ $$
       ([the Arcas to 21°][arcas-21]). Cranfield tested a model rocket at Mach 0.118 with three
       sizes of fin. There the normal force reads 1% to 19% below the measured from 10° to 17°.
       The rocket's largest fins don't stall by 17° ([Cranfield's rocket][fins-case-1]).
-    - At roll 0°, at Mach 0.60 and 0.80, the Arcas's fins break between the test points at 12°
-      and 16.5°. From 16.4° to 21.4° the normal force there reads 8% to 17% above the measured.
-      With the fins rolled 22.5° or 45°, it reads from 8% below the measured to 8% above.
+    - At a roll angle of 0° and Mach 0.60 or 0.80, the Arcas's fins break between the tested
+      angles of attack of 12° and 16.5°. At angles of attack from 16.4° to 21.4°, the normal
+      force there reads 8% to 17% above the measured. With the fins at a roll angle of 22.5° or
+      45°, it reads from 8% below the measured to 8% above.
     - Fins whose pair, joined at the root, has an aspect ratio (span squared over area) near 3
-      stall between 14° and 19°. Two such bodies were tested, at Mach 0.156 and 0.6:
+      stall at an angle of 14° to 19°. Two such bodies were tested, at Mach 0.156 and 0.6:
       [NASA's Trailblazer II model][fins-case-2] and [a winged body of Jorgensen's][fins-case-3].
-      Past the stall, at 20° to 25°, the normal force on them reads 28% to 57% above the measured.
-    - On the Arcas from 8° up and on Cranfield's rocket, the center of pressure sits 0.4 to 2.1
-      calibers ahead of the measured. That side doesn't flatter a stability margin. On the
-      Trailblazer II model it sits 0.26 to 0.94 caliber aft of the measured from 10° to 25°, most
-      past the stall. That side flatters one.
+      Past the stall, at angles of attack of 20° to 25°, the normal force on them reads 28% to 57%
+      above the measured.
+    - On Cranfield's rocket and the Arcas from an angle of 8° up, the center of pressure sits 0.4
+      to 2.1 calibers ahead of the measured. That side doesn't flatter a stability margin. On the
+      Trailblazer II model it sits 0.26 to 0.94 caliber aft of the measured at angles of 10° to
+      25°, most past the stall. That side flatters one.
   - The normal force and the drag buildup cover Mach 0 to 5
     ([Fins through Mach 1](aero.md#fins-through-mach-1),
     [Drag through Mach 1](aero.md#drag-through-mach-1), [the drag's decision][adr-028]). A fin
