@@ -71,8 +71,10 @@ What was checked:
   their known minima in 50 evaluations (the test's bound; measured, within 0.13%). Hartmann's
   six-variable function needs its values transformed first, as the method's authors did. Then
   all 20 runs end within 1% in 250 evaluations (measured, within 0.29%), against 6 of 20
-  without. That check takes minutes in a release build, so the local gate runs it, not CI
-  ([Few evaluations](#few-evaluations-ego)).
+  without. That check takes minutes in a release build, and would take hours in the debug build
+  CI's tests use, so CI leaves it out. The maintainer's pre-push script,
+  [`scripts/gate.sh`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/CONTRIBUTING.md#how-a-change-ships),
+  runs it instead whenever a change touches EGO's code ([Few evaluations](#few-evaluations-ego)).
 - **Left out, for now:** optimizing a [Monte Carlo](glossary.md#monte-carlo) run's statistics,
   and EGO beyond six variables. Also left out is a rule that stops NSGA-II when its front has
   settled (it runs the generations it's given). All three are the next steps of
@@ -400,10 +402,14 @@ tube, an 18&nbsp;in motor tube and three fiberglass fins. The example flies the 
 
 | Variable | Kind | Range |
 |---|---|---|
-| the motor | integer | the five 54 mm motors of the built-in catalog that fit, by total impulse |
+| the motor | integer | five of the built-in catalog's 54 mm motors that fit the tube, in order of total impulse |
 | the nose cone | integer | four Madcow nose cones for 2.6 in, shortest first |
 | the nose ballast | continuous | 0 to 1.5 kg |
 | the fins' span | continuous | 3–15 cm (1.2–5.9 in) |
+
+The five are a set picked by hand, not every motor that fits. Of the built-in catalog's 54 mm
+motors with a thrust curve, 125 are no longer than the 18&nbsp;in motor tube. That's
+ThrustCurve.org's catalog as of October 28, 2026; a motor added since isn't counted.
 
 The goal is the squared miss from 3,048 m (10,000 ft). The limits come from the International
 Rocket Engineering Competition's rules (its *Design, Test & Evaluation Guide*, 2025). The limits
@@ -946,9 +952,9 @@ the 1% limit by evaluation 78 in 5 of them, and at 241 in the sixth. So the tran
 reliable route, not always the faster one.
 
 The 20 runs take about 3 minutes spread over 10 cores in a release build. CI's tests use a debug
-build, about 20 times slower, where they would take hours. So the local gate runs the program
-whenever EGO's code changes (`scripts/gate.sh ego`). CI runs only the one-seed example above,
-with and without the transform.
+build, about 20 times slower, where they would take hours. So the maintainer's pre-push script,
+`scripts/gate.sh`, runs the program whenever a change touches EGO's code (`scripts/gate.sh ego`
+runs it alone). CI runs only the one-seed example above, with and without the transform.
 
 The program's numbers are from macOS; the debug and release builds gave the same runs bit for
 bit there. Nobody has run the 20 on Linux or Windows. A run there may end further from the
