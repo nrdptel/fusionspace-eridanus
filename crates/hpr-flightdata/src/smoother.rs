@@ -901,8 +901,9 @@ struct Inputs {
 /// [`CHARGE_WINDOW_S`] long from when its charge fired. That is the event's time where a charge
 /// word names it ([`CHARGE_WORDS`]). A Blue Raven low-rate file's `*_fired` event, which rises
 /// [`blueraven::FIRED_DELAY_S`](crate::blueraven::FIRED_DELAY_S) after its output first turns on
-/// (the guide, p15), counts as a charge at that time less the delay; only in a
-/// [`LogFormat::BlueRavenCsv`] log, so another logger's event of the same name keeps its own time
+/// (the guide, p15, for the apogee output, the others similar), counts as a charge at that time
+/// less the delay; only in a [`LogFormat::BlueRavenCsv`] log, so another logger's event of the
+/// same name keeps its own time
 /// ([#1933](https://github.com/nrdptel/fusionspace-eridanus/issues/1933)). An event whose time
 /// isn't finite opens none.
 fn charge_spans(events: &[crate::log::Event], format: LogFormat) -> Vec<(f64, f64)> {
