@@ -341,7 +341,9 @@ When a device fires, how a canopy fills, and the descent.
 A device's charge fires at its `Trigger`:
 
 - `Apogee`: when the center of mass is descending. The simulator's apogee
-  [event](../glossary.md#event) fires it the instant the height rate crosses zero.
+  [event](../glossary.md#event) fires it the instant the height rate crosses zero. A real
+  altimeter fires its apogee charge before or after the peak, by a time that depends on its make.
+  Put that time in the device's `lag_s`, below.
   - A flight that *starts* in mid-air, already past its apogee, has no crossing to find, so the
     charge fires at its first step. RocketPy's own apogee trigger does the same: it fires whenever
     the vertical velocity is negative (`parachute.py:368-376`).
@@ -358,7 +360,15 @@ A device's charge fires at its `Trigger`:
   even if its center of mass rises for a moment. It can rise when a part is let go there
   ([Released mass](released-mass.md#what-happens-at-the-release)). Without a release that is
   the same rule.
-- `Time { time_s }`: a time after launch.
+- `Time { time_s }`: a time on the flight's clock, which starts at launch, as the first motor
+  lights, a little before [liftoff](../glossary.md#liftoff). An altimeter doesn't see the motor
+  light, so its timer counts from its own launch detection, which comes later. The Raven's
+  timer counts "the elapsed time from liftoff detection"
+  ([its manual](https://www.featherweightaltimeters.com/uploads/1/0/9/5/109510427/raven_users_manual_2014may20.pdf),
+  2014, PDF p. 9). That detection "may occur a fraction of a second after 1st motion". So a
+  charge given an altimeter's timer setting fires earlier here than in flight, by the time from
+  ignition to that detection. For a timer set past apogee, the simulated canopy then opens slower
+  than the real one, the side that flatters it.
 - `MotorDelay { motor }`: that motor's [ejection delay](../glossary.md#ejection-delay) after its
   own burnout. The motor must have a delay in seconds; a plugged motor or one with no delay set is
   refused.
@@ -372,7 +382,41 @@ trigger whose time passes while the rocket is still on the pad or the rail fires
 [rail exit](../glossary.md#rail-exit-and-rail-exit-velocity).
 
 `lag_s` seconds after the trigger the device **deploys** (line stretch, where the lines pull taut)
-and starts to fill. The first deployment of a flight switches it to the descent phase.
+and starts to fill. The first deployment of a flight switches it to the descent phase. The lag
+is 0 unless it's set. A device read from an OpenRocket file takes the file's delay after its
+event ([From an OpenRocket file](#from-an-openrocket-file)). One timed from launch holds its
+delay in its time instead.
+
+An altimeter's own timing belongs in the lag too. A research note timed public and private logs
+against the peak of each one's own barometric trace
+([when altimeters fire the drogue](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/apogee-fire-latency-in-logs.md)).
+It gives each make's flight count and spread. The RRC3's, the Eggtimer's and the Raven's figures
+come mostly or only from private logs, and Altus Metrum's mostly from one team's flights. At the median,
+the apogee charge fires:
+
+- 0.21 to 0.29 s before the peak on PerfectFlite's StratoLoggers;
+- at the peak, to about a tenth of a second, on the RRC3 and on Altus Metrum's barometer-only and
+  IMU boards;
+- about 0.9 s after it on the Eggtimer, plus any delay typed into it;
+- about 0.9 s after it on the Raven at its 2014 manual's defaults. On flights past Mach 1 the
+  latest fired about 7 s after it;
+- 0.50 and 0.85 s after it on the Blue Raven, in two sets of logs. Below Mach 1 the latest fired
+  about 4 s after it, and one flight past Mach 1 more than 10 s after. Some of that is perhaps
+  delays typed into it, which its log doesn't record.
+
+So with no lag, an Eggtimer's, a Raven's or a Blue Raven's device opens 0.5 to 0.9 s too early
+here at the median. On the latest flights it opens seconds too early. Falling from the peak, a
+rocket gains up to about 9 m/s (29 ft/s) of descent speed in 0.9 s. After 4 s of fall it has up
+to about 39 m/s (128 ft/s). That's g·t with drag left out, so it bounds the gain from above.
+
+The simulated descent speed at deployment then reads low. On a rocket that tops out slowly, its
+airspeed and opening load read low with it: the side that flatters the canopy and the harness.
+
+Add the altimeter's latency to the device's lag, on top of any delay typed into the altimeter.
+[`hpr mc --deployment-lag-sd`](../cli.md#the-options) then spreads the lag about that value. A
+draw below zero becomes zero, so a lag near zero spreads mostly later. The lag can't be negative,
+so a StratoLogger's charge comes about 0.25 s late here. The real one fires while the rocket
+still climbs at about 2.5 m/s (8.2 ft/s). So it opens a little faster, by about that at most.
 
 A device can name another whose opening **releases** it (`released_by`), which is how a drogue is
 cut away under a main:
