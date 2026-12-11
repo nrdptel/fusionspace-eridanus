@@ -266,6 +266,7 @@ fn reading_part(part: Part) -> ReadingPart {
         Part::Liftoff => ReadingPart::Liftoff,
         Part::LiftoffInterval => ReadingPart::LiftoffInterval,
         Part::ApogeeHeight => ReadingPart::ApogeeHeight,
+        Part::ApogeeHeightInterval => ReadingPart::ApogeeHeightInterval,
         Part::ApogeeTime => ReadingPart::ApogeeTime,
         Part::ApogeeTimeInterval => ReadingPart::ApogeeTimeInterval,
         Part::TopSpeed => ReadingPart::TopSpeed,

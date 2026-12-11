@@ -2007,8 +2007,10 @@ pub enum ReadingPart {
     Liftoff,
     /// Liftoff's 90% interval.
     LiftoffInterval,
-    /// The apogee's height, its bound and its 90% interval.
+    /// The apogee's height and its bound.
     ApogeeHeight,
+    /// The apogee height's 90% interval.
+    ApogeeHeightInterval,
     /// The apogee's time and its bound.
     ApogeeTime,
     /// The apogee time's 90% interval.
