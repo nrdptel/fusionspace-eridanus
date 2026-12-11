@@ -1112,7 +1112,7 @@ pub struct Readings {
     /// How long the track holds before liftoff, s: from the first sample the readings keep to the
     /// earliest liftoff its bound allows. `None` where liftoff isn't read. The synthetic flights the bounds were
     /// tuned on and the intervals judged on start each log [`SYNTHETIC_PAD_S`] or more before
-    /// liftoff ([`ReadingsIssue::ShortPad`], #876). `None` in a record written before the field
+    /// liftoff ([`ReadingsIssue::ShorterPad`], #876). `None` in a record written before the field
     /// was.
     #[serde(default)]
     pub pad_s: Option<f64>,
