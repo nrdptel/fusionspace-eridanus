@@ -473,7 +473,7 @@ pub use day_air::{
     COLDEST_STANDARD_K, DayAir, LOGGED_AIR_RANGE_K, PadHeightFrom, UNIT_ZERO_TOLERANCE_K,
     UNIT_ZEROS_K,
 };
-pub use issues::{Part, ReadingsIssue};
+pub use issues::{Part, ReadingsIssue, SYNTHETIC_PAD_S};
 pub use known_air::{
     COLD_DAY_ISSUE_OFFSET_K, Corrected, GivenAir, KnownAir, KnownAirError, KnownAirIssue,
     PadAltitudeFrom, PadPressureAltitude, Uncorrected, known_air,
@@ -1103,6 +1103,19 @@ pub struct Readings {
     /// the field was.
     #[serde(default)]
     pub sensor_temperature: Option<SensorTemperature>,
+    /// The log's file format, which names the logger's family. The synthetic flights the
+    /// intervals were judged on write some families' barometers at rates their makers' documents
+    /// don't give ([`ReadingsIssue::SyntheticRates`], #1299). `None` in a record written before
+    /// the field was.
+    #[serde(default)]
+    pub log_format: Option<LogFormat>,
+    /// How long the track holds before liftoff, s: from the first sample the readings keep to the
+    /// earliest liftoff its bound allows. `None` where liftoff isn't read. The synthetic flights the bounds were
+    /// tuned on and the intervals judged on start each log [`SYNTHETIC_PAD_S`] or more before
+    /// liftoff ([`ReadingsIssue::ShortPad`], #876). `None` in a record written before the field
+    /// was.
+    #[serde(default)]
+    pub pad_s: Option<f64>,
 }
 
 /// The height track the readings take.
@@ -1227,6 +1240,8 @@ fn heights(log: &FlightLog) -> Readings {
             .filter(|height_m| height_m.is_finite()),
         pad_noise_half_budgeted: false,
         sensor_temperature: None,
+        log_format: Some(log.format),
+        pad_s: None,
     };
     if let Err(detail) = check_record(log) {
         return every(None, Reason::BadRecord, &detail);
@@ -1725,6 +1740,9 @@ fn heights(log: &FlightLog) -> Readings {
             ),
         ),
     };
+    if let Reading::Read(liftoff) = &readings.liftoff {
+        readings.pad_s = Some(liftoff.time_s - liftoff.bound_s - time[head]);
+    }
     if let Some(detail) = disturbed {
         readings.apogee = Reading::withheld(Reason::DisturbedTop, detail.clone());
         readings.max_speed = Reading::withheld(Reason::DisturbedTop, detail.clone());
