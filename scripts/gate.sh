@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The local gate every change passes before it is pushed. It prints one line per step, and for a
-# failing step only the lines that say why. Every step runs even after a failure, so one run
+# failing step only the lines that say why; just above the verdict it repeats each failed step's
+# last line, which for the pages names what to fix and how to list it. Every step runs even after a failure, so one run
 # reports everything, with three exceptions. A failing fmt stops the run, since `cargo fmt --all`
 # changes the code every later step would check (six full runs of 5.5 to 8 min each, 38 min in
 # all, failed on fmt alone over two weeks of work to 2026-10-08). A failing pages step stops it
@@ -521,6 +522,13 @@ if [ -n "$history" ]; then
       "$([ -n "$failed" ] && echo FAIL || echo PASS)" "$total" "${times# }" >> "$history"; } 2>/dev/null || true
 fi
 if [ -n "$failed" ]; then
+  # Each failed step's last line again, just above the verdict, so a look at only the end of
+  # the output still says what to fix: the voice check ends on the pages over and the command
+  # that lists their long sentences, the digits check on its count.
+  for step in $failed; do
+    last=$(grep -v '^[[:space:]]*$' "$LOGDIR/$step.log" 2>/dev/null | tail -n 1 | cut -c 1-600)
+    [ -n "$last" ] && echo "  $step: $last (all of it: $LOGDIR/$step.log)"
+  done
   echo "GATE FAILED in ${total}s:$failed${skipped:+ (skipped:$skipped)}"
   exit 1
 fi

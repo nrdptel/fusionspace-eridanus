@@ -698,12 +698,22 @@ fn slowdowns(plan: &cache::Plan<vitals::Reading>) -> String {
     }
 }
 
+/// The error for `problems` in `what`: a count, then each problem on its own line. With more than
+/// one, the count again last, so a look at only the end of the output (the gate repeats a failed
+/// step's last line) knows there are more above than it shows.
 fn failure(what: &str, problems: &[String]) -> String {
-    format!(
+    let mut message = format!(
         "{} problem(s) in {what}:\n  {}",
         problems.len(),
         problems.join("\n  ")
-    )
+    );
+    if problems.len() > 1 {
+        message.push_str(&format!(
+            "\n{} problem(s) in {what}, each above with where it is",
+            problems.len()
+        ));
+    }
+    message
 }
 
 /// Builds the site with mdBook into [`OUTPUT`], from scratch so no page of an earlier build
@@ -3737,6 +3747,25 @@ mod tests {
         ));
         assert!(complaint("ERROR Rendering failed"));
         assert!(!complaint(" INFO HTML book written to `target/site`"));
+    }
+
+    /// One problem ends the error itself; with more, the count comes again last, so the gate's
+    /// repeat of a failed step's last line says how many there are.
+    #[test]
+    fn a_failure_with_more_than_one_problem_ends_on_its_count() {
+        assert_eq!(
+            failure("the figures' digits", &["a.md:1: x".to_owned()]),
+            "1 problem(s) in the figures' digits:\n  a.md:1: x"
+        );
+        let two = failure(
+            "the figures' digits",
+            &["a.md:1: x".to_owned(), "b.md:2: y".to_owned()],
+        );
+        assert!(two.starts_with("2 problem(s) in the figures' digits:\n  a.md:1: x\n  b.md:2: y\n"));
+        assert_eq!(
+            two.lines().last(),
+            Some("2 problem(s) in the figures' digits, each above with where it is")
+        );
     }
 
     /// A workspace in a temporary directory holding `files`, as (path, contents).
