@@ -267,7 +267,7 @@ every height, so it doesn't measure the shortfall's cost just under the line.
 **Where the synthetic flights differ.** Six of the issues say where the synthetic flights the
 intervals were judged on differ from real logs or real receivers. One of them,
 [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725), the synthetic loggers' noise, warns on every track, as no log can show its noise
-matches theirs. The other five warn only where the log shows their condition:
+matches theirs. The other five warn where the log shows their condition:
 
 - **A receiver it trusts** ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). The [health card](#the-health-card) names the moment the smoother first trusts the receiver
   (`gnss_trusted_s`). A track that never trusts one, or has none, fuses no receiver's altitude
