@@ -1282,11 +1282,14 @@ A section of a rocket's stack in the design tree, listed forward to aft. A [sepa
 ### Stall
 
 The pages use the word in two ways. In aerodynamics it is the loss of lift at a large
-[angle of attack](#angle-of-attack). HPR Sim models none, so it overstates forces at large angles.
+[angle of attack](#angle-of-attack). HPR Sim models none, so against wind-tunnel tests of finned
+bodies its normal force reads mostly high past the fins' break. The break is the angle past which
+the fins' own force stops growing. Below it the normal force reads low
+([the flight page's limits](physics/flight.md#aerodynamics-in-flight);
+[the small-angle models](physics/aero.md#validity-and-open-questions)).
+
 In the flight engine it is the rocket's speed along the rail falling to zero. After burnout, that
-ends a flight as `StalledOnRail`. See
-[Aerodynamics](physics/aero.md#validity-and-open-questions) and
-[Rigid-body flight](physics/flight.md#events-and-termination).
+ends a flight as `StalledOnRail` ([Rigid-body flight](physics/flight.md#events-and-termination)).
 
 ### Standard atmosphere
 
