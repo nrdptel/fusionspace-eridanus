@@ -8,7 +8,7 @@ on 11 Minnesota afternoons) [1]. On NREL's M2 tower 20–35% of the daytime with
 already contains it; the sub-minute rest adds at most 9% in quadrature (**Inference**, §3). A toy model of
 a hobby rocket at thrust-to-weight (T/W) 5–10 puts 57–72% of the wind's effect on the apogee point in the lowest
 30 m; a 1 m/s gust spreads the landing like a 0.23–0.85 m/s uniform error (§5). The project's Dryden model reads
-1.6–2.6 times low at 100–300 m on such a day (§2). This feeds issue #39 (turbulence modelled, never flown) and the
+1.6–2.6 times low at 100–300 m on such a day (§2). This feeds issue #39 (turbulence modeled, never flown) and the
 known risk that flight omits it. **How far to trust it:** the Minnesota, M2 and 1960s range numbers are measurements;
 the overlap with ERA5 and every hobby-rocket number are **Inference**, the latter from one toy model. Read 2026-12-10.
 
@@ -135,7 +135,7 @@ the overlap with ERA5 and every hobby-rocket number are **Inference**, the latte
   2(τ/T)²(T/τ − 1 + e^(−T/τ)) of its variance. For τ = 30–120 s the surviving σ is 0.75–0.92 at T = 60 s and
   0.53–0.80 at 180 s. τ comes from the lag studies (most direction scatter within 120 s [10, p. 265]) and Dryden's
   L_u passing at 5 m/s (31–61 s); a canopy drifts with the air, so its τ is probably longer, and unbounded here.
-- **Put together.** The CBL's 1.2 m/s, coherent over hundreds of metres (§2), is near the L = 300 m rows: 0.7–1.0 m/s
+- **Put together.** The CBL's 1.2 m/s, coherent over hundreds of meters (§2), is near the L = 300 m rows: 0.7–1.0 m/s
   of uniform error, 30–73% of a 1.4–2.4 m/s miss. But it is the slow, frozen part, which §3 shows ERA5's miss already
   holds. Only the sub-minute band is new, and it moves the landing spread by under a tenth.
 
