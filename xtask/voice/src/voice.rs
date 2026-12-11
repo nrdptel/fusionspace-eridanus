@@ -27,7 +27,7 @@
 //! (`docs/research/plain-voice-docs.md`).
 //!
 //! With no path it reads this repository's pages ([`SCOPE`], less [`LEFT_OUT`]), prints the
-//! per-page report, and fails on a stock phrase in them or a held page that misses ([`misses`]);
+//! per-page report, and fails on a stock phrase in them or a held page that misses ([`page_misses`]);
 //! `cargo xtask site` fails on the same two ([`check`]). The report isn't committed (#1495): the
 //! site's build writes it onto [`PAGE`] each time ([`site_report`]), so no two pull requests
 //! conflict on it. Given paths, it reads each file, or each page under a directory (Markdown, HTML
@@ -137,7 +137,7 @@ const REFERENCE: [&str; 6] = [
 
 /// The site's table of contents. Every page it lists is held to every limit and both sentence
 /// targets (ADR-285 §1), less [`LEFT_OUT`], so a page added to it is held from its first commit.
-/// One that misses ([`misses`]) fails the check.
+/// One that misses ([`page_misses`]) fails the check.
 const CONTENTS: &str = "docs/SUMMARY.md";
 
 /// The pages the site shows outside its table of contents, held with it: the README, the
@@ -1240,13 +1240,14 @@ fn page_misses(page: &Page) -> Vec<Miss> {
     }
     if page.sentence_words > MEAN_TARGET * page.sentences {
         let excess = page.sentence_words - MEAN_TARGET * page.sentences;
+        let unit = if excess == 1 { "word" } else { "words" };
         found.push(Miss {
             said: format!(
                 "{} words in {} sentences, over the target of {MEAN_TARGET} words a sentence, \
-                 {excess} words more than it allows",
+                 {excess} {unit} more than it allows",
                 page.sentence_words, page.sentences
             ),
-            short: format!("words a sentence, {excess} words over"),
+            short: format!("words a sentence, {excess} {unit} over"),
             long: true,
         });
     }
@@ -1321,9 +1322,8 @@ fn held_failure(pages: &[Page], held: &[String]) -> Result<(), String> {
          (docs/writing.md#voice; ADR-285); rewrite the sentences, don't drop the page",
         held.len()
     );
-    if !over.is_empty() {
-        let _ = write!(message, ". Over: {}", over.join(", "));
-    }
+    // The commands before the pages, so a cut of the line's end (the gate repeats 600
+    // characters) keeps them.
     if !listed.is_empty() {
         let _ = write!(
             message,
@@ -1335,6 +1335,13 @@ fn held_failure(pages: &[Page], held: &[String]) -> Result<(), String> {
         let _ = write!(
             message,
             ". `cargo xtask voice --long --messages` lists a crate's messages over 25 words"
+        );
+    }
+    if !over.is_empty() {
+        let _ = write!(
+            message,
+            ". Over, at each page's length: {}",
+            over.join(", ")
         );
     }
     Err(message)
@@ -3371,7 +3378,7 @@ mod tests {
         assert_eq!(
             misses(&wordy),
             [
-                "1001 words in 50 sentences, over the target of 20 words a sentence, 1 words more \
+                "1001 words in 50 sentences, over the target of 20 words a sentence, 1 word more \
                  than it allows"
             ]
         );
@@ -3514,6 +3521,73 @@ mod tests {
             ..Page::default()
         };
         assert_eq!(Pattern::LongSentences.excess(&page), 1);
+        // The two sentence targets: taking the excess out (long sentences, or words) meets the
+        // target, one fewer doesn't, as `page_misses` itself decides.
+        let target = |page: &Page, kind: &str| {
+            page_misses(page)
+                .into_iter()
+                .find(|miss| miss.short.starts_with(kind))
+                .map(|miss| miss.short)
+        };
+        let over_by = |short: String| -> usize {
+            short
+                .rsplit(", ")
+                .next()
+                .and_then(|tail| tail.split(' ').next())
+                .unwrap()
+                .parse()
+                .unwrap()
+        };
+        for sentences in 0..61 {
+            for long in 0..=sentences {
+                let page = Page {
+                    sentences,
+                    long,
+                    ..Page::default()
+                };
+                let Some(short) = target(&page, "share") else {
+                    continue;
+                };
+                let excess = over_by(short);
+                let fixed = Page {
+                    long: long - excess,
+                    ..page.clone()
+                };
+                assert!(target(&fixed, "share").is_none(), "{sentences} {long}");
+                let short_of = Page {
+                    long: long - excess + 1,
+                    ..page.clone()
+                };
+                assert!(target(&short_of, "share").is_some(), "{sentences} {long}");
+            }
+            for words in 0..1300 {
+                let page = Page {
+                    sentences,
+                    sentence_words: words,
+                    ..Page::default()
+                };
+                let Some(short) = target(&page, "words a sentence") else {
+                    continue;
+                };
+                let excess = over_by(short);
+                let fixed = Page {
+                    sentence_words: words - excess,
+                    ..page.clone()
+                };
+                assert!(
+                    target(&fixed, "words a sentence").is_none(),
+                    "{sentences} {words}"
+                );
+                let short_of = Page {
+                    sentence_words: words - excess + 1,
+                    ..page.clone()
+                };
+                assert!(
+                    target(&short_of, "words a sentence").is_some(),
+                    "{sentences} {words}"
+                );
+            }
+        }
     }
 
     fn held_for_tests() -> Vec<String> {
@@ -3543,8 +3617,8 @@ mod tests {
             format!(
                 "held pages that miss the voice section's limits or its sentence targets: 1 of 3 \
                  (docs/writing.md#voice; ADR-285); rewrite the sentences, don't drop the page. \
-                 Over: {0} (share of sentences over 25 words, 1 over). `cargo xtask voice --long \
-                 -- {0}` lists the sentences over 25 words",
+                 `cargo xtask voice --long -- {0}` lists the sentences over 25 words. Over, at \
+                 each page's length: {0} (share of sentences over 25 words, 1 over)",
                 held[0]
             )
         );
@@ -3554,7 +3628,7 @@ mod tests {
         let error = held_failure(&pages, &held).unwrap_err();
         assert!(
             error.ends_with(&format!(
-                "don't drop the page. Over: {} (hedges, 2 over)",
+                "don't drop the page. Over, at each page's length: {} (hedges, 2 over)",
                 held[0]
             )),
             "{error}"
@@ -3571,9 +3645,9 @@ mod tests {
         let error = held_failure(&census_pages, &with_census).unwrap_err();
         assert!(
             error.ends_with(
-                "Over: crates/x/src/ (sentences over 25 words, 1 over; share of sentences over 25 \
-                 words, 2 over). `cargo xtask voice --long --messages` lists a crate's messages \
-                 over 25 words"
+                "`cargo xtask voice --long --messages` lists a crate's messages over 25 words. \
+                 Over, at each page's length: crates/x/src/ (sentences over 25 words, 1 over; \
+                 share of sentences over 25 words, 2 over)"
             ),
             "{error}"
         );
