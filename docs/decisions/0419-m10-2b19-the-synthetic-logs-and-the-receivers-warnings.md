@@ -44,36 +44,42 @@ track prints in `hpr analyze` (its apogee), in `hpr compare` (its speeds) and in
    |---|---|---|---|
    | #717 | none: no reading comes off a receiver's altitude | a track that fuses a receiver it trusts | none: a log of a receiver alone has no apogee to fit |
    | #725 | every interval and lower end | every track | every fit |
-   | #875 | none: the coast error moves no accelerometer reading | a Blue Raven's track that fuses its accelerometer and reaches 227.7 m/s | none: the fit reads the height alone |
-   | #876 | a pad under 2 s, or none read: every reading but the canopies' rates | a track that holds under 2 s before liftoff | through the readings', on liftoff and the apogee |
-   | #958 | every interval and lower end off a barometric track | a track that fuses a barometer | heights read as a barometer's |
+   | #875 | none: the issue's coast error doesn't change which sample is the boost's top or the coast's least | a track that may be a Blue Raven's, fuses its accelerometer and reaches 227.7 m/s | none: the fit's heights are the height track's alone |
+   | #876 | a pad under 2 s, or none read: every reading but the canopies' rates | the same pad, carried onto the track | through the readings', on liftoff and the apogee |
+   | #958 | every interval and lower end off a barometric track | a track that fuses a barometer | a barometer's heights, however `--height-reads` takes them |
    | #1052 | the intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate | none: [#981][i981] is the smoother's own row and warns on every track | none: the fit prints no reading's interval |
-   | #1299 | a Blue Raven's intervals off its barometer; an Eggtimer's from the apogee down | a Blue Raven's or an Eggtimer's track | a Blue Raven's heights read as a barometer's |
+   | #1299 | the intervals off the barometer of a log that may be a Blue Raven's; an Eggtimer's from the apogee down | a track that may be a Blue Raven's or an Eggtimer's | a barometer's heights from a log that may be a Blue Raven's |
 
 2. **Where each doesn't reach.** The readings withhold an apogee off a GNSS receiver's altitude,
    and the fit refuses a log whose apogee is withheld, so #717 reaches neither. #875's evidence is
-   an error that builds in the coast; the issue fits it as a gain about 3% low on the deceleration
-   plus a 23 mg offset. The readings' top acceleration is the boost's highest reading, before the
-   coast. Burnout is the sample next to the least reading after the trace falls below zero, and
-   a positive gain and an offset move no least reading's time. The fit reads the height track
-   alone (`LogFit::height_track`), from liftoff to apogee, so the accelerometer, and an
-   Eggtimer's descent at 2 Hz, never enter it.
+   an error the issue fits, on one flight, as a gain about 3% low on the coast's deceleration plus
+   a 23 mg offset. The readings' top acceleration is the boost's highest reading, before the
+   coast. Burnout is read next to the least reading after the trace falls below zero, and a
+   positive gain and an offset don't change which sample is least. The fit's heights come from
+   the height track alone (`LogFit::readings.height_track`), from a second before liftoff to
+   apogee, so the accelerometer, and an Eggtimer's descent at 2 Hz, never enter it.
 
 3. **What the readings keep now.** `Readings::pad_s` is the time from the first sample the
-   readings keep to liftoff's earliest time, its time less its bound. `Readings::log_format`,
-   `Smoothed::log_format` and `LogFit::log_format` give the format the log was read as. All
-   four are `serde(default)`, so a saved record without them still reads.
+   readings keep to liftoff's earliest time, its time less its bound, and `Smoothed::pad_s`
+   carries it, so the track and the readings warn of one pad. `Readings::log_format`,
+   `Smoothed::log_format` and `LogFit::log_format` give the format the log was read as. All five
+   are `serde(default)`, so a saved record without them still reads. `LogFormat::family` places
+   every format by an exhaustive match, so a format added later has to be placed:
+   `may_be_blue_raven` and `may_be_eggtimer` read it.
 
 4. **The cautious side of each line.**
    - The pad is measured to liftoff's earliest time, so a pad that may be under 2 s warns. A log
      with no liftoff read, or a pad that isn't a number, warns.
    - The 2 s is `SYNTHETIC_PAD_S`. The synthetic logger draws its pad from it, so the line and
      the draw can't part.
-   - A record with no format, saved before it was kept, warns as a Blue Raven's for #875 and
-     #1299.
+   - A format that can't show its logger (a table read by its header or a mapping, records read
+     by a layout, a console capture, a Featherweight summary) warns as a Blue Raven's for #875
+     and #1299, and so does a record with no format, saved before it was kept.
+   - The fit's #958 and #1299 take the height track's sensor as well as how `--height-reads`
+     takes it: a barometer's heights read as a height climbed are still its samples.
    - #875's line is the vertical speed, all the smoother keeps: the readings' transonic cut,
      227.7 m/s, Mach 0.8 in the coldest air the readings allow (201.65 K). Mach 1 there is
-     284.7 m/s, so a climb past it within about 37° of the vertical crosses the line, and in warmer
+     284.7 m/s, so a climb past it within 36° of the vertical crosses the line, and in warmer
      air one further off. A speed that isn't a number counts as fast.
    - #717 warns on any receiver the smoother trusts, at whatever moment, since no lag in a boost
      has been measured.
@@ -99,8 +105,9 @@ track prints in `hpr analyze` (its apogee), in `hpr compare` (its speeds) and in
   the reason the readings give names the receiver's lag.
 
 **Consequences.** M10.2b19 is met. A log now warns of more issues: every reading with an interval
-carries #725 and #1052, every barometer's #958, and every smoothed track #725. The JSON documents
+carries #725, the seven height-track intervals #1052, every barometer's intervals #958, a table
+read by a mapping #1299, and every smoothed track #725. The JSON documents
 gain `apogee_height_interval` in `bears_on` and the new issues in `reading_issues`,
 `smoother.issues`, `speed_issues` and `fit_issues`. Python's readings gain `pad_s` and
-`log_format`. No reading, bound or interval changes. M10.2b20 is next under
+`log_format`. The library gains `LogFormat::family` and `Source::is_barometric`. No reading, bound or interval changes. M10.2b20 is next under
 [ADR-418][adr-418].

@@ -1263,7 +1263,7 @@ bears_on = "log readings' intervals, drag fit"
 side = "sign not measured"
 evidence = "Supersonic Blue Raven coast speed reads 3.7 to 4.6% high; synthetic profile lacks the term. How HPR Sim's intervals and fit respond is not measured."
 warned = true
-warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SupersonicCoast (hpr analyze, hpr compare's speeds and Python's smoothed(), on a Blue Raven's track, or one whose format isn't recorded, that fuses its accelerometer and reaches 227.7 m/s; the readings' accelerometer readings end at burnout, and the fit reads the height alone; M10.2b19)"
+warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SupersonicCoast (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that may be a Blue Raven's, one or one whose file can't show its logger, that fuses its accelerometer and reaches 227.7 m/s; the readings' accelerometer readings end at burnout, and the fit's heights are the height track's alone; M10.2b19)"
 
 [[issue]]
 number = 876
@@ -1273,7 +1273,7 @@ bears_on = "log readings' intervals"
 side = "bounds too narrow on real files"
 evidence = "Synthetic logs start 2 to 10 s before liftoff; real files 0.3 to 2 s, so tuned bounds get a better pad zero than real logs allow."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ShorterPad (hpr analyze, hpr compare, hpr fit and Python, on a log holding less than 2 s before liftoff's earliest time, or no liftoff read, on every reading but the canopies' rates); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::ShorterPad (hpr analyze, hpr compare's speeds and Python's smoothed(), on the same pad); M10.2b19"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::ShorterPad (hpr analyze, hpr compare, hpr fit and Python, on a log holding less than 2 s before liftoff's earliest time, or no liftoff read, on every reading but the canopies' rates); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::ShorterPad (hpr analyze, hpr compare's speeds and Python's smoothed(), on the same pad, carried onto the track); M10.2b19"
 
 [[issue]]
 number = 877
@@ -1408,7 +1408,7 @@ bears_on = "log readings' intervals"
 side = "sign not measured"
 evidence = "Synthetic Blue Raven baro lacks the real two-row hold, white 25 Hz noise and deeper ejection dips (9 of 34 logs); effect on intervals not measured."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::BarometerNoiseShape (hpr analyze, hpr compare and Python, on the intervals of readings a barometer gives); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::BarometerNoiseShape (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that fuses a barometer); crates/hpr/src/fit.rs FitIssue::BarometerNoiseShape (hpr fit and Python, on a height read as a barometer's); M10.2b19"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::BarometerNoiseShape (hpr analyze, hpr compare and Python, on the intervals of readings a barometer gives); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::BarometerNoiseShape (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that fuses a barometer); crates/hpr/src/fit.rs FitIssue::BarometerNoiseShape (hpr fit and Python, on a barometer's heights, however they are read); M10.2b19"
 
 [[issue]]
 number = 961
@@ -2009,7 +2009,7 @@ bears_on = "smoother interval coverage figures on synthetic sets"
 side = "sign not measured"
 evidence = "Synthetic Blue Raven barometer logged at 500 Hz vs maker's 50 Hz, Eggtimer descent 20 vs 2 Hz; coverage figures judged on denser data than real boards give, effect unmeasured."
 warned = true
-warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::SyntheticRates (hpr analyze, hpr compare and Python, on a Blue Raven's barometric intervals and an Eggtimer's from apogee down); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SyntheticRates (hpr analyze, hpr compare's speeds and Python's smoothed(), on a Blue Raven's or an Eggtimer's track); crates/hpr/src/fit.rs FitIssue::SyntheticRates (hpr fit and Python, on a Blue Raven's height read as a barometer's); M10.2b19"
+warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::SyntheticRates (hpr analyze, hpr compare and Python, on the barometric intervals of a log that may be a Blue Raven's, one or one whose file can't show its logger, and an Eggtimer's from apogee down); crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::SyntheticRates (hpr analyze, hpr compare's speeds and Python's smoothed(), on a track that may be a Blue Raven's or an Eggtimer's); crates/hpr/src/fit.rs FitIssue::SyntheticRates (hpr fit and Python, on a barometer's heights from a log that may be a Blue Raven's); M10.2b19"
 
 [[issue]]
 number = 1301

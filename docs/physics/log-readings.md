@@ -61,9 +61,10 @@ withholds one instead of guessing.
   bound ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)). A top clipped at
   the high-g part's range is out; no tuning flight reaches one. A board's three axes give no top acceleration
   ([#781](https://github.com/nrdptel/fusionspace-eridanus/issues/781); [What it leaves
-  out](#what-it-leaves-out)). Fifteen known issues of these readings print a warning on a log that
+  out](#what-it-leaves-out)). Twenty known issues of these readings print a warning on a log that
   meets them, three of them on the accelerometer's top acceleration and burnout (#787, #789 and
-  #1070; [Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
+  #1070) and five on the synthetic logs the bounds and intervals were judged on
+  ([Warnings that name an issue](#warnings-that-name-an-issue)). The altimeter's own
   temperature isn't in the apogee, and a log where it moved far or fast gets a note
   ([The altimeter's own temperature](#the-altimeters-own-temperature)).
 
@@ -2056,7 +2057,7 @@ interval. The library gives them as `Readings::issues`, and Python as
 | [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, the AltOS and 500 Hz IMU logs, and leans by logger. On the AltOS logs the truth lay above it in 22 of 185 on set A and 20 of 186 on set B, more often than 1 time in 10, the flattering side for a load ([the counts](#the-90-intervals)). Burnout's interval, a clipped top's lower end and a burnout floor's [lower end](#a-floors-lower-end) lean too | Every interval and lower end of the top acceleration and burnout. A log with no accelerometer and a top speed read gets it once, on the lower end of burnout's floor from the speed's peak | Those intervals and lower ends |
 | [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound | Every apogee | The apogee's height, the top speed, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
-| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families an interval was judged on samples up to ten times as dense as a real file's | A Blue Raven's log: every interval and lower end off its barometric track. An Eggtimer's: those from the apogee down | Those intervals and lower ends |
+| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families an interval was judged on samples up to ten times as dense as a real file's | A log that may be a Blue Raven's (below): every interval and lower end off its barometric track. An Eggtimer's: those from the apogee down | Those intervals and lower ends |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
 
 A warning bears on its own reading and on the readings built from it. The mean descent rate's
@@ -2096,7 +2097,9 @@ would pass a truth taken apart from the log. The other nine have a condition the
 - **A barometer's readings** ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A reading off a GNSS receiver's or an
   accelerometer's track gets none.
 - **A Blue Raven's or an Eggtimer's log** ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). The log's format names its
-  logger's family. A record saved before the format was kept can't show it, so it warns as a
+  logger's family: a Blue Raven's CSV or USB download, an Eggtimer's CSV, text or RTF. A table
+  read by its header or a mapping, a file of records read by a layout, and a console capture
+  can't show their logger, nor can a record saved before the format was kept, so each warns as a
   Blue Raven's.
 - **More than one span past 2 g** ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
   A span starts where the accelerometer's trace, cleaned of spikes

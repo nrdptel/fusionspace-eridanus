@@ -2,8 +2,9 @@
 //! accelerometer, its bound or its 90% interval is known to lean, or isn't checked
 //! ([ADR-414][adr-414], [ADR-417][adr-417], [ADR-418][adr-418]).
 //!
-//! **What it is for.** A reading is a claim. Twelve open issues bear on the height track's, and
-//! three on the accelerometer's top acceleration and burnout. A flyer reading an apogee, a top
+//! **What it is for.** A reading is a claim. Twelve open issues bear on the height track's,
+//! three on the accelerometer's top acceleration and burnout, and five on the synthetic logs the
+//! bounds and intervals were judged on. A flyer reading an apogee, a top
 //! speed or a burnout should see which of them this log meets, by number, beside the number
 //! itself: [`Readings::issues`] gives them, and `hpr analyze`, `hpr compare`, `hpr fit` and
 //! Python's `FlightLog.readings()` print them.
@@ -103,7 +104,7 @@ with_all! {
 /// | #1070 | the top acceleration's 90% interval leans by logger, and burnout's interval and the two lower ends lean too | every interval and lower end of the top acceleration and burnout |
 /// | #1103 | bad first samples can pass for the pad or the climb | every apogee's height, and liftoff, landing, the mean descent rate, the flight time and the main's opening height, which rest on the same pad, and the top speed, whose first fits hold a log's first samples where it starts at launch |
 /// | #1281 | whether a barometer's top speed reads high for its port or low for its bay's lag isn't read on the logs | every top speed |
-/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | on a Blue Raven's log ([`Readings::log_format`]), every interval off its barometric track; on an Eggtimer's, the intervals from the apogee down |
+/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | on a log that may be a Blue Raven's ([`Readings::log_format`], [`LogFormat::may_be_blue_raven`]), every interval off its barometric track; on an Eggtimer's, the intervals from the apogee down |
 /// | #1301 | the barometer's gain in the bounds is a reading of one datasheet's band at 0 to 50 °C | every height, speed and rate whose bound takes the gain |
 ///
 /// A condition a log can't show warns wherever it may hold, as the day's-air warnings do
@@ -501,8 +502,8 @@ impl ReadingsIssue {
                 "issue #1299: the synthetic flights the intervals were judged on write a Blue \
                  Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an \
                  Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by \
-                 default; on this log's family an interval was judged on samples up to ten times \
-                 as dense as a real file's, and how that moves it isn't measured"
+                 default; if this log is of either family, an interval was judged on samples up \
+                 to ten times as dense as its file's, and how that moves it isn't measured"
             }
             Self::GainBand => {
                 "issue #1301: the bounds take the barometer's gain error as 0.25% of the \
@@ -638,19 +639,17 @@ impl Readings {
                 Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
             ),
             ReadingsIssue::BarometerNoiseShape => {
-                self.interval_stated(part) && self.part_source(part).is_some_and(barometric)
+                self.interval_stated(part)
+                    && self.part_source(part).is_some_and(Source::is_barometric)
             }
-            // A record written before the format was kept can't show its family, so it warns.
+            // A format that can't show its logger, or a record written before the format was
+            // kept, may be either family's, so it warns as both.
             ReadingsIssue::SyntheticRates => {
                 self.interval_stated(part)
-                    && self.part_source(part).is_some_and(barometric)
-                    && match self.log_format {
-                        Some(LogFormat::BlueRavenCsv) | None => true,
-                        Some(LogFormat::EggtimerCsv | LogFormat::EggtimerText) => {
-                            FROM_APOGEE_DOWN.contains(&part)
-                        }
-                        Some(_) => false,
-                    }
+                    && self.part_source(part).is_some_and(Source::is_barometric)
+                    && (LogFormat::may_be_blue_raven(self.log_format)
+                        || (LogFormat::may_be_eggtimer(self.log_format)
+                            && FROM_APOGEE_DOWN.contains(&part)))
             }
             ReadingsIssue::ApogeeTimeNoise
             | ReadingsIssue::FirstSamples
@@ -742,15 +741,6 @@ impl Readings {
 /// Whether a reading is given and `has` holds of it.
 fn given<T>(reading: &Reading<T>, has: impl Fn(&T) -> bool) -> bool {
     reading.value().is_some_and(has)
-}
-
-/// Whether a track is a barometer's: the logger's altitude, a pressure channel or an altitude
-/// channel, not a GNSS receiver's or the accelerometer.
-const fn barometric(source: Source) -> bool {
-    matches!(
-        source,
-        Source::Barometer | Source::Pressure | Source::AltitudeChannel
-    )
 }
 
 #[cfg(test)]
@@ -1659,6 +1649,16 @@ mod tests {
                     .filter(|part| FROM_APOGEE_DOWN.contains(part))
                     .collect(),
             ),
+            (
+                Some(LogFormat::EggtimerRtf),
+                all.iter()
+                    .copied()
+                    .filter(|part| FROM_APOGEE_DOWN.contains(part))
+                    .collect(),
+            ),
+            (Some(LogFormat::BlueRavenUsb), all.clone()),
+            // A table read by its header can't show its logger: it may be a Blue Raven's.
+            (Some(LogFormat::GenericTable), all.clone()),
             (Some(LogFormat::AltosCsv), Vec::new()),
             (Some(LogFormat::PerfectFlitePf2), Vec::new()),
         ] {

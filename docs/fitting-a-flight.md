@@ -95,6 +95,7 @@ warning: readings, issue #1301: the bounds take the barometer's gain error as 0.
 warning: fit, issue #725: the fit's 90% intervals were counted on synthetic flights whose loggers' noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
 warning: fit, issue #958: the synthetic barometers the fit's intervals were counted on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to it is drawn on every synthetic logger, and how that moves the intervals isn't measured
 warning: fit, issue #1221: on some designs of one synthetic set the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it; on a rocket like those the fitted impulse reads high and its interval is too narrow
+warning: fit, issue #1299: the fit's intervals were counted on a synthetic Blue Raven's barometer written at 500 Hz; a real one writes 50 Hz. On a log that may be a Blue Raven's, they were judged on samples ten times as dense as its file's. How that moves them isn't measured
 warning: drag, issue #67: a cone-like nose's or shoulder's pressure drag reads high from Mach 0.8 (about twice a measured cone's at Mach 0.85, still +15% at 1.5). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156 at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach 0.80 at 1.8 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are
@@ -290,8 +291,9 @@ logs ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)). The o
 impulse scale ([#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221)). On some designs of one synthetic set its interval held fewer
 truths than it states, most of the misses below it. So the fitted impulse may read high. A fit
 of a barometer's heights carries one on the synthetic barometers' noise
-([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)), and a Blue Raven's another
-on their sample rate ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). A fit
+([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). One that may be a Blue
+Raven's, including a table read by a mapping, carries another on their sample rate
+([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). A fit
 of a log with latitude and longitude carries one on the wind fitted from a track
 ([#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651)). On noise-free synthetic logs that wind read slower than the wind flown. Three more
 come only where they apply ([the eight warnings](physics/flight-fit.md#its-warnings)). One is for

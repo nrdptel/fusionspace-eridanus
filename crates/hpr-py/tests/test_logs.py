@@ -210,7 +210,9 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
     # apogee: the mean and the drogue's, not a main's that starts at its opening. Its intervals
     # were judged on synthetic logs (#725), a barometer's (#958) and with no real flight's truth
     # (#1052), and its 1.2 s before liftoff is shorter than any synthetic log's (#876), which
-    # bears on every reading that rests on the pad: all but the canopies' rates.
+    # bears on every reading that rests on the pad: all but the canopies' rates. A table read by a
+    # mapping can't show its logger, so it may be a Blue Raven's and its sample rates (#1299)
+    # bear on its barometer's intervals.
     readings = hpr.FlightLog.read(
         repo / OWN_LOGGER / "flight.csv", mapping=repo / OWN_LOGGER / "flight.mapping.json"
     ).readings()
@@ -276,6 +278,7 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
             "flight_time_interval",
             "main_opening",
         ],
+        1299: INTERVALS + ["drogue_rate", "main_opening", "main_rate"],
         1301: [
             "apogee_height",
             "apogee_height_interval",

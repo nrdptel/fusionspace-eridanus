@@ -41,13 +41,13 @@ pub const AIR_ON_PRIOR_SHARE: f64 = 0.5;
 /// |---|---|---|
 /// | #717 | no hobby receiver's altitude lag in a boost has been measured against an independent height | a track that fuses a trusted receiver's fixes ([`super::Health::gnss_trusted_s`]) |
 /// | #725 | the synthetic loggers' noise, which the intervals were judged on, was never compared with real logs of each family | every smoothed track |
-/// | #875 | a supersonic Blue Raven's accelerometer reads its coast's speed high, an error the synthetic Blue Raven never draws | a Blue Raven's track ([`Smoothed::log_format`]) that fuses its accelerometer and climbs to [`TRANSONIC_SPEED_M_S`] |
-/// | #876 | the synthetic logs the intervals were judged on start [`SYNTHETIC_PAD_S`] or more before liftoff, where real files start closer | a track that holds less than that before liftoff |
+/// | #875 | a supersonic Blue Raven's accelerometer reads its coast's speed high, an error the synthetic Blue Raven never draws | a track that may be a Blue Raven's ([`Smoothed::log_format`], [`LogFormat::may_be_blue_raven`]) that fuses its accelerometer and climbs to [`TRANSONIC_SPEED_M_S`] |
+/// | #876 | the synthetic logs the intervals were judged on start [`SYNTHETIC_PAD_S`] or more before liftoff, where real files start closer | a track whose readings' pad, to liftoff's earliest time, is shorter than that ([`Smoothed::pad_s`]) |
 /// | #958 | the synthetic barometers' noise isn't a real file's | every track that fuses a barometer |
 /// | #981 | the 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them | every smoothed track |
 /// | #1041 | the day's air is held at a prior of 15 K either side of standard that no measurement of launch days backs; on a hotter day the true height lies above the interval | a track whose air rests on its prior |
 /// | #1073 | the smoothed apogee lies past the reading's bound, for causes not all traced | a track whose health card says so |
-/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | a Blue Raven's or an Eggtimer's track |
+/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz, and the synthetic Eggtimer its descent at 20 Hz, a real one at 2 Hz by default | a track that may be a Blue Raven's or an Eggtimer's: one, or one whose file can't show its logger |
 /// | #1752 | the allowance for the barometer's gain falls short of the gain's error higher up | a track whose air rests on its prior that climbs past [`GAIN_ISSUE_HEIGHT_M`] |
 /// | #1760 | the vertical speed at apogee leans low on the synthetic flights | every smoothed track, on its speeds |
 ///
@@ -165,7 +165,7 @@ impl SmootherIssue {
             Self::GnssLag => {
                 "issue #717: the track fuses a GNSS receiver's altitude once the smoother trusts \
                  it, and no hobby receiver's altitude lag in a boost has been measured against \
-                 an independent height; forum reports put a receiver up to 440 m behind under a \
+                 an independent height; one flyer reports a receiver up to 440 m behind under a \
                  valid fix, and the lag's size and sign where the smoother fuses it are unknown"
             }
             Self::SyntheticNoise => {
@@ -176,12 +176,12 @@ impl SmootherIssue {
                  them hold less than they say"
             }
             Self::SupersonicCoast => {
-                "issue #875: the track fuses a Blue Raven's accelerometer on a climb fast enough \
-                 to have passed Mach 1; on four of five supersonic Blue Raven logs the \
-                 accelerometer's speed read 3.7 to 4.6% of the top speed above the barometer's \
-                 near apogee, an error that builds in the coast and that the synthetic Blue \
-                 Raven never draws, so the heights and speeds after burnout may lean with their \
-                 intervals not showing it"
+                "issue #875: the track fuses an accelerometer that may be a Blue Raven's, on a \
+                 climb that may have passed Mach 1. On four of five supersonic Blue Raven logs \
+                 the accelerometer's speed, scale-corrected, read 3.7 to 4.6% of the top speed \
+                 above the barometer's near apogee. The synthetic Blue Raven never draws that \
+                 error, so the heights and speeds after burnout may lean with their intervals \
+                 not showing it"
             }
             Self::ShorterPad => {
                 "issue #876: the log holds less than 2 s before liftoff, and every synthetic log \
@@ -216,8 +216,8 @@ impl SmootherIssue {
                 "issue #1299: the synthetic flights the smoother's intervals were judged on write \
                  a Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, and an \
                  Eggtimer's descent at 20 Hz, where a real one logs 2 Hz after nose-over by \
-                 default; on this log's family the intervals were judged on samples up to ten \
-                 times as dense as a real file's, and how that moves them isn't measured"
+                 default; if this log is of either family, the intervals were judged on samples \
+                 up to ten times as dense as its file's, and how that moves them isn't measured"
             }
             Self::GainHigherUp => {
                 "issue #1752: the track climbs past 4,800 m above its pad, near the top of the \
@@ -257,22 +257,19 @@ impl Smoothed {
             .iter()
             .any(|height| height.is_nan() || *height > GAIN_ISSUE_HEIGHT_M);
         let fused = |sensor: Sensor| self.health.sensors.iter().any(|s| s.sensor == sensor);
-        // A record saved before the format was kept can't show its logger, so it may be either.
-        let blue_raven = matches!(self.log_format, Some(LogFormat::BlueRavenCsv) | None);
-        let eggtimer = matches!(
-            self.log_format,
-            Some(LogFormat::EggtimerCsv | LogFormat::EggtimerText)
-        );
+        // A format that can't show its logger, or a record saved before the format was kept,
+        // may be either family's.
+        let blue_raven = LogFormat::may_be_blue_raven(self.log_format);
+        let eggtimer = LogFormat::may_be_eggtimer(self.log_format);
         // Written so that a speed that isn't a number counts as fast.
         let fast = self
             .speed_m_s
             .iter()
             .any(|speed| speed.is_nan() || *speed >= TRANSONIC_SPEED_M_S);
-        // Written so that a pad that isn't a number, or a track with no moment, counts as short.
+        // The readings' pad, to liftoff's earliest time. Written so that a pad that isn't a
+        // number, or none read, counts as short.
         let short_pad = !matches!(
-            self.time_s
-                .first()
-                .and_then(|first| (self.liftoff.time_s - first).partial_cmp(&SYNTHETIC_PAD_S)),
+            self.pad_s.and_then(|pad| pad.partial_cmp(&SYNTHETIC_PAD_S)),
             Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
         );
         SmootherIssue::ALL
@@ -334,6 +331,7 @@ mod tests {
                 apogee_past_reading_bound: past_bound,
             },
             log_format: Some(LogFormat::AltosCsv),
+            pad_s: Some(5.0),
         }
     }
 
@@ -520,22 +518,27 @@ mod tests {
         assert!(!fast(blue, TRANSONIC_SPEED_M_S - 0.01, &both));
         assert!(!fast(blue, 400.0, &[Sensor::Barometer]));
         assert!(!fast(Some(LogFormat::AltosCsv), 400.0, &both));
+        // Each of the family's formats, and one that can't show its logger.
+        assert!(fast(Some(LogFormat::BlueRavenUsb), 400.0, &both));
+        assert!(fast(Some(LogFormat::GenericTable), 400.0, &both));
+        assert!(!fast(Some(LogFormat::EggtimerCsv), 400.0, &both));
     }
 
-    /// #876 on a track that holds less than the synthetic logs' least pad before liftoff, at the
-    /// line not, and with a liftoff that isn't a number.
+    /// #876 on a track whose readings' pad, to liftoff's earliest time, is under the synthetic
+    /// logs' least; at the line not; and with a pad that isn't a number or none read.
     #[test]
     fn a_short_pad_warns_and_the_synthetic_least_does_not() {
-        let padded = |pad_s: f64| {
+        let padded = |pad_s: Option<f64>| {
             let mut smoothed = track(1_500.0, 1.0, false);
-            smoothed.liftoff.time_s = smoothed.time_s[0] + pad_s;
+            smoothed.pad_s = pad_s;
             warns(&smoothed, SmootherIssue::ShorterPad)
         };
-        assert!(!padded(SYNTHETIC_PAD_S));
-        assert!(!padded(5.0));
-        assert!(padded(SYNTHETIC_PAD_S - 0.01));
-        assert!(padded(0.0));
-        assert!(padded(f64::NAN));
+        assert!(!padded(Some(SYNTHETIC_PAD_S)));
+        assert!(!padded(Some(5.0)));
+        assert!(padded(Some(SYNTHETIC_PAD_S - 0.01)));
+        assert!(padded(Some(0.0)));
+        assert!(padded(Some(f64::NAN)));
+        assert!(padded(None));
     }
 
     /// #958 on a track that fuses a barometer, #1299 on a Blue Raven's or an Eggtimer's, or on
@@ -553,6 +556,9 @@ mod tests {
             (Some(LogFormat::BlueRavenCsv), true),
             (Some(LogFormat::EggtimerCsv), true),
             (Some(LogFormat::EggtimerText), true),
+            (Some(LogFormat::EggtimerRtf), true),
+            (Some(LogFormat::BlueRavenUsb), true),
+            (Some(LogFormat::GenericTable), true),
             (None, true),
             (Some(LogFormat::AltosCsv), false),
             (Some(LogFormat::Rrc3Csv), false),

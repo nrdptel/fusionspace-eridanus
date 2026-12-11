@@ -259,7 +259,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 48] = [
     (
         875,
         "crates/hpr-flightdata/src/smoother/issues.rs",
-        "\"issue #875: the track fuses a Blue Raven's accelerometer on a climb fast enough \\",
+        "\"issue #875: the track fuses an accelerometer that may be a Blue Raven's, on a \\",
     ),
     (
         876,

@@ -296,7 +296,12 @@ fn analyze_writes_a_logs_notes_to_stderr() {
     let document: Value =
         serde_json::from_str(&run_cached(&["analyze", &path, "--json"], cache.path()).out).unwrap();
     let smoothed = document["smoother"]["issues"].as_array().unwrap();
-    assert!(smoothed.len() > 1);
+    let numbers: Vec<u64> = smoothed
+        .iter()
+        .map(|issue| issue["issue"].as_u64().unwrap())
+        .collect();
+    // The Pnut's from launch, its pad under 2 s (#876), its barometer fused (#958).
+    assert_eq!(numbers, [725, 876, 958, 981, 1041]);
     let of_smoother: String = smoothed
         .iter()
         .map(|issue| {

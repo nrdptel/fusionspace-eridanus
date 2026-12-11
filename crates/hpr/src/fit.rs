@@ -207,9 +207,9 @@ impl Caveat {
 /// | issue | what it says | where it warns |
 /// |---|---|---|
 /// | #725 | the synthetic loggers' noise, which the intervals were counted on, was never compared with real logs of each family | every fit |
-/// | #958 | the synthetic barometers' noise isn't a real file's | a fit of a barometric log |
+/// | #958 | the synthetic barometers' noise isn't a real file's | a fit of a barometer's heights, read as a barometer's or as a height climbed |
 /// | #1221 | on some designs of one synthetic set (set B) the impulse scale's 90% interval held fewer truths than it states, most of the misses below it | every fit, as each fits the impulse scale |
-/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz | a fit of a Blue Raven's barometric log ([`LogFit::log_format`]) |
+/// | #1299 | the synthetic Blue Raven writes its barometer at 500 Hz, a real one at 50 Hz | a fit of a barometer's heights from a Blue Raven, or from a file that can't show its logger ([`LogFit::log_format`], [`LogFormat::may_be_blue_raven`]) |
 /// | #1597 | a fit can stop before it settles on one platform and settle on another | a fit that didn't settle ([`LogFit::converged`]) |
 /// | #1651 | the wind fitted from a track read slower than the wind flown on noise-free synthetic logs | a fit of a log with a track |
 /// | #1654 | the standard errors rest on noise and height bins taken from an answer the fit didn't keep | a fit whose last pass kept another answer ([`LogFit::noise_from_another`]) |
@@ -317,9 +317,9 @@ impl FitIssue {
             }
             Self::SyntheticRates => {
                 "issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \
-                 barometer written at 500 Hz; a real one writes 50 Hz. On a Blue Raven's log they \
-                 were judged on heights ten times as dense as its file's, and how that moves them \
-                 isn't measured"
+                 barometer written at 500 Hz; a real one writes 50 Hz. On a log that may be a \
+                 Blue Raven's, they were judged on samples ten times as dense as its file's. How \
+                 that moves them isn't measured"
             }
             Self::Unsettled => {
                 "issue #1597: the fit stopped before it settled; a fit can stop so on one \
@@ -643,17 +643,21 @@ impl LogFit {
     #[must_use]
     pub fn fit_issues(&self) -> Vec<FitIssue> {
         let apogee_m = self.readings.apogee.height_m;
+        // The heights are a barometer's samples whatever they are read as: `--height-reads`
+        // changes how the fit takes them, not what made them.
+        let barometer = self.height_read_as == HeightKind::Barometric
+            || self.readings.height_track.source.is_barometric();
         FitIssue::ALL
             .into_iter()
             .filter(|issue| match issue {
                 // The fitted impulse reads high with its interval stated or not.
                 FitIssue::ImpulseInterval => self.parameter(Parameter::ImpulseScale).is_some(),
                 FitIssue::SyntheticNoise => true,
-                FitIssue::BarometerNoiseShape => self.height_read_as == HeightKind::Barometric,
-                // A record saved before the format was kept can't show its logger.
+                FitIssue::BarometerNoiseShape => barometer,
+                // A format that can't show its logger, or a record saved before the format was
+                // kept, may be a Blue Raven's.
                 FitIssue::SyntheticRates => {
-                    self.height_read_as == HeightKind::Barometric
-                        && matches!(self.log_format, Some(LogFormat::BlueRavenCsv) | None)
+                    barometer && LogFormat::may_be_blue_raven(self.log_format)
                 }
                 FitIssue::Unsettled => !self.converged,
                 FitIssue::TrackWind => self.readings.horizontal_track.is_some(),

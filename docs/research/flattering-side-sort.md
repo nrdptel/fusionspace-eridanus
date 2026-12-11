@@ -82,7 +82,7 @@ and #1752, on `hpr fit` and Python); and the comparison's, from `crates/hpr-fore
 `hpr compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs`
 (#701, #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on
 `hpr compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
-M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 to the readings', the smoother's and the fit's. A
+M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. A
 warning covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the [evidence
@@ -112,8 +112,8 @@ The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. 
 warnings §2 names since: three of M10.2b9's four (#1782, #1788 and #1790), M10.2b10's ten, M10.2b11's twelve,
 M10.2b12's three and M10.2b19's seven. Four have left the table, each fixed: #1726 (unknown; M10.2b10: the fit and the
 comparison give the setup's warnings), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown; M10.2b11: a note
-beside an altimeter whose own temperature moved) and #1180 (unknown; M10.2b12: a note on a Blue Raven's `*_fired`
-events).
+beside the apogee of an altimeter whose temperature moved) and #1180 (unknown; M10.2b12: a note on a Blue Raven's
+`*_fired` events).
 
 Warned by name:
 - **flattering (25):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #773, #774, #779, #787, #872,

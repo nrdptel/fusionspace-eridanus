@@ -3459,10 +3459,10 @@ why = "Where the test starts a dip, as a share of the burn, a value the test cho
 
 [[figure]]
 page = "docs/physics/smoother.md"
-figure = "37°"
-near = "A climb past Mach 1 within about"
+figure = "36°"
+near = "A climb past Mach 1 within"
 is = "worked"
-why = "The angle from the vertical whose cosine is 0.8, the line's share of Mach 1 in the coldest air the readings allow (227.7 m/s over 284.7 m/s): within it a climb past Mach 1 has a vertical speed past the line. Worked from two constants, not a flight's angle (#875)."
+why = "The angle from the vertical whose cosine is 0.8, the line's share of Mach 1 in the coldest air the readings allow (227.7 m/s over 284.7 m/s), 36.87° rounded down so that a climb within it is sure to cross the line. Worked from two constants, not a flight's angle (#875)."
 
 [[figure]]
 page = "docs/physics/smoother.md"

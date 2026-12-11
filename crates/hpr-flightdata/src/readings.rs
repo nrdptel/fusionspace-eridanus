@@ -615,6 +615,18 @@ pub enum Source {
 }
 }
 
+impl Source {
+    /// Whether the track is a barometer's: the logger's barometric altitude, a pressure channel
+    /// or a barometric altitude channel.
+    #[must_use]
+    pub const fn is_barometric(self) -> bool {
+        matches!(
+            self,
+            Self::Barometer | Self::Pressure | Self::AltitudeChannel
+        )
+    }
+}
+
 with_all! {
 /// Whether a reading was measured or derived.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
