@@ -2115,10 +2115,19 @@ fn flown(contexts: &[Context], logged: &'static Kind, simulated: &'static Kind) 
 /// figure itself; a limit named elsewhere in the paragraph (`the 5% target`) sets nothing about
 /// a result beside it. [`MACH`] counts only before the figure.
 fn by_rules(contexts: &[Context], dim: Dim) -> Placed {
+    by_rules_without(contexts, dim, None)
+}
+
+/// [`by_rules`] with the rules of one list of cues left out: `Some(SET)` asks what a figure
+/// would be but for a setting's words ([`placed_by_words`]).
+fn by_rules_without(contexts: &[Context], dim: Dim, without: Option<&[&str]>) -> Placed {
     for (index, context) in contexts.iter().enumerate() {
         let own = index == 0 || context.label;
         let mut best: Option<(usize, To)> = None;
         for rule in RULES {
+            if without.is_some_and(|cues| rule.cues == cues) {
+                continue;
+            }
             let distance = if rule.cues == MACH {
                 context.nearest_before(rule.cues)
             } else if rule.cues == SET && !own {
@@ -3174,6 +3183,19 @@ fn compares_codes(sentence: &Context) -> bool {
     (has(&CODES) || has(&RUNS_AGREE)) && !has(AGAINST_LOGS) && !has(AGAINST_REFERENCES)
 }
 
+/// Whether the words before a figure (`before`) end in `tolerance of`: the figure is the
+/// tolerance someone set, a bound's words or not ([`placed_by_words`]).
+fn tolerance_of(before: &str) -> bool {
+    let mut words = before
+        .rsplit(char::is_whitespace)
+        .map(|word| {
+            word.trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase()
+        })
+        .filter(|word| !word.is_empty());
+    words.next().as_deref() == Some("of") && words.next().as_deref() == Some("tolerance")
+}
+
 /// Whether a sign of arithmetic, `≈`, `+` and `−` among them, stands right before a figure or
 /// right after it and its unit: in a worked example, `2 × (2.53675e-4 + 1.6781e-4)`.
 fn arithmetic(before: &str, after: &str) -> bool {
@@ -3278,10 +3300,17 @@ fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     // reads). No rule for a measure places a pure number by `agree`, `within` or `up to`, so
     // such a figure took the nearest other cue (a margin's, a drag coefficient's) and that
     // kind's digits. A figure the rules leave alone stays left: a Mach number a check is made at
-    // (`at every Mach number up to 0.8`), a tolerance someone set.
+    // (`at every Mach number up to 0.8`), a tolerance someone set. A setting's word elsewhere in
+    // the sentence ([`SET`]) doesn't leave it alone: `agree to 0.32 percentage points, inside the
+    // 1 percentage point limit` and `agrees with OpenRocket to no more than 0.0123` bound the
+    // codes' agreement (#1743). Only a tolerance's own words, `a tolerance of 0.015`, keep the
+    // figure the setting it names.
+    let left_by_a_setting = matches!(placed, Placed::Left(Left::Chosen))
+        && !matches!(by_rules_without(&contexts, dim, Some(SET)), Placed::Left(_))
+        && !tolerance_of(&text[..seen.place.0]);
     if seen.bounded
         && dim == Dim::Pure
-        && !matches!(placed, Placed::Left(_))
+        && (!matches!(placed, Placed::Left(_)) || left_by_a_setting)
         && compares_codes(&contexts[0])
     {
         return Placed::Kind(&AGREEMENT);

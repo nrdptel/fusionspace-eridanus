@@ -404,6 +404,53 @@ fn a_bound_with_no_unit_between_two_codes_keeps_one_digit() {
     }
 }
 
+/// A setting's word ([`SET`]) elsewhere in a sentence that compares two codes doesn't leave a
+/// figure its own words bound as chosen: it is the codes' agreement, held to one digit (#1743).
+/// A tolerance's own `of` still keeps its figure the setting it names, with or without a code.
+#[test]
+fn a_settings_word_doesnt_hide_a_bound_between_two_codes() {
+    for (text, figure, allowed) in [
+        (
+            "OpenRocket and HPR Sim agree to 0.32 percentage points, inside the 1 percentage \
+             point limit.",
+            "0.32",
+            "`0.4`",
+        ),
+        (
+            "HPR Sim agrees with OpenRocket to no more than 0.0123.",
+            "0.0123",
+            "`0.02`",
+        ),
+    ] {
+        assert_eq!(place_of(text, figure), Placed::Kind(&AGREEMENT), "{text}");
+        let found = problems(text);
+        assert_eq!(found.len(), 1, "{text}: {found:?}");
+        assert!(
+            found[0].contains(&format!("which allows {allowed}")),
+            "{found:?}"
+        );
+    }
+    // The limit itself, with no bound's words before it, stays the setting it is.
+    assert_eq!(
+        place_of(
+            "OpenRocket and HPR Sim agree to 0.3 percentage points, inside the 1.5 percentage \
+             point limit.",
+            "1.5"
+        ),
+        Placed::Left(Left::Chosen)
+    );
+    for text in [
+        "HPR Sim and OpenRocket agree within a tolerance of 0.015.",
+        "HPR Sim agrees with OpenRocket to no more than the tolerance of 0.015.",
+    ] {
+        assert_eq!(
+            place_of(text, "0.015"),
+            Placed::Left(Left::Chosen),
+            "{text}"
+        );
+    }
+}
+
 /// A figure glued to a letter before it is part of a name, in exponent form too: a report's
 /// number such as `RM A52E22` isn't a bound of 52 × 10²².
 #[test]
