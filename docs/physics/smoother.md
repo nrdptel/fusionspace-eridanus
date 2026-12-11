@@ -228,15 +228,21 @@ withheld, for this reason or another, and none is.
 
 ### Its warnings
 
-Five known issues bear on a smoothed number. Each command that prints one prints a warning naming
+Eleven known issues bear on a smoothed number. Each command that prints one prints a warning naming
 each issue that bears on what it shows and that the log meets. A warning withdraws nothing. It
 says what to trust less. `Smoothed::issues` in the library gives them.
 
 | Issue | What it says | When it warns |
 |---|---|---|
+| [#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717) | No hobby receiver's altitude lag in a boost has been measured against an independent height. One flyer reports a receiver up to 440 m (1,440 ft) behind under a valid fix ([GNSS in the boost](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/gnss-in-boost.md)), and the lag's size and sign where the smoother fuses it are unknown | A track that fuses a receiver's fixes it trusts |
+| [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The intervals were judged on synthetic loggers whose noise was drawn from datasheets and a few public logs, and no synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say | Every smoothed track |
+| [#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875) | On four of five supersonic Blue Raven logs the accelerometer's speed, scale-corrected, read 3.7 to 4.6% of the top speed above the barometer's near apogee. The error builds in the coast, and the synthetic Blue Raven never draws it, so the heights and speeds after burnout may lean with their intervals not showing it | A track that may be a Blue Raven's (below), that fuses its accelerometer and reaches 227.7 m/s (747 ft/s), the readings' transonic cut |
+| [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) | Every synthetic log the intervals were judged on starts 2 to 10 s before liftoff. A shorter pad gives a poorer zero for the barometer and the accelerometer, so the intervals were never held to a log cut that close to launch | A log whose pad is under 2 s, or has no liftoff read (below) |
+| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to that is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse. How that moves the intervals isn't measured | A track that fuses a barometer |
 | [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | The 90% intervals are checked on synthetic flights alone. No real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say | Every smoothed track |
 | [#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041) | The day's air is held at a prior of 15 K (27 °F) either side of the standard atmosphere. No measurement of launch days backs that range. On a day hotter than it the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large | A track whose air rests on its prior |
 | [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073) | The smoothed apogee lies past the reading's bound, for causes not all traced. Go by the reading | A track whose health card says so |
+| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families the intervals were judged on samples up to ten times as dense as a real file's | A track that may be a Blue Raven's or an Eggtimer's (below) |
 | [#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752) | The allowance for the barometer's gain falls short of the gain's error by more the higher the track ([the gain higher up](#the-gain-higher-up)). What that costs is untested up there, so the intervals may be too narrow | A track whose air rests on its prior and that climbs past 4,800 m (15,748 ft) above its pad |
 | [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760) | The vertical speed at apogee leans low on the synthetic flights, cause not found. Near apogee a climb may read slower than it was and a fall faster | Every smoothed track, on its speeds |
 
@@ -258,16 +264,48 @@ line is that, to the 100 m (328 ft) below, and a test holds it to the report. Be
 the warning isn't printed. That is HPR Sim's choice: the coverage counted above pools flights of
 every height, so it doesn't measure the shortfall's cost just under the line.
 
+**Where the synthetic flights differ.** Six of the issues say where the synthetic flights the
+intervals were judged on differ from real logs or real receivers. One of them,
+[#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725), the synthetic loggers' noise, warns on every track, as no log can show its noise
+matches theirs. The other five warn where the log shows their condition:
+
+- **A receiver it trusts** ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). The [health card](#the-health-card) names the moment the smoother first trusts the receiver
+  (`gnss_trusted_s`). A track that never trusts one, or has none, fuses no receiver's altitude
+  and gets none.
+- **A fast Blue Raven** ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)). The smoother keeps the vertical speed alone, so the
+  line is on that: the readings' [transonic cut](log-readings.md#each-reading), 227.7 m/s
+  (747 ft/s). That is Mach 0.8 in the coldest air the readings allow, 201.65 K, where Mach 1 is
+  284.7 m/s (934 ft/s). A climb past Mach 1 within 36° of the vertical crosses the line in that
+  air, and in warmer air one further off does too. One that crosses it may have stayed under
+  Mach 1, and then the warning is only cautious. A track that doesn't fuse its accelerometer, or
+  stays under the line, gets none.
+- **A short pad** ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)). The pad is the readings': from the first sample they keep
+  to liftoff's earliest time, its time less its bound
+  ([the readings' warnings](log-readings.md#warnings-that-name-an-issue)). Every synthetic log
+  starts 2 to 10 s before liftoff. A log with no liftoff read warns too.
+- **A barometer** ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A track of a receiver and an accelerometer alone gets
+  none.
+- **A Blue Raven's or an Eggtimer's log** ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). The log's format names the family:
+  a Blue Raven's CSV or USB download, an Eggtimer's CSV, text or RTF. A table read by its header
+  or a mapping, records read by a layout, a console capture, and a track saved before the format
+  was kept can't show their logger. Each of those warns of #1299, and of #875 too where it fuses
+  an accelerometer and crosses the line.
+
 Each command prints the ones that bear on what it shows. `hpr analyze` shows the smoothed apogee,
 so it leaves out the speed's [#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760). `hpr compare` takes the smoothed speeds for its speed
 residuals, so it leaves out the apogee's [#1073](https://github.com/nrdptel/fusionspace-eridanus/issues/1073). Python's `FlightLog.smoothed()` gives the
 whole track, so its `issues` lists every one the track meets. Each is marked with whether it
 bears on the heights or the speeds. On the invented log
 `validation/fixtures/logs/synthetic-pnut.pf2`, a barometer alone that tops out at 390 m
-(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with two of the five. Put a warning's
-number where the last line says `<number>` for its page:
+(1,280 ft), [`hpr analyze`](../cli.md#hpr-analyze) ends with five of the eleven, in the order of
+their numbers: the synthetic loggers' noise (#725), the short pad's (#876), since the Pnut writes
+from launch, the barometer's (#958), no real flight's (#981) and the day's air's (#1041). Put a
+warning's number where the last line says `<number>` for its page:
 
 ```text
+warning: smoother, issue #725: the smoother's 90% intervals were judged on synthetic flights whose loggers' noise was drawn from datasheets and from a few public logs, and no synthetic log has been compared as a whole with real logs of its family; a real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say
+warning: smoother, issue #876: the log holds less than 2 s before liftoff, and every synthetic log the smoother's intervals were judged on starts 2 to 10 s before it; a shorter pad gives a poorer zero for the barometer and the accelerometer, so the intervals were never held to a log cut this close to launch
+warning: smoother, issue #958: the synthetic barometers the smoother's intervals were judged on draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals isn't measured
 warning: smoother, issue #981: the smoother's 90% intervals are checked on synthetic flights alone; no real flight with a truth taken apart from its log has checked them, and a real logger's port, noise or charges may make them miss more often than they say
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>

@@ -285,13 +285,16 @@ Those counts have limits:
 
 ### Its warnings
 
-Five known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
+Eight known issues bear on a fit's own numbers. `hpr fit` prints a warning naming each one the fit
 meets, before the warnings of the fitted flight, and `--json` holds them as `fit_issues`.
 `LogFit::fit_issues` in the library gives them, and Python's `fit` lists them under the same name.
 
 | Issue | What it says | When it warns |
 |---|---|---|
+| [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The fit's intervals were counted on synthetic loggers whose noise was drawn from datasheets and a few public logs, and no synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder or runs on longer from sample to sample can make them hold less than they say | Every fit |
+| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz, and the fast correlated term fitted to that is drawn on every synthetic logger. How that moves the intervals isn't measured | A fit of a barometer's heights, read as a barometer's or as a height climbed |
 | [#1221](https://github.com/nrdptel/fusionspace-eridanus/issues/1221) | On some of set B's designs the impulse scale's 90% interval held fewer of the truths than 90 in 100, most of the misses below it. On a rocket like those the fitted impulse reads high and its interval is too narrow | Every fit, as each fits the impulse scale |
+| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz, so on a Blue Raven's log the intervals were counted on heights ten times as dense as its file's. How that moves them isn't measured | A fit of a barometer's heights from a log that may be a Blue Raven's: its CSV or USB download, or a table, records or capture that can't show its logger |
 | [#1597](https://github.com/nrdptel/fusionspace-eridanus/issues/1597) | The fit stopped before it settled. A fit can stop so on one platform and settle on another, so its answer may not be the one another computer gives | A fit that stopped before it settled |
 | [#1651](https://github.com/nrdptel/fusionspace-eridanus/issues/1651) | The wind fitted from a track read slower than the wind flown on every noise-free synthetic log tried. In the fastest of those winds its 90% interval missed the wind flown. The cause isn't found | A fit of a log with a track |
 | [#1654](https://github.com/nrdptel/fusionspace-eridanus/issues/1654) | The fit sizes the log's noise, and picks the heights it reads, at the first answer it finds. It then searches again and may keep another. The standard errors and intervals then rest on an answer the fit didn't keep. How far that moves them isn't measured | A fit that kept another answer than its first |
@@ -304,6 +307,16 @@ are in no report, so the line says nothing of how high those reached. For
 first's, as the scan's own lows are told apart. A synthetic flight flown in 6 m/s (13 mph), its
 fit told the air was calm, meets it. The same flight told its own wind doesn't
 (`fit_finds_the_wind_a_track_was_flown_in_from_calm_air`).
+
+Seven issues say where the [synthetic flights](synthetic-flights.md) behind the analyzer's
+intervals differ from real logs. Four reach the fit. Three are its own warnings above: #725,
+#958, and #1299 on a Blue Raven's barometer. The fourth, a pad shorter than the synthetic logs'
+([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), moves the liftoff the fit's window starts at, so it warns among the readings'
+warnings, on liftoff and the apogee. Three don't reach it. The fit's heights come from the
+height track alone, from a second before liftoff to apogee, so a Blue Raven's accelerometer in
+the coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) never enters it, nor does an Eggtimer's descent (#1299's other half).
+A log of a GNSS receiver alone gives no apogee to fit ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)). And the fit prints no
+reading's interval, which is what [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) bears on.
 
 ## The Bayesian option
 

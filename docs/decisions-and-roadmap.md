@@ -447,6 +447,7 @@ until someone rewrites it in plainer words.
 | [ADR-416: The cold band's flattering end at Wilks's 95/95 rank][adr-416] | On days more than 10 K colder than standard, the upper limit of a corrected apogee height's and descent rate's 90% interval is now set by the 8th lowest of the band's 283 calibration shares, not the 14th: Wilks's rank for a one-sided 95/95 bound. The truth then lies above the interval on 12 of sets A's and B's 292 cold days, where it lay above on 17. A new check holds every band to no more than 1 in 20 on that side, and the cold-day warning of `hpr analyze` now names [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), days colder than the intervals are fitted on. |  |
 | [ADR-417: M10.2b11: the height track's readings' warnings][adr-417] | [M10.2b11](#m10-2b11) holds thirteen issues that bear on the readings HPR Sim takes off a log's height track. Twelve now print a warning by number wherever HPR Sim prints the reading each bears on, each on its own condition. The thirteenth, [#871](https://github.com/nrdptel/fusionspace-eridanus/issues/871), is fixed: a log whose altimeter's own temperature moved more than 3 K from its pad value before apogee, or faster than 1 K/s, gets a note: under its apogee in `hpr analyze`, and among the notes of `hpr compare` and `hpr fit`. |  |
 | [ADR-418: M10.2b12 in three, and the accelerometer's warnings][adr-418] | [ADR-414][adr-414] gave [M10.2b12](#m10-2b12) seventeen issues, and their numbers print in four places: the accelerometer's readings, a Blue Raven log's events, every interval the readings and the smoother print, and the validation reports with the accuracy page that quotes them. [M10.2b12](#m10-2b12) is cut in three by where they print, and the first is met here. Three issues of the accelerometer's top acceleration and burnout now print a warning by number where `hpr analyze`, `hpr compare` and Python print those readings: two on a condition the log shows, and the third on every interval and lower end. The Blue Raven reader now says that each `*_fired` event comes 1.5 s after its output first turns on, which fixes [#1180](https://github.com/nrdptel/fusionspace-eridanus/issues/1180). |  |
+| [ADR-419: M10.2b19, the synthetic logs' and the receiver's warnings][adr-419] | Seven issues say where the synthetic flights the analyzer's bounds and intervals were judged on differ from real logs, or that no real flight has checked them. Each now prints a warning by number wherever HPR Sim prints a number it bears on and the log shows its condition: on the readings, on the smoothed track, and on the fit. The readings keep how long the log holds before liftoff and the format it was read as, so a short pad and a logger's family can be told. The apogee's height and its interval become two parts, so the fit, which prints the height without its interval, doesn't carry the intervals' warnings. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1113,7 +1114,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b16"></a>[M10.2b16][phase-8] | Recovery and flutter | not yet done |
 | <a id="m10-2b17"></a>[M10.2b17][phase-8] | Design files and masses | not yet done |
 | <a id="m10-2b18"></a>[M10.2b18][phase-8] | Weather, wind and launch | not yet done |
-| <a id="m10-2b19"></a>[M10.2b19][phase-8] | Synthetic logs, GNSS and the intervals' evidence | not yet done |
+| <a id="m10-2b19"></a>[M10.2b19][done-8] | Synthetic logs, GNSS and the intervals' evidence | done |
 | <a id="m10-2b20"></a>[M10.2b20][phase-8] | The boost cut and the accuracy page | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
@@ -1648,6 +1649,7 @@ is the milestone that added or will add that test.
 [adr-416]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0416-the-cold-bands-flattering-end-at-wilkss-95-95-rank.md
 [adr-417]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0417-m10-2b11-the-height-tracks-readings-warnings.md
 [adr-418]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0418-m10-2b12-in-three-and-the-accelerometers-warnings.md
+[adr-419]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0419-m10-2b19-the-synthetic-logs-and-the-receivers-warnings.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

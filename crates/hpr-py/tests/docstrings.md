@@ -403,7 +403,9 @@ interval is known to lean, or isn't checked. Each is a dict of its ``issue`` num
 ``message``, its ``url`` and ``bears_on``. ``bears_on`` names the readings it bears on,
 such as ``"apogee_height"``, ``"top_speed"`` or ``"burnout"``. A log with no reading off
 its height track or its accelerometer lists none. ``pad_noise_half_budgeted`` says the log holds too little of its pad to rule out a
-climb already under way. One of the issues warns of that.
+climb already under way. One of the issues warns of that. ``pad_s`` is how long the log
+holds before liftoff's earliest time, in seconds, or ``None`` where no liftoff is read,
+and ``log_format`` the format it was read as. Another issue warns of a pad under 2 s.
 
 ``sensor_temperature`` is the altimeter's own temperature from the pad to apogee, or
 ``None`` where the log has none or no apogee. ``largest_move_k`` is the furthest it moved

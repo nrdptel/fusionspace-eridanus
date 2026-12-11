@@ -159,17 +159,30 @@ fn json_of(args: &[&str], code: i32, schema: &str, run: impl Fn(&[&str]) -> Outp
     document
 }
 
-/// What `hpr analyze` writes to standard error for a low log smoothed with no GNSS track: the
-/// smoother's two known issues that bear on such a log's smoothed apogee, #981 and #1041, each a
-/// warning in the library's own words, then where the issues are (ADR-414, M10.2b10).
-fn smoother_warnings() -> String {
-    use hpr::hpr_flightdata::smoother::SmootherIssue;
-    format!(
-        "warning: smoother, {}\nwarning: smoother, {}\nhelp: issues: \
-         https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n",
-        SmootherIssue::NoRealFlight.message(),
-        SmootherIssue::DaysAirPrior.message()
-    )
+/// What `hpr analyze` writes to standard error after the readings' warnings: a `warning:` line
+/// for each of the smoother's known issues the same run's JSON lists under `smoother.issues`, in
+/// its order, each in the library's own words, then where the issues are (ADR-414, M10.2b10).
+/// The issues are `numbers`, by number: which a log's track meets is pinned at each call, and
+/// their conditions by `analyze_warns_of_the_smoothers_known_issues`.
+fn smoother_warnings(args: &[&str], numbers: &[u64]) -> String {
+    let document = json(args, 0, "analyze.schema.json");
+    assert_eq!(
+        listed_issues(&document, &["smoother", "issues"]),
+        numbers,
+        "{args:?}"
+    );
+    let warned: String = document["smoother"]["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| {
+            format!(
+                "warning: smoother, {}\n",
+                issue["message"].as_str().unwrap()
+            )
+        })
+        .collect();
+    warned + "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
 }
 
 /// The known issues of a log's readings as `hpr analyze` warns of them on standard error: a
@@ -191,12 +204,13 @@ fn readings_warnings(args: &[&str]) -> String {
 }
 
 /// Runs `hpr analyze` without `--json` on such a log, expects success and, on standard error,
-/// [`readings_warnings`] then [`smoother_warnings`] and nothing else, and returns the text.
-fn analyzed(args: &[&str]) -> String {
+/// [`readings_warnings`] then [`smoother_warnings`] of `smoothed`, and nothing else, and returns
+/// the text.
+fn analyzed(args: &[&str], smoothed: &[u64]) -> String {
     let printed = streams(args);
     assert_eq!(
         printed.err,
-        readings_warnings(args) + &smoother_warnings(),
+        readings_warnings(args) + &smoother_warnings(args, smoothed),
         "{args:?}"
     );
     printed.out
@@ -6451,7 +6465,7 @@ fn analyze_corrects_the_readings_for_the_days_air_given() {
     assert!(plain["known_air"].is_null());
     // Without the day's air, nothing is corrected and no day's-air issue warns: the error
     // stream holds the smoother's alone.
-    assert!(!analyzed(&["analyze", path]).contains("issue #"));
+    assert!(!analyzed(&["analyze", path], &[725, 876, 958, 981, 1041]).contains("issue #"));
     let refused = json_error(&["analyze", path, "--temperature", "32"], 1, "input");
     assert!(said(&refused).contains("--pressure"), "{}", said(&refused));
     json_error(&["analyze", path, "--pressure", "980"], 2, "usage");
@@ -6575,17 +6589,23 @@ fn analyze_refuses_a_sea_level_pressure_given_for_a_high_field() {
         let lines: Vec<&str> = printed.err.lines().collect();
         let readings = readings_warnings(&with(station));
         let readings: Vec<&str> = readings.lines().collect();
-        let smoothers: Vec<String> = smoother_warnings().lines().map(str::to_owned).collect();
+        let smoothers: Vec<String> = smoother_warnings(&with(station), &[725, 876, 958, 981, 1041])
+            .lines()
+            .map(str::to_owned)
+            .collect();
+        // The smoother's warnings, then its one help line after the day's air's.
         let after = readings.len();
+        let warned = smoothers.len() - 1;
         assert!(
             !readings.is_empty()
-                && lines.len() > after + 3
+                && warned > 1
+                && lines.len() > after + warned + 1
                 && lines[..after] == readings[..]
-                && lines[after..after + 2] == smoothers[..2]
-                && lines[after + 2..lines.len() - 1]
+                && lines[after..after + warned] == smoothers[..warned]
+                && lines[after + warned..lines.len() - 1]
                     .iter()
                     .all(|line| line.starts_with("warning: day's air, issue #"))
-                && lines[lines.len() - 1] == smoothers[2],
+                && lines[lines.len() - 1] == smoothers[warned],
             "{}",
             printed.err
         );
@@ -6624,7 +6644,11 @@ fn analyze_reads_a_log_with_no_design_file_present() {
         let warned = if json {
             String::new()
         } else {
-            readings_warnings(&["analyze", &repo_file(SYNTHETIC_LOG)]) + &smoother_warnings()
+            readings_warnings(&["analyze", &repo_file(SYNTHETIC_LOG)])
+                + &smoother_warnings(
+                    &["analyze", &repo_file(SYNTHETIC_LOG)],
+                    &[725, 876, 958, 981, 1041],
+                )
         };
         assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
@@ -6763,7 +6787,11 @@ fn analyze_reads_an_axial_accelerometer() {
         let warned = if json {
             String::new()
         } else {
-            readings_warnings(&["analyze", &repo_file(AXIAL_LOG)]) + &smoother_warnings()
+            readings_warnings(&["analyze", &repo_file(AXIAL_LOG)])
+                + &smoother_warnings(
+                    &["analyze", &repo_file(AXIAL_LOG)],
+                    &[725, 876, 958, 981, 1041, 1299],
+                )
         };
         assert_eq!(text(&output.stderr), warned);
         text(&output.stdout)
@@ -6924,7 +6952,7 @@ fn analyze_says_why_a_top_acceleration_is_a_floor() {
              so the top may have been higher",
         ),
     ] {
-        let printed = analyzed(&["analyze", path]);
+        let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041]);
         let line = printed
             .lines()
             .find(|line| line.starts_with("top acceleration"))
@@ -7105,7 +7133,7 @@ fn analyze_gives_a_log_cut_on_the_climb_floors_with_no_interval() {
     assert_eq!(smoother["apogee_is_floor"], true, "{smoother}");
     assert!(smoother["apogee_height_interval_m"].is_null(), "{smoother}");
 
-    let printed = analyzed(&["analyze", path]);
+    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299]);
     for (row, said) in [
         ("top speed", "may have gone faster"),
         ("smoothed apogee", "may have gone higher"),
@@ -12838,9 +12866,12 @@ fn altered_log(log: &str, name: &str, altitude: impl Fn(f64) -> f64) -> String {
 
 /// M10.2b10 (ADR-414, ADR-415): `hpr analyze` warns of the smoother's known issues its
 /// smoothed apogee meets, each by number, in the text and in the JSON as the library gives
-/// them. #981 is on every smoothed log and #1041 on one whose air rests on its prior. #1752
-/// joins them past its line of 4,800 m and not under it. The speed's #1760 isn't
-/// the apogee's. A log not smoothed warns of none, and two logs warn each under its own place.
+/// them. #725 and #981 are on every smoothed log, #958 on one whose barometer it fuses, and
+/// #1041 on one whose air rests on its prior. The Pnut file's track holds less than 2 s before
+/// liftoff, so #876 joins them, and a table read by its header can't show its logger, so #1299
+/// joins its (M10.2b19, ADR-419). #1752 joins them past its line of 4,800 m and
+/// not under it. The speed's #1760 isn't the apogee's. A log not smoothed warns of none, and
+/// two logs warn each under its own place.
 #[test]
 fn analyze_warns_of_the_smoothers_known_issues() {
     use hpr::hpr_flightdata::smoother::{GAIN_ISSUE_HEIGHT_M, SmootherIssue};
@@ -12849,27 +12880,35 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let document = json(&["analyze", path], 0, "analyze.schema.json");
     assert_eq!(
         listed_issues(&document, &["smoother", "issues"]),
-        [981, 1041]
+        [725, 876, 958, 981, 1041]
     );
     let entries = document["smoother"]["issues"].as_array().unwrap();
-    for (entry, issue) in entries
-        .iter()
-        .zip([SmootherIssue::NoRealFlight, SmootherIssue::DaysAirPrior])
-    {
+    let met = [
+        SmootherIssue::SyntheticNoise,
+        SmootherIssue::ShorterPad,
+        SmootherIssue::BarometerNoiseShape,
+        SmootherIssue::NoRealFlight,
+        SmootherIssue::DaysAirPrior,
+    ];
+    assert_eq!(entries.len(), met.len());
+    for (entry, issue) in entries.iter().zip(met) {
         assert_eq!(entry["issue"], issue.number());
         assert_eq!(entry["message"], issue.message());
         assert_eq!(entry["url"], issue.url());
     }
-    // The text's error stream is those two and where the issues are, and nothing else.
-    let shown = analyzed(&["analyze", path]);
+    // The text's error stream is those five and where the issues are, and nothing else.
+    let shown = analyzed(&["analyze", path], &[725, 876, 958, 981, 1041]);
     assert!(shown.contains("smoothed apogee"), "{shown}");
-    assert!(!smoother_warnings().contains("#1760"));
+    assert!(!smoother_warnings(&["analyze", path], &[725, 876, 958, 981, 1041]).contains("#1760"));
 
     // A flight's own log, its heights scaled to top out under the line and past it.
     let folder = tempfile::tempdir().unwrap();
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
-    for (factor, numbers) in [(3.0, &[981, 1041][..]), (3.2, &[981, 1041, 1752][..])] {
+    for (factor, numbers) in [
+        (3.0, &[725, 958, 981, 1041, 1299][..]),
+        (3.2, &[725, 958, 981, 1041, 1299, 1752][..]),
+    ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
         let document = json(&args, 0, "analyze.schema.json");
@@ -12909,11 +12948,21 @@ fn analyze_warns_of_the_smoothers_known_issues() {
         "analyze-together.schema.json",
     );
     for log in together["logs"].as_array().unwrap() {
-        assert_eq!(listed_issues(log, &["smoother", "issues"]), [981, 1041]);
+        // Tables read by their headers, which can't show their logger (#1299).
+        assert_eq!(
+            listed_issues(log, &["smoother", "issues"]),
+            [725, 958, 981, 1041, 1299]
+        );
     }
     let warned = streams(&["analyze", first, second]).err;
     for place in ["log 1", "log 2"] {
-        for issue in [SmootherIssue::NoRealFlight, SmootherIssue::DaysAirPrior] {
+        for issue in [
+            SmootherIssue::SyntheticNoise,
+            SmootherIssue::BarometerNoiseShape,
+            SmootherIssue::NoRealFlight,
+            SmootherIssue::DaysAirPrior,
+            SmootherIssue::SyntheticRates,
+        ] {
             let line = format!("warning: {place}, smoother, {}\n", issue.message());
             assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
         }
@@ -12967,15 +13016,19 @@ fn compare_warns_of_what_makes_it_look_closer() {
     // The export's own heights, read as a barometer's: the day's-air part alone.
     let clean = run(&log, &[]);
     assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
-    // The speeds are the smoother's, of a barometer alone: its intervals' issue, the day's air
-    // on its prior, and its speed's own.
-    assert_eq!(listed_issues(&clean, &["speed_issues"]), [981, 1041, 1760]);
+    // The speeds are the smoother's, of a barometer alone: its tuning's synthetic noise, the
+    // barometer's noise shape, its intervals' issue, the day's air on its prior, the sample
+    // rates' of a table that can't show its logger, and its speed's own.
+    assert_eq!(
+        listed_issues(&clean, &["speed_issues"]),
+        [725, 958, 981, 1041, 1299, 1760]
+    );
     // Read as a height climbed, neither part holds.
     let climbed = run(&log, &["--height-reads", "height-climbed"]);
     assert!(messages(&climbed).is_empty(), "{climbed}");
     assert_eq!(
         listed_issues(&climbed, &["speed_issues"]),
-        [981, 1041, 1760]
+        [725, 958, 981, 1041, 1299, 1760]
     );
     // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
     let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
@@ -13021,11 +13074,23 @@ fn compare_warns_of_what_makes_it_look_closer() {
         ),
         format!(
             "warning: smoother, {}\n",
+            SmootherIssue::SyntheticNoise.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
+            SmootherIssue::BarometerNoiseShape.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
             SmootherIssue::NoRealFlight.message()
         ),
         format!(
             "warning: smoother, {}\n",
             SmootherIssue::DaysAirPrior.message()
+        ),
+        format!(
+            "warning: smoother, {}\n",
+            SmootherIssue::SyntheticRates.message()
         ),
         format!(
             "warning: smoother, {}\n",
@@ -13039,7 +13104,8 @@ fn compare_warns_of_what_makes_it_look_closer() {
 
 /// M10.2b10: `hpr fit` warns of the fit's own known issues, each by number, in the text and in
 /// the JSON as the library gives them. A log of height alone that states its impulse scale's
-/// interval carries #1221 and not the track's #1651.
+/// interval carries #1221 and not the track's #1651. Every fit carries #725, one whose height
+/// is a barometer's #958, and one of a table that can't show its logger #1299 (M10.2b19).
 #[test]
 fn fit_warns_of_its_own_known_issues() {
     use hpr::fit::FitIssue;
@@ -13060,11 +13126,21 @@ fn fit_warns_of_its_own_known_issues() {
         !fit_parameter(&document, "impulse_scale")["interval_90"].is_null(),
         "{document}"
     );
-    assert_eq!(listed_issues(&document, &["fit_issues"]), [1221]);
-    let entry = &document["fit_issues"][0];
-    assert_eq!(entry["message"], FitIssue::ImpulseInterval.message());
-    assert_eq!(entry["url"], FitIssue::ImpulseInterval.url());
-    // The text gives it as a warning after the log's readings' and before the fitted flight's,
+    assert_eq!(
+        listed_issues(&document, &["fit_issues"]),
+        [725, 958, 1221, 1299]
+    );
+    let met = [
+        FitIssue::SyntheticNoise,
+        FitIssue::BarometerNoiseShape,
+        FitIssue::ImpulseInterval,
+        FitIssue::SyntheticRates,
+    ];
+    for (entry, issue) in document["fit_issues"].as_array().unwrap().iter().zip(met) {
+        assert_eq!(entry["message"], issue.message());
+        assert_eq!(entry["url"], issue.url());
+    }
+    // The text gives them as warnings after the log's readings' and before the fitted flight's,
     // with one line of help.
     let warned = streams(&args).err;
     let of_readings: String = document["reading_issues"]
@@ -13079,11 +13155,12 @@ fn fit_warns_of_its_own_known_issues() {
         })
         .collect();
     assert!(!of_readings.is_empty());
+    let of_fit: String = met
+        .iter()
+        .map(|issue| format!("warning: fit, {}\n", issue.message()))
+        .collect();
     assert!(
-        warned.starts_with(&format!(
-            "{of_readings}warning: fit, {}\nwarning: ",
-            FitIssue::ImpulseInterval.message()
-        )),
+        warned.starts_with(&format!("{of_readings}{of_fit}warning: ")),
         "{warned}"
     );
     assert!(!warned.contains("#1651"), "{warned}");
@@ -13293,11 +13370,12 @@ fn analyze_warns_of_the_readings_known_issues() {
         perfectflite::read(&std::fs::read_to_string(root().join(SYNTHETIC_LOG)).unwrap()).unwrap();
     let read = readings::read(&log);
     let document = json(&["analyze", path], 0, "analyze.schema.json");
-    // A log from launch on its logger's zero, a whole flight under two canopies.
+    // A log from launch on its logger's zero, a whole flight under two canopies, its barometer's
+    // intervals stated and under 2 s of it before liftoff (M10.2b19's #725, #876, #958, #1052).
     assert_eq!(
         listed_issues(&document, &["reading_issues"]),
         [
-            701, 761, 773, 774, 779, 872, 1056, 1062, 1070, 1103, 1281, 1301
+            701, 725, 761, 773, 774, 779, 872, 876, 958, 1052, 1056, 1062, 1070, 1103, 1281, 1301
         ]
     );
     let met = read.issues();
@@ -13323,7 +13401,7 @@ fn analyze_warns_of_the_readings_known_issues() {
         .collect();
     assert_eq!(
         streams(&["analyze", path]).err,
-        wanted + &smoother_warnings()
+        wanted + &smoother_warnings(&["analyze", path], &[725, 876, 958, 981, 1041])
     );
 
     // The same flight's shape every 0.05 s and every 0.2 s, mapped with its pad held.
@@ -13344,11 +13422,15 @@ fn analyze_warns_of_the_readings_known_issues() {
     };
     assert_eq!(
         numbers(0.05, "fast"),
-        [701, 761, 774, 779, 872, 1056, 1062, 1070, 1103, 1281, 1301]
+        [
+            701, 725, 761, 774, 779, 872, 958, 1052, 1056, 1062, 1070, 1103, 1281, 1299, 1301
+        ]
     );
     assert_eq!(
         numbers(0.2, "slow"),
-        [701, 761, 774, 779, 1056, 1062, 1103, 1301]
+        [
+            701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1103, 1299, 1301
+        ]
     );
 
     // A log with no height track read has no reading, and no issue of one.
@@ -13466,8 +13548,9 @@ fn analyze_notes_an_altimeter_whose_temperature_moved() {
 
 /// M10.2b11: `hpr compare` and `hpr fit` warn of the known issues of the log's readings they
 /// print, those `hpr analyze` lists for the same log on the parts each prints, and of no other
-/// reading's. A comparison's rows hold no interval of the apogee's time; a fit states liftoff
-/// and the apogee with their bounds alone.
+/// reading's. A comparison's rows hold no interval of the apogee's time, and the apogee height's
+/// interval and the flight time's carry the intervals' issues; a fit states liftoff and the
+/// apogee with their bounds alone, so none of those.
 #[test]
 fn compare_and_fit_warn_of_the_readings_they_print() {
     use hpr::hpr_flightdata::readings::Part;
@@ -13487,7 +13570,9 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
     assert_eq!(analyzed["max_speed"]["status"], "withheld", "{analyzed}");
     assert_eq!(
         listed_issues(&analyzed, &["reading_issues"]),
-        [701, 761, 774, 779, 1056, 1062, 1103, 1301]
+        [
+            701, 725, 761, 774, 779, 958, 1052, 1056, 1062, 1103, 1299, 1301
+        ]
     );
     let check = |command: &str, schema: &str, parts: &[Part], numbers: &[u64]| {
         let names: Vec<Value> = parts
@@ -13542,7 +13627,7 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         "compare",
         "compare.schema.json",
         &timeline::READING_PARTS,
-        &[701, 761, 774, 779, 1062, 1103, 1301],
+        &[701, 725, 761, 774, 779, 958, 1052, 1062, 1103, 1299, 1301],
     );
     check(
         "fit",

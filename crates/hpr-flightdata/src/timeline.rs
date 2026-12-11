@@ -130,9 +130,10 @@ pub enum What {
 /// burnout are given after liftoff with no interval of their own, and the main's opening as its
 /// height; liftoff's and landing's own intervals, the mean descent rate and the lower ends have
 /// no row.
-pub const READING_PARTS: [Part; 12] = [
+pub const READING_PARTS: [Part; 13] = [
     Part::Liftoff,
     Part::ApogeeHeight,
+    Part::ApogeeHeightInterval,
     Part::ApogeeTime,
     Part::TopSpeed,
     Part::TopAcceleration,

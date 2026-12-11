@@ -284,9 +284,8 @@ fn analyze_writes_a_logs_notes_to_stderr() {
         "{}",
         printed.out
     );
-    // The note, then the warnings of the known issues this log's readings meet, then of the two
-    // its barometer's smoothed apogee meets.
-    use hpr::hpr_flightdata::smoother::SmootherIssue;
+    // The note, then the warnings of the known issues this log's readings meet, then of those
+    // its barometer's smoothed apogee meets, as the same run's JSON lists them.
     use hpr::hpr_flightdata::{perfectflite, readings};
     let met = readings::read(&perfectflite::read(&log).unwrap()).issues();
     assert!(met.len() > 1);
@@ -294,14 +293,29 @@ fn analyze_writes_a_logs_notes_to_stderr() {
         .iter()
         .map(|issue| format!("warning: readings, {}\n", issue.message()))
         .collect();
+    let document: Value =
+        serde_json::from_str(&run_cached(&["analyze", &path, "--json"], cache.path()).out).unwrap();
+    let smoothed = document["smoother"]["issues"].as_array().unwrap();
+    let numbers: Vec<u64> = smoothed
+        .iter()
+        .map(|issue| issue["issue"].as_u64().unwrap())
+        .collect();
+    // The Pnut's from launch, its pad under 2 s (#876), its barometer fused (#958).
+    assert_eq!(numbers, [725, 876, 958, 981, 1041]);
+    let of_smoother: String = smoothed
+        .iter()
+        .map(|issue| {
+            format!(
+                "warning: smoother, {}\n",
+                issue["message"].as_str().unwrap()
+            )
+        })
+        .collect();
     assert_eq!(
         printed.err,
         format!(
-            "note: the file states 1 samples and holds 984\n{of_readings}warning: smoother, \
-             {}\nwarning: smoother, {}\nhelp: issues: \
-             https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n",
-            SmootherIssue::NoRealFlight.message(),
-            SmootherIssue::DaysAirPrior.message()
+            "note: the file states 1 samples and holds 984\n{of_readings}{of_smoother}help: \
+             issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>\n"
         )
     );
 }

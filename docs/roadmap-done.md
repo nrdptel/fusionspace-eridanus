@@ -486,6 +486,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b10 The smoother, fit and comparison ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b11 The height track's readings ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b12 The accelerometer and Blue Raven events ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b19 Synthetic logs, GNSS and the intervals' evidence ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2432,6 +2433,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b10 The smoother, fit and comparison** *Done when:* ADR-414's.
       - [x] **M10.2b11 The height track's readings** (ADR-417) *Done when:* ADR-414's.
       - [x] **M10.2b12 The accelerometer and Blue Raven events** (ADR-418) *Done when:* ADR-418's.
+      - [x] **M10.2b19 Synthetic logs, GNSS and the intervals' evidence** (ADR-419) *Done when:* ADR-418's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

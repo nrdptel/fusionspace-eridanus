@@ -286,7 +286,11 @@ assumption. The fixes written carry no flag that they lag.
 ### The clock
 
 The log starts 2 to 10 s before liftoff and ends 2 to 10 s after landing, each drawn. The AltOS
-profile changes from 100 Hz to 10 Hz at its first sample after apogee.
+profile changes from 100 Hz to 10 Hz at its first sample after apogee. Real files often start
+closer to liftoff, so a log holding less than 2 s before it gets a warning naming
+[#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) on its readings and its
+smoothed track ([the readings' warnings](log-readings.md#warnings-that-name-an-issue)). The 2 s
+is `hpr_flightdata::readings::SYNTHETIC_PAD_S`, which the profile draws from.
 
 ### A worked example
 

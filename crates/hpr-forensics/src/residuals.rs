@@ -1317,22 +1317,24 @@ mod tests {
             assert!(issue.url().ends_with("/issues/1262"));
         }
 
-        // The speeds are the smoother's, of a barometer alone: its intervals' issue, the day's
-        // air on its prior, and its speed's own. The apogee's isn't a speed's.
+        // The speeds are the smoother's, of a barometer alone: its intervals' issues (the
+        // synthetic noise's, the barometer's and no real flight's), the day's air on its prior,
+        // the sample rates' of a table that can't show its logger, and its speed's own. The
+        // apogee's isn't a speed's.
         assert!(matches!(climbed.speed_m_s, Speed::Read(_)));
         let numbers: Vec<u32> = climbed.speed_issues.iter().map(|i| i.number()).collect();
-        assert_eq!(numbers, [981, 1041, 1760]);
+        assert_eq!(numbers, [725, 958, 981, 1041, 1299, 1760]);
         // A track whose apogee is past its reading's bound: that issue is a height's, and the
         // speeds leave it out.
         let mut past = smoother::smooth(&clean).unwrap();
         past.health.apogee_past_reading_bound = true;
         let met: Vec<u32> = past.issues().iter().map(|i| i.number()).collect();
-        assert_eq!(met, [981, 1041, 1073, 1760]);
+        assert_eq!(met, [725, 958, 981, 1041, 1073, 1299, 1760]);
         let of_the_speeds: Vec<u32> = issues_of_the_speeds(&past)
             .iter()
             .map(|i| i.number())
             .collect();
-        assert_eq!(of_the_speeds, [981, 1041, 1760]);
+        assert_eq!(of_the_speeds, [725, 958, 981, 1041, 1299, 1760]);
     }
 
     /// With ignition between a slower log's samples, the clocks' offset is all that's left, and it

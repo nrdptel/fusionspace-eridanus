@@ -351,7 +351,8 @@ impl LoggerDraw {
         let baro = profile.barometer();
         let accel = profile.accelerometer();
         let sign = |rng: &mut SeededRng| if rng.uniform() < 0.5 { -1.0 } else { 1.0 };
-        let pad_s = between(rng, 2.0, 10.0);
+        // The lower end is the readings' line for a log that holds less pad than these do (#876).
+        let pad_s = between(rng, hpr_flightdata::readings::SYNTHETIC_PAD_S, 10.0);
         let ground_s = between(rng, 2.0, 10.0);
         let white_pa = baro.map_or(0.0, |b| between(rng, b.white_pa.0, b.white_pa.1));
         let offset_pa = baro.map_or(0.0, |b| between(rng, -b.offset_pa, b.offset_pa));

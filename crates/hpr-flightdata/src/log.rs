@@ -471,7 +471,98 @@ const RADIO_PACKET_PRESSURE_STEP_PA: f64 = 1.0;
 /// the pad, as this finer step makes it.
 const BLUE_RAVEN_PRESSURE_STEP_ATM: f64 = 2.0e-5;
 
+/// The logger family a format's file comes from, as far as the format shows it: what the
+/// warnings of the synthetic Blue Raven's and Eggtimer's known issues read ([#875], [#1299]).
+///
+/// [#875]: https://github.com/nrdptel/fusionspace-eridanus/issues/875
+/// [#1299]: https://github.com/nrdptel/fusionspace-eridanus/issues/1299
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Family {
+    /// A Featherweight Blue Raven's file.
+    BlueRaven,
+    /// An Eggtimer's file.
+    Eggtimer,
+    /// Another named logger's file.
+    Other,
+    /// A file whose format can't show its logger: a table, records or a capture read by what the
+    /// caller or its header states, or a summary that may be a Blue Raven's. A warning on a
+    /// family warns on it too.
+    Unknown,
+}
+
 impl LogFormat {
+    /// The logger family this format's files come from ([`Family`]). Written with no catch-all,
+    /// so a format added later has to be placed.
+    #[must_use]
+    pub const fn family(self) -> Family {
+        match self {
+            Self::BlueRavenCsv | Self::BlueRavenUsb => Family::BlueRaven,
+            Self::EggtimerCsv | Self::EggtimerText | Self::EggtimerRtf => Family::Eggtimer,
+            Self::GenericTable
+            | Self::BinaryRecords
+            | Self::ConsoleCapture
+            | Self::FeatherweightSummaryCsv => Family::Unknown,
+            Self::PerfectFlitePf2
+            | Self::PerfectFliteCsv
+            | Self::PerfectFliteText
+            | Self::AltosCsv
+            | Self::RavenFipCsv
+            | Self::Rrc3Csv
+            | Self::FeatherweightGpsCsv
+            | Self::Kml
+            | Self::Nmea0183
+            | Self::PerfectFlitePfa
+            | Self::AltimeterCloudCsv
+            | Self::EntacoreAimCsv
+            | Self::SillyGooseText
+            | Self::FluctusCsv
+            | Self::Arts2Csv
+            | Self::AerospaceNuFcbCsv
+            | Self::AerospaceNuGroundStationText
+            | Self::PhoneLaunchCsv
+            | Self::RavenFipa
+            | Self::Rrc3Rff
+            | Self::RdasText
+            | Self::AltosTelemetry
+            | Self::AltosEeprom
+            | Self::Arts2Odf
+            | Self::Arts2RawCsv
+            | Self::RtxRaw
+            | Self::RtxCsv
+            | Self::RtxText
+            | Self::TeensyTabs
+            | Self::TeensyNamed
+            | Self::RadioPacketText
+            | Self::RadioPacketRtf
+            | Self::AltimaxXls
+            | Self::Marsa
+            | Self::AltosTelemetryCsv
+            | Self::AltimaxAls
+            | Self::EntacoreXtra
+            | Self::EntacoreDump
+            | Self::Gpx => Family::Other,
+        }
+    }
+
+    /// Whether a log of this format may be a Blue Raven's: one, or one whose format can't show
+    /// its logger. `None`, a record saved before the format was kept, may be too.
+    #[must_use]
+    pub const fn may_be_blue_raven(format: Option<Self>) -> bool {
+        match format {
+            Some(format) => matches!(format.family(), Family::BlueRaven | Family::Unknown),
+            None => true,
+        }
+    }
+
+    /// Whether a log of this format may be an Eggtimer's, as [`LogFormat::may_be_blue_raven`].
+    #[must_use]
+    pub const fn may_be_eggtimer(format: Option<Self>) -> bool {
+        match format {
+            Some(format) => matches!(format.family(), Family::Eggtimer | Family::Unknown),
+            None => true,
+        }
+    }
+
     /// The altitude's resolution in the format, m: the smallest step between two altitudes the file
     /// can tell apart near the ground. A PerfectFlite and an Eggtimer write whole feet, an
     /// Alt15K/WD's `.pfa` too, though that sensor's own resolution is 4 ft at sea level (*Alt15K/WD

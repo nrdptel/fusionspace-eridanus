@@ -2278,9 +2278,14 @@
           "const": "liftoff_interval"
         },
         {
-          "description": "The apogee's height, its bound and its 90% interval.",
+          "description": "The apogee's height and its bound.",
           "type": "string",
           "const": "apogee_height"
+        },
+        {
+          "description": "The apogee height's 90% interval.",
+          "type": "string",
+          "const": "apogee_height_interval"
         },
         {
           "description": "The apogee's time and its bound.",

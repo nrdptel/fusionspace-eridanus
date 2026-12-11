@@ -691,6 +691,18 @@ pub struct Smoothed {
     pub apogee_is_floor: bool,
     /// The health card.
     pub health: Health,
+    /// The log's file format, which names the logger's family: the synthetic flights the
+    /// intervals were judged on draw some families' loggers otherwise than real files show
+    /// ([`SmootherIssue::SupersonicCoast`], [`SmootherIssue::SyntheticRates`]). `None` in a record
+    /// saved before it was kept.
+    #[serde(default)]
+    pub log_format: Option<LogFormat>,
+    /// How long the log holds before liftoff, s: the readings' pad ([`Readings::pad_s`]), from
+    /// the first sample they keep to the earliest liftoff its bound allows. Carried here so the
+    /// track warns of a short pad as the readings do ([`SmootherIssue::ShorterPad`]). `None`
+    /// where no liftoff is read, and in a record saved before it was kept.
+    #[serde(default)]
+    pub pad_s: Option<f64>,
 }
 
 /// One moment's smoothed state.
@@ -791,6 +803,8 @@ pub fn smooth_with(
         }
     }
     smoothed.apogee_is_floor = readings.ends_on_the_climb;
+    smoothed.log_format = Some(log.format);
+    smoothed.pad_s = readings.pad_s;
     if let (Reading::Read(apogee), Some(state)) =
         (&readings.apogee, smoothed.at(smoothed.apogee_time_s))
     {
@@ -2637,6 +2651,8 @@ fn run(
             apogee_less_reading_m: None,
             apogee_past_reading_bound: false,
         },
+        log_format: None,
+        pad_s: None,
     };
     (smoothed, choices)
 }
@@ -3183,11 +3199,13 @@ mod tests {
         assert!(measured.health.gnss_trusted_s.is_some());
         let share = measured.health.air_sd_over_prior;
         assert!(share < 0.2, "{share}");
-        assert_eq!(numbers(&measured), [981, 1760]);
+        // Every track warns of #725 and, with its barometer, #958; with the receiver trusted, of
+        // its lag (#717).
+        assert_eq!(numbers(&measured), [717, 725, 958, 981, 1760]);
         // The same flight's barometer alone.
         let alone = smoothed(&stretched(3.0, false), Options::default());
         assert!(top(&alone) > GAIN_ISSUE_HEIGHT_M, "{}", top(&alone));
-        assert_eq!(numbers(&alone), [981, 1041, 1752, 1760]);
+        assert_eq!(numbers(&alone), [725, 958, 981, 1041, 1752, 1760]);
         // The low flight, its receiver's fixes kept from 22 s to 25 s alone.
         let mut brief = with_gnss(log());
         for channel in &mut brief.channels {
@@ -3203,7 +3221,7 @@ mod tests {
         assert!(brief.health.gnss_trusted_s.is_some());
         let share = brief.health.air_sd_over_prior;
         assert!(share > 0.99 && share <= 1.0, "{share}");
-        assert_eq!(numbers(&brief), [981, 1041, 1760]);
+        assert_eq!(numbers(&brief), [717, 725, 958, 981, 1041, 1760]);
     }
 
     #[test]
@@ -3561,6 +3579,16 @@ mod tests {
         assert!(started.health.assumed_pad);
         assert!(started.health.card().starts_with("pad assumed: "));
         assert_eq!(started.health.unsmoothed_steps, 0);
+        // The track carries the readings' pad, to liftoff's earliest time, so it warns of a
+        // short pad (#876) where the readings do, and a whole log's long pad doesn't.
+        for (track, log) in [(&whole, log()), (&started, from_launch(log()))] {
+            let pad = readings::read(&log).pad_s;
+            assert_eq!(track.pad_s, pad);
+            let short = pad.is_none_or(|pad| pad < readings::SYNTHETIC_PAD_S);
+            assert_eq!(track.issues().contains(&SmootherIssue::ShorterPad), short);
+        }
+        assert!(started.issues().contains(&SmootherIssue::ShorterPad));
+        assert!(!whole.issues().contains(&SmootherIssue::ShorterPad));
         for t in [LIFTOFF_S + 1.0, BURNOUT_S, 20.0, 40.0, 60.0] {
             holds_at(&started, t, 80.0, 25.0);
         }
