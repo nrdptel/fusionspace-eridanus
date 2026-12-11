@@ -207,16 +207,38 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
     # issue (#1103), as every apogee does, and the main opening's (#779). It doesn't meet the
     # short pad's (#773) or one canopy's (#805), and with no top speed at that rate, not the top
     # speed's (#872, #1281). A charge's transient (#761) bears on the rates measured from the
-    # apogee: the mean and the drogue's, not a main's that starts at its opening.
+    # apogee: the mean and the drogue's, not a main's that starts at its opening. Its intervals
+    # were judged on synthetic logs (#725), a barometer's (#958) and with no real flight's truth
+    # (#1052), and its 1.2 s before liftoff is shorter than any synthetic log's (#876), which
+    # bears on every reading that rests on the pad: all but the canopies' rates.
     readings = hpr.FlightLog.read(
         repo / OWN_LOGGER / "flight.csv", mapping=repo / OWN_LOGGER / "flight.mapping.json"
     ).readings()
     assert readings["max_speed"]["reason"] == "sampled_too_slowly"
     assert readings["pad_noise_half_budgeted"] is False
+    # The intervals of a flight's whole: those #1052 names, the readings no real flight has held
+    # to an independent truth.
+    INTERVALS = [
+        "liftoff_interval",
+        "apogee_height_interval",
+        "apogee_time_interval",
+        "landing_interval",
+        "descent_rate",
+        "flight_time_interval",
+    ]
     assert {issue["issue"]: issue["bears_on"] for issue in readings["issues"]} == {
-        701: ["apogee_height", "descent_rate", "drogue_rate", "main_opening", "main_rate"],
+        701: [
+            "apogee_height",
+            "apogee_height_interval",
+            "descent_rate",
+            "drogue_rate",
+            "main_opening",
+            "main_rate",
+        ],
+        725: INTERVALS + ["drogue_rate", "main_opening", "main_rate"],
         761: [
             "apogee_height",
+            "apogee_height_interval",
             "apogee_time",
             "apogee_time_interval",
             "descent_rate",
@@ -224,12 +246,13 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
         ],
         774: ["apogee_time", "apogee_time_interval", "descent_rate"],
         779: ["main_opening"],
-        1056: ["apogee_time_interval"],
-        1062: ["liftoff_interval", "landing_interval", "flight_time_interval"],
-        1103: [
+        876: [
             "liftoff",
             "liftoff_interval",
             "apogee_height",
+            "apogee_height_interval",
+            "apogee_time",
+            "apogee_time_interval",
             "landing",
             "landing_interval",
             "descent_rate",
@@ -237,7 +260,29 @@ def test_the_readings_list_the_known_issues_they_meet(repo):
             "flight_time_interval",
             "main_opening",
         ],
-        1301: ["apogee_height", "descent_rate", "drogue_rate", "main_rate"],
+        958: INTERVALS + ["drogue_rate", "main_opening", "main_rate"],
+        1052: INTERVALS,
+        1056: ["apogee_time_interval"],
+        1062: ["liftoff_interval", "landing_interval", "flight_time_interval"],
+        1103: [
+            "liftoff",
+            "liftoff_interval",
+            "apogee_height",
+            "apogee_height_interval",
+            "landing",
+            "landing_interval",
+            "descent_rate",
+            "flight_time",
+            "flight_time_interval",
+            "main_opening",
+        ],
+        1301: [
+            "apogee_height",
+            "apogee_height_interval",
+            "descent_rate",
+            "drogue_rate",
+            "main_rate",
+        ],
     }
     # A GPS tracker's altitude gives no reading off a height track, so it meets none.
     gps = hpr.FlightLog.read(
@@ -488,11 +533,15 @@ def test_a_log_written_from_launch_is_smoothed_with_its_card(repo):
     index = smoothed["time_s"].index(smoothed["apogee_time_s"])
     assert abs(smoothed["height_m"][index] - apogee["height_m"]) <= apogee["bound_m"]
     assert apogee["height_interval_m"]["low"] < apogee["height_interval_m"]["high"]
-    # A barometer alone, far below the height the tests reached: the issues every track meets
-    # and the day's air's, each marked with the numbers it bears on. No fix measured the air.
+    # A barometer alone, far below the height the tests reached: the issues every track meets,
+    # the barometer's noise (#958), the day's air's, and the Pnut's pad of less than 2 s (#876),
+    # each marked with the numbers it bears on. No fix measured the air.
     assert smoothed["health"]["air_sd_over_prior"] == 1.0
     issues = smoothed["issues"]
     assert [(i["issue"], i["bears_on_height"], i["bears_on_speed"]) for i in issues] == [
+        (725, True, True),
+        (876, True, True),
+        (958, True, True),
         (981, True, True),
         (1041, True, True),
         (1760, False, True),

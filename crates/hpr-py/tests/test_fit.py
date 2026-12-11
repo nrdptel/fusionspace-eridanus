@@ -227,9 +227,10 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
     stated = hpr.Flight(rocket, site, RAIL_M)
     assert {w["issue"] for w in warnings} <= {w["issue"] for w in stated.issue_warnings}
     # The fit's own come first. This log is of height alone, read to the height the tests
-    # reached, and its fit settled: it meets the impulse interval's issue and no other.
+    # reached, and its fit settled: it meets the impulse interval's issue, and those of every fit
+    # (#725) and of a barometer's height (#958), and no other.
     own = fitted["fit_issues"]
-    assert [w["issue"] for w in own] == [1221]
+    assert [w["issue"] for w in own] == [725, 958, 1221]
     for warning in own:
         assert warning["message"].startswith(f"issue #{warning['issue']}: ")
         assert warning["url"].endswith(f"/issues/{warning['issue']}")
