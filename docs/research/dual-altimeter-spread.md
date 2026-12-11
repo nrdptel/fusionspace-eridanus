@@ -2,12 +2,12 @@
 
 Re-checked 2026-12-10: 10 claims corrected.
 
-This note asks how far two barometric altimeters on one rocket disagree on apogee in published flights, and whether
-the gap has a sign by family, port size or bay venting. It builds on [AerospaceNU's flights](aerospacenu-flights.md)
-(7 two-logger flights, within 0.35% read from pressure) and [apogee bias](apogee-bias.md) §3, which sizes the
-measurement from datasheets: a few meters either way. Flights come from Student Launch reports, a club's reports and
-a builder's table; mechanisms from manuals, datasheets and two newsletter tests. Spread is (highest − lowest) /
-lowest apogee on one flight. **Inference** marks this note's arithmetic. Read 2026-10-15.
+This note asks how far two barometric altimeters on one rocket disagree on apogee in published flights, and whether the
+gap has a sign by family, port size or bay venting. It builds on [AerospaceNU's flights](aerospacenu-flights.md) (7
+two-logger flights, within 0.35% read from pressure, under the published median) and [apogee bias](apogee-bias.md) §3,
+which sizes the measurement from datasheets: a few meters either way. Flights come from Student Launch reports, a club's
+reports and a builder's table; mechanisms from manuals, datasheets and two newsletter tests. Spread is (highest −
+lowest) / lowest apogee on one flight. **Inference** marks this note's arithmetic. Read 2026-10-15.
 
 **In short.** Two commercial altimeters on one rocket usually agree to a few tenths of a percent, but about one
 flight in five differs by over 2%, and no source found measures what causes those.
