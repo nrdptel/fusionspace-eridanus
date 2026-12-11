@@ -354,7 +354,7 @@ impl ReadingsIssue {
         }
     }
 
-    /// What the issue means for the readings, in a sentence that starts with its number.
+    /// What the issue means for the readings, in words that start with its number.
     #[must_use]
     pub const fn message(self) -> &'static str {
         match self {

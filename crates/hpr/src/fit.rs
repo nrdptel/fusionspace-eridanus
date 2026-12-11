@@ -292,22 +292,22 @@ impl FitIssue {
         )
     }
 
-    /// What the issue means for the fit's numbers, in a sentence that starts with its number.
+    /// What the issue means for the fit's numbers, in words that start with its number.
     #[must_use]
     pub const fn message(self) -> &'static str {
         match self {
             Self::SyntheticNoise => {
                 "issue #725: the fit's 90% intervals were counted on synthetic flights whose \
-                 loggers' noise was drawn from datasheets and from a few public logs, and no \
-                 synthetic log has been compared as a whole with real logs of its family; a real \
-                 logger whose noise is louder or runs on longer from sample to sample can make \
-                 them hold less than they say"
+                 loggers' noise was drawn from datasheets and a few public logs. No synthetic log \
+                 has been compared as a whole with real logs of its family. A real logger whose \
+                 noise is louder or runs on longer from sample to sample can make them hold less \
+                 than they say"
             }
             Self::BarometerNoiseShape => {
                 "issue #958: the synthetic barometers the fit's intervals were counted on draw a \
                  noise unlike real files'. A real Blue Raven holds each value for two rows over \
-                 white noise at 25 Hz, and the fast correlated term fitted to it is drawn on \
-                 every synthetic logger; how that moves the intervals isn't measured"
+                 white noise at 25 Hz. The fast correlated term fitted to it is drawn on every \
+                 synthetic logger, and how that moves the intervals isn't measured"
             }
             Self::ImpulseInterval => {
                 "issue #1221: on some designs of one synthetic set the impulse scale's 90% \
@@ -316,10 +316,10 @@ impl FitIssue {
                  narrow"
             }
             Self::SyntheticRates => {
-                "issue #1299: the synthetic flights the fit's intervals were counted on write a \
-                 Blue Raven's barometer at 500 Hz, where a real one logs it at 50 Hz, so on a \
-                 Blue Raven's log the intervals were judged on heights ten times as dense as its \
-                 file's, and how that moves them isn't measured"
+                "issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \
+                 barometer written at 500 Hz; a real one writes 50 Hz. On a Blue Raven's log they \
+                 were judged on heights ten times as dense as its file's, and how that moves them \
+                 isn't measured"
             }
             Self::Unsettled => {
                 "issue #1597: the fit stopped before it settled; a fit can stop so on one \

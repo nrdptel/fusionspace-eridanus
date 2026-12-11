@@ -289,7 +289,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 48] = [
     (
         1299,
         "crates/hpr/src/fit.rs",
-        "\"issue #1299: the synthetic flights the fit's intervals were counted on write a \\",
+        "\"issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \\",
     ),
 ];
 
