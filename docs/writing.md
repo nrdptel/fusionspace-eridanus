@@ -808,11 +808,12 @@ no unit in `percentage points`), keeps one digit too when its sentence compares 
 then names a code (OpenRocket, RocketPy, RASAero, RockSim, MapleAF or HPR Sim) or says `agree`,
 `each other`, `two runs` or `both runs`. It also has no word of a log, a measurement or a published
 source, such as `logged`, `altimeter`, `tunnel` or `measured`. A Mach number a check is made at,
-or a tolerance someone set, stays a setting. A setting's word elsewhere in the sentence, such as
-`limit`, `every` or `no more than`, doesn't make the bound a setting: in `agree to 0.3 percentage
-points, inside the 1 percentage point limit`, the `0.3` keeps one digit
-([#1743](https://github.com/nrdptel/fusionspace-eridanus/issues/1743)). Only a tolerance's own
-words, `a tolerance of 0.015`, make its figure the setting they name.
+or a tolerance someone set, stays a setting (a value someone chose). A setting's word elsewhere in
+the sentence, such as `limit` or `every`, doesn't make the bound a setting. In `agree to 0.32
+percentage points, inside the 1 percentage point limit`, the `0.32` is held to one digit, which
+allows `0.4` ([#1743, where a limit hid a
+bound](https://github.com/nrdptel/fusionspace-eridanus/issues/1743)). Only `tolerance of` right
+before a figure, as in `a tolerance of 0.015`, keeps it a setting.
 
 In a range, the first figure's word holds for the second. A difference between two codes'
 results, such as HPR Sim's margin reading 0.070 to 0.076 calibers above OpenRocket's, is a

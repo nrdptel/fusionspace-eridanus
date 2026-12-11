@@ -3300,8 +3300,8 @@ fn placed_by_words(passage: &Passage, seen: &Seen<'_>) -> Placed {
     // reads). No rule for a measure places a pure number by `agree`, `within` or `up to`, so
     // such a figure took the nearest other cue (a margin's, a drag coefficient's) and that
     // kind's digits. A figure the rules leave alone stays left: a Mach number a check is made at
-    // (`at every Mach number up to 0.8`), a tolerance someone set. A setting's word elsewhere in
-    // the sentence ([`SET`]) doesn't leave it alone: `agree to 0.32 percentage points, inside the
+    // (`at every Mach number up to 0.8`), a tolerance someone set. A setting's word in the
+    // sentence ([`SET`]) doesn't leave it alone: `agree to 0.32 percentage points, inside the
     // 1 percentage point limit` and `agrees with OpenRocket to no more than 0.0123` bound the
     // codes' agreement (#1743). Only a tolerance's own words, `a tolerance of 0.015`, keep the
     // figure the setting it names.

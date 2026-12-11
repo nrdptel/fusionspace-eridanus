@@ -9015,6 +9015,24 @@ near = "single-level files"
 is = "name"
 why = "The US conversion of the height ERA5 names its surface temperature by."
 
+[[figure]]
+page = "docs/format/era5.md"
+figure = "0.23"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest gap between hpr's reading of NDRT 2020's classic file and its reading of the netCDF-4 file, in geopotential, over the levels both files hold; crates/hpr-io/src/era5/tests.rs measures it and pins it to two decimals."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "0.35"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest gap between hpr's readings of NDRT 2020's two files, in temperature, in thousandths of a kelvin, over the levels both files hold; crates/hpr-io/src/era5/tests.rs measures it and pins it to two decimals."
+
+[[figure]]
+page = "docs/format/era5.md"
+figure = "0.11"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "The largest gap between hpr's readings of NDRT 2020's two files, in either wind component, over the levels both files hold; crates/hpr-io/src/era5/tests.rs measures it and pins it to two decimals."
+
 # docs/format/ghost-files.md
 
 [[figure]]
