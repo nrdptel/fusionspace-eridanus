@@ -1269,7 +1269,10 @@ fn page_misses(page: &Page) -> Vec<Miss> {
 /// [`page_misses`] as the failure says each.
 #[cfg(test)]
 fn misses(page: &Page) -> Vec<String> {
-    page_misses(page).into_iter().map(|miss| miss.said).collect()
+    page_misses(page)
+        .into_iter()
+        .map(|miss| miss.said)
+        .collect()
 }
 
 /// An error naming each way a held page misses, and each held page that isn't read, or `Ok`.
@@ -3379,7 +3382,9 @@ mod tests {
         };
         assert_eq!(
             misses(&long),
-            ["5 of 50 sentences over 25 words, not under the target of 1 in 10, 1 more than it allows"]
+            [
+                "5 of 50 sentences over 25 words, not under the target of 1 in 10, 1 more than it allows"
+            ]
         );
         let under = Page {
             long: 5,
@@ -3487,10 +3492,17 @@ mod tests {
                         first_person: count - n,
                         ..page.clone()
                     };
-                    assert_eq!(excess == 0, !pattern.over(&page), "{pattern:?} {count} {words}");
+                    assert_eq!(
+                        excess == 0,
+                        !pattern.over(&page),
+                        "{pattern:?} {count} {words}"
+                    );
                     assert!(!pattern.over(&less(excess)), "{pattern:?} {count} {words}");
                     if excess > 0 {
-                        assert!(pattern.over(&less(excess - 1)), "{pattern:?} {count} {words}");
+                        assert!(
+                            pattern.over(&less(excess - 1)),
+                            "{pattern:?} {count} {words}"
+                        );
                     }
                 }
             }

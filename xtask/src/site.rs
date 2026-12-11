@@ -3761,7 +3761,9 @@ mod tests {
             "the figures' digits",
             &["a.md:1: x".to_owned(), "b.md:2: y".to_owned()],
         );
-        assert!(two.starts_with("2 problem(s) in the figures' digits:\n  a.md:1: x\n  b.md:2: y\n"));
+        assert!(
+            two.starts_with("2 problem(s) in the figures' digits:\n  a.md:1: x\n  b.md:2: y\n")
+        );
         assert_eq!(
             two.lines().last(),
             Some("2 problem(s) in the figures' digits, each above with where it is")
