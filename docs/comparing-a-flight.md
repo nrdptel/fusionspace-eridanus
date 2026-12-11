@@ -293,7 +293,12 @@ A warning withdraws nothing. It says what to trust less.
   speed at apogee leans low on the synthetic flights ([#1760](https://github.com/nrdptel/fusionspace-eridanus/issues/1760)). And where no trusted GNSS track
   spans the flight's heights, the smoothed speeds hold the day's air at a prior, as the heights
   do ([#1041](https://github.com/nrdptel/fusionspace-eridanus/issues/1041)), and past 4,800 m (15,748 ft) the barometer's gain is allowed too little
-  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752); [the smoother's warnings](physics/smoother.md#its-warnings)).
+  ([#1752](https://github.com/nrdptel/fusionspace-eridanus/issues/1752)). Six more say where the synthetic flights its intervals were judged on
+  differ from this log: their loggers' noise ([#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725)), on every comparison, and their
+  barometers' ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)), their pads ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)), a Blue Raven's or an Eggtimer's
+  sample rates ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)), a supersonic Blue Raven's coast ([#875](https://github.com/nrdptel/fusionspace-eridanus/issues/875)) and a GNSS
+  receiver's lag ([#717](https://github.com/nrdptel/fusionspace-eridanus/issues/717)), each where the log shows it
+  ([the smoother's warnings](physics/smoother.md#its-warnings)).
 - **The simulated flight's**, as `hpr sim` gives them. They say where the drag, the stability or
   the flight path is known to read wrong on a flight like this one.
 

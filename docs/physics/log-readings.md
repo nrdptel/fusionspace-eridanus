@@ -2021,21 +2021,24 @@ truth beside the logs, that doesn't say how each rocket came down.
 
 ### Warnings that name an issue
 
-Twelve known issues bear on the readings off the height track, and three on the accelerometer's
-top acceleration and burnout. A log that meets one gets a warning naming it. They give sixteen
-warnings, because #774 gives two: the top speed's and the apogee time's. A warning withdraws nothing. It says which reading to trust less, and which way
+Twelve known issues bear on the readings off the height track, three on the accelerometer's top
+acceleration and burnout, and five on the synthetic logs the bounds and intervals were judged on.
+A log that meets one gets a warning naming it. They give twenty-one warnings, because #774 gives
+two: the top speed's and the apogee time's. A warning withdraws nothing. It says which reading to trust less, and which way
 it may lean where the issue's evidence gives a side. A lean no issue records still goes unsaid.
 
 `hpr analyze` prints them after the readings, each starting `warning: readings, issue`. `--json`
 holds them as `reading_issues`, each with the readings it bears on as `bears_on`. `hpr compare`
 and `hpr fit` print the ones that bear on the readings they show. The comparison's rows hold the
-top acceleration with its interval and burnout with neither an interval nor a lower end; the
-fit's readings are liftoff and the apogee. The library gives them as `Readings::issues`, and Python as
+apogee's height and the top acceleration with their intervals, and burnout with neither an
+interval nor a lower end; the fit's readings are liftoff and the apogee, with their bounds and no
+interval. The library gives them as `Readings::issues`, and Python as
 `FlightLog.readings()["issues"]`.
 
 | Issue | What it says | When it warns | Bears on |
 |---|---|---|---|
 | [#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701) | The heights are the altitude the log's record holds, and nothing checks it against the height a logged pressure gives. Public logs' height columns have read above their own pressure's height. A pad reading taken off inside the logger can carry a step | The track is the record's own altitude or an altitude channel, not a pressure turned into a height here | The apogee's height, the top speed, every descent rate, the main's opening |
+| [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | The intervals and lower ends were fitted and judged on synthetic loggers whose noise was drawn from datasheets and a few public logs. No synthetic log has been compared as a whole with real logs of its family. A real logger whose noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an interval hold less than it says | Every interval and lower end | Those intervals and lower ends |
 | [#761](https://github.com/nrdptel/fusionspace-eridanus/issues/761) | A charge's pressure transient that climbs into the track's top no faster than a coast reads as the apogee. No synthetic logger writes one, so the bounds were never held against one | Every apogee | The apogee's height, its time and the time's interval. The rates of descent measured from the apogee: the mean rate, the drogue's, and the main's where the descent reads as one canopy's |
 | [#773](https://github.com/nrdptel/fusionspace-eridanus/issues/773) | The pad's check budgets half the pad noise its rise allows. A pad that drifts within that noise can read liftoff outside its bound, as a synthetic climb showed. The other readings that carry the pad's error were never checked against it | A log that holds less of the pad than rules out a climb already under way (below). Or a liftoff at the log's start whose zero only a mapping's or a header's word vouches for | Liftoff, the apogee's height, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#774](https://github.com/nrdptel/fusionspace-eridanus/issues/774) | The top speed's fit cuts a peak, by more the harder the boost and the drag, so the top reads low. The true top may have passed [the transonic cut](#each-reading) with the reading still given | A top speed within its bound of 227.7 m/s (747 ft/s), the speed from which the readings withhold one | The top speed |
@@ -2045,21 +2048,26 @@ fit's readings are liftoff and the apogee. The library gives them as `Readings::
 | [#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789) | A burn is told from a shock by whether its acceleration holds past 2 g for 0.5 s in all, a line set on logs with no truth. A short second burn can be taken for a shock, its top missed and burnout read at the first burn's end. A long shock can read as a burn and be taken for the top | The accelerometer's trace rises past 2 g again before apogee after its running mean falls through zero (below) | The top acceleration and burnout, with their intervals and lower ends |
 | [#805](https://github.com/nrdptel/fusionspace-eridanus/issues/805) | A drogue no faster than [the mark](#the-canopies) reads as one canopy. The rate given is then the whole descent's, higher than the main's own, and its bound may not reach the main's true rate | A descent read as one canopy's | The main's descent rate |
 | [#872](https://github.com/nrdptel/fusionspace-eridanus/issues/872) | The top speed's bound carries the barometer's port error at a wind tunnel's coefficient of 0.02. Flight logs show steady port errors several times that. On public flights with an accelerometer to check against, the barometer's top read high | Every top speed | The top speed |
+| [#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876) | Every synthetic log the bounds were tuned on and the intervals judged on starts 2 to 10 s before liftoff. A shorter pad gives a poorer zero and a different start to the climb, so these bounds and intervals were never held to a log cut that close to launch | A log that holds less than 2 s before liftoff, or no liftoff read (below) | Every reading but the drogue's and the main's rates, with their intervals |
+| [#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958) | The synthetic barometers draw a noise unlike real files'. A real Blue Raven holds each value for two rows over white noise at 25 Hz. The fast correlated term fitted to that is drawn on every synthetic logger, and about a quarter of real logs dip deeper at a charge than the synthetic pulse. How that moves the intervals isn't measured | Every interval and lower end of a reading off a barometric track: the logger's barometric altitude, a pressure turned into heights here, or an altitude channel | Those intervals and lower ends |
+| [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) | The 90% intervals of liftoff, the apogee's height and time, the top speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic flights alone. No real flight with a truth taken apart from its log, such as a second logger's or a ground tracker's record, has checked them. A real logger's port, noise or day's air may make them miss more often than they say | Each of those intervals | Those seven intervals |
 | [#1056](https://github.com/nrdptel/fusionspace-eridanus/issues/1056) | The apogee time's 90% interval is fitted over the synthetic loggers together and leans by logger. On the synthetic AltOS logs, whose sample rate drops at apogee, the truth lay later than the interval more often than 1 time in 20 | Every apogee time's interval | The apogee time's interval |
 | [#1062](https://github.com/nrdptel/fusionspace-eridanus/issues/1062) | The 90% intervals of liftoff, landing and the flight time lean by logger too. On some loggers an interval holds less than it says | Each of those intervals | Those three intervals |
 | [#1070](https://github.com/nrdptel/fusionspace-eridanus/issues/1070) | The top acceleration's 90% interval is fitted over the two synthetic loggers with an accelerometer together, the AltOS and 500 Hz IMU logs, and leans by logger. On the AltOS logs the truth lay above it in 22 of 185 on set A and 20 of 186 on set B, more often than 1 time in 10, the flattering side for a load ([the counts](#the-90-intervals)). Burnout's interval, a clipped top's lower end and a burnout floor's [lower end](#a-floors-lower-end) lean too | Every interval and lower end of the top acceleration and burnout. A log with no accelerometer and a top speed read gets it once, on the lower end of burnout's floor from the speed's peak | Those intervals and lower ends |
 | [#1103](https://github.com/nrdptel/fusionspace-eridanus/issues/1103) | One or two bad samples at a log's start can pass for the pad or for the climb. On invented flights, high ones the climb reaches read the apogee low and landing early, each by more than its bound. Low ones read the apogee high and, at 10 samples a second, the top speed high by more than its bound | Every apogee | The apogee's height, the top speed, liftoff, landing and the flight time, with their intervals. The mean descent rate and the main's opening height |
 | [#1281](https://github.com/nrdptel/fusionspace-eridanus/issues/1281) | A barometer's port error reads the top speed high and a vented bay's lag reads it low. Which of the two a log's climb shows isn't known | Every top speed | The top speed |
+| [#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299) | The synthetic Blue Raven writes its barometer at 500 Hz, where a real one logs it at 50 Hz. The synthetic Eggtimer writes its descent at 20 Hz, where a real one logs 2 Hz after nose-over by default. On those families an interval was judged on samples up to ten times as dense as a real file's | A Blue Raven's log: every interval and lower end off its barometric track. An Eggtimer's: those from the apogee down | Those intervals and lower ends |
 | [#1301](https://github.com/nrdptel/fusionspace-eridanus/issues/1301) | For the barometer's gain, the bounds allow 0.25% of the pressure's change from the pad. That is a reading of the MS5607 datasheet's band at 0 to 50 °C, which the sheet doesn't state as a gain. For a colder or hotter sensor the sheet's band is wider | Every bound that takes the gain | The apogee's height, the top speed, the descent rates |
 
 A warning bears on its own reading and on the readings built from it. The mean descent rate's
 bound carries the apogee's bounds and the pad's error. A canopy's leg that starts at the apogee
 is measured from the apogee's own sample. A height above the pad stands on the pad.
 
-Ten of the sixteen warnings print on every reading of their kind, because no log can show the
-condition is absent. A record doesn't say whether a transient stood in its top, how fast its
-canopy filled, how its port reads, whether its first samples are good or how its logger's
-accelerometer leans. The other six have a condition the log does show:
+Twelve of the twenty-one warnings print on every reading of their kind, because no log can show
+the condition is absent. A record doesn't say whether a transient stood in its top, how fast its
+canopy filled, how its port reads, whether its first samples are good, how its logger's
+accelerometer leans, how its noise differs from the synthetic loggers', or whether its readings
+would pass a truth taken apart from the log. The other nine have a condition the log does show:
 
 - **The record's own heights** ([#701](https://github.com/nrdptel/fusionspace-eridanus/issues/701)). A log read from its pressure channel is turned into
   heights here and gets no warning. A record can't say whether its altitude is the logger's own
@@ -2079,6 +2087,17 @@ accelerometer leans. The other six have a condition the log does show:
   (`one_canopy`). A descent read as two canopies' gets none.
 - **Burnout off the accelerometer** ([#787](https://github.com/nrdptel/fusionspace-eridanus/issues/787)).
   Burnout from the speed's peak, a floor, averages no accelerometer trace and gets none.
+- **A pad shorter than the synthetic logs'** ([#876](https://github.com/nrdptel/fusionspace-eridanus/issues/876)). The pad is the time from the first
+  sample the readings keep to liftoff's earliest time: liftoff less its bound (`pad_s` in the
+  library and in Python's readings). Under 2 s it warns, since every synthetic log starts 2 to
+  10 s before liftoff, and so does a log with no liftoff read, which can't show its pad. It bears
+  on every reading that stands on the pad's zero or liftoff's time. The drogue's and the main's
+  rates are slopes over their own legs and carry neither.
+- **A barometer's readings** ([#958](https://github.com/nrdptel/fusionspace-eridanus/issues/958)). A reading off a GNSS receiver's or an
+  accelerometer's track gets none.
+- **A Blue Raven's or an Eggtimer's log** ([#1299](https://github.com/nrdptel/fusionspace-eridanus/issues/1299)). The log's format names its
+  logger's family. A record saved before the format was kept can't show it, so it warns as a
+  Blue Raven's.
 - **More than one span past 2 g** ([#789](https://github.com/nrdptel/fusionspace-eridanus/issues/789)).
   A span starts where the accelerometer's trace, cleaned of spikes
   ([the accelerometer](#the-accelerometer)), passes 2 g. It ends where the trace's running mean
