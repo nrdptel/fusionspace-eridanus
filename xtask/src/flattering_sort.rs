@@ -49,7 +49,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 34] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 48] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -220,6 +220,76 @@ const OTHER_WARNINGS: [(u32, &str, &str); 34] = [
         1301,
         "crates/hpr-flightdata/src/readings/issues.rs",
         "\"issue #1301: the bounds take the barometer's gain error as 0.25% of the \\",
+    ),
+    (
+        725,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #725: the 90% intervals and lower ends were fitted and judged on synthetic \\",
+    ),
+    (
+        876,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #876: the log holds less than 2 s before liftoff, or no liftoff was read to \\",
+    ),
+    (
+        958,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #958: the synthetic barometers the intervals were judged on draw a noise \\",
+    ),
+    (
+        1052,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1052: the 90% intervals of liftoff, the apogee's height and time, the top \\",
+    ),
+    (
+        1299,
+        "crates/hpr-flightdata/src/readings/issues.rs",
+        "\"issue #1299: the synthetic flights the intervals were judged on write a Blue \\",
+    ),
+    (
+        717,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #717: the track fuses a GNSS receiver's altitude once the smoother trusts \\",
+    ),
+    (
+        725,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #725: the smoother's 90% intervals were judged on synthetic flights whose \\",
+    ),
+    (
+        875,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #875: the track fuses a Blue Raven's accelerometer on a climb fast enough \\",
+    ),
+    (
+        876,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #876: the log holds less than 2 s before liftoff, and every synthetic log \\",
+    ),
+    (
+        958,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #958: the synthetic barometers the smoother's intervals were judged on \\",
+    ),
+    (
+        1299,
+        "crates/hpr-flightdata/src/smoother/issues.rs",
+        "\"issue #1299: the synthetic flights the smoother's intervals were judged on write \\",
+    ),
+    (
+        725,
+        "crates/hpr/src/fit.rs",
+        "\"issue #725: the fit's 90% intervals were counted on synthetic flights whose \\",
+    ),
+    (
+        958,
+        "crates/hpr/src/fit.rs",
+        "\"issue #958: the synthetic barometers the fit's intervals were counted on draw a \\",
+    ),
+    (
+        1299,
+        "crates/hpr/src/fit.rs",
+        "\"issue #1299: the synthetic flights the fit's intervals were counted on write a \\",
     ),
 ];
 
