@@ -1,7 +1,7 @@
 # ADR-421: The boost cut's pad follows the line down, and a bad top refuses the log (2026-12-12)
 
 - **Status:** accepted; closes [#1767][i1767] (part of [#1774][i1774]); amends [ADR-327][adr-327]'s decision 3, the dip test, to accept a new named refusal; adds checks; loosens no tolerance and changes no reference
-- **Summary:** Before liftoff the boost cut's pad follows the fitted line down, and a top speed read from a window that reaches back to the pad, whose later half reads more than 10 m/s slower than the whole, refuses the log as `NoCut::TopFromPad` instead of cutting it early. On #1767's sweep of 1,440 synthetic logs each is cut at its clean log's sample or refused; the dip test now also refuses 81 of 1,801 dipped logs, each of which, walked without the refusal, is cut 0.76 to 1.73 s early.
+- **Summary:** Before liftoff the boost cut's pad follows the fitted line down, and a top speed read from a window that reaches back to the pad, whose later half reads more than 10 m/s (33 ft/s) slower than the whole, refuses the log as `NoCut::TopFromPad` instead of cutting it early. On #1767's sweep of 1,440 synthetic logs each is cut at its clean log's sample or refused; the dip test now also refuses 81 of 1,801 dipped logs, each of which, walked without the refusal, is cut 0.76 to 1.73 s early.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
 [adr-321]: 0321-m7-3c4-in-three-the-track-as-a-receiver-reads-it.md
