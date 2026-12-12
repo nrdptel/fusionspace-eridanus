@@ -147,16 +147,12 @@ added its warning, not by a fix, and the error it warns of is unchanged:
 - **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.11 to 0.92 calibers on the short
   model, and about 0.08 fitted over −3° to 4°.
 
-Both still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
-`the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed
-tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's
-`normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on
-`main` at 935ea345 and on this branch, which changes no crate. The center of pressure through the
-transonic join is still open under #618, #619, #710 and #1346.
-
-One of the issues `known_air.rs` warns of, #1790 (a corrected top speed on a humid field), is closed by #1976. That
-pull request gave the warning the gap the humid soundings measured, and left the interval as it was. The warning
-still holds: `the_humid_fields_warning_gives_the_notes_measured_size` holds its figures to the research note's table.
+Both still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and `the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model`
+hold the quoted ranges to the committed tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's
+`normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on `main` at 935ea345 and on this branch, which
+changes no crate. The center of pressure through the transonic join is still open under #618, #619, #710 and #1346. One of the issues `known_air.rs` warns of,
+#1790 (a corrected top speed on a humid field), is closed by #1976. That pull request gave the warning the gap the humid soundings measured, and left the
+interval as it was. The warning still holds: `the_humid_fields_warning_gives_the_notes_measured_size` holds its figures to the research note's table.
 
 ## 5. The blind audit
 
