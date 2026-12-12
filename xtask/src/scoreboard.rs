@@ -2006,14 +2006,14 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
 /// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
-/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1767] and
-/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
+/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1774] and
+/// [#1979] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
 /// and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
 /// [#676]: known_issues::NOT_HELD_OUT
-/// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+/// [#1979]: known_issues::BOOST_CUT_SHORT_BURN
 /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
 fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     use hpr_validate::real_flight::assumed_altimeters;
@@ -2073,8 +2073,8 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     }
     if !boost.is_empty() {
         for issue in [
-            known_issues::BOOST_CUT_SHORT_BURN,
             known_issues::BOOST_CUT_LONG_RUN,
+            known_issues::BOOST_CUT_SHORT_BURN,
         ] {
             warnings.push(Warning::new(issue, cells(&boost)));
         }
@@ -2228,7 +2228,7 @@ mod tests {
     use super::*;
 
     /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
-    /// of #676 on the collection's and the held-out flights', and of #1767 and #1774 on the
+    /// of #676 on the collection's and the held-out flights', and of #1774 and #1979 on the
     /// apogee predicted from the boost, each while its cell is measured; an unmeasured cell
     /// warns of nothing.
     #[test]
@@ -2262,7 +2262,7 @@ mod tests {
                  `accuracy.from-boost.hpr`"
             )
         );
-        for number in [1767, 1774] {
+        for number in [1774, 1979] {
             assert_eq!(
                 on(&committed, number).as_deref(),
                 Some("`accuracy.from-boost.hpr`")
@@ -2296,7 +2296,7 @@ mod tests {
             .iter()
             .map(|warning| warning.issue.number)
             .collect();
-        assert_eq!(numbers, [676, 1767, 1774]);
+        assert_eq!(numbers, [676, 1774, 1979]);
     }
 
     /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee

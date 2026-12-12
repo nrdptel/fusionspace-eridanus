@@ -12,9 +12,10 @@
   "chosen_past_gap": 1,
   "refused": {
     "a log slower than 8 Hz": 2,
+    "a top read across the pad that its window's later half doesn't bear out": 1,
     "the transonic limit before a cut": 36
   },
-  "cut": 26,
+  "cut": 25,
   "cut_in_burn": 0,
   "cut_burn_unknown": 6,
   "predictions": {
@@ -74,9 +75,9 @@
       },
       {
         "name": "held out",
-        "cut": 12,
+        "cut": 11,
         "unpredicted": {
-          "hpr's forward simulation doesn't fly it": 2,
+          "hpr's forward simulation doesn't fly it": 1,
           "too little up to the cut to fit": 1
         },
         "predicted": 9,

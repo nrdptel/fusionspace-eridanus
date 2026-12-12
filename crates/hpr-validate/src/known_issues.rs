@@ -11,7 +11,7 @@
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
-//! - [`BOOST_CUT_SHORT_BURN`] (#1767) and [`BOOST_CUT_LONG_RUN`] (#1774): every apogee
+//! - [`BOOST_CUT_LONG_RUN`] (#1774) and [`BOOST_CUT_SHORT_BURN`] (#1979): every apogee
 //!   predicted from the boost cut, and every mean of them.
 //!
 //! [ADR-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
@@ -86,15 +86,16 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
            may flatter it. They carry no band for it",
 };
 
-/// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767): bad readings before a
-/// short burn, or a step down that stays before ignition, move the boost cut.
+/// [#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979): bad readings before the
+/// shortest burns still move the boost cut on logs slower than 20 Hz. It follows
+/// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767), whose fix refuses such a
+/// log at 20 Hz and keeps a step down that stays from cutting late.
 pub const BOOST_CUT_SHORT_BURN: ReportIssue = ReportIssue {
-    number: 1767,
-    text: "issue #1767: bad readings just before a burn shorter than the cut's 0.5 s speed \
-           window, or a step down that stays just before ignition, move the \
+    number: 1979,
+    text: "issue #1979: bad readings just before a 0.125 s burn still move the \
            [boost cut](https://hpr.fusionspace.co/physics/flight-fit.html#apogee-from-the-boost) \
-           early or late on synthetic logs. The cut has no rule that tells such a log from a \
-           clean one, and what that does to the predicted apogee is not measured",
+           early on synthetic logs sampled every 0.07 or 0.1 s, and on one at 20 Hz. What that \
+           does to the predicted apogee is not measured",
 };
 
 /// [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad
@@ -113,8 +114,8 @@ pub const ALL: [ReportIssue; 6] = [
     NOT_HELD_OUT,
     PORT_AND_VENT,
     ASSUMED_ALTIMETER_PREDICTED_FIRST,
-    BOOST_CUT_SHORT_BURN,
     BOOST_CUT_LONG_RUN,
+    BOOST_CUT_SHORT_BURN,
 ];
 
 impl ReportIssue {
@@ -234,7 +235,7 @@ mod tests {
             page.contains("is not measured. **Covers:** every prediction.\n"),
             "{page}"
         );
-        assert!(!page.contains("#1767"), "{page}");
+        assert!(!page.contains("#1979"), "{page}");
     }
 
     #[test]

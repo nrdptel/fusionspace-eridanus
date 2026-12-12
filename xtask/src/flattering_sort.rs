@@ -312,14 +312,14 @@ const OTHER_WARNINGS: [(u32, &str, &str); 54] = [
         "\"issue #1403: the altimeter is taken as barometric without evidence of its make or \\",
     ),
     (
-        1767,
-        "crates/hpr-validate/src/known_issues.rs",
-        "\"issue #1767: bad readings just before a burn shorter than the cut's 0.5 s speed \\",
-    ),
-    (
         1774,
         "crates/hpr-validate/src/known_issues.rs",
         "\"issue #1774: bad readings near ignition, from one sample to long runs, and a \\",
+    ),
+    (
+        1979,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #1979: bad readings just before a 0.125 s burn still move the \\",
     ),
 ];
 
@@ -776,7 +776,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "from the boost",
             ),
             "the apogee from the boost",
-            &[674, 676, 1403, 1767, 1774],
+            &[674, 676, 1403, 1774, 1979],
         ),
         (
             between(
@@ -786,7 +786,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "start page",
             ),
             "the start page's apogee from the boost",
-            &[674, 676, 1767, 1774],
+            &[674, 676, 1774, 1979],
         ),
         (
             between(

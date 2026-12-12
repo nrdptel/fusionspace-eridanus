@@ -16,15 +16,15 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **313 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
-  label, less the four a fix has closed since: #1726, #1786, #871 and #1180 (§3). None was closed or unlabeled by the
+- **312 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
+  label, less the five a fix has closed since: #1726, #1786, #871, #1180 and #1767 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **147 need a warning:** 46 flattering, 42 mixed and 59 of unknown sign. The other 166 are 11 on the safe side and
+- **146 need a warning:** 46 flattering, 42 mixed and 58 of unknown sign. The other 166 are 11 on the safe side and
   155 that are no accuracy error.
-- **63 of the 147 are warned by name, 84 are not.** Those 84 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+- **62 of the 146 are warned by name, 84 are not.** Those 84 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b12, M10.2b19
-  and M10.2b20 warned of 42 more (§2). Fixes have closed #1726, #1786 (one of those), #871 and #1180 (§3).
-- **The two warnings that name a closed issue still hold** (#1198 and #1290, §4).
+  and M10.2b20 warned of 42 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871 and #1180 (§3).
+- **The three warnings that name a closed issue still hold** (#1198, #1290 and #1790, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
 ## 1. The population
@@ -33,7 +33,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or
 labeled `P-critical` or `env-core` from that day to the record's. On the record's day, 2026-12-08, the same query
 gives 317: the 316 and #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or lost
-its label by then; fixes have since closed #1726, #1786, #871 and #1180 (§3), and the record lists each as closed
+its label by then; fixes have since closed #1726, #1786, #871, #1180 and #1767 (§3), and the record lists each as closed
 with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and closed
 before the population's day.
 
@@ -104,23 +104,23 @@ error, as #866 and #867).
 |---|---|---|---|
 | flattering | 46 | 26 | 20 |
 | mixed | 42 | 13 | 29 |
-| unknown sign | 59 | 24 | 35 |
+| unknown sign | 58 | 23 | 35 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 155 | not needed | not needed |
-| all | 313 | 63 | 84 |
+| all | 312 | 62 | 84 |
 
-The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the
-warnings §2 names since: three of M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve,
-M10.2b12's three, M10.2b19's seven and M10.2b20's six. Four left the table, each fixed: #1726 (unknown; M10.2b10:
-the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
-M10.2b11: a note when an altimeter's temperature moved) and #1180 (unknown; M10.2b12: a note on Blue Raven events).
+The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b19's seven and M10.2b20's six. Five left the table,
+each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
+M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events) and #1767 (unknown, warned by
+M10.2b20; #1980: the boost cut).
 
 Warned by name:
 - **flattering (26):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #773, #774, #779, #787, #872,
   #876, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1790.
 - **mixed (13):** #68, #73, #87, #120, #121, #222, #725, #789, #805, #1070, #1103, #1108, #1788.
-- **unknown sign (24):** #8, #64, #106, #213, #219, #674, #676, #701, #717, #761, #875, #958, #981, #1052, #1073,
-  #1281, #1299, #1301, #1403, #1597, #1654, #1767, #1774, #1782.
+- **unknown sign (23):** #8, #64, #106, #213, #219, #674, #676, #701, #717, #761, #875, #958, #981, #1052, #1073,
+  #1281, #1299, #1301, #1403, #1597, #1654, #1774, #1782.
 
 Not warned, M10.2b3's list:
 - **flattering (20):** #585, #595, #635, #706, #709, #730, #756, #864, #1019, #1201, #1220, #1236, #1249, #1251,
