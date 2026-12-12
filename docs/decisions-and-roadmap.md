@@ -450,6 +450,7 @@ until someone rewrites it in plainer words.
 | [ADR-419: M10.2b19, the synthetic logs' and the receiver's warnings][adr-419] | Seven issues say where the synthetic flights the analyzer's bounds and intervals were judged on differ from real logs, or that no real flight has checked them. Each now prints a warning by number wherever HPR Sim prints a number it bears on and the log shows its condition: on the readings, on the smoothed track, and on the fit. The readings keep how long the log holds before liftoff and the format it was read as, so a short pad and a logger's family can be told. The apogee's height and its interval become two parts, so the fit, which prints the height without its interval, doesn't carry the intervals' warnings. |  |
 | [ADR-420: M10.2b20, the reports' warnings][adr-420] | Six issues bear on numbers that only the validation reports print: the real flights' apogee errors and climb RMS, and the apogee predicted from the boost cut. Each report that prints one of those numbers now lists the issues in a *Known issues* section, naming the flights or cells each covers. The accuracy page, the fit page and three pages that quote a real flight's figure name the same issues beside it. |  |
 | [ADR-421: The boost cut's pad follows the line down, and a bad top refuses the log][adr-421] | Before liftoff the boost cut's pad follows the fitted line down, and a top speed read from a window that reaches back to the pad, whose later half reads more than 10 m/s (33 ft/s) slower than the whole, refuses the log as `NoCut::TopFromPad` instead of cutting it early. On #1767's sweep of 1,440 synthetic logs each is cut at its clean log's sample or refused; the dip test now also refuses 81 of 1,801 dipped logs, each of which, walked without the refusal, is cut 0.76 to 1.73 s early. |  |
+| [ADR-422: M10.2b13, the subsonic drag warnings][adr-422] | Ten open issues bear on HPR Sim's drag below the speed of sound, or on a term first charged there: a fin's edges and its junction with the body, its friction, a square trailing edge, a rail button's screw head, a drawn step in radius, the base behind a boattail and the finish. Each is now named by a warning on every flight that meets its condition, and on the fit and comparison of such a flight. Six are new warnings. Four are named in the warning of an issue that holds on the same condition, so a finned rocket prints three more lines rather than six. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1110,7 +1111,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b10"></a>[M10.2b10][done-8] | The smoother, fit and comparison | done |
 | <a id="m10-2b11"></a>[M10.2b11][done-8] | The height track's readings | done |
 | <a id="m10-2b12"></a>[M10.2b12][done-8] | The accelerometer and Blue Raven events | done |
-| <a id="m10-2b13"></a>[M10.2b13][phase-8] | Subsonic drag | not yet done |
+| <a id="m10-2b13"></a>[M10.2b13][done-8] | Subsonic drag | done |
 | <a id="m10-2b14"></a>[M10.2b14][phase-8] | Fast drag | not yet done |
 | <a id="m10-2b15"></a>[M10.2b15][phase-8] | Stability | not yet done |
 | <a id="m10-2b16"></a>[M10.2b16][phase-8] | Recovery and flutter | not yet done |
@@ -1654,6 +1655,7 @@ is the milestone that added or will add that test.
 [adr-419]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0419-m10-2b19-the-synthetic-logs-and-the-receivers-warnings.md
 [adr-420]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0420-m10-2b20-the-reports-warnings.md
 [adr-421]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md
+[adr-422]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0422-m10-2b13-the-subsonic-drag-warnings.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

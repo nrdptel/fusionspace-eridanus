@@ -488,6 +488,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b12 The accelerometer and Blue Raven events ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b19 Synthetic logs, GNSS and the intervals' evidence ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b20 The boost cut and the accuracy page ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b13 Subsonic drag ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2436,6 +2437,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b12 The accelerometer and Blue Raven events** (ADR-418) *Done when:* ADR-418's.
       - [x] **M10.2b19 Synthetic logs, GNSS and the intervals' evidence** (ADR-419) *Done when:* ADR-418's.
       - [x] **M10.2b20 The boost cut and the accuracy page** (ADR-420) *Done when:* ADR-418's.
+      - [x] **M10.2b13 Subsonic drag** (ADR-422) *Done when:* ADR-414's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 
