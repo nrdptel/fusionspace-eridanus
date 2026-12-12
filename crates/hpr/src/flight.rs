@@ -338,6 +338,19 @@ impl Flight {
             let layout = &simulation.assembly().layout;
             let mut warnings = hpr_sim::issues::layout_issue_warnings(layout, summary.max_mach);
             warnings.extend(hpr_sim::issues::friction_issue_warnings(summary.max_mach));
+            // A motor burned if the rocket left the pad, or one lit in the air or burned out.
+            let motor_burned = result.events.iter().any(|event| {
+                matches!(
+                    event.kind,
+                    hpr_sim::EventKind::Liftoff
+                        | hpr_sim::EventKind::Ignition(_)
+                        | hpr_sim::EventKind::Burnout
+                )
+            });
+            warnings.extend(hpr_sim::issues::base_rule_issue_warnings(
+                summary.max_mach,
+                motor_burned,
+            ));
             // A base behind a boattail is each vehicle's own: a sustainer's tail is no base on
             // the stack.
             let aeros: Vec<&hpr_aero::AeroModel> = vehicles
@@ -422,6 +435,9 @@ impl Flight {
             [ground_msl_m, top_msl_m],
             summary.max_mach,
         ));
+        // The top Mach number reads low against RocketPy's on a drag both fly, so a flight on its
+        // own drag meets it too.
+        issue_warnings.extend(hpr_sim::issues::top_mach_issue_warnings(summary.max_mach));
         // The flight's lowest height is the ground it starts from and lands on.
         let beyond_tables = environment.beyond_tables([ground_msl_m, top_msl_m]);
         Ok(Self {

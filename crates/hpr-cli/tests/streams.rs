@@ -150,8 +150,9 @@ fn sim_writes_its_diagnostics_to_stderr() {
     // The issue's count was seven lines, which once went to standard output; the help line
     // pointing at the Accuracy page has since become the trust note that ends the result. From
     // Mach 0.6 the flight meets #1290 too, past Mach 0.8 #1198, and one help line gives the
-    // issues' address. Its fins add #858 (their edges) and #69 (their junction) at any speed.
-    assert_eq!(printed.err.lines().count(), 11, "{}", printed.err);
+    // issues' address. Its fins add #858 (their edges) and #69 (their junction) at any speed,
+    // and every flight on hpr's drag #913 (the base rule) and #1019 (the top Mach number).
+    assert_eq!(printed.err.lines().count(), 13, "{}", printed.err);
     assert!(
         printed.out.contains("\nHow far to trust it. Simulated"),
         "{}",

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1659" viewBox="0 0 760 1659" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1979" viewBox="0 0 760 1979" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr sim validation/fixtures/ork/guides/level-1.ork` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="1659" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="1627" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="1979" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="1947" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr sim validation/fixtures/ork/guides/level-1.ork</text>
 <text x="52" y="55" xml:space="preserve" fill="#0B0F1C">Level 1 guide rocket (level-1.ork)</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">configuration 1 of 2: [H170M-10]</text>
@@ -35,71 +35,91 @@
 <text x="52" y="535" xml:space="preserve" fill="#0B0F1C">    This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="551" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #68: base drag reads high from Mach 0.8 to 1.2 (0.225 against a measured 0.156</text>
 <text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    at Mach 0.9). So the apogee, top speed and drift read low, and the flutter margin and largest</text>
-<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    dynamic pressure look better than they are. This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #858: a fin&apos;s edges take Niskanen&apos;s rules, which two-dimensional tests put off</text>
-<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the</text>
-<text x="52" y="631" xml:space="preserve" fill="#0B0F1C">    stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads</text>
-<text x="52" y="647" xml:space="preserve" fill="#0B0F1C">    high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and</text>
-<text x="52" y="663" xml:space="preserve" fill="#0B0F1C">    the flutter margin and largest dynamic pressure look better than they are. A square trailing</text>
-<text x="52" y="679" xml:space="preserve" fill="#0B0F1C">    edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded</text>
-<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">    one&apos;s half of that. Where the drag reads low, the apogee and top speed read high, and where a</text>
-<text x="52" y="711" xml:space="preserve" fill="#0B0F1C">    fixed delay fires soon after apogee the deployment speed reads low</text>
-<text x="52" y="727" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #69: the fin-body junction&apos;s drag is left out. Below Mach 0.8 it is small and</text>
-<text x="52" y="743" xml:space="preserve" fill="#0B0F1C">    favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top</text>
-<text x="52" y="759" xml:space="preserve" fill="#0B0F1C">    speed and drift read low, and the flutter margin and largest dynamic pressure look better than</text>
-<text x="52" y="775" xml:space="preserve" fill="#0B0F1C">    they are. The fins&apos; friction is taken on the rocket&apos;s length; on their own chord it would be</text>
-<text x="52" y="791" xml:space="preserve" fill="#0B0F1C">    higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee</text>
-<text x="52" y="807" xml:space="preserve" fill="#0B0F1C">    and top speed read high, and where a fixed delay fires soon after apogee the deployment speed</text>
-<text x="52" y="823" xml:space="preserve" fill="#0B0F1C">    reads low. Near Mach 1 and above, the drag a tunnel model&apos;s fins added measured about twice</text>
-<text x="52" y="839" xml:space="preserve" fill="#0B0F1C">    what the fins alone give, so the drag there reads low too. This flight reaches Mach 0.84 at 1.7</text>
-<text x="52" y="855" xml:space="preserve" fill="#0B0F1C">    s</text>
-<text x="52" y="871" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar</text>
-<text x="52" y="887" xml:space="preserve" fill="#0B0F1C">    run near the nose lowers it, by 3.6% on RocketPy&apos;s Calisto at Mach 0.3. The default finish, 20</text>
-<text x="52" y="903" xml:space="preserve" fill="#0B0F1C">    µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted,</text>
-<text x="52" y="919" xml:space="preserve" fill="#0B0F1C">    gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would</text>
-<text x="52" y="935" xml:space="preserve" fill="#0B0F1C">    raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee,</text>
-<text x="52" y="951" xml:space="preserve" fill="#0B0F1C">    top speed and drift read low, and the flutter margin and largest dynamic pressure look better</text>
-<text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    than they are. A bare print&apos;s layer ridges can be rougher than its finish, so its friction</text>
-<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after</text>
-<text x="52" y="999" xml:space="preserve" fill="#0B0F1C">    apogee the deployment speed reads low</text>
-<text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket&apos;s on</text>
-<text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    four private designs, cause unknown; this flight&apos;s may read high by as much</text>
-<text x="52" y="1047" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11</text>
-<text x="52" y="1063" xml:space="preserve" fill="#0B0F1C">    to 0.92 calibers aft of the tunnel&apos;s at Mach 0.6 and 0.8, as the report&apos;s curve reads; fitted</text>
-<text x="52" y="1079" xml:space="preserve" fill="#0B0F1C">    over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This</text>
-<text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="1111" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind</text>
-<text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">    tunnel&apos;s on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. This</text>
-<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
-<text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">event                   time                 height                    speed</text>
-<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">liftoff               0.00 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)</text>
-<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">rail exit             0.12 s      1.9 m      (6 ft)    26.3 m/s    (86 ft/s)</text>
-<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">burnout               2.14 s    406.4 m   (1333 ft)   240.4 m/s   (789 ft/s)</text>
-<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">apogee               11.62 s   1065.1 m   (3494 ft)     0.1 m/s     (0 ft/s)</text>
-<text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">charge               12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s)</text>
-<text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">deployment           12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s), airspeed 5.1 m/s (17</text>
-<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    ft/s)</text>
-<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">ground hit          245.78 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)</text>
-<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">(heights are the center of gravity&apos;s above the site; speeds are over the ground, and a deployment&apos;s</text>
-<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">airspeed through the air)</text>
-<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">top speed             285.6 m/s (937 ft/s) at 1.73 s</text>
-<text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">top Mach number       0.842</text>
-<text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.4 m/s (15 ft/s)</text>
-<text x="52" y="1447" xml:space="preserve" fill="#0B0F1C">How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of</text>
-<text x="52" y="1463" xml:space="preserve" fill="#0B0F1C">fliers&apos; own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in</text>
-<text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">its day&apos;s air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.</text>
-<text x="52" y="1495" xml:space="preserve" fill="#0B0F1C">The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee&apos;s ranges</text>
-<text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">are from this flight flown many times more with the mass without motors, the drag, the motors&apos;</text>
-<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">impulse and burn time and the rail&apos;s angles scattered, as for a rocket known only by its design</text>
-<text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,</text>
-<text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">too few for a 50% range; in most misses the logged apogee fell below its range. This flight was</text>
-<text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher</text>
-<text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above</text>
-<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
-<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
+<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    dynamic pressure look better than they are. On a measured fin-stabilized body, Hart&apos;s free</text>
+<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">    flight, the whole drag read 19% to 38% high from Mach 0.8 to 1.2 and peaked at Mach 1.08, not</text>
+<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    1.04 to 1.05 (#635). What that does to a real flight&apos;s apogee is not yet sized (#709). This</text>
+<text x="52" y="631" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="647" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #858: a fin&apos;s edges take Niskanen&apos;s rules, which two-dimensional tests put off</text>
+<text x="52" y="663" xml:space="preserve" fill="#0B0F1C">    both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the</text>
+<text x="52" y="679" xml:space="preserve" fill="#0B0F1C">    stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads</text>
+<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">    high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and</text>
+<text x="52" y="711" xml:space="preserve" fill="#0B0F1C">    the flutter margin and largest dynamic pressure look better than they are. A square trailing</text>
+<text x="52" y="727" xml:space="preserve" fill="#0B0F1C">    edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded</text>
+<text x="52" y="743" xml:space="preserve" fill="#0B0F1C">    one&apos;s half of that. Where the drag reads low, the apogee and top speed read high, and where a</text>
+<text x="52" y="759" xml:space="preserve" fill="#0B0F1C">    fixed delay fires soon after apogee the deployment speed reads low</text>
+<text x="52" y="775" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #69: the fin-body junction&apos;s drag is left out. Below Mach 0.8 it is small and</text>
+<text x="52" y="791" xml:space="preserve" fill="#0B0F1C">    favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top</text>
+<text x="52" y="807" xml:space="preserve" fill="#0B0F1C">    speed and drift read low, and the flutter margin and largest dynamic pressure look better than</text>
+<text x="52" y="823" xml:space="preserve" fill="#0B0F1C">    they are. The fins&apos; friction is taken on the rocket&apos;s length; on their own chord it would be</text>
+<text x="52" y="839" xml:space="preserve" fill="#0B0F1C">    higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee</text>
+<text x="52" y="855" xml:space="preserve" fill="#0B0F1C">    and top speed read high, and where a fixed delay fires soon after apogee the deployment speed</text>
+<text x="52" y="871" xml:space="preserve" fill="#0B0F1C">    reads low. Near Mach 1 and above, the drag a tunnel model&apos;s fins added measured about twice</text>
+<text x="52" y="887" xml:space="preserve" fill="#0B0F1C">    what the fins alone give, so the drag there reads low too. This flight reaches Mach 0.84 at 1.7</text>
+<text x="52" y="903" xml:space="preserve" fill="#0B0F1C">    s</text>
+<text x="52" y="919" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar</text>
+<text x="52" y="935" xml:space="preserve" fill="#0B0F1C">    run near the nose lowers it, by 3.6% on RocketPy&apos;s Calisto at Mach 0.3. The default finish, 20</text>
+<text x="52" y="951" xml:space="preserve" fill="#0B0F1C">    µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted,</text>
+<text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would</text>
+<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee,</text>
+<text x="52" y="999" xml:space="preserve" fill="#0B0F1C">    top speed and drift read low, and the flutter margin and largest dynamic pressure look better</text>
+<text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    than they are. A bare print&apos;s layer ridges can be rougher than its finish, so its friction</text>
+<text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after</text>
+<text x="52" y="1047" xml:space="preserve" fill="#0B0F1C">    apogee the deployment speed reads low</text>
+<text x="52" y="1063" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #913: below Mach 1, base drag takes Fleeman&apos;s rule, 0.12 + 0.13M². Against a</text>
+<text x="52" y="1079" xml:space="preserve" fill="#0B0F1C">    full-scale flat base&apos;s measured drag it reads 0.021 low at Mach 0.30, so the apogee and top</text>
+<text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">    speed read high, and where a fixed delay fires soon after apogee the deployment speed reads</text>
+<text x="52" y="1111" xml:space="preserve" fill="#0B0F1C">    low. Past Mach 0.5 it reads high, by 0.024 at Mach 0.71 and 0.035 at 0.82, so the apogee, top</text>
+<text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">    speed and drift read low, and the flutter margin and largest dynamic pressure look better than</text>
+<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">    they are. While a motor burns, its case&apos;s area comes off the base first. On a minimum-diameter</text>
+<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    rocket, tests with a jet near Mach 0.6 to 1.0 put that 0.11 to 0.20 low (#633). So the apogee</text>
+<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    and top speed read high, and where a fixed delay fires soon after apogee the deployment speed</text>
+<text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">    reads low. A rocket flown with its motor burning measured a base thrust below Mach 1.8 (#667).</text>
+<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    So while a motor burns it may read high: the apogee, top speed and drift read low, and the</text>
+<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    flutter margin and largest dynamic pressure look better than they are. This flight reaches Mach</text>
+<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    0.84 at 1.7 s</text>
+<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #172: the static margin read up to 0.1108 calibers above OpenRocket&apos;s on</text>
+<text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">    four private designs, cause unknown; this flight&apos;s may read high by as much</text>
+<text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1290: on one of two wind-tunnel models, the center of pressure sat 0.11</text>
+<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    to 0.92 calibers aft of the tunnel&apos;s at Mach 0.6 and 0.8, as the report&apos;s curve reads; fitted</text>
+<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    over −3° to 4°, about 0.08 at 0.8. So from Mach 0.6 the flight margin may read high. This</text>
+<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">warning: stability, issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind</text>
+<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    tunnel&apos;s on two models at Mach 0.9, so past Mach 0.8 the flight margin may read high. This</text>
+<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">warning: flight, issue #1019: the top Mach number read below RocketPy&apos;s on 8 of the 9 flights both</text>
+<text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">    fly on the same inputs, by up to 0.235%, while their top speeds agreed within 0.051%. The cause</text>
+<text x="52" y="1431" xml:space="preserve" fill="#0B0F1C">    is not found, so this flight&apos;s may read low by as much or more. A flight just under a Mach</text>
+<text x="52" y="1447" xml:space="preserve" fill="#0B0F1C">    number where a warning starts or turns, or where a validated band of speed ends, may be past</text>
+<text x="52" y="1463" xml:space="preserve" fill="#0B0F1C">    it. This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
+<text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">event                   time                 height                    speed</text>
+<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">liftoff               0.00 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)</text>
+<text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">rail exit             0.12 s      1.9 m      (6 ft)    26.3 m/s    (86 ft/s)</text>
+<text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">burnout               2.14 s    406.4 m   (1333 ft)   240.4 m/s   (789 ft/s)</text>
+<text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">apogee               11.62 s   1065.1 m   (3494 ft)     0.1 m/s     (0 ft/s)</text>
+<text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">charge               12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s)</text>
+<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">deployment           12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s), airspeed 5.1 m/s (17</text>
+<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    ft/s)</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">ground hit          245.78 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">(heights are the center of gravity&apos;s above the site; speeds are over the ground, and a deployment&apos;s</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">airspeed through the air)</text>
+<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">top speed             285.6 m/s (937 ft/s) at 1.73 s</text>
+<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">top Mach number       0.842</text>
+<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.4 m/s (15 ft/s)</text>
+<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of</text>
+<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">fliers&apos; own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">its day&apos;s air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.</text>
+<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee&apos;s ranges</text>
+<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">are from this flight flown many times more with the mass without motors, the drag, the motors&apos;</text>
+<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">impulse and burn time and the rail&apos;s angles scattered, as for a rocket known only by its design</text>
+<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,</text>
+<text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">too few for a 50% range; in most misses the logged apogee fell below its range. This flight was</text>
+<text x="52" y="1895" xml:space="preserve" fill="#0B0F1C">flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher</text>
+<text x="52" y="1911" xml:space="preserve" fill="#0B0F1C">than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above</text>
+<text x="52" y="1927" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
+<text x="52" y="1943" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="131.3" x2="40" y2="131.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="131.3" r="9" fill="#0B0F1C"/><text x="18" y="135.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
 <line x1="27" y1="483.3" x2="40" y2="483.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="483.3" r="9" fill="#0B0F1C"/><text x="18" y="487.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>
-<line x1="27" y1="1187.3" x2="40" y2="1187.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="1187.3" r="9" fill="#0B0F1C"/><text x="18" y="1191.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">D</text>
+<line x1="27" y1="1507.3" x2="40" y2="1507.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="1507.3" r="9" fill="#0B0F1C"/><text x="18" y="1511.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">D</text>
 </svg>

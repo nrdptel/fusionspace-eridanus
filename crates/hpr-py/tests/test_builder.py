@@ -232,28 +232,30 @@ def test_a_rocket_unstable_where_it_has_no_margin_is_flagged(repo, tmp_path):
     assert "its apogee is not a prediction" in flag["message"]
 
 def test_a_subsonic_flight_meets_no_shape_drag_issue():
-    # Only its fins' #858 and #69, which every fin set raises at any speed (M10.2b13), #18, which
-    # every flight on hpr's drag raises (ADR-190), and #172, which every flight with a margin
-    # raises (ADR-181).
+    # Only its fins' #858 and #69, which every fin set raises at any speed (M10.2b13), #18 and
+    # #913, which every flight on hpr's drag raises (ADR-190, M10.2b14), #172, which every flight
+    # with a margin raises (ADR-181), and #1019, which every flight raises (M10.2b14).
     warnings = example_flight(example_rocket()).issue_warnings
-    assert [warning["issue"] for warning in warnings] == [858, 69, 18, 172]
+    assert [warning["issue"] for warning in warnings] == [858, 69, 18, 913, 172, 1019]
 
 
 def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
     """The synthetic two-stage rocket, past Mach 1: its tangent-ogive nose meets #67 and #222,
     and its conical interstage, a shoulder, #67; its two fin sets meet #858 and #69, at any speed;
-    base drag (#68) and friction (#18) need no part. From Mach 0.6 its flight margin may read high (#1290), and past Mach 0.8 more so
+    its nose meets #706 too; base drag (#68), the whole drag faster than sound (#1513), friction
+    (#18) and the base rule (#913) need no part. From Mach 0.6 its flight margin may read high (#1290), and past Mach 0.8 more so
     (#1198), both after #172, which needs only a margin.
     Its rail buttons put its center of gravity off the axis (#219), and past the body's
     supersonic join's start its damping stations leave their centers of pressure (#106): two
-    issues of the flight's path, whose signs depend on the case (ADR-201)."""
+    issues of the flight's path, whose signs depend on the case (ADR-201). Last, #1019, the top
+    Mach number's, which every flight meets."""
     rocket = hpr.Rocket.from_file(
         repo / "validation/designs/synthetic-two-stage-75mm-54mm.json"
     )
     flight = hpr.Flight(rocket, hpr.Environment(32.99, -106.97, 1400.0), 1.5)
     warnings = flight.issue_warnings
     assert [warning["issue"] for warning in warnings] == [
-        67, 68, 222, 858, 69, 18, 172, 1290, 1198, 219, 106
+        67, 68, 222, 858, 69, 706, 1513, 18, 913, 172, 1290, 1198, 219, 106, 1019
     ]
     assert [warning["parts"] for warning in warnings] == [
         ["nose", "interstage"],
@@ -261,12 +263,16 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
         ["nose"],
         ["sustainer-fins", "booster-fins"],
         ["sustainer-fins", "booster-fins"],
+        ["nose"],
+        [],
+        [],
         [],
         [],
         [],
         [],
         [],
         ["nose", "sustainer-airframe", "interstage"],
+        [],
     ]
     for warning in warnings:
         assert warning["max_mach"] == flight.max_mach
@@ -276,17 +282,19 @@ def test_a_supersonic_ogive_nose_meets_its_drag_issues_by_number(repo):
             "issue", "kind", "url", "max_mach", "time_s", "parts", "message"
         }
     assert [warning["kind"] for warning in warnings] == (
-        ["drag"] * 6 + ["stability"] * 3 + ["flight"] * 2
+        ["drag"] * 9 + ["stability"] * 3 + ["flight"] * 3
     )
     # Flown on a drag table of its own, the flight's drag isn't hpr's, so it meets none of the
     # drag issues, #18 among them; the normal force is still hpr's, so #172, #1290 and #1198 stay, and
-    # so do the flight path's, which no drag changes.
+    # so do the flight path's and the top Mach number's, which no drag changes.
     table = hpr.DragTable([(0.0, 0.5), (3.0, 0.5)])
     tabled = hpr.Flight(
         rocket, hpr.Environment(32.99, -106.97, 1400.0), 1.5, drag_table=table
     )
     assert tabled.max_mach > 1.0
-    assert [warning["issue"] for warning in tabled.issue_warnings] == [172, 1290, 1198, 219, 106]
+    assert [warning["issue"] for warning in tabled.issue_warnings] == [
+        172, 1290, 1198, 219, 106, 1019
+    ]
 
 
 def test_a_catalog_motor_whose_file_fails_its_check_warns():

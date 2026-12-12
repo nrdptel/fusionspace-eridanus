@@ -845,11 +845,12 @@ impl hpr_aero::DragModel for ConstantDrag {
 
 /// Whether `flight`, flown on a drag of its own, is `own`, flown on hpr's, bit for bit: the same
 /// result, summary and warnings, less the warnings of hpr's drag buildup, which a drag of the
-/// flight's own never meets: #18 (fully turbulent friction) and its fins' #858 and #69.
+/// flight's own never meets: #18 (fully turbulent friction), #913 (the base rule) and its fins'
+/// #858 and #69.
 fn same_flight_less_the_buildups(flight: &Flight, own: &Flight) {
     assert_eq!(flight.result(), own.result());
     assert_eq!(flight.summary(), own.summary());
-    let buildups = [18, 858, 69];
+    let buildups = [18, 913, 858, 69];
     let mut warnings = own.issue_warnings().to_vec();
     for number in buildups {
         let at = warnings
@@ -1794,6 +1795,39 @@ fn a_staged_flight_is_dispersed_with_its_separation() {
 }
 
 /// The shape's stability warnings are hpr's normal force's, not its drag's (ADR-189): a second
+/// A flight from the pad burns its motor, so the base rule's warning (#913) names the case taken
+/// off the base under power (#633) and the powered flight that measured a base thrust (#667);
+/// the top Mach number's (#1019) comes last, on hpr's drag and on a drag of the flight's own.
+#[test]
+fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
+    let environment = environment();
+    let rocket = built();
+    let launch = Flight::builder(&rocket, &environment, 1.8);
+    let flight = launch.fly().unwrap();
+    assert!(
+        flight
+            .result()
+            .events
+            .iter()
+            .any(|event| event.kind == EventKind::Liftoff)
+    );
+    let base = flight
+        .issue_warnings()
+        .iter()
+        .find(|warning| warning.number() == 913)
+        .unwrap();
+    assert_eq!(
+        base.detail,
+        Some(hpr_sim::issues::IssueDetail::MotorBurned)
+    );
+    let message = base.message();
+    assert!(message.contains("(#633)") && message.contains("(#667)"), "{message}");
+    for flown in [flight, launch.clone().drag_model(HprsOwn).fly().unwrap()] {
+        let last = flown.issue_warnings().last().unwrap();
+        assert_eq!(last.number(), 1019);
+    }
+}
+
 /// fin set at the first one's station meets #325 on hpr's drag and on a drag of the flight's own
 /// alike, where the drag warnings go.
 #[test]
@@ -1819,22 +1853,25 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
             .map(hpr_sim::issues::IssueWarning::number)
             .collect()
     };
-    // hpr's drag adds the fins' #858 and #69 and #18 (fully turbulent friction); a drag of the
-    // flight's own drops them.
-    assert_eq!(numbers(&launch.fly().unwrap()), [858, 69, 18, 325, 172]);
+    // hpr's drag adds the fins' #858 and #69, #18 (fully turbulent friction) and #913 (the base
+    // rule); a drag of the flight's own drops them, and keeps #1019, the top Mach number's.
+    assert_eq!(
+        numbers(&launch.fly().unwrap()),
+        [858, 69, 18, 913, 325, 172, 1019]
+    );
     assert_eq!(
         numbers(&launch.clone().drag_model(HprsOwn).fly().unwrap()),
-        [325, 172]
+        [325, 172, 1019]
     );
     let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
     assert_eq!(
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
-        [325, 172]
+        [325, 172, 1019]
     );
-    // The rocket as built, one fin set: its #858 and #69, #18 and #172.
+    // The rocket as built, one fin set: its #858 and #69, #18, #913, #172 and #1019.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
-        [858, 69, 18, 172]
+        [858, 69, 18, 913, 172, 1019]
     );
 }
 

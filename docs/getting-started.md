@@ -50,6 +50,13 @@ The guides use these, which 0.1.0's tagged source lacks:
   flutter margin and largest dynamic pressure look better than they are; some read it low, which
   makes the apogee read high.
   [The list of drag warnings](VALIDATION.md#operating-envelope) gives each one's condition.
+- Three more drag warnings and one on the top Mach number, with seven more issues named in them
+  or in older ones: an ogive's pressure drag past Mach 1, the base below Mach 1 and while a motor
+  burns, the whole drag past Mach 1, and the peak of the drag near Mach 1. On 0.1.0, `hpr sim`
+  prints none of them. The drag errors lean both ways, as above. The top Mach number read low by
+  up to 0.3% against RocketPy's, so a flight just under a Mach number where a warning starts may
+  be past it
+  ([the top Mach warning](VALIDATION.md#the-top-mach-warning)).
 - The catalog of 1,004 motors, ThrustCurve.org's as of October 28, 2026. Release 0.1.0 bundles 32,
   so of the six Loki 38 mm H motors in [Pick a motor](pick-a-motor.md) it has one, the H125-CT.
   Its `hpr motors fetch` gets a motor it lacks from ThrustCurve.org by name.

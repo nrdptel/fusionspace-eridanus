@@ -3919,6 +3919,29 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     [finish note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-finish-roughness.md)); a bare print may be rougher than its finish
     ([#782](https://github.com/nrdptel/fusionspace-eridanus/issues/782); [print note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fdm-and-tube-friction.md)). The fully turbulent friction's
     warning (#18) names both.
+- **Fast drag terms off the measurements, each warned of on a flight it applies to**
+  ([M10.2b14](../decisions-and-roadmap.md#m10-2b14), the fast drag warnings; the same
+  [list of drag warnings](../VALIDATION.md#operating-envelope) has each one's evidence):
+  - An ogive nose's or shoulder's supersonic pressure drag is its equivalent cone's. Against
+    measured tangent ogives it reads 28% high at Mach 1.44 on a 2.93:1 nose and 38% high at
+    Mach 1.98 on a 5.75:1 one, and a few percent low from Mach 1.98 on a 3:1 nose
+    ([#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706), scored by [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616); [ogive note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md);
+    [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md)).
+  - Below Mach 1 the base takes Fleeman's rule, $0.12 + 0.13M^2$. Against a full-scale flat
+    base it reads 0.021 low at Mach 0.30 and 0.024 to 0.035 high from Mach 0.71 to 0.82
+    ([#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913); [low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). While a motor
+    burns, the case's area comes off the base first: tests with a jet put that low
+    ([#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633); [power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)), and one powered flight's base
+    thrust below Mach 1.8 puts it high ([#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667)).
+  - Faster than sound, the Basic Finner's whole drag reads 10.1% high at Mach 1.077 and 16.5% to
+    21.3% low from Mach 1.832 to 3.147, cause not found
+    ([#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513); [The Basic Finner's drag](#the-basic-finners-drag-and-pitch-damping-against-drevs-range)).
+    Past Mach 1.2 HPR Sim reads 5.1% to 14.9% under RASAero II's Calisto ([#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678)).
+  - Through Mach 1, on Hart's measured fin-stabilized body, the whole drag reads 19% to 38% high
+    and peaks at Mach 1.08, not 1.04 to 1.05 ([#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635);
+    [transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); what that does to a real flight's apogee
+    is not yet sized ([#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709)). What the square trailing edge's supersonic base drag above
+    does to a whole rocket is not yet sized either ([#622](https://github.com/nrdptel/fusionspace-eridanus/issues/622)).
 
 ## Limits and verification
 

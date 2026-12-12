@@ -151,14 +151,17 @@ list for a flight that meets none. Each is a dictionary of:
 - `parts`, the ids of the parts whose shape meets the issue's condition.
 - `message`, saying which way its numbers lean.
 
-The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 858, 864, 870, 1514 and 1572, and
-179 and 354, a separated part's. The stability issues are 64, 87, 120, 121, 172, 325, 326,
-1198 and 1290. The flight's path issues are 8, 106, 213 and 219, whose signs depend on the
-case. Some messages name another issue on the same condition: 18's names 585 and 782,
-858's names 614, and 69's names 484.
+The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 706, 858, 864, 870, 913, 1513, 1514
+and 1572, and 179 and 354, a separated part's. The stability issues are 64, 87, 120, 121,
+172, 325, 326, 1198 and 1290. The flight's path issues are 8, 106, 213 and 219, whose signs
+depend on the case, and 1019, the top Mach number. Some messages name another issue on the
+same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 706's
+names 616, 858's names 614, 913's names 633 and 667, 1513's names 678, and 1514's names
+622.
 
-`parts` is empty for base drag (issue 68) and friction (issue 18), which every rocket has.
-It's empty for 8, 121, 172, 179, 219, 354, 1198 and 1290 too.
+`parts` is empty for base drag (issues 68 and 913), friction (issue 18) and the whole drag
+faster than sound (issue 1513), which every rocket has. It's empty for 8, 121, 172, 179,
+219, 354, 1019, 1198 and 1290 too.
 
 ### `Flight.keys`
 
