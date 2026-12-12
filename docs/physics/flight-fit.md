@@ -611,10 +611,9 @@ adds three bad readings in a row, high or low, and steps up: 1,440 logs. Each is
 refused, 15 of them for such a top ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)). The
 refusal needs five samples in that later half, so it misses logs sampled slower than about 16 Hz. Before the
 shortest burn, 0.125 s, logs sampled every 0.07 or 0.1 s are still cut early
-([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). So is one log at 20 Hz with four bad
-readings in a row. On the dip test's synthetic flights the refusal also takes 81 logs whose height dips 40 m (131
-ft) in the burn. Each was cut 0.76 to 1.73 s early before it. One flight of the private collection is refused this
-way too. It had no prediction before either.
+([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). So is one log at 20 Hz. On the dip test's
+synthetic flights the refusal also takes 81 logs with a dip in the burn. Each was cut 0.76 to 1.73 s early before
+it. One flight of the private collection is refused this way too. It had no prediction before either.
 
 The rule for a fall that climbs back reads a top again only when the window that read it reaches back to the pad. Take the fitted line
 back to the window's first sample. Its height there must be at most 10 m (33 ft) above the pad's.
