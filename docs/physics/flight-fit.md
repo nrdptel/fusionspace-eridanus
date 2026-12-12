@@ -584,7 +584,7 @@ The pad is the fitted height where the line last stood still: where that half se
 under 5 m/s (16.4 ft/s), up or down. Before that, it is the first window that gives a line, five samples or more.
 Before liftoff the pad also follows the line down: the rocket can't stand below its pad, so a line under it is the
 barometer's. Without that, a step down that stays just before ignition left the pad above the step. Liftoff, and so
-the top speed, then waited for the climb to make up the step, and the cut came up to 1.5 s late
+the top speed, then waited for the climb to make up the step. The cut came up to 1.5 s late
 ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)).
 Three bad readings in a row on the pad can lift the fit past 10 m (32.8 ft) for one sample. The fitted speed
 then falls back and stays down, as it does after burnout, so this height rule stops a cut there.
@@ -601,18 +601,20 @@ The fall must still have been running at the sample before. The top speed is the
 from there ([#1441](https://github.com/nrdptel/fusionspace-eridanus/issues/1441)).
 A burn shorter than the half-second window can end before the bad readings leave it. The speed then falls straight
 into the coast, and the bad readings stay the top speed: the log would be cut after burnout, but early. Such a top
-comes from a window that reaches back to the pad, and the window's later half, its last quarter second, reads far
-slower than the whole. So where the top's window reaches back to the pad and its later half reads more than 10 m/s
-(32.8 ft/s) slower, the log gets no cut, and the reason it gives says so.
+comes from a window that reaches back to the pad. That window's later half, its last quarter second, reads far
+slower than the whole. Where the top's window reaches back to the pad and its later half reads over 10 m/s
+(32.8 ft/s) slower, the log gets no cut. The reason it gives names that top.
 
-A test sweeps steps down that stay, 30 to 100 m (98 to 328 ft), starting 1.5 s to 0.05 s before ignition, on eight
-synthetic flights with burns of 0.125 to 6 s. On the three shortest burns it adds three bad readings in a row, high
-or low, and steps up: 1,440 logs. Each is cut at its clean log's sample or refused, 15 of them for such a top
-([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)). The refusal needs five samples in that later half, so a log sampled slower than about 16 Hz
-doesn't get it: before the shortest burn, 0.125 s, logs sampled every 0.07 or 0.1 s are still cut early, as is one
-log at 20 Hz with four bad readings in a row ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). On the dip test's synthetic flights the refusal also
-takes 81 logs with a 40 m (131 ft) dip in the burn. Each was cut 0.76 to 1.73 s early before it. One flight of the
-private collection is refused this way too. It had no prediction before either.
+A test sweeps steps down that stay, the height dropping 30 to 100 m (98 to 328 ft), on eight synthetic flights.
+Their burns last 0.125 to 6 s, and the steps start 1.5 s to 0.05 s before ignition. On the three shortest burns it
+adds three bad readings in a row, high or low, and steps up: 1,440 logs. Each is cut at its clean log's sample or
+refused, 15 of them for such a top ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)). The
+refusal needs five samples in that later half, so it misses logs sampled slower than about 16 Hz. Before the
+shortest burn, 0.125 s, logs sampled every 0.07 or 0.1 s are still cut early
+([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). So is one log at 20 Hz with four bad
+readings in a row. On the dip test's synthetic flights the refusal also takes 81 logs whose height dips 40 m (131
+ft) in the burn. Each was cut 0.76 to 1.73 s early before it. One flight of the private collection is refused this
+way too. It had no prediction before either.
 
 The rule for a fall that climbs back reads a top again only when the window that read it reaches back to the pad. Take the fitted line
 back to the window's first sample. Its height there must be at most 10 m (33 ft) above the pad's.
