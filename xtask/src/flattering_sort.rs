@@ -635,55 +635,63 @@ fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
 }
 
 /// The size #1790's warning gives (`KnownAirIssue::HumidField`) is the one the research note
-/// measured: on days more than 10 K warmer than standard, the 12 humid stations' midday rows less
-/// the top speed's dry draw, 100, 250 and 500 m above the pad, in the mean and at the 5th
-/// percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5's table). The warning
-/// quotes the smallest and the largest of those six gaps; a table or a message moved alone fails
-/// here.
+/// measured: on days more than 10 K warmer than standard, the 12 humid stations' midday rows
+/// against the top speed's dry draw, 100, 250 and 500 m above the pad, in the mean and at the
+/// 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5, *The warning's
+/// size*). The warning and the guide quote the six gaps to a tenth, the readings page the mean's
+/// and the 5th percentile's apart to a hundredth. A size moved in the note, or any one copy moved
+/// alone, fails here.
 #[test]
 fn the_humid_fields_warning_gives_the_notes_measured_size() {
     const HUMID_NOTE: &str = "docs/research/humid-midday-vs-evening-profile.md";
-    let note = read(HUMID_NOTE);
-    let section = between(
+    let note = flat(&read(HUMID_NOTE));
+    let size = between(
         &note,
-        "## 5. Which hour's rows",
-        "## What the project can use",
+        "**The warning's size,** humid less the dry draw: with midday rows the mean is ",
+        " and p1 ",
         HUMID_NOTE,
     );
-    // A row's cells after its name and count: mean, p1 and p5 at 100, 250 and 500 m.
-    let row = |name: &str| -> Vec<f64> {
-        let line = section
-            .lines()
-            .find(|line| line.starts_with(&format!("| {name} |")))
-            .unwrap_or_else(|| panic!("{HUMID_NOTE}: no row `{name}` in §5"));
-        let cells: Vec<f64> = line
-            .split('|')
-            .map(str::trim)
-            .skip(3)
-            .filter(|cell| !cell.is_empty())
-            .map(|cell| {
-                cell.replace('−', "-")
-                    .parse()
-                    .unwrap_or_else(|e| panic!("{HUMID_NOTE}: `{cell}` in `{name}`: {e}"))
+    // "0.48–0.51 lower, p5 0.41, 0.49 and 0.47 lower"
+    let (mean, p5) = size
+        .split_once(" lower, p5 ")
+        .unwrap_or_else(|| panic!("{HUMID_NOTE}: the size's mean and p5: {size:?}"));
+    let figures = |text: &str| -> Vec<f64> {
+        text.split(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .filter(|word| !word.is_empty())
+            .map(|word| {
+                word.parse()
+                    .unwrap_or_else(|e| panic!("{HUMID_NOTE}: `{word}` in {text:?}: {e}"))
             })
-            .collect();
-        assert_eq!(cells.len(), 9, "{HUMID_NOTE}: `{name}`: {line}");
-        cells
+            .collect()
     };
-    let humid = row("midday, 12 stations (15–21 UTC)");
-    let dry = row("the dry draw");
-    // Mean, then p5, at each of the three heights: columns 0 and 2, 3 and 5, 6 and 8.
-    let gaps: Vec<f64> = [0, 2, 3, 5, 6, 8]
-        .iter()
-        .map(|&k| dry[k] - humid[k])
-        .collect();
-    let hundredths = |x: f64| (x * 100.0).round() / 100.0;
-    let least = hundredths(gaps.iter().copied().fold(f64::INFINITY, f64::min));
-    let most = hundredths(gaps.iter().copied().fold(f64::NEG_INFINITY, f64::max));
-    assert!(least > 0.0, "the humid rows read lower: {gaps:?}");
+    let (mean, p5) = (figures(mean), figures(p5.trim_end_matches(" lower")));
+    assert_eq!(mean.len(), 2, "the mean's range: {mean:?}");
+    assert_eq!(p5.len(), 3, "the 5th percentile at three heights: {p5:?}");
+    let least = |xs: &[f64]| xs.iter().copied().fold(f64::INFINITY, f64::min);
+    let most = |xs: &[f64]| xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    assert!(least(&p5) > 0.0 && least(&mean) > 0.0, "the humid rows read lower");
+    let all: Vec<f64> = mean.iter().chain(&p5).copied().collect();
+    let tenths = format!(
+        "{:.1} to {:.1}% of the speed lower",
+        least(&all),
+        most(&all)
+    );
+    let hundredths = format!(
+        "by {:.2} to {:.2}% of the speed in the mean and by {:.2} to {:.2}% at the 5th",
+        least(&mean),
+        most(&mean),
+        least(&p5),
+        most(&p5)
+    );
     let message = hpr_flightdata::readings::KnownAirIssue::HumidField.message();
-    let said = format!("{least:.2} to {most:.2}% of the speed lower");
-    assert!(message.contains(&said), "{said:?} in {message:?}");
+    assert!(message.contains(&tenths), "{tenths:?} in {message:?}");
+    // The guide's bullet and its example's printed warning; the readings page's table row, and
+    // its bullet's two ranges.
+    let guide = flat(&read("docs/cli.md"));
+    assert_eq!(guide.matches(&tenths).count(), 2, "docs/cli.md: {tenths:?}");
+    let page = flat(&read("docs/physics/log-readings.md"));
+    assert_eq!(page.matches(&tenths).count(), 1, "log-readings.md: {tenths:?}");
+    assert_eq!(page.matches(&hundredths).count(), 1, "log-readings.md: {hundredths:?}");
 }
 
 /// M10.2b20 (ADR-420): each page passage that quotes a validation report's real-flight errors,

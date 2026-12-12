@@ -2933,11 +2933,14 @@ A warning withdraws no reading. It says what to trust less:
   station's temperature. And a logger that counts its pad as sea level, rather than as the
   pad's own pressure altitude, makes the corrected heights read high where the pad's pressure is
   below 1,013.25 hPa, the standard's at sea level, and low where it is above.
-- [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
-  its interval allows ([why](physics/log-readings.md#with-the-days-air-given)). Weather balloons at 12 humid and coastal stations, flown at midday on
-  days more than 10 K (18 °F) warmer than standard, put a speed's error 100 to 500 m (328 to
-  1,640 ft) above the pad 0.41 to 0.51% of the speed lower than the interval takes it, in the
-  mean and at the 5th percentile.
+- [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field the true speed may lie
+  above its interval more often than the interval allows
+  ([why](physics/log-readings.md#with-the-days-air-given)). The interval takes the air's
+  moisture from nine dry stations' weather balloons. At 12 humid and coastal US stations, on
+  days more than 10 K (18 °F) warmer than standard, midday balloons put a corrected speed 100 to
+  500 m (328 to 1,640 ft) above the pad 0.4 to 0.5% of the speed lower against the truth, in the
+  mean and at the 5th percentile. On a morning flight the gap is larger, and above 500 m
+  (1,640 ft) it isn't sized.
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
   is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
   flights' days within 15 K (27 °F) of the standard's temperature. On a colder day the
@@ -3037,7 +3040,7 @@ warning: smoother, issue #981: the smoother's 90% intervals are checked on synth
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 warning: day's air, issue #1782: the corrected readings' intervals are fitted on synthetic flights alone; no real flight has checked them
 warning: day's air, issue #1788: the intervals take the temperature given to be within 2 K of the pad's air, which may be too narrow for a weather station's temperature; and a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, and low where it is above
-warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations, none humid or coastal; on 12 humid and coastal stations' midday soundings on days more than 10 K warmer than standard, a speed's error 100 to 500 m above the pad is 0.41 to 0.51% of the speed lower than the interval takes it, in the mean and at the 5th percentile, so on a humid field the speed may read lower than its interval allows
+warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations' soundings, none humid or coastal. On 12 humid and coastal stations' midday soundings, on days more than 10 K warmer than standard, a corrected speed 100 to 500 m above the pad reads 0.4 to 0.5% of the speed lower against the truth than on the nine stations', in the mean and at the 5th percentile, and more on a morning flight; higher up it isn't sized. So on a humid field the true speed may lie above the interval more often than the interval allows
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 
