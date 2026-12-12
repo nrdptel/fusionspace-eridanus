@@ -3887,6 +3887,37 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
   drag at its value at rest and refused Mach 1.
 - Nothing models laminar flow, fin-tip vortices, interference drag, fin tabs, fillets, canted fins
   or the flow a boattail guides into the base ([N09] p. 51).
+- **Subsonic terms off the measurements, each warned of on a flight it applies to**
+  ([M10.2b13](../decisions-and-roadmap.md#m10-2b13); each issue's evidence and condition are in
+  [the list of drag warnings](../VALIDATION.md#operating-envelope)):
+  - A fin's edges ([#858](https://github.com/nrdptel/fusionspace-eridanus/issues/858), sized
+    against real flights by [#614](https://github.com/nrdptel/fusionspace-eridanus/issues/614)).
+    Below Mach 0.85, a square leading edge takes 0.85 of the stagnation pressure where
+    two-dimensional tests measure about 0.4 to 0.75, so it reads high. A square trailing edge
+    takes 0.132 to 0.203 from Mach 0.3 to 0.8 where tests measure about 0.30 to 0.35, so it reads
+    low. A rounded trailing edge's half of the square's has no measurement behind it.
+  - The fin-body junction, left out
+    ([#69](https://github.com/nrdptel/fusionspace-eridanus/issues/69)), is small and favorable on
+    thin fins below Mach 0.8 but about doubles the fins' drag near Mach 1. Fin friction is taken on
+    the rocket's length, not the fin's chord
+    ([#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484)).
+  - A square trailing edge's base drag faster than sound, `0.25/M`, reads 21% to 61% below
+    two-dimensional bases measured in tunnels
+    ([#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514)).
+  - A rail button's screw head has its mass and no drag
+    ([#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870)).
+  - A drawn step in radius takes a flat face's or a base's drag, rules for steps far taller than
+    the boundary layer ([#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864)). A step
+    down warns when it is shorter than the layer, $\delta = 0.154\,x\,\mathrm{Re}_x^{-1/7}$ at its
+    station (Hoerner 1965 p. 2-3), about 14 mm (0.55 in) a meter (3.3 ft) aft of the nose at a top speed of 300 m/s (984 ft/s).
+  - The base behind a boattail below Mach 0.8 rests on one missile's flight, the Hermes A-3A's
+    ([evidence row G41](../evidence.md#g41);
+    [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572)).
+  - The default 20 µm finish takes the fully rough friction above about 57 m/s (187 ft/s) on a 1 m (3.3 ft) rocket,
+    rougher than most hobby finishes ([#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585));
+    a bare print may be rougher than its finish
+    ([#782](https://github.com/nrdptel/fusionspace-eridanus/issues/782)). The fully turbulent
+    friction's warning (#18) names both.
 
 ## Limits and verification
 
