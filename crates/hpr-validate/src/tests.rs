@@ -5963,8 +5963,8 @@ fn the_real_flights_page_warns_of_each_issue_on_the_flights_that_meet_it() {
     assert_eq!(
         on(&committed, ASSUMED_ALTIMETER.number).as_deref(),
         Some(
-            "bella-lui, cavour, genesis and lince: each one's apogee error, and every mean that \
-             includes it"
+            "bella-lui, cavour, genesis and lince: each one's apogee error and trace RMS, and \
+             every mean and largest value that includes them"
         )
     );
     assert_eq!(
@@ -6030,4 +6030,33 @@ fn the_real_flights_page_warns_of_each_issue_on_the_flights_that_meet_it() {
     none.flights.clear();
     none.predicted_first.clear();
     assert!(none.known_issues().is_empty());
+}
+
+/// M10.2b20 (ADR-420): the census and the scoreboard read a flight's altimeter from its
+/// declaration, by id; each committed real-flights row's altimeter, and whether it was predicted
+/// first, is that declaration's, so the reports warn of the same flights.
+#[test]
+fn each_committed_flights_altimeter_is_its_declarations() {
+    use crate::real_flight::{REPORT_JSON, RealFlightReport, altimeter_of};
+    let text = std::fs::read_to_string(root().join(REPORT_JSON)).expect("the report is committed");
+    let committed: RealFlightReport = serde_json::from_str(&text).expect("the report reads");
+    let rows = committed
+        .flights
+        .iter()
+        .map(|row| (row.id.as_str(), row.altimeter.as_str(), false))
+        .chain(
+            committed
+                .predicted_first
+                .iter()
+                .map(|row| (row.id.as_str(), row.altimeter.as_str(), true)),
+        );
+    let mut seen = 0;
+    for (id, kind, predicted) in rows {
+        let (altimeter, first) = altimeter_of(id).unwrap_or_else(|| panic!("{id}: undeclared"));
+        assert_eq!(altimeter.kind(), kind, "{id}");
+        assert_eq!(first, predicted, "{id}");
+        seen += 1;
+    }
+    assert_eq!(seen, 12);
+    assert!(altimeter_of("unlisted").is_none());
 }

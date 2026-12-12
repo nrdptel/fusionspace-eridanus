@@ -18,6 +18,14 @@ Written by `cargo xtask tip-off-flights` ([M1.14b14][m1-14b14], decision [ADR-36
 [flight]: https://hpr.fusionspace.co/physics/flight.html#what-leaving-tip-off-out-costs
 [m2-13]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-13
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them changes a number here. Each says which way it may err, or that the way is not measured.
+
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height, none is calibrated, and the design's fin edges are guesses (evidence row [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere that raises them, so a high error grows and a low one shrinks; a colder day does the reverse. **Covers:** bella-lui, cavour, genesis and lince: each one's apogee errors, guided and with the phase, and the means of the flights compared first.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** every apogee error here, guided and with the phase, public and private, and every mean of them.
+- [issue #1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): the altimeter is taken as barometric without evidence of its make or sensor, and the prediction is read the same way (evidence row [G39](../../docs/evidence.md#g39)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere that raises them, so a high error grows and a low one shrinks; a colder day does the reverse. **Covers:** astra, andromeda and erebus-11: each one's apogee errors, guided and with the phase, and the means of the flights predicted first.
+
 ## The errors, guided and with the phase
 
 | set | flights | with two guides | mean absolute error, guided | mean absolute error, with the phase | change (points) | mean signed error, guided | mean signed error, with the phase |

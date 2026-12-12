@@ -48,9 +48,9 @@ Written by `cargo xtask fixture-flights`; do not edit. The flights are the tier-
 
 ## Known issues
 
-Open issues that bear on numbers in this report, each with what it covers. None of them moves a number here; each says which way it may err, or that the way is not measured.
+Open issues that bear on numbers in this report, each with what it covers. None of them changes a number here. Each says which way it may err, or that the way is not measured.
 
-- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row G24), so these errors don't yet measure a flight the model has never seen; which way that moves them is not measured. **Covers:** hpr's apogee errors over the 60 flights compared, in every set and both halves, the held-out half's too, and every mean, count and bin of them; not OpenRocket's.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** hpr's apogee errors over the 60 flights compared, in every set and both halves, the held-out half's too, and every mean, count and bin of them; not OpenRocket's.
 
 ## Apogee errors
 

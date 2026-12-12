@@ -758,10 +758,10 @@ fn the_caliber_unit_reads_its_old_key_and_writes_the_new_one() {
     );
 }
 
-/// M10.2b20 (ADR-420): the census warns of #674 and #1403 on the apogee rows of flights whose
-/// altimeter is assumed, compared first and predicted first, of #1344 on each barometric log's
-/// climb row, and of #676 on every real flight's apogee row; and of none of them once the rows
-/// are another group's or a flight the reports don't list.
+/// M10.2b20 (ADR-420): the census warns of #674 on the apogee and climb rows of flights compared
+/// first whose altimeter is assumed, of #1403 on the apogee rows of those predicted first, of
+/// #1344 on each barometric log's climb row, and of #676 on every real flight's apogee row. A
+/// flight the reports don't list gets #676 alone, and rows of another group get none.
 #[test]
 fn the_census_warns_of_each_issue_on_the_real_flights_rows_that_meet_it() {
     let accepted: Accepted = committed("census.json");
@@ -775,7 +775,8 @@ fn the_census_warns_of_each_issue_on_the_real_flights_rows_that_meet_it() {
     assert_eq!(
         on(&accepted, 674).as_deref(),
         Some(
-            "the apogee rows of bella-lui, cavour, genesis and lince, and the headline that counts them"
+            "the apogee rows of bella-lui, cavour, genesis and lince, the climb rows of \
+             bella-lui, cavour, genesis and lince, and the headline that counts them"
         )
     );
     assert_eq!(

@@ -19,11 +19,14 @@
 
 use std::fmt::Write as _;
 
+use serde::Serialize;
+
 /// Where an issue's page is, less its number.
 pub const ISSUE_URL: &str = "https://github.com/nrdptel/fusionspace-eridanus/issues/";
 
-/// An open issue a report warns of, and the warning it prints.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// An open issue a report warns of, and the warning it prints. Serialized only: a report's
+/// warnings are written from its data, never read back (ADR-420).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct ReportIssue {
     /// The issue's number.
     pub number: u32,
@@ -38,8 +41,11 @@ pub struct ReportIssue {
 pub const ASSUMED_ALTIMETER: ReportIssue = ReportIssue {
     number: 674,
     text: "issue #674: the altimeter is taken as barometric without evidence of how it made its \
-           height (evidence row G21), and none is calibrated; if it gives a height climbed \
-           instead, the apogee error moves by the gap between the two readings on that day",
+           height, none is calibrated, and the design's fin edges are guesses (evidence row \
+           [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's \
+           heights must be read as heights too. On a day warmer than the standard atmosphere \
+           that raises them, so a high error grows and a low one shrinks; a colder day does the \
+           reverse",
 };
 
 /// [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), evidence row G39: a
@@ -48,9 +54,11 @@ pub const ASSUMED_ALTIMETER: ReportIssue = ReportIssue {
 pub const ASSUMED_ALTIMETER_PREDICTED_FIRST: ReportIssue = ReportIssue {
     number: 1403,
     text: "issue #1403: the altimeter is taken as barometric without evidence of its make or \
-           sensor (evidence row G39), and the prediction is read the same way; if it gives a \
-           height climbed instead, the apogee error moves by the gap between the two readings \
-           on that day",
+           sensor, and the prediction is read the same way (evidence row \
+           [G39](../../docs/evidence.md#g39)). If the log gives a height climbed, HPR Sim's \
+           heights must be read as heights too. On a day warmer than the standard atmosphere \
+           that raises them, so a high error grows and a low one shrinks; a colder day does the \
+           reverse",
 };
 
 /// [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676), evidence row G24: no real
@@ -59,9 +67,10 @@ pub const ASSUMED_ALTIMETER_PREDICTED_FIRST: ReportIssue = ReportIssue {
 pub const NOT_HELD_OUT: ReportIssue = ReportIssue {
     number: 676,
     text: "issue #676: no flight here is held out from every choice of model and every fit with \
-           its prediction written before its log is read (evidence row G24), so these errors \
-           don't yet measure a flight the model has never seen; which way that moves them is \
-           not measured",
+           its prediction written before its log is read (evidence row \
+           [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction \
+           written first, but the model has changed since. So these errors don't yet measure a \
+           flight the model has never seen, and which way that moves them is not measured",
 };
 
 /// [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or
@@ -69,9 +78,9 @@ pub const NOT_HELD_OUT: ReportIssue = ReportIssue {
 pub const PORT_AND_VENT: ReportIssue = ReportIssue {
     number: 1344,
     text: "issue #1344: a barometer's port or vent can make its trace read tens to hundreds of \
-           meters off during the climb, on the documented flights the issue cites, and a trace \
-           read low makes a simulation that climbs too slowly look closer; the climb's RMS and \
-           residuals carry no band for it",
+           meters off during the climb, on documented flights the issue cites. A trace read low \
+           makes a simulation that climbs too slowly look closer, so a climb's RMS and residuals \
+           may flatter it. They carry no band for it",
 };
 
 /// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767): bad readings before a
@@ -79,18 +88,20 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
 pub const BOOST_CUT_SHORT_BURN: ReportIssue = ReportIssue {
     number: 1767,
     text: "issue #1767: bad readings just before a burn shorter than the cut's 0.5 s speed \
-           window, or a step down that stays just before ignition, move the boost cut early or \
-           late on synthetic logs, and the cut has no rule that tells such a log from a clean \
-           one; what that does to the predicted apogee is not measured",
+           window, or a step down that stays just before ignition, move the \
+           [boost cut](https://hpr.fusionspace.co/physics/flight-fit.html#apogee-from-the-boost) \
+           early or late on synthetic logs. The cut has no rule that tells such a log from a \
+           clean one, and what that does to the predicted apogee is not measured",
 };
 
 /// [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad
 /// readings near ignition move the boost cut.
 pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
     number: 1774,
-    text: "issue #1774: long runs of bad readings near ignition still move the boost cut early \
-           or late on synthetic logs, and the cut has no rule that tells such a log from a \
-           clean one; what that does to the predicted apogee is not measured",
+    text: "issue #1774: bad readings near ignition, from one sample to long runs, and a \
+           barometer that stalls in the coast after a short burn still move the boost cut early \
+           or late on synthetic logs. The cut has no rule that tells such a log from a clean \
+           one, and what that does to the predicted apogee is not measured",
 };
 
 /// Every issue a report warns of, in issue order.
@@ -119,8 +130,9 @@ impl ReportIssue {
     }
 }
 
-/// One warning a report prints: the issue, and what of the report it covers.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One warning a report prints: the issue, and what of the report it covers. Serialized only,
+/// as [`ReportIssue`] is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Warning {
     /// The issue.
     pub issue: ReportIssue,
@@ -150,8 +162,8 @@ pub fn section(warnings: &[Warning]) -> String {
     }
     let mut page = String::from(
         "## Known issues\n\nOpen issues that bear on numbers in this report, each with what it \
-         covers. None of them moves a number here; each says which way it may err, or that the \
-         way is not measured.\n\n",
+         covers. None of them changes a number here. Each says which way it may err, or that \
+         the way is not measured.\n\n",
     );
     for warning in warnings {
         let issue = warning.issue;

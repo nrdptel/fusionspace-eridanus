@@ -138,11 +138,12 @@ to the code that would move them is caught only when someone runs them again and
   OpenRocket's. For the logged flights it's HPR Sim's own, since a log has none. A configuration an
   OpenRocket report lists and HPR Sim doesn't fly yet is counted as "not flown", with the report's
   reason.
-- The real flights' row has four open issues, which the [census][census] lists with the rows each
-  covers: [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), altimeters whose kind is assumed
-  (evidence rows [G21](evidence.md#g21) and [G39](evidence.md#g39));
-  [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676), no flight held out from every choice of model; and [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344), a
-  barometer's port or vent read in the climb. They're explained [below](#real-flights).
+- Four open issues bear on the real flights' rows. The [census][census] lists the rows each
+  covers. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): some altimeters are taken as barometric without
+  evidence (rows [G21](evidence.md#g21) and [G39](evidence.md#g39) of the evidence register).
+  [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight is held out from every choice of model. [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a
+  barometer's port or vent can throw off its reading in the climb. They're explained
+  [below](#real-flights).
 
 **What it counts.** Each of these is one row of the census ([census][census]):
 
@@ -237,9 +238,9 @@ How the numbers are written, and the four kinds of check they come from.
   in a hundred million million. A percentage is a relative difference counted in hundredths.
 - **Signs.** A signed difference is HPR Sim's value less the one it's compared with, over that one.
   A plus means HPR Sim's value is the larger in size, a minus the smaller.
-- **Known issues.** A report that prints a number an open issue bears on lists the issue under
-  *Known issues*, with the flights or cells it covers. The parts of this page that quote those
-  numbers name the same issues.
+- **Known issues.** The reports on real flights and on the apogee from the boost list the open
+  issues that bear on their numbers under *Known issues*, with the flights or cells each covers.
+  This page's parts on real flights name them too.
 
 ### Four kinds of evidence
 
@@ -934,13 +935,15 @@ those 12 flights' ([report][real-report]), not as a bound on every rocket. The r
 compared first. The five predicted first have [their own part](#predicted-before-compared).
 
 **Known issues.** Four open issues bear on these numbers. The [report][real-report] lists each
-with the flights it covers, and none of them moves a number.
+with the flights it covers. None of them changes a printed number.
 
 - [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): seven altimeters are taken as barometric without
   evidence of how each made its height. If a log gives a height climbed instead, its error moves
-  by the gap between the two readings on that day.
+  by the gap between the two readings on that day. Reading all seven as heights takes the mean
+  over the 12 flights from 8.8% to 9.0% ([report][real-report]; *Reading the logs*, below).
 - [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its
-  prediction written before its log is read. So these errors don't yet measure a flight the
+  prediction written before its log is read. The five predicted first had their predictions
+  written first, but the model has changed since. So these errors don't yet measure a flight the
   model has never seen, and which way that moves them isn't measured.
 - [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of
   meters off during the climb. A trace read low makes a simulation that climbs too slowly look
@@ -1045,10 +1048,11 @@ file of the flight's day is available ([report][real-report]).
 
 Over these seven the mean absolute apogee error is 6.0%, and over all 12 it is 8.8%, against
 the 5% target of the [validation plan][plan] ([gate and target](glossary.md#gate-and-target)). The largest climb RMS is
-NDRT 2020's, 6.8% of its apogee ([report][real-report]). No target is set on the climb. A trace read
-low by a port's or vent's lag makes a slow simulated climb look closer ([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)). The
+NDRT 2020's, 6.8% of its apogee ([report][real-report]). No target is set on the climb. The
 [census](#the-census) counts each climb against a bar of 3% of its apogee, the bound three RocketPy
-comparisons hold a height RMS to. Bella Lui and Lince are within it ([census][census]).
+comparisons hold a height RMS to. Bella Lui and Lince are within it ([census][census]). A trace
+read low by a port's pressure error or a vent's lag makes a slow simulated climb look closer
+([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)).
 
 **The last column is a diagnostic, not a prediction.** It flies each flight again on the drag the
 example's RocketPy notebook specifies, in place of HPR Sim's. That drag is the team's estimate, a

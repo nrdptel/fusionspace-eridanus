@@ -246,6 +246,9 @@ descent where the log's burnout can't be read whole; or one flight where its apo
 Here is a real one: Bella Lui's 2020 flight, from [the report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md). Its ascent's height residual has a
 mean of −0.2 m (−0.6 ft) and an RMS of 3.2 m (10 ft). Its descent's mean is −9.0 m (−29 ft) and its RMS
 10.3 m (34 ft). So the simulation climbed with the log and then fell a little more slowly than it.
+Two open issues bear on these residuals, and the report lists both. Bella Lui's altimeter is taken as barometric
+without evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)). And a barometer's port or vent can throw off its
+reading in the climb ([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)).
 
 ## How the two are made comparable
 

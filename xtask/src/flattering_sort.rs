@@ -319,7 +319,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 54] = [
     (
         1774,
         "crates/hpr-validate/src/known_issues.rs",
-        "\"issue #1774: long runs of bad readings near ignition still move the boost cut early \\",
+        "\"issue #1774: bad readings near ignition, from one sample to long runs, and a \\",
     ),
 ];
 
@@ -637,11 +637,15 @@ fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
 /// M10.2b20 (ADR-420): each page passage that quotes a validation report's real-flight errors,
 /// climb RMS or predictions from the boost names the open issues that report warns of, beside
 /// the numbers: the accuracy page's census, real flights, flights predicted first and the
-/// private collection, and the fit page's apogee from the boost.
+/// private collection, the fit page's apogee from the boost, and the passages of the start page,
+/// the comparing page and the trusting page that quote them.
 #[test]
 fn the_pages_that_quote_the_reports_name_their_known_issues() {
     let accuracy = read("docs/accuracy.md");
     let fit = read("docs/physics/flight-fit.md");
+    let start = read("docs/start-here.md");
+    let comparing = read("docs/comparing-a-flight.md");
+    let trusting = read("docs/trusting-a-simulation.md");
     let passages = [
         (
             between(
@@ -691,7 +695,37 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "from the boost",
             ),
             "the apogee from the boost",
-            &[676, 1767, 1774],
+            &[674, 676, 1403, 1767, 1774],
+        ),
+        (
+            between(
+                &start,
+                "predicts apogee from a log cut after burnout",
+                "\n\n",
+                "start page",
+            ),
+            "the start page's apogee from the boost",
+            &[674, 676, 1767, 1774],
+        ),
+        (
+            between(
+                &comparing,
+                "Here is a real one: Bella Lui's",
+                "\n## ",
+                "comparing page",
+            ),
+            "the comparing page's residuals",
+            &[674, 1344],
+        ),
+        (
+            between(
+                &trusting,
+                "For example, the public flight of Cavour",
+                "\n![",
+                "trusting page",
+            ),
+            "the trusting page's misses",
+            &[674, 676],
         ),
     ];
     for (text, what, numbers) in passages {

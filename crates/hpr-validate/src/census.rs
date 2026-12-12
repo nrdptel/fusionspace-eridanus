@@ -1564,10 +1564,10 @@ impl Accepted {
 
     /// The open issues the page warns of ([`crate::known_issues`]), on the real flights' rows
     /// that meet each one's condition, by the flight's altimeter
-    /// ([`crate::real_flight::altimeter_of`]): [#674] on the apogee of each flight compared
-    /// first whose altimeter is assumed, [#1403] on each predicted first whose altimeter is,
+    /// ([`crate::real_flight::altimeter_of`]): [#674] on the apogee and climb of each flight
+    /// compared first whose altimeter is assumed, [#1403] on each predicted first whose altimeter is,
     /// [#676] on every real flight's apogee, and [#1344] on each climb against a barometer's
-    /// log, assumed or known. Each covers the headline and summary that count its rows too.
+    /// log, assumed or known. Each covers the headline that counts its rows too.
     ///
     /// [#674]: crate::known_issues::ASSUMED_ALTIMETER
     /// [#1403]: crate::known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
@@ -1594,9 +1594,13 @@ impl Accepted {
         let mut warnings = Vec::new();
         let compared = ids("apogee", &assumed(false));
         if !compared.is_empty() {
+            let climbs = ids("climb", &assumed(false));
             warnings.push(Warning::new(
                 known::ASSUMED_ALTIMETER,
-                format!("the apogee rows of {compared}, and the headline that counts them"),
+                format!(
+                    "the apogee rows of {compared}, the climb rows of {climbs}, and the headline \
+                     that counts them"
+                ),
             ));
         }
         let flights = rows("apogee").count();

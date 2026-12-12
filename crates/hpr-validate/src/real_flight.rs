@@ -199,6 +199,33 @@ pub fn altimeter_of(id: &str) -> Option<(Altimeter, bool)> {
         })
 }
 
+/// The ids of the public flights whose altimeter is [`Altimeter::AssumedBarometric`], in their
+/// declarations' order: those predicted first when `predicted_first`, else those compared first.
+#[must_use]
+pub fn assumed_altimeters(predicted_first: bool) -> Vec<&'static str> {
+    use crate::public_predictions::{DESIGN_FILE_FLIGHTS, NEW_FLIGHTS};
+    let assumed = |altimeter: Altimeter| matches!(altimeter, Altimeter::AssumedBarometric(_));
+    if predicted_first {
+        NEW_FLIGHTS
+            .iter()
+            .filter(|flight| assumed(flight.reference.altimeter))
+            .map(|flight| flight.id)
+            .chain(
+                DESIGN_FILE_FLIGHTS
+                    .iter()
+                    .filter(|flight| assumed(flight.reference.altimeter))
+                    .map(|flight| flight.id),
+            )
+            .collect()
+    } else {
+        FLIGHTS
+            .iter()
+            .filter(|flight| assumed(flight.log.altimeter))
+            .map(|flight| flight.id)
+            .collect()
+    }
+}
+
 impl Altimeter {
     /// The kind's name in the report.
     #[must_use]
@@ -2203,8 +2230,9 @@ pub fn run(root: &Path) -> Result<RealFlightReport, RealFlightError> {
 
 impl RealFlightReport {
     /// The open issues the page warns of ([`crate::known_issues`]), each on the flights whose
-    /// numbers meet its condition: [#674] on each flight compared first whose altimeter is
-    /// assumed, [#1403] on each predicted first whose altimeter is, [#676] on every apogee
+    /// numbers meet its condition: [#674] on the apogee error and trace RMS of each flight
+    /// compared first whose altimeter is assumed, [#1403] on each predicted first whose
+    /// altimeter is, [#676] on every apogee
     /// error, and [#1344] on the trace RMS of each flight compared first whose log is a
     /// barometer's, assumed or known.
     ///
@@ -2229,7 +2257,8 @@ impl RealFlightReport {
             warnings.push(Warning::new(
                 known::ASSUMED_ALTIMETER,
                 format!(
-                    "{}: each one's apogee error, and every mean that includes it",
+                    "{}: each one's apogee error and trace RMS, and every mean and largest \
+                     value that includes them",
                     ids(compared_assumed)
                 ),
             ));

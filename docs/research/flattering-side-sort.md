@@ -71,7 +71,7 @@ number's flattering side, as this sort read it:
   ("can't take the day's temperature, so a hot day's apogee reads low") is an accuracy error.
 
 **Warned** means HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that meets its
-condition. Eight places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on `hpr
+condition. Nine places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on `hpr
 sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming #1108, and
 `hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782, #1788, #1790 and,
 until ADR-416 fixed it, #1786; the cold-day warning now names #1888, which is not of this population). M10.2b10 added
@@ -82,9 +82,9 @@ compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flight
 #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on `hpr
 compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
 M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's.
-M10.2b20 added the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767, #1774),
-in each report that prints a number they bear on and beside the pages' passages that quote it. A warning covering part
-of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
+M10.2b20 added the ninth, the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767,
+#1774), in each report that prints a number they bear on and beside the pages' passages that quote it. A warning
+covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the [evidence
 register](../evidence.md), each a printed number resting on a model no reference has checked) are unknown unless the

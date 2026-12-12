@@ -1924,8 +1924,8 @@ impl Report {
     }
 
     /// The open issues the page warns of ([`known_issues`]): [#676] on hpr's apogee errors,
-    /// where a set has a flight. OpenRocket's errors are another code's, chosen apart from these
-    /// flights, and aren't covered.
+    /// where a set has a flight. OpenRocket's errors come from another code's model, not HPR
+    /// Sim's, and aren't covered.
     ///
     /// [#676]: known_issues::NOT_HELD_OUT
     pub(crate) fn known_issues(&self) -> Vec<Warning> {

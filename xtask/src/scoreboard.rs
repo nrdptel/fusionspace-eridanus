@@ -2003,7 +2003,6 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
     }
 }
 
-/// The scoreboard's page.
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
 /// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
@@ -2016,8 +2015,7 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
 /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
 fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
-    use hpr_validate::public_predictions::{DESIGN_FILE_FLIGHTS, NEW_FLIGHTS};
-    use hpr_validate::real_flight::{Altimeter, FLIGHTS};
+    use hpr_validate::real_flight::assumed_altimeters;
     let measured = |ids: &[&str]| -> Vec<String> {
         scoreboard
             .rows
@@ -2036,7 +2034,6 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
         let cells: Vec<&str> = cells.iter().map(String::as_str).collect();
         known_issues::joined(&cells)
     };
-    let assumed = |altimeter: Altimeter| matches!(altimeter, Altimeter::AssumedBarometric(_));
     let public = measured(&["accuracy.public", "bias.public"]);
     let collection = measured(&[
         "accuracy.collection",
@@ -2046,11 +2043,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     ]);
     let boost = measured(&["accuracy.from-boost"]);
     let mut warnings = Vec::new();
-    let compared: Vec<&str> = FLIGHTS
-        .iter()
-        .filter(|flight| assumed(flight.log.altimeter))
-        .map(|flight| flight.id)
-        .collect();
+    let compared = assumed_altimeters(false);
     if !public.is_empty() && !compared.is_empty() {
         warnings.push(Warning::new(
             known_issues::ASSUMED_ALTIMETER,
@@ -2065,17 +2058,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     if !every.is_empty() {
         warnings.push(Warning::new(known_issues::NOT_HELD_OUT, cells(&every)));
     }
-    let predicted: Vec<&str> = NEW_FLIGHTS
-        .iter()
-        .filter(|flight| assumed(flight.reference.altimeter))
-        .map(|flight| flight.id)
-        .chain(
-            DESIGN_FILE_FLIGHTS
-                .iter()
-                .filter(|flight| assumed(flight.reference.altimeter))
-                .map(|flight| flight.id),
-        )
-        .collect();
+    let predicted = assumed_altimeters(true);
     if !public.is_empty() && !predicted.is_empty() {
         warnings.push(Warning::new(
             known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST,
@@ -2097,6 +2080,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
     warnings
 }
 
+/// The scoreboard's page.
 pub(crate) fn render(scoreboard: &Scoreboard) -> String {
     let names: Vec<&str> = scoreboard.tools.values().map(String::as_str).collect();
     let hpr = scoreboard.tools.get(&Tool::Hpr).map_or("?", String::as_str);
@@ -2241,7 +2225,6 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
 mod tests {
     use super::*;
 
-    /// The committed reports and scoreboard.
     /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
     /// of #676 on the collection's and the held-out flights', and of #1767 and #1774 on the
     /// apogee predicted from the boost, each while its cell is measured; an unmeasured cell
@@ -2314,6 +2297,47 @@ mod tests {
         assert_eq!(numbers, [676, 1767, 1774]);
     }
 
+    /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee
+    /// error, so #676 covers it: a row added there, such as `accuracy.supersonic` once measured,
+    /// fails here until `page_issues` lists it.
+    #[test]
+    fn every_measured_accuracy_or_bias_cell_of_hpr_s_is_covered_by_676() {
+        let (_, _, mut scoreboard) = committed();
+        for row in &mut scoreboard.rows {
+            for cell in &mut row.cells {
+                if cell.tool == Tool::Hpr && cell.value.is_none() && cell.cannot.is_none() {
+                    cell.value = Some(1.0);
+                }
+            }
+        }
+        let covered = page_issues(&scoreboard)
+            .into_iter()
+            .find(|warning| warning.issue.number == 676)
+            .map(|warning| warning.on)
+            .unwrap_or_default();
+        for row in &scoreboard.rows {
+            if matches!(row.axis, Axis::Accuracy | Axis::Bias)
+                && row
+                    .cells
+                    .iter()
+                    .any(|c| c.tool == Tool::Hpr && c.value.is_some())
+            {
+                let cell = format!("`{}.hpr`", row.id);
+                if row.id == "accuracy.supersonic" {
+                    // Not measured yet (M2.3c7): the probe above measures it, and it must fail
+                    // until listed. Pinned here so the probe can't pass silently.
+                    assert!(
+                        !covered.contains(&cell),
+                        "{cell} is now covered: drop this arm"
+                    );
+                    continue;
+                }
+                assert!(covered.contains(&cell), "{cell}: not covered by #676");
+            }
+        }
+    }
+
+    /// The committed reports and scoreboard.
     fn committed() -> (std::path::PathBuf, Reports, Scoreboard) {
         let root = crate::designs::root().expect("the repository root");
         let reports = Reports::read(&root).expect("the committed reports");

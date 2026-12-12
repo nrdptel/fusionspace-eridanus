@@ -812,10 +812,7 @@ impl Report {
         if !assumed.is_empty() {
             warnings.push(Warning::new(
                 known_issues::ASSUMED_ALTIMETER,
-                format!(
-                    "{assumed}: each one's forward, stated and predicted apogee errors, and \
-                     every mean that includes them"
-                ),
+                format!("{assumed}: each one's apogee errors, and every mean that includes them"),
             ));
         }
         if !self.flights.is_empty() {

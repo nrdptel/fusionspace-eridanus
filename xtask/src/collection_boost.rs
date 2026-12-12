@@ -28,6 +28,7 @@ use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings::{self, Source};
 use hpr_forensics::boost::{self, NoCut};
 use hpr_validate::known_issues::{self, Warning};
+use hpr_validate::real_flight;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -379,23 +380,56 @@ fn count(root: &Path, entries: &[Entry], burns: &BTreeMap<String, f64>) -> Resul
 }
 
 impl Report {
-    /// The open issues the page warns of ([`known_issues`]): [#1767] and [#1774] on the
-    /// predictions from the boost cut, where there is one, and [#676] on every apogee error of
-    /// either half. No flight is named: the collection's license allows only aggregates.
+    /// The open issues the page warns of ([`known_issues`]): [#676] on every apogee error of
+    /// either half and of the public flights; [#674] and [#1403] on the correction's row of the
+    /// public flights, whose flights include ones whose altimeter is assumed; and [#1767] and
+    /// [#1774] on the predictions from the boost cut, where there is one. No collection flight is
+    /// named: its license allows only aggregates.
     ///
+    /// [#676]: known_issues::NOT_HELD_OUT
+    /// [#674]: known_issues::ASSUMED_ALTIMETER
+    /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
     /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
     /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
-    /// [#676]: known_issues::NOT_HELD_OUT
     #[must_use]
     pub fn known_issues(&self) -> Vec<Warning> {
         let halves = &self.predictions.halves;
+        let public = self
+            .predictions
+            .correction
+            .as_ref()
+            .is_some_and(|correction| {
+                correction.fits.iter().any(|fit| {
+                    fit.sets
+                        .iter()
+                        .any(|set| set.set.starts_with(crate::collection_correction::PUBLIC))
+                })
+            });
         let mut warnings = Vec::new();
-        if halves.iter().any(|half| half.every.flights > 0) {
+        if halves.iter().any(|half| half.every.flights > 0) || public {
             warnings.push(Warning::new(
                 known_issues::NOT_HELD_OUT,
-                "every forward and predicted apogee error of both halves, the held-out half's \
-                 too, and every mean and difference of them",
+                "every forward, predicted and corrected apogee error of both halves, the \
+                 held-out half's too, and of the public flights, and every mean and difference \
+                 of them",
             ));
+        }
+        if public {
+            for (issue, predicted_first) in [
+                (known_issues::ASSUMED_ALTIMETER, false),
+                (known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST, true),
+            ] {
+                let ids = real_flight::assumed_altimeters(predicted_first);
+                if !ids.is_empty() {
+                    warnings.push(Warning::new(
+                        issue,
+                        format!(
+                            "the correction's rows of the public flights, whose flights include {}",
+                            known_issues::joined(&ids)
+                        ),
+                    ));
+                }
+            }
         }
         let predicted: usize = halves.iter().map(|half| half.predicted).sum();
         if predicted > 0 {
@@ -546,6 +580,7 @@ impl Report {
             page.push_str(warnings.trim_end());
             page.push('\n');
         }
+        page.push_str("\n## The predictions\n");
         self.predictions.write_markdown(&mut page);
         let _ = writeln!(
             page,
@@ -659,28 +694,37 @@ mod tests {
                 .map(|warning| warning.issue.number)
                 .collect()
         };
-        assert_eq!(numbers(&report), [676, 1767, 1774]);
+        assert_eq!(numbers(&report), [676, 674, 1403, 1767, 1774]);
         let predicted: usize = report.predictions.halves.iter().map(|h| h.predicted).sum();
         assert!(predicted > 0);
         let warnings = report.known_issues();
+        assert_eq!(
+            warnings[1].on,
+            "the correction's rows of the public flights, whose flights include bella-lui, \
+             cavour, genesis and lince"
+        );
         assert!(
-            warnings[1]
+            warnings[3]
                 .on
                 .starts_with(&format!("the {predicted} predictions from the boost cut")),
             "{:?}",
-            warnings[1]
+            warnings[3]
         );
         let page = report.to_markdown();
-        for number in [676, 1767, 1774] {
+        for number in [674, 676, 1403, 1767, 1774] {
             assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
         }
-        assert!(page.find("## Known issues").unwrap() < page.find("**The predictions.**").unwrap());
-        let mut none = report.clone();
+        let section = page.find("## Known issues").unwrap();
+        let heading = page.find("## The predictions\n").unwrap();
+        assert!(section < heading && heading < page.find("**The predictions.**").unwrap());
+        // No correction: the public flights' row isn't printed, so #674 and #1403 go.
+        let mut uncorrected = report.clone();
+        uncorrected.predictions.correction = None;
+        assert_eq!(numbers(&uncorrected), [676, 1767, 1774]);
+        // No prediction in either half: a half counts only its predicted flights' errors.
+        let mut none = uncorrected.clone();
         for half in &mut none.predictions.halves {
             half.predicted = 0;
-        }
-        assert_eq!(numbers(&none), [676]);
-        for half in &mut none.predictions.halves {
             half.every.flights = 0;
         }
         assert!(none.known_issues().is_empty());
