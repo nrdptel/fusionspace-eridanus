@@ -634,6 +634,87 @@ fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
     assert!(highest - line >= 5.0, "{highest} against {line}");
 }
 
+/// The size #1790's warning gives (`KnownAirIssue::HumidField`) is the one the research note
+/// measured: on days more than 10 K warmer than standard, the 12 humid stations' midday rows
+/// against the top speed's dry draw, 100, 250 and 500 m above the pad, in the mean and at the
+/// 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5, *The warning's
+/// size*). The warning and the guide quote the six gaps to a tenth, the readings page the mean's
+/// and the 5th percentile's apart to a hundredth, and the flattering-side record and its note
+/// the tenths. A size moved in the note, or one of those copies moved alone, fails here; the
+/// warning's doc comments are not read.
+#[test]
+fn the_humid_fields_warning_gives_the_notes_measured_size() {
+    const HUMID_NOTE: &str = "docs/research/humid-midday-vs-evening-profile.md";
+    let note = flat(&read(HUMID_NOTE));
+    let size = between(
+        &note,
+        "**The warning's size,** humid less the dry draw: with midday rows the mean is ",
+        " and p1 ",
+        HUMID_NOTE,
+    );
+    // "0.48–0.51 lower, p5 0.41, 0.49 and 0.47 lower"
+    let (mean, p5) = size
+        .split_once(" lower, p5 ")
+        .unwrap_or_else(|| panic!("{HUMID_NOTE}: the size's mean and p5: {size:?}"));
+    let figures = |text: &str| -> Vec<f64> {
+        text.split(|c: char| !(c.is_ascii_digit() || c == '.'))
+            .filter(|word| !word.is_empty())
+            .map(|word| {
+                word.parse()
+                    .unwrap_or_else(|e| panic!("{HUMID_NOTE}: `{word}` in {text:?}: {e}"))
+            })
+            .collect()
+    };
+    let (mean, p5) = (figures(mean), figures(p5.trim_end_matches(" lower")));
+    assert_eq!(mean.len(), 2, "the mean's range: {mean:?}");
+    assert_eq!(p5.len(), 3, "the 5th percentile at three heights: {p5:?}");
+    let least = |xs: &[f64]| xs.iter().copied().fold(f64::INFINITY, f64::min);
+    let most = |xs: &[f64]| xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    assert!(
+        least(&p5) > 0.0 && least(&mean) > 0.0,
+        "the humid rows read lower"
+    );
+    let all: Vec<f64> = mean.iter().chain(&p5).copied().collect();
+    let tenths = format!(
+        "{:.1} to {:.1}% of the speed lower",
+        least(&all),
+        most(&all)
+    );
+    let hundredths = format!(
+        "by {:.2} to {:.2}% of the speed in the mean and by {:.2} to {:.2}% at the 5th",
+        least(&mean),
+        most(&mean),
+        least(&p5),
+        most(&p5)
+    );
+    let message = hpr_flightdata::readings::KnownAirIssue::HumidField.message();
+    assert!(message.contains(&tenths), "{tenths:?} in {message:?}");
+    // The guide's bullet and its example's printed warning; the readings page's table row, and
+    // its bullet's two ranges.
+    let guide = flat(&read("docs/cli.md"));
+    assert_eq!(guide.matches(&tenths).count(), 2, "docs/cli.md: {tenths:?}");
+    assert!(
+        guide.contains(&flat(message)),
+        "docs/cli.md prints {message:?}"
+    );
+    let page = flat(&read("docs/physics/log-readings.md"));
+    assert_eq!(
+        page.matches(&tenths).count(),
+        1,
+        "log-readings.md: {tenths:?}"
+    );
+    assert_eq!(
+        page.matches(&hundredths).count(),
+        1,
+        "log-readings.md: {hundredths:?}"
+    );
+    // The record's evidence and the note's list of warnings whose issue closed.
+    let short = format!("{:.1} to {:.1}% of the speed", least(&all), most(&all));
+    for file in ["docs/research/flattering-side-sort.toml", NOTE] {
+        assert!(flat(&read(file)).contains(&short), "{file}: {short:?}");
+    }
+}
+
 /// M10.2b20 (ADR-420): each page passage that quotes a validation report's real-flight errors,
 /// climb RMS or predictions from the boost names the open issues that report warns of, beside
 /// the numbers: the accuracy page's census, real flights, flights predicted first and the

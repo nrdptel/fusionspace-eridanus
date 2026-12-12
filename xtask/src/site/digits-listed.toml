@@ -3511,6 +3511,34 @@ why = "The US conversion of the nominal size the synthetic design is called by."
 
 [[figure]]
 page = "docs/physics/log-readings.md"
+figure = "0.48"
+near = "the humid stations’ midday soundings put a"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The smallest of the three mean gaps between the 12 humid stations' midday soundings and the top speed's dry draw at 100, 250 and 500 m, the note's own statement of the warning's size in section 5 of docs/research/humid-midday-vs-evening-profile.md, quoted to the note's hundredths; the test the_humid_fields_warning_gives_the_notes_measured_size holds this copy to it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.51%"
+near = "the humid stations’ midday soundings put a"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest of those three mean gaps, the note's own statement of the warning's size in section 5 of docs/research/humid-midday-vs-evening-profile.md, quoted to the note's hundredths; the test the_humid_fields_warning_gives_the_notes_measured_size holds this copy to it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.41"
+near = "the humid stations’ midday soundings put a"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The smallest of the three 5th-percentile gaps between the same soundings and the dry draw, the note's own statement of the warning's size in section 5 of docs/research/humid-midday-vs-evening-profile.md, quoted to the note's hundredths; the test the_humid_fields_warning_gives_the_notes_measured_size holds this copy to it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
+figure = "0.49%"
+near = "the humid stations’ midday soundings put a"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest of those three 5th-percentile gaps, the note's own statement of the warning's size in section 5 of docs/research/humid-midday-vs-evening-profile.md, quoted to the note's hundredths; the test the_humid_fields_warning_gives_the_notes_measured_size holds this copy to it."
+
+[[figure]]
+page = "docs/physics/log-readings.md"
 figure = "2.5"
 near = "At 5 and 2.5 samples a second"
 is = "chosen"

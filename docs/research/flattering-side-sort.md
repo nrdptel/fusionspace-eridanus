@@ -139,20 +139,20 @@ it, and M10.2b3 decides whether that warning can name them too.
 
 ## 4. The warnings that name a closed issue
 
-Two of the issues `issues.rs` warns of, #1198 and #1290, are closed. Each was closed by the pull request that
-added its warning, not by a fix, and the error it warns of is unchanged:
+Two of the issues `issues.rs` warns of, #1198 and #1290, are closed, and #1790 of those `known_air.rs` warns of. Each was closed by the pull request that added
+or sized its warning, not by a fix, and the error it warns of is unchanged:
 
 - **#1198** (the margin reads high past Mach 0.8), closed by #1289. The warning quotes 0.67 to 1.35 calibers aft
   of the tunnel's center of pressure at Mach 0.9 on NASA TN D-4013's two Arcas Robin models.
 - **#1290** (the margin reads high from Mach 0.6), closed by #1458. It quotes 0.11 to 0.92 calibers on the short
   model, and about 0.08 fitted over −3° to 4°.
+- **#1790** (a corrected top speed reads low on a humid field), closed by #1976. It quotes 0.4 to 0.5% of the speed.
 
-Both still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
-`the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed
-tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's
-`normal_force_against_mach` recomputes from the committed designs and the tunnel's points. All three pass, on
-`main` at 935ea345 and on this branch, which changes no crate. The center of pressure through the
-transonic join is still open under #618, #619, #710 and #1346.
+The three warnings still hold. The tests `the_transonic_center_of_pressure_sits_aft_of_the_tunnel` and
+`the_subsonic_center_of_pressure_sits_aft_of_the_short_tunnel_model` hold the quoted ranges to the committed tunnel fixture,
+`validation/fixtures/aero/normal-force-vs-mach.json`, whose figures hpr-aero's `normal_force_against_mach` recomputes from the committed designs and the tunnel's
+points. All three pass, on `main` at 935ea345 and on M10.2b2's branch (#1802), which changed no crate under `crates/`. The center of pressure through the transonic
+join is still open under #618, #619, #710 and #1346. `the_humid_fields_warning_gives_the_notes_measured_size` holds #1790's figures to the research note.
 
 ## 5. The blind audit
 

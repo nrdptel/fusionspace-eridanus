@@ -1186,7 +1186,7 @@ naming each where it applies, and its JSON holds them in `known_air.issues`
 |---|---|---|
 | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | No real flight has checked the intervals | Any reading corrected |
 | [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) | The intervals allow a difference of up to 2 K between the temperature given and the pad's air, which may be too narrow for a weather station's temperature. A logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, the standard's at sea level, and low where it is above | Any reading corrected |
-| [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | The moisture's share comes from nine dry stations: on a humid field the top speed may read lower than its interval allows | A corrected top speed |
+| [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790) | The moisture's share comes from nine dry stations. On 12 humid and coastal stations' midday soundings, on days more than 10 K warmer than standard, a corrected speed 100 to 500 m (328 to 1,640 ft) above the pad reads 0.4 to 0.5% of the speed lower against the truth than on the dry stations', in the mean and at the 5th percentile. On a humid field the true top speed may lie above its interval more often than the interval allows | A corrected top speed |
 | [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888) | On days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still: the truth may lie above the apogee's and the descent rate's intervals more often than 1 time in 20, so both may read low | A corrected apogee or descent rate, on a day more than 12.9 K under standard |
 
 The cold day's line is 12.9 K under standard, where the coldest day the intervals are fitted on
@@ -1342,10 +1342,26 @@ low: the flattering side for a fin's margin.
   still comes from the straight line.
 - A logger takes a speed over a span of heights. The top speed's draw takes the air's error at one
   height. How much that changes a top speed's error isn't measured.
-- The nine stations are dry. On a humid field the moisture's share is larger than in the top
-  speed's draw. So a corrected top speed reads lower than its interval allows: the flattering side for a fin's margin.
-  By how much isn't measured ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790),
-  which `hpr analyze` warns of after every corrected top speed).
+- The nine stations are dry. On a humid field the air holds more water, so the moisture's share
+  is larger than in the top speed's draw and a corrected top speed reads lower than its interval
+  allows for: the flattering side for a fin's margin. Weather balloons at 12 humid and coastal US
+  stations measured it, on the Gulf coast, in the Southeast and mid-Atlantic, and inland to
+  Tennessee, Illinois and Kansas ([the soundings note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/humid-field-vapor-share-soundings.md)). On days more than 10 K (18 °F) warmer than standard,
+  above about 25 °C (77 °F) at a sea-level field, the moisture's share at the pad near midday (15 to 21 UTC) is
+  −0.97% of the speed, with a 1σ spread of 0.18 points over the soundings. The dry stations give
+  −0.37 ± 0.21% in the afternoon and −0.56 ± 0.22% in the late morning.
+- From 100 to 500 m (328 to 1,640 ft) above the pad, the humid stations' midday soundings put a
+  corrected speed lower against the truth than the top speed's draw does, by 0.48 to 0.51% of the
+  speed in the mean and by 0.41 to 0.49% at the 5th [percentile](../glossary.md#percentile)
+  ([why midday soundings, §5](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/humid-midday-vs-evening-profile.md)). For a corrected top speed of 200 m/s (656 ft/s), 0.5% is
+  1 m/s (3.3 ft/s). The midday soundings are mostly occasional ones, on days a little moister than
+  usual, which errs toward a larger gap. At four Central-time stations two forecast models, HRRR
+  and GFS, put a flight at 10 h CDT 0.2 to 0.3 points lower at 250 m (820 ft) than one at 17 UTC,
+  before the gap levels off near midday. On milder days the gap above the pad is smaller (the
+  soundings note's §3), and above 500 m (1,640 ft) it isn't sized. No committed report counts
+  how often the truth then lies above the interval
+  ([#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977)). `hpr analyze` warns of
+  it after every corrected top speed ([#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790)).
 - The pad temperature's error is taken to be within 2 K (3.6 °F). That is a thermometer at the
   field, or a station about 16 km (10 mi) away or nearer.
 - The synthetic days' pad temperatures lie within 15 K of standard; on a day further off, `hpr analyze` says its
