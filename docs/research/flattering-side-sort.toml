@@ -89,8 +89,8 @@ sort = "mixed"
 bears_on = "fin interference drag, apogee"
 side = "drag low near Mach 1 and above; high below Mach 0.8"
 evidence = "Missing interference: Arcas Robin fins-on increment about twice fin drag at Mach 1 to 4.63 (low drag). 2026-10-11: Hoerner's junction term is favorable for thin fins, so subsonic drag reads up to 5.7% high."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::FinInterferenceDrag in crates/hpr-sim/src/issues.rs (M10.2b13): every fin or tube fin set, at any speed; it reads high below Mach 0.8 and adds the low side past it"
 
 [[issue]]
 number = 70
@@ -390,8 +390,8 @@ sort = "mixed"
 bears_on = "fin skin friction drag, apogee"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Fin friction on the rocket's length gives Cf 0.0028 vs 0.0045 on the fin chord (DATCOM's choice); the only alternative reading adds drag, so any error reads apogee high."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::FinInterferenceDrag's message (#69's) names it, on the same condition, every fin or tube fin set (M10.2b13)"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
@@ -457,8 +457,8 @@ sort = "flattering"
 bears_on = "apogee (skin friction at default finish)"
 side = "drag reads high, apogee low for smooth finishes"
 evidence = "Default 20 µm finish sits on the fully rough friction constant; measured hobby finishes (k_s 0.1-14 µm) would lower friction and raise apogee about 3-8% on six probes."
-warned = false
-warned_by = "issues.rs #18 warns friction reads high (fully turbulent), without naming #585"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TurbulentFriction's message (#18's) names it, on the same condition, every flight on HPR Sim's drag (M10.2b13)"
 
 [[issue]]
 number = 591
@@ -509,8 +509,8 @@ sort = "mixed"
 bears_on = "apogee (subsonic fin-edge drag)"
 side = "LE terms read high (apogee low); square TE reads low"
 evidence = "Square and rounded leading-edge terms read high vs 2-D data (flattering, rounded edges near Mach 0.8 and square LEs); 2026-10-20 comment puts the square trailing edge low (0.13-0.20 vs ~0.30-0.35)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::FinEdgeDrag's message (#858's) names it, on the same condition, every fin or tube fin set (M10.2b13)"
 audit = "mixed"
 
 [[issue]]
@@ -1029,8 +1029,8 @@ sort = "mixed"
 bears_on = "apogee (surface roughness)"
 side = "printed parts: apogee high (safe); bare paper tubes: friction high, apogee low (flattering)"
 evidence = "The issue says printed parts and bare paper tubes pull on the +8.73% apogee bias in opposite directions; a paper tube is at most transitional, yet the 20 µm default sits on the fully rough constant."
-warned = false
-warned_by = "issues.rs KnownIssue::TurbulentFriction (#18) warns of friction reading high on every flight, not naming #782"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TurbulentFriction's message (#18's) names it and its low side, every flight on HPR Sim's drag (M10.2b13)"
 note = "moved in review: its evidence shows a flattering side too"
 
 [[issue]]
@@ -1151,8 +1151,8 @@ sort = "mixed"
 bears_on = "drag and apogee"
 side = "leading-edge drag high (apogee low); trailing-edge low"
 evidence = "Square leading edge 0.85 vs about 0.4 measured, round edges high near Mach 0.8 (flattering); square trailing edge 0.132-0.203 vs 0.30-0.35 measured (safe)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::FinEdgeDrag in crates/hpr-sim/src/issues.rs (M10.2b13): every fin or tube fin set, at any speed"
 
 [[issue]]
 number = 859
@@ -1193,8 +1193,8 @@ sort = "flattering"
 bears_on = "drag and apogee"
 side = "drag high, apogee low"
 evidence = "A 0.5 mm proud band costs dC_D 0.021 vs 0.0035 by the measured step law, 6 times; a 0.2 mm step 0.8 vs 0.073 (flat-wall tunnel data, invented rocket)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::StepDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a step up between body parts, or a step down shorter than the boundary layer at its station, at any speed"
 
 [[issue]]
 number = 866
@@ -1235,8 +1235,8 @@ sort = "mixed"
 bears_on = "apogee"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Missing screw-head drag leaves the button's drag low: under 0.5% of apogee on 98 mm, up to about 1.3% on 54 mm, high side."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::RailButtonScrewDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a rail button with a screw head above zero, at any speed"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
@@ -2412,8 +2412,8 @@ sort = "mixed"
 bears_on = "drag and apogee, square fin trailing edges"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "0.25/M rule reads 21-61% below 2-D turbulent base-drag data (Hoerner, TN 3819, Report 1109); issue says low drag puts apogee high; unconfirmed for finite fins."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::SquareTrailingEdgeDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a square-edged fin set, past Mach 1"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
@@ -2526,8 +2526,8 @@ sort = "unknown"
 bears_on = "base drag behind a boattail below Mach 0.8, so apogee"
 side = "sign not measured"
 evidence = "The boattail base rule rests on one missile flight (Hermes A-3A); no hobby-rocket base drag measurement exists to score it, and comments through 2026-12-04 find only partial samples."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::BoattailBaseDrag in crates/hpr-sim/src/issues.rs (M10.2b13): a base the boattail rule relieves, on any vehicle the flight flies, at any speed"
 
 [[issue]]
 number = 1582
