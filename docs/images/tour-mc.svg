@@ -61,9 +61,9 @@
 <text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    dynamic pressure look better than they are. The fins&apos; friction is taken on the rocket&apos;s length;</text>
 <text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their</text>
 <text x="52" y="999" xml:space="preserve" fill="#0B0F1C">    drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after</text>
-<text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    apogee the deployment speed reads low. Near Mach 1 and above, a tunnel model&apos;s measured fins-on</text>
-<text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    drag is about twice what the fins alone give, so the drag there reads low too. This flight</text>
-<text x="52" y="1047" xml:space="preserve" fill="#0B0F1C">    reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    apogee the deployment speed reads low. Near Mach 1 and above, the drag a tunnel model&apos;s fins</text>
+<text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    added measured about twice what the fins alone give, so the drag there reads low too. This</text>
+<text x="52" y="1047" xml:space="preserve" fill="#0B0F1C">    flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1063" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #18: skin friction is taken as fully turbulent; on a</text>
 <text x="52" y="1079" xml:space="preserve" fill="#0B0F1C">    smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy&apos;s Calisto at Mach</text>
 <text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">    0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m</text>

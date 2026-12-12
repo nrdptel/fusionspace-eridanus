@@ -1,7 +1,7 @@
 # ADR-422: M10.2b13, the subsonic drag warnings (2026-12-12)
 
 - **Status:** accepted; meets [M10.2b13][m10-2b13] ([ADR-414][adr-414] decision 1); changes no sort, tolerance, reference, drag model or report's data
-- **Summary:** Ten open issues bear on HPR Sim's drag below the speed of sound, or on a term first charged there: a fin's edges and its junction with the body, its friction, a square trailing edge, a rail button's screw head, a drawn step in radius, the base behind a boattail and the finish. Each is now named by a warning on every flight that meets its condition, and on the fit and comparison of such a flight. Six are new warnings. Four are named in the warning of an issue that holds on the same condition, so a finned rocket prints three more lines rather than six.
+- **Summary:** Ten open issues bear on HPR Sim's drag, nine below the speed of sound and #1514 past it: a fin's edges and its junction with the body, its friction, a square trailing edge, a rail button's screw head, a drawn step in radius, the base behind a boattail and the finish. Each is now named by a warning on every flight that meets its condition, and on the fit and comparison of such a flight. Six are new warnings. Four are named in the warning of an issue that holds on the same condition, so a finned rocket prints two more lines rather than six.
 
 [m10-2b13]: ../decisions-and-roadmap.md#m10-2b13
 [adr-163]: 0163-the-second-pass-products-and-priorities.md
@@ -51,14 +51,14 @@ So each gets a warning. `crates/hpr-sim/src/issues.rs` already warns of drag iss
    | [#1572][i1572] | a base the boattail rule relieves, on any vehicle the flight flies | unknown |
    | [#18][i18], now naming [#585][i585] and [#782][i782] | every flight, as before ([ADR-190][adr-190]) | high on a finish smoother than drawn, low on a bare print rougher than drawn |
 
-   The figures each message quotes are its issue's own, and [the list of drag
-   warnings][validation] gives each with its source.
+   The figures each message quotes are its issue's own. [The list of drag warnings][validation]
+   gives each, and the Aerodynamics page's drag limits link each one's research note.
 
 2. **One warning per condition.** Where two issues hold on the same condition, bear on the same
    number and read from the same evidence, one warning names both. #585 and #782 hold wherever
    #18 does; #614 sizes #858's terms against the flights; #484's friction is the fin term beside
-   #69's junction. One warning each would print six lines on every finned rocket, three of them
-   restating another. The JSON's `issue` stays the warning's own number. The message names the
+   #69's junction. One warning each would print seven lines on every finned rocket, four of them
+   on the condition of another. The JSON's `issue` stays the warning's own number. The message names the
    other, and the record's check finds that name in the printed text, as it does for warnings
    outside `issues.rs`. ADR-414 rejected one warning naming issues whose conditions differ; these
    share theirs.
@@ -87,8 +87,8 @@ So each gets a warning. `crates/hpr-sim/src/issues.rs` already warns of drag iss
    gives none. The flight reads the stack and each sustainer it flew, since a sustainer's tail is
    no base on the stack. Every flight is below Mach 0.8 for a time, so it warns at any speed.
 
-5. **What drag that reads low flatters.** The message of each warning whose drag may read low
-   says so in one phrase: the apogee and top speed read high, and where a fixed delay fires soon
+5. **What drag that reads low flatters.** The message of each warning this record adds or
+   extends whose drag may read low says so in one phrase: the apogee and top speed read high, and where a fixed delay fires soon
    after apogee the deployment speed reads low. That is the sort's own reading ([the note][note]
    §2), which moved #484, #870 and #1514 from safe to mixed.
 
@@ -115,8 +115,8 @@ So each gets a warning. `crates/hpr-sim/src/issues.rs` already warns of drag iss
 - **A fix for #870 or #864.** Not in this increment: each needs a cited law with its range and a
   test against it, the issue's own done-when.
 
-**Consequences.** A finned flight prints three more drag warnings, #858's, #69's and the longer
-#18's; a design with a drawn step, a proud screw head, a square fin past Mach 1 or a boattailed
+**Consequences.** A finned flight prints two more drag warnings, #858's and #69's, and #18's is
+longer; a design with a drawn step, a proud screw head, a square fin past Mach 1 or a boattailed
 base prints one more for each. The pages that quote `hpr sim`'s output are rewritten from it. The
 JSON's shape is unchanged; its `issue` numbers gain 69, 858, 864, 870, 1514 and 1572. M10.2b14
 takes the faster-than-sound drag issues next.

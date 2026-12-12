@@ -480,16 +480,19 @@ What each part says:
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
+A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated
+part's), and keeps the stability and flight warnings; a normal-force table of its own prints no
+stability warning.
+
 OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay` line:
 `apogee 5.91 s after burnout, with the charges held; the motor's delay is 5 s; its charge fires
 0.91 s before apogee; the delay may fire 1.5 s short or long (NFPA 1125): climbing at 25.1 m/s
 (82 ft/s) to falling at 5.7 m/s (19 ft/s)`.
 
-In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #1198 or #1290) and its `message`. Where two issues hold on the same condition, one warning's
-`message` names both and its `issue` keeps the one number: #18's names #585 and #782, #69's names #484
-and #858's names #614. A flight on a drag table of your own prints no drag warning except #179 and
-#354 (a separated part's), and keeps the stability and flight warnings; a normal-force table of its own
-prints no stability warning.
+In the JSON, `issues` lists the drag, stability and flight warnings, each with its `issue` number, its `kind` (`drag`, `stability` or `flight`), `url`, the flight's `max_mach` peak, the `parts` that meet it (their ids; none for #8, #18, #68, #121, #172, #179, #219, #354, #1198 or #1290) and its `message`.
+
+Where two issues hold on the same condition, one warning's `message` names both and its `issue`
+keeps the one number: #18's names #585 and #782, #69's names #484 and #858's names #614.
 
 The text names configurations and parts by their names, in backticks, not by the long ids an
 OpenRocket file gives them. A part with no name is called by its id. `--json` prints the same flight
