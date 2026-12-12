@@ -148,9 +148,9 @@ Mach 0.5. #1513 warns on every rocket past Mach 1, so it names no shape either. 
 #870, #864 and #1572 have a shape and warn at any speed: #69's adds its low side past Mach 0.8,
 and #864 judges a step down at the flight's top speed. The rest have both, each edge exclusive as
 the flags' are. Where two issues hold on the same condition, one warning names both rather than
-print two lines on one condition. #18's names #585 and #782, #858's names #614, #69's names #484,
-#68's names #635 and #709, #706's names #616, #1514's names #622, #1513's names #678 past
-Mach 1.2, and #913's names #633 and #667 on a flight whose motor burned:
+print two lines on one condition. #18's names #585 and #782, #858's #614, #69's #484 and #68's
+#635 and #709. #706's names #616, and #1514's #622. #1513's names #678 past Mach 1.2, and #913's
+names #633 and #667 on a flight whose motor burned:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -180,8 +180,8 @@ also flatters one number. The real rocket tops out sooner, so a charge on a fixe
 fires soon after apogee meets it falling faster than the printed deployment speed. #858's, #69's,
 #1514's, #870's, #1572's and #18's (for #782) warnings say so, as do #913's, #706's past
 Mach 1.98 and #1513's past Mach 1.077. #1572's says its sign is unmeasured, so it names both sides.
-#913's says its rule reads low below Mach 0.5 and high past it, and #1513's that its drag read
-high near Mach 1.08 and low from Mach 1.83.
+#913's says its rule reads low below Mach 0.5 and high past it. #1513's says its drag read high
+near Mach 1.08 and low from Mach 1.83.
 
 #70's and #222's are conditional. HPR Sim has no sharp fin section, so #70 applies if your airfoil
 fins are really sharp-edged. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
@@ -282,8 +282,8 @@ drift sits near a limit, leave room on both sides, since the warning can't say w
 
 <a id="the-top-mach-warning"></a>One more, [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019), concerns the top Mach number
 itself. It warns on every flight, whatever its drag. HPR Sim's top Mach number read below
-RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.3%, while their top
-speeds agreed within 0.06% ([the comparison report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md)).
+RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.3%. Their top speeds
+agreed within 0.06% ([the comparison report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md)).
 So the gap is not in the speed, and its cause is not found. A flight just under a Mach number
 where a warning starts or turns, or where a validated band of speed ends, may be past it. A test
 reads the committed report and fails if either figure moves.
