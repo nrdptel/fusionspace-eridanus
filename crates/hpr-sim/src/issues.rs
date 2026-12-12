@@ -1038,9 +1038,9 @@ pub fn issue_warnings<'a>(
         {
             square.push(id.to_owned());
         }
-        // Written out so a NaN height counts as a head.
+        // A NaN height counts as a head.
         if let Part::RailButton(button) = part
-            && !(button.screw_height_m <= 0.0)
+            && past(button.screw_height_m, 0.0)
         {
             screwed.push(id.to_owned());
         }
@@ -1576,8 +1576,8 @@ fn stepped_parts(layout: &Layout, mach: f64) -> Vec<String> {
                     true
                 } else if rise_m < 0.0 {
                     let layer_m = boundary_layer_thickness_m(station_m - *front_m, speed_m_s);
-                    // Written out so a NaN layer counts as thicker than the step.
-                    !(-rise_m >= layer_m)
+                    // A NaN layer counts as thicker than the step.
+                    past(layer_m, -rise_m)
                 } else {
                     // Level, or a NaN radius: a NaN counts.
                     rise_m.is_nan()
@@ -1645,13 +1645,13 @@ pub fn boattail_base_issue_warnings(
                 .iter()
                 .flat_map(|b| &b.sources)
                 .any(|source| {
-                    // Written out so a NaN share or ratio counts as relief.
-                    let shares = !(source.weight <= 0.0);
+                    // A NaN share or ratio counts as relief.
+                    let shares = past(source.weight, 0.0);
                     let ratio = source
                         .boattail
                         .base_pressure_ratio(0.0, source.area_ratio)
                         .unwrap_or(f64::NAN);
-                    shares && !(ratio >= 1.0)
+                    shares && (ratio.is_nan() || ratio < 1.0)
                 });
             if relieved && !parts.contains(&terms.id) {
                 parts.push(terms.id.clone());
