@@ -2311,10 +2311,7 @@ mod tests {
             ),
             [67, 68, 222, 706, 1513]
         );
-        assert_eq!(
-            numbers(&[nose(NoseShape::Conical {})], 2.0),
-            [67, 68, 1513]
-        );
+        assert_eq!(numbers(&[nose(NoseShape::Conical {})], 2.0), [67, 68, 1513]);
     }
 
     #[test]
@@ -2363,10 +2360,7 @@ mod tests {
     #[test]
     fn a_nan_top_mach_raises_every_warning_its_shape_allows_and_none_raises_none() {
         let parts = [nose(NoseShape::TANGENT_OGIVE), boattail(0.4)];
-        assert_eq!(
-            numbers(&parts, f64::NAN),
-            [67, 68, 72, 222, 73, 706, 1513]
-        );
+        assert_eq!(numbers(&parts, f64::NAN), [67, 68, 72, 222, 73, 706, 1513]);
         let ids = ["a", "b"];
         assert!(issue_warnings(ids.into_iter().zip(&parts), None).is_empty());
     }
@@ -4288,13 +4282,20 @@ mod tests {
             for mach in [0.3, 0.9] {
                 let text = message(mach, motor_burned);
                 for needle in &powered {
-                    assert_eq!(text.contains(needle.as_str()), motor_burned, "{needle}: {text}");
+                    assert_eq!(
+                        text.contains(needle.as_str()),
+                        motor_burned,
+                        "{needle}: {text}"
+                    );
                 }
                 assert_eq!(text.contains("#633"), motor_burned, "{text}");
                 assert_eq!(text.contains("#667"), motor_burned, "{text}");
             }
             // Its message turns at a Mach number, so it quotes the flight's.
-            assert!(at_edge.contains("This flight reaches Mach 0.50"), "{at_edge}");
+            assert!(
+                at_edge.contains("This flight reaches Mach 0.50"),
+                "{at_edge}"
+            );
         }
     }
 
@@ -4315,10 +4316,16 @@ mod tests {
                        RocketPy's Calisto, a code's curve that no measurement checks (#678)";
         let message = |mach: f64| message_at(KnownIssue::SupersonicWholeDrag, mach);
         let at_high_top = message(FINNED_DRAG_HIGH_TOP_MACH);
-        assert!(at_high_top.contains(&format!("{high_side}{LOW}")), "{at_high_top}");
+        assert!(
+            at_high_top.contains(&format!("{high_side}{LOW}")),
+            "{at_high_top}"
+        );
         assert!(!at_high_top.contains(low_side), "{at_high_top}");
         let past_high_top = message(above(FINNED_DRAG_HIGH_TOP_MACH));
-        assert!(past_high_top.contains(&format!("{low_side}{HIGH}")), "{past_high_top}");
+        assert!(
+            past_high_top.contains(&format!("{low_side}{HIGH}")),
+            "{past_high_top}"
+        );
         assert!(!message(RASAERO_LOW_MACH).contains(rasaero));
         for mach in [above(RASAERO_LOW_MACH), f64::NAN] {
             let past = message(mach);
@@ -4345,7 +4352,9 @@ mod tests {
     fn the_square_trailing_edge_warning_names_622() {
         let message = message_at(KnownIssue::SquareTrailingEdgeDrag, 2.0);
         assert!(
-            message.contains("(#622 sizes what that does to a whole rocket's drag). So the drag reads low: "),
+            message.contains(
+                "(#622 sizes what that does to a whole rocket's drag). So the drag reads low: "
+            ),
             "{message}"
         );
     }

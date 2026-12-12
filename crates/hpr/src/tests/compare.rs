@@ -43,8 +43,7 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 172, 1290, 1198, 106,
-            1019
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 172, 1290, 1198, 106, 1019
         ]
     );
     assert_eq!(
@@ -53,13 +52,14 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     );
     assert_eq!(
         numbers(&lip),
-        [67, 68, 222, 858, 69, 706, 1513, 18, 913, 120, 172, 1290, 1198, 1019]
+        [
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 120, 172, 1290, 1198, 1019
+        ]
     );
     assert_eq!(
         numbers(&step),
         [
-            67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 87, 172, 1290, 1198,
-            1019
+            67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 87, 172, 1290, 1198, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message. So are the four of

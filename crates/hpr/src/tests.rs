@@ -1816,12 +1816,12 @@ fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
         .iter()
         .find(|warning| warning.number() == 913)
         .unwrap();
-    assert_eq!(
-        base.detail,
-        Some(hpr_sim::issues::IssueDetail::MotorBurned)
-    );
+    assert_eq!(base.detail, Some(hpr_sim::issues::IssueDetail::MotorBurned));
     let message = base.message();
-    assert!(message.contains("(#633)") && message.contains("(#667)"), "{message}");
+    assert!(
+        message.contains("(#633)") && message.contains("(#667)"),
+        "{message}"
+    );
     for flown in [flight, launch.clone().drag_model(HprsOwn).fly().unwrap()] {
         let last = flown.issue_warnings().last().unwrap();
         assert_eq!(last.number(), 1019);

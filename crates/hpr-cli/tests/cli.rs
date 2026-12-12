@@ -8714,7 +8714,9 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .collect();
     assert_eq!(
         numbers,
-        [67, 68, 222, 858, 69, 706, 1513, 18, 913, 172, 1290, 1198, 219, 106, 1019]
+        [
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 172, 1290, 1198, 219, 106, 1019
+        ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
     assert_eq!(
