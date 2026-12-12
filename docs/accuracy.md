@@ -139,7 +139,8 @@ to the code that would move them is caught only when someone runs them again and
   OpenRocket report lists and HPR Sim doesn't fly yet is counted as "not flown", with the report's
   reason.
 - The real flights' row has four open issues, which the [census][census] lists with the rows each
-  covers: [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), altimeters whose kind is assumed;
+  covers: [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), altimeters whose kind is assumed
+  (evidence rows [G21](evidence.md#g21) and [G39](evidence.md#g39));
   [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676), no flight held out from every choice of model; and [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344), a
   barometer's port or vent read in the climb. They're explained [below](#real-flights).
 
