@@ -240,7 +240,9 @@ How the numbers are written, and the four kinds of check they come from.
   A plus means HPR Sim's value is the larger in size, a minus the smaller.
 - **Known issues.** The reports on real flights and on the apogee from the boost list six open
   issues under *Known issues*, each where it bears on their numbers, with the flights or cells it
-  covers. This page names them in its census notes and its [real flights](#real-flights) part.
+  covers. This page names the four on real flights in its census notes and its
+  [real flights](#real-flights) part, and [the fit page](physics/flight-fit.md#apogee-from-the-boost)
+  names the two on the boost cut.
 
 ### Four kinds of evidence
 
