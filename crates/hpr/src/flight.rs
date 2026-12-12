@@ -329,6 +329,8 @@ impl Flight {
         let mut metrics = FlightMetrics::new();
         let result = simulation.run(&mut (&mut metrics, observer))?;
         let summary = metrics.summary(&result, environment)?;
+        // The vehicles the flight flew as rigid bodies: the stack, then each sustainer.
+        let vehicles = simulation.flown_vehicles(&result)?;
         // The drag issues are hpr's buildup's: a flight on a drag of its own meets none.
         let mut issue_warnings = if own_drag {
             Vec::new()
@@ -336,6 +338,16 @@ impl Flight {
             let layout = &simulation.assembly().layout;
             let mut warnings = hpr_sim::issues::layout_issue_warnings(layout, summary.max_mach);
             warnings.extend(hpr_sim::issues::friction_issue_warnings(summary.max_mach));
+            // A base behind a boattail is each vehicle's own: a sustainer's tail is no base on
+            // the stack.
+            let aeros: Vec<&hpr_aero::AeroModel> = vehicles
+                .iter()
+                .map(|vehicle| vehicle.aero.as_ref())
+                .collect();
+            warnings.extend(hpr_sim::issues::boattail_base_issue_warnings(
+                &aeros,
+                summary.max_mach,
+            ));
             warnings
         };
         // A separated part's descent never takes the rocket's drag, so its issues stay with a
@@ -373,7 +385,6 @@ impl Flight {
         // flight on its own keeps them. The stations' issue builds the supersonic table only for
         // a flight past the earliest join. The mass's and the stations' are each vehicle's the
         // flight flew as a rigid body: the stack, then each sustainer, on its own top speed.
-        let vehicles = simulation.flown_vehicles(&result)?;
         let masses: Vec<_> = vehicles
             .iter()
             .flat_map(hpr_sim::FlownVehicle::mass_samples)
