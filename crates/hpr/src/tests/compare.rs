@@ -42,17 +42,29 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     // off the list (#73, #18, #1290, #1198, #106) are the same flight's.
     assert_eq!(
         numbers(&sharp),
-        [67, 68, 70, 72, 222, 73, 18, 172, 1290, 1198, 106]
+        [
+            67, 68, 70, 72, 222, 73, 858, 69, 18, 1572, 172, 1290, 1198, 106
+        ]
     );
-    assert_eq!(numbers(&steep_tip), [67, 68, 18, 121, 172, 1290, 1198]);
-    assert_eq!(numbers(&lip), [67, 68, 222, 18, 120, 172, 1290, 1198]);
+    assert_eq!(
+        numbers(&steep_tip),
+        [67, 68, 858, 69, 18, 121, 172, 1290, 1198]
+    );
+    assert_eq!(
+        numbers(&lip),
+        [67, 68, 222, 858, 69, 18, 120, 172, 1290, 1198]
+    );
     assert_eq!(
         numbers(&step),
-        [67, 68, 72, 222, 73, 18, 87, 172, 1290, 1198]
+        [
+            67, 68, 72, 222, 73, 858, 69, 864, 18, 1572, 87, 172, 1290, 1198
+        ]
     );
-    // Each of the list's nine is carried by one of them, with its own message.
+    // Each of the list's nine is carried by one of them, with its own message. So are the four of
+    // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
+    // base behind a boattail.
     let all = [&sharp, &steep_tip, &lip, &step];
-    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68] {
+    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572] {
         let carrier = all
             .iter()
             .find(|compared| numbers(compared).contains(&number))
@@ -78,10 +90,11 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(sharp.apogee_time_s, flown.apogee_time_s());
 
     // The other side: a flight that stays under Mach 0.58, with a plain tail and a shallow nose,
-    // carries friction's #18 and the margin's #172, and none of the list's other eight.
+    // carries its fins' #858 and #69, friction's #18 and the margin's #172, and none of the
+    // list's other eight.
     let slow = compared(&built());
     assert!(slow.max_mach.unwrap() < 0.58);
-    assert_eq!(numbers(&slow), [18, 172]);
+    assert_eq!(numbers(&slow), [858, 69, 18, 172]);
     for number in [87, 120, 121, 222, 67, 70, 72, 68] {
         assert!(!numbers(&slow).contains(&number), "#{number}");
     }
