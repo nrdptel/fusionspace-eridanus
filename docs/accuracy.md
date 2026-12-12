@@ -238,9 +238,9 @@ How the numbers are written, and the four kinds of check they come from.
   in a hundred million million. A percentage is a relative difference counted in hundredths.
 - **Signs.** A signed difference is HPR Sim's value less the one it's compared with, over that one.
   A plus means HPR Sim's value is the larger in size, a minus the smaller.
-- **Known issues.** The reports on real flights and on the apogee from the boost list the open
-  issues that bear on their numbers under *Known issues*, with the flights or cells each covers.
-  This page's parts on real flights name them too.
+- **Known issues.** The reports on real flights and on the apogee from the boost list six open
+  issues under *Known issues*, each where it bears on their numbers, with the flights or cells it
+  covers. This page names them in its census notes and its [real flights](#real-flights) part.
 
 ### Four kinds of evidence
 

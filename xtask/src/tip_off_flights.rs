@@ -641,7 +641,6 @@ impl Report {
         })
     }
 
-    /// The report's page.
     /// The open issues the page warns of ([`known_issues`]), by each public flight's altimeter
     /// ([`real_flight::altimeter_of`]): [#674] on the apogee errors of each flight compared first
     /// whose altimeter is assumed, [#1403] on each predicted first whose altimeter is, each with
@@ -697,6 +696,7 @@ impl Report {
         warnings
     }
 
+    /// The report's page.
     pub fn markdown(&self) -> String {
         let mut md = String::from(
             "# What the tip-off phase moves on the real flights\n\nWritten by `cargo xtask \
