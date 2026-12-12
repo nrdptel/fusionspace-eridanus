@@ -24,6 +24,7 @@ closed = [
   { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, first_sort = "unknown", audit = "unknown" },
   { number = 1180, by = "pull request #1931 (M10.2b12, ADR-418): the Blue Raven reader's docs and a note on each *_fired column that rises say its event comes 1.5 s after the output first turns on (the guide, p15)", fixed = true },
   { number = 1790, by = "pull request #1976: hpr analyze's warning on a corrected top speed gives the gap the humid soundings measured; the interval is unchanged", fixed = false },
+  { number = 1767, by = "pull request #1980: before liftoff the boost cut's pad follows the fitted line down, and a top read across the pad that its window's later half reads over 10 m/s slower refuses the log", fixed = true },
 ]
 
 [audit]
@@ -2757,16 +2758,6 @@ side = "-"
 evidence = "Test reach, guards and wording after the hostile-design bounds; no printed number wrong."
 
 [[issue]]
-number = 1767
-title = "Boost cut: bad readings before a short burn can still be the top speed, and a st"
-sort = "unknown"
-bears_on = "boost cut, so a log's prediction from the cut"
-side = "cut early or late; apogee effect unmeasured"
-evidence = "Bad samples before short burns cut about 1.3 s early; steps down cut late. The issue says what either does to the predicted apogee is unmeasured."
-warned = true
-warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_SHORT_BURN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
-
-[[issue]]
 number = 1769
 title = "Flutter: say which way the figure 3 reading errs above Mach 2, where it passes a"
 sort = "unknown"
@@ -2789,8 +2780,8 @@ number = 1774
 title = "Boost cut: long runs of bad readings near ignition still move the cut"
 sort = "unknown"
 bears_on = "boost cut, so a log's prediction from the cut"
-side = "cut early on 174 logs, late on 112; effect unmeasured"
-evidence = "Sweep of 6,144 logs: long bad runs near ignition move 286 cuts both ways; the effect on any printed number is not measured."
+side = "cut early on 155 logs, late on 27; effect unmeasured"
+evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 182 cuts both ways (286 before #1767's fix); the effect on any printed number is not measured."
 warned = true
 warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 

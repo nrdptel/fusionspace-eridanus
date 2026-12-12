@@ -19,10 +19,11 @@ Written by `cargo xtask fixture-flights`; do not edit. It is the third of four s
 | no file reads on its own | 3 |
 | a file read, but none gives an apogee on a barometer's track | 5 |
 | a log chosen | 64 |
-| chosen, then refused a cut | 38 |
+| chosen, then refused a cut | 39 |
 | … refused: a log slower than 8 Hz | 2 |
+| … refused: a top read across the pad that its window's later half doesn't bear out | 1 |
 | … refused: the transonic limit before a cut | 36 |
-| chosen and cut | 26 |
+| chosen and cut | 25 |
 | … cut less than the motor's burn after liftoff | 0 |
 | … cut, the motor's burn or the log's liftoff not known | 6 |
 
@@ -39,8 +40,8 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 - [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height, none is calibrated, and the design's fin edges are guesses (evidence row [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse, and a climb's RMS may move either way. **Covers:** the correction's rows of the public flights, whose flights include bella-lui, cavour, genesis and lince.
 - [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** every forward, predicted and corrected apogee error of both halves, the held-out half's too, and of the public flights, and every mean and difference of them.
 - [issue #1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): the altimeter is taken as barometric without evidence of its make or sensor, and the prediction is read the same way (evidence row [G39](../../docs/evidence.md#g39)). If the log gives a height climbed, HPR Sim's heights must be read as heights too. On a day warmer than the standard atmosphere, HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A colder day does the reverse. **Covers:** the correction's rows of the public flights, whose flights include astra, andromeda and erebus-11.
-- [issue #1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767): bad readings just before a burn shorter than the cut's 0.5 s speed window, or a step down that stays just before ignition, move the [boost cut](https://hpr.fusionspace.co/physics/flight-fit.html#apogee-from-the-boost) early or late on synthetic logs. The cut has no rule that tells such a log from a clean one, and what that does to the predicted apogee is not measured. **Covers:** the 21 predictions from the boost cut, over both halves: their errors, and every mean, difference, interval, fit and correction of them.
 - [issue #1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): bad readings near ignition, from one sample to long runs, and a barometer that stalls in the coast after a short burn still move the boost cut early or late on synthetic logs. The cut has no rule that tells such a log from a clean one, and what that does to the predicted apogee is not measured. **Covers:** the 21 predictions from the boost cut, over both halves: their errors, and every mean, difference, interval, fit and correction of them.
+- [issue #1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979): bad readings just before a 0.125 s burn still move the [boost cut](https://hpr.fusionspace.co/physics/flight-fit.html#apogee-from-the-boost) early on synthetic logs sampled every 0.07 or 0.1 s, and on one at 20 Hz. What that does to the predicted apogee is not measured. **Covers:** the 21 predictions from the boost cut, over both halves: their errors, and every mean, difference, interval, fit and correction of them.
 
 ## The predictions
 
@@ -48,8 +49,8 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 
 | | calibration half | held-out half |
 |---|---:|---:|
-| flights cut | 14 | 12 |
-| … no prediction: hpr's forward simulation doesn't fly it | 1 | 2 |
+| flights cut | 14 | 11 |
+| … no prediction: hpr's forward simulation doesn't fly it | 1 | 1 |
 | … no prediction: the collection has no ERA5 file of the flight's day | 1 | 0 |
 | … no prediction: too little up to the cut to fit | 0 | 1 |
 | predicted | 12 | 9 |

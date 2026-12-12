@@ -731,6 +731,14 @@ fn why_text(why: &Unpredicted) -> String {
                 format!("no cut: climbing at {speed_m_s:.1} m/s at {time_s:.2} s, too fast")
             }
             NoCut::NeverSlowed => "no cut: it never slows enough".to_owned(),
+            NoCut::TopFromPad {
+                time_s,
+                speed_m_s,
+                later_half_m_s,
+            } => format!(
+                "no cut: its top, {speed_m_s:.1} m/s at {time_s:.2} s, read across the pad, its \
+                 window's later half {later_half_m_s:.1} m/s"
+            ),
         },
         Unpredicted::NothingToFit(_) => "cut, but too little before the cut to fit".to_owned(),
         Unpredicted::NotFitted { misfit_share, .. } => format!(
@@ -788,11 +796,11 @@ fn means_line(page: &mut String, which: &str, m: &Means) {
 }
 
 impl Report {
-    /// The open issues the page warns of ([`known_issues`]): [#1767] and [#1774] on each
+    /// The open issues the page warns of ([`known_issues`]): [#1774] and [#1979] on each
     /// flight's apogee predicted from the boost cut, [#674] on each flight whose altimeter is
     /// assumed, and [#676] on every apogee error.
     ///
-    /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+    /// [#1979]: known_issues::BOOST_CUT_SHORT_BURN
     /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
     /// [#674]: known_issues::ASSUMED_ALTIMETER
     /// [#676]: known_issues::NOT_HELD_OUT
@@ -828,8 +836,8 @@ impl Report {
         let predicted = ids(&|f| matches!(f.boost, Outcome::Predicted { .. }));
         if !predicted.is_empty() {
             for issue in [
-                known_issues::BOOST_CUT_SHORT_BURN,
                 known_issues::BOOST_CUT_LONG_RUN,
+                known_issues::BOOST_CUT_SHORT_BURN,
             ] {
                 warnings.push(Warning::new(
                     issue,
@@ -1184,7 +1192,7 @@ mod tests {
         (serde_json::from_str(&json).unwrap(), page)
     }
 
-    /// M10.2b20 (ADR-420): the page warns of #1767 and #1774 on each flight with a prediction
+    /// M10.2b20 (ADR-420): the page warns of #1774 and #1979 on each flight with a prediction
     /// from the boost cut and of neither with none, of #674 on each flight whose altimeter is
     /// assumed and not once each is known, and of #676 on every flight, before the tables.
     #[test]
@@ -1198,7 +1206,7 @@ mod tests {
                 .find(|warning| warning.issue.number == number)
                 .map(|warning| warning.on)
         };
-        for number in [1767, 1774] {
+        for number in [1774, 1979] {
             assert_eq!(
                 on(&report, number).as_deref(),
                 Some(
@@ -1224,7 +1232,7 @@ mod tests {
             .find("## Known issues")
             .expect("the page has its section");
         assert!(section < page.find("## The prediction").expect("the table"));
-        for number in [674, 676, 1767, 1774] {
+        for number in [674, 676, 1774, 1979] {
             assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
         }
         // The other side: no prediction, and every altimeter known.
@@ -1240,7 +1248,7 @@ mod tests {
             f.boost = refused.clone();
             f.altimeter = Altimeter::Barometric("").kind().to_owned();
         }
-        assert_eq!(on(&none, 1767), None);
+        assert_eq!(on(&none, 1979), None);
         assert_eq!(on(&none, 1774), None);
         assert_eq!(on(&none, 674), None);
         assert!(on(&none, 676).is_some());

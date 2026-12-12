@@ -215,6 +215,9 @@ fn refusal_name(why: &NoCut) -> &'static str {
         NoCut::NeverLifted => "no liftoff, or a climb too slow",
         NoCut::Transonic { .. } => "the transonic limit before a cut",
         NoCut::NeverSlowed => "no fall in the climb speed",
+        NoCut::TopFromPad { .. } => {
+            "a top read across the pad that its window's later half doesn't bear out"
+        }
     }
 }
 
@@ -382,14 +385,14 @@ fn count(root: &Path, entries: &[Entry], burns: &BTreeMap<String, f64>) -> Resul
 impl Report {
     /// The open issues the page warns of ([`known_issues`]): [#676] on every apogee error of
     /// either half and of the public flights; [#674] and [#1403] on the correction's row of the
-    /// public flights, whose flights include ones whose altimeter is assumed; and [#1767] and
-    /// [#1774] on the predictions from the boost cut, where there is one, in the order of
+    /// public flights, whose flights include ones whose altimeter is assumed; and [#1774] and
+    /// [#1979] on the predictions from the boost cut, where there is one, in the order of
     /// [`known_issues::ALL`]. No collection flight is named: its license allows only aggregates.
     ///
     /// [#676]: known_issues::NOT_HELD_OUT
     /// [#674]: known_issues::ASSUMED_ALTIMETER
     /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
-    /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+    /// [#1979]: known_issues::BOOST_CUT_SHORT_BURN
     /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
     #[must_use]
     pub fn known_issues(&self) -> Vec<Warning> {
@@ -434,8 +437,8 @@ impl Report {
         let predicted: usize = halves.iter().map(|half| half.predicted).sum();
         if predicted > 0 {
             for issue in [
-                known_issues::BOOST_CUT_SHORT_BURN,
                 known_issues::BOOST_CUT_LONG_RUN,
+                known_issues::BOOST_CUT_SHORT_BURN,
             ] {
                 warnings.push(Warning::new(
                     issue,
@@ -684,7 +687,7 @@ pub fn run(
 mod tests {
     use super::*;
 
-    /// M10.2b20 (ADR-420): the page warns of #1767 and #1774 on its predictions from the boost
+    /// M10.2b20 (ADR-420): the page warns of #1774 and #1979 on its predictions from the boost
     /// cut and of neither once there are none, and of #676 on its apogee errors and not once no
     /// half has any, before the predictions' part.
     #[test]
@@ -699,7 +702,7 @@ mod tests {
                 .map(|warning| warning.issue.number)
                 .collect()
         };
-        assert_eq!(numbers(&report), [674, 676, 1403, 1767, 1774]);
+        assert_eq!(numbers(&report), [674, 676, 1403, 1774, 1979]);
         let predicted: usize = report.predictions.halves.iter().map(|h| h.predicted).sum();
         assert!(predicted > 0);
         let warnings = report.known_issues();
@@ -716,7 +719,7 @@ mod tests {
             warnings[3]
         );
         let page = report.to_markdown();
-        for number in [674, 676, 1403, 1767, 1774] {
+        for number in [674, 676, 1403, 1774, 1979] {
             assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
         }
         let section = page.find("## Known issues").unwrap();
@@ -725,7 +728,7 @@ mod tests {
         // No correction: the public flights' row isn't printed, so #674 and #1403 go.
         let mut uncorrected = report.clone();
         uncorrected.predictions.correction = None;
-        assert_eq!(numbers(&uncorrected), [676, 1767, 1774]);
+        assert_eq!(numbers(&uncorrected), [676, 1774, 1979]);
         // No prediction, the halves' flights kept: their forward errors still carry #676.
         let mut unpredicted = uncorrected.clone();
         for half in &mut unpredicted.predictions.halves {
