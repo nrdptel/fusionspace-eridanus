@@ -503,7 +503,21 @@ is unbounded. The fitted impulse scale averages 0.957 in the calibration half, a
 is a fit's factor, not a measured impulse. It may take up some of what the model gets wrong in the boost, as the other
 scales may.
 
-[The same report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
+Open issues bear on the numbers in this part. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and
+the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. Two bear on every
+prediction from the cut, and on each mean, difference and interval of them. On synthetic logs, some bad readings
+near ignition still move the cut early or late. [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767) covers bad readings just before a burn shorter
+than the cut's 0.5 s speed window, and a step down that stays just before ignition. [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774) covers runs
+of bad readings near ignition, and a barometer that stalls in the coast after a short burn. The cut has no rule
+that tells such a log from a clean one. What that does to a predicted apogee isn't measured.
+[#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
+every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
+errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
+barometric without evidence of how they made their heights. If a log gives a height climbed instead (a true
+height above the pad, not a pressure turned into a height), its error
+moves by the gap between the two readings that day. The private collection's own errors aren't covered.
+
+[The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
 rocket's mass and the boost's own drag set the climb. On the calibration half that share averages +8.9 percentage

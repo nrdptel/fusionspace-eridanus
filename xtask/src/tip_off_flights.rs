@@ -23,7 +23,8 @@ use std::fs;
 use std::path::Path;
 
 use hpr_validate::correction::Variant;
-use hpr_validate::real_flight::{self, FLIGHTS, RealFlightReport, Varied};
+use hpr_validate::known_issues::{self, Warning};
+use hpr_validate::real_flight::{self, Altimeter, FLIGHTS, RealFlightReport, Varied};
 use serde::{Deserialize, Serialize};
 
 pub const USAGE: &str = "\
@@ -640,6 +641,61 @@ impl Report {
         })
     }
 
+    /// The open issues the page warns of ([`known_issues`]), by each public flight's altimeter
+    /// ([`real_flight::altimeter_of`]): [#674] on the apogee errors of each flight compared first
+    /// whose altimeter is assumed, [#1403] on each predicted first whose altimeter is, each with
+    /// its set's means, and [#676] on every apogee error, public and private.
+    ///
+    /// [#674]: known_issues::ASSUMED_ALTIMETER
+    /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
+    /// [#676]: known_issues::NOT_HELD_OUT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<Warning> {
+        let assumed = |predicted_first: bool| {
+            let ids: Vec<&str> = self
+                .flights
+                .iter()
+                .filter(|row| {
+                    matches!(
+                        real_flight::altimeter_of(&row.id),
+                        Some((Altimeter::AssumedBarometric(_), first)) if first == predicted_first
+                    )
+                })
+                .map(|row| row.id.as_str())
+                .collect();
+            known_issues::joined(&ids)
+        };
+        let mut warnings = Vec::new();
+        let compared = assumed(false);
+        if !compared.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::ASSUMED_ALTIMETER,
+                format!(
+                    "{compared}: each one's apogee errors, guided and with the phase, and the \
+                     means of the flights compared first"
+                ),
+            ));
+        }
+        if !self.flights.is_empty() || self.sets.iter().any(|set| set.flights > 0) {
+            warnings.push(Warning::new(
+                known_issues::NOT_HELD_OUT,
+                "every apogee error here, guided and with the phase, public and private, and \
+                 every mean of them",
+            ));
+        }
+        let predicted = assumed(true);
+        if !predicted.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST,
+                format!(
+                    "{predicted}: each one's apogee errors, guided and with the phase, and the \
+                     means of the flights predicted first"
+                ),
+            ));
+        }
+        warnings
+    }
+
     /// The report's page.
     pub fn markdown(&self) -> String {
         let mut md = String::from(
@@ -681,10 +737,13 @@ impl Report {
              [adr-151]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0151-hpr-sim-fixtures-joins-the-reference-library-as.md\n\
              [adr-184]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0184-logged-apogees-of-the-private-collection.md\n\
              [flight]: https://hpr.fusionspace.co/physics/flight.html#what-leaving-tip-off-out-costs\n\
-             [m2-13]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-13\n\n## The \
-             errors, guided and with the phase\n\n| set | flights | with two guides | mean \
-             absolute error, guided | mean absolute error, with the phase | change (points) | \
-             mean signed error, guided | mean signed error, with the phase \
+             [m2-13]: https://hpr.fusionspace.co/decisions-and-roadmap.html#m2-13\n\n",
+        );
+        md.push_str(&known_issues::section(&self.known_issues()));
+        md.push_str(
+            "## The errors, guided and with the phase\n\n| set | flights | with two guides | \
+             mean absolute error, guided | mean absolute error, with the phase | change (points) \
+             | mean signed error, guided | mean signed error, with the phase \
              |\n|---|---:|---:|---:|---:|---:|---:|---:|\n",
         );
         let change =
@@ -1201,6 +1260,54 @@ mod tests {
     fn committed() -> Report {
         let root = crate::designs::root().unwrap();
         serde_json::from_str(&fs::read_to_string(root.join(REPORT)).unwrap()).unwrap()
+    }
+
+    /// M10.2b20 (ADR-420): the page warns of #674 and #1403 on the flights whose altimeter is
+    /// assumed, compared first and predicted first, and of neither for a flight not declared so;
+    /// and of #676 on every apogee error, and not on a report with none, before the tables.
+    #[test]
+    fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {
+        let report = committed();
+        let numbers = |report: &Report| -> Vec<u32> {
+            report
+                .known_issues()
+                .iter()
+                .map(|warning| warning.issue.number)
+                .collect()
+        };
+        assert_eq!(numbers(&report), [674, 676, 1403]);
+        let warnings = report.known_issues();
+        assert!(
+            warnings[0]
+                .on
+                .starts_with("bella-lui, cavour, genesis and lince: "),
+            "{:?}",
+            warnings[0]
+        );
+        assert!(
+            warnings[2]
+                .on
+                .starts_with("astra, andromeda and erebus-11: "),
+            "{:?}",
+            warnings[2]
+        );
+        let page = report.markdown();
+        assert!(
+            page.find("## Known issues").unwrap()
+                < page
+                    .find("## The errors, guided and with the phase")
+                    .unwrap()
+        );
+        let mut undeclared = report.clone();
+        for row in &mut undeclared.flights {
+            row.id = format!("undeclared-{}", row.id);
+        }
+        assert_eq!(numbers(&undeclared), [676]);
+        undeclared.flights.clear();
+        for set in &mut undeclared.sets {
+            set.flights = 0;
+        }
+        assert!(undeclared.known_issues().is_empty());
     }
 
     #[test]

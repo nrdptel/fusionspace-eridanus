@@ -25,6 +25,7 @@ use hpr_forensics::residuals::{HeightKind, Simulated, Track};
 use hpr_forensics::synthetic::fits::{self as synthetic_fits, Asked, shares};
 use hpr_forensics::synthetic::truth::SHEAR_REFERENCE_HEIGHT_M;
 use hpr_sim::{Environment, FlightSettings, Simulation};
+use hpr_validate::known_issues::{self, Warning};
 use hpr_validate::real_flight::{
     Altimeter, FLIGHTS, FileRead, FlightRow, ROCKETPY, RealFlight, RealFlightReport,
     example_thrust, launch_day, parse_thrust, rail_of, read_bytes, rocket_on_curve, sha256_hex,
@@ -787,6 +788,61 @@ fn means_line(page: &mut String, which: &str, m: &Means) {
 }
 
 impl Report {
+    /// The open issues the page warns of ([`known_issues`]): [#1767] and [#1774] on each
+    /// flight's apogee predicted from the boost cut, [#674] on each flight whose altimeter is
+    /// assumed, and [#676] on every apogee error.
+    ///
+    /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+    /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
+    /// [#674]: known_issues::ASSUMED_ALTIMETER
+    /// [#676]: known_issues::NOT_HELD_OUT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<Warning> {
+        let ids = |keep: &dyn Fn(&FlightBoost) -> bool| {
+            let ids: Vec<&str> = self
+                .flights
+                .iter()
+                .filter(|f| keep(f))
+                .map(|f| f.id.as_str())
+                .collect();
+            known_issues::joined(&ids)
+        };
+        let mut warnings = Vec::new();
+        let assumed = ids(&|f| f.altimeter == Altimeter::AssumedBarometric("").kind());
+        if !assumed.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::ASSUMED_ALTIMETER,
+                format!("{assumed}: each one's apogee errors, and every mean that includes them"),
+            ));
+        }
+        if !self.flights.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::NOT_HELD_OUT,
+                format!(
+                    "all {} flights' forward, stated and predicted apogee errors, and every mean \
+                     of them",
+                    self.flights.len()
+                ),
+            ));
+        }
+        let predicted = ids(&|f| matches!(f.boost, Outcome::Predicted { .. }));
+        if !predicted.is_empty() {
+            for issue in [
+                known_issues::BOOST_CUT_SHORT_BURN,
+                known_issues::BOOST_CUT_LONG_RUN,
+            ] {
+                warnings.push(Warning::new(
+                    issue,
+                    format!(
+                        "{predicted}: each one's predicted apogee and its error, and every mean \
+                         and interval of them"
+                    ),
+                ));
+            }
+        }
+        warnings
+    }
+
     /// The report's page.
     #[must_use]
     pub fn to_markdown(&self) -> String {
@@ -896,6 +952,7 @@ impl Report {
             s.flights, s.forward_all_mean_absolute_percent, s.forward_all_mean_percent
         );
 
+        page.push_str(&known_issues::section(&self.known_issues()));
         let _ = writeln!(page, "## The prediction\n");
         let _ = writeln!(
             page,
@@ -1125,6 +1182,71 @@ mod tests {
         let json = fs::read_to_string(root.join(REPORT_JSON)).unwrap();
         let page = fs::read_to_string(root.join(REPORT_MD)).unwrap();
         (serde_json::from_str(&json).unwrap(), page)
+    }
+
+    /// M10.2b20 (ADR-420): the page warns of #1767 and #1774 on each flight with a prediction
+    /// from the boost cut and of neither with none, of #674 on each flight whose altimeter is
+    /// assumed and not once each is known, and of #676 on every flight, before the tables.
+    #[test]
+    fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {
+        let (report, _) = committed();
+        let page = report.to_markdown();
+        let on = |report: &Report, number: u32| {
+            report
+                .known_issues()
+                .into_iter()
+                .find(|warning| warning.issue.number == number)
+                .map(|warning| warning.on)
+        };
+        for number in [1767, 1774] {
+            assert_eq!(
+                on(&report, number).as_deref(),
+                Some(
+                    "bella-lui and ndrt-2020: each one's predicted apogee and its error, and \
+                     every mean and interval of them"
+                ),
+                "#{number}"
+            );
+        }
+        let assumed = on(&report, 674).expect("four altimeters are assumed");
+        assert!(
+            assumed.starts_with("bella-lui, cavour, genesis and lince: "),
+            "{assumed}"
+        );
+        assert_eq!(
+            on(&report, 676).as_deref(),
+            Some(
+                "all 7 flights' forward, stated and predicted apogee errors, and every mean of \
+                 them"
+            )
+        );
+        let section = page
+            .find("## Known issues")
+            .expect("the page has its section");
+        assert!(section < page.find("## The prediction").expect("the table"));
+        for number in [674, 676, 1767, 1774] {
+            assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
+        }
+        // The other side: no prediction, and every altimeter known.
+        let refused = report
+            .flights
+            .iter()
+            .find(|f| !matches!(f.boost, Outcome::Predicted { .. }))
+            .expect("five flights are refused a cut")
+            .boost
+            .clone();
+        let mut none = report.clone();
+        for f in &mut none.flights {
+            f.boost = refused.clone();
+            f.altimeter = Altimeter::Barometric("").kind().to_owned();
+        }
+        assert_eq!(on(&none, 1767), None);
+        assert_eq!(on(&none, 1774), None);
+        assert_eq!(on(&none, 674), None);
+        assert!(on(&none, 676).is_some());
+        none.flights.clear();
+        assert!(none.known_issues().is_empty());
+        assert!(!none.to_markdown().contains("## Known issues"));
     }
 
     /// CI has no `refs/`: it holds the committed page to the committed data, and the summary to

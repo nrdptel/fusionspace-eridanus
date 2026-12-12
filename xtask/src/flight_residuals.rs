@@ -16,6 +16,7 @@ use hpr_flightdata::timeline::{Cell, What};
 use hpr_flightdata::{custom, import, readings};
 use hpr_forensics::residuals::{self, Comparison, HeightKind, Phase, Row, Speed, Summary, Track};
 use hpr_sim::{Device, DeviceDrag, FlightSettings, Simulation, Trigger};
+use hpr_validate::known_issues::{self, Warning};
 use hpr_validate::real_flight::{
     Altimeter, ERA5_CREDIT, FLIGHTS, FileRead, ROCKETPY, RealFlight, example_thrust, launch_day,
     parse_thrust, rail_of, read_bytes, rocket_on_curve, sha256_hex,
@@ -363,6 +364,56 @@ fn phase_table(page: &mut String, unit: &str, phases: &[Summary]) {
 }
 
 impl Report {
+    /// The open issues the page warns of ([`known_issues`]): [#674] on the height and speed
+    /// residuals and the readings of each flight whose altimeter is assumed, [#676] on every
+    /// flight's apogee, and [#1344] on the ascent's height and speed residuals and the top
+    /// vertical speed of each flight whose log is a barometer's, assumed or known.
+    ///
+    /// [#674]: known_issues::ASSUMED_ALTIMETER
+    /// [#676]: known_issues::NOT_HELD_OUT
+    /// [#1344]: known_issues::PORT_AND_VENT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<Warning> {
+        let ids = |kinds: &[&str]| {
+            let ids: Vec<&str> = self
+                .flights
+                .iter()
+                .filter(|f| kinds.contains(&f.altimeter.as_str()))
+                .map(|f| f.id.as_str())
+                .collect();
+            known_issues::joined(&ids)
+        };
+        let assumed = Altimeter::AssumedBarometric("").kind();
+        let mut warnings = Vec::new();
+        let unknown = ids(&[assumed]);
+        if !unknown.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::ASSUMED_ALTIMETER,
+                format!(
+                    "{unknown}: each one's height and speed residuals, and its readings' \
+                     differences"
+                ),
+            ));
+        }
+        if !self.flights.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::NOT_HELD_OUT,
+                format!("all {} flights' apogee residuals", self.flights.len()),
+            ));
+        }
+        let barometric = ids(&[assumed, Altimeter::Barometric("").kind()]);
+        if !barometric.is_empty() {
+            warnings.push(Warning::new(
+                known_issues::PORT_AND_VENT,
+                format!(
+                    "{barometric}: each one's ascent height and speed residuals and their RMS, \
+                     and its top vertical speed's difference"
+                ),
+            ));
+        }
+        warnings
+    }
+
     /// The page, from the data alone.
     #[must_use]
     pub fn to_markdown(&self) -> String {
@@ -394,6 +445,12 @@ impl Report {
              [site]: https://hpr.fusionspace.co/comparing-a-flight.html\n\
              [real]: real-flights.md\n",
         );
+        let warnings = known_issues::section(&self.known_issues());
+        if !warnings.is_empty() {
+            page.push('\n');
+            page.push_str(warnings.trim_end());
+            page.push('\n');
+        }
         for flight in &self.flights {
             let _ = writeln!(page, "\n## {}\n", flight.title);
             let _ = writeln!(
@@ -543,6 +600,56 @@ mod tests {
     fn the_committed_page_is_its_data() {
         let (report, page) = committed();
         assert_eq!(report.to_markdown(), page);
+    }
+
+    /// M10.2b20 (ADR-420): the page warns of #674 on each flight whose altimeter is assumed and
+    /// not once it is known, of #1344 on each barometer's ascent and not on a height's, and of
+    /// #676 on every flight, before the flights' sections.
+    #[test]
+    fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {
+        let (report, _) = committed();
+        let page = report.to_markdown();
+        let on = |report: &Report, number: u32| {
+            report
+                .known_issues()
+                .into_iter()
+                .find(|warning| warning.issue.number == number)
+                .map(|warning| warning.on)
+        };
+        assert_eq!(
+            on(&report, 674).as_deref(),
+            Some(
+                "bella-lui, cavour, genesis and lince: each one's height and speed residuals, and \
+                 its readings' differences"
+            )
+        );
+        assert_eq!(
+            on(&report, 676).as_deref(),
+            Some("all 7 flights' apogee residuals")
+        );
+        let ascents = on(&report, 1344).expect("seven barometers");
+        assert!(ascents.starts_with("bella-lui, ndrt-2020, "), "{ascents}");
+        assert!(
+            ascents.ends_with(
+                ": each one's ascent height and speed residuals and their RMS, and its top \
+                 vertical speed's difference"
+            ),
+            "{ascents}"
+        );
+        assert!(
+            page.find("## Known issues").unwrap()
+                < page.find("\n## Bella Lui").expect("the first flight")
+        );
+        let mut known = report.clone();
+        for f in &mut known.flights {
+            f.altimeter = Altimeter::Barometric("").kind().to_owned();
+        }
+        known.flights[0].altimeter = Altimeter::Height("").kind().to_owned();
+        assert_eq!(on(&known, 674), None);
+        let ascents = on(&known, 1344).expect("six barometers");
+        assert!(ascents.starts_with("ndrt-2020, "), "{ascents}");
+        known.flights.clear();
+        assert!(known.known_issues().is_empty());
     }
 
     /// The page publishes results computed in ERA5 weather, so it ends with the Copernicus

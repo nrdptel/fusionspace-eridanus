@@ -175,6 +175,57 @@ pub enum Altimeter {
     Height(&'static str),
 }
 
+/// The altimeter of a public flight compared with its log, by its id, and whether the flight was
+/// predicted first: one of [`FLIGHTS`], or of [`crate::public_predictions::NEW_FLIGHTS`] or
+/// [`crate::public_predictions::DESIGN_FILE_FLIGHTS`]. `None` for any other id.
+#[must_use]
+pub fn altimeter_of(id: &str) -> Option<(Altimeter, bool)> {
+    use crate::public_predictions::{DESIGN_FILE_FLIGHTS, NEW_FLIGHTS};
+    FLIGHTS
+        .iter()
+        .find(|flight| flight.id == id)
+        .map(|flight| (flight.log.altimeter, false))
+        .or_else(|| {
+            NEW_FLIGHTS
+                .iter()
+                .find(|flight| flight.id == id)
+                .map(|flight| (flight.reference.altimeter, true))
+        })
+        .or_else(|| {
+            DESIGN_FILE_FLIGHTS
+                .iter()
+                .find(|flight| flight.id == id)
+                .map(|flight| (flight.reference.altimeter, true))
+        })
+}
+
+/// The ids of the public flights whose altimeter is [`Altimeter::AssumedBarometric`], in their
+/// declarations' order: those predicted first when `predicted_first`, else those compared first.
+#[must_use]
+pub fn assumed_altimeters(predicted_first: bool) -> Vec<&'static str> {
+    use crate::public_predictions::{DESIGN_FILE_FLIGHTS, NEW_FLIGHTS};
+    let assumed = |altimeter: Altimeter| matches!(altimeter, Altimeter::AssumedBarometric(_));
+    if predicted_first {
+        NEW_FLIGHTS
+            .iter()
+            .filter(|flight| assumed(flight.reference.altimeter))
+            .map(|flight| flight.id)
+            .chain(
+                DESIGN_FILE_FLIGHTS
+                    .iter()
+                    .filter(|flight| assumed(flight.reference.altimeter))
+                    .map(|flight| flight.id),
+            )
+            .collect()
+    } else {
+        FLIGHTS
+            .iter()
+            .filter(|flight| assumed(flight.log.altimeter))
+            .map(|flight| flight.id)
+            .collect()
+    }
+}
+
 impl Altimeter {
     /// The kind's name in the report.
     #[must_use]
@@ -2178,6 +2229,81 @@ pub fn run(root: &Path) -> Result<RealFlightReport, RealFlightError> {
 }
 
 impl RealFlightReport {
+    /// The open issues the page warns of ([`crate::known_issues`]), each on the flights whose
+    /// numbers meet its condition: [#674] on the apogee error and trace RMS of each flight
+    /// compared first whose altimeter is assumed, [#1403] on each predicted first whose
+    /// altimeter is, [#676] on every apogee error, and [#1344] on the trace RMS of each flight
+    /// compared first whose log is a barometer's, assumed or known.
+    ///
+    /// [#674]: crate::known_issues::ASSUMED_ALTIMETER
+    /// [#1403]: crate::known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
+    /// [#676]: crate::known_issues::NOT_HELD_OUT
+    /// [#1344]: crate::known_issues::PORT_AND_VENT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<crate::known_issues::Warning> {
+        use crate::known_issues::{self as known, Warning};
+        let assumed = Altimeter::AssumedBarometric("").kind();
+        let barometric = [assumed, Altimeter::Barometric("").kind()];
+        let ids = |ids: Vec<&str>| known::joined(&ids);
+        let mut warnings = Vec::new();
+        let compared_assumed: Vec<&str> = self
+            .flights
+            .iter()
+            .filter(|row| row.altimeter == assumed)
+            .map(|row| row.id.as_str())
+            .collect();
+        if !compared_assumed.is_empty() {
+            warnings.push(Warning::new(
+                known::ASSUMED_ALTIMETER,
+                format!(
+                    "{}: each one's apogee error and trace RMS, and every mean and largest \
+                     value that includes them",
+                    ids(compared_assumed)
+                ),
+            ));
+        }
+        let flown = self.flights.len() + self.predicted_first.len();
+        if flown > 0 {
+            warnings.push(Warning::new(
+                known::NOT_HELD_OUT,
+                format!("all {flown} flights' apogee errors, and every mean of them"),
+            ));
+        }
+        let traced: Vec<&str> = self
+            .flights
+            .iter()
+            .filter(|row| barometric.contains(&row.altimeter.as_str()))
+            .map(|row| row.id.as_str())
+            .collect();
+        if !traced.is_empty() {
+            warnings.push(Warning::new(
+                known::PORT_AND_VENT,
+                format!(
+                    "{}: each one's trace RMS, on hpr's drag and on the example's, and the \
+                     largest of them",
+                    ids(traced)
+                ),
+            ));
+        }
+        let predicted_assumed: Vec<&str> = self
+            .predicted_first
+            .iter()
+            .filter(|row| row.altimeter == assumed)
+            .map(|row| row.id.as_str())
+            .collect();
+        if !predicted_assumed.is_empty() {
+            warnings.push(Warning::new(
+                known::ASSUMED_ALTIMETER_PREDICTED_FIRST,
+                format!(
+                    "{}: each one's apogee error, its merged prediction's, and every mean that \
+                     includes it",
+                    ids(predicted_assumed)
+                ),
+            ));
+        }
+        warnings
+    }
+
     /// Whether the report holds together without the files it was flown from, as CI checks it:
     /// each row's percentages are its meters', the summary is the rows', every outlier among
     /// the flights compared first has an explanation that holds and no other of them has one,
@@ -2915,6 +3041,7 @@ impl RealFlightReport {
             s.compared_first.flights,
             fmt_number(s.example_drag_mean_absolute_apogee_error_percent, 2)
         );
+        out.push_str(&crate::known_issues::section(&self.known_issues()));
         let _ = writeln!(out, "## Flights compared first\n");
         let _ = writeln!(
             out,

@@ -46,6 +46,12 @@ Written by `cargo xtask fixture-flights`; do not edit. The flights are the tier-
 
 60 barometric, 0 fused (barometer and accelerometer, read as barometric) and 0 satellite (GPS) apogees. Each barometric or fused reading is turned into the height climbed in the day's ERA5 air: the height above the pad that reads it, on an altimeter that converts pressure to the 1976 standard atmosphere's altitude. That height over the reading: mean 1.0366, least 0.9601, most 1.0777.
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them changes a number here. Each says which way it may err, or that the way is not measured.
+
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row [G24](../../docs/evidence.md#g24)). A flight predicted first had its prediction written first, but the model has changed since. So these errors don't yet measure a flight the model has never seen, and which way that moves them is not measured. **Covers:** hpr's apogee errors over the 60 flights compared, in every set and both halves, the held-out half's too, and every mean, count and bin of them; not OpenRocket's.
+
 ## Apogee errors
 
 Each simulator's apogee less the logged one, over the logged one, per cent. hpr flies the whole ERA5 profile; OpenRocket the standard atmosphere through the pad's temperature and pressure, in the same wind every 50 m; "hpr in OpenRocket's air" is hpr there too; "hpr against OpenRocket" is hpr's apogee less OpenRocket's, over OpenRocket's. Nothing deploys in either. "hpr" flies as HPR Sim does by default: a design with two rail guides at different stations leaves the rail by the tip-off phase. OpenRocket has no such phase, so the rows that compare with it fly hpr held straight on the rail, the phase off: "hpr held straight on the rail", "hpr in OpenRocket's air" and "hpr against OpenRocket", and the gap's split, the nose's line and the drag by Mach band and by term below. The mean absolute error averages the errors without their signs; "within 5%" and "within 10%" count the errors strictly smaller either way. The histogram's bins are bounded at -30, -25, -20, -15, -10, -5, +0, +5, +10, +15, +20, +25, +30%, each closed below.

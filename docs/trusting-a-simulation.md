@@ -49,13 +49,20 @@ For example, the public flight of Cavour, Politecnico di Torino, EuRoC 2023 read
 (9,137 ft) on its altimeter at the top. An altimeter riding HPR Sim's flight of its design would
 have read 2,945.5 m (9,664 ft). The miss is (2,945.5 − 2,785) / 2,785 = +5.76%
 ([report][real-report]). EuRoC is the European Rocketry Challenge. On the public flights, both
-sides of a miss are altimeter readings.
+sides of a miss are altimeter readings. Two open issues bear on this one, and the report lists
+both. Cavour's altimeter is taken as barometric without evidence of how it made its height. If
+it logged a height climbed instead (a true height above the pad, not a pressure turned into a
+height), the miss moves by the gap between the two readings that day
+([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)). And no flight is yet held out from every choice made in building the model.
+So a miss here may not be what a rocket the model has never seen would get, and which way it
+would differ isn't measured ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)).
 
 Across 60 logged flights of fliers' own designs, HPR Sim's apogee averaged +8.0% above the logged
 one ([report][fixture-report]). Each flight was flown as drawn in its day's air. Each logged
 apogee there is the altimeter's reading turned into the height climbed in that day's air, so the
 comparison leans on that conversion too. Without their signs, the misses averaged 12.1%, and 31
-were within 10% either way. The figure counts them by size.
+were within 10% either way. The figure counts them by size. No flight among them is held out
+from every choice of model either ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)).
 
 ![A bar chart of HPR Sim's apogee misses on the logged flights: most bars stand right of zero, the shaded band holds the small misses either way, and the low side is marked as the side that flatters a ceiling.](images/trust-apogee-misses.svg)
 

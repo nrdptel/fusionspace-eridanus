@@ -682,10 +682,10 @@ number = 674
 title = "Evidence G21: what sensor four of the seven public altimeters use"
 sort = "unknown"
 bears_on = "real-flight apogee error on the accuracy page"
-side = "sign not measured"
-evidence = "Row G21: four public altimeters taken as barometric, fin edges guessed. Comments confirm barometers for three Vega flights and partly Bella Lui; no effect on the published error is measured."
-warned = false
-warned_by = ""
+side = "sign turns with the day and the flight: a log that is a height raises HPR Sim's compared heights on a day warmer than standard, so a high error grows and a low one shrinks; whether any log is a height is not known"
+evidence = "Row G21: four public altimeters taken as barometric, fin edges guessed. Comments confirm barometers for three Vega flights and partly Bella Lui. real-flights.md's summary: reading the assumed altimeters as heights moves the mean absolute apogee error from 8.83% to 8.96%."
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs ASSUMED_ALTIMETER (the Known issues of real-flights.md, from-boost.md, tip-off-flights.md, census.md, scoreboard.md and flight-residuals.md, on each flight compared first whose altimeter is assumed, its climb RMS and every mean or cell that includes it, and of collection-boost.md on the correction's public rows; the accuracy, fit, start, comparing and trusting pages beside the numbers they quote; M10.2b20)"
 
 [[issue]]
 number = 675
@@ -704,8 +704,8 @@ sort = "unknown"
 bears_on = "apogee"
 side = "sign not measured"
 evidence = "Row G24: apogees miss seven public flights by 6.04% and the private set by 12.95% on average, as unsigned means, and none is held out from model choices; the issue gives no sign."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs NOT_HELD_OUT (the Known issues of real-flights.md, from-boost.md, tip-off-flights.md, collection-boost.md, fixture-flights.md, census.md, scoreboard.md and flight-residuals.md, on every real flight's apogee error, residual and mean; the accuracy, fit, start and trusting pages beside the numbers they quote; M10.2b20)"
 
 [[issue]]
 number = 678
@@ -2095,8 +2095,8 @@ sort = "flattering"
 bears_on = "real-flight climb RMS on the accuracy page"
 side = "comparison looks closer than it is"
 evidence = "Port/vent error reads traces 36-284 m low early in the climb (NC State, Hyperion II, Prometheus); a low trace makes a slow simulated climb look right, issue calls it flattering."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs PORT_AND_VENT (the Known issues of real-flights.md, census.md and flight-residuals.md, on each barometer's climb RMS and ascent residuals; the accuracy page beside its climb RMS and the comparing page beside its ascent residual; M10.2b20)"
 
 [[issue]]
 number = 1345
@@ -2229,8 +2229,8 @@ sort = "unknown"
 bears_on = "EuRoC 2022 compared apogee errors"
 side = "sign not established"
 evidence = "Evidence gap: altimeter type behind three logs unconfirmed; reading as height vs barometer moves Astra's prediction 3,037.1 vs 3,155.4 m. EuRoC rules point to a barometric Eggtimer TRS."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs ASSUMED_ALTIMETER_PREDICTED_FIRST (the Known issues of real-flights.md, tip-off-flights.md, census.md and scoreboard.md, on each flight predicted first whose altimeter is assumed, and every mean or cell that includes it, and of collection-boost.md on the correction's public rows; the accuracy page's flights predicted first and the fit page; M10.2b20)"
 
 [[issue]]
 number = 1406
@@ -2762,8 +2762,8 @@ sort = "unknown"
 bears_on = "boost cut, so a log's prediction from the cut"
 side = "cut early or late; apogee effect unmeasured"
 evidence = "Bad samples before short burns cut about 1.3 s early; steps down cut late. The issue says what either does to the predicted apogee is unmeasured."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_SHORT_BURN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 
 [[issue]]
 number = 1769
@@ -2790,8 +2790,8 @@ sort = "unknown"
 bears_on = "boost cut, so a log's prediction from the cut"
 side = "cut early on 174 logs, late on 112; effect unmeasured"
 evidence = "Sweep of 6,144 logs: long bad runs near ignition move 286 cuts both ways; the effect on any printed number is not measured."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 
 [[issue]]
 number = 1777

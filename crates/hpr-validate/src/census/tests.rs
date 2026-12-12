@@ -757,3 +757,79 @@ fn the_caliber_unit_reads_its_old_key_and_writes_the_new_one() {
         "\"caliber\""
     );
 }
+
+/// M10.2b20 (ADR-420): the census warns of #674 on the apogee and climb rows of flights compared
+/// first whose altimeter is assumed, of #1403 on the apogee rows of those predicted first, of
+/// #1344 on each barometric log's climb row, and of #676 on every real flight's apogee row. A
+/// flight the reports don't list gets #676 alone, and rows of another group get none.
+#[test]
+fn the_census_warns_of_each_issue_on_the_real_flights_rows_that_meet_it() {
+    let accepted: Accepted = committed("census.json");
+    let on = |accepted: &Accepted, number: u32| {
+        accepted
+            .known_issues()
+            .into_iter()
+            .find(|warning| warning.issue.number == number)
+            .map(|warning| warning.on)
+    };
+    assert_eq!(
+        on(&accepted, 674).as_deref(),
+        Some(
+            "the apogee rows of bella-lui, cavour, genesis and lince, the climb rows of \
+             bella-lui, cavour, genesis and lince, and the headline that counts them"
+        )
+    );
+    assert_eq!(
+        on(&accepted, 1403).as_deref(),
+        Some(
+            "the apogee rows of andromeda, astra and erebus-11, and the headline that counts them"
+        )
+    );
+    assert_eq!(
+        on(&accepted, 676).as_deref(),
+        Some("the 12 real flights' apogee rows, and the headline that counts them")
+    );
+    let climbs = on(&accepted, 1344).expect("seven climbs against barometers");
+    assert_eq!(
+        climbs,
+        "the climb rows of bella-lui, cavour, genesis, juno-iii, lince, ndrt-2020 and \
+         prometheus-2022, and the headline that counts them"
+    );
+    let page = accepted.to_markdown();
+    for number in [674, 676, 1344, 1403] {
+        assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
+    }
+    // No climb row: #674 names the apogee rows alone, and #1344 has nothing to cover.
+    let mut no_climbs = accepted.clone();
+    no_climbs
+        .census
+        .rows
+        .retain(|row| !(row.group == Group::FlightLogs && row.metric == "climb"));
+    assert_eq!(
+        on(&no_climbs, 674).as_deref(),
+        Some(
+            "the apogee rows of bella-lui, cavour, genesis and lince and the headline that counts them"
+        )
+    );
+    assert_eq!(on(&no_climbs, 1344), None);
+    // A flight the reports don't list has no altimeter: only #676 still covers its apogee.
+    let mut unlisted = accepted.clone();
+    for row in &mut unlisted.census.rows {
+        if row.group == Group::FlightLogs {
+            row.case = format!("unlisted-{}", row.case);
+        }
+    }
+    let numbers: Vec<u32> = unlisted
+        .known_issues()
+        .iter()
+        .map(|warning| warning.issue.number)
+        .collect();
+    assert_eq!(numbers, [676]);
+    // No real flight's row: no warning and no section.
+    let mut none = accepted.clone();
+    none.census
+        .rows
+        .retain(|row| row.group != Group::FlightLogs);
+    assert!(none.known_issues().is_empty());
+    assert!(!none.to_markdown().contains("## Known issues"));
+}

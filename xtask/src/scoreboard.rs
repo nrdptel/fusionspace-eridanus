@@ -37,6 +37,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+use hpr_validate::known_issues::{self, Warning};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -2002,6 +2003,85 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
     }
 }
 
+/// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
+/// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
+/// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
+/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1767] and
+/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
+/// and aren't covered.
+///
+/// [#674]: known_issues::ASSUMED_ALTIMETER
+/// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
+/// [#676]: known_issues::NOT_HELD_OUT
+/// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+/// [#1774]: known_issues::BOOST_CUT_LONG_RUN
+fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
+    use hpr_validate::real_flight::assumed_altimeters;
+    let measured = |ids: &[&str]| -> Vec<String> {
+        scoreboard
+            .rows
+            .iter()
+            .filter(|row| {
+                ids.contains(&row.id.as_str())
+                    && row
+                        .cells
+                        .iter()
+                        .any(|cell| cell.tool == Tool::Hpr && cell.value.is_some())
+            })
+            .map(|row| format!("`{}.hpr`", row.id))
+            .collect()
+    };
+    let cells = |cells: &[String]| {
+        let cells: Vec<&str> = cells.iter().map(String::as_str).collect();
+        known_issues::joined(&cells)
+    };
+    let public = measured(&["accuracy.public", "bias.public"]);
+    let collection = measured(&[
+        "accuracy.collection",
+        "bias.collection",
+        "accuracy.held-out",
+        "bias.held-out",
+    ]);
+    let supersonic = measured(&["accuracy.supersonic"]);
+    let boost = measured(&["accuracy.from-boost"]);
+    let mut warnings = Vec::new();
+    let compared = assumed_altimeters(false);
+    if !public.is_empty() && !compared.is_empty() {
+        warnings.push(Warning::new(
+            known_issues::ASSUMED_ALTIMETER,
+            format!(
+                "{}, whose flights include {}",
+                cells(&public),
+                known_issues::joined(&compared)
+            ),
+        ));
+    }
+    let every: Vec<String> = [public.clone(), collection, supersonic, boost.clone()].concat();
+    if !every.is_empty() {
+        warnings.push(Warning::new(known_issues::NOT_HELD_OUT, cells(&every)));
+    }
+    let predicted = assumed_altimeters(true);
+    if !public.is_empty() && !predicted.is_empty() {
+        warnings.push(Warning::new(
+            known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST,
+            format!(
+                "{}, whose flights include {}",
+                cells(&public),
+                known_issues::joined(&predicted)
+            ),
+        ));
+    }
+    if !boost.is_empty() {
+        for issue in [
+            known_issues::BOOST_CUT_SHORT_BURN,
+            known_issues::BOOST_CUT_LONG_RUN,
+        ] {
+            warnings.push(Warning::new(issue, cells(&boost)));
+        }
+    }
+    warnings
+}
+
 /// The scoreboard's page.
 pub(crate) fn render(scoreboard: &Scoreboard) -> String {
     let names: Vec<&str> = scoreboard.tools.values().map(String::as_str).collect();
@@ -2072,6 +2152,7 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
         "- **n/a:** a round-trip row measures {hpr} reading and writing another tool's file, so \
          {hpr} has no cell of its own there.\n"
     );
+    page.push_str(&known_issues::section(&page_issues(scoreboard)));
     for (index, row) in scoreboard.rows.iter().enumerate() {
         if index == 0 || scoreboard.rows[index - 1].axis != row.axis {
             let _ = writeln!(page, "## {}\n", row.axis.heading());
@@ -2145,6 +2226,116 @@ pub(crate) fn render(scoreboard: &Scoreboard) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
+    /// of #676 on the collection's and the held-out flights', and of #1767 and #1774 on the
+    /// apogee predicted from the boost, each while its cell is measured; an unmeasured cell
+    /// warns of nothing.
+    #[test]
+    fn the_page_warns_of_each_issue_on_hpr_s_measured_cells() {
+        let (_, _, committed) = committed();
+        let on = |scoreboard: &Scoreboard, number: u32| {
+            page_issues(scoreboard)
+                .into_iter()
+                .find(|warning| warning.issue.number == number)
+                .map(|warning| warning.on)
+        };
+        assert_eq!(
+            on(&committed, 674).as_deref(),
+            Some(
+                "`accuracy.public.hpr` and `bias.public.hpr`, whose flights include bella-lui, \
+                 cavour, genesis and lince"
+            )
+        );
+        assert_eq!(
+            on(&committed, 1403).as_deref(),
+            Some(
+                "`accuracy.public.hpr` and `bias.public.hpr`, whose flights include astra, \
+                 andromeda and erebus-11"
+            )
+        );
+        assert_eq!(
+            on(&committed, 676).as_deref(),
+            Some(
+                "`accuracy.public.hpr`, `bias.public.hpr`, `accuracy.collection.hpr`, \
+                 `accuracy.held-out.hpr`, `bias.collection.hpr`, `bias.held-out.hpr` and \
+                 `accuracy.from-boost.hpr`"
+            )
+        );
+        for number in [1767, 1774] {
+            assert_eq!(
+                on(&committed, number).as_deref(),
+                Some("`accuracy.from-boost.hpr`")
+            );
+        }
+        let page = render(&committed);
+        let section = page.find("## Known issues").expect("the section");
+        assert!(section < page.find("## Accuracy").expect("the first axis"));
+        // The other side: each of those cells unmeasured.
+        let mut unmeasured = committed.clone();
+        for row in &mut unmeasured.rows {
+            if row.id.starts_with("accuracy.") || row.id.starts_with("bias.") {
+                for cell in &mut row.cells {
+                    if cell.tool == Tool::Hpr {
+                        cell.value = None;
+                    }
+                }
+            }
+        }
+        assert!(page_issues(&unmeasured).is_empty());
+        assert!(!render(&unmeasured).contains("## Known issues"));
+        // The boost's cell alone measured: only its three.
+        let mut boost = unmeasured.clone();
+        let row = boost
+            .rows
+            .iter_mut()
+            .find(|row| row.id == "accuracy.from-boost")
+            .expect("the row");
+        row.cells[0].value = Some(3.0);
+        let numbers: Vec<u32> = page_issues(&boost)
+            .iter()
+            .map(|warning| warning.issue.number)
+            .collect();
+        assert_eq!(numbers, [676, 1767, 1774]);
+    }
+
+    /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee
+    /// error, so #676 covers it. Every unmeasured cell is measured here first, so a row added there
+    /// fails until `page_issues` lists it, and `accuracy.supersonic` is covered before M2.3c7
+    /// measures it.
+    #[test]
+    fn every_measured_accuracy_or_bias_cell_of_hpr_s_is_covered_by_676() {
+        let (_, _, mut scoreboard) = committed();
+        for row in &mut scoreboard.rows {
+            for cell in &mut row.cells {
+                if cell.tool == Tool::Hpr && cell.value.is_none() && cell.cannot.is_none() {
+                    cell.value = Some(1.0);
+                }
+            }
+        }
+        let covered = page_issues(&scoreboard)
+            .into_iter()
+            .find(|warning| warning.issue.number == 676)
+            .map(|warning| warning.on)
+            .unwrap_or_default();
+        let mut checked = Vec::new();
+        for row in &scoreboard.rows {
+            if matches!(row.axis, Axis::Accuracy | Axis::Bias)
+                && row
+                    .cells
+                    .iter()
+                    .any(|c| c.tool == Tool::Hpr && c.value.is_some())
+            {
+                let cell = format!("`{}.hpr`", row.id);
+                assert!(covered.contains(&cell), "{cell}: not covered by #676");
+                checked.push(row.id.clone());
+            }
+        }
+        assert!(
+            checked.iter().any(|id| id == "accuracy.supersonic"),
+            "{checked:?}"
+        );
+    }
 
     /// The committed reports and scoreboard.
     fn committed() -> (std::path::PathBuf, Reports, Scoreboard) {

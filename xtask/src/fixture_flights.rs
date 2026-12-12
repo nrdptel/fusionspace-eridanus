@@ -51,6 +51,7 @@ use hpr_io::ork;
 use hpr_sim::{
     Environment, EventKind, FlightSettings, FlightStep, Observer, Rail, SimError, Simulation,
 };
+use hpr_validate::known_issues::{self, Warning};
 use hpr_validate::real_flight::Barometer;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -1922,6 +1923,31 @@ impl Report {
         Ok(())
     }
 
+    /// The open issues the page warns of ([`known_issues`]): [#676] on hpr's apogee errors,
+    /// where a set has a flight. OpenRocket's errors come from another code's model, not HPR
+    /// Sim's, and aren't covered.
+    ///
+    /// [#676]: known_issues::NOT_HELD_OUT
+    pub(crate) fn known_issues(&self) -> Vec<Warning> {
+        let flights = self
+            .sets
+            .iter()
+            .map(|set| set.flights)
+            .max()
+            .unwrap_or_default();
+        if flights == 0 {
+            return Vec::new();
+        }
+        vec![Warning::new(
+            known_issues::NOT_HELD_OUT,
+            format!(
+                "hpr's apogee errors over the {flights} flights compared, in every set and both \
+                 halves, the held-out half's too, and every mean, count and bin of them; not \
+                 OpenRocket's"
+            ),
+        )]
+    }
+
     /// The report's page.
     pub(crate) fn to_markdown(&self) -> String {
         let c = &self.counts;
@@ -2023,6 +2049,12 @@ impl Report {
             l.height_over_reading.least,
             l.height_over_reading.most
         );
+        let warnings = known_issues::section(&self.known_issues());
+        if !warnings.is_empty() {
+            page.push('\n');
+            page.push_str(warnings.trim_end());
+            page.push('\n');
+        }
         let _ = writeln!(page, "\n## Apogee errors\n");
         let _ = writeln!(
             page,
@@ -2114,6 +2146,34 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M10.2b20 (ADR-420): the page warns of #676 on hpr's apogee errors, before them, and not
+    /// once no set has a flight.
+    #[test]
+    fn the_page_warns_of_676_on_its_apogee_errors_and_not_without_one() {
+        let root = crate::designs::root().unwrap();
+        let text = fs::read_to_string(root.join(REPORT_JSON)).unwrap();
+        let report: Report = serde_json::from_str(&text).unwrap();
+        let warnings = report.known_issues();
+        assert_eq!(warnings.len(), 1);
+        assert_eq!(warnings[0].issue.number, 676);
+        assert!(
+            warnings[0]
+                .on
+                .starts_with("hpr's apogee errors over the 60 flights compared"),
+            "{:?}",
+            warnings[0]
+        );
+        let page = report.to_markdown();
+        assert!(page.contains("[issue #676]("));
+        assert!(page.find("## Known issues").unwrap() < page.find("## Apogee errors").unwrap());
+        let mut none = report.clone();
+        for set in &mut none.sets {
+            set.flights = 0;
+        }
+        assert!(none.known_issues().is_empty());
+        assert!(!none.to_markdown().contains("## Known issues"));
+    }
 
     /// `predict` comes first and alone; anywhere else it is refused, not ignored.
     #[test]
