@@ -3873,9 +3873,7 @@ mod tests {
             .message()
         };
         // Drag that reads high on its own, then drag that may read low beside it or alone.
-        for issue in [KnownIssue::StepDrag] {
-            assert!(message(issue).contains(low), "{issue:?}");
-        }
+        assert!(message(KnownIssue::StepDrag).contains(low));
         for issue in [
             KnownIssue::FinEdgeDrag,
             KnownIssue::FinInterferenceDrag,
