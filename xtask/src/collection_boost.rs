@@ -27,6 +27,7 @@ use hpr_flightdata::import;
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings::{self, Source};
 use hpr_forensics::boost::{self, NoCut};
+use hpr_validate::known_issues::{self, Warning};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -378,6 +379,42 @@ fn count(root: &Path, entries: &[Entry], burns: &BTreeMap<String, f64>) -> Resul
 }
 
 impl Report {
+    /// The open issues the page warns of ([`known_issues`]): [#1767] and [#1774] on the
+    /// predictions from the boost cut, where there is one, and [#676] on every apogee error of
+    /// either half. No flight is named: the collection's license allows only aggregates.
+    ///
+    /// [#1767]: known_issues::BOOST_CUT_SHORT_BURN
+    /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
+    /// [#676]: known_issues::NOT_HELD_OUT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<Warning> {
+        let halves = &self.predictions.halves;
+        let mut warnings = Vec::new();
+        if halves.iter().any(|half| half.every.flights > 0) {
+            warnings.push(Warning::new(
+                known_issues::NOT_HELD_OUT,
+                "every forward and predicted apogee error of both halves, the held-out half's \
+                 too, and every mean and difference of them",
+            ));
+        }
+        let predicted: usize = halves.iter().map(|half| half.predicted).sum();
+        if predicted > 0 {
+            for issue in [
+                known_issues::BOOST_CUT_SHORT_BURN,
+                known_issues::BOOST_CUT_LONG_RUN,
+            ] {
+                warnings.push(Warning::new(
+                    issue,
+                    format!(
+                        "the {predicted} predictions from the boost cut, over both halves: their \
+                         errors, and every mean, difference, interval, fit and correction of them"
+                    ),
+                ));
+            }
+        }
+        warnings
+    }
+
     /// The page, written from the counts alone.
     pub fn to_markdown(&self) -> String {
         let mut page = String::new();
@@ -503,6 +540,12 @@ impl Report {
              ends. A prediction from such a cut wouldn't be the method's case.",
             boost::HOLD_S
         );
+        let warnings = known_issues::section(&self.known_issues());
+        if !warnings.is_empty() {
+            page.push('\n');
+            page.push_str(warnings.trim_end());
+            page.push('\n');
+        }
         self.predictions.write_markdown(&mut page);
         let _ = writeln!(
             page,
@@ -600,6 +643,49 @@ pub fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// M10.2b20 (ADR-420): the page warns of #1767 and #1774 on its predictions from the boost
+    /// cut and of neither once there are none, and of #676 on its apogee errors and not once no
+    /// half has any, before the predictions' part.
+    #[test]
+    fn the_page_warns_of_each_issue_on_the_numbers_that_meet_it() {
+        let root = crate::designs::root().unwrap();
+        let text = fs::read_to_string(root.join(REPORT_JSON)).unwrap();
+        let report: Report = serde_json::from_str(&text).unwrap();
+        let numbers = |report: &Report| -> Vec<u32> {
+            report
+                .known_issues()
+                .iter()
+                .map(|warning| warning.issue.number)
+                .collect()
+        };
+        assert_eq!(numbers(&report), [676, 1767, 1774]);
+        let predicted: usize = report.predictions.halves.iter().map(|h| h.predicted).sum();
+        assert!(predicted > 0);
+        let warnings = report.known_issues();
+        assert!(
+            warnings[1]
+                .on
+                .starts_with(&format!("the {predicted} predictions from the boost cut")),
+            "{:?}",
+            warnings[1]
+        );
+        let page = report.to_markdown();
+        for number in [676, 1767, 1774] {
+            assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
+        }
+        assert!(page.find("## Known issues").unwrap() < page.find("**The predictions.**").unwrap());
+        let mut none = report.clone();
+        for half in &mut none.predictions.halves {
+            half.predicted = 0;
+        }
+        assert_eq!(numbers(&none), [676]);
+        for half in &mut none.predictions.halves {
+            half.every.flights = 0;
+        }
+        assert!(none.known_issues().is_empty());
+        assert!(!none.to_markdown().contains("## Known issues"));
+    }
 
     /// Invented ids, their digests' first eight bytes computed outside this code (Python's
     /// `hashlib.sha256(id.encode() + b"ADR-209")`), and whether each is below 2⁶⁴ / 3.

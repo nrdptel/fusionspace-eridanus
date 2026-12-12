@@ -26,6 +26,15 @@ Written by `cargo xtask real-flights` ([M7.3d2][m7-3d], decisions [ADR-257][adr-
 - Climbing at or past 227.7 m/s, the log read whole: prometheus-2022, cavour, genesis, lince. Top speed withheld for another reason, such as a spike at the top, so the log can't be set against that speed: juno-iii.
 - The forward simulation on all 7 flights: mean absolute apogee error 5.97% (+0.07% with its sign).
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them moves a number here; each says which way it may err, or that the way is not measured.
+
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height (evidence row G21), and none is calibrated; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** bella-lui, cavour, genesis and lince: each one's forward, stated and predicted apogee errors, and every mean that includes them.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row G24), so these errors don't yet measure a flight the model has never seen; which way that moves them is not measured. **Covers:** all 7 flights' forward, stated and predicted apogee errors, and every mean of them.
+- [issue #1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767): bad readings just before a burn shorter than the cut's 0.5 s speed window, or a step down that stays just before ignition, move the boost cut early or late on synthetic logs, and the cut has no rule that tells such a log from a clean one; what that does to the predicted apogee is not measured. **Covers:** bella-lui and ndrt-2020: each one's predicted apogee and its error, and every mean and interval of them.
+- [issue #1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad readings near ignition still move the boost cut early or late on synthetic logs, and the cut has no rule that tells such a log from a clean one; what that does to the predicted apogee is not measured. **Covers:** bella-lui and ndrt-2020: each one's predicted apogee and its error, and every mean and interval of them.
+
 ## The prediction
 
 The stated apogee is the fit's model, nothing fitted, in its constant wind.

@@ -38,6 +38,15 @@ A row's slack is 0.1% of its scale, and for a harness row never less than the ha
 
 For example, a 3% tolerance on a 1000 m apogee allows 30 m, and the census lets the difference move by 0.03 m before it fails.
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them moves a number here; each says which way it may err, or that the way is not measured.
+
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height (evidence row G21), and none is calibrated; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** the apogee rows of bella-lui, cavour, genesis and lince, and the headline that counts them.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row G24), so these errors don't yet measure a flight the model has never seen; which way that moves them is not measured. **Covers:** the 12 real flights' apogee rows, and the headline that counts them.
+- [issue #1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of meters off during the climb, on the documented flights the issue cites, and a trace read low makes a simulation that climbs too slowly look closer; the climb's RMS and residuals carry no band for it. **Covers:** the climb rows of bella-lui, cavour, genesis, juno-iii, lince, ndrt-2020 and prometheus-2022, and the headline that counts them.
+- [issue #1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): the altimeter is taken as barometric without evidence of its make or sensor (evidence row G39), and the prediction is read the same way; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** the apogee rows of andromeda, astra and erebus-11, and the headline that counts them.
+
 ## Rows by standing
 
 | group | metric | standing | rows |

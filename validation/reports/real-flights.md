@@ -32,6 +32,15 @@ Written by `cargo xtask real-flights` ([M2.3b][m2-3b], decision [ADR-082][adr-08
 - Outside the target: ndrt-2020, prometheus-2022, juno-iii, cavour, genesis, astra, erebus-11, macie-xl-1, macie-xl-2.
 - On each example's own drag, the diagnostic flight, over the 7 compared first: mean absolute apogee error 3.33%.
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them moves a number here; each says which way it may err, or that the way is not measured.
+
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height (evidence row G21), and none is calibrated; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** bella-lui, cavour, genesis and lince: each one's apogee error, and every mean that includes it.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row G24), so these errors don't yet measure a flight the model has never seen; which way that moves them is not measured. **Covers:** all 12 flights' apogee errors, and every mean of them.
+- [issue #1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of meters off during the climb, on the documented flights the issue cites, and a trace read low makes a simulation that climbs too slowly look closer; the climb's RMS and residuals carry no band for it. **Covers:** bella-lui, ndrt-2020, prometheus-2022, juno-iii, cavour, genesis and lince: each one's trace RMS, on hpr's drag and on the example's, and the largest of them.
+- [issue #1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): the altimeter is taken as barometric without evidence of its make or sensor (evidence row G39), and the prediction is read the same way; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** astra, andromeda and erebus-11: each one's apogee error, its merged prediction's, and every mean that includes it.
+
 ## Flights compared first
 
 | flight | altimeter | log apogee (m) | hpr apogee (m) | apogee error | hpr apogee as a height (m) | log time to apogee (s) | hpr time to apogee (s) | trace RMS (m) | trace RMS (% of apogee) | rows | hpr's largest Mach |

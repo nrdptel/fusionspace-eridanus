@@ -14,6 +14,14 @@ Written by `cargo xtask real-flights` ([M7.3a][m7-3a], decision [ADR-314][adr-31
 [site]: https://hpr.fusionspace.co/comparing-a-flight.html
 [real]: real-flights.md
 
+## Known issues
+
+Open issues that bear on numbers in this report, each with what it covers. None of them moves a number here; each says which way it may err, or that the way is not measured.
+
+- [issue #674](https://github.com/nrdptel/fusionspace-eridanus/issues/674): the altimeter is taken as barometric without evidence of how it made its height (evidence row G21), and none is calibrated; if it gives a height climbed instead, the apogee error moves by the gap between the two readings on that day. **Covers:** bella-lui, cavour, genesis and lince: each one's height residuals and its apogee's.
+- [issue #676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its prediction written before its log is read (evidence row G24), so these errors don't yet measure a flight the model has never seen; which way that moves them is not measured. **Covers:** all 7 flights' apogee residuals.
+- [issue #1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of meters off during the climb, on the documented flights the issue cites, and a trace read low makes a simulation that climbs too slowly look closer; the climb's RMS and residuals carry no band for it. **Covers:** bella-lui, ndrt-2020, prometheus-2022, juno-iii, cavour, genesis and lince: each one's ascent height residuals and their RMS.
+
 ## Bella Lui, EPFL Rocket Team, 2020 (K828FJ)
 
 Altimeter: barometric, assumed, read as a barometer. 768 log samples; clocks lined up within 2.25 s; the log reads a landing.
