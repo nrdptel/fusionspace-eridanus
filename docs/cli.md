@@ -2934,10 +2934,10 @@ A warning withdraws no reading. It says what to trust less:
   pad's own pressure altitude, makes the corrected heights read high where the pad's pressure is
   below 1,013.25 hPa, the standard's at sea level, and low where it is above.
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
-  its interval allows. Weather balloons at 12 humid and coastal stations, flown at midday on
+  its interval allows ([why](physics/log-readings.md#with-the-days-air-given)). Weather balloons at 12 humid and coastal stations, flown at midday on
   days more than 10 K (18 °F) warmer than standard, put a speed's error 100 to 500 m (328 to
-  1,640 ft) above the pad 0.4 to 0.5% of the speed lower than the interval takes it, in the
-  mean and at the 5th percentile ([more](physics/log-readings.md#with-the-days-air-given)).
+  1,640 ft) above the pad 0.41 to 0.51% of the speed lower than the interval takes it, in the
+  mean and at the 5th percentile.
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
   is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
   flights' days within 15 K (27 °F) of the standard's temperature. On a colder day the

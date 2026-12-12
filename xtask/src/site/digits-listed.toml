@@ -428,6 +428,20 @@ why = "The least value of Hartmann's six-variable test function, a defined value
 
 [[figure]]
 page = "docs/cli.md"
+figure = "0.41"
+near = "Weather balloons at 12 humid"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The smallest of six gaps between the humid midday soundings' and the dry draw's speed errors, in the mean and at the 5th percentile, from the table in section 5 of docs/research/humid-midday-vs-evening-profile.md; the warning quotes the same figure, and a test holds both to that table."
+
+[[figure]]
+page = "docs/cli.md"
+figure = "0.51%"
+near = "Weather balloons at 12 humid"
+is = "a share, a probability, a spread or a ratio computed from results"
+why = "The largest of the same six gaps, from the same table, quoted as the warning quotes it."
+
+[[figure]]
+page = "docs/cli.md"
 figure = "9.80665 m/s²"
 near = "The plot’s right-hand scales"
 is = "constant"
