@@ -1,6 +1,6 @@
 # ADR-421: The boost cut's pad follows the line down, and a bad top refuses the log (2026-12-12)
 
-- **Status:** accepted; closes [#1767][i1767] (part of [#1774][i1774]); amends [ADR-327][adr-327]'s decision 3, the dip test, to accept a new named refusal; adds checks; loosens no tolerance and changes no reference
+- **Status:** accepted; closes [#1767][i1767] (part of [#1774][i1774]); amends [ADR-327][adr-327]'s decision 3, the dip test, to accept a new named refusal; its floor on cuts becomes a floor on cuts and those refusals, with two new pins; adds checks and changes no reference
 - **Summary:** Before liftoff the boost cut's pad follows the fitted line down, and a top speed read from a window that reaches back to the pad, whose later half reads more than 10 m/s (33 ft/s) slower than the whole, refuses the log as `NoCut::TopFromPad` instead of cutting it early. On #1767's sweep of 1,440 synthetic logs each is cut at its clean log's sample or refused; the dip test now also refuses 81 of 1,801 dipped logs, each of which, walked without the refusal, is cut 0.76 to 1.73 s early.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
@@ -42,8 +42,8 @@ clean logs' 77.9 to 78.0.
    Its floor of 1,600 on cuts becomes one on cuts and those refusals together, with two new pins:
    at least 1,240 cut at the dipless flight's sample, and at most 81 such refusals.
 
-**Why the amendment.** ADR-327's test asked only that a cut come after burnout, so it accepted an
-early cut from a top the dip's catch-up read. Those cuts are #1767's error: a top faster than the
+**Why the amendment.** ADR-327's test asked that a cut come after burnout (within 2.83 s of it,
+and before apogee), not at the dipless flight's sample, so it accepted an early cut from a top the dip's catch-up read. Those cuts are #1767's error: a top faster than the
 flight's makes the cut come early. A refusal gives no number at all, which is the safer side for a
 prediction. The test prints the measurement: 1,801 dipped logs, 1,570 cut, 150 refused as
 transonic and 81 as `TopFromPad`; walked without the refusal, each of the 81 is cut 0.76 to 1.73 s
@@ -56,7 +56,7 @@ with the clean log's top, 3 with a top 0.2 m/s faster, 40 refused as transonic, 
 every log with all its bad readings on the pad is cut at its clean sample or refused as transonic
 (24 were cut elsewhere), and 182 logs with bad readings reaching ignition are still cut elsewhere
 (262 before). A smooth dip on the pad ending just before ignition is cut at its clean sample in 431
-of 432 logs and refused in 1. The public flights' cuts don't move; one held-out flight of the
+of 432 logs and refused in 1. The public flights' cuts don't move; one flight of the
 private collection is refused as `TopFromPad`, and it had no prediction before either.
 
 **What it costs, and what is left.**
@@ -67,9 +67,8 @@ private collection is refused as `TopFromPad`, and it had no prediction before e
   and so is one at 20 Hz ([#1979][i1979], pinned by
   `bad_readings_before_the_shortest_burns_on_slower_logs_are_open`). The reports warn of it.
 - Both rules were checked on synthetic flights only: the sweeps' drag-free climbs with 0.3 m of
-  noise, and set A's flights in the dip test. A noisier log, or a coast slowed hard by drag, can
-  read a later half far slower than its window on a clean flight; whether the refusal then turns
-  away a clean log is not measured.
+  noise, and set A's flights in the dip test. Whether a noisier log, or a coast slowed hard by drag,
+  reads a later half slow enough to refuse a clean log is not measured.
 - What an early cut does to the predicted apogee is still not measured ([#1774][i1774]).
 
 Code: [`boost.rs`][boost]. The page: [apogee from the boost][page].

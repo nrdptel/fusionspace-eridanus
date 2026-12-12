@@ -89,8 +89,8 @@ pub const LIFTOFF_RISE_M: f64 = 10.0;
 /// leave the line no time to stand still between them and the climb. Then the module's rule for
 /// a fall that climbs back reads the top again once they leave the [`SPEED_WINDOW_S`] window
 /// ([#1441][i1441]). On a burn shorter than about that window the climb is over before they
-/// leave; on a log of 16 Hz or faster such a log is refused ([`NoCut::TopFromPad`]), and slower
-/// ones can still be cut early ([#1979][i1979]). Before liftoff the pad follows the line down, so
+/// leave; on a log of 16 Hz or faster most such logs are refused ([`NoCut::TopFromPad`]), while
+/// slower ones, and one 20 Hz log of the sweep, can still be cut early ([#1979][i1979]). Before liftoff the pad follows the line down, so
 /// a step down that stays just before ignition isn't cut late ([#1767][i1767]).
 /// A dip in the boost can stand the line still
 /// too, and the pad is then read again in the burn: the dip test still finds every cut after
@@ -354,7 +354,7 @@ pub enum NoCut {
     /// The top its speed fell from was read from a window whose line reached back to the pad, and
     /// that window's later half reads more than [`DROP_FLOOR_M_S`] slower than the whole. Bad
     /// readings at the window's start read the jump back up as a climb: just before ignition, or a
-    /// deep dip in the burn. Where the speed never climbs past that top, a burn too short for it
+    /// dip in the burn. Where the speed never climbs past that top, a burn too short for it
     /// or a dip's catch-up faster than the flight, the cut would come early ([#1767][i1767]).
     ///
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
@@ -425,7 +425,8 @@ fn walk(
     let mut window: VecDeque<(f64, f64)> = VecDeque::new();
     let mut pad_m: Option<f64> = None;
     // The pad as the line last stood still, or the first window's: before the pad followed the
-    // line down. A window reads across the pad when it reaches back to this one or below.
+    // line down. A window reads across the pad when its line, taken back to the window's first
+    // sample, stands at most the liftoff rise above this one.
     let mut still_pad_m: Option<f64> = None;
     let mut lifted = false;
     let mut top: Option<(f64, f64)> = None;
@@ -487,6 +488,8 @@ fn walk(
             _ => *pad_m.insert(level),
         };
         let still_pad = *still_pad_m.get_or_insert(pad);
+        // The pad only follows the line down from the still pad, so `pad <= still_pad`; the
+        // `max` below keeps the test right were that ever not so.
         // Liftoff where the window's line, refitted without its outliers, stands high enough
         // above the pad: one bad sample on the pad doesn't lift it.
         let aloft = level - pad > LIFTOFF_RISE_M;
@@ -519,8 +522,8 @@ fn walk(
                 .all(|&(_, v)| speed <= v)
         };
         let needed = top.map(|(best, _)| (DROP_SHARE * best).max(DROP_FLOOR_M_S));
-        // The line at the window's first sample, within the liftoff rise of the pad or below it:
-        // the window reads across the pad.
+        // The line at the window's first sample, within the liftoff rise of the still pad or
+        // below it: the window reads across the pad.
         let from_pad = window.front().is_some_and(|&(first_s, _)| {
             level - speed * (t - first_s) <= still_pad.max(pad) + LIFTOFF_RISE_M
         });
@@ -1581,8 +1584,8 @@ mod tests {
     /// a 60 m step up at 2.95 s before the shortest (the 3 and the 15 pinned as bounds). The test
     /// also walks each log with both rules off ([`Rules`]): then 40, steps of −60 and −100 m from
     /// 2.80 s on, are cut 0.05 to 1.50 s late, and the 15 are cut 1.00 to 1.35 s early, their tops
-    /// 102.0 to 197.4 m/s against the clean logs' 77.9 to 78.0 (the two counts pinned). Each of the 15, with
-    /// the refusal alone off, is cut before its clean log's sample from a top more than
+    /// 102.0 to 197.4 m/s against the clean logs' 77.9 to 78.0 (the two counts pinned). Each of
+    /// the 15, with the refusal alone off, is cut before its clean log's sample from a top more than
     /// [`DROP_FLOOR_M_S`] faster than the clean log's: the early cut the refusal stands in for.
     ///
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
@@ -1728,7 +1731,7 @@ mod tests {
         );
     }
 
-    /// A smooth dip on the pad that recovers just before ignition, as a barometer can read: the
+    /// A smooth dip on the pad that recovers just before ignition: the
     /// pad follows the line down into it, and a window in its recovery then stands more than
     /// [`LIFTOFF_RISE_M`] above the lowered pad. Whether a window reads across the pad is judged
     /// against the pad before it followed the line down, so the rule for a fall that climbs back
@@ -1802,8 +1805,9 @@ mod tests {
              transonic, {from_pad} refused for a top read across the pad"
         );
         assert!(
-            from_pad <= 1,
-            "{from_pad} refused for a top read across the pad"
+            logs == 432 && same >= 431 && from_pad <= 1,
+            "{logs} logs: {same} cut where the clean log is, {from_pad} refused for a top read \
+             across the pad"
         );
     }
 
@@ -1811,8 +1815,8 @@ mod tests {
     /// [`a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused`], sampled
     /// every 0.1, 0.07, 0.05 and 0.02 s. One to four samples side by side, ±30, ±60 or ±100 m,
     /// from 2.40 to 2.95 s, each run ending by ignition. [`NoCut::TopFromPad`] needs
-    /// [`readings::SPEED_MIN_SAMPLES`] in the window's later half, so it refuses none of the
-    /// slower logs: the test prints how many are cut at the clean log's sample and how many
+    /// [`readings::SPEED_MIN_SAMPLES`] in the window's later half, so it refuses none of the logs
+    /// sampled every 0.1 or 0.07 s, and 7 of those every 0.05 s: the test prints how many are cut at the clean log's sample and how many
     /// elsewhere at each rate, and pins the ones cut elsewhere as bounds, every one early and before
     /// the shortest burn.
     ///

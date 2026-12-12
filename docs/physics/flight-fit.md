@@ -485,8 +485,8 @@ That is too few to say at 95% whether it beats the forward simulation
 The other 5 reach the speed limit described below before a cut.
 The private collection's manifest keeps 72 flights in its apogee errors. Of them, 64 have a barometer's log
 the analyzer reads an apogee from ([the count](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)).
-25 are cut. 36 are refused at the speed limit, 2 as sampled under 8 Hz, and 1 for a top that bad readings may
-have read (below). Of those 25, the 19 whose motor's burn and log's liftoff are known are each cut after its thrust
+25 are cut. 36 are refused at the speed limit and 2 as sampled under 8 Hz. 1 is refused for a top speed read across
+the pad (below), which bad readings may have read. Of those 25, the 19 whose motor's burn and log's liftoff are known are each cut after its thrust
 curve's burn. For the other 6 it isn't known.
 Of the 25, 21 are predicted. HPR Sim's forward simulation refuses the design of 2, and 1 has no weather file for its day. There is nothing to fit or compare for those.
 One more has too little up to its cut to fit. The flights are split into two halves by a hash of each flight's id
@@ -718,11 +718,11 @@ about 14, 20 and 50 samples a second. Each log has 1 to 8 bad readings in a row,
 flight's own amount, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from
 0.6 s before ignition to 0.15 s after it. 5,257 logs are cut where their clean log is, and 684 are refused for their
 speed. Every log with all its bad readings on the pad is cut where its clean log is or refused for its speed. Before
-the two rules above, 24 of them were cut elsewhere: runs of five or more 60 m (197 ft) high on the two harder
-climbs. The others have a bad reading at or after ignition, or a run ending at the sample just before it. Of them,
-21 are refused for a top read across the pad and 182 are cut elsewhere (262 before the two rules). The test pins
-these counts as bounds, and fails if any grows. Those logs are open in
-[#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
+the two rules above (the pad following the line down, and the top's refusal), 24 of them were cut elsewhere. Those
+were runs of five or more 60 m (197 ft) high on the two harder climbs. The others have a bad reading at or after
+ignition, or a run ending at the sample just before it. Among them, 21 are refused for a top read across the pad and
+182 are cut elsewhere (262 before the two rules). The test pins these counts as bounds, and fails if any grows.
+Those logs are open in [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
 
 Without the height rule, three readings 12 m (39 ft) too high
 in a row on the pad gave 33 cuts before the speed's peak, of the 157 logs spiked
