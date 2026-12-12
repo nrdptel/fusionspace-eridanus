@@ -154,6 +154,10 @@ tunnel fixture, `validation/fixtures/aero/normal-force-vs-mach.json`, whose figu
 `main` at 935ea345 and on this branch, which changes no crate. The center of pressure through the
 transonic join is still open under #618, #619, #710 and #1346.
 
+One of the issues `known_air.rs` warns of, #1790 (a corrected top speed on a humid field), is closed by #1976. That
+pull request gave the warning the gap the humid soundings measured, and left the interval as it was. The warning
+still holds: `the_humid_fields_warning_gives_the_notes_measured_size` holds its figures to the research note's table.
+
 ## 5. The blind audit
 
 ADR-412 fixed the sample before any issue was sorted: the 30 issues of the population whose SHA-256 of

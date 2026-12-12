@@ -23,6 +23,7 @@ closed = [
   { number = 1786, by = "pull request #1891 (ADR-416): the cold band's low share of the corrected apogee and descent rate at Wilks's 95/95 rank", fixed = true },
   { number = 871, by = "pull request #1898 (M10.2b11, ADR-417): a note beside the apogee when the altimeter's own temperature moves more than 3 K from its pad value, or faster than 1 K/s", fixed = true, first_sort = "unknown", audit = "unknown" },
   { number = 1180, by = "pull request #1931 (M10.2b12, ADR-418): the Blue Raven reader's docs and a note on each *_fired column that rises say its event comes 1.5 s after the output first turns on (the guide, p15)", fixed = true },
+  { number = 1790, by = "pull request #1976: hpr analyze's warning on a corrected top speed gives the gap the humid soundings measured; the interval is unchanged", fixed = false },
 ]
 
 [audit]
