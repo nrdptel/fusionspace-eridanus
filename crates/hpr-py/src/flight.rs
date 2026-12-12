@@ -470,9 +470,11 @@ impl Flight {
     /// - `parts`, the ids of the parts whose shape meets the issue's condition.
     /// - `message`, saying which way its numbers lean.
     ///
-    /// The drag issues are 18, 67, 68, 70, 72, 73 and 222, and 179 and 354, a separated part's.
-    /// The stability issues are 64, 87, 120, 121, 172, 325, 326, 1198 and 1290. The flight's path
-    /// issues are 8, 106, 213 and 219, whose signs depend on the case.
+    /// The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 858, 864, 870, 1514 and 1572, and
+    /// 179 and 354, a separated part's. The stability issues are 64, 87, 120, 121, 172, 325, 326,
+    /// 1198 and 1290. The flight's path issues are 8, 106, 213 and 219, whose signs depend on the
+    /// case. Some messages name another issue on the same condition: 18's names 585 and 782,
+    /// 858's names 614, and 69's names 484.
     ///
     /// `parts` is empty for base drag (issue 68) and friction (issue 18), which every rocket has.
     /// It's empty for 8, 121, 172, 179, 219, 354, 1198 and 1290 too.

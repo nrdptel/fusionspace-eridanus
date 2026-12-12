@@ -47,9 +47,11 @@ const LABELS: [&str; 5] = [
     "not an accuracy error",
 ];
 
-/// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
-/// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 54] = [
+/// Warnings that name an issue other than by a `KnownIssue`'s own number: the issue, the file that
+/// prints it, and the printed text in that file that names it (not a doc comment's). Those in
+/// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
+/// (M10.2b13).
+const OTHER_WARNINGS: [(u32, &str, &str); 58] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -320,6 +322,26 @@ const OTHER_WARNINGS: [(u32, &str, &str); 54] = [
         1979,
         "crates/hpr-validate/src/known_issues.rs",
         "\"issue #1979: bad readings just before a 0.125 s burn still move the \\",
+    ),
+    (
+        585,
+        "crates/hpr-sim/src/issues.rs",
+        "on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to \\",
+    ),
+    (
+        782,
+        "crates/hpr-sim/src/issues.rs",
+        "ridges can be rougher than its finish, so its friction reads low (#782): {high}\"",
+    ),
+    (
+        614,
+        "crates/hpr-sim/src/issues.rs",
+        "(#614 sizes them against real flights). A square leading edge takes 0.85 of the \\",
+    ),
+    (
+        484,
+        "crates/hpr-sim/src/issues.rs",
+        "against 0.0028 on a tunnel model (#484). So their drag may read low: {high}\"",
     ),
 ];
 

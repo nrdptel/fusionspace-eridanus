@@ -186,7 +186,8 @@ Sim's drag alone on a hobby rocket, so neither direction is a rule for yours.
 - **Drag at an angle of attack.** A rocket flying at an angle meets more drag. HPR Sim scales its
   drag coefficient by a factor of the angle, which no comparison here checks.
 - **Launch lugs, rail buttons and fillets.** The guides' rocket has none modeled. Each adds drag,
-  and HPR Sim models lugs and buttons but not fillets
+  and HPR Sim models lugs and buttons but not fillets, nor a button's screw head, which warns
+  ([#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870))
   ([Aerodynamics](physics/aero.md#validity-and-open-questions)).
 - **The other comparisons.** HPR Sim's drag is also compared with RASAero II's curves and with a
   handbook's worked calculation, neither a measurement

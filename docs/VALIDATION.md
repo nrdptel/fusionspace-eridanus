@@ -143,8 +143,11 @@ recovery deployment* raise `unstable_under_power`, at −4.21 calibers.
 A flight also warns, by issue number, when it meets one of the known errors in HPR Sim's drag
 ([the drag issue warnings](decisions-and-roadmap.md#m1-14a2);
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0180-the-drag-issue-warnings.md)).
-#18 warns on every flight, so it names no shape and no Mach edge. #73 has a shape but no Mach
-edge. The rest have both, each edge exclusive as the flags' are:
+#18 warns on every flight, so it names no shape and no Mach edge. #73, #858, #69, #870, #864
+and #1572 have a shape and warn at any speed: #69's adds its low side past Mach 0.8, and #864
+judges a step down at the flight's top speed. The rest have both, each edge exclusive as the flags'
+are. Where two issues hold on the same condition, one warning names both rather than print two
+lines on one condition. #18's names #585 and #782, #858's names #614, and #69's names #484:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -154,13 +157,23 @@ edge. The rest have both, each edge exclusive as the flags' are:
 | [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | a steep boattail's drag, high faster than sound against NASA's measured models (+13.5% to +50.8% at 15° from the axis, +26% to +54% at 16°) | a boattail steeper than 10° from the axis, past Mach 1 |
 | [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) | supersonic pressure drag, about twice OpenRocket's, a comparison between two codes with no measurement to say which is right | an ogive nose or airfoil fins, past Mach 1 |
 | [#73](https://github.com/nrdptel/fusionspace-eridanus/issues/73) | a boattail's drag below Mach 0.8, by Niskanen's rule: from −40.8% to +41.7% on Cubbage's measured boattails, 16° from the axis (NACA RM L57B21), high on the Arcas Robin's 15° one | a boattail steeper than 9.5° from the axis (`atan(1/6)`, where the rule's length ratio falls below 3 and it starts to give the boattail drag), on any flight |
-| [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction, taken as fully turbulent: where a smooth surface keeps a laminar run, Barrowman's transitional term takes 3.6% off the friction on RocketPy's Calisto at Mach 0.3, about 2% of its drag at zero lift; nothing says how rough a surface must be to trip the flow at once | every flight, at any speed and on any finish ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md)) |
+| [#18](https://github.com/nrdptel/fusionspace-eridanus/issues/18) | skin friction, taken as fully turbulent: where a smooth surface keeps a laminar run, Barrowman's transitional term takes 3.6% off the friction on RocketPy's Calisto at Mach 0.3, about 2% of its drag at zero lift; nothing says how rough a surface must be to trip the flow at once. Its warning names [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585): the default 20 µm finish takes the fully rough friction above about 57 m/s (187 ft/s) on a 1 m (3.3 ft) rocket, where most painted, gel-coated or sanded finishes come to 0.1 to 14 µm of sand-grain roughness, roughly 3% to 8% of the apogee on six probes (high); and [#782](https://github.com/nrdptel/fusionspace-eridanus/issues/782): a bare print's layer ridges, 10 to 360 µm, rougher than its finish (low) | every flight, at any speed and on any finish ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md)) |
+| [#858](https://github.com/nrdptel/fusionspace-eridanus/issues/858) | a fin's edges, by Niskanen's rules (2009 eq. 3.89 to 3.94), against two-dimensional tests below Mach 0.85: a square leading edge takes 0.85 of the stagnation pressure where they measure about 0.4 to 0.75, and a round or airfoil one eq. 3.89's 0.53 at Mach 0.8 where they measure 0.18 to 0.38 (both high); a square trailing edge takes 0.132 to 0.203 from Mach 0.3 to 0.8 where they measure about 0.30 to 0.35 (low), and no measurement backs a rounded one's half of that. Its warning names [#614](https://github.com/nrdptel/fusionspace-eridanus/issues/614), which sizes these against the real flights | a fin set or a tube fin set (whose walls take the square edges' rules), on any flight |
+| [#69](https://github.com/nrdptel/fusionspace-eridanus/issues/69) | the fin-body junction's interference drag, left out: below Mach 0.8 Hoerner's junction correlation gives thin fins a favorable −0.5% to −5.7% of the drag (so leaving it out reads high); at Mach 1 the Arcas Robin's measured fins-on increment, 0.27 to 0.36, is about twice a thin fin's own wave drag and friction (low). Its warning names [#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484): fin friction taken on the rocket's length, a skin-friction coefficient of 0.0028 on the short Arcas model, where the fin's own chord gives 0.0045 (low) | a fin set or a tube fin set, on any flight; past Mach 0.8 it adds the low side |
+| [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514) | a square trailing edge's base drag faster than sound, `0.25/M`: 21% to 61% below two-dimensional turbulent bases from Mach 3.147 to 1.293 (Hoerner 1965; NACA TN 3819; NACA Report 1109), and about 42% below the X-15's blunt fin at Mach 2.375 (NASA TN D-6348); low | a square-edged fin set, past Mach 1 |
+| [#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870) | a rail button's screw head, weighed but given no drag: a pan head 2 to 2.5 mm (0.079 to 0.098 in) proud would add about 5% to 18% to a `1010`-class button's drag, under 0.5% of the apogee on a 98 mm (3.9 in) rocket and up to about 1.3% on a 54 mm (2.1 in) one; low | a rail button with a screw head above zero, on any flight |
+| [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864) | a step in radius between two body parts: a flat face's drag stepping up (eq. 3.86) and a base's stepping down (eq. 3.88 at no length), rules for steps far taller than the boundary layer. Flat-wall tunnel data put a 0.5 mm (0.020 in) proud band on an invented 98 mm (3.9 in) rocket at a quarter to a sixth of that (0.0035 to 0.0049 of the drag coefficient against 0.021), and a 0.2 mm (0.0079 in) step up at a sixth to an eleventh (0.073 to 0.125 against 0.8); below Mach 1 a forward step taller than the layer measured about 0.41 against a flat face's 0.87 (NASA TR R-100); high | a step up between body parts at any height, or a step down shorter than the boundary layer at its station (Hoerner's flat-plate thickness at the flight's top speed in standard sea-level air), on any flight |
+| [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | below Mach 0.8 the base behind a boattail keeps `d_B/d₁` of a flat base's drag (NASA TR R-100), a rule held to one missile's measured free flight, the Hermes A-3A's, where it still read high by 0.025 to 0.035 as a base drag coefficient on the largest cross-section, and to no hobby rocket's; sign unknown | a base the rule relieves, behind a boattail of some length, on any vehicle the flight flies, at any speed |
 
 "Past Mach 0.8" means the flight's top Mach number is above 0.8; one at exactly 0.8 doesn't warn.
 Drag that reads high makes the apogee, top speed and drift read low. It also makes the
 flutter margin and the largest [dynamic pressure](glossary.md#dynamic-pressure) look better than
 they are. Each warning says so. #68's adds, for a flight past Mach 1.2, that from Mach 1.5 its
-error turns the other way.
+error turns the other way. Drag that reads low makes the apogee and top speed read high. It
+also flatters one number. The real rocket tops out sooner, so a charge on a fixed delay that
+fires soon after apogee meets it falling faster than the printed deployment speed. #858's, #69's,
+#1514's, #870's, #1572's and #18's (for #782) warnings say so; #1572's says its sign is
+unmeasured, so it names both sides.
 
 #70's and #222's are conditional. HPR Sim has no sharp fin section, so #70 applies if your airfoil
 fins are really sharp-edged. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
@@ -179,7 +192,9 @@ Of the same 37 flown off an 85° rail in calm air, 8 raise at least one other. #
 all 8, #67 on 4 and #222 on 2. #70 and #72 are raised on none, as no public design flown past
 Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges. That count was taken
 before #73, #18, #179, #354 and the four `flight` warnings below joined the list
-([the missing warnings](decisions-and-roadmap.md#m10-1d2)).
+([the missing warnings](decisions-and-roadmap.md#m10-1d2)). The six subsonic drag warnings of
+[M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
+#1572.
 
 <a id="the-stability-warnings"></a>Nine more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);

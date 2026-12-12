@@ -812,17 +812,29 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     // flight path's, which aren't on the list but are the same flight's.
     assert_eq!(
         numbers(&sharp),
-        [67, 68, 70, 72, 222, 73, 18, 172, 1290, 1198, 106]
+        [
+            67, 68, 70, 72, 222, 73, 858, 69, 18, 1572, 172, 1290, 1198, 106
+        ]
     );
-    assert_eq!(numbers(&steep_tip), [67, 68, 18, 121, 172, 1290, 1198]);
-    assert_eq!(numbers(&lip), [67, 68, 222, 18, 120, 172, 1290, 1198]);
+    assert_eq!(
+        numbers(&steep_tip),
+        [67, 68, 858, 69, 18, 121, 172, 1290, 1198]
+    );
+    assert_eq!(
+        numbers(&lip),
+        [67, 68, 222, 858, 69, 18, 120, 172, 1290, 1198]
+    );
     assert_eq!(
         numbers(&step),
-        [67, 68, 72, 222, 73, 18, 87, 172, 1290, 1198]
+        [
+            67, 68, 72, 222, 73, 858, 69, 864, 18, 1572, 87, 172, 1290, 1198
+        ]
     );
-    // Each of the list's nine is carried by one of them, with its own message, in the text.
+    // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of
+    // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
+    // base behind a boattail.
     let all = [&sharp, &steep_tip, &lip, &step];
-    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68] {
+    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572] {
         let carrier = all
             .iter()
             .find(|fitted| numbers(fitted).contains(&number))
@@ -849,10 +861,10 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     let launch = Flight::builder(&slow, &environment, 1.8);
     let stated = launch.fly().unwrap();
     assert!(stated.max_mach().unwrap() < 0.58);
-    assert_eq!(super::numbers(&stated), [18, 172]);
+    assert_eq!(super::numbers(&stated), [858, 69, 18, 172]);
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
     assert!(faster.fitted_max_mach.unwrap() > 0.61);
-    assert_eq!(numbers(&faster), [18, 172, 1290]);
+    assert_eq!(numbers(&faster), [858, 69, 18, 172, 1290]);
     // That drag scale lies outside what its interval was tested over, and is marked so.
     let drag = row(&faster, Parameter::DragScale);
     assert!(drag.value < 0.8 && drag.outside_tested_range, "{drag:?}");

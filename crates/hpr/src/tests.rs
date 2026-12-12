@@ -844,15 +844,20 @@ impl hpr_aero::DragModel for ConstantDrag {
 }
 
 /// Whether `flight`, flown on a drag of its own, is `own`, flown on hpr's, bit for bit: the same
-/// result, summary and warnings, less hpr's drag's #18 (fully turbulent friction), which a drag
-/// of the flight's own never meets.
-fn same_flight_less_18(flight: &Flight, own: &Flight) {
+/// result, summary and warnings, less the warnings of hpr's drag buildup, which a drag of the
+/// flight's own never meets: #18 (fully turbulent friction) and its fins' #858 and #69.
+fn same_flight_less_the_buildups(flight: &Flight, own: &Flight) {
     assert_eq!(flight.result(), own.result());
     assert_eq!(flight.summary(), own.summary());
+    let buildups = [18, 858, 69];
     let mut warnings = own.issue_warnings().to_vec();
-    let at = warnings.iter().position(|warning| warning.number() == 18);
-    assert!(at.is_some(), "hpr's drag meets #18");
-    warnings.retain(|warning| warning.number() != 18);
+    for number in buildups {
+        let at = warnings
+            .iter()
+            .position(|warning| warning.number() == number);
+        assert!(at.is_some(), "hpr's drag meets #{number}");
+    }
+    warnings.retain(|warning| !buildups.contains(&warning.number()));
     assert_eq!(flight.issue_warnings(), warnings.as_slice());
 }
 
@@ -864,7 +869,7 @@ fn a_drag_model_is_flown_in_place_of_hprs_drag() {
     let environment = environment();
     let launch = Flight::builder(&rocket, &environment, 1.8);
     let own = launch.fly().unwrap();
-    same_flight_less_18(&launch.clone().drag_model(HprsOwn).fly().unwrap(), &own);
+    same_flight_less_the_buildups(&launch.clone().drag_model(HprsOwn).fly().unwrap(), &own);
 
     let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
     let by_table = launch
@@ -886,7 +891,7 @@ fn a_drag_model_is_flown_in_place_of_hprs_drag() {
         .drag_model(HprsOwn)
         .fly()
         .unwrap();
-    same_flight_less_18(&last, &own);
+    same_flight_less_the_buildups(&last, &own);
 
     // One shared model flies two builders' flights the same.
     let shared: std::sync::Arc<dyn hpr_aero::DragModel> = std::sync::Arc::new(ConstantDrag(0.5));
@@ -955,7 +960,7 @@ fn a_drag_table_is_flown_in_place_of_hprs_drag() {
             .unwrap(),
         by_table
     );
-    same_flight_less_18(
+    same_flight_less_the_buildups(
         &launch
             .clone()
             .drag_table(half.clone())
@@ -1814,8 +1819,9 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
             .map(hpr_sim::issues::IssueWarning::number)
             .collect()
     };
-    // hpr's drag adds #18 (fully turbulent friction); a drag of the flight's own drops it.
-    assert_eq!(numbers(&launch.fly().unwrap()), [18, 325, 172]);
+    // hpr's drag adds the fins' #858 and #69 and #18 (fully turbulent friction); a drag of the
+    // flight's own drops them.
+    assert_eq!(numbers(&launch.fly().unwrap()), [858, 69, 18, 325, 172]);
     assert_eq!(
         numbers(&launch.clone().drag_model(HprsOwn).fly().unwrap()),
         [325, 172]
@@ -1825,10 +1831,10 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
         [325, 172]
     );
-    // The rocket as built, one fin set: #18 and #172.
+    // The rocket as built, one fin set: its #858 and #69, #18 and #172.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
-        [18, 172]
+        [858, 69, 18, 172]
     );
 }
 

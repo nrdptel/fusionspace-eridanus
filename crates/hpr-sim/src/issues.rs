@@ -4,9 +4,14 @@
 //!
 //! Drag that reads high makes three numbers flatter than they are: the apogee reads low against
 //! a waiver's ceiling; the top speed reads low, so the flutter margin and the largest dynamic
-//! pressure look better; the drift reads small. Each warning names them. Every flight still
-//! flies; a warning only says which numbers to trust less, and which way they lean. A flight
-//! flown on a drag of its own (a table or a model in place of HPR Sim's) meets none of these.
+//! pressure look better; the drift reads small. Each warning names them. Drag that reads low
+//! flatters one number: the real rocket tops out sooner than the simulated one, so a charge on a
+//! fixed delay that fires soon after apogee meets it falling faster than the printed deployment
+//! speed ([M10.2b2's sort][sort] §2). Each of [the warnings ADR-422 added or extended][adr-422]
+//! whose drag may read low names that too. Every flight still flies; a warning only says which numbers to trust less,
+//! and which way they lean.
+//! A flight flown on a drag of its own (a table or a model in place of HPR Sim's) meets none of
+//! these.
 //!
 //! | issue | the error | the condition |
 //! |---|---|---|
@@ -16,7 +21,13 @@
 //! | [#72][i72] | a steep boattail's drag reads high, supersonic | a boattail steeper than 10°, past Mach 1 |
 //! | [#222][i222] | supersonic pressure drag about twice OpenRocket's | an `Ogive` nose or an `Airfoil` fin set, past Mach 1 |
 //! | [#73][i73] | a boattail's drag by Niskanen's subsonic rule, up to +41.7% on a measured one | a boattail steeper than 9.46° ([`SUBSONIC_BOATTAIL_RULE_RAD`]), any flight |
-//! | [#18][i18] | skin friction taken as fully turbulent reads high on a surface smooth enough for a laminar run | every flight ([`friction_issue_warnings`]) |
+//! | [#18][i18] | skin friction taken as fully turbulent reads high on a surface smooth enough for a laminar run; its warning also names [#585][i585], the finish drawn rougher than most hobby finishes, and [#782][i782], a bare print rougher than drawn | every flight ([`friction_issue_warnings`]) |
+//! | [#858][i858] | a fin's edges by Niskanen's rules: square and round leading edges read high, a square trailing edge low; its warning names [#614][i614], which sizes them against real flights | a fin or tube fin set, any flight |
+//! | [#69][i69] | the fin-body junction left out, and fin friction on the rocket's length, not the fin's chord ([#484][i484]): high below Mach 0.8, low near Mach 1 and above | a fin or tube fin set, any flight; the low side past Mach 0.8 ([`FIN_JUNCTION_HIGH_TOP_MACH`]) |
+//! | [#1514][i1514] | a square trailing edge's base drag, `0.25/M`, reads low against two-dimensional bases | a square-edged fin set, past Mach 1 |
+//! | [#870][i870] | a rail button's screw head has no drag, so the drag reads low | a rail button with a screw head above zero, any flight |
+//! | [#864][i864] | a drawn step in radius takes a flat face's or a base's drag, far more than a step inside the boundary layer measures | a step up between body parts, or a step down shorter than the layer ([`boundary_layer_thickness_m`]), any flight ([`layout_issue_warnings`]) |
+//! | [#1572][i1572] | below Mach 0.8 the base behind a boattail keeps `d_B/d₁` of a flat base's drag, set on one missile's flight and no hobby rocket's | a base the boattail rule relieves, on any vehicle the flight flies ([`boattail_base_issue_warnings`]) |
 //!
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
@@ -51,6 +62,8 @@
 //!
 //! [adr-163]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0163-the-second-pass-products-and-priorities.md
 //! [adr-180]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0180-the-drag-issue-warnings.md
+//! [sort]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md
+//! [adr-422]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0422-m10-2b13-the-subsonic-drag-warnings.md
 //! [i67]: https://github.com/nrdptel/fusionspace-eridanus/issues/67
 //! [i68]: https://github.com/nrdptel/fusionspace-eridanus/issues/68
 //! [i70]: https://github.com/nrdptel/fusionspace-eridanus/issues/70
@@ -60,6 +73,16 @@
 //! [i73]: https://github.com/nrdptel/fusionspace-eridanus/issues/73
 //! [i325]: https://github.com/nrdptel/fusionspace-eridanus/issues/325
 //! [i18]: https://github.com/nrdptel/fusionspace-eridanus/issues/18
+//! [i585]: https://github.com/nrdptel/fusionspace-eridanus/issues/585
+//! [i782]: https://github.com/nrdptel/fusionspace-eridanus/issues/782
+//! [i858]: https://github.com/nrdptel/fusionspace-eridanus/issues/858
+//! [i614]: https://github.com/nrdptel/fusionspace-eridanus/issues/614
+//! [i69]: https://github.com/nrdptel/fusionspace-eridanus/issues/69
+//! [i484]: https://github.com/nrdptel/fusionspace-eridanus/issues/484
+//! [i1514]: https://github.com/nrdptel/fusionspace-eridanus/issues/1514
+//! [i870]: https://github.com/nrdptel/fusionspace-eridanus/issues/870
+//! [i864]: https://github.com/nrdptel/fusionspace-eridanus/issues/864
+//! [i1572]: https://github.com/nrdptel/fusionspace-eridanus/issues/1572
 //! [i326]: https://github.com/nrdptel/fusionspace-eridanus/issues/326
 //! [i179]: https://github.com/nrdptel/fusionspace-eridanus/issues/179
 //! [i354]: https://github.com/nrdptel/fusionspace-eridanus/issues/354
@@ -108,10 +131,31 @@ pub const BASE_DRAG_LOW_MACH: f64 = 1.5;
 
 /// Where the supersonic drag warnings start: Mach 1 (issues
 /// [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70),
-/// [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) and
-/// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222)). Their measured gaps start at Mach 1.0
-/// to 1.5; the warning starts at the lowest.
+/// [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72),
+/// [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) and
+/// [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514)). Their measured gaps start at Mach 1.0
+/// to 1.5; the warning starts at the lowest. A square trailing edge takes the supersonic base
+/// rule, `0.25/M`, from Mach 1 ([`hpr_aero::drag::base_drag_coefficient`]); its gap is measured
+/// from Mach 1.293.
 pub const SUPERSONIC_DRAG_MACH: f64 = 1.0;
+
+/// The top of a fin set's subsonic junction evidence: Mach 0.8
+/// ([issue #69](https://github.com/nrdptel/fusionspace-eridanus/issues/69)). Below it, Hoerner's
+/// fin-body junction correlation (*Fluid-Dynamic Drag*, 1965, eq. 11, p. 8-10) extrapolates to
+/// −0.5% to −5.7% of the drag on thin fins (thickness 1% to 4% of the chord), a favorable term
+/// that NASA CR-3811's flat slab also measures small and negative, so leaving it out reads high
+/// (`docs/research/junction-drag.md`). Near Mach 1 and above, NASA's Arcas Robin tunnel models'
+/// measured fins-on increment, 0.27 to 0.36 at Mach 1.0, is about twice a thin fin's own wave drag
+/// and friction, so there it reads low. Between Mach 0.8 and 1 the sign is unmeasured: a flight
+/// past Mach 0.8 is warned of the low side too.
+pub const FIN_JUNCTION_HIGH_TOP_MACH: f64 = 0.8;
+
+/// The kinematic viscosity a step's boundary layer is taken in, m²/s, for
+/// [issue #864](https://github.com/nrdptel/fusionspace-eridanus/issues/864): 1.5e-5, the
+/// excrescence note's (`docs/research/excrescence-drag.md` §1), a little above standard sea-level
+/// air's 1.46e-5, so the layer reads a little thicker and a step down warns a little sooner. The
+/// thickness goes as `ν^(1/7)`, so the choice moves it by under 1%.
+pub const STEP_LAYER_VISCOSITY_M2_S: f64 = 1.5e-5;
 
 /// A boattail steeper than this, in radians, warns past [`SUPERSONIC_DRAG_MACH`]: 10°, the
 /// steepest that [issue #72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) measured inside its
@@ -352,6 +396,39 @@ pub enum KnownIssue {
     /// [#8](https://github.com/nrdptel/fusionspace-eridanus/issues/8): a tabulated wind level near calm still
     /// swings the direction interpolated between it and its neighbor.
     NearCalmWindDirection,
+    /// [#858](https://github.com/nrdptel/fusionspace-eridanus/issues/858): a fin's edges take
+    /// Niskanen's rules (2009 eq. 3.89 to 3.94, [`hpr_aero::drag::fin_pressure_drag_coefficient`]),
+    /// which two-dimensional tests put off both ways: a square leading edge's 0.85 `q_stag/q`
+    /// against about 0.4 to 0.75, a round or airfoil one high near Mach 0.8 (eq. 3.89's 0.53
+    /// against 0.18 to 0.38), and a square trailing edge's 0.132 to 0.203 against 0.30 to 0.35 at
+    /// Mach 0.3 to 0.8. Its warning names
+    /// [#614](https://github.com/nrdptel/fusionspace-eridanus/issues/614), which sizes them against
+    /// the real flights, on the same condition.
+    FinEdgeDrag,
+    /// [#69](https://github.com/nrdptel/fusionspace-eridanus/issues/69): the fin-body junction's
+    /// interference drag is left out ([`FIN_JUNCTION_HIGH_TOP_MACH`]). Its warning names
+    /// [#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484), on the same condition: a
+    /// fin's skin friction is taken on the rocket's length, where its own chord gives 0.0045
+    /// against 0.0028 on the Arcas Robin's short tunnel model.
+    FinInterferenceDrag,
+    /// [#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514): faster than sound, a
+    /// square fin's trailing edge takes a rocket base's `0.25/M`, which reads 21% to 61% below
+    /// two-dimensional turbulent bases from Mach 3.147 to 1.293 (Hoerner 1965, NACA TN 3819, NACA
+    /// Report 1109), and about 42% below the X-15's blunt fin at Mach 2.375 (NASA TN D-6348).
+    SquareTrailingEdgeDrag,
+    /// [#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870): a rail button's screw head
+    /// has its mass and no drag. On a 1010-class button a pan head 2 to 2.5 mm proud would add 5%
+    /// to 18% of the button's drag (`docs/research/excrescence-drag.md` §5).
+    RailButtonScrewDrag,
+    /// [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864): a step in radius between two
+    /// body parts takes a flat face's drag stepping up (Niskanen 2009 eq. 3.86) and a base's
+    /// stepping down (eq. 3.88 at no length), rules for steps far taller than the boundary layer.
+    StepDrag,
+    /// [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572): below Mach 0.8 the base
+    /// behind a boattail keeps `d_B/d₁` of a flat base's drag
+    /// ([`hpr_aero::afterbody::boattail_base_pressure_ratio`]), a rule held to one missile's
+    /// measured free flight, the Hermes A-3A's, and no hobby rocket's, so its sign is unknown.
+    BoattailBaseDrag,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -413,6 +490,12 @@ impl KnownIssue {
             Self::SinglePodMoment => 213,
             Self::BodyDampingStation => 106,
             Self::NearCalmWindDirection => 8,
+            Self::FinEdgeDrag => 858,
+            Self::FinInterferenceDrag => 69,
+            Self::SquareTrailingEdgeDrag => 1514,
+            Self::RailButtonScrewDrag => 870,
+            Self::StepDrag => 864,
+            Self::BoattailBaseDrag => 1572,
         }
     }
 
@@ -445,7 +528,13 @@ impl KnownIssue {
             | Self::SubsonicBoattailDrag
             | Self::TurbulentFriction
             | Self::BoosterAirframeDrag
-            | Self::DragFreeSeparatedPart => IssueKind::Drag,
+            | Self::DragFreeSeparatedPart
+            | Self::FinEdgeDrag
+            | Self::FinInterferenceDrag
+            | Self::SquareTrailingEdgeDrag
+            | Self::RailButtonScrewDrag
+            | Self::StepDrag
+            | Self::BoattailBaseDrag => IssueKind::Drag,
         }
     }
 
@@ -457,9 +546,10 @@ impl KnownIssue {
     }
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
-    /// every one but #73 (any flight is subsonic for a time), #18, #172, #325 and #326, which
-    /// hold at any speed, #179 and #354, which are a separated part's, and #8, #213 and #219,
-    /// which are the wind's and the rocket's at any speed.
+    /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
+    /// #325, #326 and #870, which hold at any speed, #179 and #354, which are a separated part's,
+    /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 holds at
+    /// any speed too, but its message turns at [`FIN_JUNCTION_HIGH_TOP_MACH`], so it quotes it.
     #[must_use]
     pub fn has_mach_condition(self) -> bool {
         !matches!(
@@ -474,6 +564,10 @@ impl KnownIssue {
                 | Self::OffAxisCenterOfGravity
                 | Self::SinglePodMoment
                 | Self::NearCalmWindDirection
+                | Self::FinEdgeDrag
+                | Self::RailButtonScrewDrag
+                | Self::StepDrag
+                | Self::BoattailBaseDrag
         )
     }
 
@@ -603,6 +697,10 @@ impl IssueWarning {
         // One sentence, so it stays under a note's condition ("If these fins are sharp, ...").
         let low = "the apogee, top speed and drift read low, and the flutter margin and largest \
                    dynamic pressure look better than they are";
+        // Drag that reads low: the real rocket tops out sooner, so a charge fired soon after the
+        // printed apogee meets it already falling (the sort's §2).
+        let high = "the apogee and top speed read high, and where a fixed delay fires soon after \
+                    apogee the deployment speed reads low";
         let what = match self.issue {
             KnownIssue::TransonicNoseDrag => format!(
                 "a cone-like nose's or shoulder's pressure drag reads high from Mach \
@@ -694,10 +792,16 @@ impl IssueWarning {
                  together (about {FIN_SETS_AT_ONE_STATION_CAL} calibers of margin on its pods \
                  example), so the margin may read high"
             ),
+            // #585 and #782 hold wherever #18 does, every flight on HPR Sim's drag, so its
+            // warning names them rather than print three warnings on one condition.
             KnownIssue::TurbulentFriction => format!(
                 "skin friction is taken as fully turbulent; on a smooth surface a laminar run near \
                  the nose lowers it, by {LAMINAR_FRICTION_PERCENT}% on RocketPy's Calisto at Mach \
-                 0.3. If this surface is that smooth, {low}"
+                 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s \
+                 on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to \
+                 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to \
+                 8% on six probes. If this surface is that smooth, {low}. A bare print's layer \
+                 ridges can be rougher than its finish, so its friction reads low (#782): {high}"
             ),
             KnownIssue::FreeformFinCenterOfPressure => format!(
                 "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's \
@@ -827,6 +931,56 @@ impl IssueWarning {
                      apogee may read short or long, and nothing measures by how much"
                 )
             }
+            KnownIssue::FinEdgeDrag => format!(
+                "a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways \
+                 (#614 sizes them against real flights). A square leading edge takes 0.85 of the \
+                 stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil \
+                 one reads high near Mach 0.8. Where the drag reads high, {low}. A square trailing \
+                 edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement \
+                 backs a rounded one's half of that. Where the drag reads low, {high}"
+            ),
+            KnownIssue::FinInterferenceDrag => {
+                let mut what = format!(
+                    "the fin-body junction's drag is left out. Below Mach \
+                     {FIN_JUNCTION_HIGH_TOP_MACH} it is small and favorable on thin fins, up to \
+                     5.7% of the drag. So leaving it out reads high: {low}. The fins' friction is \
+                     taken on the rocket's length; on their own chord it would be higher, 0.0045 \
+                     against 0.0028 on a tunnel model (#484). So their drag may read low: {high}"
+                );
+                if past(mach, FIN_JUNCTION_HIGH_TOP_MACH) {
+                    what.push_str(
+                        ". Near Mach 1 and above, the drag a tunnel model's fins added measured \
+                         about twice what the fins alone give, so the drag there reads low too",
+                    );
+                }
+                what
+            }
+            KnownIssue::SquareTrailingEdgeDrag => format!(
+                "faster than sound, a square fin's trailing edge takes a rocket base's drag, \
+                 0.25/M. That reads 21% to 61% below two-dimensional bases measured from about \
+                 Mach 1.3 to 3.1, and about 42% below the X-15's blunt fin at Mach 2.4. So the \
+                 drag reads low: {high}"
+            ),
+            KnownIssue::RailButtonScrewDrag => format!(
+                "a rail button's screw head has its mass but no drag. A pan head 2 to 2.5 mm proud \
+                 adds about 5% to 18% to a 1010-class button's drag: up to about 1.3% of the \
+                 apogee on a 54 mm rocket, under 0.5% on a 98 mm one. So the drag reads low: \
+                 {high}"
+            ),
+            KnownIssue::StepDrag => format!(
+                "a step in radius between two body parts takes a flat face's drag stepping up and \
+                 a base's stepping down, rules for steps far taller than the boundary layer. \
+                 Flat-wall tunnel data put a 0.5 mm band at a quarter to a sixth of that, and a \
+                 0.2 mm step up at a sixth to an eleventh. Below Mach 1 a taller step up measured \
+                 about half a flat face. So the drag reads high: {low}"
+            ),
+            KnownIssue::BoattailBaseDrag => format!(
+                "below Mach 0.8, the base behind a boattail keeps a share of a flat base's drag, \
+                 its diameter over the boattail's fore diameter. The rule rests on one missile's \
+                 measured flight, the Hermes A-3A's, where it read 0.025 to 0.035 high as a drag \
+                 coefficient on the largest cross-section; no hobby rocket's measures it. If the \
+                 base drag reads high, {low}. If it reads low, {high}"
+            ),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
         if !self.issue.has_mach_condition() {
@@ -874,7 +1028,26 @@ pub fn issue_warnings<'a>(
     let mut airfoil = Vec::new();
     let mut steep = Vec::new();
     let mut ruled = Vec::new();
+    let mut finned = Vec::new();
+    let mut square = Vec::new();
+    let mut screwed = Vec::new();
     for (id, part) in parts {
+        // Every fin set's edges take Niskanen's rules, and its root a junction left out; a tube
+        // fin set's walls are charged as square-edged fins (`hpr_aero::drag`).
+        if matches!(part, Part::FinSet(_) | Part::TubeFinSet(_)) {
+            finned.push(id.to_owned());
+        }
+        if let Part::FinSet(fins) = part
+            && fins.cross_section == FinCrossSection::Square
+        {
+            square.push(id.to_owned());
+        }
+        // A NaN height counts as a head.
+        if let Part::RailButton(button) = part
+            && past(button.screw_height_m, 0.0)
+        {
+            screwed.push(id.to_owned());
+        }
         match part {
             Part::NoseCone(cone) => {
                 if takes_cone_formula(cone.shape) {
@@ -935,6 +1108,17 @@ pub fn issue_warnings<'a>(
     // Every flight is subsonic for a time, so the rule's boattails warn at any speed.
     if !ruled.is_empty() {
         warn(KnownIssue::SubsonicBoattailDrag, ruled);
+    }
+    // So do a fin's edges and its junction, which lean either way at any speed.
+    if !finned.is_empty() {
+        warn(KnownIssue::FinEdgeDrag, finned.clone());
+        warn(KnownIssue::FinInterferenceDrag, finned);
+    }
+    if supersonic && !square.is_empty() {
+        warn(KnownIssue::SquareTrailingEdgeDrag, square);
+    }
+    if !screwed.is_empty() {
+        warn(KnownIssue::RailButtonScrewDrag, screwed);
     }
     warnings
 }
@@ -1340,16 +1524,152 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
         .collect()
 }
 
-/// [`issue_warnings`] over every part of `layout`, pods' included.
+/// The thickness of a turbulent flat plate's boundary layer, m, `x_m` from its leading edge at
+/// `speed_m_s`: `δ = 0.154 x Re_x^(−1/7)`, `Re_x = V x/ν` (Hoerner, *Fluid-Dynamic Drag*, 1965,
+/// p. 2-3 eq. 9; `docs/research/excrescence-drag.md` §1), with `ν` [`STEP_LAYER_VISCOSITY_M2_S`].
+/// About 14 mm a meter aft of the nose at 300 m/s. Written `0.154 x^(6/7) (V/ν)^(−1/7)`, it is 0
+/// at the leading edge and infinite at no speed, where nothing has thinned the layer; NaN at
+/// both at once, for a negative distance or speed and for a NaN input.
+#[must_use]
+pub fn boundary_layer_thickness_m(x_m: f64, speed_m_s: f64) -> f64 {
+    0.154 * x_m.powf(6.0 / 7.0) * (speed_m_s / STEP_LAYER_VISCOSITY_M2_S).powf(-1.0 / 7.0)
+}
+
+/// The speed of sound in standard sea-level air, m/s: `√(γ R T₀)`, 340.29 (U.S. Standard
+/// Atmosphere 1976). A step's layer is taken at the flight's top Mach number times this: the
+/// fastest that Mach number can be in standard air, so the thinnest layer (`stepped_parts`).
+fn sea_level_sound_speed_m_s() -> f64 {
+    use hpr_atmos::ussa76::{
+        DRY_AIR_GAS_CONSTANT_J_PER_KG_K, RATIO_OF_SPECIFIC_HEATS, SEA_LEVEL_TEMPERATURE_K,
+    };
+    (RATIO_OF_SPECIFIC_HEATS * DRY_AIR_GAS_CONSTANT_J_PER_KG_K * SEA_LEVEL_TEMPERATURE_K).sqrt()
+}
+
+/// The parts of `layout` that a drawn step in radius at their fore end puts under
+/// [issue #864](https://github.com/nrdptel/fusionspace-eridanus/issues/864), in the layout's order,
+/// on a flight whose top Mach number is `mach`.
+///
+/// A step is where a body part's fore radius differs from the aft radius of the body part ahead
+/// of it, on the airframe or in one pod set, as the drag buildup reads them: it charges a step up
+/// a flat face's drag and a step down a base's. A step up warns at any height: below Mach 1 a
+/// forward step taller than the boundary layer still measured about half a flat face (NASA TR
+/// R-100, p. 11, Fig. 4). A step down warns when it is shorter than the layer at its station,
+/// [`boundary_layer_thickness_m`] from the front of its airframe or pod, at the flight's top
+/// speed in standard sea-level air. That is the thinnest the layer gets, so a step down under it
+/// is inside the layer the whole flight; a taller one is inside it only while the rocket is slower
+/// and its drag smaller, and at the layer's height the issue's step law meets the base rule.
+/// A NaN radius, station or speed counts as a step that warns, so a broken number can't hide one.
+fn stepped_parts(layout: &Layout, mach: f64) -> Vec<String> {
+    let speed_m_s = mach * sea_level_sound_speed_m_s();
+    // Each chain's front station and its last body part's aft radius: the airframe's (`None`)
+    // and each pod set's, by the pod set's index.
+    let mut chains: Vec<(Option<usize>, f64, f64)> = Vec::new();
+    let mut stepped = Vec::new();
+    for (index, component) in layout.components.iter().enumerate() {
+        let part = &component.part;
+        let (Some(fore_m), Some(aft_m)) = (part.fore_radius_m(), part.aft_radius_m()) else {
+            continue;
+        };
+        let chain = layout.pod_set_of(index);
+        let station_m = component.fore_station_m;
+        match chains.iter_mut().find(|(key, _, _)| *key == chain) {
+            None => chains.push((chain, station_m, aft_m)),
+            Some((_, front_m, previous_aft_m)) => {
+                let rise_m = fore_m - *previous_aft_m;
+                let warns = if rise_m > 0.0 {
+                    true
+                } else if rise_m < 0.0 {
+                    let layer_m = boundary_layer_thickness_m(station_m - *front_m, speed_m_s);
+                    // A NaN layer counts as thicker than the step.
+                    past(layer_m, -rise_m)
+                } else {
+                    // Level, or a NaN radius: a NaN counts.
+                    rise_m.is_nan()
+                };
+                if warns {
+                    stepped.push(component.id.clone());
+                }
+                *previous_aft_m = aft_m;
+            }
+        }
+    }
+    stepped
+}
+
+/// [`issue_warnings`] over every part of `layout`, pods' included, then
+/// [issue #864](https://github.com/nrdptel/fusionspace-eridanus/issues/864) for its drawn steps
+/// in radius, at any speed: the parts listed are those aft of each step. A step up warns at any
+/// height; a step down shorter than the boundary layer at its station, at the flight's top speed
+/// ([`boundary_layer_thickness_m`]).
 #[must_use]
 pub fn layout_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<IssueWarning> {
-    issue_warnings(
+    let mut warnings = issue_warnings(
         layout
             .components
             .iter()
             .map(|component| (component.id.as_str(), &component.part)),
         max_mach,
-    )
+    );
+    if let Some(max_mach) = max_mach {
+        let stepped = stepped_parts(layout, max_mach.value);
+        if !stepped.is_empty() {
+            warnings.push(IssueWarning {
+                issue: KnownIssue::StepDrag,
+                max_mach,
+                parts: stepped,
+                detail: None,
+            });
+        }
+    }
+    warnings
+}
+
+/// [Issue #1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) on a flight whose
+/// vehicles fly on `aeros`: the stack's aerodynamics, then each sustainer's
+/// ([`crate::Simulation::flown_vehicles`]), each read on its own, since a sustainer's tail is no
+/// base on the stack. A vehicle meets it when its drag buildup gives a base relief below Mach 0.8
+/// from a boattail ahead of it ([`hpr_aero::BaseBehindBoattail`]): a source whose base pressure
+/// ratio at Mach 0 is under 1. Every source the buildup keeps holds a share of the flow, as it
+/// drops a boattail whose hold has faded to nothing. A step down's corner, a boattail of no
+/// length, gives none. The parts listed are the bases', each once, in the order met; a ratio the
+/// rule can't give, or a NaN one, counts, so a broken number can't hide one. One warning at
+/// most, at any speed, and none for a flight with no top Mach number.
+#[must_use]
+pub fn boattail_base_issue_warnings(
+    aeros: &[&AeroModel],
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let mut parts: Vec<String> = Vec::new();
+    for aero in aeros {
+        for terms in aero.drag_terms() {
+            let relieved = terms
+                .base_behind
+                .iter()
+                .flat_map(|b| &b.sources)
+                .any(|source| {
+                    // A ratio the rule can't give, or a NaN one, counts as relief.
+                    source
+                        .boattail
+                        .base_pressure_ratio(0.0, source.area_ratio)
+                        .map_or(true, |ratio| ratio.is_nan() || ratio < 1.0)
+                });
+            if relieved && !parts.contains(&terms.id) {
+                parts.push(terms.id.clone());
+            }
+        }
+    }
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::BoattailBaseDrag,
+        max_mach,
+        parts,
+        detail: None,
+    }]
 }
 
 /// The stability issues a design's shape meets, on a flight whose top Mach number is
@@ -1685,11 +2005,20 @@ mod tests {
     #[test]
     fn airfoil_fins_warn_just_past_mach_1_other_sections_never() {
         let parts = [fins(FinCrossSection::Airfoil)];
-        assert_eq!(numbers(&parts, SUPERSONIC_DRAG_MACH), [68]);
-        assert_eq!(numbers(&parts, above(SUPERSONIC_DRAG_MACH)), [68, 70, 222]);
-        for section in [FinCrossSection::Square, FinCrossSection::Rounded] {
-            assert_eq!(numbers(&[fins(section)], 3.0), [68], "{section:?}");
-        }
+        assert_eq!(numbers(&parts, SUPERSONIC_DRAG_MACH), [68, 858, 69]);
+        assert_eq!(
+            numbers(&parts, above(SUPERSONIC_DRAG_MACH)),
+            [68, 70, 222, 858, 69]
+        );
+        // A square section meets #1514 there instead, a rounded one neither.
+        assert_eq!(
+            numbers(&[fins(FinCrossSection::Square)], 3.0),
+            [68, 858, 69, 1514]
+        );
+        assert_eq!(
+            numbers(&[fins(FinCrossSection::Rounded)], 3.0),
+            [68, 858, 69]
+        );
     }
 
     #[test]
@@ -1760,6 +2089,9 @@ mod tests {
                 (72, vec!["tail"]),
                 (222, vec!["nose", "fins"]),
                 (73, vec!["tail"]),
+                (858, vec!["fins", "square"]),
+                (69, vec!["fins", "square"]),
+                (1514, vec!["square"]),
             ]
         );
         for warning in &warnings {
@@ -2264,7 +2596,11 @@ mod tests {
         // No top Mach number, no flight: nothing.
         assert!(layout_stability_issue_warnings(&finned(&[(3, 0.0), (3, 0.0)]), None).is_empty());
         // Nor among the drag warnings.
-        assert!(layout_issue_warnings(&finned(&[(3, 0.0), (3, 0.0)]), at(0.3)).is_empty());
+        assert!(
+            !layout_issue_warnings(&finned(&[(3, 0.0), (3, 0.0)]), at(0.3))
+                .iter()
+                .any(|warning| warning.number() == 325)
+        );
     }
 
     #[test]
@@ -2650,10 +2986,19 @@ mod tests {
 
     /// The synthetic design's aerodynamics, with `extra` appended to its airframe's stack.
     fn synthetic_aero(extra: Option<Part>) -> AeroModel {
+        aero_with(extra.into_iter().collect())
+    }
+
+    /// The synthetic airframe with `parts` added aft in turn: `tail`, then `tail-1`, `tail-2`.
+    fn aero_with(parts: Vec<Part>) -> AeroModel {
         let mut rocket = buttonless();
-        if let Some(part) = extra {
+        for (k, part) in parts.into_iter().enumerate() {
             let mut tail = rocket.stages[0].components[1].clone();
-            tail.id = "tail".to_owned();
+            tail.id = if k == 0 {
+                "tail".to_owned()
+            } else {
+                format!("tail-{k}")
+            };
             tail.children = Vec::new();
             tail.auto = Vec::new();
             tail.part = part;
@@ -3104,10 +3449,462 @@ mod tests {
         assert_eq!(tenth(-0.06), "-0.1");
     }
 
+    fn rail_button(screw_height_m: f64) -> Part {
+        Part::RailButton(hpr_design::RailButton {
+            outer_diameter_m: 0.0097,
+            inner_diameter_m: 0.006,
+            height_m: 0.008,
+            base_height_m: 0.002,
+            flange_height_m: 0.002,
+            screw_height_m,
+            angle_rad: 0.0,
+            count: 2,
+            spacing_m: 0.3,
+            material: wood(),
+        })
+    }
+
+    #[test]
+    fn every_fin_set_warns_of_its_edges_and_its_junction_at_any_speed() {
+        for section in [
+            FinCrossSection::Square,
+            FinCrossSection::Rounded,
+            FinCrossSection::Airfoil,
+        ] {
+            for mach in [0.0, 0.3, 0.9] {
+                // Past Mach 0.8 base drag (#68) joins them.
+                let want: &[u32] = if mach > 0.8 {
+                    &[68, 858, 69]
+                } else {
+                    &[858, 69]
+                };
+                let found = numbers(&[fins(section)], mach);
+                assert_eq!(found, want, "{section:?} at Mach {mach}");
+            }
+        }
+        // A body with no fins meets neither.
+        assert!(numbers(&[nose(NoseShape::Conical {})], 0.3).is_empty());
+        // A tube fin set's walls are charged as square-edged fins.
+        let tubes = Part::TubeFinSet(hpr_design::TubeFinSet {
+            count: 6,
+            length_m: 0.1,
+            outer_radius_m: 0.01,
+            thickness_m: 0.001,
+            base_angle_rad: 0.0,
+            material: wood(),
+        });
+        assert_eq!(numbers(&[tubes], 0.3), [858, 69]);
+        // Each lists its fin sets by id.
+        let parts = [
+            fins(FinCrossSection::Square),
+            nose(NoseShape::Conical {}),
+            fins(FinCrossSection::Rounded),
+        ];
+        let ids = ["fins-a", "nose", "fins-b"];
+        for warning in issue_warnings(ids.into_iter().zip(&parts), at(0.3)) {
+            assert_eq!(warning.parts, ["fins-a", "fins-b"], "{:?}", warning.issue);
+        }
+    }
+
+    #[test]
+    fn the_junction_warning_adds_its_low_side_just_past_mach_0_8() {
+        let message = |mach: f64| {
+            IssueWarning {
+                issue: KnownIssue::FinInterferenceDrag,
+                max_mach: at(mach).unwrap_or_else(|| unreachable!()),
+                parts: vec!["fins".to_owned()],
+                detail: None,
+            }
+            .message()
+        };
+        let low_side = "Near Mach 1 and above";
+        assert!(!message(FIN_JUNCTION_HIGH_TOP_MACH).contains(low_side));
+        assert!(message(above(FIN_JUNCTION_HIGH_TOP_MACH)).contains(low_side));
+        assert!(message(f64::NAN).contains(low_side));
+        // Both leanings below it, and #484 by number.
+        let below = message(0.3);
+        for needle in [
+            "So leaving it out reads high: the apogee, top speed and drift read low",
+            "(#484). So their drag may read low: the apogee and top speed read high",
+            "This flight reaches Mach 0.30",
+        ] {
+            assert!(below.contains(needle), "{needle:?}: {below}");
+        }
+    }
+
+    #[test]
+    fn a_square_trailing_edge_warns_just_past_mach_1() {
+        let square = [fins(FinCrossSection::Square)];
+        assert_eq!(numbers(&square, SUPERSONIC_DRAG_MACH), [68, 858, 69]);
+        assert_eq!(
+            numbers(&square, above(SUPERSONIC_DRAG_MACH)),
+            [68, 858, 69, 1514]
+        );
+        assert_eq!(numbers(&square, f64::NAN), [68, 858, 69, 1514]);
+        // A rounded trailing edge takes half the square's base drag, which #858's warning says
+        // no measurement backs; an airfoil's takes none.
+        for section in [FinCrossSection::Rounded, FinCrossSection::Airfoil] {
+            assert!(
+                !numbers(&[fins(section)], 3.0).contains(&1514),
+                "{section:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rail_buttons_screw_head_above_zero_warns_at_any_speed() {
+        assert!(numbers(&[rail_button(0.0)], 0.3).is_empty());
+        for height_m in [1e-12, 0.002, f64::NAN] {
+            assert_eq!(numbers(&[rail_button(height_m)], 0.3), [870], "{height_m}");
+            assert_eq!(numbers(&[rail_button(height_m)], 0.0), [870], "{height_m}");
+        }
+        let parts = [rail_button(0.0), rail_button(0.002)];
+        let ids = ["flush", "proud"];
+        let warnings = issue_warnings(ids.into_iter().zip(&parts), at(0.3));
+        assert_eq!(warnings[0].parts, ["proud"]);
+    }
+
+    /// Hoerner's flat-plate layer, at three of the excrescence note's points (§1's table, which
+    /// prints a tenth of a millimeter): 15.40 mm 1 m from the nose at 150 m/s (the table's 15.4),
+    /// 13.95 mm at 300 m/s (its 14.0), and 4.54 mm at 0.27 m and 300 m/s (its 4.5).
+    #[test]
+    fn the_layer_is_hoerners_flat_plate_law_at_the_notes_points() {
+        for (x_m, speed_m_s, mm) in [
+            (1.0, 150.0, 15.40),
+            (1.0, 300.0, 13.95),
+            (0.27, 300.0, 4.54),
+        ] {
+            let found = boundary_layer_thickness_m(x_m, speed_m_s) * 1000.0;
+            assert!(
+                (found - mm).abs() < 0.005,
+                "{x_m} m at {speed_m_s} m/s: {found} mm"
+            );
+        }
+        assert_eq!(boundary_layer_thickness_m(1.0, 0.0), f64::INFINITY);
+        assert_eq!(boundary_layer_thickness_m(0.0, 100.0), 0.0);
+        assert!(boundary_layer_thickness_m(f64::NAN, 100.0).is_nan());
+        assert!(boundary_layer_thickness_m(-1.0, 100.0).is_nan());
+        assert!((sea_level_sound_speed_m_s() - 340.294).abs() < 1e-3);
+    }
+
+    /// The synthetic design with a tube of `radius_m` appended aft of its airframe, and the
+    /// tube's station.
+    fn tailed(radius_m: f64) -> (Layout, f64) {
+        let mut rocket = buttonless();
+        let mut tail = rocket.stages[0].components[1].clone();
+        tail.id = "tail".to_owned();
+        tail.children = Vec::new();
+        tail.auto = Vec::new();
+        tail.part = Part::BodyTube(hpr_design::BodyTube {
+            length_m: 0.1,
+            outer_radius_m: radius_m,
+            thickness_m: 0.001,
+            material: wood(),
+        });
+        rocket.stages[0].components.push(tail);
+        let layout = rocket.layout().unwrap_or_else(|error| panic!("{error}"));
+        let station_m = layout
+            .components
+            .iter()
+            .find(|component| component.id == "tail")
+            .map_or(f64::NAN, |component| component.fore_station_m);
+        (layout, station_m)
+    }
+
+    fn step_parts(layout: &Layout, mach: f64) -> Option<Vec<String>> {
+        layout_issue_warnings(layout, at(mach))
+            .into_iter()
+            .find(|warning| warning.issue == KnownIssue::StepDrag)
+            .map(|warning| warning.parts)
+    }
+
+    #[test]
+    fn a_step_up_warns_at_any_height_and_a_level_joint_never() {
+        let airframe_m = 0.02815;
+        let (level, _) = tailed(airframe_m);
+        assert_eq!(step_parts(&level, 0.3), None);
+        assert_eq!(step_parts(&level, f64::NAN), None);
+        for rise_m in [1e-9, 0.0005, 0.02] {
+            let (up, _) = tailed(airframe_m + rise_m);
+            assert_eq!(
+                step_parts(&up, 0.3),
+                Some(vec!["tail".to_owned()]),
+                "{rise_m}"
+            );
+            assert_eq!(
+                step_parts(&up, 2.0),
+                Some(vec!["tail".to_owned()]),
+                "{rise_m}"
+            );
+        }
+        // No top Mach number, no warning.
+        let (up, _) = tailed(airframe_m + 0.001);
+        assert!(
+            !layout_issue_warnings(&up, None)
+                .iter()
+                .any(|warning| warning.issue == KnownIssue::StepDrag)
+        );
+    }
+
+    #[test]
+    fn a_step_down_warns_only_inside_the_layer_at_the_top_speed() {
+        let airframe_m = 0.02815;
+        let (_, station_m) = tailed(airframe_m);
+        for mach in [0.3, 0.9] {
+            let layer_m = boundary_layer_thickness_m(station_m, mach * sea_level_sound_speed_m_s());
+            assert!(layer_m > 0.005 && layer_m < airframe_m, "{layer_m}");
+            let (inside, _) = tailed(airframe_m - layer_m * (1.0 - 1e-6));
+            assert_eq!(
+                step_parts(&inside, mach),
+                Some(vec!["tail".to_owned()]),
+                "{mach}"
+            );
+            let (outside, _) = tailed(airframe_m - layer_m * (1.0 + 1e-6));
+            assert_eq!(step_parts(&outside, mach), None, "{mach}");
+            // A faster flight's layer is thinner, so the step just inside it at this speed is
+            // outside it at twice the speed.
+            assert_eq!(step_parts(&inside, 2.0 * mach), None, "{mach}");
+        }
+        // A 0.5 mm step down is inside the layer at any speed the envelope holds; a broken speed
+        // warns of a step down of any height.
+        let (band, _) = tailed(airframe_m - 0.0005);
+        assert_eq!(step_parts(&band, 3.5), Some(vec!["tail".to_owned()]));
+        let (deep, _) = tailed(0.005);
+        assert_eq!(step_parts(&deep, 0.9), None);
+        assert_eq!(step_parts(&deep, f64::NAN), Some(vec!["tail".to_owned()]));
+    }
+
+    /// The synthetic design with two pods, each holding body tubes 0.2 m long of `radii_m` in
+    /// turn (`pod-tube`, then `pod-tube-1`), and the station of the pod's front.
+    fn pod_with_tubes(radii_m: &[f64]) -> (Layout, f64) {
+        let mut rocket = buttonless();
+        let airframe = &mut rocket.stages[0].components[1];
+        let mut pods = airframe.children[0].clone();
+        pods.id = "pods".to_owned();
+        pods.part = Part::PodSet(hpr_design::PodSet {
+            count: 2,
+            radial_offset_m: 0.05,
+            angle_rad: 0.3,
+        });
+        pods.position = Some(hpr_design::Position::Top { aft_offset_m: 0.1 });
+        pods.motor_mount = None;
+        pods.children = Vec::new();
+        for (k, &outer_radius_m) in radii_m.iter().enumerate() {
+            let mut tube = airframe.clone();
+            tube.id = if k == 0 {
+                "pod-tube".to_owned()
+            } else {
+                format!("pod-tube-{k}")
+            };
+            tube.children = Vec::new();
+            tube.part = Part::BodyTube(hpr_design::BodyTube {
+                length_m: 0.2,
+                outer_radius_m,
+                thickness_m: 0.001,
+                material: wood(),
+            });
+            pods.children.push(tube);
+        }
+        airframe.children.push(pods);
+        let layout = rocket.layout().unwrap_or_else(|error| panic!("{error}"));
+        let front_m = layout
+            .components
+            .iter()
+            .find(|component| component.id == "pod-tube")
+            .map_or(f64::NAN, |component| component.fore_station_m);
+        (layout, front_m)
+    }
+
+    #[test]
+    fn a_pod_steps_from_its_own_parts_and_takes_its_layer_from_its_own_front() {
+        // A pod's tube a hair under the airframe's radius: behind the airframe it would be a
+        // step down well inside the layer.
+        let (near, _) = pod_with_tubes(&[0.028]);
+        assert_eq!(step_parts(&near, 0.3), None);
+        // A step down between the pod's tubes half again the layer 0.2 m from the pod's front is
+        // outside it, though inside the thicker layer that far from the nose's tip; one half the
+        // layer is inside it.
+        let mach = 0.3;
+        let speed_m_s = mach * sea_level_sound_speed_m_s();
+        let own_m = boundary_layer_thickness_m(0.2, speed_m_s);
+        let (_, front_m) = pod_with_tubes(&[0.01, 0.01]);
+        let from_tip_m = boundary_layer_thickness_m(front_m + 0.2, speed_m_s);
+        assert!(from_tip_m > 1.5 * own_m, "{from_tip_m} {own_m}");
+        let (outside, _) = pod_with_tubes(&[0.01, 0.01 - 1.5 * own_m]);
+        assert_eq!(step_parts(&outside, mach), None);
+        let (inside, _) = pod_with_tubes(&[0.01, 0.01 - 0.5 * own_m]);
+        assert_eq!(
+            step_parts(&inside, mach),
+            Some(vec!["pod-tube-1".to_owned()])
+        );
+    }
+
+    #[test]
+    fn a_pods_first_body_part_is_no_step() {
+        // The pod's tube starts its own chain: its front is no step from the airframe.
+        let layout = podded(2, 0.05, false);
+        assert_eq!(step_parts(&layout, 0.3), None);
+        // Nor is the nose's tip, the airframe's front.
+        let plain = buttonless()
+            .layout()
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(step_parts(&plain, 0.3), None);
+    }
+
+    fn base_numbers(extra: Option<Part>) -> Vec<(u32, Vec<String>)> {
+        let aero = synthetic_aero(extra);
+        boattail_base_issue_warnings(&[&aero], at(0.3))
+            .into_iter()
+            .map(|warning| (warning.number(), warning.parts))
+            .collect()
+    }
+
+    /// A conical transition from the synthetic airframe's radius down to `aft_radius_m` over
+    /// `length_m`.
+    fn tail_cone(length_m: f64, aft_radius_m: f64) -> Part {
+        Part::Transition(Transition {
+            shape: NoseShape::Conical {},
+            clipped: false,
+            length_m,
+            fore_radius_m: 0.02815,
+            aft_radius_m,
+            wall: Wall::Filled {},
+            fore_shoulder: None,
+            aft_shoulder: None,
+            material: wood(),
+        })
+    }
+
+    #[test]
+    fn a_base_the_boattail_rule_relieves_warns_and_a_plain_one_never() {
+        assert_eq!(base_numbers(None), []);
+        // A 7° boattail to a base three quarters its width: the rule relieves the base.
+        assert_eq!(
+            base_numbers(Some(tail_cone(0.06, 0.021))),
+            [(1572, vec!["tail".to_owned()])]
+        );
+        // A step down is a boattail of no length, fully separated: no relief.
+        let step_down = Part::BodyTube(hpr_design::BodyTube {
+            length_m: 0.1,
+            outer_radius_m: 0.02,
+            thickness_m: 0.001,
+            material: wood(),
+        });
+        assert_eq!(base_numbers(Some(step_down)), []);
+        // A boattail to a point leaves no base.
+        assert_eq!(base_numbers(Some(tail_cone(0.1, 0.0))), []);
+        // A tube behind the boattail fades its hold on the flow over the boattail's fall in
+        // diameter, 14.3 mm here: a shorter tube keeps part of the relief, a longer one none.
+        let behind = |length_m: f64, outer_radius_m: f64| {
+            let tube = Part::BodyTube(hpr_design::BodyTube {
+                length_m,
+                outer_radius_m,
+                thickness_m: 0.001,
+                material: wood(),
+            });
+            let aero = aero_with(vec![tail_cone(0.06, 0.021), tube]);
+            boattail_base_issue_warnings(&[&aero], at(0.3))
+                .into_iter()
+                .map(|warning| warning.parts)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(behind(0.005, 0.021), [["tail-1"]]);
+        assert!(behind(0.05, 0.021).is_empty());
+        // A step down behind it, 22 mm in diameter, fades the boattail's hold as well, and its
+        // corner, a fully separated boattail of no length, leaves the base a ratio of exactly 1.
+        assert!(behind(0.005, 0.01).is_empty());
+        // Two vehicles with the same base warn once; none without a top Mach number.
+        let aero = synthetic_aero(Some(tail_cone(0.06, 0.021)));
+        let twice = boattail_base_issue_warnings(&[&aero, &aero], at(0.3));
+        assert_eq!(twice.len(), 1);
+        assert_eq!(twice[0].parts, ["tail"]);
+        assert!(boattail_base_issue_warnings(&[&aero], None).is_empty());
+        // A sustainer's own boattailed base warns behind a stack whose base has none.
+        let stack = synthetic_aero(None);
+        let flown = boattail_base_issue_warnings(&[&stack, &aero], at(0.3));
+        assert_eq!(flown.len(), 1);
+        assert_eq!(flown[0].parts, ["tail"]);
+    }
+
+    #[test]
+    fn the_friction_warning_names_the_finish_issues() {
+        let message = friction_issue_warnings(at(0.3))[0].message();
+        for needle in [
+            "on a 1 m rocket (#585).",
+            "so its friction reads low (#782): the apogee and top speed read high",
+            "If this surface is that smooth, the apogee, top speed and drift read low",
+        ] {
+            assert!(message.contains(needle), "{needle:?}: {message}");
+        }
+    }
+
+    #[test]
+    fn the_edge_warning_names_614_and_each_side() {
+        let message = IssueWarning {
+            issue: KnownIssue::FinEdgeDrag,
+            max_mach: at(0.3).unwrap_or_else(|| unreachable!()),
+            parts: vec!["fins".to_owned()],
+            detail: None,
+        }
+        .message();
+        for needle in [
+            "(#614 sizes them against real flights)",
+            "Where the drag reads high, the apogee, top speed and drift read low",
+            "Where the drag reads low, the apogee and top speed read high",
+        ] {
+            assert!(message.contains(needle), "{needle:?}: {message}");
+        }
+        // It holds at any speed, so it doesn't quote the flight's.
+        assert!(!message.contains("This flight reaches"), "{message}");
+    }
+
+    #[test]
+    fn each_drag_message_says_which_numbers_lean_and_m10_2b13s_say_both_sides() {
+        let low = "the apogee, top speed and drift read low, and the flutter margin and largest \
+                   dynamic pressure look better than they are";
+        let high = "the apogee and top speed read high, and where a fixed delay fires soon after \
+                    apogee the deployment speed reads low";
+        let message = |issue: KnownIssue| {
+            IssueWarning {
+                issue,
+                max_mach: at(1.6).unwrap_or_else(|| unreachable!()),
+                parts: vec!["part".to_owned()],
+                detail: None,
+            }
+            .message()
+        };
+        // Drag that reads high on its own, then drag that may read low beside it or alone.
+        assert!(message(KnownIssue::StepDrag).contains(low));
+        for issue in [
+            KnownIssue::FinEdgeDrag,
+            KnownIssue::FinInterferenceDrag,
+            KnownIssue::BoattailBaseDrag,
+        ] {
+            let text = message(issue);
+            assert!(
+                text.contains(low) && text.contains(high),
+                "{issue:?}: {text}"
+            );
+        }
+        for issue in [
+            KnownIssue::SquareTrailingEdgeDrag,
+            KnownIssue::RailButtonScrewDrag,
+        ] {
+            assert!(message(issue).contains(high), "{issue:?}");
+        }
+        // #1514 quotes its measurements as how far the rule reads below them.
+        let square = message(KnownIssue::SquareTrailingEdgeDrag);
+        assert!(
+            square.contains("That reads 21% to 61% below two-dimensional bases")
+                && square.contains("about 42% below the X-15's blunt fin"),
+            "{square}"
+        );
+    }
+
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 22] = [
+    const EVERY_ISSUE: [KnownIssue; 28] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -3130,6 +3927,12 @@ mod tests {
         KnownIssue::SinglePodMoment,
         KnownIssue::BodyDampingStation,
         KnownIssue::NearCalmWindDirection,
+        KnownIssue::FinEdgeDrag,
+        KnownIssue::FinInterferenceDrag,
+        KnownIssue::SquareTrailingEdgeDrag,
+        KnownIssue::RailButtonScrewDrag,
+        KnownIssue::StepDrag,
+        KnownIssue::BoattailBaseDrag,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -3158,6 +3961,12 @@ mod tests {
             KnownIssue::SinglePodMoment => 19,
             KnownIssue::BodyDampingStation => 20,
             KnownIssue::NearCalmWindDirection => 21,
+            KnownIssue::FinEdgeDrag => 22,
+            KnownIssue::FinInterferenceDrag => 23,
+            KnownIssue::SquareTrailingEdgeDrag => 24,
+            KnownIssue::RailButtonScrewDrag => 25,
+            KnownIssue::StepDrag => 26,
+            KnownIssue::BoattailBaseDrag => 27,
         }
     }
 

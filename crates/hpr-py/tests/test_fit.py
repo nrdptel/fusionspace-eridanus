@@ -298,7 +298,7 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     )
     assert fitted["readings"]["apogee"]["source"] == "barometer"
     assert fitted["readings"]["apogee"]["provenance"] == "measured"
-    assert [w["issue"] for w in fitted["issue_warnings"]] == [73, 18, 172]
+    assert [w["issue"] for w in fitted["issue_warnings"]] == [73, 858, 69, 18, 172]
     assert fitted["misfit_share"] < 0.03
     print(fitted["text"])
 

@@ -1014,9 +1014,11 @@ pub struct SimFlag {
 /// A known error in HPR Sim's drag, stability or flight path that the flight meets.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
-    /// The issue's number on GitHub: 18, 67, 68, 70, 72, 73 or 222 for drag; 179 or 354 for a
-    /// separated part's drag, also of kind drag; 64, 87, 120, 121, 172, 325, 326, 1198 or 1290
-    /// for stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case.
+    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 858, 864, 870, 1514 or
+    /// 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64, 87, 120,
+    /// 121, 172, 325, 326, 1198 or 1290 for stability; 8, 106, 213 or 219 for the flight's path,
+    /// whose signs depend on the case. Some messages name another issue on the same condition:
+    /// 18's names 585 and 782, 858's names 614, and 69's names 484.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,
@@ -1027,7 +1029,8 @@ pub struct SimIssue {
     /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68)
     /// and friction (18), which every rocket has, for 121, 172, 1198 and 1290, for a separated
     /// part's (179, 354), and for the wind's (8) and the center of gravity's (219). For 213 the
-    /// single pod sets, for 106 the body parts the supersonic join covers.
+    /// single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft
+    /// of each step, and for 1572 the bases behind a boattail.
     pub parts: Vec<String>,
     /// What the issue means for this flight, with which way its numbers lean.
     pub message: String,

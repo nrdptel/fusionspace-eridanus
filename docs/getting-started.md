@@ -43,6 +43,13 @@ The guides use these, which 0.1.0's tagged source lacks:
   margin may read high for that speed, the side that flatters.
   [Stability for certification](stability-for-certification.md#accuracy-of-the-margin) says by how
   much.
+- Six more drag warnings, and #18's naming two more issues: a fin's edges, a fin's junction with the
+  body, a square trailing edge past Mach 1, a rail button's screw head, a drawn step in radius, and
+  the base behind a boattail. On 0.1.0, `hpr sim` prints none of them, so nothing names these
+  errors. Some read the drag high, which makes the apogee, top speed and drift read low and the
+  flutter margin and largest dynamic pressure look better than they are; some read it low, which
+  makes the apogee read high.
+  [The list of drag warnings](VALIDATION.md#operating-envelope) gives each one's condition.
 - The catalog of 1,004 motors, ThrustCurve.org's as of October 28, 2026. Release 0.1.0 bundles 32,
   so of the six Loki 38 mm H motors in [Pick a motor](pick-a-motor.md) it has one, the H125-CT.
   Its `hpr motors fetch` gets a motor it lacks from ThrustCurve.org by name.
