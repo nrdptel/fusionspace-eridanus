@@ -2232,9 +2232,8 @@ impl RealFlightReport {
     /// The open issues the page warns of ([`crate::known_issues`]), each on the flights whose
     /// numbers meet its condition: [#674] on the apogee error and trace RMS of each flight
     /// compared first whose altimeter is assumed, [#1403] on each predicted first whose
-    /// altimeter is, [#676] on every apogee
-    /// error, and [#1344] on the trace RMS of each flight compared first whose log is a
-    /// barometer's, assumed or known.
+    /// altimeter is, [#676] on every apogee error, and [#1344] on the trace RMS of each flight
+    /// compared first whose log is a barometer's, assumed or known.
     ///
     /// [#674]: crate::known_issues::ASSUMED_ALTIMETER
     /// [#1403]: crate::known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST

@@ -701,7 +701,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
             between(
                 &start,
                 "predicts apogee from a log cut after burnout",
-                "\n\n",
+                "\nThe library reads each format",
                 "start page",
             ),
             "the start page's apogee from the boost",

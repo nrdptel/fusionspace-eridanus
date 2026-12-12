@@ -512,8 +512,9 @@ of bad readings near ignition, and a barometer that stalls in the coast after a 
 that tells such a log from a clean one. What that does to a predicted apogee isn't measured.
 [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
 every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
-errors, Bella Lui's among them. Some of those altimeters are taken as barometric without evidence of how they
-made their heights.
+errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
+barometric without evidence of how they made their heights. If a log gives a height climbed instead, its error
+moves by the gap between the two readings that day. The private collection's own errors aren't covered.
 
 [The collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made

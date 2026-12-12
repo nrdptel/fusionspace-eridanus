@@ -139,8 +139,8 @@ to the code that would move them is caught only when someone runs them again and
   OpenRocket report lists and HPR Sim doesn't fly yet is counted as "not flown", with the report's
   reason.
 - Four open issues bear on the real flights' rows. The [census][census] lists the rows each
-  covers. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): some altimeters are taken as barometric without
-  evidence (rows [G21](evidence.md#g21) and [G39](evidence.md#g39) of the evidence register).
+  covers. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): some altimeters are taken as barometric (a
+  pressure turned into a height) without evidence (rows [G21](evidence.md#g21) and [G39](evidence.md#g39) of the evidence register).
   [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight is held out from every choice of model. [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a
   barometer's port or vent can throw off its reading in the climb. They're explained
   [below](#real-flights).
@@ -242,7 +242,7 @@ How the numbers are written, and the four kinds of check they come from.
   issues under *Known issues*, each where it bears on their numbers, with the flights or cells it
   covers. This page names the four on real flights in its census notes and its
   [real flights](#real-flights) part, and [the fit page](physics/flight-fit.md#apogee-from-the-boost)
-  names the two on the boost cut.
+  adds the two on the boost cut.
 
 ### Four kinds of evidence
 

@@ -2006,8 +2006,9 @@ fn write_steps(page: &mut String, scoreboard: &Scoreboard) {
 /// The open issues the page warns of ([`known_issues`]), on each of HPR Sim's cells that is
 /// measured and that each bears on: [#674] and [#1403] on the public flights' rows, whose flights
 /// include ones whose altimeter is assumed, compared first and predicted first; [#676] on every
-/// real flight's apogee error, public and private; and [#1767] and [#1774] on the apogee
-/// predicted from the boost cut. Another tool's cells are its own model's, and aren't covered.
+/// real flight's apogee error, public, private and past Mach 1 once measured; and [#1767] and
+/// [#1774] on the apogee predicted from the boost cut. Another tool's cells are its own model's,
+/// and aren't covered.
 ///
 /// [#674]: known_issues::ASSUMED_ALTIMETER
 /// [#1403]: known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
@@ -2041,6 +2042,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
         "accuracy.held-out",
         "bias.held-out",
     ]);
+    let supersonic = measured(&["accuracy.supersonic"]);
     let boost = measured(&["accuracy.from-boost"]);
     let mut warnings = Vec::new();
     let compared = assumed_altimeters(false);
@@ -2054,7 +2056,7 @@ fn page_issues(scoreboard: &Scoreboard) -> Vec<Warning> {
             ),
         ));
     }
-    let every: Vec<String> = [public.clone(), collection, boost.clone()].concat();
+    let every: Vec<String> = [public.clone(), collection, supersonic, boost.clone()].concat();
     if !every.is_empty() {
         warnings.push(Warning::new(known_issues::NOT_HELD_OUT, cells(&every)));
     }
@@ -2298,8 +2300,9 @@ mod tests {
     }
 
     /// Every measured cell of HPR Sim's on the accuracy and bias axes is a real flight's apogee
-    /// error, so #676 covers it: a row added there, such as `accuracy.supersonic` once measured,
-    /// fails here until `page_issues` lists it.
+    /// error, so #676 covers it. Every unmeasured cell is measured here first, so a row added there
+    /// fails until `page_issues` lists it, and `accuracy.supersonic` is covered before M2.3c7
+    /// measures it.
     #[test]
     fn every_measured_accuracy_or_bias_cell_of_hpr_s_is_covered_by_676() {
         let (_, _, mut scoreboard) = committed();
@@ -2315,6 +2318,7 @@ mod tests {
             .find(|warning| warning.issue.number == 676)
             .map(|warning| warning.on)
             .unwrap_or_default();
+        let mut checked = Vec::new();
         for row in &scoreboard.rows {
             if matches!(row.axis, Axis::Accuracy | Axis::Bias)
                 && row
@@ -2323,18 +2327,14 @@ mod tests {
                     .any(|c| c.tool == Tool::Hpr && c.value.is_some())
             {
                 let cell = format!("`{}.hpr`", row.id);
-                if row.id == "accuracy.supersonic" {
-                    // Not measured yet (M2.3c7): the probe above measures it, and it must fail
-                    // until listed. Pinned here so the probe can't pass silently.
-                    assert!(
-                        !covered.contains(&cell),
-                        "{cell} is now covered: drop this arm"
-                    );
-                    continue;
-                }
                 assert!(covered.contains(&cell), "{cell}: not covered by #676");
+                checked.push(row.id.clone());
             }
         }
+        assert!(
+            checked.iter().any(|id| id == "accuracy.supersonic"),
+            "{checked:?}"
+        );
     }
 
     /// The committed reports and scoreboard.

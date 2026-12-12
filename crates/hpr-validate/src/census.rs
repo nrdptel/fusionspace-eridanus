@@ -1595,12 +1595,14 @@ impl Accepted {
         let compared = ids("apogee", &assumed(false));
         if !compared.is_empty() {
             let climbs = ids("climb", &assumed(false));
+            let climbs = if climbs.is_empty() {
+                String::new()
+            } else {
+                format!(", the climb rows of {climbs},")
+            };
             warnings.push(Warning::new(
                 known::ASSUMED_ALTIMETER,
-                format!(
-                    "the apogee rows of {compared}, the climb rows of {climbs}, and the headline \
-                     that counts them"
-                ),
+                format!("the apogee rows of {compared}{climbs} and the headline that counts them"),
             ));
         }
         let flights = rows("apogee").count();

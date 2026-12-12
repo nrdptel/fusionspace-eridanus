@@ -43,9 +43,9 @@ pub const ASSUMED_ALTIMETER: ReportIssue = ReportIssue {
     text: "issue #674: the altimeter is taken as barometric without evidence of how it made its \
            height, none is calibrated, and the design's fin edges are guesses (evidence row \
            [G21](../../docs/evidence.md#g21)). If the log gives a height climbed, HPR Sim's \
-           heights must be read as heights too. On a day warmer than the standard atmosphere \
-           that raises them, so a high error grows and a low one shrinks; a colder day does the \
-           reverse",
+           heights must be read as heights too. On a day warmer than the standard atmosphere, \
+           HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A \
+           colder day does the reverse, and a climb's RMS may move either way",
 };
 
 /// [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), evidence row G39: a
@@ -56,9 +56,9 @@ pub const ASSUMED_ALTIMETER_PREDICTED_FIRST: ReportIssue = ReportIssue {
     text: "issue #1403: the altimeter is taken as barometric without evidence of its make or \
            sensor, and the prediction is read the same way (evidence row \
            [G39](../../docs/evidence.md#g39)). If the log gives a height climbed, HPR Sim's \
-           heights must be read as heights too. On a day warmer than the standard atmosphere \
-           that raises them, so a high error grows and a low one shrinks; a colder day does the \
-           reverse",
+           heights must be read as heights too. On a day warmer than the standard atmosphere, \
+           HPR Sim's heights then rise: a high apogee error grows and a low one shrinks. A \
+           colder day does the reverse",
 };
 
 /// [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676), evidence row G24: no real

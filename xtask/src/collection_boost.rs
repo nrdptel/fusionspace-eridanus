@@ -446,6 +446,11 @@ impl Report {
                 ));
             }
         }
+        warnings.sort_by_key(|warning| {
+            known_issues::ALL
+                .iter()
+                .position(|issue| issue.number == warning.issue.number)
+        });
         warnings
     }
 
@@ -694,12 +699,12 @@ mod tests {
                 .map(|warning| warning.issue.number)
                 .collect()
         };
-        assert_eq!(numbers(&report), [676, 674, 1403, 1767, 1774]);
+        assert_eq!(numbers(&report), [674, 676, 1403, 1767, 1774]);
         let predicted: usize = report.predictions.halves.iter().map(|h| h.predicted).sum();
         assert!(predicted > 0);
         let warnings = report.known_issues();
         assert_eq!(
-            warnings[1].on,
+            warnings[0].on,
             "the correction's rows of the public flights, whose flights include bella-lui, \
              cavour, genesis and lince"
         );
@@ -721,6 +726,19 @@ mod tests {
         let mut uncorrected = report.clone();
         uncorrected.predictions.correction = None;
         assert_eq!(numbers(&uncorrected), [676, 1767, 1774]);
+        // No prediction, the halves' flights kept: their forward errors still carry #676.
+        let mut unpredicted = uncorrected.clone();
+        for half in &mut unpredicted.predictions.halves {
+            half.predicted = 0;
+        }
+        assert_eq!(numbers(&unpredicted), [676]);
+        // The public correction alone, no half's flight: #674, #676 and #1403 on its rows.
+        let mut public_only = report.clone();
+        for half in &mut public_only.predictions.halves {
+            half.predicted = 0;
+            half.every.flights = 0;
+        }
+        assert_eq!(numbers(&public_only), [674, 676, 1403]);
         // No prediction in either half: a half counts only its predicted flights' errors.
         let mut none = uncorrected.clone();
         for half in &mut none.predictions.halves {

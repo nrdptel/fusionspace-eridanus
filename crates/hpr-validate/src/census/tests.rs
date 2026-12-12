@@ -799,6 +799,19 @@ fn the_census_warns_of_each_issue_on_the_real_flights_rows_that_meet_it() {
     for number in [674, 676, 1344, 1403] {
         assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
     }
+    // No climb row: #674 names the apogee rows alone, and #1344 has nothing to cover.
+    let mut no_climbs = accepted.clone();
+    no_climbs
+        .census
+        .rows
+        .retain(|row| !(row.group == Group::FlightLogs && row.metric == "climb"));
+    assert_eq!(
+        on(&no_climbs, 674).as_deref(),
+        Some(
+            "the apogee rows of bella-lui, cavour, genesis and lince and the headline that counts them"
+        )
+    );
+    assert_eq!(on(&no_climbs, 1344), None);
     // A flight the reports don't list has no altimeter: only #676 still covers its apogee.
     let mut unlisted = accepted.clone();
     for row in &mut unlisted.census.rows {

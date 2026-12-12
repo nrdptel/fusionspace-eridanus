@@ -364,10 +364,10 @@ fn phase_table(page: &mut String, unit: &str, phases: &[Summary]) {
 }
 
 impl Report {
-    /// The open issues the page warns of ([`known_issues`]): [#674] on the heights and apogee
-    /// of each flight whose altimeter is assumed, [#676] on every flight's apogee, and [#1344] on
-    /// the ascent's height residuals of each flight whose log is a barometer's, assumed or
-    /// known.
+    /// The open issues the page warns of ([`known_issues`]): [#674] on the height and speed
+    /// residuals and the readings of each flight whose altimeter is assumed, [#676] on every
+    /// flight's apogee, and [#1344] on the ascent's height and speed residuals and the top
+    /// vertical speed of each flight whose log is a barometer's, assumed or known.
     ///
     /// [#674]: known_issues::ASSUMED_ALTIMETER
     /// [#676]: known_issues::NOT_HELD_OUT
@@ -389,7 +389,10 @@ impl Report {
         if !unknown.is_empty() {
             warnings.push(Warning::new(
                 known_issues::ASSUMED_ALTIMETER,
-                format!("{unknown}: each one's height residuals and its apogee's"),
+                format!(
+                    "{unknown}: each one's height and speed residuals, and its readings' \
+                     differences"
+                ),
             ));
         }
         if !self.flights.is_empty() {
@@ -402,7 +405,10 @@ impl Report {
         if !barometric.is_empty() {
             warnings.push(Warning::new(
                 known_issues::PORT_AND_VENT,
-                format!("{barometric}: each one's ascent height residuals and their RMS"),
+                format!(
+                    "{barometric}: each one's ascent height and speed residuals and their RMS, \
+                     and its top vertical speed's difference"
+                ),
             ));
         }
         warnings
@@ -613,7 +619,8 @@ mod tests {
         assert_eq!(
             on(&report, 674).as_deref(),
             Some(
-                "bella-lui, cavour, genesis and lince: each one's height residuals and its apogee's"
+                "bella-lui, cavour, genesis and lince: each one's height and speed residuals, and \
+                 its readings' differences"
             )
         );
         assert_eq!(
@@ -622,6 +629,13 @@ mod tests {
         );
         let ascents = on(&report, 1344).expect("seven barometers");
         assert!(ascents.starts_with("bella-lui, ndrt-2020, "), "{ascents}");
+        assert!(
+            ascents.ends_with(
+                ": each one's ascent height and speed residuals and their RMS, and its top \
+                 vertical speed's difference"
+            ),
+            "{ascents}"
+        );
         assert!(
             page.find("## Known issues").unwrap()
                 < page.find("\n## Bella Lui").expect("the first flight")
