@@ -1192,7 +1192,8 @@ mod tests {
     /// assumed and not once each is known, and of #676 on every flight, before the tables.
     #[test]
     fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {
-        let (report, page) = committed();
+        let (report, _) = committed();
+        let page = report.to_markdown();
         let on = |report: &Report, number: u32| {
             report
                 .known_issues()
