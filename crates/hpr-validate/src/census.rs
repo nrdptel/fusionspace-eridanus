@@ -1562,6 +1562,77 @@ impl Accepted {
         }
     }
 
+    /// The open issues the page warns of ([`crate::known_issues`]), on the real flights' rows
+    /// that meet each one's condition, by the flight's altimeter
+    /// ([`crate::real_flight::altimeter_of`]): [#674] on the apogee of each flight compared
+    /// first whose altimeter is assumed, [#1403] on each predicted first whose altimeter is,
+    /// [#676] on every real flight's apogee, and [#1344] on each climb against a barometer's
+    /// log, assumed or known. Each covers the headline and summary that count its rows too.
+    ///
+    /// [#674]: crate::known_issues::ASSUMED_ALTIMETER
+    /// [#1403]: crate::known_issues::ASSUMED_ALTIMETER_PREDICTED_FIRST
+    /// [#676]: crate::known_issues::NOT_HELD_OUT
+    /// [#1344]: crate::known_issues::PORT_AND_VENT
+    #[must_use]
+    pub fn known_issues(&self) -> Vec<crate::known_issues::Warning> {
+        use crate::known_issues::{self as known, Warning};
+        use crate::real_flight::{Altimeter, altimeter_of};
+        let rows = |metric: &'static str| {
+            self.census
+                .rows
+                .iter()
+                .filter(move |row| row.group == Group::FlightLogs && row.metric == metric)
+        };
+        let ids = |metric: &'static str, keep: &dyn Fn(Option<(Altimeter, bool)>) -> bool| {
+            let ids: Vec<&str> = rows(metric)
+                .filter(|row| keep(altimeter_of(&row.case)))
+                .map(|row| row.case.as_str())
+                .collect();
+            known::joined(&ids)
+        };
+        let assumed = |first: bool| move |of: Option<(Altimeter, bool)>| matches!(of, Some((Altimeter::AssumedBarometric(_), predicted)) if predicted == first);
+        let mut warnings = Vec::new();
+        let compared = ids("apogee", &assumed(false));
+        if !compared.is_empty() {
+            warnings.push(Warning::new(
+                known::ASSUMED_ALTIMETER,
+                format!("the apogee rows of {compared}, and the headline that counts them"),
+            ));
+        }
+        let flights = rows("apogee").count();
+        if flights > 0 {
+            warnings.push(Warning::new(
+                known::NOT_HELD_OUT,
+                format!(
+                    "the {flights} real flights' apogee rows, and the headline that counts them"
+                ),
+            ));
+        }
+        let climbs = ids("climb", &|of| {
+            matches!(
+                of,
+                Some((
+                    Altimeter::Barometric(_) | Altimeter::AssumedBarometric(_),
+                    _
+                ))
+            )
+        });
+        if !climbs.is_empty() {
+            warnings.push(Warning::new(
+                known::PORT_AND_VENT,
+                format!("the climb rows of {climbs}, and the headline that counts them"),
+            ));
+        }
+        let predicted = ids("apogee", &assumed(true));
+        if !predicted.is_empty() {
+            warnings.push(Warning::new(
+                known::ASSUMED_ALTIMETER_PREDICTED_FIRST,
+                format!("the apogee rows of {predicted}, and the headline that counts them"),
+            ));
+        }
+        warnings
+    }
+
     /// The census page, `validation/reports/census.md`.
     #[must_use]
     pub fn to_markdown(&self) -> String {
@@ -1585,6 +1656,7 @@ impl Accepted {
         let _ = writeln!(out);
         let _ = writeln!(out, "{}", table(&summaries, None, " "));
         let _ = writeln!(out, "{}", reading(self.census.slack_share));
+        out.push_str(&crate::known_issues::section(&self.known_issues()));
         let _ = writeln!(out, "## Rows by standing\n");
         let _ = writeln!(out, "| group | metric | standing | rows |");
         let _ = writeln!(out, "|---|---|---|---:|");

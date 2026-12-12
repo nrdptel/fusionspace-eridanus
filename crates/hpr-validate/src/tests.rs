@@ -5937,3 +5937,97 @@ fn the_descent_wind_report_holds_together() {
         report.compared()
     );
 }
+
+/// M10.2b20 (ADR-420): the real-flights page warns of #674 on each flight compared first whose
+/// altimeter is assumed and of #1403 on each predicted first whose altimeter is, and of neither
+/// once each is known; of #1344 on each barometric log's trace RMS and not on a height's; and of
+/// #676 on every flight, and not on a report with none.
+#[test]
+fn the_real_flights_page_warns_of_each_issue_on_the_flights_that_meet_it() {
+    use crate::known_issues::{
+        ASSUMED_ALTIMETER, ASSUMED_ALTIMETER_PREDICTED_FIRST, NOT_HELD_OUT, PORT_AND_VENT,
+    };
+    use crate::real_flight::{Altimeter, REPORT_JSON, RealFlightReport};
+    let text = std::fs::read_to_string(root().join(REPORT_JSON)).expect("the report is committed");
+    let committed: RealFlightReport = serde_json::from_str(&text).expect("the report reads");
+    let on = |report: &RealFlightReport, number: u32| {
+        report
+            .known_issues()
+            .into_iter()
+            .find(|warning| warning.issue.number == number)
+            .map(|warning| warning.on)
+    };
+    let assumed = Altimeter::AssumedBarometric("").kind();
+    let known = Altimeter::Barometric("").kind();
+    // The committed report: four compared first and three predicted first are assumed.
+    assert_eq!(
+        on(&committed, ASSUMED_ALTIMETER.number).as_deref(),
+        Some(
+            "bella-lui, cavour, genesis and lince: each one's apogee error, and every mean that \
+             includes it"
+        )
+    );
+    assert_eq!(
+        on(&committed, ASSUMED_ALTIMETER_PREDICTED_FIRST.number).as_deref(),
+        Some(
+            "astra, andromeda and erebus-11: each one's apogee error, its merged prediction's, \
+             and every mean that includes it"
+        )
+    );
+    assert_eq!(
+        on(&committed, NOT_HELD_OUT.number).as_deref(),
+        Some("all 12 flights' apogee errors, and every mean of them")
+    );
+    let traced = on(&committed, PORT_AND_VENT.number).expect("every log is a barometer's");
+    assert!(
+        traced.starts_with("bella-lui, ndrt-2020, prometheus-2022, juno-iii"),
+        "{traced}"
+    );
+    let page = committed.to_markdown();
+    let section = page
+        .split("## Known issues\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## ").next())
+        .expect("the page has its section");
+    for number in [674, 676, 1344, 1403] {
+        assert!(
+            section.contains(&format!("[issue #{number}](")),
+            "#{number}: {section}"
+        );
+    }
+    assert!(
+        page.find("## Known issues").expect("the section")
+            < page.find("## Flights compared first").expect("the table"),
+        "the section comes before the numbers' tables"
+    );
+    // The other side: each altimeter known, and one a height.
+    let mut known_kinds = committed.clone();
+    for row in &mut known_kinds.flights {
+        row.altimeter = known.to_owned();
+    }
+    for row in &mut known_kinds.predicted_first {
+        row.altimeter = known.to_owned();
+    }
+    known_kinds.flights[0].altimeter = Altimeter::Height("").kind().to_owned();
+    assert_eq!(on(&known_kinds, ASSUMED_ALTIMETER.number), None);
+    assert_eq!(
+        on(&known_kinds, ASSUMED_ALTIMETER_PREDICTED_FIRST.number),
+        None
+    );
+    let traced = on(&known_kinds, PORT_AND_VENT.number).expect("six barometers");
+    assert!(!traced.contains("bella-lui"), "{traced}");
+    assert!(traced.starts_with("ndrt-2020, "), "{traced}");
+    // One assumed of each set warns of that one alone.
+    let mut one = known_kinds.clone();
+    one.flights[2].altimeter = assumed.to_owned();
+    one.predicted_first[1].altimeter = assumed.to_owned();
+    let compared = on(&one, ASSUMED_ALTIMETER.number).expect("one assumed");
+    assert!(compared.starts_with("prometheus-2022: "), "{compared}");
+    let predicted = on(&one, ASSUMED_ALTIMETER_PREDICTED_FIRST.number).expect("one assumed");
+    assert!(predicted.starts_with("andromeda: "), "{predicted}");
+    // No flight: no warning and no section.
+    let mut none = committed.clone();
+    none.flights.clear();
+    none.predicted_first.clear();
+    assert!(none.known_issues().is_empty());
+}
