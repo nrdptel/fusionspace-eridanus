@@ -49,7 +49,7 @@ const LABELS: [&str; 5] = [
 
 /// Warnings outside `issues.rs` that name an issue: the issue, the file that prints it, and the
 /// printed text in that file that names it (not a doc comment's).
-const OTHER_WARNINGS: [(u32, &str, &str); 48] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 54] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -290,6 +290,36 @@ const OTHER_WARNINGS: [(u32, &str, &str); 48] = [
         1299,
         "crates/hpr/src/fit.rs",
         "\"issue #1299: the fit's intervals were counted on a synthetic Blue Raven's \\",
+    ),
+    (
+        674,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #674: the altimeter is taken as barometric without evidence of how it made its \\",
+    ),
+    (
+        676,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #676: no flight here is held out from every choice of model and every fit with \\",
+    ),
+    (
+        1344,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #1344: a barometer's port or vent can make its trace read tens to hundreds of \\",
+    ),
+    (
+        1403,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #1403: the altimeter is taken as barometric without evidence of its make or \\",
+    ),
+    (
+        1767,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #1767: bad readings just before a burn shorter than the cut's 0.5 s speed \\",
+    ),
+    (
+        1774,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #1774: long runs of bad readings near ignition still move the boost cut early \\",
     ),
 ];
 
@@ -602,6 +632,74 @@ fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
     assert_eq!(line, (highest / 100.0).floor() * 100.0, "{highest}");
     // The report rounds an apogee to three figures: the line still lies at or under the highest.
     assert!(highest - line >= 5.0, "{highest} against {line}");
+}
+
+/// M10.2b20 (ADR-420): each page passage that quotes a validation report's real-flight errors,
+/// climb RMS or predictions from the boost names the open issues that report warns of, beside
+/// the numbers: the accuracy page's census, real flights, flights predicted first and the
+/// private collection, and the fit page's apogee from the boost.
+#[test]
+fn the_pages_that_quote_the_reports_name_their_known_issues() {
+    let accuracy = read("docs/accuracy.md");
+    let fit = read("docs/physics/flight-fit.md");
+    let passages = [
+        (
+            between(
+                &accuracy,
+                "\n## The census\n",
+                "\n### The scoreboard\n",
+                "census",
+            ),
+            "the census",
+            &[674, 676, 1344, 1403][..],
+        ),
+        (
+            between(
+                &accuracy,
+                "\n## Real flights\n",
+                "\n### Predicted before compared\n",
+                "real flights",
+            ),
+            "the real flights",
+            &[674, 676, 1344, 1403],
+        ),
+        (
+            between(
+                &accuracy,
+                "\n### Predicted before compared\n",
+                "\n### Real flights of the private collection\n",
+                "predicted first",
+            ),
+            "the flights predicted first",
+            &[676, 1403],
+        ),
+        (
+            between(
+                &accuracy,
+                "\n### Real flights of the private collection\n",
+                "\n#### ",
+                "private collection",
+            ),
+            "the private collection",
+            &[676],
+        ),
+        (
+            between(
+                &fit,
+                "\n## Apogee from the boost\n",
+                "\n## ",
+                "from the boost",
+            ),
+            "the apogee from the boost",
+            &[676, 1767, 1774],
+        ),
+    ];
+    for (text, what, numbers) in passages {
+        for number in numbers {
+            let link = format!("(https://github.com/nrdptel/fusionspace-eridanus/issues/{number})");
+            assert!(text.contains(&link), "{what} doesn't name #{number}");
+        }
+    }
 }
 
 #[test]
