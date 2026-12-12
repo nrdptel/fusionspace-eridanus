@@ -2936,7 +2936,7 @@ A warning withdraws no reading. It says what to trust less:
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
   its interval allows. Weather balloons at 12 humid and coastal stations, flown at midday on
   days more than 10 K (18 °F) warmer than standard, put a speed's error 100 to 500 m (328 to
-  1,640 ft) above the pad 0.41 to 0.51% of the speed lower than the interval takes it, in the
+  1,640 ft) above the pad 0.4 to 0.5% of the speed lower than the interval takes it, in the
   mean and at the 5th percentile. So the truth may lie above the interval more often than 1 time
   in 20 ([what was measured](physics/log-readings.md#with-the-days-air-given)).
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
