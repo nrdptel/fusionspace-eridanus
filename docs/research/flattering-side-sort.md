@@ -22,9 +22,8 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 - **147 need a warning:** 46 flattering, 42 mixed and 59 of unknown sign. The other 166 are 11 on the safe side and
   155 that are no accuracy error.
 - **63 of the 147 are warned by name, 84 are not.** Those 84 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
-  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22 warned, and
-  [M10.2b9](../decisions-and-roadmap.md#m10-2b9) to M10.2b12, M10.2b19 and M10.2b20 warned of 42 more (§2). Fixes have closed
-  #1726, #1786 (one of those; its warning now names #1888, opened after the record's day), #871 and #1180 (§3).
+  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b12, M10.2b19
+  and M10.2b20 warned of 42 more (§2). Fixes have closed #1726, #1786 (one of those), #871 and #1180 (§3).
 - **The two warnings that name a closed issue still hold** (#1198 and #1290, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -72,22 +71,20 @@ number's flattering side, as this sort read it:
   ("can't take the day's temperature, so a hot day's apogee reads low") is an accuracy error.
 
 **Warned** means HPR Sim prints a warning naming the issue on a flight, log, fit or comparison that meets its
-condition. Eight places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on
-`hpr sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming #1108,
-and `hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782, #1788, #1790
-and, until ADR-416 fixed it, #1786; the cold-day warning now names #1888, which is not of this population). M10.2b10
-added three: the smoother's, from `crates/hpr-flightdata/src/smoother/issues.rs` (#981, #1041, #1073, #1752 and #1760,
-on `hpr analyze`, `hpr compare` and Python); the fit's own, from `crates/hpr/src/fit.rs` (#1221, #1597, #1651, #1654
-and #1752, on `hpr fit` and Python); and the comparison's, from `crates/hpr-forensics/src/residuals.rs` (#1262, on
-`hpr compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs`
-(#701, #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on
-`hpr compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
+condition. Eight places print a warning naming an issue of this population: `crates/hpr-sim/src/issues.rs` (on `hpr
+sim`, `hpr compare`, `hpr fit` and Python), a design check naming #367, the fit's interval caveat naming #1108, and
+`hpr analyze`'s day's-air warnings from `crates/hpr-flightdata/src/readings/known_air.rs` (#1782, #1788, #1790 and,
+until ADR-416 fixed it, #1786; the cold-day warning now names #1888, which is not of this population). M10.2b10 added
+three: the smoother's, from `crates/hpr-flightdata/src/smoother/issues.rs` (#981, #1041, #1073, #1752 and #1760, on
+`hpr analyze`, `hpr compare` and Python); the fit's own, from `crates/hpr/src/fit.rs` (#1221, #1597, #1651, #1654 and
+#1752, on `hpr fit` and Python); and the comparison's, from `crates/hpr-forensics/src/residuals.rs` (#1262, on `hpr
+compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs` (#701,
+#761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on `hpr
+compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
 M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's.
-M10.2b20 added the validation reports' own, from `crates/hpr-validate/src/known_issues.rs` (#674, #676, #1344,
-#1403, #1767 and #1774): a *Known issues* section in each report that prints a real flight's apogee error, its climb
-RMS or residuals, or an apogee predicted from the boost cut, naming the flights or cells each covers, and the same
-issues beside the accuracy page's and the fit page's passages that quote them. A
-warning covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
+M10.2b20 added the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767, #1774),
+in each report that prints a number they bear on and beside the pages' passages that quote it. A warning covering part
+of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the [evidence
 register](../evidence.md), each a printed number resting on a model no reference has checked) are unknown unless the
@@ -113,11 +110,10 @@ error, as #866 and #867).
 | all | 313 | 63 | 84 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the
-warnings §2 names since: three of M10.2b9's four (#1782, #1788 and #1790), M10.2b10's ten, M10.2b11's twelve,
-M10.2b12's three, M10.2b19's seven and M10.2b20's six. Four have left the table, each fixed: #1726 (unknown; M10.2b10: the fit and the
-comparison give the setup's warnings), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown; M10.2b11: a note
-beside the apogee of an altimeter whose temperature moved) and #1180 (unknown; M10.2b12: a note on a Blue Raven's
-`*_fired` events).
+warnings §2 names since: three of M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve,
+M10.2b12's three, M10.2b19's seven and M10.2b20's six. Four left the table, each fixed: #1726 (unknown; M10.2b10:
+the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
+M10.2b11: a note when an altimeter's temperature moved) and #1180 (unknown; M10.2b12: a note on Blue Raven events).
 
 Warned by name:
 - **flattering (26):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #773, #774, #779, #787, #872,
