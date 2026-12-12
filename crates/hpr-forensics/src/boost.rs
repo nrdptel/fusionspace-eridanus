@@ -89,8 +89,9 @@ pub const LIFTOFF_RISE_M: f64 = 10.0;
 /// leave the line no time to stand still between them and the climb. Then the module's rule for
 /// a fall that climbs back reads the top again once they leave the [`SPEED_WINDOW_S`] window
 /// ([#1441][i1441]). On a burn shorter than about that window the climb is over before they
-/// leave, and such a log is refused ([`NoCut::TopFromPad`]); before liftoff the pad follows the
-/// line down, so a step down that stays just before ignition isn't cut late ([#1767][i1767]).
+/// leave; on a log of 16 Hz or faster such a log is refused ([`NoCut::TopFromPad`]), and slower
+/// ones can still be cut early ([#1979][i1979]). Before liftoff the pad follows the line down, so
+/// a step down that stays just before ignition isn't cut late ([#1767][i1767]).
 /// A dip in the boost can stand the line still
 /// too, and the pad is then read again in the burn: the dip test still finds every cut after
 /// burnout. On sets A and B's first 200 synthetic
@@ -104,6 +105,7 @@ pub const LIFTOFF_RISE_M: f64 = 10.0;
 /// [i1362]: https://github.com/nrdptel/fusionspace-eridanus/issues/1362
 /// [i1441]: https://github.com/nrdptel/fusionspace-eridanus/issues/1441
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
+/// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
 pub const STILL_M_S: f64 = 5.0;
 
 /// The span of the trailing window the vertical speed is fitted over, s: a straight line by
@@ -289,7 +291,8 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// fitted speed reaches
 /// [`readings::TRANSONIC_SPEED_M_S`] before the cut, it never slows by [`DROP_SHARE`] of its
 /// top speed and [`DROP_FLOOR_M_S`] for [`HOLD_S`], at a speed the lowest of the last [`HOLD_S`],
-/// or the top it slows from is bad readings' ([`NoCut::TopFromPad`]).
+/// or the top it slows from was read across the pad and its window's later half doesn't bear it
+/// out ([`NoCut::TopFromPad`]).
 /// The cut stands where the window's line is more than [`LIFTOFF_RISE_M`] above the pad's:
 /// three bad samples side by side on the pad can lift the line past that for a sample, and the
 /// speed then falls back as it does at burnout. The pad is read again wherever the line stands
@@ -348,9 +351,6 @@ pub enum NoCut {
         /// That window's fitted speed, m/s.
         speed_m_s: f64,
     },
-    /// Its speed never fell by [`DROP_SHARE`] of its top and [`DROP_FLOOR_M_S`] for [`HOLD_S`], at
-    /// a speed the lowest of the last [`HOLD_S`].
-    NeverSlowed,
     /// The top its speed fell from was read from a window whose line reached back to the pad, and
     /// that window's later half reads more than [`DROP_FLOOR_M_S`] slower than the whole. Bad
     /// readings at the window's start read the jump back up as a climb: just before ignition, or a
@@ -366,6 +366,9 @@ pub enum NoCut {
         /// The fitted speed of its later half, m/s.
         later_half_m_s: f64,
     },
+    /// Its speed never fell by [`DROP_SHARE`] of its top and [`DROP_FLOOR_M_S`] for [`HOLD_S`], at
+    /// a speed the lowest of the last [`HOLD_S`].
+    NeverSlowed,
 }
 
 /// [`find_cut`]'s cut, or why there is none.
@@ -421,6 +424,9 @@ fn walk(
     let mut last_s = f64::NEG_INFINITY;
     let mut window: VecDeque<(f64, f64)> = VecDeque::new();
     let mut pad_m: Option<f64> = None;
+    // The pad as the line last stood still, or the first window's: before the pad followed the
+    // line down. A window reads across the pad when it reaches back to this one or below.
+    let mut still_pad_m: Option<f64> = None;
     let mut lifted = false;
     let mut top: Option<(f64, f64)> = None;
     // Whether the line that read the top reached back to the pad at its window's first sample.
@@ -460,6 +466,7 @@ fn walk(
         // close to ignition for that (#1441, the rule for a fall that climbs back below).
         if speed.abs() < STILL_M_S {
             pad_m = Some(level);
+            still_pad_m = Some(level);
             if lifted {
                 if let Some((since, deepest)) = falling.take() {
                     fell(since, t, deepest);
@@ -479,6 +486,7 @@ fn walk(
             Some(pad) if lifted || level >= pad || !rules.pad_follows_down => pad,
             _ => *pad_m.insert(level),
         };
+        let still_pad = *still_pad_m.get_or_insert(pad);
         // Liftoff where the window's line, refitted without its outliers, stands high enough
         // above the pad: one bad sample on the pad doesn't lift it.
         let aloft = level - pad > LIFTOFF_RISE_M;
@@ -513,9 +521,9 @@ fn walk(
         let needed = top.map(|(best, _)| (DROP_SHARE * best).max(DROP_FLOOR_M_S));
         // The line at the window's first sample, within the liftoff rise of the pad or below it:
         // the window reads across the pad.
-        let from_pad = window
-            .front()
-            .is_some_and(|&(first_s, _)| level - speed * (t - first_s) <= pad + LIFTOFF_RISE_M);
+        let from_pad = window.front().is_some_and(|&(first_s, _)| {
+            level - speed * (t - first_s) <= still_pad.max(pad) + LIFTOFF_RISE_M
+        });
         // A fall still running at the sample before that climbs back from its lowest by the fall
         // the cut needs is a new climb, not a coast: the top is read again from here (#1441). Bad
         // samples just before ignition read a top faster than the flight's and leave no still
@@ -532,7 +540,11 @@ fn walk(
             falling = None;
             top = Some((speed, t));
             top_from_pad = from_pad;
-            top_later_half = later_half(&window, t, &mut half, &mut scratch);
+            top_later_half = if from_pad {
+                later_half(&window, t, &mut half, &mut scratch)
+            } else {
+                f64::NAN
+            };
             continue;
         }
         match top {
@@ -574,7 +586,12 @@ fn walk(
                 }
                 top = Some((speed, t));
                 top_from_pad = from_pad;
-                top_later_half = later_half(&window, t, &mut half, &mut scratch);
+                // Read only where the refusal can use it: a top read across the pad.
+                top_later_half = if from_pad {
+                    later_half(&window, t, &mut half, &mut scratch)
+                } else {
+                    f64::NAN
+                };
             }
         }
     }
@@ -1564,7 +1581,7 @@ mod tests {
     /// a 60 m step up at 2.95 s before the shortest (the 3 and the 15 pinned as bounds). The test
     /// also walks each log with both rules off ([`Rules`]): then 40, steps of −60 and −100 m from
     /// 2.80 s on, are cut 0.05 to 1.50 s late, and the 15 are cut 1.00 to 1.35 s early, their tops
-    /// 102.0 to 197.4 m/s against the clean logs' 78 (the two counts pinned). Each of the 15, with
+    /// 102.0 to 197.4 m/s against the clean logs' 77.9 to 78.0 (the two counts pinned). Each of the 15, with
     /// the refusal alone off, is cut before its clean log's sample from a top more than
     /// [`DROP_FLOOR_M_S`] faster than the clean log's: the early cut the refusal stands in for.
     ///
@@ -1609,6 +1626,7 @@ mod tests {
         let (mut late, mut early) = (0_usize, 0_usize);
         let (mut late_s, mut early_s) = ((f64::INFINITY, 0.0_f64), (f64::INFINITY, 0.0_f64));
         let mut early_top = (f64::INFINITY, 0.0_f64);
+        let mut clean_top = (f64::INFINITY, 0.0_f64);
         let none = Rules {
             pad_follows_down: false,
             refuse_top_from_pad: false,
@@ -1636,6 +1654,10 @@ mod tests {
                     if let Ok(cut) = walk(&log, HOLD_S, none, &mut |_, _, _| {}) {
                         let off_s = cut.time_s - clean.time_s;
                         if cut.index > clean.index {
+                            assert!(
+                                stays && bad_m <= -60.0 && at_s > 2.8 - 1e-9,
+                                "{which}: late without the rules, {cut:?}"
+                            );
                             late += 1;
                             late_s = (late_s.0.min(off_s), late_s.1.max(off_s));
                         } else if cut.index < clean.index {
@@ -1644,6 +1666,10 @@ mod tests {
                             early_top = (
                                 early_top.0.min(cut.top_speed_m_s),
                                 early_top.1.max(cut.top_speed_m_s),
+                            );
+                            clean_top = (
+                                clean_top.0.min(clean.top_speed_m_s),
+                                clean_top.1.max(clean.top_speed_m_s),
                             );
                         }
                     }
@@ -1682,14 +1708,102 @@ mod tests {
             "{logs} logs: {same} cut where the clean log is with its top, {other_top} there with \
              another top, {transonic} refused as transonic, {from_pad} refused for a top read \
              across the pad; without the two rules {late} cut {:.2} to {:.2} s late and {early} \
-             {:.2} to {:.2} s early, their tops {:.1} to {:.1} m/s",
-            late_s.0, late_s.1, early_s.0, early_s.1, early_top.0, early_top.1
+             {:.2} to {:.2} s early, their tops {:.1} to {:.1} m/s against their clean logs' {:.1} \
+             to {:.1}",
+            late_s.0,
+            late_s.1,
+            early_s.0,
+            early_s.1,
+            early_top.0,
+            early_top.1,
+            clean_top.0,
+            clean_top.1
         );
         assert_eq!((late, early), (40, 15), "without the two rules");
         assert_eq!(logs, 1_440);
         assert!(
-            other_top <= 3 && from_pad <= 15,
-            "{other_top} with another top, {from_pad} refused for a top read across the pad"
+            same >= 1_382 && other_top <= 3 && transonic <= 40 && from_pad <= 15,
+            "{same} cut with the clean top, {other_top} with another top, {transonic} refused as \
+             transonic, {from_pad} refused for a top read across the pad"
+        );
+    }
+
+    /// A smooth dip on the pad that recovers just before ignition, as a barometer can read: the
+    /// pad follows the line down into it, and a window in its recovery then stands more than
+    /// [`LIFTOFF_RISE_M`] above the lowered pad. Whether a window reads across the pad is judged
+    /// against the pad before it followed the line down, so the rule for a fall that climbs back
+    /// and [`NoCut::TopFromPad`] still apply there. Dips `depth · sin²(π (t − start) / span)` of
+    /// 20, 40 and 80 m over 0.5, 1.0 and 1.5 s, ending 0.05 to 0.30 s before ignition, on
+    /// [`a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused`]'s eight
+    /// flights: each log is cut at its clean log's sample or refused as transonic or as
+    /// [`NoCut::TopFromPad`] (the test prints the counts and pins the refusals as a bound).
+    #[test]
+    fn a_smooth_dip_just_before_ignition_is_cut_clean_or_refused() {
+        let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
+        let tail_off = move |tau: f64| g / 1.05 * (4.95 - tau);
+        let constant = |_tau: f64| 40.0;
+        let hard = |_tau: f64| 80.0;
+        let harder = |_tau: f64| 160.0;
+        let short = |_tau: f64| 320.0;
+        let shorter = |_tau: f64| 240.0;
+        let shortest = |_tau: f64| 640.0;
+        /// The net push, as a function of the time since ignition.
+        type Climb<'a> = &'a dyn Fn(f64) -> f64;
+        let flights: [(&str, Climb, f64); 8] = [
+            ("80 m/s", &constant, 2.0),
+            ("50 m/s", &constant, 1.25),
+            ("the tail-off", &tail_off, 6.0),
+            ("80 m/s² for 1 s", &hard, 1.0),
+            ("160 m/s² for 0.5 s", &harder, 0.5),
+            ("320 m/s² for 0.25 s", &short, 0.25),
+            ("240 m/s² for 1/3 s", &shorter, 1.0 / 3.0),
+            ("640 m/s² for 0.125 s", &shortest, 0.125),
+        ];
+        let (mut logs, mut same, mut transonic, mut from_pad) =
+            (0_usize, 0_usize, 0_usize, 0_usize);
+        for (what, climb, burn_s) in flights {
+            let clean_log = pad_spiked_log(climb, burn_s, 0.0, false);
+            let clean =
+                try_cut(&clean_log).unwrap_or_else(|why| panic!("{what}, clean: refused, {why:?}"));
+            for depth_m in [20.0, 40.0, 80.0] {
+                for span_s in [0.5, 1.0, 1.5] {
+                    for k in 1..=6_u32 {
+                        let end_s = 3.0 - 0.05 * f64::from(k);
+                        let start_s = end_s - span_s;
+                        let mut log = clean_log.clone();
+                        for (t, h) in log.time_s.iter().zip(&mut log.altitude_m) {
+                            if (start_s..=end_s).contains(t) {
+                                *h -= depth_m
+                                    * (std::f64::consts::PI * (t - start_s) / span_s)
+                                        .sin()
+                                        .powi(2);
+                            }
+                        }
+                        logs += 1;
+                        let which = format!("{what}, {depth_m} m over {span_s} s to {end_s:.2} s");
+                        match try_cut(&log) {
+                            Ok(cut) => {
+                                assert_eq!(
+                                    cut.index, clean.index,
+                                    "{which}: {cut:?}, clean {clean:?}"
+                                );
+                                same += 1;
+                            }
+                            Err(NoCut::Transonic { .. }) => transonic += 1,
+                            Err(NoCut::TopFromPad { .. }) => from_pad += 1,
+                            Err(why) => panic!("{which}: refused, {why:?}"),
+                        }
+                    }
+                }
+            }
+        }
+        println!(
+            "{logs} dipped logs: {same} cut where the clean log is, {transonic} refused as \
+             transonic, {from_pad} refused for a top read across the pad"
+        );
+        assert!(
+            from_pad <= 1,
+            "{from_pad} refused for a top read across the pad"
         );
     }
 
@@ -1715,7 +1829,14 @@ mod tests {
             ("240 m/s² for 1/3 s", &shorter, 1.0 / 3.0),
             ("640 m/s² for 0.125 s", &shortest, 0.125),
         ];
-        for (step_s, bound) in [(0.1, 12), (0.07, 6), (0.05, 1), (0.02, 0)] {
+        // (interval, most cut elsewhere, fewest at the clean cut, most refused for a top read
+        // across the pad, most refused otherwise): as printed.
+        for (step_s, bound, least_same, most_from_pad, most_other) in [
+            (0.1, 12, 438, 0, 126),
+            (0.07, 6, 545, 0, 97),
+            (0.05, 1, 681, 7, 67),
+            (0.02, 0, 828, 0, 0),
+        ] {
             let (mut logs, mut same, mut elsewhere, mut from_pad, mut other) = (0, 0, 0, 0, 0);
             for (what, climb, burn_s) in flights {
                 let clean = try_cut(&pad_bad_log(climb, burn_s, 0.0, false, 0.0, 0, step_s))
@@ -1751,8 +1872,12 @@ mod tests {
                  otherwise"
             );
             assert!(
-                elsewhere <= bound,
-                "every {step_s} s: {elsewhere} cut elsewhere"
+                elsewhere <= bound
+                    && same >= least_same
+                    && from_pad <= most_from_pad
+                    && other <= most_other,
+                "every {step_s} s: {elsewhere} cut elsewhere, {same} at the clean cut, {from_pad} \
+                 refused for a top read across the pad, {other} refused otherwise"
             );
         }
     }
@@ -1869,16 +1994,17 @@ mod tests {
     /// start at ignition or 0.3 or 0.6 of the way through the burn, its span 0.2 to 0.6 s and its
     /// depth 10, 20 or 40 m. Every dipped log whose fitted speed falls before burnout by what the
     /// cut needs is cut after burnout, within the 2.83 s of
-    /// [`the_cut_falls_just_after_the_true_burnout`], before apogee, or refused for the transonic
-    /// speed its catch-up can read. Among the logs whose falls each last 0.5 s at most and recover
+    /// [`the_cut_falls_just_after_the_true_burnout`], before apogee, or refused: for the transonic
+    /// speed its catch-up can read, or as [`NoCut::TopFromPad`] where its catch-up read a top that
+    /// walked without that refusal is cut before the dipless flight's sample (ADR-421 amends
+    /// ADR-327 decision 3 so). Among the logs whose falls each last 0.5 s at most and recover
     /// before burnout, as the public logs' did, the falls reach the public logs' deepest, 63.2 m/s, and
     /// last at least the public logs' longest, 0.48 s. Measured: of 51 flights, 1,801 dipped logs
     /// give such a fall; 1,570 are cut, 0.14 s to 2.36 s after burnout, 1,240 of them at the sample
     /// the flight without its dip is cut at, none later and the rest earlier; 150 are refused as
-    /// transonic and 81 as [`NoCut::TopFromPad`]. Each of the 81 was cut before that rule ([#1767][i1767]),
-    /// 0.76 to 1.73 s earlier than the flight without its dip, its top 1.43 to 2.14 times that
-    /// flight's, none at its sample (the test walks each without the refusal and prints both
-    /// ranges). Pinned: the 1,240 as a floor, the 81 as a bound, and
+    /// transonic and 81 as [`NoCut::TopFromPad`] ([#1767][i1767]). Walked without that refusal,
+    /// each of the 81 is cut 0.76 to 1.73 s earlier than the flight without its dip, its top 1.43
+    /// to 2.14 times that flight's (the test asserts the early cut and prints both ranges). Pinned: the 1,240 as a floor, the 81 as a bound, and
     /// the floor of 1,600 on cuts before that rule as one on cuts and those refusals together.
     /// Before the pad followed the line down, 1,793 dipped logs gave such a fall, 1,643 cut and
     /// 1,232 of them at the dipless sample.
@@ -2632,15 +2758,14 @@ mod tests {
     /// The sweep then flies those six flights every 0.1, 0.07 (ignition between samples), 0.05 and
     /// 0.02 s, with 1 to 8 bad samples side by side, up and down by the flight's bad meters, from
     /// 2.40 to 3.15 s: 6,144 logs. Every log with every bad sample on the pad is cut where its
-    /// clean log is or refused as transonic. Measured: 5,254 cut where the clean log is and 684
+    /// clean log is or refused as transonic. Measured: 5,257 cut where the clean log is and 684
     /// refused as transonic; of those with bad samples reaching ignition, 21 are refused as
-    /// [`NoCut::TopFromPad`] and 185 cut elsewhere, 158 early and 27 late (the test prints them),
-    /// pinned as bounds: a
-    /// change that loses #1441's protection fails here, as the form above did (53 and 460 cut
-    /// elsewhere, run once). Before the pad followed the line down and [`NoCut::TopFromPad`]
-    /// ([#1767][i1767]), 5,174 were cut where the clean log is, and 24 with every bad sample on the
-    /// pad (runs of five or more 60 m high on the two hardest climbs) and 262 reaching ignition were
-    /// cut elsewhere; the 185 are open ([#1774][i1774]).
+    /// [`NoCut::TopFromPad`] and 182 cut elsewhere, 155 early and 27 late (the test prints them),
+    /// pinned as bounds: a change that loses #1441's protection fails here, as the form above did.
+    /// Before the pad followed the line down and [`NoCut::TopFromPad`] ([#1767][i1767]), 5,174
+    /// were cut where the clean log is, and 24 with every bad sample on the pad (runs of five or
+    /// more 60 m high on the two hardest climbs) and 262 reaching ignition were cut elsewhere; the
+    /// 182 are open ([#1774][i1774]).
     ///
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
     /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
@@ -2737,7 +2862,7 @@ mod tests {
              cut elsewhere or refused otherwise"
         );
         assert!(
-            on_pad == 0 && into_climb <= 185 && from_pad <= 21,
+            on_pad == 0 && into_climb <= 182 && from_pad <= 21,
             "{on_pad} on the pad, {into_climb} reaching, {from_pad} refused for a top read across \
              the pad"
         );

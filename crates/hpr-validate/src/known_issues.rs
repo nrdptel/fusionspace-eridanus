@@ -86,10 +86,11 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
            may flatter it. They carry no band for it",
 };
 
-/// [#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979): bad readings before the
-/// shortest burns still move the boost cut on logs slower than 20 Hz. It follows
-/// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767), whose fix refuses such a
-/// log at 20 Hz and keeps a step down that stays from cutting late.
+/// [#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979): bad readings just before a
+/// 0.125 s burn still move the boost cut early on synthetic logs sampled every 0.07 or 0.1 s, and
+/// on one at 20 Hz. It follows
+/// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767), whose fix refuses most
+/// such logs at 20 Hz and keeps a step down that stays from cutting late on the logs it swept.
 pub const BOOST_CUT_SHORT_BURN: ReportIssue = ReportIssue {
     number: 1979,
     text: "issue #1979: bad readings just before a 0.125 s burn still move the \
@@ -201,6 +202,10 @@ mod tests {
     #[test]
     fn each_warning_names_its_own_issue_first() {
         let mut numbers: Vec<u32> = ALL.iter().map(|issue| issue.number).collect();
+        assert!(
+            numbers.windows(2).all(|pair| pair[0] < pair[1]),
+            "{numbers:?}: issue order"
+        );
         for issue in ALL {
             assert!(
                 issue
