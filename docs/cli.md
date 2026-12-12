@@ -2934,7 +2934,11 @@ A warning withdraws no reading. It says what to trust less:
   pad's own pressure altitude, makes the corrected heights read high where the pad's pressure is
   below 1,013.25 hPa, the standard's at sea level, and low where it is above.
 - [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), on a corrected top speed: on a humid field it may read lower than
-  its interval allows.
+  its interval allows. Weather balloons at 12 humid and coastal stations, flown at midday on
+  days more than 10 K (18 °F) warmer than standard, put a speed's error 100 to 500 m (328 to
+  1,640 ft) above the pad 0.41 to 0.51% of the speed lower than the interval takes it, in the
+  mean and at the 5th percentile. So the truth may lie above the interval more often than 1 time
+  in 20 ([what was measured](physics/log-readings.md#with-the-days-air-given)).
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
   is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
   flights' days within 15 K (27 °F) of the standard's temperature. On a colder day the
@@ -3034,7 +3038,7 @@ warning: smoother, issue #981: the smoother's 90% intervals are checked on synth
 warning: smoother, issue #1041: with no trusted GNSS track across the flight's heights, the smoothed heights and speeds hold the day's air at a prior of 15 K either side of the standard atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies outside the interval, the heights and speeds reading too small, and on a colder day too large
 warning: day's air, issue #1782: the corrected readings' intervals are fitted on synthetic flights alone; no real flight has checked them
 warning: day's air, issue #1788: the intervals take the temperature given to be within 2 K of the pad's air, which may be too narrow for a weather station's temperature; and a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below 1,013.25 hPa, and low where it is above
-warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations, none humid or coastal; on a humid field the speed may read lower than its interval allows
+warning: day's air, issue #1790: the corrected top speed's interval takes the air's moisture from nine stations, none humid or coastal; on 12 humid and coastal stations' midday soundings on days more than 10 K warmer than standard, a speed's error 100 to 500 m above the pad is 0.41 to 0.51% of the speed lower than the interval takes it, in the mean and at the 5th percentile, so on a humid field the speed may read low, with the truth above its interval more often than 1 time in 20
 help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 ```
 

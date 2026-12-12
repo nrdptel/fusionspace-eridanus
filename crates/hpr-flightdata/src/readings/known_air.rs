@@ -222,7 +222,7 @@ pub const COLD_DAY_ISSUE_OFFSET_K: f64 =
 /// |---|---|---|
 /// | #1782 | the intervals are fitted on synthetic flights alone; no real flight has checked them | any reading corrected |
 /// | #1788 | the thermometer's error is drawn within 2 K, which may be narrow for a station's temperature; a logger that takes its pad as sea level makes the corrected heights read high where the pad's pressure is below the standard's at sea level, 1,013.25 hPa, and low where it is above | any reading corrected |
-/// | #1790 | the moisture's share is drawn from nine dry stations, so on a humid field the corrected top speed reads lower than its interval allows | the top speed corrected |
+/// | #1790 | the moisture's share is drawn from nine dry stations; on humid and coastal stations' warm midday soundings a speed's error 100 to 500 m above the pad is 0.41 to 0.51% of the speed lower, in the mean and at the 5th percentile, so on a humid field the corrected top speed reads lower than its interval allows | the top speed corrected |
 /// | #1888 | on days more than 15 K colder than standard, colder than any the intervals are fitted on, the soundings put a corrected height lower still, so the truth may lie above the height's and the descent rate's intervals more often than 1 time in 20 | the apogee or the descent rate corrected, on a day under standard by more than [`COLD_DAY_ISSUE_OFFSET_K`] |
 ///
 /// The sign of each, from the issue's own evidence: #1790 and #1888 flattering (the reading
@@ -241,7 +241,11 @@ pub enum KnownAirIssue {
     /// sea level makes the corrected heights read high or low, by the pad's pressure.
     ThermometerAndPad,
     /// [#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790): on a humid field the
-    /// corrected top speed reads lower than its interval allows.
+    /// corrected top speed reads lower than its interval allows. On 12 humid and coastal
+    /// stations' midday soundings on days more than 10 K warmer than standard, a speed's error
+    /// 100 to 500 m above the pad is 0.41 to 0.51% of the speed lower than the interval's draw
+    /// takes it, in the mean and at the 5th percentile
+    /// (`docs/research/humid-midday-vs-evening-profile.md`, §5).
     HumidField,
     /// [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888): on a day colder
     /// than any the intervals are fitted on, more than 15 K under standard, the truth may lie
@@ -295,8 +299,11 @@ impl KnownAirIssue {
             }
             Self::HumidField => {
                 "issue #1790: the corrected top speed's interval takes the air's moisture from \
-                 nine stations, none humid or coastal; on a humid field the speed may read lower \
-                 than its interval allows"
+                 nine stations, none humid or coastal; on 12 humid and coastal stations' midday \
+                 soundings on days more than 10 K warmer than standard, a speed's error 100 to \
+                 500 m above the pad is 0.41 to 0.51% of the speed lower than the interval takes \
+                 it, in the mean and at the 5th percentile, so on a humid field the speed may \
+                 read low, with the truth above its interval more often than 1 time in 20"
             }
             Self::ColdDay => {
                 "issue #1888: on days more than 15 K colder than standard, colder than any day \
