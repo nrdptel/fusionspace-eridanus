@@ -96,12 +96,10 @@ and the comparison carry ([ADR-163][adr-163] §4).
    flight on a drag table of its own too ([ADR-201][adr-201]'s kind). A test reads
    [the committed report][report] and fails if either figure moves.
 
-5. **#1019's probe.** The cause was sought and not found. RocketPy's air at
-   1,400 m (279.0657 K) is standard air's within 0.02 K, about 0.003% in the speed of sound, and
-   the harness refines each peak by golden-section search rather than reading a sample, so
-   neither explains 0.235%. On the report's rows the gap seems to grow with the height of the
-   peak, which points at the speed of sound each code takes there. The issue's comment records
-   what was ruled out.
+5. **#1019's probe.** The cause was sought and not found. The harness refines each peak by
+   golden-section search rather than reading a sample (`crates/hpr-validate/src/run.rs`), so a
+   sampled peak can't give a gap of one sign on 8 of 9 flights. The issue's comment records what
+   else was ruled out.
 
 6. **One warning per condition, as [ADR-422][adr-422] decided.** #635 and #709 bear on #68's
    transonic drag on every rocket past Mach 0.8; #622 sizes #1514's term; #616 scores #706's
