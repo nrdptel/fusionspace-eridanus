@@ -138,6 +138,10 @@ to the code that would move them is caught only when someone runs them again and
   OpenRocket's. For the logged flights it's HPR Sim's own, since a log has none. A configuration an
   OpenRocket report lists and HPR Sim doesn't fly yet is counted as "not flown", with the report's
   reason.
+- The real flights' row has four open issues, which the [census][census] lists with the rows each
+  covers: [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403), altimeters whose kind is assumed;
+  [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676), no flight held out from every choice of model; and [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344), a
+  barometer's port or vent read in the climb. They're explained [below](#real-flights).
 
 **What it counts.** Each of these is one row of the census ([census][census]):
 
@@ -232,6 +236,9 @@ How the numbers are written, and the four kinds of check they come from.
   in a hundred million million. A percentage is a relative difference counted in hundredths.
 - **Signs.** A signed difference is HPR Sim's value less the one it's compared with, over that one.
   A plus means HPR Sim's value is the larger in size, a minus the smaller.
+- **Known issues.** A report that prints a number an open issue bears on lists the issue under
+  *Known issues*, with the flights or cells it covers. The parts of this page that quote those
+  numbers name the same issues.
 
 ### Four kinds of evidence
 
@@ -925,6 +932,19 @@ RocketPy's examples, a fin's edge shape is a placeholder where no airfoil file o
 those 12 flights' ([report][real-report]), not as a bound on every rocket. The rest of this part is about the seven
 compared first. The five predicted first have [their own part](#predicted-before-compared).
 
+**Known issues.** Four open issues bear on these numbers. The [report][real-report] lists each
+with the flights it covers, and none of them moves a number.
+
+- [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403): seven altimeters are taken as barometric without
+  evidence of how each made its height. If a log gives a height climbed instead, its error moves
+  by the gap between the two readings on that day.
+- [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight here is held out from every choice of model and every fit with its
+  prediction written before its log is read. So these errors don't yet measure a flight the
+  model has never seen, and which way that moves them isn't measured.
+- [#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344): a barometer's port or vent can make its trace read tens to hundreds of
+  meters off during the climb. A trace read low makes a simulation that climbs too slowly look
+  closer, so the climb RMS below may flatter HPR Sim.
+
 **What is flown.** [RocketPy](glossary.md#rocketpy)'s documentation flies more than a dozen
 rockets against their teams' logs. HPR Sim flies ten of them the way a user would: the seven here, and three of the flights
 [predicted first](#predicted-before-compared). The design is
@@ -1024,7 +1044,8 @@ file of the flight's day is available ([report][real-report]).
 
 Over these seven the mean absolute apogee error is 6.0%, and over all 12 it is 8.8%, against
 the 5% target of the [validation plan][plan] ([gate and target](glossary.md#gate-and-target)). The largest climb RMS is
-NDRT 2020's, 6.8% of its apogee ([report][real-report]). No target is set on the climb. The
+NDRT 2020's, 6.8% of its apogee ([report][real-report]). No target is set on the climb. A trace read
+low by a port's or vent's lag makes a slow simulated climb look closer ([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)). The
 [census](#the-census) counts each climb against a bar of 3% of its apogee, the bound three RocketPy
 comparisons hold a height RMS to. Bella Lui and Lince are within it ([census][census]).
 
@@ -1084,6 +1105,11 @@ and −11.2% with its sign ([report][real-report], [the decision][adr-342]). Thr
 were revised after they merged: Erebus 11's by a change to the base drag, then Astra's,
 Andromeda's and Erebus 11's when the tip-off phase became the default. Both numbers are kept
 for each.**
+
+Two open issues bear on these errors, and the [report][real-report] lists both. Three of the five
+altimeters are taken as barometric without evidence of their make or sensor
+([#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403)). And though each prediction was written before its log was read, no flight is
+held out from every choice of model and every fit made since ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)).
 
 The seven flights above were compared as soon as they were flown. A number published only after
 its comparison could have been tuned to its own miss, even without meaning to. These five went the
@@ -1396,6 +1422,11 @@ catalog ([the recheck][adr-238]). **In short: HPR Sim and [OpenRocket](glossary.
 [apogees](glossary.md#apogee) are +8.0% above the logs on average (mean absolute 12.1%),
 OpenRocket's +6.7% (11.3%). The two codes agree within 5% on 59 of the 60
 ([report][fixture-report]). Neither meets the 5% target.**
+
+An open issue bears on HPR Sim's errors here ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)): no flight is held out from every
+choice of model and every fit with its prediction written before its log is read. The held-out
+half below is held out from later choices only, not blind. Which way that moves the errors isn't
+measured ([report][fixture-report]).
 
 Where the two codes differ from each other, it is mostly in drag: drag is the largest part of
 the gap on 61 of the 68 flights both fly ([report][fixture-report];

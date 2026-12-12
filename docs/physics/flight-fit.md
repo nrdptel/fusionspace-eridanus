@@ -503,6 +503,13 @@ is unbounded. The fitted impulse scale averages 0.957 in the calibration half, a
 is a fit's factor, not a measured impulse. It may take up some of what the model gets wrong in the boost, as the other
 scales may.
 
+Two open issues bear on every prediction above and on each mean, difference and interval of them, and both
+reports list them. On synthetic logs, bad readings just before a short burn, a step down that stays just before
+ignition ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)), or a long run of bad readings near ignition ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)) still move the cut early
+or late. The cut has no rule that tells such a log from a clean one, and what that does to a predicted apogee isn't
+measured. The errors on real flights here carry a third, [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676): no flight is held out from every choice of
+model and every fit with its prediction written before its log is read.
+
 [The same report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md)
 splits each flight's forward error at the cut. The numbers below are from it. The prediction's error is the share made
 after the cut. The forward error less the prediction's is the share made up to it. There the motor's thrust, the
