@@ -102,8 +102,8 @@ So each gets a warning. `crates/hpr-sim/src/issues.rs` already warns of drag iss
 
 **Alternatives considered.**
 
-- **One warning an issue.** Rejected (decision 2): six lines on every finned flight, three
-  restating another.
+- **One warning an issue.** Rejected (decision 2): seven lines on every finned flight, four of
+  them on the condition of another.
 - **A list of the other issues' numbers in the JSON.** Not now: the message names them, and the
   `issue` field keeps one number a warning, as every reader of it expects. A field can be added
   if a reader needs the numbers apart.

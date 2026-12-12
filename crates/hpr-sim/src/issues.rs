@@ -7,8 +7,8 @@
 //! pressure look better; the drift reads small. Each warning names them. Drag that reads low
 //! flatters one number: the real rocket tops out sooner than the simulated one, so a charge on a
 //! fixed delay that fires soon after apogee meets it falling faster than the printed deployment
-//! speed ([M10.2b2's sort][sort] §2). Each warning M10.2b13 added or extended whose drag may read
-//! low names that too. Every flight still flies; a warning only says which numbers to trust less,
+//! speed ([M10.2b2's sort][sort] §2). Each of [the warnings ADR-422 added or extended][adr-422]
+//! whose drag may read low names that too. Every flight still flies; a warning only says which numbers to trust less,
 //! and which way they lean.
 //! A flight flown on a drag of its own (a table or a model in place of HPR Sim's) meets none of
 //! these.
@@ -63,6 +63,7 @@
 //! [adr-163]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0163-the-second-pass-products-and-priorities.md
 //! [adr-180]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0180-the-drag-issue-warnings.md
 //! [sort]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md
+//! [adr-422]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0422-m10-2b13-the-subsonic-drag-warnings.md
 //! [i67]: https://github.com/nrdptel/fusionspace-eridanus/issues/67
 //! [i68]: https://github.com/nrdptel/fusionspace-eridanus/issues/68
 //! [i70]: https://github.com/nrdptel/fusionspace-eridanus/issues/70
@@ -1527,8 +1528,8 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
 /// `speed_m_s`: `δ = 0.154 x Re_x^(−1/7)`, `Re_x = V x/ν` (Hoerner, *Fluid-Dynamic Drag*, 1965,
 /// p. 2-3 eq. 9; `docs/research/excrescence-drag.md` §1), with `ν` [`STEP_LAYER_VISCOSITY_M2_S`].
 /// About 14 mm a meter aft of the nose at 300 m/s. Written `0.154 x^(6/7) (V/ν)^(−1/7)`, it is 0
-/// at the leading edge and infinite at no speed, where nothing has thinned the layer; NaN for a
-/// negative distance or speed and for a NaN input.
+/// at the leading edge and infinite at no speed, where nothing has thinned the layer; NaN at
+/// both at once, for a negative distance or speed and for a NaN input.
 #[must_use]
 pub fn boundary_layer_thickness_m(x_m: f64, speed_m_s: f64) -> f64 {
     0.154 * x_m.powf(6.0 / 7.0) * (speed_m_s / STEP_LAYER_VISCOSITY_M2_S).powf(-1.0 / 7.0)

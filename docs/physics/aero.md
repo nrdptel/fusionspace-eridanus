@@ -3902,7 +3902,8 @@ and Cubbage's long, gentle boattails 0 to 0.009, where they measure 0.011 to 0.0
     alone. Fin friction is taken on the rocket's length, not the fin's chord ([#484](https://github.com/nrdptel/fusionspace-eridanus/issues/484); both
     in the [junction note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/junction-drag.md)).
   - A square trailing edge's base drag faster than sound, `0.25/M`, reads 21% to 61% below
-    two-dimensional bases measured in tunnels ([#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514)).
+    two-dimensional bases measured in tunnels ([#1514](https://github.com/nrdptel/fusionspace-eridanus/issues/1514);
+    [blunt-fin base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/blunt-fin-base-interaction.md)).
   - A [rail button](../glossary.md#rail-button-launch-lug-and-guide)'s screw head has its mass and
     no drag ([#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870); [excrescence note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/excrescence-drag.md)).
   - A drawn step in radius takes a flat face's or a base's drag, rules for steps far taller than

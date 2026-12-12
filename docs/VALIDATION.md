@@ -172,7 +172,8 @@ they are. Each warning says so. #68's adds, for a flight past Mach 1.2, that fro
 error turns the other way. Drag that reads low makes the apogee and top speed read high. It
 also flatters one number. The real rocket tops out sooner, so a charge on a fixed delay that
 fires soon after apogee meets it falling faster than the printed deployment speed. #858's, #69's,
-#1514's, #870's and #18's (for #782) warnings say so. #1572's says its sign is unmeasured.
+#1514's, #870's, #1572's and #18's (for #782) warnings say so; #1572's says its sign is
+unmeasured, so it names both sides.
 
 #70's and #222's are conditional. HPR Sim has no sharp fin section, so #70 applies if your airfoil
 fins are really sharp-edged. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
