@@ -639,8 +639,9 @@ fn the_gain_warnings_line_is_the_synthetic_flights_highest_apogee() {
 /// against the top speed's dry draw, 100, 250 and 500 m above the pad, in the mean and at the
 /// 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5, *The warning's
 /// size*). The warning and the guide quote the six gaps to a tenth, the readings page the mean's
-/// and the 5th percentile's apart to a hundredth. A size moved in the note, or any one copy moved
-/// alone, fails here.
+/// and the 5th percentile's apart to a hundredth, and the flattering-side record and its note
+/// the tenths. A size moved in the note, or one of those copies moved alone, fails here; the
+/// warning's doc comments are not read.
 #[test]
 fn the_humid_fields_warning_gives_the_notes_measured_size() {
     const HUMID_NOTE: &str = "docs/research/humid-midday-vs-evening-profile.md";
@@ -669,7 +670,10 @@ fn the_humid_fields_warning_gives_the_notes_measured_size() {
     assert_eq!(p5.len(), 3, "the 5th percentile at three heights: {p5:?}");
     let least = |xs: &[f64]| xs.iter().copied().fold(f64::INFINITY, f64::min);
     let most = |xs: &[f64]| xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    assert!(least(&p5) > 0.0 && least(&mean) > 0.0, "the humid rows read lower");
+    assert!(
+        least(&p5) > 0.0 && least(&mean) > 0.0,
+        "the humid rows read lower"
+    );
     let all: Vec<f64> = mean.iter().chain(&p5).copied().collect();
     let tenths = format!(
         "{:.1} to {:.1}% of the speed lower",
@@ -689,9 +693,26 @@ fn the_humid_fields_warning_gives_the_notes_measured_size() {
     // its bullet's two ranges.
     let guide = flat(&read("docs/cli.md"));
     assert_eq!(guide.matches(&tenths).count(), 2, "docs/cli.md: {tenths:?}");
+    assert!(
+        guide.contains(&flat(message)),
+        "docs/cli.md prints {message:?}"
+    );
     let page = flat(&read("docs/physics/log-readings.md"));
-    assert_eq!(page.matches(&tenths).count(), 1, "log-readings.md: {tenths:?}");
-    assert_eq!(page.matches(&hundredths).count(), 1, "log-readings.md: {hundredths:?}");
+    assert_eq!(
+        page.matches(&tenths).count(),
+        1,
+        "log-readings.md: {tenths:?}"
+    );
+    assert_eq!(
+        page.matches(&hundredths).count(),
+        1,
+        "log-readings.md: {hundredths:?}"
+    );
+    // The record's evidence and the note's list of warnings whose issue closed.
+    let short = format!("{:.1} to {:.1}% of the speed", least(&all), most(&all));
+    for file in ["docs/research/flattering-side-sort.toml", NOTE] {
+        assert!(flat(&read(file)).contains(&short), "{file}: {short:?}");
+    }
 }
 
 /// M10.2b20 (ADR-420): each page passage that quotes a validation report's real-flight errors,

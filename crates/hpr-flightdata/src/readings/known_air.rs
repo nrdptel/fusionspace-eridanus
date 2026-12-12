@@ -244,8 +244,8 @@ pub enum KnownAirIssue {
     /// true top speed may lie above the corrected one's interval more often than it allows. On 12
     /// humid and coastal stations' midday soundings, on days more than 10 K warmer than standard,
     /// a corrected speed 100 to 500 m above the pad reads 0.4 to 0.5% of the speed lower against
-    /// the truth than on the dry stations' soundings the interval is fitted on, in the mean and at
-    /// the 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5).
+    /// the truth than on the dry stations' soundings the interval's synthetic flights draw from, in
+    /// the mean and at the 5th percentile (`docs/research/humid-midday-vs-evening-profile.md`, §5).
     HumidField,
     /// [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888): on a day colder
     /// than any the intervals are fitted on, more than 15 K under standard, the truth may lie

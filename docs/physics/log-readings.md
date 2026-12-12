@@ -1345,9 +1345,9 @@ low: the flattering side for a fin's margin.
 - The nine stations are dry. On a humid field the air holds more water, so the moisture's share
   is larger than in the top speed's draw and a corrected top speed reads lower than its interval
   allows for: the flattering side for a fin's margin. Weather balloons at 12 humid and coastal US
-  stations measured it, on the Gulf coast, in the Southeast and inland to Tennessee, Illinois and
-  Kansas ([the soundings note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/humid-field-vapor-share-soundings.md)). On days more than 10 K (18 °F) warmer than standard,
-  above about 25 °C (77 °F) at a sea-level field, the moisture's share at the pad near midday is
+  stations measured it, on the Gulf coast, in the Southeast and mid-Atlantic, and inland to
+  Tennessee, Illinois and Kansas ([the soundings note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/humid-field-vapor-share-soundings.md)). On days more than 10 K (18 °F) warmer than standard,
+  above about 25 °C (77 °F) at a sea-level field, the moisture's share at the pad near midday (15 to 21 UTC) is
   −0.97% of the speed, with a 1σ spread of 0.18 points over the soundings. The dry stations give
   −0.37 ± 0.21% in the afternoon and −0.56 ± 0.22% in the late morning.
 - From 100 to 500 m (328 to 1,640 ft) above the pad, the humid stations' midday soundings put a
@@ -1355,8 +1355,9 @@ low: the flattering side for a fin's margin.
   speed in the mean and by 0.41 to 0.49% at the 5th [percentile](../glossary.md#percentile)
   ([why midday soundings, §5](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/humid-midday-vs-evening-profile.md)). For a corrected top speed of 200 m/s (656 ft/s), 0.5% is
   1 m/s (3.3 ft/s). The midday soundings are mostly occasional ones, on days a little moister than
-  usual. In two forecast models a 10 h flight comes before the midday plateau, about 0.2 to 0.3
-  points lower again at 250 m (820 ft). On milder days the gap above the pad is smaller (the
+  usual, which errs toward a larger gap. At four Central-time stations two forecast models, HRRR
+  and GFS, put a flight at 10 h CDT 0.2 to 0.3 points lower at 250 m (820 ft) than one at 17 UTC,
+  before the gap levels off near midday. On milder days the gap above the pad is smaller (the
   soundings note's §3), and above 500 m (1,640 ft) it isn't sized. No committed report counts
   how often the truth then lies above the interval
   ([#1977](https://github.com/nrdptel/fusionspace-eridanus/issues/1977)). `hpr analyze` warns of

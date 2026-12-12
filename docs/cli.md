@@ -2938,8 +2938,9 @@ A warning withdraws no reading. It says what to trust less:
   ([why](physics/log-readings.md#with-the-days-air-given)). The interval takes the air's
   moisture from nine dry stations' weather balloons. At 12 humid and coastal US stations, on
   days more than 10 K (18 °F) warmer than standard, midday balloons put a corrected speed 100 to
-  500 m (328 to 1,640 ft) above the pad 0.4 to 0.5% of the speed lower against the truth, in the
-  mean and at the 5th percentile. On a morning flight the gap is larger, and above 500 m
+  500 m (328 to 1,640 ft) above the pad 0.4 to 0.5% of the speed lower against the truth than
+  the dry stations' balloons do, in the mean and at the 5th
+  [percentile](glossary.md#percentile). On a morning flight the gap is larger, and above 500 m
   (1,640 ft) it isn't sized.
 - [#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888), on a corrected apogee or descent rate, on a day whose temperature
   is more than 12.9 K (23.2 °F) under the standard's. The intervals are fitted on synthetic
