@@ -2846,7 +2846,7 @@ title = "Corrected top speed on a humid field: the moisture's share is drawn fro
 sort = "flattering"
 bears_on = "corrected top speed interval on a humid field"
 side = "top speed reads low; truth above interval more than 1 in 20"
-evidence = "Moisture's share drawn from nine dry stations, so a humid field's corrected speed reads low. Humid soundings (#1910, #1916): 0.41 to 0.51% lower at 100 to 500 m on warm days; drawn, truth above interval past 1 in 20."
+evidence = "Moisture's share drawn from nine dry stations, so a humid field's corrected speed reads low. Humid soundings (#1910, #1916): 0.41 to 0.51% lower at 100 to 500 m on warm days."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::HumidField (hpr analyze --temperature, text and JSON; M10.2b9)"
 

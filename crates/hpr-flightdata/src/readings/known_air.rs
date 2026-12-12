@@ -303,7 +303,7 @@ impl KnownAirIssue {
                  soundings on days more than 10 K warmer than standard, a speed's error 100 to \
                  500 m above the pad is 0.41 to 0.51% of the speed lower than the interval takes \
                  it, in the mean and at the 5th percentile, so on a humid field the speed may \
-                 read low, with the truth above its interval more often than 1 time in 20"
+                 read lower than its interval allows"
             }
             Self::ColdDay => {
                 "issue #1888: on days more than 15 K colder than standard, colder than any day \
