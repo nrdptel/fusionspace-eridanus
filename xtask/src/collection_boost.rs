@@ -383,8 +383,8 @@ impl Report {
     /// The open issues the page warns of ([`known_issues`]): [#676] on every apogee error of
     /// either half and of the public flights; [#674] and [#1403] on the correction's row of the
     /// public flights, whose flights include ones whose altimeter is assumed; and [#1767] and
-    /// [#1774] on the predictions from the boost cut, where there is one. No collection flight is
-    /// named: its license allows only aggregates.
+    /// [#1774] on the predictions from the boost cut, where there is one, in the order of
+    /// [`known_issues::ALL`]. No collection flight is named: its license allows only aggregates.
     ///
     /// [#676]: known_issues::NOT_HELD_OUT
     /// [#674]: known_issues::ASSUMED_ALTIMETER

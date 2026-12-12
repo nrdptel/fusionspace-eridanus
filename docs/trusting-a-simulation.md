@@ -51,7 +51,8 @@ have read 2,945.5 m (9,664 ft). The miss is (2,945.5 − 2,785) / 2,785 = +5.76%
 ([report][real-report]). EuRoC is the European Rocketry Challenge. On the public flights, both
 sides of a miss are altimeter readings. Two open issues bear on this one, and the report lists
 both. Cavour's altimeter is taken as barometric without evidence of how it made its height. If
-it logged a height climbed instead, the miss moves by the gap between the two readings that day
+it logged a height climbed instead (a true height above the pad, not a pressure turned into a
+height), the miss moves by the gap between the two readings that day
 ([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)). And no flight is yet held out from every choice made in building the model.
 So a miss here may not be what a rocket the model has never seen would get, and which way it
 would differ isn't measured ([#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676)).

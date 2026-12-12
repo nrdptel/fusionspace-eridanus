@@ -247,8 +247,8 @@ Here is a real one: Bella Lui's 2020 flight, from [the report](https://github.co
 mean of −0.6 m (−2.0 ft) and an RMS of 3.5 m (11 ft). Its descent's mean is −10.4 m (−34 ft) and its RMS
 11.5 m (38 ft). So the simulation climbed with the log and then fell a little more slowly than it.
 Two open issues bear on these residuals, and the report lists both. A barometer's port or vent can make its
-trace read low in the climb, which makes a simulation that climbs too slowly look closer ([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)). So
-the ascent's small residual may flatter the simulation. Bella Lui's altimeter is also taken as barometric without
+trace read low in the climb, which makes a simulation that climbs too slowly look closer ([#1344](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)). So a
+small ascent residual doesn't prove the climb is right. Bella Lui's altimeter is also taken as barometric without
 evidence of how it made its height ([#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674)).
 
 ## How the two are made comparable

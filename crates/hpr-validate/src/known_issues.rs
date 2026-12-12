@@ -25,7 +25,10 @@ use serde::Serialize;
 pub const ISSUE_URL: &str = "https://github.com/nrdptel/fusionspace-eridanus/issues/";
 
 /// An open issue a report warns of, and the warning it prints. Serialized only: a report's
-/// warnings are written from its data, never read back (ADR-420).
+/// warnings are written from its data, never read back ([ADR-420], the decision on the reports'
+/// warnings).
+///
+/// [ADR-420]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0420-m10-2b20-the-reports-warnings.md
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct ReportIssue {
     /// The issue's number.
