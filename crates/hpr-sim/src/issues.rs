@@ -1272,7 +1272,7 @@ impl IssueWarning {
                 "no measurement of a tube fin's normal force was found, and one weak one of its \
                  center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their \
                  center a quarter of their length aft of the leading edge up to Mach 0.5, where \
-                 on long tubes HPR Sim's sits near it. \
+                 on long tubes HPR Sim's sits near the leading edge. \
                  On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 \
                  in OpenRocket, and the center of the longest ring measured, which sits ahead of \
                  its leading edge, would give 0.29. A 1997 blower-jet test of four small models \
@@ -2150,7 +2150,8 @@ pub fn layout_stability_issue_warnings(
             detail: None,
         });
     }
-    // No tube fin's normal force or center of pressure is measured, either way, at any speed.
+    // No measurement of a tube fin's normal force was found, and one weak one of its center of
+    // pressure; the warning holds at any speed.
     let tube_finned: Vec<String> = layout
         .components
         .iter()
@@ -3326,7 +3327,7 @@ mod tests {
                 "issue #679: no measurement of a tube fin's normal force was found, and one weak \
                  one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR \
                  Sim's, their center a quarter of their length aft of the leading edge up to Mach \
-                 0.5, where on long tubes HPR Sim's sits near it. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
+                 0.5, where on long tubes HPR Sim's sits near the leading edge. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
                  and 1.87 in OpenRocket, and the center of the longest ring measured, which sits \
                  ahead of its leading edge, would give 0.29. A 1997 blower-jet test of four \
                  small models measured where tube fins move the center of pressure, and both \

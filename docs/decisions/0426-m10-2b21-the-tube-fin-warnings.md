@@ -1,7 +1,7 @@
 # ADR-426: M10.2b21, the tube fin warnings (2026-12-13)
 
 - **Status:** accepted; meets [M10.2b21][m10-2b21] ([ADR-425][adr-425] decision 1); changes no sort, tolerance, reference or aerodynamic model
-- **Summary:** A flight with a tube fin set now warns of two issues by name, at any speed: #228 on HPR Sim's own drag, #679 on its own normal force. #228's warning says the drag may read low: a near twin of OpenRocket's *Tube fin rocket*, flown five times without drag inserts, reached apogees that put its drag coefficient near 2.5, where HPR Sim gives OpenRocket's rocket 1.65. #679's says the margin may read high or low, as no measurement of a tube fin's normal force was found and one weak one of its center of pressure; it names #228's center of pressure and #234, the body's interference left out. Both name #767: each tube's flow is taken as unchoked up to Mach 0.8, whatever its length.
+- **Summary:** A flight with a tube fin set now warns of two issues by name, at any speed: #228 on HPR Sim's own drag, #679 on its own normal force. #228's says the drag may read low: a near twin of OpenRocket's *Tube fin rocket*, flown five times without drag inserts, reached apogees that put its drag coefficient near 2.5, against HPR Sim's 1.65 on OpenRocket's. #679's says the margin may read high or low: no measurement of a tube fin's normal force was found, and one weak one of its center of pressure. It also names #228 and #234, the interference left out. Both name #767: each tube's flow is taken as unchoked up to Mach 0.8, whatever its length.
 
 [m10-2b21]: ../decisions-and-roadmap.md#m10-2b21
 [adr-180]: 0180-the-drag-issue-warnings.md
@@ -42,9 +42,8 @@ The four share one condition, a tube fin set, and bear on two numbers:
   length, and no source covers tube fins near that speed. Angle of attack, the gaps between the
   tubes and the body and separation at the lip may choke a tube sooner, by an amount no source
   bounds ([the tube fin note][data], §5). That note's friction-only onsets (Mach 0.83 for a tube
-  three bores long, 0.78 for six) take the tube's inlet at the flight's Mach number. A physics
-  review of this change found that an open tube spills air at its inlet, so its inlet runs slower
-  than the flight, and the warnings quote no onset.
+  three bores long, 0.78 for six) are Mach numbers at a tube's inlet, which the note sets against
+  the flight's. No source here relates the two, so the warnings quote no onset.
 
 **Decision.**
 
@@ -58,7 +57,8 @@ The four share one condition, a tube fin set, and bear on two numbers:
    pressure, and #234. Both warnings name #767, in one shared passage, so wherever either number
    prints, #767 is beside it.
 3. **At any speed.** The model refuses Mach 0.8 and above, so every tube fin flight is slower.
-   None of the evidence for #228, #234 and #679 turns at a speed below that limit. For #767 this
+   The evidence for #228, #234 and #679 gives no speed below that limit where they stop holding,
+   though OpenRocket's center for the tubes moves from Mach 0.5 to 0.6. For #767 this
    is a choice: no source gives the speed where a tube chokes, so any Mach edge could miss a flight
    whose tubes choke sooner.
 4. **Signs.** #228's gives the drag's low side, which Staab's flights point to: one rocket on one
@@ -66,7 +66,7 @@ The four share one condition, a tube fin set, and bear on two numbers:
    and a fixed delay's deployment speed low (ADR-422's sentence). The tube walls' edge terms, which
    may read high, are #858's, whose warning holds on the same sets. #679's gives both sides: the
    margin may read low, or high by 0.50 calibers on OpenRocket's example (0.79 against Fletcher's
-   0.29) or more. It ends on the advice the aero page gives: check the design in OpenRocket too,
+   0.29) or more. Before #767's passage, it gives the advice the aero page gives: check the design in OpenRocket too,
    and take the smaller margin as the more cautious figure, not a bound. #767's says the drag or the margin may read either way where a tube chokes, as no source
    gives its sign.
 
@@ -81,8 +81,8 @@ The four share one condition, a tube fin set, and bear on two numbers:
   refuse flights the model flies today on a margin no source gives, and still not reach a tube that
   chokes sooner than the estimate. It stays open, named in both warnings.
 
-**Consequences.** A flight with tube fins prints two more warnings, one fewer on a drag or a
-normal-force table of its own ([the stability warnings][validation]); none of the guides' examples has tube fins, so none changes. The record
+**Consequences.** A flight with tube fins prints two more warnings: one fewer on a drag table or
+a normal-force table of its own, none on both ([the stability warnings][validation]); none of the guides' examples has tube fins, so none changes. The record
 marks the four rows warned, and [its note][note]'s counts follow: 92 of the 146 are warned by name.
 Each warning's text is pinned whole by a test, and both sides of the condition, a tube fin set or
 a flat one, by another.

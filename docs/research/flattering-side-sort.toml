@@ -966,7 +966,7 @@ bears_on = "tube-fin normal force, center and drag"
 side = "sign not given"
 evidence = "Fanno estimate chokes tubes of L/D above about 4.6 below the 0.8 limit (L/D 6 at Mach 0.776); the model assumes unchoked flow; the error's sign isn't stated."
 warned = true
-warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TubeFinDrag's and KnownIssue::TubeFinNormalForce's messages (#228's, #679's) name it, on their condition, every tube fin set at any speed, since no source bounds how far below the friction-only estimate a tube chokes (M10.2b21)"
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TubeFinDrag's and KnownIssue::TubeFinNormalForce's messages (#228's, #679's) name it, on their condition, every tube fin set at any speed, since no source bounds how soon a tube chokes (M10.2b21)"
 
 [[issue]]
 number = 771
