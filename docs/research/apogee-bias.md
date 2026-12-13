@@ -8,7 +8,7 @@ average (mean absolute 12.95%), OpenRocket's +7.79%. This note sizes the publish
 run high, each with its sign. **In short: no single published cause explains it.** Of the motor, curve files add about
 +0.3%; production lots are likely short, 0–5% of apogee, unmeasured for today's motors; thrust gained at altitude, which
 HPR Sim leaves out, pushes the other way, 0.4–3.8% at a 1,300 m field against a sea-level curve. Two altimeters on one
-rocket agree to a median 0.37%; ERA5's temperature, about 0.1%; both either way. The rail is already flown at its angle.
+rocket agree to a median 0.39%; ERA5's temperature, about 0.1%; both either way. The rail is already flown at its angle.
 That leaves as-built mass (a public median of +7.4% of dry mass, 2.4–6.7% of apogee for a file with no weighed override)
 and drag the codes miss: rail buttons 0.6–4%; fin–body interference, once put at 3–7%, measures small or favorable on
 thin fins. The 19 early-deployment flights read high for which rockets they are, not their charges
