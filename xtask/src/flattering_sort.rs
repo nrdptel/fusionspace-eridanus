@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 65] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 64] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -317,11 +317,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 65] = [
         1774,
         "crates/hpr-validate/src/known_issues.rs",
         "\"issue #1774: bad readings near ignition, from one sample to long runs, and a \\",
-    ),
-    (
-        1979,
-        "crates/hpr-validate/src/known_issues.rs",
-        "\"issue #1979: bad readings just before a 0.125 s burn still move the \\",
     ),
     (
         585,
@@ -833,7 +828,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "from the boost",
             ),
             "the apogee from the boost",
-            &[674, 676, 1403, 1774, 1979],
+            &[674, 676, 1403, 1774],
         ),
         (
             between(
@@ -843,7 +838,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "start page",
             ),
             "the start page's apogee from the boost",
-            &[674, 676, 1774, 1979],
+            &[674, 676, 1774],
         ),
         (
             between(

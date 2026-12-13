@@ -1,6 +1,6 @@
 # ADR-421: The boost cut's pad follows the line down, and a bad top refuses the log (2026-12-12)
 
-- **Status:** accepted; closes [#1767][i1767] (part of [#1774][i1774]); amends [ADR-327][adr-327]'s decision 3, the dip test, to accept a new named refusal; its floor on cuts becomes a floor on cuts and those refusals, with two new pins; adds checks and changes no reference
+- **Status:** accepted; closes [#1767][i1767] (part of [#1774][i1774]); amends [ADR-327][adr-327]'s decision 3, the dip test, to accept a new named refusal; its floor on cuts becomes a floor on cuts and those refusals, with two new pins; adds checks and changes no reference; its decision 2 gains a second check, the window after the top, by [ADR-424](0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md)
 - **Summary:** Before liftoff the boost cut's pad follows the fitted line down, and a top speed read from a window that reaches back to the pad, whose later half reads more than 10 m/s (33 ft/s) slower than the whole, refuses the log as `NoCut::TopFromPad` instead of cutting it early. On #1767's sweep of 1,440 synthetic logs each is cut at its clean log's sample or refused; the dip test now also refuses 81 of 1,801 dipped logs, each of which, walked without the refusal, is cut 0.76 to 1.73 s early.
 
 [adr-257]: 0257-the-2026-10-13-review-calibrated-intervals-and-the-post-flight-comparison.md
@@ -64,8 +64,10 @@ private collection is refused as `TopFromPad`, and it had no prediction before e
 - 81 of the 1,801 dipped synthetic logs, 4.5%, now get no prediction instead of an early one.
 - Logs sampled slower than 16 Hz hold fewer than five samples in a quarter second, so the refusal
   can't reach them: before a 0.125 s burn, logs sampled every 0.07 or 0.1 s are still cut early,
-  and so is one at 20 Hz ([#1979][i1979], pinned by
-  `bad_readings_before_the_shortest_burns_on_slower_logs_are_open`). The reports warn of it.
+  and so is one at 20 Hz ([#1979][i1979], then pinned by
+  `bad_readings_before_the_shortest_burns_on_slower_logs_are_open`, since renamed
+  `bad_readings_before_the_shortest_burns_are_cut_clean_or_refused_at_any_rate` by ADR-424, which
+  refuses them). The reports warned of it until then.
 - Both rules were checked on synthetic flights only: the sweeps' drag-free climbs with 0.3 m of
   noise, and set A's flights in the dip test. Whether a noisier log, or a coast slowed hard by drag,
   reads a later half slow enough to refuse a clean log is not measured.
