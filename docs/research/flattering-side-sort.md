@@ -80,7 +80,7 @@ three: the smoother's, from `crates/hpr-flightdata/src/smoother/issues.rs` (#981
 compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs` (#701,
 #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on `hpr
 compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
-M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`.
+M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`, and M10.2b14 ten more and the top Mach number's (#1019).
 M10.2b20 added the ninth, the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767,
 #1774), in each report that prints a number they bear on and beside the pages' passages that quote it. A warning
 covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.

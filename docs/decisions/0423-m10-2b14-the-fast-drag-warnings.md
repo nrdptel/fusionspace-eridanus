@@ -1,7 +1,7 @@
 # ADR-423: M10.2b14, the fast drag warnings (2026-12-12)
 
 - **Status:** accepted; meets [M10.2b14][m10-2b14] ([ADR-414][adr-414] decision 1); changes no sort, tolerance, reference, drag model or report's data
-- **Summary:** Of eleven open issues, ten bear on HPR Sim's drag near and past the speed of sound and one on its top Mach number: an ogive's supersonic pressure drag, the base rule below Mach 1 and the base while a motor burns, the whole drag of a finned body faster than sound, the transonic peak, and a top Mach number that reads low against RocketPy. Each is now named by a warning on every flight that meets its condition, and on the fit and comparison of such a flight. Four are new warnings. Seven are named in the warning of an issue that holds on the same condition. Every flight prints two more lines.
+- **Summary:** Of eleven open issues, ten bear on HPR Sim's drag near and past the speed of sound and one on its top Mach number, which reads low against RocketPy's. The drag's are an ogive's supersonic pressure drag, the base below Mach 1 and while a motor burns, the whole drag faster than sound, and the transonic peak. Each is now named by a warning wherever a flight meets its condition. Four are new warnings. Seven are named in the warning of an issue that holds on the same condition. Every flight on HPR Sim's drag prints two more lines, and one on a drag table of its own one more.
 
 [m10-2b14]: ../decisions-and-roadmap.md#m10-2b14
 [adr-163]: 0163-the-second-pass-products-and-priorities.md
@@ -57,8 +57,8 @@ and the comparison carry ([ADR-163][adr-163] §4).
    | issue | its condition | which way it leans |
    |---|---|---|
    | [#706][i706], naming [#616][i616] | an ogive nose, or an ogive transition widening aft (a shoulder), past Mach 1 | high; past Mach 1.98 the message adds the low side |
-   | [#913][i913], naming [#633][i633] and [#667][i667] where a motor burned | every flight on HPR Sim's drag | low; past Mach 0.5 the message adds the high side; #633's case rule low, #667's powered flight high |
-   | [#1513][i1513], naming [#678][i678] past Mach 1.2 | every rocket, past Mach 1 | high; past Mach 1.077 the message adds the low side |
+   | [#913][i913], naming [#633][i633] and [#667][i667] where a motor burned | every flight on HPR Sim's drag | low; past Mach 0.5 the message adds the high side; #633's case rule low, #667's powered flights high from Mach 0.8 to 1.8 |
+   | [#1513][i1513], naming [#678][i678] | every rocket, past Mach 1 | high; the low side #678's up to Mach 1.077 and the Basic Finner's past it |
    | [#1019][i1019] | every flight, whatever its drag | the top Mach number low |
    | [#68][i68], now naming [#635][i635] and [#709][i709] | every rocket past Mach 0.8, as before | high |
    | [#1514][i1514], now naming [#622][i622] | a square-edged fin set past Mach 1, as before | low |
@@ -69,20 +69,22 @@ and the comparison carry ([ADR-163][adr-163] §4).
 2. **Each edge is the last Mach number measured on a side,** as #68's turns past Mach 1.2. Edges
    are exclusive, as every warning's are.
    - **#913, Mach 0.5.** Against NASA TP-2638's full-scale flat base, Fleeman's rule reads 0.021
-     low at Mach 0.30 and 0.005 low at 0.50, then 0.024 high at 0.71 and 0.035 at 0.82
-     ([the note][base-low]). Every flight is slower than Mach 0.5 for a while, so every flight
+     low at Mach 0.30 and 0.005 low at 0.50, then 0.024 high at 0.71 and 0.035 at 0.82; with three
+     more tests it reads 0.02 to 0.04 low from Mach 0.06 to 0.30 ([the note][base-low]). Every flight is slower than Mach 0.5 for a while, so every flight
      warns of the low side; one past 0.5 adds the high side.
    - **#706, Mach 1.98.** The high readings run to Mach 1.98: 28% at Mach 1.44 on Report 1386's
      2.93:1 nose, 38% (22% to 60%) on RM A53E01's 5.75:1 nose at 1.98. At 1.98 a 3:1 nose reads
      2% to 3% under TN 3716's (inside its ±0.005), and theory at Mach 3 sits 6% to 7% under
      ([the notes][ogive]; [slender ogives][ogive-slender]; [the spread][ogive-spread]). So a flight
      past 1.98 adds the low side.
-   - **#1513, Mach 1.077.** The Basic Finner's drag read 10.1% high at Mach 1.077 (−9.5% to +17.1%
-     as its fins' section is modeled), 3.5% low at 1.293 and 16.5% to 21.3% low from 1.832 to
-     3.147. A flight past 1.077 adds the low side.
-   - **#678, Mach 1.2.** Against RASAero II's Calisto, HPR Sim's rows straddle zero from Mach 0.8
-     to 1.2 (−10.1% to +13.4%) and all read under from 1.2 to 2.0 (−14.9% to −5.1%). Past 1.2 its
-     name is added to #1513's low side; between, #1513's two sides already cover it.
+   - **#1513, Mach 1.077.** The Basic Finner's drag, its wedge fins' drag taken from published
+     figures as HPR Sim can't draw them, read 10.1% high at Mach 1.077 (−9.5% to +17.1% across
+     those figures' spread), 3.5% low at 1.293 and 16.5% to 21.3% low from 1.832 to 3.147. A
+     flight past 1.077 adds that low side.
+   - **#678, Mach 1.** On RocketPy's Calisto, HPR Sim's drag reads 10.1% under RASAero II's at
+     Mach 1.05 and 5.1% to 14.9% under from Mach 1.2 to 2.0, a code's curve no measurement checks
+     (*Drag against RASAero II through Mach 2*, Aerodynamics). Every #1513 warning names it, and up
+     to Mach 1.077, where the Basic Finner gives no low side, it gives that side.
 
 3. **#913 names #633 and #667 only where a motor burned.** Both are about the base while a motor
    burns; a flight with a liftoff, an ignition or a burnout has burned one. A payload dropped with
@@ -92,19 +94,18 @@ and the comparison carry ([ADR-163][adr-163] §4).
 4. **#1019 warns on every flight, at no edge.** Its 0.235% is the largest of nine flights, not a
    bound: a tenth flight can read lower. Its message says that
    a flight just under any edge may be past it, which covers every edge at once. It is no drag
-   error, since the top speeds agree within 0.051%, so it is a flight warning and prints on a
+   error, since the top speeds agree within 0.052%, so it is a flight warning and prints on a
    flight on a drag table of its own too ([ADR-201][adr-201]'s kind). A test reads
    [the committed report][report] and fails if either figure moves.
 
 5. **#1019's probe.** The cause was sought and not found. The harness refines each peak by
-   golden-section search rather than reading a sample (`crates/hpr-validate/src/run.rs`), so a
-   sampled peak can't give a gap of one sign on 8 of 9 flights. The issue's comment records what
-   else was ruled out.
+   golden-section search rather than reading a sample (`crates/hpr-validate/src/run.rs`), so
+   sampling doesn't explain the gap. The issue's comment records what else was ruled out.
 
 6. **One warning per condition, as [ADR-422][adr-422] decided.** #635 and #709 bear on #68's
-   transonic drag on every rocket past Mach 0.8; #622 sizes #1514's term; #616 scores #706's
-   nose; #633 and #667 are the base #913 rules on; #678 is #1513's drag past Mach 1.2 against
-   another code. The JSON's `issue` stays the warning's own number, and the record's check finds
+   transonic drag on every rocket past Mach 0.8; #622 would size #1514's term; #616 would score
+   #706's nose; #633 and #667 are the base #913 rules on; #678 is #1513's drag past Mach 1
+   against another code. The JSON's `issue` stays the warning's own number, and the record's check finds
    each name in the message's source.
 
 7. **The record.** The eleven rows are marked `warned`, each naming its warning; [the note][note]'s
@@ -112,17 +113,19 @@ and the comparison carry ([ADR-163][adr-163] §4).
 
 **Alternatives considered.**
 
-- **#913 only past Mach 0.71,** where its high side starts. Rejected: the low side at Mach 0.30
-  flatters every flight's apogee, the worse side.
+- **#913 only past Mach 0.71,** where its high side starts. Rejected: the low side holds on every
+  flight, and drag that reads low flatters a charge on a fixed delay, whose deployment speed then
+  reads low ([the note][note] §2).
 - **#1019 only near an edge.** Rejected (decision 4): its size is a sample's largest, and the
   edges it bears on are every warning's, the envelope's and the validated range's.
-- **#678 past Mach 0.8.** Rejected: there its rows straddle zero, and past Mach 1 #1513 warns of
-  both sides.
+- **#678 only past Mach 1.2,** where Niskanen's supersonic band starts. Rejected: its rows read
+  under from Mach 1.05, and up to Mach 1.077 #1513 would print no low side.
+- **#678 past Mach 0.8.** Rejected: below Mach 1 its rows straddle zero.
 - **A fix for #633,** the nozzle exit's area off the base. Not here: #633's own done-when chooses
   a rule from the measurements, and #667's flight measured a base thrust the exit rule doesn't
   give.
-- **One warning an issue.** Rejected (decision 6): every flight would print four more lines,
-  three of them on the condition of another.
+- **One warning an issue.** Rejected (decision 6): seven more lines, each on another's
+  condition; every flight that burns a motor would print two of them, #633's and #667's.
 
 **Consequences.** Every flight on HPR Sim's drag prints two more warnings, #913's and #1019's;
 a flight on a drag table of its own prints #1019's. A flight past Mach 1 prints #1513's, and one

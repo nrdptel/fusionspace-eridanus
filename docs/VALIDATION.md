@@ -149,13 +149,13 @@ Mach 0.5. #1513 warns on every rocket past Mach 1, so it names no shape either. 
 and #864 judges a step down at the flight's top speed. The rest have both, each edge exclusive as
 the flags' are. Where two issues hold on the same condition, one warning names both rather than
 print two lines on one condition. #18's names #585 and #782, #858's #614, #69's #484 and #68's
-#635 and #709. #706's names #616, and #1514's #622. #1513's names #678 past Mach 1.2, and #913's
-names #633 and #667 on a flight whose motor burned:
+#635 and #709. #706's names #616, #1514's #622 and #1513's #678. #913's names #633 and #667 on a
+flight whose motor burned:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#67](https://github.com/nrdptel/fusionspace-eridanus/issues/67) | the pressure drag of a cone, an ogive, or a power or parabolic series close to a cone: high from Mach 0.8, about twice Stoney's measured cone at Mach 0.85, 2 to 9 times MIL-HDBK-762's ogive from Mach 0.9 to 1.2, still +15% at 1.5 | such a nose, or such a shoulder (a transition widening aft), past Mach 0.8 |
-| [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68) | base drag: high from Mach 0.8 to 1.2 against MIL-HDBK-762's data, low from 1.5 against Love's published correlation (17% at Mach 2); the sign between is unmeasured | every rocket, past Mach 0.8. Its warning names [#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635): on Hart's free flight of a measured fin-stabilized body (NACA RM L52E06), HPR Sim's whole drag reads 19% to 38% high from Mach 0.8 to 1.2 and peaks at Mach 1.08, not the measured 1.04 to 1.05 ([transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); and [#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709), which would size what that does to a real flight's apogee |
+| [#68](https://github.com/nrdptel/fusionspace-eridanus/issues/68) | base drag: high from Mach 0.8 to 1.2 against MIL-HDBK-762's data, low from 1.5 against Love's published correlation (17% at Mach 2); the sign between is unmeasured | every rocket, past Mach 0.8. Its warning names [#635](https://github.com/nrdptel/fusionspace-eridanus/issues/635): on Hart's free flight of a measured fin-stabilized body (NACA RM L52E06), HPR Sim's formulas, worked by hand, read the whole drag 19% to 38% high from Mach 0.8 to 1.2, peaking at Mach 1.08, not the measured 1.04 to 1.05 ([transonic rise note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-drag-rise.md)); and [#709](https://github.com/nrdptel/fusionspace-eridanus/issues/709), which would size what that does to a real flight's apogee |
 | [#70](https://github.com/nrdptel/fusionspace-eridanus/issues/70) | a sharp fin's drag, high faster than sound; HPR Sim has no sharp section | airfoil fins, past Mach 1 |
 | [#72](https://github.com/nrdptel/fusionspace-eridanus/issues/72) | a steep boattail's drag, high faster than sound against NASA's measured models (+13.5% to +50.8% at 15° from the axis, +26% to +54% at 16°) | a boattail steeper than 10° from the axis, past Mach 1 |
 | [#222](https://github.com/nrdptel/fusionspace-eridanus/issues/222) | supersonic pressure drag, about twice OpenRocket's, a comparison between two codes with no measurement to say which is right | an ogive nose or airfoil fins, past Mach 1 |
@@ -167,9 +167,9 @@ names #633 and #667 on a flight whose motor burned:
 | [#870](https://github.com/nrdptel/fusionspace-eridanus/issues/870) | a rail button's screw head, weighed but given no drag: a pan head 2 to 2.5 mm (0.079 to 0.098 in) proud would add about 5% to 18% to a `1010`-class button's drag, under 0.5% of the apogee on a 98 mm (3.9 in) rocket and up to about 1.3% on a 54 mm (2.1 in) one; low | a rail button with a screw head above zero, on any flight |
 | [#864](https://github.com/nrdptel/fusionspace-eridanus/issues/864) | a step in radius between two body parts: a flat face's drag stepping up (eq. 3.86) and a base's stepping down (eq. 3.88 at no length), rules for steps far taller than the boundary layer. Flat-wall tunnel data put a 0.5 mm (0.020 in) proud band on an invented 98 mm (3.9 in) rocket at a quarter to a sixth of that (0.0035 to 0.0049 of the drag coefficient against 0.021), and a 0.2 mm (0.0079 in) step up at a sixth to an eleventh (0.073 to 0.125 against 0.8); below Mach 1 a forward step taller than the layer measured about 0.41 against a flat face's 0.87 (NASA TR R-100); high | a step up between body parts at any height, or a step down shorter than the boundary layer at its station (Hoerner's flat-plate thickness at the flight's top speed in standard sea-level air), on any flight |
 | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | below Mach 0.8 the base behind a boattail keeps `d_B/d₁` of a flat base's drag (NASA TR R-100), a rule held to one missile's measured free flight, the Hermes A-3A's, where it still read high by 0.025 to 0.035 as a base drag coefficient on the largest cross-section, and to no hobby rocket's; sign unknown | a base the rule relieves, behind a boattail of some length, on any vehicle the flight flies, at any speed |
-| [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706) | an ogive nose's or shoulder's supersonic pressure drag, taken as its equivalent cone's: against measured tangent ogives it reads high, 28% at Mach 1.44 on a 2.93:1 nose (NACA Report 1386) and 38% at Mach 1.98 on a 5.75:1 one (NACA RM A53E01); from Mach 1.98 a 3:1 nose reads 2% to 3% under a measured one (NACA TN 3716) and 6% to 7% under theory at Mach 3, low ([ogive wave drag note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md); [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md); [the references' spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)). Its warning names [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616), which scores it | an ogive nose, or an ogive shoulder (a transition widening aft), past Mach 1; past Mach 1.98 it adds the low side |
-| [#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913) | base drag below Mach 1, Fleeman's rule $0.12 + 0.13M^2$, against a full-scale flat base's measured drag (NASA TP-2638): 0.021 low at Mach 0.30 (0.132 against 0.153), 0.005 low at 0.50, 0.024 high at 0.71 and 0.035 high at 0.82 ([low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). On a flight whose motor burned its warning names [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): while a motor burns, the case's area comes off the base first, which tests with a jet near Mach 0.6 to 1.0 put 0.11 to 0.20 low on a minimum-diameter rocket ([power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md); [hot-jet note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hot-jet-subsonic-base.md)); and [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667): NACA's RM-10 models, flown with their motors burning, measured a base thrust below Mach 1.8 (NACA RM L55H02's summary), so there the rule may read high | every flight on HPR Sim's drag, at any speed; past Mach 0.5 it adds the high side |
-| [#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513) | the whole zero-lift drag faster than sound: on the Basic Finner, a measured finned body, 10.1% high at Mach 1.077 against its free flights, or from 9.5% low to 17.1% high as its fins' section is modeled; 3.5% low at 1.293 and 16.5% to 21.3% low from Mach 1.832 to 3.147; cause not found ([the Basic Finner's drag](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)). Past Mach 1.2 its warning names [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678): HPR Sim's drag reads 5.1% to 14.9% below RASAero II's curve on RocketPy's Calisto, a code's curve that no measurement checks ([Drag against RASAero II](physics/aero.md#drag-against-rasaero-ii-through-mach-2)) | every rocket, past Mach 1; past Mach 1.077 it adds the low side |
+| [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706) | an ogive nose's or shoulder's supersonic pressure drag, taken as its equivalent cone's: against measured tangent ogives it reads high, 28% at Mach 1.44 on a 2.93:1 nose (NACA Report 1386) and 38% at Mach 1.98 on a 5.75:1 one (NACA RM A53E01); from Mach 1.98 a 3:1 nose reads 2% to 3% under a measured one (NACA TN 3716), within its uncertainty, and 6% to 7% under theory at Mach 3, low ([ogive wave drag note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md); [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md); [the references' spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)). Its warning names [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616), which would score it | an ogive nose, or an ogive shoulder (a transition widening aft), past Mach 1; past Mach 1.98 it adds the low side |
+| [#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913) | base drag below Mach 1, Fleeman's rule $0.12 + 0.13M^2$: 0.02 to 0.04 low from Mach 0.06 to 0.30 on four tests of flat bases; on a full-scale one (NASA TP-2638), 0.005 low at 0.50, 0.024 high at 0.71 and 0.035 at 0.82 ([low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). Where a motor burned, its warning names [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): the case's area comes off the base first, 0.11 to 0.20 low near Mach 0.6 to 1.0 on a minimum-diameter rocket ([power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)); and [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667): NACA's RM-10 models measured a base thrust from Mach 0.8 to 1.8 with their motors burning ([NACA RM L55H02](https://ntrs.nasa.gov/citations/19930088951)'s summary, as [#667's comment](https://github.com/nrdptel/fusionspace-eridanus/issues/667#issuecomment-7405789641) reads it), so there it may read high | every flight on HPR Sim's drag, at any speed; past Mach 0.5 it adds the high side |
+| [#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513) | the whole zero-lift drag faster than sound: on the Basic Finner, a measured finned body whose wedge fins HPR Sim can't draw, with their drag taken from published figures: 10.1% high at Mach 1.077 against its free flights, or from 9.5% low to 17.1% high across those figures' spread; 3.5% low at 1.293 and 16.5% to 21.3% low from Mach 1.832 to 3.147; cause not found ([the Basic Finner's drag](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)). Its warning names [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678): on RocketPy's Calisto, HPR Sim's drag reads 10.1% below RASAero II's curve at Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2.0, a code's curve that no measurement checks ([Drag against RASAero II](physics/aero.md#drag-against-rasaero-ii-through-mach-2)) | every rocket, past Mach 1. Its low side is #678's up to Mach 1.077, the Basic Finner's past it |
 
 "Past Mach 0.8" means the flight's top Mach number is above 0.8; one at exactly 0.8 doesn't warn.
 Drag that reads high makes the apogee, top speed and drift read low. It also makes the
@@ -178,10 +178,10 @@ they are. Each warning says so. #68's adds, for a flight past Mach 1.2, that fro
 error turns the other way. Drag that reads low makes the apogee and top speed read high. It
 also flatters one number. The real rocket tops out sooner, so a charge on a fixed delay that
 fires soon after apogee meets it falling faster than the printed deployment speed. #858's, #69's,
-#1514's, #870's, #1572's and #18's (for #782) warnings say so, as do #913's, #706's past
-Mach 1.98 and #1513's past Mach 1.077. #1572's says its sign is unmeasured, so it names both sides.
-#913's says its rule reads low below Mach 0.5 and high past it. #1513's says its drag read high
-near Mach 1.08 and low from Mach 1.83.
+#1514's, #870's, #1572's and #18's (for #782) warnings say so, as do #913's, #1513's and #706's
+past Mach 1.98. #1572's says its sign is unmeasured, so it names both sides. #913's says its rule
+reads low below Mach 0.5 and high past it. #1513's says its drag read high near Mach 1.08, below
+another code's past Mach 1 and low from Mach 1.83.
 
 #70's and #222's are conditional. HPR Sim has no sharp fin section, so #70 applies if your airfoil
 fins are really sharp-edged. #222 applies if HPR Sim rather than OpenRocket is the one off. #73
@@ -195,16 +195,17 @@ The library has `Flight::issue_warnings`, and Python `Flight.issue_warnings`.
 
 Barrowman (1967) gives no rule for how rough a surface must be to trip its flow at once. So #18
 warns on every flight on HPR Sim's drag, and all 37 public designs raise it. #913 does too: every
-flight is slower than Mach 0.5 for a while, where the base rule reads low.
+flight is slower than Mach 0.5 for a while, where the base rule reads low. So does #1019, on the
+top Mach number, whatever the flight's drag.
 
-Of the same 37 flown off an 85° rail in calm air, 8 raise at least one other. #68 is raised on
-all 8, #67 on 4 and #222 on 2. #70 and #72 are raised on none, as no public design flown past
-Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges. That count was taken
-before #73, #18, #179, #354 and the four `flight` warnings below joined the list
+Of the same 37 flown off an 85° rail in calm air, 8 raised at least one other when this was
+counted. #68 was raised on all 8, #67 on 4 and #222 on 2. #70 and #72 were raised on none, as no
+public design flown past Mach 1 has airfoil fins or a steep boattail. Unit tests pin their edges.
+That count was taken before #73, #18, #179, #354 and the four flight-path warnings below joined the list
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)). The six subsonic drag warnings of
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
-#1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14): #706, #913
-and #1513.
+#1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14), #706, #913
+and #1513, and its top Mach number's, #1019.
 
 <a id="the-stability-warnings"></a>Nine more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
@@ -280,19 +281,21 @@ drift sits near a limit, leave room on both sides, since the warning can't say w
 | [#106](https://github.com/nrdptel/fusionspace-eridanus/issues/106) | where the supersonic [shock-expansion method](physics/aero.md#the-body-faster-than-sound-in-a-flight) hands over from [slender-body theory](glossary.md#slender-body-theory), over 0.3 in Mach number, a body part's pitch and yaw damping is sampled away from its own center of pressure (4.71 calibers apart at Mach 1.3 on the tests' 54 mm (2.1 in) rocket); the margins don't use it, but the apogee and drift can lean either way | the top speed of the rocket, or of a sustainer flying on after a split, past the start of its own handover (Mach 1.2 or later). The message names the handover's span, or every speed past its start where a lip rides partly in a boattail's wake or a part behind a boattail keeps slender-body theory's station |
 | [#8](https://github.com/nrdptel/fusionspace-eridanus/issues/8) | a wind level of 1.5 m/s (4.9 ft/s) or less (light air, whose direction a vane doesn't show) still turns the interpolated direction; where the other levels share one direction, that likely shortens the drift | a wind table interpolated by speed and direction ([`SpeedDirection`](physics/wind.md#models)) whose near-calm level turns by any angle against its neighbor inside the flight's heights. The library's flights meet it. So do `hpr sim`'s, `hpr compare`'s and `hpr mc`'s on a weather profile given with `--weather`. So does `hpr compare --launch-time`'s, on the profile it fetches. Every profile `hpr weather` writes or fetches interpolates this way. A single `--wind` can't meet it. Nor can `hpr fit`, whose fitted wind is constant even on a profile, or a flight from Python, whose wind is constant or a function |
 
-<a id="the-top-mach-warning"></a>One more, [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019), concerns the top Mach number
-itself. It warns on every flight, whatever its drag. HPR Sim's top Mach number read below
-RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to 0.3%. Their top speeds
-agreed within 0.06% ([the comparison report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md)).
-So the gap is not in the speed, and its cause is not found. A flight just under a Mach number
-where a warning starts or turns, or where a validated band of speed ends, may be past it. A test
-reads the committed report and fails if either figure moves.
-
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python. A flight
 on a drag or a normal-force table of your own keeps them. Three more issues once of unknown sign
 print no wrong number. #104's figure, a body part's own center of pressure, is printed nowhere:
 every one HPR Sim prints is the whole rocket's. The `.ork` reader refuses a file whose surface
 finish (#360) or pair of mass-override flags (#361) it can't read.
+
+<a id="the-top-mach-warning"></a>One more, [#1019](https://github.com/nrdptel/fusionspace-eridanus/issues/1019), concerns the top Mach number
+itself. It warns on every flight, whatever its drag, as a `warning: flight, issue #1019:` line.
+HPR Sim's top Mach number read below RocketPy's on 8 of the 9 flights both fly on the same
+inputs, by up to 0.3%. Their top speeds agreed within 0.06%
+([the comparison report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md)).
+So the gap lies in the airspeed or the speed of sound each code takes at the peak, and its cause
+is not found. A flight just under a Mach number where a warning starts or turns, or where a
+validated band of speed ends, may be past it. A test reads the committed report and fails if
+either figure moves.
 
 Why these edges:
 

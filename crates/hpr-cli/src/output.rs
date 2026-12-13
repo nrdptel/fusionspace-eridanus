@@ -1048,7 +1048,8 @@ pub enum IssueKind {
     /// The stability margin and the center of pressure.
     Stability,
     /// The flight's path, through something other than the drag or the margin (a moment, the
-    /// damping, the wind): the apogee and the drift.
+    /// damping, the wind): the apogee and the drift. Also the top Mach number, which every
+    /// warning with a Mach edge and the envelope's bands read (#1019).
     Flight,
 }
 

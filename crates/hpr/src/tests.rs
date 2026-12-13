@@ -1794,9 +1794,8 @@ fn a_staged_flight_is_dispersed_with_its_separation() {
     }
 }
 
-/// The shape's stability warnings are hpr's normal force's, not its drag's (ADR-189): a second
 /// A flight from the pad burns its motor, so the base rule's warning (#913) names the case taken
-/// off the base under power (#633) and the powered flight that measured a base thrust (#667);
+/// off the base under power (#633) and the powered flights that measured a base thrust (#667);
 /// the top Mach number's (#1019) comes last, on hpr's drag and on a drag of the flight's own.
 #[test]
 fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
@@ -1828,6 +1827,7 @@ fn a_flight_that_burns_its_motor_names_the_power_on_base_in_913() {
     }
 }
 
+/// The shape's stability warnings are hpr's normal force's, not its drag's (ADR-189): a second
 /// fin set at the first one's station meets #325 on hpr's drag and on a drag of the flight's own
 /// alike, where the drag warnings go.
 #[test]

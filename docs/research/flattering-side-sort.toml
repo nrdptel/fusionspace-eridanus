@@ -717,7 +717,7 @@ bears_on = "supersonic drag, apogee"
 side = "sign against measurement not known"
 evidence = "Evidence G26: code to code only. HPR Sim reads -14.9% to -5.1% under RASAero II on Calisto past Mach 1.2; no measured drag of these rockets; the other rockets' fins and finish are guesses."
 warned = true
-warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::SupersonicWholeDrag's message (#1513's) names it past Mach 1.2, the same drag (M10.2b14)"
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::SupersonicWholeDrag's message (#1513's) names it, on the same condition, every rocket past Mach 1 (M10.2b14)"
 note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]

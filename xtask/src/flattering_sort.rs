@@ -346,9 +346,13 @@ const OTHER_WARNINGS: [(u32, &str, &str); 65] = [
     (
         635,
         "crates/hpr-sim/src/issues.rs",
-        "1.05 (#635). What that does to a real flight's apogee is not yet sized \\",
+        "to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that does to \\",
     ),
-    (709, "crates/hpr-sim/src/issues.rs", "(#709)\","),
+    (
+        709,
+        "crates/hpr-sim/src/issues.rs",
+        "a real flight's apogee is not yet sized (#709)\",",
+    ),
     (
         622,
         "crates/hpr-sim/src/issues.rs",
@@ -362,14 +366,18 @@ const OTHER_WARNINGS: [(u32, &str, &str); 65] = [
     (
         633,
         "crates/hpr-sim/src/issues.rs",
-        "0.11 to 0.20 low (#633). So {high}. A rocket flown with its motor \\",
+        "0.11 to 0.20 low (#633). So {high}. Rockets flown with their motors \\",
     ),
     (
         667,
         "crates/hpr-sim/src/issues.rs",
-        "burning measured a base thrust below Mach 1.8 (#667). So while a motor \\",
+        "burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \\",
     ),
-    (678, "crates/hpr-sim/src/issues.rs", "checks (#678)\""),
+    (
+        678,
+        "crates/hpr-sim/src/issues.rs",
+        "no measurement checks (#678)\",",
+    ),
 ];
 
 #[derive(Deserialize)]
