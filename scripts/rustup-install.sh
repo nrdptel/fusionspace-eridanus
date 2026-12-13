@@ -12,6 +12,15 @@
 
 set -uo pipefail
 read -r -a delays <<< "${RUSTUP_INSTALL_DELAYS:-15 45 120}"
+# `${delays[@]+...}`: bash 3.2, macOS's, takes an empty array as unset under `set -u`.
+for delay in ${delays[@]+"${delays[@]}"}; do
+  case "$delay" in
+    *[!0-9]*)
+      echo "rustup-install: RUSTUP_INSTALL_DELAYS holds '$delay', not a whole number of seconds" >&2
+      exit 2
+      ;;
+  esac
+done
 attempts=$(( ${#delays[@]} + 1 ))
 for (( attempt = 1; attempt <= attempts; attempt++ )); do
   if rustup toolchain install; then

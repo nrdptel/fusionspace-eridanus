@@ -1950,6 +1950,48 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(ci.contains("  schedule:\n"));
     }
 
+    /// Whether a workflow line runs rustup's install itself: the words `rustup toolchain
+    /// install` or `rustup install`, however spaced or quoted, in any line but a comment, so a
+    /// line of a `run: |` block counts as a `run:` line does.
+    fn bare_toolchain_install(line: &str) -> bool {
+        if line.trim_start().starts_with('#') {
+            return false;
+        }
+        let words: Vec<&str> = line
+            .split(|c: char| !(c.is_ascii_alphanumeric() || "_.+/-".contains(c)))
+            .filter(|w| !w.is_empty())
+            .collect();
+        words.windows(2).any(|w| w == ["rustup", "install"])
+            || words
+                .windows(3)
+                .any(|w| w == ["rustup", "toolchain", "install"])
+    }
+
+    /// The ways a step could run rustup's install itself are each found, and the script, a
+    /// comment and rustup's other commands are not.
+    #[test]
+    fn a_bare_toolchain_install_is_found_however_it_is_written() {
+        for bare in [
+            "      - run: rustup toolchain install",
+            "        run: rustup toolchain install stable",
+            "          rustup  toolchain\tinstall --profile minimal",
+            "      - run: \"rustup toolchain install\"",
+            "      - run: cargo --version && rustup install stable",
+            "      - run: x;rustup toolchain install",
+            "      - run: echo $(rustup toolchain install)",
+        ] {
+            assert!(bare_toolchain_install(bare), "{bare}");
+        }
+        for fine in [
+            "      - run: scripts/rustup-install.sh",
+            "      # rustup toolchain install, tried again on a failed download",
+            "      - run: rustup show",
+            "      - run: rustup component list --installed",
+        ] {
+            assert!(!bare_toolchain_install(fine), "{fine}");
+        }
+    }
+
     /// Every workflow installs the toolchain through `scripts/rustup-install.sh`, under bash
     /// (a Windows runner's default shell is PowerShell), so a download that fails for a moment
     /// is tried again instead of failing the job: on 2026-12-13 one DNS lookup failed a night
@@ -1968,10 +2010,7 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             for (at, line) in lines.iter().enumerate() {
                 let step = line.trim_start().trim_start_matches("- ");
                 assert!(
-                    !(step.starts_with("run:")
-                        && ["rustup toolchain install", "rustup install"]
-                            .iter()
-                            .any(|bare| step.contains(bare))),
+                    !bare_toolchain_install(line),
                     "{name}:{}: install the toolchain with scripts/rustup-install.sh",
                     at + 1
                 );
@@ -2057,5 +2096,11 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         let (ok, calls, _) = run(9, "0");
         assert!(!ok);
         assert_eq!(calls, install.repeat(2));
+        // A delay that is no whole number of seconds stops the script before rustup runs.
+        for delays in ["0 x", "1.5", "-1"] {
+            let (ok, calls, err) = run(0, delays);
+            assert!(!ok && calls.is_empty(), "{delays}: {calls}");
+            assert!(err.contains("not a whole number of seconds"), "{err}");
+        }
     }
 }
