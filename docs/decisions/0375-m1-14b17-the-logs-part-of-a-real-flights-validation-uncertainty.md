@@ -113,7 +113,8 @@ conversion to a height. It left three things open.
   an error both sides carry, which the Lisbon text says "will contribute two terms" where none
   belongs. A larger u_D makes a wider band, the flattering side.
 - *Use the spread of altimeter pairs for every flight.* Two altimeters on one rocket differ by
-  0.37% at the median over 59 published flights, about 0.39% for one unit ([the note][pairs]).
+  0.39% at the median over 60 published flights, taking the widest pair where a flight has three;
+  counting one pair a flight instead, one unit is off by about 0.34% ([the note][pairs] §5).
   ADR-373's done-when asks for the published accuracy, and that figure is other flights'. The
   report sets it beside u_D instead. It would also give the four unnamed altimeters a band.
 - *Read "typical" as bounds.* It gives the smaller figure, and "typical" promises less than a limit.
@@ -125,16 +126,20 @@ conversion to a height. It left three things open.
 more easily. Three choices lean it large: a "typical" figure as one standard deviation (Macie
 XL, whose errors are over 100 times u_D either way); the Raven's one figure used both for the
 pad's offset and for the change since (NDRT 2020, the one flight whose u_D is over the pairs'
-figure); and Prometheus's noise at the MS5607's noisiest setting, its altimeter's being
+0.34%); and Prometheus's noise at the MS5607's noisiest setting, its altimeter's being
 unpublished. The Raven's double use is larger than using the figure once, not the largest
 reading: as independent bounds on the two pressures it would give
 100/√3 Pa × √(0.0966² + 0.0849²) m/Pa = 7.43 m in place of 5.62 m. One choice leans small: the
 sheet's band after an autozero is taken for the change since the pad's zero (the first point
 below); its band with no autozero is twice as wide. The other figures are makers' limits for a
-kind of sensor, and on 7 of the 8 flights u_D is under the pairs' 0.39%, so on that evidence it
-is more likely too small. (Amended for
+kind of sensor, and on 7 of the 8 flights u_D is under the pairs' 0.34%, so at that figure it
+is more likely too small. With each end of a range taken as far out as its rounding allows, the
+count is 4 to 7 of 8 by which pair a flight with three units counts and 3 to 8 across the
+resampled range, so these flights can't settle it. (Amended for
 [#1616](https://github.com/nrdptel/fusionspace-eridanus/issues/1616): the first version named two
-choices, and called the Raven's the larger reading.)
+choices, and called the Raven's the larger reading. Amended for
+[#1964](https://github.com/nrdptel/fusionspace-eridanus/issues/1964): the first version took
+0.39% a unit from 59 flights' 0.37% median gap; the note's re-check gives 0.34%.)
 
 **What was measured** ([the report][report]).
 
@@ -143,7 +148,9 @@ choices, and called the Raven's the larger reading.)
 - The largest correction is +16.32 m, on Juno III: 15.00 m for the cut and 1.32 m for the formula.
 - Each of the 8 flights' errors against its corrected log is at least 17 times its own u_D; the
   fewest times is on Lince.
-- On 7 of the 8, u_D is under the pairs' 0.39% of the apogee. NDRT 2020's is 0.43%.
+- On 7 of the 8, u_D is under the pairs' 0.34% of the apogee: 4 to 7 across the pair choices,
+  3 to 8 across the resampled range, each end as far out as its rounding allows. NDRT 2020's
+  is 0.43%.
 - The conversion is as large as 282.4 m in a reading (Prometheus, whose log reads 3,895.8 m).
   The error as heights differs from the error as readings by at most 22.6 m (Prometheus), and
   as a share of the apogee by at most 0.10 points (Juno III). In meters that difference is larger

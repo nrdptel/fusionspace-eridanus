@@ -117,8 +117,8 @@ Makers that state an onboard formula use the standard atmosphere; Eggtimer [E1],
   normally, one pair's median gap is 0.954 σ. One pair a flight, drawn at random from a three-unit flight, gives
   about 0.34% per unit: 0.26–0.41% by which pair, 0.33% pooling all 94 pairs, and about 0.25–0.65% (95%) resampling
   the 60 flights. The first version's 0.39% read 17 three-unit ranges (median 1.59 σ) as pairs. The real-flight
-  report counts 7 of 8 logs' uncertainties under 0.34%: 6–7 across the pair choices, 3–8 across the resampling.
-  The tail is heavier than normal.
+  report counts 7 of 8 logs' uncertainties under 0.34%: 4–7 across the pair choices, 3–8 across the resampling,
+  each end taken as far out as its rounding allows. The tail is heavier than normal.
 - **That scatter has either sign.** With no family offset that survives its sample, it widens the mean absolute
   error and leaves [apogee bias](apogee-bias.md)'s mean where it was (+8.73% on 53 flights).
 

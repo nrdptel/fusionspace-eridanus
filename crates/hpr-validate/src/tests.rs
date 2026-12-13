@@ -2393,19 +2393,74 @@ fn the_data_parts_sentences_count_round_down_and_name_the_edges() {
         "{text}"
     );
     assert!(text.contains("largest u_D is 17.00 m (a)"), "{text}");
-    // a's 17 m is 2.06% of its 825.2 m; b's 5.58 m is 0.49% of its 1137.1 m: neither is under.
+    // a's 17 m is 2.06% of its 825.2 m; b's 5.58 m is 0.49% of its 1137.1 m: neither is under
+    // 0.34%, nor under the pair range's widened top, 0.415%; b alone is under the resampled
+    // range's, 0.655%. Half the flights at most under its low end, half at least under its top:
+    // the flights can't settle it.
     assert!(
-        text.contains("On 0 of the 2 flights with a u_D, it is under 0.39%"),
+        text.contains(
+            "On 0 of the 2 flights with a u_D, it is under 0.34% of the log's apogee, the \
+             two-altimeter figure. Taking each end of a range as far out as its rounding allows, \
+             the count is 0 by which pair a flight with three units counts (0.26% to 0.41%) and \
+             0 to 1 across the resampled range (0.25% to 0.65%), so these flights can't settle \
+             whether u_D is too small."
+        ),
         "{text}"
     );
+    // 0.34% of a 900 m log is 3.06 m: 3.05 m is under it, 3.07 m isn't; both are inside both
+    // ranges, so each range counts 0 to 2.
     let small = say(&[
-        row("a", 100.0, Some(3.5), 0.0),
-        row("b", 100.0, Some(3.52), 0.0),
+        row("a", 100.0, Some(3.05), 0.0),
+        row("b", 100.0, Some(3.07), 0.0),
     ]);
     assert!(
-        small.contains("On 1 of the 2 flights with a u_D, it is under 0.39%"),
+        small.contains(
+            "On 1 of the 2 flights with a u_D, it is under 0.34% of the log's apogee, the \
+             two-altimeter figure. Taking each end of a range as far out as its rounding allows, \
+             the count is 0 to 2 by which pair a flight with three units counts (0.26% to \
+             0.41%) and 0 to 2 across the resampled range (0.25% to 0.65%), so these flights \
+             can't settle whether u_D is too small."
+        ),
         "{small}"
     );
+    // Each end counts as far out as its rounding allows. Of a 900 m log, a's 2.322 m is 0.258%:
+    // under 0.26% but not 0.255%. b's 3.717 m is 0.413%: under 0.415% but not 0.41%. The pair
+    // range counts 0 to 2; at the ends as printed it would count 1.
+    let edges = say(&[
+        row("a", 100.0, Some(2.322), 0.0),
+        row("b", 100.0, Some(3.717), 0.0),
+    ]);
+    assert!(
+        edges.contains(
+            "On 1 of the 2 flights with a u_D, it is under 0.34% of the log's apogee, the \
+             two-altimeter figure. Taking each end of a range as far out as its rounding allows, \
+             the count is 0 to 2 by which pair a flight with three units counts"
+        ),
+        "{edges}"
+    );
+    // 9 m is 1% of 900 m, over the resampled range's widened top, 0.655% (5.895 m): no flight
+    // is under anywhere in it, so the sentence makes no claim that the flights can't settle.
+    let over = say(&[
+        row("a", 100.0, Some(9.0), 0.0),
+        row("b", 100.0, Some(9.0), 0.0),
+    ]);
+    assert!(over.contains("the count is 0 by which pair"), "{over}");
+    assert!(
+        over.contains("and 0 across the resampled range (0.25% to 0.65%). "),
+        "{over}"
+    );
+    assert!(!over.contains("can't settle"), "{over}");
+    // 2 m is 0.22% of 900 m, under the resampled range's widened low end, 0.245% (2.205 m):
+    // both flights are under across it, so again no such claim.
+    let under = say(&[
+        row("a", 100.0, Some(2.0), 0.0),
+        row("b", 100.0, Some(2.0), 0.0),
+    ]);
+    assert!(
+        under.contains("and 2 across the resampled range (0.25% to 0.65%). "),
+        "{under}"
+    );
+    assert!(!under.contains("can't settle"), "{under}");
     // 174.8/17 = 10.28 rounds down to 10; b's 24.6 doesn't count.
     assert!(text.contains("at least 10 times"), "{text}");
     assert!(text.contains("fewest times is on a"), "{text}");

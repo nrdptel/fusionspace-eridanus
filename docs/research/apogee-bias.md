@@ -8,7 +8,7 @@ average (mean absolute 12.95%), OpenRocket's +7.79%. This note sizes the publish
 run high, each with its sign. **In short: no single published cause explains it.** Of the motor, curve files add about
 +0.3%; production lots are likely short, 0–5% of apogee, unmeasured for today's motors; thrust gained at altitude, which
 HPR Sim leaves out, pushes the other way, 0.4–3.8% at a 1,300 m field against a sea-level curve. Two altimeters on one
-rocket agree to a median 0.37%; ERA5's temperature, about 0.1%; both either way. The rail is already flown at its angle.
+rocket agree to a median 0.39%; ERA5's temperature, about 0.1%; both either way. The rail is already flown at its angle.
 That leaves as-built mass (a public median of +7.4% of dry mass, 2.4–6.7% of apogee for a file with no weighed override)
 and drag the codes miss: rail buttons 0.6–4%; fin–body interference, once put at 3–7%, measures small or favorable on
 thin fins. The 19 early-deployment flights read high for which rockets they are, not their charges
@@ -127,8 +127,8 @@ Student Launch runs with weighed mass read 3.6–18.4% high (as-built mass growt
 ## 3. The measurement and the air: tenths of a percent or less, but the wind
 
 - **Sensor offsets (either sign).** After zeroing at the pad, an MS5607 is good to ±0.5 mbar at 25 °C and ±1.0 mbar over
-  0–50 °C [C1] p. 4, ±4–8 m (**Inference**); a BMP390 ±3 Pa relative, under ±1 m [C2] p. 7. On 59 published flights two
-  altimeters differed by a median 0.37% (4.0 m), 11 by over 2% ([dual-altimeter spread](dual-altimeter-spread.md)). The
+  0–50 °C [C1] p. 4, ±4–8 m (**Inference**); a BMP390 ±3 Pa relative, under ±1 m [C2] p. 7. On 60 published flights two
+  altimeters differed by a median 0.39% (4.0 m), 11 by over 2% ([dual-altimeter spread](dual-altimeter-spread.md)). The
   sensor's own temperature stays within ±0.6 K of the pad's at apogee in 76 of 86 logs; at 8 Pa/K it is under 0.15% of
   apogee in all 86, +6.7 K included, inside that sample only ([bay temperature](altimeter-bay-temperature.md) §2).
 - **Altitude formula (covered).** StratoLogger, Raven: ISA altitude less the pad's [C5] PDF p. 4, [C3] PDF p. 12.

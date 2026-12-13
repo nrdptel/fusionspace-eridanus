@@ -3373,10 +3373,13 @@ impl RealFlightReport {
              taken for the change since the altimeter's own zero on the pad, \
              which the sheet doesn't describe; its band with no autozero is twice as wide \
              ([ADR-375][adr-375] leaves this open). Against all of that, two altimeters flown \
-             on one rocket \
-             differ by 0.37% at the median over 59 published flights, about 0.39% a unit \
+             on one rocket differ by 0.39% at the median over 60 published flights, taking the \
+             widest pair where a flight has three. Counting one pair a flight instead, one unit \
+             is off by about 0.34%: 0.26 to 0.41% by which pair a flight with three units \
+             counts, and about 0.25 to 0.65% (95%) resampling the 60 flights \
              ([the note][two-altimeters]). The sentence under the table counts the flights whose \
-             u_D is a smaller share of the apogee than that.\n"
+             u_D is a smaller share of the apogee than 0.34%, and how that count moves across \
+             both ranges, each end taken as far out as its rounding allows.\n"
         );
         let _ = writeln!(
             out,
@@ -4129,8 +4132,11 @@ impl RealFlightReport {
     }
 
     /// The sentence under the data part's table: how many flights have a u_D, the largest u_D
-    /// and correction, how many are under the two-altimeter figure, how many have a u_D of zero
-    /// (and so no ratio), and the fewest times a flight's own u_D above zero goes into its
+    /// and correction, how many are under the two-altimeter figure and how that count moves
+    /// across the figure's two ranges (each end widened by [`TWO_ALTIMETERS_ROUNDING`]; it says
+    /// these flights can't settle whether u_D is too small only where at most half are under the
+    /// resampled range's low end and at least half under its high end), how many have a u_D of
+    /// zero (and so no ratio), and the fewest times a flight's own u_D above zero goes into its
     /// corrected |E|, rounded down as [`Self::smallest_share`] rounds. It says the log's part can't account for the errors only where every corrected
     /// |E| is at least [`COVERAGE_K`](crate::validation_uncertainty::COVERAGE_K) times its u_D,
     /// the band's own factor.
@@ -4178,15 +4184,49 @@ impl RealFlightReport {
                     )
                 },
             );
-        let under = with_part
-            .iter()
-            .filter(|(row, data_m, ..)| *data_m < TWO_ALTIMETERS_PER_UNIT * row.log_apogee_m.abs())
-            .count();
+        let under_share = |share: f64| {
+            with_part
+                .iter()
+                .filter(|(row, data_m, ..)| *data_m < share * row.log_apogee_m.abs())
+                .count()
+        };
+        // A range's ends are the note's, to two decimals: count each as far out as that allows.
+        let counts = |(low, high): (f64, f64)| {
+            (
+                under_share(low - TWO_ALTIMETERS_ROUNDING),
+                under_share(high + TWO_ALTIMETERS_ROUNDING),
+            )
+        };
+        let span = |(fewest, most): (usize, usize)| {
+            if fewest == most {
+                format!("{fewest}")
+            } else {
+                format!("{fewest} to {most}")
+            }
+        };
+        let resampled = counts(TWO_ALTIMETERS_RESAMPLED);
+        // Unsettled: even the low end leaves no more than half under, and even the high end
+        // leaves no more than half over.
+        let unsettled = 2 * resampled.0 <= with_part.len() && 2 * resampled.1 >= with_part.len();
         let under = format!(
-            "On {under} of the {} flights with a u_D, it is under {}% of the log's apogee, the \
-             two-altimeter figure.",
+            "On {} of the {} flights with a u_D, it is under {}% of the log's apogee, the \
+             two-altimeter figure. Taking each end of a range as far out as its rounding allows, \
+             the count is {} by which pair a flight with three units counts ({}% to {}%) and {} \
+             across the resampled range ({}% to {}%){}",
+            under_share(TWO_ALTIMETERS_PER_UNIT),
             with_part.len(),
-            fmt_number(100.0 * TWO_ALTIMETERS_PER_UNIT, 2)
+            fmt_number(100.0 * TWO_ALTIMETERS_PER_UNIT, 2),
+            span(counts(TWO_ALTIMETERS_BY_PAIR)),
+            fmt_number(100.0 * TWO_ALTIMETERS_BY_PAIR.0, 2),
+            fmt_number(100.0 * TWO_ALTIMETERS_BY_PAIR.1, 2),
+            span(resampled),
+            fmt_number(100.0 * TWO_ALTIMETERS_RESAMPLED.0, 2),
+            fmt_number(100.0 * TWO_ALTIMETERS_RESAMPLED.1, 2),
+            if unsettled {
+                ", so these flights can't settle whether u_D is too small."
+            } else {
+                "."
+            },
         );
         let opening = format!(
             "{counted} {largest} {corrected}{} {under}",
@@ -4461,11 +4501,25 @@ impl RealFlightReport {
     }
 }
 
-/// What one altimeter's apogee is off by, as a share of it, if two flown on one rocket err alike
-/// and independently: 0.39%, the reading `docs/research/dual-altimeter-spread.md` (§5) takes
-/// from the 0.37% median gap of 59 published flights' pairs (a median gap is 0.954 standard
-/// deviations of one unit). The data part's makers' figures are set beside it, not replaced by it.
-pub(crate) const TWO_ALTIMETERS_PER_UNIT: f64 = 0.0039;
+/// What one altimeter's apogee is off by, as a share of it, if two flown on one rocket err alike,
+/// independently and normally: 0.34%, the reading `docs/research/dual-altimeter-spread.md` (§5)
+/// takes from one pair a flight over its 60 published flights, a pair drawn at random from a
+/// flight with three units (one pair's median gap is 0.954 standard deviations of one unit).
+/// The data part's makers' figures are set beside it, not replaced by it.
+pub(crate) const TWO_ALTIMETERS_PER_UNIT: f64 = 0.0034;
+
+/// [`TWO_ALTIMETERS_PER_UNIT`]'s range by which pair each flight with three units counts, as a
+/// share of the apogee: 0.26% to 0.41% (§5 of the same note).
+pub(crate) const TWO_ALTIMETERS_BY_PAIR: (f64, f64) = (0.0026, 0.0041);
+
+/// [`TWO_ALTIMETERS_PER_UNIT`]'s 95% range from resampling the note's 60 flights, as a share of
+/// the apogee: about 0.25% to 0.65% (§5 of the same note).
+pub(crate) const TWO_ALTIMETERS_RESAMPLED: (f64, f64) = (0.0025, 0.0065);
+
+/// Half the last digit the note gives the two ranges' ends to, as a share of the apogee: 0.005
+/// points. A log can sit nearer an end than its rounding, so the report counts each end this far
+/// outward, the widest the note's figures allow.
+pub(crate) const TWO_ALTIMETERS_ROUNDING: f64 = 0.000_05;
 
 pub(crate) fn fmt_number(value: f64, decimals: usize) -> String {
     format!("{value:.decimals$}")
