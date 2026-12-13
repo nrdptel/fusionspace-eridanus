@@ -1320,12 +1320,15 @@ flights have no published accuracy. One log is the team's own avionics, and Rock
 call the other three only "COTS altimeter". The report lists them by name and gives them no u_D.
 
 These are published figures for a kind of altimeter or sensor, not calibrations of the units
-that flew. Pairs of altimeters flown on one rocket suggest about 0.39% of the apogee for one
-whole unit
+that flew. Pairs of altimeters flown on one rocket differ by 0.39% of the apogee at the median,
+over 60 published flights. Counting one pair a flight, that suggests about 0.34% for one whole
+unit
 ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dual-altimeter-spread.md)).
-On 7 of the 8, u_D is under that ([the section][real-data-part]), so on that evidence it is
-more likely too small than too large. Too small a u_D makes the band below narrower, which a
-miss fits inside less easily.
+It is 0.26% to 0.41% by which pair a flight with three units counts, and about 0.25% to 0.65%
+(95%) resampling the flights. On 7 of the 8, u_D is under 0.34% ([the section][real-data-part]),
+so at that figure u_D is more likely too small than too large. Across the pair choices the count
+is 6 to 7 of 8, and across the resampled range 3 to 8, so these flights can't settle which way
+u_D errs. Too small a u_D makes the band below narrower, which a miss fits inside less easily.
 
 One thing is left out of u_D on purpose. A
 [barometric altimeter](glossary.md#barometric-altimeter) reports the

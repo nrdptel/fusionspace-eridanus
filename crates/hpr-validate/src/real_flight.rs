@@ -3373,10 +3373,12 @@ impl RealFlightReport {
              taken for the change since the altimeter's own zero on the pad, \
              which the sheet doesn't describe; its band with no autozero is twice as wide \
              ([ADR-375][adr-375] leaves this open). Against all of that, two altimeters flown \
-             on one rocket \
-             differ by 0.37% at the median over 59 published flights, about 0.39% a unit \
+             on one rocket differ by 0.39% at the median over 60 published flights. Counting one \
+             pair a flight, that is about 0.34% a unit: 0.26 to 0.41% by which pair a flight \
+             with three units counts, and about 0.25 to 0.65% (95%) resampling the 60 flights \
              ([the note][two-altimeters]). The sentence under the table counts the flights whose \
-             u_D is a smaller share of the apogee than that.\n"
+             u_D is a smaller share of the apogee than 0.34%, and how that count moves across \
+             both ranges.\n"
         );
         let _ = writeln!(
             out,
@@ -4178,15 +4180,34 @@ impl RealFlightReport {
                     )
                 },
             );
-        let under = with_part
-            .iter()
-            .filter(|(row, data_m, ..)| *data_m < TWO_ALTIMETERS_PER_UNIT * row.log_apogee_m.abs())
-            .count();
+        let under_share = |share: f64| {
+            with_part
+                .iter()
+                .filter(|(row, data_m, ..)| *data_m < share * row.log_apogee_m.abs())
+                .count()
+        };
+        let span = |(low, high): (f64, f64)| {
+            let (fewest, most) = (under_share(low), under_share(high));
+            if fewest == most {
+                format!("{fewest}")
+            } else {
+                format!("{fewest} to {most}")
+            }
+        };
         let under = format!(
-            "On {under} of the {} flights with a u_D, it is under {}% of the log's apogee, the \
-             two-altimeter figure.",
+            "On {} of the {} flights with a u_D, it is under {}% of the log's apogee, the \
+             two-altimeter figure: {} across the pair a flight with three units counts \
+             ({}% to {}%) and {} across the resampled range ({}% to {}%), so these flights can't \
+             settle whether u_D is too small.",
+            under_share(TWO_ALTIMETERS_PER_UNIT),
             with_part.len(),
-            fmt_number(100.0 * TWO_ALTIMETERS_PER_UNIT, 2)
+            fmt_number(100.0 * TWO_ALTIMETERS_PER_UNIT, 2),
+            span(TWO_ALTIMETERS_BY_PAIR),
+            fmt_number(100.0 * TWO_ALTIMETERS_BY_PAIR.0, 2),
+            fmt_number(100.0 * TWO_ALTIMETERS_BY_PAIR.1, 2),
+            span(TWO_ALTIMETERS_RESAMPLED),
+            fmt_number(100.0 * TWO_ALTIMETERS_RESAMPLED.0, 2),
+            fmt_number(100.0 * TWO_ALTIMETERS_RESAMPLED.1, 2),
         );
         let opening = format!(
             "{counted} {largest} {corrected}{} {under}",
@@ -4461,11 +4482,20 @@ impl RealFlightReport {
     }
 }
 
-/// What one altimeter's apogee is off by, as a share of it, if two flown on one rocket err alike
-/// and independently: 0.39%, the reading `docs/research/dual-altimeter-spread.md` (§5) takes
-/// from the 0.37% median gap of 59 published flights' pairs (a median gap is 0.954 standard
-/// deviations of one unit). The data part's makers' figures are set beside it, not replaced by it.
-pub(crate) const TWO_ALTIMETERS_PER_UNIT: f64 = 0.0039;
+/// What one altimeter's apogee is off by, as a share of it, if two flown on one rocket err alike,
+/// independently and normally: 0.34%, the reading `docs/research/dual-altimeter-spread.md` (§5)
+/// takes from one pair a flight over its 60 published flights, a pair drawn at random from a
+/// flight with three units (one pair's median gap is 0.954 standard deviations of one unit).
+/// The data part's makers' figures are set beside it, not replaced by it.
+pub(crate) const TWO_ALTIMETERS_PER_UNIT: f64 = 0.0034;
+
+/// [`TWO_ALTIMETERS_PER_UNIT`]'s range by which pair each flight with three units counts, as a
+/// share of the apogee: 0.26% to 0.41% (§5 of the same note).
+pub(crate) const TWO_ALTIMETERS_BY_PAIR: (f64, f64) = (0.0026, 0.0041);
+
+/// [`TWO_ALTIMETERS_PER_UNIT`]'s 95% range from resampling the note's 60 flights, as a share of
+/// the apogee: about 0.25% to 0.65% (§5 of the same note).
+pub(crate) const TWO_ALTIMETERS_RESAMPLED: (f64, f64) = (0.0025, 0.0065);
 
 pub(crate) fn fmt_number(value: f64, decimals: usize) -> String {
     format!("{value:.decimals$}")

@@ -2393,17 +2393,29 @@ fn the_data_parts_sentences_count_round_down_and_name_the_edges() {
         "{text}"
     );
     assert!(text.contains("largest u_D is 17.00 m (a)"), "{text}");
-    // a's 17 m is 2.06% of its 825.2 m; b's 5.58 m is 0.49% of its 1137.1 m: neither is under.
+    // a's 17 m is 2.06% of its 825.2 m; b's 5.58 m is 0.49% of its 1137.1 m: neither is under
+    // 0.34%, nor under either end of the pair range; b alone is under the resampled range's top.
     assert!(
-        text.contains("On 0 of the 2 flights with a u_D, it is under 0.39%"),
+        text.contains(
+            "On 0 of the 2 flights with a u_D, it is under 0.34% of the log's apogee, the \
+             two-altimeter figure: 0 across the pair a flight with three units counts (0.26% to \
+             0.41%) and 0 to 1 across the resampled range (0.25% to 0.65%), so these flights \
+             can't settle whether u_D is too small."
+        ),
         "{text}"
     );
+    // 0.34% of a 900 m log is 3.06 m: 3.05 m is under it, 3.07 m isn't; both are inside both
+    // ranges, so each range counts 0 to 2.
     let small = say(&[
-        row("a", 100.0, Some(3.5), 0.0),
-        row("b", 100.0, Some(3.52), 0.0),
+        row("a", 100.0, Some(3.05), 0.0),
+        row("b", 100.0, Some(3.07), 0.0),
     ]);
     assert!(
-        small.contains("On 1 of the 2 flights with a u_D, it is under 0.39%"),
+        small.contains(
+            "On 1 of the 2 flights with a u_D, it is under 0.34% of the log's apogee, the \
+             two-altimeter figure: 0 to 2 across the pair a flight with three units counts \
+             (0.26% to 0.41%) and 0 to 2 across the resampled range"
+        ),
         "{small}"
     );
     // 174.8/17 = 10.28 rounds down to 10; b's 24.6 doesn't count.

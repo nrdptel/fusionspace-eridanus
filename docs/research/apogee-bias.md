@@ -127,8 +127,8 @@ Student Launch runs with weighed mass read 3.6–18.4% high (as-built mass growt
 ## 3. The measurement and the air: tenths of a percent or less, but the wind
 
 - **Sensor offsets (either sign).** After zeroing at the pad, an MS5607 is good to ±0.5 mbar at 25 °C and ±1.0 mbar over
-  0–50 °C [C1] p. 4, ±4–8 m (**Inference**); a BMP390 ±3 Pa relative, under ±1 m [C2] p. 7. On 59 published flights two
-  altimeters differed by a median 0.37% (4.0 m), 11 by over 2% ([dual-altimeter spread](dual-altimeter-spread.md)). The
+  0–50 °C [C1] p. 4, ±4–8 m (**Inference**); a BMP390 ±3 Pa relative, under ±1 m [C2] p. 7. On 60 published flights two
+  altimeters differed by a median 0.39% (4.0 m), 11 by over 2% ([dual-altimeter spread](dual-altimeter-spread.md)). The
   sensor's own temperature stays within ±0.6 K of the pad's at apogee in 76 of 86 logs; at 8 Pa/K it is under 0.15% of
   apogee in all 86, +6.7 K included, inside that sample only ([bay temperature](altimeter-bay-temperature.md) §2).
 - **Altitude formula (covered).** StratoLogger, Raven: ISA altitude less the pad's [C5] PDF p. 4, [C3] PDF p. 12.
