@@ -216,7 +216,7 @@ fn refusal_name(why: &NoCut) -> &'static str {
         NoCut::Transonic { .. } => "the transonic limit before a cut",
         NoCut::NeverSlowed => "no fall in the climb speed",
         NoCut::TopFromPad { .. } => {
-            "a top read across the pad that the readings after it don't bear out"
+            "a top read across the pad that its window's later half or the next window doesn't bear out"
         }
     }
 }

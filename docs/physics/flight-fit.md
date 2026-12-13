@@ -606,12 +606,12 @@ there is at most 10 m (33 ft) above the pad's. The pad here is where the line la
 the line down. The window after it is the first half second whose readings all come after that window's last
 reading, or at it. None of the bad readings are in it, so it reads the flight's own speed, far slower than the bad
 top. A true top can come from such a window too, from a burn that ends inside it. Its window after is slower only by
-what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles, more
-where the samples are sparse. The limit is 10 m/s (32.8 ft/s) more than that. Where the window after reads more than
+what the coast takes off. Gravity takes at most 4.9 m/s (16.1 ft/s) between the two windows' middles, half a second
+apart or a little less where the samples are sparse. The limit is 10 m/s (32.8 ft/s) more than that. Where the window after reads more than
 14.9 m/s (48.9 ft/s) slower, the log gets no cut. It gets none either where the top's window's own last quarter second
 reads more than 10 m/s (32.8 ft/s) slower than the whole; that half holds enough readings to fit only at about 16
 samples a second or more. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and both
-speeds. The reports list it as "a top read across the pad that the readings after it don't bear out".
+speeds. The reports list it as "a top read across the pad that its window's later half or the next window doesn't bear out".
 
 The test `a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused` sweeps steps down that stay,
 the height dropping 30 to 100 m (98 to 328 ft), on eight synthetic flights. Their burns last 0.125 to 6 s, and the
@@ -628,7 +628,7 @@ transonic ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979))
 [ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md)
 (the decision that added the window after), only the later half checked the top. 19 of those logs were then cut
 early: 12 every 0.1 s, 6 every 0.07 s and 1 every 0.05 s. A quarter second of a log sampled every 0.1 or 0.07 s holds
-fewer than the five readings the later half's fit needs. A fourth test flies smaller bad readings the same way, 4 to
+fewer than the five readings the later half's fit needs; the one at 0.05 s had enough and was still cut. A fourth test flies smaller bad readings the same way, 4 to
 25 m (13 to 82 ft): 5,616 logs. 12 of them are still cut early, by 0.10 to 1.05 s: 2 every 0.1 s, 3 every 0.07 s, 5
 every 0.05 s and 2 every 0.02 s. The test pins those counts as bounds, and fails if either check is left out.
 

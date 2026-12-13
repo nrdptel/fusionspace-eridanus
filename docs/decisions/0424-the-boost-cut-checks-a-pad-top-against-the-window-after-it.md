@@ -19,8 +19,8 @@ before a burn shorter than that half second can stay the top speed, and the cut 
 quarter second read more than 10 m/s slower than the whole. That fit needs five readings, which a
 quarter second holds only at about 16 samples a second or more. [#1979][i1979] swept bad readings,
 one to four in a row, 30, 60 or 100 m off, before three short burns, sampled every 0.1, 0.07, 0.05
-and 0.02 s. 19 of its 2,808 logs were still cut early, 12 at 0.1 s, 6 at 0.07 s and 1 at 0.05 s,
-all before the 0.125 s burn.
+and 0.02 s. 19 of its 2,808 logs were still cut early, all before the 0.125 s burn: 12 at 0.1 s
+and 6 at 0.07 s, whose quarter seconds hold too few readings, and 1 at 0.05 s.
 
 **Decision.**
 
@@ -35,7 +35,8 @@ all before the 0.125 s burn.
 2. **The limit is `DROP_FLOOR_M_S` and half a second of gravity:** 10 + 9.80665 × 0.5 = 14.9 m/s.
    A true top read across the pad comes from a burn that ends inside the window, and the window
    after it is slower by what the coast takes off. Gravity takes 4.9 m/s between the two
-   windows' middles, half a second apart or more where the samples are sparse.
+   windows' middles, half a second apart or a little less where the samples are sparse, so the
+   limit leaves at least 10 m/s for drag and noise.
 3. **Bounds the rule moves.** The dip test's bound on `TopFromPad` refusals goes from 81 to 90,
    with its floors unchanged (1,240 cut at the dipless flight's sample, 1,600 on cuts and those
    refusals together). The sweep across rates and runs keeps its floor of no log with every bad
@@ -44,7 +45,7 @@ all before the 0.125 s burn.
    bad readings pins its early cuts as bounds (below).
 
 **Why both checks.** Each refuses logs the other lets through. The window after reads a log too
-slow for the later half to fit, which is how #1979's 19 logs were cut. The later half refuses some
+slow for the later half to fit, as 18 of #1979's 19 logs were (every 0.1 or 0.07 s). The later half refuses some
 logs with small bad readings whose window after falls less than 14.9 m/s: with the window after
 alone, the new sweep cut 3 more logs early every 0.05 s, and its bound fails. The falls the window
 after read on the sweeps were measured once and are not committed; they are in

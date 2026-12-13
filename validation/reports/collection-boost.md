@@ -21,7 +21,7 @@ Written by `cargo xtask fixture-flights`; do not edit. It is the third of four s
 | a log chosen | 64 |
 | chosen, then refused a cut | 39 |
 | … refused: a log slower than 8 Hz | 2 |
-| … refused: a top read across the pad that the readings after it don't bear out | 1 |
+| … refused: a top read across the pad that its window's later half or the next window doesn't bear out | 1 |
 | … refused: the transonic limit before a cut | 36 |
 | chosen and cut | 25 |
 | … cut less than the motor's burn after liftoff | 0 |

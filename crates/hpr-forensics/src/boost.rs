@@ -138,15 +138,15 @@ pub const HOLD_S: f64 = 0.75;
 
 /// How much slower than a top read across the pad the window after it may read before the top
 /// is refused ([`NoCut::TopFromPad`]), m/s: [`DROP_FLOOR_M_S`] and the 4.9 m/s gravity takes
-/// off in the [`SPEED_WINDOW_S`] between the two windows' middles (more where the samples are
-/// sparse), 14.9 m/s. The window after the top is the first whose samples all come at or after
+/// off in the [`SPEED_WINDOW_S`] between the two windows' middles (a little less time where the
+/// samples are sparse), 14.9 m/s. The window after the top is the first whose samples all come at or after
 /// the top's window's last, so it holds none of the samples before that one. Bad readings before
 /// a short burn read a top faster than the flight's that the window after reads far slower; a
 /// burn that ends inside the window reads a true top across the pad too, and its next window is
 /// slower by what the coast takes off. The top's window's later half is checked as well, against
 /// [`DROP_FLOOR_M_S`], where it holds enough samples to fit. On [#1979][i1979]'s sweep (drag-free
 /// climbs with 0.3 m of noise) this module's tests pin that no log is cut early; smaller bad
-/// readings still cut a few early, and [#1767][i1767]'s and [#1774][i1774]'s sweeps some, each
+/// readings still cut a few early, and [#1774][i1774]'s sweep some, each
 /// count pinned as a bound. The falls the window after read on the sweeps, measured once, are in
 /// [a comment on #1979][m1979]. Drag takes more off in the coast: a rocket that drag slows hard
 /// just after a burn shorter than the window, as a light model rocket's may, can be refused; no
@@ -667,7 +667,7 @@ fn walk(
 /// The fitted speed over the later half of `window`, which ends at `t`: the samples from half a
 /// [`SPEED_WINDOW_S`] before it on, by [`robust_line`]; NaN where that half holds fewer than
 /// [`readings::SPEED_MIN_SAMPLES`] (a log slower than about 16 Hz) or the line can't be fitted,
-/// and a NaN compares false, so no top is refused for it.
+/// and a NaN compares false, so this check refuses no top.
 fn later_half(
     window: &VecDeque<(f64, f64)>,
     t: f64,
@@ -1951,7 +1951,7 @@ mod tests {
 
     /// [#1979][i1979]'s logs with smaller bad readings, ±4 to ±25 m, which lift the window's line
     /// less than the 30 m and more of the sweep above. Not every log is cut at its clean log's
-    /// sample: some are cut early, on both the later half's check and the window after's. The
+    /// sample: some are cut early even with both checks on. The
     /// counts at each rate are pinned as printed: the cuts at the clean sample as floors, the
     /// early cuts and the refusals as bounds, so neither check can be dropped without a bound
     /// failing.
@@ -2016,7 +2016,11 @@ mod tests {
                 early_s.0, early_s.1
             );
             assert!(
-                same >= least_same && early <= most_early && from_pad <= most_from_pad,
+                same >= least_same
+                    && early <= most_early
+                    && from_pad <= most_from_pad
+                    && late == 0
+                    && other == 0,
                 "every {step_s} s: {same} at the clean cut, {early} early, {from_pad} refused for \
                  a top read across the pad"
             );

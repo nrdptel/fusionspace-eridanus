@@ -12,7 +12,7 @@
   "chosen_past_gap": 1,
   "refused": {
     "a log slower than 8 Hz": 2,
-    "a top read across the pad that the readings after it don't bear out": 1,
+    "a top read across the pad that its window's later half or the next window doesn't bear out": 1,
     "the transonic limit before a cut": 36
   },
   "cut": 25,
