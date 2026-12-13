@@ -1950,9 +1950,10 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(ci.contains("  schedule:\n"));
     }
 
-    /// Whether a workflow line runs rustup's install itself: the words `rustup toolchain
-    /// install` or `rustup install`, however spaced or quoted, in any line but a comment, so a
-    /// line of a `run: |` block counts as a `run:` line does.
+    /// Whether a workflow line runs rustup's install itself: `rustup install` or `rustup
+    /// toolchain install`, with any of rustup's own options (`-v`, `+stable`) between, however
+    /// spaced or quoted, in any line but a comment, so a line of a `run: |` block counts as a
+    /// `run:` line does. A command continued onto the next line with `\` isn't read whole.
     fn bare_toolchain_install(line: &str) -> bool {
         if line.trim_start().starts_with('#') {
             return false;
@@ -1961,14 +1962,20 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             .split(|c: char| !(c.is_ascii_alphanumeric() || "_.+/-".contains(c)))
             .filter(|w| !w.is_empty())
             .collect();
-        words.windows(2).any(|w| w == ["rustup", "install"])
-            || words
-                .windows(3)
-                .any(|w| w == ["rustup", "toolchain", "install"])
+        words.iter().enumerate().any(|(at, &word)| {
+            let command: Vec<&str> = words[at + 1..]
+                .iter()
+                .copied()
+                .skip_while(|w| w.starts_with('-') || w.starts_with('+'))
+                .take(2)
+                .collect();
+            word == "rustup"
+                && (command.first() == Some(&"install") || command == ["toolchain", "install"])
+        })
     }
 
-    /// The ways a step could run rustup's install itself are each found, and the script, a
-    /// comment and rustup's other commands are not.
+    /// Each spelling listed here of a step running rustup's install itself is found, and the
+    /// script, a comment, rustup's other commands and a `cargo install` after one are not.
     #[test]
     fn a_bare_toolchain_install_is_found_however_it_is_written() {
         for bare in [
@@ -1979,6 +1986,8 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             "      - run: cargo --version && rustup install stable",
             "      - run: x;rustup toolchain install",
             "      - run: echo $(rustup toolchain install)",
+            "      - run: rustup -v toolchain install",
+            "      - run: rustup +stable toolchain install",
         ] {
             assert!(bare_toolchain_install(bare), "{bare}");
         }
@@ -1987,15 +1996,16 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
             "      # rustup toolchain install, tried again on a failed download",
             "      - run: rustup show",
             "      - run: rustup component list --installed",
+            "      - run: rustup show; cargo install cargo-nextest",
         ] {
             assert!(!bare_toolchain_install(fine), "{fine}");
         }
     }
 
-    /// Every workflow installs the toolchain through `scripts/rustup-install.sh`, under bash
-    /// (a Windows runner's default shell is PowerShell), so a download that fails for a moment
-    /// is tried again instead of failing the job: on 2026-12-13 one DNS lookup failed a night
-    /// (#1989).
+    /// Every workflow that installs the toolchain does it through `scripts/rustup-install.sh`,
+    /// under bash (a Windows runner's default shell is PowerShell), so a download that fails for
+    /// a moment is tried again instead of failing the job: on 2026-12-13 one DNS lookup failed a
+    /// night (#1989).
     #[test]
     fn every_workflow_installs_the_toolchain_through_the_retrying_script() {
         let root = crate::designs::root().unwrap();

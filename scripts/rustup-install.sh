@@ -4,11 +4,12 @@
 # Mac runner failed a DNS lookup of static.rust-lang.org, rustup gave up with "partially
 # downloaded file was kept for resumption, please try again", and the night's checks failed
 # without a line of this repository's code having run (issue #1989). rustup resumes the partial
-# file on the next attempt, so waiting and running it again is the fix it asks for.
+# file on the next attempt, so waiting and running it again is the fix it asks for. Any failure
+# is tried again, so a toolchain that doesn't exist, a bad pin, takes about three minutes to fail.
 #
 # Usage: scripts/rustup-install.sh
 #   RUSTUP_INSTALL_DELAYS: seconds to wait before each retry, space-separated (default
-#   "15 45 120": four attempts over about three minutes).
+#   "15 45 120": four attempts, with three minutes of waiting between them in all).
 
 set -uo pipefail
 read -r -a delays <<< "${RUSTUP_INSTALL_DELAYS:-15 45 120}"
