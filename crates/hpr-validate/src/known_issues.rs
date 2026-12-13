@@ -90,7 +90,8 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
 /// ignition and a barometer stalling in the coast still move the boost cut, and what a moved cut
 /// does to the predicted apogee is not measured. The move's size is what the boost cut's tests in
 /// `hpr-forensics` print: 1.05 s early at most (small bad readings before the shortest burns),
-/// 0.40 s late at most (runs across a short burn, ADR-427).
+/// 0.40 s late at most (runs across a short burn, where the log holds no clean cut:
+/// [ADR-427](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md)).
 pub const BOOST_CUT_MOVED: ReportIssue = ReportIssue {
     number: 2004,
     text: "issue #2004: bad readings near ignition, and a barometer that stalls in the coast, \
