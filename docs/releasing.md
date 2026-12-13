@@ -240,8 +240,19 @@ third-party service that builds and hosts crates' programs, is binstall's fallba
 off. So binstall takes only this repository's archives, or compiles. The crate on crates.io carries those lines from release 0.2.
 Release 0.1.0's doesn't, so binstall finds no archive for it.
 
-Packages for winget and conda-forge are planned
-([issue #434](https://github.com/nrdptel/fusionspace-eridanus/issues/434)).
+Packages for winget and conda-forge wait on review
+([issue #434](https://github.com/nrdptel/fusionspace-eridanus/issues/434)). Once each is in, a
+release reaches it as below.
+
+**Winget takes a pull request for each release** to microsoft/winget-pkgs.
+`komac update FusionSpace.HPR --version <version> --urls <URL> --submit` writes it from the last
+version's manifest, given the address of the release's Windows archive. It needs a GitHub token
+that can fork and open pull requests, in `GITHUB_TOKEN` or from `komac token update`. Before it's
+sent, check two things. The archive's folder in `NestedInstallerFiles` names the new version, and
+`PrivacyUrl` still points at [the privacy page](privacy.md), which winget's moderators require.
+
+**Conda-forge's bot opens a pull request on the feedstock** for each release it finds on PyPI.
+Merging it builds the package and publishes it.
 
 ## Checking a file yourself
 
