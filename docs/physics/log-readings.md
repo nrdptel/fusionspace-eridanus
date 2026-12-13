@@ -1220,7 +1220,9 @@ to show, so the corrected top speed is $k$ times the logged one, 82.1 m/s (269 f
 
 **What the real air does.** The real air doesn't cool at 6.5 K a kilometer. A study of 79,753
 soundings from 1995 to 2026 measured what this correction leaves on a height, at nine western and
-plains US stations ([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)). At 3 km (1.9 mi)
+plains US stations ([the research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)).
+The soundings are NOAA's Integrated Global Radiosonde Archive, version 2 (IGRA 2; Durre and others,
+2016, [doi:10.7289/V5X63K0Q](https://doi.org/10.7289/V5X63K0Q)). At 3 km (1.9 mi)
 above the field on afternoons:
 
 | The day's offset from standard | Corrected height's error, mean ± 1σ | Reads low |

@@ -90,8 +90,9 @@ K/km; a negative lapse is a net inversion over the layer (this note's computatio
 
 - **A lapse draw by band and height** for a calibration that models the column rather than the height error. Its
   expected effect matches the error draw of [known-air-height-error](known-air-height-error.md) §5.
-- **IGRA 2.2** states no license or use constraint; it stays cached under `refs/`, and derived numbers are
-  publishable as US government data (**Inference**).
+- **IGRA 2.2** names no license; NCEI's metadata record (gov.noaa.ncdc:C00975, read 2026-12-09) asks that it be cited
+  as Durre et al. (2016), DOI 10.7289/V5X63K0Q, and disclaims liability. It stays cached under `refs/`, and derived
+  numbers are publishable as US government data (**Inference**).
 
 ## Open questions
 

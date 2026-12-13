@@ -175,10 +175,11 @@ held-out stations +0.01% / 0.55% / 48.0% against −1.93% / 2.01% / 0.0%. It los
 
 ## Sources
 
-Read 2026-11-05. IGRA 2.2 states no use constraint [1] (derived numbers publishable as US government data,
-**Inference**); Gou et al. [6] is CC BY 4.0; Seidel [5] and Rogers [8] are cited only. Scripts (`extract10.py`,
-`analyze10.py`, `toy.py`, `split_rule.py`) and outputs (`a10-summary.txt`, `a10-1718-summary.txt`, `toy.txt`,
-`split-rule.txt`) are in the gitignored `refs/research/hot-day-lapse-above-3km/`.
+Read 2026-11-05. IGRA 2.2 names no license [1]; NCEI's metadata record (gov.noaa.ncdc:C00975, read 2026-12-09)
+asks that it be cited as Durre et al. (2016), DOI 10.7289/V5X63K0Q, and disclaims liability (derived numbers
+publishable as US government data, **Inference**); Gou et al. [6] is CC BY 4.0; Seidel [5] and Rogers [8] are cited
+only. Scripts (`extract10.py`, `analyze10.py`, `toy.py`, `split_rule.py`) and outputs (`a10-summary.txt`,
+`a10-1718-summary.txt`, `toy.txt`, `split-rule.txt`) are in the gitignored `refs/research/hot-day-lapse-above-3km/`.
 
 1. NOAA NCEI, IGRA 2.2: `access/data-por/` files for USM00072364, 72365, 72265, 72489, 72469, 72274, 72388,
    72451 and 72572 (dated 2026-11-04), `doc/igra2-station-list.txt` and `doc/igra2-data-format.txt` (v2.2,

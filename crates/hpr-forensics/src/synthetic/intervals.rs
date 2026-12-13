@@ -544,7 +544,9 @@ pub const LAPSE_PROBABILITIES: [f64; 5] = [0.01, 0.05, 0.50, 0.95, 0.99];
 
 /// The error the real air's lapse leaves on a height corrected through the standard's lapse from
 /// the pad's temperature and pressure, % of the height: its 1st, 5th, 50th, 95th and 99th
-/// percentiles on IGRA 2.2's soundings at nine US stations, 1995–2026
+/// percentiles on the soundings of IGRA 2.2 at nine US stations, 1995–2026: NOAA NCEI's Integrated
+/// Global Radiosonde Archive, version 2 (I. Durre et al., 2016,
+/// [doi:10.7289/V5X63K0Q](https://doi.org/10.7289/V5X63K0Q))
 /// (`docs/research/known-air-height-error.md`, `refs/research/known-air-height-error/out/summary.txt`).
 /// By the hour, afternoon (00 UTC, 77,451 soundings) then late morning (17–18 UTC, 2,302); by the
 /// band of the day's air ([`AirBand`]: colder than −10 K, −10 to +10 K, warmer than +10 K); by

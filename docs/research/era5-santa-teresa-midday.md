@@ -137,8 +137,8 @@ section), with |e_D| from [apogee-bias](apogee-bias.md)'s table. Paired with thi
 
 ## What the project can use
 
-- **IGRA 2.2** is a NOAA NCEI product with no use restriction stated in its documentation [1]: cache under `refs/`;
-  derived numbers may be published.
+- **IGRA 2.2** is NOAA NCEI's; it names no license [1], and NCEI's record asks to be cited as Durre et al. (2016),
+  DOI 10.7289/V5X63K0Q, and disclaims liability. Cache under `refs/`; derived numbers may be published.
 - **ERA5** is CC BY 4.0 [2][3]: cuts may be cached and derived numbers published with the Copernicus attribution
   (Sources). This note's ERA5 cut is 4 × 3 points, 11 levels, 6 hours a day, March 1 to October 14, 2026.
 - **WMO's WDQMS** states no terms on its API page [5]: cite only. Its rows for May sit in `refs/` for checking.
