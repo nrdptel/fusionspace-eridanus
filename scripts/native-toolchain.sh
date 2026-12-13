@@ -2,7 +2,7 @@
 # Fails unless the Rust toolchain builds for the machine it runs on: on an ARM runner, an x86-64
 # toolchain would build x86-64 programs that run under emulation, pass, and test the wrong
 # platform (ADR-222). Prints the host triple. CI and the release workflow run it after
-# `rustup toolchain install`; GitHub sets RUNNER_ARCH to X64 or ARM64.
+# `scripts/rustup-install.sh`; GitHub sets RUNNER_ARCH to X64 or ARM64.
 #
 # Usage: scripts/native-toolchain.sh
 
