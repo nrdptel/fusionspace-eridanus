@@ -11,8 +11,8 @@
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
-//! - [`BOOST_CUT_LONG_RUN`] (#1774) and [`BOOST_CUT_SHORT_BURN`] (#1979): every apogee
-//!   predicted from the boost cut, and every mean of them.
+//! - [`BOOST_CUT_LONG_RUN`] (#1774): every apogee predicted from the boost cut, and every mean
+//!   of them.
 //!
 //! [ADR-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 //! [ADR-420]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0420-m10-2b20-the-reports-warnings.md
@@ -86,19 +86,6 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
            may flatter it. They carry no band for it",
 };
 
-/// [#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979): bad readings just before a
-/// 0.125 s burn still move the boost cut early on synthetic logs sampled every 0.07 or 0.1 s, and
-/// on one at 20 Hz. It follows
-/// [#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767), whose fix refuses 7 such
-/// logs at 20 Hz and keeps a step down that stays from cutting late on the logs it swept.
-pub const BOOST_CUT_SHORT_BURN: ReportIssue = ReportIssue {
-    number: 1979,
-    text: "issue #1979: bad readings just before a 0.125 s burn still move the \
-           [boost cut](https://hpr.fusionspace.co/physics/flight-fit.html#apogee-from-the-boost) \
-           early on synthetic logs sampled every 0.07 or 0.1 s, and on one at 20 Hz. What that \
-           does to the predicted apogee is not measured",
-};
-
 /// [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad
 /// readings near ignition move the boost cut.
 pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
@@ -110,13 +97,12 @@ pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
 };
 
 /// Every issue a report warns of, in issue order.
-pub const ALL: [ReportIssue; 6] = [
+pub const ALL: [ReportIssue; 5] = [
     ASSUMED_ALTIMETER,
     NOT_HELD_OUT,
     PORT_AND_VENT,
     ASSUMED_ALTIMETER_PREDICTED_FIRST,
     BOOST_CUT_LONG_RUN,
-    BOOST_CUT_SHORT_BURN,
 ];
 
 impl ReportIssue {
@@ -240,7 +226,7 @@ mod tests {
             page.contains("is not measured. **Covers:** every prediction.\n"),
             "{page}"
         );
-        assert!(!page.contains("#1979"), "{page}");
+        assert!(!page.contains("#676"), "{page}");
     }
 
     #[test]

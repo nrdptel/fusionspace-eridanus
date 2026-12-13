@@ -505,12 +505,11 @@ is a fit's factor, not a measured impulse. It may take up some of what the model
 scales may.
 
 Open issues bear on the numbers in this part. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and
-the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. Two bear on every
+the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. One bears on every
 prediction from the cut, and on each mean, difference and interval of them. On synthetic logs, some bad readings
 near ignition still move the cut early or late. [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774) covers runs
-of bad readings near ignition, and a barometer that stalls in the coast after a short burn.
-[#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979) covers bad readings just before a 0.125 s
-burn, on logs sampled every 0.07 or 0.1 s and on one at 20 Hz. The cut has no rule that tells such a log from a clean one. What that does to a predicted apogee isn't measured.
+of bad readings near ignition, and a barometer that stalls in the coast after a short burn. The cut has no rule
+that tells such a log from a clean one. What that does to a predicted apogee isn't measured.
 [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
 every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
 errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
@@ -604,10 +603,13 @@ A burn shorter than the half-second window can end before the bad readings leave
 into the coast, and the bad readings stay the top speed: the log would be cut after burnout, but early. Such a top
 comes from a window that reaches back to the pad. Take the fitted line back to the window's first sample: its height
 there is at most 10 m (33 ft) above the pad's. The pad here is where the line last stood still, before it followed
-the line down. The window's later half, its last quarter second, then reads far slower than the whole. So where that
-later half reads over 10 m/s (32.8 ft/s) slower, the log gets no cut. The library's `try_cut` then returns
-`NoCut::TopFromPad`, with that top, its time and the later half's speed. The reports list it as "a top read across
-the pad that its window's later half doesn't bear out".
+the line down. The window after it is the first half second whose readings all come at or after that window's
+last, so none of the bad readings are in it. It reads the flight's own speed, far slower than the bad top. A true
+top read across the pad, from a burn that ends inside the window, is borne out: the window after it is slower only by
+what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles. So
+where the window after reads more than 14.9 m/s (48.9 ft/s) slower, 10 m/s (32.8 ft/s) more than gravity's share,
+the log gets no cut. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and the
+window after's speed. The reports list it as "a top read across the pad that the window after it doesn't bear out".
 
 The test `a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused` sweeps steps down that stay,
 the height dropping 30 to 100 m (98 to 328 ft), on eight synthetic flights. Their burns last 0.125 to 6 s, and the
@@ -618,11 +620,17 @@ log with the two rules off. Then 40 are cut 0.05 to 1.50 s late, all steps down 
 The 15 are cut 1.00 to 1.35 s early. A second test puts a smooth dip of 20 to 80 m (66 to 262 ft) in the height on
 the pad, ending just before ignition. Of its 432 logs, 431 are cut where their clean log is and 1 is refused.
 
-The refusal needs five samples in that later half, and a quarter second holds five only at 16 samples a second or
-more. Before the 0.125 s burn, logs sampled every 0.07 or 0.1 s are still cut early, and so is one log at 20 Hz. A
-third test pins them ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). The refusal costs logs
-too: on 81 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
-refusal, each of the 81 is cut 0.76 to 1.73 s early
+A third test flies bad readings before the three shortest burns, sampled every 0.1, 0.07, 0.05 and 0.02 s: 2,808 logs.
+Each is cut at its clean log's sample or refused, 26 for such a top and 290 as transonic
+([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). Until
+[ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md),
+the window's own later half had to bear the top out. A quarter second holds the five readings that needs only at
+16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. Clean logs on the sweeps read the
+window after at most 6.1 m/s (20 ft/s) slower than their top, and the tops that cut a log early read it 31.5 m/s
+(103 ft/s) slower or more. Those climbs have no drag. A coast that drag slows by more than about 18 m/s² (58 ft/s²),
+as a light model rocket's may just after a burn shorter than half a second, is refused too. The refusal costs logs:
+on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
+refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
 One flight of the private collection is refused this way. It had no prediction before either, and whether its log
 holds bad readings isn't checked. Both rules were checked on synthetic flights only. Those were the sweeps'
