@@ -366,7 +366,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
     (
         767,
         "crates/hpr-sim/src/issues.rs",
-        "body and separation at the lip choke it sooner, by an amount no source bounds (#767). \\",
+        "and the body and separation at the lip may choke a tube sooner (#767). Where a tube \\",
     ),
     (
         635,

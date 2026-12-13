@@ -346,11 +346,12 @@ The margin's checks, case by case:
 - On the tube-fin example, a rocket with tube fins, HPR Sim's margin is 1.08 calibers below
   OpenRocket's. HPR Sim gives 0.79 calibers to OpenRocket's 1.87 calibers. Neither program has been
   checked against a measured tube-fin rocket. Check such a design in both, and treat the smaller
-  margin as the more cautious figure, not a bound: placed where the longest ring measured puts its
-  center, the tubes would give 0.29 calibers. Every flight with tube fins warns of
-  [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), that its margin may read high
-  or low, and of [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), that its drag
-  may read low ([the stability warnings](VALIDATION.md#the-stability-warnings)).
+  margin as the more cautious figure, not a bound. Placed where the longest ring measured puts its
+  center, the tubes would give 0.29 calibers. A flight with tube fins on HPR Sim's own normal force
+  warns of [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), that its margin may
+  read high or low. On HPR Sim's own drag it warns of
+  [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), that its drag may read low
+  ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 - On the five flights of the pods-and-winglets example, *Pods-\-airframes and winglets*, HPR Sim's
   margin is 0.071 to 0.076 calibers *above* OpenRocket's. That's the flattering side: HPR Sim calls
   the rocket more stable than OpenRocket does. Two causes are open. One is how the two programs

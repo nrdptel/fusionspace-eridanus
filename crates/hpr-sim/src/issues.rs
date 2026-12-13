@@ -31,7 +31,7 @@
 //! | [#706][i706] | an ogive's supersonic pressure drag is its equivalent cone's: high against measured tangent ogives to Mach 1.98, within its uncertainty past it on a 3:1 nose; its warning names [#616][i616], which would score it | an `Ogive` nose or a widening `Ogive` transition, past Mach 1; the low side past [`OGIVE_WAVE_DRAG_LOW_MACH`] |
 //! | [#913][i913] | below Mach 1 Fleeman's base rule reads low below Mach 0.5 and high past it against a full-scale flat base; its warning names [#633][i633] and [#667][i667], the motor case taken off the base while a motor burns, low against tests with a jet and high against two powered flights from Mach 0.8 to 1.8 | every flight ([`base_rule_issue_warnings`]); the high side past [`BASE_RULE_HIGH_MACH`] |
 //! | [#1513][i1513] | the Basic Finner's zero-lift drag, its wedge fins' drag from published figures, reads 10.1% high at Mach 1.077 and 16.5% to 21.3% low from 1.832 to 3.147 against its free flights, cause not found; its warning names [#678][i678], HPR Sim under RASAero II's Calisto past Mach 1 | every rocket, past Mach 1; the low side past [`FINNED_DRAG_HIGH_TOP_MACH`], or #678's where it isn't |
-//! | [#228][i228] | tube fins' drag, held to no measured tube fin rocket: a near twin of OpenRocket's *Tube fin rocket*, flown 23 times, put its drag coefficient near 2.5 against HPR Sim's 1.65 on OpenRocket's, so it may read low; its warning names [#767][i767], each tube's flow taken as unchoked up to Mach 0.8 whatever its length | a tube fin set, any flight |
+//! | [#228][i228] | tube fins' drag: five flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* put its drag coefficient near 2.5 against HPR Sim's 1.65 on OpenRocket's, so it may read low; its warning names [#767][i767], each tube's flow taken as unchoked up to Mach 0.8 whatever its length | a tube fin set, any flight |
 //!
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
@@ -43,8 +43,8 @@
 //! Mach 0.8 ([#1198][i1198]). #1198's warning names four comparisons of the normal force through
 //! Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
 //! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
-//! none. So does [#679][i679], on every tube fin set at any speed: no tube fin's normal force or
-//! center of pressure is measured. Its warning names [#228][i228]'s center of pressure,
+//! none. So does [#679][i679], on every tube fin set at any speed: no measurement of a tube fin's
+//! normal force was found, and one weak one of its center of pressure. Its warning names [#228][i228]'s center of pressure,
 //! [#234][i234], the body's interference left out, and [#767][i767].
 //!
 //! Two more warn where a part flies on its own after a separation, with only its devices' drag
@@ -372,20 +372,19 @@ pub const NEAR_CALM_WIND_M_S: f64 = 1.5;
 /// The sentences #228's and #679's warnings close on, naming
 /// [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), which holds wherever either
 /// does: each tube's flow is taken as unchoked up to the tube-fin model's limit
-/// ([`hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT`]), whatever its length. A friction-only (Fanno)
-/// estimate, `4fL/D` reaching the Fanno limit at the inlet Mach number with `f = 0.004` and
-/// `γ = 1.4`, chokes tubes of `L/D` = 3 and 6 at Mach 0.83 and 0.78
-/// (`docs/research/tube-fin-data.md` §5). Angle of attack, the channels beside the body and
-/// separation at the lip choke a tube sooner, by an amount no source bounds, so it holds at any
-/// speed. `what` names the numbers that may then read either way.
+/// ([`hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT`]), whatever its length, and no source covers tube
+/// fins near that speed. Angle of attack, the gaps between the tubes and the body and separation
+/// at the lip may choke a tube sooner, by an amount no source bounds
+/// (`docs/research/tube-fin-data.md` §5), so it holds at any speed. That note's friction-only
+/// onsets take a tube's inlet at the flight's Mach number, so the passage quotes none. `what`
+/// names the numbers that may then read either way.
 fn tube_choke(what: &str) -> String {
     let limit = hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT;
     format!(
-        "Each tube's flow is taken as unchoked up to Mach {limit}, whatever its length. A \
-         friction-only estimate, at a friction factor of 0.004, chokes a tube three bores long \
-         at Mach 0.83 and one six bores long at 0.78. Angle of attack, the channels beside the \
-         body and separation at the lip choke it sooner, by an amount no source bounds (#767). \
-         Where a tube chokes, {what} may read either way"
+        "Each tube's flow is taken as unchoked up to Mach {limit}, whatever its length, and no \
+         source covers tube fins near that speed. Angle of attack, the gaps between the tubes \
+         and the body and separation at the lip may choke a tube sooner (#767). Where a tube \
+         chokes, {what} may read either way"
     )
 }
 
@@ -560,16 +559,16 @@ pub enum KnownIssue {
     /// downwash, so the summed slope reads high and the center of pressure aft: the margin may
     /// read high.
     FinSetBehindAnother,
-    /// [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228): tube fins' drag is held
-    /// to no measured tube fin rocket. Staab's 23 flights of a near twin of OpenRocket's *Tube fin
-    /// rocket* (NARAM-54, 2012) put its drag coefficient near 2.5, against HPR Sim's 1.654 on
-    /// OpenRocket's, so the drag may read low (`docs/research/tube-fin-nar-reports.md` §2). Its
+    /// [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228): tube fins' drag. Five
+    /// flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* (Staab,
+    /// NARAM-54, 2012) put its drag coefficient near 2.5, against HPR Sim's 1.654 on OpenRocket's,
+    /// so the drag may read low (`docs/research/tube-fin-nar-reports.md` §2). Its
     /// warning names [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), on the
-    /// same condition: the flow through a long tube may choke below the model's Mach limit.
+    /// same condition: a tube's flow may choke below the model's Mach limit.
     TubeFinDrag,
-    /// [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679): tube fins' normal force
-    /// and center of pressure are held to no measured tube fin, so the margin may read high or
-    /// low. Its warning names [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)
+    /// [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679): no measurement of a tube
+    /// fin's normal force was found, and one weak one of its center of pressure, so the margin may
+    /// read high or low. Its warning names [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)
     /// for the center of pressure, [#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234),
     /// the body's interference left out, and
     /// [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), on the same condition.
@@ -1259,10 +1258,9 @@ impl IssueWarning {
                 .to_owned(),
             // #767 holds wherever a tube fin set flies, at any speed, and bears on the same drag.
             KnownIssue::TubeFinDrag => format!(
-                "tube fins' drag is held to no measured tube fin rocket. A near twin of \
-                 OpenRocket's Tube fin rocket, flown 23 times on C6-5 motors (Staab, 2012), \
-                 reached apogees that put its drag coefficient near 2.5, and 1.9 to 2.9 with \
-                 every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a simple \
+                "on a near twin of OpenRocket's Tube fin rocket, flown five times on C6-5 motors \
+                 without drag inserts (Staab, 2012), the apogees put the drag coefficient near \
+                 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a simple \
                  flight model at that drag overshoots those apogees by 15% to 18%. That is one \
                  rocket on one motor, a sample and not a bound. So the drag may read low: \
                  {high}. {}",
@@ -1271,9 +1269,10 @@ impl IssueWarning {
             // #228's center of pressure, #234 and #767 hold wherever a tube fin set flies, at any
             // speed, and bear on the same normal force and center of pressure.
             KnownIssue::TubeFinNormalForce => format!(
-                "tube fins' normal force and center of pressure are held to no measured tube \
-                 fin. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their center a \
-                 quarter of their length aft of the leading edge, where HPR Sim's sits near it. \
+                "no measurement of a tube fin's normal force was found, and one weak one of its \
+                 center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their \
+                 center a quarter of their length aft of the leading edge up to Mach 0.5, where \
+                 on long tubes HPR Sim's sits near it. \
                  On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 \
                  in OpenRocket, and the center of the longest ring measured, which sits ahead of \
                  its leading edge, would give 0.29. A 1997 blower-jet test of four small models \
@@ -1281,7 +1280,9 @@ impl IssueWarning {
                  about as much (#228). Slender-body theory says the body raises the tubes' lift, \
                  which HPR Sim leaves out, but rings measured around a body lifted less than \
                  alone, and no measurement of tubes beside a body was found (#234). So the margin \
-                 may read low, or high by 0.50 calibers on that rocket or more. {}",
+                 may read low, or high by 0.50 calibers on that rocket or more. Check the design \
+                 in OpenRocket too, and take the smaller margin as the more cautious figure, not \
+                 a bound. {}",
                 tube_choke("the margin")
             ),
         };
@@ -3245,7 +3246,7 @@ mod tests {
             [(679, vec!["fins0".to_owned(), "fins2".to_owned()])]
         );
         assert!(numbered(&finned(&[(3, 0.0)]), 679).is_empty());
-        for mach in [0.05, 0.79, f64::NAN] {
+        for mach in [0.05, 0.79, 3.0, f64::NAN] {
             assert!(
                 layout_stability_issue_warnings(&layout, at(mach))
                     .iter()
@@ -3287,11 +3288,10 @@ mod tests {
     fn the_tube_fin_warnings_name_228_234_and_767() {
         let choke = |what: &str| {
             format!(
-                "Each tube's flow is taken as unchoked up to Mach 0.8, whatever its length. A \
-                 friction-only estimate, at a friction factor of 0.004, chokes a tube three bores \
-                 long at Mach 0.83 and one six bores long at 0.78. Angle of attack, the channels \
-                 beside the body and separation at the lip choke it sooner, by an amount no \
-                 source bounds (#767). Where a tube chokes, {what} may read either way"
+                "Each tube's flow is taken as unchoked up to Mach 0.8, whatever its length, and \
+                 no source covers tube fins near that speed. Angle of attack, the gaps between \
+                 the tubes and the body and separation at the lip may choke a tube sooner \
+                 (#767). Where a tube chokes, {what} may read either way"
             )
         };
         let tubes = tubes();
@@ -3302,10 +3302,9 @@ mod tests {
         assert_eq!(
             drag.message(),
             format!(
-                "issue #228: tube fins' drag is held to no measured tube fin rocket. A near twin \
-                 of OpenRocket's Tube fin rocket, flown 23 times on C6-5 motors (Staab, 2012), \
-                 reached apogees that put its drag coefficient near 2.5, and 1.9 to 2.9 with \
-                 every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a \
+                "issue #228: on a near twin of OpenRocket's Tube fin rocket, flown five times on \
+                 C6-5 motors without drag inserts (Staab, 2012), the apogees put the drag \
+                 coefficient near 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a \
                  simple flight model at that drag overshoots those apogees by 15% to 18%. That \
                  is one rocket on one motor, a sample and not a bound. So the drag may read low: \
                  the apogee and top speed read high, and where a fixed delay fires soon after \
@@ -3324,10 +3323,10 @@ mod tests {
         assert_eq!(
             lift.message(),
             format!(
-                "issue #679: tube fins' normal force and center of pressure are held to no \
-                 measured tube fin. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their \
-                 center a quarter of their length aft of the leading edge, where HPR Sim's sits \
-                 near it. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
+                "issue #679: no measurement of a tube fin's normal force was found, and one weak \
+                 one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR \
+                 Sim's, their center a quarter of their length aft of the leading edge up to Mach \
+                 0.5, where on long tubes HPR Sim's sits near it. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
                  and 1.87 in OpenRocket, and the center of the longest ring measured, which sits \
                  ahead of its leading edge, would give 0.29. A 1997 blower-jet test of four \
                  small models measured where tube fins move the center of pressure, and both \
@@ -3335,46 +3334,14 @@ mod tests {
                  the tubes' lift, which HPR Sim leaves out, but rings measured around a body \
                  lifted less than alone, and no measurement of tubes beside a body was found \
                  (#234). So the margin may read low, or high by 0.50 calibers on that rocket or \
-                 more. {} (https://github.com/nrdptel/fusionspace-eridanus/issues/679)",
+                 more. Check the design in OpenRocket too, and take the smaller margin as the \
+                 more cautious figure, not a bound. {} \
+                 (https://github.com/nrdptel/fusionspace-eridanus/issues/679)",
                 choke("the margin")
             )
         );
         // The model's limit is the one the sentence quotes.
         assert_eq!(hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT, 0.8);
-    }
-
-    /// The Mach numbers #767's sentence quotes: Fanno flow's `4fL*/D` (Shapiro 1953, eq. 6.31:
-    /// `(1 − M²)/(γM²) + (γ + 1)/(2γ) ln((γ + 1)M²/(2 + (γ − 1)M²))`) reaches `4 · 0.004 · L/D`
-    /// at the inlet Mach number that chokes a tube `L/D` bores long; for `L/D` = 3 and 6 it
-    /// rounds to 0.83 and 0.78, as `docs/research/tube-fin-data.md` §5 gives them.
-    #[test]
-    fn a_friction_only_estimate_chokes_tubes_three_and_six_bores_long_at_mach_0_83_and_0_78() {
-        let gamma: f64 = 1.4;
-        let fanno = |mach: f64| {
-            let m2 = mach * mach;
-            (1.0 - m2) / (gamma * m2)
-                + (gamma + 1.0) / (2.0 * gamma)
-                    * ((gamma + 1.0) * m2 / (2.0 + (gamma - 1.0) * m2)).ln()
-        };
-        // `fanno` falls from Mach 0.1 to 1, so a bisection finds where it meets the tube's.
-        let choking = |l_over_d: f64| {
-            let target = 4.0 * 0.004 * l_over_d;
-            let (mut low, mut high) = (0.1, 1.0);
-            for _ in 0..100 {
-                let mid = 0.5 * (low + high);
-                if fanno(mid) > target {
-                    low = mid;
-                } else {
-                    high = mid;
-                }
-            }
-            0.5 * (low + high)
-        };
-        assert_eq!(format!("{:.2}", choking(3.0)), "0.83");
-        assert_eq!(format!("{:.2}", choking(6.0)), "0.78");
-        // Both below the model's limit only for the longer tube: the issue's point.
-        assert!(choking(3.0) > hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT);
-        assert!(choking(6.0) < hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT);
     }
 
     #[test]
