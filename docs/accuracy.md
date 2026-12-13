@@ -1320,9 +1320,8 @@ flights have no published accuracy. One log is the team's own avionics, and Rock
 call the other three only "COTS altimeter". The report lists them by name and gives them no u_D.
 
 These are published figures for a kind of altimeter or sensor, not calibrations of the units
-that flew. Pairs of altimeters flown on one rocket differ by 0.39% of the apogee at the median,
-over 60 published flights. Counting one pair a flight, that suggests about 0.34% for one whole
-unit
+that flew. Pairs of altimeters flown on one rocket suggest about 0.34% of the apogee for one
+whole unit. That counts one pair a flight over 60 published flights
 ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dual-altimeter-spread.md)).
 It is 0.26% to 0.41% by which pair a flight with three units counts, and about 0.25% to 0.65%
 (95%) resampling the flights. On 7 of the 8, u_D is under 0.34% ([the section][real-data-part]),
