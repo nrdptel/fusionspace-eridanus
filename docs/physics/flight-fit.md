@@ -507,9 +507,9 @@ scales may.
 Open issues bear on the numbers in this part. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and
 the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. One bears on every
 prediction from the cut, and on each mean, difference and interval of them. On synthetic logs, some bad readings
-near ignition, and a barometer that stalls in the coast, still move the cut early or late, each cut after burnout.
-Where bad readings cover a short burn, or the barometer stalls, the log no longer holds the clean cut: with those
-readings taken out by hand, the cut still lands elsewhere
+near ignition still move the cut early or late. So does a barometer that stalls in the coast. Each such cut still
+comes after burnout. Where bad readings cover a short burn, or the barometer stalls, the log no longer holds the
+clean cut. Taken out by hand, those readings still leave the cut elsewhere
 ([ADR-427](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md)).
 Small bad readings just before the shortest burns still cut a few logs early where a rule could find the clean cut.
 [#2004](https://github.com/nrdptel/fusionspace-eridanus/issues/2004) covers both. What a moved cut does to a predicted
@@ -660,12 +660,12 @@ reason: 0.7% high, not 3.6% low (run once, not committed;
 A test flies two synthetic logs that stall like this, one keeping the lag and one catching up. The first is
 cut at the same sample as the log without the stalls, the second within three samples of it. With the rule
 on every fall the first was cut about 11 s late (19.65 s against 8.65 s; run once, not committed). A short burn's own top can be read from a window that reaches
-back to the pad, and then its coast's stalls could still read as new climbs. A third test flies the stalls after
-six burns of 0.3 to 2.8 s, keeping the lag or catching up: twelve logs. Each is cut after burnout, from 0.40 s
-before its clean log's cut to 0.30 s after it, two at it, and none runs on into the coast. With every reading more
-than 1 m (3.3 ft) off the true height taken out, the six that keep their lag are refused, and the six that catch up are
-cut 0.05 to 0.15 s late, none at the clean log's sample. The stalls are in the coast's readings that place the cut,
-so no rule can put it back
+back to the pad. Its coast's stalls could then still read as new climbs. Another test flies the stalls after six
+burns of 0.3 to 2.8 s, keeping the lag or catching up: twelve logs. Each is cut after burnout, from 0.40 s before its
+clean log's cut to 0.30 s after it. Two are cut at it, and none runs on into the coast. The test then takes out every
+reading more than 1 m (3.3 ft) off the true height. The six logs that keep their lag are then refused. The six that
+catch up are cut 0.05 to 0.15 s late, none at the clean log's sample. The stalls are in the coast's readings that
+place the cut, so no rule can put it back
 ([ADR-427](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md)).
 Which way such a move takes the predicted apogee isn't measured
 ([#2004](https://github.com/nrdptel/fusionspace-eridanus/issues/2004)). Burns under 0.3 s weren't tried, and
@@ -744,13 +744,13 @@ the two rules above (the pad following the line down, and the top's refusal), 24
 were runs of five or more 60 m (197 ft) high on the two harder climbs. The others have a bad reading at or after
 ignition, or a run ending at the sample just before it. Among them, 163 are refused for a top read across the pad
 and 40 are cut elsewhere. The test pins these counts as bounds, and fails if any grows.
-Each of the 40 is on the climb that accelerates at 160 m/s² (16 g) for 0.5 s, its readings 60 m (197 ft) high on half the burn's
-readings or more. Each is cut after burnout, 0.07 s early to 0.40 s late. With its bad readings taken out by
-hand, none is cut at the clean log's sample: the burn's own readings place that cut, and here they are the bad
-ones. So these cuts stand
+Each of the 40 is on the climb that accelerates at 160 m/s² (16 g) for 0.5 s. Its bad readings, 60 m (197 ft)
+high, cover half the burn's readings or more. Each is cut after burnout, 0.07 s early to 0.40 s late. With its bad
+readings taken out by hand, none is cut at the clean log's sample. The burn's own readings place that cut, and here
+they are the bad ones. So these cuts stand
 ([ADR-427](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md)).
-On 40 other noise draws, three readings low before ignition at 10 samples a second leave every log of four
-flights cut at its clean sample (800 logs).
+Another test flies 40 other noise draws at 10 samples a second, with three readings low before ignition. Each of
+its 800 logs, on four flights, is cut at its clean sample.
 
 Without the height rule, three readings 12 m (39 ft) too high
 in a row on the pad gave 33 cuts before the speed's peak, of the 157 logs spiked
