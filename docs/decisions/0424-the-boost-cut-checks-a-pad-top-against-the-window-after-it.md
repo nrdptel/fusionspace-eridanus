@@ -41,11 +41,11 @@ window that ends at the top holds readings enough to tell.
    reading on the pad cut elsewhere, gains a floor of 5,257 cut at the clean sample, and its
    bounds become 40 cut elsewhere (from 182) and 163 refusals (from 21).
 
-**Why this window.** Measured once on the sweeps' drag-free climbs with 0.3 m of noise, not
-committed: every log cut at its clean log's sample from a top read across the pad read the window
-after at most 6.1 m/s slower. Every top that cut a log early read it 31.5 m/s slower or more. With
-both checks on, the counts are the same as with this one alone, on every test that pins them, so
-the later half's check adds nothing and is dropped.
+**Why this window.** On the sweeps' drag-free climbs, the window after a top that cut a log at
+its clean log's sample read the top out within the margin, and every top that cut a log early read
+far slower there. With both checks on, the pinned counts matched this check's alone, so the later
+half's check is dropped. The figures were measured once and are not committed; they are in
+[a comment on #1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076). The tests pin the outcome: no log cut early on any sweep, at every rate.
 
 **What it gives.**
 

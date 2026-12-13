@@ -142,15 +142,16 @@ pub const HOLD_S: f64 = 0.75;
 /// than the flight's that the window after reads far slower; a burn that ends inside the window
 /// reads a true top across the pad too, and its next window is slower by the coast's loss alone.
 /// On the sweeps of [#1767][i1767], [#1774][i1774] and [#1979][i1979] (drag-free climbs with
-/// 0.3 m of noise, measured once, not committed), each log cut at its clean log's sample from a
-/// top read across the pad read the window after at most 6.1 m/s slower, and each top that cut
-/// a log early read it 31.5 m/s slower or more. Drag takes more off in the coast: a rocket
-/// that drag slows by more than about 18 m/s² (the 8.8 m/s left over half a second) just after
-/// a burn shorter than the window, as a light model rocket's may, is refused. HPR Sim's choice.
+/// 0.3 m of noise), this module's tests pin that no log is cut early; the falls the window after
+/// read on those sweeps, measured once, are in [a comment on #1979][m1979]. Drag takes more off in
+/// the coast: a rocket that drag slows by more than about 18 m/s² (the 8.8 m/s left over half a
+/// second) just after a burn shorter than the window, as a light model rocket's may, is refused.
+/// HPR Sim's choice.
 ///
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
 /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
 /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+/// [m1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076
 pub const TOP_FROM_PAD_FALL_M_S: f64 =
     DROP_FLOOR_M_S + hpr_core::gravity::STANDARD_GRAVITY_MPS2 * SPEED_WINDOW_S;
 

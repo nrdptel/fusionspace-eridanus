@@ -625,9 +625,9 @@ Each is cut at its clean log's sample or refused, 26 for such a top and 290 as t
 ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). Until
 [ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md),
 the window's own later half had to bear the top out. A quarter second holds the five readings that needs only at
-16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. On the sweeps, a clean log's window
-after read at most 6.1 m/s (20 ft/s) slower than its top. Each top that cut a log early read 31.5 m/s (103 ft/s)
-slower or more. Those climbs have no drag. A light model rocket's coast may slow harder, by more than about
+16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. On the sweeps, each top that cut a
+log early read the window after far slower than any clean log's did (measured once, in
+[a comment on #1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076)). Those climbs have no drag. A light model rocket's coast may slow harder, by more than about
 18 m/s² (58 ft/s²) just after a burn shorter than half a second. Such a log is refused too. The refusal costs logs:
 on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
 refusal, each of the 90 is cut 0.76 to 1.73 s early
