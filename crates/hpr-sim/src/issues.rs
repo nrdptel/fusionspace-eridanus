@@ -3228,7 +3228,10 @@ mod tests {
             .map(|warning| (warning.number(), warning.parts))
             .collect();
             assert_eq!(drag, [(228, vec!["tubes".to_owned()])], "{mach}");
-            assert!(!numbers(&[flat.clone()], mach).contains(&228), "{mach}");
+            assert!(
+                !numbers(std::slice::from_ref(&flat), mach).contains(&228),
+                "{mach}"
+            );
         }
         assert!(issue_warnings([("tubes", &tubes)], None).is_empty());
         // Every tube fin set is listed, and a flat set beside them isn't.
