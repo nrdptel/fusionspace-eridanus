@@ -365,10 +365,10 @@ The margin's checks, case by case:
   normal force as if it flew alone, though the one behind flies in the other's
   [downwash](glossary.md#downwash). On a two-stage tunnel model at low speed, the rocket's
   [normal-force slope](glossary.md#normal-force-slope), its sets summed so, came to 36.6 per radian
-  against 14.8 to 19.2 measured. On the kit's fin stations, trailing edges 5 in (127 mm) apart,
+  against 14.8 to 19.2 measured. On the model's fin stations, trailing edges 5 in (127 mm) apart,
   that puts the center of pressure 1.0 to 2.0 [calibers](glossary.md#caliber) forward of the
-  summed one
-  ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
+  summed one ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
+  [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
   So the margin may read high by as much or more.
 - On 35 flights of 11 private designs, HPR Sim's margin runs from 0.0166 calibers below
   OpenRocket's to 0.1108 above. Four designs read 0.0350 to 0.1108 calibers more stable in HPR Sim

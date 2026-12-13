@@ -71,8 +71,9 @@ holds. ADR-412 lets an increment split once more where its list is more than a s
      claims the margin reads high where #619's own point reads the other way nor gives a sign the
      second point can't settle. It quotes no center-of-pressure figure from those points.
    - **#1346 is one planform's, read by eye.** The 43% rise its record gives is on the Arcas
-     Robin's fins, read by eye and not scored, so the warning says "on one fin planform, read by
-     eye", and names TN 3671 and DATCOM.
+     Robin's fins. The published charts it is set against were read by eye and the gap is not
+     scored, so the warning says "on one fin planform, read by eye", and names TN 3671 and
+     DATCOM.
 
 3. **#730 warns on its own condition, by one rule.** Every pair of fin or tube fin sets on the
    same airframe or pod set meets it, on any stages, but two fin sets on one stage whose roots
@@ -85,7 +86,7 @@ holds. ADR-412 lets an increment split once more where its list is more than a s
    warning holds at any speed, as the measurement is at low speed and nothing in it turns at a
    Mach number. Its text quotes [the note][hagerty] and [the later one][full-paper]: the rocket's
    normal-force slope, its sets summed as HPR Sim sums them, came to 36.6 per radian against 14.8
-   to 19.2 measured. On the kit's fin stations, sourced from its parts, that puts the center of
+   to 19.2 measured. On the model's fin stations, sourced from the kit's parts, that puts the center of
    pressure 1.0 to 2.0 calibers forward of the summed one. It says "by as much or more": another
    tunnel's rectangular sets in line at Mach 1.62 read up to 2.6 calibers off ([the downwash
    note][tandem]), so the low-speed figure is no bound. Four things are choices:
@@ -110,12 +111,13 @@ holds. ADR-412 lets an increment split once more where its list is more than a s
   most pairs #730 holds for, a booster's fins behind a sustainer's among them, meet no part of it,
   so the name would print only where the other issue holds (ADR-414).
 - **#730 as the strict other side of #325's overlap,** roots neither overlapping nor touching.
-  Rejected: #325 counts one stage and plain fin sets only, so touching sets, sets on two stages
-  that overlap and a tube fin set beside another would meet neither warning, the flattering side.
+  Rejected: #325 counts one stage and plain fin sets only, so touching sets of four fins or fewer,
+  sets on two stages that overlap and a tube fin set beside another would meet neither warning,
+  the flattering side.
 - **A warning of its own for each of #618, #619, #710 and #1346.** Rejected: their condition is
   #1198's, and four more lines on every transonic flight would say one thing five times.
 
-**Consequences.** Every flight with a margin past Mach 0.8 prints #1198's warning with four more
+**Consequences.** Every flight with a margin past Mach 0.8 prints #1198's warning with six more
 sentences. A two-stage stack, or any rocket with one fin set behind another, prints #730's
 warning at any speed ([the stability warnings][validation]), and so does any pair of fin sets on
 one body that doesn't sit side by side. The record marks the five rows

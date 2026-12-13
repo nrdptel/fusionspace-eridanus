@@ -895,7 +895,7 @@ impl IssueWarning {
             ),
             // #618, #619, #710 and #1346 hold wherever #1198 does, a margin past Mach 0.8, and
             // bear on the same normal force through Mach 1: each is a comparison not yet made in
-            // full (#619's is scored past Mach 1, on the safe side there).
+            // full (#619's is scored past Mach 1, on the safe side at Mach 1.08).
             KnownIssue::TransonicCenterOfPressure => format!(
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
@@ -1206,8 +1206,8 @@ impl IssueWarning {
                  a sustainer's, takes its normal force as if alone, though it flies in the \
                  other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
                  rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On \
-                 the kit's fin stations, that puts the center of pressure 1.0 \
-                 to 2.0 calibers forward of the summed one. So the margin may read high by as \
+                 the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers \
+                 forward of the summed one. So the margin may read high by as \
                  much or more"
                 .to_owned(),
         };
@@ -3078,7 +3078,7 @@ mod tests {
             "issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its \
              normal force as if alone, though it flies in the other's downwash. On a two-stage \
              tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 \
-             per radian against 14.8 to 19.2 measured. On the kit's fin \
+             per radian against 14.8 to 19.2 measured. On the model's fin \
              stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the \
              summed one. So the margin may read high by as much or more \
              (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
