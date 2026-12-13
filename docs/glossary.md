@@ -410,6 +410,15 @@ Two ways of stepping the equations of motion through time. Dormand-Prince 5(4), 
 under a [tolerance](#tolerance). It is HPR Sim's default. RK4, the classic fourth-order Runge-Kutta
 method, takes steps of a fixed size. See [Time integration](physics/integration.md#methods).
 
+### Downwash
+
+The air a lifting surface turns downward as it lifts. A fin set behind another flies in the air the
+front set has turned, so it meets the flow at a smaller [angle of attack](#angle-of-attack) and
+lifts less than it would alone. HPR Sim leaves this out: it takes each fin set's normal force as if
+it flew alone, so with one set behind another the margin may read high
+([#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)). See
+[Fins](physics/aero.md#fins).
+
 ### Drag area
 
 A recovery device's drag coefficient times the area that coefficient is measured on, $C_D S$, in m².

@@ -39,8 +39,8 @@
 //! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
 //! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
-//! Mach 0.8 ([#1198][i1198]). #1198's warning names four checks of the normal force through Mach 1
-//! not yet made ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
+//! Mach 0.8 ([#1198][i1198]). #1198's warning names four comparisons of the normal force through
+//! Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
 //! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
 //! none.
 //!
@@ -530,8 +530,8 @@ pub enum KnownIssue {
     TopMachReadsLow,
     /// [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): a fin set behind
     /// another takes its normal force as if it flew alone, though it flies in the other's
-    /// downwash, so the summed slope reads high and the center of pressure aft: the margin reads
-    /// high.
+    /// downwash, so the summed slope reads high and the center of pressure aft: the margin may
+    /// read high.
     FinSetBehindAnother,
 }
 
@@ -894,16 +894,18 @@ impl IssueWarning {
                  on four private designs, cause unknown; this flight's may read high by as much"
             ),
             // #618, #619, #710 and #1346 hold wherever #1198 does, a margin past Mach 0.8, and
-            // bear on the same normal force through Mach 1: each is a check not yet made.
+            // bear on the same normal force through Mach 1: each is a comparison not yet made in
+            // full (#619's is scored past Mach 1, on the safe side there).
             KnownIssue::TransonicCenterOfPressure => format!(
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
-                 high. Four checks that would size this are not yet made. NASA's four-fin body \
-                 (#618) and Allen 2001's fin pairs (#710) were tested from Mach 0.6 past Mach 1. \
-                 The Basic Finner from Mach 0.78 to 1 is not scored; past it, HPR Sim's center \
-                 of pressure sits forward of its two measured points, the safe side (#619). On \
-                 one fin planform, the fins' lift rises from Mach 0.8 to 1 more steeply than published \
-                 wing data give (#1346)",
+                 high. Four comparisons that would size this are not yet made in full. NASA's \
+                 four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
+                 from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic \
+                 Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
+                 center of pressure sits forward of the measured one, the safe side (#619). On \
+                 one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 \
+                 than in NASA TN 3671 and DATCOM (#1346)",
                 TRANSONIC_CP_AFT_CAL.0, TRANSONIC_CP_AFT_CAL.1
             ),
             KnownIssue::SubsonicCenterOfPressure => format!(
@@ -1201,11 +1203,12 @@ impl IssueWarning {
                  where a validated band of speed ends, may be past it"
             ),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
-                 a sustainer's, takes its normal force as if it flew alone, though it flies in \
-                 the other's downwash. On a two-stage tunnel model at low speed, the two sets \
-                 summed so gave 36.6 per radian against 14.8 to 19.2 measured. On assumed fin \
-                 positions, that puts the center of pressure 0.8 to 2.0 calibers forward of the \
-                 summed one. So the margin may read high by as much"
+                 a sustainer's, takes its normal force as if alone, though it flies in the \
+                 other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
+                 rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On \
+                 the kit's fin stations, that puts the center of pressure 1.0 \
+                 to 2.0 calibers forward of the summed one. So the margin may read high by as \
+                 much or more"
                 .to_owned(),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
@@ -1806,13 +1809,16 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
 }
 
 /// The fin and tube fin sets of `layout` that fly one behind another on the same airframe or pod
-/// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)):
-/// two sets whose roots neither overlap nor touch along the axis, on any stages, so a booster's
-/// fins behind a sustainer's count. It is the other side of [`fin_sets_at_one_station`]'s
-/// overlap. Each set of such a pair is listed: the one behind loses lift in the other's downwash,
-/// and the one in front sheds it. A NaN station counts as apart, the cautious side. Sets on
-/// different pod sets, or a pod's beside the airframe's, are not counted: the measurement is of
-/// sets in line on one body.
+/// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)).
+/// One rule: every pair of sets on one airframe or pod set counts, except two fin sets on one stage
+/// whose roots overlap along the axis by more than a touch. Those sit side by side, at one
+/// station, where [`fin_sets_at_one_station`] warns past four fins. So sets touching end to end
+/// count, as do a booster's fins beside or behind a sustainer's and a tube fin set beside any
+/// other, which #325 doesn't count. On one body, only fin sets side by side on one stage with
+/// four fins or fewer between them meet neither, where #325 finds no interference to miss. Each set of
+/// such a pair is listed: the one behind loses lift in the other's downwash, and the one in front
+/// sheds it. A NaN station counts, the cautious side. Sets on different pod sets, or a pod's
+/// beside the airframe's, are not counted: the measurement is of sets in line on one body.
 fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
     let fin_sets: Vec<(usize, &PlacedComponent)> = layout
         .components
@@ -1820,17 +1826,21 @@ fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
         .enumerate()
         .filter(|(_, component)| matches!(component.part, Part::FinSet(_) | Part::TubeFinSet(_)))
         .collect();
-    let apart = |(i, a): &(usize, &PlacedComponent), (j, b): &(usize, &PlacedComponent)| {
+    let in_line = |(i, a): &(usize, &PlacedComponent), (j, b): &(usize, &PlacedComponent)| {
         let (a_fore, a_aft) = (a.fore_station_m, a.fore_station_m + a.length_m);
         let (b_fore, b_aft) = (b.fore_station_m, b.fore_station_m + b.length_m);
-        i != j
-            && layout.pod_set_of(*i) == layout.pod_set_of(*j)
-            // Written out so a NaN station counts as apart.
-            && !(a_aft >= b_fore && b_aft >= a_fore)
+        // Two fin sets on one stage whose roots overlap by more than a touch; a NaN station
+        // makes this false, so the pair counts.
+        let side_by_side = a.stage == b.stage
+            && matches!(a.part, Part::FinSet(_))
+            && matches!(b.part, Part::FinSet(_))
+            && a_aft > b_fore
+            && b_aft > a_fore;
+        i != j && layout.pod_set_of(*i) == layout.pod_set_of(*j) && !side_by_side
     };
     fin_sets
         .iter()
-        .filter(|set| fin_sets.iter().any(|other| apart(set, other)))
+        .filter(|set| fin_sets.iter().any(|other| in_line(set, other)))
         .map(|(_, component)| component.id.clone())
         .collect()
 }
@@ -1987,7 +1997,8 @@ pub fn boattail_base_issue_warnings(
 /// `max_mach` ([ADR-189][adr-189]): [#64](https://github.com/nrdptel/fusionspace-eridanus/issues/64) for its
 /// forward-swept fin sets past [`FORWARD_SWEEP_MACH`], then
 /// [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) for its fin sets that share a station,
-/// then [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) for its freeform fin sets at any
+/// then [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730) for its fin sets one behind
+/// another, then [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) for its freeform fin sets at any
 /// speed ([`FREEFORM_FIN_MARGIN_CAL`]). They are errors in HPR Sim's normal force, not its drag, so
 /// a flight on a drag of its own meets them and one on a normal-force table of its own doesn't,
 /// as with [`stability_issue_warnings`]. A flight with no top Mach number meets none.
@@ -2564,12 +2575,13 @@ mod tests {
             message.starts_with(
                 "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
-                 read high. Four checks that would size this are not yet made. NASA's four-fin \
-                 body (#618) and Allen 2001's fin pairs (#710) were tested from Mach 0.6 past \
-                 Mach 1. The Basic Finner from Mach 0.78 to 1 is not scored; past it, HPR \
-                 Sim's center of pressure sits forward of its two measured points, the safe side \
-                 (#619). On one fin planform, the fins' lift rises from Mach 0.8 to 1 more \
-                 steeply than published wing data give (#1346). This flight reaches Mach 0.95"
+                 read high. Four comparisons that would size this are not yet made in full. \
+                 NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in \
+                 a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
+                 The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
+                 HPR Sim's center of pressure sits forward of the measured one, the safe side \
+                 (#619). On one fin planform, read by eye, the fins' lift rises faster from Mach \
+                 0.8 to 1 than in NASA TN 3671 and DATCOM (#1346). This flight reaches Mach 0.95"
             ),
             "{message}"
         );
@@ -2910,7 +2922,11 @@ mod tests {
         // Three and three at one station, overlapping, and touching end to end.
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.0)])), both);
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.1)])), both);
-        assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.15)])), both);
+        // Touching end to end, one is also behind the other: #730's as well.
+        assert_eq!(
+            station_numbers(&finned(&[(3, 0.0), (3, 0.15)])),
+            [both[0].clone(), (730, both[0].1.clone())]
+        );
         // A millimeter apart, never (one is then behind the other: #730's).
         assert!(numbered(&finned(&[(3, 0.0), (3, 0.151)]), 325).is_empty());
         // Four fins between them have no interference to miss: two and two, three and one.
@@ -2941,20 +2957,24 @@ mod tests {
         );
     }
 
-    /// Issue #730: two fin sets on one body whose roots neither overlap nor touch meet it, each
-    /// listed, at any speed and whatever their fin counts; sets that overlap or touch don't (they
-    /// share a station, #325's). A two-stage stack's booster fins behind its sustainer's meet it.
+    /// Issue #730: every pair of fin or tube fin sets on one body meets it, each listed, at any
+    /// speed and whatever their fin counts, but two fin sets on one stage whose roots overlap by
+    /// more than a touch (side by side, #325's). So touching sets, sets on two stages and a tube fin
+    /// set beside another meet it. A two-stage stack's booster fins behind its sustainer's meet it.
     /// Its message gives the measured slopes and the center of pressure's move, and no top speed.
     #[test]
     fn a_fin_set_behind_another_meets_730_a_hair_apart() {
         let both = vec![(730, vec!["fins0".to_owned(), "fins1".to_owned()])];
-        // Touching end to end, and overlapping: never, at any count.
-        assert!(numbered(&finned(&[(2, 0.0), (2, 0.15)]), 730).is_empty());
+        // Overlapping by more than a touch, on one stage: side by side, never, at any count.
+        assert!(station_numbers(&finned(&[(2, 0.0), (2, 0.149)])).is_empty());
         assert!(numbered(&finned(&[(3, 0.0), (3, 0.1)]), 730).is_empty());
         assert!(numbered(&finned(&[(3, 0.0), (3, 0.0)]), 730).is_empty());
-        // A millimeter apart: both, with two and two fins (too few for #325) and with one fin.
+        // Touching end to end: both, with two and two fins (too few for #325) and with one fin.
+        assert_eq!(station_numbers(&finned(&[(2, 0.0), (2, 0.15)])), both);
+        assert_eq!(station_numbers(&finned(&[(1, 0.0), (1, 0.15)])), both);
+        // A millimeter apart and more: both, with three and three, the whole list.
         assert_eq!(station_numbers(&finned(&[(2, 0.0), (2, 0.151)])), both);
-        assert_eq!(station_numbers(&finned(&[(1, 0.0), (1, 0.151)])), both);
+        assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.151)])), both);
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.5)])), both);
         // One set alone, never.
         assert!(station_numbers(&finned(&[(3, 0.0)])).is_empty());
@@ -2984,11 +3004,32 @@ mod tests {
         let fins0 = at_id(&podded, "fins0");
         podded.components[fins0].parent = Some(pods);
         assert_eq!(numbered(&podded, 730), both);
-        // A NaN station counts as apart, the cautious side.
+        // A NaN station counts, the cautious side.
         let mut broken = finned(&[(3, 0.0), (3, 0.0)]);
         let fins0 = at_id(&broken, "fins0");
         broken.components[fins0].fore_station_m = f64::NAN;
         assert_eq!(numbered(&broken, 730), both);
+        // Side by side but on two stages, as a sustainer's fins hanging past its aft end beside
+        // the booster's: both, though #325 counts one stage only.
+        let mut staged = finned(&[(3, 0.0), (3, 0.0)]);
+        let fins1 = at_id(&staged, "fins1");
+        staged.components[fins1].stage = 1;
+        assert_eq!(station_numbers(&staged), both);
+        // A tube fin set beside a fin set, or a millimeter behind it: both, though #325 counts
+        // fin sets only.
+        for from_aft_m in [0.0, 0.151] {
+            let mut tubed = finned(&[(2, 0.0), (2, from_aft_m)]);
+            let fins1 = at_id(&tubed, "fins1");
+            tubed.components[fins1].part = Part::TubeFinSet(hpr_design::TubeFinSet {
+                count: 6,
+                length_m: 0.15,
+                outer_radius_m: 0.01,
+                thickness_m: 0.001,
+                base_angle_rad: 0.0,
+                material: wood(),
+            });
+            assert_eq!(numbered(&tubed, 730), both, "{from_aft_m}");
+        }
         // Two sets at one station and a third behind them: all three are in line with another.
         assert_eq!(
             numbered(&finned(&[(3, 0.0), (3, 0.0), (3, 0.5)]), 730),
@@ -3035,11 +3076,12 @@ mod tests {
         assert_eq!(
             message,
             "issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its \
-             normal force as if it flew alone, though it flies in the other's downwash. On a \
-             two-stage tunnel model at low speed, the two sets summed so gave 36.6 per radian \
-             against 14.8 to 19.2 measured. On assumed fin positions, that puts the center of \
-             pressure 0.8 to 2.0 calibers forward of the summed one. So the margin may read high \
-             by as much (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
+             normal force as if alone, though it flies in the other's downwash. On a two-stage \
+             tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 \
+             per radian against 14.8 to 19.2 measured. On the kit's fin \
+             stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the \
+             summed one. So the margin may read high by as much or more \
+             (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
         );
         // A record names it so.
         assert_eq!(

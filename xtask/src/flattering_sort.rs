@@ -341,22 +341,22 @@ const OTHER_WARNINGS: [(u32, &str, &str); 68] = [
     (
         618,
         "crates/hpr-sim/src/issues.rs",
-        "(#618) and Allen 2001's fin pairs (#710) were tested from Mach 0.6 past Mach 1. \\",
+        "four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \\",
     ),
     (
         710,
         "crates/hpr-sim/src/issues.rs",
-        "Allen 2001's fin pairs (#710) were tested from Mach 0.6 past Mach 1. \\",
+        "Allen 2001's fin pairs (#710) were measured in a tunnel \\",
     ),
     (
         619,
         "crates/hpr-sim/src/issues.rs",
-        "of pressure sits forward of its two measured points, the safe side (#619). On \\",
+        "center of pressure sits forward of the measured one, the safe side (#619). On \\",
     ),
     (
         1346,
         "crates/hpr-sim/src/issues.rs",
-        "wing data give (#1346)\",",
+        "than in NASA TN 3671 and DATCOM (#1346)\",",
     ),
     (
         635,
