@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 68] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -357,6 +357,16 @@ const OTHER_WARNINGS: [(u32, &str, &str); 68] = [
         1346,
         "crates/hpr-sim/src/issues.rs",
         "than in NASA TN 3671 and DATCOM (#1346)\",",
+    ),
+    (
+        234,
+        "crates/hpr-sim/src/issues.rs",
+        "alone, and no measurement of tubes beside a body was found (#234). So the margin \\",
+    ),
+    (
+        767,
+        "crates/hpr-sim/src/issues.rs",
+        "and the body and separation at the lip may choke a tube sooner (#767). Where a tube \\",
     ),
     (
         635,

@@ -3040,13 +3040,28 @@ a bound: the thick-ring reading above gives a smaller one still.
   raise each other's lift, but HPR Sim applies no interference factor
   ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)).
 - The gaps between tubes and body, and the drag where they meet.
-- How the flow through a tube develops, or chokes.
+- How the flow through a tube develops, or chokes. The model takes it as unchoked up to Mach 0.8,
+  whatever the tube's length. Angle of attack, the gaps between the tubes and the body and
+  separation at the lip may choke a tube sooner, by an amount no source bounds
+  ([#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767)).
 - A thin tube's measured center of pressure.
 
 The rocket's own crossflow, $R^2/s^2$ around a tube $s$ from its axis, turns with twice the roll
 angle. It sums to zero over three or more tubes evenly spaced, which is why the model takes three
 or more. That is a first-order derivation, not a measurement. It takes the body's flow at each
 tube's center and leaves out the rest of their effect on each other.
+
+**The warnings.** A flight with tube fins warns of two issues by number, at any speed
+([ADR-426][adr-426], the tube fin warnings): one on HPR Sim's own normal force, one on its own
+drag. The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
+no measurement of a tube fin's normal force was found, and one weak one of its center of pressure,
+so the margin may read low, or high by 0.50 calibers on the worked
+example (0.79 against the 0.29 of Fletcher's longest ring) or more. It names the one weak
+measurement of a tube fin's center (#228) and the body's interference left out (#234). The drag warning,
+[#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), says the drag may read low: a near
+twin of the worked example, flown five times without drag inserts, reached apogees that put its
+drag coefficient near 2.5 against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
+the choking above ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 ### The normal force from RASAero II
 
@@ -5302,6 +5317,7 @@ ellipse's integrals ([N09] eq. 3.70–3.71). Supersonic forcing and damping with
 [adr-097]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0097-a-cause-in-the-drag-sized-by-hpr-flying.md
 [adr-099]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0099-tube-fins-flown-as-ring-wings.md
 [adr-102]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0102-tube-fins-centre-of-pressure-measured-against.md
+[adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
 [adr-166]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0166-a-fin-root-that-follows-the-body.md
 [adr-167]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0167-a-part-s-drag-override-as-openrocket-flies-it.md
 [adr-173]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0173-a-blunt-ellipsoid-s-subsonic-pressure-drag-from-hoerner.md

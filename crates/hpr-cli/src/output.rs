@@ -1014,13 +1014,14 @@ pub struct SimFlag {
 /// A known error in HPR Sim's drag, stability or flight path that the flight meets.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
-    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 706, 858, 864, 870, 913,
-    /// 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag;
-    /// 64, 87, 120, 121, 172, 325, 326, 730, 1198 or 1290 for stability; 8, 106, 213 or 219 for
-    /// the flight's path, whose signs depend on the case, and 1019 for the top Mach number, of
-    /// kind flight. Some messages name another issue on the same condition: 18's names 585 and
-    /// 782, 68's names 635 and 709, 69's names 484, 706's names 616, 858's names 614, 913's names
-    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.
+    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,
+    /// 913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind
+    /// drag; 64, 87, 120, 121, 172, 325, 326, 679, 730, 1198 or 1290 for stability; 8, 106, 213
+    /// or 219 for the flight's path, whose signs depend on the case, and 1019 for the top Mach
+    /// number, of kind flight. Some messages name another issue on the same condition: 18's names
+    /// 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767, 679's names 228, 234
+    /// and 767, 706's names 616, 858's names 614, 913's names 633 and 667, 1198's names 618, 619,
+    /// 710 and 1346, 1513's names 678, and 1514's names 622.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,

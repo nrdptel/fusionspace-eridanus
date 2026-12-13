@@ -145,12 +145,12 @@ A flight also warns, by issue number, when it meets one of the known errors in H
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0180-the-drag-issue-warnings.md)).
 #18 and #913 warn on every flight, so they name no shape; #913's adds its high side past
 Mach 0.5. #1513 warns on every rocket past Mach 1, so it names no shape either. #73, #858, #69,
-#870, #864 and #1572 have a shape and warn at any speed: #69's adds its low side past Mach 0.8,
+#870, #864, #1572 and #228 have a shape and warn at any speed: #69's adds its low side past Mach 0.8,
 and #864 judges a step down at the flight's top speed. The rest have both, each edge exclusive as
 the flags' are. Where two issues hold on the same condition, one warning names both rather than
 print two lines on one condition. #18's names #585 and #782, #858's #614, #69's #484 and #68's
-#635 and #709. #706's names #616, #1514's #622 and #1513's #678. #913's names #633 and #667 on a
-flight whose motor burned:
+#635 and #709. #706's names #616, #1514's #622, #1513's #678 and #228's #767. #913's names #633
+and #667 on a flight whose motor burned:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -170,6 +170,7 @@ flight whose motor burned:
 | [#706](https://github.com/nrdptel/fusionspace-eridanus/issues/706) | an ogive nose's or shoulder's supersonic pressure drag, taken as its equivalent cone's: against measured tangent ogives it reads high, 28% at Mach 1.44 on a 2.93:1 nose (NACA Report 1386) and 38% at Mach 1.98 on a 5.75:1 one (NACA RM A53E01); from Mach 1.98 a 3:1 nose reads 2% to 3% under a measured one (NACA TN 3716), within its uncertainty, and 6% to 7% under theory at Mach 3, low ([ogive wave drag note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag.md); [slender ogives](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-wave-drag-slender.md); [the references' spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/ogive-drag-reference-spread.md)). Its warning names [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616), which would score it | an ogive nose, or an ogive shoulder (a transition widening aft), past Mach 1; past Mach 1.98 it adds the low side |
 | [#913](https://github.com/nrdptel/fusionspace-eridanus/issues/913) | base drag below Mach 1, Fleeman's rule $0.12 + 0.13M^2$: 0.02 to 0.04 low from Mach 0.06 to 0.30 on four tests of flat bases; on a full-scale one (NASA TP-2638), 0.005 low at 0.50, 0.024 high at 0.71 and 0.035 at 0.82 ([low-Mach base note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/subsonic-base-drag-low-mach.md)). Where a motor burned, its warning names [#633](https://github.com/nrdptel/fusionspace-eridanus/issues/633): the case's area comes off the base first, 0.11 to 0.20 low near Mach 0.6 to 1.0 on a minimum-diameter rocket ([power-on note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/power-on-base-drag.md)); and [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667): NACA's RM-10 models measured a base thrust from Mach 0.8 to 1.8 with their motors burning ([NACA RM L55H02](https://ntrs.nasa.gov/citations/19930088951)'s summary, as [#667's comment](https://github.com/nrdptel/fusionspace-eridanus/issues/667#issuecomment-7405789641) reads it), so there it may read high | every flight on HPR Sim's drag, at any speed; past Mach 0.5 it adds the high side |
 | [#1513](https://github.com/nrdptel/fusionspace-eridanus/issues/1513) | the whole zero-lift drag faster than sound: on the Basic Finner, a measured finned body whose wedge fins HPR Sim can't draw, with their drag taken from published figures: 10.1% high at Mach 1.077 against its free flights, or from 9.5% low to 17.1% high across those figures' spread; 3.5% low at 1.293 and 16.5% to 21.3% low from Mach 1.832 to 3.147; cause not found ([the Basic Finner's drag](physics/aero.md#the-basic-finners-drag-and-pitch-damping-against-drevs-range)). Its warning names [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678): on RocketPy's Calisto, HPR Sim's drag reads 10.1% below RASAero II's curve at Mach 1.05 and 5.1% to 14.9% below from Mach 1.2 to 2.0, a code's curve that no measurement checks ([Drag against RASAero II](physics/aero.md#drag-against-rasaero-ii-through-mach-2)) | every rocket, past Mach 1. Its low side is #678's up to Mach 1.077, the Basic Finner's past it |
+| [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228) | tube fins' drag. A near twin of OpenRocket's *Tube fin rocket*, flown five times on C6-5 motors without drag inserts (Staab, 2012), reached apogees that put its drag coefficient near 2.5, and 1.9 to 2.9 with every listed error at once; HPR Sim gives OpenRocket's rocket 1.65 (low; [the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Its warning names [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767): each tube's flow is taken as unchoked up to Mach 0.8, whatever its length, and no source covers tube fins near that speed; angle of attack, the gaps between the tubes and the body and separation at the lip may choke a tube sooner, so the drag may read either way there | a tube fin set, on any flight ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md)) |
 
 "Past Mach 0.8" means the flight's top Mach number is above 0.8; one at exactly 0.8 doesn't warn.
 Drag that reads high makes the apogee, top speed and drift read low. It also makes the
@@ -178,7 +179,7 @@ they are. Each warning says so. #68's adds, for a flight past Mach 1.2, that fro
 error turns the other way. Drag that reads low makes the apogee and top speed read high. It
 also flatters one number. The real rocket tops out sooner, so a charge on a fixed delay that
 fires soon after apogee meets it falling faster than the printed deployment speed. #858's, #69's,
-#1514's, #870's, #1572's and #18's (for #782) warnings say so, as do #913's, #1513's and #706's
+#1514's, #870's, #1572's, #228's and #18's (for #782) warnings say so, as do #913's, #1513's and #706's
 past Mach 1.98. #1572's says its sign is unmeasured, so it names both sides. #913's says its rule
 reads low below Mach 0.5 and high past it. #1513's says its drag read high near Mach 1.08, below
 another code's past Mach 1 and low from Mach 1.83.
@@ -205,12 +206,13 @@ That count was taken before #73, #18, #179, #354 and the four flight-path warnin
 ([the missing warnings](decisions-and-roadmap.md#m10-1d2)). The six subsonic drag warnings of
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
 #1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14), #706, #913
-and #1513, and its top Mach number's, #1019.
+and #1513, and its top Mach number's, #1019, and [M10.2b21](decisions-and-roadmap.md#m10-2b21)'s
+tube fins' drag, #228.
 
-<a id="the-stability-warnings"></a>Ten more warn where the stability margin is wrong
+<a id="the-stability-warnings"></a>Eleven more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)).
-Nine read high. #120's can read high or low:
+Nine read high. #120's and #679's can read high or low:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -224,6 +226,7 @@ Nine read high. #120's can read high or low:
 | [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) | fin sets at one station are counted apart for fin-fin interference, where OpenRocket counts them together. On its *Pods-\-airframes and winglets* example HPR Sim's margin reads 0.071 to 0.076 calibers above OpenRocket's, and this accounts for about 0.029 calibers of the difference | fin sets whose roots overlap or touch along the axis, on one airframe or pod set, with more than four fins between them, on any flight |
 | [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730) | a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if it flew alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed (Hagerty, 1975), the rocket's normal-force slope, its sets summed so, came to 36.6 per radian against 14.8 to 19.2 measured; on the model's fin stations that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line), [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)), so the margin may read high by as much or more | every pair of fin or tube fin sets on one airframe or pod set, on any flight, but two fin sets on one stage whose roots overlap by more than a touch (side by side, #325's place) |
 | [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) | a kinked freeform fin's center of pressure sits 1.6 mm (0.063 in) aft of OpenRocket 24.12's, about 0.047 calibers of that example's difference from OpenRocket; other freeform outlines are unprobed | every freeform fin set, at any speed ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md)) |
+| [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679) | tube fins' normal force and center of pressure: no measurement of a tube fin's normal force was found, and one weak one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their center a quarter of their length aft of the leading edge up to Mach 0.5, where on long tubes HPR Sim's sits near the leading edge. On OpenRocket's *Tube fin rocket* the margin is 0.79 calibers in HPR Sim and 1.87 in OpenRocket; the center of Fletcher's longest ring, which sits ahead of its leading edge, would give 0.29 ([Tube fins](physics/aero.md#tube-fins)). So the margin may read low, or high by 0.50 calibers on that rocket or more | every tube fin set, at any speed ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md)) |
 
 #1198's warning also names four comparisons of the normal force through Mach 1 not yet made in
 full. NASA's four-fin body ([#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618)) and Allen
@@ -233,6 +236,16 @@ not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's center of 
 forward of the measured one, the safe side ([#619](https://github.com/nrdptel/fusionspace-eridanus/issues/619)).
 On one fin planform, read by eye, the fins' lift rises faster from Mach 0.8 to 1 than in NASA
 TN 3671 and DATCOM ([#1346](https://github.com/nrdptel/fusionspace-eridanus/issues/1346)).
+
+#679's warning names three more on its condition, every tube fin set. A 1997 blower-jet test of
+four small models measured where tube fins move the center of pressure, and both codes miss it by
+about as much ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)).
+[Slender-body theory](glossary.md#slender-body-theory) says the body raises the tubes' lift, which HPR Sim leaves out, but rings measured around a body
+lifted less than alone, and no measurement of tubes beside a body was found
+([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)). A tube's flow may choke below
+Mach 0.8, as #228's warning also says ([#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767)).
+The warning tells you to check the design in OpenRocket too, and to take the smaller margin as the
+more cautious figure, not a bound.
 
 Mach 1.2 is where the method first joins slender-body theory, so the three switches can't move a
 number below it. The aerodynamics code records which switch stopped the method, so the warning

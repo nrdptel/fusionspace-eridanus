@@ -491,6 +491,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b13 Subsonic drag ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b14 Fast drag ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b15 The transonic margin and fins in line ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b21 Tube fins ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2442,6 +2443,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b13 Subsonic drag** (ADR-422) *Done when:* ADR-414's.
       - [x] **M10.2b14 Fast drag** (ADR-423) *Done when:* ADR-414's.
       - [x] **M10.2b15 The transonic margin and fins in line** (ADR-425) *Done when:* ADR-425's.
+      - [x] **M10.2b21 Tube fins** (ADR-426) *Done when:* ADR-425's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

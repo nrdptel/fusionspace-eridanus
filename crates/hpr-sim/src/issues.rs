@@ -31,6 +31,7 @@
 //! | [#706][i706] | an ogive's supersonic pressure drag is its equivalent cone's: high against measured tangent ogives to Mach 1.98, within its uncertainty past it on a 3:1 nose; its warning names [#616][i616], which would score it | an `Ogive` nose or a widening `Ogive` transition, past Mach 1; the low side past [`OGIVE_WAVE_DRAG_LOW_MACH`] |
 //! | [#913][i913] | below Mach 1 Fleeman's base rule reads low below Mach 0.5 and high past it against a full-scale flat base; its warning names [#633][i633] and [#667][i667], the motor case taken off the base while a motor burns, low against tests with a jet and high against two powered flights from Mach 0.8 to 1.8 | every flight ([`base_rule_issue_warnings`]); the high side past [`BASE_RULE_HIGH_MACH`] |
 //! | [#1513][i1513] | the Basic Finner's zero-lift drag, its wedge fins' drag from published figures, reads 10.1% high at Mach 1.077 and 16.5% to 21.3% low from 1.832 to 3.147 against its free flights, cause not found; its warning names [#678][i678], HPR Sim under RASAero II's Calisto past Mach 1 | every rocket, past Mach 1; the low side past [`FINNED_DRAG_HIGH_TOP_MACH`], or #678's where it isn't |
+//! | [#228][i228] | tube fins' drag: five flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* put its drag coefficient near 2.5 against HPR Sim's 1.65 on OpenRocket's, so it may read low; its warning names [#767][i767], each tube's flow taken as unchoked up to Mach 0.8 whatever its length | a tube fin set, any flight |
 //!
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
@@ -42,7 +43,9 @@
 //! Mach 0.8 ([#1198][i1198]). #1198's warning names four comparisons of the normal force through
 //! Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
 //! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
-//! none.
+//! none. So does [#679][i679], on every tube fin set at any speed: no measurement of a tube fin's
+//! normal force was found, and one weak one of its center of pressure. Its warning names [#228][i228]'s center of pressure,
+//! [#234][i234], the body's interference left out, and [#767][i767].
 //!
 //! Two more warn where a part flies on its own after a separation, with only its devices' drag
 //! ([`separated_part_issue_warnings`]): a booster ([#179][i179]), and a part that starts with
@@ -118,6 +121,10 @@
 //! [i710]: https://github.com/nrdptel/fusionspace-eridanus/issues/710
 //! [i1346]: https://github.com/nrdptel/fusionspace-eridanus/issues/1346
 //! [i1290]: https://github.com/nrdptel/fusionspace-eridanus/issues/1290
+//! [i228]: https://github.com/nrdptel/fusionspace-eridanus/issues/228
+//! [i234]: https://github.com/nrdptel/fusionspace-eridanus/issues/234
+//! [i679]: https://github.com/nrdptel/fusionspace-eridanus/issues/679
+//! [i767]: https://github.com/nrdptel/fusionspace-eridanus/issues/767
 //! [adr-188]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0188-release-notes-and-the-flattering-side-survey.md
 //! [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
 //! [adr-190]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md
@@ -362,6 +369,25 @@ pub const OFF_AXIS_CG_LIMIT_M: f64 = 1e-9;
 /// direction in such a wind, so a level this slow has no direction worth interpolating.
 pub const NEAR_CALM_WIND_M_S: f64 = 1.5;
 
+/// The sentences #228's and #679's warnings close on, naming
+/// [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), which holds wherever either
+/// does: each tube's flow is taken as unchoked up to the tube-fin model's limit
+/// ([`hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT`]), whatever its length, and no source covers tube
+/// fins near that speed. Angle of attack, the gaps between the tubes and the body and separation
+/// at the lip may choke a tube sooner, by an amount no source bounds
+/// (`docs/research/tube-fin-data.md` §5), so it holds at any speed. That note's friction-only
+/// onsets take a tube's inlet at the flight's Mach number, so the passage quotes none. `what`
+/// names the numbers that may then read either way.
+fn tube_choke(what: &str) -> String {
+    let limit = hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT;
+    format!(
+        "Each tube's flow is taken as unchoked up to Mach {limit}, whatever its length, and no \
+         source covers tube fins near that speed. Angle of attack, the gaps between the tubes \
+         and the body and separation at the lip may choke a tube sooner (#767). Where a tube \
+         chokes, {what} may read either way"
+    )
+}
+
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
 /// brackets after the meters, as the command line prints them (ADR-210).
 const FOOT_M: f64 = 0.3048;
@@ -533,6 +559,20 @@ pub enum KnownIssue {
     /// downwash, so the summed slope reads high and the center of pressure aft: the margin may
     /// read high.
     FinSetBehindAnother,
+    /// [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228): tube fins' drag. Five
+    /// flights without drag inserts of a near twin of OpenRocket's *Tube fin rocket* (Staab,
+    /// NARAM-54, 2012) put its drag coefficient near 2.5, against HPR Sim's 1.654 on OpenRocket's,
+    /// so the drag may read low (`docs/research/tube-fin-nar-reports.md` §2). Its
+    /// warning names [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), on the
+    /// same condition: a tube's flow may choke below the model's Mach limit.
+    TubeFinDrag,
+    /// [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679): no measurement of a tube
+    /// fin's normal force was found, and one weak one of its center of pressure, so the margin may
+    /// read high or low. Its warning names [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)
+    /// for the center of pressure, [#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234),
+    /// the body's interference left out, and
+    /// [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), on the same condition.
+    TubeFinNormalForce,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -606,11 +646,13 @@ impl KnownIssue {
             Self::SupersonicWholeDrag => 1513,
             Self::TopMachReadsLow => 1019,
             Self::FinSetBehindAnother => 730,
+            Self::TubeFinDrag => 228,
+            Self::TubeFinNormalForce => 679,
         }
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #730, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
+    /// #121, #172, #325, #326, #679, #730, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
     /// whose signs depend on the case ([ADR-201][adr-201]), and for #1019, the top Mach number;
     /// the drag for the rest.
     ///
@@ -627,7 +669,8 @@ impl KnownIssue {
             | Self::ForwardSweptFinSlope
             | Self::FinSetsAtOneStation
             | Self::FreeformFinCenterOfPressure
-            | Self::FinSetBehindAnother => IssueKind::Stability,
+            | Self::FinSetBehindAnother
+            | Self::TubeFinNormalForce => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
             | Self::SinglePodMoment
             | Self::BodyDampingStation
@@ -650,12 +693,13 @@ impl KnownIssue {
             | Self::BoattailBaseDrag
             | Self::OgiveWaveDrag
             | Self::BaseDragRule
-            | Self::SupersonicWholeDrag => IssueKind::Drag,
+            | Self::SupersonicWholeDrag
+            | Self::TubeFinDrag => IssueKind::Drag,
         }
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #730, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
+    /// #325, #326, #679, #730, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
     pub fn is_stability(self) -> bool {
         self.kind() == IssueKind::Stability
@@ -663,7 +707,7 @@ impl KnownIssue {
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
-    /// #325, #326, #730 and #870, which hold at any speed, #179 and #354, which are a separated part's,
+    /// #228, #325, #326, #679, #730 and #870, which hold at any speed, #179 and #354, which are a separated part's,
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
@@ -676,6 +720,8 @@ impl KnownIssue {
                 | Self::SubsonicBoattailDrag
                 | Self::FinSetsAtOneStation
                 | Self::FinSetBehindAnother
+                | Self::TubeFinDrag
+                | Self::TubeFinNormalForce
                 | Self::TurbulentFriction
                 | Self::FreeformFinCenterOfPressure
                 | Self::BoosterAirframeDrag
@@ -1210,6 +1256,35 @@ impl IssueWarning {
                  forward of the summed one. So the margin may read high by as \
                  much or more"
                 .to_owned(),
+            // #767 holds wherever a tube fin set flies, at any speed, and bears on the same drag.
+            KnownIssue::TubeFinDrag => format!(
+                "on a near twin of OpenRocket's Tube fin rocket, flown five times on C6-5 motors \
+                 without drag inserts (Staab, 2012), the apogees put the drag coefficient near \
+                 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a simple \
+                 flight model at that drag overshoots those apogees by 15% to 18%. That is one \
+                 rocket on one motor, a sample and not a bound. So the drag may read low: \
+                 {high}. {}",
+                tube_choke("the drag")
+            ),
+            // #228's center of pressure, #234 and #767 hold wherever a tube fin set flies, at any
+            // speed, and bear on the same normal force and center of pressure.
+            KnownIssue::TubeFinNormalForce => format!(
+                "no measurement of a tube fin's normal force was found, and one weak one of its \
+                 center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their \
+                 center a quarter of their length aft of the leading edge up to Mach 0.5, where \
+                 on long tubes HPR Sim's sits near the leading edge. \
+                 On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 \
+                 in OpenRocket, and the center of the longest ring measured, which sits ahead of \
+                 its leading edge, would give 0.29. A 1997 blower-jet test of four small models \
+                 measured where tube fins move the center of pressure, and both codes miss it by \
+                 about as much (#228). Slender-body theory says the body raises the tubes' lift, \
+                 which HPR Sim leaves out, but rings measured around a body lifted less than \
+                 alone, and no measurement of tubes beside a body was found (#234). So the margin \
+                 may read low, or high by 0.50 calibers on that rocket or more. Check the design \
+                 in OpenRocket too, and take the smaller margin as the more cautious figure, not \
+                 a bound. {}",
+                tube_choke("the margin")
+            ),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
         if !self.issue.has_mach_condition() {
@@ -1261,11 +1336,15 @@ pub fn issue_warnings<'a>(
     let mut square = Vec::new();
     let mut screwed = Vec::new();
     let mut ogive = Vec::new();
+    let mut tube_finned = Vec::new();
     for (id, part) in parts {
         // Every fin set's edges take Niskanen's rules, and its root a junction left out; a tube
         // fin set's walls are charged as square-edged fins (`hpr_aero::drag`).
         if matches!(part, Part::FinSet(_) | Part::TubeFinSet(_)) {
             finned.push(id.to_owned());
+        }
+        if matches!(part, Part::TubeFinSet(_)) {
+            tube_finned.push(id.to_owned());
         }
         if let Part::FinSet(fins) = part
             && fins.cross_section == FinCrossSection::Square
@@ -1362,6 +1441,11 @@ pub fn issue_warnings<'a>(
     // rocket's, so it warns on every rocket faster than sound.
     if supersonic {
         warn(KnownIssue::SupersonicWholeDrag, Vec::new());
+    }
+    // No tube fin rocket's drag is measured but one rocket's flights, and a tube may choke at a
+    // speed no source bounds, so every tube fin set warns at any speed.
+    if !tube_finned.is_empty() {
+        warn(KnownIssue::TubeFinDrag, tube_finned);
     }
     warnings
 }
@@ -1999,7 +2083,9 @@ pub fn boattail_base_issue_warnings(
 /// [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) for its fin sets that share a station,
 /// then [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730) for its fin sets one behind
 /// another, then [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) for its freeform fin sets at any
-/// speed ([`FREEFORM_FIN_MARGIN_CAL`]). They are errors in HPR Sim's normal force, not its drag, so
+/// speed ([`FREEFORM_FIN_MARGIN_CAL`]), then
+/// [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679) for its tube fin sets at any
+/// speed. They are errors in HPR Sim's normal force, not its drag, so
 /// a flight on a drag of its own meets them and one on a normal-force table of its own doesn't,
 /// as with [`stability_issue_warnings`]. A flight with no top Mach number meets none.
 ///
@@ -2061,6 +2147,22 @@ pub fn layout_stability_issue_warnings(
             issue: KnownIssue::FreeformFinCenterOfPressure,
             max_mach,
             parts: freeform,
+            detail: None,
+        });
+    }
+    // No measurement of a tube fin's normal force was found, and one weak one of its center of
+    // pressure; the warning holds at any speed.
+    let tube_finned: Vec<String> = layout
+        .components
+        .iter()
+        .filter(|component| matches!(component.part, Part::TubeFinSet(_)))
+        .map(|component| component.id.clone())
+        .collect();
+    if !tube_finned.is_empty() {
+        warnings.push(IssueWarning {
+            issue: KnownIssue::TubeFinNormalForce,
+            max_mach,
+            parts: tube_finned,
             detail: None,
         });
     }
@@ -3090,6 +3192,159 @@ mod tests {
         );
     }
 
+    /// A set of six tubes the size of OpenRocket's *Tube fin rocket*'s.
+    fn tubes() -> Part {
+        Part::TubeFinSet(hpr_design::TubeFinSet {
+            count: 6,
+            length_m: 0.0762,
+            outer_radius_m: 0.012_395,
+            thickness_m: 0.000_33,
+            base_angle_rad: 0.0,
+            material: wood(),
+        })
+    }
+
+    /// The index of component `id` in `layout`.
+    fn component_index(layout: &Layout, id: &str) -> usize {
+        layout
+            .components
+            .iter()
+            .position(|component| component.id == id)
+            .unwrap_or_else(|| panic!("no {id}"))
+    }
+
+    /// Issues #228 (drag) and #679 (normal force and center of pressure): every tube fin set, at
+    /// any speed, listed by id; a flat fin set never meets either, and a flight with no top Mach
+    /// number meets neither.
+    #[test]
+    fn a_tube_fin_set_meets_228_and_679_at_any_speed_a_fin_set_never() {
+        let tubes = tubes();
+        let flat = fins(FinCrossSection::Square);
+        for mach in [0.05, 0.79, 3.0, f64::NAN] {
+            let drag: Vec<(u32, Vec<String>)> = issue_warnings(
+                [("nose", &nose(NoseShape::Conical {})), ("tubes", &tubes)],
+                at(mach),
+            )
+            .into_iter()
+            .filter(|warning| warning.number() == 228)
+            .map(|warning| (warning.number(), warning.parts))
+            .collect();
+            assert_eq!(drag, [(228, vec!["tubes".to_owned()])], "{mach}");
+            assert!(
+                !numbers(std::slice::from_ref(&flat), mach).contains(&228),
+                "{mach}"
+            );
+        }
+        assert!(issue_warnings([("tubes", &tubes)], None).is_empty());
+        // Every tube fin set is listed, and a flat set beside them isn't.
+        let mut layout = finned(&[(3, 0.0), (3, 0.3), (4, 0.6)]);
+        for id in ["fins0", "fins2"] {
+            let index = component_index(&layout, id);
+            layout.components[index].part = tubes.clone();
+        }
+        assert_eq!(
+            numbered(&layout, 679),
+            [(679, vec!["fins0".to_owned(), "fins2".to_owned()])]
+        );
+        assert!(numbered(&finned(&[(3, 0.0)]), 679).is_empty());
+        for mach in [0.05, 0.79, 3.0, f64::NAN] {
+            assert!(
+                layout_stability_issue_warnings(&layout, at(mach))
+                    .iter()
+                    .any(|warning| warning.number() == 679),
+                "{mach}"
+            );
+        }
+        assert!(layout_stability_issue_warnings(&layout, None).is_empty());
+        // Neither among the other's warnings: the layout's drag warnings hold #228 alone.
+        assert!(
+            !layout_stability_issue_warnings(&layout, at(0.3))
+                .iter()
+                .any(|warning| warning.number() == 228)
+        );
+        let drag: Vec<(u32, Vec<String>)> = layout_issue_warnings(&layout, at(0.3))
+            .into_iter()
+            .filter(|warning| matches!(warning.number(), 228 | 679))
+            .map(|warning| (warning.number(), warning.parts))
+            .collect();
+        assert_eq!(drag, [(228, vec!["fins0".to_owned(), "fins2".to_owned()])]);
+        assert_eq!(KnownIssue::TubeFinDrag.kind(), IssueKind::Drag);
+        assert!(KnownIssue::TubeFinNormalForce.is_stability());
+        for issue in [KnownIssue::TubeFinDrag, KnownIssue::TubeFinNormalForce] {
+            assert!(!issue.has_mach_condition(), "{issue:?}");
+        }
+        assert_eq!(
+            serde_json::to_string(&KnownIssue::TubeFinDrag).unwrap(),
+            "\"tube_fin_drag\""
+        );
+        assert_eq!(
+            serde_json::to_string(&KnownIssue::TubeFinNormalForce).unwrap(),
+            "\"tube_fin_normal_force\""
+        );
+    }
+
+    /// #228's warning gives the drag's low side and names #767; #679's gives the margin's two
+    /// sides and names #228, #234 and #767. Neither quotes the top speed, as both hold at any.
+    #[test]
+    fn the_tube_fin_warnings_name_228_234_and_767() {
+        let choke = |what: &str| {
+            format!(
+                "Each tube's flow is taken as unchoked up to Mach 0.8, whatever its length, and \
+                 no source covers tube fins near that speed. Angle of attack, the gaps between \
+                 the tubes and the body and separation at the lip may choke a tube sooner \
+                 (#767). Where a tube chokes, {what} may read either way"
+            )
+        };
+        let tubes = tubes();
+        let drag = issue_warnings([("tubes", &tubes)], at(0.5))
+            .into_iter()
+            .find(|warning| warning.number() == 228)
+            .unwrap_or_else(|| panic!("a tube fin set meets #228"));
+        assert_eq!(
+            drag.message(),
+            format!(
+                "issue #228: on a near twin of OpenRocket's Tube fin rocket, flown five times on \
+                 C6-5 motors without drag inserts (Staab, 2012), the apogees put the drag \
+                 coefficient near 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a \
+                 simple flight model at that drag overshoots those apogees by 15% to 18%. That \
+                 is one rocket on one motor, a sample and not a bound. So the drag may read low: \
+                 the apogee and top speed read high, and where a fixed delay fires soon after \
+                 apogee the deployment speed reads low. {} \
+                 (https://github.com/nrdptel/fusionspace-eridanus/issues/228)",
+                choke("the drag")
+            )
+        );
+        let mut layout = finned(&[(3, 0.0)]);
+        let index = component_index(&layout, "fins0");
+        layout.components[index].part = tubes;
+        let lift = layout_stability_issue_warnings(&layout, at(0.5))
+            .into_iter()
+            .find(|warning| warning.number() == 679)
+            .unwrap_or_else(|| panic!("a tube fin set meets #679"));
+        assert_eq!(
+            lift.message(),
+            format!(
+                "issue #679: no measurement of a tube fin's normal force was found, and one weak \
+                 one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR \
+                 Sim's, their center a quarter of their length aft of the leading edge up to Mach \
+                 0.5, where on long tubes HPR Sim's sits near the leading edge. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
+                 and 1.87 in OpenRocket, and the center of the longest ring measured, which sits \
+                 ahead of its leading edge, would give 0.29. A 1997 blower-jet test of four \
+                 small models measured where tube fins move the center of pressure, and both \
+                 codes miss it by about as much (#228). Slender-body theory says the body raises \
+                 the tubes' lift, which HPR Sim leaves out, but rings measured around a body \
+                 lifted less than alone, and no measurement of tubes beside a body was found \
+                 (#234). So the margin may read low, or high by 0.50 calibers on that rocket or \
+                 more. Check the design in OpenRocket too, and take the smaller margin as the \
+                 more cautious figure, not a bound. {} \
+                 (https://github.com/nrdptel/fusionspace-eridanus/issues/679)",
+                choke("the margin")
+            )
+        );
+        // The model's limit is the one the sentence quotes.
+        assert_eq!(hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT, 0.8);
+    }
+
     #[test]
     fn every_flight_on_hprs_drag_meets_18_and_none_without_a_top_mach() {
         // At any speed, and apart from the shape's warnings.
@@ -3987,7 +4242,7 @@ mod tests {
         }
         // A body with no fins meets neither.
         assert!(numbers(&[nose(NoseShape::Conical {})], 0.3).is_empty());
-        // A tube fin set's walls are charged as square-edged fins.
+        // A tube fin set's walls are charged as square-edged fins; its drag is #228's too.
         let tubes = Part::TubeFinSet(hpr_design::TubeFinSet {
             count: 6,
             length_m: 0.1,
@@ -3996,7 +4251,7 @@ mod tests {
             base_angle_rad: 0.0,
             material: wood(),
         });
-        assert_eq!(numbers(&[tubes], 0.3), [858, 69]);
+        assert_eq!(numbers(&[tubes], 0.3), [858, 69, 228]);
         // Each lists its fin sets by id.
         let parts = [
             fins(FinCrossSection::Square),
@@ -4674,7 +4929,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 33] = [
+    const EVERY_ISSUE: [KnownIssue; 35] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -4708,6 +4963,8 @@ mod tests {
         KnownIssue::SupersonicWholeDrag,
         KnownIssue::TopMachReadsLow,
         KnownIssue::FinSetBehindAnother,
+        KnownIssue::TubeFinDrag,
+        KnownIssue::TubeFinNormalForce,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -4747,6 +5004,8 @@ mod tests {
             KnownIssue::SupersonicWholeDrag => 30,
             KnownIssue::TopMachReadsLow => 31,
             KnownIssue::FinSetBehindAnother => 32,
+            KnownIssue::TubeFinDrag => 33,
+            KnownIssue::TubeFinNormalForce => 34,
         }
     }
 
