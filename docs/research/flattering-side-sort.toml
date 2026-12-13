@@ -25,6 +25,7 @@ closed = [
   { number = 1180, by = "pull request #1931 (M10.2b12, ADR-418): the Blue Raven reader's docs and a note on each *_fired column that rises say its event comes 1.5 s after the output first turns on (the guide, p15)", fixed = true },
   { number = 1790, by = "pull request #1976: hpr analyze's warning on a corrected top speed gives the gap the humid soundings measured; the interval is unchanged", fixed = false },
   { number = 1767, by = "pull request #1980: before liftoff the boost cut's pad follows the fitted line down, and a top read across the pad that its window's later half reads over 10 m/s slower refuses the log", fixed = true },
+  { number = 1774, by = "pull request #2005 (ADR-427): each box fixed by a test asserting the clean cut, or measured where the log no longer holds it; the reports' warning moves to #2004", fixed = true },
 ]
 
 [audit]
@@ -2774,16 +2775,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Coverage prints, page structure and wording after the boost cut fix."
-
-[[issue]]
-number = 1774
-title = "Boost cut: long runs of bad readings near ignition still move the cut"
-sort = "unknown"
-bears_on = "boost cut, so a log's prediction from the cut"
-side = "cut early on 25 logs of two sweeps, late on 27; effect unmeasured"
-evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts (182 before #1979's fix); 4 to 25 m bad readings before the shortest burns cut 12 of 5,616 early; effect on printed numbers unmeasured."
-warned = true
-warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 
 [[issue]]
 number = 1777

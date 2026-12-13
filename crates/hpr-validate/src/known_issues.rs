@@ -11,8 +11,8 @@
 //! - [`ASSUMED_ALTIMETER_PREDICTED_FIRST`] (#1403): the same, for a flight predicted first.
 //! - [`NOT_HELD_OUT`] (#676): every real flight's apogee error, and every mean of them.
 //! - [`PORT_AND_VENT`] (#1344): the climb's RMS, or its residuals, against a barometric log.
-//! - [`BOOST_CUT_LONG_RUN`] (#1774): every apogee predicted from the boost cut, and every mean
-//!   of them.
+//! - [`BOOST_CUT_MOVED`] (#2004): every apogee predicted from the boost cut, and every mean of
+//!   them.
 //!
 //! [ADR-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
 //! [ADR-420]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0420-m10-2b20-the-reports-warnings.md
@@ -86,14 +86,16 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
            may flatter it. They carry no band for it",
 };
 
-/// [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad
-/// readings near ignition move the boost cut.
-pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
-    number: 1774,
-    text: "issue #1774: bad readings near ignition, from one sample to long runs, and a \
-           barometer that stalls in the coast after a short burn still move the boost cut early \
-           or late on synthetic logs. The cut has no rule that tells such a log from a clean \
-           one, and what that does to the predicted apogee is not measured",
+/// [#2004](https://github.com/nrdptel/fusionspace-eridanus/issues/2004): bad readings near
+/// ignition and a barometer stalling in the coast still move the boost cut, and what a moved cut
+/// does to the predicted apogee is not measured. The move's size is what the boost cut's tests in
+/// `hpr-forensics` print: 1.05 s early at most (small bad readings before the shortest burns),
+/// 0.40 s late at most (runs across a short burn, ADR-427).
+pub const BOOST_CUT_MOVED: ReportIssue = ReportIssue {
+    number: 2004,
+    text: "issue #2004: bad readings near ignition, and a barometer that stalls in the coast, \
+           still move the boost cut on synthetic logs, up to 1.05 s early or 0.40 s late, each \
+           cut after burnout. What a moved cut does to the predicted apogee is not measured",
 };
 
 /// Every issue a report warns of, in issue order.
@@ -102,7 +104,7 @@ pub const ALL: [ReportIssue; 5] = [
     NOT_HELD_OUT,
     PORT_AND_VENT,
     ASSUMED_ALTIMETER_PREDICTED_FIRST,
-    BOOST_CUT_LONG_RUN,
+    BOOST_CUT_MOVED,
 ];
 
 impl ReportIssue {
@@ -212,7 +214,7 @@ mod tests {
         assert_eq!(section(&[]), "");
         let page = section(&[
             Warning::new(ASSUMED_ALTIMETER, "Bella Lui: its apogee error"),
-            Warning::new(BOOST_CUT_LONG_RUN, "every prediction"),
+            Warning::new(BOOST_CUT_MOVED, "every prediction"),
         ]);
         assert!(page.starts_with("## Known issues\n\n"), "{page}");
         assert!(

@@ -79,6 +79,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
     ),
     // Opened after the record's day, so it has no row yet; the text is still held to the file.
     (
+        2004,
+        "crates/hpr-validate/src/known_issues.rs",
+        "\"issue #2004: bad readings near ignition, and a barometer that stalls in the coast, \\",
+    ),
+    (
         1888,
         "crates/hpr-flightdata/src/readings/known_air.rs",
         "\"issue #1888: on days more than 15 K colder",
@@ -312,11 +317,6 @@ const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
         1403,
         "crates/hpr-validate/src/known_issues.rs",
         "\"issue #1403: the altimeter is taken as barometric without evidence of its make or \\",
-    ),
-    (
-        1774,
-        "crates/hpr-validate/src/known_issues.rs",
-        "\"issue #1774: bad readings near ignition, from one sample to long runs, and a \\",
     ),
     (
         585,
@@ -858,7 +858,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "from the boost",
             ),
             "the apogee from the boost",
-            &[674, 676, 1403, 1774],
+            &[674, 676, 1403, 2004],
         ),
         (
             between(
@@ -868,7 +868,7 @@ fn the_pages_that_quote_the_reports_name_their_known_issues() {
                 "start page",
             ),
             "the start page's apogee from the boost",
-            &[674, 676, 1774],
+            &[674, 676, 2004],
         ),
         (
             between(

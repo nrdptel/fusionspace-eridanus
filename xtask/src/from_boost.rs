@@ -802,11 +802,11 @@ fn means_line(page: &mut String, which: &str, m: &Means) {
 }
 
 impl Report {
-    /// The open issues the page warns of ([`known_issues`]): [#1774] on each flight's apogee
+    /// The open issues the page warns of ([`known_issues`]): [#2004] on each flight's apogee
     /// predicted from the boost cut, [#674] on each flight whose altimeter is assumed, and [#676]
     /// on every apogee error.
     ///
-    /// [#1774]: known_issues::BOOST_CUT_LONG_RUN
+    /// [#2004]: known_issues::BOOST_CUT_MOVED
     /// [#674]: known_issues::ASSUMED_ALTIMETER
     /// [#676]: known_issues::NOT_HELD_OUT
     #[must_use]
@@ -841,7 +841,7 @@ impl Report {
         let predicted = ids(&|f| matches!(f.boost, Outcome::Predicted { .. }));
         if !predicted.is_empty() {
             warnings.push(Warning::new(
-                known_issues::BOOST_CUT_LONG_RUN,
+                known_issues::BOOST_CUT_MOVED,
                 format!(
                     "{predicted}: each one's predicted apogee and its error, and every mean and \
                      interval of them"
@@ -1192,8 +1192,8 @@ mod tests {
         (serde_json::from_str(&json).unwrap(), page)
     }
 
-    /// M10.2b20 (ADR-420): the page warns of #1774 on each flight with a prediction from the
-    /// boost cut and not with none (#1979, fixed, no longer), of #674 on each flight whose altimeter is
+    /// M10.2b20 (ADR-420): the page warns of #2004 on each flight with a prediction from the
+    /// boost cut and not with none (#1979 and #1774, fixed, no longer), of #674 on each flight whose altimeter is
     /// assumed and not once each is known, and of #676 on every flight, before the tables.
     #[test]
     fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {
@@ -1207,13 +1207,14 @@ mod tests {
                 .map(|warning| warning.on)
         };
         assert_eq!(
-            on(&report, 1774).as_deref(),
+            on(&report, 2004).as_deref(),
             Some(
                 "bella-lui and ndrt-2020: each one's predicted apogee and its error, and every \
                  mean and interval of them"
             )
         );
         assert_eq!(on(&report, 1979), None);
+        assert_eq!(on(&report, 1774), None);
         let assumed = on(&report, 674).expect("four altimeters are assumed");
         assert!(
             assumed.starts_with("bella-lui, cavour, genesis and lince: "),
@@ -1231,7 +1232,7 @@ mod tests {
             .expect("the page has its section");
         assert!(section < page.find("## The prediction").expect("the table"));
         assert!(!page.contains("[issue #1979]("), "{page}");
-        for number in [674, 676, 1774] {
+        for number in [674, 676, 2004] {
             assert!(page.contains(&format!("[issue #{number}](")), "#{number}");
         }
         // The other side: no prediction, and every altimeter known.
@@ -1248,7 +1249,7 @@ mod tests {
             f.altimeter = Altimeter::Barometric("").kind().to_owned();
         }
         assert_eq!(on(&none, 1979), None);
-        assert_eq!(on(&none, 1774), None);
+        assert_eq!(on(&none, 2004), None);
         assert_eq!(on(&none, 674), None);
         assert!(on(&none, 676).is_some());
         none.flights.clear();

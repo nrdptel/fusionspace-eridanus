@@ -146,15 +146,17 @@ pub const HOLD_S: f64 = 0.75;
 /// slower by what the coast takes off. The top's window's later half is checked as well, against
 /// [`DROP_FLOOR_M_S`], where it holds enough samples to fit. On [#1979][i1979]'s sweep (drag-free
 /// climbs with 0.3 m of noise) this module's tests pin that no log is cut early; smaller bad
-/// readings still cut a few early, and [#1774][i1774]'s sweep some, each
-/// count pinned as a bound. The falls the window after read on the sweeps, measured once, are in
+/// readings still cut a few early ([#2004][i2004]), and [#1774][i1774]'s sweep some, where the
+/// log holds no clean cut ([ADR-427][adr-427]), each count pinned as a bound. The falls the window after read on the sweeps, measured once, are in
 /// [a comment on #1979][m1979]. Drag takes more off in the coast: a rocket that drag slows hard
 /// just after a burn shorter than the window, as a light model rocket's may, can be refused; no
 /// such flight has been flown through the rule. HPR Sim's choice.
 ///
+/// [adr-427]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
 /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
 /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+/// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
 /// [m1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076
 pub const TOP_FROM_PAD_FALL_M_S: f64 =
     DROP_FLOOR_M_S + hpr_core::gravity::STANDARD_GRAVITY_MPS2 * SPEED_WINDOW_S;
@@ -1032,7 +1034,12 @@ mod tests {
 
     /// A draw far from anything a flight logs, in any column's unit: ±2,500.
     fn draws() -> impl FnMut() -> f64 {
-        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        draws_from(0)
+    }
+
+    /// [`draws`] from another seed: `seed` 0 gives [`draws`]' own.
+    fn draws_from(seed: u64) -> impl FnMut() -> f64 {
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15 ^ seed;
         move || {
             state = state
                 .wrapping_mul(6_364_136_223_846_793_005)
@@ -1436,6 +1443,24 @@ mod tests {
         run: u32,
         step_s: f64,
     ) -> FlightLog {
+        pad_bad_log_seeded(climb, burn_s, bad_m, stays, at_s, run, step_s, 0)
+    }
+
+    /// [`pad_bad_log`] with its noise drawn from `seed` ([`draws_from`]).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a test's log, each argument one of its settings"
+    )]
+    fn pad_bad_log_seeded(
+        climb: &dyn Fn(f64) -> f64,
+        burn_s: f64,
+        bad_m: f64,
+        stays: bool,
+        at_s: f64,
+        run: u32,
+        step_s: f64,
+        seed: u64,
+    ) -> FlightLog {
         const SUBSTEPS: u32 = 50;
         #[expect(
             clippy::cast_possible_truncation,
@@ -1444,7 +1469,7 @@ mod tests {
         )]
         let samples = (25.0 / step_s).round() as u32;
         let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
-        let mut draw = draws();
+        let mut draw = draws_from(seed);
         let (mut v, mut h) = (0.0_f64, 0.0_f64);
         let mut time_s = Vec::new();
         let mut altitude_m = Vec::new();
@@ -1495,6 +1520,21 @@ mod tests {
             events: Vec::new(),
             notes: Vec::new(),
         }
+    }
+
+    /// `log` with the samples [`pad_bad_log`] made bad, from `at_s` for `run` samples every
+    /// `step_s`, taken out: what a rule that found every bad sample and left it out would read.
+    fn without_bad(log: &FlightLog, at_s: f64, run: u32, step_s: f64) -> FlightLog {
+        let bad = |t: f64| (at_s - 1e-9..at_s + f64::from(run) * step_s - 1e-9).contains(&t);
+        let mut kept = log.clone();
+        (kept.time_s, kept.altitude_m) = log
+            .time_s
+            .iter()
+            .zip(&log.altitude_m)
+            .filter(|&(&t, _)| !bad(t))
+            .map(|(&t, &h)| (t, h))
+            .unzip();
+        kept
     }
 
     /// [#1362][i1362]'s logs: three bad samples side by side on the pad, faster than the flight's
@@ -1954,9 +1994,12 @@ mod tests {
     /// sample: some are cut early even with both checks on. The
     /// counts at each rate are pinned as printed: the cuts at the clean sample as floors, the
     /// early cuts and the refusals as bounds, so neither check can be dropped without a bound
-    /// failing.
+    /// failing. Each early cut is on the 0.125 s burn, its readings low, and comes after burnout;
+    /// read with its bad samples left out, each is cut at its clean log's sample: the log holds
+    /// the clean cut, so a rule could find it ([#2004][i2004]).
     ///
     /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
     fn small_bad_readings_before_the_shortest_burns_cut_early_at_most_as_pinned() {
         let short = |_tau: f64| 320.0;
@@ -2000,6 +2043,18 @@ mod tests {
                                     early += 1;
                                     let by_s = clean.time_s - cut.time_s;
                                     early_s = (early_s.0.min(by_s), early_s.1.max(by_s));
+                                    let kept = try_cut(&without_bad(&log, at_s, run, step_s));
+                                    assert!(
+                                        burn_s == 0.125
+                                            && bad_m < 0.0
+                                            && cut.time_s > 3.0 + burn_s
+                                            && kept.as_ref().is_ok_and(|kept| {
+                                                (kept.time_s - clean.time_s).abs() < 1e-9
+                                            }),
+                                        "{what} every {step_s} s, {bad_m} m x{run} from {at_s} \
+                                         s: {cut:?}, without its bad samples {kept:?}, clean \
+                                         {clean:?}"
+                                    );
                                 }
                                 Ok(_) => late += 1,
                                 Err(NoCut::TopFromPad { .. }) => from_pad += 1,
@@ -2819,8 +2874,12 @@ mod tests {
     /// samples. Either way the window's speed swings down and back up by more than the cut's fall
     /// all through the coast.
     fn stalling_log(stalls: bool, catch_up: bool) -> FlightLog {
+        stalling_log_of(60.0, 2.8, stalls, catch_up)
+    }
+
+    /// [`stalling_log`]'s flight climbing at `climb_m_s2` for `burn_s`.
+    fn stalling_log_of(climb_m_s2: f64, burn_s: f64, stalls: bool, catch_up: bool) -> FlightLog {
         const STEP_S: f64 = 0.05;
-        const BURN_S: f64 = 2.8;
         let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
         let mut draw = draws();
         let mut time_s = Vec::new();
@@ -2830,13 +2889,13 @@ mod tests {
             let t = f64::from(i) * STEP_S;
             let tau = (t - 3.0).max(0.0);
             // The height in closed form: constant acceleration, then gravity alone.
-            let h = if tau <= BURN_S {
-                0.5 * 60.0 * tau * tau
+            let h = if tau <= burn_s {
+                0.5 * climb_m_s2 * tau * tau
             } else {
-                let c = tau - BURN_S;
-                0.5 * 60.0 * BURN_S * BURN_S + 60.0 * BURN_S * c - 0.5 * g * c * c
+                let c = tau - burn_s;
+                0.5 * climb_m_s2 * burn_s * burn_s + climb_m_s2 * burn_s * c - 0.5 * g * c * c
             };
-            if stalls && tau > BURN_S {
+            if stalls && tau > burn_s {
                 if i % 13 < 3 {
                     lag_m += (h - previous_m) * 2.0 / 3.0;
                     back_m = lag_m / 3.0;
@@ -2916,9 +2975,15 @@ mod tests {
     /// after the top ([#1979][i1979]) refuses 142 of those 155.
     /// Before the pad followed the line down and [`NoCut::TopFromPad`] ([#1767][i1767]), 5,174
     /// were cut where the clean log is, and 24 with every bad sample on the pad (runs of five or
-    /// more 60 m high on the two hardest climbs) and 262 reaching ignition were cut elsewhere; the
-    /// 40 still cut elsewhere are open ([#1774][i1774]).
+    /// more 60 m high on the two hardest climbs) and 262 reaching ignition were cut elsewhere.
+    /// Each of the 40 still cut elsewhere is on the 0.5 s burn, its readings 60 m high on half
+    /// the burn's samples or more, and is cut after burnout, 0.07 s early to 0.40 s late. Read
+    /// without its bad samples, as a rule that found each one and left it out would read it, none
+    /// is cut at the clean log's sample (0.14 s early to 0.40 s late): the burn's own readings
+    /// place the clean cut, and here they are the bad ones, so the cut stands
+    /// ([ADR-427][adr-427], [#1774][i1774]). The test asserts each of these and prints the ranges.
     ///
+    /// [adr-427]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
     /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
     /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
@@ -2974,6 +3039,13 @@ mod tests {
         ];
         let (mut logs, mut same, mut transonic, mut on_pad, mut into_climb) = (0, 0, 0, 0, 0);
         let (mut from_pad, mut into_early, mut into_late) = (0, 0, 0);
+        // For those cut elsewhere: how far from the clean log's cut, s, least and most; and read
+        // without their bad samples, how many are cut at the clean log's sample and how far.
+        let (mut moved_s, mut kept_s) = (
+            (f64::INFINITY, f64::NEG_INFINITY),
+            (f64::INFINITY, f64::NEG_INFINITY),
+        );
+        let (mut kept_at_clean, mut kept_refused) = (0, 0);
         for step_s in [0.1, 0.07, 0.05, 0.02] {
             for (what, climb, burn_s, bad_m, stays) in flights {
                 let clean = try_cut(&pad_bad_log(climb, burn_s, 0.0, false, 0.0, 0, step_s))
@@ -2992,12 +3064,50 @@ mod tests {
                                 Err(NoCut::TopFromPad { .. }) if reaching => from_pad += 1,
                                 found if reaching => {
                                     into_climb += 1;
-                                    if let Ok(cut) = found {
-                                        if cut.index < clean.index {
-                                            into_early += 1;
-                                        } else {
-                                            into_late += 1;
+                                    // Each is cut, after the true burnout; none on the step's
+                                    // flight, whose bad samples never end.
+                                    let cut = found.unwrap_or_else(|why| {
+                                        panic!(
+                                            "{what} every {step_s} s, {run} from {at_s} s: {why:?}"
+                                        )
+                                    });
+                                    assert!(
+                                        !stays && cut.time_s > 3.0 + burn_s,
+                                        "{what} every {step_s} s, {run} from {at_s} s: {cut:?}"
+                                    );
+                                    // Each is on the 0.5 s burn, its readings high on half the
+                                    // burn's samples or more (ADR-427).
+                                    let in_burn =
+                                        |t: f64| t > 3.0 + 1e-9 && t <= 3.0 + burn_s + 1e-9;
+                                    let is_bad = |t: f64| {
+                                        (at_s - 1e-9..at_s + f64::from(run) * step_s - 1e-9)
+                                            .contains(&t)
+                                    };
+                                    let burn = log.time_s.iter().filter(|&&t| in_burn(t));
+                                    let (all, bad) = burn.fold((0, 0), |(all, bad), &t| {
+                                        (all + 1, bad + usize::from(is_bad(t)))
+                                    });
+                                    assert!(
+                                        burn_s == 0.5 && sign > 0.0 && 2 * bad >= all,
+                                        "{what} every {step_s} s, {run} from {at_s} s: {bad} of \
+                                         the burn's {all} samples bad"
+                                    );
+                                    let by_s = cut.time_s - clean.time_s;
+                                    moved_s = (moved_s.0.min(by_s), moved_s.1.max(by_s));
+                                    if cut.index < clean.index {
+                                        into_early += 1;
+                                    } else {
+                                        into_late += 1;
+                                    }
+                                    // Read as a rule that found each bad sample and left it out
+                                    // would read it.
+                                    match try_cut(&without_bad(&log, at_s, run, step_s)) {
+                                        Ok(kept) => {
+                                            let by_s = kept.time_s - clean.time_s;
+                                            kept_at_clean += usize::from(by_s.abs() < 1e-9);
+                                            kept_s = (kept_s.0.min(by_s), kept_s.1.max(by_s));
                                         }
+                                        Err(_) => kept_refused += 1,
                                     }
                                 }
                                 _ => on_pad += 1,
@@ -3010,14 +3120,158 @@ mod tests {
         println!(
             "{logs} logs with bad samples near ignition: {same} cut where the clean log is, \
              {transonic} refused as transonic; with them reaching ignition, {from_pad} refused for \
-             a top read across the pad and {into_climb} cut elsewhere or refused otherwise \
-             ({into_early} cut early, {into_late} late); {on_pad} with every bad sample on the pad \
-             cut elsewhere or refused otherwise"
+             a top read across the pad and {into_climb} cut elsewhere ({into_early} early, \
+             {into_late} late, {:+.2} to {:+.2} s from the clean log's cut; without their bad \
+             samples {kept_at_clean} cut at the clean log's sample, {kept_refused} refused, the \
+             rest {:+.2} to {:+.2} s from it); {on_pad} with every bad sample on the pad cut \
+             elsewhere or refused otherwise",
+            moved_s.0, moved_s.1, kept_s.0, kept_s.1
         );
         assert!(
-            on_pad == 0 && same >= 5257 && into_climb <= 40 && from_pad <= 163,
-            "{on_pad} on the pad, {into_climb} reaching, {from_pad} refused for a top read across \
-             the pad"
+            on_pad == 0
+                && same >= 5257
+                && into_climb <= 40
+                && into_early <= 13
+                && into_late <= 27
+                && from_pad <= 163,
+            "{on_pad} on the pad, {into_climb} reaching ({into_early} early, {into_late} late), \
+             {from_pad} refused for a top read across the pad"
+        );
+        // ADR-427: the samples that place the clean cut are the bad ones.
+        assert_eq!(
+            kept_at_clean, 0,
+            "cut at the clean sample without their bad samples"
+        );
+    }
+    /// Bad samples just before ignition on any noise draw ([#1774][i1774]): a 10 Hz log with
+    /// three samples low by the flight's bad meters, starting from 2.60 to 2.80 s (the last run
+    /// ends at ignition, 3.0 s), on the four flights of
+    /// [`bad_samples_near_ignition_at_any_rate_keep_the_clean_cut`] that the sweep cuts, each on 40
+    /// draws of its noise other than the sweep's own. Each is cut at the sample its own draw's
+    /// clean log is: 800 logs. With a form of the rule for a fall that climbs back that asked for
+    /// the line to stand still, such a log with three samples 60 m low was cut early on 6 of 10
+    /// other draws ([#1774][i1774]'s account, not committed). The tail-off's 100 m low is refused
+    /// as transonic, as in the sweep.
+    ///
+    /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
+    #[test]
+    fn bad_samples_before_ignition_keep_the_clean_cut_on_any_noise_draw() {
+        let constant = |_tau: f64| 40.0;
+        let hard = |_tau: f64| 80.0;
+        let harder = |_tau: f64| 160.0;
+        /// The net push, as a function of the time since ignition.
+        type Climb<'a> = &'a dyn Fn(f64) -> f64;
+        // (what, net push, burn, bad meters)
+        let flights: [(&str, Climb, f64, f64); 4] = [
+            ("80 m/s", &constant, 2.0, 45.0),
+            ("50 m/s", &constant, 1.25, 30.0),
+            ("80 m/s² for 1 s", &hard, 1.0, 60.0),
+            ("160 m/s² for 0.5 s", &harder, 0.5, 60.0),
+        ];
+        let mut logs = 0;
+        for seed in 1..=40_u64 {
+            for (what, climb, burn_s, bad_m) in flights {
+                let clean = try_cut(&pad_bad_log_seeded(
+                    climb, burn_s, 0.0, false, 0.0, 0, 0.1, seed,
+                ))
+                .unwrap_or_else(|why| panic!("{what}, draw {seed}, clean: {why:?}"));
+                for k in 0..5_u32 {
+                    let at_s = 2.6 + 0.05 * f64::from(k);
+                    let bad = try_cut(&pad_bad_log_seeded(
+                        climb, burn_s, -bad_m, false, at_s, 3, 0.1, seed,
+                    ));
+                    assert!(
+                        bad.as_ref().is_ok_and(|cut| cut.index == clean.index),
+                        "{what}, draw {seed}, from {at_s} s: {bad:?}, clean {clean:?}"
+                    );
+                    logs += 1;
+                }
+            }
+        }
+        assert_eq!(logs, 800);
+    }
+
+    /// A barometer stalling in the coast after a burn of any length ([#1774][i1774]):
+    /// [`stalling_log`]'s stalls after six burns, 0.3, 0.5 and 1 s at 150 m/s² and 1.5, 2 and
+    /// 2.8 s at 60 m/s², the lag kept or caught up: twelve logs. A top read across the pad, as a
+    /// burn shorter than about [`SPEED_WINDOW_S`] reads it, leaves the rule for a fall that
+    /// climbs back on in the coast, where a stall's swing could read a new top and cut the log
+    /// late: each is cut after burnout, from 0.40 s before its clean log's cut to 0.30 s after it,
+    /// two at it (the test prints them). A rule can't put the others at the clean log's sample
+    /// ([ADR-427][adr-427]): the stalls are in the coast's readings that place it. Read with every
+    /// sample more than 1 m off the true height left out, the six that keep their lag are refused
+    /// (too little of the coast is left to cut), and the six that catch up are cut 0.05 to 0.15 s
+    /// late; none at the clean log's sample. With a form of the rule for a fall that climbs back
+    /// that asked for the line to stand still, 150 m/s² for 0.3 s with 4 of every 20 samples at a
+    /// third of the rate was cut at 6.95 s, against 5.70 s clean (measured once, not committed).
+    ///
+    /// [adr-427]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-the-boost-cut-where-the-log-holds-no-clean-cut.md
+    /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
+    #[test]
+    fn a_barometer_stalling_after_any_burn_is_cut_in_the_coast() {
+        let mut moved_s = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut at_clean, mut kept_at_clean, mut kept_refused) = (0, 0, 0);
+        let mut kept_s = (f64::INFINITY, f64::NEG_INFINITY);
+        for (climb_m_s2, burn_s) in [
+            (150.0, 0.3),
+            (150.0, 0.5),
+            (150.0, 1.0),
+            (60.0, 1.5),
+            (60.0, 2.0),
+            (60.0, 2.8),
+        ] {
+            let truth = stalling_log_of(climb_m_s2, burn_s, false, false);
+            let clean = try_cut(&truth)
+                .unwrap_or_else(|why| panic!("{climb_m_s2} m/s² for {burn_s} s: {why:?}"));
+            for catch_up in [false, true] {
+                let log = stalling_log_of(climb_m_s2, burn_s, true, catch_up);
+                let cut = try_cut(&log).unwrap_or_else(|why| {
+                    panic!("{climb_m_s2} m/s² for {burn_s} s, catching up {catch_up}: {why:?}")
+                });
+                let by_s = cut.time_s - clean.time_s;
+                assert!(
+                    cut.time_s > 3.0 + burn_s && (-0.40 - 1e-9..=0.30 + 1e-9).contains(&by_s),
+                    "{climb_m_s2} m/s² for {burn_s} s, catching up {catch_up}: {cut:?}, clean \
+                     {clean:?}"
+                );
+                moved_s = (moved_s.0.min(by_s), moved_s.1.max(by_s));
+                at_clean += usize::from(cut.index == clean.index);
+                // Every sample more than 1 m off the true height left out.
+                let mut kept = log.clone();
+                (kept.time_s, kept.altitude_m) = log
+                    .time_s
+                    .iter()
+                    .zip(&log.altitude_m)
+                    .zip(&truth.altitude_m)
+                    .filter(|&((_, h), true_h)| (h - true_h).abs() < 1.0)
+                    .map(|((&t, &h), _)| (t, h))
+                    .unzip();
+                let kept = try_cut(&kept);
+                // Keeping its lag, too little of the coast is left to cut.
+                assert_eq!(
+                    kept.is_err(),
+                    !catch_up,
+                    "{climb_m_s2} m/s² for {burn_s} s, catching up {catch_up}: {kept:?}"
+                );
+                match kept {
+                    Ok(kept) => {
+                        let by_s = kept.time_s - clean.time_s;
+                        kept_at_clean += usize::from(by_s.abs() < 1e-9);
+                        kept_s = (kept_s.0.min(by_s), kept_s.1.max(by_s));
+                    }
+                    Err(_) => kept_refused += 1,
+                }
+            }
+        }
+        println!(
+            "12 stalling logs: cut {:+.2} to {:+.2} s from the clean log's cut, {at_clean} at it; \
+             without the samples off the true height {kept_at_clean} at it, {kept_refused} \
+             refused, the rest {:+.2} to {:+.2} s from it",
+            moved_s.0, moved_s.1, kept_s.0, kept_s.1
+        );
+        assert_eq!(
+            kept_at_clean, 0,
+            "cut at the clean sample without the stalled samples"
         );
     }
 }
