@@ -1949,4 +1949,113 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         assert!(ci.contains("  push:\n    branches: [main]\n"));
         assert!(ci.contains("  schedule:\n"));
     }
+
+    /// Every workflow installs the toolchain through `scripts/rustup-install.sh`, under bash
+    /// (a Windows runner's default shell is PowerShell), so a download that fails for a moment
+    /// is tried again instead of failing the job: on 2026-12-13 one DNS lookup failed a night
+    /// (#1989).
+    #[test]
+    fn every_workflow_installs_the_toolchain_through_the_retrying_script() {
+        let root = crate::designs::root().unwrap();
+        let mut installs = std::collections::BTreeMap::new();
+        for entry in std::fs::read_dir(root.join(".github/workflows")).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let text = std::fs::read_to_string(&path)
+                .unwrap()
+                .replace("\r\n", "\n");
+            let lines: Vec<&str> = text.lines().collect();
+            for (at, line) in lines.iter().enumerate() {
+                let step = line.trim_start().trim_start_matches("- ");
+                assert!(
+                    !(step.starts_with("run:")
+                        && ["rustup toolchain install", "rustup install"]
+                            .iter()
+                            .any(|bare| step.contains(bare))),
+                    "{name}:{}: install the toolchain with scripts/rustup-install.sh",
+                    at + 1
+                );
+                if step == "run: scripts/rustup-install.sh" {
+                    *installs.entry(name.clone()).or_insert(0) += 1;
+                    let shell = format!("{}shell: bash", " ".repeat(line.len() - step.len()));
+                    assert_eq!(
+                        lines.get(at + 1).copied(),
+                        Some(shell.as_str()),
+                        "{name}:{}: the script runs under bash",
+                        at + 2
+                    );
+                }
+            }
+        }
+        for workflow in ["ci.yml", "release.yml", "regenerate-references.yml"] {
+            assert!(
+                installs.get(workflow).is_some_and(|&n| n > 0),
+                "{installs:?}"
+            );
+        }
+    }
+
+    /// `scripts/rustup-install.sh` runs `rustup toolchain install` again after a failure, up to
+    /// one attempt more than it has delays, and fails once every attempt has. A fake `rustup`
+    /// that fails its first calls stands in for a network that is down for a while (#1989).
+    #[cfg(unix)]
+    #[test]
+    fn the_install_script_tries_again_after_a_failed_download() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = crate::designs::root().unwrap();
+        let script = root.join("scripts/rustup-install.sh");
+        // The script's success, the fake's calls, one a line, and the script's stderr.
+        let run = |failures: u32, delays: &str| -> (bool, String, String) {
+            let scratch = tempfile::tempdir().unwrap();
+            let dir = scratch.path();
+            let calls = dir.join("calls");
+            let fake = dir.join("rustup");
+            let body = format!(
+                "#!/bin/sh\necho \"$*\" >> '{calls}'\ntest \"$(grep -c . '{calls}')\" -gt {failures}\n",
+                calls = calls.display()
+            );
+            std::fs::write(&fake, body).unwrap();
+            std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let path = format!(
+                "{}:{}",
+                dir.display(),
+                std::env::var("PATH").unwrap_or_default()
+            );
+            let out = std::process::Command::new("bash")
+                .arg(&script)
+                .env("PATH", path)
+                .env("RUSTUP_INSTALL_DELAYS", delays)
+                .output()
+                .unwrap();
+            let calls = std::fs::read_to_string(calls).unwrap_or_default();
+            (
+                out.status.success(),
+                calls,
+                String::from_utf8_lossy(&out.stderr).into_owned(),
+            )
+        };
+        let install = "toolchain install\n";
+
+        // The first attempt works: one call, nothing said.
+        let (ok, calls, err) = run(0, "0 0 0");
+        assert!(ok && err.is_empty(), "{err}");
+        assert_eq!(calls, install);
+        // Two failed downloads, then one that works: the job goes on.
+        let (ok, calls, err) = run(2, "0 0 0");
+        assert!(ok, "{err}");
+        assert_eq!(calls, install.repeat(3));
+        assert!(
+            err.contains("attempt 2 of 4 failed; trying again in 0 s"),
+            "{err}"
+        );
+        // Down through every attempt: the step fails after the fourth.
+        let (ok, calls, err) = run(9, "0 0 0");
+        assert!(!ok);
+        assert_eq!(calls, install.repeat(4));
+        assert!(err.contains("all 4 attempts failed"), "{err}");
+        // The attempts follow the delays given: one delay, two attempts.
+        let (ok, calls, _) = run(9, "0");
+        assert!(!ok);
+        assert_eq!(calls, install.repeat(2));
+    }
 }

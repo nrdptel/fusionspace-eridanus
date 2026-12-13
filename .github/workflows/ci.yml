@@ -96,8 +96,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # rustup installs the toolchain, components and targets pinned in rust-toolchain.toml.
-      - run: rustup toolchain install
+      # rustup installs the toolchain, components and targets pinned in rust-toolchain.toml; the
+      # script tries again when a download fails (#1989).
+      - run: scripts/rustup-install.sh
+        shell: bash
       - run: cargo fmt --all --check
 
   clippy:
@@ -105,7 +107,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
@@ -138,7 +141,8 @@ jobs:
       RUSTFLAGS: -D warnings
     steps: &test-build-steps
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - run: scripts/native-toolchain.sh
         shell: bash
       - uses: Swatinem/rust-cache@v2
@@ -177,7 +181,8 @@ jobs:
     steps: &test-part-steps
       - uses: actions/checkout@v7
       # No part builds, but xtask's tests ask cargo for the workspace's packages.
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       # The design format's generated TypeScript and Python readers run in xtask's tests (M3.3c):
       # Node.js runs TypeScript as it is from 22.18, and the Python needs 3.11.
       - uses: actions/setup-node@v7
@@ -317,7 +322,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         run: scripts/native-toolchain.sh
         shell: bash
@@ -341,7 +347,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
@@ -378,7 +385,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         run: scripts/native-toolchain.sh
         shell: bash
@@ -430,7 +438,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         run: scripts/native-toolchain.sh
         shell: bash
@@ -477,7 +486,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         run: scripts/native-toolchain.sh
         shell: bash
@@ -527,7 +537,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - run: scripts/native-toolchain.sh
         shell: bash
       - uses: Swatinem/rust-cache@v2
@@ -597,7 +608,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         run: scripts/native-toolchain.sh
         shell: bash
@@ -750,7 +762,8 @@ jobs:
     if: needs.scope.outputs.full == 'true'
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - run: scripts/native-toolchain.sh
         shell: bash
       - uses: Swatinem/rust-cache@v2
@@ -778,7 +791,8 @@ jobs:
       - name: Every part passed
         run: test "${{ needs.fit-part.result }}" = success
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - run: scripts/native-toolchain.sh
         shell: bash
       - uses: Swatinem/rust-cache@v2
@@ -799,7 +813,8 @@ jobs:
       RUSTDOCFLAGS: -D warnings
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
@@ -821,7 +836,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
@@ -837,7 +853,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
@@ -871,7 +888,8 @@ jobs:
       - if: env.RUN == 'true'
         uses: actions/checkout@v7
       - if: env.RUN == 'true'
-        run: rustup toolchain install
+        run: scripts/rustup-install.sh
+        shell: bash
       - if: env.RUN == 'true'
         uses: Swatinem/rust-cache@v2
         with:
@@ -887,7 +905,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: taiki-e/install-action@v2
         with:
           # deny.toml is written for this version; bump both together.
@@ -908,7 +927,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
         with:
           # Only main saves: pull requests restore main's cache, and the repository stays under
