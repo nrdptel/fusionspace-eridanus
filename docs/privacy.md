@@ -1,0 +1,119 @@
+# Privacy
+
+See what FusionSpace HPR sends over the network, what it keeps on your computer and how to delete
+it.
+
+This page covers every release of FusionSpace HPR's simulator, HPR Sim: the `hpr` command line,
+the Rust library and the Python package. It covers this website too.
+
+> **How far to trust it.** This page was written on December 13, 2026, from a reading of every
+> request in the program's source. No test holds it to the code yet.
+> [Online data and the cache](online-data.md) has the technical detail.
+
+HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.
+It never uploads your designs, flight logs or results. It goes online only to answer a command you
+ran, and then it asks a public data service for what that answer needs and nothing more.
+
+## When it goes online
+
+HPR Sim goes online when a command needs data it doesn't have yet. That's a launch day's weather,
+a site's elevation, or a motor's thrust curve, stock or price. `hpr weather` fetches weather,
+`hpr motors` fetches motor data, and `hpr sim` fetches a thrust curve the bundled catalog lacks.
+The simulation itself never touches the network.
+
+Nothing runs in the background. HPR Sim doesn't check for updates, and it doesn't report errors or
+usage.
+
+The `--offline` flag keeps a command off the network. Setting the environment variable
+`HPR_OFFLINE` to `1` does the same for every command. HPR Sim then answers from its cache alone.
+
+The Python package never goes online, since it's built without the network code. The Rust library
+goes online only with its `net` feature, which is off unless you turn it on. Even then, it fetches
+only when your program asks it to.
+
+## What it sends, and to whom
+
+Each request goes to one of five services, at an address that uses HTTPS. It carries what the
+question needs, listed below. It also carries a `User-Agent` line with the program's name and
+version, such as `fusionspace-hpr/0.1.0 (+https://hpr.fusionspace.co)`. Like any web request, it
+shows the service your IP address, or your proxy's if you set one. It carries no cookie, account,
+key or other identifier.
+
+- [Open-Meteo](https://open-meteo.com) gives weather and ground elevation. For weather, HPR Sim
+  sends the site's latitude and longitude, rounded to 5 decimal places: about 1 m (3.3 ft). It
+  also sends the first and last hour wanted, and which weather values. Past days go to
+  `historical-forecast-api.open-meteo.com`, and the rest to `api.open-meteo.com`. For elevation,
+  it sends the latitude and longitude alone.
+- The US National Weather Service's [NOMADS server](https://nomads.ncep.noaa.gov) gives NOAA's GFS
+  and RAP forecasts. HPR Sim sends the edges of a box around the site, 0.6° of latitude and of
+  longitude across. It also sends the forecast's run and hour.
+- The [University of Wyoming](https://weather.uwyo.edu/upperair/sounding.shtml) gives
+  weather-balloon soundings. HPR Sim sends a launch station's number, the date and hour, and the
+  sounding's format. A launch station is a public weather station, not your site.
+- [motor.fusionspace.co](https://motor.fusionspace.co), FusionSpace's own service, gives motor
+  stock and prices. HPR Sim asks for the list of motors in stock, or for one motor's maker and
+  designation.
+- [ThrustCurve.org](https://www.thrustcurve.org) gives motor records and thrust curves. HPR Sim
+  sends a search by maker, designation or impulse class, or a motor's ThrustCurve.org ID.
+
+HPR Sim sends these requests for one purpose: to answer the command you ran. They go straight to
+each service, and FusionSpace sees only the ones made to motor.fusionspace.co. Cloudflare hosts
+that service and handles its requests for FusionSpace, which uses them only to run the service.
+
+Each service keeps and uses what it receives under its own terms:
+[Open-Meteo's](https://open-meteo.com/en/terms),
+[the National Weather Service's](https://www.weather.gov/privacy),
+[ThrustCurve.org's](https://www.thrustcurve.org/info/privacy.html),
+[motor.fusionspace.co's](https://motor.fusionspace.co/privacy) and
+[Cloudflare's](https://www.cloudflare.com/privacypolicy/). For the University of Wyoming's, see
+[its website](https://www.uwyo.edu).
+
+## What it keeps on your computer
+
+HPR Sim saves each answer in a cache folder on your computer, with the address it came from. So
+the cache shows which sites, times and motors you looked up to anyone who can read your files.
+HPR Sim keeps no other data of its own: no settings, history or logs. It writes other files only
+where you tell it to, such as a recording or an export.
+
+The cache folder is:
+
+- on macOS, `~/Library/Caches/co.fusionspace.hpr`;
+- on Windows, `%LOCALAPPDATA%\FusionSpace\hpr\cache`;
+- on Linux and other Unix systems, `$XDG_CACHE_HOME/fusionspace-hpr`, or
+  `~/.cache/fusionspace-hpr` when that variable isn't set;
+- wherever you choose, if you set the environment variable `HPR_CACHE_DIR`.
+
+An answer stays fresh for a time that depends on its source. That's an hour for a forecast or a
+motor's stock, and a year for a site's elevation. Online, HPR Sim fetches a stale answer again.
+Offline, it uses the old one and says so. Nothing deletes old answers: the cache keeps everything
+until you delete it.
+
+To delete what HPR Sim keeps, delete the cache folder. Nothing else needs deleting, and HPR Sim
+fills the cache again the next time it fetches.
+
+## This website
+
+This site, hpr.fusionspace.co, is a set of static pages that GitHub Pages hosts. It sets no
+cookies, runs no analytics or ads, and loads nothing from other sites. Your browser remembers your
+color theme and whether the sidebar is open, in its own storage, and neither choice leaves it.
+GitHub serves the pages and sees what any web request carries, such as your IP address. It handles
+that under
+[GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Downloads
+
+HPR Sim comes from [GitHub's releases](https://github.com/nrdptel/fusionspace-eridanus/releases),
+winget, [PyPI](https://pypi.org/project/fusionspace-hpr/) and
+[crates.io](https://crates.io/crates/fusionspace-hpr). Winget downloads it from GitHub, PyPI holds
+the Python package and crates.io the Rust library. Each handles your download under its own privacy
+policy. They tell FusionSpace how many times a release was downloaded, never who downloaded it.
+
+## Changes and questions
+
+A release that changes what HPR Sim sends or keeps changes this page in the same release. The
+page's history is its
+[source's history on GitHub](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/privacy.md).
+It last changed on December 13, 2026.
+
+Questions about privacy go in an
+[issue on GitHub](https://github.com/nrdptel/fusionspace-eridanus/issues).
