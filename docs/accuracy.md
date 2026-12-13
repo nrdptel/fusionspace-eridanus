@@ -1326,9 +1326,9 @@ unit
 ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/dual-altimeter-spread.md)).
 It is 0.26% to 0.41% by which pair a flight with three units counts, and about 0.25% to 0.65%
 (95%) resampling the flights. On 7 of the 8, u_D is under 0.34% ([the section][real-data-part]),
-so at that figure u_D is more likely too small than too large. Across the pair choices the count
-is 6 to 7 of 8, and across the resampled range 3 to 8, so these flights can't settle which way
-u_D errs. Too small a u_D makes the band below narrower, which a miss fits inside less easily.
+so at that figure u_D is more likely too small than too large. The count is 6 to 7 of 8 across
+the pair choices and 3 to 8 across the resampled range. These flights can't settle which way u_D
+errs. Too small a u_D makes the band below narrower, which a miss fits inside less easily.
 
 One thing is left out of u_D on purpose. A
 [barometric altimeter](glossary.md#barometric-altimeter) reports the
