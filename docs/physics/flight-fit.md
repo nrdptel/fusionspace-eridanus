@@ -603,12 +603,12 @@ A burn shorter than the half-second window can end before the bad readings leave
 into the coast, and the bad readings stay the top speed: the log would be cut after burnout, but early. Such a top
 comes from a window that reaches back to the pad. Take the fitted line back to the window's first sample: its height
 there is at most 10 m (33 ft) above the pad's. The pad here is where the line last stood still, before it followed
-the line down. The window after it is the first half second whose readings all come at or after that window's
-last, so none of the bad readings are in it. It reads the flight's own speed, far slower than the bad top. A true
-top read across the pad, from a burn that ends inside the window, is borne out: the window after it is slower only by
-what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles. So
-where the window after reads more than 14.9 m/s (48.9 ft/s) slower, 10 m/s (32.8 ft/s) more than gravity's share,
-the log gets no cut. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and the
+the line down. The window after it is the first half second whose readings all come after that window's last
+reading, or at it. None of the bad readings are in it, so it reads the flight's own speed, far slower than the bad
+top. A true top can come from such a window too, from a burn that ends inside it. Its window after is slower only by
+what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles. The
+limit is 10 m/s (32.8 ft/s) more than that. Where the window after reads more than 14.9 m/s (48.9 ft/s) slower, the
+log gets no cut. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and the
 window after's speed. The reports list it as "a top read across the pad that the window after it doesn't bear out".
 
 The test `a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused` sweeps steps down that stay,
@@ -625,10 +625,10 @@ Each is cut at its clean log's sample or refused, 26 for such a top and 290 as t
 ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). Until
 [ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md),
 the window's own later half had to bear the top out. A quarter second holds the five readings that needs only at
-16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. Clean logs on the sweeps read the
-window after at most 6.1 m/s (20 ft/s) slower than their top, and the tops that cut a log early read it 31.5 m/s
-(103 ft/s) slower or more. Those climbs have no drag. A coast that drag slows by more than about 18 m/s² (58 ft/s²),
-as a light model rocket's may just after a burn shorter than half a second, is refused too. The refusal costs logs:
+16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. On the sweeps, a clean log's window
+after read at most 6.1 m/s (20 ft/s) slower than its top. Each top that cut a log early read 31.5 m/s (103 ft/s)
+slower or more. Those climbs have no drag. A light model rocket's coast may slow harder, by more than about
+18 m/s² (58 ft/s²) just after a burn shorter than half a second. Such a log is refused too. The refusal costs logs:
 on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
 refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
