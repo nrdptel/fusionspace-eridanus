@@ -40,6 +40,8 @@
 
 [Motor stock and prices](motor-stock.md)
 
+[Privacy](privacy.md)
+
 [Reading a flight log](reading-a-flight-log.md)
 
 [Reading your own logger](your-own-logger.md)
