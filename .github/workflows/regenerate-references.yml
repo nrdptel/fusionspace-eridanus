@@ -26,7 +26,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: rustup toolchain install
+      - run: scripts/rustup-install.sh
+        shell: bash
       - uses: Swatinem/rust-cache@v2
       # uv builds the oracle environment from validation/oracles/uv.lock (it needs uv 0.12 or later).
       # setup-uv publishes no moving major tag, so it is pinned to a release's commit.
