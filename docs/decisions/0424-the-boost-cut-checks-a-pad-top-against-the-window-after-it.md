@@ -62,8 +62,8 @@ after read on the sweeps were measured once and are not committed; they are in
   [#1774][i1774]; its warning stays.
 - #1767's sweep of 1,440 logs and the 432 smooth dips on the pad print the same counts as before.
 - The public flights' cuts and the private collection's (25 cut, 1 refused this way) don't move.
-  The reports drop their #1979 warning; the collection's report renames the refusal "a top read
-  across the pad that the readings after it don't bear out".
+  The reports drop their #1979 warning; the collection's report renames the refusal "a top read across
+  the pad that its window's later half or the next window doesn't bear out".
 
 **What it costs, and what is left.**
 
