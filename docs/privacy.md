@@ -4,9 +4,11 @@ See what FusionSpace HPR sends over the network, what it keeps on your computer 
 it.
 
 This page covers every release of FusionSpace HPR's simulator, HPR Sim: the `hpr` command line,
-the Rust library and the Python package. It covers this website too. It was written on
-December 13, 2026, from a reading of every request in the program's source. No test holds it to
-the code yet. [Online data and the cache](online-data.md) has the technical detail.
+the Rust library and the Python package. It covers this website too.
+
+> **How far to trust it.** This page was written on December 13, 2026, from a reading of every
+> request in the program's source. No test holds it to the code yet.
+> [Online data and the cache](online-data.md) has the technical detail.
 
 HPR Sim collects nothing about you. It has no accounts, analytics, telemetry, crash reports or ads.
 It never uploads your designs, flight logs or results. It goes online only to answer a command you
@@ -38,8 +40,8 @@ shows the service your IP address, or your proxy's if you set one. It carries no
 key or other identifier.
 
 - [Open-Meteo](https://open-meteo.com) gives weather and ground elevation. For weather, HPR Sim
-  sends the site's latitude and longitude, to 5 decimal places (about 1 m). It also sends the
-  first and last hour wanted, and which weather values. Past days go to
+  sends the site's latitude and longitude, rounded to 5 decimal places: about 1 m (3.3 ft). It
+  also sends the first and last hour wanted, and which weather values. Past days go to
   `historical-forecast-api.open-meteo.com`, and the rest to `api.open-meteo.com`. For elevation,
   it sends the latitude and longitude alone.
 - The US National Weather Service's [NOMADS server](https://nomads.ncep.noaa.gov) gives NOAA's GFS
