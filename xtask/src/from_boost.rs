@@ -734,11 +734,17 @@ fn why_text(why: &Unpredicted) -> String {
             NoCut::TopFromPad {
                 time_s,
                 speed_m_s,
+                later_half_m_s,
                 next_window_m_s,
-            } => format!(
-                "no cut: its top, {speed_m_s:.1} m/s at {time_s:.2} s, read across the pad, the \
-                 window after it {next_window_m_s:.1} m/s"
-            ),
+            } => {
+                let half = later_half_m_s
+                    .map(|v| format!("its window's later half {v:.1} m/s, "))
+                    .unwrap_or_default();
+                format!(
+                    "no cut: its top, {speed_m_s:.1} m/s at {time_s:.2} s, read across the pad, \
+                     {half}the window after it {next_window_m_s:.1} m/s"
+                )
+            }
         },
         Unpredicted::NothingToFit(_) => "cut, but too little before the cut to fit".to_owned(),
         Unpredicted::NotFitted { misfit_share, .. } => format!(
@@ -1187,7 +1193,7 @@ mod tests {
     }
 
     /// M10.2b20 (ADR-420): the page warns of #1774 on each flight with a prediction from the
-    /// boost cut and not with none (#1979, closed, no longer), of #674 on each flight whose altimeter is
+    /// boost cut and not with none (#1979, fixed, no longer), of #674 on each flight whose altimeter is
     /// assumed and not once each is known, and of #676 on every flight, before the tables.
     #[test]
     fn the_page_warns_of_each_issue_on_the_flights_that_meet_it() {

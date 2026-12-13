@@ -606,10 +606,12 @@ there is at most 10 m (33 ft) above the pad's. The pad here is where the line la
 the line down. The window after it is the first half second whose readings all come after that window's last
 reading, or at it. None of the bad readings are in it, so it reads the flight's own speed, far slower than the bad
 top. A true top can come from such a window too, from a burn that ends inside it. Its window after is slower only by
-what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles. The
-limit is 10 m/s (32.8 ft/s) more than that. Where the window after reads more than 14.9 m/s (48.9 ft/s) slower, the
-log gets no cut. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and the
-window after's speed. The reports list it as "a top read across the pad that the window after it doesn't bear out".
+what the coast takes off. Gravity takes 4.9 m/s (16.1 ft/s) in the half second between the two windows' middles, more
+where the samples are sparse. The limit is 10 m/s (32.8 ft/s) more than that. Where the window after reads more than
+14.9 m/s (48.9 ft/s) slower, the log gets no cut. It gets none either where the top's window's own last quarter second
+reads more than 10 m/s (32.8 ft/s) slower than the whole; that half holds enough readings to fit only at about 16
+samples a second or more. The library's `try_cut` then returns `NoCut::TopFromPad`, with that top, its time and both
+speeds. The reports list it as "a top read across the pad that the readings after it don't bear out".
 
 The test `a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused` sweeps steps down that stay,
 the height dropping 30 to 100 m (98 to 328 ft), on eight synthetic flights. Their burns last 0.125 to 6 s, and the
@@ -620,15 +622,18 @@ log with the two rules off. Then 40 are cut 0.05 to 1.50 s late, all steps down 
 The 15 are cut 1.00 to 1.35 s early. A second test puts a smooth dip of 20 to 80 m (66 to 262 ft) in the height on
 the pad, ending just before ignition. Of its 432 logs, 431 are cut where their clean log is and 1 is refused.
 
-A third test flies bad readings before the three shortest burns, sampled every 0.1, 0.07, 0.05 and 0.02 s: 2,808 logs.
-Each is cut at its clean log's sample or refused, 26 for such a top and 290 as transonic
-([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). Until
-[ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md),
-the window's own later half had to bear the top out. A quarter second holds the five readings that needs only at
-16 samples a second or more, so 19 of those logs were cut 1.0 to 1.4 s early. On the sweeps, each top that cut a
-log early read the window after far slower than any clean log's did (measured once, in
-[a comment on #1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076)). Those climbs have no drag. A light model rocket's coast may slow harder, by more than about
-18 m/s² (58 ft/s²) just after a burn shorter than half a second. Such a log is refused too. The refusal costs logs:
+A third test flies bad readings of 30 to 100 m (98 to 328 ft) before the three shortest burns, sampled every 0.1,
+0.07, 0.05 and 0.02 s: 2,808 logs. Each is cut at its clean log's sample or refused, 26 for such a top and 290 as
+transonic ([#1979](https://github.com/nrdptel/fusionspace-eridanus/issues/1979)). Until
+[ADR-424](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md)
+(the decision that added the window after), only the later half checked the top. 19 of those logs were then cut
+early: 12 every 0.1 s, 6 every 0.07 s and 1 every 0.05 s. A quarter second of a log sampled every 0.1 or 0.07 s holds
+fewer than the five readings the later half's fit needs. A fourth test flies smaller bad readings the same way, 4 to
+25 m (13 to 82 ft): 5,616 logs. 12 of them are still cut early, by 0.10 to 1.05 s: 2 every 0.1 s, 3 every 0.07 s, 5
+every 0.05 s and 2 every 0.02 s. The test pins those counts as bounds, and fails if either check is left out.
+
+The sweeps' climbs have no drag. A rocket whose drag slows it hard just after a burn shorter than half a second, as a
+light model rocket's may, can be refused too. No such flight has been flown through the rule. The refusal costs logs:
 on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
 refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
@@ -688,8 +693,9 @@ flown on to apogee.
 - A log that never climbs 10 m (32.8 ft) above where it last stood still.
 - A climb whose top speed is under about 22 m/s (72 ft/s): it stands still again before its cut.
 - A log whose speed never drops as far as the cut needs for 0.75 s.
-- A log whose top speed's window reaches back to the pad and whose last quarter second reads over 10 m/s
-  (32.8 ft/s) slower. Bad readings before a short burn do this, and so does a deep dip.
+- A log whose top speed's window reaches back to the pad, where that window's last quarter second reads over
+  10 m/s (32.8 ft/s) slower or the half second after it over 14.9 m/s (48.9 ft/s) slower. Bad readings before a
+  short burn do this, and so does a deep dip.
 
 [Set A](synthetic-flights.md#the-sets)'s first 200 synthetic flights are mostly fast. Of them, 51
 were cut, each after the true peak of its vertical speed. Each cut came 1.08 s to 2.36 s after
@@ -720,16 +726,16 @@ issue that found such logs cut early. Their bad readings start 0.05 to 0.35 s be
 cut where its clean log is, with its clean log's top speed. Before the rule for a fall that climbs back, a test
 pinned two of them cut early. Both were the flight whose thrust tails off slowly, each cut before its burnout.
 
-A sweep then varies the rate and the run. Of its 6,144 logs, 182 are still cut at another sample than their clean
-log's, 155 early and 27 late. It flies the first test's six flights (the four logs and the two harder climbs) at 10,
+A sweep then varies the rate and the run. Of its 6,144 logs, 40 are still cut at another sample than their clean
+log's, 13 early and 27 late. It flies the first test's six flights (the four logs and the two harder climbs) at 10,
 about 14, 20 and 50 samples a second. Each log has 1 to 8 bad readings in a row, up or down, each reading off by the
 flight's own amount, 15 to 100 m (49 to 328 ft). The step's flight has a step that stays instead. They start from
 0.6 s before ignition to 0.15 s after it. 5,257 logs are cut where their clean log is, and 684 are refused for their
 speed. Every log with all its bad readings on the pad is cut where its clean log is or refused for its speed. Before
 the two rules above (the pad following the line down, and the top's refusal), 24 of them were cut elsewhere. Those
 were runs of five or more 60 m (197 ft) high on the two harder climbs. The others have a bad reading at or after
-ignition, or a run ending at the sample just before it. Among them, 21 are refused for a top read across the pad and
-182 are cut elsewhere (262 before the two rules). The test pins these counts as bounds, and fails if any grows.
+ignition, or a run ending at the sample just before it. Among them, 163 are refused for a top read across the pad
+and 40 are cut elsewhere. The test pins these counts as bounds, and fails if any grows.
 Those logs are open in [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774).
 
 Without the height rule, three readings 12 m (39 ft) too high
@@ -740,13 +746,13 @@ spikes, the place of every cut and at least 51 cuts; the counts and times are me
 
 A third test puts a dip in each cut flight's height: 0.2 to 0.6 s long, 10 to 40 m (33 to 131 ft) deep. It starts at
 ignition, or 0.3 or 0.6 of the way through the burn. Of 2,295 dipped logs, 1,801 have a speed that falls by the
-cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,570 of them were cut, 0.14 s to 2.36 s
-after burnout. 150 were refused at the speed limit, which a catch-up can reach, and 81 for a top read across the pad
+cut's amount (10% of the top, at least 10 m/s (33 ft/s)) before burnout. 1,561 of them were cut, 0.14 s to 2.36 s
+after burnout. 150 were refused at the speed limit, which a catch-up can reach, and 90 for a top read across the pad
 (above). None was cut in the burn. On 1,274 dipped logs every fall lasted 0.5 s at most and recovered in the burn,
 as the public logs' did. Those falls went as deep as 98.9 m/s (324 ft/s), past the public logs' 63.2 m/s (207 ft/s).
 On 213 more a fall still ran at burnout. Its depth takes in the coast's, so it isn't counted. A fall ends where the
 speed comes back within the cut's fall of its top. It also ends where it climbs back from its lowest as a new climb,
-if its top's window reached back to the pad. Of the 1,570 cut, 1,240 were cut at the same sample as the flight
+if its top's window reached back to the pad. Of the 1,561 cut, 1,240 were cut at the same sample as the flight
 without its dip, none later and the rest earlier.
 
 **Why it can be trusted not to peek.** A test replaces every sample's value and time after the

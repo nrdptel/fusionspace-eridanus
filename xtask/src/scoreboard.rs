@@ -2226,7 +2226,7 @@ mod tests {
 
     /// M10.2b20 (ADR-420): the page warns of #674, #676 and #1403 on the public flights' cells,
     /// of #676 on the collection's and the held-out flights', and of #1774 on the apogee
-    /// predicted from the boost (#1979, closed, no longer), each while its cell is measured; an unmeasured cell
+    /// predicted from the boost (#1979, fixed, no longer), each while its cell is measured; an unmeasured cell
     /// warns of nothing.
     #[test]
     fn the_page_warns_of_each_issue_on_hpr_s_measured_cells() {

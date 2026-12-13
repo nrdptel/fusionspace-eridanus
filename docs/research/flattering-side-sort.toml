@@ -2780,8 +2780,8 @@ number = 1774
 title = "Boost cut: long runs of bad readings near ignition still move the cut"
 sort = "unknown"
 bears_on = "boost cut, so a log's prediction from the cut"
-side = "cut early on 155 logs, late on 27; effect unmeasured"
-evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 182 cuts both ways (286 before #1767's fix); the effect on any printed number is not measured."
+side = "cut early on 13 logs, late on 27; effect unmeasured"
+evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts both ways (182 before #1979's fix, 286 before #1767's); bad readings of 4 to 25 m before the shortest burns cut 12 of 5,616 logs early; the effect on any printed number is not measured."
 warned = true
 warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 

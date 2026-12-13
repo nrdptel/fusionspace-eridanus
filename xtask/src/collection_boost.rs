@@ -216,7 +216,7 @@ fn refusal_name(why: &NoCut) -> &'static str {
         NoCut::Transonic { .. } => "the transonic limit before a cut",
         NoCut::NeverSlowed => "no fall in the climb speed",
         NoCut::TopFromPad { .. } => {
-            "a top read across the pad that the window after it doesn't bear out"
+            "a top read across the pad that the readings after it don't bear out"
         }
     }
 }
@@ -682,7 +682,7 @@ mod tests {
     use super::*;
 
     /// M10.2b20 (ADR-420): the page warns of #1774 on its predictions from the boost cut and not
-    /// once there are none (#1979, closed, no longer), and of #676 on its apogee errors and not once no
+    /// once there are none (#1979, fixed, no longer), and of #676 on its apogee errors and not once no
     /// half has any, before the predictions' part.
     #[test]
     fn the_page_warns_of_each_issue_on_the_numbers_that_meet_it() {
