@@ -145,7 +145,7 @@ Flying one of the 43 vertical flights at θ lowers its simulated apogee by d(θ)
 ## Open questions
 
 - OpenRocket's default rod angle: an oracle run of its released program would tell which of the 41 zeros are defaults.
-- Waiver-window and Spaceport America Cup flights: 2 report rows and 10 logs, almost none with a stated wind.
+- Waiver-window and Spaceport America Cup flights: 3 report rows and 10 logs, none with a stated wind.
 - Each collection flight's side of lean against the wind; whether a Raven's one-plane pad sample bounds its tilt.
 - Not read: NFPA 1127 (login needed); Rocketry Forum reports and Blue Raven files (its terms bar reuse); JMU's 2025
   reports (sign-in); the 2025 Student Launch handbook (no link found); a December 2023 NAR notice (a search snippet).
