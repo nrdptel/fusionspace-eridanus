@@ -2958,6 +2958,37 @@ mod tests {
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.5)])), both);
         // One set alone, never.
         assert!(station_numbers(&finned(&[(3, 0.0)])).is_empty());
+        // A set on a pod set, behind or beside the airframe's, never: the measurement is of sets
+        // in line on one body. Both sets on that one pod set are in line again.
+        let mut podded = finned(&[(3, 0.0), (3, 0.5)]);
+        let mut pod_set = podded.components[0].clone();
+        pod_set.id = "pods".to_owned();
+        pod_set.parent = None;
+        pod_set.part = Part::PodSet(hpr_design::PodSet {
+            count: 2,
+            radial_offset_m: 0.05,
+            angle_rad: 0.3,
+        });
+        podded.components.push(pod_set);
+        let pods = podded.components.len() - 1;
+        let at_id = |layout: &Layout, id: &str| {
+            layout
+                .components
+                .iter()
+                .position(|component| component.id == id)
+                .unwrap_or_else(|| panic!("no {id}"))
+        };
+        let fins1 = at_id(&podded, "fins1");
+        podded.components[fins1].parent = Some(pods);
+        assert!(numbered(&podded, 730).is_empty());
+        let fins0 = at_id(&podded, "fins0");
+        podded.components[fins0].parent = Some(pods);
+        assert_eq!(numbered(&podded, 730), both);
+        // A NaN station counts as apart, the cautious side.
+        let mut broken = finned(&[(3, 0.0), (3, 0.0)]);
+        let fins0 = at_id(&broken, "fins0");
+        broken.components[fins0].fore_station_m = f64::NAN;
+        assert_eq!(numbered(&broken, 730), both);
         // Two sets at one station and a third behind them: all three are in line with another.
         assert_eq!(
             numbered(&finned(&[(3, 0.0), (3, 0.0), (3, 0.5)]), 730),
