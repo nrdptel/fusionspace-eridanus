@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 64] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 68] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -337,6 +337,26 @@ const OTHER_WARNINGS: [(u32, &str, &str); 64] = [
         484,
         "crates/hpr-sim/src/issues.rs",
         "against 0.0028 on a tunnel model (#484). So their drag may read low: {high}\"",
+    ),
+    (
+        618,
+        "crates/hpr-sim/src/issues.rs",
+        "four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \\",
+    ),
+    (
+        710,
+        "crates/hpr-sim/src/issues.rs",
+        "Allen 2001's fin pairs (#710) were measured in a tunnel \\",
+    ),
+    (
+        619,
+        "crates/hpr-sim/src/issues.rs",
+        "center of pressure sits forward of the measured one, the safe side (#619). On \\",
+    ),
+    (
+        1346,
+        "crates/hpr-sim/src/issues.rs",
+        "than in NASA TN 3671 and DATCOM (#1346)\",",
     ),
     (
         635,

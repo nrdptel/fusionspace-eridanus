@@ -995,7 +995,7 @@
       "type": "object",
       "properties": {
         "issue": {
-          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 706, 858, 864, 870, 913,\n1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag;\n64, 87, 120, 121, 172, 325, 326, 1198 or 1290 for stability; 8, 106, 213 or 219 for the\nflight's path, whose signs depend on the case, and 1019 for the top Mach number, of kind\nflight. Some messages name another issue on the same condition: 18's names 585 and 782,\n68's names 635 and 709, 69's names 484, 706's names 616, 858's names 614, 913's names 633\nand 667, 1513's names 678, and 1514's names 622.",
+          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 706, 858, 864, 870, 913,\n1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag;\n64, 87, 120, 121, 172, 325, 326, 730, 1198 or 1290 for stability; 8, 106, 213 or 219 for\nthe flight's path, whose signs depend on the case, and 1019 for the top Mach number, of\nkind flight. Some messages name another issue on the same condition: 18's names 585 and\n782, 68's names 635 and 709, 69's names 484, 706's names 616, 858's names 614, 913's names\n633 and 667, 1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0
