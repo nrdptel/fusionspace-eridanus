@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 58] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 65] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -342,6 +342,41 @@ const OTHER_WARNINGS: [(u32, &str, &str); 58] = [
         484,
         "crates/hpr-sim/src/issues.rs",
         "against 0.0028 on a tunnel model (#484). So their drag may read low: {high}\"",
+    ),
+    (
+        635,
+        "crates/hpr-sim/src/issues.rs",
+        "to 1.2, peaking at Mach 1.08, not 1.04 to 1.05 (#635). What that does to \\",
+    ),
+    (
+        709,
+        "crates/hpr-sim/src/issues.rs",
+        "a real flight's apogee is not yet sized (#709)\",",
+    ),
+    (
+        622,
+        "crates/hpr-sim/src/issues.rs",
+        "Mach 1.3 to 3.1, and about 42% below the X-15's blunt fin at Mach 2.4 (#622 \\",
+    ),
+    (
+        616,
+        "crates/hpr-sim/src/issues.rs",
+        "Mach 1.44 on a 2.93:1 nose, and 38% at Mach 1.98 on a 5.75:1 one (#616 \\",
+    ),
+    (
+        633,
+        "crates/hpr-sim/src/issues.rs",
+        "0.11 to 0.20 low (#633). So {high}. Rockets flown with their motors \\",
+    ),
+    (
+        667,
+        "crates/hpr-sim/src/issues.rs",
+        "burning measured a base thrust from Mach 0.8 to 1.8 (#667). So while a \\",
+    ),
+    (
+        678,
+        "crates/hpr-sim/src/issues.rs",
+        "no measurement checks (#678)\",",
     ),
 ];
 

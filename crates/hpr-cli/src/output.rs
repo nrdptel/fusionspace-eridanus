@@ -1014,11 +1014,13 @@ pub struct SimFlag {
 /// A known error in HPR Sim's drag, stability or flight path that the flight meets.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct SimIssue {
-    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 858, 864, 870, 1514 or
-    /// 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag; 64, 87, 120,
-    /// 121, 172, 325, 326, 1198 or 1290 for stability; 8, 106, 213 or 219 for the flight's path,
-    /// whose signs depend on the case. Some messages name another issue on the same condition:
-    /// 18's names 585 and 782, 858's names 614, and 69's names 484.
+    /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 706, 858, 864, 870, 913,
+    /// 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind drag;
+    /// 64, 87, 120, 121, 172, 325, 326, 1198 or 1290 for stability; 8, 106, 213 or 219 for the
+    /// flight's path, whose signs depend on the case, and 1019 for the top Mach number, of kind
+    /// flight. Some messages name another issue on the same condition: 18's names 585 and 782,
+    /// 68's names 635 and 709, 69's names 484, 706's names 616, 858's names 614, 913's names 633
+    /// and 667, 1513's names 678, and 1514's names 622.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,
@@ -1026,8 +1028,9 @@ pub struct SimIssue {
     pub url: String,
     /// The flight's top Mach number.
     pub max_mach: Peak,
-    /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68)
-    /// and friction (18), which every rocket has, for 121, 172, 1198 and 1290, for a separated
+    /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68,
+    /// 913), friction (18) and the whole drag faster than sound (1513), which every rocket has,
+    /// for 121, 172, 1019, 1198 and 1290, for a separated
     /// part's (179, 354), and for the wind's (8) and the center of gravity's (219). For 213 the
     /// single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft
     /// of each step, and for 1572 the bases behind a boattail.
@@ -1045,7 +1048,8 @@ pub enum IssueKind {
     /// The stability margin and the center of pressure.
     Stability,
     /// The flight's path, through something other than the drag or the margin (a moment, the
-    /// damping, the wind): the apogee and the drift.
+    /// damping, the wind): the apogee and the drift. Also the top Mach number, which every
+    /// warning with a Mach edge and the envelope's bands read (#1019).
     Flight,
 }
 

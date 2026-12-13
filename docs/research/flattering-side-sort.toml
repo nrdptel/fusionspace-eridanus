@@ -520,8 +520,8 @@ sort = "mixed"
 bears_on = "apogee, top speed (nose wave drag)"
 side = "drag high on slender noses near Mach 2 and at 1.4-1.5; low at Mach 3"
 evidence = "Fineness-5.75 ogive reads +38% at Mach 1.98 (RM A53E01) and +28% at Mach 1.44 (Report 1386); fineness-3 reads -6 to -7% vs theory at Mach 3."
-warned = false
-warned_by = "issues.rs #222 warns ogive supersonic pressure drag, without naming #616"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::OgiveWaveDrag's message (#706's) names it, on the same condition, an ogive nose or shoulder past Mach 1 (M10.2b14)"
 audit = "mixed"
 
 [[issue]]
@@ -551,8 +551,8 @@ sort = "mixed"
 bears_on = "apogee, top speed (supersonic fin trailing edge)"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "0.25/M charges less than measured blunt-edge base drag (0.125 vs 0.22 at Mach 2, NACA Report 1109); correcting it lowers apogees of square-finned supersonic flights."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::SquareTrailingEdgeDrag's message (#1514's) names it, on the same condition, a square-edged fin set past Mach 1 (M10.2b14)"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
@@ -570,8 +570,8 @@ sort = "mixed"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "drag reads low: apogee high (safe); deployment speed low when a fixed delay fires soon after apogee (flattering)"
 evidence = "Taking the case off the base reads 0.12-0.18 low vs cold-jet data at Mach 0.6-0.9 and 0.11-0.20 low vs AEDC hot firings; too little boost drag raises apogee."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDragRule's message (#913's) names it on a flight whose motor burned, the same base (M10.2b14)"
 note = "moved in review: a drag that reads low puts the printed apogee late, so a charge on a fixed delay that fires soon after it meets a slower rocket than the real one (the note's §2)"
 
 [[issue]]
@@ -581,8 +581,8 @@ sort = "flattering"
 bears_on = "apogee, top speed (transonic drag)"
 side = "drag reads high, apogee low"
 evidence = "Hand-worked from documented formulas against Hart's free-flight body (NACA RM L52E06): +19% to +38% drag from Mach 0.8 to 1.2, peak at 1.08 vs measured 1.04-1.05."
-warned = false
-warned_by = "issues.rs #67 and #68 warn transonic nose and base drag read high, without naming #635"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDrag's message (#68's) names it, on the same condition, every rocket past Mach 0.8 (M10.2b14)"
 
 [[issue]]
 number = 638
@@ -636,8 +636,8 @@ sort = "unknown"
 bears_on = "apogee, top speed (power-on base drag)"
 side = "sign unsettled"
 evidence = "Base drag under power rests on reasoning; 2026-12-04 comment cites a powered free flight with base thrust below Mach 1.8, while #633's cold-jet data put the rule low."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDragRule's message (#913's) names it on a flight whose motor burned, the same base (M10.2b14)"
 
 [[issue]]
 number = 668
@@ -716,8 +716,8 @@ sort = "unknown"
 bears_on = "supersonic drag, apogee"
 side = "sign against measurement not known"
 evidence = "Evidence G26: code to code only. HPR Sim reads -14.9% to -5.1% under RASAero II on Calisto past Mach 1.2; no measured drag of these rockets; the other rockets' fins and finish are guesses."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::SupersonicWholeDrag's message (#1513's) names it, on the same condition, every rocket past Mach 1 (M10.2b14)"
 note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
@@ -791,8 +791,8 @@ sort = "flattering"
 bears_on = "apogee and top speed (supersonic nose drag)"
 side = "drag reads high, apogee low"
 evidence = "Tangent ogive wave drag 0.130 vs references' 0.110-0.119 at fineness 3, Mach 1.5; at fineness 5.75, Mach 1.98, +38% against NACA RM A53E01 (2026-10-20 comment)."
-warned = false
-warned_by = "issues.rs TransonicNoseDrag (#67) and SupersonicPressureDrag (#222) warn of high nose drag without naming #706"
+warned = true
+warned_by = "KnownIssue::OgiveWaveDrag in crates/hpr-sim/src/issues.rs (M10.2b14): an ogive nose or widening ogive shoulder, past Mach 1; the low side past Mach 1.98"
 
 [[issue]]
 number = 708
@@ -809,8 +809,8 @@ sort = "flattering"
 bears_on = "apogee for flights past Mach 0.8"
 side = "transonic drag reads high, apogee low"
 evidence = "Transonic drag reads high: on Hart's body, error at Mach 1.0-1.2 is +24% to +29%, dropping to 0% to +9% with Stoney's measured nose curve (#67). The apogee cost is unsized."
-warned = false
-warned_by = "issues.rs TransonicNoseDrag (#67) and BaseDrag (#68) warn of high transonic drag without naming #709"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::BaseDrag's message (#68's) names it, on the same condition, every rocket past Mach 0.8 (M10.2b14)"
 
 [[issue]]
 number = 710
@@ -1329,8 +1329,8 @@ sort = "mixed"
 bears_on = "apogee (base drag)"
 side = "drag high Mach 0.71 to 0.82, low below 0.5"
 evidence = "Fleeman's rule vs NASA TP flat base: -0.021 at Mach 0.30 (drag low, safe), +0.024 at 0.71 and +0.035 at 0.82 (drag high, flattering)."
-warned = false
-warned_by = "issues.rs KnownIssue::BaseDrag warns base drag high past Mach 0.8, naming #68 not #913; nothing at 0.7 to 0.8"
+warned = true
+warned_by = "KnownIssue::BaseDragRule in crates/hpr-sim/src/issues.rs (M10.2b14): every flight on HPR Sim's drag; the high side past Mach 0.5"
 audit = "mixed"
 
 [[issue]]
@@ -1488,8 +1488,8 @@ sort = "flattering"
 bears_on = "max Mach"
 side = "max Mach reads low"
 evidence = "Against RocketPy on the same inputs max Mach reads low in 8 of 9 flights, up to -0.235% (Prometheus 2022), while top speeds agree within 0.052%."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::TopMachReadsLow in crates/hpr-sim/src/issues.rs (M10.2b14): every flight, whatever its drag"
 
 [[issue]]
 number = 1020
@@ -2402,8 +2402,8 @@ sort = "mixed"
 bears_on = "drag and apogee, Basic Finner"
 side = "drag high at Mach 1.08; low at Mach 1.83-3.15"
 evidence = "Against DREV-TM-9703 range fits, zero-lift drag reads 16.5-21.3% low at Mach 1.83-3.15 (apogee high) but +10.1% at Mach 1.077 (flattering)."
-warned = false
-warned_by = "#68 BaseDrag warns drag reads high to Mach 1.2, not naming #1513"
+warned = true
+warned_by = "KnownIssue::SupersonicWholeDrag in crates/hpr-sim/src/issues.rs (M10.2b14): every rocket, past Mach 1; the low side past Mach 1.077"
 
 [[issue]]
 number = 1514

@@ -43,28 +43,33 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 18, 1572, 172, 1290, 1198, 106
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 172, 1290, 1198, 106, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
-        [67, 68, 858, 69, 18, 121, 172, 1290, 1198]
+        [67, 68, 858, 69, 1513, 18, 913, 121, 172, 1290, 1198, 1019]
     );
     assert_eq!(
         numbers(&lip),
-        [67, 68, 222, 858, 69, 18, 120, 172, 1290, 1198]
+        [
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 120, 172, 1290, 1198, 1019
+        ]
     );
     assert_eq!(
         numbers(&step),
         [
-            67, 68, 72, 222, 73, 858, 69, 864, 18, 1572, 87, 172, 1290, 1198
+            67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 87, 172, 1290, 1198, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message. So are the four of
     // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
-    // base behind a boattail.
+    // base behind a boattail; and M10.2b14's four: the ogive's, the base rule's, the whole drag
+    // faster than sound and the top Mach number's.
     let all = [&sharp, &steep_tip, &lip, &step];
-    for number in [87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572] {
+    for number in [
+        87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572, 706, 913, 1513, 1019,
+    ] {
         let carrier = all
             .iter()
             .find(|compared| numbers(compared).contains(&number))
@@ -90,12 +95,13 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     assert_eq!(sharp.apogee_time_s, flown.apogee_time_s());
 
     // The other side: a flight that stays under Mach 0.58, with a plain tail and a shallow nose,
-    // carries its fins' #858 and #69, friction's #18 and the margin's #172, and none of the
-    // list's other eight.
+    // carries its fins' #858 and #69, friction's #18, the base rule's #913, the margin's #172 and
+    // the top Mach number's #1019, and none of the list's other eight nor the supersonic #706 and
+    // #1513.
     let slow = compared(&built());
     assert!(slow.max_mach.unwrap() < 0.58);
-    assert_eq!(numbers(&slow), [858, 69, 18, 172]);
-    for number in [87, 120, 121, 222, 67, 70, 72, 68] {
+    assert_eq!(numbers(&slow), [858, 69, 18, 913, 172, 1019]);
+    for number in [87, 120, 121, 222, 67, 70, 72, 68, 706, 1513] {
         assert!(!numbers(&slow).contains(&number), "#{number}");
     }
 }
