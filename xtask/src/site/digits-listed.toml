@@ -5661,6 +5661,7 @@ why = "The gap from the body, in tube radii, at which the estimate of #234 is ta
 [[figure]]
 page = "docs/physics/aero.md"
 figure = "1.65"
+near = "carried on to contact"
 is = "a share, a probability, a spread or a ratio computed from results"
 why = "The estimate's lift for six tubes, taken closer and carried on to contact, as a multiple of the long-ring limit of isolated rings (#234): a ratio computed from results."
 

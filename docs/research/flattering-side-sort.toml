@@ -229,8 +229,8 @@ sort = "unknown"
 bears_on = "tube-fin drag and center of pressure"
 side = "drag low; CP sign not measured"
 evidence = "Staab's NAR flights imply hpr flies 15-18% high (drag low, safe), but Avecilla's CP data leave both codes missing by similar RMS with no sign (2026-11-04)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::TubeFinDrag in crates/hpr-sim/src/issues.rs (M10.2b21): every tube fin set, at any speed; KnownIssue::TubeFinNormalForce's message (#679's) names its center of pressure"
 
 [[issue]]
 number = 234
@@ -239,8 +239,8 @@ sort = "unknown"
 bears_on = "tube fins: margin"
 side = "theory says margin low; unmeasured"
 evidence = "Slender-body theory and a panel solve put the center of pressure aft with the interference; a 2026-10-18 comment: no measurement of tubes beside a body exists, the rise neither confirmed nor refuted."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TubeFinNormalForce's message (#679's) names it, on the same condition, every tube fin set at any speed (M10.2b21)"
 note = "moved in review: its evidence leaves the sign open"
 
 [[issue]]
@@ -727,8 +727,8 @@ sort = "unknown"
 bears_on = "tube fins' normal force and center of pressure, so stability margin"
 side = "sign not measured"
 evidence = "Row G27: OpenRocket's tube fins lift 1.26-1.86x HPR Sim's; which is right is unknown. The 1997 NAR blower-jet CP measurement (2026-11-04 comment) misses both codes by the same RMS."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::TubeFinNormalForce in crates/hpr-sim/src/issues.rs (M10.2b21): every tube fin set, at any speed, the margin either way"
 
 [[issue]]
 number = 680
@@ -965,8 +965,8 @@ sort = "unknown"
 bears_on = "tube-fin normal force, center and drag"
 side = "sign not given"
 evidence = "Fanno estimate chokes tubes of L/D above about 4.6 below the 0.8 limit (L/D 6 at Mach 0.776); the model assumes unchoked flow; the error's sign isn't stated."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TubeFinDrag's and KnownIssue::TubeFinNormalForce's messages (#228's, #679's) name it, on their condition, every tube fin set at any speed, since no source bounds how far below the friction-only estimate a tube chokes (M10.2b21)"
 
 [[issue]]
 number = 771
