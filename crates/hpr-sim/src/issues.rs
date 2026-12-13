@@ -34,11 +34,13 @@
 //!
 //! Others warn where the margin reads high ([`stability_issue_warnings`],
 //! [`layout_stability_issue_warnings`]):
-//! a forward-swept fin past Mach 1 ([#64][i64]), fin sets sharing a station ([#325][i325]), a
+//! a forward-swept fin past Mach 1 ([#64][i64]), fin sets sharing a station ([#325][i325]), fin
+//! sets one behind another on one body, as a two-stage stack's, at any speed ([#730][i730]), a
 //! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
 //! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
-//! Mach 0.8 ([#1198][i1198]). The third switch, #120, warns where the margin can read high or
+//! Mach 0.8 ([#1198][i1198]). #1198's warning names four checks of the normal force through Mach 1
+//! not yet made ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
 //! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
 //! none.
 //!
@@ -110,6 +112,11 @@
 //! [i106]: https://github.com/nrdptel/fusionspace-eridanus/issues/106
 //! [i8]: https://github.com/nrdptel/fusionspace-eridanus/issues/8
 //! [i1198]: https://github.com/nrdptel/fusionspace-eridanus/issues/1198
+//! [i730]: https://github.com/nrdptel/fusionspace-eridanus/issues/730
+//! [i618]: https://github.com/nrdptel/fusionspace-eridanus/issues/618
+//! [i619]: https://github.com/nrdptel/fusionspace-eridanus/issues/619
+//! [i710]: https://github.com/nrdptel/fusionspace-eridanus/issues/710
+//! [i1346]: https://github.com/nrdptel/fusionspace-eridanus/issues/1346
 //! [i1290]: https://github.com/nrdptel/fusionspace-eridanus/issues/1290
 //! [adr-188]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0188-release-notes-and-the-flattering-side-survey.md
 //! [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
@@ -521,6 +528,11 @@ pub enum KnownIssue {
     /// read below RocketPy's on 8 of the 9 flights both fly on the same inputs, by up to
     /// [`TOP_MACH_LOW_PERCENT`], while the top speeds agreed closer; the cause is not found.
     TopMachReadsLow,
+    /// [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): a fin set behind
+    /// another takes its normal force as if it flew alone, though it flies in the other's
+    /// downwash, so the summed slope reads high and the center of pressure aft: the margin reads
+    /// high.
+    FinSetBehindAnother,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -593,11 +605,12 @@ impl KnownIssue {
             Self::BaseDragRule => 913,
             Self::SupersonicWholeDrag => 1513,
             Self::TopMachReadsLow => 1019,
+            Self::FinSetBehindAnother => 730,
         }
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
+    /// #121, #172, #325, #326, #730, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
     /// whose signs depend on the case ([ADR-201][adr-201]), and for #1019, the top Mach number;
     /// the drag for the rest.
     ///
@@ -613,7 +626,8 @@ impl KnownIssue {
             | Self::SubsonicCenterOfPressure
             | Self::ForwardSweptFinSlope
             | Self::FinSetsAtOneStation
-            | Self::FreeformFinCenterOfPressure => IssueKind::Stability,
+            | Self::FreeformFinCenterOfPressure
+            | Self::FinSetBehindAnother => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
             | Self::SinglePodMoment
             | Self::BodyDampingStation
@@ -641,7 +655,7 @@ impl KnownIssue {
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
+    /// #325, #326, #730, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
     pub fn is_stability(self) -> bool {
         self.kind() == IssueKind::Stability
@@ -649,7 +663,7 @@ impl KnownIssue {
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
-    /// #325, #326 and #870, which hold at any speed, #179 and #354, which are a separated part's,
+    /// #325, #326, #730 and #870, which hold at any speed, #179 and #354, which are a separated part's,
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
@@ -661,6 +675,7 @@ impl KnownIssue {
             Self::MarginReadsHigh
                 | Self::SubsonicBoattailDrag
                 | Self::FinSetsAtOneStation
+                | Self::FinSetBehindAnother
                 | Self::TurbulentFriction
                 | Self::FreeformFinCenterOfPressure
                 | Self::BoosterAirframeDrag
@@ -878,10 +893,17 @@ impl IssueWarning {
                 "the static margin read up to {MARGIN_HIGH_BOUND_CAL} calibers above OpenRocket's \
                  on four private designs, cause unknown; this flight's may read high by as much"
             ),
+            // #618, #619, #710 and #1346 hold wherever #1198 does, a margin past Mach 0.8, and
+            // bear on the same normal force through Mach 1: each is a check not yet made.
             KnownIssue::TransonicCenterOfPressure => format!(
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
-                 high",
+                 high. Four checks that would size this are not yet made. NASA's four-fin body \
+                 (#618) and Allen 2001's fin pairs (#710) were tested from Mach 0.6 past Mach 1. \
+                 The Basic Finner from Mach 0.78 to 1 is not scored; past it, HPR Sim's center \
+                 of pressure sits forward of its two measured points, the safe side (#619). On \
+                 one fin planform, the fins' lift rises from Mach 0.8 to 1 more steeply than published \
+                 wing data give (#1346)",
                 TRANSONIC_CP_AFT_CAL.0, TRANSONIC_CP_AFT_CAL.1
             ),
             KnownIssue::SubsonicCenterOfPressure => format!(
@@ -1178,6 +1200,13 @@ impl IssueWarning {
                  or more. A flight just under a Mach number where a warning starts or turns, or \
                  where a validated band of speed ends, may be past it"
             ),
+            KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
+                 a sustainer's, takes its normal force as if it flew alone, though it flies in \
+                 the other's downwash. On a two-stage tunnel model at low speed, the two sets \
+                 summed so gave 36.6 per radian against 14.8 to 19.2 measured. On assumed fin \
+                 positions, that puts the center of pressure 0.8 to 2.0 calibers forward of the \
+                 summed one. So the margin may read high by as much"
+                .to_owned(),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
         if !self.issue.has_mach_condition() {
@@ -1776,6 +1805,36 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
         .collect()
 }
 
+/// The fin and tube fin sets of `layout` that fly one behind another on the same airframe or pod
+/// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)):
+/// two sets whose roots neither overlap nor touch along the axis, on any stages, so a booster's
+/// fins behind a sustainer's count. It is the other side of [`fin_sets_at_one_station`]'s
+/// overlap. Each set of such a pair is listed: the one behind loses lift in the other's downwash,
+/// and the one in front sheds it. A NaN station counts as apart, the cautious side. Sets on
+/// different pod sets, or a pod's beside the airframe's, are not counted: the measurement is of
+/// sets in line on one body.
+fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
+    let fin_sets: Vec<(usize, &PlacedComponent)> = layout
+        .components
+        .iter()
+        .enumerate()
+        .filter(|(_, component)| matches!(component.part, Part::FinSet(_) | Part::TubeFinSet(_)))
+        .collect();
+    let apart = |(i, a): &(usize, &PlacedComponent), (j, b): &(usize, &PlacedComponent)| {
+        let (a_fore, a_aft) = (a.fore_station_m, a.fore_station_m + a.length_m);
+        let (b_fore, b_aft) = (b.fore_station_m, b.fore_station_m + b.length_m);
+        i != j
+            && layout.pod_set_of(*i) == layout.pod_set_of(*j)
+            // Written out so a NaN station counts as apart.
+            && !(a_aft >= b_fore && b_aft >= a_fore)
+    };
+    fin_sets
+        .iter()
+        .filter(|set| fin_sets.iter().any(|other| apart(set, other)))
+        .map(|(_, component)| component.id.clone())
+        .collect()
+}
+
 /// The thickness of a turbulent flat plate's boundary layer, m, `x_m` from its leading edge at
 /// `speed_m_s`: `δ = 0.154 x Re_x^(−1/7)`, `Re_x = V x/ν` (Hoerner, *Fluid-Dynamic Drag*, 1965,
 /// p. 2-3 eq. 9; `docs/research/excrescence-drag.md` §1), with `ν` [`STEP_LAYER_VISCOSITY_M2_S`].
@@ -1963,6 +2022,15 @@ pub fn layout_stability_issue_warnings(
     if !parts.is_empty() {
         warnings.push(IssueWarning {
             issue: KnownIssue::FinSetsAtOneStation,
+            max_mach,
+            parts,
+            detail: None,
+        });
+    }
+    let parts = fin_sets_one_behind_another(layout);
+    if !parts.is_empty() {
+        warnings.push(IssueWarning {
+            issue: KnownIssue::FinSetBehindAnother,
             max_mach,
             parts,
             detail: None,
@@ -2496,7 +2564,12 @@ mod tests {
             message.starts_with(
                 "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
-                 read high. This flight reaches Mach 0.95"
+                 read high. Four checks that would size this are not yet made. NASA's four-fin \
+                 body (#618) and Allen 2001's fin pairs (#710) were tested from Mach 0.6 past \
+                 Mach 1. The Basic Finner from Mach 0.78 to 1 is not scored; past it, HPR \
+                 Sim's center of pressure sits forward of its two measured points, the safe side \
+                 (#619). On one fin planform, the fins' lift rises from Mach 0.8 to 1 more \
+                 steeply than published wing data give (#1346). This flight reaches Mach 0.95"
             ),
             "{message}"
         );
@@ -2823,6 +2896,14 @@ mod tests {
             .collect()
     }
 
+    /// [`station_numbers`]' warnings of issue `number` alone.
+    fn numbered(layout: &Layout, number: u32) -> Vec<(u32, Vec<String>)> {
+        station_numbers(layout)
+            .into_iter()
+            .filter(|(issue, _)| *issue == number)
+            .collect()
+    }
+
     #[test]
     fn fin_sets_sharing_a_station_meet_325_past_four_fins() {
         let both = vec![(325, vec!["fins0".to_owned(), "fins1".to_owned()])];
@@ -2830,8 +2911,8 @@ mod tests {
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.0)])), both);
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.1)])), both);
         assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.15)])), both);
-        // A millimeter apart, never.
-        assert!(station_numbers(&finned(&[(3, 0.0), (3, 0.151)])).is_empty());
+        // A millimeter apart, never (one is then behind the other: #730's).
+        assert!(numbered(&finned(&[(3, 0.0), (3, 0.151)]), 325).is_empty());
         // Four fins between them have no interference to miss: two and two, three and one.
         assert!(station_numbers(&finned(&[(2, 0.0), (2, 0.0)])).is_empty());
         assert!(station_numbers(&finned(&[(3, 0.0), (1, 0.0)])).is_empty());
@@ -2841,7 +2922,7 @@ mod tests {
         assert!(station_numbers(&finned(&[(6, 0.0)])).is_empty());
         // A third set apart is not listed.
         assert_eq!(
-            station_numbers(&finned(&[(3, 0.0), (3, 0.0), (3, 0.5)])),
+            numbered(&finned(&[(3, 0.0), (3, 0.0), (3, 0.5)]), 325),
             both
         );
         assert!(KnownIssue::FinSetsAtOneStation.is_stability());
@@ -2857,6 +2938,82 @@ mod tests {
             !layout_issue_warnings(&finned(&[(3, 0.0), (3, 0.0)]), at(0.3))
                 .iter()
                 .any(|warning| warning.number() == 325)
+        );
+    }
+
+    /// Issue #730: two fin sets on one body whose roots neither overlap nor touch meet it, each
+    /// listed, at any speed and whatever their fin counts; sets that overlap or touch don't (they
+    /// share a station, #325's). A two-stage stack's booster fins behind its sustainer's meet it.
+    /// Its message gives the measured slopes and the center of pressure's move, and no top speed.
+    #[test]
+    fn a_fin_set_behind_another_meets_730_a_hair_apart() {
+        let both = vec![(730, vec!["fins0".to_owned(), "fins1".to_owned()])];
+        // Touching end to end, and overlapping: never, at any count.
+        assert!(numbered(&finned(&[(2, 0.0), (2, 0.15)]), 730).is_empty());
+        assert!(numbered(&finned(&[(3, 0.0), (3, 0.1)]), 730).is_empty());
+        assert!(numbered(&finned(&[(3, 0.0), (3, 0.0)]), 730).is_empty());
+        // A millimeter apart: both, with two and two fins (too few for #325) and with one fin.
+        assert_eq!(station_numbers(&finned(&[(2, 0.0), (2, 0.151)])), both);
+        assert_eq!(station_numbers(&finned(&[(1, 0.0), (1, 0.151)])), both);
+        assert_eq!(station_numbers(&finned(&[(3, 0.0), (3, 0.5)])), both);
+        // One set alone, never.
+        assert!(station_numbers(&finned(&[(3, 0.0)])).is_empty());
+        // Two sets at one station and a third behind them: all three are in line with another.
+        assert_eq!(
+            numbered(&finned(&[(3, 0.0), (3, 0.0), (3, 0.5)]), 730),
+            [(
+                730,
+                vec!["fins0".to_owned(), "fins1".to_owned(), "fins2".to_owned()]
+            )]
+        );
+        // A two-stage stack: the booster's fins behind the sustainer's.
+        let stack = crate::testing::design("synthetic-two-stage-75mm-54mm")
+            .layout()
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(
+            numbered(&stack, 730),
+            [(
+                730,
+                vec!["sustainer-fins".to_owned(), "booster-fins".to_owned()]
+            )]
+        );
+        // The sustainer alone has one fin set.
+        let mut sustainer = crate::testing::design("synthetic-two-stage-75mm-54mm");
+        sustainer.stages.truncate(1);
+        let alone = sustainer.layout().unwrap_or_else(|error| panic!("{error}"));
+        assert!(numbered(&alone, 730).is_empty());
+        // At any speed; no top Mach number, no flight: nothing.
+        for mach in [0.05, 3.0, f64::NAN] {
+            assert!(
+                layout_stability_issue_warnings(&finned(&[(3, 0.0), (3, 0.5)]), at(mach))
+                    .iter()
+                    .any(|warning| warning.number() == 730)
+            );
+        }
+        assert!(layout_stability_issue_warnings(&finned(&[(3, 0.0), (3, 0.5)]), None).is_empty());
+        // Nor among the drag warnings.
+        assert!(
+            !layout_issue_warnings(&finned(&[(3, 0.0), (3, 0.5)]), at(0.3))
+                .iter()
+                .any(|warning| warning.number() == 730)
+        );
+        assert!(KnownIssue::FinSetBehindAnother.is_stability());
+        assert!(!KnownIssue::FinSetBehindAnother.has_mach_condition());
+        let warning = &layout_stability_issue_warnings(&finned(&[(3, 0.0), (3, 0.5)]), at(0.3))[0];
+        let message = warning.message();
+        assert_eq!(
+            message,
+            "issue #730: a fin set behind another, as a booster's behind a sustainer's, takes its \
+             normal force as if it flew alone, though it flies in the other's downwash. On a \
+             two-stage tunnel model at low speed, the two sets summed so gave 36.6 per radian \
+             against 14.8 to 19.2 measured. On assumed fin positions, that puts the center of \
+             pressure 0.8 to 2.0 calibers forward of the summed one. So the margin may read high \
+             by as much (https://github.com/nrdptel/fusionspace-eridanus/issues/730)"
+        );
+        // A record names it so.
+        assert_eq!(
+            serde_json::to_string(&KnownIssue::FinSetBehindAnother).unwrap(),
+            "\"fin_set_behind_another\""
         );
     }
 
@@ -4444,7 +4601,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 32] = [
+    const EVERY_ISSUE: [KnownIssue; 33] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -4477,6 +4634,7 @@ mod tests {
         KnownIssue::BaseDragRule,
         KnownIssue::SupersonicWholeDrag,
         KnownIssue::TopMachReadsLow,
+        KnownIssue::FinSetBehindAnother,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -4515,6 +4673,7 @@ mod tests {
             KnownIssue::BaseDragRule => 29,
             KnownIssue::SupersonicWholeDrag => 30,
             KnownIssue::TopMachReadsLow => 31,
+            KnownIssue::FinSetBehindAnother => 32,
         }
     }
 

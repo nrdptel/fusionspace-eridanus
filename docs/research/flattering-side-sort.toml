@@ -531,8 +531,8 @@ sort = "unknown"
 bears_on = "stability margin through Mach 1"
 side = "CP sign not given"
 evidence = "Arcas slope reads +25% at Mach 0.9 and CP up to 2.36 calibers off with no sign stated; the NASA four-fin body is not yet flown."
-warned = false
-warned_by = "issues.rs #1198 warns transonic margin may read high, without naming #618"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15)"
 
 [[issue]]
 number = 619
@@ -541,8 +541,8 @@ sort = "unknown"
 bears_on = "stability margin through Mach 1"
 side = "CP forward at 1.08 and 1.29; band unmeasured"
 evidence = "2026-11-16: slope 24.9% low and CP 0.07/0.03 cal forward (margin low) at Mach 1.077/1.293; the peak's place over Mach 0.78-1.0 is unscored."
-warned = false
-warned_by = "issues.rs #1198 warns transonic margin may read high, without naming #619"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15); it gives the safe side past Mach 1"
 
 [[issue]]
 number = 622
@@ -819,8 +819,8 @@ sort = "unknown"
 bears_on = "normal-force slope and center of pressure, so flight margin"
 side = "sign not measured"
 evidence = "Allen 2001 fits are given but HPR Sim's errors are not; a comment notes measured body CP moves forward 0.33-0.48 cal from Mach 1.0 to 1.2 where HPR Sim's body has no Mach term."
-warned = false
-warned_by = "issues.rs TransonicCenterOfPressure (#1198, closed) warns of an aft CP past Mach 0.8 without naming #710"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15)"
 
 [[issue]]
 number = 715
@@ -864,9 +864,9 @@ title = "State and bound the margin error of a fin set flying behind another"
 sort = "flattering"
 bears_on = "stability margin"
 side = "margin reads high with in-line fin sets"
-evidence = "Hagerty's two-stage Omega: summed slope 36.6/rad vs 14.8-19.2 measured; CP 1.0-2.0 calibers forward of the summed estimate (2026-11-04). Grigsby's in-line models agree in sign."
-warned = false
-warned_by = "#325's warning covers fin sets at one station only, not one behind another"
+evidence = "Hagerty's two-stage Omega: summed slope 36.6/rad vs 14.8-19.2 measured; CP 0.8-2.0 calibers forward of the summed estimate on assumed positions (2026-11-04). Grigsby's in-line models agree in sign."
+warned = true
+warned_by = "KnownIssue::FinSetBehindAnother in crates/hpr-sim/src/issues.rs (M10.2b15): two fin or tube fin sets on one body whose roots neither overlap nor touch, on any stages, at any speed"
 
 [[issue]]
 number = 731
@@ -2115,8 +2115,8 @@ sort = "unknown"
 bears_on = "stability margin, Mach 0.8-1.0"
 side = "fin lift rises too steeply; level not scored"
 evidence = "HPR Sim's fin lift slope rises 43% Mach 0.8-1.0; TN 3671 wings gain 0-10%, DATCOM 21-25%; read by eye, absolute error not scored."
-warned = false
-warned_by = "#1198 TransonicCenterOfPressure warns CP aft past Mach 0.8, not naming #1346"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::TransonicCenterOfPressure's message (#1198's) names it, on the same condition, a margin past Mach 0.8 (M10.2b15)"
 
 [[issue]]
 number = 1347

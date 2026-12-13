@@ -207,10 +207,10 @@ That count was taken before #73, #18, #179, #354 and the four flight-path warnin
 #1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14), #706, #913
 and #1513, and its top Mach number's, #1019.
 
-<a id="the-stability-warnings"></a>Nine more warn where the stability margin is wrong
+<a id="the-stability-warnings"></a>Ten more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)).
-Eight read high. #120's can read high or low:
+Nine read high. #120's can read high or low:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -222,7 +222,17 @@ Eight read high. #120's can read high or low:
 | [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) | below the join, with the fins still on Prandtl-Glauert, TN D-4013's short Arcas Robin model reads its center of pressure 0.1170 calibers aft of the report's curve at Mach 0.6 and 0.9117 at Mach 0.8 (0.11 to 0.92, rounded outward), each beyond its reading's ±0.06, so the flight margin may read high; the long model reads 0.360 calibers forward at Mach 0.6 and inside its ±0.071 at 0.8, so one model of two supports it; fitted on the tunnel's points over the same angles, the misses are −0.03 and +0.87 calibers over −2° to 2°, and −0.49 and +0.08 over −3° to 4°; below Mach 0.6 there is no tunnel point | every flight with a static margin that reaches Mach 0.6 |
 | [#64](https://github.com/nrdptel/fusionspace-eridanus/issues/64) | a fin whose leading edge sweeps forward: supersonic linear theory's slope rises past Mach 1.2, where it should fall, and moves by up to 8%, so the center of pressure sits aft | such a fin (a trapezoid's tip ahead of its root, or a freeform point ahead of the root's leading edge), past Mach 1 |
 | [#325](https://github.com/nrdptel/fusionspace-eridanus/issues/325) | fin sets at one station are counted apart for fin-fin interference, where OpenRocket counts them together. On its *Pods-\-airframes and winglets* example HPR Sim's margin reads 0.071 to 0.076 calibers above OpenRocket's, and this accounts for about 0.029 calibers of the difference | fin sets whose roots overlap or touch along the axis, on one airframe or pod set, with more than four fins between them, on any flight |
+| [#730](https://github.com/nrdptel/fusionspace-eridanus/issues/730) | a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if it flew alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed (Hagerty, 1975), the two sets summed so gave 36.6 per radian against 14.8 to 19.2 measured; on assumed fin positions that puts the center of pressure 0.8 to 2.0 calibers forward of the summed one ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line)) | fin or tube fin sets on one airframe or pod set whose roots neither overlap nor touch along the axis, on any stages, on any flight |
 | [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) | a kinked freeform fin's center of pressure sits 1.6 mm (0.063 in) aft of OpenRocket 24.12's, about 0.047 calibers of that example's difference from OpenRocket; other freeform outlines are unprobed | every freeform fin set, at any speed ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md)) |
+
+#1198's warning also names four checks of the normal force through Mach 1 not yet made. NASA's
+four-fin body ([#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618)) and Allen
+2001's fin pairs ([#710](https://github.com/nrdptel/fusionspace-eridanus/issues/710)) were tested
+from Mach 0.6 past Mach 1. The Basic Finner from Mach 0.78 to 1 is not scored; past it, HPR Sim's
+center of pressure sits forward of its two measured points, the safe side
+([#619](https://github.com/nrdptel/fusionspace-eridanus/issues/619)). On one fin planform, the
+fins' lift rises from Mach 0.8 to 1 more steeply than published wing data give
+([#1346](https://github.com/nrdptel/fusionspace-eridanus/issues/1346)).
 
 Mach 1.2 is where the method first joins slender-body theory, so the three switches can't move a
 number below it. The aerodynamics code records which switch stopped the method, so the warning
