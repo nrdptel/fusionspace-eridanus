@@ -19,8 +19,8 @@ the exhaust check's rules; [issue #1777](https://github.com/nrdptel/fusionspace-
   chamber pressure. With a 50 MPa (7,250 psi) cap it is at most 5.0 mm across at 38 mm, 6.9 at 54, 8.5 at 75 and
   14.2 at 98 mm: a median 6–7% of the case diameter (§3, §6).
 - **It fails no motor it can be checked against.** Every published exit is 1.3–6.2 times as wide as the largest bound
-  of any catalog motor its size (§6). **The cap is the weak link:** no maker states a case pressure; aluminum-case
-  burst estimates run 21–42 MPa, and AeroTech reloads imply at most 17.7 MPa at peak (**Inference**, §4).
+  of any catalog motor its size (§6). **The cap is the weak link:** only Cesaroni states a case pressure;
+  aluminum-case burst estimates run 21–42 MPa, and AeroTech reloads imply at most 17.7 MPa at peak (**Inference**, §4).
 - **A throat route** (thrust over the largest thrust coefficient times the cap) also holds, but gives 1.5–1.6
   times less area, and needs average thrust: on peak thrust it fails real nozzles below a 15 MPa cap (§3, §5).
 
@@ -98,20 +98,21 @@ friction and two-phase losses on top [S1, printed p. 36]. Each loss means a wide
 
 ## 4. The pressure cap
 
-- **No maker publishes a case rating** in any page, drawing or sheet read. NFPA 1125 asks a rupture test of one
-  metal reloadable case against its clause 7.4.6 [F1, 8.1.7(2), 8.2.7(2)], whose multiple wasn't read (NFPA's viewer
-  needs an account); CAR's manual sets only fragment and casing-temperature limits [C1, §5].
+- **Only Cesaroni states a case pressure:** Pro24 to Pro38 cases hold "well over 3000 psi", Pro54 "nearly 2500 psi"
+  ([case pressure ceiling](cots-case-pressure-ceiling.md) §2, found later). NFPA 1125 asks a rupture test of one
+  metal reloadable case against its clause 7.4.6 [F1, 8.1.7(2), 8.2.7(2)]: twice the design maximum operating
+  pressure (same note, §1). CAR's manual sets only fragment and casing-temperature limits [C1, §5].
 - **A burst ceiling for aluminum cases (Inference).** A thin tube bursts near $\sigma_u t / r$. With the wall at most
-  half the gap between case and liner on the RMS drawings [R5], and 6061-T6 assumed (no maker states the alloy) at a
-  typical 310 MPa (45 ksi, not sourced here; the specified minimum for extruded tube is 260 MPa [A1]), AeroTech's
+  half the gap between case and liner on the RMS drawings [R5], and 6061-T6 (AeroTech names no alloy) at a
+  typical 310 MPa (45 ksi, not sourced here; the specified minimum for extruded tube is 262 MPa [A1]), AeroTech's
   cases burst at 21 MPa (54 mm) to 42 MPa (29 mm) at most. Loki's published walls give 26–39 MPa [L1].
 - **What reloads imply (Inference).** With each drawn throat and $C_F$ at 0.95 of ideal ($\gamma$ = 1.2), 158 AeroTech
   pairings of single-throat nozzle and reload run 1.2–10.8 MPa on average thrust (median 4.0) and 2.0–17.7 MPa at
   peak (median 5.3). The highest are the 38 mm H669N and H999N; the H123W runs 4.4 MPa (634 psi) on average thrust.
-- **A 50 MPa (7,250 psi) cap** is 2.8 times the highest implied peak and over every burst estimate, even at 345 MPa
-  (50 ksi). The bound's diameter goes as $p_{max}^{-1/2}$, so doubling the cap shrinks it only 29%. For Cesaroni, AMW,
-  Gorilla, Kosdon and the paper-cased motors it is an assumption. The bound is wrong for a motor only if its chamber
-  pressure stays above 50 MPa through every instant its thrust is at or above its average.
+- **A 50 MPa (7,250 psi) cap** is 2.8 times the highest implied peak and over these burst estimates, even at 345 MPa
+  (50 ksi); thicker Kosdon and AMW cases may burst above it ([case pressure ceiling](cots-case-pressure-ceiling.md)
+  §3, §6). The diameter goes as $p_{max}^{-1/2}$, so doubling the cap shrinks it only 29%. The bound is wrong for a
+  motor only if its chamber pressure stays above 50 MPa through every instant its thrust is at or above its average.
 
 ## 5. Which thrust
 
@@ -163,8 +164,8 @@ motor falls under. Every published exit is wider than the largest bound at its s
 
 ## Open questions
 
-- NFPA 1125 clause 7.4.6's burst multiple; any maker's case rating or alloy; a measured COTS chamber pressure; and
-  whether $K$ bounds two-phase exhaust with particle lag (aluminized and black-powder propellants).
+- A measured COTS chamber pressure (the rules and ratings: [case pressure ceiling](cots-case-pressure-ceiling.md)),
+  and whether $K$ bounds two-phase exhaust with particle lag (aluminized and black-powder propellants).
 - Exits for Cesaroni, AMW, Gorilla, Kosdon and the black-powder makers (a spent nozzle and calipers would do). An
   Estes C6-0 exit of 4 mm shows in a search snippet of a paper whose page refused the fetch; it isn't used.
 
