@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-12-08"
+as_of = "2026-12-14"
 
 [[row]]
 id = "G1"
@@ -62,6 +62,15 @@ looked = [
   "a web search for tracks from phones flown in payloads and their GPX exports",
 ]
 found = "nothing new: no GPX of a rocket flight. The one new tracker file is a Featherweight tracker CSV (#1088), not GPX"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "a web search for GPX tracks from rocket trackers and phone apps",
+]
+found = "nothing: no .gpx file in any listed repository, and the web search returned projects that log GPS and no track file."
 
 [[row]]
 id = "G2"
@@ -155,6 +164,15 @@ looked = [
   "the MIT Rocket Team's public wiki, its flight pages' attachments",
 ]
 found = "four `.eeprom` files of 2017 and 2018 on the MIT Rocket Team's wiki (no license stated: cite only): three TeleMetrum v2.0 in format 7 and one TeleMega v3.0 in format 15. None is a TeleMetrum v1, a TeleMega v4 or format 5, 9 or 19"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "Altus Metrum's AltOS page and release notes",
+  "a web search for TeleMega v7 log format numbers",
+]
+found = "no format 25 .eeprom: AltOS's newest release is still 1.9.22 (August 25, 2025), whose notes say only 'Support TeleMega v7 .eeprom files'. The format lists the search surfaced are mostly in the maker's GPL source files, which are not read; the handbook's flight-data page answers HTTP 404."
 
 [[row]]
 id = "G5"
@@ -183,6 +201,14 @@ looked = [
   "GitHub code search for `.odf` files and G-Wiz terms",
 ]
 found = "nothing new: no document giving where the `.odf` keeps its rate, and no second ARTS2 file"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "a web search for the ARTS2's DataAnalyzer and where its .odf keeps the sample rate",
+]
+found = "nothing new: no .odf file beyond PSAS's Launch-12 flight already held, and no page that states where the file keeps its rate."
 
 [[row]]
 id = "G6"
@@ -211,6 +237,13 @@ looked = [
   "GitHub code search for `.rff`, `.ALS` and `.xtra` files",
 ]
 found = "nothing new: the new RRC3 files (#683) are CSV exports with no `.rff` beside them, and no `.ALS` or `.xtra` turned up"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+]
+found = "nothing new: no .rff, .als or .xtra file in the listed repositories. The AIM .xtra files on the course's bucket (November 26, 2026; no terms stated, so cite only) stand."
 
 [[row]]
 id = "G7"
@@ -236,6 +269,14 @@ looked = [
   "GitHub repositories new since November 18, 2026",
 ]
 found = "nothing new: the one new summary pair (#1088) is in feet, like all the others"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "a web search for Featherweight summaries in metric units",
+]
+found = "nothing new: no Featherweight summary outside repositories already held, and no page that states a unit setting."
 
 [[row]]
 id = "G8"
@@ -326,6 +367,15 @@ looked = [
   "GitHub exact-phrase code search for RRC3, AltOS and Featherweight headers",
 ]
 found = "two sets with no license (cite only) where a logger's own figures sit beside its log: Blue Raven flights with their summaries in dreveron10/Data-compare, and RRC3 exports beside a TeleMetrum export of the same flight in osu-bsli/Airbrake-Control-Verification"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+]
+found = "one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m. The flight failed at T+0.785 s, so it is a partial: a custom board and not a maker's family. Cached under refs/ only."
 
 [[row]]
 id = "G11"
@@ -383,6 +433,15 @@ looked = [
   "the arXiv index, for sounding rockets with measured wind",
 ]
 found = "nothing new: no hobby-class flight with a wind measured beside it"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "web searches for a measured wind (tower, pibal, station gusts) beside a logged flight",
+]
+found = "nothing that meets the want: no wind record beside a flight log in any listed repository, Zenodo record or arXiv paper."
 
 [[row]]
 id = "G13"
@@ -416,6 +475,16 @@ looked = [
   "a web search for 2026 competition technical reports on staged flights",
 ]
 found = "nothing new: the one new two-stage repository, an altimeter design study, says it had no altimeter logs and flies simulations only"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026",
+  "NACA TN 3739 (NTRS 19930084525)",
+]
+found = "nothing that meets the want: the new Carby V4 directory (GPL-3.0) names a booster and a sustainer but lists one K1800 motor and its four boards' logs peak within 20 m and fall together, and TN 3739 (public use permitted) tracks the Nike-Deacon's upper stage only."
 
 [[row]]
 id = "G14"
@@ -455,6 +524,13 @@ looked = [
   "the CORE index, for boattails with a rocket jet",
 ]
 found = "Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, approved for public release): tunnel base pressures from Mach 0.5 to 1.2 behind boattails and flares against thrust coefficient, with cold-air jets. The jets are cold, so it meets the want only in part"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "NASA NTRS's public API and report numbers (free-flight and tunnel base-pressure and boattail reports)",
+  "DTIC reports through archive.org's mirror",
+]
+found = "two reports new to the notes, partial: NACA RM L55L21 (Falanga, 1956, https://ntrs.nasa.gov/citations/19930089157; public use permitted), free flights of 7.5 degree boattail bodies with simulated turbojet-exhaust motors, Mach 0.83 to 1.70, plotted; and BRL Memorandum Report 1983 (Huerta, 1969, https://archive.org/details/DTIC_AD0855156; approved for public release), a tunnel test with simulated base rocket exhaust at Mach 2.50 to 3.50. Neither burns a solid motor. Cached under refs/ only."
 
 [[row]]
 id = "G15"
@@ -689,6 +765,16 @@ looked = [
   "the TU Delft repository, for rocket fin aeroelasticity",
 ]
 found = "nothing new: Ekadj et al. 2025 (doi 10.3846/aviation.2025.25310, CC BY 4.0) computes flutter speeds and measures only modal frequencies by hammer test"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "NASA NTRS by title for rocket-propelled flutter vehicles",
+  "web searches for measured flutter on rocketry fins and for 2026 papers",
+]
+found = "nothing that meets the want: NACA's 1948 to 1950 rocket-propelled flutter flights (RM L7J08, L7J20, L8C24, L50C03a; public use permitted, not cited here) fly aircraft-type wings, not fins of hobby materials. Titles only were checked."
 
 [[row]]
 id = "G23"
@@ -775,6 +861,16 @@ looked = [
   "university teams' GitHub organizations (EPFL, Faraday, BME)",
 ]
 found = "two candidates with no license stated (cite only), not yet checked as flown: the MIT wiki's Raziel Flight 2 (2017) with an OpenRocket design saved the day before and two loggers' files, and Virgo Flight 1 (2017) with a design and a TeleMetrum file. No apogee was read"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "the 2026-12-04 leads' repositories, rechecked for licences",
+]
+found = "one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The 2026-12-04 leads still state no licence."
 
 [[row]]
 id = "G25"
@@ -835,6 +931,15 @@ looked = [
   "the arXiv index, for model rocket aerodynamics",
 ]
 found = "nothing new: only RocketPy's own example pages"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "web searches for RASAero II exports and measured drag of Calisto, Valetudo, Juno III and Prometheus",
+]
+found = "nothing new: the RASAero files in new repositories are other rockets', and the web search returned RocketPy's own example pages and teams' lookup tables."
 
 [[row]]
 id = "G27"
@@ -935,6 +1040,15 @@ looked = [
   "a BRL report on small nose bluntness",
 ]
 found = "two reports (US Government work, approved for public release). AEDC-TR-75-40 (DTIC ADA013795), Fig. 6: measured normal-force slope and center of pressure from Mach 0.5 to 2.5 for one-caliber boattails of 0° to 7.5°. BRL-MR-3535 (DTIC ADA171734): normal force and center of pressure at Mach 3.02 with sharp, flat and hemispherical tips. Both as plots"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "NASA NTRS by title and report number (blunt-tip cones and ogives, boattails)",
+  "DTIC reports through archive.org's mirror",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+]
+found = "one report new to the notes, partial for the blunt tip: NASA TM X-199 (Coltrane, 1959, https://ntrs.nasa.gov/citations/19980227823; public use permitted), free flights of a blunt-tipped 10.7 degree cone and a blunt-tipped ogive-cylinder with a 20 degree flare, Mach 0.30 to 2.85, normal-force slope and aerodynamic center plotted. Nothing for the boattail. Cached under refs/ only."
 
 [[row]]
 id = "G30"
@@ -963,6 +1077,14 @@ looked = [
   "GitHub code search for AltiMAX files",
 ]
 found = "nothing new: no maker's statement of the units and no voltage measured another way"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "web searches for the AltiMAX's Excel export and its voltage columns",
+]
+found = "nothing new: no .ALS file or AltiMAX export in the listed repositories and no maker page."
 
 [[row]]
 id = "G31"
@@ -1000,6 +1122,14 @@ looked = [
   "GitHub commits since November 19, 2026 with RRC3 terms",
 ]
 found = "an RRC3 primary and backup in osu-bsli/Airbrake-Control-Verification (no license stated: cite only) that match a 2021 TeleMetrum export's peak height and apogee time, so likely one flight. Their Temperature reads closer to the TeleMetrum's as °F than as °C, in a file whose altitude is in feet; the pairing is inferred, not stated. A second RRC3 export, MIT-licensed, in victoria-field7/Student-Project-Soar-NASA-Student-Launch has nothing beside it to check. No statement of units from mDACS itself"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "a web search for mDACS's export columns",
+]
+found = "nothing new: no new RRC3 export, and no mDACS page that gives the CSV columns. The RRC3 manual (a third-party mirror) states that altitude, velocity and temperature follow its units setting, as already read."
 
 [[row]]
 id = "G32"
@@ -1106,6 +1236,17 @@ looked = [
   "GitHub commits since November 19, 2026 with Blue Raven terms",
 ]
 found = "dreveron10/Data-compare (created November 21, 2026, no license stated: cite only): a Blue Raven on its own clock and a Featherweight tracker on GPS time, paired in the repository as one flight. Only the tracker has GPS time, and the files don't state that they are the same flight"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026",
+  "the 2026-12-04 lead's repository by address",
+]
+found = "a partial find: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at 14,213, 15,740, 17,448 and 18,299 s on the four, up to 4,085 s apart, none zeroed at the boost. Each log has a gpsUnixTimeS column, but its offset from the board's clock wanders by 85 to 470 s and the fix reads quality 0 at liftoff, so that it is an independent clock was not established. Cached under refs/ only. The 2026-12-04 lead tinkerbug/tinkerrocket-flight-log now answers HTTP 404."
 
 [[row]]
 id = "G36"
@@ -1134,6 +1275,16 @@ looked = [
   "two-stage repositories new since November 18, 2026",
 ]
 found = "nothing new: no staged flight with a log from each stage"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026",
+  "web searches for two-stage reports with logs",
+]
+found = "nothing that meets the want: the new Carby V4 logs (GPL-3.0) show no staging, and the Cal Poly 2012 two-stage report is still unreadable (the site refuses scripted requests)."
 
 [[row]]
 id = "G37"
@@ -1361,6 +1512,15 @@ looked = [
   "a web search of student launch reports with measured mass or wind",
 ]
 found = "nothing new: arXiv 2512.22248 fits eight real flights from apogee alone, with no separately measured mass, impulse or wind"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)",
+  "Zenodo records published since November 28, 2026 (18 queries)",
+  "arXiv submissions since November 20, 2026 (12 queries)",
+  "web searches for a weighed mass, a same-lot static test or a measured wind beside a flight",
+]
+found = "nothing that completes a row: Sxtvrn/Lynk-V1 (CC BY 4.0 data) gives the rocket's mass as the author's figure with no weighing described, lists the motor's impulse as pending, and has no static test or wind."
 
 [[row]]
 id = "G39"
@@ -1424,6 +1584,13 @@ looked = [
   "a web search of DTIC and J-STAGE for tangent-ogive pressures at Mach 1.1 to 1.2",
 ]
 found = "nothing new: a Princeton Mach 3 tangent-ogive report (DTIC ADA065131) has its pressure taps on the cylinder only, and AEDC-TR-76-161's forebody drag from Mach 0.6 to 1.4 is of a fighter-shaped body"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "NASA NTRS's public API, by title (ogive-cylinder, ogive nose and forebody drag)",
+  "web searches by exact title for the Strike and Whitfield note and for supersonic tangent-ogive pressures",
+]
+found = "nothing new that meets the want: NTRS 20040006484 has two Mach numbers (1.61 and 2.01) on one fineness-12.2 body, and NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield (1959) is still not located."
 
 [[row]]
 id = "G41"
@@ -1454,6 +1621,13 @@ looked = [
   "the TU Delft repository, for rocket base flow",
 ]
 found = "Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, approved for public release): a body 63.5 mm (2.5 in) across with an ogive nose and boattails, held on a swept side strut so there is no sting at the base. Its Fig. 17 gives boattail base pressure at Mach 0.7, 0.9, 1.0 and 1.2, jet off included, as plots. A dummy nozzle sits in the base, and it is a tunnel model, not a hobby rocket's flight"
+[[row.searched]]
+on = "2026-12-14"
+looked = [
+  "NASA NTRS's public API, by title and report number (afterbody, boattail and base pressure)",
+  "web searches for RAE TR 66298 and for model-rocket boattail tests",
+]
+found = "nothing that meets the want: NACA RM L56K22 is still not on NTRS and RAE TR 66298 was not found. NASA TN D-7192 (NTRS 19730015075) is a tunnel test of circular-arc boattails with a jet exhaust, not a free flight, and NACA RM L55L21 starts at Mach 0.83."
 
 [[row]]
 id = "G42"

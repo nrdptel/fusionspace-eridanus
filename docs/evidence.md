@@ -79,7 +79,7 @@ file, G23's test skips and passes, as it does in CI.
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 42 rows, as of December 8, 2026.
+The register holds 42 rows, as of December 14, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -111,20 +111,20 @@ The register holds 42 rows, as of December 8, 2026.
 
 | Row | Surface | Claim | Evidence | Wanted | Issue | Last search |
 |---|---|---|---|---|---|---|
-| <a id="g1"></a>G1 | Flight-log readers | GPX tracks are read as the GPX 1.0 and 1.1 schemas define them, checked against gpxpy on three invented files. **Not checked:** what a real tracker or phone writes, and what its elevation (`ele`) is measured from. | code to code | real | [#654](https://github.com/nrdptel/fusionspace-eridanus/issues/654) | 2026-11-22 |
+| <a id="g1"></a>G1 | Flight-log readers | GPX tracks are read as the GPX 1.0 and 1.1 schemas define them, checked against gpxpy on three invented files. **Not checked:** what a real tracker or phone writes, and what its elevation (`ele`) is measured from. | code to code | real | [#654](https://github.com/nrdptel/fusionspace-eridanus/issues/654) | 2026-12-14 |
 | <a id="g2"></a>G2 | Flight-log readers | Paths no sample log reaches are checked by the readers' tests alone: decimal commas, workbooks dated from 1904, a Raven `.FIPa` temperature below zero, an RTx fix at (0, 0). **Not checked:** a real file that takes any of these paths. | spec | real | [#655](https://github.com/nrdptel/fusionspace-eridanus/issues/655) | 2026-11-22 |
 | <a id="g3"></a>G3 | Flight-log readers | AltOS radio telemetry is decoded from AltOS's documents for the packet types the samples hold. **Not checked:** the eleven packet types no sample holds, which are left out; the GPS ground speed, climb rate and course, which nothing checks. | spec | real | [#656](https://github.com/nrdptel/fusionspace-eridanus/issues/656) | 2026-11-22 |
-| <a id="g4"></a>G4 | Flight-log readers | AltOS `.eeprom` logs are read in formats 1, 6, 7, 14, 15, 16 and 22, with the TeleMetrum v1's converter assumed. **Not checked:** that the TeleMetrum v1's converter measures against the pressure sensor's own supply, which no document states; the TeleMega v4's IMU, which its one sample never ran; 4 of the 14 sample files, with neither an export nor telemetry beside them; formats 5, 9 and 19, refused. | reasoning | real | [#657](https://github.com/nrdptel/fusionspace-eridanus/issues/657) | 2026-11-22 |
-| <a id="g5"></a>G5 | Flight-log readers | ARTS2 raw data is timed at 50 records a second, the rate the maker's DataAnalyzer gives every file. **Not checked:** where the file stores its rate, if it does, and a file recorded at another rate. | code to code | real | [#658](https://github.com/nrdptel/fusionspace-eridanus/issues/658) | 2026-11-22 |
-| <a id="g6"></a>G6 | Flight-log readers | Some layouts rest on one sample or on no export to compare with: the AltiMAX `.ALS`, the AIM `.xtra` and raw dump, 7 of 63 raw downloads, 5 of 6 RRC3 `.rff` files, and each case of an AltOS CSV re-saved by a spreadsheet. **Not checked:** a second flight of each layout read beside its maker's export; the raw downloads with no export beside them. | code to code | real | [#659](https://github.com/nrdptel/fusionspace-eridanus/issues/659) | 2026-11-22 |
-| <a id="g7"></a>G7 | Flight-log readers | Featherweight summaries are checked on their maximum and pad altitude only. **Not checked:** the speeds, accelerations, times and the rest, converted from the unit the file writes and checked against nothing. | none | real | [#660](https://github.com/nrdptel/fusionspace-eridanus/issues/660) | 2026-11-22 |
+| <a id="g4"></a>G4 | Flight-log readers | AltOS `.eeprom` logs are read in formats 1, 6, 7, 14, 15, 16 and 22, with the TeleMetrum v1's converter assumed. **Not checked:** that the TeleMetrum v1's converter measures against the pressure sensor's own supply, which no document states; the TeleMega v4's IMU, which its one sample never ran; 4 of the 14 sample files, with neither an export nor telemetry beside them; formats 5, 9 and 19, refused. | reasoning | real | [#657](https://github.com/nrdptel/fusionspace-eridanus/issues/657) | 2026-12-14 |
+| <a id="g5"></a>G5 | Flight-log readers | ARTS2 raw data is timed at 50 records a second, the rate the maker's DataAnalyzer gives every file. **Not checked:** where the file stores its rate, if it does, and a file recorded at another rate. | code to code | real | [#658](https://github.com/nrdptel/fusionspace-eridanus/issues/658) | 2026-12-14 |
+| <a id="g6"></a>G6 | Flight-log readers | Some layouts rest on one sample or on no export to compare with: the AltiMAX `.ALS`, the AIM `.xtra` and raw dump, 7 of 63 raw downloads, 5 of 6 RRC3 `.rff` files, and each case of an AltOS CSV re-saved by a spreadsheet. **Not checked:** a second flight of each layout read beside its maker's export; the raw downloads with no export beside them. | code to code | real | [#659](https://github.com/nrdptel/fusionspace-eridanus/issues/659) | 2026-12-14 |
+| <a id="g7"></a>G7 | Flight-log readers | Featherweight summaries are checked on their maximum and pad altitude only. **Not checked:** the speeds, accelerations, times and the rest, converted from the unit the file writes and checked against nothing. | none | real | [#660](https://github.com/nrdptel/fusionspace-eridanus/issues/660) | 2026-12-14 |
 | <a id="g8"></a>G8 | Flight-log readers | GPS heights are kept in the unit the file writes: a phone app's altitude as written, KML heights the least sure. **Not checked:** each height's unit and what it is measured from, beside a barometric log of the same flight. | reasoning | real | [#661](https://github.com/nrdptel/fusionspace-eridanus/issues/661) | 2026-11-22 |
 | <a id="g9"></a>G9 | Flight-log readers | Formats with no sample on terms that let their bytes be tested (CATS's and the others listed) have no reader of their own. **Not checked:** the formats the list names, of which no sample can be tested on its terms. | none | real | [#662](https://github.com/nrdptel/fusionspace-eridanus/issues/662) | 2026-11-22 |
-| <a id="g10"></a>G10 | The flight analyzer | Checked on an invented flight of known readings, one real log when fetched, and the synthetic flights the bounds were tuned on: 171 with a barometer logged 43 ways, 71 with an accelerometer 3 more, the 500 Hz IMU's 38 once more at ±8 g, which 28 of their tops reach; every reading within its bound (`cargo xtask synthetic`). **Not checked:** other real logs, with no truth beside them; flights outside the tuning set; loggers noisier than its six profiles; a high-g part held at its stated range, beyond every tuning flight; a quiet part's single-valued thrust plateau, read as flat, given only as a floor; accelerometer noise correlated between samples; a canopy's filling time (synthetic canopies open at once). | calibration | real | [#663](https://github.com/nrdptel/fusionspace-eridanus/issues/663) | 2026-11-22 |
+| <a id="g10"></a>G10 | The flight analyzer | Checked on an invented flight of known readings, one real log when fetched, and the synthetic flights the bounds were tuned on: 171 with a barometer logged 43 ways, 71 with an accelerometer 3 more, the 500 Hz IMU's 38 once more at ±8 g, which 28 of their tops reach; every reading within its bound (`cargo xtask synthetic`). **Not checked:** other real logs, with no truth beside them; flights outside the tuning set; loggers noisier than its six profiles; a high-g part held at its stated range, beyond every tuning flight; a quiet part's single-valued thrust plateau, read as flat, given only as a floor; accelerometer noise correlated between samples; a canopy's filling time (synthetic canopies open at once). | calibration | real | [#663](https://github.com/nrdptel/fusionspace-eridanus/issues/663) | 2026-12-14 |
 | <a id="g11"></a>G11 | The flight analyzer | Reading your own logger by a stated mapping or layout is shown on one invented flight's logger and GPS tracker files. **Not checked:** a real logger's files read by a mapping or layout someone states. | spec | real | [#664](https://github.com/nrdptel/fusionspace-eridanus/issues/664) | 2026-11-22 |
-| <a id="g12"></a>G12 | Flight models | Dryden gusts are generated as MIL-F-8785C gives them for aircraft, and no flight uses them. **Not checked:** any rocket flight, for which the model is unvalidated. | spec | real | [#665](https://github.com/nrdptel/fusionspace-eridanus/issues/665) | 2026-11-22 |
-| <a id="g13"></a>G13 | Flight models | A dropped booster or middle stage is flown after the split as a point, a mass with only its recovery device's drag. **Not checked:** the whole flight of the dropped part, which is not validated at all. | none | real | [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | 2026-11-22 |
-| <a id="g14"></a>G14 | Aerodynamics | Base drag with the motor burning takes the motor case off the base. **Not checked:** any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low. | reasoning | real | [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667) | 2026-11-22 |
+| <a id="g12"></a>G12 | Flight models | Dryden gusts are generated as MIL-F-8785C gives them for aircraft, and no flight uses them. **Not checked:** any rocket flight, for which the model is unvalidated. | spec | real | [#665](https://github.com/nrdptel/fusionspace-eridanus/issues/665) | 2026-12-14 |
+| <a id="g13"></a>G13 | Flight models | A dropped booster or middle stage is flown after the split as a point, a mass with only its recovery device's drag. **Not checked:** the whole flight of the dropped part, which is not validated at all. | none | real | [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | 2026-12-14 |
+| <a id="g14"></a>G14 | Aerodynamics | Base drag with the motor burning takes the motor case off the base. **Not checked:** any measurement of base drag under power on a hobby rocket; on the one missile model's flight checked, whose motor case is wider than its base, the rule leaves no base drag under power and reads low. | reasoning | real | [#667](https://github.com/nrdptel/fusionspace-eridanus/issues/667) | 2026-12-14 |
 | <a id="g15"></a>G15 | Flight models | Thrust about a center of gravity off the axis turns the rocket in HPR Sim, and not in OpenRocket. **Not checked:** which of the two is right, which nothing measures. | reasoning | real | [#668](https://github.com/nrdptel/fusionspace-eridanus/issues/668) | 2026-11-22 |
 | <a id="g16"></a>G16 | `.ork` import | A part's roll angle in an `.ork` file turns the way HPR Sim assumes. **Not checked:** which direction OpenRocket turns it. | reasoning | real | [#669](https://github.com/nrdptel/fusionspace-eridanus/issues/669) | 2026-11-22 |
 | <a id="g17"></a>G17 | Flight models | The apogee printed for an unstable sustainer assumes it stays upright, and flights off a rod and off a rail differ. **Not checked:** an unstable sustainer's real flight; where the rod and the rail differ, not traced. | reasoning | real | [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | 2026-11-22 |
@@ -132,29 +132,29 @@ The register holds 42 rows, as of December 8, 2026.
 | <a id="g19"></a>G19 | Aerodynamics | RASAero II's exported tables are flown from one real export, to Mach 0.75. **Not checked:** a real export flown faster, checked by unit tests alone; past the export's last angle, and at 0° faster than Mach 1.3, the values are assumed. | spec | real | [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) | 2026-11-22 |
 | <a id="g20"></a>G20 | Flight models | A pushed part leaves through the end the simulator assumes, from the way its body points as it falls. **Not checked:** a measured deployment; the directions are assumptions, not measurements, and for a drogue between the booster and the avionics bay a guess. | reasoning | real | [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) | 2026-11-22 |
 | <a id="g21"></a>G21 | Accuracy against real flights | Four of the seven altimeters of the public flights compared first are taken as barometric, and the designs' fin edges are guesses. **Not checked:** each of the four altimeters' sensor, none of them calibrated; each design's fin edges. | reasoning | real | [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) | 2026-11-22 |
-| <a id="g22"></a>G22 | Fin flutter | Martin's flutter criterion (NACA TN 4197) places a fin against the line his missile and wind-tunnel wings drew. **Not checked:** a hobby rocket's flutter, but for one sighting of inferred fin material; that it errs safe, which nothing shows; a fin glued to a tube, less stiff at its root than Martin's wings (a plate with its root restraint cut read 1.10); at least four kinds that fluttered below HPR Sim's speed in tests: plies coupling bending to twist (1.13 to 1.42 times the onset), built-up wings (up to 1.47), stiff inboard with a soft tip and trailing edge (1.05 to 1.43 or more), solid swept fins (1.17 to 1.42, or up to 1.80 on another reading), none a bound. | spec | real | [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675) | 2026-11-22 |
+| <a id="g22"></a>G22 | Fin flutter | Martin's flutter criterion (NACA TN 4197) places a fin against the line his missile and wind-tunnel wings drew. **Not checked:** a hobby rocket's flutter, but for one sighting of inferred fin material; that it errs safe, which nothing shows; a fin glued to a tube, less stiff at its root than Martin's wings (a plate with its root restraint cut read 1.10); at least four kinds that fluttered below HPR Sim's speed in tests: plies coupling bending to twist (1.13 to 1.42 times the onset), built-up wings (up to 1.47), stiff inboard with a soft tip and trailing edge (1.05 to 1.43 or more), solid swept fins (1.17 to 1.42, or up to 1.80 on another reading), none a bound. | spec | real | [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675) | 2026-12-14 |
 | <a id="g23"></a>G23 | The motor finder | The motor finder is replayed on ThrustCurve.org's own searches of three makers, recorded unchanged on October 29, 2026, each record the same, field for field, as in ThrustCurve.org's raw answer of October 28, 2026, and each solid motor's as in the snapshot `hpr-motor` compiles from it. **Not checked:** the tests of fetching one motor on demand, which replay invented answers for cases the real records don't hold; and the in-stock list, recorded on October 1, four weeks before the searches. | real | real | none | 2026-12-04 |
-| <a id="g24"></a>G24 | Accuracy against real flights | The simulation's apogees miss 12 public real flights by 8.8% on average and 60 private ones by 12.1%, both outside the 5% target. **Not checked:** a flight held out from every choice of model and every fit, predicted before its log is read. | calibration | real | [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) | 2026-11-22 |
+| <a id="g24"></a>G24 | Accuracy against real flights | The simulation's apogees miss 12 public real flights by 8.8% on average and 60 private ones by 12.1%, both outside the 5% target. **Not checked:** a flight held out from every choice of model and every fit, predicted before its log is read. | calibration | real | [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) | 2026-12-14 |
 | <a id="g25"></a>G25 | Design export | The `.ork` files `hpr convert` writes are checked by opening them in OpenRocket. **Not checked:** whether RockSim opens them. | code to code | real | [#677](https://github.com/nrdptel/fusionspace-eridanus/issues/677) | 2026-11-22 |
-| <a id="g26"></a>G26 | Aerodynamics | Drag is compared with the RASAero II curves of RocketPy's example rockets, of which Calisto's is the one real RASAero II export. **Not checked:** a measured drag of any of them; the other curves' rockets, which record no fins or surface finish, so HPR Sim flies stated guesses for them; and the comparison misses past Mach 1.6, where against Calisto's export HPR Sim is within 10% at 8 of the 17 rows from Mach 1.2 to 2.0. | code to code | real | [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678) | 2026-11-22 |
+| <a id="g26"></a>G26 | Aerodynamics | Drag is compared with the RASAero II curves of RocketPy's example rockets, of which Calisto's is the one real RASAero II export. **Not checked:** a measured drag of any of them; the other curves' rockets, which record no fins or surface finish, so HPR Sim flies stated guesses for them; and the comparison misses past Mach 1.6, where against Calisto's export HPR Sim is within 10% at 8 of the 17 rows from Mach 1.2 to 2.0. | code to code | real | [#678](https://github.com/nrdptel/fusionspace-eridanus/issues/678) | 2026-12-14 |
 | <a id="g27"></a>G27 | Aerodynamics | Tube fins' normal force and center of pressure are compared with OpenRocket 24.12's on 14 probe designs and its tube fin rocket. **Not checked:** a measured tube fin's lift, of which none was found, and its center past one weak measurement: Avecilla's 1997 blower-jet test of four small models, on which each code misses the shift from flat fins to tubes by the same RMS, 0.28 against 0.29 in (docs/research/tube-fin-nar-reports.md section 1); which code is right, as OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's at every Mach number; the interference between tubes, an unchecked estimate. | code to code | real | [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679) | 2026-11-22 |
 | <a id="g28"></a>G28 | Aerodynamics | A flared body's supersonic normal force rests on one measured flare, and a flare past its corner's limit flies a rule checked against nothing. **Not checked:** a second measured flare; any flare past its corner's limit; the attachment test, a wedge's limit rather than a flare's own; a near-flat flare, read by the older generalized method. | reasoning | real | [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) | 2026-11-22 |
-| <a id="g29"></a>G29 | Aerodynamics | Faster than sound, a boattail's share of the body's force comes from the shock-expansion method, and a blunt tip flies it behind a Newtonian cap. **Not checked:** the boattail's share, unvalidated; a blunt tip, checked on a sphere-cone only. | spec | real | [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) | 2026-11-22 |
-| <a id="g30"></a>G30 | Flight-log readers | The AltiMAX's Excel export keeps its voltages as the file states them. **Not checked:** the voltages, which nothing checks. | none | real | [#682](https://github.com/nrdptel/fusionspace-eridanus/issues/682) | 2026-11-22 |
-| <a id="g31"></a>G31 | Flight-log readers | An RRC3's Temperature column that states no unit is kept as written; its Voltages column that states none is read in volts. **Not checked:** the voltage's unit, which is assumed; a file whose voltage can be checked against another record of the same flight. | reasoning | real | [#683](https://github.com/nrdptel/fusionspace-eridanus/issues/683) | 2026-11-22 |
+| <a id="g29"></a>G29 | Aerodynamics | Faster than sound, a boattail's share of the body's force comes from the shock-expansion method, and a blunt tip flies it behind a Newtonian cap. **Not checked:** the boattail's share, unvalidated; a blunt tip, checked on a sphere-cone only. | spec | real | [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) | 2026-12-14 |
+| <a id="g30"></a>G30 | Flight-log readers | The AltiMAX's Excel export keeps its voltages as the file states them. **Not checked:** the voltages, which nothing checks. | none | real | [#682](https://github.com/nrdptel/fusionspace-eridanus/issues/682) | 2026-12-14 |
+| <a id="g31"></a>G31 | Flight-log readers | An RRC3's Temperature column that states no unit is kept as written; its Voltages column that states none is read in volts. **Not checked:** the voltage's unit, which is assumed; a file whose voltage can be checked against another record of the same flight. | reasoning | real | [#683](https://github.com/nrdptel/fusionspace-eridanus/issues/683) | 2026-12-14 |
 | <a id="g32"></a>G32 | The synthetic flights | The synthetic loggers' noise follows the makers' datasheets and the noise measured on a few public logs, each drawn term tested on its own; the accelerometer's residual bias, the GNSS loop's range, damping and noise, the dropouts, the port's place, the Bosch-class part on two profiles, PerfectFlite's offset and one bench sensor's slow noise on every barometer are assumed, and the MS5607's error read as a gain is inferred. **Not checked:** a synthetic log as a whole against real logs of the same family: the pad's noise and its correlation, and the ejection pulses. | reasoning | real | [#725](https://github.com/nrdptel/fusionspace-eridanus/issues/725) | 2026-11-22 |
 | <a id="g33"></a>G33 | The smoother | At burnout, the top speed, apogee and a drawn moment, the smoother's 90% intervals on height and vertical speed hold between 94.1% and 100% of the synthetic flights' truths in the three sets' cells, and one logger cell 88.7%, on the 171, 820 and 845 flights smoothed of three sets of 200, 1,000 and 1,000, its rules set with those sets in view; the same flights' logs cut at liftoff, on an assumed pad, hold in every cell too (95.6% to 99.8% overall on A and B, on the true zero). **Not checked:** a real flight's smoothed height and speed against a truth apart from the log, such as a second logger's or a ground tracker's. | calibration | real | [#981](https://github.com/nrdptel/fusionspace-eridanus/issues/981) | 2026-11-22 |
 | <a id="g34"></a>G34 | Flight-log readings' 90% intervals | Twelve readings state 90% intervals, and a floor a lower end, fitted on 2,000 synthetic flights of their own. On sets A and B each passes the coverage test or its lower tail (the top speed below its transonic mark; a clipped top near an imposed clip); every probe fails. The misses gather: the height's, the top speed's and the descent rates' gather on days more than 10 K from standard, a warm day's above the interval (#1055, #1061); the times lean by logger (#1056, #1062), and the top acceleration most (#1070). **Not checked:** a real flight's readings against a truth taken apart from the log, such as a second logger's or a ground tracker's record of the same flight. | calibration | real | [#1052](https://github.com/nrdptel/fusionspace-eridanus/issues/1052) | 2026-11-22 |
-| <a id="g35"></a>G35 | Two logs of one flight on one timeline | A shared liftoff recovers the clock offset between two logs of one flight, within a bound that held on the synthetic flights. On one real pair, RocketPy's Prometheus flight, it lies about 0.08 s from what the boards' GPS time gives, where an offset of zero would miss by 0.13 s. **Not checked:** a real pair whose clocks differ by more than a fraction of a second; the Prometheus logs both start at the boost, and the GPS reference has no stated error of its own. | calibration | real | [#1088](https://github.com/nrdptel/fusionspace-eridanus/issues/1088) | 2026-11-22 |
-| <a id="g36"></a>G36 | One logger to a stage on one timeline | A shared liftoff lines up a logger in each stage of a staged flight, within a bound that held on 135 simulated two-stage flights. **Not checked:** a real flight's log from each stage, where a booster's board may read the pad's shock and the separation otherwise. | calibration | real | [#1084](https://github.com/nrdptel/fusionspace-eridanus/issues/1084) | 2026-11-22 |
+| <a id="g35"></a>G35 | Two logs of one flight on one timeline | A shared liftoff recovers the clock offset between two logs of one flight, within a bound that held on the synthetic flights. On one real pair, RocketPy's Prometheus flight, it lies about 0.08 s from what the boards' GPS time gives, where an offset of zero would miss by 0.13 s. **Not checked:** a real pair whose clocks differ by more than a fraction of a second; the Prometheus logs both start at the boost, and the GPS reference has no stated error of its own. | calibration | real | [#1088](https://github.com/nrdptel/fusionspace-eridanus/issues/1088) | 2026-12-14 |
+| <a id="g36"></a>G36 | One logger to a stage on one timeline | A shared liftoff lines up a logger in each stage of a staged flight, within a bound that held on 135 simulated two-stage flights. **Not checked:** a real flight's log from each stage, where a booster's board may read the pad's shock and the separation otherwise. | calibration | real | [#1084](https://github.com/nrdptel/fusionspace-eridanus/issues/1084) | 2026-12-14 |
 | <a id="g37"></a>G37 | Ghost files | Each of the 22 real flight logs in RocketPy's repository with an altitude or a GNSS track gives a ghost file as JSON, CZML and glTF, which outside readers read back and hold to each other. **Not checked:** a person looking at one in Cesium or a modeling tool: every check is of the numbers; east and north against the real logs' fixes, only the invented cases and a hand check on three. | real | real | none | 2026-12-04 |
-| <a id="g38"></a>G38 | The least-squares fit | Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass on both sets but the drag scale's on set B, which fails on its lower tail: too many truths lie below it, so its fitted drag reads high there. **Not checked:** a real flight's fit against what was measured apart from the log: a weighed mass, a static test's impulse, a measured wind. Nor how often a track's log holds a second wind the scan misses, between its points or past 12 m/s (27 mph). | calibration | real | [#1104](https://github.com/nrdptel/fusionspace-eridanus/issues/1104) | 2026-11-22 |
+| <a id="g38"></a>G38 | The least-squares fit | Each of the drag scale, impulse scale, wind on logs with a track, and mass has a 90% interval tested on two sets of synthetic flights, seen while its model was chosen. All pass on both sets but the drag scale's on set B, which fails on its lower tail: too many truths lie below it, so its fitted drag reads high there. **Not checked:** a real flight's fit against what was measured apart from the log: a weighed mass, a static test's impulse, a measured wind. Nor how often a track's log holds a second wind the scan misses, between its points or past 12 m/s (27 mph). | calibration | real | [#1104](https://github.com/nrdptel/fusionspace-eridanus/issues/1104) | 2026-12-14 |
 | <a id="g39"></a>G39 | Public flights predicted first | Astra's, Andromeda's and Erebus 11's logs are each taken as a barometric altimeter's, and each prediction is read the same way. **Not checked:** each of the three altimeters' make and sensor. | reasoning | real | [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) | 2026-11-22 |
-| <a id="g40"></a>G40 | Aerodynamics | A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1. **Not checked:** a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it. | code to code | real | [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | 2026-11-22 |
-| <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-11-22 |
+| <a id="g40"></a>G40 | Aerodynamics | A tangent-ogive nose's pressure drag past Mach 1 is its equivalent cone's by the method in Niskanen's thesis, set beside OpenRocket 24.12's on an invented probe from Mach 1 to 2 and on the designs of 5 logged flights just past Mach 1. **Not checked:** a measured pressure drag of a tangent ogive past Mach 1, including between Mach 1 and 1.3, committed as data with a test that scores HPR Sim's nose against it. | code to code | real | [#616](https://github.com/nrdptel/fusionspace-eridanus/issues/616) | 2026-12-14 |
+| <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-12-14 |
 | <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | 2026-12-08 |
 
-**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 8, 2026: none.
+**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 14, 2026: none.
 
 **Searches so far.**
 
@@ -177,6 +177,13 @@ The register holds 42 rows, as of December 8, 2026.
   - a web search for tracks from phones flown in payloads and their GPX exports
 
   It found nothing new: no GPX of a rocket flight. The one new tracker file is a Featherweight tracker CSV (#1088), not GPX.
+- [G1](#g1), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - a web search for GPX tracks from rocket trackers and phone apps
+
+  It found nothing: no .gpx file in any listed repository, and the web search returned projects that log GPS and no track file.
 - [G2](#g2), October 17, 2026, looked at:
   - GitHub code search for `.FIPa` and `.rtx` files and semicolon-separated altimeter exports (mDACS, Eggtimer and Blue Raven headers split by `;`)
   - the Harvey Mudd College advanced rocketry course's flight data page (its 11 workbooks fetched)
@@ -219,6 +226,13 @@ The register holds 42 rows, as of December 8, 2026.
   - the MIT Rocket Team's public wiki, its flight pages' attachments
 
   It found four `.eeprom` files of 2017 and 2018 on the MIT Rocket Team's wiki (no license stated: cite only): three TeleMetrum v2.0 in format 7 and one TeleMega v3.0 in format 15. None is a TeleMetrum v1, a TeleMega v4 or format 5, 9 or 19.
+- [G4](#g4), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - Altus Metrum's AltOS page and release notes
+  - a web search for TeleMega v7 log format numbers
+
+  It found no format 25 .eeprom: AltOS's newest release is still 1.9.22 (August 25, 2025), whose notes say only 'Support TeleMega v7 .eeprom files'. The format lists the search surfaced are mostly in the maker's GPL source files, which are not read; the handbook's flight-data page answers HTTP 404.
 - [G5](#g5), October 17, 2026, looked at:
   - the ARTS2 User Manual V1.0.0 (pp. 7, 9, 16)
   - PSAS's launch repositories for ARTS2 flights beyond the samples (May 31, 2009; June 27, 2010; and October 17, 2010)
@@ -231,6 +245,12 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub code search for `.odf` files and G-Wiz terms
 
   It found nothing new: no document giving where the `.odf` keeps its rate, and no second ARTS2 file.
+- [G5](#g5), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - a web search for the ARTS2's DataAnalyzer and where its .odf keeps the sample rate
+
+  It found nothing new: no .odf file beyond PSAS's Launch-12 flight already held, and no page that states where the file keeps its rate.
 - [G6](#g6), October 17, 2026, looked at:
   - GitHub code search for mDACS's export header
   - listings of team flight data repositories
@@ -243,6 +263,11 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub code search for `.rff`, `.ALS` and `.xtra` files
 
   It found nothing new: the new RRC3 files (#683) are CSV exports with no `.rff` beside them, and no `.ALS` or `.xtra` turned up.
+- [G6](#g6), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+
+  It found nothing new: no .rff, .als or .xtra file in the listed repositories. The AIM .xtra files on the course's bucket (November 26, 2026; no terms stated, so cite only) stand.
 - [G7](#g7), October 17, 2026, looked at:
   - GitHub code search for Featherweight's summary header (`Rocket Name`, `Launch time UTC`) in CSV files
 
@@ -252,6 +277,12 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub repositories new since November 18, 2026
 
   It found nothing new: the one new summary pair (#1088) is in feet, like all the others.
+- [G7](#g7), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - a web search for Featherweight summaries in metric units
+
+  It found nothing new: no Featherweight summary outside repositories already held, and no page that states a unit setting.
 - [G8](#g8), October 17, 2026, looked at:
   - GitHub code search for Featherweight GPS tracker CSVs (`UTCTIME,UNIXTIME,ALT`, 12 files in 7 repositories) with KML or a barometric log beside them
   - the Harvey Mudd College course page's AIM KML files
@@ -284,6 +315,13 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub exact-phrase code search for RRC3, AltOS and Featherweight headers
 
   It found two sets with no license (cite only) where a logger's own figures sit beside its log: Blue Raven flights with their summaries in dreveron10/Data-compare, and RRC3 exports beside a TeleMetrum export of the same flight in osu-bsli/Airbrake-Control-Verification.
+- [G10](#g10), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+
+  It found one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m. The flight failed at T+0.785 s, so it is a partial: a custom board and not a maker's family. Cached under refs/ only.
 - [G11](#g11), October 17, 2026, looked at:
   - team repositories whose own flight computer's files come with a stated layout and another record of the same flight: RIT-Launch-Initiative/flight-data, Lmx154/RL-RocketPy-Notebook, curtscraw/osu_rocketry_data, ISSUIUC/flight-data
 
@@ -305,6 +343,13 @@ The register holds 42 rows, as of December 8, 2026.
   - the arXiv index, for sounding rockets with measured wind
 
   It found nothing new: no hobby-class flight with a wind measured beside it.
+- [G12](#g12), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - web searches for a measured wind (tower, pibal, station gusts) beside a logged flight
+
+  It found nothing that meets the want: no wind record beside a flight log in any listed repository, Zenodo record or arXiv paper.
 - [G13](#g13), October 17, 2026, looked at:
   - GitHub repository and code search for staged flights with the booster's own log
   - ISSUIUC/flight-data
@@ -316,6 +361,14 @@ The register holds 42 rows, as of December 8, 2026.
   - a web search for 2026 competition technical reports on staged flights
 
   It found nothing new: the one new two-stage repository, an altimeter design study, says it had no altimeter logs and flies simulations only.
+- [G13](#g13), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
+  - NACA TN 3739 (NTRS 19930084525)
+
+  It found nothing that meets the want: the new Carby V4 directory (GPL-3.0) names a booster and a sustainer but lists one K1800 motor and its four boards' logs peak within 20 m and fall together, and TN 3739 (public use permitted) tracks the Nike-Deacon's upper stage only.
 - [G14](#g14), October 17, 2026, looked at:
   - Craven, College of Aeronautics Report 129 (1960): its record and full text at Cranfield
   - NACA free-flight reports on base pressure with rocket motors burning, by web search
@@ -333,6 +386,11 @@ The register holds 42 rows, as of December 8, 2026.
   - the CORE index, for boattails with a rocket jet
 
   It found Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, approved for public release): tunnel base pressures from Mach 0.5 to 1.2 behind boattails and flares against thrust coefficient, with cold-air jets. The jets are cold, so it meets the want only in part.
+- [G14](#g14), December 14, 2026, looked at:
+  - NASA NTRS's public API and report numbers (free-flight and tunnel base-pressure and boattail reports)
+  - DTIC reports through archive.org's mirror
+
+  It found two reports new to the notes, partial: NACA RM L55L21 (Falanga, 1956, https://ntrs.nasa.gov/citations/19930089157; public use permitted), free flights of 7.5 degree boattail bodies with simulated turbojet-exhaust motors, Mach 0.83 to 1.70, plotted; and BRL Memorandum Report 1983 (Huerta, 1969, https://archive.org/details/DTIC_AD0855156; approved for public release), a tunnel test with simulated base rocket exhaust at Mach 2.50 to 3.50. Neither burns a solid motor. Cached under refs/ only.
 - [G15](#g15), October 17, 2026, looked at:
   - web searches for flight tests of rockets with a measured lateral center-of-gravity offset or mass asymmetry and their drift under thrust
 
@@ -427,6 +485,14 @@ The register holds 42 rows, as of December 8, 2026.
   - the TU Delft repository, for rocket fin aeroelasticity
 
   It found nothing new: Ekadj et al. 2025 (doi 10.3846/aviation.2025.25310, CC BY 4.0) computes flutter speeds and measures only modal frequencies by hammer test.
+- [G22](#g22), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - NASA NTRS by title for rocket-propelled flutter vehicles
+  - web searches for measured flutter on rocketry fins and for 2026 papers
+
+  It found nothing that meets the want: NACA's 1948 to 1950 rocket-propelled flutter flights (RM L7J08, L7J20, L8C24, L50C03a; public use permitted, not cited here) fly aircraft-type wings, not fins of hobby materials. Titles only were checked.
 - [G23](#g23), October 20, 2026, looked at:
   - ThrustCurve.org's pages, for a license on its motor records: the site's footer, its API and contribute pages
   - the site's own source repository, JohnCoker/thrustcurve3, with its API client
@@ -460,6 +526,14 @@ The register holds 42 rows, as of December 8, 2026.
   - university teams' GitHub organizations (EPFL, Faraday, BME)
 
   It found two candidates with no license stated (cite only), not yet checked as flown: the MIT wiki's Raziel Flight 2 (2017) with an OpenRocket design saved the day before and two loggers' files, and Virgo Flight 1 (2017) with a design and a TeleMetrum file. No apogee was read.
+- [G24](#g24), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - the 2026-12-04 leads' repositories, rechecked for licences
+
+  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The 2026-12-04 leads still state no licence.
 - [G25](#g25), October 17, 2026, looked at:
   - Apogee Components' RockSim information page
   - OpenRocket's documentation and wiki on importing and exporting
@@ -484,6 +558,13 @@ The register holds 42 rows, as of December 8, 2026.
   - the arXiv index, for model rocket aerodynamics
 
   It found nothing new: only RocketPy's own example pages.
+- [G26](#g26), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - web searches for RASAero II exports and measured drag of Calisto, Valetudo, Juno III and Prometheus
+
+  It found nothing new: the RASAero files in new repositories are other rockets', and the web search returned RocketPy's own example pages and teams' lookup tables.
 - [G27](#g27), October 17, 2026, looked at:
   - web searches for wind-tunnel or flight measurements of tube fins' normal force and center of pressure (NARAM R&D reports, DTIC, NTRS)
   - PSAS's fin design references
@@ -524,6 +605,13 @@ The register holds 42 rows, as of December 8, 2026.
   - a BRL report on small nose bluntness
 
   It found two reports (US Government work, approved for public release). AEDC-TR-75-40 (DTIC ADA013795), Fig. 6: measured normal-force slope and center of pressure from Mach 0.5 to 2.5 for one-caliber boattails of 0° to 7.5°. BRL-MR-3535 (DTIC ADA171734): normal force and center of pressure at Mach 3.02 with sharp, flat and hemispherical tips. Both as plots.
+- [G29](#g29), December 14, 2026, looked at:
+  - NASA NTRS by title and report number (blunt-tip cones and ogives, boattails)
+  - DTIC reports through archive.org's mirror
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+
+  It found one report new to the notes, partial for the blunt tip: NASA TM X-199 (Coltrane, 1959, https://ntrs.nasa.gov/citations/19980227823; public use permitted), free flights of a blunt-tipped 10.7 degree cone and a blunt-tipped ogive-cylinder with a 20 degree flare, Mach 0.30 to 2.85, normal-force slope and aerodynamic center plotted. Nothing for the boattail. Cached under refs/ only.
 - [G30](#g30), October 17, 2026, looked at:
   - GitHub code search for flight-log CSVs
   - CATS's EuRoC 2021 team data (github.com/catsystems/euroc21-team-data@ef54912c, GPL-3.0)
@@ -536,6 +624,12 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub code search for AltiMAX files
 
   It found nothing new: no maker's statement of the units and no voltage measured another way.
+- [G30](#g30), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - web searches for the AltiMAX's Excel export and its voltage columns
+
+  It found nothing new: no .ALS file or AltiMAX export in the listed repositories and no maker page.
 - [G31](#g31), October 17, 2026, looked at:
   - GitHub code search for RRC3 exports ("Temperature Events Voltages" extension:csv)
   - CATS's EuRoC 2021 team data (GPL-3.0)
@@ -554,6 +648,12 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub commits since November 19, 2026 with RRC3 terms
 
   It found an RRC3 primary and backup in osu-bsli/Airbrake-Control-Verification (no license stated: cite only) that match a 2021 TeleMetrum export's peak height and apogee time, so likely one flight. Their Temperature reads closer to the TeleMetrum's as °F than as °C, in a file whose altitude is in feet; the pairing is inferred, not stated. A second RRC3 export, MIT-licensed, in victoria-field7/Student-Project-Soar-NASA-Student-Launch has nothing beside it to check. No statement of units from mDACS itself.
+- [G31](#g31), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - a web search for mDACS's export columns
+
+  It found nothing new: no new RRC3 export, and no mDACS page that gives the CSV columns. The RRC3 manual (a third-party mirror) states that altitude, velocity and temperature follow its units setting, as already read.
 - [G32](#g32), October 17, 2026, looked at:
   - the public logs the sensor noise note measured at rest (five Blue Raven flights, ten StratoLoggerCF, five AltOS, one RRC3, one team-built board)
   - the makers' datasheets it cites
@@ -596,6 +696,15 @@ The register holds 42 rows, as of December 8, 2026.
   - GitHub commits since November 19, 2026 with Blue Raven terms
 
   It found dreveron10/Data-compare (created November 21, 2026, no license stated: cite only): a Blue Raven on its own clock and a Featherweight tracker on GPS time, paired in the repository as one flight. Only the tracker has GPS time, and the files don't state that they are the same flight.
+- [G35](#g35), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
+  - the 2026-12-04 lead's repository by address
+
+  It found a partial find: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at 14,213, 15,740, 17,448 and 18,299 s on the four, up to 4,085 s apart, none zeroed at the boost. Each log has a gpsUnixTimeS column, but its offset from the board's clock wanders by 85 to 470 s and the fix reads quality 0 at liftoff, so that it is an independent clock was not established. Cached under refs/ only. The 2026-12-04 lead tinkerbug/tinkerrocket-flight-log now answers HTTP 404.
 - [G36](#g36), November 2, 2026, looked at:
   - GitHub code search for `extension:pf2` (250 hits in 31 repositories) and `extension:telem` (17 hits, every rocketry repository already named in the project's notes)
   - GitHub code search for CSV files with booster and sustainer words
@@ -608,6 +717,14 @@ The register holds 42 rows, as of December 8, 2026.
   - two-stage repositories new since November 18, 2026
 
   It found nothing new: no staged flight with a log from each stage.
+- [G36](#g36), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
+  - web searches for two-stage reports with logs
+
+  It found nothing that meets the want: the new Carby V4 logs (GPL-3.0) show no staging, and the Cal Poly 2012 two-stage report is still unreadable (the site refuses scripted requests).
 - [G37](#g37), November 2, 2026, looked at:
   - GitHub code search for CZML files with rocket words (316 hits) and with apogee or altimeter (none)
   - GitHub code search for glTF binaries of a rocket's flight path (none)
@@ -629,6 +746,13 @@ The register holds 42 rows, as of December 8, 2026.
   - a web search of student launch reports with measured mass or wind
 
   It found nothing new: arXiv 2512.22248 fits eight real flights from apogee alone, with no separately measured mass, impulse or wind.
+- [G38](#g38), December 14, 2026, looked at:
+  - GitHub repositories created or pushed since December 4, 2026 under rocketry, altimeter, flight-computer, telemetry and simulator words (about 200, every file path listed)
+  - Zenodo records published since November 28, 2026 (18 queries)
+  - arXiv submissions since November 20, 2026 (12 queries)
+  - web searches for a weighed mass, a same-lot static test or a measured wind beside a flight
+
+  It found nothing that completes a row: Sxtvrn/Lynk-V1 (CC BY 4.0 data) gives the rocket's mass as the author's figure with no weighing described, lists the motor's impulse as pending, and has no static test or wind.
 - [G39](#g39), November 10, 2026, looked at:
   - RocketPy v1.13.0's example notebooks for the three flights (astra_flight_sim.ipynb, andromeda_flight_sim.ipynb, erebus_flight_sim.ipynb)
   - each flight's folder under RocketPy's data/rockets
@@ -653,6 +777,11 @@ The register holds 42 rows, as of December 8, 2026.
   - a web search of DTIC and J-STAGE for tangent-ogive pressures at Mach 1.1 to 1.2
 
   It found nothing new: a Princeton Mach 3 tangent-ogive report (DTIC ADA065131) has its pressure taps on the cylinder only, and AEDC-TR-76-161's forebody drag from Mach 0.6 to 1.4 is of a fighter-shaped body.
+- [G40](#g40), December 14, 2026, looked at:
+  - NASA NTRS's public API, by title (ogive-cylinder, ogive nose and forebody drag)
+  - web searches by exact title for the Strike and Whitfield note and for supersonic tangent-ogive pressures
+
+  It found nothing new that meets the want: NTRS 20040006484 has two Mach numbers (1.61 and 2.01) on one fineness-12.2 body, and NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield (1959) is still not located.
 - [G41](#g41), November 20, 2026, looked at:
   - NASA TR R-100 (Stoney, 1961) and Hoerner's Fluid-Dynamic Drag (1965), for a subsonic rule for the base behind a boattail
   - NACA RM E54I13 (Salmi) and NACA RM L51L03 (Stoney), for measured base pressures behind cones held without a rear sting
@@ -664,6 +793,11 @@ The register holds 42 rows, as of December 8, 2026.
   - the TU Delft repository, for rocket base flow
 
   It found Rubin, MICOM RD-TR-71-17 (1971; DTIC AD0730669; US Government work, approved for public release): a body 63.5 mm (2.5 in) across with an ogive nose and boattails, held on a swept side strut so there is no sting at the base. Its Fig. 17 gives boattail base pressure at Mach 0.7, 0.9, 1.0 and 1.2, jet off included, as plots. A dummy nozzle sits in the base, and it is a tunnel model, not a hobby rocket's flight.
+- [G41](#g41), December 14, 2026, looked at:
+  - NASA NTRS's public API, by title and report number (afterbody, boattail and base pressure)
+  - web searches for RAE TR 66298 and for model-rocket boattail tests
+
+  It found nothing that meets the want: NACA RM L56K22 is still not on NTRS and RAE TR 66298 was not found. NASA TN D-7192 (NTRS 19730015075) is a tunnel test of circular-arc boattails with a jet exhaust, not a free flight, and NACA RM L55L21 starts at Mach 0.83.
 - [G42](#g42), December 8, 2026, looked at:
   - web searches for barometric apogees set beside satellite apogees on cold and hot days
   - Richard Nakka's page on correcting a barometric apogee for the day's temperature
