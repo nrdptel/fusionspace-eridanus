@@ -274,10 +274,11 @@ Air through a tube chokes when it reaches the speed of sound inside it: no more 
 Friction along the wall speeds the air up as it goes, so a longer tube chokes at a lower speed at
 its inlet. A tube's length is often given in bores, its length over its inner diameter, so a tube
 three bores long is three times as long as it is wide inside. The air's speed at a tube's inlet
-isn't the rocket's, and no source found relates the two. HPR Sim's [tube fin](#tube-fin) model
-takes each tube's air as unchoked while the rocket flies below Mach 0.8, whatever the tube's
-length; [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767) tracks where that may
-fail. See [Aerodynamics](physics/aero.md#tube-fins).
+isn't known to be the rocket's, and no source found relates the two. HPR Sim's
+[tube fin](#tube-fin) model takes each tube's air as unchoked while the rocket flies below Mach
+0.8, whatever the tube's length;
+[#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767) tracks where that may fail.
+See [Aerodynamics](physics/aero.md#tube-fins).
 
 ### CIPM-2007
 
