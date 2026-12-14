@@ -321,7 +321,7 @@ The register holds 42 rows, as of December 14, 2026.
   - Zenodo records published since November 28, 2026 (18 queries)
   - arXiv submissions since November 20, 2026 (12 queries)
 
-  It found one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm (1.5 in) flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m (627 ft). The flight failed at T+0.785 s, so it is a partial: a custom board and not a maker's family. Cached under refs/ only.
+  It found one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm (1.5 in) flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m (627 ft). The lower tube folded about 0.8 s after liftoff, near the fastest point, and the log survived. It is a partial answer: a custom board, not a maker's family, and the repository's license doesn't name the logs, so they are cited only. Cached under refs/ only.
 - [G11](#g11), October 17, 2026, looked at:
   - team repositories whose own flight computer's files come with a stated layout and another record of the same flight: RIT-Launch-Initiative/flight-data, Lmx154/RL-RocketPy-Notebook, curtscraw/osu_rocketry_data, ISSUIUC/flight-data
 
@@ -533,7 +533,7 @@ The register holds 42 rows, as of December 14, 2026.
   - arXiv submissions since November 20, 2026 (12 queries)
   - the repositories of the leads found December 4, 2026, rechecked for licenses
 
-  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm (2.2 in) model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The December 4, 2026 leads still state no license.
+  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm (2.2 in) model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. The flights reach 41% and 47% of the apogee the README's OpenRocket run gives, and the README compares the two after the flights, so neither was predicted blind and both fall far short. Cached under refs/ only. The leads found December 4, 2026 still state no license.
 - [G25](#g25), October 17, 2026, looked at:
   - Apogee Components' RockSim information page
   - OpenRocket's documentation and wiki on importing and exporting
@@ -704,7 +704,7 @@ The register holds 42 rows, as of December 14, 2026.
   - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
   - the repository of the lead found December 4, 2026, by its address
 
-  It found a partial find: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at 14,213, 15,740, 17,448 and 18,299 s on the four, up to 4,085 s apart, none zeroed at the boost. Each log has a gpsUnixTimeS column, but its offset from the board's clock wanders by 85 to 470 s and the fix reads quality 0 at liftoff, so that it is an independent clock was not established. Cached under refs/ only. The December 4, 2026 lead tinkerbug/tinkerrocket-flight-log now answers HTTP 404.
+  It found a partial answer: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at about 14,213, 15,740, 17,448 and 18,299 s on the four, about 4,085 s apart at most, none zeroed at the boost. Each log has a `gpsUnixTimeS` column, but its offset from the board's clock wanders by 85 to 470 s and the receiver has no fix at liftoff (quality 0), so it was not shown to be an independent clock. Cached under refs/ only. The lead found December 4, 2026, tinkerbug/tinkerrocket-flight-log, now answers HTTP 404.
 - [G36](#g36), November 2, 2026, looked at:
   - GitHub code search for `extension:pf2` (250 hits in 31 repositories) and `extension:telem` (17 hits, every rocketry repository already named in the project's notes)
   - GitHub code search for CSV files with booster and sustainer words
@@ -781,7 +781,7 @@ The register holds 42 rows, as of December 14, 2026.
   - NASA NTRS's public API, by title (ogive-cylinder, ogive nose and forebody drag)
   - web searches by exact title for the Strike and Whitfield note and for supersonic tangent-ogive pressures
 
-  It found nothing new that meets the want: NTRS 20040006484 has two Mach numbers (1.61 and 2.01) on one fineness-12.2 body, and NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield (1959) is still not located.
+  It found nothing new that meets the want: NTRS 20040006484 has two Mach numbers, 1.61 and 2.01, so nothing between Mach 1 and 1.3, on one body whose length is 12.2 diameters; NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. The note by Strike and Whitfield (1959) is still not located.
 - [G41](#g41), November 20, 2026, looked at:
   - NASA TR R-100 (Stoney, 1961) and Hoerner's Fluid-Dynamic Drag (1965), for a subsonic rule for the base behind a boattail
   - NACA RM E54I13 (Salmi) and NACA RM L51L03 (Stoney), for measured base pressures behind cones held without a rear sting
@@ -797,7 +797,7 @@ The register holds 42 rows, as of December 14, 2026.
   - NASA NTRS's public API, by title and report number (afterbody, boattail and base pressure)
   - web searches for RAE TR 66298 and for model-rocket boattail tests
 
-  It found nothing that meets the want: NACA RM L56K22 is still not on NTRS and RAE TR 66298 was not found. NASA TN D-7192 (NTRS 19730015075) is a tunnel test of circular-arc boattails with a jet exhaust, not a free flight, and NACA RM L55L21 starts at Mach 0.83.
+  It found nothing that meets the want: NACA RM L56K22 is still not on NTRS and RAE TR 66298 was not found. NASA TN D-7192 (NTRS 19730015075) is a tunnel test of circular-arc boattails on a jet-exhaust model, not a hobby rocket, and NACA RM L55L21 starts at Mach 0.83.
 - [G42](#g42), December 8, 2026, looked at:
   - web searches for barometric apogees set beside satellite apogees on cold and hot days
   - Richard Nakka's page on correcting a barometric apogee for the day's temperature
