@@ -955,7 +955,7 @@ fn flown_of(
 
 /// The apogees of `design`'s flight with one input moved at a time, as
 /// [`crate::bias_sensitivity`] asks: every stage's mass without its motors, the zero-lift drag
-/// coefficient, and every motor's total impulse, each by its scale there, in metres climbed.
+/// coefficient, and every motor's total impulse, each by its scale there, in meters climbed.
 /// The mass and the impulse are moved as the validation uncertainty's input part moves them
 /// ([`hpr_validate::input_uncertainty::InputDraw::rocket`]).
 fn moved_apogees(
