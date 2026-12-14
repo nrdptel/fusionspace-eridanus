@@ -72,6 +72,47 @@ That review promoted [M2.20][m2-20], the fast flights' top speed against the acc
   documented; a test shows the folder holds only what the flyer named (no home path, no satellite track unless
   asked); the report's rule for a submitted record is merged; and the accuracy page says how to submit one.
 
+## From the 2026-12-08 planning review ([ADR-413][adr-413])
+
+That review promoted none: nine measurements against the logs already waited in [the queue](../ROADMAP.md#queue).
+Its three new ideas, each SOON:
+
+- SOON: the corrected apogee held to published barometer-and-satellite pairs. User: a flyer who logs on a cold or hot day and
+  reads `hpr analyze --temperature`'s corrected apogee beside a record or a waiver's ceiling. Its intervals were fitted on
+  synthetic flights; no real flight has checked one ([evidence row G42](../evidence.md#g42)), and on days colder than any
+  fitted, more than 15 K below standard, the corrected apogee may read low past its interval, the flattering side
+  ([#1888](https://github.com/nrdptel/fusionspace-eridanus/issues/1888)). A flyer's public page gives over forty flights'
+  barometric and satellite apogees with the day's ground temperature, from about −25 °C to +30 °C (−13 °F to 86 °F) ([its
+  page](https://www.nakka-rocketry.net/apogee.html), read December 8, 2026; it states no license, so it is cited only and only
+  aggregates of its pairs are published). Workflow: each pair's barometric apogee is corrected by the analyzer's own rule from
+  the page's temperature and set beside its satellite apogee, by [the soundings' three bands](known-air-height-error.md). Moves:
+  row G42's kind from calibration toward real, and a new row, the share of satellite apogees inside the corrected reading's 90%
+  interval. *Done when:* each band's expected mean error, from the soundings, and the rule that admits a pair are merged before a
+  pair is read, the pairs colder than the soundings' coldest day set apart; the pairs are read twice and the readings agree; the
+  receiver's own height error and its lag at apogee are sized from a source and added to the interval; and the report gives, for
+  each band, the mean error, the share inside with its Clopper–Pearson bounds, and the counts above and below it.
+- SOON: the rail's tilt, read from the accelerometer on the pad. User: a flyer comparing a flight with its simulation, whose rail
+  angle nobody wrote down. [The collection's report][fixture] flies a vertical rail wherever a flight's tilt isn't known, and HPR
+  Sim's apogees on the collection average +8.01% high (`bias.collection`, read December 8, 2026). A three-axis accelerometer at
+  rest reads gravity alone, so before liftoff it gives the angle between the rocket's axis and vertical. A rail 5° off vertical
+  lowers a drag-free apogee by 0.8%, one 10° off by 3.0% and one 15° off by 6.7% (1 − cos² of the tilt). Workflow: the analyzer
+  reads the tilt, with its interval from the sensor's offset and mounting, and the report flies each such flight at its read
+  tilt, toward and away from the day's wind. Moves: `bias.collection`, as a shown diagnosis, never the scored cell. *Done when:*
+  the count of logs with three axes of acceleration at rest, and the expected size of the move, are in the idea's decision record
+  before any is flown (for scale, [ADR-398][adr-398] counts 32 of 72 flights with a three-axis rate gyro, a different channel);
+  on synthetic logs at known tilts the reading's 90% interval holds the tilt at least 90% of the time, and a test pins which side
+  it errs on, since a tilt read too large lowers the simulated apogee and flatters the bias; and the report gives the tilts'
+  median and largest, and the mean error both ways, on each half.
+- SOON: the collection's apogee error against the wind at launch. User: a flyer on a windy day asking how far to trust the
+  apogee. A rocket turns into the wind off the rail, and a flyer may tilt the rail further on a windy day; if HPR Sim's turn is
+  too small, or the tilts are missing, its error grows with the wind. Each flight is already flown in its day's wind ([the
+  report][fixture]), and no row splits the error by it. Workflow: the report gives the mean signed error in three bands of the
+  wind at the pad, fixed before the split is made, for HPR Sim and OpenRocket 24.12. Moves: `bias.collection`, as a shown
+  diagnosis; it tells whether [M1.14][m1-14]'s work on the flight off the rail can move the scored cell. *Done when:* the bands
+  and the expected sign are merged before the split; the report gives each band's count and mean signed error on each half, with
+  a permutation test of the trend (Spearman's rank correlation, 100,000 shuffles on a stated seed); and a band of fewer than five
+  flights is merged with its neighbor.
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-398]: ../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [m2-19]: ../decisions-and-roadmap.md#m2-19
@@ -82,3 +123,6 @@ That review promoted [M2.20][m2-20], the fast flights' top speed against the acc
 [m2-3d]: ../decisions-and-roadmap.md#m2-3d
 [boost]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md
 [or-3529]: https://github.com/openrocket/openrocket/issues/3529
+[adr-413]: ../decisions/0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
+[fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
+[m1-14]: ../decisions-and-roadmap.md#m1-14
