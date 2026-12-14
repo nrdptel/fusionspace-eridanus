@@ -125,7 +125,7 @@ all year from the footer, not only in September. Each line below was read on the
   videophone, or TTY by 711 then 988; press 3 for LGBTQ+ youth (cut in 2025, back on 2026-09-30, [NAMI][nami], S).
 - **US veterans:** [Veterans Crisis Line][vcl]: dial 988 then press 1, text 838255, or chat; 24/7.
 - **Canada:** [9-8-8: Suicide Crisis Helpline][ca988]: call or text 9-8-8, 24/7/365, in [English and French][ca988e];
-  led and coordinated by CAMH (the Centre for Addiction and Mental Health), funded by the Government of Canada.
+  led and coordinated by CAMH, funded by the Government of Canada.
 - **UK and Ireland:** [Samaritans][sam]: call 116 123, free from any phone, any time; online chat part-time (a pilot).
 - **Australia:** [Lifeline][ll]: call 13 11 14, text 0477 13 11 14, or chat, each 24/7. For Aboriginal and Torres Strait
   Islander people, [13YARN][yarn]: call 13 92 76, 24/7; text 0447 13 92 76, 4 pm to midnight AEDT.
