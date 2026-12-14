@@ -21,7 +21,8 @@
 //!   under `api/`, which neither check reads; and the data files ([`DATA`]) a page links to but
 //!   doesn't load, such as the flattering-side sort's record, which most pull requests of release
 //!   0.2's warnings edited, and the fonts' licenses. A data file is left out only while no page
-//!   loads one ([`loads_data`]); once one does, every data file is in the key.
+//!   loads one ([`loads_data`]) and no script of the site names one ([`script_names_data`]);
+//!   once one does, every data file is in the key.
 //!
 //! With a key unlike the cache's, or no cache, every page is checked and the canaries run, as
 //! without `--cache`. With the same key the canaries don't run, as they prove the checker and the
@@ -171,18 +172,31 @@ fn role(path: &str) -> Role {
     }
 }
 
+/// Whether `value`, a path or address, names a data file ([`DATA`]), its query and fragment
+/// left out. `value` is lowercase.
+fn names_data(value: &str) -> bool {
+    let value = value.split(['?', '#']).next().unwrap_or_default();
+    DATA.iter().any(|ending| value.ends_with(ending))
+}
+
+/// Whether a script's text, lowercase, names a data file anywhere: in a string it fetches, in
+/// a comment, anywhere. A script can load a file by any name it builds, so this errs toward a
+/// load; a script that builds the name from parts that don't end in a data file's ending is
+/// the case it can't see.
+fn script_names_data(text: &str) -> bool {
+    text.split(|c: char| c.is_whitespace() || "\"'`()[]{},;=+<>".contains(c))
+        .any(names_data)
+}
+
 /// Whether a page's HTML loads a data file ([`DATA`]) into itself, so that the file could
 /// change how the page lays out: names one as a `src` or `data` attribute's value (an image, a
-/// script, a frame or an object) or anywhere in a `<link>` element (a stylesheet). A link a
-/// reader follows (`<a href>`) opens the file on its own and doesn't count. It errs toward a
-/// load: an attribute whose name only ends in `src` or `data`, such as `metadata`, counts too,
-/// and so does such a name with an `=` after it in a page's text.
+/// script, a frame or an object), anywhere in a `<link>` element (a stylesheet) or anywhere in
+/// a `<script>` element ([`script_names_data`]). A link a reader follows (`<a href>`) opens the
+/// file on its own and doesn't count. It errs toward a load: an attribute whose name only ends
+/// in `src` or `data`, such as `metadata`, counts too, and so does such a name with an `=`
+/// after it in a page's text.
 fn loads_data(html: &[u8]) -> bool {
     let text = String::from_utf8_lossy(html).to_ascii_lowercase();
-    let names_data = |value: &str| {
-        let value = value.split(['?', '#']).next().unwrap_or_default();
-        DATA.iter().any(|ending| value.ends_with(ending))
-    };
     let attribute = ["src", "data"].iter().any(|name| {
         text.match_indices(name).any(|(at, _)| {
             let Some(rest) = text[at + name.len()..].trim_start().strip_prefix('=') else {
@@ -201,9 +215,12 @@ fn loads_data(html: &[u8]) -> bool {
     });
     let link = text.match_indices("<link").any(|(at, _)| {
         let element = text[at..].split('>').next().unwrap_or_default();
-        element.split(['"', '\'', ' ', '=']).any(&names_data)
+        element.split(['"', '\'', ' ', '=']).any(names_data)
     });
-    attribute || link
+    let script = text
+        .match_indices("<script")
+        .any(|(at, _)| script_names_data(text[at..].split("</script").next().unwrap_or_default()));
+    attribute || link || script
 }
 
 /// What one run of a check depends on besides each page's own HTML, hashed into its [`key`].
@@ -566,7 +583,8 @@ impl Run {
 /// Every file of the site built in `output` that a check may read ([`role`]), by its path
 /// relative to the site, `/` between folders, to the SHA-256 of its bytes; a page's are read
 /// with its date of issue left out ([`undated`]). The data files ([`DATA`]) are among them only
-/// when a page loads one ([`loads_data`]).
+/// when a page loads one ([`loads_data`]) or a script of the site names one
+/// ([`script_names_data`]).
 fn snapshot(output: &Path) -> Result<BTreeMap<String, String>, String> {
     let mut files = BTreeMap::new();
     let mut loaded = false;
@@ -605,6 +623,10 @@ fn walk(
                 *loaded |= loads_data(&bytes);
                 crate::ork_supply::sha256(&undated(&bytes))
             } else {
+                if name.ends_with(".js") {
+                    *loaded |=
+                        script_names_data(&String::from_utf8_lossy(&bytes).to_ascii_lowercase());
+                }
                 crate::ork_supply::sha256(&bytes)
             };
             files.insert(name, digest);
@@ -1174,6 +1196,8 @@ mod tests {
             r#"<script src=research/sort.toml></script>"#,
             r#"<link rel="stylesheet" href="fonts/OFL-Archivo.txt">"#,
             r#"<img src = "research/plot.txt#top">"#,
+            r#"<script>fetch("research/sort.toml").then(show)</script>"#,
+            r#"<script>const at = `${root}/research/sort.toml`;</script>"#,
         ] {
             assert!(loads_data(html.as_bytes()), "{html}");
         }
@@ -1223,5 +1247,21 @@ mod tests {
         let plan = setting.plan(Some(&cached));
         assert_eq!(plan.basis, Basis::Changed);
         assert!(everything(&plan, &setting), "{plan:?}");
+    }
+
+    #[test]
+    fn a_script_of_the_site_naming_a_data_file_puts_every_data_file_in_the_key() {
+        let build = |script: &str| {
+            let dir = tempfile::tempdir().unwrap();
+            fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+            fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+            fs::write(dir.path().join("OFL.txt"), "license").unwrap();
+            fs::write(dir.path().join("site.js"), script).unwrap();
+            snapshot(dir.path()).unwrap()
+        };
+        let quiet = build("document.body.dataset.ready = 1;");
+        assert!(!quiet.contains_key("sort.toml") && !quiet.contains_key("OFL.txt"));
+        let fetching = build("fetch('SORT.TOML').then(show);");
+        assert!(fetching.contains_key("sort.toml") && fetching.contains_key("OFL.txt"));
     }
 }
