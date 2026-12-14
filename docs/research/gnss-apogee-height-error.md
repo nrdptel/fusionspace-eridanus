@@ -2,7 +2,7 @@
 
 This note sizes the error of an apogee read from a hobby tracker's u-blox-class GNSS fixes as a height above the pad,
 and how late the highest fix comes. It serves intervals awaiting a truth apart from the barometer ([#981], [#1052]),
-[evidence row G42](../evidence.md#g42) ([#1782]), the 2026-12-08 [idea](ideas.md) asking for the receiver's height
+[evidence row G42](../evidence.md#g42) ([#1782]), the 2026-12-08 [idea][ideas-12-08] asking for the receiver's height
 error and lag at apogee, and a check of [#1786]'s direction. It builds on [gnss-in-boost](gnss-in-boost.md) and the
 notes it links. Read 2026-12-10. **Inference** marks this note's own reasoning, scripts and plot readings.
 
@@ -197,3 +197,4 @@ allowed; [H1], [H2], [U8] unlicensed, aggregates only. UB is `https://content.u-
 [#1782]: https://github.com/nrdptel/fusionspace-eridanus/issues/1782
 [#1786]: https://github.com/nrdptel/fusionspace-eridanus/issues/1786
 [#981]: https://github.com/nrdptel/fusionspace-eridanus/issues/981
+[ideas-12-08]: ideas-accuracy-3.md#from-the-2026-12-08-planning-review-adr-413

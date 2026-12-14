@@ -59,18 +59,18 @@ The parts catalog's ideas were placed by [ADR-197, the parts catalog][adr-197]; 
 - LATER: live prices through `hpr-net`, cached and dated.
 - LATER: regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
 
-## Earlier planning reviews (2026-10-08 to 2026-12-04)
+## Earlier planning reviews (2026-10-08 to 2026-12-08)
 
-PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3], ADR-212), the gap to it by cause (M2.3c6,
-[ADR-226][adr-226]) with OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6], [ADR-273][adr-273]), apogees
-past Mach 1 ([M2.3c7][m2-3c7], [ADR-236][adr-236]), Student Launch's limits by requirement number ([M6.3][m6-3],
-[ADR-246][adr-246]), the post-flight comparison ([M7.2][m7-2], [M7.3][m7-3], [ADR-257][adr-257]), fin flutter held to
-measurement ([M2.11][m2-11], [ADR-279][adr-279]). The rest moved to the [theme notes](#theme-notes). To flight data and the
-ecosystem: the four each of 2026-10-20 ([ADR-286][adr-286]), 10-24 ([ADR-289][adr-289]) and 10-28 ([ADR-303][adr-303]), and the
-five of 10-31 ([ADR-310][adr-310], [ADR-311][adr-311]), which promoted every flight OpenRocket flies, [M2.3c9][m2-3c9]. To
-flight data, clubs and the ecosystem: the four of 10-26 ([ADR-294][adr-294]). To flight data, avionics, clubs, and pad and
-recovery: the four of 11-02 ([ADR-318][adr-318]). To avionics and clubs: the four of 11-04 ([ADR-319][adr-319]). The reviews
-from 2026-11-08 on each added three or four ideas to the accuracy notes and promoted one milestone. To [accuracy against real
+PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3]), the gap to it by cause ([ADR-226][adr-226]) with
+OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6], [ADR-273][adr-273]), apogees past Mach 1
+([M2.3c7][m2-3c7], [ADR-236][adr-236]), Student Launch's limits by requirement number ([M6.3][m6-3], [ADR-246][adr-246]), the
+post-flight comparison ([M7.2][m7-2], [M7.3][m7-3], [ADR-257][adr-257]), fin flutter held to measurement ([M2.11][m2-11],
+[ADR-279][adr-279]). The rest moved to the [theme notes](#theme-notes). To flight data and the ecosystem: the four each of
+2026-10-20 ([ADR-286][adr-286]), 10-24 ([ADR-289][adr-289]) and 10-28 ([ADR-303][adr-303]), and the five of 10-31
+([ADR-310][adr-310], [ADR-311][adr-311]), which promoted every flight OpenRocket flies, [M2.3c9][m2-3c9]. To flight data, clubs
+and the ecosystem: the four of 10-26 ([ADR-294][adr-294]). To flight data, avionics, clubs, and pad and recovery: the four of
+11-02 ([ADR-318][adr-318]). To avionics and clubs: the four of 11-04 ([ADR-319][adr-319]). The reviews from 2026-11-08 on each
+added three or four ideas to the accuracy notes and promoted one milestone. To [accuracy against real
 flights](ideas-accuracy.md): 2026-11-08 ([ADR-328][adr-328]; twelve public flights, [M2.3d][m2-3d]), 11-11 ([ADR-338][adr-338];
 descent rates, [M2.12][m2-12]), 11-14 ([ADR-347][adr-347]; landing points, [M2.13][m2-13]) and 11-16 ([ADR-352][adr-352]; the
 speed off the rail, [M2.14][m2-14]). To [its continuation](ideas-accuracy-2.md): 11-19 ([ADR-360][adr-360]; drag in the coast,
@@ -82,40 +82,40 @@ third part](ideas-accuracy-3.md): 12-01 ([ADR-398][adr-398]; the pitch wavelengt
 
 ## The 2026-12-14 planning review
 
-Placed with [ADR-428][adr-428], which promotes none: nine measurements against the logs still wait in
-[the queue](../ROADMAP.md#queue). The three below are new, and SOON.
+Placed with [ADR-428][adr-428], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON:
 
 - SOON: the apogee ranges' mass, centered on how much heavier built rockets fly. User: a flyer reading `hpr sim`'s 50% and 90%
   apogee ranges for a design file whose finished rocket nobody has weighed, before a waiver or a record attempt. The scattered
   flights behind those ranges draw the rocket's mass without motors around the file's own figure, with a standard deviation of
-  10.75% ([the ranges' report][ranges]). Re-checked, 23 rockets flew a median 6.8% heavier than their files, with an
-  interquartile range of −0.8% to +13.2% ([as-built mass](as-built-mass-growth.md)). On [the collection][fixture]'s 60 logged
-  flights, 31 logs fall below the 50% range and 11 above it, and 9 below the 90% range and 1 above it (read December 14, 2026):
-  the ranges sit high. Workflow: where the file weighs no stage as a whole, by the rule
-  [#479](https://github.com/nrdptel/fusionspace-eridanus/issues/479) fixes, the scattered flights draw that mass around the
-  file's figure raised by the median growth, with the re-checked spread; a file that weighs a whole stage is flown as now.
-  Moves: `uncertainty.range-50` (30.00%) and `uncertainty.range-90` (83.33%), toward 50% and 90%. *Done when:* the rule, each
-  level's expected share and the expected count of logs above each range's top are merged before any range is flown with the
-  growth; the report gives each level's share with its Clopper–Pearson bounds and the logs below and above it, on each half;
-  and a test pins which way the 90% range's top errs, since a top too low flatters a waiver's ceiling, with a mutation probe
-  that centers the mass too heavy.
+  10.75% ([the ranges' report][ranges]). 23 rockets flew a median 6.8% heavier than their files (interquartile range −0.8% to
+  +13.2%) ([as-built mass](as-built-mass-growth.md)). On [the collection][fixture]'s 60 logged flights, 31 logs fall below the
+  50% range and 11 above it, and 9 below the 90% range and 1 above it: the ranges sit high. Workflow: where the file weighs no
+  stage as a whole, by the rule [#479](https://github.com/nrdptel/fusionspace-eridanus/issues/479) fixes, the scattered flights
+  draw that mass around the file's figure raised by the median growth, with the measured spread; a file that weighs a whole
+  stage is flown as now. Moves: `uncertainty.range-50` (30.00%) and `uncertainty.range-90` (83.33%), toward 50% and 90%. *Done
+  when:* the rule, each level's expected share and the expected count of logs above each range's top are merged before any
+  range is flown with the growth; the report gives each level's share with its Clopper–Pearson bounds and the logs below and
+  above it, on each half; and a test pins which way the 90% range's top errs, since a top too low flatters a waiver's ceiling,
+  with a mutation probe that centers the mass too heavy.
 - SOON: a ground wind reading grown with height. User: a flyer with a handheld anemometer and no forecast file, who enters the
   wind read at the pad. HPR Sim flies an entered wind at every height, while by day over open grass the wind at 300 m to 1,500
   m runs 1.5 to 1.8 times a reading taken 2 m up, so a 1 km to 3.3 km flight lands 35% to 41% short of where the measured
   median profile puts it ([wind shear](launch-field-wind-shear.md)). Workflow: the wind is entered with the height it was read
-  at and grown with the measured daytime profile. Moves: `accuracy.landing`, the row [M2.13][m2-13] adds to the scoreboard.
-  *Done when:* the profile, and the record of which flights carry a flyer's reading, are merged before any tracked landing is
-  read; the report gives the landing error with the reading flown flat and grown, on each half; and a test pins that a reading
+  at and grown with the measured daytime profile. Moves: `accuracy.landing`, the row [M2.13][m2-13] adds to the scoreboard,
+  once M2.13 flies the logged reading where a flight has one (a side row till then). *Done when:* the profile, and the record
+  of which flights carry a flyer's reading, are merged before any tracked landing is read; the report gives the landing error
+  with the reading flown flat and grown, on each half, each holding a flight with a reading; and a test pins that a reading
   taken 2 m up never flies less drift than the same speed read at 10 m, since too little drift flatters a field's size.
 - SOON: part of the last flight's miss carried to the next. User: a flyer predicting a rocket's next flight from its last log.
-  Over 33 public pairs, the next flight's prediction times the last one's logged apogee over its prediction left a mean
-  absolute error of 7.0% against 8.2% with nothing carried, and the next flight's error follows the last one's with a slope of
-  0.69 (95% interval 0.31 to 0.89): carrying the whole miss overcorrects ([one flight's fit for the
-  next](refit-drag-next-flight.md)). Workflow: that ratio is carried raised to a fixed power below 1. Moves:
-  `accuracy.second-flight`, the row [M2.16][m2-16] adds. *Done when:* the power is fixed on synthetic pairs and merged before
-  any later flight's log is read; the report gives the error with nothing carried, the whole ratio and the part, on each half,
-  with a sign test between the last two; and a test pins that the part never moves an apogee further than the whole ratio
-  would.
+  Over 33 public pairs, the next prediction scaled by the last flight's logged over predicted apogee left a mean absolute error
+  of 7.0% against 8.2% with nothing carried (17 pairs better, 13 worse, p = 0.58: not shown), and the next flight's error
+  follows the last one's with a slope of 0.69 (95% interval 0.31 to 0.89): carrying the whole miss overcorrects ([one flight's
+  fit for the next](refit-drag-next-flight.md)). Workflow: that ratio is carried raised to a fixed power under 1. Moves:
+  `accuracy.second-flight`, the row [M2.16][m2-16] adds, once M2.16 carries the part. *Done when:* the power is fixed on
+  synthetic pairs and merged before any later flight's log is read; the report gives the error with nothing carried, the whole
+  ratio and the part, on each half, each with its signed mean, and a sign test of the last two; and a test pins that the part
+  never moves an apogee further than the whole ratio would, and that after a flight above its prediction it raises the next by
+  the power's share, never less, since too little flatters a waiver's ceiling, with a mutation probe that carries too little.
 
 ## MAINTAINER'S CALL (money, outreach)
 

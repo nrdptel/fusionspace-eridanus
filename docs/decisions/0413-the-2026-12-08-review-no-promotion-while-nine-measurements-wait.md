@@ -4,7 +4,7 @@
 - **Summary:** Since 2026-11-08 each review has raised one bar on accuracy against real flights. This one finds none to raise. Nine measurements against the logs that the reviews since 2026-11-11 promoted wait unstarted in the queue, so a tenth would only lengthen the wait. Of the bars that compare HPR Sim with logged flights, every tolerance is missed, and the scoreboard's check has no tolerance to tighten. The record says what reopens each way of raising the bar.
 
 [queue]: ../ROADMAP.md#queue
-[ideas]: ../research/ideas.md#the-2026-12-08-planning-review
+[ideas]: ../research/ideas-accuracy-3.md#from-the-2026-12-08-planning-review-adr-413
 [m2-11]: ../decisions-and-roadmap.md#m2-11
 [m2-12]: ../decisions-and-roadmap.md#m2-12
 [m2-19]: ../decisions-and-roadmap.md#m2-19
