@@ -355,8 +355,15 @@ adds a source.
   files of nine US stations (USM00072364, 72365, 72265, 72489, 72469, 72274, 72388, 72451 and
   72572, dated 2026-11-04) were read for the day's-air study
   ([known-air-height-error](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/known-air-height-error.md)).
-  The archive states no license or terms of use; its soundings are observations by the U.S.
-  National Weather Service, a work of the United States government. The files stay cached under
+  Cited as NCEI asks: Durre, I., X. Yin, R. S. Vose, S. Applequist, J. Arnfield, B. Korzeniewski
+  and B. Hundermark (2016), *Integrated Global Radiosonde Archive (IGRA), Version 2*, NOAA National
+  Centers for Environmental Information, doi:10.7289/V5X63K0Q
+  (<https://doi.org/10.7289/V5X63K0Q>); the subset used is those nine stations' soundings, 1995 to
+  2026, accessed 2026-11-05. NCEI's metadata record for the archive (gov.noaa.ncdc:C00975,
+  <https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00975/xml>,
+  read 2026-12-09) names no license. It asks for that citation and disclaims liability for the data's
+  distribution and for its use. The soundings are observations by the U.S. National Weather
+  Service, a work of the United States government. The files stay cached under
   the gitignored `refs/`; only statistics derived from them are committed: the error percentiles
   in `crates/hpr-forensics/src/synthetic/intervals.rs` (`LAPSE_ERROR_PERCENT`) and the research
   notes' tables

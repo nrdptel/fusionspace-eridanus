@@ -153,8 +153,8 @@ and p known; 0–3 km mean density error, mean / RMS, dry air (this note's compu
 
 ## What the project can use
 
-- **IGRA 2.2:** its page states no license or use constraint and warns of jumps from instrument changes [1]. Cached
-  under `refs/` (nine stations); derived numbers may be published, as US government data (**Inference**).
+- **IGRA 2.2:** names no license and warns of instrument-change jumps [1]; NCEI asks to be cited as Durre et al. (2016),
+  DOI 10.7289/V5X63K0Q; disclaims liability. Cached in `refs/`; derived numbers publishable as US data (**Inference**).
 - **Cited only:** Seidel et al. [2] (free to read), the AMS glossary [3] and the SPC page [4].
 
 ## What this suggests
