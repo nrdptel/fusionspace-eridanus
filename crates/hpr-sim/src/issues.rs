@@ -3866,6 +3866,18 @@ mod tests {
             carryover(&[&two, &one, &two], at(0.3), at(0.3)),
             [(1020, vec!["fins0".to_owned()])]
         );
+        // In the layout's order, whichever rule finds a set first: the aft set past the body's
+        // end, the fore set ahead of the center of pressure.
+        let both = finned(&[(3, -0.01), (3, 0.3)]);
+        assert_eq!(
+            fin_sets_ahead_of_the_cp(&both, &aero_of(&both), 0.3),
+            ["fins1".to_owned()]
+        );
+        assert_eq!(past_end(&both), [(1020, vec!["fins0".to_owned()])]);
+        assert_eq!(
+            carryover(&[&both], at(0.3), at(0.3)),
+            [(1020, vec!["fins0".to_owned(), "fins1".to_owned()])]
+        );
         // A root chord the layout doesn't hold counts: the plain set, read on a layout whose
         // part of that id is no flat fin set, is named.
         let mut lost = one.clone();

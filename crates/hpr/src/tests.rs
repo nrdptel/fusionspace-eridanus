@@ -1885,7 +1885,7 @@ fn a_flight_warns_of_its_fins_carryover() {
 }
 
 /// #1020 reads each vehicle's center of pressure from Mach 0 to its own top speed: the short
-/// conical tip's reaches its fins' leading tenth between Mach 1.17 and 1.198 and is back ahead of it
+/// conical tip's center of pressure reaches its fins' leading tenth between Mach 1.17 and 1.198 and is back ahead of it
 /// by Mach 1.5. A vehicle top of 1.17 meets none; one of 1.198, off the 0.05 grid, meets it, and so
 /// do 1.25 and 1.5. A flight's top doesn't stand in for the vehicle's.
 #[test]
