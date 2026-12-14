@@ -26,6 +26,8 @@ closed = [
   { number = 1790, by = "pull request #1976: hpr analyze's warning on a corrected top speed gives the gap the humid soundings measured; the interval is unchanged", fixed = false },
   { number = 1767, by = "pull request #1980: before liftoff the boost cut's pad follows the fitted line down, and a top read across the pad that its window's later half reads over 10 m/s slower refuses the log", fixed = true },
   { number = 1327, by = "pull request #2011: the RocketPy mass comparison's code comments name every case whose motor gets 1e-15 kg and cite RocketPy's grain-volume lines", fixed = true },
+  { number = 1788, by = "pull request #1804 (M10.2b9, ADR-414): hpr analyze's warning naming it, on any reading corrected for the day's air; the thermometer's 2 K draw and a logger that takes its pad as sea level are unchanged", fixed = false },
+  { number = 1743, by = "pull request #1961: the digits check holds a bound between two codes to one digit even where a setting's word stands in its sentence", fixed = true },
 ]
 
 [audit]
@@ -2665,14 +2667,6 @@ side = "sign not given"
 evidence = "Only the nominal flight is checked against the profile's top; scattered flights rising past it fly the held top wind with no warning."
 warned = false
 warned_by = "hpr sim warns only when the nominal flight passes the top (#1222)"
-
-[[issue]]
-number = 1743
-title = "Digits check: a setting's word in the sentence hides a code-to-code bound"
-sort = "not-accuracy"
-bears_on = "none"
-side = "-"
-evidence = "Digits check misses figures in sentences with setting words; docs tooling."
 
 [[issue]]
 number = 1746
