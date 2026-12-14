@@ -20,9 +20,9 @@
 //!   page loads only when a reader opens the search, as the checks never do; the API reference
 //!   under `api/`, which neither check reads; and the data files ([`DATA`]) a page links to but
 //!   doesn't load, such as the flattering-side sort's record, which most pull requests of release
-//!   0.2's warnings edited, and the fonts' licenses. A data file is left out only while no page
-//!   loads one ([`loads_data`]) and no script of the site names one ([`script_names_data`]);
-//!   once one does, every data file is in the key.
+//!   0.2's warnings edited, and the fonts' licenses. A data file is left out only while nothing
+//!   loads one: no page ([`loads_data`]), no script or SVG image ([`script_names_data`]) and no
+//!   stylesheet ([`css_loads_data`]); once one does, every data file is in the key.
 //!
 //! With a key unlike the cache's, or no cache, every page is checked and the canaries run, as
 //! without `--cache`. With the same key the canaries don't run, as they prove the checker and the
@@ -623,8 +623,8 @@ impl Run {
 /// Every file of the site built in `output` that a check may read ([`role`]), by its path
 /// relative to the site, `/` between folders, to the SHA-256 of its bytes; a page's are read
 /// with its date of issue left out ([`undated`]). The data files ([`DATA`]) are among them only
-/// when a page loads one ([`loads_data`]) or a script of the site names one
-/// ([`script_names_data`]).
+/// when a page, a script, an SVG image or a stylesheet of the site loads one ([`loads_data`],
+/// [`script_names_data`], [`css_loads_data`]).
 fn snapshot(output: &Path) -> Result<BTreeMap<String, String>, String> {
     let mut files = BTreeMap::new();
     let mut loaded = false;
@@ -1318,6 +1318,10 @@ mod tests {
         // A stylesheet that loads one, or an SVG image that names one, counts.
         for (name, text) in [
             ("site.css", "@import url(\"OFL.txt\");"),
+            ("print.css", "@import \"OFL.txt\" print;"),
+            ("dark.css", "@import 'sort.toml';"),
+            ("chart.mjs", "import table from './sort.toml';"),
+            ("plot.cjs", "require('./OFL.txt');"),
             ("figure.svg", "<svg><image href=\"sort.toml\"/></svg>"),
         ] {
             let dir = tempfile::tempdir().unwrap();

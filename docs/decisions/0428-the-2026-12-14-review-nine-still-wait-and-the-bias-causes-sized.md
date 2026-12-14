@@ -70,7 +70,7 @@ just after burnout.
    synthetic flights, and no bar against logged flights. ADR-413's decision 3 still says what
    reopens each way; for the public flights' 5% a tightening needs a mean of 1.66% or less.
 3. **The collection's bias, by cause, as the research since 2026-12-08 has sized it.** Each
-   figure is the note's, read on 2026-12-14:
+   figure is the note's, read on 2026-12-14 and rounded outward:
 
    | candidate cause | what the note found | share of the +8.01% |
    |---|---|---|
@@ -86,7 +86,7 @@ just after burnout.
    inside is read as OpenRocket 24.12 reads it, older files' single flag included
    ([ADR-095][adr-095]):
 
-   | the widest mass override in the file | files | of the 72 flights the report doesn't exclude |
+   | the widest mass override in the file | files | of the 72 flights the manifest doesn't exclude |
    |---|---:|---:|
    | a stage's, covering its parts | 46 | 40 |
    | an assembly's, covering its parts | 8 | 7 |
@@ -96,14 +96,14 @@ just after burnout.
    OpenRocket's guides tell users to match a weighed rocket with a stage-level override ([the
    note][mass]), so a stage override is the likeliest mark of a weighing, though a file can carry
    one from a catalog's figure too. A split by it has two groups of workable size.
-4. **[#479][i-479] moves from P-low to P-high.** Open since 2026-10-11, it asks for the bias
-   split by whether the design overrides the whole rocket's mass, beside its sensitivity runs. By
+4. **[#479][i-479] moves from P-low to P-high.** Open since 2026-10-11, it asks for the bias split
+   by whether the design overrides the whole rocket's mass, beside its sensitivity runs. By
    decision 3 that split is the cheapest test of the largest candidate sized so far, and it joins
-   the P-high issues the issue cycles work. Its *done when* doesn't change. How a stage override
-   in an older file is read is settled by its flag (decision 3); one choice must still be fixed
-   before its errors are read, and is on the issue: whether an override of parts that covers most
-   of the airframe counts as weighed. If the bias survives in the weighed group, mass is not its
-   main cause, and the ideas that rest on it fall back.
+   the P-high issues, worked before the P-low ones. Its *done when* doesn't change. How a stage
+   override in an older file is read is settled by its flag (decision 3); one choice must still be
+   fixed before its errors are read, and is on the issue: whether an override of parts that covers
+   most of the airframe counts as weighed. If the bias survives in the weighed group, mass is not
+   its main cause, and the ideas that rest on it fall back.
 5. **Three new ideas are placed in the backlog** ([the 2026-12-14 section][ideas]), each with its
    user, its workflow, the number it moves and a *done when*:
    - the apogee ranges' mass, centered on how much heavier built rockets fly than their files;

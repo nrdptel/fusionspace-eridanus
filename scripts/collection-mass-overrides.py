@@ -2,10 +2,11 @@
 """Count how the collection's design files override their mass, from the files alone.
 
 ADR-428 and issue #479 split the collection's apogee bias by whether a design file was weighed.
-A file that overrides a whole stage's mass is the usual mark of a weighing; a file that
-overrides only some parts, or nothing, is the usual mark of a design flown as drawn. This script
-reads each design file the collection's manifest names (an OpenRocket `.ork`, zipped or plain
-XML), finds every component with a mass override, and sorts the file by the widest one:
+OpenRocket's guides advise a stage-level override to match a weighed rocket, so a file that
+overrides a whole stage's mass may mark a weighing; whether it did is what the split asks.
+This script reads each design file the collection's manifest names (an OpenRocket `.ork`,
+zipped or plain XML), finds every component with a mass override, and sorts the file by the
+widest one:
 
 - a stage whose override covers its subcomponents;
 - an assembly (a pod, a body tube with parts inside) whose override covers its subcomponents;
