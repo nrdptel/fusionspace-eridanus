@@ -88,7 +88,7 @@ use std::f64::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
 use hpr_aero::table::DragTable;
-use hpr_aero::{AeroModel, DragModel};
+use hpr_aero::{AeroModel, DragModel, NormalForceTable};
 use hpr_atmos::{AtmosError, DirectionTurn, Wind, WindLevel, WindSample};
 use hpr_core::random::SeededRng;
 use hpr_core::{DMat3, DVec3};
@@ -137,6 +137,9 @@ pub struct FlightInputs {
     pub drag: Option<DragOverride>,
     /// The factor on the rocket's zero-lift drag ([`Simulation::with_drag_scale`]); 1 leaves it.
     pub drag_scale: f64,
+    /// A normal-force table in place of HPR Sim's normal force, if any
+    /// ([`Simulation::with_normal_force_table`]).
+    pub normal_force_table: Option<NormalForceTable>,
     /// The stack's separations, in the order they fire, none for a flight that stays whole
     /// ([`Simulation::with_separations`]).
     pub separations: Vec<Separation>,
@@ -148,7 +151,7 @@ pub struct FlightInputs {
 
 impl FlightInputs {
     /// The inputs of a flight of `rocket`'s configuration `configuration_id`, with the default
-    /// integrator, no recovery, HPR Sim's own drag and no drag scale.
+    /// integrator, no recovery, HPR Sim's own drag and normal force, and no drag scale.
     pub fn new(
         rocket: Rocket,
         configuration_id: impl Into<String>,
@@ -164,6 +167,7 @@ impl FlightInputs {
             recovery: Vec::new(),
             drag: None,
             drag_scale: 1.0,
+            normal_force_table: None,
             separations: Vec::new(),
             tip_off: true,
         }
@@ -174,7 +178,8 @@ impl FlightInputs {
     /// # Errors
     ///
     /// As [`Simulation::new`], [`Simulation::with_drag_scale`] (a scale that is negative or not
-    /// finite), [`Simulation::with_recovery`] and [`Simulation::with_separations`].
+    /// finite), [`Simulation::with_normal_force_table`], [`Simulation::with_recovery`] and
+    /// [`Simulation::with_separations`].
     pub fn simulation(&self) -> Result<Simulation, SimError> {
         self.simulation_on(self.rocket.lay_out()?)
     }
@@ -202,6 +207,9 @@ impl FlightInputs {
         }
         if self.drag_scale != 1.0 {
             simulation = simulation.with_drag_scale(self.drag_scale)?;
+        }
+        if let Some(table) = &self.normal_force_table {
+            simulation = simulation.with_normal_force_table(table.clone())?;
         }
         if !self.recovery.is_empty() {
             simulation = simulation.with_recovery(self.recovery.clone())?;

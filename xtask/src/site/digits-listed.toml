@@ -9194,3 +9194,15 @@ figure = "15 K"
 near = "That holds on a day within"
 is = "chosen"
 why = "The span of offsets from standard each bound holds the day's air to, set by the synthetic sets' design (ADR-257), not a result."
+
+[[figure]]
+page = "docs/VALIDATION.md"
+figure = "0.015 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far adding the fin-body carryover moves the margin forward on the Base drag hack example, the margin with it less the margin without, two runs of the fin-body interference note's script (#1020): a difference between two runs' results, not a bound."
+
+[[figure]]
+page = "docs/stability-for-certification.md"
+figure = "0.015 calibers"
+is = "a difference between two codes' or two runs' results, not a bound"
+why = "How far adding the fin-body carryover moves the margin forward on the Base drag hack example, the margin with it less the margin without, two runs of the fin-body interference note's script (#1020): a difference between two runs' results, not a bound."

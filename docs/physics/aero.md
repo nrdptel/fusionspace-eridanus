@@ -725,6 +725,9 @@ For a worked example with numbers, see
 
 > **How far to trust it.** As far as the method's own checks above, for a pointed nose and cylinder. A boattail behind them takes Washington and Pettis's measured increment ([WP68]), within about 15% for conical boattails of 4° to 9.5°. A steeper, shorter, longer or narrower boattail, like the Arcas Robin's 15°, is an extrapolation, and so is a transition that isn't conical. Past 16° nothing measures what a boattail carries: holding the 16° reading is worth 0.67 to 1.35 calibers of center of pressure at 30°, most at the lowest speeds. The join between the method and slender-body theory is a judgment, not a measurement. No validation flight goes past Mach 1.06, so no flight checks the join yet.
 
+A flight past the handover with a boattail the method flies warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the
+margin may read high or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
+
 The fastest validation flight is Prometheus: see its `max_mach` rows in the [validation report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md).
 
 **What is extrapolated.** A transition that isn't conical takes the same correlation from its length and radii. Past 16° the flow separates, and HPR Sim holds the correlation at its 16° reading ([the 16° rule](#the-body-faster-than-sound-in-a-flight), [issue #90: how steep a boattail the correlation should cover](https://github.com/nrdptel/fusionspace-eridanus/issues/90)). A tube behind the boattail takes the method's decay of its expansion, which no measurement here checks. A blunt or vertical nose tip takes a Newtonian cap ahead of the method ([Blunt tips](#blunt-tips)), an extrapolation from spherical caps. A conical flare flush with the part ahead of it flies the method while its corner's shock is attached. **One** measured flare has been put beside it ([What a marched flare is worth](#what-a-marched-flare-is-worth)). Where the shock is not attached, the flare is read drawn out, and that half still has none. Any other widening shape, or any step, keeps slender-body theory, which on the Arcas Robin's body reads 15% to 50% below the tunnel faster than sound.
@@ -1328,7 +1331,9 @@ here. Below **Mach 1.5289** there is no reading at all, and a flared body falls 
 [slender-body theory](../glossary.md#slender-body-theory) instead.
 
 One body, one flare angle, six speeds, three of them separated: that is the whole of the evidence.
-It is not enough to call the model right, only enough to say where it is not obviously wrong.
+It is not enough to call the model right, only enough to say where it is not obviously wrong. So a
+flight past its handover with a flare the method flies warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680), that the margin
+may read high or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 The decision record is [ADR-048][adr-048].
 
 **The body.** Two things about it bear on the comparison. Its nose is blunter and more compound than model 1's. So HPR Sim had to learn to hand a blunt tip's cap over on a later piece of a nose.
@@ -1912,6 +1917,9 @@ What this covers: the body faster than sound when the nose's tip is blunt or ver
 > ([issue #101](https://github.com/nrdptel/fusionspace-eridanus/issues/101), below). No validation flight reaches
 > the speeds where any of this applies.
 
+A flight past its handover with such a tip warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the margin may read high
+or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
+
 Against the smooth secant ogive fitted to the same nose the body reads lower at every Mach number. It is closer to the tunnel at nine of the eleven rows, by 0.7 to 5.8 points. Past Mach 4 it crosses into under-prediction and lands 0.6 to 1.5 points further out.
 
 **Why a cap.** The [shock-expansion method](#bodies-faster-than-sound) replaces the nose by
@@ -2354,6 +2362,10 @@ $$
   $r_t/(s + r_t) < 0.4$ ([B66] p. 36).
 - **Not modeled.**
   - The body lift the fins induce, $K_B(T)$ ([B66] p. 36 neglects it; [B67] eq. 3-98 has it).
+    On 39 of 42 configurations of OpenRocket's examples, leaving it out reads the margin low, the
+    safe side. Where a fin set's root runs past the body's aft end it can read high, and a flight
+    with such fins warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) ([what adding it would
+    move](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
   - The roll moment of a single fin's normal force at an angle of attack: its force acts at
     $r_t + y_{\mathrm{MAC}}$ along the fin's normal. Two or more even fins cancel it; one fin doesn't. Roll
     from cant and against the roll rate is modeled
@@ -3094,6 +3106,9 @@ in pitch and yaw as the small-angle equations of motion predict for the table's 
 The assumptions past the export's last angle and at 0° fit RASAero II's viscous part through
 Mach 1.3. Faster, that part grows much more slowly with the angle.
 
+So a flight on a table warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672), that the margin may read high or low, in place of
+HPR Sim's own normal-force warnings ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
+
 Three parts are HPR Sim's choices, not RASAero II's:
 
 - the damping, which stays HPR Sim's own;
@@ -3104,8 +3119,10 @@ In code, two calls take a file to a flight:
 
 1. [`NormalForceTable::from_rasaero_csv`](../api/hpr_aero/table/struct.NormalForceTable.html#method.from_rasaero_csv)
    reads the text.
-2. [`Simulation::with_normal_force_table`](../api/hpr_sim/flight/struct.Simulation.html#method.with_normal_force_table)
-   flies it. Its documentation has a worked program.
+2. [`FlightBuilder::normal_force_table`](../api/hpr/flight/struct.FlightBuilder.html#method.normal_force_table)
+   flies it, with the flight's warnings, [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) among them; on a simulation of your own,
+   [`Simulation::with_normal_force_table`](../api/hpr_sim/flight/struct.Simulation.html#method.with_normal_force_table)
+   does. Each one's documentation has a worked program.
 
 The decisions are in the record on normal-force overrides, [ADR-032][adr-032]. The milestone is
 [M1.8d](../decisions-and-roadmap.md#m1-8d).

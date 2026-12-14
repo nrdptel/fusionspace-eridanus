@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use hpr_aero::{DragModel, DragTable};
+use hpr_aero::{DragModel, DragTable, NormalForceTable};
 use hpr_analysis::montecarlo::{DragOverride, FlightInputs};
 use hpr_sim::metrics::{FlightMetrics, FlightSummary, Landing};
 use hpr_sim::{
@@ -30,6 +30,8 @@ pub struct FlightBuilder<'a> {
     drag_model: Option<Arc<dyn DragModel>>,
     /// A drag table flown in place of HPR Sim's drag buildup, where set; never with a model.
     drag_table: Option<DragTable>,
+    /// A normal-force table flown in place of HPR Sim's normal force, where set.
+    normal_force_table: Option<NormalForceTable>,
     /// The stack coming apart in flight, in the order it does: none where unset.
     separations: Vec<Separation>,
     /// Whether the flight tips off the rail on its last guide: the default.
@@ -207,6 +209,55 @@ impl FlightBuilder<'_> {
         self
     }
 
+    /// Flies `table`'s normal force and center of pressure in place of HPR Sim's own: another
+    /// program's computed values against Mach number and angle of attack, as read from a RASAero
+    /// II export ([`NormalForceTable::from_rasaero_csv`], [`Simulation::with_normal_force_table`]).
+    /// The pitch and yaw damping, the drag and the roll stay HPR Sim's, and the static margin is
+    /// the table's. The table is the whole stack's, so a flight that separates under power stops
+    /// with an error that says so.
+    ///
+    /// Such a flight meets [issue #672](https://github.com/nrdptel/fusionspace-eridanus/issues/672),
+    /// which [`Flight::issue_warnings`] names: one real export has been flown, to Mach 0.75, and
+    /// past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim assumes the values.
+    /// It meets none of HPR Sim's own normal-force issues, which the table takes the place of.
+    ///
+    /// ```
+    /// # use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
+    /// # use hpr::{Environment, FinPlanform, Flight, Motor, NoseShape, Position, Rocket};
+    /// use hpr::hpr_aero::NormalForceTable;
+    ///
+    /// # let mut rocket = Rocket::new("Small", 0.0563)?;
+    /// # rocket
+    /// #     .add_nose(Nose::hollow(NoseShape::Ogive { radius_ratio: 1.0 }, 0.22, 0.0015, material("abs")?))?
+    /// #     .add_tube(Tube::new(0.9, 0.00115, material("kraft_phenolic")?))?
+    /// #     .add_fins(Fins::new(
+    /// #         3,
+    /// #         FinPlanform::Trapezoidal { root_chord_m: 0.1, tip_chord_m: 0.04, span_m: 0.045, sweep_m: 0.05 },
+    /// #         0.003175,
+    /// #         material("birch_plywood")?,
+    /// #     ))?
+    /// #     .add_motor_tube(MotorTube::new(0.2, 0.029, 0.001, material("kraft_phenolic")?))?
+    /// #     .add_mass(Mass::new(0.2, Position::Top { aft_offset_m: 0.07 }))?
+    /// #     .set_motor(Motor::from_catalog("H54")?)?;
+    /// let environment = Environment::new(32.99, -106.97, 1400.0)?;
+    /// // An export with invented numbers: 9 per radian, the center of pressure 30 inches from
+    /// // the nose tip. A program would read the text from the file.
+    /// let table = NormalForceTable::from_rasaero_csv(
+    ///     "Mach,Alpha,CN,CN Potential,CP\n\
+    ///      0,0,0,0,30\n1,0,0,0,30\n0,2,0.314159,0.314159,30\n1,2,0.314159,0.314159,30\n",
+    /// )?;
+    /// let flight = Flight::builder(&rocket, &environment, 1.8)
+    ///     .normal_force_table(table)
+    ///     .fly()?;
+    /// assert!(flight.issue_warnings().iter().any(|warning| warning.number() == 672));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[must_use]
+    pub fn normal_force_table(mut self, table: NormalForceTable) -> Self {
+        self.normal_force_table = Some(table);
+        self
+    }
+
     /// Whether the flight tips off the rail. `true`, the default, flies tip-off as a phase of
     /// its own on a design with two or more rail guides at different stations: once the guide
     /// ahead of the aft-most one has left the rail, the rocket turns about its last guide until
@@ -229,10 +280,11 @@ impl FlightBuilder<'_> {
     /// - [`Error::NoMotor`] for a rocket with no motor.
     /// - [`Error::Domain`] for an inclination outside `(0°, 90°]` or a heading that isn't
     ///   finite.
-    /// - [`Error::Sim`] for what [`Simulation::new`], [`Simulation::with_recovery`] and
-    ///   [`Simulation::with_separations`] refuse: a rail that isn't positive in length, a design
-    ///   with errors in it ([`hpr_design::checks`]), a recovery device the flight can't fly, a
-    ///   separation with a part that carries no device.
+    /// - [`Error::Sim`] for what [`Simulation::new`], [`Simulation::with_recovery`],
+    ///   [`Simulation::with_separations`] and [`Simulation::with_normal_force_table`] refuse: a
+    ///   rail that isn't positive in length, a design with errors in it
+    ///   ([`hpr_design::checks`]), a recovery device the flight can't fly, a separation with a
+    ///   part that carries no device, a table's center of pressure outside the rocket.
     pub fn simulation(&self) -> Result<Simulation, Error> {
         Ok(self.inputs()?.simulation()?)
     }
@@ -278,6 +330,9 @@ impl FlightBuilder<'_> {
         if let Some(table) = &self.drag_table {
             inputs.drag = Some(DragOverride::Table(table.clone()));
         }
+        inputs
+            .normal_force_table
+            .clone_from(&self.normal_force_table);
         inputs.separations.clone_from(&self.separations);
         inputs.tip_off = self.tip_off;
         Ok(inputs)
@@ -371,10 +426,27 @@ impl Flight {
             &result,
             summary.max_mach,
         ));
+        // Each vehicle the flight flew as a rigid body, on its own top speed. A vehicle the
+        // watcher has no entry for takes the flight's top speed, which is at least its own: the
+        // cautious side.
+        let by_vehicle = metrics.max_mach_by_vehicle();
+        let stations: Vec<_> = vehicles
+            .iter()
+            .enumerate()
+            .map(|(index, vehicle)| {
+                let top = by_vehicle.get(index).copied().unwrap_or(summary.max_mach);
+                (vehicle.aero.as_ref(), top)
+            })
+            .collect();
         // The stability issues are hpr's normal force's (ADR-181): a drag of the flight's own
-        // keeps them. Asking why the supersonic run stopped may build its table, so only a flight
-        // the switches can matter to asks.
+        // keeps them, and a normal-force table of its own swaps them for its own, #672. Asking
+        // why the supersonic run stopped may build its table, so only a flight the switches can
+        // matter to asks.
         let aero = simulation.aero();
+        issue_warnings.extend(hpr_sim::issues::normal_force_table_issue_warnings(
+            aero,
+            summary.max_mach,
+        ));
         if aero.normal_force_table().is_none() {
             let supersonic = summary.max_mach.is_some_and(|mach| {
                 mach.value.is_nan() || mach.value > hpr_sim::issues::SUPERSONIC_SWITCH_MACH
@@ -389,9 +461,24 @@ impl Flight {
                 layout,
                 summary.max_mach,
             ));
+            // A fin set past its body's end is each vehicle's: a sustainer's fins over the
+            // booster's front stand past its end only once the booster drops.
+            let layouts: Vec<&hpr_design::Layout> = vehicles
+                .iter()
+                .map(|vehicle| &vehicle.assembly.layout)
+                .collect();
+            issue_warnings.extend(hpr_sim::issues::fins_past_body_end_issue_warnings(
+                &layouts,
+                summary.max_mach,
+            ));
             issue_warnings.extend(hpr_sim::issues::stability_issue_warnings(
                 fallback.as_ref(),
                 summary.min_static_margin_cal,
+                summary.max_mach,
+            ));
+            // The method's flare, boattails and blunt tip, each vehicle's own past its join.
+            issue_warnings.extend(hpr_sim::issues::supersonic_body_issue_warnings(
+                &stations,
                 summary.max_mach,
             ));
         }
@@ -413,17 +500,6 @@ impl Flight {
             &simulation.assembly().layout,
             summary.max_mach,
         ));
-        // A vehicle the watcher has no entry for takes the flight's top speed, which is at
-        // least its own: the cautious side.
-        let by_vehicle = metrics.max_mach_by_vehicle();
-        let stations: Vec<_> = vehicles
-            .iter()
-            .enumerate()
-            .map(|(index, vehicle)| {
-                let top = by_vehicle.get(index).copied().unwrap_or(summary.max_mach);
-                (vehicle.aero.as_ref(), top)
-            })
-            .collect();
         issue_warnings.extend(hpr_sim::issues::body_station_issue_warnings(
             &stations,
             summary.max_mach,
@@ -490,6 +566,7 @@ impl Flight {
             settings: FlightSettings::default(),
             drag_model: None,
             drag_table: None,
+            normal_force_table: None,
             separations: Vec::new(),
             tip_off: true,
         }

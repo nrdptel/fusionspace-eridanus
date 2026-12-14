@@ -455,6 +455,7 @@ until someone rewrites it in plainer words.
 | [ADR-424: The boost cut checks a pad top against the window after it][adr-424] | A top speed read from a window that reaches back to the pad is now checked against the window after it as well as against its own later half. The window after is the first whose readings all come at or after the top window's last. The log is refused as `NoCut::TopFromPad` where that window reads more than 14.9 m/s (48.9 ft/s) slower: 10 m/s (32.8 ft/s) beyond the 4.9 m/s (16.1 ft/s) gravity takes between the two windows. On #1979's 2,808 synthetic logs, sampled every 0.1 to 0.02 s, each is now cut at its clean log's sample or refused; 19 were cut early. |  |
 | [ADR-425: M10.2b15 in four, and the transonic margin and fins in line][adr-425] | [ADR-414][adr-414] gave [M10.2b15](#m10-2b15) seventeen stability issues. They print in four places: the transonic margin with fin sets in line, tube fins, the shapes past the base and faster than sound with a flight on an imported normal-force table, and the margin's printed figures. Three are hard, so [M10.2b15](#m10-2b15) is cut in four by those places, and the first is met here. #1198's warning now names the four comparisons of the normal force through Mach 1 not yet made in full (#618, #619, #710, #1346). A new warning names #730 on a rocket with one fin set behind another, as a two-stage stack has, where the margin may read high. |  |
 | [ADR-426: M10.2b21, the tube fin warnings][adr-426] | A flight with a tube fin set now warns of two issues by name, at any speed: #228 on HPR Sim's own drag, #679 on its own normal force. #228's says the drag may read low: a near twin of OpenRocket's *Tube fin rocket*, flown five times without drag inserts, reached apogees that put its drag coefficient near 2.5, against HPR Sim's 1.65 on OpenRocket's. #679's says the margin may read high or low: no measurement of a tube fin's normal force was found, and one weak one of its center of pressure. It also names #228 and #234, the interference left out. Both name #767: each tube's flow is taken as unchoked up to Mach 0.8, whatever its length. |  |
+| [ADR-427: M10.2b22, the warnings past the base, faster than sound and on an imported table][adr-427] | Four more stability warnings by name. #1020, at any speed: a flat fin set whose root runs past the end of the body it sits on, on the vehicle it flies on, so the margin may read high (0.015 calibers on OpenRocket's *Base drag hack* example, this project's own arithmetic). #680 for a conical flare the supersonic method flies and #681 for a boattail it flies or a blunt or vertical nose tip, each once the rocket or a sustainer passes the start of its own handover: the margin may read high or low. #672 on every flight on a normal-force table of its own, which `hpr`'s flight builder now takes: the margin may read high or low. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1124,7 +1125,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b19"></a>[M10.2b19][done-8] | Synthetic logs, GNSS and the intervals' evidence | done |
 | <a id="m10-2b20"></a>[M10.2b20][done-8] | The boost cut and the accuracy page | done |
 | <a id="m10-2b21"></a>[M10.2b21][done-8] | Tube fins | done |
-| <a id="m10-2b22"></a>[M10.2b22][phase-8] | Past the base, faster than sound, imported tables | not yet done |
+| <a id="m10-2b22"></a>[M10.2b22][done-8] | Past the base, faster than sound, imported tables | done |
 | <a id="m10-2b23"></a>[M10.2b23][phase-8] | The margin's printed figures | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
@@ -1667,6 +1668,7 @@ is the milestone that added or will add that test.
 [adr-424]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0424-the-boost-cut-checks-a-pad-top-against-the-window-after-it.md
 [adr-425]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0425-m10-2b15-in-four-and-the-transonic-margin-and-fins-in-line.md
 [adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
+[adr-427]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-m10-2b22-past-the-base-faster-than-sound-and-imported-tables.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

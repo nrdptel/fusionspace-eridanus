@@ -39,11 +39,13 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Those
-    // off the list (#73, #18, #1290, #1198, #106) are the same flight's.
+    // off the list (#73, #18, #1290, #1198, #106, and #681 for the boattail the method marches
+    // past its join) are the same flight's.
     assert_eq!(
         numbers(&sharp),
         [
-            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 172, 1290, 1198, 106, 1019
+            67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 172, 1290, 1198, 681, 106,
+            1019
         ]
     );
     assert_eq!(

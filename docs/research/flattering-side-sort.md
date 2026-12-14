@@ -21,9 +21,9 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
   record's day, and none is `P-critical`.
 - **146 need a warning:** 46 flattering, 42 mixed and 58 of unknown sign. The other 164 are 11 on the safe side and
   153 that are no accuracy error.
-- **92 of the 146 are warned by name, 54 are not.** Those 54 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+- **96 of the 146 are warned by name, 50 are not.** Those 50 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b15 and M10.2b19
-  to M10.2b21 warned of 72 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871 and #1180 (§3).
+  to M10.2b22 warned of 76 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871 and #1180 (§3).
 - **The four warnings that name a closed issue still hold** (#1198, #1290, #1788 and #1790, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -80,7 +80,7 @@ three: the smoother's, from `crates/hpr-flightdata/src/smoother/issues.rs` (#981
 compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs` (#701,
 #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on `hpr
 compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
-M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`, and M10.2b14 ten more and the top Mach number's (#1019). M10.2b15 added fin sets in line (#730), and M10.2b21 tube fins' drag (#228) and normal force (#679).
+M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`, and M10.2b14 ten more and the top Mach number's (#1019). M10.2b15 added fin sets in line (#730), M10.2b21 tube fins' drag (#228) and normal force (#679), and M10.2b22 fins past the body's end (#1020), a flare (#680) and a boattail or blunt tip (#681) faster than sound, and a normal-force table of the flight's own (#672).
 M10.2b20 added the ninth, the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767,
 #1774), in each report that prints a number they bear on and beside the pages' passages that quote it. A warning
 covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
@@ -102,14 +102,14 @@ error, as #866 and #867).
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
 | flattering | 46 | 33 | 13 |
-| mixed | 42 | 25 | 17 |
-| unknown sign | 58 | 34 | 24 |
+| mixed | 42 | 26 | 16 |
+| unknown sign | 58 | 37 | 21 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 153 | not needed | not needed |
-| all | 310 | 92 | 54 |
+| all | 310 | 96 | 50 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
-M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six and M10.2b21's four. Seven left the table,
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four and M10.2b22's four. Seven left the table,
 each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
 M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events), #1767 (unknown, warned by
 M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments) and #1743 (no accuracy error; #1961: the digits check). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
@@ -118,18 +118,18 @@ names #616, #622, #633, #635, #667, #678 and #709. M10.2b15 names #618, #619, #7
 Warned by name:
 - **flattering (33):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #773,
   #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1790.
-- **mixed (25):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #725, #782, #789, #805, #858,
-  #870, #913, #1070, #1103, #1108, #1513, #1514, #1788.
-- **unknown sign (34):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #667, #674, #676, #678, #679, #701, #710,
-  #717, #761, #767, #875, #958, #981, #1052, #1073, #1281, #1299, #1301, #1346, #1403, #1572, #1597, #1654, #1774,
-  #1782.
+- **mixed (26):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #725, #782, #789, #805, #858,
+  #870, #913, #1020, #1070, #1103, #1108, #1513, #1514, #1788.
+- **unknown sign (37):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #667, #672, #674, #676, #678, #679, #680,
+  #681, #701, #710, #717, #761, #767, #875, #958, #981, #1052, #1073, #1281, #1299, #1301, #1346, #1403, #1572, #1597,
+  #1654, #1774, #1782.
 
 Not warned, M10.2b3's list:
 - **flattering (13):** #595, #756, #1201, #1220, #1236, #1249, #1251, #1253, #1272, #1353, #1474, #1494, #1777.
-- **mixed (17):** #675, #741, #755, #994, #1020, #1038, #1150, #1155, #1165, #1223, #1255, #1263, #1264, #1274, #1314,
-  #1354, #1552.
-- **unknown sign (24):** #665, #666, #668, #670, #672, #673, #680, #681, #879, #890, #916, #1033, #1067, #1239, #1240,
-  #1348, #1412, #1424, #1432, #1479, #1521, #1538, #1727, #1769.
+- **mixed (16):** #675, #741, #755, #994, #1038, #1150, #1155, #1165, #1223, #1255, #1263, #1264, #1274, #1314, #1354,
+  #1552.
+- **unknown sign (21):** #665, #666, #668, #670, #673, #879, #890, #916, #1033, #1067, #1239, #1240, #1348, #1412,
+  #1424, #1432, #1479, #1521, #1538, #1727, #1769.
 
 On the safe side (11): #804, #822, #828, #829, #936, #1074, #1219, #1345, #1347, #1486, #1502.
 
