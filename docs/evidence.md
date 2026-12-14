@@ -390,7 +390,7 @@ The register holds 42 rows, as of December 14, 2026.
   - NASA NTRS's public API and report numbers (free-flight and tunnel base-pressure and boattail reports)
   - DTIC reports through archive.org's mirror
 
-  It found two reports new to the notes, partial: NACA RM L55L21 (Falanga, 1956, https://ntrs.nasa.gov/citations/19930089157; public use permitted), free flights of 7.5 degree boattail bodies with simulated turbojet-exhaust motors, Mach 0.83 to 1.70, plotted; and BRL Memorandum Report 1983 (Huerta, 1969, https://archive.org/details/DTIC_AD0855156; approved for public release), a tunnel test with simulated base rocket exhaust at Mach 2.50 to 3.50. Neither burns a solid motor. Cached under refs/ only.
+  It found two reports new to the notes, partial: NACA RM L55L21 (Falanga, 1956, https://ntrs.nasa.gov/citations/19930089157; public use permitted), free flights of bodies with a boattail angle of 7.5° and simulated turbojet-exhaust motors, Mach 0.83 to 1.70, plotted; and BRL Memorandum Report 1983 (Huerta, 1969, https://archive.org/details/DTIC_AD0855156; approved for public release), a tunnel test with simulated base rocket exhaust at Mach 2.50 to 3.50. Neither burns a solid motor. Cached under refs/ only.
 - [G15](#g15), October 17, 2026, looked at:
   - web searches for flight tests of rockets with a measured lateral center-of-gravity offset or mass asymmetry and their drift under thrust
 
