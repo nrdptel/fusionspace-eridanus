@@ -1019,7 +1019,8 @@ where `cargo clean` doesn't delete them; `target/site-check-cache` where git can
 and checks again only the
 pages whose built HTML changed since its last passing run, a page's date of issue left out. It checks every page if the checker,
 Chrome, the part (`--widths`), the operating system or the processor changed, or any built file
-other than the pages, the search index and `api/`. A run that reuses pages skips the canaries, and
+other than the pages, the search index, `api/` and the data files (`.toml`, `.txt`) that no page or
+script loads. A run that reuses pages skips the canaries, and
 its lines say how many pages it checked now and how many it reused. CI never uses the cache and
 checks every page. To check every page locally, delete `.git/site-check-cache` (in a worktree, the
 `site-check-cache` folder that `git rev-parse --git-dir` names) or run `cargo xtask site` without

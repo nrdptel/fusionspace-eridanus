@@ -366,17 +366,18 @@ pub(crate) fn gate_verdict(history: &str, commits: &[String]) -> Result<Verdict,
                     .map(|&(name, seconds, _)| (name, seconds)),
             )
             .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0)));
-        let again = slowest.map_or_else(String::new, |(name, seconds)| {
-            format!(
-                "; its slowest step, `{name}`, took {seconds} s: if that was this run's load or an \
-                 emptied cache, not the branch, run it alone again (`scripts/gate.sh {name}`) and \
-                 its newer time counts in place of this one"
-            )
-        });
-        Verdict::Fail(format!(
-            "{what}, over the {GATE_BUDGET_S} s budget{again}; else split what made it slow \
-             (ADR-149 §1)"
-        ))
+        let advice = slowest.map_or_else(
+            || "; split what made it slow (ADR-149 §1)".to_string(),
+            |(name, seconds)| {
+                format!(
+                    "; its slowest step, `{name}`, took {seconds} s: if that was this run's load or \
+                     an emptied cache, not the branch, run it alone again on a quiet machine \
+                     (`scripts/gate.sh {name}`) and its newer time counts in place of this one; \
+                     else split what made it slow (ADR-149 §1)"
+                )
+            },
+        );
+        Verdict::Fail(format!("{what}, over the {GATE_BUDGET_S} s budget{advice}"))
     } else {
         Verdict::Ok(format!("{what}, within {GATE_BUDGET_S} s"))
     })
@@ -1104,6 +1105,27 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         };
         assert!(
             text.contains("its slowest step, `validate`, took 1500 s"),
+            "{text}"
+        );
+        // Two steps as slow: the first by name is named, the same on every run.
+        let tie = "t1\taaaa\t0\t1\tPASS\t2000\tsite=900 docs=900 fmt=7\n";
+        let v = gate_verdict(tie, &commits(&["aaaa"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.contains("its slowest step, `docs`, took 900 s"),
+            "{text}"
+        );
+        assert!(text.contains("on a quiet machine"), "{text}");
+        // No step times recorded: nothing to name, only the split.
+        let bare = "t1\taaaa\t0\t1\tPASS\t2000\t\n";
+        let v = gate_verdict(bare, &commits(&["aaaa"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.ends_with("budget; split what made it slow (ADR-149 §1)"),
             "{text}"
         );
         // Within the budget nothing is named.

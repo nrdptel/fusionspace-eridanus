@@ -173,25 +173,54 @@ fn role(path: &str) -> Role {
 }
 
 /// Whether `value`, a path or address, names a data file ([`DATA`]), its query and fragment
-/// left out. `value` is lowercase.
+/// and the spaces a browser strips around it left out. `value` is lowercase.
 fn names_data(value: &str) -> bool {
-    let value = value.split(['?', '#']).next().unwrap_or_default();
+    let value = value
+        .trim()
+        .split(['?', '#'])
+        .next()
+        .unwrap_or_default()
+        .trim_end();
     DATA.iter().any(|ending| value.ends_with(ending))
 }
 
-/// Whether a script's text, lowercase, names a data file anywhere: in a string it fetches, in
-/// a comment, anywhere. A script can load a file by any name it builds, so this errs toward a
-/// load; a script that builds the name from parts that don't end in a data file's ending is
-/// the case it can't see.
+/// Whether a script's or an SVG image's text, lowercase, names a data file as a word of its
+/// own, between spaces, quotes, brackets or the like: in a string it fetches, an `href`, a
+/// comment. It errs toward a load; a name built from parts that don't end in a data file's
+/// ending, or one run into a sentence's full stop, is what it can't see.
 fn script_names_data(text: &str) -> bool {
     text.split(|c: char| c.is_whitespace() || "\"'`()[]{},;=+<>".contains(c))
         .any(names_data)
 }
 
+/// Whether a stylesheet's text, lowercase, loads a data file: names one in a `url()` or an
+/// `@import`. A name anywhere else doesn't count: the fonts' stylesheet names their licenses
+/// (`.txt`) in a comment, and counting those would put every data file back in every key. A
+/// `url()` in a comment counts, erring toward a load.
+fn css_loads_data(code: &str) -> bool {
+    let unquoted = |value: &str| value.trim().trim_matches(['"', '\'']).to_string();
+    let url = code.match_indices("url(").any(|(at, _)| {
+        names_data(&unquoted(
+            code[at + 4..].split(')').next().unwrap_or_default(),
+        ))
+    });
+    let import = code.match_indices("@import").any(|(at, _)| {
+        let value = code[at + "@import".len()..].trim_start();
+        match value.chars().next() {
+            Some(quote @ ('"' | '\'')) => {
+                names_data(value[1..].split(quote).next().unwrap_or_default())
+            }
+            _ => false,
+        }
+    });
+    url || import
+}
+
 /// Whether a page's HTML loads a data file ([`DATA`]) into itself, so that the file could
 /// change how the page lays out: names one as a `src` or `data` attribute's value (an image, a
 /// script, a frame or an object), anywhere in a `<link>` element (a stylesheet) or anywhere in
-/// a `<script>` element ([`script_names_data`]). A link a reader follows (`<a href>`) opens the
+/// a `<script>` element ([`script_names_data`]), or in a `<style>` element's `url()` or
+/// `@import` ([`css_loads_data`]). A link a reader follows (`<a href>`) opens the
 /// file on its own and doesn't count. It errs toward a load: an attribute whose name only ends
 /// in `src` or `data`, such as `metadata`, counts too, and so does such a name with an `=`
 /// after it in a page's text.
@@ -215,13 +244,24 @@ fn loads_data(html: &[u8]) -> bool {
     });
     let link = text.match_indices("<link").any(|(at, _)| {
         let element = text[at..].split('>').next().unwrap_or_default();
-        element.split(['"', '\'', ' ', '=']).any(names_data)
+        element
+            .split(|c: char| c.is_whitespace() || "\"'=".contains(c))
+            .any(names_data)
     });
-    let script = text
-        .match_indices("<script")
-        .any(|(at, _)| script_names_data(text[at..].split("</script").next().unwrap_or_default()));
-    attribute || link || script
+    let inline = |element: &str, loads: fn(&str) -> bool| {
+        let end = format!("</{element}");
+        text.match_indices(&format!("<{element}"))
+            .any(|(at, _)| loads(text[at..].split(end.as_str()).next().unwrap_or_default()))
+    };
+    let script = inline("script", script_names_data);
+    let style = inline("style", css_loads_data);
+    attribute || link || script || style
 }
+
+/// The endings of the site's scripts and SVG images, files that can load another by naming it
+/// anywhere in their text ([`script_names_data`]); a stylesheet (`.css`) loads one only by a
+/// `url()` or an `@import` ([`css_loads_data`]).
+const SCRIPTS: [&str; 4] = [".js", ".mjs", ".cjs", ".svg"];
 
 /// What one run of a check depends on besides each page's own HTML, hashed into its [`key`].
 struct Inputs<'a> {
@@ -623,9 +663,11 @@ fn walk(
                 *loaded |= loads_data(&bytes);
                 crate::ork_supply::sha256(&undated(&bytes))
             } else {
-                if name.ends_with(".js") {
-                    *loaded |=
-                        script_names_data(&String::from_utf8_lossy(&bytes).to_ascii_lowercase());
+                let text = || String::from_utf8_lossy(&bytes).to_ascii_lowercase();
+                if SCRIPTS.iter().any(|ending| name.ends_with(ending)) {
+                    *loaded |= script_names_data(&text());
+                } else if name.ends_with(".css") {
+                    *loaded |= css_loads_data(&text());
                 }
                 crate::ork_supply::sha256(&bytes)
             };
@@ -1198,6 +1240,9 @@ mod tests {
             r#"<img src = "research/plot.txt#top">"#,
             r#"<script>fetch("research/sort.toml").then(show)</script>"#,
             r#"<script>const at = `${root}/research/sort.toml`;</script>"#,
+            "<link\nrel=stylesheet\nhref=research/notes.txt\nmedia=all>",
+            r#"<img src=" research/plot.txt ">"#,
+            r#"<style>body { background: url(research/plot.txt) }</style>"#,
         ] {
             assert!(loads_data(html.as_bytes()), "{html}");
         }
@@ -1207,6 +1252,7 @@ mod tests {
             r#"<p>The record is research/flattering-side-sort.toml.</p>"#,
             r#"<img src="images/drag.svg" alt="see sort.toml">"#,
             r#"<link rel="stylesheet" href="css/site.css">"#,
+            "<style>/* the license: OFL-Archivo.txt */ p { margin: 0 }</style>",
         ] {
             assert!(!loads_data(html.as_bytes()), "{html}");
         }
@@ -1263,5 +1309,25 @@ mod tests {
         assert!(!quiet.contains_key("sort.toml") && !quiet.contains_key("OFL.txt"));
         let fetching = build("fetch('SORT.TOML').then(show);");
         assert!(fetching.contains_key("sort.toml") && fetching.contains_key("OFL.txt"));
+        // A stylesheet that names one only in a comment, as the fonts' does, doesn't count.
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+        fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+        fs::write(dir.path().join("fonts.css"), "/* OFL.txt */ @font-face { }").unwrap();
+        assert!(!snapshot(dir.path()).unwrap().contains_key("sort.toml"));
+        // A stylesheet that loads one, or an SVG image that names one, counts.
+        for (name, text) in [
+            ("site.css", "@import url(\"OFL.txt\");"),
+            ("figure.svg", "<svg><image href=\"sort.toml\"/></svg>"),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+            fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+            fs::write(dir.path().join(name), text).unwrap();
+            assert!(
+                snapshot(dir.path()).unwrap().contains_key("sort.toml"),
+                "{name}"
+            );
+        }
     }
 }

@@ -142,7 +142,8 @@ pub const USAGE: &str = "  site [--no-build] [--locked] [--widths K/N] [--cache]
                            HTML changed (the date of issue left out), or every page if
                            the checker, Chrome, the part, the operating system or
                            processor, or a built file other than the
-                           pages, the search index and api/ changed (delete the folder to
+                           pages, the search index, api/ and the data files
+                           (.toml, .txt) no page or script loads changed (delete the folder to
                            check every page). --digits runs the digits check alone and
                            lists every figure it read outside code and math, with where
                            it placed each.";
