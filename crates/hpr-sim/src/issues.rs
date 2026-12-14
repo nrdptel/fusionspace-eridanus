@@ -2458,8 +2458,8 @@ pub fn layout_stability_issue_warnings(
 }
 
 /// The flat fin sets ahead of a vehicle's center of pressure
-/// ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020)), in the model's fin
-/// order: at some Mach number from 0 to `top_mach`, every 0.05 and `top_mach` itself, the
+/// ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020)), in the order each is
+/// first found, from Mach 0 up: at some Mach number from 0 to `top_mach`, every 0.05 and `top_mach` itself, the
 /// vehicle's center of pressure lies aft of the most forward point the set's carryover can act at,
 /// its own center of pressure or [`CARRYOVER_FORE_CHORD_FRACTION`] of its root chord behind its
 /// root leading edge, whichever is further forward. Lift added ahead of the center of pressure
@@ -3813,8 +3813,8 @@ mod tests {
                 "{mach}"
             );
         }
-        // Read where the rule reads it: the forward set's leading point lies ahead of the
-        // center of pressure, the aft set's behind it.
+        // Read where the rule reads it: the forward set's own center of pressure lies ahead of
+        // the rocket's, the aft set's leading edge behind it.
         let aero = aero_of(&two);
         let cp_m = aero
             .normal_force(&hpr_aero::Flow::new(0.3, 0.0, 0.0))
@@ -3854,6 +3854,16 @@ mod tests {
             carryover(&[&two, &one, &two], at(0.3), at(0.3)),
             [(1020, vec!["fins0".to_owned()])]
         );
+        // A root chord the layout doesn't hold counts: the plain set, read on a layout whose
+        // part of that id is no flat fin set, is named.
+        let mut lost = one.clone();
+        let index = component_index(&lost, "fins0");
+        lost.components[index].part = tubes();
+        assert_eq!(
+            fin_sets_ahead_of_the_cp(&lost, &aero_of(&one), 0.3),
+            ["fins0".to_owned()]
+        );
+        assert!(fin_sets_ahead_of_the_cp(&one, &aero_of(&one), 0.3).is_empty());
     }
 
     /// #1020's message gives the side the margin errs on where the center of pressure lies aft

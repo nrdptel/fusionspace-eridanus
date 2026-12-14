@@ -381,9 +381,11 @@ The margin's checks, case by case:
 - HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
   of OpenRocket's examples, adding that carryover would raise the margin, so leaving it out is the
   safe side. Where the rocket's center of pressure lies aft of where a fin set's carryover can act,
-  adding it would lower the margin instead, and the flight warns of
-  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020). Lift behind a fin set does
-  that: a booster's fins behind a sustainer's, main fins behind canards, a flare or a widening tail. On
+  that set's carryover would lower the margin, and the flight warns of
+  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020). Lift behind a fin set puts
+  it there: a booster's fins behind a sustainer's, main fins behind canards, a flare or a widening
+  tail. The warning is per set, and the booster's or main fins' own carryover can outweigh it, so
+  the margin may still read low where it warns. On
   the *Base drag hack* example, whose tail widens behind its fins, it would lower the margin by
   0.015 to 0.054 calibers
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
