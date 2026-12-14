@@ -16,11 +16,11 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **312 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
-  label, less the five a fix has closed since: #1726, #1786, #871, #1180 and #1767 (§3). None was closed or unlabeled by the
+- **311 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
+  label, less the six a fix has closed since: #1726, #1786, #871, #1180, #1767 and #1327 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **146 need a warning:** 46 flattering, 42 mixed and 58 of unknown sign. The other 166 are 11 on the safe side and
-  155 that are no accuracy error.
+- **146 need a warning:** 46 flattering, 42 mixed and 58 of unknown sign. The other 165 are 11 on the safe side and
+  154 that are no accuracy error.
 - **92 of the 146 are warned by name, 54 are not.** Those 54 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b15 and M10.2b19
   to M10.2b21 warned of 72 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871 and #1180 (§3).
@@ -33,7 +33,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or labeled
 `P-critical` or `env-core` from that day to the record's. On the record's day the same query gives 317: the 316 and
 #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or lost its label by then; fixes
-have since closed #1726, #1786, #871, #1180 and #1767 (§3), and the record lists each as closed with no row. No issue is
+have since closed #1726, #1786, #871, #1180, #1767 and #1327 (§3), and the record lists each as closed with no row. No issue is
 open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and closed before the population's day.
 
 ## 2. The five sorts and the flattering side
@@ -105,14 +105,14 @@ error, as #866 and #867).
 | mixed | 42 | 25 | 17 |
 | unknown sign | 58 | 34 | 24 |
 | safe side | 11 | not needed | not needed |
-| not an accuracy error | 155 | not needed | not needed |
-| all | 312 | 92 | 54 |
+| not an accuracy error | 154 | not needed | not needed |
+| all | 311 | 92 | 54 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
-M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six and M10.2b21's four. Five left the table,
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six and M10.2b21's four. Six left the table,
 each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
-M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events) and #1767 (unknown, warned by
-M10.2b20; #1980: the boost cut). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
+M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events), #1767 (unknown, warned by
+M10.2b20; #1980: the boost cut) and #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
 names #616, #622, #633, #635, #667, #678 and #709. M10.2b15 names #618, #619, #710 and #1346 in #1198's. M10.2b21 names #234 in #679's, and #767 in #228's and #679's.
 
 Warned by name:
