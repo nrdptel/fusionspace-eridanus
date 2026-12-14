@@ -7,16 +7,22 @@ overrides only some parts, or nothing, is the usual mark of a design flown as dr
 reads each design file the collection's manifest names (an OpenRocket `.ork`, zipped or plain
 XML), finds every component with a mass override, and sorts the file by the widest one:
 
-- a stage whose override includes its subcomponents (`overridesubcomponentsmass` true);
-- a stage in a file older than that flag (OpenRocket formats before 1.8 don't write it);
-- an assembly (a pod, a body tube with parts inside) whose override includes its subcomponents;
+- a stage whose override covers its subcomponents;
+- an assembly (a pod, a body tube with parts inside) whose override covers its subcomponents;
 - parts only;
 - nothing.
 
-It prints counts only, overall, by the catalog's proposed tier (ADR-238) and by file format,
-never a design's name, size or mass: the files are other people's data (the private collection
-under the gitignored `refs/` and `corpus/`), and only aggregates of them may be published. It
-reads no apogee, log or error, so the split can be fixed before the errors it splits are read.
+Whether an override covers the subcomponents is read as OpenRocket 24.12 reads it and as
+`hpr-io`'s reader does (ADR-095): the per-quantity flag `overridesubcomponentsmass`, or the
+single older flag `overridesubcomponents` that files before schema 1.9 write for all three
+quantities, the tag written later winning where a component writes both.
+
+It prints counts only, overall and for the flights the collection's report doesn't exclude,
+with each kind's file formats where three files or more share it, never a design's name, size
+or mass: the files are other people's data (the private collection under the gitignored `refs/`
+and `corpus/`), and only aggregates of them may be published. It reads no apogee, log or error,
+so a split by it can be fixed before the errors it splits are read. It checks its own reading
+on small made-up designs before it reads the collection.
 
 Usage, from the repository's root, with the collection checked out:
 
@@ -28,46 +34,99 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 
 KINDS = (
-    "a stage, its subcomponents included",
-    "a stage, in a format older than the subcomponents flag",
-    "an assembly, its subcomponents included",
+    "a stage, its subcomponents covered",
+    "an assembly, its subcomponents covered",
     "parts only",
     "nothing",
 )
 
+#: Above this many bytes a design file's XML is refused rather than read.
+MAX_XML_BYTES = 64 * 1024 * 1024
+
+
+class Unreadable(Exception):
+    """A design file that can't be read as an OpenRocket design."""
+
 
 def root_of(path):
-    """The design file's XML root, zipped or plain."""
+    """The design file's XML root, zipped (its `.ork` member, else its first file) or plain."""
     try:
         with zipfile.ZipFile(path) as archive:
             names = [n for n in archive.namelist() if not n.endswith("/")]
-            data = archive.read(names[0])
+            if not names:
+                raise Unreadable("an empty archive")
+            name = next((n for n in names if n.lower().endswith(".ork")), names[0])
+            if archive.getinfo(name).file_size > MAX_XML_BYTES:
+                raise Unreadable("too large")
+            data = archive.read(name)
     except zipfile.BadZipFile:
         with open(path, "rb") as plain:
-            data = plain.read()
-    return ET.fromstring(data)
+            data = plain.read(MAX_XML_BYTES + 1)
+        if len(data) > MAX_XML_BYTES:
+            raise Unreadable("too large") from None
+    except (RuntimeError, NotImplementedError, zlib.error) as err:
+        raise Unreadable(str(err)) from err
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as err:
+        raise Unreadable(str(err)) from err
+    if root.find("rocket") is None:
+        raise Unreadable("no rocket")
+    return root
+
+
+def covers(element):
+    """Whether a component's mass override covers its subcomponents: the later-written of
+    `overridesubcomponentsmass` and the older `overridesubcomponents` that is `true`."""
+    said = None
+    for child in element:
+        if child.tag in ("overridesubcomponentsmass", "overridesubcomponents"):
+            said = (child.text or "").strip() == "true"
+    return bool(said)
 
 
 def kind(root):
     """The widest mass override in the design: one of `KINDS`."""
     found = set()
-    rocket = root.find("rocket")
-    for element in rocket.iter() if rocket is not None else ():
+    for element in root.find("rocket").iter():
         if element.find("overridemass") is None:
             continue
-        flag = element.find("overridesubcomponentsmass")
-        covers = flag is not None and flag.text is not None and flag.text.strip() == "true"
-        if element.tag == "stage" and covers:
+        if element.tag == "stage" and covers(element):
             found.add(0)
-        elif element.tag == "stage" and flag is None:
+        elif covers(element):
             found.add(1)
-        elif covers:
-            found.add(2)
         else:
-            found.add(3)
-    return KINDS[min(found)] if found else KINDS[4]
+            found.add(2)
+    return KINDS[min(found)] if found else KINDS[3]
+
+
+def check_the_reading():
+    """The rules above on made-up designs, so a wrong reading fails before any count prints."""
+    def design(stage):
+        rocket = f"<rocket><subcomponents>{stage}</subcomponents></rocket>"
+        return ET.fromstring(f"<openrocket>{rocket}</openrocket>")
+
+    mass = "<overridemass>1</overridemass>"
+    each_true = "<overridesubcomponentsmass>true</overridesubcomponentsmass>"
+    each_false = "<overridesubcomponentsmass>false</overridesubcomponentsmass>"
+    all_true = "<overridesubcomponents>true</overridesubcomponents>"
+    cases = [
+        (f"<stage>{mass}{each_true}</stage>", 0),
+        (f"<stage>{mass}{all_true}</stage>", 0),
+        (f"<stage>{mass}{all_true}{each_false}</stage>", 2),
+        (f"<stage>{mass}{each_false}{all_true}</stage>", 0),
+        (f"<stage><bodytube>{mass}{all_true}</bodytube></stage>", 1),
+        (f"<stage><bodytube>{mass}</bodytube></stage>", 2),
+        ("<stage><bodytube/></stage>", 3),
+    ]
+    for stage, expected in cases:
+        got = kind(design(stage))
+        if got != KINDS[expected]:
+            want = KINDS[expected]
+            raise SystemExit(f"the reading is wrong: {stage} read as {got!r}, not {want!r}")
 
 
 def version_order(version):
@@ -76,32 +135,31 @@ def version_order(version):
 
 
 def main():
+    check_the_reading()
     manifest = sys.argv[1] if len(sys.argv) > 1 else "corpus/hpr-sim-fixtures/manifest.json"
     with open(manifest, encoding="utf-8") as text:
         flights = json.load(text)
     counts = collections.Counter()
-    by_tier = collections.Counter()
+    kept = collections.Counter()
     by_format = collections.defaultdict(set)
     unreadable = 0
     for flight in flights:
         try:
             root = root_of(flight["design"])
-        except (OSError, ET.ParseError, KeyError, IndexError):
+        except (OSError, Unreadable):
             unreadable += 1
             continue
         found = kind(root)
         counts[found] += 1
-        by_tier[(found, flight.get("catalog_tier", "?"))] += 1
+        kept[found] += 0 if flight.get("excluded") else 1
         by_format[found].add(root.get("version", "?"))
-    tiers = sorted({tier for _, tier in by_tier})
-    print(f"{len(flights)} design files in {manifest}, {unreadable} unreadable")
-    columns = " | ".join(f"catalog tier {tier}" for tier in tiers)
-    print(f"| the widest override | files | {columns} | formats |")
-    print("|---|---:|" + "---:|" * len(tiers) + "---|")
+    print(f"{len(flights)} flights' design files in {manifest}, {unreadable} unreadable")
+    print("| the widest mass override | files | of flights not excluded | formats |")
+    print("|---|---:|---:|---|")
     for found in KINDS:
-        cells = " | ".join(str(by_tier[(found, t)]) for t in tiers)
         formats = ", ".join(sorted(by_format[found], key=version_order))
-        print(f"| {found} | {counts[found]} | {cells} | {formats or '-'} |")
+        shown = formats if counts[found] >= 3 else "-"
+        print(f"| {found} | {counts[found]} | {kept[found]} | {shown} |")
 
 
 if __name__ == "__main__":
