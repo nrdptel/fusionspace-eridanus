@@ -203,7 +203,7 @@ fn loads_data(html: &[u8]) -> bool {
         let element = text[at..].split('>').next().unwrap_or_default();
         element
             .split(['"', '\'', ' ', '='])
-            .any(|word| names_data(word))
+            .any(&names_data)
     });
     attribute || link
 }
