@@ -1074,16 +1074,25 @@ t1\taaaa\t0\t1\tPASS\t2000\tfmt=7 test=300 site=900 validate=600
         let Verdict::Fail(text) = v else {
             panic!("{v:?}")
         };
-        assert!(text.contains("its slowest step, `site`, took 900 s"), "{text}");
+        assert!(
+            text.contains("its slowest step, `site`, took 900 s"),
+            "{text}"
+        );
         assert!(text.contains("(`scripts/gate.sh site`)"), "{text}");
-        assert!(text.ends_with("else split what made it slow (ADR-149 §1)"), "{text}");
+        assert!(
+            text.ends_with("else split what made it slow (ADR-149 §1)"),
+            "{text}"
+        );
         // validate run alone later at 1,000 s: the total is 2,400 s and validate is the slowest.
         let later = format!("{history}t2\tbbbb\t0\t0\tPASS\t1000\tvalidate=1000\n");
         let v = gate_verdict(&later, &commits(&["aaaa", "bbbb"])).unwrap();
         let Verdict::Fail(text) = v else {
             panic!("{v:?}")
         };
-        assert!(text.contains("its slowest step, `validate`, took 1000 s"), "{text}");
+        assert!(
+            text.contains("its slowest step, `validate`, took 1000 s"),
+            "{text}"
+        );
         // A step the full run left out and a later run took alone counts too.
         let left = "\
 t1\taaaa\t0\t1\tPASS\t1700\tfmt=7 test=150 validate-left
@@ -1093,7 +1102,10 @@ t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
         let Verdict::Fail(text) = v else {
             panic!("{v:?}")
         };
-        assert!(text.contains("its slowest step, `validate`, took 1500 s"), "{text}");
+        assert!(
+            text.contains("its slowest step, `validate`, took 1500 s"),
+            "{text}"
+        );
         // Within the budget nothing is named.
         let v = gate_verdict("t1\taaaa\t0\t1\tPASS\t900\tsite=800\n", &commits(&["aaaa"])).unwrap();
         assert!(
