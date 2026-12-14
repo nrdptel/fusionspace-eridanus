@@ -28,8 +28,9 @@ The four share one condition, a tube fin set, and bear on two numbers:
 - **The drag.** #228 asks for a measured tube fin rocket's drag. [The NAR reports][nar] give one:
   Staab (NARAM-54, 2012) flew a near twin of OpenRocket's *Tube fin rocket* 23 times on C6-5
   motors, five of them without drag inserts. A fit to those five apogees puts its drag coefficient
-  near 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.654, and a simple flight model at that
-  drag overshoots his apogees by 15% to 18%.
+  near 2.5, or 1.9 to 2.9 with the motor's impulse, the air's density, the rocket's mass and the
+  altimeter's temperature each at the end of its range at once. HPR Sim gives OpenRocket's rocket
+  1.654, and a simple flight model at that drag overshoots his apogees by 15% to 18%.
 - **The margin.** #679 (evidence row G27) asks for a measured tube fin's normal force and center of
   pressure. No measurement of a tube fin's normal force was found, and one weak one of its center
   of pressure, below. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their center a quarter
@@ -42,8 +43,8 @@ The four share one condition, a tube fin set, and bear on two numbers:
   length, and no source covers tube fins near that speed. Angle of attack, the gaps between the
   tubes and the body and separation at the lip may choke a tube sooner, by an amount no source
   bounds ([the tube fin note][data], §5). That note's friction-only onsets (Mach 0.83 for a tube
-  three bores long, 0.78 for six) are Mach numbers at a tube's inlet, which the note sets against
-  the flight's. No source here relates the two, so the warnings quote no onset.
+  three bores long, 0.78 for six) are Mach numbers at a tube's inlet. No source here relates them
+  to the flight's, so the warnings quote no onset.
 
 **Decision.**
 
@@ -58,7 +59,8 @@ The four share one condition, a tube fin set, and bear on two numbers:
    prints, #767 is beside it.
 3. **At any speed.** The model refuses Mach 0.8 and above, so every tube fin flight is slower.
    The evidence for #228, #234 and #679 gives no speed below that limit where they stop holding,
-   though OpenRocket's center for the tubes moves from Mach 0.5 to 0.6. For #767 this
+   though OpenRocket 24.12's center for the tubes jumps between Mach 0.5 and 0.6, a jump its
+   maintainers call a bug. For #767 this
    is a choice: no source gives the speed where a tube chokes, so any Mach edge could miss a flight
    whose tubes choke sooner.
 4. **Signs.** #228's gives the drag's low side, which Staab's flights point to: one rocket on one
@@ -75,14 +77,15 @@ The four share one condition, a tube fin set, and bear on two numbers:
 - **One warning for all four.** Rejected: the drag and the margin print in different places and
   are dropped by different overrides. A drag warning would drop the margin's issues on a drag of
   the flight's own; a stability one would keep the drag's on it.
-- **#767 on its own warning, past each set's friction-only onset.** Rejected: the onset takes the
-  inlet at the flight's speed and leaves out what chokes a tube sooner, so no source places it.
+- **#767 on its own warning, past each set's friction-only onset.** Rejected: the onset is a Mach
+  number at the tube's inlet, which no source relates to the flight's, and it leaves out what
+  chokes a tube sooner, so no source places it.
 - **#767 by its own *done when*, a Mach limit that falls with the tubes' length.** Not now: it would
   refuse flights the model flies today on a margin no source gives, and still not reach a tube that
   chokes sooner than the estimate. It stays open, named in both warnings.
 
 **Consequences.** A flight with tube fins prints two more warnings: one fewer on a drag table or
-a normal-force table of its own, none on both ([the stability warnings][validation]); none of the guides' examples has tube fins, so none changes. The record
+model of its own, or on a normal-force table of its own, none on both ([the stability warnings][validation]); none of the guides' examples has tube fins, so none changes. The record
 marks the four rows warned, and [its note][note]'s counts follow: 92 of the 146 are warned by name.
 Each warning's text is pinned whole by a test, and both sides of the condition, a tube fin set or
 a flat one, by another.

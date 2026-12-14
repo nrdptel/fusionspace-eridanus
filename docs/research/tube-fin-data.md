@@ -144,10 +144,10 @@ edge's pressure drag: 0.85 q_stag/q at the face plus base drag 0.12 + 0.13M² be
   between tubes, a lip in the body's boundary layer. It is likely positive, as for fin–body junctions
   ([junction-drag](junction-drag.md)), and unbounded: the one candidate found that could make HPR Sim's drag read low.
 - **Internal choking (Inference).** Friction accelerates the flow in a tube (Fanno flow), which chokes when 4fL/D
-  reaches the Fanno limit at the inlet Mach number. With f = 0.004, tubes of L/D = 1, 3 and 6 choke at Mach 0.90,
-  0.83 and 0.78; the *Tube fin rocket*'s (L/D = 3.2) at 0.81 to 0.85 for f = 0.003 to 0.005. Angle of attack, the
-  channels and lip separation choke earlier, by an unbounded amount. HPR Sim refuses tube fins from Mach 0.8: that
-  holds for L/D ≤ 3, and is above the friction-only onset past L/D ≈ 4.6.
+  reaches the Fanno limit at the inlet Mach number. With f = 0.004, tubes of L/D = 1, 3 and 6 choke at inlet Mach
+  0.90, 0.83 and 0.78; the *Tube fin rocket*'s (L/D = 3.2) at 0.81 to 0.85 for f = 0.003 to 0.005. These are Mach
+  numbers at the tube's inlet; no source found relates them to the flight's, so they aren't set against HPR Sim's
+  Mach 0.8 refusal. Angle of attack, the channels and lip separation choke earlier, by an unbounded amount.
 
 ## What this suggests
 
@@ -159,8 +159,8 @@ edge's pressure drag: 0.85 q_stag/q at the face plus base drag 0.12 + 0.13M² be
   validation of either, though Hoerner's long-ring limit and Fletcher's long ring lean toward Weissinger's form.
 - **Don't ship the edge-term fix alone.** It lowers tube drag about 18%, away from the only flight-refined reference;
   pair it with a junction and channel term once one is measured.
-- **Check the Mach 0.8 refusal for long tubes.** A friction-only estimate chokes a tube of L/D = 6 at about Mach 0.78.
-  A limit that falls with L/D past about 4.6 would be cautious.
+- **Check the Mach 0.8 refusal for long tubes.** A friction-only estimate chokes a tube of L/D = 6 at inlet Mach 0.78.
+  A source relating a tube's inlet Mach number to the flight's would say whether the limit should fall with L/D.
 - **Get Avecilla 1997 and the other four NAR R&D reports.** Avecilla's is the likeliest measured tube-fin CP found.
 
 ## Open questions

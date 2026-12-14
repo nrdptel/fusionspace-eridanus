@@ -2298,10 +2298,12 @@ rest.
   free flights from Mach 1.08 to 3.15 show HPR Sim's slope 9.3% to 24.9% low and its center of
   pressure 0.03 to 0.34 calibers forward
   ([Aerodynamics](physics/aero.md#the-basic-finners-normal-force-against-drevs-range)).
-- **Tube fins' center of pressure is unmeasured, and OpenRocket's differs.** HPR Sim's is 0.42 to
+- **Tube fins' center of pressure has one weak measurement, and OpenRocket's differs.** HPR Sim's is 0.42 to
   3.0 calibers forward of OpenRocket 24.12's on 14 probe designs up to Mach 0.5. On OpenRocket's
   *Tube fin rocket* it's 1.07, and HPR Sim gives the margin as 0.79 calibers to OpenRocket's 1.87.
-  Neither code has been checked against a measured tube-fin rocket. HPR Sim leaves out the body's
+  The one measurement found, Avecilla's 1997 blower-jet test of four small models, can't tell
+  the codes apart. Each misses its shift from flat fins to tubes by 7.1 to 7.4 mm (0.28 to 0.29 in)
+  ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md#1-avecilla-stability-of-tube-fins-naram-39-1997-a-measured-cp)). HPR Sim leaves out the body's
   interference, which slender-body theory predicts
   ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)). Its tube-fin drag
   probably reads low ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228); [tube

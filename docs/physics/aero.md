@@ -3053,14 +3053,15 @@ tube's center and leaves out the rest of their effect on each other.
 
 **The warnings.** A flight with tube fins warns of two issues by number, at any speed
 ([ADR-426][adr-426], the tube fin warnings): one on HPR Sim's own normal force, one on its own
-drag. The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
+drag. A normal-force table of the flight's own drops the first, and a drag table or model of its own the second
+([the warnings' conditions](../VALIDATION.md#operating-envelope)). The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
 no measurement of a tube fin's normal force was found, and one weak one of its center of pressure,
 so the margin may read low, or high by 0.50 calibers on the worked
 example (0.79 against the 0.29 of Fletcher's longest ring) or more. It names the one weak
 measurement of a tube fin's center (#228) and the body's interference left out (#234). The drag warning,
 [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), says the drag may read low: a near
-twin of the worked example, flown five times without drag inserts, reached apogees that put its
-drag coefficient near 2.5 against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
+twin of the worked example, flown five times without drag inserts (blades set in some tubes to add
+drag), reached apogees that put its drag coefficient near 2.5, on the body's cross-section, against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
 the choking above ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 ### The normal force from RASAero II

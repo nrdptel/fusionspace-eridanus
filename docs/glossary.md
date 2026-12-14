@@ -268,6 +268,16 @@ of pressure, weighted by its [normal-force slope](#normal-force-slope), at small
 rocket is statically stable when its CP is behind its [center of gravity](#center-of-gravity-cg).
 See [Aerodynamics](physics/aero.md#conventions).
 
+### Choke
+
+Air through a tube chokes when it reaches the speed of sound inside it: no more air can pass,
+however fast the rocket flies. Friction along the wall speeds the air up as it goes, so a longer
+tube chokes at a lower speed at its inlet. A tube's length is often given in bores, its length over
+its inner diameter, so a tube three bores long is three times as long as it is wide inside. HPR
+Sim's [tube fin](#tube-fin) model takes each tube's air as unchoked up to Mach 0.8, whatever its
+length; [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767) tracks where that may
+fail. See [Aerodynamics](physics/aero.md#tube-fins).
+
 ### CIPM-2007
 
 The formula for moist air's density, from its temperature, pressure and humidity, that the International Committee for Weights and Measures (CIPM) adopted in 2007. HPR Sim's humid-air density is checked against it, within 0.047% over 15 to 27 °C. See [Atmosphere](physics/atmosphere.md).

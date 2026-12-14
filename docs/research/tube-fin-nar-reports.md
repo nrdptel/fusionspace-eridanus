@@ -13,9 +13,9 @@ nearer. "Inference" marks this note's own arithmetic; the scripts are kept priva
   applied by hand to his models, misses the measured shift from flat fins to tubes by the same RMS, 0.28 against
   0.29 in. One model (three tubes) leans to OpenRocket, but only under two unstated details of the geometry.
 - **Drag: both codes low, HPR Sim lower.** Staab (2012) flew a six-tube rocket close to OpenRocket's *Tube fin rocket*
-  23 times on C6-5 motors. Its apogees imply a whole-rocket C_D near 2.5 (1.9 to 2.9 with every listed error at once),
-  against HPR Sim's 1.654 and OpenRocket's 1.78 on the *Tube fin rocket*: #228's direction, larger. VanMilligan's
-  tunnel test (2013) is too noisy to confirm or refute it.
+  23 times on C6-5 motors. The five flights with no drag inserts imply a whole-rocket C_D near 2.5 (1.9 to 2.9 with
+  every listed error at once), against HPR Sim's 1.654 and OpenRocket's 1.78 on the *Tube fin rocket*: #228's
+  direction, larger. VanMilligan's tunnel test (2013) is too noisy to confirm or refute it.
 - **Ring lift on a body: likely lower than isolated.** Rangitsch (2002) computed one ring at the tail by CFD, checked
   against nothing. Its CPs are unusable, but its normal forces, on an assumed density, put the ring at 0.73 and 0.84
   of HPR Sim's isolated-ring slope, near the slender-body factor 1 − (a/R)².

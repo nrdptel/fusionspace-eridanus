@@ -842,7 +842,7 @@ pages = [
 ]
 kind = "code-to-code"
 wanted = "real"
-not_checked = "a measured tube fin's lift or center, of which none was found; which code is right, as OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's at every Mach number; the interference between tubes, an unchecked estimate"
+not_checked = "a measured tube fin's lift, of which none was found, and its center past one weak measurement: Avecilla's 1997 blower-jet test of four small models, on which each code misses the shift from flat fins to tubes by the same RMS, 0.28 against 0.29 in (docs/research/tube-fin-nar-reports.md section 1); which code is right, as OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's at every Mach number; the interference between tubes, an unchecked estimate"
 issue = 679
 
 [[row.searched]]
