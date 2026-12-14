@@ -261,7 +261,7 @@ the warning takes the wider: roots that overlap or touch.
 The stability warnings above print as `warning: stability, issue #N:` lines, with `kind` `"stability"` in the
 JSON and in Python. A flight on a drag of your own keeps them, as its normal force is still HPR
 Sim's. A flight on a normal-force table of its own prints none of HPR Sim's own normal-force
-warnings, #172 and #1020 included, since the table takes their place: it prints #672, the
+warnings, #172 and #1020 included. The table takes their place, and the flight prints #672, the
 table's own.
 
 A staged flight asks the whole stack's body, the upper stage at its front. So a switch in the

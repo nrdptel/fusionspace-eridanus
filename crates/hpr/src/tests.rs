@@ -1699,7 +1699,7 @@ fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
     };
     let haack = NoseShape::Haack { parameter: 0.0 };
     let rounded = FinCrossSection::Rounded;
-    let mut flared = fit::shaped(haack.clone(), 0.25, rounded, fit::Tail::Plain);
+    let mut flared = fit::shaped(haack, 0.25, rounded, fit::Tail::Plain);
     flared
         .add_transition(Transition::conical(
             0.05,

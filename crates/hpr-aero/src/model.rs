@@ -4910,7 +4910,7 @@ mod tests {
             let Part::NoseCone(cone) = &mut rocket.stages[0].components[0].part else {
                 unreachable!("the committed design starts with its nose")
             };
-            cone.shape = shape.clone();
+            cone.shape = shape;
             assert!(!model(&rocket).has_blunt_tip(), "{shape:?}");
         }
     }

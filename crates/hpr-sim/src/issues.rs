@@ -4620,7 +4620,7 @@ mod tests {
             NoseShape::Elliptical {},
         ];
         for shape in blunt {
-            let aero = nosed_aero(shape.clone(), None);
+            let aero = nosed_aero(shape, None);
             assert!(aero.has_blunt_tip(), "{shape:?}");
             let start = aero.supersonic_body().unwrap().join_start_mach;
             assert!(body_warnings(&aero, start).is_empty(), "{shape:?}");
@@ -4629,7 +4629,7 @@ mod tests {
                 [(681, vec!["nose".to_owned()])],
                 "{shape:?}"
             );
-            let tailed = nosed_aero(shape.clone(), Some(transition_at(-10.0)));
+            let tailed = nosed_aero(shape, Some(transition_at(-10.0)));
             assert_eq!(
                 body_warnings(&tailed, 3.0),
                 [(681, vec!["nose".to_owned(), "tail".to_owned()])],
@@ -4640,7 +4640,7 @@ mod tests {
             NoseShape::Conical {},
             NoseShape::Ogive { radius_ratio: 1.0 },
         ] {
-            let aero = nosed_aero(shape.clone(), None);
+            let aero = nosed_aero(shape, None);
             assert!(!aero.has_blunt_tip(), "{shape:?}");
             assert!(body_warnings(&aero, 3.0).is_empty(), "{shape:?}");
         }
