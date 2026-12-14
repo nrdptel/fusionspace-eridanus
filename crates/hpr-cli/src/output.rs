@@ -1016,12 +1016,12 @@ pub struct SimFlag {
 pub struct SimIssue {
     /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,
     /// 913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind
-    /// drag; 64, 87, 120, 121, 172, 325, 326, 679, 730, 1198 or 1290 for stability; 8, 106, 213
-    /// or 219 for the flight's path, whose signs depend on the case, and 1019 for the top Mach
-    /// number, of kind flight. Some messages name another issue on the same condition: 18's names
-    /// 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767, 679's names 228, 234
-    /// and 767, 706's names 616, 858's names 614, 913's names 633 and 667, 1198's names 618, 619,
-    /// 710 and 1346, 1513's names 678, and 1514's names 622.
+    /// drag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198 or 1290 for
+    /// stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and
+    /// 1019 for the top Mach number, of kind flight. Some messages name another issue on the same
+    /// condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,
+    /// 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,
+    /// 1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,
@@ -1031,7 +1031,7 @@ pub struct SimIssue {
     pub max_mach: Peak,
     /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68,
     /// 913), friction (18) and the whole drag faster than sound (1513), which every rocket has,
-    /// for 121, 172, 1019, 1198 and 1290, for a separated
+    /// for 121, 172, 672, 1019, 1198 and 1290, for a separated
     /// part's (179, 354), and for the wind's (8) and the center of gravity's (219). For 213 the
     /// single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft
     /// of each step, and for 1572 the bases behind a boattail.

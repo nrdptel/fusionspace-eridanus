@@ -8698,14 +8698,14 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
     // speed), #706 (the ogive nose's supersonic pressure drag), #1513 (the whole drag faster
     // than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
-    // #913 (the base rule, every flight on hpr's drag) and
-    // the stability issues #730, its booster's fins behind its sustainer's, #172, which every
-    // flight with a margin raises (ADR-181), #1290, the center of pressure from Mach 0.6, and
-    // #1198, the fins' transonic join past Mach 0.8; then
-    // two of
-    // the flight's path, whose signs depend on the case (ADR-201): #219, its rail buttons putting
-    // its center of gravity off the axis, and #106, past the body's supersonic join's start;
-    // last, #1019, the top Mach number's, which every flight raises.
+    // #913 (the base rule, every flight on hpr's drag) and the stability issues #730, its
+    // booster's fins behind its sustainer's, #1020, its sustainer's fins ahead of the stack's
+    // center of pressure, #172, which every flight with a margin raises
+    // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
+    // Mach 0.8, and #680, its conical interstage, a flare the supersonic method marches, past the
+    // body's join; then two of the flight's path, whose signs depend on the case (ADR-201): #219,
+    // its rail buttons putting its center of gravity off the axis, and #106, past the body's
+    // supersonic join's start; last, #1019, the top Mach number's, which every flight raises.
     let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
     let issues = document["issues"].as_array().unwrap();
@@ -8716,7 +8716,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 730, 172, 1290, 1198, 219, 106, 1019
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 730, 1020, 172, 1290, 1198, 680, 219, 106,
+            1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -8736,16 +8737,20 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "stability",
             "stability",
             "stability",
+            "stability",
+            "stability",
             "flight",
             "flight",
             "flight"
         ]
     );
-    for empty in [6, 8, 10, 11, 12, 13, 15] {
+    for empty in [6, 8, 11, 12, 13, 15, 17] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
+    assert_eq!(issues[14]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[10]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[14]["parts"],
+        issues[16]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
     assert_eq!(issues[5]["parts"], serde_json::json!(["nose"]));

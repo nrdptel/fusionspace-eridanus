@@ -117,11 +117,11 @@ readings on the Arcas: a fin slope that is too high plus a real K_B, or no carry
 
 - **The census margin.** OpenRocket 24.12 uses 1 + τ, so K_B would move HPR Sim away from it, not toward an error. Over
   42 configurations of 11 examples (pods and tube fins not parsed, the parallel booster not reproduced), the margin
-  moves −0.015 to +0.91 caliber, median +0.49, aft on 39 (slender K_B: −0.016 to +0.97); the slope rises 22% to 29%.
-  Of the report's 53 scored margins, 41 sit within 0.016 caliber of OpenRocket's today; with K_B only the Base drag
-  hack's 3, whose fins stand past the body's end, move forward and stay within it, or none with the carryover at 1307's
-  quarter chord (Inference; the script reproduces the report's HPR CP within 1 mm on all 42). The census would need
-  re-basing on OpenRocket's development line, which runs its own K_B (#3220, #3263).
+  moves −0.015 to +0.91 caliber, median +0.49, aft on 39 (slender K_B: −0.016 to +0.97); the slope rises 22% to 29%. Of
+  the report's 53 scored margins, 41 sit within 0.016 caliber of OpenRocket's today; with K_B only the Base drag hack's
+  3, whose fins stand past the body's end, stay within it (0.015 forward), and none at 1307's quarter chord (0.054;
+  Inference; the script reproduces the report's HPR CP within 1 mm on all 42). Their widening tail puts the CP aft of
+  the carryover. The census would need re-basing on OpenRocket's development line, with its own K_B (#3220, #3263).
 - **Barrowman's worked examples.** His 1966 method leaves K_B out, so all five would fail their 1% check (+15% to +30%
   slope with both Arcon-Hi fin sets; CP +0.01 to +0.35 caliber aft).
 - **The Arcas Robin rows** (`validation/fixtures/aero/normal-force-vs-mach.json`; K_B slender to Mach 1.2, eq. 30 from

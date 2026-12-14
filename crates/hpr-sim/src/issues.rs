@@ -351,6 +351,26 @@ pub const LAMINAR_FRICTION_PERCENT: f64 = 3.6;
 /// other outlines, so every freeform fin set warns.
 pub const FREEFORM_FIN_MARGIN_CAL: f64 = 0.047;
 
+/// How far a fin set's root must run past the aft end of the body tube it sits on, m, to stand
+/// past it ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020),
+/// [`KnownIssue::FinBodyCarryover`]), and the slack in matching a part behind the tube to its end
+/// and its width: a micrometer, coarser than the rounding of stations a few meters long, so a set
+/// drawn flush with the end doesn't count.
+pub const FINS_PAST_BODY_END_M: f64 = 1e-6;
+
+/// How far behind a flat fin set's root leading edge the body's carryover can act, at the most
+/// forward, as a fraction of the root chord: 0.1, the forward end of the 0.1 to 0.5 root chord
+/// NACA Report 1307's Chart 16 gives by planform and `βA` (read by eye; the fin-body interference
+/// note, `docs/research/fin-body-interference.md` §4). Where the rocket's center of pressure lies
+/// aft of that point or of the set's own center of pressure, adding the carryover can move the
+/// center of pressure forward ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020),
+/// [`fin_carryover_issue_warnings`]).
+pub const CARRYOVER_FORE_CHORD_FRACTION: f64 = 0.1;
+
+/// The highest Mach number #1020 reads a vehicle's center of pressure at: the normal force's range
+/// ends short of Mach 5 ([`hpr_aero::Flow`]).
+const CARRYOVER_TOP_MACH: f64 = 4.95;
+
 /// How far the center of gravity may sit from the rocket's axis, m, before it counts as off it
 /// ([issue #219](https://github.com/nrdptel/fusionspace-eridanus/issues/219)): 1e-9 m. A symmetric design's
 /// center of gravity sits about 1e-18 m off the axis, rounding in the sum of its parts' places;
@@ -573,6 +593,39 @@ pub enum KnownIssue {
     /// the body's interference left out, and
     /// [#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767), on the same condition.
     TubeFinNormalForce,
+    /// [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020): HPR Sim takes a fin
+    /// set's lift with none carried over onto the body, which reads the margin low on 39 of the 42
+    /// configurations of OpenRocket's examples the fin-body interference note checks, the safe
+    /// side. Where the rocket's center of pressure lies aft of the point a fin set's carryover acts
+    /// at ([`CARRYOVER_FORE_CHORD_FRACTION`], [`fin_carryover_issue_warnings`]), adding it moves
+    /// the center of pressure forward instead: on OpenRocket's *Base drag hack* example, whose
+    /// tail widens behind its fins, it moves the margin 0.015 to 0.054 calibers lower by where the
+    /// carryover acts, by the note's own arithmetic (`docs/research/fin-body-interference.md` §5).
+    /// A fin set whose root runs past its body's end ([`FINS_PAST_BODY_END_M`]), as that
+    /// example's do, warns too. So the margin may read high.
+    FinBodyCarryover,
+    /// [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680): faster than sound, a
+    /// flare's normal force rests on one measured flared body, NASA TN D-4865's model 2 (an
+    /// 18.5° flare), against which HPR Sim's normal-force slope reads 1.9% low to 51.5% high from
+    /// Mach 1.9 to 4.63 and its center of pressure sits from 0.088 calibers forward of the
+    /// measured one to 0.046 aft (`docs/physics/aero.md`, *What a marched flare is worth*). A
+    /// flare steeper than its corner's limit flies a rule checked against nothing. The sign is
+    /// not measured, so the margin may read high or low.
+    SupersonicFlare,
+    /// [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681): faster than sound, a
+    /// boattail's share of the normal force is Washington and Pettis's measured increment on the
+    /// shock-expansion method's cylinder, within about 15% for conical boattails of 4° to 9.5°
+    /// and unchecked on a whole rocket; a blunt tip flies a Newtonian cap checked on one
+    /// sphere-cone, where the body's normal force reads 1.2% low to 32.1% high, and extrapolated
+    /// to the Arcas Robin's power-series nose, 37.2% high at Mach 1.5 (`docs/physics/aero.md`).
+    /// The sign is not measured, so the margin may read high or low.
+    SupersonicBoattailOrBluntTip,
+    /// [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672): a normal-force table of
+    /// the flight's own, as read from a RASAero II export. One real export has been flown, to
+    /// Mach 0.75; past the table's last angle of attack, and at 0° faster than Mach 1.3, HPR Sim
+    /// assumes its values (`docs/physics/aero.md`, *The normal force from RASAero II*). The sign
+    /// is not measured, so the margin may read high or low.
+    ImportedNormalForceTable,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -648,11 +701,15 @@ impl KnownIssue {
             Self::FinSetBehindAnother => 730,
             Self::TubeFinDrag => 228,
             Self::TubeFinNormalForce => 679,
+            Self::FinBodyCarryover => 1020,
+            Self::SupersonicFlare => 680,
+            Self::SupersonicBoattailOrBluntTip => 681,
+            Self::ImportedNormalForceTable => 672,
         }
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #679, #730, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
+    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
     /// whose signs depend on the case ([ADR-201][adr-201]), and for #1019, the top Mach number;
     /// the drag for the rest.
     ///
@@ -670,7 +727,11 @@ impl KnownIssue {
             | Self::FinSetsAtOneStation
             | Self::FreeformFinCenterOfPressure
             | Self::FinSetBehindAnother
-            | Self::TubeFinNormalForce => IssueKind::Stability,
+            | Self::TubeFinNormalForce
+            | Self::FinBodyCarryover
+            | Self::SupersonicFlare
+            | Self::SupersonicBoattailOrBluntTip
+            | Self::ImportedNormalForceTable => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
             | Self::SinglePodMoment
             | Self::BodyDampingStation
@@ -699,7 +760,7 @@ impl KnownIssue {
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #679, #730, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
+    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
     pub fn is_stability(self) -> bool {
         self.kind() == IssueKind::Stability
@@ -711,7 +772,7 @@ impl KnownIssue {
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
-    /// number itself.
+    /// number itself, and #672, whose message gives the Mach numbers its table's evidence ends at.
     #[must_use]
     pub fn has_mach_condition(self) -> bool {
         !matches!(
@@ -759,7 +820,7 @@ pub struct IssueWarning {
     /// empty for base drag ([`KnownIssue::BaseDrag`], [`KnownIssue::BaseDragRule`]), friction
     /// ([`KnownIssue::TurbulentFriction`]) and the whole drag faster than sound
     /// ([`KnownIssue::SupersonicWholeDrag`]), which every rocket has, for the issues that name no
-    /// part (#121, #172, #179, #354, #1019, #1198, #1290),
+    /// part (#121, #172, #179, #354, #672, #1019, #1198, #1290),
     /// and for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's.
     pub parts: Vec<String>,
@@ -1288,6 +1349,42 @@ impl IssueWarning {
                  a bound. {}",
                 tube_choke("the margin")
             ),
+            KnownIssue::FinBodyCarryover => "HPR Sim takes a fin set's lift with none \
+                 carried over onto the body. On 39 of the 42 configurations of OpenRocket's \
+                 examples checked, that reads the margin low, the safe side. Lift behind the \
+                 fins, or fins large against the body, can put the rocket's center of pressure \
+                 aft of where a fin set's carryover acts. Adding the carryover then moves it \
+                 forward. On OpenRocket's Base drag hack example, whose tail widens behind its \
+                 fins, it moves the margin 0.015 to 0.054 calibers lower by where it acts. That \
+                 is this project's own arithmetic on one example, a sample and not a bound. A fin \
+                 set whose root runs past its body's end, as that example's do, warns too. So the \
+                 margin may read high"
+                .to_owned(),
+            KnownIssue::SupersonicFlare => "faster than sound, a conical flare flies the \
+                 shock-expansion method, checked against one measured flare: NASA TN D-4865's \
+                 blunt cone with an 18.5° flare. There its normal-force slope reads 1.9% low at \
+                 Mach 1.9 to 13.4% high at 2.96, and 51.5% and 50.4% high at 3.95 and 4.63. Its \
+                 center of pressure is within 0.05 calibers through Mach 2.96. A flare steep \
+                 enough that its corner's shock detaches, or one nearly flat, takes a rule \
+                 nothing measures. So the margin may read high or low"
+                .to_owned(),
+            KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes \
+                 Washington and Pettis's measured increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a whole \
+                 rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
+                 reading, worth 0.67 to 1.35 calibers of center of pressure on a 30° one. A blunt \
+                 or vertical \
+                 nose tip takes a Newtonian cap checked on one sphere-cone only, where the body's \
+                 normal force reads 1.2% low to 32.1% high. On the Arcas Robin's power-series nose \
+                 the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3. So the margin \
+                 may read high or low"
+                .to_owned(),
+            KnownIssue::ImportedNormalForceTable => "the normal force and its center come from \
+                 the flight's own table, read from a RASAero II export, and the damping from HPR \
+                 Sim. One real export has been flown, to Mach 0.75; faster, unit tests alone check \
+                 the table. Past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim \
+                 assumes the values; past 4° they probably give too much force at Mach 3 and \
+                 above. So the margin may read high or low"
+                .to_owned(),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
         if !self.issue.has_mach_condition() {
@@ -1750,6 +1847,119 @@ pub fn body_station_issue_warnings(
     }]
 }
 
+/// The issues a flight's body meets faster than sound where the shock-expansion method flies it
+/// ([`hpr_aero::AeroModel::supersonic_body`]): [#680][i680] for a conical flare the method marches
+/// ([`hpr_aero::AeroModel::supersonic_marched`]), naming it, and [#681][i681] for a boattail it
+/// marches or a blunt or vertical nose tip ([`hpr_aero::AeroModel::has_blunt_tip`]), naming the
+/// nose and then each boattail. Neither has a measured sign ([ADR-201][adr-201]): each message says
+/// the margin may read high or low, with the comparisons that back the part.
+///
+/// `vehicles` are the flight's, each with its own top Mach number, as
+/// [`body_station_issue_warnings`] takes them. A vehicle meets them once its top is past its join's
+/// start (exclusive; a NaN for it or for the flight counts as past), so one no faster than
+/// [`SUPERSONIC_SWITCH_MACH`] never builds the method's table. A vehicle on a normal-force table of
+/// the flight's own meets neither: the table takes the method's place, and [#672][i672] is its
+/// issue ([`normal_force_table_issue_warnings`]). A lip in a boattail's wake, which carries nothing
+/// faster than sound, meets neither, nor does a flight with no top Mach number.
+///
+/// [i680]: https://github.com/nrdptel/fusionspace-eridanus/issues/680
+/// [i681]: https://github.com/nrdptel/fusionspace-eridanus/issues/681
+/// [i672]: https://github.com/nrdptel/fusionspace-eridanus/issues/672
+/// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
+#[must_use]
+pub fn supersonic_body_issue_warnings(
+    vehicles: &[(&AeroModel, Option<Peak>)],
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let mut flares: Vec<String> = Vec::new();
+    let mut tails: Vec<String> = Vec::new();
+    let name = |parts: &mut Vec<String>, id: &str| {
+        if !parts.iter().any(|part| part == id) {
+            parts.push(id.to_owned());
+        }
+    };
+    for &(aero, top) in vehicles {
+        let Some(top) = top else {
+            continue;
+        };
+        if aero.normal_force_table().is_some() {
+            continue;
+        }
+        // As for #106: a NaN top for the flight counts as past every vehicle's join.
+        let top_mach = if max_mach.value.is_nan() {
+            f64::NAN
+        } else {
+            top.value
+        };
+        if !past(top_mach, SUPERSONIC_SWITCH_MACH) {
+            continue;
+        }
+        let Some(body) = aero.supersonic_body() else {
+            continue;
+        };
+        if !past(top_mach, body.join_start_mach) {
+            continue;
+        }
+        let marched = aero.supersonic_marched();
+        if aero.has_blunt_tip()
+            && let Some(nose) = marched.first()
+        {
+            name(&mut tails, &nose.id);
+        }
+        // The nose widens from its tip, so only a part behind it can be a flare. The method
+        // marches only a part whose radii it can compare, so no area here is NaN.
+        for part in marched.iter().skip(1) {
+            let geometry = &part.geometry;
+            if geometry.aft_area_m2 > geometry.fore_area_m2 {
+                name(&mut flares, &part.id);
+            } else if geometry.aft_area_m2 < geometry.fore_area_m2 {
+                name(&mut tails, &part.id);
+            }
+        }
+    }
+    [
+        (KnownIssue::SupersonicFlare, flares),
+        (KnownIssue::SupersonicBoattailOrBluntTip, tails),
+    ]
+    .into_iter()
+    .filter(|(_, parts)| !parts.is_empty())
+    .map(|(issue, parts)| IssueWarning {
+        issue,
+        max_mach,
+        parts,
+        detail: None,
+    })
+    .collect()
+}
+
+/// The normal-force table's issue a flight meets: [#672][i672] whenever `aero`, the stack's, flies
+/// a normal-force table of the flight's own ([`hpr_aero::AeroModel::normal_force_table`]) and the
+/// flight has a top Mach number, at any speed. The flight doesn't keep whether it passed the
+/// table's last angle of attack, so the warning holds on every such flight, the cautious side; its
+/// sign is not measured ([ADR-201][adr-201]). The table takes the place of HPR Sim's normal force,
+/// so such a flight meets none of HPR Sim's own normal-force issues.
+///
+/// [i672]: https://github.com/nrdptel/fusionspace-eridanus/issues/672
+/// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
+#[must_use]
+pub fn normal_force_table_issue_warnings(
+    aero: &AeroModel,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    match max_mach {
+        Some(max_mach) if aero.normal_force_table().is_some() => vec![IssueWarning {
+            issue: KnownIssue::ImportedNormalForceTable,
+            max_mach,
+            parts: Vec::new(),
+            detail: None,
+        }],
+        _ => Vec::new(),
+    }
+}
+
 /// The highest a flight reached, m above the launch site: the largest height of its events, its
 /// final sample, and each separated body's and released part's start, events and final sample
 /// ([`crate::BodyFlight`], [`crate::ReleasedFlight`]). An apogee is an event, so it is among them.
@@ -1933,6 +2143,79 @@ fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
         .collect()
 }
 
+/// The fin sets whose root runs past the end of the body they sit on
+/// ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020)), in the layout's order:
+/// past the aft end of their body tube, their parent, by more than [`FINS_PAST_BODY_END_M`],
+/// where no body part at least as wide carries on flush behind the tube as far as the root runs.
+/// A tube of the same width behind it backs the root; OpenRocket's *Base drag hack* example's
+/// transition, which starts behind its fins' tube at almost no radius, doesn't. Body parts on any
+/// stage of `layout` count, in the tube's own airframe or pod set: the layout is one vehicle's.
+///
+/// A set with no parent or a NaN station counts, and a NaN radius behind the tube backs nothing,
+/// so a broken one can't hide the warning. Tube fins don't count: the carryover is a flat fin's,
+/// and #679 warns of their normal force.
+fn fin_sets_past_the_body_end(layout: &Layout) -> Vec<String> {
+    layout
+        .components
+        .iter()
+        .filter(|fins| matches!(fins.part, Part::FinSet(_)))
+        .filter(|fins| {
+            let Some((tube_index, tube)) = fins
+                .parent
+                .and_then(|parent| Some((parent, layout.components.get(parent)?)))
+            else {
+                return true;
+            };
+            let width_m = match &tube.part {
+                Part::BodyTube(body) => body.outer_radius_m,
+                Part::Transition(transition) => transition.aft_radius_m,
+                _ => f64::NAN,
+            };
+            let pod_set = layout.pod_set_of(tube_index);
+            let root_end_m = fins.fore_station_m + fins.length_m;
+            let mut reached_m = tube.fore_station_m + tube.length_m;
+            // Each step backs the root further aft or stops, so the walk ends within one step a
+            // body part: bounded all the same, so a length too small to move a station can't
+            // hold it.
+            for _ in 0..=layout.components.len() {
+                if !past(root_end_m - reached_m, FINS_PAST_BODY_END_M) {
+                    return false;
+                }
+                let behind = layout.components.iter().enumerate().find(|(index, body)| {
+                    body.part.is_body()
+                        && layout.pod_set_of(*index) == pod_set
+                        && (body.fore_station_m - reached_m).abs() <= FINS_PAST_BODY_END_M
+                        && body.fore_station_m + body.length_m > reached_m
+                        // Written so a NaN radius backs nothing.
+                        && narrowest_radius_m(&body.part) >= width_m - FINS_PAST_BODY_END_M
+                });
+                let Some((_, body)) = behind else {
+                    return true;
+                };
+                reached_m = body.fore_station_m + body.length_m;
+            }
+            true
+        })
+        .map(|fins| fins.id.clone())
+        .collect()
+}
+
+/// A body part's narrowest outer radius, m: a tube's, a transition's smaller end (NaN if either
+/// is), and none for a nose, whose tip has no radius.
+fn narrowest_radius_m(part: &Part) -> f64 {
+    match part {
+        Part::BodyTube(tube) => tube.outer_radius_m,
+        Part::Transition(transition) => {
+            if transition.fore_radius_m.is_nan() || transition.aft_radius_m.is_nan() {
+                f64::NAN
+            } else {
+                transition.fore_radius_m.min(transition.aft_radius_m)
+            }
+        }
+        _ => 0.0,
+    }
+}
+
 /// The thickness of a turbulent flat plate's boundary layer, m, `x_m` from its leading edge at
 /// `speed_m_s`: `δ = 0.154 x Re_x^(−1/7)`, `Re_x = V x/ν` (Hoerner, *Fluid-Dynamic Drag*, 1965,
 /// p. 2-3 eq. 9; `docs/research/excrescence-drag.md` §1), with `ν` [`STEP_LAYER_VISCOSITY_M2_S`].
@@ -2089,7 +2372,9 @@ pub fn boattail_base_issue_warnings(
 /// another, then [#326](https://github.com/nrdptel/fusionspace-eridanus/issues/326) for its freeform fin sets at any
 /// speed ([`FREEFORM_FIN_MARGIN_CAL`]), then
 /// [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679) for its tube fin sets at any
-/// speed. They are errors in HPR Sim's normal force, not its drag, so
+/// speed ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), the fins'
+/// carryover, is each vehicle's: [`fin_carryover_issue_warnings`]). They are errors in HPR Sim's
+/// normal force, not its drag, so
 /// a flight on a drag of its own meets them and one on a normal-force table of its own doesn't,
 /// as with [`stability_issue_warnings`]. A flight with no top Mach number meets none.
 ///
@@ -2171,6 +2456,119 @@ pub fn layout_stability_issue_warnings(
         });
     }
     warnings
+}
+
+/// The flat fin sets ahead of a vehicle's center of pressure
+/// ([#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020)), in the order each is
+/// first found, from Mach 0 up: at some Mach number from 0 to `top_mach`, every 0.05 and `top_mach` itself, the
+/// vehicle's center of pressure lies aft of the most forward point the set's carryover can act at,
+/// its own center of pressure or [`CARRYOVER_FORE_CHORD_FRACTION`] of its root chord behind its
+/// root leading edge, whichever is further forward. Lift added ahead of the center of pressure
+/// moves it forward, so leaving that carryover out reads the margin high. A NaN `top_mach` reads
+/// every Mach number to [`CARRYOVER_TOP_MACH`]; a NaN station, a center of pressure the model
+/// can't give or a root chord `layout` doesn't hold counts, so a broken one can't hide the
+/// warning. Tube fins aren't flat fins: #679 warns of their normal force.
+fn fin_sets_ahead_of_the_cp(layout: &Layout, aero: &AeroModel, top_mach: f64) -> Vec<String> {
+    let top_mach = if top_mach.is_nan() {
+        CARRYOVER_TOP_MACH
+    } else {
+        top_mach.clamp(0.0, CARRYOVER_TOP_MACH)
+    };
+    let root_chord_m = |id: &str| {
+        layout
+            .components
+            .iter()
+            .find(|component| component.id == id && matches!(component.part, Part::FinSet(_)))
+            .map_or(f64::NAN, |component| component.length_m)
+    };
+    let mut ahead: Vec<String> = Vec::new();
+    // At most 100 steps of 0.05 to Mach 4.95, then the top itself.
+    let steps = (0..=100_u32)
+        .map(|step| f64::from(step) * 0.05)
+        .take_while(|mach| *mach <= top_mach)
+        .chain(std::iter::once(top_mach));
+    for mach in steps {
+        let cp_m = aero
+            .normal_force(&hpr_aero::Flow::new(mach, 0.0, 0.0))
+            .ok()
+            .and_then(|normal| normal.cp_station_m)
+            .unwrap_or(f64::NAN);
+        for fins in aero.fin_sets() {
+            let lever_m =
+                fins.fore_station_m + CARRYOVER_FORE_CHORD_FRACTION * root_chord_m(&fins.id);
+            let own_m = fins.cp_station_m(mach).unwrap_or(f64::NAN);
+            // Written out so a NaN on either side counts: `f64::min` would drop it.
+            let point_m = if lever_m.is_nan() || own_m.is_nan() {
+                f64::NAN
+            } else {
+                lever_m.min(own_m)
+            };
+            if past(cp_m - point_m, 0.0) && !ahead.contains(&fins.id) {
+                ahead.push(fins.id.clone());
+            }
+        }
+    }
+    ahead
+}
+
+/// The fin sets' carryover issue a flight meets, [#1020][i1020], each part named once in the
+/// first vehicle's layout order (the stack's, which holds every vehicle's parts): each flat fin set
+/// ahead of the center of pressure of a vehicle it flies on, at a speed that vehicle reaches
+/// ([`CARRYOVER_FORE_CHORD_FRACTION`]), and each whose root runs past the end of the body of one
+/// ([`FINS_PAST_BODY_END_M`]), as on OpenRocket's *Base drag hack* example. `vehicles` are the
+/// vehicles the flight flew as rigid bodies, the stack's and then each sustainer's as it flies on
+/// ([`crate::FlownVehicle`]), each with its own top Mach number: a sustainer's fins over the
+/// booster's front stand past its end only once the booster drops, and a booster's fins behind
+/// the sustainer's put the stack's center of pressure aft of the sustainer's. A vehicle with no
+/// top Mach number is read at Mach 0 alone. An error in HPR Sim's normal force, so a flight on a
+/// drag of its own meets it and one on a normal-force table of its own doesn't, as with
+/// [`layout_stability_issue_warnings`]. A flight with no top Mach number meets none.
+///
+/// Per fin set, it is the condition for that set's carryover to move the center of pressure
+/// forward; it doesn't sum the sets', which takes a carryover HPR Sim doesn't model. So a stack
+/// whose sustainer's fins sit ahead of its center of pressure warns, though its booster's
+/// carryover may outweigh theirs.
+///
+/// [i1020]: https://github.com/nrdptel/fusionspace-eridanus/issues/1020
+#[must_use]
+pub fn fin_carryover_issue_warnings(
+    vehicles: &[(&Layout, &AeroModel, Option<Peak>)],
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let mut parts: Vec<String> = Vec::new();
+    for (layout, aero, top) in vehicles {
+        let top_mach = top.map_or(0.0, |peak| peak.value);
+        for id in fin_sets_ahead_of_the_cp(layout, aero, top_mach)
+            .into_iter()
+            .chain(fin_sets_past_the_body_end(layout))
+        {
+            if !parts.contains(&id) {
+                parts.push(id);
+            }
+        }
+    }
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    if let Some((stack, _, _)) = vehicles.first() {
+        // A stable sort: an id the stack doesn't hold keeps its place after the rest.
+        parts.sort_by_key(|id| {
+            stack
+                .components
+                .iter()
+                .position(|component| &component.id == id)
+                .unwrap_or(usize::MAX)
+        });
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::FinBodyCarryover,
+        max_mach,
+        parts,
+        detail: None,
+    }]
 }
 
 /// The stability issues a flight meets ([ADR-181][adr-181]): one whose top Mach number is
@@ -3196,6 +3594,334 @@ mod tests {
         );
     }
 
+    /// The fin sets past their body's end on one vehicle's layout, as #1020's number and parts.
+    fn past_end(layout: &Layout) -> Vec<(u32, Vec<String>)> {
+        let ids = fin_sets_past_the_body_end(layout);
+        if ids.is_empty() {
+            Vec::new()
+        } else {
+            vec![(1020, ids)]
+        }
+    }
+
+    /// The layout's model.
+    fn aero_of(layout: &Layout) -> AeroModel {
+        AeroModel::new(layout).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// #1020's warning on vehicles flying to `top` each, the flight to `flight`.
+    fn carryover(
+        layouts: &[&Layout],
+        top: Option<Peak>,
+        flight: Option<Peak>,
+    ) -> Vec<(u32, Vec<String>)> {
+        let models: Vec<AeroModel> = layouts.iter().map(|layout| aero_of(layout)).collect();
+        let vehicles: Vec<_> = layouts
+            .iter()
+            .zip(&models)
+            .map(|(layout, aero)| (*layout, aero, top))
+            .collect();
+        numbers_and_parts(&fin_carryover_issue_warnings(&vehicles, flight))
+    }
+
+    /// Issue #1020: a fin set whose root runs past the aft end of the body tube it sits on, by
+    /// more than a micrometer, at any speed, even with a part behind the tube; one flush with the
+    /// end or forward of it never, nor a tube fin set past it.
+    #[test]
+    fn a_fin_set_past_the_body_end_meets_1020_at_any_speed() {
+        let first = vec![(1020, vec!["fins0".to_owned()])];
+        // A millimeter past the airframe's aft end, and just past the micrometer.
+        assert_eq!(past_end(&finned(&[(3, -0.001)])), first);
+        assert_eq!(
+            past_end(&finned(&[(3, -2.0 * FINS_PAST_BODY_END_M)])),
+            first
+        );
+        // Flush with the end, inside the micrometer, and forward of the end: none.
+        for from_aft_m in [0.0, -0.5 * FINS_PAST_BODY_END_M, 0.005, 0.5] {
+            assert!(
+                past_end(&finned(&[(3, from_aft_m)])).is_empty(),
+                "{from_aft_m}"
+            );
+        }
+        // Of two sets, the one past the end alone.
+        assert_eq!(
+            past_end(&finned(&[(3, 0.3), (3, -0.01)])),
+            [(1020, vec!["fins1".to_owned()])]
+        );
+        // A NaN station counts, the fins' or the body's.
+        let mut broken = finned(&[(3, 0.005)]);
+        let index = component_index(&broken, "fins0");
+        broken.components[index].fore_station_m = f64::NAN;
+        assert_eq!(past_end(&broken), first);
+        let mut broken = finned(&[(3, 0.005)]);
+        let index = component_index(&broken, "sustainer-airframe");
+        broken.components[index].length_m = f64::NAN;
+        assert_eq!(past_end(&broken), first);
+        // Past its own tube with a transition behind it that starts at almost no radius, as
+        // OpenRocket's Base drag hack example's fins stand: it counts, though the stage's body
+        // runs on aft of the fins.
+        let mut hack = crate::testing::design("synthetic-54mm-three-fin");
+        for child in &mut hack.stages[0].components[1].children {
+            if matches!(child.part, Part::FinSet(_)) {
+                child.position = Some(hpr_design::Position::Bottom { aft_offset_m: 0.02 });
+            }
+        }
+        let mut tail = hack.stages[0].components[1].clone();
+        tail.id = "hack".to_owned();
+        tail.children = Vec::new();
+        tail.auto = Vec::new();
+        tail.part = Part::Transition(Transition {
+            shape: NoseShape::Conical {},
+            clipped: false,
+            length_m: 0.25,
+            fore_radius_m: 1.5e-5,
+            aft_radius_m: 0.02815,
+            wall: Wall::Filled {},
+            fore_shoulder: None,
+            aft_shoulder: None,
+            material: wood(),
+        });
+        hack.stages[0].components.push(tail);
+        let hack = hack.layout().unwrap_or_else(|error| panic!("{error}"));
+        let tube = &hack.components[component_index(&hack, "sustainer-airframe")];
+        let tail = &hack.components[component_index(&hack, "hack")];
+        assert!(tail.fore_station_m + tail.length_m > tube.fore_station_m + tube.length_m + 0.2);
+        assert_eq!(past_end(&hack), [(1020, vec!["sustainer-fins".to_owned()])]);
+        // A tube as wide behind the fins' tube backs the root as far as it runs, as on
+        // OpenRocket's Pods--powered example, whose strakes run a quarter millimeter onto the
+        // next tube: none. One too short, narrower, a boattail, one a millimeter aft of the end
+        // or one of NaN radius doesn't back it.
+        let behind = |overhang_m: f64, parts: Vec<Part>, edit: &dyn Fn(&mut Layout)| {
+            let mut rocket = crate::testing::design("synthetic-54mm-three-fin");
+            for child in &mut rocket.stages[0].components[1].children {
+                if matches!(child.part, Part::FinSet(_)) {
+                    child.position = Some(hpr_design::Position::Bottom {
+                        aft_offset_m: overhang_m,
+                    });
+                }
+            }
+            for (k, part) in parts.into_iter().enumerate() {
+                let mut next = rocket.stages[0].components[1].clone();
+                next.id = format!("behind{k}");
+                next.children = Vec::new();
+                next.auto = Vec::new();
+                next.part = part;
+                rocket.stages[0].components.push(next);
+            }
+            let mut layout = rocket.layout().unwrap_or_else(|error| panic!("{error}"));
+            edit(&mut layout);
+            past_end(&layout)
+        };
+        let tube = |length_m: f64, radius_m: f64| {
+            let Part::BodyTube(mut body) = buttonless().stages[0].components[1].part.clone() else {
+                unreachable!("the synthetic design's airframe is a tube")
+            };
+            body.length_m = length_m;
+            body.outer_radius_m = radius_m;
+            Part::BodyTube(body)
+        };
+        let sustainer = || vec![(1020, vec!["sustainer-fins".to_owned()])];
+        let none = |layout: &mut Layout| {
+            let _ = layout;
+        };
+        assert!(behind(0.000_254, vec![tube(0.1, 0.02815)], &none).is_empty());
+        assert!(behind(0.02, vec![tube(0.01, 0.02815), tube(0.1, 0.03)], &none).is_empty());
+        assert_eq!(behind(0.02, vec![tube(0.01, 0.02815)], &none), sustainer());
+        assert_eq!(behind(0.02, vec![tube(0.1, 0.02)], &none), sustainer());
+        assert_eq!(behind(0.02, vec![transition_at(-10.0)], &none), sustainer());
+        let gap = |layout: &mut Layout| {
+            let index = component_index(layout, "behind0");
+            layout.components[index].fore_station_m += 0.001;
+        };
+        assert_eq!(behind(0.0005, vec![tube(0.1, 0.02815)], &gap), sustainer());
+        let unknown = |layout: &mut Layout| {
+            let index = component_index(layout, "behind0");
+            if let Part::BodyTube(body) = &mut layout.components[index].part {
+                body.outer_radius_m = f64::NAN;
+            }
+        };
+        assert_eq!(
+            behind(0.02, vec![tube(0.1, 0.02815)], &unknown),
+            sustainer()
+        );
+        // A set with no parent counts, as a broken station does.
+        let mut orphan = finned(&[(3, 0.005)]);
+        let index = component_index(&orphan, "fins0");
+        orphan.components[index].parent = None;
+        assert_eq!(past_end(&orphan), first);
+        // A tube fin set past the end isn't counted: #679 warns of it.
+        let mut tubed = finned(&[(3, -0.01)]);
+        let index = component_index(&tubed, "fins0");
+        tubed.components[index].part = tubes();
+        assert!(past_end(&tubed).is_empty());
+        // At any speed, the vehicle's or the flight's, its center of pressure well ahead; no top
+        // Mach number for the flight: nothing.
+        let past = finned(&[(3, -0.001)]);
+        let flush = finned(&[(3, 0.0)]);
+        for mach in [0.05, 3.0, f64::NAN] {
+            assert_eq!(carryover(&[&past], at(mach), at(mach)), first, "{mach}");
+            assert_eq!(carryover(&[&past], None, at(mach)), first, "{mach}");
+            assert!(
+                carryover(&[&flush], at(mach), at(mach)).is_empty(),
+                "{mach}"
+            );
+        }
+        assert!(carryover(&[&past], at(0.3), None).is_empty());
+        // Each vehicle's own: the stack's layout alone holds no other warning of it, nor do the
+        // drag warnings.
+        assert!(numbered(&past, 1020).is_empty());
+        assert!(
+            !layout_issue_warnings(&past, at(0.3))
+                .iter()
+                .any(|warning| warning.number() == 1020)
+        );
+    }
+
+    /// #1020 is each vehicle's: a sustainer's fins hanging a quarter millimeter past its end onto
+    /// the booster's tube, as OpenRocket's Pods--powered example's strakes do, rest on body while
+    /// the stack flies, and stand past it once the booster drops.
+    #[test]
+    fn a_sustainers_fins_past_its_end_meet_1020_once_it_flies_alone() {
+        let mut sustainer = crate::testing::design("synthetic-54mm-three-fin");
+        for child in &mut sustainer.stages[0].components[1].children {
+            if matches!(child.part, Part::FinSet(_)) {
+                child.position = Some(hpr_design::Position::Bottom {
+                    aft_offset_m: 0.000_254,
+                });
+            }
+        }
+        let mut stacked = sustainer.clone();
+        let mut tube = stacked.stages[0].components[1].clone();
+        tube.id = "booster-tube".to_owned();
+        tube.children = Vec::new();
+        tube.auto = Vec::new();
+        let mut stage = stacked.stages[0].clone();
+        stage.id = "booster".to_owned();
+        stage.components = vec![tube];
+        stacked.stages.push(stage);
+        let stack = stacked.layout().unwrap_or_else(|error| panic!("{error}"));
+        let alone = sustainer.layout().unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(stack.stages.len(), 2);
+        let warned = |layouts: &[&Layout]| carryover(layouts, at(0.3), at(0.3));
+        let fins = vec![(1020, vec!["sustainer-fins".to_owned()])];
+        assert!(warned(&[&stack]).is_empty());
+        assert_eq!(warned(&[&stack, &alone]), fins);
+        assert_eq!(warned(&[&alone, &alone]), fins);
+        assert!(warned(&[]).is_empty());
+    }
+
+    /// Issue #1020 by the center of pressure: a fin set ahead of it, the forward of two sets on
+    /// one body or the fins ahead of a widening tail, meets it at any speed the vehicle reaches;
+    /// one set at the end of a plain body, its center of pressure well ahead, never.
+    #[test]
+    fn a_fin_set_ahead_of_the_center_of_pressure_meets_1020() {
+        let one = finned(&[(3, 0.005)]);
+        let two = finned(&[(3, 0.3), (3, 0.005)]);
+        for mach in [0.0, 0.3, 1.1, 2.5, f64::NAN] {
+            assert!(carryover(&[&one], at(mach), at(mach)).is_empty(), "{mach}");
+            assert_eq!(
+                carryover(&[&two], at(mach), at(mach)),
+                [(1020, vec!["fins0".to_owned()])],
+                "{mach}"
+            );
+        }
+        // Read where the rule reads it: the forward set's own center of pressure lies ahead of
+        // the rocket's, the aft set's leading edge behind it.
+        let aero = aero_of(&two);
+        let cp_m = aero
+            .normal_force(&hpr_aero::Flow::new(0.3, 0.0, 0.0))
+            .unwrap()
+            .cp_station_m
+            .unwrap();
+        let [fore, aft] = aero.fin_sets() else {
+            panic!("two fin sets")
+        };
+        assert!(fore.cp_station_m(0.3).unwrap() < cp_m, "{cp_m}");
+        assert!(aft.fore_station_m > cp_m, "{cp_m}");
+        // A tail that widens behind the fins, as the Base drag hack's, carries lift aft of them.
+        let mut tailed = crate::testing::design("synthetic-54mm-three-fin");
+        let mut tail = tailed.stages[0].components[1].clone();
+        tail.id = "tail".to_owned();
+        tail.children = Vec::new();
+        tail.auto = Vec::new();
+        tail.part = Part::Transition(Transition {
+            shape: NoseShape::Conical {},
+            clipped: false,
+            length_m: 0.25,
+            fore_radius_m: 1.5e-5,
+            aft_radius_m: 0.07,
+            wall: Wall::Filled {},
+            fore_shoulder: None,
+            aft_shoulder: None,
+            material: wood(),
+        });
+        tailed.stages[0].components.push(tail);
+        let tailed = tailed.layout().unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(
+            carryover(&[&tailed], at(0.3), at(0.3)),
+            [(1020, vec!["sustainer-fins".to_owned()])]
+        );
+        // Named once over the vehicles that meet it.
+        assert_eq!(
+            carryover(&[&two, &one, &two], at(0.3), at(0.3)),
+            [(1020, vec!["fins0".to_owned()])]
+        );
+        // In the layout's order, whichever rule finds a set first: the aft set past the body's
+        // end, the fore set ahead of the center of pressure.
+        let both = finned(&[(3, -0.01), (3, 0.3)]);
+        assert_eq!(
+            fin_sets_ahead_of_the_cp(&both, &aero_of(&both), 0.3),
+            ["fins1".to_owned()]
+        );
+        assert_eq!(past_end(&both), [(1020, vec!["fins0".to_owned()])]);
+        assert_eq!(
+            carryover(&[&both], at(0.3), at(0.3)),
+            [(1020, vec!["fins0".to_owned(), "fins1".to_owned()])]
+        );
+        // A root chord the layout doesn't hold counts: the plain set, read on a layout whose
+        // part of that id is no flat fin set, is named.
+        let mut lost = one.clone();
+        let index = component_index(&lost, "fins0");
+        lost.components[index].part = tubes();
+        assert_eq!(
+            fin_sets_ahead_of_the_cp(&lost, &aero_of(&one), 0.3),
+            ["fins0".to_owned()]
+        );
+        assert!(fin_sets_ahead_of_the_cp(&one, &aero_of(&one), 0.3).is_empty());
+    }
+
+    /// #1020's message gives the side the margin errs on where the center of pressure lies aft
+    /// of the carryover, the note's figures as a sample, and the flight's top speed.
+    #[test]
+    fn a_fin_set_ahead_of_the_center_of_pressure_reads_the_margin_high() {
+        assert!(KnownIssue::FinBodyCarryover.is_stability());
+        assert!(KnownIssue::FinBodyCarryover.has_mach_condition());
+        let past = finned(&[(3, -0.001)]);
+        let aero = aero_of(&past);
+        let [warning] = &fin_carryover_issue_warnings(&[(&past, &aero, at(1.4))], at(1.4))[..]
+        else {
+            panic!("fins past the end meet #1020")
+        };
+        assert_eq!(
+            warning.message(),
+            "issue #1020: HPR Sim takes a fin set's lift with none carried over onto the body. On \
+             39 of the 42 configurations of OpenRocket's examples checked, that reads the margin \
+             low, the safe side. Lift behind the fins, or fins large against the body, can put \
+             the rocket's center of pressure aft of where a fin set's carryover acts. Adding the \
+             carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail \
+             widens behind its fins, it moves the margin 0.015 to 0.054 calibers lower by where \
+             it acts. That is this project's own arithmetic on one example, a sample and not a \
+             bound. A fin set whose root runs past its body's \
+             end, as that example's do, warns too. So the margin may read high. This flight \
+             reaches Mach 1.40 at 2.5 s \
+             (https://github.com/nrdptel/fusionspace-eridanus/issues/1020)"
+        );
+        assert_eq!(
+            serde_json::to_string(&KnownIssue::FinBodyCarryover).unwrap(),
+            "\"fin_body_carryover\""
+        );
+    }
+
     /// A set of six tubes the size of OpenRocket's *Tube fin rocket*'s.
     fn tubes() -> Part {
         Part::TubeFinSet(hpr_design::TubeFinSet {
@@ -3944,6 +4670,255 @@ mod tests {
         assert_eq!(
             IssueKind::ALL.map(IssueKind::name),
             ["drag", "stability", "flight"]
+        );
+    }
+
+    /// A conical transition behind the synthetic airframe, `degrees` from the axis: a flare for a
+    /// positive angle, a boattail for a negative one.
+    fn transition_at(degrees: f64) -> Part {
+        let (radius_m, length_m) = (0.02815, 0.06);
+        Part::Transition(Transition {
+            shape: NoseShape::Conical {},
+            clipped: false,
+            length_m,
+            fore_radius_m: radius_m,
+            aft_radius_m: radius_m + length_m * degrees.to_radians().tan(),
+            wall: Wall::Filled {},
+            fore_shoulder: None,
+            aft_shoulder: None,
+            material: wood(),
+        })
+    }
+
+    /// The synthetic airframe with its nose drawn as `shape`, and `extra` behind it.
+    fn nosed_aero(shape: NoseShape, extra: Option<Part>) -> AeroModel {
+        let mut rocket = buttonless();
+        let Part::NoseCone(cone) = &mut rocket.stages[0].components[0].part else {
+            unreachable!("the synthetic design starts with its nose")
+        };
+        cone.shape = shape;
+        if let Some(part) = extra {
+            let mut tail = rocket.stages[0].components[1].clone();
+            tail.id = "tail".to_owned();
+            tail.children = Vec::new();
+            tail.auto = Vec::new();
+            tail.part = part;
+            rocket.stages[0].components.push(tail);
+        }
+        AeroModel::new(&rocket.layout().unwrap_or_else(|error| panic!("{error}")))
+            .unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// Each warning's number and parts, in order.
+    fn numbers_and_parts(warnings: &[IssueWarning]) -> Vec<(u32, Vec<String>)> {
+        warnings
+            .iter()
+            .map(|warning| (warning.number(), warning.parts.clone()))
+            .collect()
+    }
+
+    fn body_warnings(aero: &AeroModel, mach: f64) -> Vec<(u32, Vec<String>)> {
+        numbers_and_parts(&supersonic_body_issue_warnings(
+            &[(aero, at(mach))],
+            at(mach),
+        ))
+    }
+
+    /// A small RASAero II export with invented numbers: 9 per radian, the center of pressure
+    /// 15 inches from the nose tip.
+    fn invented_table() -> hpr_aero::NormalForceTable {
+        hpr_aero::NormalForceTable::from_rasaero_csv(
+            "Mach,Alpha,CN,CN Potential,CP\n\
+             0,0,0,0,15\n\
+             1,0,0,0,15\n\
+             0,2,0.314159,0.314159,15\n\
+             1,2,0.314159,0.314159,15\n",
+        )
+        .unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    #[test]
+    fn a_marched_flare_meets_680_and_a_boattail_681_just_past_the_join() {
+        // M10.2b22: the method marches a conical flare flush with the airframe, ending its run
+        // there, and a conical boattail; each meets its issue once the vehicle is past its join's
+        // start, naming the part, and neither at or below it.
+        let tail = || vec!["tail".to_owned()];
+        let width = hpr_aero::SUPERSONIC_JOIN_WIDTH_MACH;
+        for (degrees, number) in [(10.0, 680), (-10.0, 681)] {
+            let aero = synthetic_aero(Some(transition_at(degrees)));
+            let ids: Vec<&str> = aero
+                .supersonic_marched()
+                .iter()
+                .map(|part| part.id.as_str())
+                .collect();
+            assert_eq!(ids, ["nose", "sustainer-airframe", "tail"], "{degrees}°");
+            let start = aero.supersonic_body().unwrap().join_start_mach;
+            for mach in [0.9, SUPERSONIC_SWITCH_MACH, start] {
+                assert!(
+                    body_warnings(&aero, mach).is_empty(),
+                    "{degrees}° at {mach}"
+                );
+            }
+            for mach in [above(start), start + width, 4.0, f64::NAN] {
+                assert_eq!(
+                    body_warnings(&aero, mach),
+                    [(number, tail())],
+                    "{degrees}° at {mach}"
+                );
+            }
+            // A NaN top for the flight counts as past the vehicle's join, as for #106.
+            assert_eq!(
+                numbers_and_parts(&supersonic_body_issue_warnings(
+                    &[(&aero, at(1.0))],
+                    at(f64::NAN)
+                )),
+                [(number, tail())]
+            );
+            // Judged on the vehicle's own top speed, not the flight's.
+            assert!(supersonic_body_issue_warnings(&[(&aero, at(1.0))], at(4.0)).is_empty());
+            // No top Mach number for the vehicle or the flight: none.
+            assert!(supersonic_body_issue_warnings(&[(&aero, None)], at(2.0)).is_empty());
+            assert!(supersonic_body_issue_warnings(&[(&aero, at(2.0))], None).is_empty());
+            // Two vehicles with the same parts name them once.
+            assert_eq!(
+                numbers_and_parts(&supersonic_body_issue_warnings(
+                    &[(&aero, at(2.0)), (&aero, at(2.0))],
+                    at(2.0)
+                )),
+                [(number, tail())]
+            );
+            // On a normal-force table of the flight's own the method flies nothing: #672 instead.
+            let tabled = aero
+                .clone()
+                .with_normal_force_table(invented_table())
+                .unwrap();
+            assert!(body_warnings(&tabled, 2.0).is_empty());
+        }
+        // A pointed nose on a plain airframe meets neither, and neither does a flare slender-body
+        // theory flies: the method marches nothing then.
+        assert!(body_warnings(&synthetic_aero(None), 2.0).is_empty());
+        let mut rocket = buttonless();
+        let mut flare = rocket.stages[0].components[1].clone();
+        flare.id = "tail".to_owned();
+        flare.children = Vec::new();
+        flare.auto = Vec::new();
+        flare.part = transition_at(10.0);
+        rocket.stages[0].components.push(flare);
+        let slender = AeroModel::with_body_model(
+            &rocket.layout().unwrap(),
+            hpr_aero::BodyModel::CURRENT
+                .with_supersonic_flare(hpr_aero::SupersonicFlare::SlenderBody),
+        )
+        .unwrap();
+        assert!(slender.supersonic_marched().is_empty());
+        assert!(body_warnings(&slender, 2.0).is_empty());
+    }
+
+    #[test]
+    fn a_blunt_tip_meets_681_with_its_nose_named_first() {
+        // M10.2b22: a power-series nose with an exponent below 1, a Haack series and an elliptical
+        // nose leave their tip at 90°, which the method flies behind a Newtonian cap; a cone and an
+        // ogive don't. Each vehicle is judged past its own join, as for #106.
+        let blunt = [
+            NoseShape::PowerSeries { exponent: 0.5 },
+            NoseShape::Haack { parameter: 0.0 },
+            NoseShape::Elliptical {},
+        ];
+        for shape in blunt {
+            let aero = nosed_aero(shape, None);
+            assert!(aero.has_blunt_tip(), "{shape:?}");
+            let start = aero.supersonic_body().unwrap().join_start_mach;
+            assert!(body_warnings(&aero, start).is_empty(), "{shape:?}");
+            assert_eq!(
+                body_warnings(&aero, above(start)),
+                [(681, vec!["nose".to_owned()])],
+                "{shape:?}"
+            );
+            let tailed = nosed_aero(shape, Some(transition_at(-10.0)));
+            assert_eq!(
+                body_warnings(&tailed, 3.0),
+                [(681, vec!["nose".to_owned(), "tail".to_owned()])],
+                "{shape:?}"
+            );
+        }
+        for shape in [
+            NoseShape::Conical {},
+            NoseShape::Ogive { radius_ratio: 1.0 },
+        ] {
+            let aero = nosed_aero(shape, None);
+            assert!(!aero.has_blunt_tip(), "{shape:?}");
+            assert!(body_warnings(&aero, 3.0).is_empty(), "{shape:?}");
+        }
+        // A flare and a blunt tip meet both, in the issues' order.
+        let both = nosed_aero(NoseShape::Elliptical {}, Some(transition_at(10.0)));
+        assert_eq!(
+            body_warnings(&both, 3.0),
+            [
+                (680, vec!["tail".to_owned()]),
+                (681, vec!["nose".to_owned()])
+            ]
+        );
+    }
+
+    #[test]
+    fn a_flight_on_its_own_normal_force_table_meets_672_at_any_speed() {
+        // M10.2b22: whatever its speed, a flight on a table of its own meets #672, and one on HPR
+        // Sim's own normal force doesn't.
+        let own = synthetic_aero(None);
+        let tabled = own
+            .clone()
+            .with_normal_force_table(invented_table())
+            .unwrap();
+        for mach in [0.1, 0.75, above(0.75), 1.3, 3.0, f64::NAN] {
+            assert_eq!(
+                numbers_and_parts(&normal_force_table_issue_warnings(&tabled, at(mach))),
+                [(672, Vec::new())],
+                "Mach {mach}"
+            );
+            assert!(normal_force_table_issue_warnings(&own, at(mach)).is_empty());
+        }
+        assert!(normal_force_table_issue_warnings(&tabled, None).is_empty());
+    }
+
+    #[test]
+    fn the_supersonic_body_and_table_warnings_give_no_sign() {
+        // M10.2b22 (ADR-201): none of the three has a measured sign, so each message says the
+        // margin may read either way and quotes the flight's top speed, with the committed
+        // comparisons behind it.
+        let message = |issue| {
+            IssueWarning {
+                issue,
+                max_mach: at(2.5).unwrap(),
+                parts: Vec::new(),
+                detail: None,
+            }
+            .message()
+        };
+        for (issue, quoted) in [
+            (
+                KnownIssue::SupersonicFlare,
+                "1.9% low at Mach 1.9 to 13.4% high at 2.96",
+            ),
+            (
+                KnownIssue::SupersonicBoattailOrBluntTip,
+                "37.2% high at Mach 1.5",
+            ),
+            (KnownIssue::ImportedNormalForceTable, "to Mach 0.75"),
+        ] {
+            let text = message(issue);
+            assert!(text.contains(quoted), "{text}");
+            assert!(
+                text.contains("So the margin may read high or low. This flight reaches Mach 2.50"),
+                "{text}"
+            );
+            assert!(
+                issue.is_stability() && issue.has_mach_condition(),
+                "{issue:?}"
+            );
+        }
+        assert_eq!(
+            serde_json::to_value(KnownIssue::SupersonicBoattailOrBluntTip).unwrap(),
+            "supersonic_boattail_or_blunt_tip"
         );
     }
 
@@ -4937,7 +5912,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 35] = [
+    const EVERY_ISSUE: [KnownIssue; 39] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -4973,6 +5948,10 @@ mod tests {
         KnownIssue::FinSetBehindAnother,
         KnownIssue::TubeFinDrag,
         KnownIssue::TubeFinNormalForce,
+        KnownIssue::FinBodyCarryover,
+        KnownIssue::SupersonicFlare,
+        KnownIssue::SupersonicBoattailOrBluntTip,
+        KnownIssue::ImportedNormalForceTable,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -5014,6 +5993,10 @@ mod tests {
             KnownIssue::FinSetBehindAnother => 32,
             KnownIssue::TubeFinDrag => 33,
             KnownIssue::TubeFinNormalForce => 34,
+            KnownIssue::FinBodyCarryover => 35,
+            KnownIssue::SupersonicFlare => 36,
+            KnownIssue::SupersonicBoattailOrBluntTip => 37,
+            KnownIssue::ImportedNormalForceTable => 38,
         }
     }
 

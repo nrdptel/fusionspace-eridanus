@@ -2247,6 +2247,34 @@ impl AeroModel {
             .as_ref()
     }
 
+    /// The body components the shock-expansion method marches faster than sound, the first of
+    /// [`Self::bodies`]: the nose, the cylinders and boattails behind it and, where one ends the
+    /// run, a conical flare ([`SupersonicFlare::Marched`]). Empty where it marches none. The lips
+    /// in a boattail's wake that [`SupersonicBody::covered`] also counts carry nothing faster
+    /// than sound and are not marched, so they are not here. It doesn't build the method's table,
+    /// which may still fail ([`Self::supersonic_body`]).
+    pub fn supersonic_marched(&self) -> &[BodyAero] {
+        let marched = self
+            .supersonic_run
+            .as_ref()
+            .map_or(0, |run| run.segments.len());
+        // One segment per body, in order from the nose: `from_design` pushes a body's segment
+        // only while the run is open, so the run's segments are the bodies' first entries.
+        &self.bodies[..marched.min(self.bodies.len())]
+    }
+
+    /// Whether the body's nose has a blunt or vertical tip, which faster than sound the
+    /// shock-expansion method flies behind TN D-4865's Newtonian cap ([`crate::blunt_tip`]): a
+    /// power-series nose with an exponent below 1, a Haack series or an elliptical nose, whose
+    /// profile leaves the tip at 90°. `false` for a pointed tip, and for a body the method can't
+    /// lay out at all. It doesn't build the method's table.
+    pub fn has_blunt_tip(&self) -> bool {
+        self.supersonic_run.as_ref().is_some_and(|run| {
+            ShockExpansionBody::new(&run.segments, DEFAULT_ELEMENTS_PER_CURVE)
+                .is_ok_and(|body| body.has_blunt_tip())
+        })
+    }
+
     /// Why the shock-expansion method doesn't fly this body faster than sound, or `None` when it
     /// does ([`Self::supersonic_body`] is `Some`). Like that, the first call may build the table.
     /// A body with no run at all, such as one read back from JSON, gives `Other`.
@@ -4866,6 +4894,54 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The Arcas Robin's power-series nose leaves its tip at 90°, so the method flies it behind
+    /// the Newtonian cap; drawn as a cone or an ogive, the same body's tip is pointed.
+    #[test]
+    fn a_power_series_nose_has_a_blunt_tip_and_a_cone_none() {
+        let mut rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
+        rocket.stages[0].components.truncate(3);
+        assert!(model(&rocket).has_blunt_tip());
+        for shape in [
+            NoseShape::Conical {},
+            NoseShape::Ogive { radius_ratio: 1.0 },
+        ] {
+            let Part::NoseCone(cone) = &mut rocket.stages[0].components[0].part else {
+                unreachable!("the committed design starts with its nose")
+            };
+            cone.shape = shape;
+            assert!(!model(&rocket).has_blunt_tip(), "{shape:?}");
+        }
+    }
+
+    /// The method marches the Arcas Robin's nose, cylinder and boattail but not the lip in the
+    /// boattail's wake, which the table still covers; a conical flare ends the run it joins, and
+    /// one flown by slender-body theory leaves nothing marched.
+    #[test]
+    fn the_method_marches_its_run_and_not_a_lip_in_its_wake() {
+        let rocket = crate::testing::committed_design("wind-tunnel-arcas-robin-short.json");
+        let robin = model(&rocket);
+        let marched = robin.supersonic_marched();
+        assert_eq!(marched.len(), 3);
+        assert_eq!(robin.supersonic_body().unwrap().covered, 4);
+        let boattail = &marched[2].geometry;
+        assert!(boattail.aft_area_m2 < boattail.fore_area_m2);
+        let ids = |model: &AeroModel| -> Vec<String> {
+            model
+                .supersonic_marched()
+                .iter()
+                .map(|body| body.id.clone())
+                .collect()
+        };
+        let flared = flared_rocket(10.0);
+        assert_eq!(ids(&model(&flared)), ["nose", "body", "flare"]);
+        let slender = AeroModel::with_body_model(
+            &flared.layout().unwrap(),
+            BodyModel::CURRENT.with_supersonic_flare(SupersonicFlare::SlenderBody),
+        )
+        .unwrap();
+        assert!(slender.supersonic_marched().is_empty());
     }
 
     /// A blunt tip's join starts where its cap first ends on the nose: at the Mach number whose

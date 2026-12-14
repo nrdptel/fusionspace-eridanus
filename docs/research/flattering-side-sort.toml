@@ -669,8 +669,8 @@ sort = "unknown"
 bears_on = "normal force and center of pressure from a RASAero II export"
 side = "sign not measured"
 evidence = "Row G19: exports flown only to Mach 0.75; past the table's last angle and at 0 deg past Mach 1.3 the values are assumed. No measurement gives a sign."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::ImportedNormalForceTable in crates/hpr-sim/src/issues.rs (M10.2b22): every flight on a normal-force table of its own, at any speed, the margin either way; hpr's FlightBuilder::normal_force_table flies one"
 
 [[issue]]
 number = 673
@@ -740,8 +740,8 @@ sort = "unknown"
 bears_on = "flared body's supersonic normal force, so stability margin"
 side = "sign not measured"
 evidence = "Row G28: rests on one measured flare; a flare past its corner's limit flies an unchecked rule. Later comments find candidate references but no measured error."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::SupersonicFlare in crates/hpr-sim/src/issues.rs (M10.2b22): a conical flare the shock-expansion method flies, on a vehicle past its join's start, the margin either way"
 
 [[issue]]
 number = 681
@@ -750,8 +750,8 @@ sort = "unknown"
 bears_on = "boattail and blunt-tip supersonic normal force and CP, so stability margin"
 side = "sign not measured"
 evidence = "Row G29: the boattail's supersonic share is unvalidated and a blunt tip is checked only on one sphere-cone; comments list candidate reports, none yet compared."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::SupersonicBoattailOrBluntTip in crates/hpr-sim/src/issues.rs (M10.2b22): a boattail the shock-expansion method flies, or a blunt or vertical nose tip, on a vehicle past its join's start, the margin either way"
 
 [[issue]]
 number = 692
@@ -1499,10 +1499,10 @@ number = 1020
 title = "Fin-body carryover (K_B): the conditions before any option"
 sort = "mixed"
 bears_on = "stability margin (fin-body carryover)"
-side = "margin low on most rockets; high where fins stand past the body"
+side = "margin low on most rockets; high where the center of pressure lies aft of a fin set's carryover, as on the Base drag hack, whose tail widens behind its fins"
 evidence = "Leaving out K_B reads the margin low (safe); a 2026-10-30 comment finds adding it moves the margin 0.015 caliber forward on 3 configurations whose fins stand past the body's end."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::FinBodyCarryover in crates/hpr-sim/src/issues.rs (M10.2b22): a flat fin set whose carryover could act ahead of the center of pressure of a vehicle it flies on, or whose root runs past the aft end of its body, the margin may read high"
 note = "moved in review: its evidence shows a flattering side too"
 
 [[issue]]

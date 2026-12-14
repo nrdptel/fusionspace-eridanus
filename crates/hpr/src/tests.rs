@@ -1564,9 +1564,8 @@ fn two_stage_ork() -> &'static str {
 /// A tube fin set flown through [`Flight`] warns of #228 and #679 (M10.2b21, ADR-426). A drag
 /// table of the flight's own drops #228, a drag issue, but keeps #679, a stability one (ADR-181).
 /// A normal-force table of its own, the buildup's slope and center at Mach 0.3 held flat, drops
-/// #679 but keeps #228; with both tables it meets neither. The builder takes no normal-force
-/// table, so those flights go through [`Flight::flown`] with the table set on the
-/// [`Simulation`].
+/// #679 for #672, the table's own issue (M10.2b22), but keeps #228; with both tables it meets
+/// #672 alone of the three.
 #[test]
 fn a_tube_fin_flight_warns_of_its_drag_and_its_margin() {
     let fins = "<subcomponents><trapezoidfinset><name>Sustainer fins</name>";
@@ -1624,25 +1623,333 @@ fn a_tube_fin_flight_warns_of_its_drag_and_its_margin() {
         flat(normal.cp_station_m.unwrap()),
     );
     let normal_table = hpr_aero::NormalForceTable::new(vec![column]).unwrap();
-    let fly = |builder: crate::flight::FlightBuilder<'_>, own_drag: bool| {
-        let simulation = builder
-            .simulation()
-            .unwrap()
-            .with_normal_force_table(normal_table.clone())
-            .unwrap();
-        Flight::flown(simulation, environment.sim(), own_drag, &mut ()).unwrap()
+    assert!(!numbers(&own).contains(&672) && !numbers(&tabled).contains(&672));
+    let warned = numbers(
+        &builder
+            .normal_force_table(normal_table.clone())
+            .fly()
+            .unwrap(),
+    );
+    assert!(
+        warned.contains(&228) && !warned.contains(&679) && warned.contains(&672),
+        "{warned:?}"
+    );
+    let both = Flight::builder(&rocket, &environment, 1.5)
+        .drag_table(table)
+        .normal_force_table(normal_table.clone());
+    let warned = numbers(&both.fly().unwrap());
+    assert!(
+        !warned.contains(&228) && !warned.contains(&679) && warned.contains(&672),
+        "{warned:?}"
+    );
+    // The builder's table is the one [`Simulation::with_normal_force_table`] flies.
+    let by_hand = builder_simulation_with(&rocket, &environment, &normal_table);
+    let built = Flight::builder(&rocket, &environment, 1.5)
+        .normal_force_table(normal_table)
+        .simulation()
+        .unwrap();
+    assert_eq!(
+        built.aero().normal_force_table(),
+        by_hand.aero().normal_force_table()
+    );
+}
+
+/// The simulation a plain builder of `rocket` makes, from a 1.5 m rail, with `table` set on it.
+fn builder_simulation_with(
+    rocket: &Rocket,
+    environment: &Environment,
+    table: &hpr_aero::NormalForceTable,
+) -> Simulation {
+    Flight::builder(rocket, environment, 1.5)
+        .simulation()
+        .unwrap()
+        .with_normal_force_table(table.clone())
+        .unwrap()
+}
+
+/// A flight past its body's join warns of the conical flare the shock-expansion method marches
+/// (#680) and of its blunt nose tip and boattail (#681), naming each part (M10.2b22). The same
+/// rocket below its join, or on a normal-force table of its own, meets neither; the table's
+/// flight meets #672 instead.
+#[test]
+fn a_supersonic_flight_warns_of_its_flare_its_boattail_and_its_blunt_tip() {
+    let environment = environment();
+    let parts = |flight: &Flight, number: u32| -> Option<Vec<String>> {
+        flight
+            .issue_warnings()
+            .iter()
+            .find(|warning| warning.number() == number)
+            .map(|warning| warning.parts.clone())
     };
-    let warned = numbers(&fly(builder, false));
-    assert!(
-        warned.contains(&228) && !warned.contains(&679),
-        "{warned:?}"
+    // The I377 the test rockets carry, or a J570, which takes them past Mach 1.9.
+    let on = |rocket: &Rocket, fast: bool| {
+        let mut rocket = rocket.clone();
+        if fast {
+            let motor = Motor::from_catalog("J570W").unwrap();
+            rocket.set_motor(motor.with_delay_s(12.0).unwrap()).unwrap();
+        }
+        rocket
+    };
+    let ids = |rocket: &Rocket| -> Vec<String> {
+        let components = &rocket.design().stages[0].components;
+        components
+            .iter()
+            .map(|component| component.id.clone())
+            .collect()
+    };
+    let haack = NoseShape::Haack { parameter: 0.0 };
+    let rounded = FinCrossSection::Rounded;
+    let mut flared = fit::shaped(haack, 0.25, rounded, fit::Tail::Plain);
+    flared
+        .add_transition(Transition::conical(
+            0.05,
+            0.065,
+            0.0015,
+            material("abs").unwrap(),
+        ))
+        .unwrap();
+    let [nose, _, flare] = &ids(&flared)[..] else {
+        panic!("{:?}", ids(&flared))
+    };
+    let join_start = |rocket: &Rocket| {
+        let launch = Flight::builder(rocket, &environment, 1.8);
+        let simulation = launch.simulation().unwrap();
+        simulation.aero().supersonic_body().unwrap().join_start_mach
+    };
+    let start = join_start(&flared);
+    let fast = Flight::builder(&on(&flared, true), &environment, 1.8)
+        .fly()
+        .unwrap();
+    assert!(fast.max_mach().unwrap() > start, "{:?}", fast.max_mach());
+    assert_eq!(parts(&fast, 680), Some(vec![flare.clone()]));
+    assert_eq!(parts(&fast, 681), Some(vec![nose.clone()]));
+    assert_eq!(parts(&fast, 672), None);
+    let slow = Flight::builder(&flared, &environment, 1.8).fly().unwrap();
+    let top = slow.max_mach().unwrap();
+    assert!(top > 1.2 && top < start, "{top} against {start}");
+    assert_eq!(parts(&slow, 680), None);
+    assert_eq!(parts(&slow, 681), None);
+    let boattailed = fit::shaped(haack, 0.25, rounded, fit::Tail::SteepBoattail);
+    let [nose, _, boattail] = &ids(&boattailed)[..] else {
+        panic!("{:?}", ids(&boattailed))
+    };
+    let fast = Flight::builder(&on(&boattailed, true), &environment, 1.8)
+        .fly()
+        .unwrap();
+    assert!(fast.max_mach().unwrap() > join_start(&boattailed));
+    assert_eq!(parts(&fast, 680), None);
+    assert_eq!(
+        parts(&fast, 681),
+        Some(vec![nose.clone(), boattail.clone()])
     );
-    let both = Flight::builder(&rocket, &environment, 1.5).drag_table(table);
-    let warned = numbers(&fly(both, true));
+    // On a table of its own, the flared rocket's buildup at Mach 0.3 held flat, it meets #672.
+    let normal = Flight::builder(&flared, &environment, 1.8)
+        .simulation()
+        .unwrap()
+        .aero()
+        .normal_force(&hpr_aero::Flow::axial(0.3))
+        .unwrap();
+    let flat = |value: f64| {
+        hpr_core::interp::Table1D::new(
+            vec![0.0, 3.0],
+            vec![value, value],
+            hpr_core::interp::Interpolation::Linear,
+            hpr_core::interp::Extrapolation::Clamp,
+        )
+        .unwrap()
+    };
+    let table = hpr_aero::NormalForceTable::new(vec![hpr_aero::NormalForceColumn::new(
+        0.0,
+        flat(normal.slope_per_rad),
+        flat(normal.cp_station_m.unwrap()),
+    )])
+    .unwrap();
+    let tabled = Flight::builder(&on(&flared, true), &environment, 1.8)
+        .normal_force_table(table)
+        .fly()
+        .unwrap();
     assert!(
-        !warned.contains(&228) && !warned.contains(&679),
-        "{warned:?}"
+        tabled.max_mach().unwrap() > start,
+        "{:?}",
+        tabled.max_mach()
     );
+    assert_eq!(parts(&tabled, 680), None);
+    assert_eq!(parts(&tabled, 681), None);
+    assert_eq!(parts(&tabled, 672), Some(Vec::new()));
+}
+
+/// #1020 through a flight (M10.2b22): a rocket's fins standing a centimeter past its tube's end,
+/// or canards ahead of its center of pressure, meet it, named; the same rocket with its fins
+/// flush with the end, its center of pressure ahead of their root chord at every speed it reaches,
+/// doesn't. On a normal-force table of its own it meets #672 in its place.
+#[test]
+fn a_flight_warns_of_its_fins_carryover() {
+    let environment = environment();
+    let parts = |flight: &Flight, number: u32| -> Option<Vec<String>> {
+        flight
+            .issue_warnings()
+            .iter()
+            .find(|warning| warning.number() == number)
+            .map(|warning| warning.parts.clone())
+    };
+    let wood = || material("birch_plywood").unwrap();
+    let build = |fins_at: Option<Position>, canards: bool| -> Rocket {
+        let mut rocket = Rocket::new("A 54 mm test rocket", 0.0563).unwrap();
+        rocket
+            .add_nose(
+                Nose::hollow(
+                    NoseShape::Ogive { radius_ratio: 1.0 },
+                    0.25,
+                    0.0015,
+                    material("abs").unwrap(),
+                )
+                .with_capped_shoulder(0.06, 0.0015),
+            )
+            .unwrap()
+            .add_tube(Tube::new(0.8, 0.00115, material("kraft_phenolic").unwrap()))
+            .unwrap()
+            .add_motor_tube(MotorTube::new(
+                0.3,
+                0.038,
+                0.001,
+                material("kraft_phenolic").unwrap(),
+            ))
+            .unwrap();
+        let mut fins = Fins::new(3, trapezoid([0.12, 0.05, 0.09, 0.07]), 0.003175, wood());
+        if let Some(position) = fins_at {
+            fins = fins.at(position);
+        }
+        rocket.add_fins(fins).unwrap();
+        if canards {
+            let small = Fins::new(3, trapezoid([0.05, 0.03, 0.04, 0.02]), 0.003175, wood());
+            rocket
+                .add_fins(small.at(Position::Top { aft_offset_m: 0.05 }))
+                .unwrap();
+        }
+        let motor = Motor::from_catalog("I377CT").unwrap();
+        rocket.set_motor(motor.with_delay_s(12.0).unwrap()).unwrap();
+        rocket
+    };
+    let fin_ids = |rocket: &Rocket| -> Vec<String> {
+        fn walk(components: &[Component], ids: &mut Vec<String>) {
+            for component in components {
+                if matches!(component.part, Part::FinSet(_)) {
+                    ids.push(component.id.clone());
+                }
+                walk(&component.children, ids);
+            }
+        }
+        let mut ids = Vec::new();
+        walk(&rocket.design().stages[0].components, &mut ids);
+        ids
+    };
+    let fly = |rocket: &Rocket| Flight::builder(rocket, &environment, 1.8).fly().unwrap();
+    let flush = fly(&build(None, false));
+    assert!(flush.max_mach().unwrap() > 1.2, "{:?}", flush.max_mach());
+    assert_eq!(parts(&flush, 1020), None);
+    let overhung = build(Some(Position::Bottom { aft_offset_m: 0.01 }), false);
+    assert_eq!(parts(&fly(&overhung), 1020), Some(fin_ids(&overhung)));
+    let canarded = build(None, true);
+    let [_, canards] = &fin_ids(&canarded)[..] else {
+        panic!("{:?}", fin_ids(&canarded))
+    };
+    assert_eq!(parts(&fly(&canarded), 1020), Some(vec![canards.clone()]));
+    // On a table of its own, the overhung rocket's buildup at Mach 0.3 held flat.
+    let normal = Flight::builder(&overhung, &environment, 1.8)
+        .simulation()
+        .unwrap()
+        .aero()
+        .normal_force(&hpr_aero::Flow::axial(0.3))
+        .unwrap();
+    let flat = |value: f64| {
+        hpr_core::interp::Table1D::new(
+            vec![0.0, 3.0],
+            vec![value, value],
+            hpr_core::interp::Interpolation::Linear,
+            hpr_core::interp::Extrapolation::Clamp,
+        )
+        .unwrap()
+    };
+    let table = hpr_aero::NormalForceTable::new(vec![hpr_aero::NormalForceColumn::new(
+        0.0,
+        flat(normal.slope_per_rad),
+        flat(normal.cp_station_m.unwrap()),
+    )])
+    .unwrap();
+    let tabled = Flight::builder(&overhung, &environment, 1.8)
+        .normal_force_table(table)
+        .fly()
+        .unwrap();
+    assert_eq!(parts(&tabled, 1020), None);
+    assert_eq!(parts(&tabled, 672), Some(Vec::new()));
+}
+
+/// #1020 reads each vehicle's center of pressure from Mach 0 to its own top speed: the short
+/// conical tip's center of pressure reaches its fins' leading tenth between Mach 1.17 and 1.198 and is back ahead of it
+/// by Mach 1.5. A vehicle top of 1.17 meets none; one of 1.198, off the 0.05 grid, meets it, and so
+/// do 1.25 and 1.5. A flight's top doesn't stand in for the vehicle's.
+#[test]
+fn the_carryover_warning_reads_each_vehicles_own_speed() {
+    let environment = environment();
+    let rocket = fit::shaped(
+        NoseShape::Conical {},
+        0.045,
+        FinCrossSection::Rounded,
+        fit::Tail::Plain,
+    );
+    let launch = Flight::builder(&rocket, &environment, 1.8);
+    let simulation = launch.simulation().unwrap();
+    let layout = &simulation.assembly().layout;
+    let aero = simulation.aero();
+    let [fins] = aero.fin_sets() else {
+        panic!("one fin set")
+    };
+    // Read where the rule reads it: the center of pressure against the fins' leading tenth, which
+    // lies ahead of their own center of pressure.
+    let chord_m = layout
+        .components
+        .iter()
+        .find(|component| component.id == fins.id)
+        .unwrap()
+        .length_m;
+    let lead_m = fins.fore_station_m + hpr_sim::issues::CARRYOVER_FORE_CHORD_FRACTION * chord_m;
+    let cp_m = |mach: f64| {
+        aero.normal_force(&hpr_aero::Flow::new(mach, 0.0, 0.0))
+            .unwrap()
+            .cp_station_m
+            .unwrap()
+    };
+    for mach in [0.0, 0.5, 1.0, 1.15, 1.17, 1.5] {
+        assert!(
+            cp_m(mach) < lead_m,
+            "{mach}: {} against {lead_m}",
+            cp_m(mach)
+        );
+        assert!(fins.cp_station_m(mach).unwrap() > lead_m, "{mach}");
+    }
+    assert!(cp_m(1.198) > lead_m, "{} against {lead_m}", cp_m(1.198));
+    let peak = |mach: f64| {
+        Some(hpr_sim::metrics::Peak {
+            value: mach,
+            time_s: 2.5,
+            height_above_ground_m: 300.0,
+        })
+    };
+    let warned = |vehicle: f64, flight: f64| -> Vec<(u32, Vec<String>)> {
+        hpr_sim::issues::fin_carryover_issue_warnings(
+            &[(layout, aero, peak(vehicle))],
+            peak(flight),
+        )
+        .iter()
+        .map(|warning| (warning.number(), warning.parts.clone()))
+        .collect()
+    };
+    let named = vec![(1020, vec![fins.id.clone()])];
+    assert!(warned(1.17, 1.17).is_empty());
+    assert_eq!(warned(1.198, 1.198), named);
+    assert_eq!(warned(1.25, 1.25), named);
+    assert_eq!(warned(1.5, 1.5), named);
+    assert!(warned(1.17, 2.0).is_empty());
 }
 
 /// A staged flight warns of #179, its booster flying on as a point with only its tumble's drag
