@@ -321,7 +321,7 @@ The register holds 42 rows, as of December 14, 2026.
   - Zenodo records published since November 28, 2026 (18 queries)
   - arXiv submissions since November 20, 2026 (12 queries)
 
-  It found one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m. The flight failed at T+0.785 s, so it is a partial: a custom board and not a maker's family. Cached under refs/ only.
+  It found one new real log under an MIT repository: AKOSOKA/contrail (LICENSE MIT, added December 4, 2026; its README's License section names the firmware, tools, GUI and PCB files and not the logs), a hobby flight computer's flash log of a 38 mm (1.5 in) flight on a Cesaroni I345 on November 21, 2026 with the board's own state events (BOOST, COAST, APOGEE, DROGUE, MAIN, LANDED) and, in the team's write-up, an RRC3+'s apogee of 191 m (627 ft). The flight failed at T+0.785 s, so it is a partial: a custom board and not a maker's family. Cached under refs/ only.
 - [G11](#g11), October 17, 2026, looked at:
   - team repositories whose own flight computer's files come with a stated layout and another record of the same flight: RIT-Launch-Initiative/flight-data, Lmx154/RL-RocketPy-Notebook, curtscraw/osu_rocketry_data, ISSUIUC/flight-data
 
@@ -368,7 +368,7 @@ The register holds 42 rows, as of December 14, 2026.
   - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
   - NACA TN 3739 (NTRS 19930084525)
 
-  It found nothing that meets the want: the new Carby V4 directory (GPL-3.0) names a booster and a sustainer but lists one K1800 motor and its four boards' logs peak within 20 m and fall together, and TN 3739 (public use permitted) tracks the Nike-Deacon's upper stage only.
+  It found nothing that meets the want: the new Carby V4 directory (GPL-3.0) names a booster and a sustainer but lists one K1800 motor and its four boards' logs peak within 20 m (66 ft) and fall together, and TN 3739 (public use permitted) tracks the Nike-Deacon's upper stage only.
 - [G14](#g14), October 17, 2026, looked at:
   - Craven, College of Aeronautics Report 129 (1960): its record and full text at Cranfield
   - NACA free-flight reports on base pressure with rocket motors burning, by web search
@@ -531,9 +531,9 @@ The register holds 42 rows, as of December 14, 2026.
   - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
   - Zenodo records published since November 28, 2026 (18 queries)
   - arXiv submissions since November 20, 2026 (12 queries)
-  - the 2026-12-04 leads' repositories, rechecked for licenses
+  - the repositories of the leads found December 4, 2026, rechecked for licenses
 
-  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The 2026-12-04 leads still state no license.
+  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm (2.2 in) model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The December 4, 2026 leads still state no license.
 - [G25](#g25), October 17, 2026, looked at:
   - Apogee Components' RockSim information page
   - OpenRocket's documentation and wiki on importing and exporting
@@ -702,9 +702,9 @@ The register holds 42 rows, as of December 14, 2026.
   - Zenodo records published since November 28, 2026 (18 queries)
   - arXiv submissions since November 20, 2026 (12 queries)
   - the club repository AerospaceNU/rocket-flight-data's commits since December 4, 2026
-  - the 2026-12-04 lead's repository by address
+  - the repository of the lead found December 4, 2026, by its address
 
-  It found a partial find: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at 14,213, 15,740, 17,448 and 18,299 s on the four, up to 4,085 s apart, none zeroed at the boost. Each log has a gpsUnixTimeS column, but its offset from the board's clock wanders by 85 to 470 s and the fix reads quality 0 at liftoff, so that it is an independent clock was not established. Cached under refs/ only. The 2026-12-04 lead tinkerbug/tinkerrocket-flight-log now answers HTTP 404.
+  It found a partial find: AerospaceNU/rocket-flight-data (GPL-3.0), added December 8, 2026, holds four boards' logs of one K1800 flight on November 21, 2026 whose clocks run from each board's power-on, so liftoff falls at 14,213, 15,740, 17,448 and 18,299 s on the four, up to 4,085 s apart, none zeroed at the boost. Each log has a gpsUnixTimeS column, but its offset from the board's clock wanders by 85 to 470 s and the fix reads quality 0 at liftoff, so that it is an independent clock was not established. Cached under refs/ only. The December 4, 2026 lead tinkerbug/tinkerrocket-flight-log now answers HTTP 404.
 - [G36](#g36), November 2, 2026, looked at:
   - GitHub code search for `extension:pf2` (250 hits in 31 repositories) and `extension:telem` (17 hits, every rocketry repository already named in the project's notes)
   - GitHub code search for CSV files with booster and sustainer words
