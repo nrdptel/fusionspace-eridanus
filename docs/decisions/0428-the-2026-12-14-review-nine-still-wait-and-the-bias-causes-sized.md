@@ -74,13 +74,14 @@ burns out, so nearly all of the error is made in the climb under power.
    | the turn into the wind off the rail ([note][turn]) | real rockets turn about as far as the wind's angle at rail exit, near twice what HPR Sim turns | about a point |
    | built rockets heavier than their files ([note][mass]) | a median of +6.8% of the mass without motors over 23 pairs; through [the published elasticities][bias], the files read 2.2% to 6.1% high | 27% to 77%, if the files weigh nothing |
 
-   The last row's condition can be read from the files alone. On 2026-12-14 this review read
-   each of the collection's 83 tier-A designs from an OpenRocket file, the 60 compared among
-   them, without reading any apogee or error. Of the 83, 23 override a stage's mass with its parts
-   included, and 23 more override a stage's mass in a file format older than that option (1.2 to
-   1.7). Four override an assembly's mass with its parts, 32 override parts only and 1 overrides
-   nothing. About half override a whole stage's mass, the usual mark of a weighing, so a split of the
-   bias by it has two groups of workable size.
+   The last row's condition can be read from the files alone. On 2026-12-14 this review read the
+   design files of the collection's 83 tier-A flights, all OpenRocket files (the 60 compared are
+   among them), without reading any apogee or error (`scripts/collection-mass-overrides.py` prints
+   the counts). Of the 83, 23 override a stage's mass with its parts included, and 23 more override
+   a stage's mass in a file format older than that option (1.2 to 1.7). Four override an assembly's
+   mass with its parts, 32 override parts only and 1 overrides nothing. About half override a whole
+   stage's mass, the usual mark of a weighing, so a split of the bias by it has two groups of
+   workable size.
 4. **[#479][i-479] moves from P-low to P-high.** Open since 2026-10-11, it asks for the bias
    split by whether the design overrides the whole rocket's mass, beside two sensitivity runs. By decision 3
    that split is the cheapest test of the largest cause left, and the issue cycles take P-high
