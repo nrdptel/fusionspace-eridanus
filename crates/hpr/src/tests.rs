@@ -1561,6 +1561,90 @@ fn two_stage_ork() -> &'static str {
     &example[start..end]
 }
 
+/// A tube fin set flown through [`Flight`] warns of #228 and #679 (M10.2b21, ADR-426). A drag
+/// table of the flight's own drops #228, a drag issue, but keeps #679, a stability one (ADR-181).
+/// A normal-force table of its own, the buildup's slope and center at Mach 0.3 held flat, drops
+/// #679 but keeps #228; with both tables it meets neither. The builder takes no normal-force
+/// table, so those flights go through [`Flight::flown`] with the table set on the
+/// [`Simulation`].
+#[test]
+fn a_tube_fin_flight_warns_of_its_drag_and_its_margin() {
+    let fins = "<subcomponents><trapezoidfinset><name>Sustainer fins</name>";
+    let tubes = "<subcomponents><tubefinset><name>Tubes</name><id>tubes</id>\
+                 <axialoffset method=\"bottom\">0.0</axialoffset><instancecount>6</instancecount>\
+                 <length>0.1</length><radius>auto</radius><thickness>0.001</thickness>\
+                 <material type=\"bulk\" density=\"680.0\">Cardboard</material></tubefinset>\
+                 <trapezoidfinset><name>Sustainer fins</name>";
+    assert_eq!(two_stage_ork().matches(fins).count(), 1);
+    let ork = two_stage_ork().replacen(fins, tubes, 1);
+    let file = hpr_io::ork::read(ork.as_bytes()).unwrap().value;
+    let design = hpr_io::ork::design(&file).value;
+    let configuration = &design.motors.configurations[0];
+    let rocket = Rocket::from_design(design.rocket.clone(), &configuration.id).unwrap();
+    let environment = environment();
+    let numbers = |flight: &Flight| -> Vec<u32> {
+        flight
+            .issue_warnings()
+            .iter()
+            .map(hpr_sim::issues::IssueWarning::number)
+            .collect()
+    };
+    let own = Flight::builder(&rocket, &environment, 1.5).fly().unwrap();
+    let warned = numbers(&own);
+    assert!(warned.contains(&228) && warned.contains(&679), "{warned:?}");
+    let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
+    let tabled = Flight::builder(&rocket, &environment, 1.5)
+        .drag_table(table.clone())
+        .fly()
+        .unwrap();
+    let warned = numbers(&tabled);
+    assert!(
+        !warned.contains(&228) && warned.contains(&679),
+        "{warned:?}"
+    );
+    let builder = Flight::builder(&rocket, &environment, 1.5);
+    let normal = builder
+        .simulation()
+        .unwrap()
+        .aero()
+        .normal_force(&hpr_aero::Flow::axial(0.3))
+        .unwrap();
+    let flat = |value: f64| {
+        hpr_core::interp::Table1D::new(
+            vec![0.0, 1.0],
+            vec![value, value],
+            hpr_core::interp::Interpolation::Linear,
+            hpr_core::interp::Extrapolation::Clamp,
+        )
+        .unwrap()
+    };
+    let column = hpr_aero::NormalForceColumn::new(
+        0.0,
+        flat(normal.slope_per_rad),
+        flat(normal.cp_station_m.unwrap()),
+    );
+    let normal_table = hpr_aero::NormalForceTable::new(vec![column]).unwrap();
+    let fly = |builder: crate::flight::FlightBuilder<'_>, own_drag: bool| {
+        let simulation = builder
+            .simulation()
+            .unwrap()
+            .with_normal_force_table(normal_table.clone())
+            .unwrap();
+        Flight::flown(simulation, environment.sim(), own_drag, &mut ()).unwrap()
+    };
+    let warned = numbers(&fly(builder, false));
+    assert!(
+        warned.contains(&228) && !warned.contains(&679),
+        "{warned:?}"
+    );
+    let both = Flight::builder(&rocket, &environment, 1.5).drag_table(table);
+    let warned = numbers(&fly(both, true));
+    assert!(
+        !warned.contains(&228) && !warned.contains(&679),
+        "{warned:?}"
+    );
+}
+
 /// A staged flight warns of #179, its booster flying on as a point with only its tumble's drag
 /// (M10.1d5, ADR-200); the booster's tumble opens at the split, so it meets no #354. Parted at
 /// apogee, with nothing left to burn, it warns the same on a drag table of its own, which a

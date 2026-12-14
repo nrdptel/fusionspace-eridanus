@@ -268,6 +268,18 @@ of pressure, weighted by its [normal-force slope](#normal-force-slope), at small
 rocket is statically stable when its CP is behind its [center of gravity](#center-of-gravity-cg).
 See [Aerodynamics](physics/aero.md#conventions).
 
+### Choke
+
+Air through a tube chokes when it reaches the speed of sound inside it: no more air can pass.
+Friction along the wall speeds the air up as it goes, so a longer tube chokes at a lower speed at
+its inlet. A tube's length is often given in bores, its length over its inner diameter, so a tube
+three bores long is three times as long as it is wide inside. The air's speed at a tube's inlet
+isn't known to be the rocket's, and no source found relates the two. HPR Sim's
+[tube fin](#tube-fin) model takes each tube's air as unchoked while the rocket flies below Mach
+0.8, whatever the tube's length;
+[#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767) tracks where that may fail.
+See [Aerodynamics](physics/aero.md#tube-fins).
+
 ### CIPM-2007
 
 The formula for moist air's density, from its temperature, pressure and humidity, that the International Committee for Weights and Measures (CIPM) adopted in 2007. HPR Sim's humid-air density is checked against it, within 0.047% over 15 to 27 °C. See [Atmosphere](physics/atmosphere.md).
@@ -1454,7 +1466,7 @@ them around the body. HPR Sim weighs each tube as a hollow cylinder beside the b
 can leave the tubes' radius to OpenRocket. With three tubes or more, OpenRocket makes them just wide
 enough to touch the body and each other; one or two take the body's radius. HPR Sim reads that
 radius as OpenRocket does. The aerodynamics flies each tube as a ring wing, below Mach 0.8
-([M2.2e9](decisions-and-roadmap.md#m2-2e9)). See
+([M2.2e9](decisions-and-roadmap.md#m2-2e9)); see [Choke](#choke) for the flow through it. See
 [`.ork` design files](format/ork.md#tube-fins-sized-from-the-body),
 [Mass properties](physics/mass.md#tube-fins) and [Aerodynamics](physics/aero.md#tube-fins).
 

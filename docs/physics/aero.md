@@ -98,8 +98,9 @@ and, less certainly, supersonic.
     pods' and the body's effect on each other's flow, and HPR Sim a single pod's off-axis moments
     ([Pods](#pods)).
   - *[Tube fins](../glossary.md#tube-fin)*, each tube a ring wing below Mach 0.8: the slope is
-    within 3% of five rings measured in a wind tunnel. No tube fin rocket has been checked against
-    a measurement. On OpenRocket's example, HPR Sim's apogee is 6.95% higher, a net gap in the drag.
+    within 3% of five rings measured in a wind tunnel. No tube fin rocket's margin has been checked
+    against a flight. The one weak measurement of the tubes' center, a blower-jet test of four small
+    models, can't tell HPR Sim and OpenRocket apart. On OpenRocket's example, HPR Sim's apogee is 6.95% higher, a net gap in the drag.
     OpenRocket's tube-fin drag was refined against real flights, so HPR Sim's probably reads
     low. The center of pressure rests on a judgment that moves that example's margin from 0.29 to
     0.79 calibers, against OpenRocket's 1.87. The gap to OpenRocket is measured on 14 probe
@@ -2815,8 +2816,9 @@ and neither code's roll is compared.
 A [tube fin](../glossary.md#tube-fin) set is a ring of short open tubes around the airframe, in
 place of flat fins. HPR Sim flies each tube as an **annular wing** (a ring wing). That is a wing bent round into a tube, which lifts when the air meets it at an angle.
 
-**Only its parts are validated: no tube fin rocket has been checked against a wind tunnel or a
-measured flight.** The ring wing's slope is within 3% of five rings measured in a wind tunnel,
+**Only its parts are validated: no tube fin rocket's margin has been checked against a measured
+flight.** The one weak measurement of the tubes' center, a blower-jet test of four small models,
+can't tell HPR Sim and OpenRocket apart ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). The ring wing's slope is within 3% of five rings measured in a wind tunnel,
 which were thick and cambered, not paper tubes. What the tubes do to each other and to the body is
 not modeled. Nothing measures it, and theory predicts more lift than HPR Sim gives
 ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)).
@@ -3029,8 +3031,9 @@ Nothing measured supports OpenRocket's quarter length or its extra lift. HPR Sim
 this rocket is unmeasured too: its tubes ($A = 0.32$) are longer than every ring Fletcher
 measured. With his $A = 1/3$ ring left out, their center comes from HPR Sim's line from $A = 2/3$ to
 the leading edge. Placed as his thick $A = 1/3$ ring's instead, it would give a margin of 0.29.
-Neither code has been checked against a measured tube-fin rocket, so which margin is nearer is
-open ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). Until then, check a tube-fin design in
+Neither code's margin has been checked against a tube-fin rocket in flight. The one weak
+measurement, a blower-jet test of four small models, can't tell them apart, so which margin is
+nearer is open ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). Until then, check a tube-fin design in
 both programs and treat the smaller of the two margins as the more cautious estimate. It is not
 a bound: the thick-ring reading above gives a smaller one still.
 
@@ -3040,7 +3043,7 @@ a bound: the thick-ring reading above gives a smaller one still.
   raise each other's lift, but HPR Sim applies no interference factor
   ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)).
 - The gaps between tubes and body, and the drag where they meet.
-- How the flow through a tube develops, or chokes. The model takes it as unchoked up to Mach 0.8,
+- How the flow through a tube develops, or [chokes](../glossary.md#choke). The model takes it as unchoked up to Mach 0.8,
   whatever the tube's length. Angle of attack, the gaps between the tubes and the body and
   separation at the lip may choke a tube sooner, by an amount no source bounds
   ([#767](https://github.com/nrdptel/fusionspace-eridanus/issues/767)).
@@ -3053,14 +3056,18 @@ tube's center and leaves out the rest of their effect on each other.
 
 **The warnings.** A flight with tube fins warns of two issues by number, at any speed
 ([ADR-426][adr-426], the tube fin warnings): one on HPR Sim's own normal force, one on its own
-drag. The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
+drag. A drag table or model of the flight's own drops the second. A normal-force table of its own drops
+the first, but only the `fusionspace-hpr-sim` crate's simulation takes one so far
+([the stability warnings](../VALIDATION.md#the-stability-warnings),
+[the drag warnings](../VALIDATION.md#the-drag-warnings)). The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
 no measurement of a tube fin's normal force was found, and one weak one of its center of pressure,
 so the margin may read low, or high by 0.50 calibers on the worked
-example (0.79 against the 0.29 of Fletcher's longest ring) or more. It names the one weak
-measurement of a tube fin's center (#228) and the body's interference left out (#234). The drag warning,
+example (0.79 against the 0.29 of Fletcher's longest ring) or more. It names #228, under which the
+one weak measurement of a tube fin's center is discussed, and #234, the body's interference left
+out. The drag warning,
 [#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228), says the drag may read low: a near
-twin of the worked example, flown five times without drag inserts, reached apogees that put its
-drag coefficient near 2.5 against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
+twin of the worked example, flown five times without drag inserts (blades set in some tubes to add
+drag), reached apogees that put its drag coefficient near 2.5, on the body's cross-section, against HPR Sim's 1.65 ([the NAR reports](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md)). Both name #767,
 the choking above ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 ### The normal force from RASAero II

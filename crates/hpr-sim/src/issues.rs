@@ -376,8 +376,8 @@ pub const NEAR_CALM_WIND_M_S: f64 = 1.5;
 /// fins near that speed. Angle of attack, the gaps between the tubes and the body and separation
 /// at the lip may choke a tube sooner, by an amount no source bounds
 /// (`docs/research/tube-fin-data.md` §5), so it holds at any speed. That note's friction-only
-/// onsets take a tube's inlet at the flight's Mach number, so the passage quotes none. `what`
-/// names the numbers that may then read either way.
+/// onsets are Mach numbers at a tube's inlet, which no source found relates to the flight's, so
+/// the passage quotes none. `what` names the numbers that may then read either way.
 fn tube_choke(what: &str) -> String {
     let limit = hpr_aero::tube_fins::TUBE_FIN_MACH_LIMIT;
     format!(
@@ -1259,23 +1259,26 @@ impl IssueWarning {
             // #767 holds wherever a tube fin set flies, at any speed, and bears on the same drag.
             KnownIssue::TubeFinDrag => format!(
                 "on a near twin of OpenRocket's Tube fin rocket, flown five times on C6-5 motors \
-                 without drag inserts (Staab, 2012), the apogees put the drag coefficient near \
-                 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a simple \
-                 flight model at that drag overshoots those apogees by 15% to 18%. That is one \
-                 rocket on one motor, a sample and not a bound. So the drag may read low: \
-                 {high}. {}",
+                 without drag inserts, blades set in some tubes to add drag (Staab, 2012), the \
+                 apogees put the drag coefficient near 2.5. With the motor's impulse, the air's \
+                 density, the rocket's mass and the altimeter's temperature at the ends of their \
+                 ranges, it is 1.9 to 2.9. HPR Sim gives OpenRocket's rocket 1.65, \
+                 and a simple flight model at that drag overshoots those apogees by 15% to 18%. \
+                 That is one rocket on one motor, a sample and not a bound. So the drag may read \
+                 low: {high}. The tube walls' edge drag may read high, which #858's warning \
+                 covers. {}",
                 tube_choke("the drag")
             ),
             // #228's center of pressure, #234 and #767 hold wherever a tube fin set flies, at any
             // speed, and bear on the same normal force and center of pressure.
             KnownIssue::TubeFinNormalForce => format!(
                 "no measurement of a tube fin's normal force was found, and one weak one of its \
-                 center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's, their \
-                 center a quarter of their length aft of the leading edge up to Mach 0.5, where \
-                 on long tubes HPR Sim's sits near the leading edge. \
-                 On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 \
-                 in OpenRocket, and the center of the longest ring measured, which sits ahead of \
-                 its leading edge, would give 0.29. A 1997 blower-jet test of four small models \
+                 center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's. Up to \
+                 Mach 0.5 their center sits a quarter of their length aft of the leading edge. \
+                 On long tubes HPR Sim's center sits near the leading edge. On OpenRocket's Tube \
+                 fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 in OpenRocket, and \
+                 the center of the longest ring measured, which sits ahead of its leading edge, \
+                 would give 0.29. A 1997 blower-jet test of four small models \
                  measured where tube fins move the center of pressure, and both codes miss it by \
                  about as much (#228). Slender-body theory says the body raises the tubes' lift, \
                  which HPR Sim leaves out, but rings measured around a body lifted less than \
@@ -1442,8 +1445,9 @@ pub fn issue_warnings<'a>(
     if supersonic {
         warn(KnownIssue::SupersonicWholeDrag, Vec::new());
     }
-    // No tube fin rocket's drag is measured but one rocket's flights, and a tube may choke at a
-    // speed no source bounds, so every tube fin set warns at any speed.
+    // No tube fin rocket's drag is measured but by one rocket's flights and one tunnel test too
+    // noisy to confirm or refute them, and a tube may choke at a speed no source bounds, so every
+    // tube fin set warns at any speed.
     if !tube_finned.is_empty() {
         warn(KnownIssue::TubeFinDrag, tube_finned);
     }
@@ -3304,12 +3308,15 @@ mod tests {
             drag.message(),
             format!(
                 "issue #228: on a near twin of OpenRocket's Tube fin rocket, flown five times on \
-                 C6-5 motors without drag inserts (Staab, 2012), the apogees put the drag \
-                 coefficient near 2.5, and 1.9 to 2.9 with every listed error at once. HPR Sim gives OpenRocket's rocket 1.65, and a \
-                 simple flight model at that drag overshoots those apogees by 15% to 18%. That \
-                 is one rocket on one motor, a sample and not a bound. So the drag may read low: \
-                 the apogee and top speed read high, and where a fixed delay fires soon after \
-                 apogee the deployment speed reads low. {} \
+                 C6-5 motors without drag inserts, blades set in some tubes to add drag (Staab, \
+                 2012), the apogees put the drag coefficient near 2.5. With the motor's impulse, \
+                 the air's density, the rocket's mass and the altimeter's temperature at the \
+                 ends of their ranges, it is 1.9 to 2.9. HPR Sim gives OpenRocket's \
+                 rocket 1.65, and a simple flight model at that drag overshoots those apogees by \
+                 15% to 18%. That is one rocket on one motor, a sample and not a bound. So the \
+                 drag may read low: the apogee and top speed read high, and where a fixed delay \
+                 fires soon after apogee the deployment speed reads low. The tube walls' edge \
+                 drag may read high, which #858's warning covers. {} \
                  (https://github.com/nrdptel/fusionspace-eridanus/issues/228)",
                 choke("the drag")
             )
@@ -3326,9 +3333,10 @@ mod tests {
             format!(
                 "issue #679: no measurement of a tube fin's normal force was found, and one weak \
                  one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR \
-                 Sim's, their center a quarter of their length aft of the leading edge up to Mach \
-                 0.5, where on long tubes HPR Sim's sits near the leading edge. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim \
-                 and 1.87 in OpenRocket, and the center of the longest ring measured, which sits \
+                 Sim's. Up to Mach 0.5 their center sits a quarter of their length aft of the \
+                 leading edge. On long tubes HPR Sim's center sits near the leading edge. On \
+                 OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 in \
+                 OpenRocket, and the center of the longest ring measured, which sits \
                  ahead of its leading edge, would give 0.29. A 1997 blower-jet test of four \
                  small models measured where tube fins move the center of pressure, and both \
                  codes miss it by about as much (#228). Slender-body theory says the body raises \

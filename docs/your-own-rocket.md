@@ -792,11 +792,14 @@ What the example can't do yet, and where to go from here.
   ring-wing formula. Its center of pressure comes from Fletcher's wind-tunnel rings for short tubes.
   For tubes longer than 1.5 diameters, the center of pressure comes from this project's own
   derivation, a judgment.
-- The tube fins' drag applies the flat fins' rules. No tube fin rocket has been checked against a
-  measurement. HPR Sim's tube-fin drag probably reads low, so treat an apogee as high. On
-  OpenRocket's example HPR Sim's margin is 0.79 calibers against OpenRocket's 1.87; nothing
-  measured says which is right. A tube fin flight on HPR Sim's own drag and normal force warns of
-  both, by issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)).
+- The tube fins' drag applies the flat fins' rules. Five flights of a near twin of OpenRocket's
+  example put its drag well above HPR Sim's, so HPR Sim's tube-fin drag probably reads low: treat
+  an apogee as high. On OpenRocket's example HPR Sim's margin is 0.79 calibers against
+  OpenRocket's 1.87; nothing measured says which is right. A tube fin flight on HPR Sim's own drag
+  and normal force warns of both, by issue number. A drag table of your own drops the drag
+  warning. Only the `fusionspace-hpr-sim` crate's simulation takes a normal-force table so far
+  ([the stability warnings](VALIDATION.md#the-stability-warnings),
+  [the drag warnings](VALIDATION.md#the-drag-warnings)).
 - A flight that reaches Mach 0.8 stops with the tube-fin model's error. The simulator also refuses
   fewer than three tubes, solid tubes, and tubes that overlap each other. It refuses a tube shorter
   than a third of its diameter, and tube fins on a pod or a tumbling airframe
