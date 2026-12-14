@@ -217,9 +217,10 @@ impl FlightBuilder<'_> {
     /// with an error that says so.
     ///
     /// Such a flight meets [issue #672](https://github.com/nrdptel/fusionspace-eridanus/issues/672),
-    /// which [`Flight::issue_warnings`] names: one real export has been flown, to Mach 0.75, and
-    /// past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim assumes the values.
-    /// It meets none of HPR Sim's own normal-force issues, which the table takes the place of.
+    /// which [`Flight::issue_warnings`] names. Only one real export has been flown, and only to
+    /// Mach 0.75. Past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim assumes the
+    /// table's values. The flight meets none of HPR Sim's own normal-force issues, which the table
+    /// takes the place of; `hpr` and the Python module take no table.
     ///
     /// ```
     /// # use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
@@ -461,14 +462,15 @@ impl Flight {
                 layout,
                 summary.max_mach,
             ));
-            // A fin set past its body's end is each vehicle's: a sustainer's fins over the
-            // booster's front stand past its end only once the booster drops.
-            let layouts: Vec<&hpr_design::Layout> = vehicles
+            // The fins' carryover is each vehicle's, on its own top speed: a sustainer's fins over
+            // the booster's front stand past its end only once the booster drops.
+            let carried: Vec<_> = vehicles
                 .iter()
-                .map(|vehicle| &vehicle.assembly.layout)
+                .zip(&stations)
+                .map(|(vehicle, (aero, top))| (&vehicle.assembly.layout, *aero, *top))
                 .collect();
-            issue_warnings.extend(hpr_sim::issues::fins_past_body_end_issue_warnings(
-                &layouts,
+            issue_warnings.extend(hpr_sim::issues::fin_carryover_issue_warnings(
+                &carried,
                 summary.max_mach,
             ));
             issue_warnings.extend(hpr_sim::issues::stability_issue_warnings(
@@ -638,8 +640,9 @@ impl Flight {
     /// its condition and which way its numbers lean ([`hpr_sim::issues`]). A flight on a drag
     /// model or table of its own ([`FlightBuilder::drag_model`], [`FlightBuilder::drag_table`]),
     /// whose drag isn't HPR Sim's, meets none of HPR Sim's drag issues but keeps the separated parts'
-    /// (#179, #354), the stability ones unless its model has a normal-force table of its own, and
-    /// those whose signs depend on the case, which no table changes (#8, #106, #213, #219). Empty
+    /// (#179, #354), HPR Sim's own stability ones unless it flies a normal-force table of its own
+    /// ([`FlightBuilder::normal_force_table`]), which meets #672 in their place, and those whose
+    /// signs depend on the case, which no table changes (#8, #106, #213, #219). Empty
     /// for a flight that meets none, and for a record saved before the warnings were kept.
     #[must_use]
     pub fn issue_warnings(&self) -> &[IssueWarning] {

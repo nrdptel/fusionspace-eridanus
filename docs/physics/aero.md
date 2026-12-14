@@ -725,7 +725,8 @@ For a worked example with numbers, see
 
 > **How far to trust it.** As far as the method's own checks above, for a pointed nose and cylinder. A boattail behind them takes Washington and Pettis's measured increment ([WP68]), within about 15% for conical boattails of 4° to 9.5°. A steeper, shorter, longer or narrower boattail, like the Arcas Robin's 15°, is an extrapolation, and so is a transition that isn't conical. Past 16° nothing measures what a boattail carries: holding the 16° reading is worth 0.67 to 1.35 calibers of center of pressure at 30°, most at the lowest speeds. The join between the method and slender-body theory is a judgment, not a measurement. No validation flight goes past Mach 1.06, so no flight checks the join yet.
 
-A flight past the handover with a boattail the method flies warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the
+A flight past the speed where the method starts to take over (Mach 1.2 or later) with a boattail
+it flies warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the
 margin may read high or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 The fastest validation flight is Prometheus: see its `max_mach` rows in the [validation report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md).
@@ -1331,8 +1332,10 @@ here. Below **Mach 1.5289** there is no reading at all, and a flared body falls 
 [slender-body theory](../glossary.md#slender-body-theory) instead.
 
 One body, one flare angle, six speeds, three of them separated: that is the whole of the evidence.
-It is not enough to call the model right, only enough to say where it is not obviously wrong. So a
-flight past its handover with a flare the method flies warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680), that the margin
+It is not enough to call the model right, only enough to say where it is not obviously wrong.
+
+A flight past the speed where the method starts to take over (Mach 1.2 or later) with a flare it
+flies warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680), that the margin
 may read high or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 The decision record is [ADR-048][adr-048].
 
@@ -1917,7 +1920,8 @@ What this covers: the body faster than sound when the nose's tip is blunt or ver
 > ([issue #101](https://github.com/nrdptel/fusionspace-eridanus/issues/101), below). No validation flight reaches
 > the speeds where any of this applies.
 
-A flight past its handover with such a tip warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the margin may read high
+A flight past the speed where the method starts to take over (Mach 1.2 or later) with such a tip
+warns of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681), that the margin may read high
 or low ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 Against the smooth secant ogive fitted to the same nose the body reads lower at every Mach number. It is closer to the tunnel at nine of the eleven rows, by 0.7 to 5.8 points. Past Mach 4 it crosses into under-prediction and lands 0.6 to 1.5 points further out.
@@ -2363,8 +2367,10 @@ $$
 - **Not modeled.**
   - The body lift the fins induce, $K_B(T)$ ([B66] p. 36 neglects it; [B67] eq. 3-98 has it).
     On 39 of 42 configurations of OpenRocket's examples, leaving it out reads the margin low, the
-    safe side. Where a fin set's root runs past the body's aft end it can read high, and a flight
-    with such fins warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) ([what adding it would
+    safe side. Where the rocket's center of pressure lies aft of where a fin set's carryover can
+    act, as lift behind the fins or fins large against the body put it, leaving it out can read
+    the margin high. A flight warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) there, and where a fin set's root runs past the
+    body's aft end ([what adding it would
     move](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
   - The roll moment of a single fin's normal force at an angle of attack: its force acts at
     $r_t + y_{\mathrm{MAC}}$ along the fin's normal. Two or more even fins cancel it; one fin doesn't. Roll
@@ -3068,8 +3074,8 @@ tube's center and leaves out the rest of their effect on each other.
 
 **The warnings.** A flight with tube fins warns of two issues by number, at any speed
 ([ADR-426][adr-426], the tube fin warnings): one on HPR Sim's own normal force, one on its own
-drag. A drag table or model of the flight's own drops the second. A normal-force table of its own drops
-the first, but only the `fusionspace-hpr-sim` crate's simulation takes one so far
+drag. A drag table or model of the flight's own drops the second. A normal-force table of its own,
+from `FlightBuilder::normal_force_table` in Rust, drops the first and warns of #672 in its place
 ([the stability warnings](../VALIDATION.md#the-stability-warnings),
 [the drag warnings](../VALIDATION.md#the-drag-warnings)). The stability warning, [#679](https://github.com/nrdptel/fusionspace-eridanus/issues/679), says
 no measurement of a tube fin's normal force was found, and one weak one of its center of pressure,
@@ -3106,7 +3112,7 @@ in pitch and yaw as the small-angle equations of motion predict for the table's 
 The assumptions past the export's last angle and at 0° fit RASAero II's viscous part through
 Mach 1.3. Faster, that part grows much more slowly with the angle.
 
-So a flight on a table warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672), that the margin may read high or low, in place of
+A flight on a table warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672), that the margin may read high or low, in place of
 HPR Sim's own normal-force warnings ([the stability warnings](../VALIDATION.md#the-stability-warnings)).
 
 Three parts are HPR Sim's choices, not RASAero II's:

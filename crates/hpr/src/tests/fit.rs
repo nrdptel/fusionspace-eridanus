@@ -809,7 +809,8 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     let lip = fitted(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
-    // flight path's, which aren't on the list but are the same flight's.
+    // flight path's, which aren't on the list but are the same flight's (#1020 on the steep tip,
+    // whose center of pressure reaches its fins' root chord near Mach 1.2).
     assert_eq!(
         numbers(&sharp),
         [
@@ -819,7 +820,9 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     );
     assert_eq!(
         numbers(&steep_tip),
-        [67, 68, 858, 69, 1513, 18, 913, 121, 172, 1290, 1198, 1019]
+        [
+            67, 68, 858, 69, 1513, 18, 913, 1020, 121, 172, 1290, 1198, 1019
+        ]
     );
     assert_eq!(
         numbers(&lip),

@@ -1031,7 +1031,7 @@ pub struct SimIssue {
     pub max_mach: Peak,
     /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68,
     /// 913), friction (18) and the whole drag faster than sound (1513), which every rocket has,
-    /// for 121, 172, 1019, 1198 and 1290, for a separated
+    /// for 121, 172, 672, 1019, 1198 and 1290, for a separated
     /// part's (179, 354), and for the wind's (8) and the center of gravity's (219). For 213 the
     /// single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft
     /// of each step, and for 1572 the bases behind a boattail.

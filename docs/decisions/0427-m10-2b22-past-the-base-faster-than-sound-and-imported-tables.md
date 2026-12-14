@@ -1,7 +1,7 @@
 # ADR-427: M10.2b22, the warnings past the base, faster than sound and on an imported table (2026-12-14)
 
 - **Status:** accepted; meets [M10.2b22][m10-2b22] ([ADR-425][adr-425] decision 1); changes no sort, tolerance, reference or aerodynamic model; adds a normal-force table to `hpr`'s flight builder
-- **Summary:** Four more stability warnings by name. #1020, at any speed: a flat fin set whose root runs past the end of the body it sits on, on the vehicle it flies on, so the margin may read high (0.015 calibers on OpenRocket's *Base drag hack* example, this project's own arithmetic). #680 for a conical flare the supersonic method flies and #681 for a boattail it flies or a blunt or vertical nose tip, each once the rocket or a sustainer passes the start of its own handover: the margin may read high or low. #672 on every flight on a normal-force table of its own, which `hpr`'s flight builder now takes: the margin may read high or low.
+- **Summary:** Four more stability warnings by name. #1020: a flat fin set whose carryover could act ahead of a flown vehicle's center of pressure, or whose root runs past its body's end, so the margin may read high (0.015 to 0.054 calibers on OpenRocket's *Base drag hack*, this project's own arithmetic). #680 for a conical flare the supersonic method flies and #681 for a boattail it flies or a blunt nose tip, once a vehicle passes the speed where that method starts to take over; #672 on every flight on a normal-force table, which `hpr`'s flight builder now takes. Those three say the margin may read high or low.
 
 [m10-2b22]: ../decisions-and-roadmap.md#m10-2b22
 [adr-181]: 0181-the-stability-issue-warnings.md
@@ -25,9 +25,11 @@ cited source that shows its sign is safe. All four bear on the margin.
 
 - **#1020, the fins' carryover.** HPR Sim takes a fin set's lift with none carried over onto the
   body. [The fin-body interference note][interference] adds it to 42 configurations of
-  OpenRocket's examples: the margin rises on 39, the safe side of leaving it out, and falls by up
-  to 0.015 calibers on the *Base drag hack*'s 3, whose fins stand past the body's end. That is the
-  note's own arithmetic, one example.
+  OpenRocket's examples: the margin rises on 39, the safe side of leaving it out, and falls by
+  0.015 to 0.054 calibers on the *Base drag hack*'s 3, by where the carryover acts. That is the
+  note's own arithmetic, one example. Its fins stand past the body's end, and its tail widens
+  behind them; the margin falls because that tail puts the rocket's center of pressure aft of where
+  the fins' carryover acts. Lift added ahead of the center of pressure moves it forward.
 - **#680, a flare faster than sound.** Evidence row G28. A conical flare flies the shock-expansion
   method, checked against one measured flare, NASA TN D-4865's: the normal-force slope reads 1.9%
   low to 13.4% high through Mach 2.96 and 51.5% and 50.4% high at 3.95 and 4.63. A flare whose
@@ -43,20 +45,26 @@ cited source that shows its sign is safe. All four bear on the margin.
 
 **Decision.**
 
-1. **#1020 where the fins stand past the body, on the vehicle they fly on.**
-   `KnownIssue::FinsPastBodyEnd`, of kind stability, at any speed: a flat fin set whose root runs
-   more than a micrometer past the aft end of its body tube, where no body part at least as wide
-   carries on flush behind the tube as far as the root runs. The *Base drag hack*'s fins stand
-   27.7 mm past their tube, with a transition behind it that starts at almost no radius: it warns
-   on all three of its configurations. *Pods--powered with recovery deployment*'s strakes run a
-   quarter millimeter onto the booster's tube of the same width, and that flight's stages never
-   part: it doesn't. Each flown vehicle is judged on its own layout, so a sustainer's fins over the
-   booster's front count once the booster drops. A set with no parent, a NaN station or a NaN
-   radius counts. Tube fins are #679's. Its message gives the safe side, the note's 39 of 42, and
-   the flattering one: the margin may read high.
+1. **#1020 where the carryover could act ahead of the center of pressure, or past the body.**
+   `KnownIssue::FinBodyCarryover`, of kind stability, quoting the top speed. A flat fin set meets
+   it on a vehicle it flies on, the rocket or a sustainer flying alone, when at some Mach number
+   from 0 to that vehicle's top speed, every 0.05 and the top itself, the vehicle's center of
+   pressure lies aft of the set's own center of pressure or of a point a tenth of its root chord
+   behind its root's leading edge, whichever is further forward. A tenth is the forward end of
+   the 0.1 to 0.5 root chord NACA Report 1307's Chart 16 gives for the carryover ([the
+   note](../research/fin-body-interference.md) §4). A flat fin set whose root runs more than a
+   micrometer past the aft end of the body part it sits on, where no body part at least as wide
+   carries on flush behind it, meets it too, the trait the issue and the note name. Each flown
+   vehicle is judged on its own layout and speed, so a sustainer's fins over the booster's front
+   count once the booster drops. A NaN station, a center of pressure the model can't give, or a
+   fin set with no parent counts. Tube fins are #679's. The *Base drag hack* meets it on all
+   three of its configurations by the center of pressure alone; so do OpenRocket's *Two stage
+   high power rocket* and *Three stage low power rocket*, whose upper stages' fin sets sit ahead
+   of the stack's center of pressure, and both pods examples. The message gives the safe side,
+   the note's 39 of 42, and the flattering one: the margin may read high.
 2. **#680 and #681 where the method flies the part.** Each vehicle, the rocket and then each
    sustainer, is judged once its own top speed passes the start of its body's handover to the
-   method (Mach 1.2 or later; 1.80 on the flared test rocket), as #106 is. The parts are those the
+   method (Mach 1.2 or later), as #106 is. The parts are those the
    method marches (`AeroModel::supersonic_marched`): a widening part behind the nose is the flare
    (#680); a narrowing one is a boattail (#681); and a nose whose tip leaves the axis at 90°
    (`AeroModel::has_blunt_tip`: a power-series nose with an exponent below 1, a Haack series, an
@@ -78,20 +86,23 @@ cited source that shows its sign is safe. All four bear on the margin.
 
 - **#1020 closed as the safe side.** Rejected: on the *Base drag hack* the carryover moves the
   margin forward, so leaving it out reads high there.
-- **#1020 past the stage's last body part.** Rejected: it misses its own example, whose stage runs
-  on in the transition behind the fins.
-- **#1020 past the fins' own tube, whatever is behind.** Rejected: it warns where a tube as wide
-  carries on behind the fins, as on *Pods--powered*, where the body is there.
+- **#1020 only where fins stand past the body.** Rejected: the margin falls where the center of
+  pressure lies aft of the carryover, whatever the overhang; the *Base drag hack* with its fins
+  flush would read high with no warning.
+- **#1020 on the sum over the fin sets.** Rejected for now: the sum needs a carryover model, which
+  #1020's own conditions hold back, so the rule is per set and warns on stacks whose booster's
+  carryover may outweigh the sustainer's ([#2023](https://github.com/nrdptel/fusionspace-eridanus/issues/2023)).
 - **#680 and #681 past Mach 1.2 on any flared or boattailed shape.** Rejected: below its handover's
   start the method carries no weight, and it doesn't fly a widening part that isn't conical or that
-  sits behind a boattail. Those keep slender-body theory; their gap is not these issues'.
+  sits behind a boattail. Those keep slender-body theory, a gap [#2023](https://github.com/nrdptel/fusionspace-eridanus/issues/2023) holds.
 - **#672 through `hpr_sim` alone.** Rejected: the library's flights print no warnings, so #672
   would be named nowhere a table flight's margin prints.
 
 **Consequences.** A flight past its handover with a blunt nose, a boattail or a conical flare
 prints #681 or #680; a von Kármán or elliptical nose alone is enough for #681.
 The test rocket with a steep boattail past Mach 1.2 prints #681, and the synthetic two-stage rocket
-prints #680 for its conical interstage. A flight on a normal-force table prints #672 and none of
+prints #680 for its conical interstage and #1020 for its sustainer's fins. The test rocket with a
+short conical tip prints #1020: near Mach 1.2 its center of pressure reaches its fins' root chord. A flight on a normal-force table prints #672 and none of
 HPR Sim's own stability warnings ([the stability warnings][validation]). The record marks the four
-rows warned, and [its note][note]'s counts follow: 96 of the 146 are warned by name. Each message is
-pinned by a test, and each condition on both sides.
+rows warned, and [its note][note]'s counts follow: 96 of the 146 are warned by name. #1020's message is pinned whole by a test, the other three's by
+a quoted figure and their ending, and each condition is tested on both sides.

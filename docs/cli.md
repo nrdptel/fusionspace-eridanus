@@ -483,8 +483,9 @@ What each part says:
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
 A flight on a drag table of your own prints no drag warning except #179 and #354 (a separated
-part's), and keeps the stability and flight warnings; a normal-force table of its own prints no
-stability warning.
+part's), and keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
+on one, from the Rust library's `FlightBuilder::normal_force_table`, prints #672 in place of HPR
+Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 
 OpenRocket's example *A simple model rocket*, with its C6-5, prints this `delay` line:
 `apogee 5.91 s after burnout, with the charges held; the motor's delay is 5 s; its charge fires

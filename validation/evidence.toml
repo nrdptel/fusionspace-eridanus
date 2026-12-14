@@ -875,6 +875,7 @@ pages = [
   "accuracy.md#known-gaps",
   "physics/aero.md#validity-and-open-questions",
   "VALIDATION.md#the-stability-warnings",
+  "stability-for-certification.md#accuracy-of-the-margin",
 ]
 kind = "reasoning"
 wanted = "real"
@@ -908,6 +909,7 @@ claim = "Faster than sound, a boattail's share of the body's force comes from th
 pages = [
   "api.md#the-crates",
   "VALIDATION.md#the-stability-warnings",
+  "stability-for-certification.md#accuracy-of-the-margin",
 ]
 kind = "spec"
 wanted = "real"

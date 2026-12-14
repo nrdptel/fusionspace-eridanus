@@ -797,7 +797,8 @@ What the example can't do yet, and where to go from here.
   an apogee as high. On OpenRocket's example HPR Sim's margin is 0.79 calibers against
   OpenRocket's 1.87; nothing measured says which is right. A tube fin flight on HPR Sim's own drag
   and normal force warns of both, by issue number. A drag table of your own drops the drag
-  warning. Only the `fusionspace-hpr-sim` crate's simulation takes a normal-force table so far
+  warning. A normal-force table of your own, flown through the Rust library's
+  `FlightBuilder::normal_force_table`, drops the stability one and warns of #672 instead
   ([the stability warnings](VALIDATION.md#the-stability-warnings),
   [the drag warnings](VALIDATION.md#the-drag-warnings)).
 - A flight that reaches Mach 0.8 stops with the tube-fin model's error. The simulator also refuses

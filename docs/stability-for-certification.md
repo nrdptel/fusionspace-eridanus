@@ -378,19 +378,28 @@ The margin's checks, case by case:
   summed one ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
   So the margin may read high by as much or more.
-- A flat fin set whose root runs past the aft end of the body it sits on warns of
-  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020). HPR Sim takes the fins' lift with none carried over onto the body. On 39 of
-  42 configurations of OpenRocket's examples, adding that carryover would raise the margin, so
-  leaving it out is the safe side. On the *Base drag hack* example, whose fins stand past the
-  body's end, it would lower the margin by up to 0.015 calibers
+- HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
+  of OpenRocket's examples, adding that carryover would raise the margin, so leaving it out is the
+  safe side. Where the rocket's center of pressure lies aft of where a fin set's carryover can act,
+  adding it would lower the margin instead, and the flight warns of
+  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020). Lift behind a fin set does
+  that: a booster's fins behind a sustainer's, main fins behind canards, a flare or a widening tail. On
+  the *Base drag hack* example, whose tail widens behind its fins, it would lower the margin by
+  0.015 to 0.054 calibers
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
-  That is this project's own arithmetic, a sample and not a bound.
+  That is this project's own arithmetic, a sample and not a bound. A fin set whose root runs past
+  the aft end of the body it sits on warns too.
 - Faster than sound, past the speed where the body's supersonic method takes over (Mach 1.2 or
   later), a flight warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) for a conical [flare](glossary.md#flare), such as a
   two-stage rocket's interstage, and of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) for a boattail or a blunt nose tip, such as
-  a von Kármán nose's. Each warning gives the measurements behind its part, few for both, and
-  says the margin may read high or low. A flight on a normal-force table of your own
-  warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) instead: one real RASAero II export has been flown, to Mach 0.75
+  a von Kármán nose's. Each warning gives the measurements behind its part, few for both
+  ([evidence rows G28](evidence.md#g28) and [G29](evidence.md#g29)), and says the margin may read
+  high or low. Both bear on the margin in flight past that speed; the
+  margin at Mach 0 is untouched.
+- A flight on a normal-force table of your own, flown through the Rust library's
+  `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings, #1020, #680
+  and #681 among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has
+  been flown, to Mach 0.75
   ([evidence row G19](evidence.md#g19); [the stability warnings](VALIDATION.md#the-stability-warnings)).
 - On 35 flights of 11 private designs, HPR Sim's margin runs from 0.0166 calibers below
   OpenRocket's to 0.1108 above. Four designs read 0.0350 to 0.1108 calibers more stable in HPR Sim
