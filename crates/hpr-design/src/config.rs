@@ -1459,8 +1459,8 @@ mod tests {
         //   tolerance is 1e-8, a margin of 4 to 73.
         // - On the even grid, between knots: total mass 1.4e-5 (Lince), center 4.0e-6 (Erebus 11),
         //   `I_11` 2.6e-5, `I_33` 1.5e-5, grain propellant mass 6.4e-5 (Erebus 11). `SolidMotor`
-        //   interpolates its grain volumes linearly between LSODA knots
-        //   (`solid_motor.py:385-399`, `:603-630`) and
+        //   interpolates its grain's inner radius and height linearly between LSODA knots
+        //   (`solid_motor.py:603-630`) and takes its grain volume from them (`:385-399`), and
         //   `GenericMotor` samples its inertias at the thrust knots, while hpr's are exact for a
         //   piecewise-linear curve. Tolerances: 5e-5 (margin 3.8), 2e-5 (5.0), 1e-4 (3.8 and 7) and
         //   2.5e-4 (3.9).
