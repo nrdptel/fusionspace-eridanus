@@ -201,9 +201,7 @@ fn loads_data(html: &[u8]) -> bool {
     });
     let link = text.match_indices("<link").any(|(at, _)| {
         let element = text[at..].split('>').next().unwrap_or_default();
-        element
-            .split(['"', '\'', ' ', '='])
-            .any(&names_data)
+        element.split(['"', '\'', ' ', '=']).any(&names_data)
     });
     attribute || link
 }
