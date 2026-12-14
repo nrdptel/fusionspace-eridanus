@@ -2302,7 +2302,9 @@ rest.
   3.0 calibers forward of OpenRocket 24.12's on 14 probe designs up to Mach 0.5. On OpenRocket's
   *Tube fin rocket* it's 1.07, and HPR Sim gives the margin as 0.79 calibers to OpenRocket's 1.87.
   The one measurement found, Avecilla's 1997 blower-jet test of four small models, can't tell
-  the codes apart. Each misses its shift from flat fins to tubes by 7.1 to 7.4 mm (0.28 to 0.29 in)
+  the codes apart. Over three models, HPR Sim misses the shift from flat fins to tubes by 7.1 mm
+  (0.28 in) RMS. OpenRocket misses it by 7.4 mm (0.29 in). The models were rebuilt by hand, with some
+  geometry assumed
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md#1-avecilla-stability-of-tube-fins-naram-39-1997-a-measured-cp)). HPR Sim leaves out the body's
   interference, which slender-body theory predicts
   ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)). Its tube-fin drag

@@ -344,8 +344,9 @@ The margin's checks, case by case:
   calibers further aft than OpenRocket's. OpenRocket's recorded mass reads light there
   ([#185](https://github.com/nrdptel/fusionspace-eridanus/issues/185)). That cause is not yet sized.
 - On the tube-fin example, a rocket with tube fins, HPR Sim's margin is 1.08 calibers below
-  OpenRocket's. HPR Sim gives 0.79 calibers to OpenRocket's 1.87 calibers. Neither program has been
-  checked against a measured tube-fin rocket. Check such a design in both, and treat the smaller
+  OpenRocket's. HPR Sim gives 0.79 calibers to OpenRocket's 1.87 calibers. Neither program's margin has
+  been checked against a tube-fin rocket in flight. The one weak measurement, a blower-jet test of
+  four small models, can't tell them apart ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md#1-avecilla-stability-of-tube-fins-naram-39-1997-a-measured-cp)). Check such a design in both, and treat the smaller
   margin as the more cautious figure, not a bound. Placed where the longest ring measured puts its
   center, the tubes would give 0.29 calibers. A flight with tube fins on HPR Sim's own normal force,
   not a table of your own, warns of
