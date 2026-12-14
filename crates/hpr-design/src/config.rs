@@ -1267,8 +1267,8 @@ mod tests {
                 .unwrap();
             assert_eq!(motor.curve(), &bundled, "{name}: the bundled curve");
             let dry = motor.dry();
-            // hpr's motor needs a positive dry mass: the generator gives Cavour's massless dry
-            // parts 1e-15 kg.
+            // hpr's motor needs a positive dry mass: the generator gives the massless dry parts of
+            // Cavour's, Genesis's, Lince's, Astra's, Andromeda's and Erebus 11's motors 1e-15 kg.
             let example_dry = number(m, "dry_mass");
             let expected_dry = if example_dry == 0.0 {
                 1e-15
@@ -1460,7 +1460,7 @@ mod tests {
         // - On the even grid, between knots: total mass 1.4e-5 (Lince), center 4.0e-6 (Erebus 11),
         //   `I_11` 2.6e-5, `I_33` 1.5e-5, grain propellant mass 6.4e-5 (Erebus 11). `SolidMotor`
         //   interpolates its grain volumes linearly between LSODA knots
-        //   (`solid_motor.py:375-383`, `:603-630`) and
+        //   (`solid_motor.py:385-399`, `:603-630`) and
         //   `GenericMotor` samples its inertias at the thrust knots, while hpr's are exact for a
         //   piecewise-linear curve. Tolerances: 5e-5 (margin 3.8), 2e-5 (5.0), 1e-4 (3.8 and 7) and
         //   2.5e-4 (3.9).

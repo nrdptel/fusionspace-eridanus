@@ -1075,8 +1075,9 @@ fn rocketpy_motor(motor: &Value, catalog: &Catalog) -> Result<SolidMotor, String
         thrust,
         propellant,
         MassElement {
-            // hpr's motor needs a positive dry mass; RocketPy's Cavour example has none, so it
-            // takes 1e-15 kg, below the mass comparison's resolution (1e-12 of the rocket's).
+            // hpr's motor needs a positive dry mass; RocketPy's Cavour, Genesis, Lince, Astra,
+            // Andromeda and Erebus 11 examples have none, so each takes 1e-15 kg, below the mass
+            // comparison's resolution (1e-12 of the rocket's).
             mass_kg: match num(motor, "dry_mass")? {
                 0.0 => 1e-15,
                 mass => mass,

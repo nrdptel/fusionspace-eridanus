@@ -25,6 +25,7 @@ closed = [
   { number = 1180, by = "pull request #1931 (M10.2b12, ADR-418): the Blue Raven reader's docs and a note on each *_fired column that rises say its event comes 1.5 s after the output first turns on (the guide, p15)", fixed = true },
   { number = 1790, by = "pull request #1976: hpr analyze's warning on a corrected top speed gives the gap the humid soundings measured; the interval is unchanged", fixed = false },
   { number = 1767, by = "pull request #1980: before liftoff the boost cut's pad follows the fitted line down, and a top read across the pad that its window's later half reads over 10 m/s slower refuses the log", fixed = true },
+  { number = 1327, by = "pull request #2011: the RocketPy mass comparison's code comments name every case whose motor gets 1e-15 kg and cite RocketPy's grain-volume lines", fixed = true },
 ]
 
 [audit]
@@ -2057,14 +2058,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Docs describe the TeleMetrum log's spike as pressure; it is the board's height estimate. Page's conclusion and reading unchanged."
-
-[[issue]]
-number = 1327
-title = "Give the RocketPy mass comparison's ten cases on the design page and in the noti"
-sort = "not-accuracy"
-bears_on = "none"
-side = "-"
-evidence = "Docs and notices give eight cases where the fixture and test hold ten; issue says agreement figures already cover all ten."
 
 [[issue]]
 number = 1332
