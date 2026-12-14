@@ -359,8 +359,9 @@ adds a source.
   and B. Hundermark (2016), *Integrated Global Radiosonde Archive (IGRA), Version 2*, NOAA National
   Centers for Environmental Information, doi:10.7289/V5X63K0Q
   (<https://doi.org/10.7289/V5X63K0Q>); the subset used is those nine stations' soundings, 1995 to
-  2026, accessed 2026-11-05. NCEI's metadata record for the archive (gov.noaa.ncdc:C00975, read
-  2026-12-09) names no license. It asks for that citation and disclaims liability for the data's
+  2026, accessed 2026-11-05. NCEI's metadata record for the archive (gov.noaa.ncdc:C00975,
+  <https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00975/xml>,
+  read 2026-12-09) names no license. It asks for that citation and disclaims liability for the data's
   distribution and for its use. The soundings are observations by the U.S. National Weather
   Service, a work of the United States government. The files stay cached under
   the gitignored `refs/`; only statistics derived from them are committed: the error percentiles
