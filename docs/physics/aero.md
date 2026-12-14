@@ -2367,9 +2367,9 @@ $$
 - **Not modeled.**
   - The body lift the fins induce, $K_B(T)$ ([B66] p. 36 neglects it; [B67] eq. 3-98 has it).
     On 39 of 42 configurations of OpenRocket's examples, leaving it out reads the margin low, the
-    safe side. Where the rocket's center of pressure lies aft of where a fin set's carryover can
-    act, as lift behind the fins or fins large against the body put it, leaving it out can read
-    the margin high. A flight warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) there, and where a fin set's root runs past the
+    safe side. Lift behind the fins, or fins large against the body, can put the rocket's center
+    of pressure aft of where a fin set's carryover acts. Leaving it out can then read the margin
+    high. A flight warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) there, and where a fin set's root runs past the
     body's aft end ([what adding it would
     move](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
   - The roll moment of a single fin's normal force at an angle of attack: its force acts at

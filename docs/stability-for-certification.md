@@ -380,14 +380,17 @@ The margin's checks, case by case:
   So the margin may read high by as much or more.
 - HPR Sim takes the fins' lift with none carried over onto the body. On 39 of 42 configurations
   of OpenRocket's examples, adding that carryover would raise the margin, so leaving it out is the
-  safe side. Where the rocket's center of pressure lies aft of where a fin set's carryover can act,
-  that set's carryover would lower the margin, and the flight warns of
-  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020). Lift behind a fin set puts
-  it there: a booster's fins behind a sustainer's, main fins behind canards, a flare or a widening
-  tail. The warning is per set, and the booster's or main fins' own carryover can outweigh it, so
-  the margin may still read low where it warns. On
-  the *Base drag hack* example, whose tail widens behind its fins, it would lower the margin by
-  0.015 to 0.054 calibers
+  safe side. The carryover acts on the body beside a fin set's root, a tenth to a half of the way
+  back along it. Lift added ahead of the center of pressure moves it forward. So where the
+  rocket's center of pressure, at some speed it reaches, sits aft of that tenth or of the fin
+  set's own center of pressure, the set's carryover can lower the margin. The flight then warns of
+  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020) on that fin set. Lift behind
+  a fin set puts the center of pressure there: main fins behind canards, a booster's fins behind a
+  sustainer's (the warning names the sustainer's), a flare or a widening tail. So can a small
+  margin with large fins. The warning is per set, and the other fins' own carryover can outweigh
+  it, so the margin may still read low where it warns. On the *Base drag hack* example, whose tail
+  widens behind its fins, the carryover would lower the margin by 0.015 to 0.054 calibers, by
+  where on the fin it acts
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
   That is this project's own arithmetic, a sample and not a bound. A fin set whose root runs past
   the aft end of the body it sits on warns too.
@@ -399,8 +402,8 @@ The margin's checks, case by case:
   high or low. Both bear on the margin in flight past that speed; the
   margin at Mach 0 is untouched.
 - A flight on a normal-force table of your own, flown through the Rust library's
-  `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings, #1020, #680
-  and #681 among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has
+  `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,
+  [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) and [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has
   been flown, to Mach 0.75
   ([evidence row G19](evidence.md#g19); [the stability warnings](VALIDATION.md#the-stability-warnings)).
 - On 35 flights of 11 private designs, HPR Sim's margin runs from 0.0166 calibers below

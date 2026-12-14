@@ -9206,4 +9206,4 @@ why = "The low end of how far adding the fin-body carryover moves the margin for
 page = "docs/decisions-and-roadmap.md"
 figure = "0.054 calibers"
 is = "a difference between two codes' or two runs' results, not a bound"
-why = "The high end of how far adding the fin-body carryover moves the margin forward on the Base drag hack example, with the carryover at NACA Report 1307's quarter chord, by the fin-body interference note's script (#1020, ADR-427's summary): a difference between runs' results, not a bound."
+why = "The quarter-chord figure of how far adding the fin-body carryover moves the margin forward on the Base drag hack example, with the carryover at NACA Report 1307's quarter chord, by the fin-body interference note's script (#1020, ADR-427's summary): a difference between runs' results, not a bound."

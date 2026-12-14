@@ -1370,8 +1370,9 @@ impl IssueWarning {
                 .to_owned(),
             KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes \
                  Washington and Pettis's measured increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a whole \
-                 rocket, and an extrapolation for any other. One steeper than 16° is worth 0.67 \
-                 to 1.35 calibers of doubt. A blunt or vertical \
+                 rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
+                 reading, worth 0.67 to 1.35 calibers of center of pressure on a 30° one. A blunt \
+                 or vertical \
                  nose tip takes a Newtonian cap checked on one sphere-cone only, where the body's \
                  normal force reads 1.2% low to 32.1% high. On the Arcas Robin's power-series nose \
                  the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3. So the margin \
@@ -2510,7 +2511,8 @@ fn fin_sets_ahead_of_the_cp(layout: &Layout, aero: &AeroModel, top_mach: f64) ->
     ahead
 }
 
-/// The fin sets' carryover issue a flight meets, [#1020][i1020], named once: each flat fin set
+/// The fin sets' carryover issue a flight meets, [#1020][i1020], each part named once in the
+/// first vehicle's layout order (the stack's, which holds every vehicle's parts): each flat fin set
 /// ahead of the center of pressure of a vehicle it flies on, at a speed that vehicle reaches
 /// ([`CARRYOVER_FORE_CHORD_FRACTION`]), and each whose root runs past the end of the body of one
 /// ([`FINS_PAST_BODY_END_M`]), as on OpenRocket's *Base drag hack* example. `vehicles` are the
@@ -2550,6 +2552,16 @@ pub fn fin_carryover_issue_warnings(
     }
     if parts.is_empty() {
         return Vec::new();
+    }
+    if let Some((stack, _, _)) = vehicles.first() {
+        // A stable sort: an id the stack doesn't hold keeps its place after the rest.
+        parts.sort_by_key(|id| {
+            stack
+                .components
+                .iter()
+                .position(|component| &component.id == id)
+                .unwrap_or(usize::MAX)
+        });
     }
     vec![IssueWarning {
         issue: KnownIssue::FinBodyCarryover,

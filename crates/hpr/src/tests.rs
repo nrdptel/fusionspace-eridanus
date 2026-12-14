@@ -1884,6 +1884,74 @@ fn a_flight_warns_of_its_fins_carryover() {
     assert_eq!(parts(&tabled, 672), Some(Vec::new()));
 }
 
+/// #1020 reads each vehicle's center of pressure from Mach 0 to its own top speed: the short
+/// conical tip's reaches its fins' leading tenth between Mach 1.17 and 1.198 and is back ahead of it
+/// by Mach 1.5. A vehicle top of 1.17 meets none; one of 1.198, off the 0.05 grid, meets it, and so
+/// do 1.25 and 1.5. A flight's top doesn't stand in for the vehicle's.
+#[test]
+fn the_carryover_warning_reads_each_vehicles_own_speed() {
+    let environment = environment();
+    let rocket = fit::shaped(
+        NoseShape::Conical {},
+        0.045,
+        FinCrossSection::Rounded,
+        fit::Tail::Plain,
+    );
+    let launch = Flight::builder(&rocket, &environment, 1.8);
+    let simulation = launch.simulation().unwrap();
+    let layout = &simulation.assembly().layout;
+    let aero = simulation.aero();
+    let [fins] = aero.fin_sets() else {
+        panic!("one fin set")
+    };
+    // Read where the rule reads it: the center of pressure against the fins' leading tenth, which
+    // lies ahead of their own center of pressure.
+    let chord_m = layout
+        .components
+        .iter()
+        .find(|component| component.id == fins.id)
+        .unwrap()
+        .length_m;
+    let lead_m = fins.fore_station_m + hpr_sim::issues::CARRYOVER_FORE_CHORD_FRACTION * chord_m;
+    let cp_m = |mach: f64| {
+        aero.normal_force(&hpr_aero::Flow::new(mach, 0.0, 0.0))
+            .unwrap()
+            .cp_station_m
+            .unwrap()
+    };
+    for mach in [0.0, 0.5, 1.0, 1.15, 1.17, 1.5] {
+        assert!(
+            cp_m(mach) < lead_m,
+            "{mach}: {} against {lead_m}",
+            cp_m(mach)
+        );
+        assert!(fins.cp_station_m(mach).unwrap() > lead_m, "{mach}");
+    }
+    assert!(cp_m(1.198) > lead_m, "{} against {lead_m}", cp_m(1.198));
+    let peak = |mach: f64| {
+        Some(hpr_sim::metrics::Peak {
+            value: mach,
+            time_s: 2.5,
+            height_above_ground_m: 300.0,
+        })
+    };
+    let warned = |vehicle: f64, flight: f64| -> Vec<(u32, Vec<String>)> {
+        hpr_sim::issues::fin_carryover_issue_warnings(
+            &[(layout, aero, peak(vehicle))],
+            peak(flight),
+        )
+        .iter()
+        .map(|warning| (warning.number(), warning.parts.clone()))
+        .collect()
+    };
+    let named = vec![(1020, vec![fins.id.clone()])];
+    assert!(warned(1.17, 1.17).is_empty());
+    assert_eq!(warned(1.198, 1.198), named);
+    assert_eq!(warned(1.25, 1.25), named);
+    assert_eq!(warned(1.5, 1.5), named);
+    assert!(warned(1.17, 2.0).is_empty());
+}
+
 /// A staged flight warns of #179, its booster flying on as a point with only its tumble's drag
 /// (M10.1d5, ADR-200); the booster's tumble opens at the split, so it meets no #354. Parted at
 /// apogee, with nothing left to burn, it warns the same on a drag table of its own, which a
