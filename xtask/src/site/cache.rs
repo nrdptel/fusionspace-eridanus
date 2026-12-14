@@ -16,9 +16,13 @@
 //! - **The part** of the widths, or of the pages, a run takes (`--widths K/N`).
 //! - **Every other built file**: each file of the built site but its pages ([`role`]), such as
 //!   the stylesheets, scripts, fonts, images and the sidebar's `toc.js`, which lists every page,
-//!   so adding or renaming a page changes it. Two are left out: `searchindex.js`, which a page
-//!   loads only when a reader opens the search, as the checks never do, and the API reference
-//!   under `api/`, which neither check reads.
+//!   so adding or renaming a page changes it. Three kinds are left out: `searchindex.js`, which a
+//!   page loads only when a reader opens the search, as the checks never do; the API reference
+//!   under `api/`, which neither check reads; and the data files ([`DATA`]) a page links to but
+//!   doesn't load, such as the flattering-side sort's record, which most pull requests of release
+//!   0.2's warnings edited, and the fonts' licenses. A data file is left out only while nothing
+//!   loads one: no page ([`loads_data`]), no script or SVG image ([`script_names_data`]) and no
+//!   stylesheet ([`css_loads_data`]); once one does, every data file is in the key.
 //!
 //! With a key unlike the cache's, or no cache, every page is checked and the canaries run, as
 //! without `--cache`. With the same key the canaries don't run, as they prove the checker and the
@@ -133,6 +137,14 @@ impl Check {
     }
 }
 
+/// The endings of the built site's data files: files a page may link to, for a reader to open
+/// on their own, but doesn't show. On 2026-12-14 they were the flattering-side sort's record
+/// (`research/flattering-side-sort.toml`), the design sections' list
+/// (`research/design-sections.txt`) and the fonts' licenses. The record changes with most pull
+/// requests of release 0.2's warnings, and while it was in the key each such change checked
+/// every page again.
+const DATA: [&str; 2] = [".toml", ".txt"];
+
 /// What a file of the built site is to the checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Role {
@@ -140,6 +152,9 @@ enum Role {
     Page,
     /// Any other file of the built site, in the key of every page.
     Shared,
+    /// A data file ([`DATA`]): in the key of every page while a page loads one, else left out
+    /// ([`snapshot`]).
+    Data,
     /// A file no check reads: the search index and the API reference.
     Unread,
 }
@@ -150,10 +165,103 @@ fn role(path: &str) -> Role {
         Role::Unread
     } else if path.ends_with(".html") {
         Role::Page
+    } else if DATA.iter().any(|ending| path.ends_with(ending)) {
+        Role::Data
     } else {
         Role::Shared
     }
 }
+
+/// Whether `value`, a path or address, names a data file ([`DATA`]), its query and fragment
+/// and the spaces a browser strips around it left out. `value` is lowercase.
+fn names_data(value: &str) -> bool {
+    let value = value
+        .trim()
+        .split(['?', '#'])
+        .next()
+        .unwrap_or_default()
+        .trim_end();
+    DATA.iter().any(|ending| value.ends_with(ending))
+}
+
+/// Whether a script's or an SVG image's text, lowercase, names a data file as a word of its
+/// own, between spaces, quotes, brackets or the like: in a string it fetches, an `href`, a
+/// comment. It errs toward a load; a name built from parts that don't end in a data file's
+/// ending, or one run into a sentence's full stop, is what it can't see.
+fn script_names_data(text: &str) -> bool {
+    text.split(|c: char| c.is_whitespace() || "\"'`()[]{},;=+<>".contains(c))
+        .any(names_data)
+}
+
+/// Whether a stylesheet's text, lowercase, loads a data file: names one in a `url()` or an
+/// `@import`. A name anywhere else doesn't count: the fonts' stylesheet names their licenses
+/// (`.txt`) in a comment, and counting those would put every data file back in every key. A
+/// `url()` in a comment counts, erring toward a load.
+fn css_loads_data(code: &str) -> bool {
+    let unquoted = |value: &str| value.trim().trim_matches(['"', '\'']).to_string();
+    let url = code.match_indices("url(").any(|(at, _)| {
+        names_data(&unquoted(
+            code[at + 4..].split(')').next().unwrap_or_default(),
+        ))
+    });
+    let import = code.match_indices("@import").any(|(at, _)| {
+        let value = code[at + "@import".len()..].trim_start();
+        match value.chars().next() {
+            Some(quote @ ('"' | '\'')) => {
+                names_data(value[1..].split(quote).next().unwrap_or_default())
+            }
+            _ => false,
+        }
+    });
+    url || import
+}
+
+/// Whether a page's HTML loads a data file ([`DATA`]) into itself, so that the file could
+/// change how the page lays out: names one as a `src` or `data` attribute's value (an image, a
+/// script, a frame or an object), anywhere in a `<link>` element (a stylesheet) or anywhere in
+/// a `<script>` element ([`script_names_data`]), or in a `<style>` element's `url()` or
+/// `@import` ([`css_loads_data`]). A link a reader follows (`<a href>`) opens the
+/// file on its own and doesn't count. It errs toward a load: an attribute whose name only ends
+/// in `src` or `data`, such as `metadata`, counts too, and so does such a name with an `=`
+/// after it in a page's text.
+fn loads_data(html: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(html).to_ascii_lowercase();
+    let attribute = ["src", "data"].iter().any(|name| {
+        text.match_indices(name).any(|(at, _)| {
+            let Some(rest) = text[at + name.len()..].trim_start().strip_prefix('=') else {
+                return false;
+            };
+            let rest = rest.trim_start();
+            let value = match rest.chars().next() {
+                Some(quote @ ('"' | '\'')) => rest[1..].split(quote).next().unwrap_or_default(),
+                _ => rest
+                    .split(|c: char| c.is_whitespace() || c == '>')
+                    .next()
+                    .unwrap_or_default(),
+            };
+            names_data(value)
+        })
+    });
+    let link = text.match_indices("<link").any(|(at, _)| {
+        let element = text[at..].split('>').next().unwrap_or_default();
+        element
+            .split(|c: char| c.is_whitespace() || "\"'=".contains(c))
+            .any(names_data)
+    });
+    let inline = |element: &str, loads: fn(&str) -> bool| {
+        let end = format!("</{element}");
+        text.match_indices(&format!("<{element}"))
+            .any(|(at, _)| loads(text[at..].split(end.as_str()).next().unwrap_or_default()))
+    };
+    let script = inline("script", script_names_data);
+    let style = inline("style", css_loads_data);
+    attribute || link || script || style
+}
+
+/// The endings of the site's scripts and SVG images, files that can load another by naming it
+/// anywhere in their text ([`script_names_data`]); a stylesheet (`.css`) loads one only by a
+/// `url()` or an `@import` ([`css_loads_data`]).
+const SCRIPTS: [&str; 4] = [".js", ".mjs", ".cjs", ".svg"];
 
 /// What one run of a check depends on besides each page's own HTML, hashed into its [`key`].
 struct Inputs<'a> {
@@ -198,7 +306,7 @@ fn key(inputs: &Inputs) -> String {
     let part = format!("{}/{}", inputs.part.index, inputs.part.count);
     field(&mut hasher, "part", &part);
     for (path, sha256) in inputs.site {
-        if role(path) == Role::Shared {
+        if matches!(role(path), Role::Shared | Role::Data) {
             field(&mut hasher, "file", path);
             field(&mut hasher, "sha256", sha256);
         }
@@ -514,14 +622,25 @@ impl Run {
 
 /// Every file of the site built in `output` that a check may read ([`role`]), by its path
 /// relative to the site, `/` between folders, to the SHA-256 of its bytes; a page's are read
-/// with its date of issue left out ([`undated`]).
+/// with its date of issue left out ([`undated`]). The data files ([`DATA`]) are among them only
+/// when a page, a script, an SVG image or a stylesheet of the site loads one ([`loads_data`],
+/// [`script_names_data`], [`css_loads_data`]).
 fn snapshot(output: &Path) -> Result<BTreeMap<String, String>, String> {
     let mut files = BTreeMap::new();
-    walk(output, "", &mut files)?;
+    let mut loaded = false;
+    walk(output, "", &mut files, &mut loaded)?;
+    if !loaded {
+        files.retain(|path, _| role(path) != Role::Data);
+    }
     Ok(files)
 }
 
-fn walk(dir: &Path, prefix: &str, files: &mut BTreeMap<String, String>) -> Result<(), String> {
+fn walk(
+    dir: &Path,
+    prefix: &str,
+    files: &mut BTreeMap<String, String>,
+    loaded: &mut bool,
+) -> Result<(), String> {
     let entries =
         fs::read_dir(dir).map_err(|err| format!("could not read {}: {err}", dir.display()))?;
     for entry in entries {
@@ -535,14 +654,21 @@ fn walk(dir: &Path, prefix: &str, files: &mut BTreeMap<String, String>) -> Resul
         let path = entry.path();
         if path.is_dir() {
             if role(&format!("{name}/")) != Role::Unread {
-                walk(&path, &name, files)?;
+                walk(&path, &name, files, loaded)?;
             }
         } else if role(&name) != Role::Unread {
             let bytes = fs::read(&path)
                 .map_err(|err| format!("could not read {}: {err}", path.display()))?;
             let digest = if role(&name) == Role::Page {
+                *loaded |= loads_data(&bytes);
                 crate::ork_supply::sha256(&undated(&bytes))
             } else {
+                let text = || String::from_utf8_lossy(&bytes).to_ascii_lowercase();
+                if SCRIPTS.iter().any(|ending| name.ends_with(ending)) {
+                    *loaded |= script_names_data(&text());
+                } else if name.ends_with(".css") {
+                    *loaded |= css_loads_data(&text());
+                }
                 crate::ork_supply::sha256(&bytes)
             };
             files.insert(name, digest);
@@ -1079,5 +1205,133 @@ mod tests {
         let fallback = dir(&outside);
         fs::remove_dir_all(&outside).expect("the scratch folder removed");
         assert_eq!(fallback, outside.join(FALLBACK));
+    }
+
+    #[test]
+    fn data_files_are_their_own_kind() {
+        for path in [
+            "research/flattering-side-sort.toml",
+            "research/design-sections.txt",
+            "fonts/OFL-Archivo.txt",
+        ] {
+            assert_eq!(role(path), Role::Data, "{path}");
+        }
+        for (path, kind) in [
+            ("research/sort.html", Role::Page),
+            ("css/site.css", Role::Shared),
+            ("toc.js", Role::Shared),
+            ("fonts/Archivo.woff2", Role::Shared),
+            ("images/drag.svg", Role::Shared),
+            ("searchindex.js", Role::Unread),
+            ("api/hpr/notes.txt", Role::Unread),
+        ] {
+            assert_eq!(role(path), kind, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_page_loads_a_data_file_only_by_a_source_an_object_or_a_link_element() {
+        for html in [
+            r#"<img src="research/plot.txt">"#,
+            r#"<iframe src='research/sort.toml?x=1'></iframe>"#,
+            r#"<object data="research/SORT.TOML"></object>"#,
+            r#"<script src=research/sort.toml></script>"#,
+            r#"<link rel="stylesheet" href="fonts/OFL-Archivo.txt">"#,
+            r#"<img src = "research/plot.txt#top">"#,
+            r#"<script>fetch("research/sort.toml").then(show)</script>"#,
+            r#"<script>const at = `${root}/research/sort.toml`;</script>"#,
+            "<link\nrel=stylesheet\nhref=research/notes.txt\nmedia=all>",
+            r#"<img src=" research/plot.txt ">"#,
+            r#"<style>body { background: url(research/plot.txt) }</style>"#,
+        ] {
+            assert!(loads_data(html.as_bytes()), "{html}");
+        }
+        for html in [
+            r#"<a href="research/flattering-side-sort.toml">the record</a>"#,
+            r#"<a href="https://github.com/o/r/blob/main/validation/cases/flight.toml">a case</a>"#,
+            r#"<p>The record is research/flattering-side-sort.toml.</p>"#,
+            r#"<img src="images/drag.svg" alt="see sort.toml">"#,
+            r#"<link rel="stylesheet" href="css/site.css">"#,
+            "<style>/* the license: OFL-Archivo.txt */ p { margin: 0 }</style>",
+        ] {
+            assert!(!loads_data(html.as_bytes()), "{html}");
+        }
+    }
+
+    #[test]
+    fn a_changed_data_file_checks_nothing_until_a_page_loads_one() {
+        let build = |record: &str, aero: &str| {
+            let dir = tempfile::tempdir().unwrap();
+            fs::create_dir(dir.path().join("research")).unwrap();
+            fs::write(
+                dir.path().join("index.html"),
+                r#"<a href="research/sort.toml">the record</a>"#,
+            )
+            .unwrap();
+            fs::write(dir.path().join("research/aero.html"), aero).unwrap();
+            fs::write(dir.path().join("research/sort.toml"), record).unwrap();
+            fs::write(dir.path().join("site.css"), "p { margin: 0 }").unwrap();
+            snapshot(dir.path()).unwrap()
+        };
+        // Linked from a page and loaded by none: not among the files read, so an edit to it
+        // checks nothing again.
+        let mut setting = Setting::new();
+        setting.site = build("rows = 1", "<p>drag</p>");
+        assert!(!setting.site.contains_key("research/sort.toml"));
+        let cached = setting.first();
+        setting.site = build("rows = 2", "<p>drag</p>");
+        let plan = setting.plan(Some(&cached));
+        assert_eq!(plan.basis, Basis::Same);
+        assert!(plan.check.is_empty(), "{:?}", plan.check);
+        // Once a page loads a data file, every data file is in every page's key: an edit to it
+        // checks every page again, with the canaries.
+        let frame = r#"<iframe src="sort.toml"></iframe>"#;
+        setting.site = build("rows = 1", frame);
+        assert!(setting.site.contains_key("research/sort.toml"));
+        let cached = run(&setting.plan(Some(&cached)), true, None).unwrap();
+        setting.site = build("rows = 2", frame);
+        let plan = setting.plan(Some(&cached));
+        assert_eq!(plan.basis, Basis::Changed);
+        assert!(everything(&plan, &setting), "{plan:?}");
+    }
+
+    #[test]
+    fn a_script_of_the_site_naming_a_data_file_puts_every_data_file_in_the_key() {
+        let build = |script: &str| {
+            let dir = tempfile::tempdir().unwrap();
+            fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+            fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+            fs::write(dir.path().join("OFL.txt"), "license").unwrap();
+            fs::write(dir.path().join("site.js"), script).unwrap();
+            snapshot(dir.path()).unwrap()
+        };
+        let quiet = build("document.body.dataset.ready = 1;");
+        assert!(!quiet.contains_key("sort.toml") && !quiet.contains_key("OFL.txt"));
+        let fetching = build("fetch('SORT.TOML').then(show);");
+        assert!(fetching.contains_key("sort.toml") && fetching.contains_key("OFL.txt"));
+        // A stylesheet that names one only in a comment, as the fonts' does, doesn't count.
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+        fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+        fs::write(dir.path().join("fonts.css"), "/* OFL.txt */ @font-face { }").unwrap();
+        assert!(!snapshot(dir.path()).unwrap().contains_key("sort.toml"));
+        // A stylesheet that loads one, or an SVG image that names one, counts.
+        for (name, text) in [
+            ("site.css", "@import url(\"OFL.txt\");"),
+            ("print.css", "@import \"OFL.txt\" print;"),
+            ("dark.css", "@import 'sort.toml';"),
+            ("chart.mjs", "import table from './sort.toml';"),
+            ("plot.cjs", "require('./OFL.txt');"),
+            ("figure.svg", "<svg><image href=\"sort.toml\"/></svg>"),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
+            fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
+            fs::write(dir.path().join(name), text).unwrap();
+            assert!(
+                snapshot(dir.path()).unwrap().contains_key("sort.toml"),
+                "{name}"
+            );
+        }
     }
 }

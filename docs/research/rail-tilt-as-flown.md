@@ -10,7 +10,7 @@ angle doesn't grow measurably with the wind (Spearman's ρ = +0.12, p = 0.42, 44
 the collection's 43 vertical-rail flights would cut its mean error by 0.15 to 0.67 points (2% to 8%), or up to
 0.86 (11%) if leans favor the upwind side as the reports' do; all of it would take about 21° on each. **How far to
 trust it:** a few teams dominate, 16% of reports state an angle, and logged tilts carry 0.1° to 3.4° of sensor
-offset. It sizes the [pad-tilt idea](ideas.md) for `bias.collection` against M1.14's 3% target.
+offset. It sizes the [pad-tilt idea](ideas-accuracy-3.md#from-the-2026-12-08-planning-review-adr-413) for `bias.collection` against M1.14's 3% target.
 
 ## 1. What the rules set
 
@@ -133,7 +133,7 @@ Flying one of the 43 vertical flights at θ lowers its simulated apogee by d(θ)
 
 ## What this suggests
 
-- **The pad-tilt idea's expected size** ([ideas.md](ideas.md)): 0.15 to 0.86 points off `bias.collection`, at most a
+- **The pad-tilt idea's expected size** ([the idea](ideas-accuracy-3.md#from-the-2026-12-08-planning-review-adr-413)): 0.15 to 0.86 points off `bias.collection`, at most a
   sixth of the 5.01 points between +8.01% and M1.14's 3%. Logs add at most 6 tilts, the TeleMegas', from the AltOS
   `tilt` column's first row or a 2 s pad mean checked against first motion (boards can sit 45° about or 4° off axis).
 - **A default lean isn't the fix:** a typical 2° to 5° on unknown flights would shave 0.1 to 0.5 points off the scored

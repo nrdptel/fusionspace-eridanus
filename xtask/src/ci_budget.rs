@@ -348,9 +348,36 @@ pub(crate) fn gate_verdict(history: &str, commits: &[String]) -> Result<Verdict,
         );
     }
     Ok(if total > GATE_BUDGET_S {
-        Verdict::Fail(format!(
-            "{what}, over the {GATE_BUDGET_S} s budget: split what made it slow (ADR-149 §1)"
-        ))
+        // The slowest step as the total counts it: the full run's, or a later run's alone.
+        let slowest = full
+            .steps
+            .iter()
+            .map(|&(name, seconds, _)| {
+                let seconds = newer
+                    .iter()
+                    .find(|(n, _, _)| *n == name)
+                    .map_or(seconds, |&(_, s, _)| s);
+                (name, seconds)
+            })
+            .chain(
+                newer
+                    .iter()
+                    .filter(|(name, _, _)| full.steps.iter().all(|(n, _, _)| n != name))
+                    .map(|&(name, seconds, _)| (name, seconds)),
+            )
+            .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(a.0)));
+        let advice = slowest.map_or_else(
+            || "; split what made it slow (ADR-149 §1)".to_string(),
+            |(name, seconds)| {
+                format!(
+                    "; its slowest step, `{name}`, took {seconds} s: if that was this run's load or \
+                     an emptied cache, not the branch, run it alone again on a quiet machine \
+                     (`scripts/gate.sh {name}`) and its newer time counts in place of this one; \
+                     else split what made it slow (ADR-149 §1)"
+                )
+            },
+        );
+        Verdict::Fail(format!("{what}, over the {GATE_BUDGET_S} s budget{advice}"))
     } else {
         Verdict::Ok(format!("{what}, within {GATE_BUDGET_S} s"))
     })
@@ -1035,6 +1062,78 @@ mod tests {
         assert!(gate_verdict("x\ty\n", &commits(&["y"])).is_err());
         assert!(gate_verdict("t\taaaa\t0\t1\tPASS\tfast\n", &commits(&["aaaa"])).is_err());
         assert!(gate_verdict("t\taaaa\t0\t1\tPASS\t9\tfmt:7\n", &commits(&["aaaa"])).is_err());
+    }
+
+    /// Over the budget, the line names the slowest step as the total counts it, and the command
+    /// that times it again alone; a step a later run took alone counts at that run's time.
+    #[test]
+    fn over_the_budget_the_slowest_step_is_named_with_its_command() {
+        let history = "\
+t1\taaaa\t0\t1\tPASS\t2000\tfmt=7 test=300 site=900 validate=600
+";
+        let v = gate_verdict(history, &commits(&["aaaa"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.contains("its slowest step, `site`, took 900 s"),
+            "{text}"
+        );
+        assert!(text.contains("(`scripts/gate.sh site`)"), "{text}");
+        assert!(
+            text.ends_with("else split what made it slow (ADR-149 §1)"),
+            "{text}"
+        );
+        // validate run alone later at 1,000 s: the total is 2,400 s and validate is the slowest.
+        let later = format!("{history}t2\tbbbb\t0\t0\tPASS\t1000\tvalidate=1000\n");
+        let v = gate_verdict(&later, &commits(&["aaaa", "bbbb"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.contains("its slowest step, `validate`, took 1000 s"),
+            "{text}"
+        );
+        // A step the full run left out and a later run took alone counts too.
+        let left = "\
+t1\taaaa\t0\t1\tPASS\t1700\tfmt=7 test=150 validate-left
+t2\tbbbb\t0\t0\tPASS\t1500\tvalidate=1500
+";
+        let v = gate_verdict(left, &commits(&["aaaa", "bbbb"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.contains("its slowest step, `validate`, took 1500 s"),
+            "{text}"
+        );
+        // Two steps as slow: the first by name is named, the same on every run.
+        let tie = "t1\taaaa\t0\t1\tPASS\t2000\tsite=900 docs=900 fmt=7\n";
+        let v = gate_verdict(tie, &commits(&["aaaa"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.contains("its slowest step, `docs`, took 900 s"),
+            "{text}"
+        );
+        assert!(text.contains("on a quiet machine"), "{text}");
+        // No step times recorded: nothing to name, only the split.
+        let bare = "t1\taaaa\t0\t1\tPASS\t2000\t\n";
+        let v = gate_verdict(bare, &commits(&["aaaa"])).unwrap();
+        let Verdict::Fail(text) = v else {
+            panic!("{v:?}")
+        };
+        assert!(
+            text.ends_with("budget; split what made it slow (ADR-149 §1)"),
+            "{text}"
+        );
+        // Within the budget nothing is named.
+        let v = gate_verdict("t1\taaaa\t0\t1\tPASS\t900\tsite=800\n", &commits(&["aaaa"])).unwrap();
+        assert!(
+            matches!(v, Verdict::Ok(ref t) if !t.contains("slowest")),
+            "{v:?}"
+        );
     }
 
     /// A step run alone after the newest full run, at a later commit of the branch, replaces that
