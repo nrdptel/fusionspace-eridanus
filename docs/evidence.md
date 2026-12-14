@@ -781,7 +781,7 @@ The register holds 42 rows, as of December 14, 2026.
   - NASA NTRS's public API, by title (ogive-cylinder, ogive nose and forebody drag)
   - web searches by exact title for the Strike and Whitfield note and for supersonic tangent-ogive pressures
 
-  It found nothing new that meets the want: NTRS 20040006484 has two Mach numbers, 1.61 and 2.01, so nothing between Mach 1 and 1.3, on one body whose length is 12.2 diameters; NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield's note "Forebody Drag Characteristics of an Ogive Cylinder" (1959), named in the references of a report already found (AD0854541) as a measured forebody drag of an ogive, is still not located.
+  It found nothing new that meets the want: NTRS 20040006484 has two Mach numbers, 1.61 and 2.01, so nothing between Mach 1 and 1.3, on one body whose length is 12.2 diameters; NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield's note "Forebody Drag Characteristics of an Ogive Cylinder" (1959), which the references of a report already found (AD0854541) list, is still not located.
 - [G41](#g41), November 20, 2026, looked at:
   - NASA TR R-100 (Stoney, 1961) and Hoerner's Fluid-Dynamic Drag (1965), for a subsonic rule for the base behind a boattail
   - NACA RM E54I13 (Salmi) and NACA RM L51L03 (Stoney), for measured base pressures behind cones held without a rear sting

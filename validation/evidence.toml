@@ -1590,7 +1590,7 @@ looked = [
   "NASA NTRS's public API, by title (ogive-cylinder, ogive nose and forebody drag)",
   "web searches by exact title for the Strike and Whitfield note and for supersonic tangent-ogive pressures",
 ]
-found = "nothing new that meets the want: NTRS 20040006484 has two Mach numbers, 1.61 and 2.01, so nothing between Mach 1 and 1.3, on one body whose length is 12.2 diameters; NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield's note \"Forebody Drag Characteristics of an Ogive Cylinder\" (1959), named in the references of a report already found (AD0854541) as a measured forebody drag of an ogive, is still not located."
+found = "nothing new that meets the want: NTRS 20040006484 has two Mach numbers, 1.61 and 2.01, so nothing between Mach 1 and 1.3, on one body whose length is 12.2 diameters; NASA TM X-3128, NACA RM L52F23 and NTRS 20030067331 are already cited. Strike and Whitfield's note \"Forebody Drag Characteristics of an Ogive Cylinder\" (1959), which the references of a report already found (AD0854541) list, is still not located."
 
 [[row]]
 id = "G41"
