@@ -33,11 +33,11 @@ magnitude, not a budget. "Sim high": a cause makes the simulation read high.
 
 ## How much apogee a cause buys
 
-| for 1% more | project's Monte Carlo rocket, 1,113 m [A11] | Calisto, 3,181 m [B7] | Project R, Mach 2.7 [B9] |
-|---|---|---|---|
-| total impulse | about 0.9% | 1.46% | 2.3% |
-| dry mass | −0.32% | −0.90% | |
-| drag | −0.51% | −0.31% (drag area) | −0.57% (C_D) |
+| for 1% more | project's Monte Carlo rocket, 1,113 m [A11] | Calisto, 3,181 m [B7] | Project R, Mach 2.7 [B9] | the collection's 60, mean ([report](../../validation/reports/fixture-flights.md#what-the-bias-is-sensitive-to-issue-479)) |
+|---|---|---|---|---|
+| total impulse | about 0.9% | 1.46% | 2.3% | 1.05% (from −3%) |
+| dry mass | −0.32% | −0.90% | | −0.52% (from +5%) |
+| drag | −0.51% | −0.31% (drag area) | −0.57% (C_D) | −0.41% (C_D, from ×1.1) |
 
 Calisto's are this note's arithmetic from [B7]'s regression; Project R's from [B9] p. 41, Table 4. Toy vertical H to L
 flights with drag give 0.6–1.3% per 1% of impulse (**Inference**). The impulse figure grows with the flight: an instant
@@ -148,8 +148,9 @@ Student Launch runs with weighed mass read 3.6–18.4% high (as-built mass growt
 ## What this suggests
 
 1. **Report a source-weighted mean** beside the flight mean ([early-deployment-bias](early-deployment-bias.md)).
-2. **The collection's own elasticities:** rerun the 53 with dry mass +5%, C_D × 1.1 and impulse −3%.
-3. **Split the bias by a whole-rocket mass override** (aggregates only): if it survives, mass is not the cause.
+2. **The collection's own elasticities,** measured 2026-12-14 (table above): alone, the +8.01% takes 15% more dry mass, 20% more C_D or 7.7% less impulse, read straight from the mean rates.
+3. **Split by a stage's mass override** ([report](../../validation/reports/fixture-flights.md#what-the-bias-is-sensitive-to-issue-479)): +12.50% on the 34 flights with one, +2.15% on the 26 without, so the bias holds where mass is overridden;
+   but 23 of the 34 are the two early-deployment sources', whose files leave 4% of outside parts at OpenRocket's default regular paint (others 75%): test finish next.
 4. **No fin–body interference term by default** on thin fins ([junction drag](junction-drag.md), its suggestions).
 5. **A nozzle exit per motor** for pressure thrust: RCS drawings give one for 213 of 215 AeroTech reloads at 38–98 mm
    ([nozzle exits](nozzle-exits.md) §1), certifiers for 2 of 1,004 motors ([motor data](motor-data.md) §2). Apogees
@@ -161,7 +162,6 @@ Student Launch runs with weighed mass read 3.6–18.4% high (as-built mass growt
   burn rate, impulse unknown [A10]); whether OpenRocket corrects for ambient pressure (unchecked: its source is GPL).
 - Fin–body interference on filleted, painted HPR fins at flight Reynolds numbers; a flight-measured HPR coast C_D
   against OpenRocket's; the button drag of either code against a measurement; ERA5's wind 2–5 m above a pad.
-- The collection's own impulse elasticity: the toy's 0.6–1.3%, which later notes reuse, is low at 3 km (1.46%).
 
 ## Sources
 

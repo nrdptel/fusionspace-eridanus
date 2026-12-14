@@ -90,6 +90,9 @@ pub(crate) const REPORT_JSON: &str = "validation/reports/fixture-flights.json";
 /// The committed report's page.
 pub(crate) const REPORT_MD: &str = "validation/reports/fixture-flights.md";
 
+/// The collection's catalog of flights, read for who flew each (issue #479): never written.
+pub(crate) const SOURCES: &str = "refs/hpr-sim-fixtures/flights.csv";
+
 /// The collection's tier-A flights, and those whose design is a `.ork` (its `flights.csv` at the
 /// pinned commit, ADR-151): the manifest must hold exactly that many.
 pub(crate) const TIER_A: usize = 89;
@@ -920,19 +923,96 @@ fn simulation_of(
     environment: Environment,
     rail: Rail,
 ) -> Result<Simulation, String> {
+    flown_of(&design.rocket, configuration, environment, rail, None)
+}
+
+/// [`simulation_of`] for `rocket` in place of the design's, its zero-lift drag coefficient
+/// times `drag_scale` if one is given (`Simulation::with_drag_scale`), set before the
+/// separations so that a stage lit after one keeps it: the runs of what the bias is sensitive
+/// to (issue #479, [`crate::bias_sensitivity`]). With the design's rocket and no scale it is
+/// the report's own flight.
+fn flown_of(
+    rocket: &hpr_design::Rocket,
+    configuration: &ork::MotorConfiguration,
+    environment: Environment,
+    rail: Rail,
+    drag_scale: Option<f64>,
+) -> Result<Simulation, String> {
     let settings = FlightSettings {
         accept_design_errors: true,
         ..FlightSettings::default()
     };
-    let simulation = Simulation::new(
-        &design.rocket,
-        &configuration.id,
-        environment,
-        rail,
-        settings,
-    )
-    .map_err(|error| error.to_string())?;
+    let simulation = Simulation::new(rocket, &configuration.id, environment, rail, settings)
+        .map_err(|error| error.to_string())?;
+    let simulation = match drag_scale {
+        Some(scale) => simulation
+            .with_drag_scale(scale)
+            .map_err(|error| error.to_string())?,
+        None => simulation,
+    };
     as_flown(simulation, configuration)
+}
+
+/// The apogees of `design`'s flight with one input moved at a time, as
+/// [`crate::bias_sensitivity`] asks: every stage's mass without its motors, the zero-lift drag
+/// coefficient, and every motor's total impulse, each by its scale there, in metres climbed.
+/// The mass and the impulse are moved as the validation uncertainty's input part moves them
+/// ([`hpr_validate::input_uncertainty::InputDraw::rocket`]).
+fn moved_apogees(
+    design: &ork::Design,
+    configuration: &ork::MotorConfiguration,
+    day: &Environment,
+    rail: Rail,
+) -> Result<[f64; 3], String> {
+    use crate::bias_sensitivity::{DRAG_SCALE, DRY_MASS_SCALE, IMPULSE_SCALE};
+    use hpr_validate::input_uncertainty::InputDraw;
+    let drawn = |draw: InputDraw| -> Result<f64, String> {
+        let rocket = draw
+            .rocket(&design.rocket)
+            .map_err(|error| error.to_string())?
+            .ok_or("the moved input left the rocket as it was")?;
+        climbed_m(&flown_of(&rocket, configuration, day.clone(), rail, None)?)
+    };
+    Ok([
+        drawn(InputDraw {
+            dry_mass_scale: DRY_MASS_SCALE,
+            ..InputDraw::NONE
+        })?,
+        climbed_m(&flown_of(
+            &design.rocket,
+            configuration,
+            day.clone(),
+            rail,
+            Some(DRAG_SCALE),
+        )?)?,
+        drawn(InputDraw {
+            impulse_scale: IMPULSE_SCALE,
+            ..InputDraw::NONE
+        })?,
+    ])
+}
+
+/// Who flew each of the collection's flights, by its id: the team or flier its catalog's
+/// `flights.csv` names. Read only to pool the sources' flights (issue #479); never written.
+fn sources(root: &Path) -> Result<BTreeMap<String, String>, String> {
+    let text = fs::read_to_string(root.join(SOURCES))
+        .map_err(|error| format!("reading {SOURCES}: {error}"))?;
+    let records = crate::logs::csv_records(&text);
+    let header = records
+        .first()
+        .ok_or_else(|| format!("{SOURCES} is empty"))?;
+    let column = |name: &str| {
+        header
+            .iter()
+            .position(|field| field == name)
+            .ok_or_else(|| format!("{SOURCES} has no column {name}"))
+    };
+    let (id, source) = (column("flight_id")?, column("flier_or_team")?);
+    Ok(records
+        .iter()
+        .skip(1)
+        .filter_map(|record| Some((record.get(id)?.clone(), record.get(source)?.clone())))
+        .collect())
 }
 
 /// [`simulation_of`] with the tip-off phase off: the flight held to OpenRocket, which has no
@@ -1140,6 +1220,8 @@ fn fly_all(
     let mut bands: Vec<crate::drag_bands::BandFlight> = Vec::new();
     let mut terms: Vec<crate::drag_terms::TermFlight> = Vec::new();
     let mut tip_offs: Vec<crate::tip_off_flights::CollectionFlight> = Vec::new();
+    let mut sensitivities: Vec<crate::bias_sensitivity::CollectionFlight> = Vec::new();
+    let sources = sources(root)?;
     // Read before any flight, so that a broken reference stops the run before the flying.
     let base_reference =
         crate::drag_terms::base_reference(&crate::aero_base_power::generate(root)?)?;
@@ -1395,10 +1477,36 @@ fn fly_all(
         } else {
             None
         };
+        let bytes = fs::read(root.join(&entry.design)).map_err(|error| format!("{at}: {error}"))?;
+        let design_sha = crate::ork_supply::sha256(&bytes);
+        // What the bias is sensitive to, and what the design file says of its mass and finish
+        // (issue #479): never written but in aggregate.
+        let [heavier_m, draggier_m, weaker_m] = moved_apogees(&design, chosen, &day, rail)
+            .map_err(|error| format!("{at}: an input moved: {error}"))?;
+        let document = ork::read(&bytes).map_err(|error| format!("{at}: {error}"))?;
+        sensitivities.push(crate::bias_sensitivity::CollectionFlight {
+            design: design_sha.clone(),
+            facts: crate::bias_sensitivity::facts(&document.value.document.root)
+                .map_err(|error| format!("{at}: {error}"))?,
+            source: sources
+                .get(at)
+                .ok_or_else(|| format!("{at}: {SOURCES} has no such flight"))?
+                .clone(),
+            early,
+            logged_m,
+            as_flown_m: hpr_m,
+            heavier_m,
+            draggier_m,
+            weaker_m,
+        });
+        println!(
+            "fixture-flights: {at:<48} moved: mass {:+6.2}%  drag {:+6.2}%  impulse {:+6.2}%",
+            percent(heavier_m, hpr_m),
+            percent(draggier_m, hpr_m),
+            percent(weaker_m, hpr_m)
+        );
         tip_offs.push(crate::tip_off_flights::CollectionFlight {
-            design: crate::ork_supply::sha256(
-                &fs::read(root.join(&entry.design)).map_err(|error| format!("{at}: {error}"))?,
-            ),
+            design: design_sha,
             two_guides,
             guided_m: hpr_guided_m,
             tip_off_m: hpr_m,
@@ -1492,6 +1600,7 @@ fn fly_all(
             bands,
             terms,
             tip_off: crate::tip_off_flights::CollectionTipOff::of(&tip_offs)?,
+            sensitivity: crate::bias_sensitivity::BiasSensitivity::of(&sensitivities)?,
         },
         kept,
     ))
@@ -1574,6 +1683,9 @@ pub(crate) struct Report {
     pub terms: crate::drag_terms::DragTerms,
     /// What the tip-off phase moves on the flights compared, in aggregate (M1.14b14).
     pub tip_off: crate::tip_off_flights::CollectionTipOff,
+    /// What the apogee bias is sensitive to, and its split by the design's mass override, in
+    /// aggregate (issue #479).
+    pub sensitivity: crate::bias_sensitivity::BiasSensitivity,
 }
 
 /// How many flights went where.
@@ -1768,6 +1880,9 @@ impl Report {
     pub(crate) fn check_consistent(&self, page: &str) -> Result<(), String> {
         let c = &self.counts;
         let fail = |why: String| Err(format!("{REPORT_JSON}: {why}"));
+        self.sensitivity
+            .check(c.compared)
+            .map_err(|why| format!("{REPORT_JSON}: {why}"))?;
         let not_flown = |who: &str| -> usize {
             self.not_flown
                 .iter()
@@ -2136,6 +2251,7 @@ impl Report {
         page.push_str(&self.bands.to_markdown());
         page.push_str(&self.terms.to_markdown());
         page.push_str(&self.tip_off.markdown());
+        page.push_str(&self.sensitivity.markdown());
         let _ = writeln!(page, "\n## Sources\n");
         let _ = writeln!(page, "{FLIGHT_DATA_CREDIT}\n");
         let _ = writeln!(page, "{ERA5_CREDIT}");
