@@ -167,8 +167,9 @@ adds a source.
   with Calisto at two motor positions), taken from RocketPy's notebooks and test code (never from its
   data files). Cavour, Genesis, Lince, Astra, Andromeda and Erebus 11 have no motor dry mass; their
   designs give it 1e-15 kg, since HPR Sim needs a positive one. The inputs are recorded
-  in `validation/fixtures/design/rocketpy-rocket-mass.json` with RocketPy's outputs (and, for six
-  of them, the rail length, inclination and heading in
+  in `validation/fixtures/design/rocketpy-rocket-mass.json` with RocketPy's outputs (and, for
+  Calisto, Bella Lui, NDRT 2020, Valetudo, Juno III and Prometheus, the rail length, inclination and
+  heading in
   `validation/fixtures/flight/rocketpy-whole-flight.json`, whose drag is declared by the generator
   rather than taken from RocketPy's exports), and turned into
   `validation/designs/rocketpy-*.json` by `cargo xtask designs`. RocketPy's motor thrust files carry
