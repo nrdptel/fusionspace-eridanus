@@ -98,8 +98,9 @@ and, less certainly, supersonic.
     pods' and the body's effect on each other's flow, and HPR Sim a single pod's off-axis moments
     ([Pods](#pods)).
   - *[Tube fins](../glossary.md#tube-fin)*, each tube a ring wing below Mach 0.8: the slope is
-    within 3% of five rings measured in a wind tunnel. No tube fin rocket has been checked against
-    a measurement. On OpenRocket's example, HPR Sim's apogee is 6.95% higher, a net gap in the drag.
+    within 3% of five rings measured in a wind tunnel. No tube fin rocket's margin has been checked
+    against a flight. The one weak measurement of the tubes' center, a blower-jet test of four small
+    models, can't tell HPR Sim and OpenRocket apart. On OpenRocket's example, HPR Sim's apogee is 6.95% higher, a net gap in the drag.
     OpenRocket's tube-fin drag was refined against real flights, so HPR Sim's probably reads
     low. The center of pressure rests on a judgment that moves that example's margin from 0.29 to
     0.79 calibers, against OpenRocket's 1.87. The gap to OpenRocket is measured on 14 probe
@@ -2815,8 +2816,9 @@ and neither code's roll is compared.
 A [tube fin](../glossary.md#tube-fin) set is a ring of short open tubes around the airframe, in
 place of flat fins. HPR Sim flies each tube as an **annular wing** (a ring wing). That is a wing bent round into a tube, which lifts when the air meets it at an angle.
 
-**Only its parts are validated: no tube fin rocket has been checked against a wind tunnel or a
-measured flight.** The ring wing's slope is within 3% of five rings measured in a wind tunnel,
+**Only its parts are validated: no tube fin rocket's margin has been checked against a measured
+flight.** The one weak measurement of the tubes' center, a blower-jet test of four small models,
+can't tell HPR Sim and OpenRocket apart ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). The ring wing's slope is within 3% of five rings measured in a wind tunnel,
 which were thick and cambered, not paper tubes. What the tubes do to each other and to the body is
 not modeled. Nothing measures it, and theory predicts more lift than HPR Sim gives
 ([#234](https://github.com/nrdptel/fusionspace-eridanus/issues/234)).
