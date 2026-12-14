@@ -531,9 +531,9 @@ The register holds 42 rows, as of December 14, 2026.
   - GitHub code search by extension (.eeprom, .telem, .rff, .xtra, .als, .fipa, .pf2, .odf, .gpx)
   - Zenodo records published since November 28, 2026 (18 queries)
   - arXiv submissions since November 20, 2026 (12 queries)
-  - the 2026-12-04 leads' repositories, rechecked for licences
+  - the 2026-12-04 leads' repositories, rechecked for licenses
 
-  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The 2026-12-04 leads still state no licence.
+  It found one openly licensed design and log pair: Sxtvrn/Lynk-V1 (code MIT; designs, simulation and data CC BY 4.0), a 56 mm model rocket on a TSP F35 with an OpenRocket file, the motor file and two flights' barometric logs whose time column is synthetic. Both flights reach 41 and 47 percent of the OpenRocket apogee, and the README sets prediction against measurement, so they are anomalous and not blind. Cached under refs/ only. The 2026-12-04 leads still state no license.
 - [G25](#g25), October 17, 2026, looked at:
   - Apogee Components' RockSim information page
   - OpenRocket's documentation and wiki on importing and exporting
