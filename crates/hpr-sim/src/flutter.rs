@@ -902,7 +902,7 @@ mod tests {
                 vec![FlutterIssue::NoHobbyFinMeasured]
             );
         }
-        // The same rule on readings already taken; one that isn't a number warns.
+        // The same rule on readings already taken; one that isn't a number meets its own half.
         assert_eq!(
             FlutterIssue::met(0.2066, Some(0.88)),
             p.issues(passed, P0, Some(&summary)).unwrap()
