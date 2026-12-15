@@ -141,26 +141,26 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 <!-- cli: end -->
 
-A caliber here is the rocket's widest body diameter, 66 mm (2.6 in). So the margin off the rail,
-1.69 calibers, puts the center of pressure about 1.69 × 66 mm ≈ 112 mm (4.4 in) behind the center
-of gravity. The `CG and CP` line gives the two points it came from as the rocket leaves the rail,
-measured from the nose tip in meters and inches. They're 0.811 m (31.9 in) and 0.923 m (36.3 in),
-112 mm (4.4 in) apart. The line also says where the center of gravity comes from: here, the parts
-as the file draws them, not a balance you measured
+A caliber here is the rocket's widest body diameter, 66 mm (2.6 in). The margin off the rail is
+1.69 calibers, so the center of pressure sits about 1.69 × 66 mm ≈ 112 mm (4.4 in) behind the
+center of gravity. The `CG and CP` line gives the two points it came from as the rocket leaves the
+rail, measured from the nose tip in meters and inches. They're 0.811 m (31.9 in) and 0.923 m
+(36.3 in), 112 mm (4.4 in) apart. The line also says where the center of gravity comes from. Here
+it is the parts as the file draws them, not a balance you measured
 ([fly the rocket you built](#fly-the-rocket-you-built)). A design can count its calibers in
-another diameter, its nose's base or one it gives; the margin line then names it, as a smaller one
-reads every margin larger.
+another diameter: its nose's base, or one it gives. The margin line then names it, since a smaller
+caliber reads every margin larger.
 
-The first margin is the one on the pad, with the motor loaded: 1.63 calibers. By the rail exit,
-0.12 s into the burn, propellant has burned and the center of gravity has moved 4.4 mm (0.17 in) forward, from
-0.815 m (32.1 in) to 0.811 m (31.9 in), so the margin there is 0.07 calibers larger. A rule for the rocket on
-the pad asks for the first figure ([published guidance](#compare-with-published-guidance)). Each
-margin is rounded down to the hundredth, so one just short of a round number never prints as
-meeting it.
+The first margin is the one on the pad, with the motor loaded: 1.63 calibers. The rail exit comes
+0.12 s into the burn. By then propellant has burned, and the center of gravity has moved 4.4 mm
+(0.17 in) forward. It sat 0.815 m (32.1 in) from the nose tip on the pad, and 0.811 m (31.9 in) at
+the rail exit. So the margin there is 0.07 calibers larger. A rule for the rocket on the pad asks
+for the first figure ([published guidance](#compare-with-published-guidance)). Each margin is
+rounded down to the hundredth, so one just short of a round number never prints as meeting it.
 
 Two measurements check the figure, each with the motor in its own state. To check the margin on the
-pad, balance the rocket loaded, motor in, as it stands on the pad, and compare where it balances
-with the pad's center of gravity, `pad_stability.cg_station_m` in `--json`. Each millimeter the
+pad, balance the rocket loaded, motor in, as it stands on the pad. Compare where it balances with
+the pad's center of gravity, `pad_stability.cg_station_m` in `--json`. Each millimeter the
 balance point sits aft of it takes a millimeter off the distance to the center of pressure. To fly
 your measurement instead, weigh and balance the rocket with the motor out and enter it as an
 override ([fly the rocket you built](#fly-the-rocket-you-built)).
@@ -280,8 +280,8 @@ the sources' guidance, not the simulator's judgment.**
   motor burnout. Section 10.3.1 (page 44) allows at most 18% at launch. The 2026 guide held the
   minimum longer, until the first recovery deployment. HPR Sim's least margin runs on past burnout
   to apogee or the first deployment, whichever comes first, so it can read below the guide's. From
-  launch, the margin on the pad counts too: the smaller of it and the least in flight is the one
-  to hold against the minimum.
+  launch, the margin on the pad counts too. Hold the smaller of it and the least in flight against
+  the minimum.
 
 Barrowman's and OpenRocket's guidance name no instant. The margin on the pad is usually the
 smallest, as the burn moves the center of gravity forward. The least in flight is smaller only
@@ -346,7 +346,7 @@ with `hpr sim`, which reads those overrides ([the `.ork` page](format/ork.md)).
 
 Leave the motor out of the measurement. An override never covers a motor, in HPR Sim or
 OpenRocket, and both add the motor's own mass. So a rocket weighed with its motor in would carry
-it twice. The margin then rests on your rocket's measured mass, not the drawing's, and the
+it twice. The margin then rests on your rocket's measured mass, not the drawing's. The
 `CG and CP` line says so: "the CG the file states", with the motor's added. Balancing it motor in
 is the other check, of the margin on the pad (above, under the first flight).
 
@@ -359,15 +359,15 @@ The margin's checks, case by case:
 - A margin in calibers is only as good as its center of gravity: its error in calibers is the
   center of gravity's. Over 13 public designs whose builders measured the balance point, the
   design file's center of gravity sat a median 0.23 caliber from it. The built rocket balanced
-  from 0.35 caliber forward of the file's center of gravity to 0.96 caliber aft of it, and aft, on
-  5 of the 13, reads the margin high
+  from 0.35 caliber forward of the file's center of gravity to 0.96 caliber aft of it. On the 5 of
+  the 13 that balanced aft, the file's margin reads high
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cg-known-to.md#4-the-design-file-against-the-balance-point-13-pairs)).
-  The `CG and CP` line says whether the center of gravity is the file's parts as drawn or a center
-  of gravity the file states, which is a measurement if you entered one.
-- A shoulder drawn past the end of the body part it fits into, or through a ring, bulkhead or tube
-  inside it, can't be built as drawn, yet each part's mass flies where it is drawn. Either part
-  may be the one drawn wrong, so a flight with one warns of
-  [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777): where the center of
+  The `CG and CP` line says whether the center of gravity is the file's parts as drawn or one the
+  file states. A stated one is a measurement if you entered one.
+- A shoulder can't be built as drawn if it runs past the end of the body part it fits into. The
+  same goes for one drawn through a ring, bulkhead or tube inside that part. Yet each part's mass
+  flies where it is drawn. Either part may be the one drawn wrong, so a flight with one warns of
+  [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777). Where the center of
   gravity comes from the parts, the margin may read high or low
   ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 - On OpenRocket's examples, HPR Sim's margin is within 0.02 calibers on 41 of 53 flights. For
