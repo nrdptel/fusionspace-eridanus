@@ -627,9 +627,8 @@ pub enum KnownIssue {
     /// is not measured, so the margin may read high or low.
     ImportedNormalForceTable,
     /// [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777): a shoulder that runs
-    /// past the end of the body part it fits into, or through a rigid part inside it
-    /// ([`shoulders_out_of_place`]), can't be built as drawn, yet its mass and the other part's
-    /// fly where they are drawn. So a center of gravity taken from the parts, and with it the
+    /// past the end of the body part it fits into, or through a rigid part inside it, can't be
+    /// built as drawn, yet its mass and the other part's fly where they are drawn. So a center of gravity taken from the parts, and with it the
     /// margin, may read high or low.
     ShoulderOutOfPlace,
 }
@@ -1713,8 +1712,11 @@ fn largest(a: f64, b: f64) -> f64 {
 /// so a broken one can't hide the warning.
 fn shoulders_out_of_place(layout: &Layout) -> Vec<String> {
     let tolerance = hpr_design::tree::LENGTH_TOLERANCE_M;
-    // Written out so a NaN counts as past.
-    let past = |a: f64, b: f64| !(a <= b + tolerance);
+    // Unordered, as with a NaN, counts as past.
+    let past = |a: f64, b: f64| {
+        a.partial_cmp(&(b + tolerance))
+            .is_none_or(core::cmp::Ordering::is_gt)
+    };
     let mut out = Vec::new();
     for (index, component) in layout.components.iter().enumerate() {
         let (fore_shoulder, aft_shoulder) = match &component.part {
@@ -1797,7 +1799,8 @@ fn shoulders_out_of_place(layout: &Layout) -> Vec<String> {
 
 /// The out-of-place shoulders' issue a flight meets
 /// ([#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777)): where any nose cone or
-/// transition of `layout` has a shoulder [`shoulders_out_of_place`] finds, at any speed and whatever
+/// transition of `layout` has a shoulder past the end of the body part it fits into, or through a
+/// rigid part inside it by more than the design checks' fit tolerance, at any speed and whatever
 /// the drag or normal force, as it is the rocket's mass. The layout is the launch stack's, which
 /// holds every shoulder. None for a flight with no top Mach number.
 #[must_use]
