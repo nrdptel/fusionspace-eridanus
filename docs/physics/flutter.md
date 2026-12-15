@@ -63,11 +63,11 @@ other, to your fins and your rocket's flight.
   §4). All these laminates are one lab's, roots clamped, at 11 to 29 m/s (36 to 95 ft/s), and none is a bound.
 
   Wood grain at an angle to the span couples bending to twist too. Read as a free strip, HPR Sim's
-  speed is high for it, an inference from handbook tables ([Shear moduli](#shear-moduli)). The
-  tests found read the other way. Three laminated spruce wings, outer plies along a swept quarter
-  chord, fluttered in flight. HPR Sim's speed is 0.52 to 0.54 times their onsets, the safe side.
-  Their roots were welded and their center ply ran streamwise, so the grain's own effect isn't isolated
-  ([fin flutter tests][tests-note], §2). A clamped root resists the coupling, so the sign is open.
+  speed is high for it, an inference from handbook tables ([Shear moduli](#shear-moduli)). One
+  report's three laminated spruce wings, flown with their outer plies at an angle to the span, read
+  the other way, on the safe side ([fin flutter tests][tests-note], §2). They sat on plates welded
+  to a sleeve, and their center ply ran streamwise, so the grain's own effect isn't isolated. Its
+  sign is open.
 
   Flat plates and other fins of one material read below 1, the safe side, as tested: 0.14 to 0.65
   on the counted plates, all clamped at the root ([measured flutter onsets][onsets-note]), and 0.35
