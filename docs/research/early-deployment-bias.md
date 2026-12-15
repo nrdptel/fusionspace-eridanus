@@ -114,7 +114,7 @@ collection here is an aggregate (ADR-151). How sure: high that 18 of the 19 char
    two sources behind 15 of the 19 (aggregates only). This answers [apogee-bias](apogee-bias.md)'s suggestion 1 and
    narrows its suggestion 3. Counted 2026-12-14 ([report](../../validation/reports/fixture-flights.md#the-two-sources-with-the-most-early-deployments)):
    23 of their 24 flights' files override a stage's mass over its parts (11 of the other 36), and 4% of their outside
-   parts fly regular paint, OpenRocket's default finish (75% of the others'). None of the files says it was weighed.
+   parts fly regular paint (75% of the others'). None of the files says its mass was weighed.
 5. **Drop early deployment as a candidate cause** in [apogee-bias](apogee-bias.md)'s budget: the bound and the traces
    both put it under 0.3% (one flight, under about 1%).
 

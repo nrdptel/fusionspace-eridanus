@@ -353,7 +353,7 @@ Most of the flights flagged as deploying before apogee come from two sources, te
 | of those, stating no finish | 0 | 0 |
 | of those, flying regular paint (no finish, `normal`, or a word HPR Sim's reader doesn't know) | 2 (4%) | 176 (75%) |
 
-Regular paint, `normal`, is OpenRocket's default finish ([its technical documentation](https://openrocket.sourceforge.net/techdoc.pdf), section 6), so a file can't tell a regular paint a builder chose from one left at the default.
+OpenRocket flies regular paint, 60 µm, on a part that states no finish or a word it doesn't know, as HPR Sim's reader does (`validation/oracles/openrocket/finish.py`). A file doesn't say whether a part's `normal` was chosen.
 
 ## Sources
 

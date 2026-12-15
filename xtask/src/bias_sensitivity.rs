@@ -80,9 +80,9 @@ pub(crate) struct DesignFacts {
     pub outside_parts: usize,
     /// Of those, the ones that state none: OpenRocket then flies regular paint.
     pub unstated_finish: usize,
-    /// Of those, the ones that fly regular paint, OpenRocket's default finish: no finish
-    /// stated, `normal`, or a word the reader has no roughness for (`hpr_io::ork`'s `finish`).
-    /// A file doesn't say whether a builder chose it.
+    /// Of those, the ones that fly regular paint: no finish stated, `normal`, or a word the
+    /// reader has no roughness for (`hpr_io::ork`'s `finish`), as OpenRocket flies each
+    /// (`validation/oracles/openrocket/finish.py`).
     pub regular_paint: usize,
 }
 
@@ -774,10 +774,10 @@ impl BiasSensitivity {
         let _ = writeln!(
             md,
             "| of those, flying regular paint (no finish, `normal`, or a word HPR Sim's reader \
-             doesn't know) | {} | {} |\n\nRegular paint, `normal`, is OpenRocket's default \
-             finish ([its technical documentation](https://openrocket.sourceforge.net/techdoc.pdf), \
-             section 6), so a file can't tell a regular paint a builder chose from one left at \
-             the default.",
+             doesn't know) | {} | {} |\n\nOpenRocket flies regular paint, 60 µm, on a part \
+             that states no finish or a word it doesn't know, as HPR Sim's reader does \
+             (`validation/oracles/openrocket/finish.py`). A file doesn't say whether a part's \
+             `normal` was chosen.",
             share(p),
             share(r)
         );
