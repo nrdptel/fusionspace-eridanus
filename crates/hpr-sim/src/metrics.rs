@@ -459,6 +459,14 @@ pub struct FlightSummary {
     /// before this field was.
     #[serde(default)]
     pub max_powered_moment_slope_per_rad: Option<Peak>,
+    /// The stability on the pad, at the flight's first instant, with every motor loaded and none
+    /// yet burned: the margin a rule for the pad asks for. As the motors burn, the center of
+    /// mass moves forward on most rockets, so this margin is below the rail exit's
+    /// ([#1249](https://github.com/nrdptel/fusionspace-eridanus/issues/1249)). `None` for a
+    /// flight begun in the air ([`Simulation::run_free`]), and in a summary written before
+    /// this field was.
+    #[serde(default)]
+    pub pad_stability: Option<Stability>,
     /// The stability as the last rail guide left the rail.
     pub rail_exit_stability: Option<Stability>,
     /// The largest angle of attack more than [`HIGH_ANGLE_GRACE_S`] after the rail exit (or the
@@ -552,6 +560,8 @@ pub struct FlightMetrics {
     separated: bool,
     /// The top Mach number of each vehicle the flight flew, as [`Self::max_mach_by_vehicle`].
     vehicle_max_mach: Vec<Option<Peak>>,
+    /// The stability at the first step's start, for a flight begun on the pad.
+    pad: Option<Stability>,
     rail_exit: Option<Stability>,
     stability: Vec<Stability>,
     min_static_margin: Option<Peak>,
@@ -822,6 +832,7 @@ impl FlightMetrics {
             min_flight_margin_cal: self.min_flight_margin,
             min_powered_static_margin_cal: self.min_powered_static_margin,
             max_powered_moment_slope_per_rad: self.max_powered_moment_slope,
+            pad_stability: self.pad,
             rail_exit_stability: self.rail_exit,
             max_angle_of_attack_rad: self.max_angle_of_attack,
             landing,
@@ -848,7 +859,9 @@ impl Observer for FlightMetrics {
         if self.last_end_s.is_none() {
             match phase {
                 Phase::Pad | Phase::Rail | Phase::TipOff => {
-                    self.launch_height_m = Some(start.height_above_ground_m)
+                    self.launch_height_m = Some(start.height_above_ground_m);
+                    // Every motor loaded, none burned yet: the pad's margin (#1249).
+                    self.pad = Some(step.stability(a)?);
                 }
                 // A flight begun in the air on its way down has no apogee to come.
                 _ if start.vertical_speed_m_s <= 0.0 => self.past_apogee = true,
@@ -2144,6 +2157,32 @@ mod tests {
             "static margin",
         );
         assert_eq!(summary.rail_exit_stability, Some(first));
+        // On the pad, every motor loaded (#1249): the center of mass at the first instant, the
+        // same center of pressure, and a margin below the rail exit's, as the burn moves the
+        // center of mass forward.
+        let pad = summary.pad_stability.unwrap();
+        // A flight from the pad starts at its motor's ignition, before liftoff.
+        let start_s = 0.0;
+        assert_eq!(pad.time_s, start_s);
+        assert!(result.event(EventKind::Liftoff).unwrap().sample.time_s > start_s);
+        let pad_cg_m = -sim.assembly().mass_properties_lit(start_s, &lit).cg_m.z;
+        close(
+            pad.cg_station_m,
+            pad_cg_m,
+            1e-12,
+            "center of mass on the pad",
+        );
+        close(
+            pad.static_margin.margin_cal.unwrap(),
+            (cp_m - pad_cg_m) / d,
+            1e-12,
+            "static margin on the pad",
+        );
+        assert!(pad_cg_m > cg_m, "{pad_cg_m} {cg_m}");
+        assert!(
+            pad.static_margin.margin_cal.unwrap() < first.static_margin.margin_cal.unwrap(),
+            "{pad:?} {first:?}"
+        );
         let min = summary.min_static_margin_cal.unwrap();
         assert!(
             series
@@ -2366,6 +2405,7 @@ mod tests {
         assert_eq!(summary.launch_height_m, None);
         assert_eq!(summary.apogee.unwrap().gain_m, None);
         assert_eq!(summary.rail_exit_stability, None);
+        assert_eq!(summary.pad_stability, None);
 
         // Reused forward in time, not cleared: the first flight's steps are still counted.
         let short = valetudo(Environment::standard(site()).unwrap(), capped(5.0));
