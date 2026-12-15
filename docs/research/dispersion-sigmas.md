@@ -106,11 +106,11 @@ priors. Read 2026-10-17. **Inference** marks this note's arithmetic, including e
 
 ## 7. Recovery and others
 
-Parachute C_D or CdS: 10% [1, 2, 10], 15% [5, 8], 1% main and 7% drogue [6]. Deployment delay 0.1–0.5 s [5, 6, 8,
-10]. Fin cant 0.5° [1]. Professional thrust misalignment 0.03–0.07°, fin misalignment 0.003–0.07° [14–17]; on
-Black Brant VC, wind and thrust misalignment make 37.6 of its 38 statute-mile radius [15] p. 3. No source measured
-a misalignment distribution. Inputs are drawn independently, bar OpenRocket's one recovery-drag factor for drogue
-and main [8]. FAA guidance for unguided launches asks each σ's derivation to be stated [23] p. 11.
+Parachute C_D or CdS: 10% [1, 2, 10], 15% [5, 8], 1% main and 7% drogue [6]. Deployment delay 0.1–0.5 s [5, 6, 8, 10].
+Fin cant 0.5° [1], a guess; [gyro logs](roll-rate-as-flown.md) imply 0.38° by HPR Sim's roll. Professional thrust
+misalignment 0.03–0.07°, fin misalignment 0.003–0.07° [14–17], of the flight path, not roll; on Black Brant VC, wind and
+thrust misalignment make 37.6 of its 38 statute-mile radius [15] p. 3. Inputs are drawn independently, bar OpenRocket's
+one drag factor for drogue and main [8]. FAA guidance asks each σ's derivation to be stated [23] p. 11.
 
 ## 8. Coverage: did the flight land inside the predicted spread?
 
