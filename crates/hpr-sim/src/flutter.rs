@@ -732,6 +732,59 @@ mod tests {
         ));
     }
 
+    /// #1255: wood whose grain lies at an angle `θ` to the span or the chord. The built-in woods'
+    /// modulus is `G_LT`, right with the grain along either. Read as a free strip, the sheet twists
+    /// by its compliance turned through `θ` in its plane:
+    /// `1/G(θ) = 2 (2 S₁₁ + 2 S₂₂ − 4 S₁₂ − S₆₆) sin²θ cos²θ + S₆₆ (sin⁴θ + cos⁴θ)`, with
+    /// `S₁₁ = 1/E_L`, `S₂₂ = 1/E_T`, `S₁₂ = −μ_LT/E_L` and `S₆₆ = 1/G_LT`. The ratios are the Wood
+    /// Handbook's (FPL-GTR-190, 2010): Table 5-1's `E_T/E_L` and `G_LT/E_L`, Table 5-2's `μ_LT`.
+    /// `V_f` goes as `√G_E`, so taken on `G_LT` it reads high by `√(G_LT/G(θ))`: 1.47 to 1.59 for
+    /// balsa from 30° to 45°, and 1.17 to 1.34 for birch, Sitka spruce and basswood. A plate
+    /// clamped at its root resists the twist, so this is the free strip's reading, not a sign.
+    #[test]
+    fn angled_wood_grain_reads_the_flutter_speed_high_on_a_free_strip() {
+        // (E_T/E_L, G_LT/E_L, μ_LT), each over E_L = 1.
+        let woods = [
+            ("balsa", 0.015, 0.037, 0.488),
+            ("basswood", 0.027, 0.046, 0.406),
+            ("birch", 0.050, 0.068, 0.451),
+            ("spruce", 0.043, 0.061, 0.467),
+        ];
+        let modulus = |e_t: f64, g_lt: f64, mu_lt: f64, degrees: f64| {
+            let (s11, s22, s12, s66) = (1.0, 1.0 / e_t, -mu_lt, 1.0 / g_lt);
+            let (s, c) = degrees.to_radians().sin_cos();
+            let (s2, c2) = (s * s, c * c);
+            1.0 / (2.0 * (2.0 * s11 + 2.0 * s22 - 4.0 * s12 - s66) * s2 * c2
+                + s66 * (s2 * s2 + c2 * c2))
+        };
+        let high = |&(_, e_t, g_lt, mu_lt): &(&str, f64, f64, f64), degrees: f64| {
+            (g_lt / modulus(e_t, g_lt, mu_lt, degrees)).sqrt()
+        };
+        for wood in &woods {
+            let (_, e_t, g_lt, mu_lt) = *wood;
+            // Along the span or the chord the reading is `G_LT`'s, and the turn is symmetric.
+            assert!((high(wood, 0.0) - 1.0).abs() < 1e-12);
+            assert!((high(wood, 90.0) - 1.0).abs() < 1e-12);
+            assert!((high(wood, 30.0) - high(wood, 60.0)).abs() < 1e-12);
+            // At 45°: `1/G = 1/E_L + 1/E_T + 2 μ_LT/E_L`, the turned compliance's known form.
+            let at_45 = 1.0 / (1.0 + 1.0 / e_t + 2.0 * mu_lt);
+            assert!((modulus(e_t, g_lt, mu_lt, 45.0) / at_45 - 1.0).abs() < 1e-12);
+            // Off the axes it always reads high, most at 45°.
+            assert!(high(wood, 30.0) > 1.0 && high(wood, 45.0) > high(wood, 30.0));
+        }
+        let balsa = &woods[0];
+        assert!((high(balsa, 30.0) - 1.468).abs() < 5e-4, "{}", high(balsa, 30.0));
+        assert!((high(balsa, 45.0) - 1.594).abs() < 5e-4, "{}", high(balsa, 45.0));
+        let others: Vec<f64> = woods[1..]
+            .iter()
+            .flat_map(|wood| [high(wood, 30.0), high(wood, 45.0)])
+            .collect();
+        let least = others.iter().copied().fold(f64::INFINITY, f64::min);
+        let most = others.iter().copied().fold(0.0, f64::max);
+        assert!((least - 1.169).abs() < 5e-4, "{least}");
+        assert!((most - 1.337).abs() < 5e-4, "{most}");
+    }
+
     /// A flight summary of Valetudo's whose peak dynamic pressure is `q`, at sea level.
     fn summary_with_peak(q: Option<f64>) -> crate::metrics::FlightSummary {
         let sim = Simulation::new(
@@ -803,6 +856,7 @@ mod tests {
         }
         let passed = g_for(0.88);
         assert!((p.figure_3_ratio(passed, P0).unwrap() - 0.2066).abs() < 1e-4);
+        assert!((p.figure_3_ratio(g_for(0.78), P0).unwrap() - 0.2630).abs() < 1e-4);
         // With no flight, or none that flew, only #675.
         for summary in [None, Some(&summary_with_peak(None))] {
             assert_eq!(

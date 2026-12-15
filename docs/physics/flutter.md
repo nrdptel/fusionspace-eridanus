@@ -398,7 +398,7 @@ How the derived values are made:
   coupled class of [In short](#in-short). With the grain 30° to 45° off the span or the chord, a
   free strip of the wood twists more easily. Read that way, $V_f$ is 1.47 to 1.59 times high for
   balsa and 1.17 to 1.34 for birch, spruce and basswood. These are inferences from Tables 5-1 and
-  5-2. A plate clamped at its root resists that coupling, so its sign is open.
+  5-2 ([Tests](#tests)). A plate clamped at its root resists that coupling, so its sign is open.
 - **Plastics:** an unfilled plastic taken as isotropic (the same in every direction), from its data
   sheet's tensile modulus $E$ and Poisson's ratio $\nu$. Nylon soaks up water. Its *conditioned*
   value, measured after it has, is less than half the dry one.
@@ -470,6 +470,7 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `scaling_laws_in_thickness_shear_modulus_and_pressure` | $V_f$ as $(t/c)^{1.5}$, $\sqrt{G_E}$, $1/\sqrt{p}$ and $a$, to 1e-12; $q_f$ the same in three atmospheres |
 | `the_halved_constant_reads_a_higher_flutter_speed` | The halved constant printed in *Peak of Flight* #291 and #411, and Loft's, reads $\sqrt{2}$ above eq. 18's flutter speed on three panels in two airs, and $V_f/V$ higher by the same factor: the flattering side, which [When fins flutter](../when-fins-flutter.md) marks |
 | `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$; from $\lambda = 0.871$ the smaller, $V_f$ up to 1.04% high at $\lambda = 0.943$ |
+| `angled_wood_grain_reads_the_flutter_speed_high_on_a_free_strip` | Wood grain 30° to 45° off the span or the chord, read as a free strip from the Wood Handbook's Tables 5-1 and 5-2: $V_f$ 1.47 to 1.59 times high for balsa, and 1.17 to 1.34 times for birch, Sitka spruce and basswood |
 | `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of #1769; at 1.02, and at 0.78 in the band, it doesn't. Every reading warns of #675, with a flight or without |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
