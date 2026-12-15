@@ -1008,11 +1008,22 @@ fn sources(root: &Path) -> Result<BTreeMap<String, String>, String> {
             .ok_or_else(|| format!("{SOURCES} has no column {name}"))
     };
     let (id, source) = (column("flight_id")?, column("flier_or_team")?);
-    Ok(records
-        .iter()
-        .skip(1)
-        .filter_map(|record| Some((record.get(id)?.clone(), record.get(source)?.clone())))
-        .collect())
+    let mut sources = BTreeMap::new();
+    for (line, record) in records.iter().enumerate().skip(1) {
+        let (Some(flight), Some(who)) = (record.get(id), record.get(source)) else {
+            return Err(format!("{SOURCES}: record {line} is short"));
+        };
+        if who.trim().is_empty() {
+            return Err(format!("{SOURCES}: {flight} names no team or flier"));
+        }
+        if sources
+            .insert(flight.clone(), who.trim().to_owned())
+            .is_some()
+        {
+            return Err(format!("{SOURCES}: {flight} is listed twice"));
+        }
+    }
+    Ok(sources)
 }
 
 /// [`simulation_of`] with the tip-off phase off: the flight held to OpenRocket, which has no

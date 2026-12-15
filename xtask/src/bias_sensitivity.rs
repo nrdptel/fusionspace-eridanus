@@ -70,15 +70,19 @@ pub(crate) struct DesignFacts {
     /// The widest mass override.
     pub widest: Widest,
     /// Whether a comment on a stage whose override covers its parts, or on the rocket, mentions
-    /// weighing: the only place a file could say that its mass was weighed.
+    /// weighing (a word `weigh`, `weighed`, `weighing`, `weighs` or `weigh-in`): where a file
+    /// would most likely say that its mass was weighed.
     pub says_weighed: bool,
+    /// Whether every stage on the axis overrides its mass over its parts: the whole rocket's
+    /// mass, motors aside.
+    pub whole_rocket: bool,
     /// The parts that take a surface finish ([`OUTSIDE_TAGS`]).
     pub outside_parts: usize,
     /// Of those, the ones that state none: OpenRocket then flies regular paint.
     pub unstated_finish: usize,
-    /// Of those, the ones that fly regular paint, OpenRocket's default: no finish stated, or
-    /// `normal`, the word OpenRocket writes for a part whose finish was never changed. A file
-    /// doesn't say which of these a builder chose.
+    /// Of those, the ones that fly regular paint, OpenRocket's default finish: no finish
+    /// stated, `normal`, or a word the reader has no roughness for (`hpr_io::ork`'s `finish`).
+    /// A file doesn't say whether a builder chose it.
     pub regular_paint: usize,
 }
 
@@ -95,11 +99,21 @@ fn covers(element: &Element) -> bool {
     said
 }
 
-/// Whether `element`'s own `<comment>` mentions weighing.
+/// The finish words `hpr_io::ork`'s reader has a roughness for; any other flies regular paint.
+const FINISH_WORDS: [&str; 5] = ["rough", "unfinished", "normal", "smooth", "polished"];
+
+/// The words that mention weighing; `weight` is not one ("weight from the kit's catalog").
+const WEIGHING_WORDS: [&str; 5] = ["weigh", "weighed", "weighing", "weighs", "weigh-in"];
+
+/// Whether `element`'s own `<comment>` mentions weighing: one of [`WEIGHING_WORDS`], whole.
 fn mentions_weighing(element: &Element) -> bool {
-    element
-        .child("comment")
-        .is_some_and(|comment| comment.text().to_lowercase().contains("weigh"))
+    element.child("comment").is_some_and(|comment| {
+        comment
+            .text()
+            .to_lowercase()
+            .split(|c: char| !(c.is_alphanumeric() || c == '-'))
+            .any(|word| WEIGHING_WORDS.contains(&word))
+    })
 }
 
 /// What the design document under `root` (`<openrocket>`) says, read as
@@ -114,9 +128,17 @@ pub(crate) fn facts(root: &Element) -> Result<DesignFacts, String> {
     let rocket = root
         .child("rocket")
         .ok_or("the design document has no rocket")?;
+    let stages: Vec<&Element> = rocket
+        .child("subcomponents")
+        .map(|parts| parts.children_named("stage").collect())
+        .unwrap_or_default();
     let mut facts = DesignFacts {
         widest: Widest::Nothing,
         says_weighed: mentions_weighing(rocket),
+        whole_rocket: !stages.is_empty()
+            && stages
+                .iter()
+                .all(|stage| stage.child("overridemass").is_some() && covers(stage)),
         outside_parts: 0,
         unstated_finish: 0,
         regular_paint: 0,
@@ -138,7 +160,11 @@ pub(crate) fn facts(root: &Element) -> Result<DesignFacts, String> {
             facts.outside_parts += 1;
             let finish = element.child("finish").map(|f| f.text().trim().to_owned());
             facts.unstated_finish += usize::from(finish.is_none());
-            facts.regular_paint += usize::from(finish.as_deref().is_none_or(|f| f == "normal"));
+            facts.regular_paint += usize::from(
+                finish
+                    .as_deref()
+                    .is_none_or(|f| f == "normal" || !FINISH_WORDS.contains(&f)),
+            );
         }
         stack.extend(element.elements());
     }
@@ -199,6 +225,21 @@ pub struct Run {
     /// The apogee's mean move from the report's own run, per cent of that run's apogee; none for
     /// the report's own run.
     pub mean_move_percent: Option<f64>,
+    /// The change in the moved input, per cent, that would take the report's own mean error to
+    /// zero, were the mean error linear in the input through the report's run and this one
+    /// ([`to_zero_percent`]); none for the report's own run.
+    pub to_zero_percent: Option<f64>,
+}
+
+/// The change in an input, per cent, that takes a mean error of `own_percent` to zero along the
+/// straight line through it and `moved_percent`, the mean error with the input times `scale`:
+/// $x_0 = -e_0 \cdot 100(s - 1) / (e_s - e_0)$. Both errors are per cent of the logged apogees,
+/// so the line is drawn in the errors themselves, not in the apogee's move, which is per cent
+/// of the simulated apogee and smaller by the factor $1 + e_0/100$. None when the run moves the
+/// mean error none.
+fn to_zero_percent(own_percent: f64, moved_percent: f64, scale: f64) -> Option<f64> {
+    let change = moved_percent - own_percent;
+    (change != 0.0).then(|| -own_percent * 100.0 * (scale - 1.0) / change)
 }
 
 impl Run {
@@ -206,14 +247,6 @@ impl Run {
     pub fn per_percent(&self) -> Option<f64> {
         self.mean_move_percent
             .map(|moved| moved / (100.0 * (self.scale - 1.0)))
-    }
-
-    /// The change in the moved input, per cent, that would take `mean_percent`, the report's
-    /// own mean error, to zero were the apogee's mean move linear in it at this run's rate.
-    pub fn to_zero_percent(&self, mean_percent: f64) -> Option<f64> {
-        self.per_percent()
-            .filter(|rate| *rate != 0.0)
-            .map(|rate| -mean_percent / rate)
     }
 }
 
@@ -290,11 +323,14 @@ pub struct BiasSensitivity {
     /// that stage or on the rocket that a mass was weighed; the rest can't be told apart from a
     /// catalog or drawn figure.
     pub stage_overrides_saying_weighed: usize,
+    /// Of the flights with a stage's override covering its parts, how many override every
+    /// stage on the axis that way: the whole rocket's mass, motors aside.
+    pub stage_overrides_whole_rocket: usize,
     /// The flights with a stage's override covering its parts, and those without.
     pub by_stage_override: Vec<Group>,
     /// Those without, by an assembly's override and by parts' only or none.
     pub without_by_override: Vec<Group>,
-    /// The flights by the run that moves their apogee most.
+    /// The flights by the input whose 1% moves their apogee most.
     pub by_most_moved: Vec<Group>,
     /// The two sources' flights, pooled.
     pub pool: Pool,
@@ -306,6 +342,11 @@ pub struct BiasSensitivity {
 /// the set's by subtraction, so all are held back together.
 fn publishable(counts: &[usize]) -> bool {
     counts.iter().all(|&n| n == 0 || n >= BIN_FLOOR)
+}
+
+/// Whether a partition's errors are published: every group with a flight has them.
+fn published(groups: &[Group]) -> bool {
+    groups.iter().all(|g| g.flights == 0 || g.errors.is_some())
 }
 
 fn round(value: f64) -> f64 {
@@ -321,10 +362,14 @@ fn rounded(errors: Errors) -> Errors {
 }
 
 /// The groups of `flights` that `of` sorts each into, named by `names`, their errors published
-/// together or held back together ([`publishable`]).
+/// together or held back together ([`publishable`]). `flights` is a published set or a group of
+/// another partition; `parent_published` says whether that group's errors are published, and if
+/// not these are held back too, since a group of a held-back group follows from its siblings'
+/// and the whole set's.
 fn partition(
     flights: &[&CollectionFlight],
     names: &[&str],
+    parent_published: bool,
     of: impl Fn(&CollectionFlight) -> usize,
 ) -> Vec<Group> {
     let mut members: Vec<Vec<f64>> = vec![Vec::new(); names.len()];
@@ -332,7 +377,7 @@ fn partition(
         members[of(flight)].push(flight.error_percent(flight.as_flown_m));
     }
     let counts: Vec<usize> = members.iter().map(Vec::len).collect();
-    let published = publishable(&counts);
+    let published = parent_published && publishable(&counts);
     names
         .iter()
         .zip(&members)
@@ -407,6 +452,11 @@ impl BiasSensitivity {
             }
         }
         let n = flights.len() as f64;
+        let own: Vec<f64> = flights
+            .iter()
+            .map(|f| f.error_percent(f.as_flown_m))
+            .collect();
+        let own_mean = Errors::of(&own).ok_or("no errors")?.mean_percent;
         let runs = RUNS
             .iter()
             .enumerate()
@@ -422,11 +472,17 @@ impl BiasSensitivity {
                 let moves = flights.iter().fold(0.0, |sum, f| {
                     sum + 100.0 * (apogee(f) - f.as_flown_m) / f.as_flown_m
                 });
+                let errors = Errors::of(&errors).ok_or("no errors")?;
                 Ok(Run {
                     name: (*name).to_owned(),
                     scale: *scale,
-                    errors: rounded(Errors::of(&errors).ok_or("no errors")?),
+                    errors: rounded(errors),
                     mean_move_percent: (i > 0).then(|| round(moves / n)),
+                    to_zero_percent: if i == 0 {
+                        None
+                    } else {
+                        to_zero_percent(own_mean, errors.mean_percent, *scale).map(round)
+                    },
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -437,8 +493,10 @@ impl BiasSensitivity {
                 "a stage's override, covering its parts",
                 "no stage's override covering its parts",
             ],
+            true,
             |f| usize::from(f.facts.widest != Widest::Stage),
         );
+        let stage_published = published(&by_stage_override);
         let without: Vec<&CollectionFlight> = flights
             .iter()
             .filter(|f| f.facts.widest != Widest::Stage)
@@ -447,15 +505,26 @@ impl BiasSensitivity {
             &without,
             &[
                 "an assembly's override, covering its parts",
-                "parts' overrides only, or none",
+                "parts' overrides only (or a stage's not covering its parts), or none",
             ],
+            stage_published,
             |f| usize::from(f.facts.widest != Widest::Assembly),
         );
         let by_most_moved = partition(
             &every,
-            &RUNS[1..].iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+            &["dry mass", "drag coefficient", "total impulse"],
+            true,
             |f| {
-                let moved = f.moved_m().map(|m| (m - f.as_flown_m).abs());
+                // Each run's move per 1% of its input, either way: the flight's sensitivity to
+                // that input, not to the step the run took.
+                let moved = f
+                    .moved_m()
+                    .iter()
+                    .zip(&RUNS[1..])
+                    .map(|(m, (_, scale))| {
+                        ((m - f.as_flown_m) / f.as_flown_m / (scale - 1.0)).abs()
+                    })
+                    .collect::<Vec<f64>>();
                 // The first of the largest, in the runs' order: a tie to the bit goes to mass.
                 (0..moved.len()).fold(0, |best, i| if moved[i] > moved[best] { i } else { best })
             },
@@ -481,6 +550,10 @@ impl BiasSensitivity {
                 .iter()
                 .filter(|f| f.facts.widest == Widest::Stage && f.facts.says_weighed)
                 .count(),
+            stage_overrides_whole_rocket: flights
+                .iter()
+                .filter(|f| f.facts.widest == Widest::Stage && f.facts.whole_rocket)
+                .count(),
             by_stage_override,
             without_by_override,
             by_most_moved,
@@ -488,14 +561,22 @@ impl BiasSensitivity {
         })
     }
 
-    /// Holds the aggregate to itself: every partition sums to its set, each run's count to the
-    /// flights, and the pool to the flights.
+    /// Holds the aggregate to itself: its four runs, every partition summing to its set, the
+    /// pool to the flights and to the split, and every published group large enough, inside a
+    /// published parent ([`publishable`]).
     pub(crate) fn check(&self, compared: usize) -> Result<(), String> {
         let sum = |groups: &[Group]| groups.iter().map(|g| g.flights).sum::<usize>();
         let stage = self
             .by_stage_override
             .first()
             .map_or(0, |group| group.flights);
+        let any_published = |groups: &[Group]| groups.iter().any(|g| g.errors.is_some());
+        let small = |groups: &[Group]| {
+            groups
+                .iter()
+                .any(|g| g.errors.is_some() && g.flights < BIN_FLOOR)
+        };
+        let (p, r) = (&self.pool.pooled, &self.pool.rest);
         let checks = [
             (
                 self.flights == compared,
@@ -507,7 +588,7 @@ impl BiasSensitivity {
                 "the split by a stage's override doesn't add up",
             ),
             (
-                sum(&self.without_by_override) == self.flights - stage,
+                self.flights.checked_sub(stage) == Some(sum(&self.without_by_override)),
                 "the flights without a stage's override don't add up",
             ),
             (
@@ -519,8 +600,29 @@ impl BiasSensitivity {
                 "the pooled and other flights don't add up",
             ),
             (
-                self.stage_overrides_saying_weighed <= stage,
-                "more stage overrides say they were weighed than there are",
+                self.stage_overrides_saying_weighed <= stage
+                    && self.stage_overrides_whole_rocket <= stage,
+                "more stage overrides say they were weighed, or cover the rocket, than there are",
+            ),
+            (
+                self.pool.sources == POOLED_SOURCES,
+                "the pool hasn't two sources",
+            ),
+            (
+                p.by_override.iter().sum::<usize>() == p.flights
+                    && r.by_override.iter().sum::<usize>() == r.flights
+                    && p.by_override[0] + r.by_override[0] == stage,
+                "the pool's overrides don't add up to its flights or to the split",
+            ),
+            (
+                !small(&self.by_stage_override)
+                    && !small(&self.without_by_override)
+                    && !small(&self.by_most_moved),
+                "a published group has fewer flights than may be published",
+            ),
+            (
+                !any_published(&self.without_by_override) || published(&self.by_stage_override),
+                "a split of a held-back group is published",
             ),
         ];
         match checks.iter().find(|(holds, _)| !holds) {
@@ -533,23 +635,23 @@ impl BiasSensitivity {
     pub(crate) fn markdown(&self) -> String {
         let mut md = String::from(
             "\n## What the bias is sensitive to (issue #479)\n\nHPR Sim's apogees run high on \
-             these flights. Two causes large enough to explain it are drag the component \
-             buildup leaves out and an as-built mass above the design file's ([the research \
-             note on the bias](../../docs/research/apogee-bias.md)). To size each on these \
-             rockets, every flight compared is flown again with one input moved, each run \
-             once, the rest as above: every stage's mass without its motors 5% higher, the \
-             zero-lift drag coefficient 10% higher, and every motor's total impulse 3% lower \
-             (its thrust and its propellant's mass both scaled, at its rated burn time). These \
-             are sensitivity runs, not a correction: no default of HPR Sim changes. The move \
-             is each flight's apogee less its apogee as the report flies it, over that apogee; \
-             its rate is the mean move per 1% more of the input; and the last column is the \
-             change in the input that would take the mean error of the report's own run to \
-             zero, were the move linear in it at that rate: a straight-line reach, not a \
-             fit.\n\n\
+             these flights. Two causes that could be that large are drag the component buildup \
+             leaves out and an as-built mass above the design file's ([the research note on \
+             the bias](../../docs/research/apogee-bias.md)). To size each on these rockets, \
+             every flight compared is flown again with one input moved, each run once, the rest \
+             as above: every stage's mass without its motors 5% higher, the zero-lift drag \
+             coefficient 10% higher, and every motor's total impulse 3% lower (its thrust and \
+             its propellant's mass both scaled, its burn time kept). These are sensitivity \
+             runs, not a correction: no default of HPR Sim changes. The move is each flight's \
+             apogee less its apogee as the report flies it, over that apogee; its rate is the \
+             mean move per 1% more of the input. The last column is the change in the input \
+             that would take the mean error of the report's own run to zero, on the straight \
+             line through that run's mean error and this one's: a reach, not a fit. It is drawn \
+             in the errors, which are per cent of the logged apogee, so it is not the mean \
+             error over the rate, which is per cent of HPR Sim's.\n\n\
              | run | mean | mean absolute | the apogee's mean move | per 1% more of the input \
              | to take the mean to zero |\n|---|---:|---:|---:|---:|---:|\n",
         );
-        let own = self.runs.first().map_or(0.0, |run| run.errors.mean_percent);
         for run in &self.runs {
             let _ = writeln!(
                 md,
@@ -561,7 +663,7 @@ impl BiasSensitivity {
                     .map_or(String::new(), |m| format!("{m:+.2}%")),
                 run.per_percent()
                     .map_or(String::new(), |r| format!("{r:+.3}%")),
-                run.to_zero_percent(own)
+                run.to_zero_percent
                     .map_or(String::new(), |z| format!("{z:+.1}%")),
             );
         }
@@ -575,15 +677,19 @@ impl BiasSensitivity {
              sorted by its widest mass override, as `scripts/collection-mass-overrides.py` \
              reads it: a stage's that covers its parts (OpenRocket's guides advise one to match \
              a weighed rocket), another part's that covers the parts inside it, or parts' own \
-             only. A file doesn't record whether a stage's mass was weighed or copied from a \
-             catalog or a drawing: of the {stage} flights with such an override, {} say in a \
-             comment on that stage or on the rocket that a mass was weighed, so the group holds \
-             both kinds. If an as-built mass above the file's were the main cause of the bias, \
-             the flights with no such override would read higher than the others by about the \
-             gap [the as-built mass note](../../docs/research/as-built-mass-growth.md) expects; \
-             if the bias holds on the flights with one, under-counted mass is not its main \
-             cause.\n\n",
-            self.stage_overrides_saying_weighed
+             only. Of the {stage} flights with a stage's override, {} override every stage of \
+             their design that way, the whole rocket's mass but its motors. A file doesn't \
+             record whether such a mass was weighed or copied from a catalog or a drawing: of \
+             the {stage}, {} say so in a comment on that stage or on the rocket (a word such as \
+             \"weighed\"), and the other {} can't be classed either way. If an as-built mass \
+             above the file's were the main cause of the bias, and these overrides weighed \
+             masses, the flights with no such override would read higher than the others by \
+             about the gap [the as-built mass note](../../docs/research/as-built-mass-growth.md) \
+             expects; if the bias held on the flights with one, under-counted mass would not \
+             be its main cause.\n\n",
+            self.stage_overrides_whole_rocket,
+            self.stage_overrides_saying_weighed,
+            stage - self.stage_overrides_saying_weighed.min(stage),
         );
         md.push_str(&groups_table(
             "the design's widest mass override",
@@ -598,11 +704,12 @@ impl BiasSensitivity {
             &self.without_by_override,
         ));
         md.push_str(
-            "\n### The bias by the run that moves the apogee most\n\nEach flight is put with the \
-             run above that moves its apogee furthest either way.\n\n",
+            "\n### The bias by the input it is most sensitive to\n\nEach flight is put with the \
+             input whose 1% moves its apogee furthest either way: its run's move over the \
+             run's step, so that the steps' sizes don't decide.\n\n",
         );
         md.push_str(&groups_table(
-            "the run that moves it most",
+            "the input it is most sensitive to",
             &self.by_most_moved,
         ));
         let (p, r) = (&self.pool.pooled, &self.pool.rest);
@@ -633,7 +740,11 @@ impl BiasSensitivity {
                 p.by_override[1],
                 r.by_override[1],
             ),
-            ("parts' only", p.by_override[2], r.by_override[2]),
+            (
+                "parts' only (or a stage's not covering its parts)",
+                p.by_override[2],
+                r.by_override[2],
+            ),
             ("none", p.by_override[3], r.by_override[3]),
             (
                 "outside parts of the distinct designs",
@@ -662,51 +773,66 @@ impl BiasSensitivity {
         };
         let _ = writeln!(
             md,
-            "| of those, flying regular paint, OpenRocket's default (no finish, or `normal`) | \
-             {} | {} |\n\nOpenRocket writes a finish for every outside part it saves, `normal` \
-             where none was chosen, so a file can't tell a chosen regular paint from one left \
-             at the default.",
+            "| of those, flying regular paint (no finish, `normal`, or a word HPR Sim's reader \
+             doesn't know) | {} | {} |\n\nRegular paint, `normal`, is OpenRocket's default \
+             finish ([its technical documentation](https://openrocket.sourceforge.net/techdoc.pdf), \
+             section 6), so a file can't tell a regular paint a builder chose from one left at \
+             the default.",
             share(p),
             share(r)
         );
         md
     }
 
-    /// What the split by a stage's override shows, in words from its own numbers: whether the
-    /// bias holds on the flights with one, and how many of those the two pooled sources fly.
+    /// What the split by a stage's override shows, in words from its own numbers: which way the
+    /// bias differs between the groups, what that would say were the overrides weighed masses,
+    /// how many files say they are, and how many of the flights the two pooled sources fly.
     fn reading(&self) -> String {
         let [with, without] = [0, 1].map(|i| self.by_stage_override.get(i));
         let (Some(with), Some(without)) = (with, without) else {
             return String::new();
         };
-        let pooled = self.pool.pooled.by_override[Widest::Stage as usize];
         let mut md = String::new();
         if let (Some(w), Some(o)) = (with.errors, without.errors) {
             let holds = w.mean_percent > 0.0 && w.mean_percent >= o.mean_percent;
+            let weighed = self.stage_overrides_saying_weighed;
             let _ = write!(
                 md,
                 "\nThe flights with a stage's override read {:+.2}% on average and those \
-                 without {:+.2}%: {}",
+                 without {:+.2}%. Were the overrides weighed masses, {}. {}",
                 w.mean_percent,
                 o.mean_percent,
                 if holds {
-                    "the bias holds where a stage's mass is overridden, and is no smaller \
-                     there, so by this test under-counted mass is not its main cause, though \
-                     no file says its override was weighed."
+                    "the bias holding where a stage's mass is overridden, and no smaller there, \
+                     would rule out under-counted mass as its main cause"
                 } else {
-                    "the bias is smaller where a stage's mass is overridden, as under-counted \
-                     mass would make it, though no file says its override was weighed."
+                    "the bias being smaller where a stage's mass is overridden would point to \
+                     under-counted mass"
+                },
+                if weighed == with.flights {
+                    format!("Every one of the {weighed} files says so.")
+                } else {
+                    format!(
+                        "But {weighed} of the {} files say so, so the split can't settle it \
+                         alone.",
+                        with.flights
+                    )
                 }
             );
         }
-        let _ = writeln!(
-            md,
-            " Of the {} flights with a stage's override, {pooled} come from the two sources \
-             pooled below, whose high errors [the research note on early \
-             deployments](../../docs/research/early-deployment-bias.md) traces to their rockets \
-             rather than their charges, so this split can't tell the override from the source.",
-            with.flights
-        );
+        let pooled = self.pool.pooled.by_override[Widest::Stage as usize];
+        if pooled > 0 {
+            let _ = write!(
+                md,
+                " And {pooled} of the {} flights with a stage's override come from the two \
+                 sources pooled below, whose high errors [the research note on early \
+                 deployments](../../docs/research/early-deployment-bias.md) traces to their \
+                 rockets rather than their charges, so the split can't tell the override from \
+                 the source either.",
+                with.flights
+            );
+        }
+        md.push('\n');
         md
     }
 }
@@ -732,10 +858,10 @@ fn groups_table(what: &str, groups: &[Group]) -> String {
     if groups.iter().any(|g| g.errors.is_none() && g.flights > 0) {
         let _ = writeln!(
             md,
-            "\nA group of one to {} flights would give those flights' errors nearly alone, and \
-             the others' would then follow by subtraction, so this split's errors are held \
-             back; its counts stand.",
-            BIN_FLOOR - 1
+            "\nThis split's errors are held back, its counts given: a group of fewer than {} \
+             flights, in it or in the split it divides, would give those flights' errors nearly \
+             alone, or let them follow from the other groups' by subtraction.",
+            BIN_FLOOR
         );
     }
     md
@@ -825,6 +951,38 @@ mod tests {
         assert!(!elsewhere.says_weighed);
         let silent = read(&format!("<stage>{mass}<comment>kit</comment></stage>"));
         assert!(!silent.says_weighed);
+        // A weight isn't a weighing: "weight from the kit's catalog" is the figure, not a scale.
+        let weight = read(&format!(
+            "<stage>{mass}<comment>Weight from the kit's catalog</comment></stage>"
+        ));
+        assert!(!weight.says_weighed);
+        let weigh_in = read(&format!(
+            "<stage>{mass}<comment>Mass at weigh-in</comment></stage>"
+        ));
+        assert!(weigh_in.says_weighed);
+    }
+
+    #[test]
+    fn the_whole_rocket_is_every_stage_on_the_axis_overridden_over_its_parts() {
+        let mass = "<overridemass>1</overridemass><overridesubcomponentsmass>true\
+                    </overridesubcomponentsmass>";
+        assert!(read(&format!("<stage>{mass}</stage>")).whole_rocket);
+        assert!(read(&format!("<stage>{mass}</stage><stage>{mass}</stage>")).whole_rocket);
+        let one_of_two = read(&format!("<stage>{mass}</stage><stage><bodytube/></stage>"));
+        assert_eq!(one_of_two.widest, Widest::Stage);
+        assert!(!one_of_two.whole_rocket);
+        let not_covering = read("<stage><overridemass>1</overridemass></stage>");
+        assert!(!not_covering.whole_rocket);
+        assert!(!read("<stage><bodytube/></stage>").whole_rocket);
+    }
+
+    #[test]
+    fn a_word_the_reader_does_not_know_flies_regular_paint() {
+        let facts = read(
+            "<stage><nosecone><finish>optimum</finish></nosecone><bodytube><finish>polished\
+             </finish></bodytube></stage>",
+        );
+        assert_eq!((facts.outside_parts, facts.regular_paint), (2, 1));
     }
 
     fn flight(source: &str, early: bool, widest: Widest, error_percent: f64) -> CollectionFlight {
@@ -835,6 +993,7 @@ mod tests {
             facts: DesignFacts {
                 widest,
                 says_weighed: false,
+                whole_rocket: widest == Widest::Stage,
                 outside_parts: 10,
                 unstated_finish: 3,
                 regular_paint: 5,
@@ -869,15 +1028,39 @@ mod tests {
         assert!((mass.per_percent().unwrap() + 0.4).abs() < 1e-9);
         let impulse = &aggregate.runs[3];
         assert!((impulse.per_percent().unwrap() - 4.0 / 3.0).abs() < 1e-3);
-        // The collection's mean here is (12.5 + 2 − 4) / 3 = +3.5%: 8.75% more mass would take
-        // it to zero at −0.4 per 1%, as would 2.625% less impulse at +4/3.
+        // The collection's mean error is (12.5 + 2 − 4) / 3 = +3.5%. Every apogee times 0.98
+        // gives a mean error of 0.98 × 103.5 − 100 = +1.43%, so the line through (0, 3.5) and
+        // (5, 1.43) reaches zero at 5 × 3.5 / 2.07 = 8.4541% more mass; times 0.96 gives
+        // −0.64%, so the impulse line reaches zero at −3 × 3.5 / 4.14 = −2.5362%. The rate in
+        // the apogee's own terms, −0.4 per 1%, would give 8.75%: the error moves faster.
         let own = aggregate.runs[0].errors.mean_percent;
         assert!((own - 3.5).abs() < 1e-9);
-        assert!((mass.to_zero_percent(own).unwrap() - 8.75).abs() < 1e-6);
-        assert!((impulse.to_zero_percent(own).unwrap() + 2.625).abs() < 1e-3);
-        assert_eq!(aggregate.runs[0].to_zero_percent(own), None);
-        // Everyone's drag run moves most.
-        assert_eq!(aggregate.by_most_moved[1].flights, 18);
+        assert!((mass.errors.mean_percent - 1.43).abs() < 1e-9);
+        assert!((mass.to_zero_percent.unwrap() - 8.4541).abs() < 1e-9);
+        assert!((impulse.to_zero_percent.unwrap() + 2.5362).abs() < 1e-9);
+        assert_eq!(aggregate.runs[0].to_zero_percent, None);
+        // Per 1% of its input, every flight here moves most with the impulse: 4/3 against 0.4
+        // for mass and 0.5 for drag.
+        assert_eq!(aggregate.by_most_moved[2].flights, 18);
+    }
+
+    #[test]
+    fn each_flight_goes_with_the_input_whose_one_percent_moves_it_most() {
+        let mut flights = collection();
+        // A heavier flight's apogee falls 10% for 5% more mass, 2 per 1%; a draggier one's 30%
+        // for 10% more drag, 3 per 1%: each beats the impulse's 4/3.
+        for f in flights.iter_mut().take(5) {
+            f.heavier_m = f.as_flown_m * 0.90;
+        }
+        for f in flights.iter_mut().skip(5).take(6) {
+            f.draggier_m = f.as_flown_m * 0.70;
+        }
+        let aggregate = BiasSensitivity::of(&flights).unwrap();
+        aggregate.check(18).unwrap();
+        let counts: Vec<usize> = aggregate.by_most_moved.iter().map(|g| g.flights).collect();
+        assert_eq!(counts, [5, 6, 7]);
+        // Five in a group is enough to publish its errors.
+        assert!(aggregate.by_most_moved.iter().all(|g| g.errors.is_some()));
     }
 
     #[test]
@@ -910,6 +1093,53 @@ mod tests {
         assert!(without.iter().all(|g| g.errors.is_none()));
         assert!(held.by_stage_override.iter().all(|g| g.errors.is_some()));
         assert!(held.markdown().contains("held back"));
+    }
+
+    #[test]
+    fn a_split_of_a_held_back_group_is_held_back_too() {
+        // 3 with a stage's override hold back the split by it; the 6 and 51 without would each
+        // be large enough, but with the whole set's errors published, theirs would give the
+        // 3's by subtraction.
+        let mut flights = Vec::new();
+        for i in 0..60 {
+            let (source, widest) = match i {
+                0..3 => ("a", Widest::Stage),
+                3..9 => ("b", Widest::Assembly),
+                _ => ("c", Widest::Parts),
+            };
+            flights.push(flight(source, i < 13, widest, f64::from(i % 7)));
+        }
+        let aggregate = BiasSensitivity::of(&flights).unwrap();
+        aggregate.check(60).unwrap();
+        let counts = |groups: &[Group]| groups.iter().map(|g| g.flights).collect::<Vec<_>>();
+        assert_eq!(counts(&aggregate.by_stage_override), [3, 57]);
+        assert_eq!(counts(&aggregate.without_by_override), [6, 51]);
+        assert!(
+            aggregate
+                .by_stage_override
+                .iter()
+                .all(|g| g.errors.is_none())
+        );
+        assert!(
+            aggregate
+                .without_by_override
+                .iter()
+                .all(|g| g.errors.is_none())
+        );
+        // The check refuses the split published anyway.
+        let mut leaky = aggregate.clone();
+        leaky.without_by_override[0].errors = Some(Errors {
+            mean_absolute_percent: 1.0,
+            mean_percent: 1.0,
+        });
+        assert!(leaky.check(60).unwrap_err().contains("held-back"));
+        // And a group of fewer than five published.
+        let mut small = aggregate;
+        small.by_stage_override[0].errors = small.by_stage_override[1].errors.or(Some(Errors {
+            mean_absolute_percent: 1.0,
+            mean_percent: 1.0,
+        }));
+        assert!(small.check(60).unwrap_err().contains("fewer flights"));
     }
 
     #[test]

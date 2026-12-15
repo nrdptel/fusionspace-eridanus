@@ -1323,7 +1323,8 @@
           "mean_absolute_percent": 12.0978,
           "mean_percent": 8.0148
         },
-        "mean_move_percent": null
+        "mean_move_percent": null,
+        "to_zero_percent": null
       },
       {
         "name": "dry mass +5%",
@@ -1332,7 +1333,8 @@
           "mean_absolute_percent": 10.5834,
           "mean_percent": 5.1604
         },
-        "mean_move_percent": -2.6203
+        "mean_move_percent": -2.6203,
+        "to_zero_percent": 14.0393
       },
       {
         "name": "drag coefficient ×1.1",
@@ -1341,7 +1343,8 @@
           "mean_absolute_percent": 9.9418,
           "mean_percent": 3.5977
         },
-        "mean_move_percent": -4.0951
+        "mean_move_percent": -4.0951,
+        "to_zero_percent": 18.145
       },
       {
         "name": "total impulse −3%",
@@ -1350,10 +1353,12 @@
           "mean_absolute_percent": 10.2666,
           "mean_percent": 4.6113
         },
-        "mean_move_percent": -3.1353
+        "mean_move_percent": -3.1353,
+        "to_zero_percent": -7.0647
       }
     ],
     "stage_overrides_saying_weighed": 0,
+    "stage_overrides_whole_rocket": 34,
     "by_stage_override": [
       {
         "name": "a stage's override, covering its parts",
@@ -1382,7 +1387,7 @@
         }
       },
       {
-        "name": "parts' overrides only, or none",
+        "name": "parts' overrides only (or a stage's not covering its parts), or none",
         "flights": 20,
         "errors": {
           "mean_absolute_percent": 8.0066,
@@ -1392,24 +1397,18 @@
     ],
     "by_most_moved": [
       {
-        "name": "dry mass +5%",
-        "flights": 19,
-        "errors": {
-          "mean_absolute_percent": 11.2337,
-          "mean_percent": 10.0289
-        }
-      },
-      {
-        "name": "drag coefficient ×1.1",
-        "flights": 41,
-        "errors": {
-          "mean_absolute_percent": 12.4982,
-          "mean_percent": 7.0814
-        }
-      },
-      {
-        "name": "total impulse −3%",
+        "name": "dry mass",
         "flights": 0,
+        "errors": null
+      },
+      {
+        "name": "drag coefficient",
+        "flights": 2,
+        "errors": null
+      },
+      {
+        "name": "total impulse",
+        "flights": 58,
         "errors": null
       }
     ],

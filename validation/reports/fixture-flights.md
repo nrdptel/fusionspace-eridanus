@@ -297,42 +297,44 @@ Over every flight compared, guided, the mean absolute apogee error is 12.095% an
 
 ## What the bias is sensitive to (issue #479)
 
-HPR Sim's apogees run high on these flights. Two causes large enough to explain it are drag the component buildup leaves out and an as-built mass above the design file's ([the research note on the bias](../../docs/research/apogee-bias.md)). To size each on these rockets, every flight compared is flown again with one input moved, each run once, the rest as above: every stage's mass without its motors 5% higher, the zero-lift drag coefficient 10% higher, and every motor's total impulse 3% lower (its thrust and its propellant's mass both scaled, at its rated burn time). These are sensitivity runs, not a correction: no default of HPR Sim changes. The move is each flight's apogee less its apogee as the report flies it, over that apogee; its rate is the mean move per 1% more of the input; and the last column is the change in the input that would take the mean error of the report's own run to zero, were the move linear in it at that rate: a straight-line reach, not a fit.
+HPR Sim's apogees run high on these flights. Two causes that could be that large are drag the component buildup leaves out and an as-built mass above the design file's ([the research note on the bias](../../docs/research/apogee-bias.md)). To size each on these rockets, every flight compared is flown again with one input moved, each run once, the rest as above: every stage's mass without its motors 5% higher, the zero-lift drag coefficient 10% higher, and every motor's total impulse 3% lower (its thrust and its propellant's mass both scaled, its burn time kept). These are sensitivity runs, not a correction: no default of HPR Sim changes. The move is each flight's apogee less its apogee as the report flies it, over that apogee; its rate is the mean move per 1% more of the input. The last column is the change in the input that would take the mean error of the report's own run to zero, on the straight line through that run's mean error and this one's: a reach, not a fit. It is drawn in the errors, which are per cent of the logged apogee, so it is not the mean error over the rate, which is per cent of HPR Sim's.
 
 | run | mean | mean absolute | the apogee's mean move | per 1% more of the input | to take the mean to zero |
 |---|---:|---:|---:|---:|---:|
 | as the report flies it | +8.01% | 12.10% |  |  |  |
-| dry mass +5% | +5.16% | 10.58% | -2.62% | -0.524% | +15.3% |
-| drag coefficient ×1.1 | +3.60% | 9.94% | -4.10% | -0.410% | +19.6% |
-| total impulse −3% | +4.61% | 10.27% | -3.14% | +1.045% | -7.7% |
+| dry mass +5% | +5.16% | 10.58% | -2.62% | -0.524% | +14.0% |
+| drag coefficient ×1.1 | +3.60% | 9.94% | -4.10% | -0.410% | +18.1% |
+| total impulse −3% | +4.61% | 10.27% | -3.14% | +1.045% | -7.1% |
 
 ### The bias by the design's mass override
 
-Each flight's design file is sorted by its widest mass override, as `scripts/collection-mass-overrides.py` reads it: a stage's that covers its parts (OpenRocket's guides advise one to match a weighed rocket), another part's that covers the parts inside it, or parts' own only. A file doesn't record whether a stage's mass was weighed or copied from a catalog or a drawing: of the 34 flights with such an override, 0 say in a comment on that stage or on the rocket that a mass was weighed, so the group holds both kinds. If an as-built mass above the file's were the main cause of the bias, the flights with no such override would read higher than the others by about the gap [the as-built mass note](../../docs/research/as-built-mass-growth.md) expects; if the bias holds on the flights with one, under-counted mass is not its main cause.
+Each flight's design file is sorted by its widest mass override, as `scripts/collection-mass-overrides.py` reads it: a stage's that covers its parts (OpenRocket's guides advise one to match a weighed rocket), another part's that covers the parts inside it, or parts' own only. Of the 34 flights with a stage's override, 34 override every stage of their design that way, the whole rocket's mass but its motors. A file doesn't record whether such a mass was weighed or copied from a catalog or a drawing: of the 34, 0 say so in a comment on that stage or on the rocket (a word such as "weighed"), and the other 34 can't be classed either way. If an as-built mass above the file's were the main cause of the bias, and these overrides weighed masses, the flights with no such override would read higher than the others by about the gap [the as-built mass note](../../docs/research/as-built-mass-growth.md) expects; if the bias held on the flights with one, under-counted mass would not be its main cause.
 
 | the design's widest mass override | flights | mean | mean absolute |
 |---|---:|---:|---:|
 | a stage's override, covering its parts | 34 | +12.50% | 15.35% |
 | no stage's override covering its parts | 26 | +2.15% | 7.84% |
 
-The flights with a stage's override read +12.50% on average and those without +2.15%: the bias holds where a stage's mass is overridden, and is no smaller there, so by this test under-counted mass is not its main cause, though no file says its override was weighed. Of the 34 flights with a stage's override, 23 come from the two sources pooled below, whose high errors [the research note on early deployments](../../docs/research/early-deployment-bias.md) traces to their rockets rather than their charges, so this split can't tell the override from the source.
+The flights with a stage's override read +12.50% on average and those without +2.15%. Were the overrides weighed masses, the bias holding where a stage's mass is overridden, and no smaller there, would rule out under-counted mass as its main cause. But 0 of the 34 files say so, so the split can't settle it alone. And 23 of the 34 flights with a stage's override come from the two sources pooled below, whose high errors [the research note on early deployments](../../docs/research/early-deployment-bias.md) traces to their rockets rather than their charges, so the split can't tell the override from the source either.
 
 The flights with no stage's override covering its parts, by their widest:
 
 | the design's widest mass override | flights | mean | mean absolute |
 |---|---:|---:|---:|
 | an assembly's override, covering its parts | 6 | +0.68% | 7.29% |
-| parts' overrides only, or none | 20 | +2.60% | 8.01% |
+| parts' overrides only (or a stage's not covering its parts), or none | 20 | +2.60% | 8.01% |
 
-### The bias by the run that moves the apogee most
+### The bias by the input it is most sensitive to
 
-Each flight is put with the run above that moves its apogee furthest either way.
+Each flight is put with the input whose 1% moves its apogee furthest either way: its run's move over the run's step, so that the steps' sizes don't decide.
 
-| the run that moves it most | flights | mean | mean absolute |
+| the input it is most sensitive to | flights | mean | mean absolute |
 |---|---:|---:|---:|
-| dry mass +5% | 19 | +10.03% | 11.23% |
-| drag coefficient ×1.1 | 41 | +7.08% | 12.50% |
-| total impulse −3% | 0 |  |  |
+| dry mass | 0 |  |  |
+| drag coefficient | 2 | held back | held back |
+| total impulse | 58 | held back | held back |
+
+This split's errors are held back, its counts given: a group of fewer than 5 flights, in it or in the split it divides, would give those flights' errors nearly alone, or let them follow from the other groups' by subtraction.
 
 ### The two sources with the most early deployments
 
@@ -345,13 +347,13 @@ Most of the flights flagged as deploying before apogee come from two sources, te
 | distinct designs | 10 | 32 |
 | flights whose widest override is a stage's, covering its parts | 23 | 11 |
 | an assembly's, covering its parts | 0 | 6 |
-| parts' only | 0 | 19 |
+| parts' only (or a stage's not covering its parts) | 0 | 19 |
 | none | 1 | 0 |
 | outside parts of the distinct designs | 52 | 236 |
 | of those, stating no finish | 0 | 0 |
-| of those, flying regular paint, OpenRocket's default (no finish, or `normal`) | 2 (4%) | 176 (75%) |
+| of those, flying regular paint (no finish, `normal`, or a word HPR Sim's reader doesn't know) | 2 (4%) | 176 (75%) |
 
-OpenRocket writes a finish for every outside part it saves, `normal` where none was chosen, so a file can't tell a chosen regular paint from one left at the default.
+Regular paint, `normal`, is OpenRocket's default finish ([its technical documentation](https://openrocket.sourceforge.net/techdoc.pdf), section 6), so a file can't tell a regular paint a builder chose from one left at the default.
 
 ## Sources
 

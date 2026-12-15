@@ -152,8 +152,8 @@ low; his thesis prints no computed mass beside a measured one [S22] printed pp. 
 
 ## What this suggests
 
-1. **Count the private collection's whole-rocket overrides** and split its bias by them ([apogee-bias](apogee-bias.md)'s
-   item 3). At +6.8%, files without one should read 2.2 to 6.1 points higher; if not, mass isn't the cause.
+1. **Split by them, 2026-12-14** ([report](../../validation/reports/fixture-flights.md#the-bias-by-the-designs-mass-override)): +12.50% on the 34 flights with a
+   whole-rocket override, +2.15% on the 26 without, not 2.2–6.1 points higher; but no file says it was weighed, and 23 are two sources'.
 2. **Re-derive the as-built mass term from the re-checked pairs.** The Monte Carlo default's 10.75% and the accuracy
    page's 7.4% come from the first reading; the 23 give 10.4% and +6.8%, the readings above 7.6% to 11.0%.
 3. **The "weighed against estimated mass" idea** ([ideas](ideas-design-and-physics.md)) gains a number to print: a built
@@ -163,7 +163,7 @@ low; his thesis prints no computed mass beside a measured one [S22] printed pp. 
 
 ## Open questions
 
-- **How many of the collection's files carry a weighed override?** It decides whether the 2.2–6.1% applies to them.
+- **How many of the collection's overrides were weighed?** 34 of the 60 flights override the whole rocket; no file says.
 - **Whether the † pairs belong.** **Inference:** a nose cone built longer than its file is as-built growth; a
   parachute swap or a cut subsystem is a design change. Both counts are given.
 - **Growth in hobby high-power files.** [hpr-flyer-mass-growth](hpr-flyer-mass-growth.md) has since added 12 single
