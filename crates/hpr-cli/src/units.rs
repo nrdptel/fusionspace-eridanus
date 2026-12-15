@@ -135,6 +135,34 @@ pub(crate) fn speed(value: f64) -> String {
     format!("{} m/s ({})", fixed(value, 1), feet_per_second(value))
 }
 
+/// A speed rounded down, to a tenth of a m/s and in whole ft/s, for a figure that flatters when it
+/// reads high, such as the rail exit speed against a 50 ft/s guideline (#1223): 15.09 m/s
+/// (49.51 ft/s) prints as `15.0 m/s (49 ft/s)`, never as meeting it.
+pub(crate) fn speed_down(value: f64) -> String {
+    format!(
+        "{} m/s ({} ft/s)",
+        fixed(rounded_down(value, 1), 1),
+        fixed(rounded_down(value / FOOT_M, 0), 0)
+    )
+}
+
+/// A speed rounded up, to a tenth of a m/s and in whole ft/s, for a figure that flatters when it
+/// reads low, such as a descent rate (#1223): 4.66 m/s (15.29 ft/s) prints as
+/// `4.7 m/s (16 ft/s)`.
+pub(crate) fn speed_up(value: f64) -> String {
+    format!(
+        "{} m/s ({} ft/s)",
+        fixed(rounded_up(value, 1), 1),
+        fixed(rounded_up(value / FOOT_M, 0), 0)
+    )
+}
+
+/// A stability margin in calibers, rounded down to a hundredth (#1223): a margin just short of a
+/// rule's round number never prints as meeting it, so 0.996 prints as `0.99`.
+pub(crate) fn calibers_down(margin_cal: f64) -> String {
+    fixed(rounded_down(margin_cal, 2), 2)
+}
+
 /// `value` rounded up to `decimals` places, for a bound: a printed bound never claims less error
 /// than the reading has. A part in 10⁹ is let go, so that a bound stored a hair over its exact
 /// value, such as 0.98 s, isn't printed a step higher.
@@ -275,6 +303,30 @@ mod tests {
         assert_eq!(speed_bound(29.602), "29.7 m/s (98 ft/s)");
         assert_eq!(meters_bound(27.3547), "27.4 m (90 ft)");
         assert_eq!(seconds_bound(3.2501), "3.26");
+    }
+
+    /// Issue #1223: a safety figure just short of a round number rounds to its cautious side, in
+    /// both units. The rail exit speed and the margin round down, so 49.51 ft/s never prints as
+    /// meeting a 50 ft/s guideline nor 0.996 calibers as 1; a descent rate rounds up. A figure
+    /// stored a hair off its exact value stays at it.
+    #[test]
+    fn safety_figures_round_to_their_cautious_side() {
+        let rail_m_s = 49.51 * FOOT_M;
+        assert_eq!(speed(rail_m_s), "15.1 m/s (50 ft/s)");
+        assert_eq!(speed_down(rail_m_s), "15.0 m/s (49 ft/s)");
+        assert_eq!(speed_down(15.09), "15.0 m/s (49 ft/s)");
+        assert_eq!(calibers_down(0.996), "0.99");
+        assert_eq!(calibers_down(1.996), "1.99");
+        assert_eq!(calibers_down(-0.004), "-0.01");
+        assert_eq!(calibers_down(0.1 + 0.2), "0.30");
+        assert_eq!(calibers_down(1.0), "1.00");
+        assert_eq!(speed_down(20.0), "20.0 m/s (65 ft/s)");
+        let descent_m_s = 15.29 * FOOT_M;
+        assert_eq!(speed(descent_m_s), "4.7 m/s (15 ft/s)");
+        assert_eq!(speed_up(descent_m_s), "4.7 m/s (16 ft/s)");
+        assert_eq!(speed_up(4.61), "4.7 m/s (16 ft/s)");
+        assert_eq!(speed_up(0.1 + 0.2), "0.3 m/s (1 ft/s)");
+        assert_eq!(speed_up(6.096), "6.1 m/s (20 ft/s)");
     }
 
     #[test]

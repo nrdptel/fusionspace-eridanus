@@ -13,7 +13,7 @@
 use std::path::{Path, PathBuf};
 
 use hpr::hpr_atmos::SoundingProfile;
-use hpr::hpr_design::{self, Configuration, Ignition, MountedMotor, checks};
+use hpr::hpr_design::{self, Configuration, Ignition, MountedMotor, ReferenceDiameter, checks};
 use hpr::hpr_format::{self, container};
 use hpr::hpr_io::ork;
 use hpr::hpr_motor::text::{ParseWarning, WarningKind as ReadWarning};
@@ -26,11 +26,11 @@ use hpr::{Environment, Flight, FlightBuilder, Motor, Rocket};
 use crate::choose::{self, Choice};
 use crate::motors::MotorFile;
 use crate::output::{
-    Apogee, BodyPeak, DesignConfiguration, DesignFormat, DeviceEvent, EventKind, Export,
+    Apogee, BodyPeak, CgSource, DesignConfiguration, DesignFormat, DeviceEvent, EventKind, Export,
     ExportFormat, ExportMeta, FileFormat, FlagKind, InputWarning, IssueKind, Landing, Launch,
-    Margin, Peak, PlotData, SimAirframeDrag, SimDelayBand, SimDesign, SimDevice, SimEvent, SimFlag,
-    SimFlight, SimHeld, SimIssue, SimMotor, SimMotorSource, Stability, Summary, Termination,
-    ThrustCurveMotor, WarningKind,
+    Margin, Peak, PlotData, ReferenceKind, SimAirframeDrag, SimDelayBand, SimDesign, SimDevice,
+    SimEvent, SimFlag, SimFlight, SimHeld, SimIssue, SimMotor, SimMotorSource, SimReference,
+    Stability, Summary, Termination, ThrustCurveMotor, WarningKind,
 };
 use crate::typed::as_given;
 use crate::{Failure, Out};
@@ -215,6 +215,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     }
     .map_err(|error| flight_refused(&error, &args.flight))?;
     let motors = setup.motors()?;
+    let (reference, center_of_gravity) = reference_and_cg(&setup.rocket)?;
     let held = held(&builder, &motors);
     let airframe_drag = airframe_drag(&builder, &flight);
     // The apogee's ranges, from the same flight flown again with its inputs scattered
@@ -431,6 +432,8 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             configuration_name,
             configuration_label,
             configurations,
+            reference,
+            center_of_gravity,
         },
         motors,
         recovery,
@@ -3968,19 +3971,85 @@ fn summary(summary: &FlightSummary) -> Summary {
         min_flight_margin_cal: summary.min_flight_margin_cal.map(mark),
         min_powered_static_margin_cal: summary.min_powered_static_margin_cal.map(mark),
         max_powered_moment_slope_per_rad: summary.max_powered_moment_slope_per_rad.map(mark),
-        rail_exit_stability: summary.rail_exit_stability.map(|stability| Stability {
-            time_s: stability.time_s,
-            height_above_ground_m: stability.height_above_ground_m,
-            dynamic_pressure_pa: stability.dynamic_pressure_pa,
-            cg_station_m: stability.cg_station_m,
-            reference_diameter_m: stability.reference_diameter_m,
-            static_margin: margin(&stability.static_margin),
-            flight_margin: margin(&stability.flight_margin),
-        }),
+        pad_stability: summary.pad_stability.as_ref().map(stability),
+        rail_exit_stability: summary.rail_exit_stability.as_ref().map(stability),
         max_angle_of_attack_rad: summary.max_angle_of_attack_rad.map(mark),
         landing: summary.landing.as_ref().map(landing),
         body_landings: summary.body_landings.iter().map(landing).collect(),
     }
+}
+
+/// The library's stability at one instant, field for field.
+fn stability(stability: &metrics::Stability) -> Stability {
+    Stability {
+        time_s: stability.time_s,
+        height_above_ground_m: stability.height_above_ground_m,
+        dynamic_pressure_pa: stability.dynamic_pressure_pa,
+        cg_station_m: stability.cg_station_m,
+        reference_diameter_m: stability.reference_diameter_m,
+        static_margin: margin(&stability.static_margin),
+        flight_margin: margin(&stability.flight_margin),
+    }
+}
+
+/// The design's reference diameter and how it was chosen (#1249), and where its center of
+/// gravity comes from (#1354), as `hpr sim` and `hpr mc` give them.
+///
+/// # Errors
+///
+/// A design whose layout can't be made, which the flight would have refused already.
+pub(crate) fn reference_and_cg(rocket: &Rocket) -> Result<(SimReference, CgSource), Failure> {
+    let design = rocket.design();
+    let layout = |design: &hpr_design::Rocket| {
+        design
+            .layout()
+            .map_err(|error| Failure::library(format!("the design: {error}"), crate::BUG_HELP))
+    };
+    let diameter_m = layout(design)?.reference_diameter_m;
+    let kind = match design.reference_diameter {
+        ReferenceDiameter::NoseBase {} => ReferenceKind::NoseBase,
+        ReferenceDiameter::Custom { .. } => ReferenceKind::Custom,
+        _ => ReferenceKind::WidestBody,
+    };
+    let widest_body_diameter_m = if kind == ReferenceKind::WidestBody {
+        diameter_m
+    } else {
+        let mut widest = design.clone();
+        widest.reference_diameter = ReferenceDiameter::Maximum {};
+        layout(&widest)?.reference_diameter_m
+    };
+    let name = |stage: &hpr_design::Stage| {
+        if stage.name.trim().is_empty() {
+            stage.id.clone()
+        } else {
+            stage.name.clone()
+        }
+    };
+    let (stated, drawn): (Vec<_>, Vec<_>) = design
+        .stages
+        .iter()
+        .partition(|stage| stage.overrides.cg_aft_m.is_some());
+    // Every part of a drawn stage, nested, that states its own center of gravity.
+    fn stating(components: &[hpr_design::Component]) -> usize {
+        components
+            .iter()
+            .map(|component| {
+                usize::from(component.overrides.cg_aft_m.is_some()) + stating(&component.children)
+            })
+            .sum()
+    }
+    Ok((
+        SimReference {
+            kind,
+            diameter_m,
+            widest_body_diameter_m,
+        },
+        CgSource {
+            stated: stated.iter().map(|stage| name(stage)).collect(),
+            parts_stated: drawn.iter().map(|stage| stating(&stage.components)).sum(),
+            drawn: drawn.iter().map(|stage| name(stage)).collect(),
+        },
+    ))
 }
 
 /// The flight's envelope flags, each peak marked as [`summary`] marks them.
