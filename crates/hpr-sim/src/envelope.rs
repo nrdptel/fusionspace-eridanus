@@ -204,7 +204,8 @@ impl EnvelopeFlag {
                 "the static margin falls to {:.2} calibers at {:.2} s while a motor burns. The \
                  rocket is unstable under power: the air turns it away from its path rather than \
                  back, and its apogee is not a prediction",
-                static_margin_cal.value, static_margin_cal.time_s
+                hundredths_down(static_margin_cal.value),
+                static_margin_cal.time_s
             ),
             Self::UnstableWithoutMargin {
                 pitch_moment_slope_per_rad,
@@ -298,6 +299,14 @@ pub fn flags(
         flags.push(EnvelopeFlag::BeyondEnvelope { max_mach });
     }
     flags
+}
+
+/// `value` rounded down to a hundredth, so a printed margin is never above the model's (#1223):
+/// −4.215 prints as −4.22. A part in 10⁹ is let go, the noise of a stored value, as `hpr`'s own
+/// text does.
+fn hundredths_down(value: f64) -> f64 {
+    let scaled = value * 100.0;
+    (scaled + scaled.abs() * 1e-9).floor() / 100.0
 }
 
 #[cfg(test)]
@@ -414,6 +423,19 @@ mod tests {
             "the static margin falls to -4.21 calibers at 3.00 s while a motor burns. The rocket \
              is unstable under power: the air turns it away from its path rather than back, and \
              its apogee is not a prediction"
+        );
+        // Rounded down, so the printed margin is never above the model's (#1223).
+        let between = flags(None, None, peak(-4.215), None)[0];
+        assert!(
+            between
+                .message()
+                .starts_with("the static margin falls to -4.22 calibers ")
+        );
+        let just_short = flags(None, None, peak(-0.004), None)[0];
+        assert!(
+            just_short
+                .message()
+                .starts_with("the static margin falls to -0.01 calibers ")
         );
         let json = serde_json::to_value(flag).unwrap();
         assert_eq!(json["flag"], "unstable_under_power");

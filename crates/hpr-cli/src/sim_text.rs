@@ -536,7 +536,7 @@ pub(crate) fn caliber(reference: &SimReference) -> Option<String> {
 /// Whose center of gravity the margins are counted from (#1354): a center of gravity the file
 /// states for each stage, which is a measured balance if the flier entered one, or the parts as
 /// the file draws them.
-fn cg_source(source: &CgSource) -> String {
+pub(crate) fn cg_source(source: &CgSource) -> String {
     let quoted = |names: &[String]| {
         names
             .iter()

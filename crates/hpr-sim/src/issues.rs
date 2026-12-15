@@ -628,8 +628,8 @@ pub enum KnownIssue {
     ImportedNormalForceTable,
     /// [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777): a shoulder that runs
     /// past the end of the body part it fits into, or through a rigid part inside it, can't be
-    /// built as drawn, yet its mass and the other part's fly where they are drawn. So a center of gravity taken from the parts, and with it the
-    /// margin, may read high or low.
+    /// built as drawn, yet its mass and the other part's fly where they are drawn. So a center of
+    /// gravity taken from the parts, and with it the margin, may read high or low.
     ShoulderOutOfPlace,
 }
 
@@ -1802,7 +1802,7 @@ fn shoulders_out_of_place(layout: &Layout) -> Vec<String> {
 /// transition of `layout` has a shoulder past the end of the body part it fits into, or through a
 /// rigid part inside it by more than the design checks' fit tolerance, at any speed and whatever
 /// the drag or normal force, as it is the rocket's mass. The layout is the launch stack's, which
-/// holds every shoulder. None for a flight with no top Mach number.
+/// holds every shoulder. Empty for a flight with no top Mach number.
 #[must_use]
 pub fn shoulder_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<IssueWarning> {
     let Some(max_mach) = max_mach else {
@@ -3608,7 +3608,17 @@ mod tests {
     /// m into it, and its motor mount, 20 mm in radius, inside the shoulder's 25.5 mm bore, from
     /// 0.6 m to its end. The rest inside it is packed.
     fn nose_shouldered(length_m: f64, capped: bool) -> Layout {
+        nose_shouldered_in(length_m, capped, false)
+    }
+
+    /// As [`nose_shouldered`], with `bare` taking out every part inside the 0.9 m tube.
+    fn nose_shouldered_in(length_m: f64, capped: bool, bare: bool) -> Layout {
         let mut rocket = crate::testing::design("synthetic-54mm-three-fin");
+        if bare {
+            rocket.stages[0].components[1]
+                .children
+                .retain(|child| child.part.is_external());
+        }
         let Part::NoseCone(nose) = &mut rocket.stages[0].components[0].part else {
             panic!("the test design starts with a nose cone");
         };
@@ -3674,8 +3684,26 @@ mod tests {
         // Capped, its cap meets the motor mount's fore end, then crosses it.
         assert!(shoulder_numbers(&nose_shouldered(0.6, true)).is_empty());
         assert_eq!(shoulder_numbers(&nose_shouldered(0.601, true)), nose);
-        // Past the tube's aft end, whatever is inside.
+        // Past the tube's aft end, whatever is inside: with nothing inside, only there.
         assert_eq!(shoulder_numbers(&nose_shouldered(0.901, false)), nose);
+        assert!(shoulder_numbers(&nose_shouldered_in(0.9, false, true)).is_empty());
+        assert_eq!(
+            shoulder_numbers(&nose_shouldered_in(0.901, false, true)),
+            nose
+        );
+        // With the motor mount cut to 5 mm, 0.6 to 0.605 m into the tube, a cap inside its span
+        // crosses it, and one past its aft end clears it, short of the ring at 0.61365 m.
+        let short_mount = |length_m: f64| {
+            let mut layout = nose_shouldered(length_m, true);
+            for part in &mut layout.components {
+                if part.id == "sustainer-motor-mount" {
+                    part.length_m = 0.005;
+                }
+            }
+            layout
+        };
+        assert_eq!(shoulder_numbers(&short_mount(0.604)), nose);
+        assert!(shoulder_numbers(&short_mount(0.61)).is_empty());
         // A NaN length, which no design lays out, set on the laid-out part.
         let mut broken = nose_shouldered(0.06, true);
         if let Part::NoseCone(nose) = &mut broken.components[0].part

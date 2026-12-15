@@ -15,7 +15,7 @@ use crate::output::{
     EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McRun, McSpread,
 };
 use crate::sim_text::{
-    caliber, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
+    caliber, cg_source, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
     motor_lines, note_lines,
 };
 use crate::units::{
@@ -261,10 +261,12 @@ fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
         return Ok(());
     }
     writeln!(out)?;
-    // What a caliber is, where it isn't the widest body's diameter, as `hpr sim` says.
+    // What a caliber is, where it isn't the widest body's diameter, and whose center of gravity
+    // the margins come from (#1354), as `hpr sim` says.
+    let cg = cg_source(&run.design.center_of_gravity);
     match caliber(&run.design.reference) {
-        Some(caliber) => writeln!(out, "static margin; {caliber}")?,
-        None => writeln!(out, "static margin")?,
+        Some(caliber) => writeln!(out, "static margin; {caliber}; {cg}")?,
+        None => writeln!(out, "static margin; {cg}")?,
     }
     let (heads, rows) = spreads_table(&figures);
     for head in &heads {

@@ -3600,8 +3600,10 @@ fn stopped_case_margin(
     let drawn = margin(rocket.clone())?;
     let stopped = margin(moved)?;
     Some(format!(
-        ". At ignition the static margin is {drawn:.2} calibers as drawn, and {stopped:.2} with \
-         the case {:.1} mm further aft",
+        ". At ignition the static margin is {} calibers as drawn, and {} with the case {:.1} mm \
+         further aft",
+        crate::units::calibers_down(drawn),
+        crate::units::calibers_down(stopped),
         excess_m * 1000.0
     ))
 }
@@ -4015,9 +4017,13 @@ pub(crate) fn reference_and_cg(rocket: &Rocket) -> Result<(SimReference, CgSourc
     let widest_body_diameter_m = if kind == ReferenceKind::WidestBody {
         diameter_m
     } else {
+        // A design the flight lays out may still have no widest body to lay out with, as when no
+        // top-level body part has a radius: NaN, which the text names rather than hides.
         let mut widest = design.clone();
         widest.reference_diameter = ReferenceDiameter::Maximum {};
-        layout(&widest)?.reference_diameter_m
+        widest
+            .layout()
+            .map_or(f64::NAN, |layout| layout.reference_diameter_m)
     };
     let name = |stage: &hpr_design::Stage| {
         if stage.name.trim().is_empty() {

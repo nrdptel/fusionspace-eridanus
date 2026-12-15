@@ -29,7 +29,7 @@ closed = [
   { number = 1788, by = "pull request #1804 (M10.2b9, ADR-414): hpr analyze's warning naming it, on any reading corrected for the day's air; the thermometer's 2 K draw and a logger that takes its pad as sea level are unchanged", fixed = false },
   { number = 1743, by = "pull request #1961: the digits check holds a bound between two codes to one digit even where a setting's word stands in its sentence", fixed = true },
   { number = 1220, by = "pull request #2037: hpr mc and Python's MonteCarlo warn of a scatter the run knows changes no flight and leave it off the scattered line, and hpr mc names the part its landing ellipse covers", fixed = true },
-  { number = 1223, by = "pull request #2039 (M10.2b23, ADR-429): the text rounds the margins, the rail exit and top speeds down and the descent and landing speeds up, in hpr sim, hpr mc and hpr analyze", fixed = true },
+  { number = 1223, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim's and hpr mc's text rounds the margins and the rail exit speed down and the vertical descent and landing speeds up, and hpr analyze on one log its top speed down and descent rates up", fixed = true },
   { number = 1249, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim prints the margin on the pad first, names a caliber that is not the widest body's, and hpr mc spreads the pad, rail exit and least margins", fixed = true },
   { number = 1354, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim names the CG's source beside the margin, stated or drawn, with the parts that state their own", fixed = true, first_sort = "mixed", audit = "mixed" },
 ]

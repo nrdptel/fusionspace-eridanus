@@ -175,7 +175,7 @@ side.
 - **The center of gravity's own error.** The margin is only as good as the CG. HPR Sim takes the
   masses from the design file, and its `CG and CP` line says so. Two measurements check it. Balance
   the built rocket loaded, motor in, to check the margin on the pad. Weigh and balance it motor
-  out to enter as an override, which HPR Sim adds the motor to
+  out, and enter that as an override; HPR Sim adds the motor's own mass
   ([Check stability for a certification flight](stability-for-certification.md#fly-the-rocket-you-built)).
 - **Dynamic stability:** how quickly a disturbed rocket settles, which also depends on its mass,
   its length and the air's damping, and coning or roll. HPR Sim flies these, but this guide covers

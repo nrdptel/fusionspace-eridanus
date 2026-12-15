@@ -19,7 +19,7 @@
 <text x="52" y="263" xml:space="preserve" fill="#0B0F1C">95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)</text>
 <text x="52" y="279" xml:space="preserve" fill="#0B0F1C">95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted</text>
 <text x="52" y="295" xml:space="preserve" fill="#0B0F1C">above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)</text>
-<text x="52" y="327" xml:space="preserve" fill="#0B0F1C">static margin</text>
+<text x="52" y="327" xml:space="preserve" fill="#0B0F1C">static margin; the CG from the parts as the file draws them</text>
 <text x="52" y="343" xml:space="preserve" fill="#0B0F1C">         on the pad  off the rail  least in flight</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">           calibers      calibers         calibers</text>
 <text x="52" y="375" xml:space="preserve" fill="#0B0F1C">nominal        1.63          1.69             1.69</text>

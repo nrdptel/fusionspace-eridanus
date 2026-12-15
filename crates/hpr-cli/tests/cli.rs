@@ -3999,9 +3999,11 @@ fn sim_measures_a_motor_against_its_mount() {
     let moved_path = folder.path().join("short-moved.ork");
     std::fs::write(&moved_path, moved).unwrap();
     let moved_path = moved_path.to_string_lossy().into_owned();
-    assert!((library_margin(&short) - drawn).abs() <= 0.005, "{past}");
-    assert!(
-        (library_margin(&moved_path) - stopped).abs() <= 0.005,
+    // Each is rounded down, so neither prints above the model's (#1223).
+    assert_eq!(drawn, hundredths_down(library_margin(&short)), "{past}");
+    assert_eq!(
+        stopped,
+        hundredths_down(library_margin(&moved_path)),
         "{past}"
     );
 
@@ -8525,7 +8527,7 @@ fn sim_flags_a_rocket_unstable_under_power() {
     assert!(
         message.starts_with(&format!(
             "the static margin falls to {:.2} calibers",
-            least["value"].as_f64().unwrap()
+            hundredths_down(least["value"].as_f64().unwrap())
         )),
         "{message}"
     );
@@ -9495,6 +9497,29 @@ fn mc_places_its_failed_flights_past_each_tail() {
             );
         }
     }
+    // The margin table counts them too (#1249): each margin's low tail, a failed flight placed
+    // below the least, sits under its 5% and prints rounded down under `5%, at worst` (#1223).
+    let margin_keys = ["pad_margin_cal", "rail_exit_margin_cal", "min_margin_cal"];
+    let at_worst = |key: &str| {
+        document[key]["p05_counting_missing"]["value"]
+            .as_f64()
+            .unwrap()
+    };
+    for key in margin_keys {
+        assert!(
+            at_worst(key) < document[key]["p05"].as_f64().unwrap(),
+            "{key}"
+        );
+    }
+    let (_, margins) = text.out.split_once("\nstatic margin; ").unwrap();
+    let worst_row: Vec<&str> = margins
+        .lines()
+        .find_map(|line| line.strip_prefix("5%, at worst"))
+        .unwrap_or_else(|| panic!("{}", text.out))
+        .split_whitespace()
+        .collect();
+    let expected = margin_keys.map(|key| format!("{:.2}", hundredths_down(at_worst(key))));
+    assert_eq!(worst_row, expected, "{}", text.out);
     // With nothing failed, nothing is added.
     let calm = streams(&[
         "mc",
@@ -9518,9 +9543,6 @@ fn mc_places_its_failed_flights_past_each_tail() {
     assert!(!text.out.contains("opening airspeed"), "{}", text.out);
 }
 
-/// #1258: `hpr mc` gives the spread of the opening shock and of the airspeed a device opened at,
-/// with the flights that opened none counted past each end as #1200 counts failed ones; the
-/// nominal values are `hpr sim`'s, and the export has a column for each.
 /// `value` rounded down to a hundredth, as `hpr`'s text rounds a margin (#1223), a part in 10⁹
 /// let go.
 fn hundredths_down(value: f64) -> f64 {
@@ -9662,8 +9684,8 @@ fn mc_spreads_the_static_margin() {
     };
     assert!(
         out.contains(
-            "\nstatic margin\n         on the pad  off the rail  least in flight\n           \
-             calibers      calibers         calibers\n"
+            "\nstatic margin; the CG from the parts as the file draws them\n         on the pad  \
+             off the rail  least in flight\n           calibers      calibers         calibers\n"
         ),
         "{out}"
     );
@@ -9687,6 +9709,9 @@ fn mc_spreads_the_static_margin() {
     }
 }
 
+/// #1258: `hpr mc` gives the spread of the opening shock and of the airspeed a device opened at,
+/// with the flights that opened none counted past each end as #1200 counts failed ones; the
+/// nominal values are `hpr sim`'s, and the export has a column for each.
 #[test]
 fn mc_spreads_the_opening_shock_and_airspeed() {
     let folder = tempfile::tempdir().unwrap();

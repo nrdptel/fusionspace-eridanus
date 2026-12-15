@@ -69,8 +69,9 @@ points, as the rocket leaves the rail, and their separation. `--json` and `--exp
 ## Read the margin
 
 **The `static margin` line is the distance from the center of gravity back to the center of
-pressure, in body diameters (calibers). It gives that first as the rocket leaves the rail, then as
-its least value up to apogee or the first deployment, whichever comes first.** A positive margin
+pressure, in body diameters (calibers). It gives that three times: on the pad with the motor
+loaded, as the rocket leaves the rail, and as its least value up to apogee or the first deployment,
+whichever comes first.** A positive margin
 turns the nose back into the oncoming air when the rocket is disturbed
 ([stability margin](glossary.md#stability-margin)). This flies the guides' own rocket,
 [`level-1.ork`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/guides/level-1.ork),
@@ -154,7 +155,8 @@ caliber reads every margin larger.
 The first margin is the one on the pad, with the motor loaded: 1.63 calibers. The rail exit comes
 0.12 s into the burn. By then propellant has burned, and the center of gravity has moved 4.4 mm
 (0.17 in) forward. It sat 0.815 m (32.1 in) from the nose tip on the pad, and 0.811 m (31.9 in) at
-the rail exit. So the margin there is 0.07 calibers larger. A rule for the rocket on the pad asks
+the rail exit. So the margin there is 0.07 calibers larger; the printed figures, each rounded
+down, differ by 0.06. A rule for the rocket on the pad asks
 for the first figure ([published guidance](#compare-with-published-guidance)). Each margin is
 rounded down to the hundredth, so one just short of a round number never prints as meeting it.
 
@@ -272,7 +274,7 @@ the sources' guidance, not the simulator's judgment.**
 - NASA's [Student Launch handbook](https://www.nasa.gov/wp-content/uploads/2026/08/g-739882-2027-sli-handbook-508-aug5.pdf)
   for 2027 asks for "a minimum static stability margin of 2.0 while sitting on the pad". That is
   the first margin `hpr sim` prints, on the pad. On the guide rocket above it is 0.07 calibers
-  below the margin off the rail.
+  below the margin off the rail, 0.06 between the printed figures.
 - The Spaceport America Cup's [design guide](https://www.esrarocket.org/s/2027-IREC-DTEG-REV-P1.pdf)
   (2027 REV P1, effective October 15, 2026) states its limits as a share of the rocket's length
   instead. Its section 10.2.1 (page 43) asks for a margin of at least 7.5% on a subsonic flight.
@@ -281,10 +283,11 @@ the sources' guidance, not the simulator's judgment.**
   minimum longer, until the first recovery deployment. HPR Sim's least margin runs on past burnout
   to apogee or the first deployment, whichever comes first, so it can read below the guide's. From
   launch, the margin on the pad counts too. Hold the smaller of it and the least in flight against
-  the minimum.
+  the minimum, each as a share of the length: the margin in calibers times the caliber's diameter,
+  over the rocket's length.
 
 Barrowman's and OpenRocket's guidance name no instant. The margin on the pad is usually the
-smallest, as the burn moves the center of gravity forward. The least in flight is smaller only
+smallest, as the burn moves the center of gravity forward. The least in flight can be smaller
 where something else moves it, such as a separation, after which the sustainer's own margin counts.
 
 **A large margin isn't free.** A very stable rocket turns into a crosswind as it leaves the rail
@@ -374,7 +377,9 @@ The margin's checks, case by case:
   this comparison it's taken with the air along the rocket's axis, as OpenRocket's is. The margin
   `hpr sim` prints is the least over every direction the air can cross the rocket from. On a rocket
   with a fin set of one or two fins, that can be lower
-  ([Flight metrics](physics/metrics.md#stability-margins)).
+  ([Flight metrics](physics/metrics.md#stability-margins)). This comparison is at the rail exit.
+  The margin on the pad is the same model's at the loaded center of gravity; no comparison checks
+  it on its own.
 - On the three flights of the three-stage example, HPR Sim's margin is 0.039 to 0.058 calibers
   below OpenRocket's. As the rocket leaves the rail, HPR Sim's center of mass sits 0.043 to 0.062
   calibers further aft than OpenRocket's. OpenRocket's recorded mass reads light there

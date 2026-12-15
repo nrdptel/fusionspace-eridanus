@@ -377,8 +377,9 @@ rail holds the rocket, so its margin says nothing about how it flies.
 
 One margin is kept from before it: the summary's `pad_stability`, the static margin at the flight's
 first instant, every motor loaded and none lit yet
-([#1249](https://github.com/nrdptel/fusionspace-eridanus/issues/1249)). It is the margin a
-certification check means, as the balance point is found on the ground with the motor in. It is
+([#1249](https://github.com/nrdptel/fusionspace-eridanus/issues/1249)). It is the margin NASA's
+Student Launch handbook asks for, "while sitting on the pad"
+([published guidance](../stability-for-certification.md#compare-with-published-guidance)). It is
 usually a little below the rail exit's, since by then the motor has burnt some propellant and the
 center of mass has moved forward. On the
 [certification guide's rocket](../stability-for-certification.md#read-the-margin) it is 1.63
@@ -552,11 +553,9 @@ there.
 
 For example, OpenRocket's example *Pods-\-powered with recovery deployment*, flown on `[C6-7; B6-0]`
 or `[C6-7; 2× A3-4, B6-0]`, separates at 0.86 s. The sustainer left has a static margin of −4.21
-calibers with its C6 still burning. On `[C6-7; B6-0]`:
+calibers with its C6 still burning. On `[C6-7; B6-0]`, `hpr sim` warns:
 
 ```text
-static margin         2.05 calibers on the pad, 2.19 calibers off the rail; least in flight -4.21 calibers, at 0.86 s, before apogee
-apogee                249.6 m (819 ft) above the site at 5.65 s, not a prediction: unstable under power
 warning: unstable: the static margin falls to -4.21 calibers at 0.86 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
 ```
 

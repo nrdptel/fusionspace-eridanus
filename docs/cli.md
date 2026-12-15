@@ -1479,7 +1479,7 @@ median   818.8 (2686)      281.8  (925)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft)
 
-static margin
+static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
            calibers      calibers         calibers
 nominal        2.63          2.68             2.68
@@ -1617,7 +1617,7 @@ the two rows at worst are the 5% and 95% with each of the others placed past tha
 above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
 failed
 
-static margin
+static margin; the CG from the parts as the file draws them
                on the pad  off the rail  least in flight
                  calibers      calibers         calibers
 nominal              2.63          2.68             2.68
@@ -2577,6 +2577,9 @@ Working it out from the altitude would turn the altitude's one-foot steps into s
 It's what the part reads, the [specific force](glossary.md#specific-force), with gravity's 1 g in,
 where `hpr sim`'s `max_acceleration_m_s2` is the rocket's own acceleration. A PerfectFlite has
 none, so it's withheld as `no_accelerometer`.
+
+On one log, the text rounds the top speed down and each descent rate up, so neither prints on
+its flattering side; the JSON keeps them whole.
 
 Burnout is then printed as no sooner than the top speed's time less its bound. That's a [floor](glossary.md#floor): the true
 burnout comes no earlier and may come later by any amount

@@ -163,7 +163,7 @@ median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)
 
-static margin
+static margin; the CG from the parts as the file draws them
          on the pad  off the rail  least in flight
            calibers      calibers         calibers
 nominal        1.63          1.69             1.69
