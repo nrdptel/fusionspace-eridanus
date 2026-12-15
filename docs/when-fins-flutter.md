@@ -91,7 +91,9 @@ fail. For the flutter speed to reach the airspeed at max q, the plywood would ha
 
 The `hpr` command doesn't print these yet. In code, HPR Sim's [`FlutterPanel`][flutter-panel]
 gives the flutter speed and the ratio $V_f/V$ at max q. [A rocket's fins][rocket-fins] has a
-worked example that CI runs.
+worked example that CI runs. With each reading, `FlutterPanel::issues` names the known issues that
+bear on it. On the faster of its motors, it names issue [#675][issue-675]: no measured flutter
+onset of a hobby rocket's fin checks this criterion.
 
 ## Two readings
 
@@ -113,8 +115,10 @@ flutter speed sits below the band. That says less than it seems to. The rocket t
 0.84, while Martin's wings below the band flew past the speed of sound. His data show nothing about
 a fin above the band on a slower rocket: not that it's safe, and not that it will flutter.
 
-Of the two, Martin's chart is the stricter, and it's his own check. A fin below the band is among
-wings that flew faster than sound unharmed. A ratio `V_f / V` above one says only that the rocket
+Below Mach 2.0, Martin's chart is the stricter of the two, and it's his own check. A fin below the
+band is among wings that flew faster than sound unharmed. Above Mach 2.0 the chart can pass a fin that
+flies faster than its flutter speed. Which way it errs there is not established, and HPR Sim names
+issue [#1769][issue-1769] when it happens. A ratio `V_f / V` above one says only that the rocket
 stays below the criterion's speed. No measurement known to this project sizes that speed's error
 on hobby fins. Neither is a line to fly by.
 
@@ -152,8 +156,9 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
   stiff;
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
-Two choices can go the other way. A fin with an airfoil section reads a few percent high, and one
-sharpened to a wedge or beveled over much of its chord reads higher still. A
+Three choices can go the other way. A fin with an airfoil section reads a few percent high, and one
+sharpened to a wedge or beveled over much of its chord reads higher still. On a nearly rectangular
+fin, Martin's taper factor reads a little high. A
 booster's fins are held to the whole flight's max q, without a check of the booster's own after
 it separates.
 
@@ -161,11 +166,12 @@ And the correction in #615 reads where the fin's mass sits from the whole fin's
 outline, not from Martin's section. On a swept fin like the guides' rocket's, that puts the mass
 further aft and the flutter speed lower still. HPR Sim keeps Martin's reading.
 
-What the criterion leaves out may matter more than any of these. Martin's wings were clamped at
-the root. A fin glued to a tube twists more there, so its real flutter speed can be lower, on the
-flattering side. Sweep, which the guides' rocket's fins have, is left out, and no test pins which
-way it moves the speed. So a flutter speed only a little above the top speed isn't a margin anyone
-has measured.
+What the criterion leaves out may matter more than any of these. Martin's wings were clamped at the
+root. How stiff a fin glued to a tube is there has not been measured against a clamp, and in tunnel
+tests a softer root spring cut the flutter speed by a third or more, the flattering side ([Fin
+flutter](physics/flutter.md#in-short)). Sweep, which the guides' rocket's fins have, is left out,
+and no test pins which way it moves the speed. So a flutter speed only a little above the top speed
+isn't a margin anyone has measured.
 
 ## What this guide leaves out
 
@@ -193,6 +199,8 @@ has measured.
 [warm]: physics/flutter.md#moduli-in-a-warm-fin
 [rocket-fins]: physics/flutter.md#a-rockets-fins
 [flutter-panel]: api/hpr_sim/flutter/struct.FlutterPanel.html
+[issue-675]: https://github.com/nrdptel/fusionspace-eridanus/issues/675
+[issue-1769]: https://github.com/nrdptel/fusionspace-eridanus/issues/1769
 [pof-291]: https://www.apogeerockets.com/education/downloads/Newsletter291.pdf
 [pof-411]: https://www.apogeerockets.com/education/downloads/Newsletter411.pdf
 [pof-615]: https://www.apogeerockets.com/education/downloads/Newsletter615.pdf

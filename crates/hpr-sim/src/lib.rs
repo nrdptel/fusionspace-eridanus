@@ -72,7 +72,7 @@ pub use export::TrackPoint;
 pub use flight::{
     EventKind, FlightEvent, FlightResult, FlightSettings, Simulation, Termination, UserEvent,
 };
-pub use flutter::{FlutterMargin, FlutterPanel};
+pub use flutter::{FlutterIssue, FlutterMargin, FlutterPanel};
 pub use free_body::{FreeBody, FreeBodyLoads, LoadInputs, Loads, NoLoads};
 pub use histories::{MassHistory, ThrustHistory};
 pub use integrator::{

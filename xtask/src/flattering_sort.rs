@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 71] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -402,6 +402,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 70] = [
         678,
         "crates/hpr-sim/src/issues.rs",
         "no measurement checks (#678)\",",
+    ),
+    (
+        675,
+        "crates/hpr-sim/src/flutter.rs",
+        "\"issue #675: no measured flutter onset of a hobby rocket's fin checks this \\",
     ),
 ];
 

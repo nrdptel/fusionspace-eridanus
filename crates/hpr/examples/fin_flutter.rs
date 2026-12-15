@@ -1,7 +1,8 @@
 //! Fin flutter by NACA TN 4197's criterion: a 54 mm rocket's fins in five materials with a cited
 //! shear modulus. For each: the dynamic pressure at eq. 18's flutter speed, that speed at sea level
 //! and 3 km above it, the ratio of that speed to the airspeed at the flight's peak dynamic pressure,
-//! and Martin's own figure 3 reading at the launch site's pressure.
+//! and Martin's own figure 3 reading at the launch site's pressure. Then the known issues those
+//! readings meet, each with the materials it holds for and its address.
 //!
 //! It uses the workspace crates `hpr-sim`, `hpr-design`, `hpr-atmos` and `hpr-core`, and
 //! `serde_json` to read the design; a program of your own outside this repository depends on those
@@ -27,7 +28,7 @@ use std::error::Error;
 use hpr_atmos::{Atmosphere, Ussa76};
 use hpr_core::geodesy::Geodetic;
 use hpr_design::{Component, FinSet, Part, Rocket, materials};
-use hpr_sim::flutter::FIGURE_3_BAND;
+use hpr_sim::flutter::{FIGURE_3_BAND, FlutterIssue};
 use hpr_sim::{Environment, FlightMetrics, FlightSettings, FlutterPanel, Rail, Simulation};
 
 /// The repository's synthetic 54 mm rocket: three 3.175 mm fins, 150 mm root, 60 mm tip, 70 mm span.
@@ -98,6 +99,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!(
         "material            G (GPa)   q_f (kPa)   V_f 0 m (m/s)   V_f 3 km (m/s)   V_f/V at max q   D/G_E"
     );
+    // Each known issue the readings meet, with the materials it holds for, in the order met.
+    let mut met: Vec<(FlutterIssue, Vec<&str>)> = Vec::new();
     for id in [
         "aluminum_6061",
         "carbon_fiber",
@@ -123,6 +126,35 @@ fn main() -> Result<(), Box<dyn Error>> {
             margin.speed_ratio,
             ratio
         );
+        for issue in panel.issues(g, launch.pressure_pa, Some(&summary))? {
+            match met.iter_mut().find(|(seen, _)| *seen == issue) {
+                Some((_, ids)) => ids.push(id),
+                None => met.push((issue, vec![id])),
+            }
+        }
+    }
+    for (issue, ids) in met {
+        println!();
+        println!("warning, for {}:", ids.join(", "));
+        for line in wrapped(issue.message(), 94) {
+            println!("  {line}");
+        }
+        println!("help: {}", issue.url());
     }
     Ok(())
+}
+
+/// `text` in lines of at most `width` characters, broken between words.
+fn wrapped(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
 }

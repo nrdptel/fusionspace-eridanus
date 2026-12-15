@@ -9,3 +9,10 @@ carbon_fiber          4.826       154.1             502              582        
 birch_plywood         0.750        23.9             198              229             0.57   2.893
 basswood              0.511        16.3             163              189             0.47   4.246
 balsa                 0.138         4.4              85               99             0.25  15.680
+
+warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
+  issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
+  published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
+  fluttered below its speed. It leaves out how a fin is mounted. Take its readings as a screen,
+  not a bound
+help: https://github.com/nrdptel/fusionspace-eridanus/issues/675

@@ -79,7 +79,7 @@ file, G23's test skips and passes, as it does in CI.
 
 <!-- evidence: report; written by `cargo xtask evidence` from validation/evidence.toml; do not edit -->
 
-The register holds 42 rows, as of December 14, 2026.
+The register holds 42 rows, as of December 15, 2026.
 
 **By kind.** Each surface's rows, counted by the kind of evidence behind them now:
 
@@ -132,7 +132,7 @@ The register holds 42 rows, as of December 14, 2026.
 | <a id="g19"></a>G19 | Aerodynamics | RASAero II's exported tables are flown from one real export, to Mach 0.75. **Not checked:** a real export flown faster, checked by unit tests alone; past the export's last angle, and at 0° faster than Mach 1.3, the values are assumed. | spec | real | [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) | 2026-11-22 |
 | <a id="g20"></a>G20 | Flight models | A pushed part leaves through the end the simulator assumes, from the way its body points as it falls. **Not checked:** a measured deployment; the directions are assumptions, not measurements, and for a drogue between the booster and the avionics bay a guess. | reasoning | real | [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) | 2026-11-22 |
 | <a id="g21"></a>G21 | Accuracy against real flights | Four of the seven altimeters of the public flights compared first are taken as barometric, and the designs' fin edges are guesses. **Not checked:** each of the four altimeters' sensor, none of them calibrated; each design's fin edges. | reasoning | real | [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) | 2026-11-22 |
-| <a id="g22"></a>G22 | Fin flutter | Martin's flutter criterion (NACA TN 4197) places a fin against the line his missile and wind-tunnel wings drew. **Not checked:** a hobby rocket's flutter, but for one sighting of inferred fin material; that it errs safe, which nothing shows; a fin glued to a tube, less stiff at its root than Martin's wings (a plate with its root restraint cut read 1.10); at least four kinds that fluttered below HPR Sim's speed in tests: plies coupling bending to twist (1.13 to 1.42 times the onset), built-up wings (up to 1.47), stiff inboard with a soft tip and trailing edge (1.05 to 1.43 or more), solid swept fins (1.17 to 1.42, or up to 1.80 on another reading), none a bound. | spec | real | [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675) | 2026-12-14 |
+| <a id="g22"></a>G22 | Fin flutter | Martin's flutter criterion (NACA TN 4197) places a fin against the line his missile and wind-tunnel wings drew. **Not checked:** a hobby rocket's flutter, but one sighting, its material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (docs/research/fin-root-mounting-stiffness.md: one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound. | spec | real | [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675) | 2026-12-15 |
 | <a id="g23"></a>G23 | The motor finder | The motor finder is replayed on ThrustCurve.org's own searches of three makers, recorded unchanged on October 29, 2026, each record the same, field for field, as in ThrustCurve.org's raw answer of October 28, 2026, and each solid motor's as in the snapshot `hpr-motor` compiles from it. **Not checked:** the tests of fetching one motor on demand, which replay invented answers for cases the real records don't hold; and the in-stock list, recorded on October 1, four weeks before the searches. | real | real | none | 2026-12-04 |
 | <a id="g24"></a>G24 | Accuracy against real flights | The simulation's apogees miss 12 public real flights by 8.8% on average and 60 private ones by 12.1%, both outside the 5% target. **Not checked:** a flight held out from every choice of model and every fit, predicted before its log is read. | calibration | real | [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) | 2026-12-14 |
 | <a id="g25"></a>G25 | Design export | The `.ork` files `hpr convert` writes are checked by opening them in OpenRocket. **Not checked:** whether RockSim opens them. | code to code | real | [#677](https://github.com/nrdptel/fusionspace-eridanus/issues/677) | 2026-11-22 |
@@ -154,7 +154,7 @@ The register holds 42 rows, as of December 14, 2026.
 | <a id="g41"></a>G41 | Aerodynamics | Below Mach 0.8 a base behind a boattail keeps d_B/d of the flat-base drag, changed on one missile model's measured free flight. **Not checked:** a measured base drag behind a hobby rocket's boattail below Mach 0.8; the one flight checked, the Hermes A-3A drag model's, has a long boattail at a 4.5° angle and is not a hobby rocket. | sibling | real | [#1572](https://github.com/nrdptel/fusionspace-eridanus/issues/1572) | 2026-12-14 |
 | <a id="g42"></a>G42 | Flight-log readings corrected for a given day's air | With the pad's temperature given, the apogee height, the top speed and the mean descent rate are corrected for the day's air, with 90% intervals fitted on synthetic flights whose real air's lapse is drawn from 79,753 soundings. On sets A and B each passes the coverage test in each band of the day's air. **Not checked:** a real flight's corrected readings against a truth taken apart from its barometer, on a day well off standard with the pad's temperature measured; the soundings stop at 6 km (3.7 mi) above the field and sample two hours at nine western and plains stations. | calibration | real | [#1782](https://github.com/nrdptel/fusionspace-eridanus/issues/1782) | 2026-12-08 |
 
-**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 14, 2026: none.
+**Due a search.** A row is due one when it has none yet, or its last was more than 30 days before December 15, 2026: none.
 
 **Searches so far.**
 
@@ -493,6 +493,11 @@ The register holds 42 rows, as of December 14, 2026.
   - web searches for measured flutter on rocketry fins and for 2026 papers
 
   It found nothing that meets the want: NACA's 1948 to 1950 rocket-propelled flutter flights (RM L7J08, L7J20, L8C24, L50C03a; public use permitted, not cited here) fly aircraft-type wings, not fins of hobby materials. Titles only were checked.
+- [G22](#g22), December 15, 2026, looked at:
+  - the root-mounting note, docs/research/fin-root-mounting-stiffness.md, for a glued root against a clamp
+  - the laminate note, docs/research/laminate-fin-flutter-onsets.md, for coupled plies and wash-in divergence
+
+  It found the sources of this row's root-spring, coupled-ply and wash-in figures, each a tunnel or bench test of clamped or spring-mounted plates, wings and elevators; neither note holds a hobby rocket's fin glued to the outside of a tube beside the same fin clamped, so the want stands.
 - [G23](#g23), October 20, 2026, looked at:
   - ThrustCurve.org's pages, for a license on its motor records: the site's footer, its API and contribute pages
   - the site's own source repository, JohnCoker/thrustcurve3, with its API client

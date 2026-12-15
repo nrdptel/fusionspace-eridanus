@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-12-14"
+as_of = "2026-12-15"
 
 [[row]]
 id = "G1"
@@ -743,7 +743,7 @@ claim = "Martin's flutter criterion (NACA TN 4197) places a fin against the line
 pages = ["physics/flutter.md#in-short"]
 kind = "spec"
 wanted = "real"
-not_checked = "a hobby rocket's flutter, but for one sighting of inferred fin material; that it errs safe, which nothing shows; a fin glued to a tube, less stiff at its root than Martin's wings (a plate with its root restraint cut read 1.10); at least four kinds that fluttered below HPR Sim's speed in tests: plies coupling bending to twist (1.13 to 1.42 times the onset), built-up wings (up to 1.47), stiff inboard with a soft tip and trailing edge (1.05 to 1.43 or more), solid swept fins (1.17 to 1.42, or up to 1.80 on another reading), none a bound"
+not_checked = "a hobby rocket's flutter, but one sighting, its material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (docs/research/fin-root-mounting-stiffness.md: one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound"
 issue = 675
 
 [[row.searched]]
@@ -775,6 +775,13 @@ looked = [
   "web searches for measured flutter on rocketry fins and for 2026 papers",
 ]
 found = "nothing that meets the want: NACA's 1948 to 1950 rocket-propelled flutter flights (RM L7J08, L7J20, L8C24, L50C03a; public use permitted, not cited here) fly aircraft-type wings, not fins of hobby materials. Titles only were checked."
+[[row.searched]]
+on = "2026-12-15"
+looked = [
+  "the root-mounting note, docs/research/fin-root-mounting-stiffness.md, for a glued root against a clamp",
+  "the laminate note, docs/research/laminate-fin-flutter-onsets.md, for coupled plies and wash-in divergence",
+]
+found = "the sources of this row's root-spring, coupled-ply and wash-in figures, each a tunnel or bench test of clamped or spring-mounted plates, wings and elevators; neither note holds a hobby rocket's fin glued to the outside of a tube beside the same fin clamped, so the want stands"
 
 [[row]]
 id = "G23"

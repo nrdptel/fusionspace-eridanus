@@ -18,6 +18,20 @@ near = "That’s about"
 is = "worked"
 why = "The angle the paragraph works out from the wind and the rocket's speed (the tangent 4 / 26.3 = 0.152), an illustration of the rule, not a result; the paragraph's rail and wind would otherwise read it as a setting."
 
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.04%"
+near = "reads high, by up to"
+is = "worked"
+why = "The exact ratio of two formulas, Martin's eqs. 8 and 14 against his (λ + 1)/2, worked out at λ = 0.943 and pinned by taper_factor_against_the_frequency_factors; no measurement or second code, so a comparison's one digit doesn't apply."
+
+[[figure]]
+page = "docs/physics/flutter.md"
+figure = "1.04%"
+near = "the smaller,"
+is = "worked"
+why = "The same worked ratio as the taper factor's reading, in the tests table: what taper_factor_against_the_frequency_factors pins."
+
 # --- docs/VALIDATION.md ---
 
 [[figure]]

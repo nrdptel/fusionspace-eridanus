@@ -9,8 +9,10 @@ other, to your fins and your rocket's flight.
   twisting feed each other until the fin shakes itself apart. HPR Sim gives two readings of one
   criterion. The first is Martin's own chart check: is the fin on the flutter side of the line his
   flight data draws? The second is the ratio of the criterion's flutter speed to the rocket's
-  airspeed at the flight's peak [dynamic pressure](../glossary.md#dynamic-pressure). The first
-  decides; the second alone is not a safe line. [When fins flutter](../when-fins-flutter.md), a
+  airspeed at the flight's peak [dynamic pressure](../glossary.md#dynamic-pressure). Below
+  Mach 2 the first decides; the second alone is not a safe line. Above Mach 2 the first can pass a
+  fin that flies faster than its flutter speed, and HPR Sim warns of that
+  ([#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769)). [When fins flutter](../when-fins-flutter.md), a
   guide, reads both on the guides' rocket.
 - **Sources:** D. J. Martin's criterion in NACA TN 4197 (1958), eq. 18, and his figure 3
   ([References](#references)). The figure separates missile and wind-tunnel wings that fluttered
@@ -23,15 +25,15 @@ other, to your fins and your rocket's flight.
   ([The line in Martin's data](#the-line-in-martins-data)). His unfailed wings flew to at least
   Mach 1.3. Nothing here is checked against a hobby rocket, but for one fin seen fluttering in
   flight whose material is inferred (below; [evidence row G22](../evidence.md#g22)). Where the
-  source allows two readings, the simulator takes the one with the lower flutter speed, with two
+  source allows two readings, the simulator takes the one with the lower flutter speed, with three
   exceptions ([Readings where the source leaves room](#readings-where-the-source-leaves-room)). That
   doesn't make the whole result conservative: nothing shows that it is. Of the published tests the project has set against
   HPR Sim's speed, at least four kinds of fin or wing fluttered below it, the flattering side. Each
   figure is HPR Sim's speed (from eq. 18, with the thickness ratio taken over the root chord) over
   the measured onset, so above 1 means HPR Sim's speed is too high:
-  - plies that couple bending to twist, as an off-axis layup's do: two of MIT's three laminated
-    plates (M2 and M3), 1.13 to 1.42 over the thesis's two sets of ply properties
-    ([measured flutter onsets][onsets-note], §2);
+  - plies that couple bending to twist, as an off-axis layup's do. MIT's washout plates, plies at an angle of 30° or 45°, twist tip nose down as they
+    bend. Over two theses' onsets at 27 to 29 m/s (89 to 95 ft/s) and two sets of ply properties, their ratios
+    are 1.06 to 1.45 ([laminate flutter onsets][laminate-note], §2);
   - built-up wings, a skin over spars: the RAE's rocket-flown designs of ARC Report
     2944, 0.92 to 1.41 over all 22 wings (Mach 0.44 to 0.98), median 1.13, 21 above 1, and 1.24 to
     1.41 on the wings with a 25% spar flown at Mach 0.75 to 0.98, the top resting on one reading
@@ -54,19 +56,48 @@ other, to your fins and your rocket's flight.
   wing's, so it reads high there ([measured flutter onsets][onsets-note], §5, a test too different
   from a fin to count).
 
+  A wash-in layup, which twists tip nose up as it bends, can diverge instead: a static failure
+  that eq. 18 has no term for. On five MIT plates that diverged at 11.7 to 18 m/s (38 to 59 ft/s), HPR Sim's speed
+  was 1.23 to 3.14 times the divergence speed. Mounting sets the sign: one thesis's wash-in plates
+  were its washout plates turned over about the span ([laminate flutter onsets][laminate-note],
+  §4). All these laminates are one lab's, roots clamped, at 11 to 29 m/s (36 to 95 ft/s), and none is a bound.
+
+  Wood grain at an angle to the span couples bending to twist too. Read as a free strip, HPR Sim's
+  speed is high for it, an inference from handbook tables ([Shear moduli](#shear-moduli)). One
+  report's three laminated spruce wings, flown with their outer plies at an angle to the span, read
+  the other way, on the safe side ([fin flutter tests][tests-note], §2). They sat on plates welded
+  to a sleeve, and their center ply ran streamwise, so the grain's own effect isn't isolated. Its
+  sign is open.
+
   Flat plates and other fins of one material read below 1, the safe side, as tested: 0.14 to 0.65
   on the counted plates, all clamped at the root ([measured flutter onsets][onsets-note]), and 0.35
   to 0.84 on the uniform fins of [fin flutter tests][tests-note], a few held more softly (the ASROC
   plate clamped over 6.0 in of its 8.9 in root, Liège's plates not rigid in plunge). A hobby
   rocket's fin seen fluttering in flight, PSAS's LV2c, reads 0.49 to 0.82 if its fins were G10, as
   inferred, and 1.23 to 1.51 if they were aluminum, at the speed it was seen fluttering, which may
-  lie above the onset (§5). A softer root lowers the onset: the ASROC missile fin's plate
-  with its root restraint cut reaches 1.10 on discarded data (§3), and on two root tests the highest
-  safe-side ratios, 0.82 to 0.84, would become 0.90 to 1.09 (§4, an inference). None of these was
-  a fin glued to a tube, and the figures are not a bound: a fin of one of these kinds may flutter
-  further below HPR Sim's speed than any of them did.
+  lie above the onset (§5). A softer root lowers the onset. On two partial-root tests the highest
+  safe-side ratios, 0.82 to 0.84, would become 0.90 to 1.09 ([fin flutter tests][tests-note], §4,
+  an inference). With its root restraint cut, the ASROC missile fin's plate reads up to 1.10 on its printed air density but
+  0.88 on its printed dynamic pressure. That row is left out because the two disagree (§3).
+
+  Root springs cut the onset further ([root mounting stiffness][mount-note], §2). In a supersonic
+  tunnel, small fighter-wing panels flew on a root pitch spring. Halving it cut the onset speed to
+  0.63 to 0.65 on one wing and 0.44 to 0.51 on another, in the same air. These are fits near the top of the stiffness range tested; lower in it the drop was larger.
+  On either factor the 0.82 to 0.84 ratios would read well above 1 (an inference). Half-scale
+  missile elevators pitch on a spring. Softening it onto coincidence, bending and pitch frequencies
+  matched, cut the flutter speed below 0.42 of a speed a stiffer spring reached without flutter. Past coincidence the sign turns: softening that
+  elevator's spring further raised its flutter speed 1.57 times, at one Mach number. That is no
+  reason to count on a softer root helping a fin.
+
+  None of these was a fin glued to a tube. None is a bound: a fin may flutter further below HPR
+  Sim's speed than any of them did. HPR Sim's flutter speed takes no mounting factor, so it carries
+  none of these effects.
 - **What it leaves out:** sweep, and how the fin is mounted. Martin's wings were clamped at the
-  root, and a fin glued to a tube is less stiff there. Also left out are stall flutter at high
+  root. A glued root's stiffness against a clamp is unmeasured: no test has set a fin glued to a
+  tube beside the same fin clamped. One carbon fin epoxied through the tube wall rang at 1.17 times
+  the first bending frequency of another fin of its design clamped on a bench. That is stiffer in
+  bending, not softer. Its twisting, which drives flutter, wasn't measured
+  ([root mounting stiffness][mount-note], §1). Also left out are stall flutter at high
   angles of attack and Mach-number effects, such as a dip near Mach 1. So are the rocket body's
   own bending and fins that aren't trapezoids. Aerodynamic heating is left out too: every built-in
   modulus is a room-temperature value. A fin's surface temperature climbs toward about 345 K
@@ -158,13 +189,29 @@ Martin takes $p$ where the wing flies. At the launch site's pressure, the highes
 ratio is at its largest. Figure 3's axis runs from 0.05 to 20 × 10⁶ psi (0.34 to 138 GPa) in $G_E$.
 Balsa's modulus is left of it, so its ratio is an extrapolation.
 
-**Which reading decides.** The figure 3 ratio does: it is Martin's own check, and a fin must be
-below the band. $V_f/V$ alone is not a safe line, at 1 or at any fixed number. At the flight's
+**Which reading decides.** Below Mach 2 the figure 3 ratio does: it is Martin's own check, and a
+fin must be below the band. $V_f/V$ alone is not a safe line, at 1 or at any fixed number. At the flight's
 max q the two are tied by $D/G_E = 1/(M \cdot V_f/V)^2$, with $M$ the Mach number there. So the
 band is at $V_f/V$ from about $1.8/M$ to $2.0/M$. A fin is below the band only if $V_f/V$ is above
 about $2.0/M$: 1.5 at Mach 1.3, but 4.0 at Mach 0.5.
 Martin's data show nothing about a fin above the band on a rocket slower than Mach 1.3: treat it as
-not shown to be safe.
+not shown to be safe. Above Mach 2 neither reading is shown to decide (next).
+
+**Above Mach 2.** There $2.0/M$ is below 1, so the figure 3 reading can pass a fin that flies
+faster than its own $V_f$. At Mach 2.5, a fin whose $V_f/V$ is 0.88, so faster than its $V_f$,
+sits below the band, at $D/G_E$ = 0.21. Which way the reading errs there is not established:
+
+- Martin expects a wing that is flutter-free around Mach 1 to stay so at higher Mach numbers
+  (pp. 4–5). That would put such a fin on the safe side. But he shows it on wings of
+  full-span aspect ratio 7, "for the higher aspect ratios". He adds that wings of other aspect
+  ratios and sweeps may have another critical Mach range and need another stiffness.
+- His unfailed wings flew to at least Mach 1.3, and he doesn't say how far past it.
+- A fin warms in fast flight, which lowers its true $V_f$, the flattering side
+  ([Moduli in a warm fin](#moduli-in-a-warm-fin)).
+
+So HPR Sim gives both readings as they are, and warns of
+[#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769) on such a fin
+(`FlutterPanel::issues`). Treat it as not shown to be safe.
 
 **The halved constant.** Loft, this project's predecessor, wrote the constant as
 $1.337 \cdot (\lambda + 1)/2$ per psi, half of $39.3/14.696 = 2.674$. So its flutter speeds were $\sqrt{2}$ too
@@ -226,6 +273,13 @@ carbon_fiber          4.826       154.1             502              582        
 birch_plywood         0.750        23.9             198              229             0.57   2.893
 basswood              0.511        16.3             163              189             0.47   4.246
 balsa                 0.138         4.4              85               99             0.25  15.680
+
+warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
+  issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
+  published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
+  fluttered below its speed. It leaves out how a fin is mounted. Take its readings as a screen,
+  not a bound
+help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
 ```
 
 The columns `V_f 0 m` and `V_f 3 km` are eq. 18's flutter speed in standard air at sea level and
@@ -241,6 +295,13 @@ The columns `V_f 0 m` and `V_f 3 km` are eq. 18's flutter speed in standard air 
   but wet-laid or woven hobby sheet may be softer.
 - **Plywood, basswood and balsa** fins of this size fail both: at max q the rocket flies at 1.75
   times plywood's $V_f$.
+- **The warning** after the table comes from
+  [`FlutterPanel::issues`](../api/hpr_sim/flutter/struct.FlutterPanel.html#method.issues). Every
+  reading carries [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675): no measured
+  flutter onset of a hobby rocket's fin checks the criterion ([In short](#in-short)). A fin the
+  figure 3 reading passes above Mach 2, though it flies faster than its $V_f$, carries
+  [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769) too
+  ([The line in Martin's data](#the-line-in-martins-data)).
 
 CI checks that the program still prints exactly this.
 
@@ -253,6 +314,7 @@ let panel = FlutterPanel::of_fins(&fin_set)?;
 let g = materials::shear_modulus_of(&fin_set.material).unwrap().shear_modulus_pa;
 let chart = panel.figure_3_ratio(g, launch_pressure_pa)?; // against FIGURE_3_BAND
 let margin = panel.margin(g, &summary)?; // V_f/V at max q; `None` if it never flew
+let issues = panel.issues(g, launch_pressure_pa, Some(&summary))?; // #675, and #1769 where it holds
 ```
 
 `FlutterPanel::new` takes $A$, $\lambda$ and $t/c$ directly. Martin's figure 4 covers $A$ from 0.5 to 3
@@ -265,8 +327,9 @@ Readings and shear moduli.
 
 ### Readings where the source leaves room
 
-Most of these give the lower of the flutter speeds the source allows. Two can go the other way:
-the modulus of a fin that thins toward its edges, and a booster's max q.
+Most of these give the lower of the flutter speeds the source allows. Three can go the other way.
+They are the modulus of a fin that thins toward its edges, Martin's taper factor near a
+rectangle, and a booster's max q.
 
 - **Thickness ratio at the root.** Martin's wings keep one thickness ratio from root to tip. A
   hobby fin keeps one thickness, so its ratio grows toward the tip. The simulator takes the root's,
@@ -298,7 +361,9 @@ the modulus of a fin that thins toward its edges, and a booster's max q.
   twisting frequency for taper (his eq. 8) and $f_2$ gives the chord three-quarters of the way out
   (his eq. 14). He replaces the factor with $(\lambda + 1)/2$. The two agree at $\lambda = 1$ and are 3% apart
   at $\lambda = 0$. Between, $(\lambda + 1)/2$ is as much as 47% larger (at $\lambda \approx 0.31$), which lowers $V_f$ there by
-  as much as 17.5%. The simulator keeps his form, since his figure 3 was drawn with it.
+  as much as 17.5%. Near a rectangle it turns: from $\lambda = 0.870$ to 1, $(\lambda + 1)/2$ is the
+  smaller, so $V_f$ reads high, by up to 1.04% at $\lambda = 0.943$. The simulator keeps his
+  form, since his figure 3 was drawn with it.
 - **Every fin set sees the whole flight's max q.** A booster's fins leave at the separation, so the
   flight's max q can come after they are gone. Their true $V_f/V$ is then at least the one given.
   That holds as long as the booster's own dynamic pressure after the separation stays below the
@@ -337,11 +402,22 @@ How the derived values are made:
   is the wood's bending modulus at 12% moisture raised by 10%. $G_{\mathrm{LT}}$ is the smaller of the two in-plane ratios
   for every wood listed. Eastern white pine is not in Table 5-1, so it has none. Martin marks solid
   wood at 0.070 to 0.120 × 10⁶ psi (0.48 to 0.83 GPa). The handbook's birch and oak are above that.
+  $G_{\mathrm{LT}}$ holds with the grain along the span or the chord; a fin set records no grain
+  direction. Grain at an angle, as along a swept leading edge, couples bending to twist, the
+  coupled class of [In short](#in-short). With the grain 30° to 45° off the span or the chord, a
+  free strip of the wood twists more easily. Read that way, $V_f$ is 1.47 to 1.59 times high for
+  balsa and 1.17 to 1.34 for birch, spruce and basswood. These are inferences from Tables 5-1 and
+  5-2 ([Tests](#tests)). A plate clamped at its root resists that coupling, so its sign is open.
 - **Plastics:** an unfilled plastic taken as isotropic (the same in every direction), from its data
   sheet's tensile modulus $E$ and Poisson's ratio $\nu$. Nylon soaks up water. Its *conditioned*
   value, measured after it has, is less than half the dry one.
 - **Carbon fiber:** a unidirectional ply's in-plane $G_{12}$. That is a 0/90 laminate's in-plane
   shear modulus. Plies at ±45° raise it several times, so for such a laminate this reads low.
+  That holds for flutter: on the built-in $G_{12}$ in place of each plate's own stiffness, the
+  ratios are 0.52 to 0.72 on MIT's flat plates' onsets. It doesn't for a wash-in layup's
+  divergence, where they are 1.00 to 1.29 on four of five plates
+  ([laminate flutter onsets][laminate-note], §5). Those plates are one lab's, roots clamped, at
+  11 to 29 m/s (36 to 95 ft/s), in air taken as 1 atm and 15 °C (59 °F), and no ratio is a bound.
 
 No source found states a shear modulus for G10/FR-4: its data sheets give flexural moduli
 only. There is none for PLA, ABS, PETG, polycarbonate or acrylic
@@ -404,7 +480,9 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `martins_worked_examples` | Both of Martin's examples on his grid, and his three verdicts and his titanium design against the band, through `figure_3_ratio` (the tables above) |
 | `scaling_laws_in_thickness_shear_modulus_and_pressure` | $V_f$ as $(t/c)^{1.5}$, $\sqrt{G_E}$, $1/\sqrt{p}$ and $a$, to 1e-12; $q_f$ the same in three atmospheres |
 | `the_halved_constant_reads_a_higher_flutter_speed` | The halved constant printed in *Peak of Flight* #291 and #411, and Loft's, reads $\sqrt{2}$ above eq. 18's flutter speed on three panels in two airs, and $V_f/V$ higher by the same factor: the flattering side, which [When fins flutter](../when-fins-flutter.md) marks |
-| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$ |
+| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$; from $\lambda = 0.870$ the smaller, $V_f$ up to 1.04% high at $\lambda = 0.943$ |
+| `angled_wood_grain_reads_the_flutter_speed_high_on_a_free_strip` | Wood grain 30° to 45° off the span or the chord, read as a free strip from the Wood Handbook's Tables 5-1 and 5-2: $V_f$ 1.47 to 1.59 times high for balsa, and 1.17 to 1.34 times for birch, Sitka spruce and basswood |
+| `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769); at 1.02, and at 0.78 in the band, it doesn't. Cases just either side of each edge warn on the warning side only. Every reading warns of [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), with a flight or without |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
 | `hpr_design::materials::tests::shear_moduli_reproduce_the_sources` | Each built-in modulus against its source's numbers |
@@ -412,13 +490,13 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 ### References
 
 - D. J. Martin, *Summary of Flutter Experiences as a Guide to the Preliminary Design of Lifting
-  Surfaces on Missiles*, NACA TN 4197, 1958. Appendix, eqs. 1 to 19, pp. 11–15; examples, pp. 6–7;
-  figures 3 and 4, p. 19.
+  Surfaces on Missiles*, NACA TN 4197, 1958. Flutter past Mach 1, pp. 4–5; appendix, eqs. 1 to
+  19, pp. 11–15; examples, pp. 6–7; figures 3 and 4, p. 19.
 - T. Theodorsen and I. E. Garrick, *Mechanism of Flutter: A Theoretical and Experimental
   Investigation of the Flutter Problem*, NACA Report 685, 1940. Martin's ref. 6, the source of his
   eq. 1; not read for this project.
 - MIL-HDBK-5J, *Metallic Materials and Elements for Aerospace Vehicle Structures*, 2003.
-- Forest Products Laboratory, *Wood Handbook*, FPL-GTR-190, 2010, Tables 5-1, 5-3a and 5-5a.
+- Forest Products Laboratory, *Wood Handbook*, FPL-GTR-190, 2010, Tables 5-1, 5-2, 5-3a and 5-5a.
 - NCAMP, *Hexcel 8552 AS4 Unidirectional Prepreg Qualification Statistical Analysis Report*,
   NCP-RP-2010-008 Rev D, 2011, Table 3-3.
 - J. R. Stalder, M. W. Rubesin and T. Tendeland, *A Determination of the Laminar-,
@@ -437,3 +515,5 @@ The decision behind these choices is [ADR-078][adr-078], from the
 [onsets-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flutter-measured-onsets.md
 [transonic-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/transonic-fin-flutter-onsets.md
 [tests-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-flutter-tests.md
+[laminate-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/laminate-fin-flutter-onsets.md
+[mount-note]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-root-mounting-stiffness.md
