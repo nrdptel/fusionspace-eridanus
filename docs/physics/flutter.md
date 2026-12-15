@@ -62,9 +62,9 @@ other, to your fins and your rocket's flight.
   were its washout plates turned over about the span ([laminate flutter onsets][laminate-note],
   §4). All these laminates are one lab's, roots clamped, at 11 to 29 m/s (36 to 95 ft/s), and none is a bound.
 
-  Wood grain at an angle to the span couples bending to twist the same way. No test of it was
-  found: that HPR Sim's speed reads high for it is an inference from handbook tables
-  ([Shear moduli](#shear-moduli)).
+  Wood grain at an angle to the span couples bending to twist too. No test of it was found. Read
+  as a free strip, HPR Sim's speed is high for it, an inference from handbook tables. A clamped
+  root resists that coupling, so the sign is open ([Shear moduli](#shear-moduli)).
 
   Flat plates and other fins of one material read below 1, the safe side, as tested: 0.14 to 0.65
   on the counted plates, all clamped at the root ([measured flutter onsets][onsets-note]), and 0.35
@@ -479,7 +479,7 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `the_halved_constant_reads_a_higher_flutter_speed` | The halved constant printed in *Peak of Flight* #291 and #411, and Loft's, reads $\sqrt{2}$ above eq. 18's flutter speed on three panels in two airs, and $V_f/V$ higher by the same factor: the flattering side, which [When fins flutter](../when-fins-flutter.md) marks |
 | `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$; from $\lambda = 0.870$ the smaller, $V_f$ up to 1.04% high at $\lambda = 0.943$ |
 | `angled_wood_grain_reads_the_flutter_speed_high_on_a_free_strip` | Wood grain 30° to 45° off the span or the chord, read as a free strip from the Wood Handbook's Tables 5-1 and 5-2: $V_f$ 1.47 to 1.59 times high for balsa, and 1.17 to 1.34 times for birch, Sitka spruce and basswood |
-| `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769); at 1.02, and at 0.78 in the band, it doesn't, nor on the near side of either edge. Every reading warns of [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), with a flight or without |
+| `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769); at 1.02, and at 0.78 in the band, it doesn't. Cases just either side of each edge warn on the warning side only. Every reading warns of [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675), with a flight or without |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
 | `hpr_design::materials::tests::shear_moduli_reproduce_the_sources` | Each built-in modulus against its source's numbers |

@@ -410,7 +410,7 @@ impl FlutterIssue {
     /// ratio ([`FlutterPanel::figure_3_ratio`]) and, given a flight, its `V_f/V` at max q
     /// ([`FlutterMargin::speed_ratio`]). The rule [`FlutterPanel::issues`] applies, for a caller
     /// that holds the readings and not the flight's summary. A reading that isn't a number meets
-    /// #1769's condition, the cautious side.
+    /// its own half of #1769's condition, the cautious side; the other half must hold too.
     #[must_use]
     pub fn met(figure_3_ratio: f64, speed_ratio: Option<f64>) -> Vec<Self> {
         let mut issues = vec![Self::NoHobbyFinMeasured];

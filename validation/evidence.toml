@@ -743,7 +743,7 @@ claim = "Martin's flutter criterion (NACA TN 4197) places a fin against the line
 pages = ["physics/flutter.md#in-short"]
 kind = "spec"
 wanted = "real"
-not_checked = "a hobby rocket's flutter, but one sighting, its fin material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound"
+not_checked = "a hobby rocket's flutter, but one sighting, its material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (docs/research/fin-root-mounting-stiffness.md: one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound"
 issue = 675
 
 [[row.searched]]
@@ -781,7 +781,7 @@ looked = [
   "the root-mounting note, docs/research/fin-root-mounting-stiffness.md, for a glued root against a clamp",
   "the laminate note, docs/research/laminate-fin-flutter-onsets.md, for coupled plies and wash-in divergence",
 ]
-found = "the sources of this row's root-spring, coupled-ply and wash-in figures, each a tunnel test of clamped or spring-mounted plates and wings; neither note holds a hobby rocket's fin glued to a tube, so the want stands"
+found = "the sources of this row's root-spring, coupled-ply and wash-in figures, each a tunnel or bench test of clamped or spring-mounted plates, wings and elevators; neither note holds a hobby rocket's fin glued to the outside of a tube beside the same fin clamped, so the want stands"
 
 [[row]]
 id = "G23"
