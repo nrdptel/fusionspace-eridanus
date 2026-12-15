@@ -63,11 +63,11 @@ weren't found); nozzles 45 to 310 g; liners 14.3 g per inch at 75 mm and 22.7 at
   617 g against 598 g dry (+3%). Over 162 swept cases (closure masses, how far each closure stands outside the case,
   the seal disk's metal) the propellant sits 14 mm aft of mid (3 to 25). **Loaded CG 10.8 mm aft (2.6% of L)**,
   9.6 forward to 25.3 aft; **spent 5.4 mm aft (1.3%)**, 28.6 forward to 25.5 aft.
-- **L1520T in RMS-75/3840** (L 531 mm, propellant 1,854 g, loaded 3,651 g [1]). 366 g of dry mass matches no
-  listing and sets the range (the case's low 33.9 g/in listing may hide about 160 g of it). **Loaded 11.8 mm aft
-  (2.2%)**, 31.6 forward to 62.6 aft; **spent 5.5 mm aft (1.0%)**, 56.8 forward to 83.1 aft.
-- **98 mm is unbounded.** No case or closure mass was found, so about 2.5 kg of the M2500T's 3,353 g dry mass
-  can't be placed. The liner keeps the grain column's center within 51 to 54 mm of mid-length.
+- **L1520T in RMS-75/3840** (L 531 mm, propellant 1,854 g, loaded 3,651 g [1]). 366 g of dry mass matched no listing
+  here and set the range: **loaded 11.8 mm aft (2.2%)**, 31.6 forward to 62.6 aft; **spent 5.5 mm aft (1.0%)**, 56.8
+  forward to 83.1 aft. [The hardware's masses](motor-hardware-masses-75-98.md) since narrow the loaded to 2 to 20 aft.
+- **98 mm:** that note finds the cases' and closures' masses. Standard AeroTech reloads' loaded CG is 8 to 9 mm aft, the
+  enlarged nozzle's 24 mm aft, and full Cesaroni Pro75 and Pro98 cases' 0 to 7 mm forward, the cautious side.
 
 ## 3. Cesaroni Pro-series
 
@@ -76,8 +76,8 @@ the rear closure threads into the aft end. On Pro75 the forward closure and nozz
 
 **Spacers go forward.** A reload made for its case fills it. A shorter one flies in a longer case with up to two
 spacers (Pro38, Pro54), loaded first so they fill the space above the reload's forward closure [5]. A Pro54 spacer
-weighs 60.7 g and is 84.2 mm (3.313 in) long; a Pro75 spacer 224 g and 5.35 in, with no placement text found. A
-spacer of length s puts the propellant about s/2 aft of mid (**Inference**).
+weighs 60.7 g and is 84.2 mm (3.313 in) long; a Pro75 spacer 224 g and 5.35 in, forward too
+([its note](motor-hardware-masses-75-98.md)). A spacer of length s puts the propellant about s/2 aft (**Inference**).
 
 **Masses** [5, 7]: Pro54 cases 107.2 to 460.7 g (1G to 6XL), rear closure 48.3 g; a reload's own hardware comes to
 about 137 g plus 9.3 g per inch of case (±13 g), its nozzle's share unpublished (swept over 40 to 100 g).
@@ -155,8 +155,8 @@ gain by 0.002 to 0.054 caliber over the 26 rows within makers' ranges.
 
 - **No motor has been weighed and balanced.** Weighing the parts of a few cased reloads (a 54 and a 75 mm RMS, a
   Pro54 full and with a spacer, a DMS) and balancing them loaded and spent would turn §2–§4 into measurements.
-- Masses of AeroTech's 38 and 98 mm cases and standard closures, and of Pro75 and Pro98 hardware; how far AeroTech
-  closures stand outside the case; where the I170G and K250W spacer tubes sit; where a Pro75 spacer goes.
+- Where the I170G and K250W spacer tubes sit. The 75 and 98 mm hardware's masses and how far its closures stand
+  outside the case, open here, are in [their own note](motor-hardware-masses-75-98.md).
 - Which end RockSim measures `cg` from; how much liner, insulation and delay burns away; whether kit masses include
   recovery gear and paint (a heavier build lowers each row by its share).
 
