@@ -406,7 +406,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 71] = [
     (
         675,
         "crates/hpr-sim/src/flutter.rs",
-        "\"issue #675: no measured flutter of a hobby rocket's fin checks this criterion. \\",
+        "\"issue #675: no measured flutter onset of a hobby rocket's fin checks this \\",
     ),
 ];
 

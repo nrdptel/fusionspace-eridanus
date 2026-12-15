@@ -113,6 +113,9 @@
     {
       "configuration": 1,
       "halved_speed_ratio": 0.878325839956855,
+      "issues": [
+        675
+      ],
       "max_dynamic_pressure_height_m": 297.96130054954716,
       "max_dynamic_pressure_pa": 48526.539849286615,
       "max_mach": 0.8419606113035268,
@@ -123,6 +126,9 @@
     {
       "configuration": 2,
       "halved_speed_ratio": 0.8927389219172109,
+      "issues": [
+        675
+      ],
       "max_dynamic_pressure_height_m": 318.51106934331347,
       "max_dynamic_pressure_pa": 46972.286956340424,
       "max_mach": 0.829596862453704,
@@ -141,7 +147,7 @@
     "pressure_pa": 101325.0,
     "speed_of_sound_m_s": 340.2941077869353
   },
-  "note": "HPR Sim's fin-flutter numbers for the guides' rocket, by D. J. Martin's criterion (NACA TN 4197, eq. 18) as hpr_sim::flutter gives it, with the built-in material's shear modulus. launch: the launch site's standard air. flights: each configuration flown by hpr sim --json; speed_ratio is the flutter speed over the airspeed at the flight's peak dynamic pressure, sqrt(q_f / q). halved_*: the same with the constant 1.337 per psi printed in Peak of Flight #291 and #411, half of Martin's. by_thickness: the same fin outline at other thicknesses, at the launch site. A model's output, not a measurement.",
+  "note": "HPR Sim's fin-flutter numbers for the guides' rocket, by D. J. Martin's criterion (NACA TN 4197, eq. 18) as hpr_sim::flutter gives it, with the built-in material's shear modulus. launch: the launch site's standard air. flights: each configuration flown by hpr sim --json; speed_ratio is the flutter speed over the airspeed at the flight's peak dynamic pressure, sqrt(q_f / q); issues: the known issues' numbers that FlutterPanel::issues names with that flight's readings. halved_*: the same with the constant 1.337 per psi printed in Peak of Flight #291 and #411, half of Martin's. by_thickness: the same fin outline at other thicknesses, at the launch site. A model's output, not a measurement.",
   "shear_modulus": {
     "material": "birch_plywood",
     "shear_modulus_pa": 750000000.0,

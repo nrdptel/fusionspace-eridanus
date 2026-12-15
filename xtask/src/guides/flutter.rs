@@ -17,8 +17,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use hpr_atmos::Ussa76;
 use hpr_design::{Component, FinPlanform, FinSet, Part, materials};
-use hpr_sim::FlutterPanel;
 use hpr_sim::flutter::FIGURE_3_BAND;
+use hpr_sim::{FlutterIssue, FlutterPanel};
 use serde_json::{Value, json};
 
 use super::{
@@ -175,6 +175,13 @@ pub(crate) fn generate(root: &Path) -> Result<Value, String> {
             fly(root, number)?
         };
         let q = flown(&flight, "/summary/max_dynamic_pressure_pa/value")?;
+        let speed_ratio = (q_f / q).sqrt();
+        // The issues `FlutterPanel::issues` names on this flight, read at the launch site's
+        // pressure as `figure_3_ratio` is.
+        let issues: Vec<u32> = FlutterIssue::met(ratio, Some(speed_ratio))
+            .into_iter()
+            .map(FlutterIssue::number)
+            .collect();
         flights.push(json!({
             "configuration": number,
             "motors": flight
@@ -189,8 +196,9 @@ pub(crate) fn generate(root: &Path) -> Result<Value, String> {
                 "/summary/max_dynamic_pressure_pa/height_above_ground_m",
             )?,
             // `FlutterMargin::speed_ratio`: √(q_f / q) at the flight's peak.
-            "speed_ratio": (q_f / q).sqrt(),
-            "halved_speed_ratio": halved_speed / speed * (q_f / q).sqrt(),
+            "speed_ratio": speed_ratio,
+            "halved_speed_ratio": halved_speed / speed * speed_ratio,
+            "issues": issues,
         }));
     }
 
@@ -222,7 +230,9 @@ pub(crate) fn generate(root: &Path) -> Result<Value, String> {
                  (NACA TN 4197, eq. 18) as hpr_sim::flutter gives it, with the built-in material's \
                  shear modulus. launch: the launch site's standard air. flights: each \
                  configuration flown by hpr sim --json; speed_ratio is the flutter speed over the \
-                 airspeed at the flight's peak dynamic pressure, sqrt(q_f / q). halved_*: the same \
+                 airspeed at the flight's peak dynamic pressure, sqrt(q_f / q); issues: the \
+                 known issues' numbers that FlutterPanel::issues names with that flight's \
+                 readings. halved_*: the same \
                  with the constant 1.337 per psi printed in Peak of Flight #291 and #411, half of \
                  Martin's. by_thickness: the same fin outline at other thicknesses, at the launch \
                  site. A model's output, not a measurement.",
@@ -408,6 +418,15 @@ fn band(r: &Reports) -> Result<[f64; 2], String> {
     }
 }
 
+/// The Mach number at max q past which a fin can plot below Martin's band and still fly faster
+/// than its flutter speed: there `D/G_E = 1/(M · V_f/V)²`, so below the band's lower edge with
+/// `V_f/V` below 1 needs `M` above `1/√low`, 2.0 for his 0.25 (`hpr_sim::FlutterIssue::met`'s
+/// second warning). To a tenth, as the band's speeds are quoted.
+fn past_band_mach(r: &Reports) -> Result<Vec<String>, String> {
+    let [low, _] = band(r)?;
+    Ok(vec![fixed(1.0 / low.sqrt(), 1)])
+}
+
 /// The thickness at which the fins' figure 3 ratio reaches the band's lower edge, m: the ratio
 /// goes as the thickness to the minus third power, the outline held.
 fn thickness_below_band(r: &Reports) -> Result<f64, String> {
@@ -527,6 +546,23 @@ pub(super) fn quotes() -> Vec<Quote> {
             },
         },
         Quote {
+            template: "On the faster of its motors, it names {}",
+            holes: |r| {
+                let flight = closest(r)?;
+                let issues = r
+                    .get(REPORT, &format!("{flight}/issues"))?
+                    .as_array()
+                    .ok_or_else(|| format!("{REPORT}'s {flight} lists no issues"))?
+                    .iter()
+                    .map(|issue| issue.as_u64().map(|number| format!("issue #{number}")))
+                    .collect::<Option<Vec<_>>>()
+                    .ok_or_else(|| {
+                        format!("{REPORT}'s {flight} has an issue that isn't a number")
+                    })?;
+                Ok(vec![issues.join(" and ")])
+            },
+        },
+        Quote {
             template: "the plywood would have to be {} thick",
             holes: |r| Ok(vec![needed(thickness_for_airspeed(r)?)]),
         },
@@ -557,6 +593,14 @@ pub(super) fn quotes() -> Vec<Quote> {
         Quote {
             template: "To plot below it with the same outline, they would have to be {} thick",
             holes: |r| Ok(vec![needed(thickness_below_band(r)?)]),
+        },
+        Quote {
+            template: "Below Mach {}, Martin's chart is the stricter of the two",
+            holes: past_band_mach,
+        },
+        Quote {
+            template: "Above Mach {} the chart can pass a fin that flies faster than its flutter speed",
+            holes: past_band_mach,
         },
         Quote {
             template: "The rocket tops out at Mach {}",

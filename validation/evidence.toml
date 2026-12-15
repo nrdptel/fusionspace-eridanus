@@ -18,7 +18,7 @@
 # `as_of` is the date the report counts a row's last search from: a row with no search, or whose
 # last is over 30 days before it, is due one.
 
-as_of = "2026-12-14"
+as_of = "2026-12-15"
 
 [[row]]
 id = "G1"
@@ -775,6 +775,13 @@ looked = [
   "web searches for measured flutter on rocketry fins and for 2026 papers",
 ]
 found = "nothing that meets the want: NACA's 1948 to 1950 rocket-propelled flutter flights (RM L7J08, L7J20, L8C24, L50C03a; public use permitted, not cited here) fly aircraft-type wings, not fins of hobby materials. Titles only were checked."
+[[row.searched]]
+on = "2026-12-15"
+looked = [
+  "the root-mounting note, docs/research/fin-root-mounting-stiffness.md, for a glued root against a clamp",
+  "the laminate note, docs/research/laminate-fin-flutter-onsets.md, for coupled plies and wash-in divergence",
+]
+found = "the sources of this row's root-spring, coupled-ply and wash-in figures, each a tunnel test of clamped or spring-mounted plates and wings; neither note holds a hobby rocket's fin glued to a tube, so the want stands"
 
 [[row]]
 id = "G23"
