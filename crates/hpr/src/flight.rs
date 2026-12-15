@@ -497,6 +497,12 @@ impl Flight {
             &masses,
             summary.max_mach,
         ));
+        // A shoulder out of place moves the center of gravity, whatever the drag or normal force
+        // (#1777); the stack's layout holds every shoulder.
+        issue_warnings.extend(hpr_sim::issues::shoulder_issue_warnings(
+            &simulation.assembly().layout,
+            summary.max_mach,
+        ));
         // A sustainer's layout is a cut of the stack's, so the stack's pods are every pod.
         issue_warnings.extend(hpr_sim::issues::pod_issue_warnings(
             &simulation.assembly().layout,

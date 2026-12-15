@@ -626,6 +626,12 @@ pub enum KnownIssue {
     /// assumes its values (`docs/physics/aero.md`, *The normal force from RASAero II*). The sign
     /// is not measured, so the margin may read high or low.
     ImportedNormalForceTable,
+    /// [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777): a shoulder that runs
+    /// past the end of the body part it fits into, or through a rigid part inside it
+    /// ([`shoulders_out_of_place`]), can't be built as drawn, yet its mass and the other part's
+    /// fly where they are drawn. So a center of gravity taken from the parts, and with it the
+    /// margin, may read high or low.
+    ShoulderOutOfPlace,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -705,11 +711,13 @@ impl KnownIssue {
             Self::SupersonicFlare => 680,
             Self::SupersonicBoattailOrBluntTip => 681,
             Self::ImportedNormalForceTable => 672,
+            Self::ShoulderOutOfPlace => 1777,
         }
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
-    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290; the flight's path for #8, #106, #213 and #219,
+    /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
+    /// by its center of gravity for #1777; the flight's path for #8, #106, #213 and #219,
     /// whose signs depend on the case ([ADR-201][adr-201]), and for #1019, the top Mach number;
     /// the drag for the rest.
     ///
@@ -731,7 +739,8 @@ impl KnownIssue {
             | Self::FinBodyCarryover
             | Self::SupersonicFlare
             | Self::SupersonicBoattailOrBluntTip
-            | Self::ImportedNormalForceTable => IssueKind::Stability,
+            | Self::ImportedNormalForceTable
+            | Self::ShoulderOutOfPlace => IssueKind::Stability,
             Self::OffAxisCenterOfGravity
             | Self::SinglePodMoment
             | Self::BodyDampingStation
@@ -760,7 +769,8 @@ impl KnownIssue {
     }
 
     /// Whether the issue is about the margin and center of pressure (#64, #87, #120, #121, #172,
-    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290) rather than drag or the flight's path ([`Self::kind`]).
+    /// #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290) or its center of gravity
+    /// (#1777) rather than drag or the flight's path ([`Self::kind`]).
     #[must_use]
     pub fn is_stability(self) -> bool {
         self.kind() == IssueKind::Stability
@@ -768,7 +778,7 @@ impl KnownIssue {
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
-    /// #228, #325, #326, #679, #730 and #870, which hold at any speed, #179 and #354, which are a separated part's,
+    /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179 and #354, which are a separated part's,
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
@@ -794,6 +804,7 @@ impl KnownIssue {
                 | Self::RailButtonScrewDrag
                 | Self::StepDrag
                 | Self::BoattailBaseDrag
+                | Self::ShoulderOutOfPlace
         )
     }
 
@@ -1309,6 +1320,12 @@ impl IssueWarning {
                  or more. A flight just under a Mach number where a warning starts or turns, or \
                  where a validated band of speed ends, may be past it"
             ),
+            KnownIssue::ShoulderOutOfPlace => "a shoulder runs past the end of the body part it \
+                 fits into, or through a ring, bulkhead or tube inside it, so the rocket can't be \
+                 built as drawn. Each part's mass still flies where it is drawn. Where the center \
+                 of gravity comes from the parts, the margin may read high or low: high if that \
+                 mass truly sits farther aft, as when a shoulder reaching forward is drawn too long"
+                .to_owned(),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
                  a sustainer's, takes its normal force as if alone, though it flies in the \
                  other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
@@ -1676,6 +1693,128 @@ fn largest(a: f64, b: f64) -> f64 {
     } else {
         a.max(b)
     }
+}
+
+/// The nose cones and transitions of `layout` whose shoulder is out of place
+/// ([#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777)), in the layout's order.
+/// A shoulder fits into the body part next to it on the same airframe or pod set, the one behind
+/// for an aft shoulder and the one ahead for a fore shoulder, as the design checks find it. It is
+/// out of place where it runs past that part's far end by more than
+/// [`LENGTH_TOLERANCE_M`](hpr_design::tree::LENGTH_TOLERANCE_M), as the check
+/// `shoulder_past_tube_end` finds; or where it overlaps, along the axis by more than that, a rigid
+/// part directly inside that body part (an inner tube, ring, bulkhead or coupler: not a packed
+/// part, which can squeeze) that reaches past the shoulder's bore by more than a fit's tolerance
+/// ([`fit_tolerance_m`](hpr_design::checks::fit_tolerance_m), as the checks allow an internal
+/// part), or that its cap crosses. A shoulder with no body part next to it is left out, as the
+/// checks leave it.
+///
+/// Either part may be the one drawn wrong, so which way the center of gravity moves is not known:
+/// mass drawn ahead of where it truly sits reads the margin high. A NaN station or radius counts,
+/// so a broken one can't hide the warning.
+fn shoulders_out_of_place(layout: &Layout) -> Vec<String> {
+    let tolerance = hpr_design::tree::LENGTH_TOLERANCE_M;
+    // Written out so a NaN counts as past.
+    let past = |a: f64, b: f64| !(a <= b + tolerance);
+    let mut out = Vec::new();
+    for (index, component) in layout.components.iter().enumerate() {
+        let (fore_shoulder, aft_shoulder) = match &component.part {
+            Part::NoseCone(nose) => (None, nose.shoulder),
+            Part::Transition(transition) => (transition.fore_shoulder, transition.aft_shoulder),
+            _ => continue,
+        };
+        // The body parts on this airframe or pod set, forward to aft, as the checks line them.
+        let mut line: Vec<(usize, &PlacedComponent)> = layout
+            .components
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.part.is_body() && c.parent == component.parent)
+            .collect();
+        line.sort_by(|a, b| a.1.fore_station_m.total_cmp(&b.1.fore_station_m));
+        let Some(at) = line.iter().position(|&(i, _)| i == index) else {
+            continue;
+        };
+        let shoulders = [
+            (
+                false,
+                fore_shoulder,
+                at.checked_sub(1).and_then(|k| line.get(k)),
+            ),
+            (true, aft_shoulder, line.get(at + 1)),
+        ];
+        let out_of_place = shoulders.into_iter().any(|(aft, shoulder, tube)| {
+            let (Some(shoulder), Some(&(tube_index, tube))) = (shoulder, tube) else {
+                return false;
+            };
+            let tube_aft_m = tube.fore_station_m + tube.length_m;
+            // Its span along the axis, and its far end, where a cap closes it.
+            let (fore_m, aft_m, far_m) = if aft {
+                let end = component.fore_station_m + component.length_m;
+                (end, end + shoulder.length_m, end + shoulder.length_m)
+            } else {
+                let end = component.fore_station_m;
+                (end - shoulder.length_m, end, end - shoulder.length_m)
+            };
+            let past_end = if aft {
+                past(aft_m, tube_aft_m)
+            } else {
+                past(tube.fore_station_m, fore_m)
+            };
+            let bore_m = shoulder.outer_radius_m - shoulder.thickness_m;
+            let axis = tube.part.axis_offset_m();
+            let crosses = layout.components.iter().any(|inside| {
+                if inside.parent != Some(tube_index)
+                    || inside.part.is_external()
+                    || inside.part.packing().is_some()
+                {
+                    return false;
+                }
+                let Some(reach_m) = inside.part.reach_from_m(axis) else {
+                    return false;
+                };
+                let (inside_fore_m, inside_aft_m) = (
+                    inside.fore_station_m,
+                    inside.fore_station_m + inside.length_m,
+                );
+                let overlaps = past(inside_aft_m.min(aft_m) - inside_fore_m.max(fore_m), 0.0);
+                // A part drawn wider than the bore by no more than a fit's tolerance can be made
+                // to fit, as the design checks judge an internal part's.
+                let through_wall = past(
+                    reach_m,
+                    bore_m + hpr_design::checks::fit_tolerance_m(bore_m),
+                );
+                let through_cap =
+                    shoulder.capped && past(far_m, inside_fore_m) && past(inside_aft_m, far_m);
+                overlaps && (through_wall || through_cap)
+            });
+            past_end || crosses
+        });
+        if out_of_place {
+            out.push(component.id.clone());
+        }
+    }
+    out
+}
+
+/// The out-of-place shoulders' issue a flight meets
+/// ([#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777)): where any nose cone or
+/// transition of `layout` has a shoulder [`shoulders_out_of_place`] finds, at any speed and whatever
+/// the drag or normal force, as it is the rocket's mass. The layout is the launch stack's, which
+/// holds every shoulder. None for a flight with no top Mach number.
+#[must_use]
+pub fn shoulder_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let parts = shoulders_out_of_place(layout);
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::ShoulderOutOfPlace,
+        max_mach,
+        parts,
+        detail: None,
+    }]
 }
 
 /// The off-axis center of gravity's issue a flight meets ([#219][i219], [ADR-201][adr-201]):
@@ -3459,6 +3598,121 @@ mod tests {
                 .iter()
                 .any(|warning| warning.number() == 325)
         );
+    }
+
+    /// The 54 mm test design with its nose's shoulder `length_m` long, capped or not, laid out.
+    /// The body tube behind it is 0.9 m long; its forward centering ring's fore face sits 0.61365
+    /// m into it, and its motor mount, 20 mm in radius, inside the shoulder's 25.5 mm bore, from
+    /// 0.6 m to its end. The rest inside it is packed.
+    fn nose_shouldered(length_m: f64, capped: bool) -> Layout {
+        let mut rocket = crate::testing::design("synthetic-54mm-three-fin");
+        let Part::NoseCone(nose) = &mut rocket.stages[0].components[0].part else {
+            panic!("the test design starts with a nose cone");
+        };
+        let shoulder = nose
+            .shoulder
+            .as_mut()
+            .unwrap_or_else(|| panic!("the test design's nose has a shoulder"));
+        shoulder.length_m = length_m;
+        shoulder.capped = capped;
+        rocket.layout().unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// The two-stage test design with its interstage's fore shoulder, which reaches forward into
+    /// the 0.8 m sustainer tube, `length_m` long. Its aft centering ring spans 0.78865 to 0.795 m
+    /// into the tube; with `bare`, every part inside the tube is taken out.
+    fn interstage_shouldered(length_m: f64, bare: bool) -> Layout {
+        let mut rocket = crate::testing::design("synthetic-two-stage-75mm-54mm");
+        if bare {
+            rocket.stages[0].components[1]
+                .children
+                .retain(|child| child.part.is_external());
+        }
+        let Part::Transition(interstage) = &mut rocket.stages[1].components[0].part else {
+            panic!("the booster starts with a transition");
+        };
+        let shoulder = interstage
+            .fore_shoulder
+            .as_mut()
+            .unwrap_or_else(|| panic!("the interstage has a fore shoulder"));
+        shoulder.length_m = length_m;
+        rocket.layout().unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    fn shoulder_numbers(layout: &Layout) -> Vec<(u32, Vec<String>)> {
+        shoulder_issue_warnings(layout, at(0.3))
+            .into_iter()
+            .map(|warning| (warning.number(), warning.parts))
+            .collect()
+    }
+
+    /// Issue #1777: a shoulder that runs past the end of the body part it fits into, through the
+    /// wall of a rigid part inside it, or across one with its cap meets it, at any speed; one a
+    /// millimeter short of each doesn't. A packed part, or a tube inside its bore, doesn't count.
+    /// Both an aft shoulder (a nose's) and a fore one (an interstage's) are checked, and a NaN
+    /// length counts. Its message says which way the margin can lean and gives no top speed.
+    #[test]
+    fn a_shoulder_out_of_place_meets_1777() {
+        let nose = vec![(1777, vec!["nose".to_owned()])];
+        // As drawn, the 60 mm capped shoulder overlaps only the packed altimeter.
+        assert!(shoulder_numbers(&nose_shouldered(0.06, true)).is_empty());
+        // Open, it passes the motor mount, inside its bore, and stops short of the ring.
+        assert!(shoulder_numbers(&nose_shouldered(0.613, false)).is_empty());
+        assert_eq!(shoulder_numbers(&nose_shouldered(0.614, false)), nose);
+        // With a 0.4 mm wall its bore is 26.6 mm, and the 27 mm ring is within the 0.8 mm a fit
+        // allows at that size, so it fits.
+        let mut thin = nose_shouldered(0.614, false);
+        if let Part::NoseCone(cone) = &mut thin.components[0].part
+            && let Some(shoulder) = &mut cone.shoulder
+        {
+            shoulder.thickness_m = 0.0004;
+        }
+        assert!(shoulder_numbers(&thin).is_empty());
+        // Capped, its cap meets the motor mount's fore end, then crosses it.
+        assert!(shoulder_numbers(&nose_shouldered(0.6, true)).is_empty());
+        assert_eq!(shoulder_numbers(&nose_shouldered(0.601, true)), nose);
+        // Past the tube's aft end, whatever is inside.
+        assert_eq!(shoulder_numbers(&nose_shouldered(0.901, false)), nose);
+        // A NaN length, which no design lays out, set on the laid-out part.
+        let mut broken = nose_shouldered(0.06, true);
+        if let Part::NoseCone(nose) = &mut broken.components[0].part
+            && let Some(shoulder) = &mut nose.shoulder
+        {
+            shoulder.length_m = f64::NAN;
+        }
+        assert_eq!(shoulder_numbers(&broken), nose);
+
+        // A fore shoulder: the interstage's, into the sustainer's aft end, short of its aft ring
+        // and through it, as the test design draws it, 50 mm long.
+        let interstage = vec![(1777, vec!["interstage".to_owned()])];
+        assert!(shoulder_numbers(&interstage_shouldered(0.005, false)).is_empty());
+        assert_eq!(
+            shoulder_numbers(&interstage_shouldered(0.006, false)),
+            interstage
+        );
+        assert_eq!(
+            shoulder_numbers(&interstage_shouldered(0.05, false)),
+            interstage
+        );
+        // With nothing inside, only past the tube's fore end.
+        assert!(shoulder_numbers(&interstage_shouldered(0.8, true)).is_empty());
+        assert_eq!(
+            shoulder_numbers(&interstage_shouldered(0.801, true)),
+            interstage
+        );
+
+        assert!(KnownIssue::ShoulderOutOfPlace.is_stability());
+        assert!(!KnownIssue::ShoulderOutOfPlace.has_mach_condition());
+        let warning = &shoulder_issue_warnings(&nose_shouldered(0.901, false), at(0.3))[0];
+        let message = warning.message();
+        assert!(
+            message.starts_with("issue #1777: a shoulder runs past"),
+            "{message}"
+        );
+        assert!(message.contains("may read high or low"), "{message}");
+        assert!(!message.contains("This flight reaches"), "{message}");
+        // No top Mach number, no flight: nothing.
+        assert!(shoulder_issue_warnings(&nose_shouldered(0.901, false), None).is_empty());
     }
 
     /// Issue #730: every pair of fin or tube fin sets on one body meets it, each listed, at any
@@ -5912,7 +6166,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 39] = [
+    const EVERY_ISSUE: [KnownIssue; 40] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -5952,6 +6206,7 @@ mod tests {
         KnownIssue::SupersonicFlare,
         KnownIssue::SupersonicBoattailOrBluntTip,
         KnownIssue::ImportedNormalForceTable,
+        KnownIssue::ShoulderOutOfPlace,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -5997,6 +6252,7 @@ mod tests {
             KnownIssue::SupersonicFlare => 36,
             KnownIssue::SupersonicBoattailOrBluntTip => 37,
             KnownIssue::ImportedNormalForceTable => 38,
+            KnownIssue::ShoulderOutOfPlace => 39,
         }
     }
 
