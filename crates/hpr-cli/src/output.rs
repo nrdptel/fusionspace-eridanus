@@ -746,6 +746,15 @@ pub struct McRun {
     /// The spread of the top airspeed at which each flight opened a recovery device on its stack,
     /// or on the part that keeps the nose, m/s.
     pub deployment_airspeed_m_s: McSpread,
+    /// The spread of the static margin on the pad, every motor loaded, calibers (#1249): the
+    /// scattered center of gravity and mass move it. A flight that failed, or whose margin is
+    /// undefined there, has no value.
+    pub pad_margin_cal: McSpread,
+    /// The spread of the static margin as each flight left the rail, calibers.
+    pub rail_exit_margin_cal: McSpread,
+    /// The spread of each flight's least static margin from the rail exit to apogee or the first
+    /// deployment, calibers.
+    pub min_margin_cal: McSpread,
     /// Where the flights landed, as ellipses.
     pub landing: McLanding,
     /// The operating envelope's flags the flights raise, each with how many raised it.
@@ -867,6 +876,12 @@ pub struct McNominal {
     /// The top airspeed at which it opened a recovery device on its stack, or on the part that
     /// keeps the nose, m/s.
     pub deployment_airspeed_m_s: Option<f64>,
+    /// Its static margin on the pad, every motor loaded, calibers (#1249).
+    pub pad_margin_cal: Option<f64>,
+    /// Its static margin as it left the rail, calibers.
+    pub rail_exit_margin_cal: Option<f64>,
+    /// Its least static margin from the rail exit to apogee or the first deployment, calibers.
+    pub min_margin_cal: Option<f64>,
 }
 
 /// How a figure spreads over a run's flights. A failed flight, or one without the figure, counts
@@ -1048,8 +1063,8 @@ pub struct SimFlag {
 pub struct SimIssue {
     /// The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,
     /// 913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind
-    /// drag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198 or 1290 for
-    /// stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and
+    /// drag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 or 1777
+    /// for stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and
     /// 1019 for the top Mach number, of kind flight. Some messages name another issue on the same
     /// condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,
     /// 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,
@@ -1182,6 +1197,54 @@ pub struct SimDesign {
     /// Every motor configuration the file holds, the one flown among them, before `--motor`
     /// changed any.
     pub configurations: Vec<DesignConfiguration>,
+    /// The diameter a caliber of the margins is, and how the file chose it (#1249).
+    pub reference: SimReference,
+    /// Where the center of gravity the margins are counted from comes from (#1354).
+    pub center_of_gravity: CgSource,
+}
+
+/// The diameter the stability margins are counted in, calibers of it, and how the file chose it.
+/// A smaller one than the widest body's reads every margin larger in calibers.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct SimReference {
+    /// How the file chose it.
+    pub kind: ReferenceKind,
+    /// The diameter, m: the launch stack's. After a powered separation, a margin is counted in
+    /// the sustainer's, which each margin's `reference_diameter_m` gives.
+    pub diameter_m: f64,
+    /// The widest body part's diameter, m: the default, and the diameter a caliber means in the
+    /// published stability rules. The diameter above where the design has no widest body.
+    pub widest_body_diameter_m: f64,
+}
+
+/// How a design chooses its reference diameter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReferenceKind {
+    /// The widest body part (nose cone, body tube or transition) in any stage.
+    WidestBody,
+    /// The base of the first nose cone.
+    NoseBase,
+    /// A diameter the file gives.
+    Custom,
+}
+
+/// Where the center of gravity the margins are counted from comes from: a center of gravity the
+/// design file states for a stage, which is the flier's measured balance if that is where its
+/// figure came from, or the stage's parts as the file draws them. A drawn center of gravity
+/// sits a median 0.23 caliber from the built rocket's measured one on 13 public designs, and up
+/// to 0.96 caliber forward of it, where the margin reads high (`docs/research/cg-known-to.md`).
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct CgSource {
+    /// The stages whose center of gravity the file states (an override of the stage's), by
+    /// name, in the file's order. A stage's stated center of gravity is without its motors,
+    /// which are added to it.
+    pub stated: Vec<String>,
+    /// The stages whose center of gravity comes from their parts as drawn, by name, in the
+    /// file's order.
+    pub drawn: Vec<String>,
+    /// How many parts of those drawn stages state a center of gravity of their own.
+    pub parts_stated: usize,
 }
 
 /// A motor configuration of the design file.
@@ -1402,6 +1465,10 @@ pub struct Summary {
     /// every such instant. Above zero, the air turns the rocket away from its path and `flags`
     /// has `unstable_without_margin`.
     pub max_powered_moment_slope_per_rad: Option<Peak>,
+    /// The stability on the pad, at the flight's first instant, with every motor loaded and none
+    /// yet burned: the margin a rule for the pad asks for. As the motors burn, the center of
+    /// gravity moves forward on most rockets, so this margin is below the rail exit's (#1249).
+    pub pad_stability: Option<Stability>,
     /// The stability as the rocket left the rail.
     pub rail_exit_stability: Option<Stability>,
     /// The largest angle of attack, rad, more than 1 s after the rail exit and before apogee or

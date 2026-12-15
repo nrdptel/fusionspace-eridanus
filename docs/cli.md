@@ -408,12 +408,12 @@ pods-none (pods-none.ork)
 configuration 1 of 1: [H128W-0] with --motor H54
 a simulated flight, not a measurement
 
-static margin         2.69 calibers off the rail; least 2.69 calibers, at 0.15 s, before apogee
-CG and CP             0.480 m (18.9 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail
+static margin         2.63 calibers on the pad, 2.68 calibers off the rail; least in flight 2.68 calibers, at 0.15 s, before apogee
+CG and CP             0.480 m (18.9 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                846.1 m (2776 ft) above the site at 11.21 s
 apogee, 50% range     789.7 to 902.0 m (2590 to 2960 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the logged apogee on 50 of 60 flights
-rail exit speed       21.3 m/s (70 ft/s)
+rail exit speed       21.3 m/s (69 ft/s)
 delay                 apogee 7.71 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
@@ -430,16 +430,16 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
-rail exit             0.15 s      1.8 m      (6 ft)    21.3 m/s    (70 ft/s)
+rail exit             0.15 s      1.8 m      (6 ft)    21.3 m/s    (69 ft/s)
 burnout               3.50 s    466.0 m   (1529 ft)   136.3 m/s   (447 ft/s)
 apogee               11.21 s    846.1 m   (2776 ft)     0.1 m/s     (0 ft/s)
-ground hit           29.71 s      0.0 m      (0 ft)    65.9 m/s   (216 ft/s)
+ground hit           29.71 s      0.0 m      (0 ft)    65.9 m/s   (217 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             178.3 m/s (585 ft/s) at 2.31 s
 top Mach number       0.525
-landing               17.4 m (57 ft) from the pad at 29.71 s, at 65.9 m/s (216 ft/s): with no recovery device opened soon after apogee, not a prediction
+landing               17.4 m (57 ft) from the pad at 29.71 s, at 65.9 m/s (217 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -463,13 +463,13 @@ What each part says:
 |---|---|
 | the first two | the rocket's name and its file; the [configuration](glossary.md#configuration) flown, by its number in the file and its name ([below](#the-motor-and-the-configuration)). `[H128W-0]` is the file's unnamed configuration, called by the motor it holds, and `with --motor H54` says the H54 flew in its place. The file's other configurations follow, each with why it doesn't fly as read, if it doesn't |
 | `a simulated flight, not a measurement` | that every figure below comes from a model of the flight, not from a measurement |
-| `static margin` | the [static margin](glossary.md#stability-margin) as the rocket leaves the rail, in [calibers](glossary.md#caliber), at Mach 0, and its least value from there to apogee. Each is the weakest direction's: a rocket with a fin set of one or two fins has a different margin for each direction the air crosses it, and the simulator prints the least; the JSON's `roll_rad` gives that direction ([Flight metrics](physics/metrics.md#stability-margins)) |
-| `CG and CP` | the stations the margin off the rail comes from: the [center of gravity](glossary.md#center-of-gravity-cg) and the [center of pressure](glossary.md#center-of-pressure-cp), each in meters and inches aft of the nose tip, as the rocket leaves the rail. The margin is their distance apart over the reference diameter. The JSON gives them as `cg_station_m` and `cp_station_m` |
+| `static margin` | the [static margin](glossary.md#stability-margin) in [calibers](glossary.md#caliber), at Mach 0: on the pad with every motor loaded (`pad_stability` in the JSON), as the rocket leaves the rail, and its least value from there to apogee. Each is the weakest direction's, where the air crossing a fin set of one or two fins from the side gives the least; the JSON's `roll_rad` gives that direction ([Flight metrics](physics/metrics.md#stability-margins)). Each is rounded down to the hundredth, so one just short of a round number never prints as meeting it. Where a caliber isn't the widest body's diameter, as a design can count it in its nose's base or a diameter it gives, the line names it, and the JSON's `design.reference` gives both ([Check stability](stability-for-certification.md#read-the-margin)) |
+| `CG and CP` | the stations the margin off the rail comes from: the [center of gravity](glossary.md#center-of-gravity-cg) and the [center of pressure](glossary.md#center-of-pressure-cp), each in meters and inches aft of the nose tip, as the rocket leaves the rail. The margin is their distance apart over the reference diameter. The JSON gives them as `cg_station_m` and `cp_station_m`. Then where the center of gravity comes from: the parts as the file draws them, or a center of gravity the file states for each stage (an [override](glossary.md#override)), which is a measurement if you entered one, with the motor's added (`design.center_of_gravity` in the JSON) |
 | `apogee` | the [apogee](glossary.md#apogee): the height of the center of gravity above the site, and when |
 | `apogee, 50% range`, `apogee, 90% range` | between which heights the apogee fell in half, and in nine tenths, of 1,000 more flights with the inputs scattered, and on how many logged flights such a range held the logged apogee ([the apogee's ranges](#the-apogees-ranges)) |
-| `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity) |
+| `rail exit speed` | the speed at [rail exit](glossary.md#rail-exit-and-rail-exit-velocity), rounded down in both units, so 49.51 ft/s prints as 49, never as meeting a 50 ft/s guideline. The events table's `rail exit` row rounds it the same way |
 | `delay` | the coast, from burnout to apogee, in the flight flown with no charge firing, so an early charge doesn't cut it short. Then the delay the design sets, if any, and, for one motor lit at launch, how far before or after that apogee its charge fires, and how far the delay may fire short or long by NFPA 1125, with the vertical speed at either end where the simulator predicts it ([Choose the delay](pick-a-motor.md#choose-the-delay)). `--motor` sets no delay without `--delay`, so the example shows the coast alone; one with a delay follows the table |
-| `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift. It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
+| `vertical descent` | the vertical speed under each set of open parachutes or streamers, when the next one opens and at landing, without the wind's drift, rounded up in both units, as are the landing's speed and the events table's `ground hit` row. It rests on the drag area the file gives each device ([the landing](#the-landing), where an example shows it). With none open, it says so and gives no speed |
 | `motor: ...` | the motor, how many of it fly (a [cluster](glossary.md#cluster)'s tubes and a [pod](glossary.md#pod) set's pods each carry one), and the motor mount it sits in, by name |
 | `recovery: ...` | each parachute or streamer the file flies: its name, its event and delay, its drag area, and when it opened, such as ``recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s`` (`recovery` in the JSON, [below](#the-landing)); the example's file has none |
 | `launched at ...` | the site, the rail and the wind, [below](#the-launch) |
@@ -478,7 +478,7 @@ What each part says:
 | `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or the site lies more than 100 km (62 mi) from where the profile was measured ([what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
-| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 or #1290), in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) or in the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning), every flight) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. |
+| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag (#179 or #354, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213 or #219, [when they warn](VALIDATION.md#the-flight-path-warnings)) or in the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning), every flight) that the flight meets, by its issue number ([the list, with each one's condition](VALIDATION.md#operating-envelope)). Each says which way its numbers lean; a `help:` line gives the address; `<number>` is the issue's. |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
@@ -674,14 +674,14 @@ Loft Demo 54mm — dual deploy (demo-dual-deploy.ork)
 configuration 1 of 1: [K550W-P] with --motor H54
 a simulated flight, not a measurement
 
-static margin         6.25 calibers off the rail; least 6.25 calibers, at 0.27 s, before apogee
-CG and CP             1.005 m (39.6 in) and 1.354 m (53.3 in) aft of the nose tip, off the rail
+static margin         6.17 calibers on the pad, 6.24 calibers off the rail; least in flight 6.24 calibers, at 0.27 s, before apogee
+CG and CP             1.005 m (39.6 in) and 1.354 m (53.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                324.0 m (1063 ft) above the site at 9.12 s
 apogee, 50% range     285.4 to 370.3 m (936 to 1215 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     239.1 to 441.9 m (784 to 1450 ft); such a range held the logged apogee on 50 of 60 flights
-rail exit speed       11.2 m/s (37 ft/s)
+rail exit speed       11.2 m/s (36 ft/s)
 delay                 apogee 5.62 s after burnout, with the charges held
-vertical descent      14.1 m/s (46 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (15 ft/s) at landing with `Main parachute` open too
+vertical descent      14.2 m/s (47 ft/s) at 150.0 m (492 ft) under `Drogue parachute`; 4.7 m/s (16 ft/s) at landing with `Main parachute` open too
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Booster / motor bay`, lit at launch
 recovery: `Main parachute` at 150 m (492 ft) on the way down, 1.052 m² of drag area, opened at 22.41 s
@@ -699,20 +699,20 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.6 m      (2 ft)     0.0 m/s     (0 ft/s)
-rail exit             0.27 s      2.1 m      (7 ft)    11.2 m/s    (37 ft/s)
+rail exit             0.27 s      2.1 m      (7 ft)    11.2 m/s    (36 ft/s)
 burnout               3.50 s    163.1 m    (535 ft)    59.6 m/s   (196 ft/s)
 apogee                9.12 s    324.0 m   (1063 ft)     0.0 m/s     (0 ft/s)
 charge                9.12 s    324.0 m   (1063 ft)     0.0 m/s     (0 ft/s)
 deployment            9.12 s    324.0 m   (1063 ft)     0.0 m/s     (0 ft/s), airspeed 0.0 m/s (0 ft/s)
 charge               22.41 s    150.0 m    (492 ft)    14.1 m/s    (46 ft/s)
 deployment           22.41 s    150.0 m    (492 ft)    14.1 m/s    (46 ft/s), airspeed 14.1 m/s (46 ft/s)
-ground hit           53.94 s      0.0 m      (0 ft)     4.7 m/s    (15 ft/s)
+ground hit           53.94 s      0.0 m      (0 ft)     4.7 m/s    (16 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             65.9 m/s (216 ft/s) at 2.73 s
 top Mach number       0.194
-landing               0.4 m (1 ft) from the pad at 53.94 s, at 4.7 m/s (15 ft/s)
+landing               0.4 m (1 ft) from the pad at 53.94 s, at 4.7 m/s (16 ft/s)
 (the descent leaves out the airframe's own drag, so the fall reads fast and a wind's drift short.
 Hanging level under `Drogue parachute` it could add 0.108 m² to the 0.133 m² open, and a steady fall
 there would take 1.35 times as long. Flown with that drag added, the rocket lands 0.3 m (1 ft) from
@@ -1001,12 +1001,12 @@ pods-none (pods-none.ork)
 configuration 1 of 1: [H128W-0] with --motor H54
 a simulated flight, not a measurement
 
-static margin         2.71 calibers off the rail; least 2.71 calibers, at 0.21 s, before apogee
-CG and CP             0.478 m (18.8 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail
+static margin         2.63 calibers on the pad, 2.70 calibers off the rail; least in flight 2.70 calibers, at 0.21 s, before apogee
+CG and CP             0.478 m (18.8 in) and 0.641 m (25.2 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                877.4 m (2879 ft) above the site at 11.48 s
 apogee, 50% range     818.8 to 932.1 m (2686 to 3058 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     762.2 to 1045.9 m (2500 to 3432 ft); such a range held the logged apogee on 50 of 60 flights
-rail exit speed       30.2 m/s (99 ft/s)
+rail exit speed       30.1 m/s (98 ft/s)
 delay                 apogee 7.98 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
@@ -1023,16 +1023,16 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.00 s      0.3 m      (1 ft)     0.0 m/s     (0 ft/s)
-rail exit             0.21 s      3.3 m     (11 ft)    30.2 m/s    (99 ft/s)
+rail exit             0.21 s      3.3 m     (11 ft)    30.1 m/s    (98 ft/s)
 burnout               3.50 s    468.6 m   (1537 ft)   144.4 m/s   (474 ft/s)
 apogee               11.48 s    877.4 m   (2879 ft)    11.3 m/s    (37 ft/s)
-ground hit           28.71 s      0.0 m      (0 ft)    70.3 m/s   (230 ft/s)
+ground hit           28.71 s      0.0 m      (0 ft)    70.3 m/s   (231 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             184.3 m/s (605 ft/s) at 2.35 s
 top Mach number       0.556
-landing               310.4 m (1018 ft) from the pad at 28.71 s, at 70.3 m/s (230 ft/s): with no recovery device opened soon after apogee, not a prediction
+landing               310.4 m (1018 ft) from the pad at 28.71 s, at 70.3 m/s (231 ft/s): with no recovery device opened soon after apogee, not a prediction
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -1479,6 +1479,16 @@ median   818.8 (2686)      281.8  (925)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 885.0 m (2904 ft); landing distance 383.7 m (1259 ft)
 
+static margin; the CG from the parts as the file draws them
+         on the pad  off the rail  least in flight
+           calibers      calibers         calibers
+nominal        2.63          2.68             2.68
+mean           2.63          2.68             2.68
+std dev        0.04          0.04             0.04
+5%             2.57          2.62             2.62
+median         2.63          2.68             2.68
+95%            2.69          2.74             2.74
+
 200 of 200 flights landed, centered 281.8 m (925 ft) west and 2.0 m (7 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%
 landing ellipse                   semi-major            semi-minor  heading    flights inside
@@ -1534,6 +1544,16 @@ leave it unbounded ([how it is chosen](monte-carlo.md#failed-flights-are-counted
 it is each spread's `upper_95_95`. It covers only the scatter given here, not the model's own
 error. The note at the end gives the apogee's, against logged flights; the landing distance's
 hasn't been compared with real flights yet. Leave room for both.
+
+Under the table and its 95/95 line, a second table spreads the
+[static margin](glossary.md#stability-margin) in calibers: on the pad with every motor loaded, as
+the rocket leaves the rail, and the least from there to apogee or the first deployment, the figures
+`hpr sim`'s `static margin` line gives. Its rows are the first table's. Each cell is rounded down
+to the hundredth and the standard deviation up, so a margin just short of a round number never
+prints as meeting it, nor its spread as narrower than it is. `--cg-sd` and `--mass-sd` move it. A
+flight that failed, or whose margin isn't defined, has no value. The two rows *at worst* then place
+each such flight past that end, as the first table's do ([failed flights](monte-carlo.md#failed-flights-are-counted)). The
+JSON gives the three as `pad_margin_cal`, `rail_exit_margin_cal` and `min_margin_cal`.
 
 When a flight opened a recovery device, two more columns join the table, each when any flight has a
 value for it. The opening shock is each flight's largest drag over the mass of the part hanging
@@ -1596,6 +1616,22 @@ the two rows at worst are the 5% and 95% with each of the others placed past tha
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee unbounded, too many flights failed; landing distance unbounded, too many flights
 failed
+
+static margin; the CG from the parts as the file draws them
+               on the pad  off the rail  least in flight
+                 calibers      calibers         calibers
+nominal              2.63          2.68             2.68
+mean                 2.60          2.64             2.64
+std dev              0.60          0.60             0.60
+5%                   1.46          1.50             1.50
+median               2.75          2.80             2.80
+95%                  3.25          3.30             3.30
+5%, at worst         1.22          1.26             1.26
+95%, at worst        3.38          3.43             3.43
+the rows from mean to 95% count only the flights with a value, of 100: 98 with a margin on the
+pad (the rest up to 6.2% of flights at 95%), 98 with a margin off the rail (the rest up to 6.2%
+of flights at 95%), 98 with a margin in flight (the rest up to 6.2% of flights at 95%); the two
+rows at worst are the 5% and 95% with each of the others placed past that end
 
 98 of 100 flights landed, centered 23.2 m (76 ft) east and 0.0 m (0 ft) south of the pad
 2 didn't land, up to 6.2% of flights at 95%
@@ -2542,6 +2578,9 @@ It's what the part reads, the [specific force](glossary.md#specific-force), with
 where `hpr sim`'s `max_acceleration_m_s2` is the rocket's own acceleration. A PerfectFlite has
 none, so it's withheld as `no_accelerometer`.
 
+On one log, the text rounds the top speed down and each descent rate up, so neither prints on
+its flattering side; the JSON keeps them whole.
+
 Burnout is then printed as no sooner than the top speed's time less its bound. That's a [floor](glossary.md#floor): the true
 burnout comes no earlier and may come later by any amount
 ([Flight-log readings](physics/log-readings.md#the-accelerometer)).
@@ -2580,10 +2619,10 @@ the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) a
 liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
 apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
-top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
-landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 10.9 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
+top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
+landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
 flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s
-drogue descent    21.7 m/s (71 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
+drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s
@@ -3034,10 +3073,10 @@ the logger states: apogee 390.4 m (1281 ft); ground elevation 182.9 m (600 ft) a
 liftoff           0.80 s, within 0.81 s, 90% interval 0.41 to 0.64 s
 apogee            390.1 m (1280 ft) above the pad, within 31.9 m (105 ft), 90% interval 369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to 10.58 s, 9.47 s after liftoff
                   highest sample 400.5 m (1314 ft) above the pad at 11.35 s, set aside by the median
-top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
-landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 10.9 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
+top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to 82.8 m/s (239 to 272 ft/s), at 2.20 s, 71.9 m (236 ft) up: derived from the heights
+landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to 12.0 m/s (32 to 40 ft/s)
 flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s
-drogue descent    21.7 m/s (71 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
+drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to 23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s, 390.1 m (1280 ft) to 148.4 m (487 ft) up; the mean rate from apogee: height lost over time taken, so the fall from rest there is included
 main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to 6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval 20.80 to 21.26 s, to landing at 45.80 s, 148.4 m (487 ft) to 2.1 m (7 ft) up
 top acceleration  withheld: the log has no accelerometer; HPR Sim doesn't difference a height twice to make one, as its steps would read as spikes of many g
 burnout           no sooner than 0.88 s: the top speed's time, 2.20 s (1.40 s after liftoff), less its bound, 1.32 s. Derived from the heights, burnout may have come later by any amount; 95% lower end 2.24 s

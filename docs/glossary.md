@@ -1290,8 +1290,9 @@ How far the [center of pressure](#center-of-pressure-cp) lies behind the
 [center of gravity](#center-of-gravity-cg), usually in [calibers](#caliber). A positive
 margin turns the rocket's nose back into the oncoming air when it is disturbed. In a
 crosswind that direction is not quite its flight path ([weathercocking](#weathercocking)). It changes through a
-flight as propellant burns and speed changes. HPR Sim gives it from the rail exit to apogee or the
-first [deployment](#deployment), with the air along the axis. It gives two, at Mach 0 (the static margin) and at
+flight as propellant burns and speed changes. HPR Sim gives it on the pad, with every motor
+loaded, and from the rail exit to apogee or the first [deployment](#deployment), with the air along
+the axis. It gives two, at Mach 0 (the static margin) and at
 the flight's Mach number (the flight margin). Where the parts' normal forces all
 but cancel, it gives none. A rocket with a fin set of one or two fins has a different margin for each direction
 the air crosses it. The simulator gives the least. See [Flight metrics](physics/metrics.md#stability-margins).

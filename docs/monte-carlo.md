@@ -163,6 +163,9 @@ angles, a fraction for a percentage (`--impulse-sd 0.03` is 3%). It prints the a
 landing distance's spreads, and when a device opens the opening shock's and opening airspeed's
 (after a [separation](glossary.md#separation) with nothing left to burn, the part that keeps the
 nose counts too; [`hpr mc`](cli.md#hpr-mc) gives the rule), the landing ellipses below and the failed flights.
+Under them, a table spreads the [static margin](glossary.md#stability-margin) on the pad, off the rail
+and the least in flight, each rounded down and its standard deviation up, so a margin just short of
+a round number never prints as meeting it. `--cg-sd` and `--mass-sd` move it.
 `--export runs.csv` writes every flight's draw and outcome, one row a flight. The command's runs
 are the library's for the same seed, bit for bit: a test compares them
 (`mc_flies_a_public_ork_as_the_library_does`).
@@ -320,7 +323,7 @@ separate. Each motor and each parachute gets its own draw.
 | Field | What each flight flies |
 |---|---|
 | `dry_mass_sd_fraction` | Each stage's mass without motors times $1 + \sigma z$. Its moments of inertia scale with it. |
-| `cg_sd_m` | Each stage's [center of mass](glossary.md#center-of-gravity-cg) moved $\sigma z$ meters towards the tail (towards the nose when negative). |
+| `cg_sd_m` | Each stage's [center of mass](glossary.md#center-of-gravity-cg) moved $\sigma z$ meters towards the tail (towards the nose when negative). The example's 5 mm (0.20 in) suits a balance point you measured. A design file's own center of mass errs more: on 13 public designs whose builders measured it, the file's sat a median 0.23 [caliber](glossary.md#caliber), 30 mm (1.2 in), from the measured one, a standard deviation of 0.40 caliber ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cg-known-to.md#4-the-design-file-against-the-balance-point-13-pairs)). |
 | `drag_sd_fraction` | The rocket's zero-lift [drag coefficient](glossary.md#drag-coefficient) times $1 + \sigma z$, whether HPR Sim's own, a drag table's or a [drag model's](custom-models.md). |
 | `impulse_sd_fraction` | Each motor's thrust and propellant mass, both times $1 + \sigma z$. Its [total impulse](glossary.md#total-impulse) changes and its specific impulse doesn't, as for a motor that holds a little more or less of the same propellant. |
 | `burn_time_sd_fraction` | Each motor's thrust curve stretched in time by $1 + \sigma z$ and its thrust divided by the same: a longer, softer burn of the same impulse. |

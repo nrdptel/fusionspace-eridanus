@@ -51,7 +51,8 @@ use crate::output::{
 };
 use crate::units::{
     acceleration_bound, acceleration_interval, gravities, meters, meters_bound, meters_interval,
-    rounded_down, rounded_up, seconds_bound, seconds_interval, speed, speed_bound, speed_interval,
+    rounded_down, rounded_up, seconds_bound, seconds_interval, speed_bound, speed_down,
+    speed_interval, speed_up,
 };
 use crate::{Failure, Out};
 
@@ -1184,7 +1185,7 @@ fn known_air_lines(air: &KnownAirReading, row: &dyn Fn(&str, String) -> String) 
         text(&air.top_speed_m_s, &|read| {
             format!(
                 "{} up, 90% interval {}",
-                speed(read.value),
+                speed_down(read.value),
                 speed_interval(read.interval.low, read.interval.high)
             )
         }),
@@ -1194,7 +1195,7 @@ fn known_air_lines(air: &KnownAirReading, row: &dyn Fn(&str, String) -> String) 
         text(&air.descent_rate_m_s, &|read| {
             format!(
                 "{} mean, 90% interval {}",
-                speed(read.value),
+                speed_up(read.value),
                 speed_interval(read.interval.low, read.interval.high)
             )
         }),
@@ -1364,7 +1365,7 @@ fn descent_row(leg: &DescentReading, to: &str) -> String {
     };
     format!(
         "{}, within {}{}, from {from} to {to} at {:.2} s, {} to {} up{mean}",
-        speed(leg.rate_m_s),
+        speed_up(leg.rate_m_s),
         speed_bound(leg.bound_m_s),
         rate_interval(leg.interval_m_s),
         leg.to_s,
@@ -1458,7 +1459,7 @@ fn reading_rows(document: &Analyze, row: &dyn Fn(&str, String) -> String) -> Vec
         match &document.max_speed {
             LogReading::Read(top) => format!(
                 "{}, within {}{}, at {:.2} s, {} up: derived from the heights{}",
-                speed(top.speed_m_s),
+                speed_down(top.speed_m_s),
                 speed_bound(top.bound_m_s),
                 rate_interval(top.interval_m_s),
                 top.time_s,
@@ -1488,7 +1489,7 @@ fn reading_rows(document: &Analyze, row: &dyn Fn(&str, String) -> String) -> Vec
                 value.push_str(&format!(
                     "; {:.2} s from apogee, at {} on average, within {}{}",
                     landing.descent_time_s,
-                    speed(landing.mean_descent_rate_m_s),
+                    speed_up(landing.mean_descent_rate_m_s),
                     speed_bound(landing.mean_descent_rate_bound_m_s),
                     rate_interval(landing.mean_descent_rate_interval_m_s)
                 ));

@@ -69,8 +69,9 @@ points, as the rocket leaves the rail, and their separation. `--json` and `--exp
 ## Read the margin
 
 **The `static margin` line is the distance from the center of gravity back to the center of
-pressure, in body diameters (calibers). It gives that first as the rocket leaves the rail, then as
-its least value up to apogee or the first deployment, whichever comes first.** A positive margin
+pressure, in body diameters (calibers). It gives that three times: on the pad with the motor
+loaded, as the rocket leaves the rail, and as its least value up to apogee or the first deployment,
+whichever comes first.** A positive margin
 turns the nose back into the oncoming air when the rocket is disturbed
 ([stability margin](glossary.md#stability-margin)). This flies the guides' own rocket,
 [`level-1.ork`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/guides/level-1.ork),
@@ -85,14 +86,14 @@ configuration 1 of 2: [H170M-10]
 help: --config flies the others, by number or name: 2 [I175WS-9]
 a simulated flight, not a measurement
 
-static margin         1.70 calibers off the rail; least 1.70 calibers, at 0.12 s, before apogee
-CG and CP             0.811 m (31.9 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail
+static margin         1.63 calibers on the pad, 1.69 calibers off the rail; least in flight 1.69 calibers, at 0.12 s, before apogee
+CG and CP             0.811 m (31.9 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                1065.1 m (3494 ft) above the site at 11.62 s
 apogee, 50% range     988.3 to 1139.4 m (3242 to 3738 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     915.9 to 1281.4 m (3005 to 4205 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       26.3 m/s (86 ft/s)
 delay                 apogee 9.48 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
-vertical descent      4.4 m/s (15 ft/s) at landing under `Parachute`
+vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 12.14 s
@@ -117,13 +118,13 @@ burnout               2.14 s    406.4 m   (1333 ft)   240.4 m/s   (789 ft/s)
 apogee               11.62 s   1065.1 m   (3494 ft)     0.1 m/s     (0 ft/s)
 charge               12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s)
 deployment           12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s), airspeed 5.1 m/s (17 ft/s)
-ground hit          245.78 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)
+ground hit          245.78 s      0.0 m      (0 ft)     4.5 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             285.6 m/s (937 ft/s) at 1.73 s
 top Mach number       0.842
-landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.4 m/s (15 ft/s)
+landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.5 m/s (15 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -141,17 +142,30 @@ More: https://hpr.fusionspace.co/accuracy.html
 
 <!-- cli: end -->
 
-A caliber here is the rocket's widest body diameter, 66 mm (2.6 in). So a margin of 1.70 calibers
-puts the center of pressure 1.70 × 66 mm ≈ 112 mm (4.4 in) behind the center of gravity. The
-`CG and CP` line gives the two points it came from, measured from the nose tip in meters and
-inches. They're 0.811 m (31.9 in) and 0.923 m (36.3 in), 112 mm (4.4 in) apart.
+A caliber here is the rocket's widest body diameter, 66 mm (2.6 in). The margin off the rail is
+1.69 calibers, so the center of pressure sits about 1.69 × 66 mm ≈ 112 mm (4.4 in) behind the
+center of gravity. The `CG and CP` line gives the two points it came from as the rocket leaves the
+rail, measured from the nose tip in meters and inches. They're 0.811 m (31.9 in) and 0.923 m
+(36.3 in), 112 mm (4.4 in) apart. The line also says where the center of gravity comes from. Here
+it is the parts as the file draws them, not a balance you measured
+([fly the rocket you built](#fly-the-rocket-you-built)). A design can count its calibers in
+another diameter: its nose's base, or one it gives. The margin line then names it, since a smaller
+caliber reads every margin larger.
 
-Both points are the stations as the rocket leaves the rail, 0.12 s into the burn here, not on the
-pad. Some propellant has burned by then, so this center of gravity is a little forward of where the
-loaded rocket balances on the pad. So the margin on the pad is a little smaller than the one
-printed. Balance the loaded rocket, motor in, and compare where it balances with the line's center
-of gravity before trusting the margin. Each millimeter the balance point sits aft of it takes a
-millimeter off the distance to the center of pressure.
+The first margin is the one on the pad, with the motor loaded: 1.63 calibers. The rail exit comes
+0.12 s into the burn. By then propellant has burned, and the center of gravity has moved 4.4 mm
+(0.17 in) forward. It sat 0.815 m (32.1 in) from the nose tip on the pad, and 0.811 m (31.9 in) at
+the rail exit. So the margin there is 0.07 calibers larger; the printed figures, each rounded
+down, differ by 0.06. A rule for the rocket on the pad asks
+for the first figure ([published guidance](#compare-with-published-guidance)). Each margin is
+rounded down to the hundredth, so one just short of a round number never prints as meeting it.
+
+Two measurements check the figure, each with the motor in its own state. To check the margin on the
+pad, balance the rocket loaded, motor in, as it stands on the pad. Compare where it balances with
+the pad's center of gravity, `pad_stability.cg_station_m` in `--json`. Each millimeter the
+balance point sits aft of it takes a millimeter off the distance to the center of pressure. To fly
+your measurement instead, weigh and balance the rocket with the motor out and enter it as an
+override ([fly the rocket you built](#fly-the-rocket-you-built)).
 
 The simulator computes the static margin at Mach 0, with the air along the rocket's axis. The
 margin grows as propellant burns and the center of gravity moves forward. So its least value in
@@ -180,14 +194,14 @@ configuration 2 of 2: [I175WS-9]
 help: --config flies the others, by number or name: 1 [H170M-10]
 a simulated flight, not a measurement
 
-static margin         1.67 calibers off the rail; least 1.67 calibers, at 0.14 s, before apogee
-CG and CP             0.813 m (32.0 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail
+static margin         1.61 calibers on the pad, 1.67 calibers off the rail; least in flight 1.67 calibers, at 0.14 s, before apogee
+CG and CP             0.813 m (32.0 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                1100.7 m (3611 ft) above the site at 11.48 s
 apogee, 50% range     1023.1 to 1174.6 m (3356 to 3854 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     948.3 to 1313.1 m (3111 to 4308 ft); such a range held the logged apogee on 50 of 60 flights
-rail exit speed       28.9 m/s (95 ft/s)
+rail exit speed       28.8 m/s (94 ft/s)
 delay                 apogee 9.82 s after burnout, with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long (NFPA 1125): climbing at 26.6 m/s (87 ft/s) to falling at 9.5 m/s (31 ft/s)
-vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
+vertical descent      4.6 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 10.97 s
@@ -207,18 +221,18 @@ help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>
 
 event                   time                 height                    speed
 liftoff               0.02 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)
-rail exit             0.14 s      1.9 m      (6 ft)    28.9 m/s    (95 ft/s)
+rail exit             0.14 s      1.9 m      (6 ft)    28.8 m/s    (94 ft/s)
 burnout               1.97 s    385.2 m   (1264 ft)   260.5 m/s   (855 ft/s)
 charge               10.97 s   1099.1 m   (3606 ft)     8.0 m/s    (26 ft/s)
 deployment           10.97 s   1099.1 m   (3606 ft)     8.0 m/s    (26 ft/s), airspeed 8.0 m/s (26 ft/s)
 apogee               11.48 s   1100.7 m   (3611 ft)     0.0 m/s     (0 ft/s)
-ground hit          247.48 s      0.0 m      (0 ft)     4.5 m/s    (15 ft/s)
+ground hit          247.48 s      0.0 m      (0 ft)     4.6 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             281.3 m/s (923 ft/s) at 1.75 s
 top Mach number       0.830
-landing               0.7 m (2 ft) from the pad at 247.48 s, at 4.5 m/s (15 ft/s)
+landing               0.7 m (2 ft) from the pad at 247.48 s, at 4.6 m/s (15 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -258,14 +272,23 @@ the sources' guidance, not the simulator's judgment.**
   "The recommended stability margin for subsonic flights is not less than 1.0 caliber, and not
   less than 2.0 calibers for transonic and supersonic flights".
 - NASA's [Student Launch handbook](https://www.nasa.gov/wp-content/uploads/2026/08/g-739882-2027-sli-handbook-508-aug5.pdf)
-  for 2027 asks for "a minimum static stability margin of 2.0 while sitting on the pad".
+  for 2027 asks for "a minimum static stability margin of 2.0 while sitting on the pad". That is
+  the first margin `hpr sim` prints, on the pad. On the guide rocket above it is 0.07 calibers
+  below the margin off the rail, 0.06 between the printed figures.
 - The Spaceport America Cup's [design guide](https://www.esrarocket.org/s/2027-IREC-DTEG-REV-P1.pdf)
   (2027 REV P1, effective October 15, 2026) states its limits as a share of the rocket's length
   instead. Its section 10.2.1 (page 43) asks for a margin of at least 7.5% on a subsonic flight.
   The minimum rises to 10% if the flight is supersonic at any point. Both hold from launch through
   motor burnout. Section 10.3.1 (page 44) allows at most 18% at launch. The 2026 guide held the
   minimum longer, until the first recovery deployment. HPR Sim's least margin runs on past burnout
-  to apogee or the first deployment, whichever comes first, so it can read below the guide's.
+  to apogee or the first deployment, whichever comes first, so it can read below the guide's. From
+  launch, the margin on the pad counts too. Hold the smaller of it and the least in flight against
+  the minimum, each as a share of the length: the margin in calibers times the caliber's diameter,
+  over the rocket's length.
+
+Barrowman's and OpenRocket's guidance name no instant. The margin on the pad is usually the
+smallest, as the burn moves the center of gravity forward. The least in flight can be smaller
+where something else moves it, such as a separation, after which the sustainer's own margin counts.
 
 **A large margin isn't free.** A very stable rocket turns into a crosswind as it leaves the rail
 ([weathercocking](glossary.md#weathercocking)), and so flies off the vertical.
@@ -326,7 +349,9 @@ with `hpr sim`, which reads those overrides ([the `.ork` page](format/ork.md)).
 
 Leave the motor out of the measurement. An override never covers a motor, in HPR Sim or
 OpenRocket, and both add the motor's own mass. So a rocket weighed with its motor in would carry
-it twice. The margin then rests on your rocket's measured mass, not the drawing's.
+it twice. The margin then rests on your rocket's measured mass, not the drawing's. The
+`CG and CP` line says so: "the CG the file states", with the motor's added. Balancing it motor in
+is the other check, of the margin on the pad (above, under the first flight).
 
 <a id="how-far-to-trust-the-margin"></a>
 
@@ -334,11 +359,27 @@ it twice. The margin then rests on your rocket's measured mass, not the drawing'
 
 The margin's checks, case by case:
 
+- A margin in calibers is only as good as its center of gravity: its error in calibers is the
+  center of gravity's. Over 13 public designs whose builders measured the balance point, the
+  design file's center of gravity sat a median 0.23 caliber from it. The built rocket balanced
+  from 0.35 caliber forward of the file's center of gravity to 0.96 caliber aft of it. On the 5 of
+  the 13 that balanced aft, the file's margin reads high
+  ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/cg-known-to.md#4-the-design-file-against-the-balance-point-13-pairs)).
+  The `CG and CP` line says whether the center of gravity is the file's parts as drawn or one the
+  file states. A stated one is a measurement if you entered one.
+- A shoulder can't be built as drawn if it runs past the end of the body part it fits into. The
+  same goes for one drawn through a ring, bulkhead or tube inside that part. Yet each part's mass
+  flies where it is drawn. Either part may be the one drawn wrong, so a flight with one warns of
+  [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777). Where the center of
+  gravity comes from the parts, the margin may read high or low
+  ([the stability warnings](VALIDATION.md#the-stability-warnings)).
 - On OpenRocket's examples, HPR Sim's margin is within 0.02 calibers on 41 of 53 flights. For
   this comparison it's taken with the air along the rocket's axis, as OpenRocket's is. The margin
   `hpr sim` prints is the least over every direction the air can cross the rocket from. On a rocket
   with a fin set of one or two fins, that can be lower
-  ([Flight metrics](physics/metrics.md#stability-margins)).
+  ([Flight metrics](physics/metrics.md#stability-margins)). This comparison is at the rail exit.
+  The margin on the pad is the same model's at the loaded center of gravity; no comparison checks
+  it on its own.
 - On the three flights of the three-stage example, HPR Sim's margin is 0.039 to 0.058 calibers
   below OpenRocket's. As the rocket leaves the rail, HPR Sim's center of mass sits 0.043 to 0.062
   calibers further aft than OpenRocket's. OpenRocket's recorded mass reads light there

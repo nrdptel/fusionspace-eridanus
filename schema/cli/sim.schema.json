@@ -241,6 +241,37 @@
         "height_above_ground_m"
       ]
     },
+    "CgSource": {
+      "description": "Where the center of gravity the margins are counted from comes from: a center of gravity the\ndesign file states for a stage, which is the flier's measured balance if that is where its\nfigure came from, or the stage's parts as the file draws them. A drawn center of gravity\nsits a median 0.23 caliber from the built rocket's measured one on 13 public designs, and up\nto 0.96 caliber forward of it, where the margin reads high (`docs/research/cg-known-to.md`).",
+      "type": "object",
+      "properties": {
+        "drawn": {
+          "description": "The stages whose center of gravity comes from their parts as drawn, by name, in the\nfile's order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parts_stated": {
+          "description": "How many parts of those drawn stages state a center of gravity of their own.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "stated": {
+          "description": "The stages whose center of gravity the file states (an override of the stage's), by\nname, in the file's order. A stage's stated center of gravity is without its motors,\nwhich are added to it.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "stated",
+        "drawn",
+        "parts_stated"
+      ]
+    },
     "Delay": {
       "description": "One ejection delay setting.",
       "oneOf": [
@@ -1086,6 +1117,26 @@
         }
       ]
     },
+    "ReferenceKind": {
+      "description": "How a design chooses its reference diameter.",
+      "oneOf": [
+        {
+          "description": "The widest body part (nose cone, body tube or transition) in any stage.",
+          "type": "string",
+          "const": "widest_body"
+        },
+        {
+          "description": "The base of the first nose cone.",
+          "type": "string",
+          "const": "nose_base"
+        },
+        {
+          "description": "A diameter the file gives.",
+          "type": "string",
+          "const": "custom"
+        }
+      ]
+    },
     "SimAirframeDrag": {
       "description": "The airframe's own drag under the recovery devices, which the descent leaves out, so the fall\nreads fast and the landing's drift short: how much it could be, and the same flight's landing\nwith it added. Knacke's steady descent adds the load's drag to the canopy's (*Parachute\nRecovery Systems Design Manual*, NWC TP 6575, 1991, §4.5.1).",
       "type": "object",
@@ -1289,6 +1340,10 @@
       "description": "The design flown.",
       "type": "object",
       "properties": {
+        "center_of_gravity": {
+          "description": "Where the center of gravity the margins are counted from comes from (#1354).",
+          "$ref": "#/$defs/CgSource"
+        },
         "configuration": {
           "description": "The id of the motor configuration flown.",
           "type": "string"
@@ -1319,6 +1374,10 @@
         "name": {
           "description": "The rocket's name, as the file writes it.",
           "type": "string"
+        },
+        "reference": {
+          "description": "The diameter a caliber of the margins is, and how the file chose it (#1249).",
+          "$ref": "#/$defs/SimReference"
         }
       },
       "required": [
@@ -1328,7 +1387,9 @@
         "configuration",
         "configuration_name",
         "configuration_label",
-        "configurations"
+        "configurations",
+        "reference",
+        "center_of_gravity"
       ]
     },
     "SimDevice": {
@@ -1502,7 +1563,7 @@
       "type": "object",
       "properties": {
         "issue": {
-          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,\n913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind\ndrag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198 or 1290 for\nstability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and\n1019 for the top Mach number, of kind flight. Some messages name another issue on the same\ncondition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,\n679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,\n1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.",
+          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,\n913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind\ndrag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 or 1777\nfor stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and\n1019 for the top Mach number, of kind flight. Some messages name another issue on the same\ncondition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,\n679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,\n1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0
@@ -1679,6 +1740,31 @@
             "kind"
           ]
         }
+      ]
+    },
+    "SimReference": {
+      "description": "The diameter the stability margins are counted in, calibers of it, and how the file chose it.\nA smaller one than the widest body's reads every margin larger in calibers.",
+      "type": "object",
+      "properties": {
+        "diameter_m": {
+          "description": "The diameter, m: the launch stack's. After a powered separation, a margin is counted in\nthe sustainer's, which each margin's `reference_diameter_m` gives.",
+          "type": "number",
+          "format": "double"
+        },
+        "kind": {
+          "description": "How the file chose it.",
+          "$ref": "#/$defs/ReferenceKind"
+        },
+        "widest_body_diameter_m": {
+          "description": "The widest body part's diameter, m: the default, and the diameter a caliber means in the\npublished stability rules. The diameter above where the design has no widest body.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "kind",
+        "diameter_m",
+        "widest_body_diameter_m"
       ]
     },
     "Stability": {
@@ -1892,6 +1978,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pad_stability": {
+          "description": "The stability on the pad, at the flight's first instant, with every motor loaded and none\nyet burned: the margin a rule for the pad asks for. As the motors burn, the center of\ngravity moves forward on most rockets, so this margin is below the rail exit's (#1249).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stability"
             },
             {
               "type": "null"

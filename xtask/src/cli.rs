@@ -861,6 +861,8 @@ mod tests {
                 " | apogee, m AGL (ft) | landing distance, m (ft) | opening shock, m/s² (g) | \
                  opening airspeed, m/s (ft/s)",
                 " | fitted, factor | 90% interval, factor | told before the log, factor",
+                // `hpr mc`'s static margins: the pad's, the rail exit's and the least (#1249).
+                " | on the pad, calibers | off the rail, calibers | least in flight, calibers",
                 // The plots' tables: `hpr sim --plot`'s events and `hpr compare --plot`'s readings.
                 "NUMBER | TIME · s | ALTITUDE · m AGL | ALTITUDE · ft AGL | EVENT",
                 "READING | LOGGED | FROM | AS DESIGNED",
@@ -888,9 +890,10 @@ mod tests {
             counts
         };
         // A kind's first heads, and its copies' columns of numbers in rising order.
-        let kinds: [(&str, &[usize]); 9] = [
-            // `hpr mc`'s spreads, without and with a device's opening.
+        let kinds: [(&str, &[usize]); 10] = [
+            // `hpr mc`'s spreads, without and with a device's opening, and its margins.
             (" | apogee", &[2, 2, 4, 4]),
+            (" | on the pad", &[3, 3, 3, 3]),
             (" | fitted", &[2]),
             ("NUMBER", &[4, 4, 4]),
             // `hpr compare --plot`'s readings give a value with its interval in words, or say
@@ -923,7 +926,7 @@ mod tests {
         );
         assert_eq!(
             read_words(read),
-            "29 tables' heads read, 86 columns of numbers"
+            "33 tables' heads read, 98 columns of numbers"
         );
     }
 

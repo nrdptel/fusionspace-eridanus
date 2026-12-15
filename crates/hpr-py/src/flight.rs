@@ -472,12 +472,13 @@ impl Flight {
     ///
     /// The drag issues are 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870, 913, 1513,
     /// 1514 and 1572. Issues 179 and 354 are a separated part's drag. The stability issues are 64,
-    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198 and 1290. The flight issues
-    /// are 8, 106, 213 and 219, on the flight's path, whose signs depend on the case, and 1019, on
-    /// the top Mach number. Some messages name another issue on the same condition. Issue 18's names
-    /// 585 and 782, 68's names 635 and 709, and 69's names 484. Issue 228's names 767, and 679's
-    /// names 228, 234 and 767. Issue 706's names 616, 858's names 614, and 913's names 633 and 667.
-    /// Issue 1198's names 618, 619, 710 and 1346. Issue 1513's names 678, and 1514's names 622.
+    /// 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 and 1777. The flight
+    /// issues are 8, 106, 213 and 219, on the flight's path, whose signs depend on the case, and
+    /// 1019, on the top Mach number. Some messages name another issue on the same condition. Issue
+    /// 18's names 585 and 782, 68's names 635 and 709, and 69's names 484. Issue 228's names 767,
+    /// and 679's names 228, 234 and 767. Issue 706's names 616, 858's names 614, and 913's names
+    /// 633 and 667. Issue 1198's names 618, 619, 710 and 1346. Issue 1513's names 678, and 1514's
+    /// names 622.
     ///
     /// `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
     /// whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 672, 1019,

@@ -109,19 +109,19 @@ fn sim_gives_us_units_in_brackets() {
         &text,
         &[
             "apogee                1033.4 m (3390 ft) above the site at 11.47 s",
-            "rail exit speed       26.3 m/s (86 ft/s)",
-            "vertical descent      4.4 m/s (15 ft/s) at landing under `Parachute`",
+            "rail exit speed       26.2 m/s (86 ft/s)",
+            "vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`",
             "launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail \
              above its aft end, 84° above the horizon, leaning toward 000° T, in a 6 m/s (13 mph) \
              wind from 000° T",
             "event                   time                 height                    speed",
             "liftoff               0.00 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)",
-            "rail exit             0.12 s      1.9 m      (6 ft)    26.3 m/s    (86 ft/s)",
+            "rail exit             0.12 s      1.9 m      (6 ft)    26.2 m/s    (86 ft/s)",
             "burnout               2.14 s    398.6 m   (1308 ft)   239.5 m/s   (786 ft/s)",
             "apogee               11.47 s   1033.4 m   (3390 ft)     7.8 m/s    (25 ft/s)",
-            "ground hit          238.98 s      0.0 m      (0 ft)     7.5 m/s    (24 ft/s)",
+            "ground hit          238.98 s      0.0 m      (0 ft)     7.5 m/s    (25 ft/s)",
             "top speed             284.7 m/s (934 ft/s) at 1.73 s",
-            "landing               1130.4 m (3709 ft) from the pad at 238.98 s, at 7.5 m/s (24 ft/s)",
+            "landing               1130.4 m (3709 ft) from the pad at 238.98 s, at 7.5 m/s (25 ft/s)",
         ],
     );
 }
@@ -135,10 +135,10 @@ fn sim_gives_the_cg_and_cp_of_its_static_margin() {
     holds_lines(
         &text,
         &[
-            "static margin         1.70 calibers off the rail; least 1.70 calibers, at 0.12 s, \
-             before apogee",
+            "static margin         1.63 calibers on the pad, 1.69 calibers off the rail; least in \
+             flight 1.69 calibers, at 0.12 s, before apogee",
             "CG and CP             0.811 m (31.9 in) and 0.923 m (36.3 in) aft of the nose tip, \
-             off the rail",
+             off the rail; the CG from the parts as the file draws them",
         ],
     );
     // The lines come straight after the margin's, before the apogee's.
@@ -157,6 +157,18 @@ fn sim_gives_the_cg_and_cp_of_its_static_margin() {
     assert_eq!(
         (format!("{cg_m:.3}"), format!("{cp_m:.3}")),
         ("0.811".to_owned(), "0.923".to_owned())
+    );
+    // On the pad, motor loaded, the center of gravity sits 4.4 mm further aft: the figures the
+    // certification guide quotes (#1249).
+    let pad_cg_m = document["summary"]["pad_stability"]["cg_station_m"]
+        .as_f64()
+        .unwrap();
+    assert_eq!(
+        (
+            format!("{pad_cg_m:.3}"),
+            format!("{:.1}", 1000.0 * (pad_cg_m - cg_m))
+        ),
+        ("0.815".to_owned(), "4.4".to_owned())
     );
     let json = document.to_string();
     assert!(!json.contains("_ft\"") && !json.contains("(ft"), "{json}");

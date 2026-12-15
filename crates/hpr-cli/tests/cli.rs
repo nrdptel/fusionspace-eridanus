@@ -3999,9 +3999,11 @@ fn sim_measures_a_motor_against_its_mount() {
     let moved_path = folder.path().join("short-moved.ork");
     std::fs::write(&moved_path, moved).unwrap();
     let moved_path = moved_path.to_string_lossy().into_owned();
-    assert!((library_margin(&short) - drawn).abs() <= 0.005, "{past}");
-    assert!(
-        (library_margin(&moved_path) - stopped).abs() <= 0.005,
+    // Each is rounded down, so neither prints above the model's (#1223).
+    assert_eq!(drawn, hundredths_down(library_margin(&short)), "{past}");
+    assert_eq!(
+        stopped,
+        hundredths_down(library_margin(&moved_path)),
         "{past}"
     );
 
@@ -5007,12 +5009,19 @@ fn sim_text_reads_by_name() {
         .unwrap();
     assert!(down(main_opens) > 5.0 && down(ground) > 2.0, "{document:#}");
     assert!((down(ground) - landing).abs() < 1e-9, "{document:#}");
+    // Each rate rounded up (#1223), as `units::rounded_up` rounds: a part in 10⁹ let go.
+    let up = |value: f64, decimals: i32| {
+        let scale = 10_f64.powi(decimals);
+        let scaled = value * scale;
+        (scaled - scaled.abs() * 1e-9).ceil() / scale
+    };
     let line = format!(
         "\nvertical descent      {:.1} m/s ({:.0} ft/s) at 150.0 m (492 ft) under `Drogue \
-         parachute`; {landing:.1} m/s ({:.0} ft/s) at landing with `Main parachute` open too\n",
-        down(main_opens),
-        down(main_opens) / FOOT_M,
-        landing / FOOT_M
+         parachute`; {:.1} m/s ({:.0} ft/s) at landing with `Main parachute` open too\n",
+        up(down(main_opens), 1),
+        up(down(main_opens) / FOOT_M, 0),
+        up(landing, 1),
+        up(landing / FOOT_M, 0)
     );
     assert!(flown.contains(&line), "{line}: {flown}");
 
@@ -6742,14 +6751,15 @@ fn analyze_reads_a_log_with_no_design_file_present() {
          369.9 to 410.1 m (1213 to 1346 ft); at 10.28 s, within 0.88 s, 90% interval 10.08 to \
          10.58 s, 9.47 s after liftoff",
         "set aside by the median",
-        "top speed         78.3 m/s (257 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
+        // The top speed rounds down and each descent rate up (#1223).
+        "top speed         78.3 m/s (256 ft/s), within 20.6 m/s (68 ft/s), 90% interval 72.8 to \
          82.8 m/s (239 to 272 ft/s), at 2.20 s",
         "top acceleration  withheld: the log has no accelerometer",
         "flight time       45.00 s, within 2.91 s, 90% interval 45.39 to 46.12 s",
         "landing           45.80 s, within 2.11 s, 90% interval 45.53 to 46.51 s; 35.52 s from \
-         apogee, at 10.9 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to \
+         apogee, at 11.0 m/s (36 ft/s) on average, within 2.1 m/s (7 ft/s), 90% interval 9.9 to \
          12.0 m/s (32 to 40 ft/s)",
-        "drogue descent    21.7 m/s (71 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to \
+        "drogue descent    21.8 m/s (72 ft/s), within 2.2 m/s (8 ft/s), 90% interval 20.4 to \
          23.1 m/s (66 to 76 ft/s), from apogee at 10.28 s to the main's opening at 21.40 s",
         "main descent      6.0 m/s (20 ft/s), within 0.8 m/s (3 ft/s), 90% interval 5.5 to \
          6.5 m/s (18 to 22 ft/s), from the main's opening at 21.40 s, within 1.06 s, 90% interval \
@@ -8517,7 +8527,7 @@ fn sim_flags_a_rocket_unstable_under_power() {
     assert!(
         message.starts_with(&format!(
             "the static margin falls to {:.2} calibers",
-            least["value"].as_f64().unwrap()
+            hundredths_down(least["value"].as_f64().unwrap())
         )),
         "{message}"
     );
@@ -8704,7 +8714,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
     // Mach 0.8, and #680, its conical interstage, a flare the supersonic method marches, past the
     // body's join; then two of the flight's path, whose signs depend on the case (ADR-201): #219,
-    // its rail buttons putting its center of gravity off the axis, and #106, past the body's
+    // its rail buttons putting its center of gravity off the axis, then #1777, its interstage's
+    // fore shoulder through the sustainer's aft centering ring, and #106, past the body's
     // supersonic join's start; last, #1019, the top Mach number's, which every flight raises.
     let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
@@ -8716,8 +8727,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 730, 1020, 172, 1290, 1198, 680, 219, 106,
-            1019
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 730, 1020, 172, 1290, 1198, 680, 219, 1777,
+            106, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -8740,17 +8751,19 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "stability",
             "stability",
             "flight",
+            "stability",
             "flight",
             "flight"
         ]
     );
-    for empty in [6, 8, 11, 12, 13, 15, 17] {
+    for empty in [6, 8, 11, 12, 13, 15, 18] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
     assert_eq!(issues[14]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
     assert_eq!(issues[10]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[16]["parts"],
+        issues[17]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
     assert_eq!(issues[5]["parts"], serde_json::json!(["nose"]));
@@ -9484,6 +9497,29 @@ fn mc_places_its_failed_flights_past_each_tail() {
             );
         }
     }
+    // The margin table counts them too (#1249): each margin's low tail, a failed flight placed
+    // below the least, sits under its 5% and prints rounded down under `5%, at worst` (#1223).
+    let margin_keys = ["pad_margin_cal", "rail_exit_margin_cal", "min_margin_cal"];
+    let at_worst = |key: &str| {
+        document[key]["p05_counting_missing"]["value"]
+            .as_f64()
+            .unwrap()
+    };
+    for key in margin_keys {
+        assert!(
+            at_worst(key) < document[key]["p05"].as_f64().unwrap(),
+            "{key}"
+        );
+    }
+    let (_, margins) = text.out.split_once("\nstatic margin; ").unwrap();
+    let worst_row: Vec<&str> = margins
+        .lines()
+        .find_map(|line| line.strip_prefix("5%, at worst"))
+        .unwrap_or_else(|| panic!("{}", text.out))
+        .split_whitespace()
+        .collect();
+    let expected = margin_keys.map(|key| format!("{:.2}", hundredths_down(at_worst(key))));
+    assert_eq!(worst_row, expected, "{}", text.out);
     // With nothing failed, nothing is added.
     let calm = streams(&[
         "mc",
@@ -9505,6 +9541,172 @@ fn mc_places_its_failed_flights_past_each_tail() {
     // No device opens on this design, so the table has no opening rows.
     assert!(!text.out.contains("opening shock"), "{}", text.out);
     assert!(!text.out.contains("opening airspeed"), "{}", text.out);
+}
+
+/// `value` rounded down to a hundredth, as `hpr`'s text rounds a margin (#1223), a part in 10⁹
+/// let go.
+fn hundredths_down(value: f64) -> f64 {
+    let scaled = 100.0 * value;
+    (scaled + scaled.abs() * 1e-9).floor() / 100.0
+}
+
+/// Issues #1249 and #1354: `hpr sim` gives the static margin on the pad, every motor loaded, beside
+/// the rail exit's and the least in flight, each rounded down (#1223); names a caliber that isn't
+/// the widest body's diameter; and says whose center of gravity the margins are counted from, in
+/// its text and its JSON.
+#[test]
+fn sim_gives_the_pad_margin_its_caliber_and_its_cg_source() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let flight = |path: &str| {
+        let args = ["sim", path, "--offline", "--no-spread"];
+        (json(&args, 0, "sim.schema.json"), streams(&args).out)
+    };
+    let (document, out) = flight(&path);
+    let summary = &document["summary"];
+    let margin = |document: &Value, key: &str| {
+        document["summary"][key]["static_margin"]["margin_cal"]
+            .as_f64()
+            .unwrap_or_else(|| panic!("{key}: {document:#}"))
+    };
+    let (pad, rail) = (
+        margin(&document, "pad_stability"),
+        margin(&document, "rail_exit_stability"),
+    );
+    assert_eq!(summary["pad_stability"]["time_s"], 0.0);
+    // The burn moves the center of gravity forward, so the pad's margin is the smaller.
+    assert!(pad < rail, "{pad} {rail}");
+    let least = &summary["min_static_margin_cal"];
+    let line = format!(
+        "\nstatic margin         {:.2} calibers on the pad, {:.2} calibers off the rail; least in \
+         flight {:.2} calibers, at {:.2} s, before apogee\n",
+        hundredths_down(pad),
+        hundredths_down(rail),
+        hundredths_down(least["value"].as_f64().unwrap()),
+        least["time_s"].as_f64().unwrap()
+    );
+    assert!(out.contains(&line), "{line}: {out}");
+    assert_eq!(
+        document["design"]["reference"],
+        json!({"kind": "widest_body", "diameter_m": 0.0563, "widest_body_diameter_m": 0.0563})
+    );
+    assert_eq!(
+        document["design"]["center_of_gravity"],
+        json!({"stated": [], "drawn": ["sustainer"], "parts_stated": 0})
+    );
+    assert!(
+        out.contains(
+            "aft of the nose tip, off the rail; the CG from the parts as the file draws them\n"
+        ),
+        "{out}"
+    );
+    assert!(!out.contains("a caliber here"), "{out}");
+
+    // A reference diameter of the file's own, smaller than the widest body's, and the stage's
+    // center of gravity stated.
+    let folder = tempfile::tempdir().unwrap();
+    let mut design: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    design["reference_diameter"] = json!({"kind": "custom", "diameter_m": 0.05});
+    design["stages"][0]["overrides"] = json!({"cg_aft_m": 0.6});
+    let stated = folder.path().join("stated.json");
+    std::fs::write(&stated, design.to_string()).unwrap();
+    let (document, out) = flight(&stated.to_string_lossy());
+    assert_eq!(
+        document["design"]["reference"],
+        json!({"kind": "custom", "diameter_m": 0.05, "widest_body_diameter_m": 0.0563})
+    );
+    assert!(
+        out.contains(
+            " before apogee; a caliber here is the diameter the file gives, 50.0 mm (1.97 in), \
+             not the widest body's, 56.3 mm (2.22 in)\n"
+        ),
+        "{out}"
+    );
+    assert_eq!(
+        document["design"]["center_of_gravity"],
+        json!({"stated": ["sustainer"], "drawn": [], "parts_stated": 0})
+    );
+    assert!(
+        out.contains("off the rail; the CG the file states for the rocket, the motor's added\n"),
+        "{out}"
+    );
+    // The stated center of gravity, 0.6 m aft of the stage's forward end, is the CG on the pad
+    // with the motor's added: aft of it, as the motor sits aft.
+    let cg_m = document["summary"]["pad_stability"]["cg_station_m"]
+        .as_f64()
+        .unwrap();
+    assert!(cg_m > 0.6, "{cg_m}");
+}
+
+/// Issue #1249: `hpr mc` spreads the static margin on the pad, off the rail and the least in
+/// flight, in a table of its own under the apogee's: the nominal flight's, then the scattered
+/// flights' statistics, each rounded down and the standard deviation up (#1223). Its JSON keeps
+/// them whole.
+#[test]
+fn mc_spreads_the_static_margin() {
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let args = [
+        "mc",
+        &path,
+        "--offline",
+        "--runs",
+        "20",
+        "--cg-sd",
+        "0.01",
+        "--seed",
+        "3",
+    ];
+    let document = json(&args, 0, "mc.schema.json");
+    let out = streams(&args).out;
+    let spread = |key: &str| &document[key];
+    for key in ["pad_margin_cal", "rail_exit_margin_cal", "min_margin_cal"] {
+        let figure = spread(key);
+        assert_eq!(figure["count"], 20, "{key}");
+        let (p05, p50, p95) = (
+            figure["p05"].as_f64().unwrap(),
+            figure["p50"].as_f64().unwrap(),
+            figure["p95"].as_f64().unwrap(),
+        );
+        assert!(p05 < p50 && p50 < p95, "{key}: {figure}");
+    }
+    let nominal = &document["nominal"];
+    let pad = nominal["pad_margin_cal"].as_f64().unwrap();
+    let rail = nominal["rail_exit_margin_cal"].as_f64().unwrap();
+    assert!(pad < rail, "{pad} {rail}");
+    let row = |label: &str, values: [f64; 3]| {
+        format!(
+            "\n{label:<7}  {:>10.2}  {:>12.2}  {:>15.2}\n",
+            values[0], values[1], values[2]
+        )
+    };
+    let cells = |statistic: &str, round: fn(f64) -> f64| {
+        ["pad_margin_cal", "rail_exit_margin_cal", "min_margin_cal"]
+            .map(|key| round(spread(key)[statistic].as_f64().unwrap()))
+    };
+    assert!(
+        out.contains(
+            "\nstatic margin; the CG from the parts as the file draws them\n         on the pad  \
+             off the rail  least in flight\n           calibers      calibers         calibers\n"
+        ),
+        "{out}"
+    );
+    let least = nominal["min_margin_cal"].as_f64().unwrap();
+    for (label, values) in [
+        ("nominal", [pad, rail, least].map(hundredths_down)),
+        ("mean", cells("mean", hundredths_down)),
+        ("5%", cells("p05", hundredths_down)),
+        ("median", cells("p50", hundredths_down)),
+        ("95%", cells("p95", hundredths_down)),
+        (
+            "std dev",
+            cells("standard_deviation", |value| {
+                let scaled = 100.0 * value;
+                (scaled - scaled.abs() * 1e-9).ceil() / 100.0
+            }),
+        ),
+    ] {
+        let line = row(label, values);
+        assert!(out.contains(&line), "{line}: {out}");
+    }
 }
 
 /// #1258: `hpr mc` gives the spread of the opening shock and of the airspeed a device opened at,

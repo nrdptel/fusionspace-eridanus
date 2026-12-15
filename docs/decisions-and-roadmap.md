@@ -457,6 +457,7 @@ until someone rewrites it in plainer words.
 | [ADR-426: M10.2b21, the tube fin warnings][adr-426] | A flight with a tube fin set now warns of two issues by name, at any speed: #228 on HPR Sim's own drag, #679 on its own normal force. #228's says the drag may read low: a near twin of OpenRocket's *Tube fin rocket*, flown five times without drag inserts, reached apogees that put its drag coefficient near 2.5, against HPR Sim's 1.65 on OpenRocket's. #679's says the margin may read high or low: no measurement of a tube fin's normal force was found, and one weak one of its center of pressure. It also names #228 and #234, the interference left out. Both name #767: each tube's flow is taken as unchoked up to Mach 0.8, whatever its length. |  |
 | [ADR-427: M10.2b22, the warnings past the base, faster than sound and on an imported table][adr-427] | Four more stability warnings by name. #1020: a flat fin set whose carryover could act ahead of a flown vehicle's center of pressure, or whose root runs past its body's end, so the margin may read high (0.015 to 0.054 calibers on OpenRocket's *Base drag hack*, this project's own arithmetic). #680 for a conical flare the supersonic method flies and #681 for a boattail it flies or a blunt nose tip, once a vehicle passes the speed where that method starts to take over; #672 on every flight on a normal-force table, which `hpr`'s flight builder now takes. Those three say the margin may read high or low. |  |
 | [ADR-428: The 2026-12-14 review: nine measurements still wait, no bar to tighten, and the bias's causes sized so far][adr-428] | Nine promoted measurements against the logs wait unstarted, so by [ADR-413][adr-413] this review promotes none; no tolerance against logged flights is met, so it tightens none. What changed is what is known of the collection's +8.01% apogee bias. Notes since [ADR-413][adr-413] size four candidate causes: the coast's angle of attack, the rail's lean and the turn off the rail are each a point and a half or less, while built rockets' extra mass could be 27% to 77% of it if no file is weighed. 46 of the 83 files override a whole stage's mass, as OpenRocket's guides advise for a weighed rocket. Splitting the flights by that override, the cheapest test of the largest candidate, moves to P-high. |  |
+| [ADR-429: M10.2b23, the margin's printed figures][adr-429] | Three fixes and one warning. #1223: the text rounds each margin and the rail exit speed down and the vertical descent and landing speeds up, and on one log `hpr analyze` its top speed down and descent rates up, so none of them prints on its flattering side. #1249: `hpr sim` gives the margin on the pad, motors loaded, before the rail exit's and the least, names a caliber that isn't the widest body's, and `hpr mc` spreads all three. #1354: the margin line names its center of gravity's source. #1777: a shoulder drawn out of place warns by name, at any speed. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1127,7 +1128,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b20"></a>[M10.2b20][done-8] | The boost cut and the accuracy page | done |
 | <a id="m10-2b21"></a>[M10.2b21][done-8] | Tube fins | done |
 | <a id="m10-2b22"></a>[M10.2b22][done-8] | Past the base, faster than sound, imported tables | done |
-| <a id="m10-2b23"></a>[M10.2b23][phase-8] | The margin's printed figures | not yet done |
+| <a id="m10-2b23"></a>[M10.2b23][done-8] | The margin's printed figures | done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1671,6 +1672,7 @@ is the milestone that added or will add that test.
 [adr-426]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0426-m10-2b21-the-tube-fin-warnings.md
 [adr-427]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0427-m10-2b22-past-the-base-faster-than-sound-and-imported-tables.md
 [adr-428]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0428-the-2026-12-14-review-nine-still-wait-and-the-bias-causes-sized.md
+[adr-429]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0429-m10-2b23-the-margins-printed-figures.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

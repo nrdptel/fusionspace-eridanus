@@ -17,13 +17,14 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch, ReadingIssue,
-    SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight, SimIssue, SimMotor, SimMotorSource,
-    Termination,
+    CgSource, Delay, DeviceEvent, EventKind, FlagKind, InputWarning, IssueKind, Launch,
+    ReadingIssue, ReferenceKind, SimAirframeDrag, SimDesign, SimDevice, SimEvent, SimFlight,
+    SimIssue, SimMotor, SimMotorSource, SimReference, Termination,
 };
 use crate::sim::{braked, first_opened, in_fall};
 use crate::units::{
-    feet, feet_per_second, fixed, inches, meters, miles_per_hour, speed, typed_bearing,
+    FOOT_M, calibers_down, feet, feet_per_second, fixed, inches, meters, miles_per_hour,
+    rounded_down, rounded_up, speed, speed_down, speed_up, typed_bearing,
 };
 
 /// The width of a figure's name in the summary's columns.
@@ -386,33 +387,43 @@ pub(crate) fn issue_help(issues: &[SimIssue], diagnostics: &mut Diagnostics<'_>)
     diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"))
 }
 
-/// The figures a flyer checks first: margin, apogee, rail exit speed, delay and descent.
+/// The figures a flyer checks first: margin, apogee, rail exit speed, delay and descent. The
+/// margins and the rail exit speed are rounded down and each descent rate up, so a figure just
+/// short of a rule's round number never prints as meeting it (#1223).
 fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
     let summary = &flight.summary;
-    let rail_margin = summary
-        .rail_exit_stability
-        .and_then(|stability| stability.static_margin.margin_cal);
-    let least = summary.min_static_margin_cal.as_ref().map(|margin| {
-        format!(
-            "least {:.2} calibers, at {:.2} s, before apogee",
-            margin.value, margin.time_s
-        )
-    });
-    match (rail_margin, least) {
-        (Some(rail), Some(least)) => figure(
-            out,
-            "static margin",
-            &format!("{rail:.2} calibers off the rail; {least}"),
-        )?,
-        (Some(rail), None) => figure(
-            out,
-            "static margin",
-            &format!("{rail:.2} calibers off the rail"),
-        )?,
-        (None, Some(least)) => figure(out, "static margin", &least)?,
-        (None, None) => {}
+    let static_margin = |stability: &Option<crate::output::Stability>| {
+        stability
+            .as_ref()
+            .and_then(|stability| stability.static_margin.margin_cal)
+    };
+    // On the pad first, every motor loaded, then off the rail (#1249).
+    let mut at = Vec::new();
+    if let Some(pad) = static_margin(&summary.pad_stability) {
+        at.push(format!("{} calibers on the pad", calibers_down(pad)));
     }
-    // The stations the margin off the rail came from, measured aft of the nose tip.
+    if let Some(rail) = static_margin(&summary.rail_exit_stability) {
+        at.push(format!("{} calibers off the rail", calibers_down(rail)));
+    }
+    let mut parts = Vec::new();
+    if !at.is_empty() {
+        parts.push(at.join(", "));
+    }
+    if let Some(margin) = &summary.min_static_margin_cal {
+        parts.push(format!(
+            "least in flight {} calibers, at {:.2} s, before apogee",
+            calibers_down(margin.value),
+            margin.time_s
+        ));
+    }
+    if !parts.is_empty() {
+        if let Some(caliber) = caliber(&flight.design.reference) {
+            parts.push(caliber);
+        }
+        figure(out, "static margin", &parts.join("; "))?;
+    }
+    // The stations the margin off the rail came from, measured aft of the nose tip, and whose
+    // center of gravity it is (#1354).
     if let Some(stability) = summary
         .rail_exit_stability
         .filter(|stability| stability.static_margin.margin_cal.is_some())
@@ -422,9 +433,10 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
             out,
             "CG and CP",
             &format!(
-                "{} and {} aft of the nose tip, off the rail",
+                "{} and {} aft of the nose tip, off the rail; {}",
                 station(stability.cg_station_m),
-                station(cp_m)
+                station(cp_m),
+                cg_source(&flight.design.center_of_gravity)
             ),
         )?;
     }
@@ -446,7 +458,7 @@ fn lead(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
         ranges(flight, out)?;
     }
     if let Some(rail_exit) = &summary.rail_exit_speed_m_s {
-        figure(out, "rail exit speed", &speed(rail_exit.value))?;
+        figure(out, "rail exit speed", &speed_down(rail_exit.value))?;
     }
     if let Some(delay) = delay(flight) {
         figure(out, "delay", &delay)?;
@@ -491,6 +503,62 @@ fn ranges(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
 /// `0.912 m (35.9 in)`.
 fn station(station_m: f64) -> String {
     format!("{} m ({})", fixed(station_m, 3), inches(station_m, 1))
+}
+
+/// What a caliber of the margins is, where it isn't the widest body's diameter (#1249): a
+/// smaller reference reads every margin larger, as a 98 mm nose base on a 115 mm body reads 1.17
+/// calibers where the widest body gives 1.00. `None` where the reference is the widest body's, to
+/// the tenth of a millimeter the text gives.
+pub(crate) fn caliber(reference: &SimReference) -> Option<String> {
+    let millimeters = |diameter_m: f64| {
+        format!(
+            "{} mm ({})",
+            fixed(1000.0 * diameter_m, 1),
+            inches(diameter_m, 2)
+        )
+    };
+    let chosen = match reference.kind {
+        ReferenceKind::WidestBody => return None,
+        ReferenceKind::NoseBase => "the nose base's diameter",
+        ReferenceKind::Custom => "the diameter the file gives",
+    };
+    // A NaN diameter is named, so a broken one can't pass for the widest body's.
+    if (1000.0 * (reference.diameter_m - reference.widest_body_diameter_m)).abs() < 0.05 {
+        return None;
+    }
+    Some(format!(
+        "a caliber here is {chosen}, {}, not the widest body's, {}",
+        millimeters(reference.diameter_m),
+        millimeters(reference.widest_body_diameter_m)
+    ))
+}
+
+/// Whose center of gravity the margins are counted from (#1354): a center of gravity the file
+/// states for each stage, which is a measured balance if the flier entered one, or the parts as
+/// the file draws them.
+pub(crate) fn cg_source(source: &CgSource) -> String {
+    let quoted = |names: &[String]| {
+        names
+            .iter()
+            .map(|name| format!("`{name}`"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let parts = match source.parts_stated {
+        0 => String::new(),
+        1 => ", one part with a CG of its own stated".to_owned(),
+        n => format!(", {n} parts with a CG of their own stated"),
+    };
+    match (source.stated.is_empty(), source.drawn.is_empty()) {
+        (false, true) => "the CG the file states for the rocket, the motor's added".to_owned(),
+        (true, _) => format!("the CG from the parts as the file draws them{parts}"),
+        (false, false) => format!(
+            "the CG the file states for {}, the motor's added, and from the parts as drawn for \
+             {}{parts}",
+            quoted(&source.stated),
+            quoted(&source.drawn)
+        ),
+    }
 }
 
 /// One figure of the summary, its name in a column.
@@ -657,7 +725,7 @@ fn descent(flight: &SimFlight, braked: bool) -> String {
     let end = |event: Option<&SimEvent>| {
         event.map_or_else(
             || "the flight ended before landing".to_owned(),
-            |e| format!("{} at landing", speed(-e.vertical_velocity_m_s)),
+            |e| format!("{} at landing", speed_up(-e.vertical_velocity_m_s)),
         )
     };
     if opened.is_empty() {
@@ -691,7 +759,7 @@ fn descent(flight: &SimFlight, braked: bool) -> String {
                     if e.vertical_velocity_m_s < 0.0 {
                         format!(
                             "{} at {}",
-                            speed(-e.vertical_velocity_m_s),
+                            speed_up(-e.vertical_velocity_m_s),
                             meters(height_m)
                         )
                     } else {
@@ -741,6 +809,13 @@ fn events(events: &[SimEvent], out: &mut Text<'_>) -> io::Result<()> {
         };
         // The flight ends a hair below the ground: its height is drawn as zero.
         let height_m = event.height_above_ground_m.max(0.0);
+        // The rail exit's speed rounds down and the landing's up, as the summary's do (#1223);
+        // the rest to nearest.
+        let round = |value: f64, decimals: i32| match event.kind {
+            EventKind::RailExit => rounded_down(value, decimals),
+            EventKind::GroundHit => rounded_up(value, decimals),
+            _ => value,
+        };
         write!(
             out,
             // The feet fit `(100000 ft)` with a space before it, the height of a flight past 30 km.
@@ -748,8 +823,8 @@ fn events(events: &[SimEvent], out: &mut Text<'_>) -> io::Result<()> {
             event.time_s,
             fixed(height_m, 1),
             format!("({})", feet(height_m)),
-            fixed(event.speed_m_s, 1),
-            format!("({})", feet_per_second(event.speed_m_s)),
+            fixed(round(event.speed_m_s, 1), 1),
+            format!("({} ft/s)", fixed(round(event.speed_m_s / FOOT_M, 0), 0)),
         )?;
         // A device opens at its airspeed, which sets its load; over the ground the wind adds or
         // takes away (#1258).
@@ -839,7 +914,7 @@ fn rest(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
                 "{} from the pad at {:.2} s, at {}{}",
                 meters(landing.distance_m),
                 landing.time_s,
-                speed(landing.ground_hit_speed_m_s),
+                speed_up(landing.ground_hit_speed_m_s),
                 if braked {
                     ""
                 } else {
@@ -865,7 +940,7 @@ fn rest(flight: &SimFlight, out: &mut dyn Write) -> io::Result<()> {
                  devices' drag",
                 meters(landing.distance_m),
                 landing.time_s,
-                speed(landing.ground_hit_speed_m_s),
+                speed_up(landing.ground_hit_speed_m_s),
             ),
         )?;
     }

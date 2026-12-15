@@ -15,8 +15,8 @@ use crate::output::{
     EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McRun, McSpread,
 };
 use crate::sim_text::{
-    design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines, motor_lines,
-    note_lines,
+    caliber, cg_source, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
+    motor_lines, note_lines,
 };
 use crate::units::{
     FOOT_M, STANDARD_GRAVITY_M_S2, bearing, bracketed, fixed, meters, meters_bound, rounded_down,
@@ -56,6 +56,7 @@ pub(crate) fn print(
     }
     counting_missing(run, &figures, out)?;
     upper_95_95(run, out)?;
+    margins(run, out)?;
     writeln!(out)?;
     landing(run, out)?;
     writeln!(out)?;
@@ -138,22 +139,38 @@ pub(crate) fn print(
     crate::sim_text::trust_lines(&run.trust, out)
 }
 
-/// A figure of the spreads' table: its name, its two units (SI first, then the US or the
-/// gravities in which a flier reads it), each with the factor from SI and its decimals, its
-/// nominal value and its spread, and what a flight with a value has, for the count of them.
+/// A figure of the spreads' table: its name, its units (SI first, then the US or the gravities in
+/// which a flier reads it, where it has a second), each with the factor from SI and its decimals,
+/// its nominal value and its spread, what a flight with a value has, for the count of them, and
+/// which way its cells round.
 struct Figure<'a> {
     name: &'static str,
-    units: [(&'static str, f64, usize); 2],
+    units: (Unit, Option<Unit>),
     nominal: Option<f64>,
     spread: &'a McSpread,
     has: &'static str,
+    rounding: Rounding,
+}
+
+/// A unit a figure is given in: its name, the factor from SI, and its decimals.
+type Unit = (&'static str, f64, usize);
+
+/// Which way a figure's cells round.
+#[derive(Clone, Copy, PartialEq)]
+enum Rounding {
+    /// To the nearest last digit.
+    Nearest,
+    /// A value down and the standard deviation up, for a figure that flatters when it reads high,
+    /// as the margin does (#1223): a margin just short of a round number never prints as it,
+    /// and the spread never as narrower than it is.
+    Down,
 }
 
 /// The figures the table gives: the apogee and the landing distance, then the opening shock and the
 /// airspeed a device opened at, each when any flight, or the nominal one, has a value for it
 /// (#1258).
 fn figures(run: &McRun) -> Vec<Figure<'_>> {
-    let length = |datum| [(datum, 1.0, 1), ("ft", 1.0 / FOOT_M, 0)];
+    let length = |datum| ((datum, 1.0, 1), Some(("ft", 1.0 / FOOT_M, 0)));
     let mut figures = vec![
         Figure {
             name: "apogee",
@@ -161,6 +178,7 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
             nominal: run.nominal.apogee_m,
             spread: &run.apogee_m,
             has: "an apogee",
+            rounding: Rounding::Nearest,
         },
         Figure {
             name: "landing distance",
@@ -168,27 +186,96 @@ fn figures(run: &McRun) -> Vec<Figure<'_>> {
             nominal: run.nominal.landing_distance_m,
             spread: &run.landing_distance_m,
             has: "a landing",
+            rounding: Rounding::Nearest,
         },
     ];
     if run.opening_shock_m_s2.count > 0 || run.nominal.opening_shock_m_s2.is_some() {
         figures.push(Figure {
             name: "opening shock",
-            units: [("m/s²", 1.0, 1), ("g", 1.0 / STANDARD_GRAVITY_M_S2, 1)],
+            units: (
+                ("m/s²", 1.0, 1),
+                Some(("g", 1.0 / STANDARD_GRAVITY_M_S2, 1)),
+            ),
             nominal: run.nominal.opening_shock_m_s2,
             spread: &run.opening_shock_m_s2,
             has: "an opening shock",
+            rounding: Rounding::Nearest,
         });
     }
     if run.deployment_airspeed_m_s.count > 0 || run.nominal.deployment_airspeed_m_s.is_some() {
         figures.push(Figure {
             name: "opening airspeed",
-            units: [("m/s", 1.0, 1), ("ft/s", 1.0 / FOOT_M, 0)],
+            units: (("m/s", 1.0, 1), Some(("ft/s", 1.0 / FOOT_M, 0))),
             nominal: run.nominal.deployment_airspeed_m_s,
             spread: &run.deployment_airspeed_m_s,
             has: "a device opened",
+            rounding: Rounding::Nearest,
         });
     }
     figures
+}
+
+/// The static margin's figures (#1249): on the pad, off the rail and the least in flight, each in
+/// calibers, rounded down (#1223). Empty when neither the nominal flight nor any other has one.
+fn margin_figures(run: &McRun) -> Vec<Figure<'_>> {
+    let nominal = &run.nominal;
+    [
+        (
+            "on the pad",
+            nominal.pad_margin_cal,
+            &run.pad_margin_cal,
+            "a margin on the pad",
+        ),
+        (
+            "off the rail",
+            nominal.rail_exit_margin_cal,
+            &run.rail_exit_margin_cal,
+            "a margin off the rail",
+        ),
+        (
+            "least in flight",
+            nominal.min_margin_cal,
+            &run.min_margin_cal,
+            "a margin in flight",
+        ),
+    ]
+    .into_iter()
+    .filter(|(_, nominal, spread, _)| nominal.is_some() || spread.count > 0)
+    .map(|(name, nominal, spread, has)| Figure {
+        name,
+        units: (("calibers", 1.0, 2), None),
+        nominal,
+        spread,
+        has,
+        rounding: Rounding::Down,
+    })
+    .collect()
+}
+
+/// The static margin's table, under its own heading, then what its rows count where a flight
+/// gave no margin (#1249): the margin on the pad, off the rail and the least in flight, each
+/// rounded down and its spread up (#1223). Nothing when no flight has a margin.
+fn margins(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
+    let figures = margin_figures(run);
+    if figures.is_empty() {
+        return Ok(());
+    }
+    writeln!(out)?;
+    // What a caliber is, where it isn't the widest body's diameter, and whose center of gravity
+    // the margins come from (#1354), as `hpr sim` says.
+    let cg = cg_source(&run.design.center_of_gravity);
+    match caliber(&run.design.reference) {
+        Some(caliber) => writeln!(out, "static margin; {caliber}; {cg}")?,
+        None => writeln!(out, "static margin; {cg}")?,
+    }
+    let (heads, rows) = spreads_table(&figures);
+    for head in &heads {
+        out.heading(head)?;
+    }
+    for row in &rows {
+        writeln!(out, "{row}")?;
+    }
+    counting_missing(run, &figures, out)
 }
 
 /// The rows of the spreads' table, in order: the nominal flight's value, then the scattered
@@ -225,40 +312,56 @@ fn spreads_table(figures: &[Figure<'_>]) -> ([String; 2], Vec<String>) {
         .iter()
         .map(|figure| {
             let spread = figure.spread;
-            let [(si, si_per, si_decimals), (us, us_per, us_decimals)] = figure.units;
-            let pair = |value: Option<f64>| match value {
+            let ((si, si_per, si_decimals), us) = figure.units;
+            // A cell's digits, rounded as the figure rounds: `up` for its standard deviation.
+            let digits = |value: f64, decimals: usize, up: bool| {
+                let places = i32::try_from(decimals).unwrap_or(0);
+                let value = match (figure.rounding, up) {
+                    (Rounding::Nearest, _) => value,
+                    (Rounding::Down, false) => rounded_down(value, places),
+                    (Rounding::Down, true) => rounded_up(value, places),
+                };
+                fixed(value, decimals)
+            };
+            let cell = |value: Option<f64>, up: bool| match value {
                 Some(v) => (
-                    fixed(v * si_per, si_decimals),
-                    fixed(v * us_per, us_decimals),
+                    digits(v * si_per, si_decimals, up),
+                    us.map_or_else(String::new, |(_, us_per, us_decimals)| {
+                        digits(v * us_per, us_decimals, up)
+                    }),
                 ),
                 None => ("-".to_owned(), String::new()),
             };
+            let pair = |value: Option<f64>| cell(value, false);
             let counted = |cell: Option<McCountedQuantile>| match cell {
                 Some(McCountedQuantile::Value(v)) => pair(Some(v)),
                 Some(McCountedQuantile::Unbounded) => ("unbounded".to_owned(), String::new()),
                 None => pair(None),
             };
-            let mut pairs: Vec<(String, String)> = [
-                figure.nominal,
-                spread.mean,
-                spread.standard_deviation,
-                spread.p05,
-                spread.p50,
-                spread.p95,
-            ]
-            .into_iter()
-            .map(pair)
-            .collect();
+            let mut pairs: Vec<(String, String)> = vec![
+                pair(figure.nominal),
+                pair(spread.mean),
+                cell(spread.standard_deviation, true),
+                pair(spread.p05),
+                pair(spread.p50),
+                pair(spread.p95),
+            ];
             if missing {
                 let gave_all = spread.count == spread.attempted;
                 for cell in [spread.p05_counting_missing, spread.p95_counting_missing] {
                     pairs.push(if gave_all { pair(None) } else { counted(cell) });
                 }
             }
+            // A figure in one unit has no brackets to align.
+            let cells = if us.is_some() {
+                bracketed(&pairs)
+            } else {
+                pairs.into_iter().map(|(si, _)| si).collect()
+            };
             (
                 figure.name.to_owned(),
-                format!("{si} ({us})"),
-                bracketed(&pairs),
+                us.map_or_else(|| si.to_owned(), |(us, _, _)| format!("{si} ({us})")),
+                cells,
             )
         })
         .collect();

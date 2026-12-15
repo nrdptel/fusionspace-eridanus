@@ -165,6 +165,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let nominal = builder
         .fly()
         .map_err(|error| sim::flight_refused(&error, &args.flight))?;
+    let (reference, center_of_gravity) = sim::reference_and_cg(&setup.rocket)?;
     let monte_carlo = MonteCarlo::new(builder.inputs().map_err(sim::input)?, dispersion(&given))
         .map_err(|error| {
             // The standard deviations were checked above and the nominal flight flew, so only a
@@ -194,6 +195,19 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         .map_err(analysis)?;
     let opening = run
         .distribution(|flight| flight.max_deployment_airspeed_m_s.map(|peak| peak.value))
+        .map_err(analysis)?;
+    // The static margins (#1249): on the pad, off the rail and the least in flight.
+    let static_margin = |stability: Option<&hpr::hpr_sim::metrics::Stability>| {
+        stability.and_then(|stability| stability.static_margin.margin_cal)
+    };
+    let pad_margin = run
+        .distribution(|flight| static_margin(flight.pad_stability.as_ref()))
+        .map_err(analysis)?;
+    let rail_margin = run
+        .distribution(|flight| static_margin(flight.rail_exit_stability.as_ref()))
+        .map_err(analysis)?;
+    let least_margin = run
+        .distribution(|flight| flight.min_static_margin_cal.map(|peak| peak.value))
         .map_err(analysis)?;
     let landing = landing(&run, !monte_carlo.nominal().separations.is_empty()).map_err(analysis)?;
     let mut read = setup.read;
@@ -298,6 +312,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             configuration_name: setup.configuration_name,
             configuration_label: setup.configuration_label,
             configurations: setup.configurations,
+            reference,
+            center_of_gravity,
         },
         motors,
         launch: sim::launch(&args.flight),
@@ -317,11 +333,17 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
             landing_north_m: summary.nose_landing().map(|l| l.north_m),
             opening_shock_m_s2: summary.max_descent_acceleration_m_s2.map(|peak| peak.value),
             deployment_airspeed_m_s: summary.max_deployment_airspeed_m_s.map(|peak| peak.value),
+            pad_margin_cal: static_margin(summary.pad_stability.as_ref()),
+            rail_exit_margin_cal: static_margin(summary.rail_exit_stability.as_ref()),
+            min_margin_cal: summary.min_static_margin_cal.map(|peak| peak.value),
         },
         apogee_m: spread(&apogee),
         landing_distance_m: spread(&distance),
         opening_shock_m_s2: spread(&shock),
         deployment_airspeed_m_s: spread(&opening),
+        pad_margin_cal: spread(&pad_margin),
+        rail_exit_margin_cal: spread(&rail_margin),
+        min_margin_cal: spread(&least_margin),
         landing,
         flags: flags(&run, true),
         unraised_flags: flags(&run, false),

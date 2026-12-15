@@ -68,14 +68,14 @@ configuration 1 of 2: [H170M-10]
 help: --config flies the others, by number or name: 2 [I175WS-9]
 a simulated flight, not a measurement
 
-static margin         1.70 calibers off the rail; least 1.70 calibers, at 0.12 s, before apogee
-CG and CP             0.811 m (31.9 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail
+static margin         1.63 calibers on the pad, 1.69 calibers off the rail; least in flight 1.69 calibers, at 0.12 s, before apogee
+CG and CP             0.811 m (31.9 in) and 0.923 m (36.3 in) aft of the nose tip, off the rail; the CG from the parts as the file draws them
 apogee                1065.1 m (3494 ft) above the site at 11.62 s
 apogee, 50% range     988.3 to 1139.4 m (3242 to 3738 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     915.9 to 1281.4 m (3005 to 4205 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       26.3 m/s (86 ft/s)
 delay                 apogee 9.48 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
-vertical descent      4.4 m/s (15 ft/s) at landing under `Parachute`
+vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
 recovery: `Parachute` at the ejection charge, 0.520 m² of drag area, opened at 12.14 s
@@ -100,13 +100,13 @@ burnout               2.14 s    406.4 m   (1333 ft)   240.4 m/s   (789 ft/s)
 apogee               11.62 s   1065.1 m   (3494 ft)     0.1 m/s     (0 ft/s)
 charge               12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s)
 deployment           12.14 s   1063.7 m   (3490 ft)     5.1 m/s    (17 ft/s), airspeed 5.1 m/s (17 ft/s)
-ground hit          245.78 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)
+ground hit          245.78 s      0.0 m      (0 ft)     4.5 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
 
 top speed             285.6 m/s (937 ft/s) at 1.73 s
 top Mach number       0.842
-landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.4 m/s (15 ft/s)
+landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.5 m/s (15 ft/s)
 
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
@@ -173,6 +173,16 @@ median   1072.8 (3520)           0.7 (2)      9.8 (1.0)          4.6 (15)
 95%      1137.3 (3731)           0.8 (3)     34.7 (3.5)          8.8 (29)
 95/95 upper bounds (at least 95% of flights below, at 95% confidence; a failed flight counted
 above): apogee 1155.2 m (3790 ft); landing distance 0.9 m (3 ft)
+
+static margin; the CG from the parts as the file draws them
+         on the pad  off the rail  least in flight
+           calibers      calibers         calibers
+nominal        1.63          1.69             1.69
+mean           1.63          1.69             1.69
+std dev        0.05          0.05             0.05
+5%             1.55          1.61             1.61
+median         1.63          1.69             1.69
+95%            1.70          1.77             1.77
 
 200 of 200 flights landed, centered 0.7 m (2 ft) west and 0.0 m (0 ft) north of the pad
 0 didn't land, up to 1.5% of flights at 95%

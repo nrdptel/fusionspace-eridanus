@@ -209,10 +209,10 @@ That count was taken before #73, #18, #179, #354 and the four flight-path warnin
 and #1513, and its top Mach number's, #1019. Most recently,
 [M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228.
 
-<a id="the-stability-warnings"></a>Fifteen more warn where the stability margin is wrong
+<a id="the-stability-warnings"></a>Sixteen more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
 [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0181-the-stability-issue-warnings.md)).
-Ten read high. #120's, #679's, #680's, #681's and #672's can read high or low:
+Ten read high. #120's, #679's, #680's, #681's, #672's and #1777's can read high or low:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
@@ -231,6 +231,7 @@ Ten read high. #120's, #679's, #680's, #681's and #672's can read high or low:
 | [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) | faster than sound, a conical [flare](glossary.md#flare) flies the shock-expansion method, checked against one measured flare, NASA TN D-4865's blunt cone with an 18.5° flare. There its normal-force slope reads 1.9% low at Mach 1.9 to 13.4% high at 2.96, and 51.5% and 50.4% high at 3.95 and 4.63; its center of pressure is within 0.05 calibers through Mach 2.96. A flare steep enough that its corner's shock detaches, or one nearly flat, takes a rule nothing measures ([what a marched flare is worth](physics/aero.md#what-a-marched-flare-is-worth); [evidence row G28](evidence.md#g28)) | a conical flare the method flies, such as a two-stage rocket's interstage, on a rocket or sustainer past the speed where its body's supersonic method starts to take over (Mach 1.2 or later) |
 | [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) | faster than sound, a boattail takes Washington and Pettis's measured increment, within about 15% for conical boattails of 4° to 9.5°, unchecked on a whole rocket, and an extrapolation for any other. One steeper than 16° takes the 16° reading, worth 0.67 to 1.35 calibers of center of pressure on a 30° one. A blunt or vertical nose tip (a power-series nose with an exponent below 1, a Haack series, an elliptical nose) takes a Newtonian cap checked on one sphere-cone only, where the body's normal force reads 1.2% low to 32.1% high; on the Arcas Robin's power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3 ([blunt tips](physics/aero.md#blunt-tips); [evidence row G29](evidence.md#g29)) | a boattail the method flies, or a nose with such a tip, on a rocket or sustainer past the speed where its body's supersonic method starts to take over (Mach 1.2 or later). The message names the nose first, then each boattail |
 | [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) | a normal-force table of the flight's own, read from a RASAero II export, in place of HPR Sim's normal force. One real export has been flown, to Mach 0.75; faster, unit tests alone check the table. Past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim assumes the values, and past 4° they probably give too much force at Mach 3 and above ([the normal force from RASAero II](physics/aero.md#the-normal-force-from-rasaero-ii); [evidence row G19](evidence.md#g19)) | every flight on such a table, at any speed: the flight does not record whether it passed the table's last angle, so it warns every time |
+| [#1777](https://github.com/nrdptel/fusionspace-eridanus/issues/1777) | a shoulder that runs past the end of the body part it fits into, or through a ring, bulkhead or tube inside it, can't be built as drawn, yet each part's mass flies where it is drawn. Either part may be the one drawn wrong, so a center of gravity taken from the parts may sit ahead of the built rocket's or behind it: the margin may read high or low | a nose cone's or transition's shoulder past the far end of the body part it fits into, or overlapping a rigid part inside that body part that reaches past the shoulder's bore by more than a fit's tolerance (0.8 mm (0.031 in) for a bore of 30 to 120 mm (1.2 to 4.7 in), as the design checks allow) or that its cap crosses, on any flight |
 
 #1198's warning also names four comparisons of the normal force through Mach 1 not yet made in
 full. NASA's four-fin body ([#618](https://github.com/nrdptel/fusionspace-eridanus/issues/618)) and Allen
@@ -263,7 +264,8 @@ JSON and in Python. A flight on a drag of your own keeps them, as its normal for
 Sim's. A flight on a normal-force table of its own prints none of HPR Sim's own normal-force
 warnings, #172 and #1020 included. The table takes their place, and the flight prints #672, the
 table's own. Only the Rust library's `FlightBuilder::normal_force_table` flies a table so far;
-`hpr` and the Python module take none.
+`hpr` and the Python module take none. #1777's warning is the rocket's mass, not its normal force,
+so a flight prints it on any drag or normal force.
 
 A staged flight asks the whole stack's body, the upper stage at its front. So a switch in the
 booster can warn with the upper stage's top speed: it can over-warn. Whether it can miss one isn't
