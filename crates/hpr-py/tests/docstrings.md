@@ -486,7 +486,10 @@ as its JSON output:
 - the wind's direction and the rail's angle and heading, degrees.
 
 Each input is drawn from a normal distribution about its nominal value, independently. The
-guide's Monte Carlo page says what each does and where to find numbers for them.
+guide's Monte Carlo page says what each does and where to find numbers for them. One given
+that can't change any flight is raised as a `UserWarning`: `wind_sd_fraction` or
+`wind_from_sd_deg` when the environment's wind is calm at every height (a wind function is
+never taken as calm), and `delay_sd_s` when no motor has a timed ejection delay.
 
 The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
 threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,

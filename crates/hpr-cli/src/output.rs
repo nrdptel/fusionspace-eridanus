@@ -714,6 +714,11 @@ pub struct McRun {
     /// One standard deviation of each scattered input, as given; zero leaves it at its nominal
     /// value.
     pub dispersion: McDispersion,
+    /// The options given above zero that can't change any flight of this run, each with its
+    /// warning: `--delay-sd` when no motor flown has a timed ejection delay, and `--wind-sd` and
+    /// `--wind-from-sd` when the nominal wind is calm at every height. `dispersion` still gives
+    /// them as given; the text's `scattered` line leaves them out.
+    pub idle_options: Vec<String>,
     /// The run's seed: the same seed, design and options fly the same flights, bit for bit, on
     /// one platform and build.
     pub seed: u64,
@@ -781,6 +786,25 @@ pub struct McDispersion {
     pub heading_sd_deg: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+}
+
+impl McDispersion {
+    /// Each option as the command line names it, with its value, in the order of the fields.
+    pub(crate) fn options(&self) -> [(&'static str, f64); 11] {
+        [
+            ("--mass-sd", self.mass_sd_fraction),
+            ("--cg-sd", self.cg_sd_m),
+            ("--drag-sd", self.drag_sd_fraction),
+            ("--impulse-sd", self.impulse_sd_fraction),
+            ("--burn-time-sd", self.burn_time_sd_fraction),
+            ("--delay-sd", self.delay_sd_s),
+            ("--wind-sd", self.wind_sd_fraction),
+            ("--wind-from-sd", self.wind_from_sd_deg),
+            ("--inclination-sd", self.inclination_sd_deg),
+            ("--heading-sd", self.heading_sd_deg),
+            ("--deployment-lag-sd", self.deployment_lag_sd_s),
+        ]
+    }
 }
 
 /// The flights of a run that failed.
@@ -901,6 +925,11 @@ pub enum McCountedQuantile {
 /// with nothing left to burn, and the sustainer after a powered separation.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct McLanding {
+    /// Whether a flight can land in more than one piece: the design's stack comes apart, under
+    /// power or on the way down. The landings are each flight's part that keeps the nose, as
+    /// `landing_distance_m` is: the sustainer after a powered separation, the forward part after
+    /// a separation with nothing left to burn. The other parts' landings are left out.
+    pub separates: bool,
     /// The flights that landed.
     pub count: usize,
     /// The most of all the flights the same scatter could give that may not land, a failed

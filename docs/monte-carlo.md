@@ -197,6 +197,17 @@ and the range safety officer decide whether a field is big enough. Drawn on a ma
 sit against the field's boundary in this wind. How close they come to real landings hasn't been
 tested.
 
+Each flight's landing is where one part lands: the part that keeps the nose, as its apogee is that
+part's ([`Run::landing`] takes each flight's [`FlightSummary::nose_landing`]). For a rocket that
+stays in one piece, that's the whole rocket. After a powered
+[separation](glossary.md#separation) it's the sustainer. After a split with nothing left to burn,
+such as a payload dropped on the way down, it's the forward part with the nose. A booster's
+landing, or any other dropped part's, isn't in the ellipses or in the landing distance's spread.
+So the ellipse can be much smaller than the area all the parts come down in. When the design can
+come apart, `hpr mc` heads its landing lines `where each flight's part that keeps the nose landed;
+the other parts are left out`, and its JSON's `landing.separates` is `true`. `--export` writes each
+dropped part's landing in its own columns, `part_1_landing_east_m` and the rest.
+
 The ellipse assumes the landings follow a [normal distribution](glossary.md#normal-distribution).
 It's only as good as the run's landings, which carry the flight models' errors and those of the
 dispersions you chose. Neither has been compared with real flights yet.
@@ -316,13 +327,20 @@ separate. Each motor and each parachute gets its own draw.
 | `rail_azimuth_sd_rad` | The rail's heading plus $\sigma z$, clockwise. |
 | `deployment_lag_sd_s` | Each recovery device's lag after its trigger plus $\sigma z$ seconds, never below zero. A part's [tumble](glossary.md#tumble-recovery), which the simulator adds to a separated part with no device open, starts at the split and has no lag to scatter. |
 
-Five cases need a word:
+Six cases need a word:
 
 - A draw that makes an input impossible fails that flight. With a mass spread such as 60%, a draw of
   $z$ below $-1/0.6 = -1.67$ gives a negative mass; a rail drawn below the horizon is another. That
   flight is kept in the run as failed, with its reason, and counted (next section). The two delays
   and the wind's speed are the exceptions. A charge can't fire before its event and a wind can't
   blow at less than calm, so a draw below zero is flown as zero.
+- A dispersion can be given and change nothing. A wind that is calm at every height stays calm
+  when it's scaled or turned, so in still air the wind's speed and direction scatter nothing. Only a
+  timed ejection delay is scattered, so with no motor on one, a plugged motor's say, the delay
+  scatters nothing. `hpr mc` warns of each such option and leaves it off its `scattered` line; its
+  JSON keeps it in `dispersion`, as given, and lists it in `idle_options`. Python's `MonteCarlo`
+  raises a `UserWarning` for each. A wind of your own, such as a Python wind function, is never
+  taken as calm, so its scatters are never called idle, even if it returns zero everywhere.
 - A [cluster](glossary.md#cluster) is one draw. The simulator holds a cluster as one motor in a
   mount with several tubes, so all its motors get the same impulse and burn time.
 - A vertical rail leans along one line. The elevation is dispersed in the plane of the rail's
@@ -597,6 +615,7 @@ The API reference is [`hpr_analysis::montecarlo`](api/hpr_analysis/montecarlo/in
 [`Run::apogee`]: api/hpr_analysis/montecarlo/struct.Run.html#method.apogee
 [`run_parallel`]: api/hpr_analysis/montecarlo/struct.MonteCarlo.html#method.run_parallel
 [`Run::landing`]: api/hpr_analysis/montecarlo/struct.Run.html#method.landing
+[`FlightSummary::nose_landing`]: api/hpr_sim/metrics/struct.FlightSummary.html#method.nose_landing
 [`Scatter::ellipse`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.ellipse
 [`Scatter::prediction_ellipse`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.prediction_ellipse
 [`Scatter::share_inside`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.share_inside

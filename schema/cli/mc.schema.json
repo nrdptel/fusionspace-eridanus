@@ -48,6 +48,13 @@
       "format": "uint",
       "minimum": 0
     },
+    "idle_options": {
+      "description": "The options given above zero that can't change any flight of this run, each with its\nwarning: `--delay-sd` when no motor flown has a timed ejection delay, and `--wind-sd` and\n`--wind-from-sd` when the nominal wind is calm at every height. `dispersion` still gives\nthem as given; the text's `scattered` line leaves them out.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "issues": {
       "description": "The known errors in HPR Sim's drag or stability that the nominal flight meets.",
       "type": "array",
@@ -156,6 +163,7 @@
     "motors",
     "launch",
     "dispersion",
+    "idle_options",
     "seed",
     "runs",
     "flown",
@@ -889,9 +897,14 @@
           "description": "The most of all the flights the same scatter could give that may not land, a failed\nflight among them, at 95% confidence: the one-sided Clopper–Pearson upper bound on the\nflights tried less `count`.",
           "type": "number",
           "format": "double"
+        },
+        "separates": {
+          "description": "Whether a flight can land in more than one piece: the design's stack comes apart, under\npower or on the way down. The landings are each flight's part that keeps the nose, as\n`landing_distance_m` is: the sustainer after a powered separation, the forward part after\na separation with nothing left to burn. The other parts' landings are left out.",
+          "type": "boolean"
         }
       },
       "required": [
+        "separates",
         "count",
         "not_landed_up_to",
         "ellipses"

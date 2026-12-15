@@ -70,6 +70,19 @@ pub trait Wind: fmt::Debug + Send + Sync {
     fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
         None
     }
+
+    /// Whether the wind is exactly zero at every height. `false`, the default, unless the model
+    /// knows it: a model of your own, or a function, is never taken as calm. Each built-in model
+    /// says so when its speed is 0 (a [`LayeredWind`]'s at every level), and a model that wraps
+    /// another says so when its wind is the other's times zero, or the other's is calm.
+    ///
+    /// A Monte Carlo run reads it to tell that scattering the wind's speed or direction changes
+    /// no flight, since a calm wind scaled or turned is still calm ([issue
+    /// #1220](https://github.com/nrdptel/fusionspace-eridanus/issues/1220)). A model that said
+    /// so of a wind that blows somewhere would hide a scatter that acts.
+    fn is_calm(&self) -> bool {
+        false
+    }
 }
 
 /// Two adjacent levels of a tabulated wind between which its direction is interpolated from the
@@ -193,6 +206,11 @@ impl Wind for ConstantWind {
             velocity_enu_m_s: self.velocity_enu_m_s,
             extrapolated: None,
         })
+    }
+
+    /// Calm when its speed is 0.
+    fn is_calm(&self) -> bool {
+        self.speed_m_s == 0.0
     }
 }
 
@@ -325,6 +343,11 @@ impl Wind for PowerLawWind {
             extrapolated,
         })
     }
+
+    /// Calm when its reference speed is 0, as `V_ref` scales the speed at every height.
+    fn is_calm(&self) -> bool {
+        self.reference_speed_m_s == 0.0
+    }
 }
 
 /// A wind whose speed follows the neutral logarithmic law above ground, from one direction:
@@ -455,6 +478,11 @@ impl Wind for LogLawWind {
             velocity_enu_m_s: velocity_from_speed_direction(speed, self.direction_from_rad),
             extrapolated: (z < 0.0).then_some(Side::Below),
         })
+    }
+
+    /// Calm when its reference speed is 0, as `V_ref` scales the speed at every height.
+    fn is_calm(&self) -> bool {
+        self.reference_speed_m_s == 0.0
     }
 }
 
@@ -658,6 +686,12 @@ impl Wind for LayeredWind {
             self.levels.last()?.height_msl_m,
         ])
     }
+
+    /// Calm when every level's speed is 0: either interpolation then gives 0 between levels,
+    /// and the end levels' 0 is held beyond them.
+    fn is_calm(&self) -> bool {
+        self.levels.iter().all(|level| level.speed_m_s == 0.0)
+    }
 }
 
 /// Any of the mean wind models, tagged by `model` when serialized.
@@ -702,6 +736,15 @@ impl Wind for WindModel {
             WindModel::Layered(w) => w.table_heights_msl_m(),
         }
     }
+
+    fn is_calm(&self) -> bool {
+        match self {
+            WindModel::Constant(w) => w.is_calm(),
+            WindModel::PowerLaw(w) => w.is_calm(),
+            WindModel::LogLaw(w) => w.is_calm(),
+            WindModel::Layered(w) => w.is_calm(),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -722,6 +765,81 @@ mod tests {
     fn speed_and_direction_from(velocity: DVec3) -> (f64, f64) {
         let speed = velocity.x.hypot(velocity.y);
         (speed, wrap_direction((-velocity.x).atan2(-velocity.y)))
+    }
+
+    /// Issue #1220: each built-in model is calm exactly when its speed is 0 (a table's at every
+    /// level), and a calm model's wind is zero at every height, its levels', between them and
+    /// past both ends; one level that blows, or a model of your own, is not calm.
+    #[test]
+    fn a_model_is_calm_only_when_its_wind_is_zero_everywhere() {
+        let level = |height_msl_m: f64, speed_m_s: f64| WindLevel {
+            height_msl_m,
+            speed_m_s,
+            direction_from_rad: deg(height_msl_m / 10.0),
+        };
+        let layered = |speeds: [f64; 3], interpolation| {
+            WindModel::Layered(
+                LayeredWind::new(
+                    vec![
+                        level(1010.0, speeds[0]),
+                        level(1500.0, speeds[1]),
+                        level(3000.0, speeds[2]),
+                    ],
+                    interpolation,
+                )
+                .unwrap(),
+            )
+        };
+        let models = |speed_m_s: f64| {
+            vec![
+                WindModel::Constant(ConstantWind::new(speed_m_s, deg(270.0)).unwrap()),
+                WindModel::PowerLaw(
+                    PowerLawWind::new(speed_m_s, 10.0, 0.14, deg(90.0), 1000.0).unwrap(),
+                ),
+                WindModel::LogLaw(
+                    LogLawWind::new(speed_m_s, 10.0, 0.03, deg(180.0), 1000.0).unwrap(),
+                ),
+                layered([speed_m_s; 3], WindInterpolation::SpeedDirection),
+                layered([speed_m_s; 3], WindInterpolation::Components),
+            ]
+        };
+        let heights = [
+            -50.0, 0.0, 999.0, 1000.0, 1010.0, 1200.0, 1500.0, 2900.0, 3000.0, 9e3,
+        ];
+        for calm in models(0.0)
+            .into_iter()
+            .chain([WindModel::Constant(ConstantWind::calm())])
+        {
+            assert!(calm.is_calm(), "{calm:?}");
+            for height in heights {
+                let blows = calm.wind(height).unwrap().velocity_enu_m_s;
+                assert_eq!(blows.length(), 0.0, "{calm:?} at {height} m");
+            }
+        }
+        for breeze in models(0.5) {
+            assert!(!breeze.is_calm(), "{breeze:?}");
+        }
+        for (speeds, interpolation) in [
+            ([0.0, 0.0, 0.5], WindInterpolation::SpeedDirection),
+            ([0.5, 0.0, 0.0], WindInterpolation::Components),
+            ([0.0, 1e-9, 0.0], WindInterpolation::SpeedDirection),
+        ] {
+            let one_level_blows = layered(speeds, interpolation);
+            assert!(!one_level_blows.is_calm(), "{speeds:?}");
+        }
+
+        /// A wind of your own that is calm everywhere still isn't taken as calm.
+        #[derive(Debug)]
+        struct Still;
+        impl Wind for Still {
+            fn wind(&self, _height_msl_m: f64) -> Result<WindSample, AtmosError> {
+                Ok(WindSample {
+                    velocity_enu_m_s: DVec3::ZERO,
+                    extrapolated: None,
+                })
+            }
+        }
+        assert!(!Still.is_calm());
     }
 
     /// Loft lesson L6: a forecast profile blends from the surface wind up to the first level aloft

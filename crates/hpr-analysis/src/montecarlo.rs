@@ -51,6 +51,11 @@
 //! instead, since a charge can't fire before its event and a wind can't blow at less than calm: a
 //! normal tail past zero becomes zero.
 //!
+//! Three of them can be given and still change nothing: the wind's speed and direction when the
+//! nominal wind is calm at every height, as a calm wind scaled or turned is still calm, and the
+//! ejection delay when no motor of the flown configuration has a timed one. A run lists those
+//! it was given ([`MonteCarlo::idle_scatters`]), so that what reports it can say so.
+//!
 //! # Speed
 //!
 //! Every sample flies a simulation of its own, built from its draw. None of the dispersed inputs
@@ -387,6 +392,22 @@ pub struct Dispersion {
     pub rail_azimuth_sd_rad: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+}
+
+/// A scatter of a [`Dispersion`] that can't change any flight of a run
+/// ([`MonteCarlo::idle_scatters`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdleScatter {
+    /// [`Dispersion::ejection_delay_sd_s`] with no motor of the flown configuration on a timed
+    /// delay: only a timed delay is scattered.
+    EjectionDelay,
+    /// [`Dispersion::wind_speed_sd_fraction`] in a wind calm at every height: a calm wind times
+    /// any factor is calm.
+    WindSpeed,
+    /// [`Dispersion::wind_heading_sd_rad`] in a wind calm at every height: a calm wind turned is
+    /// calm.
+    WindHeading,
 }
 
 /// The flights of a run on [`Dispersion::design_file`], as it was counted against logged flights
@@ -795,6 +816,38 @@ impl MonteCarlo {
     /// The dispersion.
     pub fn dispersion(&self) -> &Dispersion {
         &self.dispersion
+    }
+
+    /// The scatters given above zero that can't change any flight of the run, in
+    /// [`Dispersion`]'s order: the ejection delay's when no motor of the flown configuration has
+    /// a timed delay ([`Delay::Seconds`]), and the wind's speed and direction when the nominal
+    /// wind is calm at every height ([`Wind::is_calm`]). Each flight flies them as drawn, as
+    /// [`MonteCarlo::inputs`] says, and they change nothing. A wind that isn't known to be calm,
+    /// such as a model of your own, never makes its scatters idle.
+    pub fn idle_scatters(&self) -> Vec<IdleScatter> {
+        let d = &self.dispersion;
+        let timed = self.nominal.rocket.configurations[self.configuration]
+            .motors
+            .iter()
+            .any(|mounted| matches!(mounted.delay, Some(Delay::Seconds(_))));
+        let calm = self.nominal.environment.wind.is_calm();
+        [
+            (
+                d.ejection_delay_sd_s > 0.0 && !timed,
+                IdleScatter::EjectionDelay,
+            ),
+            (
+                d.wind_speed_sd_fraction > 0.0 && calm,
+                IdleScatter::WindSpeed,
+            ),
+            (
+                d.wind_heading_sd_rad > 0.0 && calm,
+                IdleScatter::WindHeading,
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(idle, scatter)| idle.then_some(scatter))
+        .collect()
     }
 
     /// What sample `index` of a run seeded with `seed` draws.
@@ -1223,6 +1276,12 @@ impl Wind for DispersedWind {
     /// The base model's: scaling and turning a wind keeps the heights of its levels.
     fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
         self.base.table_heights_msl_m()
+    }
+
+    /// Calm when the base model is, or when its factor is 0: a calm wind scaled or turned is
+    /// still calm, and any wind times zero is calm.
+    fn is_calm(&self) -> bool {
+        self.speed_scale == 0.0 || self.base.is_calm()
     }
 }
 
@@ -1977,6 +2036,99 @@ pub(crate) mod tests {
         let apogee = |s: &FlightSummary| s.apogee.as_ref().unwrap().height_above_ground_m;
         let nominal_apogee = apogee(&base.fly().unwrap());
         assert_ne!(apogee(flight.summary().unwrap()), nominal_apogee);
+    }
+
+    /// Issue #1220: the wind's scatters are idle in air calm at every height, the delay's with no
+    /// motor on a timed delay, and only then; a run given nothing but idle scatters flies the
+    /// nominal flight in every sample, bit for bit.
+    #[test]
+    fn idle_scatters_are_the_ones_that_change_no_flight() {
+        use IdleScatter::{EjectionDelay, WindHeading, WindSpeed};
+        let calm = |mut inputs: FlightInputs| {
+            inputs.environment = inputs.environment.with_wind(ConstantWind::calm());
+            inputs
+        };
+        let delayed = |mut inputs: FlightInputs, delay: Option<Delay>| {
+            inputs.rocket.configurations[0].motors[0].delay = delay;
+            inputs
+        };
+        let idle = |inputs: FlightInputs, dispersion: Dispersion| {
+            MonteCarlo::new(inputs, dispersion).unwrap().idle_scatters()
+        };
+        let every = every_dispersion();
+        let timed = Some(Delay::Seconds(6.0));
+        assert_eq!(idle(delayed(nominal(), timed), every), []);
+        for untimed in [None, Some(Delay::Plugged), Some(Delay::ZeroOrPlugged)] {
+            assert_eq!(idle(delayed(nominal(), untimed), every), [EjectionDelay]);
+            assert_eq!(
+                idle(calm(delayed(nominal(), untimed)), every),
+                [EjectionDelay, WindSpeed, WindHeading]
+            );
+        }
+        assert_eq!(
+            idle(calm(delayed(nominal(), timed)), every),
+            [WindSpeed, WindHeading]
+        );
+        // Each alone, and none when its standard deviation is zero.
+        let speed_only = Dispersion {
+            wind_speed_sd_fraction: 0.2,
+            ..Dispersion::default()
+        };
+        let heading_only = Dispersion {
+            wind_heading_sd_rad: 0.2,
+            ..Dispersion::default()
+        };
+        assert_eq!(idle(calm(nominal()), speed_only), [WindSpeed]);
+        assert_eq!(idle(calm(nominal()), heading_only), [WindHeading]);
+        assert_eq!(idle(calm(nominal()), Dispersion::default()), []);
+        // A wind scaled to nothing is calm; a wind of your own never is.
+        let mut zeroed = nominal();
+        let wind = Arc::clone(&zeroed.environment.wind);
+        zeroed.environment.wind = Arc::new(DispersedWind::new(wind, 0.0, 0.5).unwrap());
+        assert_eq!(idle(zeroed, speed_only), [WindSpeed]);
+        #[derive(Debug)]
+        struct Still;
+        impl Wind for Still {
+            fn wind(&self, _height_msl_m: f64) -> Result<WindSample, AtmosError> {
+                Ok(WindSample {
+                    velocity_enu_m_s: DVec3::ZERO,
+                    extrapolated: None,
+                })
+            }
+        }
+        let mut still = nominal();
+        still.environment = still.environment.with_wind(Still);
+        assert_eq!(idle(still, speed_only), []);
+
+        // Idle scatters fly the nominal flight: every sample's apogee and landing are its own.
+        let inputs = calm(delayed(nominal(), Some(Delay::Plugged)));
+        let only_idle = Dispersion {
+            ejection_delay_sd_s: 2.0,
+            wind_speed_sd_fraction: 0.5,
+            wind_heading_sd_rad: 1.0,
+            ..Dispersion::default()
+        };
+        let run = MonteCarlo::new(inputs, only_idle).unwrap();
+        assert_eq!(run.idle_scatters().len(), 3);
+        let nominal_summary = run.nominal().fly().unwrap();
+        let landed = |summary: &FlightSummary| {
+            summary
+                .nose_landing()
+                .map(|landing| (landing.east_m, landing.north_m))
+        };
+        let apogee = |summary: &FlightSummary| {
+            summary
+                .apogee
+                .as_ref()
+                .map(|apogee| apogee.height_above_ground_m)
+        };
+        for index in 0..8 {
+            let draw = run.draw(SEED, index);
+            assert_ne!(draw.wind_speed_scale, 1.0);
+            let flown = run.fly(&draw).unwrap();
+            assert_eq!(apogee(&flown), apogee(&nominal_summary));
+            assert_eq!(landed(&flown), landed(&nominal_summary));
+        }
     }
 
     #[test]

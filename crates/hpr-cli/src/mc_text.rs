@@ -61,7 +61,7 @@ pub(crate) fn print(
     writeln!(out)?;
     motor_lines(&run.motors, out)?;
     launch_lines(&run.launch, out)?;
-    let scattered = scattered(&run.dispersion);
+    let scattered = scattered(&run.dispersion, &run.idle_options);
     if !scattered.is_empty() {
         writeln!(
             out,
@@ -331,9 +331,15 @@ fn counting_missing(run: &McRun, figures: &[Figure<'_>], out: &mut dyn Write) ->
     Ok(())
 }
 
-/// Where the flights landed, and the ellipses about the landings.
+/// Where the flights landed, and the ellipses about the landings; under a heading that names
+/// the part, the one that keeps the nose, when a flight can land in more than one piece.
 fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     let landing = &run.landing;
+    if landing.separates {
+        out.heading(
+            "where each flight's part that keeps the nose landed; the other parts are left out",
+        )?;
+    }
     let (Some(east), Some(north)) = (landing.center_east_m, landing.center_north_m) else {
         return writeln!(out, "no flight landed");
     };
@@ -471,25 +477,15 @@ fn percent_down(share: f64) -> String {
     format!("{}%", fixed(rounded_down(100.0 * share, 1), 1))
 }
 
-/// The options that scattered an input, with their values, as given.
-fn scattered(given: &McDispersion) -> Vec<String> {
-    [
-        ("--mass-sd", given.mass_sd_fraction),
-        ("--cg-sd", given.cg_sd_m),
-        ("--drag-sd", given.drag_sd_fraction),
-        ("--impulse-sd", given.impulse_sd_fraction),
-        ("--burn-time-sd", given.burn_time_sd_fraction),
-        ("--delay-sd", given.delay_sd_s),
-        ("--wind-sd", given.wind_sd_fraction),
-        ("--wind-from-sd", given.wind_from_sd_deg),
-        ("--inclination-sd", given.inclination_sd_deg),
-        ("--heading-sd", given.heading_sd_deg),
-        ("--deployment-lag-sd", given.deployment_lag_sd_s),
-    ]
-    .into_iter()
-    .filter(|(_, value)| *value > 0.0)
-    .map(|(option, value)| format!("{option} {value}"))
-    .collect()
+/// The options that scattered an input, with their values, as given: each above zero but
+/// those that can't change a flight of the run (`idle`).
+fn scattered(given: &McDispersion, idle: &[String]) -> Vec<String> {
+    given
+        .options()
+        .into_iter()
+        .filter(|(option, value)| *value > 0.0 && !idle.iter().any(|idle| idle == option))
+        .map(|(option, value)| format!("{option} {value}"))
+        .collect()
 }
 
 /// A flag, in words.

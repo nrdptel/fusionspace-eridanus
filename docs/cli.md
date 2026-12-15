@@ -1656,7 +1656,10 @@ what makes the flights fail, and run it again. In the JSON these are each spread
 when every flight has a value. [Failed flights are counted](monte-carlo.md#failed-flights-are-counted)
 shows the arithmetic.
 
-[Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. The
+[Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. They are
+drawn about each flight's landing of the part that keeps the nose. When the design can come apart,
+a heading over the landing lines says so, `where each flight's part that keeps the nose landed; the
+other parts are left out` (`landing.separates` in the JSON). The
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
 lands inside it that often. `flights inside` counts the run's own landings inside each, a failed flight counted
@@ -1697,6 +1700,12 @@ start from, with their sources.
 | `--inclination-sd DEG` | the rail's angle above the horizon | `rail_elevation_sd_rad` |
 | `--heading-sd DEG` | the rail's heading | `rail_azimuth_sd_rad` |
 | `--deployment-lag-sd S` | each recovery device's lag after its trigger, s | `deployment_lag_sd_s` |
+
+An option given that can't change any flight is warned of and left off the `scattered` line:
+`--wind-sd` and `--wind-from-sd` when the wind is calm at every height, as it is with neither
+`--wind` nor `--weather`, and `--delay-sd` when no motor flown has a timed ejection delay. The JSON
+keeps it in `dispersion`, as given, and lists it in `idle_options`. With only such options given,
+the note says no input is scattered.
 
 `--runs N` sets how many flights, 1 to 100,000 (100 by default). `--seed N` picks the random draws
 (0 by default). The same seed, design and options give the same flights, bit for bit, on one

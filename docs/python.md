@@ -590,6 +590,10 @@ every column equal, bit for bit, and the two CSV texts equal byte for byte. That
 platform, with both built in release mode (`maturin develop --release`, `cargo build --release`).
 A debug build's last digits can differ.
 
+A standard deviation that can't change any flight raises a `UserWarning`, as `hpr mc` warns of
+it: `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is calm at every height,
+and `delay_sd_s` when no motor has a timed ejection delay. A wind function is never taken as calm.
+
 A flight that fails, such as one whose drawn mass is negative, is counted and kept, never
 dropped. `run.failed` counts them. `run.failures` groups them by why, a dictionary each: `at`,
 `"inputs"` or `"flight"`; `reason`; `count`; and `first_index`, the first one's row. The

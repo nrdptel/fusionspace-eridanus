@@ -13670,3 +13670,140 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
         &[701, 761, 774, 1103, 1301],
     );
 }
+
+/// Issue #1220: an option that can't change a flight is warned of and left off the scattered
+/// line, while the JSON's `dispersion` keeps it as given: the wind's two in air calm at every
+/// height, the delay's on a motor with no timed delay. The landing block names the part it
+/// covers when the stack can come apart, and only then.
+#[test]
+fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
+    let guide = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let scattered = |out: &str| {
+        out.lines()
+            .find_map(|line| line.strip_prefix("scattered, one standard deviation each: "))
+            .map(str::to_owned)
+    };
+    let calm = "the wind is calm at every height, and a calm wind scaled or turned is still calm, so the \
+         landings leave out the wind: give it with --wind or --weather";
+    let options = [
+        "--runs",
+        "3",
+        "--seed",
+        "1",
+        "--wind-sd",
+        "0.25",
+        "--wind-from-sd",
+        "15",
+        "--delay-sd",
+        "1",
+        "--drag-sd",
+        "0.05",
+    ];
+    let with = |extra: &[&'static str]| {
+        let mut args = vec!["mc", guide.as_str()];
+        args.extend(options);
+        args.extend(extra);
+        args
+    };
+
+    // Calm air, the default: the wind's options are idle, the file's timed delay is not.
+    let text = streams(&with(&[]));
+    assert_eq!(
+        scattered(&text.out).as_deref(),
+        Some("--drag-sd 0.05, --delay-sd 1"),
+        "{}",
+        text.out
+    );
+    for option in ["--wind-sd 0.25", "--wind-from-sd 15"] {
+        let warning = format!("warning: {option}, {calm}");
+        assert!(text.err.lines().any(|line| line == warning), "{}", text.err);
+    }
+    assert!(!text.err.contains("--delay-sd 1,"), "{}", text.err);
+    assert!(!text.err.contains("no input is scattered"), "{}", text.err);
+    let document = json(&with(&[]), 0, "mc.schema.json");
+    assert_eq!(
+        document["idle_options"],
+        serde_json::json!(["--wind-sd", "--wind-from-sd"])
+    );
+    assert_eq!(document["dispersion"]["wind_sd_fraction"], 0.25);
+    assert_eq!(document["dispersion"]["wind_from_sd_deg"], 15.0);
+    assert_eq!(document["landing"]["separates"], false);
+
+    // In a wind they act, and nothing is said of them.
+    let text = streams(&with(&["--wind", "4"]));
+    assert_eq!(
+        scattered(&text.out).as_deref(),
+        Some("--drag-sd 0.05, --delay-sd 1, --wind-sd 0.25, --wind-from-sd 15"),
+        "{}",
+        text.out
+    );
+    assert!(!text.err.contains(calm), "{}", text.err);
+    let document = json(&with(&["--wind", "4"]), 0, "mc.schema.json");
+    assert_eq!(document["idle_options"], serde_json::json!([]));
+
+    // A plugged motor: its delay is idle too, and with the wind's, only the drag acts.
+    let text = streams(&with(&["--motor", "H128", "--delay", "P"]));
+    assert_eq!(
+        scattered(&text.out).as_deref(),
+        Some("--drag-sd 0.05"),
+        "{}",
+        text.out
+    );
+    let delay = "warning: --delay-sd 1, no motor flown has a timed ejection delay, so no \
+                 flight's charge moves: set one in the design, or with --motor and --delay, to \
+                 scatter it";
+    assert!(text.err.lines().any(|line| line == delay), "{}", text.err);
+    // With nothing else, every flight is the nominal one, and the note says so.
+    let text = streams(&[
+        "mc",
+        &guide,
+        "--runs",
+        "3",
+        "--motor",
+        "H128",
+        "--delay",
+        "P",
+        "--delay-sd",
+        "1",
+        "--wind-sd",
+        "0.25",
+    ]);
+    assert_eq!(scattered(&text.out), None, "{}", text.out);
+    assert!(
+        text.err
+            .contains("note: no input is scattered, so every flight is the nominal one"),
+        "{}",
+        text.err
+    );
+
+    // The landing block of a design whose stack comes apart names its part; the guide's doesn't.
+    let heading =
+        "where each flight's part that keeps the nose landed; the other parts are left out";
+    assert!(!streams(&with(&[])).out.contains(heading));
+    let folder = tempfile::tempdir().unwrap();
+    let staged = folder.path().join("two-stage.ork");
+    std::fs::write(&staged, two_stage_ork()).unwrap();
+    let staged = staged.to_string_lossy().into_owned();
+    let text = streams(&[
+        "mc",
+        &staged,
+        "--runs",
+        "3",
+        "--wind",
+        "3",
+        "--wind-sd",
+        "0.2",
+    ]);
+    let lines: Vec<&str> = text.out.lines().collect();
+    let at = lines
+        .iter()
+        .position(|line| *line == heading)
+        .unwrap_or_else(|| panic!("{}", text.out));
+    assert!(
+        lines[at + 1].starts_with("3 of 3 flights landed"),
+        "{}",
+        text.out
+    );
+    let document = json(&["mc", &staged, "--runs", "3"], 0, "mc.schema.json");
+    assert_eq!(document["landing"]["separates"], true);
+}
