@@ -23,7 +23,7 @@ its sign safe.
 
 - **#1223, rounding.** The text rounded to the nearest digit, so 49.51 ft/s printed as 50 and a
   margin of 0.996 as 1.00: up to half a digit on the flattering side of a rule's round number.
-- **#1249, the pad's margin and the caliber.** Only the rail exit's and later margins printed. A
+- **#1249, the pad's margin and the caliber.** Only the rail exit's and later margins printed.
   NASA's Student Launch handbook asks for the margin on the pad, with the motor in, where it is
   lower. A caliber taken from the nose base, or from a diameter the file gives,
   printed with no word that it isn't the widest body's, and `hpr mc` printed no margin.

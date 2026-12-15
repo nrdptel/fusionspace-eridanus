@@ -1537,7 +1537,7 @@
       "type": "object",
       "properties": {
         "diameter_m": {
-          "description": "The diameter, m: the launch stack's. After a powered separation, a margin is counted in\nthe sustainer's ([`Stability::reference_diameter_m`]).",
+          "description": "The diameter, m: the launch stack's. After a powered separation, a margin is counted in\nthe sustainer's, which each margin's `reference_diameter_m` gives.",
           "type": "number",
           "format": "double"
         },
@@ -1546,7 +1546,7 @@
           "$ref": "#/$defs/ReferenceKind"
         },
         "widest_body_diameter_m": {
-          "description": "The widest body part's diameter, m: the default, and the diameter a caliber means in the\nstability rules `docs/stability-for-certification.md` quotes.",
+          "description": "The widest body part's diameter, m: the default, and the diameter a caliber means in the\npublished stability rules. The diameter above where the design has no widest body.",
           "type": "number",
           "format": "double"
         }

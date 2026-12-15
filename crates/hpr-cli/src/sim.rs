@@ -4018,12 +4018,13 @@ pub(crate) fn reference_and_cg(rocket: &Rocket) -> Result<(SimReference, CgSourc
         diameter_m
     } else {
         // A design the flight lays out may still have no widest body to lay out with, as when no
-        // top-level body part has a radius: NaN, which the text names rather than hides.
+        // top-level body part has a radius. With no widest body there is none to compare the
+        // caliber with, so it takes the flight's own and the text names nothing.
         let mut widest = design.clone();
         widest.reference_diameter = ReferenceDiameter::Maximum {};
         widest
             .layout()
-            .map_or(f64::NAN, |layout| layout.reference_diameter_m)
+            .map_or(diameter_m, |layout| layout.reference_diameter_m)
     };
     let name = |stage: &hpr_design::Stage| {
         if stage.name.trim().is_empty() {

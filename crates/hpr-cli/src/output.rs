@@ -1210,10 +1210,10 @@ pub struct SimReference {
     /// How the file chose it.
     pub kind: ReferenceKind,
     /// The diameter, m: the launch stack's. After a powered separation, a margin is counted in
-    /// the sustainer's ([`Stability::reference_diameter_m`]).
+    /// the sustainer's, which each margin's `reference_diameter_m` gives.
     pub diameter_m: f64,
     /// The widest body part's diameter, m: the default, and the diameter a caliber means in the
-    /// stability rules `docs/stability-for-certification.md` quotes.
+    /// published stability rules. The diameter above where the design has no widest body.
     pub widest_body_diameter_m: f64,
 }
 
