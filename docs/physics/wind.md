@@ -480,8 +480,8 @@ reading* is taken about 2 m (6.6 ft) up. An *airport report* comes from a 10 m (
   0.1–0.5% high at 4 m/s (9 mph), 0.5–1.7% at 8 m/s (18 mph). That is the safe side for a waiver.
 
 For example, take a descent that drifts 400 m (1,312 ft) in a handheld reading flown at every
-height. At the midday medians over grass it drifts about $400 / (1 - 0.34) = 606$ m to
-$400 / (1 - 0.51) = 816$ m (1,988 to 2,677 ft).
+height. At the midday medians over grass it drifts about $400 / (1 - 0.34) = 606\,\mathrm{m}$ to
+$400 / (1 - 0.51) = 816\,\mathrm{m}$ (1,988 to 2,677 ft).
 
 So `hpr sim` and `hpr mc` add a note whenever `--wind` gives a wind
 ([The launch](../cli.md#the-launch)), and the launch line says "the same at every height". To fly
