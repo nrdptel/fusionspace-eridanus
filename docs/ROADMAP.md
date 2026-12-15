@@ -645,8 +645,9 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   a log with no design file; and a fit or residual of a flight that meets a condition on ADR-163
   §4's list carries its warning.
   - [ ] **M10.2b The release** (ADR-412: in eight; met when they are). *Done when:* M10.2's, whole.
-    - [ ] **M10.2b3 The warnings the sort asks for** (ADR-414: in ten; ADR-418, ADR-425 more). *Done when:* ADR-412's.
-      - [ ] **M10.2b16 Recovery and flutter** *Done when:* ADR-414's.
+    - [ ] **M10.2b3 The warnings the sort asks for** (ADR-414: in ten; ADR-418, ADR-425, ADR-430 more). *Done when:* ADR-412's.
+      - [ ] **M10.2b24 The descent's drag** *Done when:* ADR-430's.
+      - [ ] **M10.2b25 Recovery events and the parts that drop away** *Done when:* ADR-430's.
       - [ ] **M10.2b17 Design files and masses** *Done when:* ADR-414's.
       - [ ] **M10.2b18 Weather, wind and launch** *Done when:* ADR-414's.
     - [ ] **M10.2b4 The analyzer's survey, landing page and tour** *Done when:* ADR-412's.

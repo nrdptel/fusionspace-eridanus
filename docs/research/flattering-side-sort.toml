@@ -32,6 +32,10 @@ closed = [
   { number = 1223, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim's text rounds the margins and the rail exit speed down and the vertical descent and landing speeds up, hpr mc's its margins down, and hpr analyze on one log its top speed down and descent rates up", fixed = true },
   { number = 1249, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim prints the margin on the pad first, names a caliber that is not the widest body's, and hpr mc spreads the pad, rail exit and least margins", fixed = true },
   { number = 1354, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim names the CG's source beside the margin, stated or drawn, with the parts that state their own", fixed = true, first_sort = "mixed", audit = "mixed" },
+  { number = 1150, by = "pull request #PR (M10.2b16, ADR-430): the flutter page gives coupled plies 1.06 to 1.45, names a wash-in layup's divergence up to 3.14 times and how mounting turns it, and says the built-in carbon modulus isn't on the safe side there; row G22 follows", fixed = true },
+  { number = 1155, by = "pull request #PR (M10.2b16, ADR-430): the flutter page and row G22 say a glued root's stiffness against a clamp is unmeasured, give the larger root-spring drops beside the partial-clamp figures, and say HPR Sim takes no mounting factor", fixed = true },
+  { number = 1255, by = "pull request #PR (M10.2b16, ADR-430): the flutter page names the taper factor's turn above a taper ratio of 0.871, up to 1.04% high, and off-axis wood grain in the coupled class with its open sign", fixed = true },
+  { number = 1769, by = "pull request #PR (M10.2b16, ADR-430): the flutter page and FlutterMargin::speed_ratio give Martin's case for each side above Mach 2, and FlutterPanel::issues warns of a fin the figure 3 reading passes past its flutter speed, a test and a mutation probe pinning it", fixed = true },
 ]
 
 [audit]
@@ -703,8 +707,8 @@ sort = "mixed"
 bears_on = "flutter speed and flutter margin"
 side = "reads high on coupled laminates and wood wings near Mach 1"
 evidence = "Measured onsets (2026-10-17/18 comments): uniform flat plates read 0.14-0.84x onset (safe); bending-twist-coupled laminates 1.13-1.42x, 1951 RAE wings near Mach 1 up to 1.41x, built-up wood wings up to 1.50x (flattering)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "crates/hpr-sim/src/flutter.rs FlutterIssue::NoHobbyFinMeasured (FlutterPanel::issues, on every flutter reading; the fin_flutter example prints it; M10.2b16)"
 
 [[issue]]
 number = 676
@@ -1702,26 +1706,6 @@ side = "-"
 evidence = "A measurement for unbuilt features (M6.6, M8.1); no shipped output uses makers' table drag areas."
 
 [[issue]]
-number = 1150
-title = "Name wash-in laminate divergence and the 1.45 laminate onset on the flutter page"
-sort = "mixed"
-bears_on = "flutter speed"
-side = "reads high on coupled and wash-in laminates; low on flutter onsets with built-in carbon modulus"
-evidence = "Eq. 18 reads 1.06 to 1.45 on MIT washout-plate onsets and 1.23 to 3.14 times wash-in divergence speeds; built-in carbon modulus reads onsets 0.52 to 0.72."
-warned = false
-warned_by = ""
-
-[[issue]]
-number = 1155
-title = "Say on the flutter page that a glued root's stiffness is unmeasured, and give th"
-sort = "mixed"
-bears_on = "flutter speed"
-side = "reads high on soft roots; one through-wall root measured stiffer"
-evidence = "No mounting factor: half-stiffness root spring cut onset to 0.63 to 0.65 (NASA Memo 10-16-58L), coincidence below 0.42 (NACA RM L58B20); one through-wall fin rang 1.17x stiffer."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1162
 title = "Fly EPFL's Wildhorn from its own .CDX1 and log as a supersonic COTS flight, deci"
 sort = "not-accuracy"
@@ -1882,16 +1866,6 @@ evidence = "Plain 95% ellipse holds 70% at 5 runs, 85% at 10, 94.2% at 100; at 1
 warned = false
 warned_by = ""
 audit = "flattering"
-
-[[issue]]
-number = 1255
-title = "Flutter page: name the near-rectangular fin exception and off-axis wood grain"
-sort = "mixed"
-bears_on = "flutter speed"
-side = "reads high for taper ratio 0.87 to 1.0; low below"
-evidence = "Martin's (lambda+1)/2 reads V_f up to 1% high near lambda 0.94, 14% low at 0.5; off-axis wood grain 1.17 to 1.59 high on a free strip, sign open."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1262
@@ -2706,16 +2680,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Test reach, guards and wording after the hostile-design bounds; no printed number wrong."
-
-[[issue]]
-number = 1769
-title = "Flutter: say which way the figure 3 reading errs above Mach 2, where it passes a"
-sort = "unknown"
-bears_on = "fin flutter reading above Mach 2"
-side = "sign not established"
-evidence = "Above Mach 2 the deciding figure 3 reading calls a fin below the band though it flies faster than its V_f; the issue asks which way that errs, unsourced."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1770
