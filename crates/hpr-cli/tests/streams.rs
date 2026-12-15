@@ -151,8 +151,10 @@ fn sim_writes_its_diagnostics_to_stderr() {
     // pointing at the Accuracy page has since become the trust note that ends the result. From
     // Mach 0.6 the flight meets #1290 too, past Mach 0.8 #1198, and one help line gives the
     // issues' address. Its fins add #858 (their edges) and #69 (their junction) at any speed,
-    // and every flight on hpr's drag #913 (the base rule) and #1019 (the top Mach number).
-    assert_eq!(printed.err.lines().count(), 13, "{}", printed.err);
+    // and every flight on hpr's drag #913 (the base rule) and #1019 (the top Mach number). Its
+    // parachute adds #741 (one drag coefficient at every speed) and #756 (no airframe drag under
+    // it), and its catalog motor #1264 (its curve flown as measured at every air pressure).
+    assert_eq!(printed.err.lines().count(), 16, "{}", printed.err);
     assert!(
         printed.out.contains("\nHow far to trust it. Simulated"),
         "{}",

@@ -230,6 +230,46 @@ impl StreamerModel {
     /// refuses a strip wider than it is long ([`MIN_STREAMER_ASPECT_RATIO`]).
     pub const FILIPPONE_ASPECT_RATIO_RANGE: (f64, f64) = (3.3, 30.0);
 
+    /// The ranges the correlation was fitted over, each as `(quantity, low, high)` in the
+    /// quantity's SI unit ([`StreamerQuantity::unit`]), in the order a warning names them
+    /// ([#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264)):
+    ///
+    /// - [`Self::Filippone`]: the three planform areas its curves are fitted at, 0.025 to
+    ///   0.075 m², the aspect ratios 3.3 to 30 and the tunnel's speeds, 6 to 18.9 m/s
+    ///   (Carruthers and Filippone, 2005). Outside the areas HPR Sim holds the end curve.
+    /// - [`Self::OpenRocket`]: widths of 0.01 to 0.09 m, lengths of 0.2 to 1.0 m, surface
+    ///   densities of 10 to 80 g/m² and speeds of 6 to 12 m/s (the OpenRocket technical
+    ///   documentation v13.05, Appendix C, printed pages 113 to 118).
+    #[must_use]
+    pub const fn fitted_ranges(self) -> &'static [(StreamerQuantity, f64, f64)] {
+        match self {
+            Self::Filippone => &[
+                (StreamerQuantity::PlanformArea, 0.025, 0.075),
+                (
+                    StreamerQuantity::AspectRatio,
+                    Self::FILIPPONE_ASPECT_RATIO_RANGE.0,
+                    Self::FILIPPONE_ASPECT_RATIO_RANGE.1,
+                ),
+                (StreamerQuantity::Speed, 6.0, 18.9),
+            ],
+            Self::OpenRocket => &[
+                (StreamerQuantity::Width, 0.01, 0.09),
+                (StreamerQuantity::Length, 0.2, 1.0),
+                (StreamerQuantity::SurfaceDensity, 0.010, 0.080),
+                (StreamerQuantity::Speed, 6.0, 12.0),
+            ],
+        }
+    }
+
+    /// The correlation's name, as a warning gives it.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Filippone => "Carruthers and Filippone's",
+            Self::OpenRocket => "OpenRocket's appendix C",
+        }
+    }
+
     /// The drag area `C_D S` of a streamer, m².
     ///
     /// `surface_density_kg_m2` is the fabric's, which only [`Self::OpenRocket`] uses. Outside the
@@ -265,6 +305,52 @@ impl StreamerModel {
                     * ((length_m + 1.0) / length_m)
                     * planform_m2
             }
+        }
+    }
+}
+
+/// A quantity a streamer correlation was fitted over ([`StreamerModel::fitted_ranges`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum StreamerQuantity {
+    /// The planform area `S = l w`, m².
+    PlanformArea,
+    /// The aspect ratio `AR = l/w`.
+    AspectRatio,
+    /// The length `l`, m.
+    Length,
+    /// The width `w`, m.
+    Width,
+    /// The fabric's surface density, kg/m².
+    SurfaceDensity,
+    /// The airspeed it falls at, m/s.
+    Speed,
+}
+
+impl StreamerQuantity {
+    /// The quantity's name, as a warning gives it.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::PlanformArea => "planform area",
+            Self::AspectRatio => "aspect ratio",
+            Self::Length => "length",
+            Self::Width => "width",
+            Self::SurfaceDensity => "fabric's surface density",
+            Self::Speed => "speed",
+        }
+    }
+
+    /// The SI unit a value of it is in, empty for the aspect ratio.
+    #[must_use]
+    pub const fn unit(self) -> &'static str {
+        match self {
+            Self::PlanformArea => "m²",
+            Self::AspectRatio => "",
+            Self::Length | Self::Width => "m",
+            Self::SurfaceDensity => "kg/m²",
+            Self::Speed => "m/s",
         }
     }
 }
@@ -5629,6 +5715,178 @@ mod tests {
             ),
             "{error:?}"
         );
+    }
+
+    #[test]
+    fn the_descents_issues_warn_where_their_devices_open() {
+        // M10.2b24 (ADR-431): a parachute, as a canopy or a drag area, meets #741 and #756; a
+        // streamer #756 and #1165, and #1264 where it falls past its fit's speeds; a tumble none
+        // of them, and a device that never opens nothing.
+        use crate::issues::{IssueDetail, KnownIssue, fit_issue_warnings, recovery_issue_warnings};
+        use crate::metrics::Peak;
+        let peak = Peak {
+            value: 0.2,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let air = UniformAir::sea_level();
+        let fly = |devices: Vec<Device>| {
+            let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
+            let result = sim
+                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .unwrap();
+            assert_eq!(result.termination, Termination::GroundHit);
+            let warned: Vec<KnownIssue> = recovery_issue_warnings(&devices, &result, Some(peak))
+                .into_iter()
+                .map(|warning| warning.issue)
+                .collect();
+            (devices, result, warned)
+        };
+        let parachute = [
+            KnownIssue::CanopyDragAtSpeed,
+            KnownIssue::AirframeDragUnderDevice,
+        ];
+        let canopy = open_at_start(DeviceDrag::canopy(CanopyType::FlatCircular, 1.5));
+        let (devices, result, warned) = fly(vec![canopy]);
+        assert_eq!(warned, parachute);
+        assert_eq!(fit_issue_warnings(&devices, &result, false, Some(peak)), []);
+        let given = open_at_start(DeviceDrag::DragArea { cd_s_m2: 1.0 });
+        assert_eq!(fly(vec![given]).2, parachute);
+        let assembly = design("rocketpy-valetudo").assemble("example").unwrap();
+        let tumble = open_at_start(DeviceDrag::tumbling(&assembly).unwrap());
+        assert_eq!(fly(vec![tumble]).2, []);
+        // Fired long after the landing: it never opens.
+        let late = Device::new(
+            "late",
+            DeviceDrag::canopy(CanopyType::FlatCircular, 1.5),
+            Trigger::Time { time_s: 5_000.0 },
+        );
+        let (devices, result, warned) = fly(vec![late]);
+        assert_eq!(warned, []);
+        assert!(
+            !result
+                .events
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::Deployment(_)))
+        );
+        assert_eq!(fit_issue_warnings(&devices, &result, false, Some(peak)), []);
+        // A streamer inside its fit's sizes: 0.05 m², aspect ratio 5. Valetudo falls under it far
+        // past the fit's 18.9 m/s, the fastest at its landing.
+        let strip = DeviceDrag::Streamer {
+            length_m: 0.5,
+            width_m: 0.1,
+            surface_density_kg_m2: 0.04,
+            model: StreamerModel::Filippone,
+        };
+        let (devices, result, warned) = fly(vec![open_at_start(strip)]);
+        assert_eq!(
+            warned,
+            [
+                KnownIssue::AirframeDragUnderDevice,
+                KnownIssue::PleatedStreamer
+            ]
+        );
+        let past = fit_issue_warnings(&devices, &result, false, Some(peak));
+        let [warning] = &past[..] else {
+            panic!("{past:?}")
+        };
+        assert_eq!(warning.issue, KnownIssue::PastItsFit);
+        let Some(IssueDetail::PastFits {
+            streamers,
+            motor_curve_as_measured: false,
+        }) = &warning.detail
+        else {
+            panic!("{:?}", warning.detail)
+        };
+        let [streamer] = &streamers[..] else {
+            panic!("{streamers:?}")
+        };
+        assert_eq!(streamer.quantity, StreamerQuantity::Speed);
+        assert_eq!(streamer.others, 0);
+        assert_eq!(streamer.value, result.final_sample.airspeed_m_s);
+        assert!(streamer.value > 18.9, "{}", streamer.value);
+        // Released once a small device opens 5 s in: its speed is the fastest up to the release,
+        // not the faster landing after it.
+        let released = (
+            open_at_start(strip).with_release_by(1),
+            Device::new(
+                "small",
+                DeviceDrag::DragArea { cd_s_m2: 0.001 },
+                Trigger::Time {
+                    time_s: START_S + 5.0,
+                },
+            ),
+        );
+        let (devices, result, _) = fly(vec![released.0, released.1]);
+        let release = result.event(EventKind::Release(0)).unwrap();
+        let up_to: f64 = result
+            .events
+            .iter()
+            .take_while(|event| event.sample.time_s <= release.sample.time_s)
+            .map(|event| event.sample.airspeed_m_s)
+            .fold(f64::NEG_INFINITY, f64::max);
+        assert!(result.final_sample.airspeed_m_s > up_to + 1.0);
+        let past = fit_issue_warnings(&devices, &result, false, Some(peak));
+        let Some(IssueDetail::PastFits { streamers, .. }) = &past[0].detail else {
+            panic!("{past:?}")
+        };
+        assert_eq!(streamers[0].value, up_to);
+        // A motor flown as measured warns with no streamer, and no top Mach number warns of
+        // nothing.
+        let (devices, result, _) = fly(vec![]);
+        let motor = fit_issue_warnings(&devices, &result, true, Some(peak));
+        assert_eq!(
+            motor[0].detail,
+            Some(IssueDetail::PastFits {
+                streamers: Vec::new(),
+                motor_curve_as_measured: true
+            })
+        );
+        assert_eq!(fit_issue_warnings(&devices, &result, true, None), []);
+        let (devices, result, _) = fly(vec![open_at_start(strip)]);
+        assert_eq!(recovery_issue_warnings(&devices, &result, None), []);
+    }
+
+    #[test]
+    fn a_motor_flies_its_curve_as_measured_unless_its_nozzle_states_the_stand() {
+        // #1264 (ADR-431): Valetudo's nozzle states no test-stand pressure, so its motor flies
+        // the curve as measured at every pressure; stated, it doesn't. A descent that starts
+        // after the burn sees no motor burn, so it doesn't meet it either.
+        use crate::issues::motor_curve_as_measured;
+        let text = include_str!("../../../validation/designs/rocketpy-valetudo.json");
+        let stated = text.replace(
+            "\"reference_pressure_pa\": null",
+            "\"reference_pressure_pa\": 101325.0",
+        );
+        assert_ne!(stated, text);
+        let fly = |text: &str| {
+            let rocket: hpr_design::Rocket = serde_json::from_str(text).unwrap();
+            let sim = Simulation::new(
+                &rocket,
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings {
+                    max_time_s: 3600.0,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            assert!(result.events.iter().any(|e| e.kind == EventKind::Liftoff));
+            motor_curve_as_measured(sim.assembly(), &result)
+        };
+        assert!(fly(text));
+        assert!(!fly(&stated));
+        let sim = flight(
+            analytic_environment(UniformAir::sea_level(), G),
+            vec![],
+            3600.0,
+        );
+        let dropped = sim
+            .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+            .unwrap();
+        assert!(!motor_curve_as_measured(sim.assembly(), &dropped));
     }
 
     #[test]

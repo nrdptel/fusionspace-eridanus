@@ -52,6 +52,17 @@
 //! nothing open ([#354][i354]). They read the flight's bodies, not its drag, so a flight on a drag
 //! of its own meets them too.
 //!
+//! Four more bear on the descent and the motor, and a flight on a drag of its own meets them too
+//! ([`recovery_issue_warnings`], [`fit_issue_warnings`], [ADR-431][adr-431]). Their signs depend on
+//! the case, so each message gives both:
+//!
+//! | issue | the error | the condition |
+//! |---|---|---|
+//! | [#741][i741] | a parachute flies one drag coefficient at every speed; Knacke's curves put a small canopy's higher at a main's speeds, lower on short lines | a canopy, or a drag area given directly, opens |
+//! | [#756][i756] | the airframe's own drag under an open device is left out, so the descent time and drift read short | any device but a tumble opens |
+//! | [#1165][i1165] | neither streamer correlation takes pleats, which slow a streamer's fall; a rolled one falls faster than the default predicts | a streamer opens |
+//! | [#1264][i1264] | a streamer flown past the ranges its correlation was fitted over, or a motor's curve flown as measured at every air pressure | a streamer that opens past one of its correlation's ranges ([`StreamerPastFit`]), or a motor that burns with no nozzle, or no test-stand pressure, given ([`motor_curve_as_measured`]) |
+//!
 //! Four more have signs that depend on the case, flattering on some flights and not on others
 //! ([ADR-188 §2][adr-188], [ADR-201][adr-201]), and warn whatever the rocket's drag. They bear on
 //! the flight's path, the apogee and the drift, rather than on the drag or the margin
@@ -125,6 +136,11 @@
 //! [i234]: https://github.com/nrdptel/fusionspace-eridanus/issues/234
 //! [i679]: https://github.com/nrdptel/fusionspace-eridanus/issues/679
 //! [i767]: https://github.com/nrdptel/fusionspace-eridanus/issues/767
+//! [i741]: https://github.com/nrdptel/fusionspace-eridanus/issues/741
+//! [i756]: https://github.com/nrdptel/fusionspace-eridanus/issues/756
+//! [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
+//! [i1264]: https://github.com/nrdptel/fusionspace-eridanus/issues/1264
+//! [adr-431]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md
 //! [adr-188]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0188-release-notes-and-the-flattering-side-survey.md
 //! [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
 //! [adr-190]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md
@@ -140,6 +156,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::FlightResult;
 use crate::metrics::Peak;
+use crate::recovery::{Device, DeviceDrag, StreamerModel, StreamerQuantity};
 
 /// Where the closed-form cone's transonic pressure drag starts to read high: Mach 0.8
 /// ([issue #67](https://github.com/nrdptel/fusionspace-eridanus/issues/67): +87% at Mach 0.8 and +105% at
@@ -408,6 +425,56 @@ fn tube_choke(what: &str) -> String {
     )
 }
 
+/// #1264's message for `detail`: each part the flight meets, the streamers' first
+/// ([`IssueDetail::PastFits`]). The streamers' sign is `docs/research/large-streamer-descent.md`'s
+/// (*What this suggests*); the motor's term is SP-8039's eq. 2 (`docs/physics/motor.md`, *Thrust
+/// at altitude*).
+fn past_fits_message(detail: Option<&IssueDetail>) -> String {
+    let (streamers, motor) = match detail {
+        Some(IssueDetail::PastFits {
+            streamers,
+            motor_curve_as_measured,
+        }) => (streamers.as_slice(), *motor_curve_as_measured),
+        _ => (&[][..], false),
+    };
+    let mut said = Vec::new();
+    if let Some(first) = streamers.first() {
+        let more = match streamers.len() - 1 {
+            0 => String::new(),
+            1 => " One more streamer is past its fit too.".to_owned(),
+            n => format!(" {n} more streamers are past their fits too."),
+        };
+        said.push(format!(
+            "{}{more} Past a fit nothing measured gives the sign, so the descent rate and drift \
+             may read either way. Above 0.075 m², the default most likely shows a light \
+             streamer falling too slowly, and appendix C too fast.",
+            first.sentence()
+        ));
+    }
+    if motor {
+        said.push(
+            "A motor burned that flies its thrust curve as measured at every air pressure, with \
+             no nozzle exit or no test-stand pressure given. In thinner air than at its test \
+             stand a motor pushes harder, by the drop in pressure times its exit area. From a \
+             site above that stand the apogee then reads low, the side that flatters a waiver; \
+             from below it, high."
+                .to_owned(),
+        );
+    }
+    let message = if said.is_empty() {
+        "a streamer flew past its correlation's fit, or a motor its thrust curve as measured"
+            .to_owned()
+    } else {
+        said.join(" ")
+    };
+    // One sentence or more, each ended; the warning's own ends without a stop, as the others do.
+    let message = message.strip_suffix('.').unwrap_or(&message);
+    let mut chars = message.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_lowercase().chain(chars).collect()
+    })
+}
+
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
 /// brackets after the meters, as the command line prints them (ADR-210).
 const FOOT_M: f64 = 0.3048;
@@ -631,6 +698,23 @@ pub enum KnownIssue {
     /// built as drawn, yet its mass and the other part's fly where they are drawn. So a center of
     /// gravity taken from the parts, and with it the margin, may read high or low.
     ShoulderOutOfPlace,
+    /// [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741): a parachute flies one
+    /// drag coefficient at every speed, where a real canopy's changes with its speed and its
+    /// lines (Knacke's speed curves), so a main's descent time and drift, or its landing energy,
+    /// can read low.
+    CanopyDragAtSpeed,
+    /// [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756): under an open device the
+    /// descent leaves out the airframe's own drag, so the descent time and drift read short.
+    AirframeDragUnderDevice,
+    /// [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165): neither streamer
+    /// correlation takes pleats, which slow a streamer's fall, and a rolled streamer falls faster
+    /// than the default predicts.
+    PleatedStreamer,
+    /// [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264): a model flown outside
+    /// its fit with no note: a streamer past the ranges its correlation was fitted over, or a
+    /// motor that flies its thrust curve as measured at every air pressure
+    /// ([`IssueDetail::PastFits`]).
+    PastItsFit,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -711,14 +795,19 @@ impl KnownIssue {
             Self::SupersonicBoattailOrBluntTip => 681,
             Self::ImportedNormalForceTable => 672,
             Self::ShoulderOutOfPlace => 1777,
+            Self::CanopyDragAtSpeed => 741,
+            Self::AirframeDragUnderDevice => 756,
+            Self::PleatedStreamer => 1165,
+            Self::PastItsFit => 1264,
         }
     }
 
     /// Which numbers the issue bears on: the margin and center of pressure for #64, #87, #120,
     /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213 and #219,
-    /// whose signs depend on the case ([ADR-201][adr-201]), and for #1019, the top Mach number;
-    /// the drag for the rest.
+    /// whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
+    /// for #1264, whose models are a streamer's drag and a motor's thrust; the drag for the rest,
+    /// the descent's (#741, #756, #1165) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
     #[must_use]
@@ -744,7 +833,8 @@ impl KnownIssue {
             | Self::SinglePodMoment
             | Self::BodyDampingStation
             | Self::NearCalmWindDirection
-            | Self::TopMachReadsLow => IssueKind::Flight,
+            | Self::TopMachReadsLow
+            | Self::PastItsFit => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -763,7 +853,10 @@ impl KnownIssue {
             | Self::OgiveWaveDrag
             | Self::BaseDragRule
             | Self::SupersonicWholeDrag
-            | Self::TubeFinDrag => IssueKind::Drag,
+            | Self::TubeFinDrag
+            | Self::CanopyDragAtSpeed
+            | Self::AirframeDragUnderDevice
+            | Self::PleatedStreamer => IssueKind::Drag,
         }
     }
 
@@ -778,6 +871,7 @@ impl KnownIssue {
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179 and #354, which are a separated part's,
+    /// #741, #756, #1165 and #1264, which are the descent's and the motor's,
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
@@ -804,6 +898,10 @@ impl KnownIssue {
                 | Self::StepDrag
                 | Self::BoattailBaseDrag
                 | Self::ShoulderOutOfPlace
+                | Self::CanopyDragAtSpeed
+                | Self::AirframeDragUnderDevice
+                | Self::PleatedStreamer
+                | Self::PastItsFit
         )
     }
 
@@ -873,6 +971,170 @@ pub enum IssueDetail {
     /// #913: a motor burned in the flight, so its case came off the base, and the message names
     /// #633 and #667 ([`base_rule_issue_warnings`]). A flight with no motor burning has no detail.
     MotorBurned,
+    /// #1264: what the flight flew past its fit ([`fit_issue_warnings`]).
+    PastFits {
+        /// Each streamer that opened past a range its correlation was fitted over, in the
+        /// flight's devices' order.
+        streamers: Vec<StreamerPastFit>,
+        /// Whether a motor burned that flies its thrust curve as measured, at every air pressure:
+        /// one with no nozzle, or no test-stand pressure, given
+        /// ([`hpr_motor::Nozzle::reference_pressure_pa`]).
+        motor_curve_as_measured: bool,
+    },
+}
+
+/// A streamer that opened past a range its correlation was fitted over
+/// ([`IssueDetail::PastFits`]): the range it is furthest past, as the ratio of its value to the
+/// range's nearer end.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct StreamerPastFit {
+    /// The device's name.
+    pub device: String,
+    /// The correlation it flies.
+    pub model: StreamerModel,
+    /// The quantity it is furthest past.
+    pub quantity: StreamerQuantity,
+    /// Its value of that quantity, in the quantity's SI unit
+    /// ([`StreamerQuantity::unit`]).
+    pub value: f64,
+    /// How many of the correlation's other ranges it is also past.
+    pub others: usize,
+}
+
+impl StreamerPastFit {
+    /// The streamer `device` past the ranges of `model`'s fit, or `None` where it is inside every
+    /// one: its shape from `length_m`, `width_m` and `surface_density_kg_m2`, and `speed_m_s`,
+    /// the fastest it was seen to fall. A quantity that isn't a number is past its range, so a
+    /// broken one can't hide the warning; among those past, the furthest by the ratio of its value
+    /// to the nearer end, a NaN first.
+    #[must_use]
+    pub fn of(
+        device: &str,
+        model: StreamerModel,
+        [length_m, width_m, surface_density_kg_m2]: [f64; 3],
+        speed_m_s: f64,
+    ) -> Option<Self> {
+        let value = |quantity: StreamerQuantity| match quantity {
+            StreamerQuantity::PlanformArea => length_m * width_m,
+            StreamerQuantity::AspectRatio => length_m / width_m,
+            StreamerQuantity::Length => length_m,
+            StreamerQuantity::Width => width_m,
+            StreamerQuantity::SurfaceDensity => surface_density_kg_m2,
+            StreamerQuantity::Speed => speed_m_s,
+        };
+        // How far past its range a value is: its ratio to the nearer end, at least one past the
+        // range; NaN for a value that isn't a number, and `None` inside the range, its ends
+        // included.
+        let past = |&(quantity, low, high): &(StreamerQuantity, f64, f64)| {
+            let v = value(quantity);
+            if v.is_nan() {
+                Some((quantity, v, f64::INFINITY))
+            } else if v > high {
+                Some((quantity, v, v / high))
+            } else if v < low {
+                Some((quantity, v, low / v))
+            } else {
+                None
+            }
+        };
+        let all: Vec<(StreamerQuantity, f64, f64)> =
+            model.fitted_ranges().iter().filter_map(past).collect();
+        let &(quantity, value, _) = all.iter().max_by(|a, b| a.2.total_cmp(&b.2))?;
+        Some(Self {
+            device: device.to_owned(),
+            model,
+            quantity,
+            value,
+            others: all.len() - 1,
+        })
+    }
+
+    /// The range of [`Self::quantity`] in [`Self::model`]'s fit.
+    fn range(&self) -> Option<(f64, f64)> {
+        self.model
+            .fitted_ranges()
+            .iter()
+            .find(|(quantity, _, _)| *quantity == self.quantity)
+            .map(|&(_, low, high)| (low, high))
+    }
+
+    /// The sentence a warning gives it: its value, with US units in brackets, and how far past
+    /// its range that is.
+    fn sentence(&self) -> String {
+        let shown = |value: f64| quantity_value(self.quantity, value);
+        let span = self.range().map_or_else(String::new, |(low, high)| {
+            let how_far = if self.value.is_nan() {
+                "against".to_owned()
+            } else if self.value > high {
+                format!("{:.1} times the top of", self.value / high)
+            } else {
+                format!("{:.2} of the bottom of", self.value / low)
+            };
+            format!(
+                ", {how_far} the {} it was fitted over",
+                quantity_range(self.quantity, low, high)
+            )
+        });
+        let more = match self.others {
+            0 => String::new(),
+            1 => " It is past one more of its ranges.".to_owned(),
+            n => format!(" It is past {n} more of its ranges."),
+        };
+        format!(
+            "The streamer `{}` flies {} correlation with its {} at {}{span}.{more}",
+            self.device,
+            self.model.name(),
+            self.quantity.name(),
+            shown(self.value),
+        )
+    }
+}
+
+/// Square meters in a square inch, exactly.
+const SQUARE_INCH_M2: f64 = 0.0254 * 0.0254;
+/// Kilograms per square meter in an ounce per square yard, exactly: the avoirdupois ounce over
+/// the square of the international yard.
+const OUNCE_PER_SQUARE_YARD_KG_M2: f64 = 0.028_349_523_125 / (0.9144 * 0.9144);
+
+/// A range of `quantity` a correlation was fitted over, `low` to `high`, as a warning gives it:
+/// in SI alone, so the sentence that holds it stays under 40 words.
+fn quantity_range(quantity: StreamerQuantity, low: f64, high: f64) -> String {
+    let (low, high, unit) = match quantity {
+        StreamerQuantity::PlanformArea => (format!("{low:.3}"), format!("{high:.3}"), " m²"),
+        StreamerQuantity::AspectRatio => (tenth(low), tenth(high), ""),
+        StreamerQuantity::Length | StreamerQuantity::Width => {
+            (format!("{low:.2}"), format!("{high:.2}"), " m")
+        }
+        StreamerQuantity::SurfaceDensity => (whole(low * 1000.0), whole(high * 1000.0), " g/m²"),
+        StreamerQuantity::Speed => (tenth(low), tenth(high), " m/s"),
+    };
+    format!("{low} to {high}{unit}")
+}
+
+/// A streamer's `value` of `quantity` as a warning gives it, in SI with US units in brackets
+/// (ADR-210): square inches, inches, ounces per square yard, feet per second.
+fn quantity_value(quantity: StreamerQuantity, value: f64) -> String {
+    if value.is_nan() {
+        return "an unknown value".to_owned();
+    }
+    match quantity {
+        StreamerQuantity::PlanformArea => {
+            format!("{value:.3} m² ({} in²)", whole(value / SQUARE_INCH_M2))
+        }
+        StreamerQuantity::AspectRatio => tenth(value),
+        StreamerQuantity::Length | StreamerQuantity::Width => {
+            format!("{value:.3} m ({} in)", tenth(value / 0.0254))
+        }
+        StreamerQuantity::SurfaceDensity => format!(
+            "{} g/m² ({:.2} oz/yd²)",
+            whole(value * 1000.0),
+            value / OUNCE_PER_SQUARE_YARD_KG_M2
+        ),
+        StreamerQuantity::Speed => {
+            format!("{} m/s ({} ft/s)", tenth(value), whole(value / FOOT_M))
+        }
+    }
 }
 
 /// Where one vehicle's supersonic join starts, and where its stations rejoin their centers of
@@ -1325,6 +1587,30 @@ impl IssueWarning {
                  of gravity comes from the parts, the margin may read high or low: high if that \
                  mass truly sits farther aft, as when a shoulder reaching forward is drawn too long"
                 .to_owned(),
+            // Knacke's figures as `docs/research/small-canopy-speed-cd.md` §1 and §6 and
+            // `hobby-parachute-cd.md` §3 read them; both line cases are inferences there.
+            KnownIssue::CanopyDragAtSpeed => "a parachute flies one drag coefficient at every \
+                 speed, where a real canopy's changes with its speed and its lines. Against the \
+                 0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to \
+                 0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main \
+                 then falls slower than flown, so its descent time and drift read short. On lines \
+                 0.6 of that, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. \
+                 From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 \
+                 to 0.90, so a drogue's figure may err either way"
+                .to_owned(),
+            KnownIssue::AirframeDragUnderDevice => "under an open device the descent leaves out \
+                 the airframe's own drag. So the fall reads fast: the landing speed reads high, \
+                 the safe side, and the descent time and a wind's drift read short, most under a \
+                 small device such as a drogue. Logged descents have not yet sized it"
+                .to_owned(),
+            // `docs/research/streamer-pleat-nar-reports.md`'s table of Stenberg's drops.
+            KnownIssue::PleatedStreamer => "neither streamer correlation takes pleats. On \
+                 Stenberg's drops the default one predicted pleated streamers 37% to 109% faster \
+                 than they fell, so a pleated streamer's descent time and drift read short. It \
+                 predicted his rolled streamer 9% slower than it fell, so a rolled one's descent \
+                 rate and landing speed may read low"
+                .to_owned(),
+            KnownIssue::PastItsFit => past_fits_message(self.detail.as_ref()),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
                  a sustainer's, takes its normal force as if alone, though it flies in the \
                  other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
@@ -1683,6 +1969,208 @@ pub fn separated_part_issue_warnings(
         detail: None,
     })
     .collect()
+}
+
+/// Each device of the flight that opened in `result`, by its index in the flight's devices, with
+/// the fastest airspeed the flight's events saw it fall at, m/s: from its opening to its release,
+/// or to the end of the event list it opened in, whose last sample counts. A device opens in the
+/// flight's own events or in a separated body's ([`crate::BodyFlight::events`]), each indexed into
+/// the same devices. A NaN airspeed makes the fastest NaN, so a broken one can't hide a warning.
+fn opened_devices(result: &FlightResult) -> Vec<(usize, f64)> {
+    use crate::flight::EventKind;
+    let own = (
+        result
+            .events
+            .iter()
+            .map(|event| (event.kind, event.sample.airspeed_m_s))
+            .collect::<Vec<_>>(),
+        result.final_sample.airspeed_m_s,
+    );
+    let bodies = result.bodies.iter().map(|body| {
+        (
+            body.events
+                .iter()
+                .map(|event| (event.kind, event.sample.airspeed_m_s))
+                .collect::<Vec<_>>(),
+            body.final_sample.airspeed_m_s,
+        )
+    });
+    let mut opened = Vec::new();
+    for (events, last_m_s) in std::iter::once(own).chain(bodies) {
+        for (at, &(kind, _)) in events.iter().enumerate() {
+            let EventKind::Deployment(index) = kind else {
+                continue;
+            };
+            let mut fastest_m_s = f64::NEG_INFINITY;
+            let mut released = false;
+            for &(kind, speed_m_s) in &events[at..] {
+                fastest_m_s = largest(fastest_m_s, speed_m_s);
+                if kind == EventKind::Release(index) {
+                    released = true;
+                    break;
+                }
+            }
+            if !released {
+                fastest_m_s = largest(fastest_m_s, last_m_s);
+            }
+            opened.push((index, fastest_m_s));
+        }
+    }
+    opened.sort_by_key(|&(index, _)| index);
+    opened
+}
+
+/// The descent's known issues a flight meets, for the devices that opened in `result`, the
+/// flight's or a separated part's, `devices` being the flight's devices
+/// ([`crate::Simulation::recovery`]). They hold at any speed, whatever the rocket's drag:
+///
+/// - [#741][i741], where a parachute opens: a canopy ([`DeviceDrag::Canopy`]) or a drag area
+///   given directly ([`DeviceDrag::DragArea`]), as an OpenRocket file's parachute is flown. A
+///   drag area may be a streamer's with a drag coefficient stated, which then warns as a
+///   parachute: an over-warning.
+/// - [#756][i756], where any device but a tumble opens: a tumble's drag is the airframe's own.
+/// - [#1165][i1165], where a streamer whose drag a correlation gives opens
+///   ([`DeviceDrag::Streamer`]). Nothing says whether it is pleated, rolled or flat, so it warns
+///   wherever one may be.
+///
+/// Each warns once, whatever the number of devices that meet it, and only for a flight with a
+/// top Mach number (`max_mach`), as the others. A device index past `devices` is another
+/// flight's, and meets none.
+///
+/// [i741]: https://github.com/nrdptel/fusionspace-eridanus/issues/741
+/// [i756]: https://github.com/nrdptel/fusionspace-eridanus/issues/756
+/// [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
+#[must_use]
+pub fn recovery_issue_warnings(
+    devices: &[Device],
+    result: &FlightResult,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let opened: Vec<&DeviceDrag> = opened_devices(result)
+        .into_iter()
+        .filter_map(|(index, _)| devices.get(index))
+        .map(|device| &device.drag)
+        .collect();
+    let any = |meets: fn(&DeviceDrag) -> bool| opened.iter().any(|drag| meets(drag));
+    [
+        (
+            any(|drag| {
+                matches!(
+                    drag,
+                    DeviceDrag::Canopy { .. } | DeviceDrag::DragArea { .. }
+                )
+            }),
+            KnownIssue::CanopyDragAtSpeed,
+        ),
+        (
+            any(|drag| !matches!(drag, DeviceDrag::Tumble { .. })),
+            KnownIssue::AirframeDragUnderDevice,
+        ),
+        (
+            any(|drag| matches!(drag, DeviceDrag::Streamer { .. })),
+            KnownIssue::PleatedStreamer,
+        ),
+    ]
+    .into_iter()
+    .filter(|(meets, _)| *meets)
+    .map(|(_, issue)| IssueWarning {
+        issue,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
+    })
+    .collect()
+}
+
+/// The models a flight flies past their fit ([#1264][i1264]), as one warning whose detail says
+/// which ([`IssueDetail::PastFits`]):
+///
+/// - each streamer that opened in `result` past a range its correlation was fitted over
+///   ([`StreamerModel::fitted_ranges`]): its planform's, or the fastest airspeed the flight's
+///   events saw it fall at, from its opening to its release or the landing. That speed is read
+///   at the events, not between them, so a streamer can pass its fit's speeds unseen;
+/// - `motor_curve_as_measured`, where a motor burned that flies its thrust curve as measured at
+///   every air pressure. Nothing records the test stand's pressure, so the curve may be off at
+///   any site, and this warns on every such flight.
+///
+/// `devices` are the flight's devices ([`crate::Simulation::recovery`]). Empty where neither
+/// holds, and for a flight with no top Mach number (`max_mach`), as the others.
+///
+/// [i1264]: https://github.com/nrdptel/fusionspace-eridanus/issues/1264
+#[must_use]
+pub fn fit_issue_warnings(
+    devices: &[Device],
+    result: &FlightResult,
+    motor_curve_as_measured: bool,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let streamers: Vec<StreamerPastFit> = opened_devices(result)
+        .into_iter()
+        .filter_map(|(index, fastest_m_s)| {
+            let device = devices.get(index)?;
+            let DeviceDrag::Streamer {
+                length_m,
+                width_m,
+                surface_density_kg_m2,
+                model,
+            } = device.drag
+            else {
+                return None;
+            };
+            StreamerPastFit::of(
+                &device.name,
+                model,
+                [length_m, width_m, surface_density_kg_m2],
+                fastest_m_s,
+            )
+        })
+        .collect();
+    if streamers.is_empty() && !motor_curve_as_measured {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::PastItsFit,
+        max_mach,
+        parts: Vec::new(),
+        detail: Some(IssueDetail::PastFits {
+            streamers,
+            motor_curve_as_measured,
+        }),
+    }]
+}
+
+/// Whether a motor burned in `result` that flies its thrust curve as measured at every air
+/// pressure, `assembly` being the flight's launch assembly ([`fit_issue_warnings`]): a motor not
+/// set to fail ([`hpr_design::PlacedMotor::fails`]) with no nozzle, or a nozzle with no test-stand
+/// pressure ([`hpr_motor::Nozzle::reference_pressure_pa`]), and a motor burned: the rocket left the
+/// pad, or a motor lit in the air or burned out. Motors read from `.eng` and `.rse` files or the
+/// catalog carry no nozzle. A flight whose only such motor never lit, while another burned, still
+/// meets it: an over-warning.
+#[must_use]
+pub fn motor_curve_as_measured(assembly: &hpr_design::Assembly, result: &FlightResult) -> bool {
+    use crate::flight::EventKind;
+    let burned = result.events.iter().any(|event| {
+        matches!(
+            event.kind,
+            EventKind::Liftoff | EventKind::Ignition(_) | EventKind::Burnout
+        )
+    });
+    burned
+        && assembly.motors.iter().any(|placed| {
+            !placed.fails
+                && placed
+                    .mounted
+                    .motor
+                    .nozzle()
+                    .and_then(|nozzle| nozzle.reference_pressure_pa)
+                    .is_none()
+        })
 }
 
 /// The larger of two numbers, NaN if either is, so a broken one can't hide a warning.
@@ -6194,10 +6682,110 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_streamer_past_its_fit_names_the_range_it_is_furthest_past() {
+        // #1264 (ADR-431): each range is inclusive at both ends; past one or more, the furthest
+        // by its ratio to the nearer end is named, and the rest counted. A NaN is past.
+        use StreamerModel::{Filippone, OpenRocket};
+        let of = |model, shape: [f64; 3], speed_m_s: f64| {
+            StreamerPastFit::of("Drogue", model, shape, speed_m_s)
+        };
+        let inside = [0.5, 0.1, 0.04];
+        assert_eq!(of(Filippone, inside, 10.0), None);
+        assert_eq!(of(Filippone, inside, 18.9), None);
+        assert_eq!(of(Filippone, inside, 6.0), None);
+        let just = of(Filippone, inside, 18.9 + 1e-9).unwrap();
+        assert_eq!((just.quantity, just.others), (StreamerQuantity::Speed, 0));
+        assert!(of(Filippone, inside, 6.0 - 1e-9).is_some());
+        // The large-streamer note's 6 × 72 in streamer at 26.9 m/s: past the areas by 3.7 times
+        // and the speeds by 1.42, so the area is named and the speed counted.
+        let six_by_72 = [72.0 * 0.0254, 6.0 * 0.0254, 0.0398];
+        let large = of(Filippone, six_by_72, 26.9).unwrap();
+        assert_eq!(large.quantity, StreamerQuantity::PlanformArea);
+        assert_eq!(large.others, 1);
+        assert_eq!(
+            large.sentence(),
+            "The streamer `Drogue` flies Carruthers and Filippone's correlation with its planform \
+             area at 0.279 m² (432 in²), 3.7 times the top of the 0.025 to 0.075 m² it was fitted \
+             over. It is past one more of its ranges."
+        );
+        // On appendix C the same streamer at 51.5 m/s is past the width, length and speed, the
+        // speed furthest.
+        let appendix = of(OpenRocket, six_by_72, 51.5).unwrap();
+        assert_eq!(
+            (appendix.quantity, appendix.others),
+            (StreamerQuantity::Speed, 2)
+        );
+        // Under the bottom: 3 m/s is half of 6.
+        let slow = of(Filippone, inside, 3.0).unwrap();
+        assert_eq!(
+            slow.sentence(),
+            "The streamer `Drogue` flies Carruthers and Filippone's correlation with its speed at \
+             3.0 m/s (10 ft/s), 0.50 of the bottom of the 6.0 to 18.9 m/s it was fitted over."
+        );
+        let broken = of(Filippone, six_by_72, f64::NAN).unwrap();
+        assert_eq!(
+            (broken.quantity, broken.others),
+            (StreamerQuantity::Speed, 1)
+        );
+        assert!(
+            broken
+                .sentence()
+                .contains("with its speed at an unknown value, against the 6.0 to 18.9 m/s it"),
+            "{}",
+            broken.sentence()
+        );
+        // A fabric past appendix C's 80 g/m² is in its own unit, with ounces per square yard.
+        let heavy = of(OpenRocket, [0.5, 0.05, 0.1], 10.0).unwrap();
+        assert!(
+            heavy
+                .sentence()
+                .contains("surface density at 100 g/m² (2.95 oz/yd²), 1.2 times"),
+            "{}",
+            heavy.sentence()
+        );
+    }
+
+    #[test]
+    fn the_past_fits_warning_gives_each_part_the_flight_meets() {
+        let warning = |streamers: Vec<StreamerPastFit>, motor_curve_as_measured: bool| {
+            past_fits_message(Some(&IssueDetail::PastFits {
+                streamers,
+                motor_curve_as_measured,
+            }))
+        };
+        let streamer =
+            StreamerPastFit::of("Drogue", StreamerModel::Filippone, [0.5, 0.1, 0.04], 30.0)
+                .unwrap();
+        let only = warning(vec![streamer.clone()], false);
+        assert!(only.starts_with("the streamer `Drogue` flies"), "{only}");
+        assert!(only.contains("may read either way"), "{only}");
+        assert!(!only.contains("motor") && !only.ends_with('.'), "{only}");
+        let motor = warning(Vec::new(), true);
+        assert!(motor.starts_with("a motor burned that flies its thrust curve as measured"));
+        assert!(motor.ends_with("from below it, high"), "{motor}");
+        assert!(motor.contains("the apogee then reads low, the side that flatters a waiver"));
+        let both = warning(vec![streamer.clone(), streamer.clone()], true);
+        assert!(
+            both.contains(" One more streamer is past its fit too. "),
+            "{both}"
+        );
+        assert!(
+            both.contains("appendix C too fast. A motor burned"),
+            "{both}"
+        );
+        let three = warning(vec![streamer.clone(), streamer.clone(), streamer], false);
+        assert!(
+            three.contains(" 2 more streamers are past their fits too. "),
+            "{three}"
+        );
+        assert!(past_fits_message(None).starts_with("a streamer flew past"));
+    }
+
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 40] = [
+    const EVERY_ISSUE: [KnownIssue; 44] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -6238,6 +6826,10 @@ mod tests {
         KnownIssue::SupersonicBoattailOrBluntTip,
         KnownIssue::ImportedNormalForceTable,
         KnownIssue::ShoulderOutOfPlace,
+        KnownIssue::CanopyDragAtSpeed,
+        KnownIssue::AirframeDragUnderDevice,
+        KnownIssue::PleatedStreamer,
+        KnownIssue::PastItsFit,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -6284,6 +6876,10 @@ mod tests {
             KnownIssue::SupersonicBoattailOrBluntTip => 37,
             KnownIssue::ImportedNormalForceTable => 38,
             KnownIssue::ShoulderOutOfPlace => 39,
+            KnownIssue::CanopyDragAtSpeed => 40,
+            KnownIssue::AirframeDragUnderDevice => 41,
+            KnownIssue::PleatedStreamer => 42,
+            KnownIssue::PastItsFit => 43,
         }
     }
 
@@ -6326,6 +6922,20 @@ mod tests {
                     .collect(),
             }),
             KnownIssue::BaseDragRule => Some(IssueDetail::MotorBurned),
+            // Three streamers, the first past its fit's low end (the longer of the two ways
+            // to say how far), with every other range past too, and a motor.
+            KnownIssue::PastItsFit => Some(IssueDetail::PastFits {
+                streamers: (0..3)
+                    .map(|k| StreamerPastFit {
+                        device: format!("Drogue streamer {k}"),
+                        model: StreamerModel::OpenRocket,
+                        quantity: StreamerQuantity::SurfaceDensity,
+                        value: 0.001_234,
+                        others: 3,
+                    })
+                    .collect(),
+                motor_curve_as_measured: true,
+            }),
             KnownIssue::NearCalmWindDirection => Some(IssueDetail::DirectionTurns {
                 turns: (0..4)
                     .map(|k| DirectionTurn {
