@@ -75,8 +75,8 @@ arithmetic. Spiral seams, paint edges and decals are left to the `discrete-steps
   to 3 times less near peak speed (Inference).
 - **Hood's brazier heads.** On a NACA 23012 wing in a turbulent layer, C_D 0.32 on frontal area and q at the head's top;
   1.3 in a 0.1 mm laminar layer [E2] pp. 15–16. Rows of 3/32 in heads raised the wing's drag by up to 27%, much of it by
-  moving transition forward [E2] p. 9. An HPR layer is mostly turbulent by the nose shoulder, so tripping adds little
-  there, but it is not bounded here.
+  moving transition forward [E2] p. 9. Behind a joint that trips the layer this adds little; ahead of one, on a smooth
+  nose, it can cost the laminar run ([laminar run](laminar-run-hobby-rockets.md)).
 - **Heads faster than sound.** Hopko's second model carried 124 brazier rivets with heads 3/64 in (1.19 mm) high, in
   four rows of 32, 32, 32 and 28 [E3] p. 2, fig. 1. They added the least of the irregularities tested [E3] p. 1: about
   0.022, 0.021 and 0.015 to C_D at Mach 1.2, 1.5 and 2.0 (fig. 7, read to ±0.003), or 1.4–2.2 mm² of drag area per head,
