@@ -676,7 +676,9 @@ $$
   where nothing flows. HPR Sim never lets thrust go negative. Without a known nozzle it returns the
   curve. Commercial motor files carry no exit diameter: `.eng` has no field for one, and the
   `.rse` format's `exitDia` attribute is always 0 ([`.rse` files](../format/rse.md#engine-attributes)).
-  So a motor read from a file or the catalog gets no correction.
+  So a motor read from a file or the catalog gets no correction. A flight on such a motor gets
+  issue #1264's warning that its thrust is the curve's as measured, at every air pressure: from a
+  site above the motor's test stand its apogee reads low ([recovery's warnings](recovery.md#its-warnings)).
 - A nozzle may leave `reference_pressure_pa` empty (`None`, `null` in a design file). The curve is
   then flown as it is at every pressure, which is what RocketPy does by default: its
   `Motor(reference_pressure=None)` makes `pressure_thrust` zero ([`motor.py:1188-1189`][rp-1173]).

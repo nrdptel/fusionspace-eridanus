@@ -53,8 +53,11 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
   misalignment; small-angle aero at every `α` (a fall with no recovery glides tail-first, #241; its ascent peaks
   unshown, #243); two apogees on a near-flat rail (#242).
   Recovery omits canopy overshoot, opening-load factor, added mass and airframe drag (the fall reads fast, the
-  drift short: `hpr sim` notes it where little is open, #1252);
-  attitude freezes at deployment, streamer pleats unmodeled (+58% on Kidwell's), tumble reads +19%.
+  drift short: `hpr sim` notes it where little is open, #1252, and warns under any device, #756);
+  attitude freezes at deployment, streamer pleats unmodeled (+58% on Kidwell's; #1165 warns), tumble reads +19%
+  and long tubes, past its fit's 2.3 to 2.8 diameters, fall slower than flown. A canopy flies one drag
+  coefficient at every speed (#741 warns). A streamer past its correlation's fit, and a motor's curve flown as
+  measured at every air pressure, warn (#1264, M10.2b24).
 - Log readings (M7.2b, ADR-281): bounds held only on the six synthetic logger profiles, none with a
   charge's transient; a spike rising no faster than a coast (16.42 m in its last second at 20 Hz)
   reads as the top (#761); some `disturbed_top` withholdings are true tops (#762); a pad drifting

@@ -83,8 +83,13 @@ part drifts and lands.
     separation's is not).
   - [Added mass](../glossary.md#added-mass) (air carried along), the swing (the attitude freezes at
     deployment), and streamer pleats (+58% fast against a drop test of a pleated one).
-  - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit: Valetudo falls at 36.4 m/s (119 ft/s),
-    against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in the drop tests it was fitted to. A nose cone tumbling on its own is outside it too.
+  - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit, in speed and in length: Valetudo falls at 36.4 m/s (119 ft/s),
+    against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in the drop tests it was fitted to, and those
+    models were 2.3 to 2.8 times as long as wide, where high-power airframes run about 5 to 30. A nose cone tumbling on its own is outside it too.
+- **Its warnings:** `hpr sim` names the descent's known issues on each flight that meets them: a
+  parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
+  (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve
+  flown as measured at every air pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -147,6 +152,14 @@ ways:
 
 Where Knacke prints "insufficient data" the simulator has `None`, and the user has to supply the
 number.
+
+A canopy's true $C_{D0}$ changes with its descent speed and its lines' length; the simulator flies one
+figure at every speed. Knacke's speed curves put his 45 in flat circular canopies at 0.83 to 0.97 at a
+main's 15 to 22 ft/s (4.6 to 6.7 m/s), above the table's 0.75 to 0.80
+([small canopies' speed](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/small-canopy-speed-cd.md),
+§1 and §6). Solid flat and conical canopies read about 0.75 to 0.90 at 30 ft/s (9.1 m/s) and above
+([hobby parachutes' drag](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-parachute-cd.md), §3).
+Issue #741's warning says which way that leans ([Its warnings](#its-warnings)).
 
 RocketPy's default parachute $C_D$ of 1.4 is not a $C_{D0}$ in this sense. It is a hemispherical
 canopy's coefficient on the projected area. RocketPy uses it only to turn `cd_s` into a radius for its
@@ -253,7 +266,8 @@ above it, so his drops test the clamp, and the evidence pulls two ways:
   streamer one of the simulator's tests flies on the clamp.
 
 The simulator therefore defaults to `Filippone` and keeps `OpenRocket` for comparing with OpenRocket
-([ADR-013][adr-013], streamer and tumble drag).
+([ADR-013][adr-013], streamer and tumble drag). A streamer flown past any range its correlation was
+fitted over gets issue #1264's warning, naming the range and how far past it ([Its warnings](#its-warnings)).
 
 ### Tumble
 
@@ -309,17 +323,33 @@ measure). So either the simulator reads the areas differently from whoever fitte
 the claim is not reproducible. The table above is what the simulator can demonstrate, so it is what
 the simulator states.
 
-**Where it stops being true.** The fit covers 44 to 103 mm (1.7 to 4.1 in) bodies of 6.8 to 160 g. They descend at
-5.0 to 6.6 m/s (16 to 22 ft/s). A high-power booster is far outside it: Valetudo tumbling comes out at 36.4 m/s (119 ft/s).
+**Where it stops being true.** The fit covers 44 to 103 mm (1.7 to 4.1 in) bodies of 6.8 to 160 g,
+2.3 to 2.8 times as long as they are wide (Table 3.3: 108/44, 290/103 and 100/44 mm). They descend at
+5.0 to 6.6 m/s (16 to 22 ft/s). A high-power booster is far outside it in speed and in length: Valetudo
+tumbling comes out at 36.4 m/s (119 ft/s), and high-power boosters and whole airframes run about 5 to 30
+diameters long.
 
-- A cylinder's crossflow drag coefficient drops from 1.2 to a low of about 0.15 to 0.30 once the
-  [Reynolds number](../glossary.md#reynolds-number) passes about 2e5, then climbs back slowly.
-  That drop is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474, 1977:
-  page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm
-  (3.9 in) body reaches that at about 30 m/s (98 ft/s). Valetudo's 80 mm (3.1 in) at 36.4 m/s
-  (119 ft/s) is right at it.
-- So a real body that size would descend faster than the simulator says.
-- The simulator does not model that fall, and nothing in the pinned sources covers it.
+- **Length.** A long cylinder across the air drags more for its side area than a short one. NASA TN
+  D-540's Fig. 5 (printed p. 13, a circular cylinder at a Reynolds number of 88,000) reads about 0.71
+  at 2.5 diameters long, 0.82 at 10 and 0.92 at 20. Speeds below are against the prediction; on the
+  true speed, as the drop-test table above measures, the prediction is fast by more.
+  - Tumbling, at the fit's ratio of tumbling to broadside drag, the body's 0.56 is 13% low at 10
+    diameters and 23% low at 20. A finless tube then falls 7 to 12% slower than predicted (the
+    prediction 7.5 to 14% fast on the true speed).
+  - Falling flat, broadside, its body term is 0.82 to 0.92 against 0.56. A finless long tube then
+    falls 17 to 22% slower than predicted (21 to 28% fast on the true speed).
+  - Either way the descent reads fast and the drift short, the drift on the flattering side. Fins
+    take a share of the drag that length doesn't change, so a finned rocket's error is smaller.
+- **The drag crisis.** A cylinder's crossflow drag coefficient holds near 1.2 up to a
+  [Reynolds number](../glossary.md#reynolds-number) of about 200,000, then falls to about 0.3 by
+  400,000. That fall is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474,
+  1977: page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm
+  (3.9 in) body reaches its start at about 30 m/s (98 ft/s). Valetudo's 80 mm (3.1 in) at 36.4 m/s
+  (119 ft/s) in sea-level air is at about 200,000: at the start of the fall, not past it.
+- Past the crisis a body that size would fall faster than the simulator says. At its start the
+  drag has barely begun to fall, and the length effect pushes the other way. So there the real body
+  may fall faster or slower: which way the simulator errs is not known.
+- The simulator models neither effect, and nothing in the pinned sources sizes them together.
 
 **A piece on its own.** `DeviceDrag::tumbling(&assembly)` covers the whole airframe, and
 `DeviceDrag::tumbling_stages(&assembly, (first, last))` a run of whole stages.
@@ -706,6 +736,27 @@ apogee if that opening came on the way up. A note under the landing line then gi
 flight's landing ([The landing](../cli.md#the-landing) in the command-line guide). The second
 landing is this one model's high end for the body, not a bound. Plan a field with room past
 both landings, and let the range safety officer decide.
+
+### Its warnings
+
+`hpr sim`, `hpr compare`, `hpr fit` and Python's flights name four known issues of the descent and
+the motor wherever a flight meets them, each message with both signs
+([ADR-431](../decisions/0431-m10-2b24-the-descents-drag-warnings.md)). A flight on a drag of its own
+meets them too: the devices and the motor's thrust are no part of the drag's buildup.
+
+| issue | the condition | which way |
+|---|---|---|
+| [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741) | a canopy, or a drag area given directly (as a `.ork` file's parachute flies), opens | on lines about as long as the canopy is wide, a main's descent time and drift read short; on lines 0.6 of that, at 20 to 22 ft/s, its landing energy reads low ([Drag area](#drag-area)) |
+| [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756) | any device but a tumble opens | the descent time and drift read short, most under a drogue ([what the airframe's drag would add](#airframe-drag)) |
+| [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | a streamer whose drag a correlation gives opens | a pleated streamer's descent time and drift read short; a rolled one's descent rate may read low |
+| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low |
+
+- A drag area given directly may be a streamer's with a stated drag coefficient. It then warns as a
+  parachute, an over-warning.
+- Nothing in a design says whether a streamer is pleated or where a motor's curve was measured, so
+  those two warn wherever they may hold.
+- A streamer's speed is the fastest the flight's events see it fall at, from its opening to its
+  release or the landing. Between events it can pass its fit's speeds unseen.
 
 ## Parts that come apart
 
