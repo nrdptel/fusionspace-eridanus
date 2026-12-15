@@ -149,8 +149,9 @@ so these traces have fed no number the project has published.
 
 - How many of the collection's gyro logs show a swing that stands above the gyro's noise in the coast? This note
   looked at one public flight only.
-- What unit do AltOS's `gyro_*` CSV columns carry? A count of swings doesn't need it. A noise floor does, and so
-  does a tilt integrated from the rates.
+- AltOS's `gyro_roll` column is in °/s, checked against a second logger on three public flights
+  ([roll rate as flown](roll-rate-as-flown.md#1-how-the-logs-were-read), 2026-12-15). No published document says so, and
+  the pitch and yaw columns were not checked. A noise floor needs their unit, and so does a tilt integrated from them.
 - How far does turbulence pull the strongest line from the free swing's frequency? Synthetic flights through gusts
   would say.
 - Prometheus's TeleMega file was not looked at beyond its columns' first statistics, which were nearly constant.
