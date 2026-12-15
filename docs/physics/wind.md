@@ -461,7 +461,7 @@ applies.
 - **The readings.** A *handheld reading* is taken at a height of about 2 m (6.6 ft). A *mast
   reading* is taken at a height of about 10 m (33 ft), as an airport's report is. The *ground
   step* is how far the wind at a handheld reading's height falls below a mast's: measured, 16–22%
-  over grass and 8–10% over a clay playa.
+  over grass and 8–10% over one clay playa (Lucerne Dry Lake, on two windy days).
 - **The hours** are local daylight time, each named by its start: 12–16 h is noon to 5 p.m.
 
 | Reading flown at every height | Drift short of the measured profile's, 12–16 h | Drift short of the measured profile's, 9 h | Measured over |
@@ -472,7 +472,7 @@ applies.
 
 - **Where the figures come from.** Each open-land figure is a site group's median, from April to
   September with a mast wind of 3 m/s (6.7 mph) or more. A handheld range takes the wind at its
-  height as 0.77 to 0.84 of the mast's, both ends of the measured step. A reading's drift falls short of the
+  height as 0.77 to 0.84 of the mast's: 0.84 as measured at one tower, 0.77 from theory. A reading's drift falls short of the
   measured profile's by $1 - 1/R$, where $R$ is the ratio of the profile's drift to the reading's.
   At 12–16 h over open land the ratio $R$ is 1.28–1.58 for a mast reading. So its drift is 22–37%
   short of the measured profile's
@@ -480,9 +480,11 @@ applies.
   [desert and playa note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/playa-wind-step.md), §6).
 - **Balloon soundings sit at the low end.** Flown in HPR Sim in the soundings' median profiles, the
   whole flight's landing measured 35–41% short for a handheld reading and 24–31% for a mast
-  reading. At midday the Plains profilers' ratios sit 7–22% above Lamont's soundings. Those soundings are from Lamont, Oklahoma, at
-  12:30 and from 12 Western and Plains sites from 16 to 18 h
-  ([wind shear note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md), §4).
+  reading. Those soundings are from Lamont, Oklahoma, at 12:30 and from 12 Western and Plains
+  sites from 16 to 18 h ([wind shear note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md), §4). From 12 to 14 h
+  the Plains profilers' wind at 300 m (984 ft), over their mast wind, sits 7–22% above that of
+  Lamont's 12:30 soundings, site by site
+  ([hourly profiles note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md), summary).
 - **One hour can be far off either way.** On the Plains, from 9 to 16 h, a handheld reading's
   drift falls 20–57% short of one measured profile's (10th to 90th percentile, taking the wind at a
   handheld reading's height as 0.84 of the mast's). A handheld reading overstates the drift in a share of up to 5% of the
