@@ -45,10 +45,11 @@ account of each model's accuracy is on the site's model pages and *Accuracy*.
 - In wind, a slow rocket's drift rests on body lift: Juno III's apogee drift is 245 m in hpr, 240 to
   194 m over Galejs's `K` 1.0 to 1.5 (oracle corrections, #1196).
 - Flight: tip-off is flown by default for a design with two or more rail guides at different stations (M1.14b15;
-  `--no-tip-off` turns it off). What turning it off costs: RocketPy's phase, code to code with no flight, moves
-  landing points by up to 3.765% of the apogee, farther from the pad in 23 of 26 flights (ADR-357). The phase is held
-  to RocketPy's on RocketPy's normal force and in still air; its crosswind turn on hpr's own normal force is up to
-  4.010 deg/s from RocketPy's, with no independent reference (ADR-358, #1538, M1.14b12). No turbulence or thrust
+  `--no-tip-off` turns it off). RocketPy's phase, code to code with no flight, moves landing points by up to
+  3.765% of the apogee, farther from the pad in 23 of 26 flights (ADR-357): turned off, a landing point errs nearer
+  the pad, the flattering side for a landing area. The phase is held to RocketPy's on RocketPy's normal force and in still air;
+  its crosswind turn on hpr's own normal force, which a default flight in a crosswind flies, is up to 4.010 deg/s from
+  RocketPy's, with no independent reference in the validation set (ADR-358, #1538, M1.14b12). No turbulence or thrust
   misalignment; small-angle aero at every `α` (a fall with no recovery glides tail-first, #241; its ascent peaks
   unshown, #243); two apogees on a near-flat rail (#242).
   Recovery omits canopy overshoot, opening-load factor, added mass and airframe drag (the fall reads fast, the
