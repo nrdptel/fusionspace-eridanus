@@ -1,7 +1,9 @@
 //! `MonteCarlo`: a rocket flown many times, as `hpr mc` flies it, each flight's inputs scattered
 //! at random about the nominal flight's. The run's table reads as NumPy arrays.
 
-use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, MonteCarlo as Runner, Outcome, Run};
+use hpr::hpr_analysis::montecarlo::{
+    Dispersion, FailedAt, IdleScatter, MonteCarlo as Runner, Outcome, Run,
+};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::{RunTable, Values};
 use hpr::hpr_sim::FlightSummary;
@@ -39,7 +41,12 @@ const MAX_RUNS: u64 = 100_000;
 /// - the wind's direction and the rail's angle and heading, degrees.
 ///
 /// Each input is drawn from a normal distribution about its nominal value, independently. The
-/// guide's Monte Carlo page says what each does and where to find numbers for them.
+/// guide's Monte Carlo page says what each does and where to find numbers for them. A
+/// `UserWarning` is issued for each one given that the run knows changes no flight:
+/// `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is calm at every height (a
+/// wind function is never taken as calm), `delay_sd_s` when no recovery device or separation
+/// fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
+/// deploys. The warnings come once the run has flown.
 ///
 /// The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
 /// threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,
@@ -185,12 +192,38 @@ impl MonteCarlo {
             let nominal = builder.fly().map_err(|refused| refused.to_string())?;
             let inputs = builder.inputs().map_err(|refused| refused.to_string())?;
             let runner = Runner::new(inputs, dispersion).map_err(|refused| refused.to_string())?;
-            Ok::<_, String>((nominal, runner.run_parallel(seed, runs)))
+            let idle = runner.idle_scatters();
+            Ok::<_, String>((nominal, runner.run_parallel(seed, runs), idle))
         });
         if let Some(raised) = raised.take() {
             return Err(raised);
         }
-        let (nominal, run) = flown.map_err(error)?;
+        let (nominal, run, idle) = flown.map_err(error)?;
+        // Each scatter given that the run knows changes no flight, as a `UserWarning` (issue
+        // #1220).
+        let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
+        let calm =
+            "the wind is calm at every height, and a calm wind scaled or turned is still calm";
+        for scatter in idle {
+            let (name, value, why) = match scatter {
+                IdleScatter::EjectionDelay => (
+                    "delay_sd_s",
+                    delay_sd_s,
+                    "no recovery device or separation fires on a motor's timed ejection delay",
+                ),
+                IdleScatter::WindSpeed => ("wind_sd_fraction", wind_sd_fraction, calm),
+                IdleScatter::WindHeading => ("wind_from_sd_deg", wind_from_sd_deg, calm),
+                IdleScatter::DeploymentLag => (
+                    "deployment_lag_sd_s",
+                    deployment_lag_sd_s,
+                    "no recovery device deploys, so no lag is drawn",
+                ),
+            };
+            let message =
+                std::ffi::CString::new(format!("{name}={value:?} changes no flight: {why}"))
+                    .map_err(error)?;
+            PyErr::warn(py, &category, &message, 1)?;
+        }
         Ok(Self {
             runs,
             seed,

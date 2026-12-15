@@ -12,6 +12,7 @@ import pathlib
 import struct
 import subprocess
 import threading
+import warnings
 
 import numpy
 import pytest
@@ -211,6 +212,67 @@ def test_with_nothing_scattered_every_flight_is_the_nominal(repo):
     apogee = run.nominal["apogee"]["height_above_ground_m"]
     assert [bits(value) for value in run["apogee_m"]] == [bits(apogee)] * 3
     assert list(run) == run.keys() == run.columns and len(run) == len(run.columns)
+
+
+CALM = "the wind is calm at every height, and a calm wind scaled or turned is still calm"
+
+
+def test_a_scatter_that_changes_no_flight_is_warned_of(repo):
+    # Issue #1220: the wind's scatters in calm air, the delay's with no timed delay, and the lag's
+    # with no parachute.
+    rocket = hpr.Rocket.from_file(repo / DESIGN, recovery=True)
+    calm = hpr.Environment(*SITE)
+    with pytest.warns(UserWarning) as warned:
+        run = hpr.MonteCarlo(
+            rocket, calm, **RAIL, runs=3, wind_sd_fraction=0.25, wind_from_sd_deg=15.0
+        )
+    assert [str(warning.message) for warning in warned] == [
+        "wind_sd_fraction=0.25 changes no flight: " + CALM,
+        "wind_from_sd_deg=15.0 changes no flight: " + CALM,
+    ]
+    apogee = run.nominal["apogee"]["height_above_ground_m"]
+    assert [bits(value) for value in run["apogee_m"]] == [bits(apogee)] * 3
+    # In a wind, or with a wind function, which is never taken as calm, nothing is said; nor of
+    # the file's motor's delay, which is timed.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        monte_carlo(repo, runs=2, wind_sd_fraction=0.25, wind_from_sd_deg=15.0, delay_sd_s=1.0)
+        still = hpr.Environment(*SITE, wind=lambda height_m: (0.0, 0.0))
+        hpr.MonteCarlo(rocket, still, **RAIL, runs=2, wind_sd_fraction=0.25)
+
+    # A motor with no delay, its parachute at apogee.
+    plugged = hpr.Rocket("plugged", 0.0563)
+    plugged.add_nose("ogive", 0.22, "abs", wall_m=0.0015)
+    plugged.add_tube(0.9, 0.00115, "kraft_phenolic")
+    plugged.add_motor_tube(0.2, 0.029, 0.001, "kraft_phenolic")
+    plugged.add_fins(
+        3, root_chord_m=0.1, tip_chord_m=0.04, span_m=0.045, sweep_m=0.05,
+        thickness_m=0.003175, material="birch_plywood",
+    )
+    plugged.set_motor(hpr.Motor.from_catalog("H54"))
+    plugged.add_parachute("parachute", diameter_m=0.9, trigger="apogee")
+    windy = hpr.Environment(*SITE, **WIND)
+    with pytest.warns(UserWarning) as warned:
+        hpr.MonteCarlo(plugged, windy, **RAIL, runs=2, delay_sd_s=1.0, wind_sd_fraction=0.25)
+    assert [str(warning.message) for warning in warned] == [
+        "delay_sd_s=1.0 changes no flight: no recovery device or separation fires on a motor's "
+        "timed ejection delay",
+    ]
+    # With no parachute, no lag is drawn.
+    bare = hpr.Rocket("bare", 0.0563)
+    bare.add_nose("ogive", 0.22, "abs", wall_m=0.0015)
+    bare.add_tube(0.9, 0.00115, "kraft_phenolic")
+    bare.add_motor_tube(0.2, 0.029, 0.001, "kraft_phenolic")
+    bare.add_fins(
+        3, root_chord_m=0.1, tip_chord_m=0.04, span_m=0.045, sweep_m=0.05,
+        thickness_m=0.003175, material="birch_plywood",
+    )
+    bare.set_motor(hpr.Motor.from_catalog("H54"))
+    with pytest.warns(UserWarning) as warned:
+        hpr.MonteCarlo(bare, windy, **RAIL, runs=2, deployment_lag_sd_s=0.5)
+    assert [str(warning.message) for warning in warned] == [
+        "deployment_lag_sd_s=0.5 changes no flight: no recovery device deploys, so no lag is drawn",
+    ]
 
 
 def test_the_same_seed_flies_the_same_run_and_another_seed_another(repo):

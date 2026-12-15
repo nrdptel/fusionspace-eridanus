@@ -51,6 +51,13 @@
 //! instead, since a charge can't fire before its event and a wind can't blow at less than calm: a
 //! normal tail past zero becomes zero.
 //!
+//! Some can be given and still change nothing. A run knows four such cases and lists the scatters
+//! given in them ([`MonteCarlo::idle_scatters`]), so that what reports the run can say so: the
+//! wind's speed and direction when the nominal wind is calm at every height, as a calm wind scaled
+//! or turned is still calm; the ejection delay when no device or separation fires on a motor's
+//! timed delay; and the deployment lag when no recovery device deploys. Other cases, such as a
+//! lag on a device whose trigger never fires, aren't listed.
+//!
 //! # Speed
 //!
 //! Every sample flies a simulation of its own, built from its draw. None of the dispersed inputs
@@ -98,7 +105,7 @@ use hpr_motor::{BatesGrains, Delay, SolidMotor, ThrustCurve};
 use hpr_sim::recorder::BodyStep;
 use hpr_sim::{
     Device, DeviceDrag, Environment, EventKind, FlightEvent, FlightMetrics, FlightSettings,
-    FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation,
+    FlightStep, FlightSummary, Observer, Rail, Separation, SimError, Simulation, Trigger,
 };
 use serde::{Deserialize, Serialize};
 
@@ -387,6 +394,26 @@ pub struct Dispersion {
     pub rail_azimuth_sd_rad: f64,
     /// Each recovery device's lag after its trigger, s.
     pub deployment_lag_sd_s: f64,
+}
+
+/// A scatter of a [`Dispersion`] that a run knows changes none of its flights, in the one case
+/// each names ([`MonteCarlo::idle_scatters`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IdleScatter {
+    /// [`Dispersion::ejection_delay_sd_s`] when no recovery device or separation fires on a
+    /// motor's timed delay ([`Trigger::MotorDelay`]), or no motor of the flown configuration has
+    /// one ([`Delay::Seconds`]): a flight reads a delay only there.
+    EjectionDelay,
+    /// [`Dispersion::wind_speed_sd_fraction`] in a wind calm at every height: a calm wind times
+    /// any factor is calm.
+    WindSpeed,
+    /// [`Dispersion::wind_heading_sd_rad`] in a wind calm at every height: a calm wind turned is
+    /// calm.
+    WindHeading,
+    /// [`Dispersion::deployment_lag_sd_s`] when no recovery device deploys: none is flown, or
+    /// each is a tumble ([`DeviceDrag::Tumble`]), which has no lag to scatter.
+    DeploymentLag,
 }
 
 /// The flights of a run on [`Dispersion::design_file`], as it was counted against logged flights
@@ -795,6 +822,59 @@ impl MonteCarlo {
     /// The dispersion.
     pub fn dispersion(&self) -> &Dispersion {
         &self.dispersion
+    }
+
+    /// The scatters given above zero that this run knows change no flight, in [`Dispersion`]'s
+    /// order, each in the one case [`IdleScatter`] names: the ejection delay's when no motor's
+    /// timed delay fires anything, the wind's speed and direction when the nominal wind is calm at
+    /// every height ([`Wind::is_calm`]), and the deployment lag's when no recovery device deploys.
+    /// Each flight flies them as drawn, as [`MonteCarlo::inputs`] says, and they change nothing.
+    /// A scatter that changes nothing in another case is not listed, such as a lag on a device
+    /// whose trigger never fires. A wind that isn't known to be calm, such as a model of your own,
+    /// never makes its scatters idle.
+    pub fn idle_scatters(&self) -> Vec<IdleScatter> {
+        let d = &self.dispersion;
+        // A flight reads a motor's delay only where a device or a separation fires on it, and
+        // refuses one that names a motor whose delay isn't timed.
+        let timed = self.nominal.rocket.configurations[self.configuration]
+            .motors
+            .iter()
+            .any(|mounted| matches!(mounted.delay, Some(Delay::Seconds(_))));
+        let fired_on = self
+            .nominal
+            .recovery
+            .iter()
+            .map(|device| device.trigger)
+            .chain(self.nominal.separations.iter().map(|split| split.trigger))
+            .any(|trigger| matches!(trigger, Trigger::MotorDelay { .. }));
+        let calm = self.nominal.environment.wind.is_calm();
+        // A tumble isn't deployed, so its lag is never drawn ([`MonteCarlo::draw`]).
+        let deployed = self
+            .nominal
+            .recovery
+            .iter()
+            .any(|device| !matches!(device.drag, DeviceDrag::Tumble { .. }));
+        [
+            (
+                d.ejection_delay_sd_s > 0.0 && !(timed && fired_on),
+                IdleScatter::EjectionDelay,
+            ),
+            (
+                d.wind_speed_sd_fraction > 0.0 && calm,
+                IdleScatter::WindSpeed,
+            ),
+            (
+                d.wind_heading_sd_rad > 0.0 && calm,
+                IdleScatter::WindHeading,
+            ),
+            (
+                d.deployment_lag_sd_s > 0.0 && !deployed,
+                IdleScatter::DeploymentLag,
+            ),
+        ]
+        .into_iter()
+        .filter_map(|(idle, scatter)| idle.then_some(scatter))
+        .collect()
     }
 
     /// What sample `index` of a run seeded with `seed` draws.
@@ -1223,6 +1303,12 @@ impl Wind for DispersedWind {
     /// The base model's: scaling and turning a wind keeps the heights of its levels.
     fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
         self.base.table_heights_msl_m()
+    }
+
+    /// Calm when the base model is, or when its factor is 0: a calm wind scaled or turned is
+    /// still calm, and any wind times zero is calm.
+    fn is_calm(&self) -> bool {
+        self.speed_scale == 0.0 || self.base.is_calm()
     }
 }
 
@@ -1977,6 +2063,189 @@ pub(crate) mod tests {
         let apogee = |s: &FlightSummary| s.apogee.as_ref().unwrap().height_above_ground_m;
         let nominal_apogee = apogee(&base.fly().unwrap());
         assert_ne!(apogee(flight.summary().unwrap()), nominal_apogee);
+    }
+
+    /// Issue #1220: the wind's scatters are idle in air calm at every height, the delay's when no
+    /// motor's timed delay fires anything, the lag's when no device deploys, and only then; a run
+    /// given nothing but idle scatters flies the nominal apogee and landing in each of 8 samples.
+    #[test]
+    fn idle_scatters_are_the_ones_that_change_no_flight() {
+        use IdleScatter::{DeploymentLag, EjectionDelay, WindHeading, WindSpeed};
+        let calm = |mut inputs: FlightInputs| {
+            inputs.environment = inputs.environment.with_wind(ConstantWind::calm());
+            inputs
+        };
+        let delayed = |mut inputs: FlightInputs, delay: Option<Delay>| {
+            inputs.rocket.configurations[0].motors[0].delay = delay;
+            inputs
+        };
+        // The drogue on the first motor's delay, in place of apogee.
+        let fired = |mut inputs: FlightInputs| {
+            inputs.recovery[0].trigger = Trigger::MotorDelay { motor: 0 };
+            inputs
+        };
+        let idle = |inputs: FlightInputs, dispersion: Dispersion| {
+            MonteCarlo::new(inputs, dispersion).unwrap().idle_scatters()
+        };
+        let every = every_dispersion();
+        let timed = Some(Delay::Seconds(6.0));
+        assert_eq!(idle(fired(delayed(nominal(), timed)), every), []);
+        for untimed in [None, Some(Delay::Plugged), Some(Delay::ZeroOrPlugged)] {
+            assert_eq!(idle(delayed(nominal(), untimed), every), [EjectionDelay]);
+            assert_eq!(
+                idle(calm(delayed(nominal(), untimed)), every),
+                [EjectionDelay, WindSpeed, WindHeading]
+            );
+        }
+        assert_eq!(
+            idle(calm(fired(delayed(nominal(), timed))), every),
+            [WindSpeed, WindHeading]
+        );
+        // A timed delay nothing fires on: the drogue opens at apogee.
+        assert_eq!(idle(delayed(nominal(), timed), every), [EjectionDelay]);
+        // A separation on the delay reads it too.
+        let mut split = delayed(nominal(), timed);
+        split.separations = vec![Separation::new(Trigger::MotorDelay { motor: 0 }, 0)];
+        assert_eq!(idle(split, every), []);
+
+        // Two motors: one timed is enough; both untimed, the delay is idle.
+        let two = |first: Option<Delay>, second: Option<Delay>| {
+            let mut inputs = fired(nominal());
+            let motors = &mut inputs.rocket.configurations[0].motors;
+            motors.push(motors[0].clone());
+            motors[0].delay = first;
+            motors[1].delay = second;
+            inputs
+        };
+        let plugged = Some(Delay::Plugged);
+        assert_eq!(idle(two(plugged, timed), every), []);
+        assert_eq!(idle(two(timed, plugged), every), []);
+        assert_eq!(idle(two(plugged, None), every), [EjectionDelay]);
+        // The flown configuration's motors count, not the first configuration's.
+        let second = |flown: Option<Delay>, other: Option<Delay>| {
+            let mut inputs = fired(delayed(nominal(), other));
+            let mut configuration = inputs.rocket.configurations[0].clone();
+            configuration.id = "second".to_owned();
+            configuration.motors[0].delay = flown;
+            inputs.rocket.configurations.push(configuration);
+            inputs.configuration_id = "second".to_owned();
+            inputs
+        };
+        assert_eq!(idle(second(timed, plugged), every), []);
+        assert_eq!(idle(second(plugged, timed), every), [EjectionDelay]);
+
+        // The lag: idle with no device, or tumbles only.
+        let lag_only = Dispersion {
+            deployment_lag_sd_s: 0.3,
+            ..Dispersion::default()
+        };
+        let mut bare = nominal();
+        bare.recovery.clear();
+        assert_eq!(idle(bare, lag_only), [DeploymentLag]);
+        let mut tumbling = nominal();
+        tumbling.recovery[0].drag = DeviceDrag::Tumble {
+            drag_area_m2: 0.01,
+            body_profile_m2: 0.05,
+            fin_area_m2: 0.01,
+        };
+        assert_eq!(idle(tumbling.clone(), lag_only), [DeploymentLag]);
+        assert_eq!(idle(nominal(), lag_only), []);
+        // A tumble beside a canopy: the canopy's lag is drawn.
+        let mut mixed = nominal();
+        mixed.recovery.push(tumbling.recovery[0].clone());
+        assert_eq!(idle(mixed, lag_only), []);
+
+        // Each wind scatter alone, and none when its standard deviation is zero.
+        let speed_only = Dispersion {
+            wind_speed_sd_fraction: 0.2,
+            ..Dispersion::default()
+        };
+        let heading_only = Dispersion {
+            wind_heading_sd_rad: 0.2,
+            ..Dispersion::default()
+        };
+        assert_eq!(idle(calm(nominal()), speed_only), [WindSpeed]);
+        assert_eq!(idle(calm(nominal()), heading_only), [WindHeading]);
+        assert_eq!(idle(calm(nominal()), Dispersion::default()), []);
+        // A wind scaled to nothing is calm, and so is a calm wind scaled and turned; a wind of
+        // your own never is.
+        let wrapped = |base: Arc<dyn Wind>, scale: f64| {
+            let mut inputs = nominal();
+            inputs.environment.wind = Arc::new(DispersedWind::new(base, scale, 0.5).unwrap());
+            inputs
+        };
+        let windy = Arc::clone(&nominal().environment.wind);
+        assert_eq!(
+            idle(wrapped(Arc::clone(&windy), 0.0), speed_only),
+            [WindSpeed]
+        );
+        assert_eq!(idle(wrapped(windy, 1.5), speed_only), []);
+        let still: Arc<dyn Wind> = Arc::new(ConstantWind::calm());
+        assert_eq!(idle(wrapped(still, 1.5), speed_only), [WindSpeed]);
+        #[derive(Debug)]
+        struct Still;
+        impl Wind for Still {
+            fn wind(&self, _height_msl_m: f64) -> Result<WindSample, AtmosError> {
+                Ok(WindSample {
+                    velocity_enu_m_s: DVec3::ZERO,
+                    extrapolated: None,
+                })
+            }
+        }
+        let mut own = nominal();
+        own.environment = own.environment.with_wind(Still);
+        assert_eq!(idle(own, speed_only), []);
+
+        // Idle scatters fly the nominal flight: each sample's apogee and landing are its own,
+        // though every idle input was drawn away from its nominal value.
+        let inputs = calm(delayed(nominal(), Some(Delay::Plugged)));
+        let only_idle = Dispersion {
+            ejection_delay_sd_s: 2.0,
+            wind_speed_sd_fraction: 0.5,
+            wind_heading_sd_rad: 1.0,
+            ..Dispersion::default()
+        };
+        let run = MonteCarlo::new(inputs, only_idle).unwrap();
+        assert_eq!(run.idle_scatters(), [EjectionDelay, WindSpeed, WindHeading]);
+        let nominal_summary = run.nominal().fly().unwrap();
+        let landed = |summary: &FlightSummary| {
+            summary
+                .nose_landing()
+                .map(|landing| (landing.east_m, landing.north_m))
+        };
+        let apogee = |summary: &FlightSummary| {
+            summary
+                .apogee
+                .as_ref()
+                .map(|apogee| apogee.height_above_ground_m)
+        };
+        for index in 0..8 {
+            let draw = run.draw(SEED, index);
+            assert_ne!(draw.wind_speed_scale, 1.0);
+            assert_ne!(draw.wind_turn_rad, 0.0);
+            assert_ne!(draw.ejection_delay_offset_s[0], 0.0);
+            let flown = run.fly(&draw).unwrap();
+            assert_eq!(apogee(&flown), apogee(&nominal_summary));
+            assert_eq!(landed(&flown), landed(&nominal_summary));
+        }
+        // So do a timed delay nothing fires on and a lag with no device: a ballistic flight.
+        let mut inputs = delayed(nominal(), timed);
+        inputs.recovery.clear();
+        let only_idle = Dispersion {
+            ejection_delay_sd_s: 2.0,
+            deployment_lag_sd_s: 0.5,
+            ..Dispersion::default()
+        };
+        let run = MonteCarlo::new(inputs, only_idle).unwrap();
+        assert_eq!(run.idle_scatters(), [EjectionDelay, DeploymentLag]);
+        let nominal_summary = run.nominal().fly().unwrap();
+        for index in 0..8 {
+            let draw = run.draw(SEED, index);
+            assert_ne!(draw.ejection_delay_offset_s[0], 0.0);
+            let flown = run.fly(&draw).unwrap();
+            assert_eq!(apogee(&flown), apogee(&nominal_summary));
+            assert_eq!(landed(&flown), landed(&nominal_summary));
+        }
     }
 
     #[test]

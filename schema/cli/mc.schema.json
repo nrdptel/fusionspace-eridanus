@@ -48,6 +48,13 @@
       "format": "uint",
       "minimum": 0
     },
+    "idle_options": {
+      "description": "The options given above zero that this run knows change no flight, each also warned of in\n`warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed\nejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every\nheight, and `--deployment-lag-sd` when no recovery device deploys. An option that changes\nnothing in another case isn't listed. `dispersion` still gives them as given; the text's\n`scattered` line leaves them out.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "issues": {
       "description": "The known errors in HPR Sim's drag or stability that the nominal flight meets.",
       "type": "array",
@@ -156,6 +163,7 @@
     "motors",
     "launch",
     "dispersion",
+    "idle_options",
     "seed",
     "runs",
     "flown",
@@ -889,9 +897,14 @@
           "description": "The most of all the flights the same scatter could give that may not land, a failed\nflight among them, at 95% confidence: the one-sided Clopper–Pearson upper bound on the\nflights tried less `count`.",
           "type": "number",
           "format": "double"
+        },
+        "separates": {
+          "description": "Whether a flight can land in more than one piece: the stack flown has a separation, under\npower or with nothing left to burn, whether or not a flight reaches it. The landings are\neach flight's part that keeps the nose, as `landing_distance_m` is: the sustainer after a\npowered separation, the forward part after a separation with nothing left to burn. The\nother parts' landings are left out.",
+          "type": "boolean"
         }
       },
       "required": [
+        "separates",
         "count",
         "not_landed_up_to",
         "ellipses"

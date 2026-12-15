@@ -1540,7 +1540,7 @@ value for it. The opening shock is each flight's largest drag over the mass of t
 from its devices, in m/s² and then in g: the [opening load](glossary.md#opening-load) over the
 mass, without gravity. (A motor still burning when a device opens adds its thrust.) A canopy in
 steady fall carries 1 g, so the figure reads at least about 1 g unless the flight reaches the
-ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near 1.0 g
+ground before its canopy reaches steady fall; a median near 1.0 g
 means the openings were no harder than the steady fall. The opening airspeed is the fastest a
 device on the stack, or on the part that keeps the nose, opened through the air, the speed that
 load follows.
@@ -1550,7 +1550,7 @@ part that keeps the nose, whether its devices opened before the split or after: 
 its own devices' drag over its own mass, as the simulator flies that part as a point, with no
 drag from its airframe. The part dropped aft counts in neither figure. An
 [ejection](glossary.md#ejection) that parts the stack, or the part that keeps the nose, ends
-the opening shock's count: from the charge on, neither the piece ahead of the parted joint (a
+the opening shock's count in the library's flights; `hpr mc` flies no ejection: from the charge on, neither the piece ahead of the parted joint (a
 nose cone pushed off is that piece alone) nor the pieces behind it count. The opening airspeed
 still counts the openings of the piece ahead.
 
@@ -1656,7 +1656,10 @@ what makes the flights fail, and run it again. In the JSON these are each spread
 when every flight has a value. [Failed flights are counted](monte-carlo.md#failed-flights-are-counted)
 shows the arithmetic.
 
-[Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. The
+[Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. They are
+drawn about each flight's landing of the part that keeps the nose. When the design can come apart,
+a heading over the landing lines says so (`landing.separates` in the JSON):
+`where each flight's part that keeps the nose landed; the other parts are left out`. The
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
 lands inside it that often. `flights inside` counts the run's own landings inside each, a failed flight counted
@@ -1697,6 +1700,15 @@ start from, with their sources.
 | `--inclination-sd DEG` | the rail's angle above the horizon | `rail_elevation_sd_rad` |
 | `--heading-sd DEG` | the rail's heading | `rail_azimuth_sd_rad` |
 | `--deployment-lag-sd S` | each recovery device's lag after its trigger, s | `deployment_lag_sd_s` |
+
+An option the run knows changes no flight is warned of and left off the `scattered, one standard
+deviation each:` line. That's `--wind-sd` and `--wind-from-sd` when the wind is calm at every
+height, as it is with neither `--wind` nor `--weather`; `--delay-sd` when no recovery device or
+separation fires on a motor's timed ejection delay, as with a plugged motor; and
+`--deployment-lag-sd` when no recovery device deploys. The JSON keeps the option in `dispersion`,
+as given, and lists it in `idle_options`. With only such options given, the note says no input is
+scattered. Other options that change nothing go uncaught, such as a lag on a device whose trigger
+never fires.
 
 `--runs N` sets how many flights, 1 to 100,000 (100 by default). `--seed N` picks the random draws
 (0 by default). The same seed, design and options give the same flights, bit for bit, on one

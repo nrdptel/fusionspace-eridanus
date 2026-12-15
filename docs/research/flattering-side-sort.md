@@ -16,14 +16,14 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **310 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
-  label, less the seven a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327 and #1743 (§3). None was closed or unlabeled by the
+- **309 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
+  label, less the eight a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743 and #1220 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **146 need a warning:** 46 flattering, 42 mixed and 58 of unknown sign. The other 164 are 11 on the safe side and
+- **145 need a warning:** 45 flattering, 42 mixed and 58 of unknown sign. The other 164 are 11 on the safe side and
   153 that are no accuracy error.
-- **96 of the 146 are warned by name, 50 are not.** Those 50 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+- **96 of the 145 are warned by name, 49 are not.** Those 49 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b15 and M10.2b19
-  to M10.2b22 warned of 76 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871 and #1180 (§3).
+  to M10.2b22 warned of 76 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180 and #1220 (§3).
 - **The four warnings that name a closed issue still hold** (#1198, #1290, #1788 and #1790, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -33,7 +33,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or labeled
 `P-critical` or `env-core` from that day to the record's. On the record's day the same query gives 317: the 316 and
 #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or lost its label by then; fixes
-have since closed #1726, #1786, #871, #1180, #1767, #1327 and #1743 (§3), and the record lists each as closed with no row. No issue is
+have since closed #1726, #1786, #871, #1180, #1767, #1327, #1743 and #1220 (§3), and the record lists each as closed with no row. No issue is
 open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and closed before the population's day.
 
 ## 2. The five sorts and the flattering side
@@ -101,18 +101,18 @@ error, as #866 and #867).
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 46 | 33 | 13 |
+| flattering | 45 | 33 | 12 |
 | mixed | 42 | 26 | 16 |
 | unknown sign | 58 | 37 | 21 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 153 | not needed | not needed |
-| all | 310 | 96 | 50 |
+| all | 309 | 96 | 49 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
-M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four and M10.2b22's four. Seven left the table,
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four and M10.2b22's four. Eight left the table,
 each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
 M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events), #1767 (unknown, warned by
-M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments) and #1743 (no accuracy error; #1961: the digits check). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
+M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments), #1743 (no accuracy error; #1961: the digits check) and #1220 (flattering; #2037: hpr mc's warnings of a scatter that changes no flight). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
 names #616, #622, #633, #635, #667, #678 and #709. M10.2b15 names #618, #619, #710 and #1346 in #1198's. M10.2b21 names #234 in #679's, and #767 in #228's and #679's.
 
 Warned by name:
@@ -125,7 +125,7 @@ Warned by name:
   #1654, #1774, #1782.
 
 Not warned, M10.2b3's list:
-- **flattering (13):** #595, #756, #1201, #1220, #1236, #1249, #1251, #1253, #1272, #1353, #1474, #1494, #1777.
+- **flattering (12):** #595, #756, #1201, #1236, #1249, #1251, #1253, #1272, #1353, #1474, #1494, #1777.
 - **mixed (16):** #675, #741, #755, #994, #1038, #1150, #1155, #1165, #1223, #1255, #1263, #1264, #1274, #1314, #1354,
   #1552.
 - **unknown sign (21):** #665, #666, #668, #670, #673, #879, #890, #916, #1033, #1067, #1239, #1240, #1348, #1412,

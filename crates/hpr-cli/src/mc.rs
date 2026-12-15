@@ -15,14 +15,15 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use hpr::hpr_analysis::ellipse::{Ellipse, Scatter};
-use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, MonteCarlo, Outcome, Run};
+use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, IdleScatter, MonteCarlo, Outcome, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::RunTable;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 
 use crate::output::{
-    EllipseKind, Export, ExportFormat, FlagKind, McCountedQuantile, McDispersion, McEllipse,
-    McExportMeta, McFailed, McFailedAt, McFailure, McFlag, McLanding, McNominal, McRun, McSpread,
+    EllipseKind, Export, ExportFormat, FlagKind, InputWarning, McCountedQuantile, McDispersion,
+    McEllipse, McExportMeta, McFailed, McFailedAt, McFailure, McFlag, McLanding, McNominal, McRun,
+    McSpread, WarningKind,
 };
 use crate::sim::{self, FlightArgs, Setup};
 use crate::{Failure, Out};
@@ -104,19 +105,7 @@ impl McArgs {
             heading_sd_deg: self.heading_sd,
             deployment_lag_sd_s: self.deployment_lag_sd,
         };
-        for (option, value) in [
-            ("--mass-sd", self.mass_sd),
-            ("--cg-sd", self.cg_sd),
-            ("--drag-sd", self.drag_sd),
-            ("--impulse-sd", self.impulse_sd),
-            ("--burn-time-sd", self.burn_time_sd),
-            ("--delay-sd", self.delay_sd),
-            ("--wind-sd", self.wind_sd),
-            ("--wind-from-sd", self.wind_from_sd),
-            ("--inclination-sd", self.inclination_sd),
-            ("--heading-sd", self.heading_sd),
-            ("--deployment-lag-sd", self.deployment_lag_sd),
-        ] {
+        for (option, value) in given.options() {
             if !(value.is_finite() && value >= 0.0) {
                 return Err(Failure::helped(
                     format!(
@@ -206,7 +195,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let opening = run
         .distribution(|flight| flight.max_deployment_airspeed_m_s.map(|peak| peak.value))
         .map_err(analysis)?;
-    let landing = landing(&run).map_err(analysis)?;
+    let landing = landing(&run, !monte_carlo.nominal().separations.is_empty()).map_err(analysis)?;
     let mut read = setup.read;
     // `hpr sim`'s notes on the flight's own numbers, said of the nominal flight; a scattered
     // flight may differ, and its figures are in the export.
@@ -226,7 +215,25 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &nominal,
         &run,
     ));
-    if given == McDispersion::default() {
+    let idle = idle_options(&monte_carlo, &given);
+    read.warnings
+        .extend(idle.iter().map(|(option, value, why)| InputWarning {
+            at: format!("{option} {value}"),
+            kind: WarningKind::Unusual,
+            message: (*why).to_owned(),
+        }));
+    let idle_options: Vec<String> = idle
+        .iter()
+        .map(|(option, _, _)| (*option).to_owned())
+        .collect();
+    // No option given, or only ones the run knows change nothing: every flight is the nominal
+    // one.
+    let acting = given
+        .options()
+        .into_iter()
+        .filter(|(option, value)| *value > 0.0 && !idle_options.iter().any(|idle| idle == option))
+        .count();
+    if acting == 0 {
         read.notes.push(
             "no input is scattered, so every flight is the nominal one: give a standard \
              deviation, such as --impulse-sd 0.03, to scatter one"
@@ -295,6 +302,7 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         motors,
         launch: sim::launch(&args.flight),
         dispersion: given,
+        idle_options,
         seed: args.seed,
         runs: args.runs,
         flown: run.samples.len() - run.failed().count(),
@@ -325,6 +333,36 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     to.emit(&document, |out, diagnostics| {
         crate::mc_text::print(&document, out, diagnostics)
     })
+}
+
+/// Each scatter of `monte_carlo` known to change no flight ([`MonteCarlo::idle_scatters`]): its
+/// option as the command line names it, its value as `given`, and why.
+fn idle_options(
+    monte_carlo: &MonteCarlo,
+    given: &McDispersion,
+) -> Vec<(&'static str, f64, &'static str)> {
+    const CALM: &str = "it changes no flight: the wind is calm at every height, and a calm wind \
+                        scaled or turned is still calm; give a wind that blows with --wind or \
+                        --weather";
+    monte_carlo
+        .idle_scatters()
+        .into_iter()
+        .map(|idle| match idle {
+            IdleScatter::EjectionDelay => (
+                "--delay-sd",
+                given.delay_sd_s,
+                "it changes no flight: no recovery device or separation fires on a motor's timed \
+                 ejection delay",
+            ),
+            IdleScatter::WindSpeed => ("--wind-sd", given.wind_sd_fraction, CALM),
+            IdleScatter::WindHeading => ("--wind-from-sd", given.wind_from_sd_deg, CALM),
+            IdleScatter::DeploymentLag => (
+                "--deployment-lag-sd",
+                given.deployment_lag_sd_s,
+                "it changes no flight: no recovery device deploys, so no lag is drawn",
+            ),
+        })
+        .collect()
 }
 
 /// The warnings for where the run's flights went past an end of the `--weather` profile's levels
@@ -596,7 +634,7 @@ fn bound(bound: CountedQuantile) -> McCountedQuantile {
 }
 
 /// The landings' center and ellipses: the scatter's 50% and 95%, then the next flight's 95%.
-fn landing(run: &Run) -> Result<McLanding, hpr::hpr_analysis::AnalysisError> {
+fn landing(run: &Run, separates: bool) -> Result<McLanding, hpr::hpr_analysis::AnalysisError> {
     let scatter = run.landing()?;
     let center = scatter.mean();
     let mut ellipses = Vec::new();
@@ -610,6 +648,7 @@ fn landing(run: &Run) -> Result<McLanding, hpr::hpr_analysis::AnalysisError> {
         }
     }
     Ok(McLanding {
+        separates,
         count: scatter.count(),
         not_landed_up_to: up_to(run.samples.len() - scatter.count(), run.samples.len()),
         center_east_m: center.map(|c| c[0]),
