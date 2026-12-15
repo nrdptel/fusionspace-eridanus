@@ -154,7 +154,7 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
 
 Three choices can go the other way. A fin with an airfoil section reads a few percent high, and one
 sharpened to a wedge or beveled over much of its chord reads higher still. On a nearly rectangular
-fin, a taper ratio above 0.87, the taper factor reads about 1% high. A
+fin, Martin's taper factor reads a little high. A
 booster's fins are held to the whole flight's max q, without a check of the booster's own after
 it separates.
 
