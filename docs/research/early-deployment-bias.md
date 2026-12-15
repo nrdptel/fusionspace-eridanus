@@ -86,14 +86,14 @@ collection here is an aggregate (ADR-151). How sure: high that 18 of the 19 char
 - **Without that one source** the 43 flights read +5.51% (OpenRocket) and +6.62% (HPR Sim). The 9 early flights left
   average +14.28% but have a median of +3.41%: four of five from one source read high; the fifth and four from two
   others sit near zero.
-- **Every stratum of five or more flights keeps a gap:** below Mach 0.8, +17.70% (13 early) against +5.46% (17); Mach
-  0.8 or more, +12.42% (6) against +0.92% (17); class J or below, +19.13% (8) against +5.97% (20). Class K is 8 early
-  to 1, all 8 from one source, so motor class and source can't be told apart.
+- **Every stratum with five or more flights on each side keeps a gap** (OpenRocket): below Mach 0.8, +17.70% (13
+  early) against +5.46% (17); Mach 0.8 or more, +12.42% (6) against +0.92% (17); class J or below, +19.13% (8) against
+  +5.97% (20). Class K is 8 early to 1, all 8 from one source, so motor class and source can't be told apart.
 - **One source still has a gap of its own.** The only source with both kinds in numbers reads 15.65 points higher
   (OpenRocket) on its 5 early flights than on its 9 others (one-sided permutation p = 0.022). Two of those early
   flights and one other are copies of one design file, flown on one day, that read far apart for one simulated apogee:
-  the builds differ from the file. Without that trio, 3 early flights against 8 others can't settle it. The source's
-  own means are left out: with the figures above they would give a group of four flights.
+  the builds differ from the file (**Inference**). Without that trio, 3 early flights against 8 others can't settle
+  it. The source's own means are left out: with the figures above they would give a group of four flights.
 
 ## The flag's edge is soft
 
@@ -138,8 +138,8 @@ manifest and OpenRocket 24.12's per-flight record, all under the gitignored `ref
 stay there. Each early log's altitude trace (PerfectFlite `.pf2`, Featherweight `.FIPa` decoded with the collection's
 own tool, Altus Metrum CSV) was fitted over the 1.0, 1.5 and 2.5 s before its event. No simulation was rerun.
 No simulation's error against the logs here is of fewer than five flights, alone or by subtraction from another
-figure in the note: the floor the report's own groups keep (`BIN_FLOOR` in `xtask/src/tip_off_flights.rs`). Single
-flights and smaller groups are described in words (2026-12-15).
+figure in the note: the floor the report's own groups keep (`BIN_FLOOR` in `xtask/src/tip_off_flights.rs`). The
+errors of single flights and smaller groups are described in words (2026-12-15).
 
 ## Sources (read 2026-10-15)
 
