@@ -36,6 +36,7 @@ closed = [
   { number = 1155, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and row G22 say a glued root's stiffness against a clamp is unmeasured, give the larger root-spring drops beside the partial-clamp figures, and say HPR Sim takes no mounting factor", fixed = true },
   { number = 1255, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page names the taper factor's turn above a taper ratio of 0.870, up to 1.04% high, and off-axis wood grain in the coupled class with its open sign", fixed = true },
   { number = 1769, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and FlutterMargin::speed_ratio give Martin's case for each side above Mach 2, and FlutterPanel::issues warns of a fin the figure 3 reading passes past its flutter speed, a test and a mutation probe pinning it", fixed = true },
+  { number = 755, by = "the M10.2b24 pull request (ADR-431): the recovery page gives the tumble fit's length range, 2.3 to 2.8 diameters, the length effect's size and sign for a tumbling and a flat fall from TN D-540 Fig. 5, and places the 36 m/s case at the drag crisis's start with both signs", fixed = true },
 ]
 
 [audit]
@@ -902,8 +903,8 @@ sort = "mixed"
 bears_on = "descent time, drift, landing energy"
 side = "drift short on long lines; descent rate low on short lines"
 evidence = "Knacke curves: C_D0 0.85-1.05 at 15-22 ft/s vs 0.775 default, drift 3.5-12% short; on 0.6 D_0 lines at 20-22 ft/s landing energy reads 3.5-14% low (2026-11-03). Descent rate high on long lines."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::CanopyDragAtSpeed (hpr sim, compare, fit, Python), where a canopy or a drag area opens"
 
 [[issue]]
 number = 746
@@ -922,24 +923,14 @@ side = "-"
 evidence = "Asks for a committed score of ERA5's wind error against descent-derived winds, a reference for comparisons and the wind fit's prior; no HPR Sim output shown wrong."
 
 [[issue]]
-number = 755
-title = "State the tumble model's length limit and the open sign at 36 m/s on the recover"
-sort = "mixed"
-bears_on = "tumbling descent rate and drift"
-side = "long tubes: drift short; past the drag crisis: descent rate low"
-evidence = "TN D-540: broadside drag 0.82-0.92 at l/d 10-20 vs fit's 0.71; long tubes predicted 7-22% too fast (drift short, rate high). Page says past the crisis bodies fall faster; 36 m/s sign open."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 756
 title = "Measure the airframe's share of drogue-phase drag on the flight collection"
 sort = "flattering"
 bears_on = "drogue descent time and drift"
 side = "drift and descent time read short (rate reads high)"
 evidence = "Airframe drag omitted under a drogue; public flights show extra drag (95 vs 159.8 ft/s, ~20%); 2026-11-04 hand estimate: drift 16-19% short on an invented rocket."
-warned = false
-warned_by = "#179 and #354 warnings cover separated parts' airframe drag, not the drogue phase"
+warned = true
+warned_by = "issues.rs KnownIssue::AirframeDragUnderDevice (hpr sim, compare, fit, Python), where any device but a tumble opens"
 audit = "mixed"
 
 [[issue]]
@@ -1720,8 +1711,8 @@ sort = "mixed"
 bears_on = "streamer descent rate and drift"
 side = "pleated: descent high, drift short; rolled: descent low"
 evidence = "Default model predicts Stenberg's pleated streamers +37% to +109% fast (drift short, comment says drift flattered) and the rolled one 9% slow."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::PleatedStreamer (hpr sim, compare, fit, Python), where a streamer opens"
 
 [[issue]]
 number = 1188
@@ -1894,8 +1885,8 @@ sort = "mixed"
 bears_on = "streamer descent rate; apogee at high sites"
 side = "descent low on large streamers by paper trend; apogee low at altitude"
 evidence = "Held Filippone curve reads 19% slow vs the paper's area trend (Kidwell's drop points other way); missing nozzle term reads apogee 1.5% low from a 1,400 m site."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "issues.rs KnownIssue::PastItsFit (hpr sim, compare, fit, Python), where a streamer opens past its fit or a motor flies its curve as measured; hpr mc gives the nominal flight's"
 
 [[issue]]
 number = 1270

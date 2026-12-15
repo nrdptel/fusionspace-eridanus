@@ -16,14 +16,14 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **302 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
-  label, less the fifteen a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743, #1220, #1223, #1249, #1354, #1150, #1155, #1255 and #1769 (§3). None was closed or unlabeled by the
+- **301 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
+  label, less the sixteen a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769 and #755 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **138 need a warning:** 44 flattering, 37 mixed and 57 of unknown sign. The other 164 are 11 on the safe side and
+- **137 need a warning:** 44 flattering, 36 mixed and 57 of unknown sign. The other 164 are 11 on the safe side and
   153 that are no accuracy error.
-- **98 of the 138 are warned by name, 40 are not.** Those 40 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+- **102 of the 137 are warned by name, 35 are not.** Those 35 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16 and M10.2b19
-  to M10.2b23 warned of 78 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255 and #1769 (§3).
+  to M10.2b24 warned of 82 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769 and #755 (§3).
 - **The four warnings that name a closed issue still hold** (#1198, #1290, #1788 and #1790, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -101,33 +101,33 @@ error, as #866 and #867).
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 44 | 34 | 10 |
-| mixed | 37 | 27 | 10 |
+| flattering | 44 | 35 | 9 |
+| mixed | 36 | 30 | 6 |
 | unknown sign | 57 | 37 | 20 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 153 | not needed | not needed |
-| all | 302 | 98 | 40 |
+| all | 301 | 102 | 35 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
-M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four, M10.2b22's four, M10.2b23's one and M10.2b16's one (#675). Fifteen left the table,
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four, M10.2b22's four, M10.2b23's one, M10.2b16's one (#675) and M10.2b24's four (#741, #756, #1165, #1264). Sixteen left the table,
 each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
 M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events), #1767 (unknown, warned by
-M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments), #1743 (no accuracy error; #1961: the digits check), #1220 (flattering; #2037: hpr mc's warnings of a scatter that changes no flight), #1223 (mixed; M10.2b23: margins and speeds rounded to their cautious side), #1249 (flattering; M10.2b23: the pad's margin, the caliber's diameter named and hpr mc's margins) #1354 (mixed; M10.2b23: the CG's source named), and four of M10.2b16's, on the flutter page: #1150 (mixed; coupled and wash-in laminates), #1155 (mixed; a glued root), #1255 (mixed; the taper factor near a rectangle and off-axis grain) and #1769 (unknown; the figure 3 reading above Mach 2, its warning beside). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
+M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments), #1743 (no accuracy error; #1961: the digits check), #1220 (flattering; #2037: hpr mc's warnings of a scatter that changes no flight), #1223 (mixed; M10.2b23: margins and speeds rounded to their cautious side), #1249 (flattering; M10.2b23: the pad's margin, the caliber's diameter named and hpr mc's margins) #1354 (mixed; M10.2b23: the CG's source named), and four of M10.2b16's, on the flutter page: #1150 (mixed; coupled and wash-in laminates), #1155 (mixed; a glued root), #1255 (mixed; the taper factor near a rectangle and off-axis grain) and #1769 (unknown; the figure 3 reading above Mach 2, its warning beside), and #755 (mixed; M10.2b24: the tumble fit's length range and the drag crisis's start, on the recovery page). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
 names #616, #622, #633, #635, #667, #678 and #709. M10.2b15 names #618, #619, #710 and #1346 in #1198's. M10.2b21 names #234 in #679's, and #767 in #228's and #679's.
 
 Warned by name:
-- **flattering (34):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #773,
-  #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1777,
+- **flattering (35):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #756,
+  #773, #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1777,
   #1790.
-- **mixed (27):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #675, #725, #782, #789, #805,
-  #858, #870, #913, #1020, #1070, #1103, #1108, #1513, #1514, #1788.
+- **mixed (30):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #675, #725, #741, #782, #789,
+  #805, #858, #870, #913, #1020, #1070, #1103, #1108, #1165, #1264, #1513, #1514, #1788.
 - **unknown sign (37):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #667, #672, #674, #676, #678, #679, #680,
   #681, #701, #710, #717, #761, #767, #875, #958, #981, #1052, #1073, #1281, #1299, #1301, #1346, #1403, #1572, #1597,
   #1654, #1774, #1782.
 
 Not warned, M10.2b3's list:
-- **flattering (10):** #595, #756, #1201, #1236, #1251, #1253, #1272, #1353, #1474, #1494.
-- **mixed (10):** #741, #755, #994, #1038, #1165, #1263, #1264, #1274, #1314, #1552.
+- **flattering (9):** #595, #1201, #1236, #1251, #1253, #1272, #1353, #1474, #1494.
+- **mixed (6):** #994, #1038, #1263, #1274, #1314, #1552.
 - **unknown sign (20):** #665, #666, #668, #670, #673, #879, #890, #916, #1033, #1067, #1239, #1240, #1348, #1412,
   #1424, #1432, #1479, #1521, #1538, #1727.
 
