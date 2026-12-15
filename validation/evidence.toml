@@ -743,7 +743,7 @@ claim = "Martin's flutter criterion (NACA TN 4197) places a fin against the line
 pages = ["physics/flutter.md#in-short"]
 kind = "spec"
 wanted = "real"
-not_checked = "a hobby rocket's flutter, but for one sighting of inferred fin material; that it errs safe, which nothing shows; a fin glued to a tube, whose root's stiffness against a clamp is unmeasured (one fin set through the tube wall rang stiffer in first bending, its twisting unmeasured), where in tunnels halving a root spring cut a wing's onset to 0.63 to 0.65 and softening one onto coincidence to below 0.42 (docs/research/fin-root-mounting-stiffness.md); at least four kinds that fluttered below HPR Sim's speed in tests: plies coupling bending to twist (1.06 to 1.45 times the onset, one lab's clamped plates at 27 to 29 m/s, docs/research/laminate-fin-flutter-onsets.md), built-up wings (up to 1.47), stiff inboard with a soft tip and trailing edge (1.05 to 1.43 or more), solid swept fins (1.17 to 1.42, or up to 1.80 on another reading); wash-in laminates that diverge instead (up to 3.14 times the divergence speed, the same lab's), none a bound"
+not_checked = "a hobby rocket's flutter, but one sighting, its fin material inferred; that it errs safe, which nothing shows; a glued root's stiffness against a clamp, unmeasured (one through-the-wall fin rang stiffer in first bending; a softer root spring cut tunnel onsets a third or more); four kinds fluttered below HPR Sim's speed in tests: coupled plies (1.06 to 1.45 times the onset, one lab's clamped plates), built-up wings (up to 1.47), soft-edged wings (1.05 to 1.43 or more), swept solid fins (1.17 to 1.42, or 1.80 on one reading); wash-in laminates diverge (up to 3.14 times); none a bound"
 issue = 675
 
 [[row.searched]]

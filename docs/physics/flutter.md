@@ -31,8 +31,8 @@ other, to your fins and your rocket's flight.
   the measured onset, so above 1 means HPR Sim's speed is too high:
   - plies that couple bending to twist, as an off-axis layup's do, or wood grain at an angle
     ([Shear moduli](#shear-moduli)). MIT's 30° and 45° washout plates twist tip nose down as they
-    bend. Over two theses' onsets at 27 to 29 m/s and two sets of ply properties, they read 1.06
-    to 1.45 ([laminate flutter onsets][laminate-note], §2);
+    bend. Over two theses' onsets at 27 to 29 m/s (89 to 95 ft/s) and two sets of ply properties, their ratios
+    are 1.06 to 1.45 ([laminate flutter onsets][laminate-note], §2);
   - built-up wings, a skin over spars: the RAE's rocket-flown designs of ARC Report
     2944, 0.92 to 1.41 over all 22 wings (Mach 0.44 to 0.98), median 1.13, 21 above 1, and 1.24 to
     1.41 on the wings with a 25% spar flown at Mach 0.75 to 0.98, the top resting on one reading
@@ -56,10 +56,10 @@ other, to your fins and your rocket's flight.
   from a fin to count).
 
   A wash-in layup, which twists tip nose up as it bends, can diverge instead: a static failure
-  that eq. 18 has no term for. On five MIT plates that diverged at 11.7 to 18 m/s, HPR Sim's speed
+  that eq. 18 has no term for. On five MIT plates that diverged at 11.7 to 18 m/s (38 to 59 ft/s), HPR Sim's speed
   was 1.23 to 3.14 times the divergence speed. Mounting sets the sign: one thesis's wash-in plates
   were its washout plates turned over about the span ([laminate flutter onsets][laminate-note],
-  §4). All these laminates are one lab's, roots clamped, at 11 to 29 m/s, and none is a bound.
+  §4). All these laminates are one lab's, roots clamped, at 11 to 29 m/s (36 to 95 ft/s), and none is a bound.
 
   Flat plates and other fins of one material read below 1, the safe side, as tested: 0.14 to 0.65
   on the counted plates, all clamped at the root ([measured flutter onsets][onsets-note]), and 0.35
@@ -67,17 +67,15 @@ other, to your fins and your rocket's flight.
   plate clamped over 6.0 in of its 8.9 in root, Liège's plates not rigid in plunge). A hobby
   rocket's fin seen fluttering in flight, PSAS's LV2c, reads 0.49 to 0.82 if its fins were G10, as
   inferred, and 1.23 to 1.51 if they were aluminum, at the speed it was seen fluttering, which may
-  lie above the onset (§5).
-
-  A softer root lowers the onset. On two partial-root tests the highest safe-side ratios, 0.82 to
-  0.84, would become 0.90 to 1.09 ([fin flutter tests][tests-note], §4, an inference). With its
-  root restraint cut, the ASROC missile fin's plate reads up to 1.10 on its printed air density but
+  lie above the onset (§5). A softer root lowers the onset. On two partial-root tests the highest
+  safe-side ratios, 0.82 to 0.84, would become 0.90 to 1.09 ([fin flutter tests][tests-note], §4,
+  an inference). With its root restraint cut, the ASROC missile fin's plate reads up to 1.10 on its printed air density but
   0.88 on its printed dynamic pressure. That row is left out because the two disagree (§3).
 
   Root springs cut the onset further ([root mounting stiffness][mount-note], §2). In a supersonic
   tunnel, small fighter-wing panels flew on a root pitch spring. Halving it cut the onset speed to
   0.63 to 0.65 on one wing and 0.44 to 0.51 on another, in the same air. These are fits near the top of the stiffness range tested; lower in it the drop was larger.
-  On these factors the 0.82 to 0.84 ratios would read 1.26 to 1.91 (an inference). Half-scale
+  On either factor the 0.82 to 0.84 ratios would read well above 1 (an inference). Half-scale
   missile elevators pitch on a spring. Softening it onto coincidence, bending and pitch frequencies
   matched, cut the flutter speed below 0.42 of a speed a stiffer spring reached without flutter. Past coincidence the sign turns: softening that
   elevator's spring further raised its flutter speed 1.57 times, at one Mach number. That is no
@@ -406,8 +404,8 @@ How the derived values are made:
   value, measured after it has, is less than half the dry one.
 - **Carbon fiber:** a unidirectional ply's in-plane $G_{12}$. That is a 0/90 laminate's in-plane
   shear modulus. Plies at ±45° raise it several times, so for such a laminate this reads low.
-  That holds for flutter: 0.52 to 0.72 on MIT's flat plates' onsets. It doesn't for a wash-in
-  layup's divergence: 1.00 to 1.29 on four of five plates
+  That holds for flutter: its ratios are 0.52 to 0.72 on MIT's flat plates' onsets. It doesn't for
+  a wash-in layup's divergence, where they are 1.00 to 1.29 on four of five plates
   ([laminate flutter onsets][laminate-note], §5).
 
 No source found states a shear modulus for G10/FR-4: its data sheets give flexural moduli
@@ -471,7 +469,7 @@ In `crates/hpr-sim/src/flutter.rs`, unless named otherwise:
 | `martins_worked_examples` | Both of Martin's examples on his grid, and his three verdicts and his titanium design against the band, through `figure_3_ratio` (the tables above) |
 | `scaling_laws_in_thickness_shear_modulus_and_pressure` | $V_f$ as $(t/c)^{1.5}$, $\sqrt{G_E}$, $1/\sqrt{p}$ and $a$, to 1e-12; $q_f$ the same in three atmospheres |
 | `the_halved_constant_reads_a_higher_flutter_speed` | The halved constant printed in *Peak of Flight* #291 and #411, and Loft's, reads $\sqrt{2}$ above eq. 18's flutter speed on three panels in two airs, and $V_f/V$ higher by the same factor: the flattering side, which [When fins flutter](../when-fins-flutter.md) marks |
-| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$; from $\lambda = 0.871$ the smaller, $V_f$ up to 1.04% high at 0.943 |
+| `taper_factor_against_the_frequency_factors` | $(\lambda + 1)/2$ against $1/(f_1^2 f_2^2)$: 3% at $\lambda = 0$, as much as 47% at $\lambda = 0.308$; from $\lambda = 0.871$ the smaller, $V_f$ up to 1.04% high at $\lambda = 0.943$ |
 | `a_fin_past_its_flutter_speed_below_the_band_warns` | At Mach 2.5, a fin at $V_f/V$ 0.88 lies below the band and warns of #1769; at 1.02, and at 0.78 in the band, it doesn't. Every reading warns of #675, with a flight or without |
 | `the_margin_is_the_flights_least_at_its_peak_dynamic_pressure` | On the flight of Valetudo (a RocketPy example rocket), the margin is at max q and at or below every row of a 1 ms record; $V_f$ from each row's pressure and speed of sound agrees with $\sqrt{q_f/q}$, to 1e-12; no peak gives `None`, a peak that isn't a number is refused |
 | `a_trapezoidal_fin_set_gives_its_panel`, `out_of_range_inputs_are_refused` | A fin set's $A$, $\lambda$ and $t/c$; elliptical and reverse-tapered fins, a taper outside 0 to 1 and inputs that aren't positive are refused by name, from code and from JSON |
