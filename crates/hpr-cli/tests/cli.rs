@@ -8895,7 +8895,7 @@ fn same_runs(csv: &Path, run: &hpr::hpr_analysis::montecarlo::Run, document: &Va
 /// flown, a note names both; flown as stored, there is none.
 #[test]
 fn sim_and_mc_say_the_wind_profile_and_the_stored_launch_not_flown() {
-    // The tilted-rod probe stores OpenRocket's 1 m rod, 10° from the vertical toward 045° T, in
+    // The tilted-rod probe stores OpenRocket's 1 m rod, 10° from the vertical toward 225° T, in
     // calm air at sea level.
     let design = repo_file("validation/fixtures/ork/rod-flights/rod-10-southwest.ork");
     let launch = ["--wind", "4", "--wind-from", "270", "--elevation", "1400"];
@@ -8904,8 +8904,8 @@ fn sim_and_mc_say_the_wind_profile_and_the_stored_launch_not_flown() {
                   flight's is 1400 m (4593 ft). Its rod is 1 m (3.3 ft) long; this flight's rail \
                   is 1.5 m (4.9 ft). Its rod stands 80° above the horizon, leaning toward 225° T; \
                   this flight's rail stands vertical. It flies calm air; this flight flies a 4 \
-                  m/s (9 mph) wind from 270° T. Give --elevation, --rail-length, --inclination, \
-                  --heading, --wind and --wind-from to fly it\n";
+                  m/s (9 mph) wind from 270° T. --elevation, --rail-length, --inclination, \
+                  --heading, --wind and --wind-from set them\n";
     let one_height = "note: the wind is flown at one speed at every height, but by day it blows \
                       harder aloft than at the field.";
     let profile = "in a 4 m/s (9 mph) wind from 270° T, the same at every height\n";
