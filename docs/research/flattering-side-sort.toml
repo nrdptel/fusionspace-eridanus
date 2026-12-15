@@ -36,7 +36,7 @@ closed = [
   { number = 1155, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and row G22 say a glued root's stiffness against a clamp is unmeasured, give the larger root-spring drops beside the partial-clamp figures, and say HPR Sim takes no mounting factor", fixed = true },
   { number = 1255, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page names the taper factor's turn above a taper ratio of 0.870, up to 1.04% high, and off-axis wood grain in the coupled class with its open sign", fixed = true },
   { number = 1769, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and FlutterMargin::speed_ratio give Martin's case for each side above Mach 2, and FlutterPanel::issues warns of a fin the figure 3 reading passes past its flutter speed, a test and a mutation probe pinning it", fixed = true },
-  { number = 755, by = "the M10.2b24 pull request (ADR-431): the recovery page gives the tumble fit's length range, 2.3 to 2.8 diameters, the length effect's size and sign for a tumbling and a flat fall from TN D-540 Fig. 5, and places the 36 m/s case at the drag crisis's start with both signs", fixed = true },
+  { number = 755, by = "pull request #2054 (ADR-431): the recovery page gives the tumble fit's length range, 2.3 to 2.8 diameters, the length effect's size and sign for a tumbling and a flat fall from TN D-540 Fig. 5, and places the 36 m/s case at the drag crisis's start with both signs", fixed = true },
 ]
 
 [audit]

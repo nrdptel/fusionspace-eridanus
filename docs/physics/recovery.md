@@ -85,7 +85,7 @@ part drifts and lands.
     deployment), and streamer pleats (+58% fast against a drop test of a pleated one).
   - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit, in speed and in length: Valetudo falls at 36.4 m/s (119 ft/s),
     against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in the drop tests it was fitted to, and those
-    models were 2.3 to 2.8 times as long as wide, where high-power airframes run about 5 to 30. A nose cone tumbling on its own is outside it too.
+    models were 2.3 to 2.8 times as long as wide, where high-power boosters run about 5 to 20. A nose cone tumbling on its own is outside it too.
   - `hpr sim` warns of the descent's known issues by name on each flight that meets them: a
     parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
     (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve
@@ -324,9 +324,9 @@ the claim is not reproducible. The table above is what the simulator can demonst
 the simulator states.
 
 **Where it stops being true.** The fit covers 44 to 103 mm (1.7 to 4.1 in) bodies of 6.8 to 160 g,
-2.3 to 2.8 times as long as they are wide (Table 3.3's lengths over diameters). They descend at
+2.3 to 2.8 times as long as they are wide (the lengths over diameters of Table 3.3, above). They descend at
 5.0 to 6.6 m/s (16 to 22 ft/s). A high-power booster is far outside it in speed and in length: Valetudo
-tumbling comes out at 36.4 m/s (119 ft/s), and high-power boosters and whole airframes run about 5 to 30
+tumbling comes out at 36.4 m/s (119 ft/s), and high-power boosters run about 5 to 20
 diameters long.
 
 - **Length.** A long cylinder across the air drags more for its side area than a short one. NASA TN
@@ -341,11 +341,12 @@ diameters long.
   - Falling flat, broadside, the body's drag coefficient is the measured 0.82 to 0.92, against the
     fit's 0.56. A finless long tube then falls 17 to 22% slower than predicted, a speed that differs
     from the true one by 21 to 28%.
-  - Either way the descent reads fast and the drift short, the drift on the flattering side. Fins
+  - Tumbling or flat, the length alone makes the descent read fast and the drift short, the drift
+    on the flattering side. Fins
     take a share of the drag that length doesn't change, so a finned rocket's error is smaller.
 - **The drag crisis.** A cylinder's crossflow drag coefficient holds near 1.2 up to a
-  [Reynolds number](../glossary.md#reynolds-number) of about 200,000, then falls to about 0.3 by
-  400,000. That fall is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474,
+  [Reynolds number](../glossary.md#reynolds-number) of about 200,000, then falls to a low of about 0.15 to 0.30, the drop
+  coming near 350,000 to 400,000. That fall is the [drag crisis](../glossary.md#drag-crisis) (Jorgensen, NASA TR R-474,
   1977: page 15 and Fig. 2 on page 76, as printed on the pages, not the PDF's numbering). A 100 mm
   (3.9 in) body reaches its start at about 30 m/s (98 ft/s). Valetudo's 80 mm (3.1 in) at 36.4 m/s
   (119 ft/s) in sea-level air is at about 200,000: at the start of the fall, not past it.
@@ -749,17 +750,19 @@ meets them too: the devices and the motor's thrust are no part of the drag's bui
 
 | issue | the condition | which way |
 |---|---|---|
-| [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741) | a canopy, or a drag area given directly (as a `.ork` file's parachute flies), opens | on lines about as long as the canopy is wide, a main's descent time and drift read short; on lines 0.6 of that, at 20 to 22 ft/s, its landing energy reads low ([Drag area](#drag-area)) |
+| [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741) | a canopy, or a drag area given directly (as a `.ork` file's parachute flies), opens | on lines about as long as the canopy is wide, a main's descent time and drift read short; on lines 0.6 as long, at 20 to 22 ft/s, its landing energy reads low ([Drag area](#drag-area)) |
 | [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756) | any device but a tumble opens | the descent time and drift read short, most under a drogue ([what the airframe's drag would add](#airframe-drag)) |
 | [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | a streamer whose drag a correlation gives opens | a pleated streamer's descent time and drift read short; a rolled one's descent rate may read low |
-| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low |
+| [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low, and from below it high if the motor burns out below the stand's height |
 
 - A drag area given directly may be a streamer's with a stated drag coefficient. It then warns as a
   parachute, an over-warning.
 - Nothing in a design says whether a streamer is pleated or where a motor's curve was measured, so
   those two warn wherever they may hold.
-- A streamer's speed is the fastest the flight's events see it fall at, from its opening to its
-  release or the landing. Between events it can pass its fit's speeds unseen.
+- A streamer's speeds are those the flight's events see it fall at once it is open, to its release
+  or its landing, on the stack and then on the part that lands with it. The fastest is checked
+  against the top of its fit's speeds and the slowest against the bottom. Between events it can
+  pass its fit's speeds unseen: high up, in thinner air, it falls faster than at the events below.
 
 ## Parts that come apart
 

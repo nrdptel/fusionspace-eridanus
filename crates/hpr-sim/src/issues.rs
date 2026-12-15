@@ -453,11 +453,12 @@ fn past_fits_message(detail: Option<&IssueDetail>) -> String {
     }
     if motor {
         said.push(
-            "A motor burned that flies its thrust curve as measured at every air pressure, with \
-             no nozzle exit or no test-stand pressure given. In thinner air than at its test \
-             stand a motor pushes harder, by the drop in pressure times its exit area. From a \
-             site above that stand the apogee then reads low, the side that flatters a waiver; \
-             from below it, high."
+            "A motor's thrust is flown as its curve was measured, at every air pressure, since \
+             no nozzle exit or no test-stand pressure is given, and motor files carry neither. \
+             In thinner air than at its test stand a motor pushes harder, by the drop in pressure \
+             times its exit area. From a site above that stand the apogee then reads low, the \
+             side that flatters a waiver. From below it the apogee reads high if the motor burns \
+             out below the stand's height, and either way if not."
                 .to_owned(),
         );
     }
@@ -1004,39 +1005,50 @@ pub struct StreamerPastFit {
 
 impl StreamerPastFit {
     /// The streamer `device` past the ranges of `model`'s fit, or `None` where it is inside every
-    /// one: its shape from `length_m`, `width_m` and `surface_density_kg_m2`, and `speed_m_s`,
-    /// the fastest it was seen to fall. A quantity that isn't a number is past its range, so a
-    /// broken one can't hide the warning; among those past, the furthest by the ratio of its value
-    /// to the nearer end, a NaN first.
+    /// one: its shape from `length_m`, `width_m` and `surface_density_kg_m2`, and
+    /// `speeds_m_s`, the slowest and the fastest it was seen to fall at once open, the fastest
+    /// checked against the top of the fit's speeds and the slowest against the bottom. With no
+    /// speeds (`None`), only its shape is checked. A quantity that isn't a number is past its
+    /// range, so a broken one can't hide the warning; among those past, the furthest by the ratio
+    /// of its value to the nearer end, a NaN first.
     #[must_use]
     pub fn of(
         device: &str,
         model: StreamerModel,
         [length_m, width_m, surface_density_kg_m2]: [f64; 3],
-        speed_m_s: f64,
+        speeds_m_s: Option<(f64, f64)>,
     ) -> Option<Self> {
-        let value = |quantity: StreamerQuantity| match quantity {
-            StreamerQuantity::PlanformArea => length_m * width_m,
-            StreamerQuantity::AspectRatio => length_m / width_m,
-            StreamerQuantity::Length => length_m,
-            StreamerQuantity::Width => width_m,
-            StreamerQuantity::SurfaceDensity => surface_density_kg_m2,
-            StreamerQuantity::Speed => speed_m_s,
-        };
-        // How far past its range a value is: its ratio to the nearer end, at least one past the
-        // range; NaN for a value that isn't a number, and `None` inside the range, its ends
-        // included.
-        let past = |&(quantity, low, high): &(StreamerQuantity, f64, f64)| {
-            let v = value(quantity);
+        // How far past `low..=high` a value is: its ratio to the nearer end, at least one past
+        // the range; infinite for a value that isn't a number, and `None` inside the range, its
+        // ends included.
+        let beyond = |v: f64, low: f64, high: f64| {
             if v.is_nan() {
-                Some((quantity, v, f64::INFINITY))
+                Some((v, f64::INFINITY))
             } else if v > high {
-                Some((quantity, v, v / high))
+                Some((v, v / high))
             } else if v < low {
-                Some((quantity, v, low / v))
+                Some((v, low / v))
             } else {
                 None
             }
+        };
+        let past = |&(quantity, low, high): &(StreamerQuantity, f64, f64)| {
+            let shape = |v: f64| beyond(v, low, high);
+            let found = match quantity {
+                StreamerQuantity::PlanformArea => shape(length_m * width_m),
+                StreamerQuantity::AspectRatio => shape(length_m / width_m),
+                StreamerQuantity::Length => shape(length_m),
+                StreamerQuantity::Width => shape(width_m),
+                StreamerQuantity::SurfaceDensity => shape(surface_density_kg_m2),
+                StreamerQuantity::Speed => {
+                    let (slowest_m_s, fastest_m_s) = speeds_m_s?;
+                    [shape(fastest_m_s), shape(slowest_m_s)]
+                        .into_iter()
+                        .flatten()
+                        .max_by(|a, b| a.1.total_cmp(&b.1))
+                }
+            };
+            found.map(|(v, how_far)| (quantity, v, how_far))
         };
         let all: Vec<(StreamerQuantity, f64, f64)> =
             model.fitted_ranges().iter().filter_map(past).collect();
@@ -1064,12 +1076,19 @@ impl StreamerPastFit {
     fn sentence(&self) -> String {
         let shown = |value: f64| quantity_value(self.quantity, value);
         let span = self.range().map_or_else(String::new, |(low, high)| {
+            // Rounded outward, so a value just past an end never reads as on it.
             let how_far = if self.value.is_nan() {
                 "against".to_owned()
             } else if self.value > high {
-                format!("{:.1} times the top of", self.value / high)
+                format!(
+                    "{:.2} times the top of",
+                    (self.value / high * 100.0).ceil() / 100.0
+                )
             } else {
-                format!("{:.2} of the bottom of", self.value / low)
+                format!(
+                    "{:.2} of the bottom of",
+                    (self.value / low * 100.0).floor() / 100.0
+                )
             };
             format!(
                 ", {how_far} the {} it was fitted over",
@@ -1594,7 +1613,7 @@ impl IssueWarning {
                  0.75 to 0.80 of Knacke's table, his 45 in flat circular canopies read 0.83 to \
                  0.97 at a main's 15 to 22 ft/s. On lines about as long as the canopy is wide, a main \
                  then falls slower than flown, so its descent time and drift read short. On lines \
-                 0.6 of that, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. \
+                 0.6 as long, at 20 to 22 ft/s, it falls faster, so its landing energy reads low. \
                  From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 \
                  to 0.90, so a drogue's figure may err either way"
                 .to_owned(),
@@ -1971,49 +1990,104 @@ pub fn separated_part_issue_warnings(
     .collect()
 }
 
-/// Each device of the flight that opened in `result`, by its index in the flight's devices, with
-/// the fastest airspeed the flight's events saw it fall at, m/s: from its opening to its release,
-/// or to the end of the event list it opened in, whose last sample counts. A device opens in the
-/// flight's own events or in a separated body's ([`crate::BodyFlight::events`]), each indexed into
-/// the same devices. A NaN airspeed makes the fastest NaN, so a broken one can't hide a warning.
-fn opened_devices(result: &FlightResult) -> Vec<(usize, f64)> {
+/// One flight's events as `(kind, time s, airspeed m/s)`, for [`opened_devices`]: the flight's
+/// own (the stack's) or a separated body's, with its last sample's time and airspeed and, for a
+/// body, its first's ([`crate::BodyFlight::start_sample`]) and the pieces it lands with.
+struct Track {
+    events: Vec<(crate::flight::EventKind, f64, f64)>,
+    last: (f64, f64),
+    start: Option<(f64, f64)>,
+    body: usize,
+    pieces: Vec<usize>,
+}
+
+/// Each device of the flight that opened in `result`, by its index in the flight's devices
+/// (`devices`), with the slowest and the fastest airspeeds the flight's events saw it fall at once
+/// open, m/s, or `None` where none came after its opening.
+///
+/// They are read at the samples later than its opening, up to its release: the events and the last
+/// sample of each part that carried it. A device rides its piece ([`Device::body`]). The stack
+/// carries every piece until it comes apart; past that, the separated body that lands with the
+/// piece ([`crate::BodyFlight::pieces`]) does, from its first sample, which stands for the stack's
+/// last. A body the piece rode between those two is read only there, where it handed the piece
+/// on. The sample at the opening is left out: it is the rocket's speed before the device acts. A
+/// NaN airspeed makes both NaN, so a broken one can't hide a warning.
+pub(crate) fn opened_devices(
+    devices: &[Device],
+    result: &FlightResult,
+) -> Vec<(usize, Option<(f64, f64)>)> {
     use crate::flight::EventKind;
-    let own = (
-        result
+    let own = Track {
+        events: result
             .events
             .iter()
-            .map(|event| (event.kind, event.sample.airspeed_m_s))
-            .collect::<Vec<_>>(),
-        result.final_sample.airspeed_m_s,
-    );
-    let bodies = result.bodies.iter().map(|body| {
-        (
-            body.events
-                .iter()
-                .map(|event| (event.kind, event.sample.airspeed_m_s))
-                .collect::<Vec<_>>(),
-            body.final_sample.airspeed_m_s,
-        )
-    });
+            .map(|event| (event.kind, event.sample.time_s, event.sample.airspeed_m_s))
+            .collect(),
+        last: (result.final_sample.time_s, result.final_sample.airspeed_m_s),
+        start: None,
+        body: usize::MAX,
+        pieces: Vec::new(),
+    };
+    let tracks: Vec<Track> = std::iter::once(own)
+        .chain(result.bodies.iter().map(|body| {
+            Track {
+                events: body
+                    .events
+                    .iter()
+                    .map(|event| (event.kind, event.sample.time_s, event.sample.airspeed_m_s))
+                    .collect(),
+                last: (body.final_sample.time_s, body.final_sample.airspeed_m_s),
+                start: Some((body.start_sample.time_s, body.start_sample.airspeed_m_s)),
+                body: body.body,
+                pieces: body.pieces.clone(),
+            }
+        }))
+        .collect();
+    // The tracks that carry `piece`, in order: the stack, then the body that lands with it.
+    let carriers = |piece: usize| -> Vec<usize> {
+        let lands = tracks.iter().skip(1).position(|track| {
+            track.pieces.contains(&piece) || (track.pieces.is_empty() && track.body == piece)
+        });
+        lands.map_or_else(|| vec![0], |at| vec![0, at + 1])
+    };
     let mut opened = Vec::new();
-    for (events, last_m_s) in std::iter::once(own).chain(bodies) {
-        for (at, &(kind, _)) in events.iter().enumerate() {
+    for (k, track) in tracks.iter().enumerate() {
+        for (at, &(kind, opened_s, _)) in track.events.iter().enumerate() {
             let EventKind::Deployment(index) = kind else {
                 continue;
             };
-            let mut fastest_m_s = f64::NEG_INFINITY;
-            let mut released = false;
-            for &(kind, speed_m_s) in &events[at..] {
-                fastest_m_s = largest(fastest_m_s, speed_m_s);
-                if kind == EventKind::Release(index) {
-                    released = true;
-                    break;
+            let chain = devices
+                .get(index)
+                .map_or_else(|| vec![k], |device| carriers(device.body));
+            let path = chain
+                .iter()
+                .position(|&c| c == k)
+                .map_or_else(|| vec![k], |from| chain[from..].to_vec());
+            let mut speeds_m_s = Vec::new();
+            let mut seen = |(time_s, speed_m_s): (f64, f64)| {
+                if time_s > opened_s {
+                    speeds_m_s.push(speed_m_s);
                 }
+            };
+            'path: for (n, &c) in path.iter().enumerate() {
+                let next = path.get(n + 1).and_then(|&next| tracks[next].start);
+                let skip = if c == k { at + 1 } else { 0 };
+                for &(kind, time_s, speed_m_s) in tracks[c].events.iter().skip(skip) {
+                    if next.is_some_and(|(handed_s, _)| time_s > handed_s) {
+                        break;
+                    }
+                    seen((time_s, speed_m_s));
+                    if kind == EventKind::Release(index) {
+                        break 'path;
+                    }
+                }
+                seen(next.unwrap_or(tracks[c].last));
             }
-            if !released {
-                fastest_m_s = largest(fastest_m_s, last_m_s);
-            }
-            opened.push((index, fastest_m_s));
+            let span = speeds_m_s.iter().fold(None, |span, &v| match span {
+                None => Some((v, v)),
+                Some((slowest, fastest)) => Some((smallest(slowest, v), largest(fastest, v))),
+            });
+            opened.push((index, span));
         }
     }
     opened.sort_by_key(|&(index, _)| index);
@@ -2049,7 +2123,7 @@ pub fn recovery_issue_warnings(
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
-    let opened: Vec<&DeviceDrag> = opened_devices(result)
+    let opened: Vec<&DeviceDrag> = opened_devices(devices, result)
         .into_iter()
         .filter_map(|(index, _)| devices.get(index))
         .map(|device| &device.drag)
@@ -2089,9 +2163,11 @@ pub fn recovery_issue_warnings(
 /// which ([`IssueDetail::PastFits`]):
 ///
 /// - each streamer that opened in `result` past a range its correlation was fitted over
-///   ([`StreamerModel::fitted_ranges`]): its planform's, or the fastest airspeed the flight's
-///   events saw it fall at, from its opening to its release or the landing. That speed is read
-///   at the events, not between them, so a streamer can pass its fit's speeds unseen;
+///   ([`StreamerModel::fitted_ranges`]): its planform's, or the airspeeds the flight's events saw
+///   it fall at once open, to its release or its landing, on the stack and on the part that lands
+///   with it, the fastest against the top of the fit's speeds and the slowest against the bottom.
+///   Those speeds are read at the events, not between them, so a streamer can pass its fit's
+///   speeds unseen: high up, where the air is thinner, it falls faster than at the events below;
 /// - `motor_curve_as_measured`, where a motor burned that flies its thrust curve as measured at
 ///   every air pressure. Nothing records the test stand's pressure, so the curve may be off at
 ///   any site, and this warns on every such flight.
@@ -2110,9 +2186,9 @@ pub fn fit_issue_warnings(
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
-    let streamers: Vec<StreamerPastFit> = opened_devices(result)
+    let streamers: Vec<StreamerPastFit> = opened_devices(devices, result)
         .into_iter()
-        .filter_map(|(index, fastest_m_s)| {
+        .filter_map(|(index, speeds_m_s)| {
             let device = devices.get(index)?;
             let DeviceDrag::Streamer {
                 length_m,
@@ -2127,7 +2203,7 @@ pub fn fit_issue_warnings(
                 &device.name,
                 model,
                 [length_m, width_m, surface_density_kg_m2],
-                fastest_m_s,
+                speeds_m_s,
             )
         })
         .collect();
@@ -2179,6 +2255,15 @@ fn largest(a: f64, b: f64) -> f64 {
         f64::NAN
     } else {
         a.max(b)
+    }
+}
+
+/// The smaller of `a` and `b`, NaN if either is: [`largest`]'s other end.
+fn smallest(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.min(b)
     }
 }
 
@@ -6688,7 +6773,7 @@ mod tests {
         // by its ratio to the nearer end is named, and the rest counted. A NaN is past.
         use StreamerModel::{Filippone, OpenRocket};
         let of = |model, shape: [f64; 3], speed_m_s: f64| {
-            StreamerPastFit::of("Drogue", model, shape, speed_m_s)
+            StreamerPastFit::of("Drogue", model, shape, Some((speed_m_s, speed_m_s)))
         };
         let inside = [0.5, 0.1, 0.04];
         assert_eq!(of(Filippone, inside, 10.0), None);
@@ -6696,8 +6781,36 @@ mod tests {
         assert_eq!(of(Filippone, inside, 6.0), None);
         let just = of(Filippone, inside, 18.9 + 1e-9).unwrap();
         assert_eq!((just.quantity, just.others), (StreamerQuantity::Speed, 0));
+        // How far is rounded outward: just past the top never reads as on it.
+        assert!(
+            just.sentence().contains(", 1.01 times the top of"),
+            "{}",
+            just.sentence()
+        );
         assert!(of(Filippone, inside, 6.0 - 1e-9).is_some());
-        // The large-streamer note's 6 × 72 in streamer at 26.9 m/s: past the areas by 3.7 times
+        // The fastest speed is checked against the top and the slowest against the bottom, the
+        // speed counted once, by the end it is furthest past.
+        let between = |slowest_m_s: f64, fastest_m_s: f64| {
+            StreamerPastFit::of(
+                "Drogue",
+                Filippone,
+                inside,
+                Some((slowest_m_s, fastest_m_s)),
+            )
+        };
+        assert_eq!(between(6.0, 18.9), None);
+        let slowest = between(3.0, 10.0).unwrap();
+        assert_eq!(
+            (slowest.quantity, slowest.value),
+            (StreamerQuantity::Speed, 3.0)
+        );
+        let fastest = between(10.0, 25.0).unwrap();
+        assert_eq!(fastest.value, 25.0);
+        let both = between(3.0, 25.0).unwrap();
+        assert_eq!((both.value, both.others), (3.0, 0));
+        // With no speed seen, only the shape is checked.
+        assert_eq!(StreamerPastFit::of("Drogue", Filippone, inside, None), None);
+        // The large-streamer note's 6 × 72 in streamer at 26.9 m/s: past the areas by 3.72 times
         // and the speeds by 1.42, so the area is named and the speed counted.
         let six_by_72 = [72.0 * 0.0254, 6.0 * 0.0254, 0.0398];
         let large = of(Filippone, six_by_72, 26.9).unwrap();
@@ -6706,7 +6819,7 @@ mod tests {
         assert_eq!(
             large.sentence(),
             "The streamer `Drogue` flies Carruthers and Filippone's correlation with its planform \
-             area at 0.279 m² (432 in²), 3.7 times the top of the 0.025 to 0.075 m² it was fitted \
+             area at 0.279 m² (432 in²), 3.72 times the top of the 0.025 to 0.075 m² it was fitted \
              over. It is past one more of its ranges."
         );
         // On appendix C the same streamer at 51.5 m/s is past the width, length and speed, the
@@ -6740,7 +6853,7 @@ mod tests {
         assert!(
             heavy
                 .sentence()
-                .contains("surface density at 100 g/m² (2.95 oz/yd²), 1.2 times"),
+                .contains("surface density at 100 g/m² (2.95 oz/yd²), 1.25 times"),
             "{}",
             heavy.sentence()
         );
@@ -6754,16 +6867,23 @@ mod tests {
                 motor_curve_as_measured,
             }))
         };
-        let streamer =
-            StreamerPastFit::of("Drogue", StreamerModel::Filippone, [0.5, 0.1, 0.04], 30.0)
-                .unwrap();
+        let streamer = StreamerPastFit::of(
+            "Drogue",
+            StreamerModel::Filippone,
+            [0.5, 0.1, 0.04],
+            Some((30.0, 30.0)),
+        )
+        .unwrap();
         let only = warning(vec![streamer.clone()], false);
         assert!(only.starts_with("the streamer `Drogue` flies"), "{only}");
         assert!(only.contains("may read either way"), "{only}");
         assert!(!only.contains("motor") && !only.ends_with('.'), "{only}");
         let motor = warning(Vec::new(), true);
-        assert!(motor.starts_with("a motor burned that flies its thrust curve as measured"));
-        assert!(motor.ends_with("from below it, high"), "{motor}");
+        assert!(motor.starts_with("a motor's thrust is flown as its curve was measured"));
+        assert!(
+            motor.ends_with("burns out below the stand's height, and either way if not"),
+            "{motor}"
+        );
         assert!(motor.contains("the apogee then reads low, the side that flatters a waiver"));
         let both = warning(vec![streamer.clone(), streamer.clone()], true);
         assert!(
@@ -6771,7 +6891,7 @@ mod tests {
             "{both}"
         );
         assert!(
-            both.contains("appendix C too fast. A motor burned"),
+            both.contains("appendix C too fast. A motor's thrust is flown"),
             "{both}"
         );
         let three = warning(vec![streamer.clone(), streamer.clone(), streamer], false);

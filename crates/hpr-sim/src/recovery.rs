@@ -5730,10 +5730,10 @@ mod tests {
             height_above_ground_m: 0.0,
         };
         let air = UniformAir::sea_level();
-        let fly = |devices: Vec<Device>| {
+        let fly_at = |devices: Vec<Device>, velocity_enu_m_s: DVec3| {
             let sim = flight(analytic_environment(air, G), devices.clone(), 3600.0);
             let result = sim
-                .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+                .run_free(START_S, dropped(&sim, 1_000.0, velocity_enu_m_s), &mut ())
                 .unwrap();
             assert_eq!(result.termination, Termination::GroundHit);
             let warned: Vec<KnownIssue> = recovery_issue_warnings(&devices, &result, Some(peak))
@@ -5742,6 +5742,7 @@ mod tests {
                 .collect();
             (devices, result, warned)
         };
+        let fly = |devices: Vec<Device>| fly_at(devices, DVec3::ZERO);
         let parachute = [
             KnownIssue::CanopyDragAtSpeed,
             KnownIssue::AirframeDragUnderDevice,
@@ -5818,10 +5819,12 @@ mod tests {
             ),
         );
         let (devices, result, _) = fly(vec![released.0, released.1]);
+        let opened = result.event(EventKind::Deployment(0)).unwrap();
         let release = result.event(EventKind::Release(0)).unwrap();
         let up_to: f64 = result
             .events
             .iter()
+            .filter(|event| event.sample.time_s > opened.sample.time_s)
             .take_while(|event| event.sample.time_s <= release.sample.time_s)
             .map(|event| event.sample.airspeed_m_s)
             .fold(f64::NEG_INFINITY, f64::max);
@@ -5831,6 +5834,42 @@ mod tests {
             panic!("{past:?}")
         };
         assert_eq!(streamers[0].value, up_to);
+        // Under a 1.5 m canopy too, the streamer falls inside its fit's speeds and meets no #1264,
+        // though it opens at 40 m/s: the speed at its opening is the rocket's before the devices
+        // act, so it is left out.
+        let canopy = |diameter_m| DeviceDrag::canopy(CanopyType::FlatCircular, diameter_m);
+        let pair = vec![open_at_start(strip), open_at_start(canopy(1.5))];
+        let (devices, result, _) = fly_at(pair, DVec3::new(0.0, 0.0, -40.0));
+        let opening = result.event(EventKind::Deployment(0)).unwrap().sample;
+        assert!(opening.airspeed_m_s > 39.0, "{opening:?}");
+        let landing_m_s = result.final_sample.airspeed_m_s;
+        assert!((6.0..=18.9).contains(&landing_m_s), "{landing_m_s}");
+        assert_eq!(fit_issue_warnings(&devices, &result, false, Some(peak)), []);
+        // A 4 m main opening 1 s later slows it below the fit's 6 m/s: the slowest speed is past
+        // the bottom, though the fastest is inside.
+        let main = Device::new(
+            "main",
+            canopy(4.0),
+            Trigger::Time {
+                time_s: START_S + 1.0,
+            },
+        );
+        let (devices, result, _) = fly(vec![open_at_start(strip), main]);
+        let main_opens = result.event(EventKind::Deployment(1)).unwrap().sample;
+        assert!(
+            (6.0..=18.9).contains(&main_opens.airspeed_m_s),
+            "{main_opens:?}"
+        );
+        let landing_m_s = result.final_sample.airspeed_m_s;
+        assert!(landing_m_s < 6.0, "{landing_m_s}");
+        let slow = fit_issue_warnings(&devices, &result, false, Some(peak));
+        let Some(IssueDetail::PastFits { streamers, .. }) = &slow[0].detail else {
+            panic!("{slow:?}")
+        };
+        assert_eq!(
+            (streamers[0].quantity, streamers[0].value),
+            (StreamerQuantity::Speed, landing_m_s)
+        );
         // A motor flown as measured warns with no streamer, and no top Mach number warns of
         // nothing.
         let (devices, result, _) = fly(vec![]);

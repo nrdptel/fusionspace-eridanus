@@ -35,8 +35,10 @@ December 15, 2026 none was warned of by name ([the record][record] marked each `
      [ADR-414][adr-414] decision 3 rules for a condition a log can't show.
    - **#1264, `PastItsFit`,** with a detail naming what it meets. A streamer warns where it opens
      past any range of its correlation's fit (`StreamerModel::fitted_ranges`), naming the range it
-     is furthest past and how far, and counting the rest. Its speed is the fastest the flight's
-     events see it fall at, from its opening to its release or the landing. A motor warns where it
+     is furthest past and how far, and counting the rest. Its speeds are those the flight's events
+     see it fall at once open, to its release or its landing, on the stack and on the part that
+     lands with it: the fastest against the top of the fit's speeds, the slowest against the
+     bottom. A motor warns where it
      burns with no nozzle, or no test-stand pressure, given (`motor_curve_as_measured`). No motor
      file records where its curve was measured, so this warns on every such flight.
 
