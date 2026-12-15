@@ -791,7 +791,7 @@ must be turned to east and north. See
 
 ### Landing ellipse
 
-An ellipse on the ground drawn around the landings of a [Monte Carlo](#monte-carlo) run so that it holds a chosen share of them, its *level*. Choose 95%, and the ellipse holds about 19 landings in 20. It is centered on their mean, and its axes lie along the directions the landings spread most and least. Its size comes from the [normal distribution](#normal-distribution). It is used to judge how likely a rocket is to come down inside a field. See [Monte Carlo dispersion](monte-carlo.md#landing-ellipses).
+An ellipse on the ground drawn around the landings of a [Monte Carlo](#monte-carlo) run so that it holds a chosen share of them, its *level*. Choose 95%, and the ellipse holds about 19 landings in 20. It is centered on their mean, and its axes lie along the directions the landings spread most and least. Its size comes from the [normal distribution](#normal-distribution). It is used to judge how likely a rocket is to come down inside a field. For a rocket that comes apart, the landings are those of the part that keeps the nose. See [Monte Carlo dispersion](monte-carlo.md#landing-ellipses).
 
 ### Launch frame (ENU)
 

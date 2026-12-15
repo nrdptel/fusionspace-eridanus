@@ -714,10 +714,12 @@ pub struct McRun {
     /// One standard deviation of each scattered input, as given; zero leaves it at its nominal
     /// value.
     pub dispersion: McDispersion,
-    /// The options given above zero that can't change any flight of this run, each with its
-    /// warning: `--delay-sd` when no motor flown has a timed ejection delay, and `--wind-sd` and
-    /// `--wind-from-sd` when the nominal wind is calm at every height. `dispersion` still gives
-    /// them as given; the text's `scattered` line leaves them out.
+    /// The options given above zero that this run knows change no flight, each also warned of in
+    /// `warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed
+    /// ejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every
+    /// height, and `--deployment-lag-sd` when no recovery device deploys. An option that changes
+    /// nothing in another case isn't listed. `dispersion` still gives them as given; the text's
+    /// `scattered` line leaves them out.
     pub idle_options: Vec<String>,
     /// The run's seed: the same seed, design and options fly the same flights, bit for bit, on
     /// one platform and build.
@@ -925,10 +927,11 @@ pub enum McCountedQuantile {
 /// with nothing left to burn, and the sustainer after a powered separation.
 #[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
 pub struct McLanding {
-    /// Whether a flight can land in more than one piece: the design's stack comes apart, under
-    /// power or on the way down. The landings are each flight's part that keeps the nose, as
-    /// `landing_distance_m` is: the sustainer after a powered separation, the forward part after
-    /// a separation with nothing left to burn. The other parts' landings are left out.
+    /// Whether a flight can land in more than one piece: the stack flown has a separation, under
+    /// power or with nothing left to burn, whether or not a flight reaches it. The landings are
+    /// each flight's part that keeps the nose, as `landing_distance_m` is: the sustainer after a
+    /// powered separation, the forward part after a separation with nothing left to burn. The
+    /// other parts' landings are left out.
     pub separates: bool,
     /// The flights that landed.
     pub count: usize,

@@ -1658,8 +1658,8 @@ shows the arithmetic.
 
 [Monte Carlo dispersion](monte-carlo.md#landing-ellipses) explains the landing ellipses. They are
 drawn about each flight's landing of the part that keeps the nose. When the design can come apart,
-a heading over the landing lines says so, `where each flight's part that keeps the nose landed; the
-other parts are left out` (`landing.separates` in the JSON). The
+a heading over the landing lines says so (`landing.separates` in the JSON):
+`where each flight's part that keeps the nose landed; the other parts are left out`. The
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
 lands inside it that often. `flights inside` counts the run's own landings inside each, a failed flight counted
@@ -1701,11 +1701,14 @@ start from, with their sources.
 | `--heading-sd DEG` | the rail's heading | `rail_azimuth_sd_rad` |
 | `--deployment-lag-sd S` | each recovery device's lag after its trigger, s | `deployment_lag_sd_s` |
 
-An option given that can't change any flight is warned of and left off the `scattered` line:
-`--wind-sd` and `--wind-from-sd` when the wind is calm at every height, as it is with neither
-`--wind` nor `--weather`, and `--delay-sd` when no motor flown has a timed ejection delay. The JSON
-keeps it in `dispersion`, as given, and lists it in `idle_options`. With only such options given,
-the note says no input is scattered.
+An option the run knows changes no flight is warned of and left off the `scattered, one standard
+deviation each:` line. That's `--wind-sd` and `--wind-from-sd` when the wind is calm at every
+height, as it is with neither `--wind` nor `--weather`; `--delay-sd` when no recovery device or
+separation fires on a motor's timed ejection delay, as with a plugged motor; and
+`--deployment-lag-sd` when no recovery device deploys. The JSON keeps the option in `dispersion`,
+as given, and lists it in `idle_options`. With only such options given, the note says no input is
+scattered. Other options that change nothing go uncaught, such as a lag on a device whose trigger
+never fires.
 
 `--runs N` sets how many flights, 1 to 100,000 (100 by default). `--seed N` picks the random draws
 (0 by default). The same seed, design and options give the same flights, bit for bit, on one

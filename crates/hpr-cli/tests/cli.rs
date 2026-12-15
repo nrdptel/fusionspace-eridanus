@@ -13671,10 +13671,11 @@ fn compare_and_fit_warn_of_the_readings_they_print() {
     );
 }
 
-/// Issue #1220: an option that can't change a flight is warned of and left off the scattered
-/// line, while the JSON's `dispersion` keeps it as given: the wind's two in air calm at every
-/// height, the delay's on a motor with no timed delay. The landing block names the part it
-/// covers when the stack can come apart, and only then.
+/// Issue #1220: an option the run knows changes no flight is warned of and left off the
+/// scattered line, while the JSON's `dispersion` keeps it as given: the wind's two in air calm at
+/// every height, the delay's on a motor with no timed delay or with nothing fired on it, and the
+/// lag's with no device. The landing block names the part it covers when the stack can come
+/// apart, and only then.
 #[test]
 fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
     let guide = repo_file("validation/fixtures/ork/guides/level-1.ork");
@@ -13683,8 +13684,8 @@ fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
             .find_map(|line| line.strip_prefix("scattered, one standard deviation each: "))
             .map(str::to_owned)
     };
-    let calm = "the wind is calm at every height, and a calm wind scaled or turned is still calm, so the \
-         landings leave out the wind: give it with --wind or --weather";
+    let calm = "it changes no flight: the wind is calm at every height, and a calm wind scaled \
+                or turned is still calm; give a wind that blows with --wind or --weather";
     let options = [
         "--runs",
         "3",
@@ -13749,9 +13750,8 @@ fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
         "{}",
         text.out
     );
-    let delay = "warning: --delay-sd 1, no motor flown has a timed ejection delay, so no \
-                 flight's charge moves: set one in the design, or with --motor and --delay, to \
-                 scatter it";
+    let delay = "warning: --delay-sd 1, it changes no flight: no recovery device or separation \
+                 fires on a motor's timed ejection delay";
     assert!(text.err.lines().any(|line| line == delay), "{}", text.err);
     // With nothing else, every flight is the nominal one, and the note says so.
     let text = streams(&[
@@ -13775,6 +13775,63 @@ fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
         "{}",
         text.err
     );
+
+    assert_eq!(
+        json(
+            &[
+                "mc",
+                &guide,
+                "--runs",
+                "3",
+                "--motor",
+                "H128",
+                "--delay",
+                "P",
+                "--delay-sd",
+                "1"
+            ],
+            0,
+            "mc.schema.json"
+        )["idle_options"],
+        serde_json::json!(["--delay-sd"])
+    );
+
+    // A design with no recovery device: its motor's timed delay fires nothing, and no lag is
+    // drawn, so both scatters are idle.
+    let rod = repo_file("validation/fixtures/ork/rod-flights/rod-5-north.ork");
+    let rod_args = [
+        "mc",
+        rod.as_str(),
+        "--runs",
+        "3",
+        "--delay-sd",
+        "1",
+        "--deployment-lag-sd",
+        "1",
+        "--drag-sd",
+        "0.05",
+    ];
+    let text = streams(&rod_args);
+    assert_eq!(
+        scattered(&text.out).as_deref(),
+        Some("--drag-sd 0.05"),
+        "{}",
+        text.out
+    );
+    for warning in [
+        "warning: --delay-sd 1, it changes no flight: no recovery device or separation fires on a \
+         motor's timed ejection delay",
+        "warning: --deployment-lag-sd 1, it changes no flight: no recovery device deploys, so no \
+         lag is drawn",
+    ] {
+        assert!(text.err.lines().any(|line| line == warning), "{}", text.err);
+    }
+    let document = json(&rod_args, 0, "mc.schema.json");
+    assert_eq!(
+        document["idle_options"],
+        serde_json::json!(["--delay-sd", "--deployment-lag-sd"])
+    );
+    assert_eq!(document["dispersion"]["deployment_lag_sd_s"], 1.0);
 
     // The landing block of a design whose stack comes apart names its part; the guide's doesn't.
     let heading =

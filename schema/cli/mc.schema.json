@@ -49,7 +49,7 @@
       "minimum": 0
     },
     "idle_options": {
-      "description": "The options given above zero that can't change any flight of this run, each with its\nwarning: `--delay-sd` when no motor flown has a timed ejection delay, and `--wind-sd` and\n`--wind-from-sd` when the nominal wind is calm at every height. `dispersion` still gives\nthem as given; the text's `scattered` line leaves them out.",
+      "description": "The options given above zero that this run knows change no flight, each also warned of in\n`warnings`: `--delay-sd` when no recovery device or separation fires on a motor's timed\nejection delay, `--wind-sd` and `--wind-from-sd` when the nominal wind is calm at every\nheight, and `--deployment-lag-sd` when no recovery device deploys. An option that changes\nnothing in another case isn't listed. `dispersion` still gives them as given; the text's\n`scattered` line leaves them out.",
       "type": "array",
       "items": {
         "type": "string"
@@ -899,7 +899,7 @@
           "format": "double"
         },
         "separates": {
-          "description": "Whether a flight can land in more than one piece: the design's stack comes apart, under\npower or on the way down. The landings are each flight's part that keeps the nose, as\n`landing_distance_m` is: the sustainer after a powered separation, the forward part after\na separation with nothing left to burn. The other parts' landings are left out.",
+          "description": "Whether a flight can land in more than one piece: the stack flown has a separation, under\npower or with nothing left to burn, whether or not a flight reaches it. The landings are\neach flight's part that keeps the nose, as `landing_distance_m` is: the sustainer after a\npowered separation, the forward part after a separation with nothing left to burn. The\nother parts' landings are left out.",
           "type": "boolean"
         }
       },

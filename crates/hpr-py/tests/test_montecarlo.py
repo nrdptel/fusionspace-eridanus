@@ -214,14 +214,12 @@ def test_with_nothing_scattered_every_flight_is_the_nominal(repo):
     assert list(run) == run.keys() == run.columns and len(run) == len(run.columns)
 
 
-CALM = (
-    "the wind is calm at every height, and a calm wind {} is still calm, so the run leaves out the "
-    "wind"
-)
+CALM = "the wind is calm at every height, and a calm wind scaled or turned is still calm"
 
 
 def test_a_scatter_that_changes_no_flight_is_warned_of(repo):
-    # Issue #1220: the wind's scatters in calm air, and the delay's with no timed delay.
+    # Issue #1220: the wind's scatters in calm air, the delay's with no timed delay, and the lag's
+    # with no parachute.
     rocket = hpr.Rocket.from_file(repo / DESIGN, recovery=True)
     calm = hpr.Environment(*SITE)
     with pytest.warns(UserWarning) as warned:
@@ -229,8 +227,8 @@ def test_a_scatter_that_changes_no_flight_is_warned_of(repo):
             rocket, calm, **RAIL, runs=3, wind_sd_fraction=0.25, wind_from_sd_deg=15.0
         )
     assert [str(warning.message) for warning in warned] == [
-        "wind_sd_fraction=0.25 changes no flight: " + CALM.format("scaled"),
-        "wind_from_sd_deg=15.0 changes no flight: " + CALM.format("turned"),
+        "wind_sd_fraction=0.25 changes no flight: " + CALM,
+        "wind_from_sd_deg=15.0 changes no flight: " + CALM,
     ]
     apogee = run.nominal["apogee"]["height_above_ground_m"]
     assert [bits(value) for value in run["apogee_m"]] == [bits(apogee)] * 3
@@ -257,8 +255,23 @@ def test_a_scatter_that_changes_no_flight_is_warned_of(repo):
     with pytest.warns(UserWarning) as warned:
         hpr.MonteCarlo(plugged, windy, **RAIL, runs=2, delay_sd_s=1.0, wind_sd_fraction=0.25)
     assert [str(warning.message) for warning in warned] == [
-        "delay_sd_s=1.0 changes no flight: no motor flown has a timed ejection delay, so no "
-        "flight's charge moves",
+        "delay_sd_s=1.0 changes no flight: no recovery device or separation fires on a motor's "
+        "timed ejection delay",
+    ]
+    # With no parachute, no lag is drawn.
+    bare = hpr.Rocket("bare", 0.0563)
+    bare.add_nose("ogive", 0.22, "abs", wall_m=0.0015)
+    bare.add_tube(0.9, 0.00115, "kraft_phenolic")
+    bare.add_motor_tube(0.2, 0.029, 0.001, "kraft_phenolic")
+    bare.add_fins(
+        3, root_chord_m=0.1, tip_chord_m=0.04, span_m=0.045, sweep_m=0.05,
+        thickness_m=0.003175, material="birch_plywood",
+    )
+    bare.set_motor(hpr.Motor.from_catalog("H54"))
+    with pytest.warns(UserWarning) as warned:
+        hpr.MonteCarlo(bare, windy, **RAIL, runs=2, deployment_lag_sd_s=0.5)
+    assert [str(warning.message) for warning in warned] == [
+        "deployment_lag_sd_s=0.5 changes no flight: no recovery device deploys, so no lag is drawn",
     ]
 
 

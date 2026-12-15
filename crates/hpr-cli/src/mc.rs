@@ -215,19 +215,16 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &nominal,
         &run,
     ));
-    let idle = idle_options(&monte_carlo);
-    for (option, value) in given.options() {
-        if let Some((_, why)) = idle.iter().find(|(idle, _)| *idle == option) {
-            read.warnings.push(InputWarning {
-                at: format!("{option} {value}"),
-                kind: WarningKind::Unusual,
-                message: (*why).to_owned(),
-            });
-        }
-    }
+    let idle = idle_options(&monte_carlo, &given);
+    read.warnings
+        .extend(idle.iter().map(|(option, value, why)| InputWarning {
+            at: format!("{option} {value}"),
+            kind: WarningKind::Unusual,
+            message: (*why).to_owned(),
+        }));
     let idle_options: Vec<String> = idle
         .iter()
-        .map(|(option, _)| (*option).to_owned())
+        .map(|(option, _, _)| (*option).to_owned())
         .collect();
     // No option given, or only ones that change nothing: every flight is the nominal one.
     let acting = given
@@ -337,11 +334,14 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     })
 }
 
-/// The option of each scatter that can't change a flight of `monte_carlo`, as the command line
-/// names it, with why ([`MonteCarlo::idle_scatters`]).
-fn idle_options(monte_carlo: &MonteCarlo) -> Vec<(&'static str, &'static str)> {
-    const CALM: &str = "the wind is calm at every height, and a calm wind scaled or turned is \
-                        still calm, so the landings leave out the wind: give it with --wind or \
+/// Each scatter of `monte_carlo` known to change no flight ([`MonteCarlo::idle_scatters`]): its
+/// option as the command line names it, its value as `given`, and why.
+fn idle_options(
+    monte_carlo: &MonteCarlo,
+    given: &McDispersion,
+) -> Vec<(&'static str, f64, &'static str)> {
+    const CALM: &str = "it changes no flight: the wind is calm at every height, and a calm wind \
+                        scaled or turned is still calm; give a wind that blows with --wind or \
                         --weather";
     monte_carlo
         .idle_scatters()
@@ -349,11 +349,17 @@ fn idle_options(monte_carlo: &MonteCarlo) -> Vec<(&'static str, &'static str)> {
         .map(|idle| match idle {
             IdleScatter::EjectionDelay => (
                 "--delay-sd",
-                "no motor flown has a timed ejection delay, so no flight's charge moves: set \
-                 one in the design, or with --motor and --delay, to scatter it",
+                given.delay_sd_s,
+                "it changes no flight: no recovery device or separation fires on a motor's timed \
+                 ejection delay",
             ),
-            IdleScatter::WindSpeed => ("--wind-sd", CALM),
-            IdleScatter::WindHeading => ("--wind-from-sd", CALM),
+            IdleScatter::WindSpeed => ("--wind-sd", given.wind_sd_fraction, CALM),
+            IdleScatter::WindHeading => ("--wind-from-sd", given.wind_from_sd_deg, CALM),
+            IdleScatter::DeploymentLag => (
+                "--deployment-lag-sd",
+                given.deployment_lag_sd_s,
+                "it changes no flight: no recovery device deploys, so no lag is drawn",
+            ),
         })
         .collect()
 }

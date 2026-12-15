@@ -41,10 +41,12 @@ const MAX_RUNS: u64 = 100_000;
 /// - the wind's direction and the rail's angle and heading, degrees.
 ///
 /// Each input is drawn from a normal distribution about its nominal value, independently. The
-/// guide's Monte Carlo page says what each does and where to find numbers for them. One given
-/// that can't change any flight is raised as a `UserWarning`: `wind_sd_fraction` or
-/// `wind_from_sd_deg` when the environment's wind is calm at every height (a wind function is
-/// never taken as calm), and `delay_sd_s` when no motor has a timed ejection delay.
+/// guide's Monte Carlo page says what each does and where to find numbers for them. A
+/// `UserWarning` is issued for each one given that the run knows changes no flight:
+/// `wind_sd_fraction` or `wind_from_sd_deg` when the environment's wind is calm at every height (a
+/// wind function is never taken as calm), `delay_sd_s` when no recovery device or separation
+/// fires on a motor's timed ejection delay, and `deployment_lag_sd_s` when no recovery device
+/// deploys. The warnings come once the run has flown.
 ///
 /// The run is the Rust library's `MonteCarlo::run`, its flights spread over the machine's
 /// threads. A flight's draws depend only on the seed, its index and the inputs. So the same seed,
@@ -197,29 +199,26 @@ impl MonteCarlo {
             return Err(raised);
         }
         let (nominal, run, idle) = flown.map_err(error)?;
-        // Each scatter given that changes no flight, as a `UserWarning` (issue #1220).
+        // Each scatter given that the run knows changes no flight, as a `UserWarning` (issue
+        // #1220).
         let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
+        let calm =
+            "the wind is calm at every height, and a calm wind scaled or turned is still calm";
         for scatter in idle {
-            let (name, why) = match scatter {
+            let (name, value, why) = match scatter {
                 IdleScatter::EjectionDelay => (
                     "delay_sd_s",
-                    "no motor flown has a timed ejection delay, so no flight's charge moves",
+                    delay_sd_s,
+                    "no recovery device or separation fires on a motor's timed ejection delay",
                 ),
-                IdleScatter::WindSpeed => (
-                    "wind_sd_fraction",
-                    "the wind is calm at every height, and a calm wind scaled is still calm, so \
-                     the run leaves out the wind",
-                ),
-                IdleScatter::WindHeading => (
-                    "wind_from_sd_deg",
-                    "the wind is calm at every height, and a calm wind turned is still calm, so \
-                     the run leaves out the wind",
+                IdleScatter::WindSpeed => ("wind_sd_fraction", wind_sd_fraction, calm),
+                IdleScatter::WindHeading => ("wind_from_sd_deg", wind_from_sd_deg, calm),
+                IdleScatter::DeploymentLag => (
+                    "deployment_lag_sd_s",
+                    deployment_lag_sd_s,
+                    "no recovery device deploys, so no lag is drawn",
                 ),
             };
-            let value = given
-                .iter()
-                .find_map(|(given, value)| (*given == name).then_some(*value))
-                .unwrap_or_default();
             let message =
                 std::ffi::CString::new(format!("{name}={value:?} changes no flight: {why}"))
                     .map_err(error)?;

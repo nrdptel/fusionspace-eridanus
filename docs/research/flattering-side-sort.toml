@@ -28,6 +28,7 @@ closed = [
   { number = 1327, by = "pull request #2011: the RocketPy mass comparison's code comments name every case whose motor gets 1e-15 kg and cite RocketPy's grain-volume lines", fixed = true },
   { number = 1788, by = "pull request #1804 (M10.2b9, ADR-414): hpr analyze's warning naming it, on any reading corrected for the day's air; the thermometer's 2 K draw and a logger that takes its pad as sea level are unchanged", fixed = false },
   { number = 1743, by = "pull request #1961: the digits check holds a bound between two codes to one digit even where a setting's word stands in its sentence", fixed = true },
+  { number = 1220, by = "pull request #2037: hpr mc and Python's MonteCarlo warn of a scatter the run knows changes no flight and leave it off the scattered line, and hpr mc names the part its landing ellipse covers", fixed = true },
 ]
 
 [audit]
@@ -1784,16 +1785,6 @@ sort = "safe"
 bears_on = "stability margin (body CP)"
 side = "body moment high, CP forward, margin low"
 evidence = "Body C_malpha 13% to 44% above TN D-4013 fins-off; the tunnel's body would move whole-rocket CP aft 0.16 to 0.36 cal, so the body term errs conservative."
-
-[[issue]]
-number = 1220
-title = "hpr mc lists --wind-sd as scattered in calm air, where it does nothing, and does"
-sort = "flattering"
-bears_on = "Monte Carlo landing ellipse"
-side = "ellipse covers less than the user is told"
-evidence = "--wind-sd listed as scattered in calm air though it does nothing; the guide's windy run gives a 532 by 503 m ellipse the calm run lacks; part covered unnamed."
-warned = false
-warned_by = "hpr mc warns only when no scatter option is given, not naming #1220"
 
 [[issue]]
 number = 1221
