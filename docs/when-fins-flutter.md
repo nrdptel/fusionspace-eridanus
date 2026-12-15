@@ -152,8 +152,9 @@ Where Martin leaves a choice, HPR Sim takes the one that gives the lower flutter
   stiff;
 - Martin's simpler taper factor, which lowers the speed for most tapers.
 
-Two choices can go the other way. A fin with an airfoil section reads a few percent high, and one
-sharpened to a wedge or beveled over much of its chord reads higher still. A
+Three choices can go the other way. A fin with an airfoil section reads a few percent high, and one
+sharpened to a wedge or beveled over much of its chord reads higher still. On a nearly rectangular
+fin, a taper ratio above 0.87, the taper factor reads about 1% high. A
 booster's fins are held to the whole flight's max q, without a check of the booster's own after
 it separates.
 
@@ -161,11 +162,12 @@ And the correction in #615 reads where the fin's mass sits from the whole fin's
 outline, not from Martin's section. On a swept fin like the guides' rocket's, that puts the mass
 further aft and the flutter speed lower still. HPR Sim keeps Martin's reading.
 
-What the criterion leaves out may matter more than any of these. Martin's wings were clamped at
-the root. A fin glued to a tube twists more there, so its real flutter speed can be lower, on the
-flattering side. Sweep, which the guides' rocket's fins have, is left out, and no test pins which
-way it moves the speed. So a flutter speed only a little above the top speed isn't a margin anyone
-has measured.
+What the criterion leaves out may matter more than any of these. Martin's wings were clamped at the
+root. How stiff a fin glued to a tube is there has not been measured against a clamp, and in tunnel
+tests a softer root spring cut the flutter speed by a third or more, the flattering side ([Fin
+flutter](physics/flutter.md#in-short)). Sweep, which the guides' rocket's fins have, is left out,
+and no test pins which way it moves the speed. So a flutter speed only a little above the top speed
+isn't a margin anyone has measured.
 
 ## What this guide leaves out
 
