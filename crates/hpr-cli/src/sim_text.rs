@@ -210,8 +210,10 @@ pub(crate) fn launch_lines(launch: &Launch, out: &mut dyn Write) -> io::Result<(
         )
     };
     let wind = match (launch.wind_speed_m_s, launch.wind_from_deg) {
+        // One speed at every height (#1251): the launch line says so, and a note says what a
+        // ground reading flown so does to the drift (`crate::launch_notes`).
         (Some(speed), Some(from)) if speed != 0.0 => format!(
-            "a {speed} m/s ({}) wind from {}",
+            "a {speed} m/s ({}) wind from {}, the same at every height",
             miles_per_hour(speed),
             typed_bearing(from)
         ),

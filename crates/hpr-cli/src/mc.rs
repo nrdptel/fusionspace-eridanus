@@ -211,6 +211,11 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         .map_err(analysis)?;
     let landing = landing(&run, !monte_carlo.nominal().separations.is_empty()).map_err(analysis)?;
     let mut read = setup.read;
+    read.notes.extend(crate::launch_notes::notes(
+        &read.stored,
+        &setup.configuration,
+        &args.flight,
+    ));
     // `hpr sim`'s notes on the flight's own numbers, said of the nominal flight; a scattered
     // flight may differ, and its figures are in the export.
     let recovery = sim::recovery_flown(
