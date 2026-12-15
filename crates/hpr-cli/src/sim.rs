@@ -4009,7 +4009,7 @@ pub(crate) fn reference_and_cg(rocket: &Rocket) -> Result<(SimReference, CgSourc
     let kind = match design.reference_diameter {
         ReferenceDiameter::NoseBase {} => ReferenceKind::NoseBase,
         ReferenceDiameter::Custom { .. } => ReferenceKind::Custom,
-        _ => ReferenceKind::WidestBody,
+        ReferenceDiameter::Maximum {} => ReferenceKind::WidestBody,
     };
     let widest_body_diameter_m = if kind == ReferenceKind::WidestBody {
         diameter_m

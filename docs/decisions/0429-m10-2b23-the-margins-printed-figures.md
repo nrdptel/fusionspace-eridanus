@@ -87,8 +87,6 @@ its sign safe.
 
 **Consequences.** Every margin `hpr sim` and `hpr mc` print is never above the model's, and every
 descent speed never below it. The synthetic two-stage rocket now warns of #1777: its interstage's
-fore shoulder crosses the sustainer's aft centering ring. Over this project's local design files,
-70 of 153 flew offline; #1777 warned on 2, both copies of one design, 8 state their own center of
-gravity, and all 70 take the widest body's diameter. The record closes #1223, #1249 and #1354 as
+fore shoulder crosses the sustainer's aft centering ring. The record closes #1223, #1249 and #1354 as
 fixed and marks #1777 warned, and [its note][note]'s counts follow: 97 of the 142 are warned by
 name.

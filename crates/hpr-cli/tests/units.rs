@@ -158,6 +158,18 @@ fn sim_gives_the_cg_and_cp_of_its_static_margin() {
         (format!("{cg_m:.3}"), format!("{cp_m:.3}")),
         ("0.811".to_owned(), "0.923".to_owned())
     );
+    // On the pad, motor loaded, the center of gravity sits 4.4 mm further aft: the figures the
+    // certification guide quotes (#1249).
+    let pad_cg_m = document["summary"]["pad_stability"]["cg_station_m"]
+        .as_f64()
+        .unwrap();
+    assert_eq!(
+        (
+            format!("{pad_cg_m:.3}"),
+            format!("{:.1}", 1000.0 * (pad_cg_m - cg_m))
+        ),
+        ("0.815".to_owned(), "4.4".to_owned())
+    );
     let json = document.to_string();
     assert!(!json.contains("_ft\"") && !json.contains("(ft"), "{json}");
 }
