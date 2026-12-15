@@ -2148,8 +2148,12 @@ pub(crate) mod tests {
             body_profile_m2: 0.05,
             fin_area_m2: 0.01,
         };
-        assert_eq!(idle(tumbling, lag_only), [DeploymentLag]);
+        assert_eq!(idle(tumbling.clone(), lag_only), [DeploymentLag]);
         assert_eq!(idle(nominal(), lag_only), []);
+        // A tumble beside a canopy: the canopy's lag is drawn.
+        let mut mixed = nominal();
+        mixed.recovery.push(tumbling.recovery[0].clone());
+        assert_eq!(idle(mixed, lag_only), []);
 
         // Each wind scatter alone, and none when its standard deviation is zero.
         let speed_only = Dispersion {
@@ -2219,6 +2223,24 @@ pub(crate) mod tests {
             let draw = run.draw(SEED, index);
             assert_ne!(draw.wind_speed_scale, 1.0);
             assert_ne!(draw.wind_turn_rad, 0.0);
+            assert_ne!(draw.ejection_delay_offset_s[0], 0.0);
+            let flown = run.fly(&draw).unwrap();
+            assert_eq!(apogee(&flown), apogee(&nominal_summary));
+            assert_eq!(landed(&flown), landed(&nominal_summary));
+        }
+        // So do a timed delay nothing fires on and a lag with no device: a ballistic flight.
+        let mut inputs = delayed(nominal(), timed);
+        inputs.recovery.clear();
+        let only_idle = Dispersion {
+            ejection_delay_sd_s: 2.0,
+            deployment_lag_sd_s: 0.5,
+            ..Dispersion::default()
+        };
+        let run = MonteCarlo::new(inputs, only_idle).unwrap();
+        assert_eq!(run.idle_scatters(), [EjectionDelay, DeploymentLag]);
+        let nominal_summary = run.nominal().fly().unwrap();
+        for index in 0..8 {
+            let draw = run.draw(SEED, index);
             assert_ne!(draw.ejection_delay_offset_s[0], 0.0);
             let flown = run.fly(&draw).unwrap();
             assert_eq!(apogee(&flown), apogee(&nominal_summary));

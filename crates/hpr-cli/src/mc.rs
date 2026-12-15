@@ -226,7 +226,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         .iter()
         .map(|(option, _, _)| (*option).to_owned())
         .collect();
-    // No option given, or only ones that change nothing: every flight is the nominal one.
+    // No option given, or only ones the run knows change nothing: every flight is the nominal
+    // one.
     let acting = given
         .options()
         .into_iter()

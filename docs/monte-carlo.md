@@ -162,8 +162,7 @@ included. Each dispersion is an option in the units the command line uses elsewh
 angles, a fraction for a percentage (`--impulse-sd 0.03` is 3%). It prints the apogee's and the
 landing distance's spreads, and when a device opens the opening shock's and opening airspeed's
 (after a [separation](glossary.md#separation) with nothing left to burn, the part that keeps the
-nose counts too, the shock until an [ejection](glossary.md#ejection) parts it;
-[`hpr mc`](cli.md#hpr-mc) gives the rule), the landing ellipses below and the failed flights.
+nose counts too; [`hpr mc`](cli.md#hpr-mc) gives the rule), the landing ellipses below and the failed flights.
 `--export runs.csv` writes every flight's draw and outcome, one row a flight. The command's runs
 are the library's for the same seed, bit for bit: a test compares them
 (`mc_flies_a_public_ork_as_the_library_does`).
@@ -201,7 +200,7 @@ Each flight's landing is the landing of one part: the part that keeps the nose, 
 whose apogee `hpr mc` reports. For a rocket that stays in one piece, that's the whole rocket. After
 a powered [separation](glossary.md#separation) it's the [sustainer](glossary.md#sustainer). After a
 split with nothing left to burn, it's the forward part with the nose. On a payload rocket that drops
-its booster at the booster's ejection charge, before or after apogee, that's the payload. A
+its booster when the booster motor's charge fires, before or after apogee, that's the payload. A
 booster's landing, or any other dropped part's, isn't in the ellipses or in the landing distance's
 spread. So the ellipse can be smaller than the area all the parts come down in, and sit away from
 where a booster lands. When the design can come apart, `hpr mc` heads its landing lines
@@ -209,7 +208,8 @@ where a booster lands. When the design can come apart, `hpr mc` heads its landin
 `landing.separates` is `true`. `--export` writes each dropped part's landing in its own columns:
 `part 1 landing east [m]` and the rest in the CSV's header, `part_1_landing_east_m` in Python. An
 [ejection](glossary.md#ejection), a piece let go at a joint, is flown only by the Rust library's
-`Simulation`. Neither `hpr mc` nor a Monte Carlo run flies one. In the API, [`Run::landing`] takes
+`Simulation`. Neither `hpr mc` nor a Monte Carlo run flies one: a `.ork`'s nose cone on a shock cord
+comes down with the rest, as one piece under its recovery devices. In the API, [`Run::landing`] takes
 each flight's [`FlightSummary::nose_landing`].
 
 The ellipse assumes the landings follow a [normal distribution](glossary.md#normal-distribution).
@@ -338,11 +338,11 @@ Six cases need a word:
   flight is kept in the run as failed, with its reason, and counted (next section). The two delays
   and the wind's speed are the exceptions. A charge can't fire before its event and a wind can't
   blow at less than calm, so a draw below zero is flown as zero.
-- A dispersion can be given and change nothing. A run catches four such cases. A wind that is calm
+- A dispersion can be given and change nothing. A run catches four such options. A wind that is calm
   at every height stays calm when it's scaled or turned. So in still air the wind's speed and
   direction scatter nothing. A flight reads a motor's [ejection delay](glossary.md#ejection-delay)
-  only where a recovery device or a separation fires on it. So the delay scatters nothing when
-  nothing does, or when no motor has a timed delay (a plugged motor has none). And with no
+  only where a recovery device or a separation fires on it. So the delay scatters nothing if no
+  device or separation fires on a motor's timed delay, as with a plugged motor, which has none. And with no
   recovery device that deploys, there is no lag to scatter. `hpr mc` warns of each such option and
   leaves it off its `scattered, one standard deviation each:` line. Its JSON keeps the option in
   `dispersion`, as given, and lists it in `idle_options`. Python's `MonteCarlo` issues a

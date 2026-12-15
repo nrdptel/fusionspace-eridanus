@@ -1540,7 +1540,7 @@ value for it. The opening shock is each flight's largest drag over the mass of t
 from its devices, in m/s² and then in g: the [opening load](glossary.md#opening-load) over the
 mass, without gravity. (A motor still burning when a device opens adds its thrust.) A canopy in
 steady fall carries 1 g, so the figure reads at least about 1 g unless the flight reaches the
-ground, or comes apart at an ejection, before its canopy reaches steady fall; a median near 1.0 g
+ground before its canopy reaches steady fall; a median near 1.0 g
 means the openings were no harder than the steady fall. The opening airspeed is the fastest a
 device on the stack, or on the part that keeps the nose, opened through the air, the speed that
 load follows.
@@ -1550,7 +1550,7 @@ part that keeps the nose, whether its devices opened before the split or after: 
 its own devices' drag over its own mass, as the simulator flies that part as a point, with no
 drag from its airframe. The part dropped aft counts in neither figure. An
 [ejection](glossary.md#ejection) that parts the stack, or the part that keeps the nose, ends
-the opening shock's count: from the charge on, neither the piece ahead of the parted joint (a
+the opening shock's count in the library's flights; `hpr mc` flies no ejection: from the charge on, neither the piece ahead of the parted joint (a
 nose cone pushed off is that piece alone) nor the pieces behind it count. The opening airspeed
 still counts the openings of the piece ahead.
 

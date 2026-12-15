@@ -13832,6 +13832,7 @@ fn mc_warns_of_and_leaves_out_a_scatter_that_changes_no_flight() {
         serde_json::json!(["--delay-sd", "--deployment-lag-sd"])
     );
     assert_eq!(document["dispersion"]["deployment_lag_sd_s"], 1.0);
+    assert_eq!(document["dispersion"]["delay_sd_s"], 1.0);
 
     // The landing block of a design whose stack comes apart names its part; the guide's doesn't.
     let heading =

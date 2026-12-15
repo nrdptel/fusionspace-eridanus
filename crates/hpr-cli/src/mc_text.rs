@@ -478,7 +478,7 @@ fn percent_down(share: f64) -> String {
 }
 
 /// The options that scattered an input, with their values, as given: each above zero but
-/// those that can't change a flight of the run (`idle`).
+/// those the run knows change no flight (`idle`).
 fn scattered(given: &McDispersion, idle: &[String]) -> Vec<String> {
     given
         .options()
