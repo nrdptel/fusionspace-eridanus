@@ -314,6 +314,36 @@ impl FlutterPanel {
             speed_ratio: (flutter_dynamic_pressure_pa / peak.value).sqrt(),
         }))
     }
+
+    /// The known issues the fin's readings meet ([`FlutterIssue`]), in its order: its figure 3
+    /// reading at static pressure `p`, as [`FlutterPanel::figure_3_ratio`] takes it, and, given
+    /// the flight `summary` describes, its margin there ([`FlutterPanel::margin`]). With no
+    /// flight, or one that never flew, only the issues of every reading.
+    ///
+    /// #1769 is checked against the figure 3 ratio at `p`. Taken at the launch site's pressure,
+    /// the largest a flight sees, the ratio is at least the one at max q, so a fin that meets
+    /// the condition there flies past Mach 2 at max q.
+    ///
+    /// # Errors
+    ///
+    /// As [`FlutterPanel::figure_3_ratio`] and [`FlutterPanel::margin`].
+    pub fn issues(
+        &self,
+        shear_modulus_pa: f64,
+        pressure_pa: f64,
+        summary: Option<&FlightSummary>,
+    ) -> Result<Vec<FlutterIssue>, SimError> {
+        let figure_3_ratio = self.figure_3_ratio(shear_modulus_pa, pressure_pa)?;
+        let margin = match summary {
+            Some(summary) => self.margin(shear_modulus_pa, summary)?,
+            None => None,
+        };
+        let mut issues = vec![FlutterIssue::NoHobbyFinMeasured];
+        if margin.is_some_and(|m| m.speed_ratio < 1.0) && figure_3_ratio < FIGURE_3_BAND[0] {
+            issues.push(FlutterIssue::BelowBandPastFlutterSpeed);
+        }
+        Ok(issues)
+    }
 }
 
 /// How far below eq. 18's flutter speed a fin flew, at the flight's peak dynamic pressure.
@@ -333,7 +363,86 @@ pub struct FlutterMargin {
     /// Martin's band ([`FIGURE_3_BAND`]) puts `V_f` at 1.8 to 2.0 times the speed of sound, so at
     /// Mach `M` the band is at a ratio of `1.8/M` to `2.0/M`, and below it above `2.0/M`. Judge a fin by
     /// [`FlutterPanel::figure_3_ratio`].
+    ///
+    /// Above about Mach 2, `2.0/M` is below 1, so the figure 3 reading can pass a fin that flies
+    /// faster than its `V_f`. Which way that reading errs there is not established. Martin
+    /// (NACA TN 4197, pp. 4–5) expects a wing that is flutter-free around Mach 1 to stay so at
+    /// higher Mach numbers, but shows it for higher aspect ratios only, and says other aspect
+    /// ratios and sweeps may have another critical Mach range. His unfailed wings flew to at least
+    /// Mach 1.3, how far past it he doesn't say. A fin warms in fast flight, and the built-in
+    /// moduli are room-temperature values, so its true `V_f` is lower than the one given. Such a
+    /// fin warns of [`FlutterIssue::BelowBandPastFlutterSpeed`] ([`FlutterPanel::issues`]).
     pub speed_ratio: f64,
+}
+
+/// A known issue a fin's flutter readings meet, by its number on GitHub
+/// ([`FlutterPanel::issues`]; [ADR-414][adr-414]).
+///
+/// | issue | what it says | where it warns |
+/// |---|---|---|
+/// | #675 | no measured flutter of a hobby rocket's fin checks the criterion, and in published tests fins and wings of several kinds fluttered below its speed | every reading |
+/// | #1769 | the figure 3 reading passes a fin that flies faster than eq. 18's flutter speed, which only happens above Mach 2, where Martin's data don't show which way it errs | a fin whose figure 3 ratio is below [`FIGURE_3_BAND`] while its [`FlutterMargin::speed_ratio`] is below 1 |
+///
+/// A condition the readings can't show warns wherever it may hold: nothing in a fin set says
+/// whether it is a laminate, built up or glued on, so #675 warns on every reading.
+///
+/// [adr-414]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0414-m10-2b3-in-ten-the-warnings-by-where-their-numbers-print.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum FlutterIssue {
+    /// [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675): no measured flutter of
+    /// a hobby rocket's fin checks eq. 18. In published tests, plies that couple bending to twist,
+    /// built-up wings, wings stiff inboard with soft edges and solid swept wings fluttered below
+    /// its speed, and a fin's root mounting is left out (the [fin-flutter page][page]).
+    ///
+    /// [page]: https://hpr.fusionspace.co/physics/flutter.html#in-short
+    NoHobbyFinMeasured,
+    /// [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769): the figure 3 reading
+    /// is below Martin's band while the fin flies faster than eq. 18's flutter speed at max q.
+    /// Since `D/G_E = 1/(M · V_f/V)²` there, that can only happen above Mach 2, past where Martin
+    /// shows a wing's safety holding for its aspect ratio ([`FlutterMargin::speed_ratio`]).
+    BelowBandPastFlutterSpeed,
+}
+
+impl FlutterIssue {
+    /// The issue's number on GitHub.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        match self {
+            Self::NoHobbyFinMeasured => 675,
+            Self::BelowBandPastFlutterSpeed => 1769,
+        }
+    }
+
+    /// The issue's address.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// The warning, one sentence that names the issue.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::NoHobbyFinMeasured => {
+                "issue #675: no measured flutter of a hobby rocket's fin checks this criterion. \
+                 In published tests, coupled laminates, built-up wings, soft-edged wings and \
+                 solid swept wings fluttered below its speed. It leaves out how a fin is mounted. \
+                 Take its readings as a screen, not a bound"
+            }
+            Self::BelowBandPastFlutterSpeed => {
+                "issue #1769: the figure 3 reading is below Martin's band, yet at max q the fin \
+                 flies faster than eq. 18's flutter speed. That happens only above Mach 2. Martin \
+                 shows a wing safe near Mach 1 staying safe at higher Mach numbers only for \
+                 higher aspect ratios, and a warm fin is softer. So which way the reading errs \
+                 here is not established: treat the fin as not shown to be safe"
+            }
+        }
+    }
 }
 
 fn positive(what: &'static str, value: f64) -> Result<(), SimError> {
@@ -487,6 +596,22 @@ mod tests {
             "{worst} at {at}"
         );
         assert!((1.0 - worst.sqrt().recip() - 0.175).abs() < 1e-3);
+        // Near a rectangle it turns (#1255): from λ = 0.871, (λ + 1)/2 is the smaller, so V_f
+        // reads high, by up to 1.04% at λ = 0.943.
+        let high = |lambda: f64| (exact(lambda) / ((lambda + 1.0) / 2.0)).sqrt();
+        let turns = (0..=1000)
+            .map(|i| f64::from(i) / 1000.0)
+            .find(|&lambda| lambda > 0.5 && high(lambda) > 1.0)
+            .unwrap();
+        assert!((turns - 0.871).abs() < 1e-9, "{turns}");
+        let (most, at) = (0..=1000)
+            .map(|i| f64::from(i) / 1000.0)
+            .map(|lambda| (high(lambda), lambda))
+            .fold((0.0, 0.0), |x, y| if y.0 > x.0 { y } else { x });
+        assert!(
+            (most - 1.0104).abs() < 1e-4 && (at - 0.943).abs() < 1e-9,
+            "{most} at {at}"
+        );
     }
 
     /// The halved constant, `1.337 · (λ + 1)/2` per psi, printed in *Peak of Flight* #291
@@ -605,6 +730,104 @@ mod tests {
                 ..
             })
         ));
+    }
+
+    /// A flight summary of Valetudo's whose peak dynamic pressure is `q`, at sea level.
+    fn summary_with_peak(q: Option<f64>) -> crate::metrics::FlightSummary {
+        let sim = Simulation::new(
+            &design("rocketpy-valetudo"),
+            "example",
+            Environment::standard(site()).unwrap(),
+            Rail::vertical(5.0),
+            FlightSettings {
+                max_time_s: 5.0,
+                ..FlightSettings::default()
+            },
+        )
+        .unwrap();
+        let mut metrics = FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let mut summary = metrics.summary(&result, sim.environment()).unwrap();
+        summary.max_dynamic_pressure_pa = q.map(|value| Peak {
+            value,
+            time_s: 2.0,
+            height_above_ground_m: 0.0,
+        });
+        summary
+    }
+
+    /// #1769: a fin at Mach 2.5 at max q, at sea level, whose `V_f/V` is 0.88, between `2.0/M`
+    /// = 0.8 and 1, flies faster than eq. 18's flutter speed, yet its figure 3 ratio, 0.207, is
+    /// below the band, so that reading passes it. HPR Sim reports both readings as they are and
+    /// warns of #1769, so the pass doesn't stand alone. At `V_f/V` 1.02 the fin is below its
+    /// flutter speed and at 0.78 inside the band (0.263), and neither warns. Every reading warns
+    /// of #675, with a flight or without.
+    #[test]
+    fn a_fin_past_its_flutter_speed_below_the_band_warns() {
+        let mach = 2.5;
+        let q = 0.5 * HEAT_CAPACITY_RATIO * P0 * mach * mach;
+        let summary = summary_with_peak(Some(q));
+        let p = panel(1.0, 0.5, 0.03);
+        // `q_f` is proportional to `G_E`: the modulus that puts `V_f/V` at `ratio` at this max q.
+        let per_pa = p.flutter_dynamic_pressure_pa(1.0).unwrap();
+        let g_for = |ratio: f64| ratio * ratio * q / per_pa;
+        for (ratio, band_side, warns) in [
+            (0.88, "below", true),
+            (1.02, "below", false),
+            (0.78, "in", false),
+        ] {
+            let g = g_for(ratio);
+            let margin = p.margin(g, &summary).unwrap().unwrap();
+            assert!((margin.speed_ratio - ratio).abs() < 1e-12, "{ratio}");
+            // At max q the two readings are tied: D/G_E = 1/(M · V_f/V)².
+            let chart = p.figure_3_ratio(g, P0).unwrap();
+            assert!(
+                (chart * (mach * ratio).powi(2) - 1.0).abs() < 1e-12,
+                "{ratio} {chart}"
+            );
+            let side = if chart < FIGURE_3_BAND[0] {
+                "below"
+            } else if chart <= FIGURE_3_BAND[1] {
+                "in"
+            } else {
+                "above"
+            };
+            assert_eq!(side, band_side, "{ratio} {chart}");
+            let issues = p.issues(g, P0, Some(&summary)).unwrap();
+            assert_eq!(issues[0], FlutterIssue::NoHobbyFinMeasured, "{ratio}");
+            assert_eq!(
+                issues.contains(&FlutterIssue::BelowBandPastFlutterSpeed),
+                warns,
+                "{ratio}: {issues:?}"
+            );
+        }
+        let passed = g_for(0.88);
+        assert!((p.figure_3_ratio(passed, P0).unwrap() - 0.2066).abs() < 1e-4);
+        // With no flight, or none that flew, only #675.
+        for summary in [None, Some(&summary_with_peak(None))] {
+            assert_eq!(
+                p.issues(passed, P0, summary).unwrap(),
+                vec![FlutterIssue::NoHobbyFinMeasured]
+            );
+        }
+        // Readings out of range are refused, as the readings themselves are.
+        assert!(matches!(
+            p.issues(0.0, P0, Some(&summary)),
+            Err(SimError::Domain { .. })
+        ));
+        assert!(matches!(
+            p.issues(passed, f64::NAN, Some(&summary)),
+            Err(SimError::Domain { .. })
+        ));
+        // Each issue names its number, as its address does.
+        for issue in [
+            FlutterIssue::NoHobbyFinMeasured,
+            FlutterIssue::BelowBandPastFlutterSpeed,
+        ] {
+            let number = issue.number().to_string();
+            assert!(issue.message().starts_with(&format!("issue #{number}:")));
+            assert!(issue.url().ends_with(&format!("/issues/{number}")));
+        }
     }
 
     #[test]
