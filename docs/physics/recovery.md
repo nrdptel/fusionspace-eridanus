@@ -86,10 +86,10 @@ part drifts and lands.
   - [Tumbling](../glossary.md#tumble-recovery) is used far outside its fit, in speed and in length: Valetudo falls at 36.4 m/s (119 ft/s),
     against descent rates of 5.0 to 6.6 m/s (16 to 22 ft/s) in the drop tests it was fitted to, and those
     models were 2.3 to 2.8 times as long as wide, where high-power airframes run about 5 to 30. A nose cone tumbling on its own is outside it too.
-- **Its warnings:** `hpr sim` names the descent's known issues on each flight that meets them: a
-  parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
-  (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve
-  flown as measured at every air pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
+  - `hpr sim` warns of the descent's known issues by name on each flight that meets them: a
+    parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
+    (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve
+    flown as measured at every air pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -324,20 +324,23 @@ the claim is not reproducible. The table above is what the simulator can demonst
 the simulator states.
 
 **Where it stops being true.** The fit covers 44 to 103 mm (1.7 to 4.1 in) bodies of 6.8 to 160 g,
-2.3 to 2.8 times as long as they are wide (Table 3.3: 108/44, 290/103 and 100/44 mm). They descend at
+2.3 to 2.8 times as long as they are wide (Table 3.3's lengths over diameters). They descend at
 5.0 to 6.6 m/s (16 to 22 ft/s). A high-power booster is far outside it in speed and in length: Valetudo
 tumbling comes out at 36.4 m/s (119 ft/s), and high-power boosters and whole airframes run about 5 to 30
 diameters long.
 
 - **Length.** A long cylinder across the air drags more for its side area than a short one. NASA TN
-  D-540's Fig. 5 (printed p. 13, a circular cylinder at a Reynolds number of 88,000) reads about 0.71
-  at 2.5 diameters long, 0.82 at 10 and 0.92 at 20. Speeds below are against the prediction; on the
-  true speed, as the drop-test table above measures, the prediction is fast by more.
-  - Tumbling, at the fit's ratio of tumbling to broadside drag, the body's 0.56 is 13% low at 10
-    diameters and 23% low at 20. A finless tube then falls 7 to 12% slower than predicted (the
-    prediction 7.5 to 14% fast on the true speed).
-  - Falling flat, broadside, its body term is 0.82 to 0.92 against 0.56. A finless long tube then
-    falls 17 to 22% slower than predicted (21 to 28% fast on the true speed).
+  D-540's Fig. 5 (printed p. 13, a circular cylinder at a Reynolds number of 88,000) measured a drag
+  coefficient of about 0.71 at 2.5 diameters long, 0.82 at 10 and 0.92 at 20. Speeds below are
+  against the prediction; on the true speed, as the drop-test table above measures, the prediction
+  is fast by more.
+  - Tumbling, at the fit's ratio of tumbling to broadside drag, the body's drag coefficient of 0.56
+    reads 13% under what those measurements give at 10 diameters, and 23% under at 20. A finless
+    tube then falls 7 to 12% slower than predicted: the predicted speed differs from the true one
+    by 7.5 to 14%.
+  - Falling flat, broadside, the body's drag coefficient is the measured 0.82 to 0.92, against the
+    fit's 0.56. A finless long tube then falls 17 to 22% slower than predicted, a speed that differs
+    from the true one by 21 to 28%.
   - Either way the descent reads fast and the drift short, the drift on the flattering side. Fins
     take a share of the drag that length doesn't change, so a finned rocket's error is smaller.
 - **The drag crisis.** A cylinder's crossflow drag coefficient holds near 1.2 up to a
@@ -741,7 +744,7 @@ both landings, and let the range safety officer decide.
 
 `hpr sim`, `hpr compare`, `hpr fit` and Python's flights name four known issues of the descent and
 the motor wherever a flight meets them, each message with both signs
-([ADR-431](../decisions/0431-m10-2b24-the-descents-drag-warnings.md)). A flight on a drag of its own
+([ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings). A flight on a drag of its own
 meets them too: the devices and the motor's thrust are no part of the drag's buildup.
 
 | issue | the condition | which way |
