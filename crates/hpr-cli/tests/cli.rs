@@ -8889,6 +8889,81 @@ fn same_runs(csv: &Path, run: &hpr::hpr_analysis::montecarlo::Run, document: &Va
     );
 }
 
+/// #1251: the launch line of `hpr sim` and `hpr mc` says a `--wind` blows the same at every
+/// height, and a note says what a ground reading flown so does to the drift, pointing to
+/// `--weather`. Where a `.ork`'s stored simulation sets another site, rod or wind than the one
+/// flown, a note names both; flown as stored, there is none.
+#[test]
+fn sim_and_mc_say_the_wind_profile_and_the_stored_launch_not_flown() {
+    // The tilted-rod probe stores OpenRocket's 1 m rod, 10° from the vertical toward 045° T, in
+    // calm air at sea level.
+    let design = repo_file("validation/fixtures/ork/rod-flights/rod-10-southwest.ork");
+    let launch = ["--wind", "4", "--wind-from", "270", "--elevation", "1400"];
+    let stored = "note: the design's stored OpenRocket simulation of this configuration sets a \
+                  launch HPR Sim doesn't fly. Its site is 0 m (0 ft) above sea level; this \
+                  flight's is 1400 m (4593 ft). Its rod is 1 m (3.3 ft) long; this flight's rail \
+                  is 1.5 m (4.9 ft). Its rod stands 80° above the horizon, leaning toward 225° T; \
+                  this flight's rail stands vertical. It flies calm air; this flight flies a 4 \
+                  m/s (9 mph) wind from 270° T. Give --elevation, --rail-length, --inclination, \
+                  --heading, --wind and --wind-from to fly it\n";
+    let one_height = "note: the wind is flown at one speed at every height, but by day it blows \
+                      harder aloft than at the field.";
+    let profile = "in a 4 m/s (9 mph) wind from 270° T, the same at every height\n";
+    for command in [
+        vec!["sim", design.as_str()],
+        vec!["mc", design.as_str(), "--runs", "2", "--seed", "1"],
+    ] {
+        let mut args = command.clone();
+        args.extend(launch);
+        let output = hpr(&args);
+        assert!(output.status.success(), "{command:?}: {output:?}");
+        // The launch line is the flight's, on stdout; the notes are diagnostics, on stderr.
+        let text = String::from_utf8(output.stdout).unwrap();
+        let said = String::from_utf8(output.stderr).unwrap();
+        assert!(text.contains(profile), "{command:?}: {text}");
+        assert!(said.contains(stored), "{command:?}: {said}");
+        assert!(said.contains(one_height), "{command:?}: {said}");
+        assert!(said.contains("--weather flies a forecast's or a sounding's winds by height"));
+        // In the JSON's notes too.
+        args.push("--json");
+        let document: Value = serde_json::from_slice(&hpr(&args).stdout).unwrap();
+        let notes: Vec<&str> = document["notes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|note| note.as_str().unwrap())
+            .collect();
+        assert!(
+            notes.contains(&stored.trim_start_matches("note: ").trim_end()),
+            "{command:?}: {notes:?}"
+        );
+        assert!(
+            notes
+                .iter()
+                .any(|note| note.starts_with(one_height.trim_start_matches("note: "))),
+            "{command:?}: {notes:?}"
+        );
+    }
+    // Flown as the file stores it: no note on the stored launch, and in calm air none on the
+    // wind's profile.
+    let output = hpr(&[
+        "sim",
+        &design,
+        "--rail-length",
+        "1",
+        "--inclination",
+        "80",
+        "--heading",
+        "225",
+    ]);
+    assert!(output.status.success(), "{output:?}");
+    let said = String::from_utf8(output.stderr).unwrap();
+    assert!(!said.contains("stored OpenRocket simulation"), "{said}");
+    assert!(!said.contains("one speed at every height"), "{said}");
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("in calm air\n"), "{text}");
+}
+
 /// M4.6a's bullet: `hpr mc` on a public `.ork`, with every scatter given, flies the runs the
 /// Rust API's `MonteCarlo::run` flies for the same seed, bit for bit: the CLI spreads its flights
 /// over threads, the library here flies them one after another. Its JSON validates, and the

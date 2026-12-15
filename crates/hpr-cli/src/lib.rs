@@ -45,6 +45,7 @@ pub mod fit;
 #[rustfmt::skip]
 pub mod fs_style;
 mod help;
+mod launch_notes;
 pub mod mc;
 mod mc_text;
 pub mod motor_fetch;

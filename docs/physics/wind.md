@@ -442,6 +442,54 @@ fn speed_and_direction_from(velocity_enu_m_s: DVec3) -> (f64, f64) {
 }
 ```
 
+### A ground reading flown at every height
+
+`ConstantWind`, and the `--wind` option of `hpr sim` and `hpr mc`, fly one speed at every height.
+By day the wind aloft blows harder than at the ground, whose friction slows the air nearest it.
+So a wind read at the field and flown at every height puts a descent's drift short. Three research
+notes measured by how much on one dual-deploy descent, against the median profile each site
+measured. This section is a measured range, not a correction HPR Sim applies. Here a *handheld
+reading* is taken about 2 m (6.6 ft) up. An *airport report* comes from a 10 m (33 ft) mast.
+
+| Reading flown at every height | Drift short at midday (12–16 h) | Drift short at 9 h | Measured over |
+|---|---:|---:|---|
+| A handheld reading | 34–51% | 49–59% | grass: five NOAA wind profilers on the northern Plains and in Mississippi, and Doppler lidars at Cabauw and Lindenberg |
+| A handheld reading | 45–48% | 48% | desert shrub: West Texas Mesonet's ground step under Dugway's radar profiler |
+| An airport report | 22–37% | 39–47% | grass, the same profilers and lidars |
+
+- **Where the figures come from.** Each is a site group's median, from April to September with an
+  airport report of 3 m/s (6.7 mph) or more. A reading's drift falls short of the measured
+  profile's by $1 - 1/R$, where $R$ is the ratio of the profile's drift to the reading's. At midday
+  over grass the ratio $R$ is 1.28–1.58 for an airport report. So its drift is 22–37% short of the
+  measured profile's
+  ([launch-hour-wind-profiles-by-hour](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md),
+  §4; [playa-wind-step](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/playa-wind-step.md),
+  §6). Balloon soundings at 12 Western and Plains sites gave 35–41% for a handheld reading and
+  24–31% for an airport report, at midday and late afternoon. Both sit inside these ranges
+  ([launch-field-wind-shear](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md),
+  §4).
+- **One hour can be far off either way.** On the Plains, from 9 to 16 h, a handheld reading's
+  drift falls 20–57% short of one measured profile's (10th to 90th percentile). A handheld reading
+  overstates the drift in a share of up to 5% of the US profiles each hour. From 11 h a handheld
+  reading's drift falls 51–64% short of the measured profile's under overcast, and 38–49% short of
+  it under clear sky.
+- **A clay playa is less short.** Over one it is 15–40% at midday, since its ground step is about
+  half of grass's; no dataset measures its wind aloft. So that figure rests on theory, and quoted
+  for a grass or shrub field it would flatter the landing.
+- **The climb changes little.** In a handheld reading flown at every height the apogee reads
+  0.1–0.5% high at 4 m/s (9 mph), 0.5–1.7% at 8 m/s (18 mph). That is the safe side for a waiver.
+
+For example, take a descent that drifts 400 m (1,312 ft) in a handheld reading flown at every
+height. At the midday medians over grass it drifts about $400 / (1 - 0.34) = 606$ m to
+$400 / (1 - 0.51) = 816$ m (1,988 to 2,677 ft).
+
+So `hpr sim` and `hpr mc` add a note whenever `--wind` gives a wind
+([The launch](../cli.md#the-launch)), and the launch line says "the same at every height". To fly
+the wind as it changes with height, give a forecast's or a sounding's profile with `--weather`
+(`hpr weather` writes one). The power law above doesn't fix this either. Carried to apogee, the
+1/7 law from 10 m (33 ft) overstates a day's measured drift by 40–65%. By afternoon the measured
+wind stops growing near 300 m (984 ft).
+
 ## Wind from a GPS-tracked descent
 
 A rocket under a parachute drifts with the wind, a little late. So its GPS track measures the

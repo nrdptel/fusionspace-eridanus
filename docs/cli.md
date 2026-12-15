@@ -689,6 +689,7 @@ recovery: `Drogue parachute` at apogee, 0.133 m² of drag area, opened at 9.12 s
 launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of vertical rail above its aft end, in calm air
 note: the 168H54-10A is 29.0 mm across, 23.4 mm narrower than the 52.4 mm bore of `Booster / motor bay`, and flies centered there with no adapter. An adapter's mass isn't included: it would move the apogee, up or down, and for an adapter aft of the center of gravity the margin reads high without it
 note: the file's 2 recovery devices fly as OpenRocket flies them. Each opens fully at its event, with the file's drag coefficient or OpenRocket's own. Once one opens, the rocket descends as a point under the open devices' drag alone
+note: the design's stored OpenRocket simulation of this configuration sets a launch HPR Sim doesn't fly. Its rod is 2 m (6.6 ft) long; this flight's rail is 1.5 m (4.9 ft). It flies a 3 m/s (7 mph) wind from 000° T; this flight flies calm air. Give --rail-length, --wind and --wind-from to fly it
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.19 at 2.7 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -957,8 +958,10 @@ Every flight starts from a rail, at a site, in the
 [standard atmosphere](glossary.md#standard-atmosphere) unless `--weather` gives a profile or
 `--temperature` or `--pressure` shifts it to the pad's air. Without
 options, the site is at sea level at 0° N, 0° E, and the air is calm. The rail is vertical, 1.5 m (4.9 ft) long, and has no friction.
-`hpr sim` doesn't read the launch conditions an OpenRocket file stores with its simulations. Give
-them with these options.
+`hpr sim` doesn't fly the launch conditions an OpenRocket file stores with its simulations. Give
+them with these options. Where the file's stored simulation of the configuration flown sets
+another site elevation, rod length, rod tilt or wind, a note names both, compared at the figures
+it prints. Its turbulence, atmosphere and site coordinates aren't compared.
 
 **Set `--elevation` for any real field.** The air thins with height, so the same rocket flies higher
 from a high site. From an elevation of 1,400 m (4,593 ft), the rocket above climbs about 8% higher than from sea
@@ -979,6 +982,16 @@ level. Latitude changes gravity only a little: at 45° N its apogee moves by und
 | `--temperature C` | the air's temperature at the pad, °C, as you measured it: the standard atmosphere is shifted to pass through it ([a hot or cold day](#a-hot-or-cold-day)); not with `--weather` | the standard's at `--elevation` |
 | `--pressure HPA` | the air's pressure at the pad, hPa: the station's own, not one reduced to sea level as a weather report gives it; not with `--weather` | the standard's at `--elevation` |
 | `--no-tip-off` | holds the rocket straight until its last rail guide leaves the rail, then frees it with no turning rate, to compare with a program that has no tip-off phase, such as OpenRocket | not given: a design with two or more rail guides tips off |
+
+**A wind read at the field.** `--wind` is one speed at every height, and the launch line says so.
+By day the wind aloft blows harder than at the ground, so a reading taken at the field and flown
+this way puts the descent's drift, and the landing ellipse of `hpr mc`, short. Measured over grass
+and desert shrub, a handheld reading near 2 m (6.6 ft) puts a dual-deploy descent's drift 34% to
+51% short at midday, and more in the morning. An airport's 10 m (33 ft) report puts it 22% to 37%
+short. Those are the measured sites' medians; one hour's can be far off either way. A note
+says so whenever `--wind` gives a wind. To fly the wind as it changes with height, give a
+forecast's or a sounding's profile with `--weather`
+([Wind: a ground reading flown at every height](physics/wind.md#a-ground-reading-flown-at-every-height)).
 
 **Tip-off.** A design with two or more rail guides (rail buttons or launch lugs) at different
 stations turns about its last guide once the guide ahead of it has left the rail, pushed by
@@ -1011,8 +1024,9 @@ delay                 apogee 7.98 s after burnout, with the charges held
 vertical descent      no recovery device opened, so the fall is not a prediction
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
-launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 3 m (9.8 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 5 m/s (11 mph) wind from 270° T
+launched at 32.99000° N, 106.97000° W, 1400 m (4593 ft) above sea level, from 3 m (9.8 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 5 m/s (11 mph) wind from 270° T, the same at every height
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over grass and desert shrub, a handheld reading near 2 m (6.6 ft) flown so puts a descent's drift 34% to 51% short at midday (the sites' medians), and more in the morning. Over grass, an airport's 10 m (33 ft) report puts it 22% to 37% short at midday. --weather flies a forecast's or a sounding's winds by height
 warning: drag, issue #858: a fin's edges take Niskanen's rules, which two-dimensional tests put off both ways (#614 sizes them against real flights). A square leading edge takes 0.85 of the stagnation pressure where tests measure about 0.4 to 0.75, and a round or airfoil one reads high near Mach 0.8. Where the drag reads high, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A square trailing edge takes 0.13 to 0.20 where tests measure 0.30 to 0.35, and no measurement backs a rounded one's half of that. Where the drag reads low, the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
 warning: drag, issue #69: the fin-body junction's drag is left out. Below Mach 0.8 it is small and favorable on thin fins, up to 5.7% of the drag. So leaving it out reads high: the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. The fins' friction is taken on the rocket's length; on their own chord it would be higher, 0.0045 against 0.0028 on a tunnel model (#484). So their drag may read low: the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low. This flight reaches Mach 0.56 at 2.4 s
 warning: drag, issue #18: skin friction is taken as fully turbulent; on a smooth surface a laminar run near the nose lowers it, by 3.6% on RocketPy's Calisto at Mach 0.3. The default finish, 20 µm, takes the fully rough friction above about 57 m/s on a 1 m rocket (#585). Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness, which would raise the apogee roughly 3% to 8% on six probes. If this surface is that smooth, the apogee, top speed and drift read low, and the flutter margin and largest dynamic pressure look better than they are. A bare print's layer ridges can be rougher than its finish, so its friction reads low (#782): the apogee and top speed read high, and where a fixed delay fires soon after apogee the deployment speed reads low
@@ -1499,9 +1513,10 @@ landing ellipse                   semi-major            semi-minor  heading    f
 the ellipses are fitted to these same flights, a failed flight counted outside
 
 motor: 1 × 168H54-10A (from the bundled catalog, as of October 28, 2026) in `Motor mount`, lit at launch
-launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T
+launched at 0.00000° N, 0.00000° E, 0 m (0 ft) above sea level, from 1.5 m (4.9 ft) of rail above its aft end, 85° above the horizon, leaning toward 270° T, in a 4 m/s (9 mph) wind from 270° T, the same at every height
 scattered, one standard deviation each: --mass-sd 0.02, --drag-sd 0.05, --impulse-sd 0.03, --burn-time-sd 0.02, --wind-sd 0.25, --wind-from-sd 15, --inclination-sd 1, --heading-sd 2
 note: the file has no recovery device, so the rocket falls from apogee on its airframe alone. The aerodynamics hold only at small angles of attack. Its landing time, speed and place, and any peak it sets in the fall, are not a prediction
+note: the wind is flown at one speed at every height, but by day it blows harder aloft than at the field. Measured over grass and desert shrub, a handheld reading near 2 m (6.6 ft) flown so puts a descent's drift 34% to 51% short at midday (the sites' medians), and more in the morning. Over grass, an airport's 10 m (33 ft) report puts it 22% to 37% short at midday. --weather flies a forecast's or a sounding's winds by height
 no flight raised these flags; each could still be up to 1.5% of flights at 95%: a static margin
 below zero under power; a pitching moment that turns it away under power, with no margin; faster
 than any public flight HPR Sim has been checked against; above 15° angle of attack after the

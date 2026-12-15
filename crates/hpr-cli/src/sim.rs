@@ -269,6 +269,11 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         separations,
         added,
     } = setup;
+    read.notes.extend(crate::launch_notes::notes(
+        &read.stored,
+        &configuration,
+        &args.flight,
+    ));
 
     let recovery = recovery_flown(
         &devices,
@@ -2017,6 +2022,9 @@ pub(crate) struct Read {
     airframe: Option<String>,
     /// The file's recovery settings, where it has any to read.
     recovery: Option<ork::Recovery>,
+    /// The launch conditions of the simulations OpenRocket stored with the design, which aren't
+    /// flown ([`crate::launch_notes::stored_launch`] names those that differ).
+    pub(crate) stored: Vec<ork::LaunchConditions>,
     pub(crate) notes: Vec<String>,
     pub(crate) warnings: Vec<InputWarning>,
     /// The `.ork` motors whose curves were fetched from ThrustCurve.org.
@@ -2782,6 +2790,7 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
                 ork: None,
                 airframe: None,
                 recovery: None,
+                stored: Vec::new(),
                 notes,
                 warnings: Vec::new(),
                 fetched: Vec::new(),
@@ -2854,6 +2863,11 @@ impl Read {
             ork: Some(design.motors),
             airframe,
             recovery: Some(design.recovery),
+            stored: design
+                .simulations
+                .into_iter()
+                .filter_map(|simulation| simulation.conditions)
+                .collect(),
             notes,
             warnings,
             fetched: Vec::new(),
