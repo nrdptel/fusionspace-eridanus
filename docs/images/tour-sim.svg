@@ -80,12 +80,12 @@
 <text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">    drift read low, and the flutter margin and largest dynamic pressure look better than they are.</text>
 <text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">    This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #741: a parachute flies one drag coefficient at every speed, where a real</text>
-<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    canopy&apos;s changes with its speed and its lines. Against a flat circular canopy&apos;s 0.75 to 0.80,</text>
-<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    Knacke&apos;s 45 in canopies read 0.83 to 0.97 at a main&apos;s 15 to 22 ft/s. On lines about as long as</text>
-<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">    the canopy is wide, a main then falls slower than flown, so its descent time and drift read</text>
-<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">    short. On lines 0.6 of that, at 20 to 22 ft/s, it falls faster, so its landing energy reads</text>
-<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    low. Past 30 ft/s, as a drogue falls, solid canopies read 0.75 to 0.90, so a drogue&apos;s figure</text>
-<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    may err either way</text>
+<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    canopy&apos;s changes with its speed and its lines. Against the 0.75 to 0.80 of Knacke&apos;s table, his</text>
+<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    45 in flat circular canopies read 0.83 to 0.97 at a main&apos;s 15 to 22 ft/s. On lines about as</text>
+<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">    long as the canopy is wide, a main then falls slower than flown, so its descent time and drift</text>
+<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">    read short. On lines 0.6 of that, at 20 to 22 ft/s, it falls faster, so its landing energy</text>
+<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies read about 0.75 to</text>
+<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    0.90, so a drogue&apos;s figure may err either way</text>
 <text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #756: under an open device the descent leaves out the airframe&apos;s own drag. So</text>
 <text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">    the fall reads fast: the landing speed reads high, the safe side, and the descent time and a</text>
 <text x="52" y="1431" xml:space="preserve" fill="#0B0F1C">    wind&apos;s drift read short, most under a small device such as a drogue. Logged descents have not</text>

@@ -97,12 +97,12 @@
 <text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">    top speed and drift read low, and the flutter margin and largest dynamic pressure look better</text>
 <text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">    than they are. This flight reaches Mach 0.84 at 1.7 s</text>
 <text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #741: a parachute flies one drag coefficient at every</text>
-<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    speed, where a real canopy&apos;s changes with its speed and its lines. Against a flat circular</text>
-<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    canopy&apos;s 0.75 to 0.80, Knacke&apos;s 45 in canopies read 0.83 to 0.97 at a main&apos;s 15 to 22 ft/s. On</text>
-<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    lines about as long as the canopy is wide, a main then falls slower than flown, so its descent</text>
-<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    time and drift read short. On lines 0.6 of that, at 20 to 22 ft/s, it falls faster, so its</text>
-<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    landing energy reads low. Past 30 ft/s, as a drogue falls, solid canopies read 0.75 to 0.90, so</text>
-<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    a drogue&apos;s figure may err either way</text>
+<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    speed, where a real canopy&apos;s changes with its speed and its lines. Against the 0.75 to 0.80 of</text>
+<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    Knacke&apos;s table, his 45 in flat circular canopies read 0.83 to 0.97 at a main&apos;s 15 to 22 ft/s.</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    On lines about as long as the canopy is wide, a main then falls slower than flown, so its</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">    descent time and drift read short. On lines 0.6 of that, at 20 to 22 ft/s, it falls faster, so</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    its landing energy reads low. From 30 ft/s, as a drogue falls, solid flat and conical canopies</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    read about 0.75 to 0.90, so a drogue&apos;s figure may err either way</text>
 <text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #756: under an open device the descent leaves out the</text>
 <text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">    airframe&apos;s own drag. So the fall reads fast: the landing speed reads high, the safe side, and</text>
 <text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    the descent time and a wind&apos;s drift read short, most under a small device such as a drogue.</text>
