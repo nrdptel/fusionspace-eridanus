@@ -443,7 +443,7 @@ title = "Set the fixture flights' early-deployment flag by a stated rule from ea
 sort = "not-accuracy"
 bears_on = "none"
 side = "-"
-evidence = "Asks for a stated rule for the early-deployment flag in the fixture-flight report; validation bookkeeping, and the reclassified rest reads closer (+2.88% vs +3.19% for OpenRocket), not farther."
+evidence = "Asks for a stated rule for the early-deployment flag in the fixture-flight report; validation bookkeeping, and the reclassified rest reads closer, by under a point, not farther."
 
 [[issue]]
 number = 560
