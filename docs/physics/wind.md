@@ -27,7 +27,8 @@ read from a forecast's table of levels.
 - **What it leaves out:** wind varying in time or across the field, vertical wind, terrain, and
   gusts (no flight uses [Turbulence](turbulence.md)). A flight takes one wind model, so a power or
   log law, which keeps growing with height, can't hand over to winds aloft. A wind read at the
-  field and flown at every height puts a descent's drift short by day, by a measured 22–59%
+  field and flown at every height puts a descent's drift short by day, by a measured 22–59% in
+  the site medians, and one hour's can be far off either way
   ([A ground reading flown at every height](#a-ground-reading-flown-at-every-height)).
 
 ## Sources and conventions
@@ -449,16 +450,18 @@ fn speed_and_direction_from(velocity_enu_m_s: DVec3) -> (f64, f64) {
 `ConstantWind`, and the `--wind` option of `hpr sim` and `hpr mc`, fly one speed at every height.
 By day the wind aloft blows harder than at the ground, whose friction slows the air nearest it.
 So a wind read at the field, with an anemometer, and flown at every height puts a descent's
-[drift](../glossary.md#drift) short. Three research notes measured by how much, against the median
-of each site's measured profiles. This section is a measured range, not a correction HPR Sim
+[drift](../glossary.md#drift) short. Three research notes measured by how much, against each measured
+profile, as the median over a site group's profiles. This section is a measured range, not a correction HPR Sim
 applies.
 
 - **The descent.** A dual deploy from 1,600 m (5,249 ft): a drogue falling at 16 m/s (52 ft/s) to
-  150 m (492 ft), then a main at 5.3 m/s (17 ft/s). A single deploy from 1,000 m (3,281 ft) at
-  7.0 m/s (23 ft/s) gave drift ratios within 0.03 of it. No lower flight was measured.
+  150 m (492 ft), then a main at 5.3 m/s (17 ft/s), each rate at sea level and scaled with the
+  air's density. Over the balloon soundings, a single deploy from 1,000 m (3,281 ft) at 7.0 m/s
+  (23 ft/s) gave drift ratios within 0.03 of it. No lower flight was measured.
 - **The readings.** A *handheld reading* is taken at a height of about 2 m (6.6 ft). A *mast
   reading* is taken at a height of about 10 m (33 ft), as an airport's report is. The *ground
-  step* is the ratio of the wind at a handheld reading's height to the wind at a mast's.
+  step* is how far the wind at a handheld reading's height falls below a mast's: measured, 16–22%
+  over grass and 8–10% over a clay playa.
 - **The hours** are local daylight time, each named by its start: 12–16 h is noon to 5 p.m.
 
 | Reading flown at every height | Drift short of the measured profile's, 12–16 h | Drift short of the measured profile's, 9 h | Measured over |
@@ -468,14 +471,16 @@ applies.
 | A mast reading | 22–37% | 39–47% | open land, the same profilers and lidars |
 
 - **Where the figures come from.** Each open-land figure is a site group's median, from April to
-  September with a mast wind of 3 m/s (6.7 mph) or more. A reading's drift falls short of the
+  September with a mast wind of 3 m/s (6.7 mph) or more. A handheld range takes the wind at its
+  height as 0.77 to 0.84 of the mast's, both ends of the measured step. A reading's drift falls short of the
   measured profile's by $1 - 1/R$, where $R$ is the ratio of the profile's drift to the reading's.
   At 12–16 h over open land the ratio $R$ is 1.28–1.58 for a mast reading. So its drift is 22–37%
   short of the measured profile's
   ([hourly profiles note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md), §4;
   [desert and playa note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/playa-wind-step.md), §6).
-- **Balloon soundings agree.** In HPR Sim the whole flight's landing measured 35–41% short for a
-  handheld reading and 24–31% for a mast reading. Those soundings are from Lamont, Oklahoma, at
+- **Balloon soundings sit at the low end.** Flown in HPR Sim in the soundings' median profiles, the
+  whole flight's landing measured 35–41% short for a handheld reading and 24–31% for a mast
+  reading. At midday the Plains profilers' ratios sit 7–22% above Lamont's soundings. Those soundings are from Lamont, Oklahoma, at
   12:30 and from 12 Western and Plains sites from 16 to 18 h
   ([wind shear note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md), §4).
 - **One hour can be far off either way.** On the Plains, from 9 to 16 h, a handheld reading's
@@ -487,7 +492,7 @@ applies.
   the US profilers measured 51–58% and 38–46%
   ([hourly profiles note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-hour-wind-profiles-by-hour.md), §3).
 - **A clay playa is less short.** Over one it is 15–40% at 12–16 h. That is about equally its
-  ground step, about half of grass's, and a lower drift ratio from theory: no open record pairs a
+  smaller ground step and a lower drift ratio from theory: no open record pairs a
   playa's mast wind with the wind aloft. Quoted for another field it would understate how short
   the drift falls ([desert and playa note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/playa-wind-step.md), §5 and §6).
 - **The climb changes little.** In a handheld reading flown at every height the apogee reads
@@ -507,7 +512,7 @@ writes one).
 
 `PowerLawWind` doesn't fix this either. Carried to apogee, the 1/7 law from 10 m (33 ft)
 overstates a day's measured drift by 40–65%. By afternoon the measured wind stops growing near
-300 m (984 ft) ([wind shear note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md), summary).
+300 m (984 ft) ([wind shear note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/launch-field-wind-shear.md), §4 and summary).
 
 ## Wind from a GPS-tracked descent
 

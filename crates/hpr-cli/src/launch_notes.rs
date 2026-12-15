@@ -23,15 +23,17 @@ use crate::units::{FOOT_M, bearing, feet, fixed, mph_figure, typed_bearing};
 /// - a 10 m reading: 22–37% short from 12 to 16 h, 1 − 1/R for the drift ratio R = 1.28–1.58
 ///   (the same note's summary).
 ///
-/// Desert shrub falls inside the first range (`docs/research/playa-wind-step.md` §6). A clay
+/// Each is for April to September with 3 m/s or more at 10 m (the note's method). Desert shrub
+/// falls inside the first range (`docs/research/playa-wind-step.md` §6). A clay
 /// playa's figure, 15–40%, is lower and not quoted: said of other fields, it understates the
 /// shortfall.
 pub(crate) const ONE_HEIGHT_WIND: &str = "the wind is flown at one speed at every height, but by \
      day it blows harder aloft than at the field. Measured over open land, a handheld reading near \
      2 m (6.6 ft) flown so puts a dual-deploy descent's drift 34% to 51% short from noon to 5 p.m. \
-     (the sites' medians). From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as \
-     airports report, puts it 22% to 37% short from noon to 5 p.m. --weather flies a forecast's or \
-     a sounding's winds by height, as hpr weather writes them";
+     From 9 to 10 a.m. it is 49% to 59% short. A 10 m (33 ft) reading, as airports report, puts it \
+     22% to 37% short from noon to 5 p.m. These are the sites' medians from April to September, \
+     with 3 m/s (7 mph) or more at 10 m (33 ft). --weather flies a forecast's or a sounding's winds \
+     by height, as hpr weather writes them";
 
 /// The notes on the launch: [`ONE_HEIGHT_WIND`] where `--wind` gives a wind, and
 /// [`stored_launch`] where the design's stored simulations set a launch other than the one flown.
