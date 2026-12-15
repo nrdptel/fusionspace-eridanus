@@ -29,6 +29,9 @@ closed = [
   { number = 1788, by = "pull request #1804 (M10.2b9, ADR-414): hpr analyze's warning naming it, on any reading corrected for the day's air; the thermometer's 2 K draw and a logger that takes its pad as sea level are unchanged", fixed = false },
   { number = 1743, by = "pull request #1961: the digits check holds a bound between two codes to one digit even where a setting's word stands in its sentence", fixed = true },
   { number = 1220, by = "pull request #2037: hpr mc and Python's MonteCarlo warn of a scatter the run knows changes no flight and leave it off the scattered line, and hpr mc names the part its landing ellipse covers", fixed = true },
+  { number = 1223, by = "pull request #2039 (M10.2b23, ADR-429): the text rounds the margins, the rail exit and top speeds down and the descent and landing speeds up, in hpr sim, hpr mc and hpr analyze", fixed = true },
+  { number = 1249, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim prints the margin on the pad first, names a caliber that is not the widest body's, and hpr mc spreads the pad, rail exit and least margins", fixed = true },
+  { number = 1354, by = "pull request #2039 (M10.2b23, ADR-429): hpr sim names the CG's source beside the margin, stated or drawn, with the parts that state their own", fixed = true, first_sort = "mixed", audit = "mixed" },
 ]
 
 [audit]
@@ -1797,16 +1800,6 @@ warned = true
 warned_by = "crates/hpr/src/fit.rs FitIssue::ImpulseInterval (hpr fit and Python's fit(), on every fit; M10.2b10)"
 
 [[issue]]
-number = 1223
-title = "Round the printed margin and rail-exit speed down and the descent rate up"
-sort = "mixed"
-bears_on = "margin, rail-exit speed, descent rate, log top speed"
-side = "rounding to nearest flatters values just short of a digit"
-evidence = "Round-to-nearest prints 49.51 ft/s as 50 and 0.996 cal as 1.00; up to half a digit either way, flattering for values just under the step."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1226
 title = "Correct the Arcas short model's Mach 0.9 fins-off point and mark its fins-off ro"
 sort = "not-accuracy"
@@ -1868,16 +1861,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Three worked-example slips in the docs; the issue says none is a code defect."
-
-[[issue]]
-number = 1249
-title = "Print the margin on the pad, name the caliber's diameter, and give hpr mc's marg"
-sort = "flattering"
-bears_on = "stability margin"
-side = "printed margins exceed the pad's; unlabeled smaller caliber reads larger"
-evidence = "Only rail-exit and later margins print, 0.065 to 0.102 cal above the pad's in a hand model; a nose-base caliber prints 1.17 where the widest body gives 1.00."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1251
@@ -2157,17 +2140,6 @@ side = "apogee reads low"
 evidence = "OpenRocket's nozzle exit diameter raised one design's apogee 8.47%; HPR Sim's reader drops it silently, flying no exit."
 warned = false
 warned_by = ""
-
-[[issue]]
-number = 1354
-title = "Name the CG source in the printed margin"
-sort = "mixed"
-bears_on = "printed stability margin"
-side = "margin high where the built rocket balances aft of the file CG"
-evidence = "Across 13 public pairs file CG sits a median 0.23 caliber from the built balance point; 5 balance aft by up to 0.96 caliber (flattering), the rest forward."
-warned = false
-warned_by = ""
-audit = "mixed"
 
 [[issue]]
 number = 1355
@@ -2770,8 +2742,8 @@ sort = "flattering"
 bears_on = "stability margin"
 side = "margin reads high"
 evidence = "A shoulder running through the motor mount and past the tail gets only a past-the-tube-end finding; its mass flies where drawn and the issue says the margin reads high."
-warned = false
-warned_by = "design check shoulder_past_tube_end flags the shoulder, not naming this issue"
+warned = true
+warned_by = "KnownIssue::ShoulderOutOfPlace in crates/hpr-sim/src/issues.rs (M10.2b23, ADR-429): on any flight of a design whose shoulder runs past the end of the body part it fits into, or through a rigid part inside that tube; the other follow-ups stay open"
 
 [[issue]]
 number = 1779

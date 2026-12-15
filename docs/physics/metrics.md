@@ -8,8 +8,8 @@ stability margin and landing point.
 - **What it models:** the numbers a flight is judged by. These are the apogee, the top speed and
   Mach number, and the peak [dynamic pressure](../glossary.md#dynamic-pressure) ("max q"). Then
   come the boost's peak acceleration and, kept apart, the opening shock. The metrics also give the
-  [stability margin](../glossary.md#stability-margin) from the rail exit to apogee or the first
-  [deployment](../glossary.md#deployment). They give the largest
+  [stability margin](../glossary.md#stability-margin) on the pad and from the rail exit to apogee
+  or the first [deployment](../glossary.md#deployment). They give the largest
   [angle of attack](../glossary.md#angle-of-attack) that counts toward the envelope's
   high-angle flag ([below](#the-largest-angle-of-attack)). They say whether the rocket is unstable
   while a motor burns ([below](#unstable-under-power)). They give the
@@ -375,6 +375,16 @@ The watcher keeps both margins in `FlightMetrics::stability()`. The series start
 and ends at apogee or when a recovery device opens, whichever comes first. Before the rail exit the
 rail holds the rocket, so its margin says nothing about how it flies.
 
+One margin is kept from before it: the summary's `pad_stability`, the static margin at the flight's
+first instant, every motor loaded and none lit yet
+([#1249](https://github.com/nrdptel/fusionspace-eridanus/issues/1249)). It is the margin a
+certification check means, as the balance point is found on the ground with the motor in. It is
+usually a little below the rail exit's, since by then the motor has burnt some propellant and the
+center of mass has moved forward. On the
+[certification guide's rocket](../stability-for-certification.md#read-the-margin) it is 1.63
+calibers against 1.69. `hpr sim`'s text prints it first and rounds every margin down to the
+hundredth, so the text never reads above the number the model found.
+
 The summary's least margins cover the same span. Each is looked for inside every step, as a peak
 is ([Peaks](#peaks)). Wherever the margin is defined at a step's start, middle and end, a parabola
 goes through the three values. When it bends up with its bottom inside the step, a golden-section
@@ -545,8 +555,8 @@ or `[C6-7; 2× A3-4, B6-0]`, separates at 0.86 s. The sustainer left has a stati
 calibers with its C6 still burning. On `[C6-7; B6-0]`:
 
 ```text
-static margin         2.05 calibers off the rail; least -4.21 calibers, at 0.86 s, before apogee
-apogee                251.3 m above the site at 5.74 s, not a prediction: unstable under power
+static margin         2.05 calibers on the pad, 2.19 calibers off the rail; least in flight -4.21 calibers, at 0.86 s, before apogee
+apogee                249.6 m (819 ft) above the site at 5.65 s, not a prediction: unstable under power
 warning: unstable: the static margin falls to -4.21 calibers at 0.86 s while a motor burns. The rocket is unstable under power: the air turns it away from its path rather than back, and its apogee is not a prediction
 ```
 
@@ -645,7 +655,7 @@ In `crates/hpr-sim/src/metrics.rs`, unless named otherwise:
 | `optimum_delay_independent_of_flown_delay` | Delays of 1 s and 20 s give the same optimum, equal to a flight with no recovery ([L94](../decisions-and-roadmap.md#l94)) |
 | `peaks_are_refined_inside_steps` | On three rockets, max q and top Mach are above every row of a 1 ms record, and the record's best row is within 0.01% of them; on Valetudo max q comes before top speed, and top speed before top Mach |
 | `landings_are_placed_on_the_ellipsoid` | A landing more than 100 m (328 ft) downwind, against the radii of curvature at the site, to second order |
-| `stability_is_kept_from_rail_exit_to_apogee` | The series' ends; the static margin at the rail exit and, in a crosswind, the flight margin at the flight's Mach number, against the model and the masses directly, to 1e-12; the least flight margin is at or below every entry |
+| `stability_is_kept_from_rail_exit_to_apogee` | The series' ends; the pad margin at the first instant, from the loaded masses, below the rail exit's; the static margin at the rail exit and, in a crosswind, the flight margin at the flight's Mach number, against the model and the masses directly, to 1e-12; the least flight margin is at or below every entry |
 | `least_margins_do_not_depend_on_where_steps_end` | Valetudo in calm air off a vertical and an 84° rail and in a crosswind, and Prometheus: both leasts are at the rail exit, and agree with steps of at most 1 ms to 1e-6 calibers |
 | `a_least_margin_between_step_ends_is_found` | A margin of $2 + (t - 0.37)^2$ across a step: the search finds 2 at 0.37 s; a margin falling across the step, or undefined in its middle, is not searched |
 | `a_summary_needs_the_flight_it_watched` | A watcher refuses a flight when it missed some of its steps or also watched another flight, naming the steps it saw, and sums up one that ended without a step; a flight started in the air has no launch height, and one started on its way down keeps no stability |
