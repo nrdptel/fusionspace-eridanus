@@ -495,7 +495,7 @@ mod tests {
             "--wind-from",
             "269.6",
         ]);
-        let note = stored_launch(&[stored], "c1", &off).unwrap();
+        let note = stored_launch(std::slice::from_ref(&stored), "c1", &off).unwrap();
         assert!(
             note.contains(
                 "It flies a 4 m/s (9 mph) wind from 270° T; this flight flies a 4.06 m/s (9 mph) \
@@ -506,6 +506,33 @@ mod tests {
         assert!(!note.contains("site"), "{note}");
         assert!(
             note.ends_with("Give --wind and --wind-from to fly it"),
+            "{note}"
+        );
+        // A rail leaning the same angle another way is a difference too.
+        let turned = flight(&[
+            "--elevation",
+            "1219",
+            "--rail-length",
+            "2.44",
+            "--inclination",
+            "85",
+            "--heading",
+            "250",
+            "--wind",
+            "4.04",
+            "--wind-from",
+            "269.6",
+        ]);
+        let note = stored_launch(&[stored], "c1", &turned).unwrap();
+        assert!(
+            note.contains(
+                "Its rod stands 85° above the horizon, leaning toward 270° T; this flight's rail \
+                 stands 85° above the horizon, leaning toward 250° T."
+            ),
+            "{note}"
+        );
+        assert!(
+            note.ends_with("Give --inclination and --heading to fly it"),
             "{note}"
         );
     }
