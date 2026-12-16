@@ -2152,11 +2152,15 @@ none. HPR Sim reads it into the motor's nozzle, whichever of the three places gi
 corrects the thrust for the air's pressure with it, taking the curve as measured at standard
 sea-level pressure, 101,325 Pa ([Thrust at altitude](../physics/motor.md#thrust-at-altitude)).
 OpenRocket 26.xx's own flights agree with that: on a probe of an A8 given a 12.3 mm (0.48 in) exit
-and flown from 1,400 m (4,593 ft), the exit adds 58.8 m (193 ft) to the apogee in both
-([`edge_nozzle_exit.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/edge_nozzle_exit.py)
-flies both;
+and flown from 1,400 m (4,593 ft), the exit adds 58.8 m (193 ft) to the apogee in both. An exit
+that size is too wide for an A8, so the probe checks the correction and nothing else. The script
+[`edge_probes.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/edge_probes.py)
+flies both, run by hand, as the development build isn't in CI. Its record,
+[`openrocket-edge-probes.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-edge-probes.json),
+is checked in CI by `a_nozzle_exit_and_aerodynamic_tables_from_openrocket_26_are_read_as_it_writes_them`,
+and
 [ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md)
-gives its run).
+gives its run.
 An exit that is negative or wider than the motor's case is dropped with a warning, so the
 configuration isn't flown. A file written back keeps the exit
 (`a_nozzle_exit_a_motor_states_is_flown`, `a_nozzle_exit_round_trips`; issue
@@ -2321,14 +2325,16 @@ lighting a sustainer on the pad.
   center of pressure, by Mach number and optionally angle of attack. They are loaded from CSV
   files, in place of the aerodynamics it works out from the parts
   ([its user guide](https://openrocket.readthedocs.io/en/latest/user_guide/advanced_flight_simulation.html),
-  *Aerodynamic lookup tables*). It saves them in the simulation, as `<draglookup>` and
-  `<stabilitylookup>`. A design saved with such a table is a rocket whose aerodynamics its parts
-  don't give, and HPR Sim doesn't fly tables yet. So no configuration of it flies, nor flies with
-  `--motor`, and the message names the simulation and the table: remove the tables from the
+  *Aerodynamic lookup tables*). It saves them in the simulation's `<conditions>`, as
+  `<draglookup>` and `<stabilitylookup>`, as the probe record
+  [`openrocket-edge-probes.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-edge-probes.json)
+  shows. A design saved with such a table is a rocket whose aerodynamics its parts don't give,
+  and HPR Sim doesn't fly tables yet. So none of its configurations flies, and `--motor` is
+  refused too. The message names the simulation and the table: remove the tables from the
   simulation's options in OpenRocket and save the design again to fly HPR Sim's model of the
   parts. The tables are kept with the design. Before
-  [issue #879](https://github.com/nrdptel/fusionspace-eridanus/issues/879) was fixed, a probe
-  design saved with tables by OpenRocket 26.xx flew its parts with no word of them.
+  [issue #879](https://github.com/nrdptel/fusionspace-eridanus/issues/879) was fixed, `hpr sim`
+  flew that probe's design with no word of its tables.
 
 Every other configuration is still read, whole, with the first reason it can't be flown. The
 motors' reasons are checked first, each across every motor, then the two about the whole rocket,
@@ -2776,7 +2782,7 @@ figures (100,796.6 Pa is stored as 100,800). `NaN` means “not a number”. Ope
 that quantity at that step. HPR Sim stores it as Rust's `None` value, meaning no numeric value is
 available. A design with stored results therefore survives being saved as JSON and read back.
 
-This is from the test [`stored_results_are_read_back`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-io/src/ork/tests.rs#L4096): a stored run reads back through `design.simulations`, and a column comes out by its name.
+This is from the test [`stored_results_are_read_back`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-io/src/ork/tests.rs#L4119): a stored run reads back through `design.simulations`, and a column comes out by its name.
 
 [`hpr_io::ork::StoredSimulation::reference_exclusion`](https://hpr.fusionspace.co/api/hpr_io/ork/simulations/struct.StoredSimulation.html#method.reference_exclusion) then classifies the stored run without
 altering it. An explicitly `uptodate` run must name both `RK4Simulator` and `BarrowmanCalculator`,

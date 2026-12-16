@@ -844,7 +844,7 @@ fn implausible_values_are_read_as_written_with_a_warning() {
     );
     assert!(read_ok(&text).warnings.is_empty());
     // #1552: a fabric heavier than any parachute cloth, as `fliskits-legacy.orc`'s paper at
-    // 90 kg/m², where 0.09 is meant; up to 1 kg/m² reads with no warning.
+    // 90 kg/m²; up to 1 kg/m² reads with no warning.
     let text = file(
         "<Material UnitsOfMeasure=\"kg/m2\"><Name>Paper</Name><Density>90</Density>\
          <Type>SURFACE</Type></Material>",

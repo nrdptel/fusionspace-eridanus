@@ -3,7 +3,7 @@
  "generated": "2026-12-16",
  "inputs_sha256": {
   "automatic_radius.py": "71c7eaafeebb0d076714f773ad72aa2ca8484dbd5b0a596c4e270aca82836da3",
-  "conventions.py": "06a6b9e3661252439cd6dd2c4a521fc0bc1820d2e006eefeaf327b626f748aca",
+  "conventions.py": "f47d3a0648044f25fd9da4746453c03c9fdaa3695e56ee0470919ce56afeb5c9",
   "mass.py": "ce8b915d342ff631d3ad3ec74244d2c2faf55321f710a4b036eda5d7671cabe5"
  },
  "jar_sha256": "4959b72f52f5f607941e9722abbb7b7f0c4a38ebbbf84204a329db9f31c4f897",
@@ -8195,6 +8195,106 @@
      "front_edge_m": 0.07,
      "method": "BOTTOM",
      "offset_m": 0.020000000000000004
+    }
+   }
+  },
+  "a tube and a fin set with a tab placed by `front` at 10 mm, then `top` at 20 mm": {
+   "document": "<?xml version='1.0' encoding='utf-8'?>\n<openrocket version=\"1.10\" creator=\"hpr-sim conventions probe\"><rocket><name>Probe</name><id>00000000-0000-4000-8000-000000000098</id><subcomponents><stage><name>Stage</name><id>00000000-0000-4000-8000-000000000099</id><subcomponents><bodytube><name>Tube</name><id>00000000-0000-4000-8000-000000000002</id><length>0.5</length><thickness>0.002</thickness><radius>0.05</radius><material type=\"bulk\" density=\"1000.0\">Probe</material><subcomponents><trapezoidfinset><name>Fins</name><id>00000000-0000-4000-8000-000000000005</id><position type=\"top\">0.1</position><fincount>3</fincount><rootchord>0.1</rootchord><tipchord>0.05</tipchord><sweeplength>0.05</sweeplength><height>0.05</height><thickness>0.003</thickness><crosssection>square</crosssection><tabheight>0.01</tabheight><tablength>0.05</tablength><tabposition relativeto=\"front\">0.01</tabposition><tabposition relativeto=\"top\">0.02</tabposition><material type=\"bulk\" density=\"1000.0\">Probe</material></trapezoidfinset></subcomponents></bodytube></subcomponents></stage></subcomponents></rocket></openrocket>\n",
+   "materials": {
+    "00000000-0000-4000-8000-000000000002": {
+     "class": "BodyTube",
+     "material": {
+      "density": 1000.0,
+      "kind": "bulk",
+      "name": "Probe"
+     }
+    },
+    "00000000-0000-4000-8000-000000000005": {
+     "class": "TrapezoidFinSet",
+     "material": {
+      "density": 1000.0,
+      "kind": "bulk",
+      "name": "Probe"
+     }
+    }
+   },
+   "parts": [
+    {
+     "class": "BodyTube",
+     "cm_x_m": 0.25,
+     "component_mass_kg": 0.30787608005180017,
+     "each_mass_kg": 0.30787608005180017,
+     "id": "00000000-0000-4000-8000-000000000002",
+     "mass_kg": 0.30787608005180017,
+     "mass_overridden": false,
+     "name": "Tube",
+     "overridden_by": null,
+     "override_mass_kg": 0.30787608005180017
+    },
+    {
+     "class": "TrapezoidFinSet",
+     "cm_x_m": 0.15921568627450983,
+     "component_mass_kg": 0.038250000000000006,
+     "each_mass_kg": 0.038250000000000006,
+     "id": "00000000-0000-4000-8000-000000000005",
+     "mass_kg": 0.038250000000000006,
+     "mass_overridden": false,
+     "name": "Fins",
+     "overridden_by": null,
+     "override_mass_kg": 0.038250000000000006
+    },
+    {
+     "class": "Rocket",
+     "cm_x_m": 0.23996752859686182,
+     "component_mass_kg": 0.0,
+     "each_mass_kg": 0.3461260800518002,
+     "id": "00000000-0000-4000-8000-000000000098",
+     "mass_kg": 0.3461260800518002,
+     "mass_overridden": false,
+     "name": "Probe",
+     "overridden_by": null,
+     "override_mass_kg": 0.0
+    },
+    {
+     "class": "AxialStage",
+     "cm_x_m": 0.0,
+     "component_mass_kg": 0.0,
+     "each_mass_kg": 0.3461260800518002,
+     "id": "00000000-0000-4000-8000-000000000099",
+     "mass_kg": 0.0,
+     "mass_overridden": false,
+     "name": "Stage",
+     "overridden_by": null,
+     "override_mass_kg": 0.0
+    }
+   ],
+   "parts_skipped": 0,
+   "saved_tabs": {
+    "00000000-0000-4000-8000-000000000005": [
+     [
+      "front",
+      "0.02"
+     ],
+     [
+      "top",
+      "0.02"
+     ]
+    ]
+   },
+   "structure": {
+    "cm_x_m": 0.23996752859686182,
+    "ixx": 0.0009418632735213113,
+    "iyy": 0.007189333660304192,
+    "izz": 0.007189333660304192,
+    "longitudinal_inertia": 0.007189333660304192,
+    "mass_kg": 0.3461260800518002,
+    "rotational_inertia": 0.0009418632735213113
+   },
+   "tabs": {
+    "00000000-0000-4000-8000-000000000005": {
+     "front_edge_m": 0.02,
+     "method": "TOP",
+     "offset_m": 0.02
     }
    }
   },

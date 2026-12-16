@@ -1,0 +1,69 @@
+{
+ "source": "validation/oracles/openrocket/edge_probes.py",
+ "generated": "2026-12-16",
+ "openrocket": "26.xx-SNAPSHOT-44feea394",
+ "jar_sha256": "5cb5d3281a9a5c45bd94b741e0c7489f3d9129f339fe237544805c332fd56eb1",
+ "inputs_sha256": {
+  "edge_probes.py": "ff625bacb54e3b001f1e8f173ba3929953dc0ae4546d2d91eec6761cda888bc1"
+ },
+ "nozzle_exit": {
+  "motor": "A8",
+  "exit_m": 0.0123,
+  "seed": 1,
+  "flights": [
+   {
+    "site_m": 0.0,
+    "exit_m": 0.0123,
+    "openrocket_apogee_m": 50.712746962303356,
+    "hpr_apogee_m": 51.412781939224246
+   },
+   {
+    "site_m": 0.0,
+    "exit_m": 0.0,
+    "openrocket_apogee_m": 50.434246705030446,
+    "hpr_apogee_m": 51.23041786846379
+   },
+   {
+    "site_m": 1400.0,
+    "exit_m": 0.0123,
+    "openrocket_apogee_m": 110.10244505409618,
+    "hpr_apogee_m": 110.91423665736238
+   },
+   {
+    "site_m": 1400.0,
+    "exit_m": 0.0,
+    "openrocket_apogee_m": 51.27571695727576,
+    "hpr_apogee_m": 52.10323713262619
+   }
+  ],
+  "saved_exit_tags": [
+   "<nozzleexitdiameter>0.0123</nozzleexitdiameter>"
+  ]
+ },
+ "tables": {
+  "simulation": "Simulation 1",
+  "conditions": {
+   "draglookup": {
+    "attributes": {
+     "file": "drag.csv"
+    },
+    "rows": 6
+   },
+   "stabilitylookup": {
+    "attributes": {
+     "file": "stability.csv"
+    },
+    "rows": 4
+   }
+  },
+  "calculator": "BarrowmanCalculator",
+  "hpr_sim": {
+   "exit_code": 1,
+   "error": "error: configuration [C6-5] can't be flown as the file has it. Its stored simulation `Simulation 1` flies on OpenRocket's drag table (`drag.csv`) and 1 more table in place of the aerodynamics of the rocket's parts. HPR Sim doesn't fly such tables yet, and its own model of the parts would give another rocket's numbers. To fly HPR Sim's model, remove the tables from the simulation's options in OpenRocket and save the design again. Nor can it fly with --motor, for that reason"
+  },
+  "hpr_sim_with_motor": {
+   "exit_code": 1,
+   "error": "error: configuration [C6-5] can't be flown with a motor of your own: its stored simulation `Simulation 1` flies on OpenRocket's drag table (`drag.csv`) and 1 more table in place of the aerodynamics of the rocket's parts. HPR Sim doesn't fly such tables yet, and its own model of the parts would give another rocket's numbers. To fly HPR Sim's model, remove the tables from the simulation's options in OpenRocket and save the design again"
+  }
+ }
+}

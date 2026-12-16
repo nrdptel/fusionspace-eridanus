@@ -25,19 +25,23 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
 
 **Decision.**
 
-1. **#1067: a fin tab is placed by its last `<tabposition>`.** Eight new probe designs in
+1. **#1067: a fin tab is placed by its last `<tabposition>`.** Nine new probe designs in
    `validation/oracles/openrocket/conventions.py` place a 50 mm tab on a 100 mm root by one word,
-   and by two copies that disagree, written in both orders. On the four that write two copies,
-   OpenRocket 24.12 applies the last. It measures `absolute` from the root's leading edge, as
+   by two copies whose words disagree, written in both orders, each 20 mm from its end, and by
+   `front` at 10 mm, then `top` at 20 mm. On the five that write two copies, OpenRocket 24.12
+   applies the last. It measures `absolute` from the root's leading edge, as
    `front`, and `after` from the root's trailing edge. It saves the place twice with the same
    number, the older word first: `front` then `top`, `center` then `middle`, `end` then `bottom`,
    and `center` then `absolute` or `after`, as each probe's `saved_tabs` records.
    The reader took the first copy, so an `absolute` tab sat 25 mm aft of OpenRocket's on the
    probe, and warned of `absolute` and `after` alone as words it didn't know, which left the
    design unflown. It now reads the last copy and each word as
-   OpenRocket does, to 1e-12 m on all eight (`a_fin_tab_is_where_openrocket_puts_it`). The writer
+   OpenRocket does, to 1e-12 m on all nine (`a_fin_tab_is_where_openrocket_puts_it`). The writer
    writes the place back measured from the end the last copy names, so a moved tab reads back
-   where the design puts it, and reads the word from `relativeto` alone, as the reader does.
+   where the design puts it, and reads the word from `relativeto` alone, as the reader does. Its
+   first copy names that same end, so a tab placed by `after` is written back `after`, then
+   `after`, where OpenRocket writes `center` first. Both programs apply the second copy, so the
+   tab reads back in the same place.
 
 2. **#916: the reading stays; the rule is probed and stated.** OpenRocket 24.12 saves a mass
    component under a mass override with the override's figure in `<mass>` too (openrocket#3398):
@@ -45,7 +49,7 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    `<overridesubcomponentsmass>false</overridesubcomponentsmass>`, `<mass>0.5</mass>`. Cleared
    before saving, it saves `<mass>0.1</mass>`; cleared after, the file says 0.5 kg and OpenRocket
    weighs 0.5 kg. HPR Sim already read `<mass>` and `<overridemass>` as OpenRocket does, and three
-   probe designs now pin it, with each probe's mass and center of mass to 1e-12
+   probe designs now pin it, each probe's center of mass to 1e-9 m
    (`a_mass_override_saved_into_the_mass_is_read_as_openrocket_reads_it`). A file can't say which
    mass was meant, so the [`.ork` page][ork] says to check such a part.
 
@@ -54,24 +58,29 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    motor's nozzle, with standard sea-level pressure, 101,325 Pa, as the pressure the curve was
    measured at, the [motor page][motor]'s stand-in. A negative exit, or one wider than the case,
    is dropped with a warning, which leaves the configuration unflown. The exit is written back.
-   `validation/oracles/openrocket/edge_nozzle_exit.py` gives the edge build's own example design's
-   A8 a 12.3 mm exit, saves it with the exit and without, and flies each in both programs. Its run
-   on December 16, 2026, the apogees to the nearest 0.1 m:
+   `validation/oracles/openrocket/edge_probes.py` gives the edge build's own example design's
+   A8 a 12.3 mm exit, saves it with the exit and without, and flies each in both programs,
+   OpenRocket's random seed fixed. Its record, `validation/fixtures/ork/openrocket-edge-probes.json`,
+   holds the run of December 16, 2026; the apogees to the nearest 0.1 m:
 
    | launch site | OpenRocket 26.xx, without; with | HPR Sim, without; with |
    |---|---|---|
-   | sea level | 50.5 m; 50.8 m | 51.2 m; 51.4 m |
-   | 1,400 m | 51.4 m; 110.1 m | 52.1 m; 110.9 m |
+   | sea level | 50.4 m; 50.7 m | 51.2 m; 51.4 m |
+   | 1,400 m | 51.3 m; 110.1 m | 52.1 m; 110.9 m |
 
-   The exit adds 58.8 m from 1,400 m in both (58.75 m and 58.81 m), so OpenRocket's correction
-   takes the same reference pressure. A nozzle that size is too wide for an A8: the probe tests
+   The exit adds 58.8 m from 1,400 m in both (58.83 m and 58.81 m), so OpenRocket's correction
+   takes the same reference pressure; the test
+   `a_nozzle_exit_and_aerodynamic_tables_from_openrocket_26_are_read_as_it_writes_them` holds the
+   two gains within 0.05 m of each other. A nozzle that size is too wide for an A8: the probe tests
    only the correction.
 
 4. **#879: a design flown on aerodynamic tables is refused, whole.** OpenRocket 26.xx saves a
    simulation's drag and stability tables in its `<conditions>`, as `<draglookup>` and
    `<stabilitylookup>` holding the CSV's lines as `<row>`s, and still names `BarrowmanCalculator`.
-   On the tree before this, `hpr sim` flew such a probe design, saved by the edge build with both
-   tables, with no word of them. Now, when any stored simulation flies on a table, every configuration is left out
+   The same script gives the example's first simulation a drag table and a stability table,
+   saves it as `tables.ork`, and records those tags. `hpr sim` built at f93c9d44, the main branch
+   before this change, flew `tables.ork` with no word of them. Now, when any stored simulation
+   flies on a table, every configuration is left out
    (`NotFlown::AerodynamicTables`, checked after every other reason), `--motor` is refused too,
    and the message names the simulation, the table and its file, and says to remove the tables in
    OpenRocket and save again. A stored result flown on a table is no OpenRocket reference
@@ -79,7 +88,7 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    design.
 
 5. **#1552: a fabric over 1 kg/m² is warned of.** The heaviest cloth the parachute industry's
-   nylon standard lists, PIA-C-8021C (2013, §1.2, MIL-C-8021 Type III), may weigh at most
+   nylon standard lists, Type III of PIA-C-8021C (2013, §1.2), may weigh at most
    14.00 oz/yd², 474.7 g/m². The bound is about twice that, 1 kg/m². The `.orc` reader warns of a
    surface material over it, as it does of one under 1 g/m², and reads it as written, as
    OpenRocket does; none of the 16 built-in files has one. A `.ork` carries each part's material

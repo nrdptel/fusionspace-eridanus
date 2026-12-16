@@ -292,9 +292,10 @@ left out with a warning, and reading goes on:
   - a fabric heavier than 1 kg/m². The heaviest cloth the parachute industry's nylon standard
     lists, PIA-C-8021C (2013, §1.2), may weigh at most 14.00 oz/yd² (474.7 g/m²). The streamers
     in [the large-streamer note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/large-streamer-descent.md)
-    weigh up to 177 g/m², a cotton one. OpenRocket's own `fliskits-legacy.orc`, not one of the
-    built-in files, gives a paper as 90 kg/m² where 0.09 kg/m² is meant: a streamer cut from it would
-    weigh 1,000 times too much. A part that states its mass is not affected. A design's canopy
+    weigh up to 177 g/m², a cotton one. OpenRocket 24.12's own `fliskits-legacy.orc`, inside its
+    jar and not one of its built-in files, gives a paper as 90 kg/m²
+    ([#1552](https://github.com/nrdptel/fusionspace-eridanus/issues/1552)). A part that states its
+    mass is not affected. A design's canopy
     cut from such a fabric gets the [design check `fabric_too_heavy`](../physics/design.md#checks).
 
 A file with more than 1,000 warnings lists the first 1,000 and then says how many more there were.

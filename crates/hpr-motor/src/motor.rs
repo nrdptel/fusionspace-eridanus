@@ -686,6 +686,65 @@ mod tests {
         );
     }
 
+    /// A nozzle given to a motor that had none, as a `.ork`'s nozzle exit gives one, replaces it
+    /// and corrects the thrust; one `SolidMotor::new` would refuse is refused here too, for the
+    /// same reason, and leaves the caller its motor.
+    #[test]
+    fn a_nozzle_given_later_is_checked_as_one_given_first() {
+        let dry = MassElement::thin_tube(0.3, 0.125, 0.019, 0.25);
+        let column = PropellantColumn {
+            mass_kg: 0.3,
+            center_m: 0.15,
+            outer_radius_m: 0.017,
+            inner_radius_m: 0.005,
+            length_m: 0.2,
+        };
+        let bare = SolidMotor::new(curve(), Propellant::Column(column), dry, None).unwrap();
+        let nozzle = Nozzle {
+            exit_radius_m: 0.01,
+            throat_radius_m: None,
+            reference_pressure_pa: Some(STANDARD_SEA_LEVEL_PRESSURE_PA),
+        };
+        let fitted = bare.clone().with_nozzle(nozzle).unwrap();
+        assert_eq!(fitted.nozzle(), Some(nozzle));
+        let f = fitted.curve().thrust_n(0.5);
+        assert!((fitted.thrust_at_pressure_n(0.5, 0.0) - (f + 101_325.0 * PI * 1e-4)).abs() < 1e-9);
+        assert_eq!(bare.thrust_at_pressure_n(0.5, 0.0), f);
+        for (bad, what) in [
+            (
+                Nozzle {
+                    exit_radius_m: 0.0,
+                    ..nozzle
+                },
+                "nozzle exit radius (m)",
+            ),
+            (
+                Nozzle {
+                    throat_radius_m: Some(0.02),
+                    ..nozzle
+                },
+                "nozzle throat radius (m), which must be in (0, exit radius]",
+            ),
+            (
+                Nozzle {
+                    reference_pressure_pa: Some(-1.0),
+                    ..nozzle
+                },
+                "thrust-curve reference pressure (Pa)",
+            ),
+        ] {
+            let refused = bare.clone().with_nozzle(bad);
+            assert!(
+                matches!(refused, Err(MotorError::Domain { what: w, .. }) if w == what),
+                "{bad:?}"
+            );
+            assert!(
+                SolidMotor::new(curve(), Propellant::Column(column), dry, Some(bad)).is_err(),
+                "{bad:?}"
+            );
+        }
+    }
+
     #[test]
     fn pressure_correction_uses_the_exit_area() {
         let dry = MassElement::thin_tube(0.3, 0.125, 0.019, 0.25);

@@ -817,12 +817,20 @@ impl<'a> Writer<'a> {
             // the reader measures it: `absolute` and `top` from the leading edge, as `front`.
             // Where no number reads back exactly, the nearest is written, which reads back off by
             // a rounding error, far under a micrometer; measured from the leading edge, the place
-            // itself always does. The reader takes the end from `relativeto` alone, and so does
-            // this.
-            let from = self.kept.attributes.iter().find_map(|kept| {
-                (kept.at == format!("{at}/@tabposition[1]") && kept.name == "relativeto")
-                    .then_some(kept.value.as_str())
-            });
+            // itself always does. The reader takes the end from the last copy's `relativeto`
+            // alone, and so does this: a file that wrote three keeps the third's word.
+            let copy = format!("{at}/@tabposition[");
+            let from = self
+                .kept
+                .attributes
+                .iter()
+                .filter(|kept| kept.name == "relativeto")
+                .filter_map(|kept| {
+                    let index = kept.at.strip_prefix(&copy)?.strip_suffix(']')?;
+                    Some((index.parse::<usize>().ok()?, kept.value.as_str()))
+                })
+                .max_by_key(|(index, _)| *index)
+                .map(|(_, word)| word);
             let base_m = root_m - tab.length_m;
             let measured = |from_m: f64| {
                 preimage(tab.offset_m, tab.offset_m - from_m, |o| from_m + o)
@@ -2167,7 +2175,7 @@ pub(super) mod tests {
     /// A fin tab whose file writes its place twice, as OpenRocket 24.12 saves one, goes back with
     /// its second word, and the number is measured from the end that word names: read back by its
     /// last copy, as OpenRocket reads it, the tab is where the design puts it, moved or not
-    /// (#1067).
+    /// (#1067). A file that writes three goes back by its third.
     #[test]
     fn a_tab_placed_twice_reads_back_where_the_design_puts_it() {
         fn tab(built: &mut Design) -> &mut hpr_design::fins::FinTab {
@@ -2177,21 +2185,27 @@ pub(super) mod tests {
             };
             fins.tab.as_mut().expect("a tab")
         }
-        for (first, second, number) in [
-            ("front", "top", "0.004"),
-            ("center", "middle", "0.004"),
-            ("end", "bottom", "-0.01"),
-            ("center", "absolute", "0.004"),
-            ("front", "after", "-0.08"),
-        ] {
+        let copies: [(&[&str], &str); 6] = [
+            (&["front", "top"], "0.004"),
+            (&["center", "middle"], "0.004"),
+            (&["end", "bottom"], "-0.01"),
+            (&["center", "absolute"], "0.004"),
+            (&["front", "after"], "-0.08"),
+            (&["front", "middle", "bottom"], "-0.01"),
+        ];
+        for (words, number) in copies {
+            let second = words[words.len() - 1];
+            let places: String = words
+                .iter()
+                .map(|word| format!(r#"<tabposition relativeto="{word}">{number}</tabposition>"#))
+                .collect();
             let xml = uuids(&tube_of(&format!(
                 r#"
           <trapezoidfinset><name>Fins</name><id>fins</id>
             <instancecount>3</instancecount><axialoffset method="bottom">0.0</axialoffset>
             <thickness>0.003</thickness>
             <tabheight>0.01</tabheight><tablength>0.05</tablength>
-            <tabposition relativeto="{first}">{number}</tabposition>
-            <tabposition relativeto="{second}">{number}</tabposition>
+            {places}
             <rootchord>0.12</rootchord><tipchord>0.05</tipchord><sweeplength>0.06</sweeplength>
             <height>0.08</height></trapezoidfinset>"#
             )));
@@ -2214,7 +2228,7 @@ pub(super) mod tests {
                     written.warnings
                 );
                 let text = written.value.to_xml();
-                assert_eq!(text.matches("<tabposition").count(), 2, "{text}");
+                assert_eq!(text.matches("<tabposition").count(), words.len(), "{text}");
                 let last = text.rfind("<tabposition").expect("a place");
                 assert!(
                     text[last..].starts_with(&format!(r#"<tabposition relativeto="{second}">"#)),

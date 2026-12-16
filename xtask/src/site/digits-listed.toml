@@ -9300,20 +9300,6 @@ is = "constant"
 why = "The same limit, 14.00 oz/yd², in g/m² (1 oz/yd² is 33.906 g/m²), a conversion of a specification's limit."
 
 [[figure]]
-page = "docs/format/orc.md"
-figure = "0.09"
-near = "where 0.09 kg/m² is meant"
-is = "a measurement quoted from a published source"
-why = "The paper's density OpenRocket's fliskits-legacy.orc means, its 90 kg/m² read as g/m² (issue #1552 and the downstream report it cites): a file's value quoted, not a measurement of HPR Sim's."
-
-[[figure]]
-page = "docs/physics/design.md"
-figure = "0.09"
-near = "where 0.09 kg/m² is meant"
-is = "a measurement quoted from a published source"
-why = "The paper's density OpenRocket's fliskits-legacy.orc means, its 90 kg/m² read as g/m² (issue #1552 and the downstream report it cites): a file's value quoted, not a measurement of HPR Sim's."
-
-[[figure]]
 page = "docs/format/ork.md"
 figure = "4,593 ft"
 near = "flown from 1,400 m (4,593 ft)"

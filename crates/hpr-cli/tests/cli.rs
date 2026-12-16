@@ -3817,6 +3817,35 @@ fn sim_refuses_what_it_cant_fly() {
     );
     refused(&["sim", &uncataloged], "No thrust curve for Z9-INVENTED");
     refused(&["sim", &uncataloged], "give a motor with --motor");
+    // #879: a stored simulation that flies on OpenRocket's drag table speaks for the whole
+    // rocket, so neither the file's motor nor one given with `--motor` flies it, even where the
+    // configuration was left out first for its motor's missing curve.
+    let simulation = r#"</rocket><simulations><simulation status="outdated">
+          <name>Simulation 1</name><simulator>RK4Simulator</simulator>
+          <calculator>BarrowmanCalculator</calculator>
+          <conditions><configid>00000000-0000-4000-8000-000000000097</configid>
+            <launchrodlength>1.0</launchrodlength>
+            <draglookup file="drag.csv"><row>Mach,CD</row><row>0.0,0.40</row></draglookup>
+          </conditions></simulation></simulations>"#;
+    let tables = probe_with(folder.path(), "tables.ork", "</rocket>", simulation);
+    let uncataloged_tables = folder.path().join("uncataloged-tables.ork");
+    std::fs::write(
+        &uncataloged_tables,
+        std::fs::read_to_string(&uncataloged)
+            .unwrap()
+            .replacen("</rocket>", simulation, 1),
+    )
+    .unwrap();
+    let uncataloged_tables = uncataloged_tables.to_string_lossy().into_owned();
+    let on_tables = "stored simulation `Simulation 1` flies on OpenRocket's drag table \
+                     (`drag.csv`) in place of the aerodynamics of the rocket's parts";
+    refused(&["sim", &tables], on_tables);
+    refused(
+        &["sim", &tables],
+        "Nor can it fly with --motor, for that reason",
+    );
+    refused(&["sim", &tables, "--motor", "H54"], on_tables);
+    refused(&["sim", &uncataloged_tables, "--motor", "H54"], on_tables);
     refused(
         &["sim", &probe, "--config", "nope"],
         "no motor configuration `nope`",

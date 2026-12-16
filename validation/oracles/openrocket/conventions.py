@@ -583,15 +583,19 @@ def fins(section="square", extra="", thickness="0.003", outline=("0.1", "0.05", 
     )
 
 
-def tab(*words, offset="0.02"):
-    """A tab 10 mm high and 50 mm long, its place `offset` from each of `words` in turn: a
-    `<tabposition>` for each, in order."""
-    places = "".join(f'<tabposition relativeto="{word}">{offset}</tabposition>' for word in words)
+def tab(*words, offset="0.02", offsets=None):
+    """A tab 10 mm high and 50 mm long, its place `offset` from each of `words` in turn, or the
+    matching one of `offsets`: a `<tabposition>` for each, in order."""
+    offsets = offsets or [offset] * len(words)
+    places = "".join(
+        f'<tabposition relativeto="{word}">{at}</tabposition>' for word, at in zip(words, offsets)
+    )
     return f"<tabheight>0.01</tabheight><tablength>0.05</tablength>{places}"
 
 
 # The tab probes (#1067): what each asks, and the words of its `<tabposition>`s in file order,
-# each 20 mm, but `after`'s, which is 70 mm ahead so that the tab stays on the 0.1 m root.
+# each 20 mm, but `after`'s, which is 70 mm ahead so that the tab stays on the 0.1 m root, and
+# the last probe's, whose two numbers differ.
 TAB_PLACES = {
     "`center`": tab("center"),
     "`end`": tab("end"),
@@ -601,6 +605,7 @@ TAB_PLACES = {
     "`absolute`, then `center`": tab("absolute", "center"),
     "`front`, then `center`": tab("front", "center"),
     "`center`, then `front`": tab("center", "front"),
+    "`front` at 10 mm, then `top` at 20 mm": tab("front", "top", offsets=["0.01", "0.02"]),
 }
 
 

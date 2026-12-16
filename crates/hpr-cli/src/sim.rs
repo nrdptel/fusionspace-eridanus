@@ -3452,6 +3452,7 @@ fn not_flown(configuration: &ork::MotorConfiguration, read: bool) -> Option<Stri
             ork::NotFlown::IgnitionNotFlown => "an ignition HPR Sim doesn't fly",
             ork::NotFlown::AirframeNotAsWritten => "the airframe not read as written",
             ork::NotFlown::SeparationNotFlown => "a separation HPR Sim doesn't fly",
+            ork::NotFlown::AerodynamicTables => "a simulation on aerodynamic tables",
             _ => "not flown",
         }
         .to_owned(),

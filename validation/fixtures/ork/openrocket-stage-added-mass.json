@@ -3,7 +3,7 @@
  "generated": "2026-11-10",
  "inputs_sha256": {
   "automatic_radius.py": "71c7eaafeebb0d076714f773ad72aa2ca8484dbd5b0a596c4e270aca82836da3",
-  "conventions.py": "06a6b9e3661252439cd6dd2c4a521fc0bc1820d2e006eefeaf327b626f748aca",
+  "conventions.py": "f47d3a0648044f25fd9da4746453c03c9fdaa3695e56ee0470919ce56afeb5c9",
   "events.py": "313b72db4daae061e476be01cd429db7c2f34432ae45d314f1bbb1586e1f585d",
   "pod_probes.py": "e9b8f81ec68abd2e9d49accca25a842642848890caf2d86f1d06307afc26978c",
   "stage_added_mass.py": "d7a6433124204c8bf804fd1b617d481373d8c0d8f523c6125372a3224a46ae75"

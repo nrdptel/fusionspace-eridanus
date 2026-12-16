@@ -737,8 +737,8 @@ const LIGHTEST_FABRIC_KG_M2: f64 = 0.001;
 
 /// The heaviest fabric this reads without a warning, kg/m²: twice the heaviest parachute cloth
 /// found ([`hpr_design::checks::HEAVIEST_FABRIC_KG_M2`], with its sources). The heaviest in the
-/// bundled files is 67 g/m²; OpenRocket's `fliskits-legacy.orc` gives paper as 90 kg/m², where 0.09
-/// is meant (#1552).
+/// bundled files is 67 g/m²; OpenRocket 24.12's `fliskits-legacy.orc`, inside its jar, gives paper
+/// as 90 kg/m² (#1552).
 const HEAVIEST_FABRIC_KG_M2: f64 = hpr_design::checks::HEAVIEST_FABRIC_KG_M2;
 
 /// The lightest solid this reads without a warning, kg/m³: 1 kg/m³, below air at sea level

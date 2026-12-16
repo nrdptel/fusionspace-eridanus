@@ -2678,8 +2678,9 @@ mod tests {
 
     /// The fin-tab probes (#1067): the words each writes, the method OpenRocket 24.12 applies,
     /// where it puts the tab's front edge, m aft of the root's leading edge, and the two words it
-    /// saves the place with.
-    const TAB_PLACES: [(&str, &str, f64, [&str; 2]); 8] = [
+    /// saves the place with. The last probe's two numbers differ: OpenRocket applies the second
+    /// and saves it in both.
+    const TAB_PLACES: [(&str, &str, f64, [&str; 2]); 9] = [
         ("`center`", "MIDDLE", 0.045, ["center", "middle"]),
         ("`end`", "BOTTOM", 0.07, ["end", "bottom"]),
         ("`absolute`", "ABSOLUTE", 0.02, ["center", "absolute"]),
@@ -2703,6 +2704,12 @@ mod tests {
             ["center", "middle"],
         ),
         ("`center`, then `front`", "TOP", 0.02, ["front", "top"]),
+        (
+            "`front` at 10 mm, then `top` at 20 mm",
+            "TOP",
+            0.02,
+            ["front", "top"],
+        ),
     ];
 
     /// The question each fin-tab probe asks.
@@ -2740,10 +2747,13 @@ mod tests {
             TAB_PLACES.len(),
             "a tab probe this test doesn't hold"
         );
-        // The probe of one tab placed by `front`, read with the other readings, is saved as
-        // `front`, then `top`.
+        // The probe of one tab placed by `front`, read with the other readings, is applied as
+        // `top` with the tab 20 mm aft of the root's leading edge and saved as `front`, then `top`.
+        let single = &record["probes"]["a tube and a fin set with a tab"];
+        assert_eq!(single["tabs"][fins_id]["method"], "TOP");
+        assert_eq!(single["tabs"][fins_id]["front_edge_m"], 0.02);
         assert_eq!(
-            record["probes"]["a tube and a fin set with a tab"]["saved_tabs"][fins_id],
+            single["saved_tabs"][fins_id],
             serde_json::json!([["front", "0.02"], ["top", "0.02"]])
         );
         for (place, method, front_edge_m, saved) in TAB_PLACES {
@@ -4875,5 +4885,77 @@ mod tests {
                 "OpenRocket's cone at Mach {mach}: {theirs_cone}"
             );
         }
+    }
+
+    /// `openrocket-edge-probes.json` (#1353, #879): OpenRocket's development line,
+    /// `26.xx-SNAPSHOT-44feea394`, against HPR Sim on what only it writes. A 12.3 mm nozzle exit
+    /// given to its example design's A8, saved, and flown in both programs with its random seed
+    /// fixed, raises the apogee from 1,400 m by the same amount in each, to 0.05 m: the thrust
+    /// gained in thinner air is the drop in pressure from a sea-level stand times the exit's area.
+    /// From sea level it moves each by under 0.3 m. Tables saved on a simulation are written as
+    /// `<draglookup>` and `<stabilitylookup>` in its `<conditions>`, and `hpr sim` refused that file
+    /// with and without `--motor`, naming the drag table. The apogees are what each program gave
+    /// when the record was written; the script reruns both.
+    #[test]
+    fn a_nozzle_exit_and_aerodynamic_tables_from_openrocket_26_are_read_as_it_writes_them() {
+        let text = include_str!("../../../validation/fixtures/ork/openrocket-edge-probes.json");
+        let record: Value = serde_json::from_str(text).expect("the committed record is JSON");
+        assert_eq!(
+            record["inputs_sha256"]["edge_probes.py"],
+            crate::real_flight::sha256_hex(include_bytes!(
+                "../../../validation/oracles/openrocket/edge_probes.py"
+            ))
+            .as_str(),
+            "edge_probes.py changed since the record was written: rerun it"
+        );
+        assert_eq!(record["openrocket"], "26.xx-SNAPSHOT-44feea394");
+        let nozzle = &record["nozzle_exit"];
+        assert_eq!(
+            nozzle["saved_exit_tags"],
+            serde_json::json!(["<nozzleexitdiameter>0.0123</nozzleexitdiameter>"])
+        );
+        let apogee = |site_m: f64, exit_m: f64, who: &str| {
+            nozzle["flights"]
+                .as_array()
+                .expect("the flights")
+                .iter()
+                .find(|flight| flight["site_m"] == site_m && flight["exit_m"] == exit_m)
+                .and_then(|flight| flight[who].as_f64())
+                .expect("a flight's apogee")
+        };
+        let gain = |site_m: f64, who: &str| apogee(site_m, 0.0123, who) - apogee(site_m, 0.0, who);
+        let (theirs, ours) = (
+            gain(1400.0, "openrocket_apogee_m"),
+            gain(1400.0, "hpr_apogee_m"),
+        );
+        assert!(theirs > 50.0, "{theirs} m");
+        assert!((ours - theirs).abs() < 0.05, "{ours} m against {theirs} m");
+        for who in ["openrocket_apogee_m", "hpr_apogee_m"] {
+            let moved = gain(0.0, who);
+            assert!(moved > 0.0 && moved < 0.3, "{who}: {moved} m");
+        }
+        let tables = &record["tables"];
+        assert_eq!(
+            tables["conditions"]["draglookup"]["attributes"]["file"],
+            "drag.csv"
+        );
+        assert_eq!(
+            tables["conditions"]["stabilitylookup"]["attributes"]["file"],
+            "stability.csv"
+        );
+        assert_eq!(tables["calculator"], "BarrowmanCalculator");
+        for run in ["hpr_sim", "hpr_sim_with_motor"] {
+            assert_eq!(tables[run]["exit_code"], 1, "{run}");
+            let said = tables[run]["error"].as_str().expect("an error line");
+            assert!(
+                said.contains("flies on OpenRocket's drag table (`drag.csv`) and 1 more table"),
+                "{run}: {said}"
+            );
+        }
+        assert!(
+            tables["hpr_sim_with_motor"]["error"]
+                .as_str()
+                .is_some_and(|said| said.contains("with a motor of your own"))
+        );
     }
 }

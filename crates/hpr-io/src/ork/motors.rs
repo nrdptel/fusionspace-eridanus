@@ -645,7 +645,8 @@ fn nozzle_exit(values: &mut Values<'_>, case_m: Option<f64>) -> Option<f64> {
 /// at 101,325 Pa, as OpenRocket's development line takes it; a curve with no motor, or a motor
 /// stating no exit, is as it was.
 fn with_nozzle(curve: Curve, exit_diameter_m: Option<f64>) -> Curve {
-    let Some(exit_m) = exit_diameter_m.filter(|exit_m| *exit_m > 0.0) else {
+    // An exit so small its radius rounds to zero is none.
+    let Some(exit_m) = exit_diameter_m.filter(|exit_m| 0.5 * exit_m > 0.0) else {
         return curve;
     };
     let nozzle = hpr_motor::Nozzle {
@@ -654,7 +655,8 @@ fn with_nozzle(curve: Curve, exit_diameter_m: Option<f64>) -> Curve {
         reference_pressure_pa: Some(hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA),
     };
     let fit = |motor: Box<SolidMotor>| -> Box<SolidMotor> {
-        // `nozzle_exit` passed only a positive, finite exit, the one nozzle `with_nozzle` checks.
+        // `nozzle_exit` passed only a finite exit, and the filter above one of a positive radius:
+        // the one nozzle `with_nozzle` checks.
         match (*motor).clone().with_nozzle(nozzle) {
             Ok(fitted) => Box::new(fitted),
             Err(_) => motor,

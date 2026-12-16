@@ -1150,12 +1150,12 @@ fn weightless(rocket: &Rocket, layout: &Layout) -> Vec<Finding> {
 }
 
 /// The heaviest fabric a parachute's canopy or a streamer is taken to be cut from, kg/m²: 1 kg/m².
-/// The heaviest parachute cloth found is the cargo and deceleration nylon of MIL-C-8021, whose Type
-/// III weighs 14.00 oz/yd² (474.7 g/m²) at most (PIA-C-8021C, 2013, §1.2); a weighed large streamer
+/// The heaviest parachute cloth found is Type III of PIA-C-8021C's cargo and deceleration nylon,
+/// which weighs 14.00 oz/yd² (474.7 g/m²) at most (2013, §1.2); a weighed large streamer
 /// with its hardware comes to about 130 g/m² of its planform
 /// (`docs/research/large-streamer-descent.md`). A fabric heavier than twice that cloth is a value
-/// or unit written wrong: one of OpenRocket's parts files gives paper as 90 kg/m², where 0.09 is
-/// meant (#1552). `hpr_io`'s `.orc` reader warns of one too.
+/// or unit written wrong, such as the paper of 90 kg/m² that OpenRocket 24.12's
+/// `fliskits-legacy.orc`, inside its jar, gives (#1552). `hpr_io`'s `.orc` reader warns of one too.
 pub const HEAVIEST_FABRIC_KG_M2: f64 = 1.0;
 
 /// The parachutes and streamers cut from a fabric heavier than [`HEAVIEST_FABRIC_KG_M2`] that no
@@ -4025,8 +4025,7 @@ mod tests {
 
     /// #1552: a canopy cut from a fabric heavier than any parachute cloth warns, unless a mass
     /// override covers it; at the bound, and at ripstop nylon's 67 g/m², none does. The paper of
-    /// 90 kg/m² that one of OpenRocket's parts files gives would make this canopy 1,000 times
-    /// too heavy.
+    /// 90 kg/m² that one of OpenRocket's parts files gives warns.
     #[test]
     fn a_canopy_heavier_than_any_parachute_cloth_gets_a_note() {
         let canopy = |kg_m2: f64, cover: u8| {
