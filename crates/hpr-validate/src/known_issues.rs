@@ -89,15 +89,16 @@ pub const PORT_AND_VENT: ReportIssue = ReportIssue {
 /// [#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774): long runs of bad
 /// readings near ignition move the boost cut. Its figures are what the boost cut's test
 /// `a_moved_cut_moves_the_predicted_apogee_little_and_the_bad_readings_more` in `hpr-forensics`
-/// prints and pins, rounded outward: the cut moved by −1.50 to +1.60 s, the apogee by −2.9% to
-/// +2.3% for the moved cut alone, and by −10.6% to +17.3% for runs of bad readings past ignition.
+/// prints and pins, rounded outward: the cut moved by −1.10 to +1.40 s, the apogee by −2.1% to
+/// +2.6% for the moved cut alone, by −12.0% to +13.1% for runs of bad readings past ignition, and by
+/// −27.5% to +6.5% for a barometer's stalls.
 pub const BOOST_CUT_LONG_RUN: ReportIssue = ReportIssue {
     number: 1774,
     text: "issue #1774: bad readings that run past ignition, and a barometer that stalls in the \
-           coast, still move the boost cut on synthetic logs, by up to 1.6 s early or late, \
-           each cut after burnout. On those logs, built with no drag, the moved cut alone shifts \
-           the predicted apogee by 3% at most. The bad readings near ignition, which the fit \
-           reads too, shift it from 11% low to 18% high, and leave some logs with no prediction",
+           coast, still move the boost cut on synthetic logs, by 1.1 s early to 1.4 s late, \
+           each cut after burnout. The moved cut alone shifts those logs' predicted apogees by \
+           3% at most. The fit reads the bad readings too: the runs shift it from 12% low to 14% \
+           high, the stalls from 28% low to 7% high, and some logs get no prediction",
 };
 
 /// Every issue a report warns of, in issue order.
