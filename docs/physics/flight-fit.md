@@ -508,8 +508,8 @@ Open issues bear on the numbers in this part. The [public flights' report](https
 the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. One bears on every
 prediction from the cut, and on each mean, difference and interval of them. Bad readings that run past ignition, and
 a barometer that stalls in the coast, can still move the cut. On synthetic logs they move it by 1.1 s early to 1.4 s late
-([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). The moved cut alone shifts the predicted apogee
-by 3% at most, and the bad readings shift it more ([what a moved cut does](#what-a-moved-cut-does)).
+([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). On those logs the moved cut alone shifts the predicted
+apogee by 3% at most, and the bad readings shift it more ([what a moved cut does](#what-a-moved-cut-does)).
 [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
 every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
 errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
@@ -595,7 +595,7 @@ such a top to catch, so the cut comes early. A run is moved when all of these ho
 
 - It comes before liftoff is read, and every reading in it is more than 10 m (33 ft) under the pad.
 - The height read after it jumps up by more than 10 m (33 ft), to within 2 m (6.6 ft) of the pad's height.
-- The run itself doesn't climb: its last height is within the same distance of its lowest.
+- The run itself doesn't climb: its last height is within 2 m (6.6 ft) of its lowest.
 
 The last two tell a bad run from a step down that stays, whose climb rises through the pad's height. A rocket only
 climbs after ignition, so during the run it stood no higher than at the reading after it. Moving the run then takes
@@ -826,8 +826,8 @@ The last column counts the predictions that fail once a log is cut, of three to 
 So where the cut lands matters little: 3% of the apogee at most. For 129 predictions from low runs the cut came so early that the clean
 log held too little to fit. Those have no size. The bad readings matter more, because the fit reads them
 too ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)). The largest errors from low ones put the
-predicted apogee high, and those from high ones put it low. In the last row the fit refuses every log whose cut moved, so none of those gets a
-prediction. Its *as logged* range is of the logs cut where their clean log is.
+predicted apogee high, and those from high ones put it low. In the last row every log whose cut moved is still cut. The fit then refuses to predict it, so none of those
+gets a prediction. Its *as logged* range is of the logs cut where their clean log is.
 A barometer that stalls and keeps its lag reads every later height low, its own apogee too. Cut where its clean log is, such a log is
 still predicted up to 27.5% low. That error is the barometer's, not the cut's.
 
