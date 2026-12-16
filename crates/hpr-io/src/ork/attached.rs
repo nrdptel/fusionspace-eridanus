@@ -1389,8 +1389,9 @@ fn cross_section(values: &mut Values<'_>) -> FinCrossSection {
 /// offset aft of the root's trailing edge.
 ///
 /// **Where the file writes `<tabposition>` twice, the last is read,** as OpenRocket applies it.
-/// OpenRocket writes two, the newer vocabulary first; for a tab placed from the tip it writes
-/// `center`, then `absolute`, each with the same number, which place the tab apart.
+/// OpenRocket 24.12 saves two with the same number: the older word (`front`, `center` or `end`)
+/// first, then the newer (`top`, `middle`, `bottom` or `absolute`). For a tab placed by `absolute`
+/// it saves `center`, then `absolute`, which place the tab apart.
 fn tab(values: &mut Values<'_>, root_chord_m: f64) -> Option<FinTab> {
     let height_m = values.number(&["tabheight"])?;
     let length_m = values.number(&["tablength"]).unwrap_or_default();
