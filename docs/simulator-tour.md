@@ -287,6 +287,7 @@ warning: issue #18, drag
 warning: issue #913, drag
 warning: issue #741, drag
 warning: issue #756, drag
+warning: issue #1038, drag
 warning: issue #1264, flight
 warning: issue #172, stability
 warning: issue #1290, stability
