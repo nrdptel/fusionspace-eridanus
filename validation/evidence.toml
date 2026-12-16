@@ -453,6 +453,7 @@ pages = [
   "physics/staging.md#in-short",
   "format/ork.md#openrocket-ork-design-files",
   "api.md#staging-clusters-and-parts-that-leave",
+  "VALIDATION.md#the-separated-parts-warnings",
 ]
 kind = "none"
 wanted = "real"
@@ -680,7 +681,7 @@ found = "a RASAero II design beside logs of a supersonic flight: the MIT wiki's 
 id = "G20"
 surface = "Flight models"
 claim = "A pushed part leaves through the end the simulator assumes, from the way its body points as it falls"
-pages = ["physics/recovery.md#ejected-pieces"]
+pages = ["physics/recovery.md#ejected-pieces", "VALIDATION.md#the-separated-parts-warnings"]
 kind = "reasoning"
 wanted = "real"
 not_checked = "a measured deployment; the directions are assumptions, not measurements, and for a drogue between the booster and the avionics bay a guess"
