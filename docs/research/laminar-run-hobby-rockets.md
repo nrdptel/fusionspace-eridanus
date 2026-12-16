@@ -168,8 +168,9 @@ the laminar layer's thickness at transition (low) to Prandtl's older form (high)
 
 ## Open questions
 
-- Where transition sits on an ogive and tube below Mach 1; whether motor noise trips a subsonic nose; whether a square
-  fin edge leaves any laminar flow above Mach 1.
+- Where transition sits on an ogive and tube below Mach 1. [A later note](ogive-cylinder-transition-subsonic.md) finds
+  §4's range with no joint trip high: +0.7% to +7.6% at its best estimate.
+- Whether motor noise trips a subsonic nose; whether a square fin edge leaves any laminar flow above Mach 1.
 - Not reached: Dougherty and Fisher's AIAA 80-0154 ([2] is their later account) and the report behind [12]'s limits.
 
 ## Sources
