@@ -1275,6 +1275,27 @@ figure = "6.9"
 is = "worked"
 why = "RocketPy's propellant mass in milligrams at the 38 mm motor's largest gap, which hpr_motor's test matches_rocketpy_solid_motor_for_three_bundled_motors pins between 6.9e-6 and 7.0e-6 kg; the check reads no unit in mg."
 
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "5%"
+near = "propellant mass 5% light"
+is = "chosen"
+why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's propellant mass: an input of the run, not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "10%"
+near = "loaded mass 10% heavy"
+is = "chosen"
+why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's loaded mass: an input of the run, not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "10%"
+near = "loaded mass 10% light"
+is = "chosen"
+why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's loaded mass: an input of the run, not a result."
+
 # --- docs/physics/design.md ---
 
 [[figure]]

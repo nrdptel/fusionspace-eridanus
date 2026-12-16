@@ -31,7 +31,7 @@ Open issues that bear on numbers in this report, each with what it covers. None 
 | set | flights | with two guides | mean absolute error, guided | mean absolute error, with the phase | change (points) | mean signed error, guided | mean signed error, with the phase |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | compared first | 7 | 7 | 6.065% | 5.974% | -0.0909 | +0.026% | +0.074% |
-| predicted first | 5 | 3 | 12.818% | 12.819% | +0.0014 | -11.161% | -11.167% |
+| predicted first | 5 | 3 | 12.824% | 12.825% | +0.0014 | -11.167% | -11.173% |
 | the private collection | 60 | 23 | 12.095% | 12.098% | +0.0033 | +8.007% | +8.015% |
 
 With the phase the mean absolute apogee error is higher over predicted first by 0.0014 points, the private collection by 0.0033 points, and lower over compared first by 0.0909 points. [ADR-364][adr-364] measures the rises and their cause, as [ADR-363][adr-363] asked before the phase became the default.
@@ -62,7 +62,7 @@ The parts are percentage points of the mean absolute error. For the private coll
 | Astra, Faraday Rocketry UPV, EuRoC 2022 (L1350) | predicted first | yes | 3249.5 | 3037.11 | 3037.09 | -0.02 | -0.001% | -0.181 | -6.535% | -6.535% |
 | Andromeda, Aristotle Space and Aeronautics Team, EuRoC 2022 (the team's curve) | predicted first | yes | 3438.5 | 3580.96 | 3580.59 | -0.37 | -0.010% | -0.600 | +4.142% | +4.131% |
 | Erebus 11, BME Suborbitals, EuRoC 2022 (a Cesaroni Pro54 K) | predicted first | yes | 3001.8 | 2760.13 | 2759.62 | -0.51 | -0.018% | -0.556 | -8.050% | -8.066% |
-| Macie XL, flight 1 (AeroTech I284W) | predicted first | no | 842.8 | 706.24 | not moved | | | | -16.200% | -16.200% |
+| Macie XL, flight 1 (AeroTech I284W) | predicted first | no | 842.8 | 706.01 | not moved | | | | -16.228% | -16.228% |
 | Macie XL, flight 2 (Cesaroni 601I350-16A) | predicted first | no | 977.8 | 692.64 | not moved | | | | -29.164% | -29.164% |
 
 ## The private collection

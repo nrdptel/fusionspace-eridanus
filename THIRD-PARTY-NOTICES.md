@@ -310,12 +310,13 @@ adds a source.
   `hpr_net::motor_finder` also fetches such answers at run time, when a program asks, and caches
   them on the user's disk; each answer carries the credit for the program to show.
 - **OpenRocket's curves by ThrustCurve file** (`crates/hpr-motor/data/openrocket-curves.json`,
-  2026-10-04, M4.5g2): for each motor of OpenRocket 24.12's example designs, the digest the
-  `.ork` records, the maker and designation it writes, the id of the ThrustCurve.org data file
-  whose curve matches OpenRocket's, and the largest differences in thrust, as fractions of the
-  peak. It holds no curve, record or file text from either source, only ids and figures worked
+  2026-12-16): for each solid motor of OpenRocket 24.12's motor database, the digest a `.ork`
+  records for it, its maker and designation, the id of the bundled ThrustCurve.org data file whose
+  curve matches OpenRocket's, and the largest differences in thrust and mass, as fractions; or why
+  no file matches. It holds no curve, record or file text from either source, only ids and figures worked
   out by comparing them (`cargo xtask ork-curves`,
-  [ADR-161](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0161-openrocket-curves-by-digest.md)).
+  [ADR-161](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0161-openrocket-curves-by-digest.md),
+  [ADR-434](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)).
 - **ThrustCurve.org API answers** (<https://www.thrustcurve.org/info/api.html>):
   `crates/hpr-net/tests/fixtures/replay/thrustcurve-download-J450DM.json` and
   `thrustcurve-download-F27R_L-rocksim.json` are two download answers recorded unchanged on

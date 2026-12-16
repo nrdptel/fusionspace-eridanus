@@ -2075,7 +2075,10 @@ places, in this order:
    motor database ([motors in the reference library](#motors-in-the-reference-library)).
 3. **HPR Sim's bundled catalog**: [ThrustCurve.org's 1,004 solid motors](../physics/motor.md#the-whole-catalog). The
    manufacturer and the designation must both match, ignoring case, spaces and hyphens. Both are
-   needed: an Estes `B4` is not a Quest `B4`.
+   needed: an Estes `B4` is not a Quest `B4`. Where the motor has several files, the `digest`
+   picks the one holding OpenRocket's curve, with that file's masses. With no match, the motor's
+   default file flies and a warning says so
+   ([the motor a design file names](../physics/motor.md#the-motor-a-design-file-names)).
 
 OpenRocket's own order is the other way round: its motor database first, then the curve in the
 file. Its reason is that the database "may have more accurate or updated data" (its file

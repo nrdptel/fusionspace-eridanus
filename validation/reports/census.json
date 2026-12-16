@@ -1,23 +1,8 @@
 {
   "generated_by": "cargo xtask census --accept",
-  "reason": "M1.14b15 (ADR-363, decision 1; ADR-367): the tip-off phase is now HPR Sim's default, so each design with two rail guides at different stations leaves the rail turning about its last guide (ADR-357, ADR-358). No drag, mass or thrust input changed. The 16 moved rows are public flights against their logs. Nine come nearer the log: Juno III's apogee the most, from -6.39% to -5.55%, then Lince's, Cavour's, Andromeda's and NDRT 2020's, with the climbs of Juno III, Lince, Cavour and NDRT 2020. Seven go farther: Prometheus 2022's apogee from -8.90% to -9.22% and its climb from 4.90% to 5.04%, Genesis's apogee by 0.03 points and its climb by 0.01, Erebus 11's apogee by 0.02 points, and Bella Lui's apogee and climb by under 0.01 points each. ADR-364 measured each flight with the phase on and off before it became the default (M1.14b14's table), and ADR-367 records these rows.",
+  "reason": "M10.2b17 (ADR-434): a .ork motor whose digest names a bundled curve file now flies that file's own masses, which are OpenRocket's, in place of the motor's first file's. Macie XL's first flight names such a file: 310.016 g of propellant and 555.072 g loaded, where it flew 313.6 g and 555.52 g. Its apogee goes from 706.2 m to 706.0 m against a log of 842.8 m, so its error grows by 0.03 points; a corrected input, not a model change",
   "changes": [
-    "improved: real flights: andromeda apogee: +4.141565% (82.83% of its scale) to +4.130913% (82.62%), slack 5.00e-3",
-    "regressed: real flights: bella-lui apogee: +1.102621% (22.05% of its scale) to +1.108917% (22.18%), slack 5.00e-3",
-    "regressed: real flights: bella-lui climb: +0.803522% (26.78% of its scale) to +0.806834% (26.89%), slack 3.00e-3",
-    "improved: real flights: cavour apogee: +5.779977% (115.60% of its scale) to +5.762175% (115.24%), slack 5.00e-3",
-    "improved: real flights: cavour climb: +4.472696% (149.09% of its scale) to +4.461362% (148.71%), slack 3.00e-3",
-    "regressed: real flights: erebus-11 apogee: -8.049511% (160.99% of its scale) to -8.066389% (161.33%), slack 5.00e-3",
-    "regressed: real flights: genesis apogee: -5.853598% (117.07% of its scale) to -5.880109% (117.60%), slack 5.00e-3",
-    "regressed: real flights: genesis climb: +3.262730% (108.76% of its scale) to +3.276508% (109.22%), slack 3.00e-3",
-    "improved: real flights: juno-iii apogee: -6.387879% (127.76% of its scale) to -5.547206% (110.94%), slack 5.00e-3",
-    "improved: real flights: juno-iii climb: +6.954706% (231.82% of its scale) to +6.580793% (219.36%), slack 3.00e-3",
-    "improved: real flights: lince apogee: +4.035545% (80.71% of its scale) to +3.910782% (78.22%), slack 5.00e-3",
-    "improved: real flights: lince climb: +1.948894% (64.96% of its scale) to +1.919182% (63.97%), slack 3.00e-3",
-    "improved: real flights: ndrt-2020 apogee: +10.397460% (207.95% of its scale) to +10.386946% (207.74%), slack 5.00e-3",
-    "improved: real flights: ndrt-2020 climb: +6.810365% (227.01% of its scale) to +6.804860% (226.83%), slack 3.00e-3",
-    "regressed: real flights: prometheus-2022 apogee: -8.895236% (177.90% of its scale) to -9.220124% (184.40%), slack 5.00e-3",
-    "regressed: real flights: prometheus-2022 climb: +4.898919% (163.30% of its scale) to +5.036013% (167.87%), slack 3.00e-3"
+    "regressed: real flights: macie-xl-1 apogee: -16.199783% (324.00% of its scale) to -16.228228% (324.56%), slack 5.00e-3"
   ],
   "summaries": [
     {
@@ -251,7 +236,7 @@
         "count": 12,
         "min": -29.1635267495678,
         "max": 10.386945805649018,
-        "mean_absolute": 8.826030030656481,
+        "mean_absolute": 8.828400438129817,
         "within": 3
       }
     }
@@ -10100,8 +10085,8 @@
         "group": "flight_logs",
         "case": "macie-xl-1",
         "metric": "apogee",
-        "difference": -16.199783268622394,
-        "percent": -16.199783268622394,
+        "difference": -16.22822815830244,
+        "percent": -16.22822815830244,
         "unit": "percent",
         "scale": 5.0,
         "slack": 0.005,

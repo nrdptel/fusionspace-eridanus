@@ -884,7 +884,8 @@ refs fetch rocketry-files`). Each is flown as the stored simulation the reposito
 from the file as OpenRocket 24.12 saved it. A flight is refused if that simulation lacks its rod,
 wind or site, or was run in another atmosphere or wind model. It is also refused if it would fly a
 curve file other than the one the table gives for the design's digest
-(`crates/hpr-motor/data/openrocket-curves.json`, written by `cargo xtask ork-curves`). CI holds
+(`crates/hpr-motor/data/openrocket-curves.json`, written by `cargo xtask ork-curves` for every
+solid motor of OpenRocket 24.12's database; `--check` fails if it would change). CI holds
 their committed rows to the lock's pin, to that table and to the code's list.
 
 ## Simulators and papers

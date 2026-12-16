@@ -1107,11 +1107,11 @@ simulations saved in that design file, in standard air: no record gives the day'
 predicted [apogees](glossary.md#apogee) were merged, that is, committed to the project's public
 history, before any of them was compared with its log
 ([the predictions][predictions]; decisions: [the three][adr-334], [the two][adr-337]). Against
-their logs they miss by −6.54%, +4.13%, −8.07%, −16.20% and −29.16%. That is 12.8% on average,
-and −11.2% with its sign ([report][real-report], [the decision][adr-342]). Three predictions
+their logs they miss by −6.54%, +4.13%, −8.07%, −16.23% and −29.16%. That is 12.8% on average,
+and −11.2% with its sign ([report][real-report], [the decision][adr-342]). Four predictions
 were revised after they merged: Erebus 11's by a change to the base drag, then Astra's,
-Andromeda's and Erebus 11's when the tip-off phase became the default. Both numbers are kept
-for each.**
+Andromeda's and Erebus 11's when the tip-off phase became the default, and Macie XL's first when its
+motor took the masses of the file its design names. Both numbers are kept for each.**
 
 Two open issues bear on these errors, and the [report][real-report] lists both. Three of the five
 altimeters are taken as barometric without evidence of their make or sensor
@@ -1130,12 +1130,14 @@ prediction below beside its error
 | [Astra][real-report] ([Cesaroni 4263L1350-P][predictions]) | 4,280 | 3,040 | 3,040 | 3,250 | **−6.54%** | 3,160 | yes |
 | [Andromeda][real-report] ([its team's thrust file][predictions]) | 9,870 | 3,580 | 3,580 | 3,439 | +4.13% | 3,730 | no |
 | [Erebus 11][real-report] ([a Cesaroni Pro54 K, the example's thrust file][predictions]) | 2,418 | 2,710 | 2,760 | 3,002 | **−8.07%** | 2,860 | yes |
-| [Macie XL, flight 1][real-report] ([AeroTech I284W][predictions]) | 600 | 706 | 706 | 842.8 | **−16.20%** | 706 | no |
+| [Macie XL, flight 1][real-report] ([AeroTech I284W][predictions]) | 600 | 706 | 706 | 842.8 | **−16.23%** | 706 | no |
 | [Macie XL, flight 2][real-report] ([Cesaroni 601I350-16A][predictions]) | 601 | 693 | 693 | 977.8 | **−29.16%** | 693 | no |
 
-The error is of the apogee flown today, which for three of the five is the merged prediction to
-the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and the two Macie XL
-flights, which have no rail guide. The report gives the merged predictions' own errors: −6.54%,
+The error is of the apogee flown today, which for two of the five is the merged prediction to
+the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and Macie XL's
+second flight. Its first flies 0.2 m (0.8 ft) lower than its merged prediction, since its motor flies
+the masses of the file the design names
+([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)). The report gives the merged predictions' own errors: −6.54%,
 −16.21% and −29.17%. Andromeda flies 0.4 m (1.3 ft) lower than its merged prediction since
 [the tip-off phase became the default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md);
 its merged prediction missed by +4.14%. Erebus 11 flies higher than its merged prediction. It
@@ -1227,9 +1229,8 @@ ThrustCurve.org can hold several data files for one motor, and HPR Sim bundles t
 thrust comes from the bundled file that the design names by its [digest](glossary.md#digest), the
 file holding the curve OpenRocket flies. For the I284W that is not the first file of the bundle,
 whose thrust is as far from OpenRocket's curve as 0.373 of that curve's peak thrust
-([the decision][adr-337]). The I284W's masses stay the bundle's for the motor, as every bundled
-motor's do: 314 g of propellant and 556 g loaded, where the digest's file and OpenRocket give
-310 g and 555 g. Both logs are a PerfectFlite altimeter's, which is barometric
+([the decision][adr-337]). Each flies that file's masses too, which are OpenRocket's: for the I284W
+310 g of propellant and 555 g loaded, where the bundle's first file gives 314 g and 556 g. Both logs are a PerfectFlite altimeter's, which is barometric
 ([`.pf2` files](format/pf2.md)). At these apogees, in the standard atmosphere, the reading and
 the climb agree within 0.1 m (0.4 ft).
 
@@ -1249,7 +1250,7 @@ numbers, not measurements, and are shown beside the predictions without being co
 two programs agree, that is one program agreeing with another on the same file. It says nothing
 about how close either is to what flew.
 
-Against the logs those two runs read −16.40% and −29.26%, beside HPR Sim's −16.20% and −29.16%
+Against the logs those two runs read −16.40% and −29.26%, beside HPR Sim's −16.23% and −29.16%
 ([report][real-report]). So both programs miss these two flights by about as much, on a file
 whose record leaves the day's air, the rail and the flown mass untraced. The report doesn't say
 which input, if any, is behind the miss.

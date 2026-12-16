@@ -3381,8 +3381,8 @@ fn real_flights_print_each_merged_prediction_beside_its_error() {
     );
     assert_eq!(
         REVISIONS.map(|revision| revision.id),
-        ["astra", "andromeda", "erebus-11"],
-        "this record: three revised when written"
+        ["astra", "andromeda", "erebus-11", "macie-xl-1"],
+        "this record: three revised when written, and the masses a design's file names since"
     );
 
     // The means, worked here from the rows: over all 12, and over each part.
@@ -4028,14 +4028,14 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
     // A prediction moved from the number first merged, however it got into the file: the writer
     // checks the same thing before it writes, so it refuses a flown one that moved too.
     // Astra's is revised (the tip-off phase, M1.14b15), so it is held to its revision's number;
-    // a design-file flight, with no revision, is held to its merged one.
+    // the second design-file flight, with no revision, is held to its merged one.
     let moved = altered(&|report| report.flights[0].predicted_apogee_m += 0.5);
     let error = moved.check_consistent(&moved.to_markdown()).unwrap_err();
     assert!(
         error.contains("astra") && error.contains("its revision says 3037.1 m"),
         "{error}"
     );
-    let id = report.design_file_flights[0].id.clone();
+    let id = report.design_file_flights[1].id.clone();
     assert!(
         crate::public_predictions::REVISIONS
             .iter()
@@ -4047,7 +4047,7 @@ fn a_prediction_that_changes_or_stops_holding_fails() {
         .find(|merged| merged.id == id)
         .expect("its merged prediction")
         .apogee_m;
-    let unrevised = altered(&|report| report.design_file_flights[0].predicted_apogee_m += 0.5);
+    let unrevised = altered(&|report| report.design_file_flights[1].predicted_apogee_m += 0.5);
     let error = unrevised
         .check_consistent(&unrevised.to_markdown())
         .unwrap_err();
@@ -4383,8 +4383,7 @@ fn design_file_predictions_fly_the_pinned_file_as_saved() {
         // Neither flight's inputs are all traced, and the tag on the curve is the reader's own
         // warning, which the row carries.
         assert!(!row.all_inputs_traced, "{}", row.id);
-        let tags = if row.id == "macie-xl-1" { 4 } else { 3 };
-        assert_eq!(row.untraced.len(), tags, "{}", row.id);
+        assert_eq!(row.untraced.len(), 3, "{}", row.id);
         assert!(
             row.reader_warnings
                 .iter()
@@ -4438,7 +4437,7 @@ fn a_design_file_prediction_that_changes_or_stops_holding_fails() {
     let moved = altered(&|report| report.design_file_flights[0].predicted_apogee_m += 0.5);
     let error = fails(&moved);
     assert!(
-        error.contains("macie-xl-1") && error.contains("merged prediction is 706.2 m"),
+        error.contains("macie-xl-1") && error.contains("its revision says 706 m"),
         "{error}"
     );
     let lower = altered(&|report| report.design_file_flights[1].predicted_height_apogee_m -= 0.2);
