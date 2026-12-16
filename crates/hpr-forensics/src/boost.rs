@@ -562,8 +562,8 @@ fn walk(
         // Readings under the pad that jump back to it are the barometer's, and the rocket stood on
         // its pad all through them: they are moved to the pad's height, where the window still
         // holds them, before a line is fitted across the jump. Left low, they read the jump as a
-        // climb, up to about 12 m/s faster than a short burn's own top, too little for the refusal
-        // below to tell (#2004).
+        // climb, a top above a short burn's own by too little for the refusal below to tell
+        // (#2004).
         if rules.raise_low_runs
             && !lifted
             && let Some(pad) = low_run.map(|run| run.pad_m).or(still_pad_m)
@@ -2209,7 +2209,9 @@ mod tests {
                             if !same {
                                 let cut = found.unwrap_or_else(|_| panic!("{which}"));
                                 assert!(
-                                    cut.index < clean.index && cut.time_s > 3.0 + burn_s,
+                                    cut.index < clean.index
+                                        && cut.time_s > 3.0 + burn_s
+                                        && burn_s == 0.125,
                                     "{which}"
                                 );
                                 early += 1;
@@ -2269,10 +2271,12 @@ mod tests {
         assert!(low.ends_back_on_pad(98.0) && low.ends_back_on_pad(102.0));
         // Not back on the pad, under it or over.
         assert!(!low.ends_back_on_pad(97.9) && !low.ends_back_on_pad(102.1));
-        // A step down of 25 m the climb rises from: at the pad's height again, but its last
-        // reading was close under it.
-        assert!(!run_of(&[75.0, 75.1, 82.0, 89.5]).ends_back_on_pad(98.5));
-        // The same climb fast enough to jump the last 12 m: its own readings rose.
+        // A climb from a step down of 12 m, at the pad's height again: it rose there from close
+        // under it.
+        let step = run_of(&[88.0, 88.2, 89.5]);
+        assert!(!step.ends_back_on_pad(98.5) && step.ends_back_on_pad(99.6));
+        // A climb from a step down of 60 m, fast enough to jump the last 12 m: its own readings
+        // rose.
         assert!(!run_of(&[40.0, 40.2, 75.0, 88.0]).ends_back_on_pad(100.0));
         assert!(!low.ends_back_on_pad(f64::NAN));
     }
@@ -3462,7 +3466,7 @@ mod tests {
     /// misfit. A stalled barometer that keeps its lag reads every later height low, its apogee too,
     /// so its logs' predictions stand up to 27.5% under the clean log's, which says nothing of the
     /// cut. A fourth set has its bad readings all on the pad, where no cut moves: the fit alone
-    /// reads those 1.7% low to 4.6% high. The test prints each range and pins the figures the
+    /// reads those 1.6% low to 4.6% high. The test prints each range and pins the figures the
     /// reports' warning quotes, rounded outward. The climbs have no drag and go straight up, so a
     /// real flight's move may be larger.
     ///
@@ -3589,7 +3593,7 @@ mod tests {
             ("the stalls", stalled),
             ("bad readings on the pad", on_pad),
         ] {
-            println!("{what}: {set:.2?}");
+            println!("{what}: {set:.3?}");
         }
         // The figures the reports' warning quotes, rounded outward.
         let within = |held: (f64, f64), least: f64, most: f64| held.0 >= least && held.1 <= most;

@@ -1,6 +1,6 @@
 # ADR-424: The boost cut checks a pad top against the window after it (2026-12-13)
 
-- **Status:** accepted; closes [#1979][i1979] (part of [#1774][i1774]); amends [ADR-421][adr-421]'s decision 2 with a second check and the bound decision 3 put on the dip test's refusals; drops the reports' #1979 warning; changes no reference, and moves the test bounds decision 3 lists
+- **Status:** accepted; closes [#1979][i1979] (part of [#1774][i1774]); amends [ADR-421][adr-421]'s decision 2 with a second check and the bound decision 3 put on the dip test's refusals; drops the reports' #1979 warning; changes no reference, and moves the test bounds decision 3 lists; the 12 early cuts it left are fixed by [ADR-433](0433-the-boost-cut-moves-a-low-run-on-the-pad-back-to-it.md)
 - **Summary:** A top speed read from a window that reaches back to the pad is now checked against the window after it as well as against its own later half. The window after is the first whose readings all come at or after the top window's last. The log is refused as `NoCut::TopFromPad` where that window reads more than 14.9 m/s (48.9 ft/s) slower: 10 m/s (32.8 ft/s) beyond the 4.9 m/s (16.1 ft/s) gravity takes between the two windows. On #1979's 2,808 synthetic logs, sampled every 0.1 to 0.02 s, each is now cut at its clean log's sample or refused; 19 were cut early.
 
 [adr-327]: 0327-m7-3d5-the-fall-must-hold-and-still-fall.md

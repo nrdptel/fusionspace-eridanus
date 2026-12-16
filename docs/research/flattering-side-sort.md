@@ -19,7 +19,7 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 - **300 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
   label, less the seventeen a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755 and #1274 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **136 need a warning:** 44 flattering, 35 mixed and 57 of unknown sign. The other 164 are 11 on the safe side and
+- **136 need a warning:** 44 flattering, 36 mixed and 56 of unknown sign. The other 164 are 11 on the safe side and
   153 that are no accuracy error.
 - **105 of the 136 are warned by name, 31 are not.** Those 31 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
   work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16 and M10.2b19
@@ -95,15 +95,15 @@ each row's `note` says.
 (a bare paper tube's friction reads high, from safe to mixed); #1020 (leaving out the fin-body carryover reads the
 margin high where fins stand past the body, from safe to mixed); #234, #678 and #1301 (signs their evidence leaves
 open, from safe to unknown); and #1352 (a margin for airbrakes, which aren't built, from flattering to no accuracy
-error, as #866 and #867).
+error, as #866 and #867). #1774 moved from unknown to mixed on 2026-12-16, when #2004's test sized it both ways ([ADR-433](../decisions/0433-the-boost-cut-moves-a-low-run-on-the-pad-back-to-it.md)).
 
 ## 3. What the sort found
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
 | flattering | 44 | 35 | 9 |
-| mixed | 35 | 31 | 4 |
-| unknown sign | 57 | 39 | 18 |
+| mixed | 36 | 32 | 4 |
+| unknown sign | 56 | 38 | 18 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 153 | not needed | not needed |
 | all | 300 | 105 | 31 |
@@ -119,11 +119,11 @@ Warned by name:
 - **flattering (35):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #756,
   #773, #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1777,
   #1790.
-- **mixed (31):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #675, #725, #741, #782, #789,
-  #805, #858, #870, #913, #1020, #1038, #1070, #1103, #1108, #1165, #1264, #1513, #1514, #1788.
-- **unknown sign (39):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #666, #667, #672, #673, #674, #676, #678, #679, #680,
+- **mixed (32):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #675, #725, #741, #782, #789,
+  #805, #858, #870, #913, #1020, #1038, #1070, #1103, #1108, #1165, #1264, #1513, #1514, #1774, #1788.
+- **unknown sign (38):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #666, #667, #672, #673, #674, #676, #678, #679, #680,
   #681, #701, #710, #717, #761, #767, #875, #958, #981, #1052, #1073, #1281, #1299, #1301, #1346, #1403, #1572, #1597,
-  #1654, #1774, #1782.
+  #1654, #1782.
 
 Not warned, M10.2b3's list:
 - **flattering (9):** #595, #1201, #1236, #1251, #1253, #1272, #1353, #1474, #1494.

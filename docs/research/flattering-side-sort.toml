@@ -2674,10 +2674,10 @@ evidence = "Coverage prints, page structure and wording after the boost cut fix.
 [[issue]]
 number = 1774
 title = "Boost cut: long runs of bad readings near ignition still move the cut"
-sort = "unknown"
+sort = "mixed"
 bears_on = "boost cut, so a log's prediction from the cut"
-side = "cut early on 25 logs of two sweeps, late on 27; effect unmeasured"
-evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts (182 before #1979's fix); 4 to 25 m bad readings before the shortest burns cut 12 of 5,616 early; effect on printed numbers unmeasured."
+side = "cut early on 13 logs of a sweep, late on 27; the predicted apogee either way"
+evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts. On drag-free logs the moved cut shifts the predicted apogee by 3% at most, the bad readings left in the fit by 11% low to 18% high (#2004)."
 warned = true
 warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 
