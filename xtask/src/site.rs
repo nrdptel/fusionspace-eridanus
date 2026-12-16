@@ -139,12 +139,13 @@ pub const USAGE: &str = "  site [--no-build] [--locked] [--widths K/N] [--cache]
                            for CI to spread over N machines; --cache keeps passing results
                            in the checkout's git folder (site-check-cache under
                            `git rev-parse --git-dir`) and checks again only the pages whose
-                           HTML changed (the date of issue left out), or every page if
-                           the checker, Chrome, the part, the operating system or
-                           processor, or a built file other than the
-                           pages, the search index, api/ and the data files
-                           (.toml, .txt) nothing loads changed (delete the folder to
-                           check every page). --digits runs the digits check alone and
+                           HTML, or a figure in it, changed (the date of issue left
+                           out), or every page if the checker, Chrome, the part, the
+                           operating system or processor changed, or a built file
+                           other than the pages, the figures only the pages naming
+                           them show, the search index, api/ and the data files
+                           (.toml, .txt) nothing loads (delete the folder to check
+                           every page). --digits runs the digits check alone and
                            lists every figure it read outside code and math, with where
                            it placed each.";
 
