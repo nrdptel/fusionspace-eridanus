@@ -1110,8 +1110,8 @@ history, before any of them was compared with its log
 their logs they miss by −6.54%, +4.13%, −8.07%, −16.23% and −29.16%. That is 12.8% on average,
 and −11.2% with its sign ([report][real-report], [the decision][adr-342]). Four predictions
 were revised after they merged: Erebus 11's by a change to the base drag, then Astra's,
-Andromeda's and Erebus 11's when the tip-off phase became the default, and Macie XL's first when its
-motor took the masses of the file its design names. Both numbers are kept for each.**
+Andromeda's and Erebus 11's when the tip-off phase became the default. The fourth is Macie XL's
+first, when its motor took the masses of the file its design names. Both numbers are kept for each.**
 
 Two open issues bear on these errors, and the [report][real-report] lists both. Three of the five
 altimeters are taken as barometric without evidence of their make or sensor
@@ -1135,9 +1135,8 @@ prediction below beside its error
 
 The error is of the apogee flown today, which for two of the five is the merged prediction to
 the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and Macie XL's
-second flight. Its first flies 0.2 m (0.8 ft) lower than its merged prediction, since its motor flies
-the masses of the file the design names
-([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)). The report gives the merged predictions' own errors: −6.54%,
+second flight. Its first flies 0.2 m (0.8 ft) lower than its merged prediction. Its motor now takes
+the masses of the file the design names ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)). The report gives the merged predictions' own errors: −6.54%,
 −16.21% and −29.17%. Andromeda flies 0.4 m (1.3 ft) lower than its merged prediction since
 [the tip-off phase became the default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md);
 its merged prediction missed by +4.14%. Erebus 11 flies higher than its merged prediction. It
