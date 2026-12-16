@@ -243,7 +243,8 @@ fn offline_a_preference_the_cache_cannot_answer_is_given_up() {
 
 /// Issue #578: a taken file whose propellant mass is more than 5% below the record's draws a
 /// warning naming both masses. Two invented motors are light on propellant as AMW's N4000BB file
-/// is, with the loaded mass right: each file says 100.0 g, and Z20's record 105.1 g
+/// is, with the loaded mass right; the warning gives the burnout mass that leaves too, and both
+/// sides of the apogee it moves (#1314): each file says 100.0 g, and Z20's record 105.1 g
 /// (−4.85%, just inside) and Z21's 105.4 g (−5.12%, just outside). A file heavier than its
 /// record, Z22's at 94.0 g (+6.4%), and a record with no propellant mass, Z10's, give none.
 #[test]
@@ -261,8 +262,10 @@ fn a_file_lighter_than_its_records_propellant_warns() {
         outside.propellant_warning().as_deref(),
         Some(
             "Invented Motors Z21-INVENTED's curve file f000000000000000000000c2 gives 100.0 g \
-             of propellant, -5.12% from ThrustCurve.org's record of 105.4 g. If the file's \
-             loaded mass is right, it flies too heavy a burnout mass and too low an apogee"
+             of propellant, -5.12% from ThrustCurve.org's record of 105.4 g, and a burnout mass \
+             +5.7% from its 94.6 g. Too heavy a burnout mass reads the apogee low on a heavy \
+             rocket and high on a light one; too heavy a propellant mass reads it low on either. \
+             Too light does the reverse, and reads the margin high"
         )
     );
     let heavier = found("Z22-INVENTED");
@@ -283,4 +286,46 @@ fn a_file_lighter_than_its_records_propellant_warns() {
     .unwrap();
     assert_eq!(rocksim.file.format, Format::RockSim);
     assert_eq!(mass(&rocksim), Some(0.008));
+}
+
+/// Issue #994: a taken file's burnout mass, its loaded mass less its propellant, is held to the
+/// record's, `totalWeightG` less `propWeightG`, either way, as a bundled motor's is. Two invented
+/// motors' files say 200 g loaded and 100 g of propellant, the propellant their records'. Z23's
+/// record says 195.3 g loaded, so its burnout mass is 100 g against 95.3 g (+4.93%, just inside),
+/// and Z24's 195.2 g, against 95.2 g (+5.04%, just outside). The propellant check alone passes
+/// both, and passes Z20's and Z22's files, whose burnout masses are +5.4% and -5.7% off; a record
+/// with no masses, Z10's, has nothing to hold a file to.
+#[test]
+fn a_file_whose_burnout_mass_is_off_its_records_warns() {
+    let dir = tempfile::tempdir().unwrap();
+    let client = Client::new(replay(), Cache::new(dir.path()), Mode::Online);
+    let found = |name: &str| on_demand::find(&client, &Wanted::named(name), NOW_S).unwrap();
+    assert_eq!(hpr_motor::catalog::BURNOUT_MASS_BOUND, 0.05);
+    let inside = found("Z23-INVENTED");
+    assert_eq!(inside.record.total_weight_g, Some(195.3));
+    assert_eq!(inside.mass_warnings(), Vec::<String>::new());
+    let outside = found("Z24-INVENTED");
+    assert_eq!(outside.record.total_weight_g, Some(195.2));
+    assert_eq!(outside.propellant_warning(), None);
+    assert_eq!(
+        outside.mass_warnings(),
+        [
+            "Invented Motors Z24-INVENTED flies a burnout mass, loaded less propellant, of 100.0 g \
+             where ThrustCurve.org's record gives 95.2 g, +5.04%, more than 5% apart. Too heavy a \
+             burnout mass reads the apogee low on a heavy rocket and high on a light one; too \
+             heavy a propellant mass reads it low on either. Too light does the reverse, and reads \
+             the margin high"
+        ]
+    );
+    for (name, said) in [("Z20-INVENTED", "+5.37%"), ("Z22-INVENTED", "-5.66%")] {
+        let off = found(name);
+        assert_eq!(off.propellant_warning(), None, "{name}");
+        let warnings = off.mass_warnings();
+        assert_eq!(warnings.len(), 1, "{name}: {warnings:?}");
+        assert!(
+            warnings[0].contains("burnout mass") && warnings[0].contains(said),
+            "{name}: {warnings:?}"
+        );
+    }
+    assert_eq!(found("Z10-INVENTED").mass_warnings(), Vec::<String>::new());
 }

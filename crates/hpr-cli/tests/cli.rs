@@ -4076,6 +4076,9 @@ fn sim_notes_accepted_design_errors() {
     );
 }
 
+/// The table from a digest to the bundled file holding OpenRocket's curve.
+const OPENROCKET_CURVES: &str = "crates/hpr-motor/data/openrocket-curves.json";
+
 /// The probe's own motor, as written: an AeroTech H128W with OpenRocket's digest of its curve.
 const PROBE_MOTOR: &str = "<manufacturer>AeroTech</manufacturer><designation>H128W</designation>\
                            <digest>501239de7374691072270406476cb243</digest>\
@@ -4326,6 +4329,69 @@ fn sim_flies_a_orks_own_motor_as_the_library_does() {
     assert_eq!(document["design"]["configurations"][0]["flies"], true);
 }
 
+/// Issue #1412: a `.ork` motor whose digest no bundled file is matched to flies the catalog's
+/// default file and says so, as a `warning:` line and in JSON; one whose digest names a bundled
+/// file flies that file without the warning, as one with no digest flies the default, and a motor
+/// `--motor` replaces isn't warned of.
+#[test]
+fn a_ork_motor_whose_digest_matches_no_bundled_file_says_so() {
+    let folder = tempfile::tempdir().unwrap();
+    let catalog = Catalog::bundled().unwrap();
+    let h54 = catalog.find("168H54-10A").next().unwrap();
+    let default = &h54.default_curve().unwrap().simfile_id;
+    let table: Value =
+        serde_json::from_slice(&std::fs::read(repo_file(OPENROCKET_CURVES)).unwrap()).unwrap();
+    let matched = table["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["motor"] == "Cesaroni Technology 168H54-10A")
+        .unwrap();
+    let ork = |name: &str, digest: &str| {
+        probe_with(
+            folder.path(),
+            name,
+            PROBE_MOTOR,
+            &format!(
+                "<manufacturer>Cesaroni Technology</manufacturer>\
+                 <designation>168H54-10A</designation>{digest}<diameter>0.029</diameter>\
+                 <length>0.187</length>"
+            ),
+        )
+    };
+    let tag = |digest: &str| format!("<digest>{digest}</digest>");
+    let unknown = ork("unknown.ork", &tag("0123456789abcdef0123456789abcdef"));
+    let said = format!(
+        "no bundled curve file of Cesaroni 168H54-10A is matched to the curve the design's digest \
+         names, so it flies file {default}, the catalog's own choice: its thrust and masses may not \
+         be the ones OpenRocket flies"
+    );
+    let warned = |args: &[&str]| -> Vec<String> {
+        json(args, 0, "sim.schema.json")["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|warning| warning["message"].as_str())
+            .filter(|said| said.contains("is matched to the curve"))
+            .map(str::to_owned)
+            .collect()
+    };
+    assert_eq!(warned(&["sim", &unknown]), std::slice::from_ref(&said));
+    assert!(streams(&["sim", &unknown]).err.contains(&said));
+    let named = ork("named.ork", &tag(matched["digest"].as_str().unwrap()));
+    let flown = json(&["sim", &named], 0, "sim.schema.json");
+    assert_eq!(
+        flown["motors"][0]["source"]["simfile_id"],
+        matched["simfile_id"]
+    );
+    assert_eq!(warned(&["sim", &named]), Vec::<String>::new());
+    assert_eq!(warned(&["sim", &ork("none.ork", "")]), Vec::<String>::new());
+    assert_eq!(
+        warned(&["sim", &unknown, "--motor", "168H54-10A"]),
+        Vec::<String>::new()
+    );
+}
+
 /// The replay of ThrustCurve.org's answers: recorded searches and downloads, and the invented test
 /// shapes of `thrustcurve-standin-*`.
 fn thrustcurve_replay() -> hpr::hpr_net::Replay {
@@ -4524,30 +4590,55 @@ fn motors_fetch_takes_the_first_file_hpr_can_fly() {
     assert_eq!(document["motor"]["measured_by"], "mfr");
 }
 
-/// Issue #578: a fetched file whose propellant mass is more than 5% below ThrustCurve.org's
-/// record is flown with a warning naming both masses, by `hpr motors fetch`, `hpr sim --motor`
-/// and `hpr sim` of a `.ork` whose motor it fetches, in JSON and as a `warning:` line; one just
-/// inside the bound flies without. The two
-/// invented motors' files say 100.0 g, their records 105.4 g (−5.12%) and 105.1 g (−4.85%).
+/// Issues #578 and #994: a fetched file whose propellant mass is more than 5% below
+/// ThrustCurve.org's record, or whose burnout mass is more than 5% from it, is flown with a
+/// warning naming both masses, by `hpr motors fetch`, `hpr sim --motor` and `hpr sim` of a `.ork`
+/// whose motor it fetches, in JSON and as a `warning:` line; one just inside both bounds flies
+/// without. The invented motors' files say 100.0 g of propellant in 200 g. Z21's record says
+/// 105.4 g (−5.12%, with the burnout mass +5.7%), Z20's 105.1 g (−4.85%, the burnout mass +5.4%);
+/// Z24's and Z23's burnout masses are +5.04% and +4.93%, their propellant right.
 #[test]
-fn a_fetched_file_lighter_than_its_records_propellant_warns() {
+fn a_fetched_file_whose_masses_are_off_its_records_warns() {
     use hpr::hpr_net::on_demand::Wanted;
-    let warning = "Invented Motors Z21-INVENTED's curve file f000000000000000000000c2 gives \
-                   100.0 g of propellant, -5.12% from ThrustCurve.org's record of 105.4 g. If \
-                   the file's loaded mass is right, it flies too heavy a burnout mass and too \
-                   low an apogee";
+    let either_side = "Too heavy a burnout mass reads the apogee low on a heavy rocket and high on \
+                       a light one; too heavy a propellant mass reads it low on either. Too light \
+                       does the reverse, and reads the margin high";
+    let light = format!(
+        "Invented Motors Z21-INVENTED's curve file f000000000000000000000c2 gives 100.0 g of \
+         propellant, -5.12% from ThrustCurve.org's record of 105.4 g, and a burnout mass +5.7% \
+         from its 94.6 g. {either_side}"
+    );
+    let burnout = |name: &str, record: &str, gap: &str| {
+        format!(
+            "Invented Motors {name} flies a burnout mass, loaded less propellant, of 100.0 g where \
+             ThrustCurve.org's record gives {record} g, {gap}, more than 5% apart. {either_side}"
+        )
+    };
     let probe = repo_file(PROBE);
-    for (name, warned) in [("Z21-INVENTED", true), ("Z20-INVENTED", false)] {
+    for (name, warnings) in [
+        (
+            "Z21-INVENTED",
+            vec![light, burnout("Z21-INVENTED", "94.6", "+5.71%")],
+        ),
+        (
+            "Z20-INVENTED",
+            vec![burnout("Z20-INVENTED", "94.9", "+5.37%")],
+        ),
+        (
+            "Z24-INVENTED",
+            vec![burnout("Z24-INVENTED", "95.2", "+5.04%")],
+        ),
+        ("Z23-INVENTED", vec![]),
+    ] {
         let cache = cache_with(&Wanted::named(name));
         let fetch = ["motors", "fetch", name];
         let document = json_cached(&fetch, 0, "motors-fetch.schema.json", cache.path());
         let sim = ["sim", probe.as_str(), "--motor", name];
         let flown = json_cached(&sim, 0, "sim.schema.json", cache.path());
-        let expected = if warned {
-            json!([{"at": "ThrustCurve.org", "kind": "unusual", "message": warning}])
-        } else {
-            json!([])
-        };
+        let expected: Value = warnings
+            .iter()
+            .map(|said| json!({"at": "ThrustCurve.org", "kind": "unusual", "message": said}))
+            .collect();
         assert_eq!(document["warnings"], expected, "{name}");
         let from_thrustcurve: Vec<&Value> = flown["warnings"]
             .as_array()
@@ -4587,11 +4678,18 @@ fn a_fetched_file_lighter_than_its_records_propellant_warns() {
             (&ork_sim[..], ork_cache.path()),
         ] {
             let printed = streams_cached(args, cache);
+            for said in &warnings {
+                assert!(
+                    printed
+                        .err
+                        .contains(&format!("warning: ThrustCurve.org, {said}")),
+                    "{args:?}: {said}: {}",
+                    printed.err
+                );
+            }
             assert_eq!(
-                printed
-                    .err
-                    .contains(&format!("warning: ThrustCurve.org, {warning}")),
-                warned,
+                printed.err.matches("warning: ThrustCurve.org, ").count(),
+                warnings.len(),
                 "{args:?}: {}",
                 printed.err
             );

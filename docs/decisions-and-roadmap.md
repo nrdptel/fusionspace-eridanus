@@ -462,6 +462,7 @@ until someone rewrites it in plainer words.
 | [ADR-431: M10.2b24, the descent's drag warnings][adr-431] | The five issues of the descent's drag each get one of [ADR-412][adr-412]'s outcomes. Four are warned of by name wherever HPR Sim prints a flight that meets them: a parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve flown as measured at every air pressure (#1264). The fifth, #755, closes on the recovery page's text, which its *done when* asks for. |  |
 | [ADR-432: M10.2b25, recovery events and the parts that drop away][adr-432] | The four issues of the recovery events and the parts that drop away each get one of [ADR-412][adr-412]'s outcomes. Three are warned of by name wherever HPR Sim prints a flight that meets them: a dropped part's flight no log has checked (#666), a push whose direction is assumed (#673), and an opening shock no measured hobby opening checks (#1038). #1274 is fixed: `hpr sim` and `hpr mc` note a motor's ejection charge that nothing fires with, the note on a device set above apogee checks each part's own top, and the recovery page gives the main's true height against a barometric altimeter's, and Altus Metrum's rule above apogee. |  |
 | [ADR-433: The boost cut moves a low run on the pad back to it, and what a moved cut does is measured][adr-433] | Before liftoff, a run of readings more than 10 m (33 ft) under the pad that jumps back to it is moved to the pad's height before the boost cut fits a line across the jump. [ADR-424][adr-424]'s 12 early cuts are now made at their clean logs' samples, and so are all 97,272 logs of a new sweep with a run 11 m (36 ft) low or more. On synthetic logs, a cut moved by 1.1 s early to 1.4 s late shifts the predicted apogee by 3% at most. Bad readings that run past ignition, which the fit still reads, shift it by 12% low to 14% high. |  |
+| [ADR-434: M10.2b17 in three, and the motors a file names][adr-434] | [M10.2b17](#m10-2b17)'s twelve issues bear on three places that share little code: the motor a file names, a design file as it is read, and a design written back with its inertia. So it is cut in three. The first, motors, is met here. A `.ork` motor now flies the bundled file its digest names for 1,142 of the 1,228 solid digests in OpenRocket 24.12's database, with that file's own masses, and says so when none matches (#1412). A fetched file's burnout and loaded masses are held to ThrustCurve.org's record, as a bundled motor's are (#994). Each warning of a mass off its record's says which way each part of the mass moves the apogee (#1314). |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1126,7 +1127,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b14"></a>[M10.2b14][done-8] | Fast drag | done |
 | <a id="m10-2b15"></a>[M10.2b15][done-8] | The transonic margin and fins in line | done |
 | <a id="m10-2b16"></a>[M10.2b16][done-8] | Flutter | done |
-| <a id="m10-2b17"></a>[M10.2b17][phase-8] | Design files and masses | not yet done |
+| <a id="m10-2b17"></a>[M10.2b17][done-8] | The motors a file names | done |
 | <a id="m10-2b18"></a>[M10.2b18][phase-8] | Weather, wind and launch | not yet done |
 | <a id="m10-2b19"></a>[M10.2b19][done-8] | Synthetic logs, GNSS and the intervals' evidence | done |
 | <a id="m10-2b20"></a>[M10.2b20][done-8] | The boost cut and the accuracy page | done |
@@ -1135,6 +1136,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b23"></a>[M10.2b23][done-8] | The margin's printed figures | done |
 | <a id="m10-2b24"></a>[M10.2b24][done-8] | The descent's drag | done |
 | <a id="m10-2b25"></a>[M10.2b25][done-8] | Recovery events and the parts that drop away | done |
+| <a id="m10-2b26"></a>[M10.2b26][phase-8] | Design files as they are read | not yet done |
+| <a id="m10-2b27"></a>[M10.2b27][phase-8] | A design written back, and its inertia | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1683,6 +1686,7 @@ is the milestone that added or will add that test.
 [adr-431]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md
 [adr-432]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md
 [adr-433]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0433-the-boost-cut-moves-a-low-run-on-the-pad-back-to-it.md
+[adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

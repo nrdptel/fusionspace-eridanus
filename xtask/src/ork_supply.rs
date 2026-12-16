@@ -137,6 +137,8 @@ pub(crate) struct Supply {
     /// digests are not supplied.
     refused: BTreeMap<String, String>,
     refused_digests: BTreeSet<String>,
+    /// Every solid digest of the database, with each maker and designation that holds it.
+    solids: BTreeMap<String, BTreeSet<(String, String)>>,
     /// Manufacturer and designation pairs the database holds under more than one digest.
     names_with_several_curves: usize,
     /// How far OpenRocket puts each supplied motor's center of mass from its case's middle, m.
@@ -230,6 +232,11 @@ impl Supply {
                 .entry((text("manufacturer"), text("designation")))
                 .or_default()
                 .insert(digest.clone());
+            supply
+                .solids
+                .entry(digest.clone())
+                .or_default()
+                .insert((text("manufacturer"), text("designation")));
             let named = format!(
                 "{} {} ({})",
                 text("manufacturer"),
@@ -402,6 +409,25 @@ impl Supply {
     /// The curves to read designs with: none when the record is absent.
     pub(crate) fn curves(&self) -> &SuppliedCurves {
         &self.curves
+    }
+
+    /// Every solid digest of the database, with each maker and designation that holds it.
+    pub(crate) fn solids(&self) -> &BTreeMap<String, BTreeSet<(String, String)>> {
+        &self.solids
+    }
+
+    /// Why no curve is supplied for a solid digest of the database: two motors share it, or hpr
+    /// refused its motor; `None` where one is.
+    pub(crate) fn why_not_supplied(&self, digest: &str) -> Option<String> {
+        if let Some(pair) = self.conflicting.get(digest) {
+            return Some(format!(
+                "two different database motors share its digest: {pair}"
+            ));
+        }
+        if self.refused_digests.contains(digest) {
+            return Some("HPR Sim refuses the database's motor".to_owned());
+        }
+        None
     }
 
     /// Holds every curve a design embeds to OpenRocket's reading of the same bytes.

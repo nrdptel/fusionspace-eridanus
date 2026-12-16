@@ -169,14 +169,14 @@
       "set": "predicted first",
       "two_guides": false,
       "log_apogee_m": 842.772,
-      "guided_apogee_m": 706.2447625513657,
-      "tip_off_apogee_m": 706.2447625513657,
+      "guided_apogee_m": 706.0050369857114,
+      "tip_off_apogee_m": 706.0050369857114,
       "move_m": 0.0,
       "move_percent": 0.0,
-      "guided_error_percent": -16.199783268622394,
-      "tip_off_error_percent": -16.199783268622394,
-      "still_guided_apogee_m": 708.2492716873514,
-      "still_tip_off_apogee_m": 708.2492716873514,
+      "guided_error_percent": -16.22822815830244,
+      "tip_off_error_percent": -16.22822815830244,
+      "still_guided_apogee_m": 708.009227156579,
+      "still_tip_off_apogee_m": 708.009227156579,
       "still_move_m": 0.0
     },
     {
@@ -273,12 +273,12 @@
       "flights": 5,
       "flights_with_two_guides": 3,
       "guided": {
-        "mean_absolute_percent": 12.817846542624244,
-        "mean_percent": -11.161220605440361
+        "mean_absolute_percent": 12.823535520560256,
+        "mean_percent": -11.16690958337637
       },
       "tip_off": {
-        "mean_absolute_percent": 12.819220245453664,
-        "mean_percent": -11.166855116766882
+        "mean_absolute_percent": 12.824909223389676,
+        "mean_percent": -11.172544094702891
       },
       "split": {
         "in_the_wind": {

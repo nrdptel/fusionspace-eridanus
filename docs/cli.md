@@ -2173,8 +2173,9 @@ motor it can fly, not that its curve is right.
 - **Which curve.** A motor can have several curve files. The simulator takes the first RASP
   (`.eng`) file that makes a motor it flies, ranked by who measured it. A certification test
   comes first, then the manufacturer, then a user, then a file that names no source. With none,
-  it takes a RockSim (`.rse`) file the same way. A file over 5% short of the record's propellant
-  mass draws a `warning:` ([why](physics/motor.md#a-motor-from-a-file)).
+  it takes a RockSim (`.rse`) file the same way. A file whose masses are too far from
+  ThrustCurve's record of the motor draws a `warning:`
+  ([what is checked](physics/motor.md#a-motor-from-a-file)).
 
   `--file ID` takes the file with that id, from `hpr motors fetch`'s `curve file` line, first,
   when the motor has it and it reads. An offline refusal's command names it when the flight asks
@@ -2185,17 +2186,18 @@ motor it can fly, not that its curve is right.
   certification file burns for 0.536 s, and the one OpenRocket's examples fly burns for 0.73 s.
 
   A `.ork` records which curve OpenRocket flies by a [digest](glossary.md#digest), a fingerprint
-  of the curve. For the motors of OpenRocket's example designs, `hpr sim` keeps a table from
-  digest to the ThrustCurve file with that curve, matched by comparing curves (`cargo xtask
-  ork-curves`, as of October 4, 2026, rerun when ThrustCurve's files change). It takes that file first, and the motor's note says so.
-  The table also holds the two motors of the
-  [public flights predicted from a design file](accuracy.md#predicted-before-compared), matched
-  against the bundled files on November 10, 2026. Other digests aren't in it yet
-  ([issue #1412](https://github.com/nrdptel/fusionspace-eridanus/issues/1412)).
+  of the curve. `hpr sim` keeps a table from digest to the ThrustCurve file with that curve, for
+  1,142 of the 1,228 solid digests in OpenRocket 24.12's database
+  ([the motor a design file names](physics/motor.md#the-motor-a-design-file-names)). It takes that
+  file first, from the bundled catalog or when it is fetched. A fetched motor's note says so.
 
-  Another motor flies the file by the order above, and its note says it may not be OpenRocket's
-  curve. An offline refusal's command then carries `--file`. Offline, a file the cache lacks is
-  given up for the usual order's, with the same note.
+  A bundled motor whose digest isn't in the table flies the catalog's own choice of file, and a
+  `warning:` says its thrust and masses may not be the ones OpenRocket flies.
+
+  A fetched motor whose digest isn't in the table flies the file by the order above, and its note
+  says it may not be OpenRocket's curve. Where the table does name a file, an offline refusal's
+  command carries it as `--file`. Offline, a named file the cache lacks is given up for the usual
+  order's, with the same note.
 - **Offline.** `--offline`, or `HPR_OFFLINE=1`, reads the cache alone, a copy of any age; with
   none, it fails with exit status 1. Online, a copy a day old is fetched again, and kept
   if the network fails.

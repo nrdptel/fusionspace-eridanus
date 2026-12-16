@@ -408,7 +408,8 @@ A rocket design saved as text, so it can be kept, shared and read back. HPR Sim'
 
 OpenRocket's fingerprint (a hash) of a motor's thrust-curve data. A `.ork` file records it for each
 motor, and OpenRocket uses it to find that curve in the motor database it ships. HPR Sim uses it to
-find a curve the file embeds, or one a caller supplies. Two different motors can, rarely, share a
+find a curve the file embeds, one a caller supplies, or the bundled file holding that curve
+([the motor a design file names](physics/motor.md#the-motor-a-design-file-names)). Two different motors can, rarely, share a
 digest. See [the `.ork` format](format/ork.md#motors-in-the-reference-library).
 
 ### Dispersion

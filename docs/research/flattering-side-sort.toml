@@ -38,6 +38,9 @@ closed = [
   { number = 1769, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and FlutterMargin::speed_ratio give Martin's case for each side above Mach 2, and FlutterPanel::issues warns of a fin the figure 3 reading passes past its flutter speed, a test and a mutation probe pinning it", fixed = true },
   { number = 755, by = "pull request #2054 (ADR-431): the recovery page gives the tumble fit's length range, 2.3 to 2.8 diameters, the length effect's size and sign for a tumbling and a flat fall from TN D-540 Fig. 5, and places the 36 m/s case at the drag crisis's start with both signs", fixed = true },
   { number = 1274, by = "pull request #2056 (M10.2b25, ADR-432): hpr sim and hpr mc note a motor's ejection charge that nothing fires with, with its delay and when it fires against apogee or its stage's separation; the main-above-apogee note checks each part against its own top; the recovery page gives the main's true against barometric height and Altus Metrum's 2 s rule", fixed = true },
+  { number = 994, by = "pull request #2064 (M10.2b17, ADR-434): a file's loaded and burnout masses are held to the record's within 5% either way, a fetched file's as a bundled one's, each warning naming the file's mass and the record's, with a mutation probe of the bound", fixed = true },
+  { number = 1314, by = "pull request #2064 (M10.2b17, ADR-434): each warning of a motor mass off its record's, its doc comments and the page say which way the apogee moves by which part of the mass is wrong and by the rocket, and a test flies each on a light rocket and a heavy one", fixed = true },
+  { number = 1412, by = "pull request #2064 (M10.2b17, ADR-434): the digest table covers the 1,228 solid digests of OpenRocket 24.12's database, 1,142 matched to a bundled file, which flies its own masses; a digest with no match draws a warning", fixed = true },
 ]
 
 [audit]
@@ -1443,16 +1446,6 @@ warned_by = "crates/hpr-flightdata/src/smoother/issues.rs SmootherIssue::NoRealF
 note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
 
 [[issue]]
-number = 994
-title = "Check a fetched file's burnout mass against ThrustCurve.org's record, not only i"
-sort = "mixed"
-bears_on = "apogee (fetched motor burnout mass)"
-side = "heavy burnout lowers apogee"
-evidence = "15 fetched files pass the propellant check yet fly burnout mass over 5% heavy (Cesaroni 273H225: 144% heavy), flattering; a light Loki K690 file reads apogee high."
-warned = false
-warned_by = "on-demand light-propellant warning covers light files only, names neither"
-
-[[issue]]
 number = 995
 title = "Read AltOS GPS climb rate and ground speed as speeds in m/s"
 sort = "not-accuracy"
@@ -1974,16 +1967,6 @@ side = "-"
 evidence = "Review advisories: non_exhaustive enums, a stats module, pinning a refusal reason, splitting a file; no printed number wrong."
 
 [[issue]]
-number = 1314
-title = "Say a light-propellant warning's apogee direction depends on the rocket"
-sort = "mixed"
-bears_on = "apogee with a light or heavy propellant file"
-side = "apogee low on a heavy-share rocket, high on a light one"
-evidence = "Survey: -5% propellant file raises apogee 0.2-0.7% on light airframes, lowers it on others; heavy file lowers apogee there unwarned; AMW N4000BB -2.2% to +1.5% (comment 2026-11-07)."
-warned = false
-warned_by = "light-propellant warning flags the file but states a fixed 'too low an apogee'"
-
-[[issue]]
 number = 1324
 title = "Describe the forum TeleMetrum log's spike as the board's height estimate, not pr"
 sort = "not-accuracy"
@@ -2173,16 +2156,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Zero added mass refuses, test gaps on pod checks; issue says none changes a number that ships."
-
-[[issue]]
-number = 1412
-title = "Fly the curve a .ork motor's digest names for every motor of OpenRocket's databa"
-sort = "unknown"
-bears_on = "apogee and flight from a .ork motor"
-side = "sign not measured"
-evidence = "Digest not in table flies the catalog's first file; Macie XL's I284W differed from OpenRocket's curve by 0.373 of peak thrust; masses differ 0.65% loaded."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1424

@@ -1,6 +1,6 @@
 # ADR-161: A `.ork` motor fetched from ThrustCurve takes the file holding OpenRocket's curve for its digest (2026-10-04)
 
-- **Status:** accepted; §3's reasoning on ThrustCurve.org's license replaced by ADR-287, which uses its records as published facts; OpenRocket's database states no terms (ADR-067)
+- **Status:** accepted; decisions 2 and 3 amended by [ADR-434](0434-m10-2b17-in-three-and-the-motors-a-file-names.md), whose table covers every solid motor of OpenRocket's database, from the bundled files; §3's reasoning on ThrustCurve.org's license replaced by ADR-287, which uses its records as published facts; OpenRocket's database states no terms (ADR-067)
 - **Summary:** amends ADR-154 §2 and §4: a fetch may name a ThrustCurve data file to take ahead of the rank's order (`Wanted::prefer`, `hpr motors fetch --file`). `hpr sim` names one for a `.ork` motor whose digest a committed table holds: the file whose curve is the one OpenRocket flies. `cargo xtask ork-curves` writes the table for the motors of OpenRocket's examples by comparing curves; it holds ids alone. With it, OpenRocket's three-stage example's first configuration reads +0.31% of OpenRocket's largest speed in `hpr sim`, not +5.7%, and every configuration is within 2.48% of OpenRocket's apogee
 
 **Context.** [ADR-154](0154-motors-fetched-from-thrustcurve-by-name.md) fetches a `.ork` motor

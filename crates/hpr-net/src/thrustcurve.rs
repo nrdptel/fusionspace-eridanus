@@ -417,6 +417,25 @@ impl Curve {
                 .map(|engine| engine.propellant_mass_g / 1000.0),
         }
     }
+
+    /// The first motor's loaded mass, kg, propellant and case, as the file's header gives it: a
+    /// RASP entry's in kilograms, a RockSim engine's `initWt` in grams; `None` when the file holds
+    /// no motor.
+    #[must_use]
+    pub fn loaded_mass_kg(&self) -> Option<f64> {
+        match self {
+            Self::Rasp(parsed) => parsed
+                .value
+                .entries
+                .first()
+                .map(|entry| entry.total_mass_kg),
+            Self::RockSim(parsed) => parsed
+                .value
+                .engines
+                .first()
+                .map(|engine| engine.initial_mass_g / 1000.0),
+        }
+    }
 }
 
 impl DataFile {

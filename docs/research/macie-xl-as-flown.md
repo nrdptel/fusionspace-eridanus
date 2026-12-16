@@ -1,13 +1,13 @@
 # Macie XL as flown: the mass, motor and logger behind its two misses
 
-HPR Sim's two largest misses among its 12 public real flights are the two flights of Macie XL, an OpenRocket design
-in a public MIT repository [S1]: 706.2 m against a logged 842.8 m (−16.20%) and 692.6 m against 977.8 m (−29.16%)
-([accuracy: predicted before compared](../accuracy.md#predicted-before-compared)), with no cause claimed and no
-flight mass in the repository ([public flights 2026](public-flights-2026.md) §2). This note reads the repository's
-design, logs (StratoLogger `.pf2`, Grissom, EasyTimer) and the motors' certificates, and splits each miss between
-mass, motor, logger and drag, for whoever explains those two rows. Masses, impulses and log readings are read from
-files; every fit, sensitivity and split is this note's own 1-D model (**Inference**), within 0.4% of the stored runs.
-No one weighed the rocket. Sources read 2026-12-10, the repository at commit `2ddcaf88`.
+HPR Sim's two largest misses among its 12 public real flights are the two flights of Macie XL, an OpenRocket design in a
+public MIT repository [S1]: 706.2 m against a logged 842.8 m (−16.20%; 706.0 m since ADR-434) and 692.6 m against 977.8
+m (−29.16%) ([accuracy: predicted before compared](../accuracy.md#predicted-before-compared)), with no cause claimed and
+no flight mass in the repository ([public flights 2026](public-flights-2026.md) §2). This note reads the repository's
+design, logs (StratoLogger `.pf2`, Grissom, EasyTimer) and the motors' certificates, and splits each miss between mass,
+motor, logger and drag, for whoever explains those two rows. Masses, impulses and log readings are read from files;
+every fit, sensitivity and split is this note's own 1-D model (**Inference**), within 0.4% of the stored runs. No one
+weighed the rocket. Sources read 2026-12-10, the repository at commit `2ddcaf88`.
 
 **In short: the logs say the rocket flew 10% to 24% lighter than its design file, or on much stronger motors, and the
 certificates say not the motors.**

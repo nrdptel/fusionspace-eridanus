@@ -10,6 +10,7 @@
 mod compare;
 mod fit;
 mod left_out;
+mod motor_mass;
 
 use hpr_design::{
     AutoDimension, BodyTube, Component, Configuration, DesignError, FinCrossSection, FinPlanform,

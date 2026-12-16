@@ -142,9 +142,9 @@ pub struct MotorFetch {
     pub attribution: Vec<String>,
     /// The motor, and the curve file HPR Sim flies it by.
     pub motor: ThrustCurveMotor,
-    /// What to check before flying the file: a propellant mass too far below ThrustCurve.org's
-    /// record of it (`hpr_net::on_demand::PROPELLANT_SHORT_BOUND`), which flies too heavy a
-    /// burnout mass.
+    /// What to check before flying the file: masses too far from ThrustCurve.org's record of the
+    /// motor (`hpr_motor::catalog::file_mass_warnings`). They are a light propellant mass, a loaded
+    /// or burnout mass off either way, and a propellant share no record has.
     pub warnings: Vec<InputWarning>,
 }
 

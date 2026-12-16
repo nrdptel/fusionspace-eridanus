@@ -553,18 +553,17 @@
       "merged_apogee_m": 706.2,
       "merged_height_apogee_m": 706.3,
       "merged_apogee_error_percent": -16.205094616337515,
-      "hpr_apogee_m": 706.2447625513657,
-      "hpr_height_apogee_m": 706.3233819694076,
-      "apogee_error_percent": -16.199783268622394,
-      "revised_because": null,
+      "hpr_apogee_m": 706.0050369857114,
+      "hpr_height_apogee_m": 706.0836030985326,
+      "apogee_error_percent": -16.22822815830244,
+      "revised_because": "M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose digest names a bundled curve file now flies that file's own masses, 310.016 g of propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged prediction flew that file's thrust with the masses of the motor's first file, 313.6 g and 555.52 g.",
       "all_inputs_traced": false,
       "untraced": [
         "no record gives the day, its air and wind, or the rail, and of the site only each log's header gives the pad's height above sea level (12 ft for flight 1, 37 ft for flight 2): the stored simulation's are flown, its sea level among them, and all nine simulations in the file carry the same ones",
         "no record says the rocket was weighed as flown: the file's parts and overrides are flown",
-        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown",
-        "the motor flies the bundled catalog's masses for it, 313.6 g of propellant and 555.52 g loaded, as every catalog motor does, where the curve file the design's digest names, and OpenRocket's own record of that digest, give 310.016 g and 555.072 g (the table's `mass_difference`)"
+        "the reader warns that the motor's curve file disagrees with ThrustCurve.org's record of the motor (the figures are in the flight's `reader_warnings` in the JSON); the file the design's digest names is flown"
       ],
-      "hpr_max_mach": 0.3542977405582578,
+      "hpr_max_mach": 0.35417576466498446,
       "catalog_curve": null,
       "openrocket_stored": {
         "what": "OpenRocket 24.12's simulation stored in the design file",
@@ -1607,15 +1606,15 @@
     },
     {
       "id": "macie-xl-1",
-      "comparison_error_m": -136.5272374486343,
-      "apogee_m": 706.2447625513657,
-      "apogee_step_halved_m": 706.2450560378408,
+      "comparison_error_m": -136.76696301428865,
+      "apogee_m": 706.0050369857114,
+      "apogee_step_halved_m": 706.0053524576009,
       "steps": 350,
-      "steps_step_halved": 687,
-      "numerical_m": 0.0004720287269003519,
+      "steps_step_halved": 683,
+      "numerical_m": 0.000508256570608994,
       "log_apogee_m": 842.772,
-      "height_apogee_m": 706.3233819694076,
-      "log_height_m": 842.8839227043771,
+      "height_apogee_m": 706.0836030985326,
+      "log_height_m": 842.8839227184749,
       "data": {
         "altimeter": "PerfectFlite StratoLoggerCF",
         "meters_per_pascal": null,
@@ -1649,61 +1648,61 @@
           {
             "what": "mass",
             "sigma": 0.1075,
-            "low_m": 802.0809150180959,
-            "high_m": 620.0035532525807
+            "low_m": 801.8456957939377,
+            "high_m": 619.7762220073806
           },
           {
             "what": "impulse",
             "sigma": 0.025,
-            "low_m": 679.3579786037179,
-            "high_m": 733.130040660692
+            "low_m": 679.1076187393803,
+            "high_m": 732.9020197772124
           },
           {
             "what": "wind east",
             "sigma": 4.47,
-            "low_m": 689.4557170621148,
-            "high_m": 705.1147685953308
+            "low_m": 689.2204783069319,
+            "high_m": 704.8755118935015
           },
           {
             "what": "wind north",
             "sigma": 4.47,
-            "low_m": 696.9353699805446,
-            "high_m": 696.9353569484431
+            "low_m": 696.6982144852822,
+            "high_m": 696.6982013755014
           },
           {
             "what": "rail up",
             "sigma": 0.017453292519943295,
-            "low_m": 704.7270629961344,
-            "high_m": 707.2466101988165
+            "low_m": 704.4880372900315,
+            "high_m": 707.0063804813342
           },
           {
             "what": "rail across",
             "sigma": 0.017453292519943295,
-            "low_m": 705.989251878756,
-            "high_m": 705.9893540240532
+            "low_m": 705.7496602361836,
+            "high_m": 705.7497625802488
           },
           {
             "what": "air",
             "sigma": 8.660254037844386,
-            "low_m": 722.7374653226908,
-            "high_m": 690.5145124985894
+            "low_m": 722.4968234990803,
+            "high_m": 690.2759099529197
           }
         ],
-        "local_m": 96.60935905373078,
+        "local_m": 96.60841095204717,
         "seed": 376,
         "samples": 200,
         "hypercubes_m": [
-          92.86600294086634,
-          98.2059801277603
+          92.86667025879136,
+          98.20789478969456
         ],
         "hypercube_means_m": [
-          694.0073507306406,
-          694.0025103215412
+          693.7806125398198,
+          693.7770313946456
         ],
-        "mean_m": 694.0049305260909,
-        "input_m": 95.33285764598861
+        "mean_m": 693.7788219672327,
+        "input_m": 95.33416225277193
       },
-      "validation_m": 95.3407361873681,
+      "validation_m": 95.34204068653214,
       "within": true
     },
     {
@@ -1810,12 +1809,12 @@
   ],
   "summary": {
     "flights": 12,
-    "mean_absolute_apogee_error_percent": 8.826030030656481,
+    "mean_absolute_apogee_error_percent": 8.828400438129817,
     "target_percent": 5.0,
     "within_target": false,
-    "mean_apogee_error_percent": -4.609407874882831,
-    "mean_absolute_height_apogee_error_percent": 7.996701570209077,
-    "mean_absolute_known_barometric_apogee_error_percent": 8.961521435608988,
+    "mean_apogee_error_percent": -4.611778282356168,
+    "mean_absolute_height_apogee_error_percent": 7.999072504764676,
+    "mean_absolute_known_barometric_apogee_error_percent": 8.963891843082324,
     "outliers": [
       "ndrt-2020",
       "prometheus-2022",
@@ -1836,8 +1835,8 @@
     },
     "predicted_first": {
       "flights": 5,
-      "mean_absolute_apogee_error_percent": 12.819220245453664,
-      "mean_apogee_error_percent": -11.166855116766882
+      "mean_absolute_apogee_error_percent": 12.824909223389676,
+      "mean_apogee_error_percent": -11.172544094702891
     },
     "traced": {
       "flights": 2,

@@ -40,7 +40,7 @@
       ]
     },
     "warnings": {
-      "description": "What to check before flying the file: a propellant mass too far below ThrustCurve.org's\nrecord of it (`hpr_net::on_demand::PROPELLANT_SHORT_BOUND`), which flies too heavy a\nburnout mass.",
+      "description": "What to check before flying the file: masses too far from ThrustCurve.org's record of the\nmotor (`hpr_motor::catalog::file_mass_warnings`). They are a light propellant mass, a loaded\nor burnout mass off either way, and a propellant share no record has.",
       "type": "array",
       "items": {
         "$ref": "#/$defs/InputWarning"

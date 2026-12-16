@@ -1,131 +1,127 @@
-//! Which of ThrustCurve.org's data files holds the curve OpenRocket flies, for each motor of
-//! OpenRocket's examples (M4.5g2, ADR-161): the table `hpr sim` reads to fetch OpenRocket's own
-//! curve for a `.ork` motor's digest, where ThrustCurve holds several files of the motor.
+//! Which bundled ThrustCurve.org file holds the curve OpenRocket flies, for every solid motor of
+//! OpenRocket's database (ADR-161, ADR-434): the table `hpr sim` and the `.ork` reader pick a
+//! design file's curve by, from the digest the file records.
 //!
-//! For each motor a configuration of the pinned jar's examples places, the command reads
-//! OpenRocket's curve for its digest from OpenRocket's database (`corpus-out/openrocket-motors.json`,
-//! ADR-067), finds the motor on ThrustCurve as `hpr sim` does (by manufacturer and designation,
-//! [`hpr::hpr_net::on_demand`]), and compares the curve of every file ThrustCurve holds of it with
-//! OpenRocket's: the largest difference in thrust at any sample time of either curve, over
-//! OpenRocket's peak thrust. A file matches when that is under [`MATCH`]; of the matches, the one
-//! with the least difference is written, and of files equal in thrust, the one whose masses (the
-//! propellant's and the dry motor's, as hpr builds the motor from the file) are nearest
-//! OpenRocket's. A motor with no match is listed with why.
+//! For each solid digest of OpenRocket 24.12's database (`corpus-out/openrocket-motors.json`,
+//! ADR-067), the command takes the bundled catalog's motors of that maker and designation, and
+//! compares the curve of each of their files with OpenRocket's: the largest difference in thrust
+//! at any sample time of either curve, over OpenRocket's peak thrust. A file matches when that is
+//! under [`MATCH`]; of the matches, the one with the least difference is written, and of files
+//! equal in thrust, the one whose masses (the propellant's and the dry motor's, as its own header
+//! gives them) are nearest OpenRocket's. A digest with no match is listed with why. Every solid
+//! motor's files ship in the package (ADR-288), so nothing is fetched.
 //!
-//! The motor each public flight predicted from a design file flies is matched too (the Macie XL
-//! predictions, ADR-337): the configuration of the stored simulation its flight names, read from
-//! the pinned repository's checkout. `hpr sim` reads such a motor from the bundled catalog
-//! (ADR-288), so its candidates are the bundled catalog's files of the motor, in the order `hpr
-//! sim` takes them, and nothing is fetched for it. Their designs are public, MIT-licensed files.
+//! The database files some digests under two names. Each name is matched alone, among its own
+//! motor's files, since a design finds its motor by name first. Two names of two motors get a row
+//! each; two names of one motor share a row.
 //!
-//! [`TABLE`] holds ids, names and that difference only, no curve, as ADR-161 §3 set; `hpr sim`
-//! fetches the file itself by its id (§4). OpenRocket's database states no terms (ADR-067), so
-//! none of its curves is copied. ThrustCurve grants no license for its records and reserves copyright;
-//! ADR-287 has since let the project use them as published facts, but the table needs none. The
-//! examples are public, so no private design's motor is named.
+//! [`TABLE`] holds ids, names and differences only, no curve, as ADR-161 §3 set. OpenRocket's
+//! database states no terms (ADR-067), so none of its curves is copied. The database is
+//! OpenRocket's own, so the table says nothing of any private design.
 
-use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
-use hpr::hpr_net::on_demand::{self, FindError, Wanted};
-use hpr::hpr_net::thrustcurve::Format;
-use hpr::hpr_net::{Cache, Client, Http, Mode};
-use hpr_io::ork;
 use hpr_motor::catalog::{Catalog, CurveFormat, bundled_curve_text};
 use hpr_motor::{SolidMotor, ThrustCurve};
-use hpr_validate::public_predictions::DESIGN_FILE_FLIGHTS;
 use serde_json::{Value, json};
 
 /// The table, as `hpr sim` reads it.
 pub(crate) const TABLE: &str = "crates/hpr-motor/data/openrocket-curves.json";
 
-/// The jar whose examples' motors are matched.
-const JAR: &str = "refs/openrocket/OpenRocket-24.12.jar";
-
 /// A file matches OpenRocket's curve when no thrust differs by more than this share of
-/// OpenRocket's peak thrust. On 2026-10-04 every file was within 4 parts in a million of
-/// OpenRocket's curve or 2.7% of the peak or more from it (the table lists each motor's
-/// differences), so the bound falls between with room on both sides.
+/// OpenRocket's peak thrust. On 2026-12-16 the matched files were within 0.76% of it, all but two
+/// of them within a thousandth of a percent. Of the motors' other files the farthest inside the
+/// bound was 0.95% from it, and the nearest outside 1.15%.
 const MATCH: f64 = 0.01;
 
 pub const USAGE: &str = "\
-  ork-curves [--offline]   Match each motor of OpenRocket's examples, and of each public
-                           flight predicted from a design file, to the ThrustCurve.org
-                           file holding OpenRocket's curve, and write
-                           crates/hpr-motor/data/openrocket-curves.json, the table hpr sim
-                           fetches OpenRocket's curve by. Needs the pinned jar,
-                           corpus-out/openrocket-motors.json, refs/public-flights and
-                           the network, or with --offline the hpr cache alone.";
+  ork-curves [--check]     Match every solid motor of OpenRocket 24.12's database to the
+                           bundled ThrustCurve.org file holding its curve, and write
+                           crates/hpr-motor/data/openrocket-curves.json, the table a .ork
+                           motor's curve is picked by. Needs corpus-out/openrocket-motors.json.
+                           --check writes nothing, and fails if the table would change.";
 
 /// Runs `cargo xtask ork-curves`.
 pub fn run(args: &[String]) -> Result<(), String> {
-    let offline = match args {
+    let check = match args {
         [] => false,
-        [flag] if flag == "--offline" => true,
-        _ => return Err(format!("ork-curves takes only --offline\n\n{USAGE}")),
+        [flag] if flag == "--check" => true,
+        _ => return Err(format!("ork-curves takes only --check\n\n{USAGE}")),
     };
     let root = crate::ork::root()?;
-    let table = match_all(&root, offline)?;
-    let text = serde_json::to_string_pretty(&table).map_err(|error| error.to_string())? + "\n";
+    let matches = match_all(&root)?;
+    let text = matches.table()?;
     let path = root.join(TABLE);
-    fs::write(&path, text).map_err(|error| format!("{}: {error}", path.display()))?;
-    let others: Vec<f64> = table["files"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .flat_map(|file| file["others_differences"].as_array().into_iter().flatten())
-        .filter_map(Value::as_f64)
-        .collect();
-    let within = others.iter().filter(|&&d| d < MATCH).count();
-    let by_mass = table["files"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|file| file["decided_by_mass"] == true)
-        .count();
-    let nearest = others
-        .iter()
-        .copied()
-        .filter(|&d| d >= MATCH)
-        .fold(f64::INFINITY, f64::min);
-    println!(
-        "wrote {TABLE}: {} motors matched, {} not; of the matched motors' {} other files, {} \
-         within {MATCH} (the largest {}), {} beyond it (the nearest {nearest}, {} of them 0.34 \
-         or more); {by_mass} picked by mass among files alike in thrust",
-        table["files"].as_array().map_or(0, Vec::len),
-        table["unmatched"].as_array().map_or(0, Vec::len),
-        others.len(),
-        within,
-        others
-            .iter()
-            .copied()
-            .filter(|&d| d < MATCH)
-            .fold(0.0, f64::max),
-        others.len() - within,
-        others.iter().filter(|&&d| d >= 0.34).count()
-    );
+    if check {
+        let committed =
+            fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        if committed != text {
+            return Err(format!("{TABLE} is stale; run `cargo xtask ork-curves`"));
+        }
+    } else {
+        fs::write(&path, text).map_err(|error| format!("{}: {error}", path.display()))?;
+    }
+    matches.print(if check { "checked" } else { "wrote" });
     Ok(())
 }
 
-/// A motor the examples or a predicted flight's design file place: its maker and designation as
-/// the `.ork` records them.
-struct Placed {
-    manufacturer: String,
-    designation: String,
-    /// Whether its files are the bundled catalog's, not ThrustCurve.org's as fetched: so for a
-    /// predicted flight's motor, which `hpr sim` reads from the bundled catalog (ADR-288).
-    bundled: bool,
+/// A bundled file of a motor the catalog gives for a name, as the file alone describes it.
+struct Candidate {
+    motor_id: String,
+    simfile_id: String,
+    /// Its curve, its case and its header's masses.
+    own: SolidMotor,
+    /// The same file with the masses of the catalog's entry, which are its default file's.
+    entry: SolidMotor,
+    /// Whether it is the entry's default file.
+    default: bool,
 }
 
-fn match_all(root: &Path, offline: bool) -> Result<Value, String> {
-    let jar = root.join(JAR);
-    if !jar.is_file() {
-        return Err(format!(
-            "{JAR} is missing: fetch it with `cargo xtask refs fetch`"
-        ));
-    }
+/// A digest with a matching file.
+struct Matched {
+    digest: String,
+    /// The names the database files the digest under that are this file's motor.
+    motors: Vec<String>,
+    /// Its other names for the digest, where the bundled catalog has no motor of the name.
+    also_named: Vec<String>,
+    simfile_id: String,
+    /// The largest difference in thrust from OpenRocket's curve, over its peak.
+    thrust: f64,
+    /// The larger difference of the propellant's and the dry motor's mass from OpenRocket's, over
+    /// its loaded mass, with the file's own masses, and with the catalog entry's.
+    mass: f64,
+    entry_mass: f64,
+    default: bool,
+    /// The difference in thrust of the motor's default file, which flew for the digest before the
+    /// table held it.
+    default_thrust: f64,
+    /// The other candidates' differences in thrust.
+    others: Vec<f64>,
+}
+
+/// Why a digest has no match, for the table's counts.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Why {
+    /// Two different motors of the database share the digest, or HPR Sim refuses its motor.
+    NotSupplied,
+    /// The bundled catalog has no motor of the maker and designation with a file that flies.
+    NoMotor,
+    /// It has, but none of its files is within [`MATCH`].
+    NoFile,
+}
+
+struct Matches {
+    as_of: String,
+    matched: Vec<Matched>,
+    /// Each digest with no match, its motor, and why.
+    unmatched: Vec<(String, String, Why, String)>,
+}
+
+/// Every solid digest of OpenRocket's database against the bundled files.
+fn match_all(root: &Path) -> Result<Matches, String> {
     let supply = crate::ork_supply::Supply::load(root, true)?;
     if !supply.is_present() {
         return Err(format!(
@@ -133,215 +129,300 @@ fn match_all(root: &Path, offline: bool) -> Result<Value, String> {
             crate::ork_supply::RECORD
         ));
     }
-    let mut placed = BTreeMap::new();
-    for (name, bytes) in crate::ork::examples_in_jar(&jar)? {
-        let read = ork::read(&bytes).map_err(|error| format!("{name}: {error}"))?;
-        let design = ork::design_with(&read.value, supply.curves()).value;
-        for configuration in &design.motors.configurations {
-            for motor in &configuration.motors {
-                if let Some(digest) = &motor.digest {
-                    placed.entry(digest.clone()).or_insert_with(|| Placed {
-                        manufacturer: motor.manufacturer.clone(),
-                        designation: motor.designation.clone(),
-                        bundled: false,
-                    });
-                }
-            }
-        }
+    if let Some(problem) = supply.failure() {
+        return Err(problem);
     }
-    // And the motor each public flight predicted from a design file flies: its stored
-    // simulation's configuration (the Macie XL predictions, ADR-337).
-    for flight in &DESIGN_FILE_FLIGHTS {
-        let path = format!("{}/{}", flight.repository.dest, flight.design);
-        let bytes = fs::read(root.join(&path)).map_err(|error| {
-            format!(
-                "{path}: {error}: fetch it with `cargo xtask refs fetch {}`",
-                flight.repository.name
-            )
-        })?;
-        let read = ork::read(&bytes).map_err(|error| format!("{path}: {error}"))?;
-        let design = ork::design_with(&read.value, supply.curves()).value;
-        let flown = design
-            .simulations
-            .iter()
-            .find(|stored| stored.name == flight.simulation)
-            .and_then(|stored| stored.conditions.as_ref()?.configuration.as_ref())
-            .and_then(|id| {
-                design
-                    .motors
-                    .configurations
-                    .iter()
-                    .find(|configuration| &configuration.id == id)
-            })
-            .ok_or_else(|| {
-                format!(
-                    "{path}: no stored simulation `{}` with a motor configuration",
-                    flight.simulation
-                )
-            })?;
-        for motor in &flown.motors {
-            if let Some(digest) = &motor.digest {
-                // A digest an example already placed is matched against the bundled files
-                // too: a prediction flies only those.
-                placed
-                    .entry(digest.clone())
-                    .and_modify(|placed| placed.bundled = true)
-                    .or_insert_with(|| Placed {
-                        manufacturer: motor.manufacturer.clone(),
-                        designation: motor.designation.clone(),
-                        bundled: true,
-                    });
-            }
-        }
-    }
-    let dir = Cache::platform_dir().ok_or("no cache folder: set HPR_CACHE_DIR")?;
-    let mode = if offline { Mode::Offline } else { Mode::Online };
-    let client = Client::new(Http::new(), Cache::new(dir), mode);
-    let now_s = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_secs());
-    let mut files = Vec::new();
-    let mut unmatched = Vec::new();
-    for (digest, motor) in &placed {
-        let named = json!({
-            "digest": digest,
-            "manufacturer": motor.manufacturer,
-            "designation": motor.designation,
-        });
-        let unmatched_why = |why: String| {
-            let mut entry = named.clone();
-            entry["why"] = json!(why);
-            entry
-        };
-        let Some(openrocket) = supply.curves().get(digest) else {
-            unmatched.push(unmatched_why(
-                "OpenRocket's database has no solid curve for the digest".to_owned(),
-            ));
-            continue;
-        };
-        let candidates = RefCell::new(Vec::new());
-        if motor.bundled {
-            // Nothing is fetched for it: its files are the bundled ones.
-            match bundled_files(&motor.manufacturer, &motor.designation) {
-                Ok(files) => candidates.borrow_mut().extend(files),
-                Err(why) => {
-                    unmatched.push(unmatched_why(why));
-                    continue;
+    let catalog = Catalog::bundled().map_err(|error| error.to_string())?;
+    let mut matches = Matches {
+        as_of: catalog.snapshot.captured.clone(),
+        matched: Vec::new(),
+        unmatched: Vec::new(),
+    };
+    for (digest, names) in supply.solids() {
+        // A file for each name, among that name's own motor's: a design finds its motor by name,
+        // and takes the digest's file only where it is that motor's.
+        let mut rows: Vec<Matched> = Vec::new();
+        let mut failed: Vec<(String, Why, String)> = Vec::new();
+        for (maker, designation) in names {
+            let name = format!("{maker} {designation}");
+            let found = match (supply.why_not_supplied(digest), supply.curves().get(digest)) {
+                (None, Some(openrocket)) => {
+                    let candidates = bundled_files(catalog, maker, designation)?;
+                    nearest(digest, &name, openrocket, &candidates)
                 }
-            }
-        } else {
-            let wanted = Wanted::by(&motor.manufacturer, &motor.designation);
-            let found = on_demand::find_with(&client, &wanted, now_s, |file| {
-                on_demand::reads_as_one_motor(file)?;
-                let text = file.text().map_err(|error| error.to_string())?;
-                let built = match file.format {
-                    Format::Rasp => hpr::Motor::from_eng(&text),
-                    _ => hpr::Motor::from_rse(&text),
-                }
-                .map_err(|error| error.to_string())?;
-                candidates.borrow_mut().push((
-                    file.simfile_id.clone(),
-                    file.format,
-                    built.solid_motor().clone(),
-                ));
-                // Refused, so that every file is read.
-                Err::<(), _>("compared".to_owned())
-            });
+                (why, _) => Err((
+                    Why::NotSupplied,
+                    why.unwrap_or_else(|| "the survey supplies no curve for it".to_owned()),
+                )),
+            };
             match found {
-                Err(FindError::NoFile { .. }) => {}
-                Err(error) => {
-                    unmatched.push(unmatched_why(error.to_string()));
-                    continue;
-                }
-                Ok(_) => return Err("every file is refused, so none can be found".to_owned()),
+                Ok(found) => match rows.iter_mut().find(|r| r.simfile_id == found.simfile_id) {
+                    Some(row) => row.motors.push(name),
+                    None => rows.push(found),
+                },
+                Err((kind, why)) => failed.push((name, kind, why)),
             }
         }
-        let mut compared: Vec<(String, Format, f64, f64)> = candidates
-            .into_inner()
-            .into_iter()
-            .map(|(id, format, motor)| {
-                let difference = largest_difference(openrocket.curve(), motor.curve());
-                // Rounded, so a difference under a millionth decides nothing.
-                let mass = mass_difference(openrocket, &motor);
-                (id, format, rounded(difference), rounded(mass))
-            })
-            .collect();
-        // Stable: of files alike in both, the order `hpr sim` would take them in.
-        compared.sort_by(|a, b| a.2.total_cmp(&b.2).then(a.3.total_cmp(&b.3)));
-        let others: Vec<f64> = compared.iter().skip(1).map(|c| c.2).collect();
-        match compared.first() {
-            Some((id, format, difference, mass)) if *difference < MATCH => {
-                let mut entry = named.clone();
-                entry["simfile_id"] = json!(id);
-                entry["format"] = json!(format);
-                entry["largest_difference"] = json!(difference);
-                entry["mass_difference"] = json!(mass);
-                // A file alike in thrust but not in mass was passed over: the mass decided.
-                let decided_by_mass = compared
-                    .get(1)
-                    .is_some_and(|next| next.2 == *difference && next.3 > *mass);
-                if decided_by_mass {
-                    entry["decided_by_mass"] = json!(true);
+        if let Some(first) = rows.first_mut() {
+            for (name, kind, why) in failed {
+                if kind != Why::NoMotor {
+                    return Err(format!(
+                        "{digest}: {name} has no match where another of its names has ({why}); the \
+                         table has no row that says so"
+                    ));
                 }
-                entry["others_differences"] = json!(others);
-                files.push(entry);
+                first.also_named.push(name);
             }
-            _ => unmatched.push(unmatched_why(format!(
-                "no file of {} is within {MATCH} of OpenRocket's peak thrust: {}",
-                compared.len(),
-                compared
-                    .iter()
-                    .map(|c| format!("{} {:.3}", c.0, c.2))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ))),
+            matches.matched.append(&mut rows);
+        } else {
+            let names: Vec<&str> = failed.iter().map(|row| row.0.as_str()).collect();
+            let names = names.join(", ");
+            let (_, kind, why) = failed
+                .into_iter()
+                .max_by_key(|row| row.1)
+                .ok_or_else(|| format!("{digest}: the database gives it no name"))?;
+            matches.unmatched.push((digest.clone(), names, kind, why));
         }
     }
-    Ok(json!({
-        "about": "For each motor of OpenRocket 24.12's examples, and each motor a public flight \
-                  predicted from a design file flies (ADR-337), by the digest a .ork records, the \
-                  ThrustCurve.org data file holding the curve OpenRocket flies: written by \
-                  `cargo xtask ork-curves` (ADR-161). largest_difference is the largest \
-                  difference in thrust from OpenRocket's curve, over its peak thrust; \
-                  mass_difference the larger difference of the propellant's and the dry motor's \
-                  mass from OpenRocket's, over its loaded mass; others_differences the thrust \
-                  difference for the motor's other files.",
-        "openrocket": "24.12",
-        "match_bound": MATCH,
-        "files": files,
-        "unmatched": unmatched,
-    }))
+    Ok(matches)
 }
 
-/// Every file the bundled catalog holds of the one motor `manufacturer` and `designation` name,
-/// in the order `hpr sim` takes them, each built as `hpr sim` builds it.
+/// The candidate whose curve is OpenRocket's; why, where none is.
+fn nearest(
+    digest: &str,
+    motor: &str,
+    openrocket: &SolidMotor,
+    candidates: &[Candidate],
+) -> Result<Matched, (Why, String)> {
+    // Rounded, so a difference under a millionth decides nothing.
+    let mut compared: Vec<(&Candidate, f64, f64)> = candidates
+        .iter()
+        .map(|candidate| {
+            (
+                candidate,
+                rounded(largest_difference(
+                    openrocket.curve(),
+                    candidate.own.curve(),
+                )),
+                rounded(mass_difference(openrocket, &candidate.own)),
+            )
+        })
+        .collect();
+    // Stable: of files alike in both, the order `hpr sim` would take them in.
+    compared.sort_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2)));
+    match compared.first() {
+        None => Err((
+            Why::NoMotor,
+            "the bundled catalog has no motor of that maker and designation with a file that flies"
+                .to_owned(),
+        )),
+        Some((found, thrust, mass)) if *thrust < MATCH => Ok(Matched {
+            digest: digest.to_owned(),
+            motors: vec![motor.to_owned()],
+            also_named: Vec::new(),
+            simfile_id: found.simfile_id.clone(),
+            thrust: *thrust,
+            mass: *mass,
+            entry_mass: rounded(mass_difference(openrocket, &found.entry)),
+            default: found.default,
+            default_thrust: compared
+                .iter()
+                .find(|c| c.0.default && c.0.motor_id == found.motor_id)
+                .map_or(f64::NAN, |c| c.1),
+            others: compared.iter().skip(1).map(|c| c.1).collect(),
+        }),
+        Some(_) => Err((
+            Why::NoFile,
+            format!(
+                "none of the motor's bundled files is within {MATCH} of the peak thrust: {}",
+                compared
+                    .iter()
+                    .map(|c| format!("{} is {:.3} from it", c.0.simfile_id, c.1))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        )),
+    }
+}
+
+/// Every file that flies of the motors the bundled catalog holds for `manufacturer` and
+/// `designation`, in the order `hpr sim` takes them.
 fn bundled_files(
+    catalog: &Catalog,
     manufacturer: &str,
     designation: &str,
-) -> Result<Vec<(String, Format, SolidMotor)>, String> {
-    let catalog = Catalog::bundled().map_err(|error| error.to_string())?;
-    let found = catalog.find_for_design(manufacturer, designation, None, None);
-    let [found] = found.as_slice() else {
-        return Err(format!(
-            "the bundled catalog holds {} motors of that maker and designation",
-            found.len()
-        ));
-    };
+) -> Result<Vec<Candidate>, String> {
     let mut files = Vec::new();
-    for curve in found.ranked_curves() {
-        let text = bundled_curve_text(&curve.file)
-            .ok_or_else(|| format!("the bundled catalog lists {} without its file", curve.file))?;
-        let built = found
-            .motor(curve, text)
-            .map_err(|error| format!("{}: {error}", curve.file))?;
-        let format = match curve.format {
-            CurveFormat::Rasp => Format::Rasp,
-            CurveFormat::RockSim => Format::RockSim,
-            other => return Err(format!("{}: a format of its own, {other:?}", curve.file)),
-        };
-        files.push((curve.simfile_id.clone(), format, built));
+    for motor in catalog.find_for_design(manufacturer, designation, None, None) {
+        let default = motor.default_curve().map(|curve| curve.simfile_id.clone());
+        for curve in motor.ranked_curves() {
+            let text = bundled_curve_text(&curve.file).ok_or_else(|| {
+                format!("the bundled catalog lists {} without its file", curve.file)
+            })?;
+            let own = match curve.format {
+                CurveFormat::Rasp => hpr::Motor::from_eng(text),
+                CurveFormat::RockSim => hpr::Motor::from_rse(text),
+                other => return Err(format!("{}: a format of its own, {other:?}", curve.file)),
+            };
+            // A file that makes no motor by its own header (one calls itself a hybrid's) is no
+            // candidate: its curve would fly with masses that aren't its own.
+            let (Ok(own), Ok(entry)) = (own, motor.motor(curve, text)) else {
+                continue;
+            };
+            files.push(Candidate {
+                motor_id: motor.motor_id.clone(),
+                default: default.as_deref() == Some(curve.simfile_id.as_str()),
+                simfile_id: curve.simfile_id.clone(),
+                own: own.solid_motor().clone(),
+                entry,
+            });
+        }
     }
     Ok(files)
+}
+
+impl Matches {
+    /// How many digests have a matching file: fewer than the rows, as a digest two motors share
+    /// has a row for each.
+    fn matched_digests(&self) -> usize {
+        self.matched
+            .iter()
+            .map(|row| row.digest.as_str())
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+    }
+
+    /// How many digests are unmatched for each reason.
+    fn count(&self, kind: Why) -> usize {
+        self.unmatched.iter().filter(|row| row.2 == kind).count()
+    }
+
+    /// The matched motors whose catalog entry's masses are more than `share` of the loaded mass
+    /// from OpenRocket's.
+    fn entry_masses_off(&self, share: f64) -> usize {
+        self.matched.iter().filter(|m| m.entry_mass > share).count()
+    }
+
+    /// The table's text: a row a line, so a change shows as the rows it moves.
+    fn table(&self) -> Result<String, String> {
+        let about = "For every solid motor of OpenRocket 24.12's database, by the digest a .ork \
+                     records, the bundled ThrustCurve.org file holding the curve OpenRocket flies, \
+                     one for each motor OpenRocket files the digest under: written by `cargo xtask ork-curves` (ADR-161, ADR-434). largest_difference is \
+                     the largest difference in thrust from OpenRocket's curve, over its peak \
+                     thrust; mass_difference the larger difference of the propellant's and the dry \
+                     motor's mass, as the file's own header gives them, from OpenRocket's, over its \
+                     loaded mass. also_named gives a digest's names that no bundled motor has. \
+                     unmatched lists each digest with no such file, and why.";
+        let head = [
+            ("about", json!(about)),
+            ("openrocket", json!("24.12")),
+            ("catalog_as_of", json!(self.as_of)),
+            ("match_bound", json!(MATCH)),
+            (
+                "counts",
+                json!(BTreeMap::from([
+                    ("digests", self.matched_digests() + self.unmatched.len()),
+                    ("matched", self.matched_digests()),
+                    ("unmatched", self.unmatched.len()),
+                ])),
+            ),
+        ];
+        let files: Vec<Value> = self
+            .matched
+            .iter()
+            .map(|m| {
+                let mut row = json!({
+                    "digest": m.digest,
+                    "motor": m.motors.join(", "),
+                    "simfile_id": m.simfile_id,
+                    "largest_difference": m.thrust,
+                    "mass_difference": m.mass,
+                });
+                if !m.also_named.is_empty() {
+                    row["also_named"] = json!(m.also_named.join(", "));
+                }
+                row
+            })
+            .collect();
+        let unmatched: Vec<Value> = self
+            .unmatched
+            .iter()
+            .map(|(digest, motor, _, why)| json!({"digest": digest, "motor": motor, "why": why}))
+            .collect();
+        let mut text = String::from("{\n");
+        let written = |error: std::fmt::Error| error.to_string();
+        for (key, value) in head {
+            writeln!(text, "  \"{key}\": {value},").map_err(written)?;
+        }
+        for (key, rows, end) in [("files", files, ","), ("unmatched", unmatched, "")] {
+            let rows: Vec<String> = rows.iter().map(|row| format!("    {row}")).collect();
+            writeln!(text, "  \"{key}\": [\n{}\n  ]{end}", rows.join(",\n")).map_err(written)?;
+        }
+        text.push_str("}\n");
+        Ok(text)
+    }
+
+    /// The counts the pages and ADR-434 quote.
+    fn print(&self, verb: &str) {
+        let others: Vec<f64> = self.matched.iter().flat_map(|m| m.others.clone()).collect();
+        let largest = |values: &mut dyn Iterator<Item = f64>| values.fold(0.0, larger);
+        println!(
+            "{verb} {TABLE}: {} solid digests of OpenRocket 24.12's database, {} matched to a \
+             bundled file, {} not ({} with no motor of the name in the catalog, {} with no file \
+             within {MATCH}, {} whose digest two motors share or whose motor HPR Sim refuses)",
+            self.matched_digests() + self.unmatched.len(),
+            self.matched_digests(),
+            self.unmatched.len(),
+            self.count(Why::NoMotor),
+            self.count(Why::NoFile),
+            self.count(Why::NotSupplied),
+        );
+        println!(
+            "  names: {} files, as {} of the matched digests are two motors'; {} more names are no \
+             bundled motor's",
+            self.matched.len(),
+            self.matched.len() - self.matched_digests(),
+            self.matched
+                .iter()
+                .map(|m| m.also_named.len())
+                .sum::<usize>(),
+        );
+        println!(
+            "  thrust: the files' largest difference {}, {} of them above 0.00001; the motors' {} \
+             other files: {} within {MATCH}, the farthest of those {}, the nearest beyond it {}",
+            largest(&mut self.matched.iter().map(|m| m.thrust)),
+            self.matched.iter().filter(|m| m.thrust > 1e-5).count(),
+            others.len(),
+            others.iter().filter(|&&d| d < MATCH).count(),
+            largest(&mut others.iter().copied().filter(|&d| d < MATCH)),
+            others
+                .iter()
+                .copied()
+                .filter(|&d| d >= MATCH)
+                .fold(f64::INFINITY, f64::min),
+        );
+        println!(
+            "  files: {} of them are not their motor's default file; {} of those hold another curve \
+             than the default's, {MATCH} of the peak or more apart",
+            self.matched.iter().filter(|m| !m.default).count(),
+            self.matched
+                .iter()
+                .filter(|m| !m.default && (m.default_thrust >= MATCH || m.default_thrust.is_nan()))
+                .count(),
+        );
+        println!(
+            "  masses, over the loaded mass: the file's own are OpenRocket's to 0.000001 on {} of \
+             the {} (the largest difference {}); the catalog entry's are more than 0.001 off on \
+             {}, 0.01 on {}, 0.05 on {} (the largest {})",
+            self.matched.iter().filter(|m| m.mass <= 1e-6).count(),
+            self.matched.len(),
+            largest(&mut self.matched.iter().map(|m| m.mass)),
+            self.entry_masses_off(0.001),
+            self.entry_masses_off(0.01),
+            self.entry_masses_off(0.05),
+            largest(&mut self.matched.iter().map(|m| m.entry_mass)),
+        );
+    }
 }
 
 /// The largest difference in thrust between two curves at any sample time of either, over the
@@ -352,8 +433,14 @@ fn largest_difference(reference: &ThrustCurve, other: &ThrustCurve) -> f64 {
         .iter()
         .chain(other.times_s())
         .map(|&t| (reference.thrust_n(t) - other.thrust_n(t)).abs())
-        .fold(0.0, f64::max);
+        .fold(0.0, larger);
     largest / reference.peak_thrust_n()
+}
+
+/// The larger of two numbers, or NaN where either is: `f64::max` would drop it, and a curve that
+/// gives no thrust somewhere would read as a match.
+fn larger(a: f64, b: f64) -> f64 {
+    if a.is_nan() || a > b { a } else { b }
 }
 
 /// The larger difference of the propellant's and the dry motor's mass between two motors, over

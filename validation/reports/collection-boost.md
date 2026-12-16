@@ -200,9 +200,9 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | flights whose error grew | held back | held back |
 | **public flights the public report compares** | **12** | **12** |
 | forward simulation: mean absolute error | 8.83% | 8.83% |
-| corrected: mean absolute error | 11.89% | 12.94% |
+| corrected: mean absolute error | 11.89% | 12.95% |
 | forward simulation: mean error with its sign | -4.61% | -4.61% |
-| corrected: mean error with its sign | -11.74% | -12.94% |
+| corrected: mean error with its sign | -11.74% | -12.95% |
 | corrected flights that failed to fly | 0 | 0 |
 | passes | no | no |
 | absolute errors' difference, corrected less forward (points) | +3.06 | +4.12 |
@@ -211,9 +211,9 @@ The test. Each set's last rows give each flight's absolute error corrected less 
 | flights whose error grew | 8 | 8 |
 | **public flights the public report compares, less their flagged flights** | **12** | **12** |
 | forward simulation: mean absolute error | 8.83% | 8.83% |
-| corrected: mean absolute error | 11.89% | 12.94% |
+| corrected: mean absolute error | 11.89% | 12.95% |
 | forward simulation: mean error with its sign | -4.61% | -4.61% |
-| corrected: mean error with its sign | -11.74% | -12.94% |
+| corrected: mean error with its sign | -11.74% | -12.95% |
 | corrected flights that failed to fly | 0 | 0 |
 | passes | no | no |
 | absolute errors' difference, corrected less forward (points) | +3.06 | +4.12 |
