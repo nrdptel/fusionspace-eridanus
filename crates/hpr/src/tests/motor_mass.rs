@@ -62,7 +62,7 @@ fn flown(ballast_kg: f64, motor: Motor) -> (f64, f64) {
 /// A wrong motor mass moves the apogee by which part of it is wrong, and by the rocket. On a light
 /// rocket, with the propellant 29% of the liftoff mass, a heavy burnout mass reads the apogee high
 /// and a light one low; on a heavy rocket, at 5%, the reverse. A heavy propellant mass at the right
-/// burnout mass reads it low on both, and a light one high. So each mass warning gives each part's
+/// burnout mass reads it low on both, and a light one high. So each warning of a mass off its record's gives each part's
 /// side (`hpr_motor::catalog::file_mass_warnings`). Flown here: the propellant 5% light at the
 /// right loaded mass, which is a heavy burnout mass; the loaded mass 10% off at the right
 /// propellant; and the propellant 12% off at the right burnout mass. The motor page quotes these

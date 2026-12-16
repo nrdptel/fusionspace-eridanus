@@ -1,7 +1,7 @@
 # ADR-434: M10.2b17 in three, and the motors a file names (2026-12-16)
 
 - **Status:** accepted; splits [M10.2b17][m10-2b17] ([ADR-414][adr-414] decision 1) into M10.2b17, M10.2b26 and M10.2b27, each with its own *done when*; meets M10.2b17; amends [ADR-161][adr-161] decision 2 (what the table covers) and [ADR-337][adr-337] (the masses Macie XL's first flight flies); changes no sort, tolerance or reference
-- **Summary:** M10.2b17's twelve issues bear on three places that share little code: the motor a file names, a design file as it is read, and a design written back with its inertia. So it is cut in three. The first, motors, is met here. A `.ork` motor now flies the bundled file its digest names for 1,142 of the 1,228 solid digests in OpenRocket 24.12's database, with that file's own masses, and says so when none matches (#1412). A fetched file's burnout and loaded masses are held to ThrustCurve.org's record, as a bundled motor's are (#994). Each mass warning says which way each part of the mass moves the apogee (#1314).
+- **Summary:** M10.2b17's twelve issues bear on three places that share little code: the motor a file names, a design file as it is read, and a design written back with its inertia. So it is cut in three. The first, motors, is met here. A `.ork` motor now flies the bundled file its digest names for 1,142 of the 1,228 solid digests in OpenRocket 24.12's database, with that file's own masses, and says so when none matches (#1412). A fetched file's burnout and loaded masses are held to ThrustCurve.org's record, as a bundled motor's are (#994). Each warning of a mass off its record's says which way each part of the mass moves the apogee (#1314).
 
 [m10-2b17]: ../decisions-and-roadmap.md#m10-2b17
 [adr-154]: 0154-motors-fetched-from-thrustcurve-by-name.md
@@ -96,7 +96,7 @@ than a session holds too.
    retests][amw] §3 found the sign turning on light airframes for a light propellant mass at a right
    loaded one, which is a heavy burnout mass. A heavier propellant mass costs speed in the burn and
    saves none after it, so it reads the apogee low on either rocket. A loaded mass can be off by
-   either part, so every mass warning gives each part's side, and a loaded-mass warning says how far
+   either part, so every warning of a mass off its record's gives each part's side, and a loaded-mass warning says how far
    off each part is. HPR Sim's own flights show it, for a 41 mm rocket on an H128W whose propellant is
    29% of the liftoff mass, and for the same with ballast, at 5%:
 

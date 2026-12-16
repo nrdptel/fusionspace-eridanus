@@ -265,8 +265,8 @@ impl RecordMasses {
 }
 
 /// Which way a motor mass that is wrong moves the numbers a flight prints, for each of its two
-/// parts with the other right. Every mass warning ends with it, since a loaded mass can be off by
-/// either part or both.
+/// parts with the other right. Every warning of a mass off its record's ends with it, since a
+/// loaded mass can be off by either part or both.
 ///
 /// - **The burnout mass** (loaded less propellant): the apogee's side depends on the rocket. A
 ///   heavier one leaves the burn slower, and then loses less to drag on the way up. On a light
@@ -1510,9 +1510,9 @@ impl CatalogMotor {
     }
 
     /// The warnings for the masses flying `curve` takes ([`CatalogMotor::motor`]): a loaded mass
-    /// more than [`LOADED_MASS_BOUND`] from the record's, either way, naming both, and both burnout
-    /// masses where they are more than [`BURNOUT_MASS_BOUND`] apart too; else a burnout mass, loaded
-    /// less propellant, more than [`BURNOUT_MASS_BOUND`] of the record's from it, either way,
+    /// more than [`LOADED_MASS_BOUND`] from the record's, either way, naming both, and how far the
+    /// propellant and the burnout mass each are from it where it states them; else a burnout mass,
+    /// loaded less propellant, more than [`BURNOUT_MASS_BOUND`] of the record's from it, either way,
     /// naming both; and a propellant share outside [`PROPELLANT_SHARE_SPAN`], the span the records
     /// state. Empty when none holds, or when the file isn't bundled or doesn't read. Compared as
     /// masses, so one exactly at its bound draws none. A NaN flown mass warns. A record loaded
@@ -3155,7 +3155,7 @@ mod tests {
                 .contains("If the loaded mass is right, that is too heavy a burnout mass."),
             "{unstated:?}"
         );
-        // A loaded mass heavy by its propellant alone, its burnout mass the record's: the warning
+        // A loaded mass heavy by its propellant alone, its burnout mass near the record's: the warning
         // says which part is off, so the reader takes the propellant's side, low on any rocket,
         // not the burnout mass's. The Quest F41W's file and the AeroTech M6000ST's are such.
         let by_propellant = warned([112.0, 212.0], [Some(100.0), Some(200.0)]);

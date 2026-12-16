@@ -345,8 +345,8 @@ No measured flight checks these. The test `a_wrong_motor_mass_moves_the_apogee_b
 them. For that last case, a simpler model that flies straight up put the turn where the propellant's
 share of the liftoff mass was more than 10% to 27%
 ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md),
-section 5). So each warning says how far off each part is, where the record gives both, and which way
-each moves the apogee. For a waiver, the side to look out for is the one that reads the apogee low.
+section 5). So each warning of a mass off its record's says which way each part moves the apogee. One of a
+loaded mass says how far off each part is, where the record gives both. For a waiver, the side to look out for is the one that reads the apogee low.
 
 ### The motor a design file names
 
