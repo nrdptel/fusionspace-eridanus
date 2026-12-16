@@ -1669,20 +1669,20 @@ impl IssueWarning {
                  way its airframe's drag likely leans"
                 .to_owned(),
             KnownIssue::PushDirectionAssumed => "a pushed piece left a body with no attitude of \
-                 its own, so HPR Sim took the push's direction from the body's flight through the \
-                 air. A body hanging from an open device is taken to point its forward end \
-                 against that flight, up as it falls, as if the device left through that end; one \
-                 with nothing open, or only tumbling, along it. No logged deployment has checked which end a part \
-                 leaves through, and for a drogue between the booster and the avionics bay it is \
-                 a guess. So each piece's velocity just after the push may be off by up to twice \
-                 the push over its mass, and its peak and where and when it lands may read either \
-                 way"
+                 its own. HPR Sim took the push's direction from the body's flight through the \
+                 air. A body under an open device is taken to point its forward end against that \
+                 flight, up as it falls. That is as if the device left through that end. One with \
+                 nothing open, or only tumbling, points along it. No logged deployment has checked \
+                 which end a part leaves through. For a drogue between the booster and the \
+                 avionics bay it is a guess. So each piece's velocity just after the push may be \
+                 off by up to twice the push over its mass. Its peak, and where and when it lands, \
+                 may read either way"
                 .to_owned(),
             // `docs/research/hobby-deployment-fast-logs.md` §4 and `canopy-opening-loads.md` §4.
             KnownIssue::OpeningLoadUnmeasured => "the opening shock is flown with a device's \
-                 whole drag area at once, the default, or growing over a filling time, and no \
-                 measured hobby opening checks either. On six public 500 Hz logs of hobby mains, \
-                 one section's peak deceleration over 50 ms ran 0.49 to 2.65 times the figure \
+                 whole drag area at once, the default, or growing over a filling time. No measured \
+                 hobby opening checks either. Six public 500 Hz logs of hobby mains each give one \
+                 section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the figure \
                  opening at once gives, above it on four. There the opening shock reads low, the \
                  side that flatters a harness and its hardware. On two load-cell flights of one \
                  72 in main, that figure read 2.3 to 3.5 times the measured peak. Don't size \
