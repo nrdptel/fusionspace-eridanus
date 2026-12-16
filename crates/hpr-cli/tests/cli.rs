@@ -4601,7 +4601,8 @@ fn motors_fetch_takes_the_first_file_hpr_can_fly() {
 fn a_fetched_file_whose_masses_are_off_its_records_warns() {
     use hpr::hpr_net::on_demand::Wanted;
     let either_side = "Too heavy a burnout mass reads the apogee low on a heavy rocket and high on \
-                       a light one; too light, the reverse, and the margin after burnout high";
+                       a light one; too heavy a propellant mass reads it low on either. Too light \
+                       does the reverse, and reads the margin high";
     let light = format!(
         "Invented Motors Z21-INVENTED's curve file f000000000000000000000c2 gives 100.0 g of \
          propellant, -5.12% from ThrustCurve.org's record of 105.4 g, and a burnout mass +5.7% \
@@ -4617,15 +4618,15 @@ fn a_fetched_file_whose_masses_are_off_its_records_warns() {
     for (name, warnings) in [
         (
             "Z21-INVENTED",
-            vec![light, burnout("Z21-INVENTED", "94.6", "+5.7%")],
+            vec![light, burnout("Z21-INVENTED", "94.6", "+5.71%")],
         ),
         (
             "Z20-INVENTED",
-            vec![burnout("Z20-INVENTED", "94.9", "+5.4%")],
+            vec![burnout("Z20-INVENTED", "94.9", "+5.37%")],
         ),
         (
             "Z24-INVENTED",
-            vec![burnout("Z24-INVENTED", "95.2", "+5.0%")],
+            vec![burnout("Z24-INVENTED", "95.2", "+5.04%")],
         ),
         ("Z23-INVENTED", vec![]),
     ] {

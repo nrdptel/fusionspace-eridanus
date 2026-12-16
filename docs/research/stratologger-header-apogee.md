@@ -146,7 +146,7 @@ windows spread 3.5 m: fit scatter, not a pull-down.
   0.50%) under the 977.8 m header. Its EasyTimer log reads height 0 on every row: no second barometric reference.
 - **What the rule leaves:** ±1 m (SD) for a cut within 0.5 s of the peak, ±2 m with a −0.8 m lean at 0.9 s. It
   removes the lift, not the warm-air error or the unit's calibration.
-- **What it would move (Inference).** Against the report's predictions (706.2 m and 692.6 m), flight 1's error
+- **What it would move (Inference).** Against the report's predictions then (706.2 m and 692.6 m), flight 1's error
   goes from −16.20% to −14.1% to −14.6%, flight 2's from −29.16% to about −28.8%. Both moves flatter HPR Sim,
   which is why issue #1937 asks for a decision before the reading rule changes.
 

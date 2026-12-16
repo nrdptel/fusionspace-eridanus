@@ -11,6 +11,10 @@
 //! gives them) are nearest OpenRocket's. A digest with no match is listed with why. Every solid
 //! motor's files ship in the package (ADR-288), so nothing is fetched.
 //!
+//! The database files some digests under two names. Each name is matched alone, among its own
+//! motor's files, since a design finds its motor by name first. Two names of two motors get a row
+//! each; two names of one motor share a row.
+//!
 //! [`TABLE`] holds ids, names and differences only, no curve, as ADR-161 §3 set. OpenRocket's
 //! database states no terms (ADR-067), so none of its curves is copied. The database is
 //! OpenRocket's own, so the table says nothing of any private design.
@@ -29,7 +33,8 @@ pub(crate) const TABLE: &str = "crates/hpr-motor/data/openrocket-curves.json";
 
 /// A file matches OpenRocket's curve when no thrust differs by more than this share of
 /// OpenRocket's peak thrust. On 2026-12-16 the matched files were within 0.76% of it, all but two
-/// of them within a thousandth of a percent, and the nearest other file was 1.16% from it.
+/// of them within a thousandth of a percent. Of the motors' other files the farthest inside the
+/// bound was 0.95% from it, and the nearest outside 1.15%.
 const MATCH: f64 = 0.01;
 
 pub const USAGE: &str = "\
@@ -78,7 +83,10 @@ struct Candidate {
 /// A digest with a matching file.
 struct Matched {
     digest: String,
-    motor: String,
+    /// The names the database files the digest under that are this file's motor.
+    motors: Vec<String>,
+    /// Its other names for the digest, where the bundled catalog has no motor of the name.
+    also_named: Vec<String>,
     simfile_id: String,
     /// The largest difference in thrust from OpenRocket's curve, over its peak.
     thrust: f64,
@@ -131,27 +139,49 @@ fn match_all(root: &Path) -> Result<Matches, String> {
         unmatched: Vec::new(),
     };
     for (digest, names) in supply.solids() {
-        let motor = names
-            .iter()
-            .map(|(maker, designation)| format!("{maker} {designation}"))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let found = match (supply.why_not_supplied(digest), supply.curves().get(digest)) {
-            (None, Some(openrocket)) => {
-                let mut candidates = Vec::new();
-                for (maker, designation) in names {
-                    candidates.extend(bundled_files(catalog, maker, designation)?);
+        // A file for each name, among that name's own motor's: a design finds its motor by name,
+        // and takes the digest's file only where it is that motor's.
+        let mut rows: Vec<Matched> = Vec::new();
+        let mut failed: Vec<(String, Why, String)> = Vec::new();
+        for (maker, designation) in names {
+            let name = format!("{maker} {designation}");
+            let found = match (supply.why_not_supplied(digest), supply.curves().get(digest)) {
+                (None, Some(openrocket)) => {
+                    let candidates = bundled_files(catalog, maker, designation)?;
+                    nearest(digest, &name, openrocket, &candidates)
                 }
-                nearest(digest, &motor, openrocket, &candidates)
+                (why, _) => Err((
+                    Why::NotSupplied,
+                    why.unwrap_or_else(|| "the survey supplies no curve for it".to_owned()),
+                )),
+            };
+            match found {
+                Ok(found) => match rows.iter_mut().find(|r| r.simfile_id == found.simfile_id) {
+                    Some(row) => row.motors.push(name),
+                    None => rows.push(found),
+                },
+                Err((kind, why)) => failed.push((name, kind, why)),
             }
-            (why, _) => Err((
-                Why::NotSupplied,
-                why.unwrap_or_else(|| "the survey supplies no curve for it".to_owned()),
-            )),
-        };
-        match found {
-            Ok(found) => matches.matched.push(found),
-            Err((kind, why)) => matches.unmatched.push((digest.clone(), motor, kind, why)),
+        }
+        if let Some(first) = rows.first_mut() {
+            for (name, kind, why) in failed {
+                if kind != Why::NoMotor {
+                    return Err(format!(
+                        "{digest}: {name} has no match where another of its names has ({why}); the \
+                         table has no row that says so"
+                    ));
+                }
+                first.also_named.push(name);
+            }
+            matches.matched.append(&mut rows);
+        } else {
+            let names: Vec<&str> = failed.iter().map(|row| row.0.as_str()).collect();
+            let names = names.join(", ");
+            let (_, kind, why) = failed
+                .into_iter()
+                .max_by_key(|row| row.1)
+                .ok_or_else(|| format!("{digest}: the database gives it no name"))?;
+            matches.unmatched.push((digest.clone(), names, kind, why));
         }
     }
     Ok(matches)
@@ -188,7 +218,8 @@ fn nearest(
         )),
         Some((found, thrust, mass)) if *thrust < MATCH => Ok(Matched {
             digest: digest.to_owned(),
-            motor: motor.to_owned(),
+            motors: vec![motor.to_owned()],
+            also_named: Vec::new(),
             simfile_id: found.simfile_id.clone(),
             thrust: *thrust,
             mass: *mass,
@@ -251,6 +282,16 @@ fn bundled_files(
 }
 
 impl Matches {
+    /// How many digests have a matching file: fewer than the rows, as a digest two motors share
+    /// has a row for each.
+    fn matched_digests(&self) -> usize {
+        self.matched
+            .iter()
+            .map(|row| row.digest.as_str())
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+    }
+
     /// How many digests are unmatched for each reason.
     fn count(&self, kind: Why) -> usize {
         self.unmatched.iter().filter(|row| row.2 == kind).count()
@@ -265,12 +306,13 @@ impl Matches {
     /// The table's text: a row a line, so a change shows as the rows it moves.
     fn table(&self) -> Result<String, String> {
         let about = "For every solid motor of OpenRocket 24.12's database, by the digest a .ork \
-                     records, the bundled ThrustCurve.org file holding the curve OpenRocket flies: \
-                     written by `cargo xtask ork-curves` (ADR-161, ADR-434). largest_difference is \
+                     records, the bundled ThrustCurve.org file holding the curve OpenRocket flies, \
+                     one for each motor OpenRocket files the digest under: written by `cargo xtask ork-curves` (ADR-161, ADR-434). largest_difference is \
                      the largest difference in thrust from OpenRocket's curve, over its peak \
                      thrust; mass_difference the larger difference of the propellant's and the dry \
                      motor's mass, as the file's own header gives them, from OpenRocket's, over its \
-                     loaded mass. unmatched lists each digest with no such file, and why.";
+                     loaded mass. also_named gives a digest's names that no bundled motor has. \
+                     unmatched lists each digest with no such file, and why.";
         let head = [
             ("about", json!(about)),
             ("openrocket", json!("24.12")),
@@ -279,8 +321,8 @@ impl Matches {
             (
                 "counts",
                 json!(BTreeMap::from([
-                    ("digests", self.matched.len() + self.unmatched.len()),
-                    ("matched", self.matched.len()),
+                    ("digests", self.matched_digests() + self.unmatched.len()),
+                    ("matched", self.matched_digests()),
                     ("unmatched", self.unmatched.len()),
                 ])),
             ),
@@ -289,13 +331,17 @@ impl Matches {
             .matched
             .iter()
             .map(|m| {
-                json!({
+                let mut row = json!({
                     "digest": m.digest,
-                    "motor": m.motor,
+                    "motor": m.motors.join(", "),
                     "simfile_id": m.simfile_id,
                     "largest_difference": m.thrust,
                     "mass_difference": m.mass,
-                })
+                });
+                if !m.also_named.is_empty() {
+                    row["also_named"] = json!(m.also_named.join(", "));
+                }
+                row
             })
             .collect();
         let unmatched: Vec<Value> = self
@@ -319,25 +365,36 @@ impl Matches {
     /// The counts the pages and ADR-434 quote.
     fn print(&self, verb: &str) {
         let others: Vec<f64> = self.matched.iter().flat_map(|m| m.others.clone()).collect();
-        let largest = |values: &mut dyn Iterator<Item = f64>| values.fold(0.0, f64::max);
+        let largest = |values: &mut dyn Iterator<Item = f64>| values.fold(0.0, larger);
         println!(
             "{verb} {TABLE}: {} solid digests of OpenRocket 24.12's database, {} matched to a \
              bundled file, {} not ({} with no motor of the name in the catalog, {} with no file \
              within {MATCH}, {} whose digest two motors share or whose motor HPR Sim refuses)",
-            self.matched.len() + self.unmatched.len(),
-            self.matched.len(),
+            self.matched_digests() + self.unmatched.len(),
+            self.matched_digests(),
             self.unmatched.len(),
             self.count(Why::NoMotor),
             self.count(Why::NoFile),
             self.count(Why::NotSupplied),
         );
         println!(
-            "  thrust: the matches' largest difference {}, {} of them above 0.00001; the motors' {} \
-             other files: {} within {MATCH}, the nearest beyond it {}",
+            "  names: {} files, as {} of the matched digests are two motors'; {} more names are no \
+             bundled motor's",
+            self.matched.len(),
+            self.matched.len() - self.matched_digests(),
+            self.matched
+                .iter()
+                .map(|m| m.also_named.len())
+                .sum::<usize>(),
+        );
+        println!(
+            "  thrust: the files' largest difference {}, {} of them above 0.00001; the motors' {} \
+             other files: {} within {MATCH}, the farthest of those {}, the nearest beyond it {}",
             largest(&mut self.matched.iter().map(|m| m.thrust)),
             self.matched.iter().filter(|m| m.thrust > 1e-5).count(),
             others.len(),
             others.iter().filter(|&&d| d < MATCH).count(),
+            largest(&mut others.iter().copied().filter(|&d| d < MATCH)),
             others
                 .iter()
                 .copied()
@@ -345,7 +402,7 @@ impl Matches {
                 .fold(f64::INFINITY, f64::min),
         );
         println!(
-            "  files: {} matches are not their motor's default file; {} of those hold another curve \
+            "  files: {} of them are not their motor's default file; {} of those hold another curve \
              than the default's, {MATCH} of the peak or more apart",
             self.matched.iter().filter(|m| !m.default).count(),
             self.matched
@@ -376,8 +433,14 @@ fn largest_difference(reference: &ThrustCurve, other: &ThrustCurve) -> f64 {
         .iter()
         .chain(other.times_s())
         .map(|&t| (reference.thrust_n(t) - other.thrust_n(t)).abs())
-        .fold(0.0, f64::max);
+        .fold(0.0, larger);
     largest / reference.peak_thrust_n()
+}
+
+/// The larger of two numbers, or NaN where either is: `f64::max` would drop it, and a curve that
+/// gives no thrust somewhere would read as a match.
+fn larger(a: f64, b: f64) -> f64 {
+    if a.is_nan() || a > b { a } else { b }
 }
 
 /// The larger difference of the propellant's and the dry motor's mass between two motors, over

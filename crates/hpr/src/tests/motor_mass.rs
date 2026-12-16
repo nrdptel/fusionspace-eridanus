@@ -59,31 +59,37 @@ fn flown(ballast_kg: f64, motor: Motor) -> (f64, f64) {
     (flight.apogee_m().unwrap(), propellant_kg / liftoff_kg)
 }
 
-/// A wrong motor mass moves the apogee either way, by the rocket: on a light one, with the
-/// propellant 29% of the liftoff mass, a heavy burnout mass reads it high and a light
-/// one low; on a heavy one, at 5%, the reverse. So no mass warning gives one side alone
-/// (`hpr_motor::catalog::file_mass_warnings`). Each way of getting the burnout mass wrong is
-/// flown: the propellant 5% light at the right loaded mass, and the loaded mass 10% off at the
-/// right propellant. The motor page quotes these figures.
+/// A wrong motor mass moves the apogee by which part of it is wrong, and by the rocket. On a light
+/// rocket, with the propellant 29% of the liftoff mass, a heavy burnout mass reads the apogee high
+/// and a light one low; on a heavy rocket, at 5%, the reverse. A heavy propellant mass at the right
+/// burnout mass reads it low on both, and a light one high. So each mass warning gives each part's
+/// side (`hpr_motor::catalog::file_mass_warnings`). Flown here: the propellant 5% light at the
+/// right loaded mass, which is a heavy burnout mass; the loaded mass 10% off at the right
+/// propellant; and the propellant 12% off at the right burnout mass. The motor page quotes these
+/// figures.
 #[test]
 fn a_wrong_motor_mass_moves_the_apogee_by_the_rocket() {
     let (propellant, loaded) = (0.094_08, 0.201_6);
     // The ballast, kg, the propellant's share of the liftoff mass, and the change each error
     // makes, %.
-    for (ballast, share, light_propellant, heavy_motor, light_motor) in [
-        (0.02, 0.286, 0.83, 1.93, -2.20),
-        (1.5, 0.052, -0.23, -2.07, 2.13),
+    let burnout = loaded - propellant;
+    let by_propellant = |factor: f64| h128(factor * propellant, burnout + factor * propellant);
+    for (ballast, share, changes) in [
+        (0.02, 0.286, [0.83, 1.93, -2.20, -0.84, 0.87]),
+        (1.5, 0.052, [-0.23, -2.07, 2.13, -0.61, 0.62]),
     ] {
         let (right, flown_share) = flown(ballast, h128(propellant, loaded));
         assert!(
             (flown_share - share).abs() < 0.001,
             "{ballast} kg: the propellant is {flown_share:.4} of the liftoff mass"
         );
-        for (expected, motor) in [
-            (light_propellant, h128(0.95 * propellant, loaded)),
-            (heavy_motor, h128(propellant, 1.1 * loaded)),
-            (light_motor, h128(propellant, 0.9 * loaded)),
-        ] {
+        for (expected, motor) in changes.into_iter().zip([
+            h128(0.95 * propellant, loaded),
+            h128(propellant, 1.1 * loaded),
+            h128(propellant, 0.9 * loaded),
+            by_propellant(1.12),
+            by_propellant(0.88),
+        ]) {
             let change = (flown(ballast, motor).0 / right - 1.0) * 100.0;
             assert!(
                 (change - expected).abs() < 0.01,

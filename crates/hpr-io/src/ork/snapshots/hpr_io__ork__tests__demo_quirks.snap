@@ -130,7 +130,7 @@ expression: snapshot_of(&design)
     {
       "at": "openrocket/rocket/stage[0]/bodytube[3]",
       "kind": "unusual",
-      "says": "AeroTech J420R flies a burnout mass, loaded less propellant, of 273.3 g where ThrustCurve.org's record gives 304.6 g, -10.3%, more than 5% apart. Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a light one; too light, the reverse, and the margin after burnout high"
+      "says": "AeroTech J420R flies a burnout mass, loaded less propellant, of 273.3 g where ThrustCurve.org's record gives 304.6 g, -10.28%, more than 5% apart. Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a light one; too heavy a propellant mass reads it low on either. Too light does the reverse, and reads the margin high"
     }
   ]
 }

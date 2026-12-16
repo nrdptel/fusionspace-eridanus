@@ -4353,8 +4353,8 @@ fn design_file_predictions_fly_the_pinned_file_as_saved() {
         // The curve flown is the bundled file the table gives for the design's digest, a file
         // whose thrust is OpenRocket's for that digest to within the table's bound.
         assert_eq!(
-            hpr_motor::openrocket_curves::file_for(&row.motor_digest).as_deref(),
-            Some(row.curve_file.as_str()),
+            hpr_motor::openrocket_curves::files_for(&row.motor_digest),
+            [row.curve_file.as_str()],
             "{}: rerun `cargo xtask ork-curves`",
             row.id
         );

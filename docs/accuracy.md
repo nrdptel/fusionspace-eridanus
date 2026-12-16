@@ -1135,7 +1135,7 @@ prediction below beside its error
 
 The error is of the apogee flown today, which for two of the five is the merged prediction to
 the report's last digit: Astra, which the tip-off phase moves by 0.02 m (0.07 ft), and Macie XL's
-second flight. Its first flies 0.2 m (0.8 ft) lower than its merged prediction. Its motor now takes
+second flight. Its first flies 0.2 m (0.7 ft) lower than its merged prediction. Its motor now takes
 the masses of the file the design names ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)). The report gives the merged predictions' own errors: −6.54%,
 −16.21% and −29.17%. Andromeda flies 0.4 m (1.3 ft) lower than its merged prediction since
 [the tip-off phase became the default](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0367-the-tip-off-phase-is-the-default-what-moved-and-what-flies-held-straight.md);
@@ -1167,10 +1167,11 @@ whose [digest](glossary.md#digest) was committed with its prediction.
 **A prediction that changes.** A merged prediction is never edited. If a later change to HPR Sim
 or to an input moves one, `cargo xtask real-flights` fails until the code lists a revision for
 it: the number flown now, and the reason. The report then prints both numbers and both errors,
-and gives the means over the merged predictions too. Three have been. Erebus 11 was revised by
+and gives the means over the merged predictions too. Four have been. Erebus 11 was revised by
 [ADR-362](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md),
 the base drag behind a boattail. Astra, Andromeda and Erebus 11 were revised when
 [the tip-off phase](physics/flight.md#tip-off) became the default: each has two rail buttons.
+Macie XL's first flight was revised when its motor took the masses of the file its design names.
 On the predictions as first merged, the 12 flights miss by 9.0% on average, and by −4.7%
 with the sign ([report][real-report]).
 
@@ -1269,7 +1270,7 @@ maintainer's statement; no check can show it.
 RocketPy and the Macie XL repository had published the measured apogees before the predictions
 were made. Each log was also looked at, for its columns and for a spike near its peak, before its
 rule was fixed. The code keeps the merged apogees as first merged, to the digit the page prints,
-and Erebus 11's revision beside its own ([report][real-report]). A test that CI runs fails a committed report whose
+and each revision beside its own ([report][real-report]). A test that CI runs fails a committed report whose
 prediction has moved from them with no revision listed.
 
 **Flying them again** needs RocketPy's files and the Macie XL repository's, which CI doesn't

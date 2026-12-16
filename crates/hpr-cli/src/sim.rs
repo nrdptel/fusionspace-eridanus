@@ -2108,8 +2108,10 @@ fn fetch_missing(motors: &ork::Motors, fetching: Fetching<'_>) -> Result<Missing
             continue;
         }
         let mut wanted = Wanted::by(&motor.manufacturer, &motor.designation);
-        let openrocket = hpr::hpr_motor::openrocket_curves::file_for(digest);
-        if let Some(file) = &openrocket {
+        // The bundled catalog has no motor of this name, so where the digest names two files, each
+        // is another motor's, and neither is this one's more than the other.
+        let openrocket = hpr::hpr_motor::openrocket_curves::files_for(digest).first();
+        if let Some(file) = openrocket {
             wanted = wanted.preferring(file);
         }
         match crate::motor_fetch::fetch(&wanted, fetching.offline, "hpr sim") {
@@ -2138,7 +2140,7 @@ fn fetch_missing(motors: &ork::Motors, fetching: Fetching<'_>) -> Result<Missing
                     mount: motor.mount.clone(),
                     designation: motor.designation.clone(),
                     digest: digest.clone(),
-                    openrocket: openrocket.as_deref() == Some(described.file_id.as_str()),
+                    openrocket: openrocket == Some(&described.file_id),
                     motor: described,
                 });
             }
@@ -2855,7 +2857,7 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
                 // Two sentences, so neither passes the 40 words a warning's sentence may hold.
                 let whose = if fetched.openrocket {
                     "It is the one OpenRocket flies for the curve digest the file records, by HPR \
-                     Sim's table of the motors in OpenRocket's examples"
+                     Sim's table of the motors in OpenRocket's database"
                 } else {
                     "It was found by the motor's manufacturer and designation, so it may not be \
                      the curve OpenRocket flies"

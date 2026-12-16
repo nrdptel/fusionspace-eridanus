@@ -202,8 +202,8 @@ short name and designation; `hpr motors list --json` gives each motor's selector
 - 36 of the 840 motors whose file and record both give a loaded mass are more than 5% apart, 17
   heavier and 19 lighter ([issue #1233](https://github.com/nrdptel/fusionspace-eridanus/issues/1233)),
   and warn, naming both. The Quest D8's file gives 454 g (16 oz), its record 45.6 g (1.6 oz).
-  Either may be wrong. If the record is right, a lighter file puts the margin after burnout too
-  high, and either can read the apogee low or high ([which way](#which-way-a-wrong-mass-moves-the-apogee)).
+  Either may be wrong. If the record is right, a lighter file reads the margin high, and either can
+  read the apogee low or high ([which way](#which-way-a-wrong-mass-moves-the-apogee)).
   A propellant share outside the records' span, about 11.5% to 75%, warns
   too (the D8's 4.8%). With the loaded mass no more than 5% from the record's, a burnout mass
   (loaded less propellant) more than 5% from the record's burnout mass, either way, warns: 208 more. `cargo xtask
@@ -284,7 +284,7 @@ it works out a total impulse of 526 N·s, an I motor, and an average thrust of 3
 burn time of 1.39 s. Its effective exhaust velocity, 2,103 m/s (6,900 ft/s), is well inside the
 check's range.
 
-Three things to know about a motor built from a file:
+Four things to know about a motor built from a file:
 
 - The header can be wrong. Whoever made the file typed its size and masses. Of ThrustCurve.org's
   554 public-domain files, 66 headers give a length more than 1 mm (0.039 in) off the catalog's.
@@ -294,9 +294,8 @@ Three things to know about a motor built from a file:
   diameter is more than 10% from its record's. In Loft, one header listed a 54 mm motor as a 75 mm
   motor ([Loft lesson L43](../decisions-and-roadmap.md#l43)). For any other motor, check the
   header against the motor's page on ThrustCurve.org.
-
-  A motor fetched from ThrustCurve.org is held to its record's masses, as a bundled one is
-  ([the whole catalog](#the-whole-catalog)). Each of these draws a warning naming both masses:
+- Its masses may be off. A motor fetched from ThrustCurve.org is held to its record's, as a bundled
+  one is ([the whole catalog](#the-whole-catalog)). Each of these draws a warning naming both:
   - a propellant mass more than 5% below the record's;
   - a loaded mass more than 5% from it, either way;
   - with the loaded mass inside that, a burnout mass (loaded less propellant) more than 5% from
@@ -305,8 +304,7 @@ Three things to know about a motor built from a file:
 
   A heavy propellant mass alone draws none. Half of the files more than 2% heavy give the mass
   expended, and fly the burnout mass that was measured
-  ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md),
-  section 3). A record with no loaded mass leaves the propellant check alone.
+  ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md)). A record with no loaded mass leaves the propellant check alone.
 - Where its mass sits is a rough guess, the *envelope default*
   ([The whole motor](#the-whole-motor)). If you know the grain sizes, `SolidMotor::new` with
   `Propellant::Grains` does better
@@ -316,47 +314,63 @@ Three things to know about a motor built from a file:
 
 ### Which way a wrong mass moves the apogee
 
-It depends on the rocket. A heavier motor case costs speed while the motor burns. Then the heavier
-rocket loses less of its speed to drag on the way up. On a heavy rocket the first effect wins, and
-the apogee falls. On a light one the second can win, and the apogee rises.
+It depends on which part of the mass is wrong, and on the rocket:
 
-HPR Sim's own simulated flights show both. They fly an invented rocket with a body diameter of
-41 mm (1.6 in) on an H128W. Of the liftoff mass, the propellant's share is 29% in its light form and
-5% in its heavy form, which carries ballast. Each figure is the simulated apogee's difference from the
-run with the right masses.
+- **The burnout mass**, the loaded mass less the propellant, is mostly the case. Too heavy, it
+  costs speed while the motor burns. Then the heavier rocket loses less of its speed to drag on the
+  way up. On a heavy rocket the first effect wins, and the apogee falls. On a light one the second
+  can win, and the apogee rises.
+- **The propellant** is gone by burnout. Too heavy, it costs speed during the burn and the coast
+  saves none of it, so the apogee falls on either rocket.
 
-| motor's masses | light form: apogee's difference | heavy form: apogee's difference |
+A file too light on either does the reverse. It also reads the margin high, as the motor sits aft
+of the center of gravity on nearly every rocket.
+
+HPR Sim's own simulated flights show all of it. They fly an invented rocket with a body diameter of
+41 mm (1.6 in) on an H128W, once light and once with ballast. Of the liftoff mass, the propellant's
+share is 29% in the light one and 5% in the heavy one. Each figure is the simulated apogee's
+difference from the run with the right masses.
+
+| motor's masses | light rocket: apogee's difference | heavy rocket: apogee's difference |
 |---|---:|---:|
-| propellant mass 5% light | +0.8% | −0.2% |
-| loaded mass 10% heavy | +1.9% | −2.1% |
-| loaded mass 10% light | −2.2% | +2.1% |
+| loaded mass 10% heavy, all of it burnout mass | +1.9% | −2.1% |
+| loaded mass 10% light, all of it burnout mass | −2.2% | +2.1% |
+| propellant 12% heavy, burnout mass right | −0.8% | −0.6% |
+| propellant 12% light, burnout mass right | +0.9% | +0.6% |
+| propellant 5% light, loaded mass right | +0.8% | −0.2% |
+
+In the last row the missing propellant is counted as case, so both parts are wrong.
 
 No measured flight checks these. The test `a_wrong_motor_mass_moves_the_apogee_by_the_rocket` pins
-them. In a simpler model the side turned once the propellant's share of the liftoff mass was more than
-10% to 27%
+them. For that last case, a simpler model that flies straight up put the turn where the propellant's
+share of the liftoff mass was more than 10% to 27%
 ([survey](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md),
-section 5). So the warnings give both sides. For a waiver, the side to look out for is the one
-that reads the apogee low: a motor file that is too heavy on a heavy rocket, or too light on a
-light one.
+section 5). So each warning says how far off each part is, where the record gives both, and which way
+each moves the apogee. For a waiver, the side to look out for is the one that reads the apogee low.
 
 ### The motor a design file names
 
 A `.ork` motor's [digest](../glossary.md#digest) says which thrust curve OpenRocket flies. HPR
 Sim keeps a table from digest to bundled file, made by comparing the curves
-([`openrocket_curves`](../api/hpr_motor/openrocket_curves/index.html)). It covers every solid motor
-in OpenRocket 24.12's database, which has 1,228 digests:
+([`openrocket_curves`](../api/hpr_motor/openrocket_curves/index.html)). A file matches when its
+thrust is never 1% of the peak thrust or more from OpenRocket's. The table covers every solid motor
+in OpenRocket 24.12's database, 1,228 digests in all, as of December 16, 2026:
 
 | Digests | what HPR Sim flies |
 |---:|---|
 | 1,142 | the bundled file holding that curve, with that file's own masses |
-| 32 | the motor's default file, with a warning: none of its files is within 1% of the curve |
-| 7 | the default file, with a warning: 6 digests each name two motors, and HPR Sim refuses the curve of the other |
+| 32 | the motor's default file, with a warning: none of its files matches |
+| 6 | the default file, with a warning: two motors OpenRocket tells apart share the digest |
+| 1 | the default file, with a warning: HPR Sim refuses OpenRocket's data for the motor |
 | 47 | no bundled motor has the name: fetched from ThrustCurve.org by name, or not flown |
 
-On all but one of the matches, the file's masses are OpenRocket's to a millionth of the loaded mass.
-On that one they are 3.4% apart. A digest from another OpenRocket release, or of a curve of your
-own, isn't in the table, so it draws the warning too. A motor you name yourself flies its default
-file. `cargo xtask ork-curves` writes the table and prints these counts
+Of the files, 274 aren't their motor's default one. For 151 of those the default's thrust is 1% of the
+peak or more away. The file's masses are OpenRocket's to a millionth of the loaded mass on every
+motor but the AeroTech I175WS, where they are 3.4% apart.
+
+A digest from another OpenRocket release isn't in the table, so it draws the warning too. A motor
+you name yourself flies its default file. `cargo xtask ork-curves` writes the table and prints these
+counts
 ([the decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md)).
 
 ### Putting it in a rocket

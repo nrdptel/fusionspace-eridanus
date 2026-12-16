@@ -264,8 +264,8 @@ fn a_file_lighter_than_its_records_propellant_warns() {
             "Invented Motors Z21-INVENTED's curve file f000000000000000000000c2 gives 100.0 g \
              of propellant, -5.12% from ThrustCurve.org's record of 105.4 g, and a burnout mass \
              +5.7% from its 94.6 g. Too heavy a burnout mass reads the apogee low on a heavy \
-             rocket and high on a light one; too light, the reverse, and the margin after \
-             burnout high"
+             rocket and high on a light one; too heavy a propellant mass reads it low on either. \
+             Too light does the reverse, and reads the margin high"
         )
     );
     let heavier = found("Z22-INVENTED");
@@ -311,12 +311,13 @@ fn a_file_whose_burnout_mass_is_off_its_records_warns() {
         outside.mass_warnings(),
         [
             "Invented Motors Z24-INVENTED flies a burnout mass, loaded less propellant, of 100.0 g \
-             where ThrustCurve.org's record gives 95.2 g, +5.0%, more than 5% apart. Too heavy a \
+             where ThrustCurve.org's record gives 95.2 g, +5.04%, more than 5% apart. Too heavy a \
              burnout mass reads the apogee low on a heavy rocket and high on a light one; too \
-             light, the reverse, and the margin after burnout high"
+             heavy a propellant mass reads it low on either. Too light does the reverse, and reads \
+             the margin high"
         ]
     );
-    for (name, said) in [("Z20-INVENTED", "+5.4%"), ("Z22-INVENTED", "-5.7%")] {
+    for (name, said) in [("Z20-INVENTED", "+5.37%"), ("Z22-INVENTED", "-5.66%")] {
         let off = found(name);
         assert_eq!(off.propellant_warning(), None, "{name}");
         let warnings = off.mass_warnings();

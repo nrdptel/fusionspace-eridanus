@@ -866,7 +866,7 @@ code's list of merged apogees (`MERGED`) keeps each flight's, as a reading and a
 the digit the page prints. The writers and CI refuse a prediction that has moved from it, unless
 the code's list of revisions (`REVISIONS`) gives the number flown now and the reason. The
 real-flights report then shows the new number beside the merged one, with both errors. That list
-is empty today. CI, without the checkout, also holds the
+holds four today: Astra, Andromeda, Erebus 11 and Macie XL's first flight. CI, without the checkout, also holds the
 committed predictions to the code's list of flights, to the committed designs' and the design fixture's digests, to their
 page, and to the file's own text: a key for an error or a measured value fails.
 

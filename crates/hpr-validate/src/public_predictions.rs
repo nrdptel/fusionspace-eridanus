@@ -1447,8 +1447,7 @@ pub(crate) fn stored_launch<'a>(
             motor.designation
         ));
     };
-    if hpr_motor::openrocket_curves::file_for(motor_digest).as_deref() != Some(simfile_id.as_str())
-    {
+    if !hpr_motor::openrocket_curves::files_for(motor_digest).contains(simfile_id) {
         return Err(format!(
             "{}: the bundled curve file {simfile_id} is not the one the design's digest \
              {motor_digest} names",

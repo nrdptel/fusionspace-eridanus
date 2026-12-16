@@ -1278,23 +1278,37 @@ why = "RocketPy's propellant mass in milligrams at the 38 mm motor's largest gap
 [[figure]]
 page = "docs/physics/motor.md"
 figure = "5%"
-near = "propellant mass 5% light"
+near = "propellant 5% light, loaded mass right"
 is = "chosen"
 why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's propellant mass: an input of the run, not a result."
 
 [[figure]]
 page = "docs/physics/motor.md"
 figure = "10%"
-near = "loaded mass 10% heavy"
+near = "loaded mass 10% heavy, all of it burnout mass"
 is = "chosen"
 why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's loaded mass: an input of the run, not a result."
 
 [[figure]]
 page = "docs/physics/motor.md"
 figure = "10%"
-near = "loaded mass 10% light"
+near = "loaded mass 10% light, all of it burnout mass"
 is = "chosen"
 why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's loaded mass: an input of the run, not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "12%"
+near = "propellant 12% heavy, burnout mass right"
+is = "chosen"
+why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's propellant mass: an input of the run, not a result."
+
+[[figure]]
+page = "docs/physics/motor.md"
+figure = "12%"
+near = "propellant 12% light, burnout mass right"
+is = "chosen"
+why = "The change the test a_wrong_motor_mass_moves_the_apogee_by_the_rocket makes to the motor's propellant mass: an input of the run, not a result."
 
 # --- docs/physics/design.md ---
 

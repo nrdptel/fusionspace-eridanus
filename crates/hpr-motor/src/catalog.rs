@@ -230,7 +230,7 @@ impl MotorWarning {
 }
 
 /// The masses flying a motor file takes, g, for [`file_mass_warnings`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct FlownMasses {
     /// Propellant mass, g.
     pub propellant_g: f64,
@@ -240,7 +240,7 @@ pub struct FlownMasses {
 
 /// The masses ThrustCurve.org's record of a motor states, g, where it states them, for
 /// [`file_mass_warnings`].
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct RecordMasses {
     /// Propellant mass, g (its API's `propWeightG`).
     pub propellant_g: Option<f64>,
@@ -264,16 +264,26 @@ impl RecordMasses {
     }
 }
 
-/// Which way a burnout mass that is wrong moves the numbers a flight prints. The apogee's side
-/// depends on the rocket: a heavier burnout mass leaves the burn slower, and then loses less to
-/// drag on the way up. On a light rocket the coast wins and the apogee rises. With the propellant
-/// light at a fixed loaded mass, the side turned once the propellant was more than 10% to 27% of
-/// the liftoff mass ([fetched-mass survey][survey], §5; `crates/hpr/src/tests/motor_mass.rs`
-/// flies both sides).
+/// Which way a motor mass that is wrong moves the numbers a flight prints, for each of its two
+/// parts with the other right. Every mass warning ends with it, since a loaded mass can be off by
+/// either part or both.
+///
+/// - **The burnout mass** (loaded less propellant): the apogee's side depends on the rocket. A
+///   heavier one leaves the burn slower, and then loses less to drag on the way up. On a light
+///   rocket the coast wins and the apogee rises. With the propellant light at a fixed loaded mass,
+///   which is a heavy burnout mass, the side turned once the propellant was more than 10% to 27%
+///   of the liftoff mass ([fetched-mass survey][survey], §5).
+/// - **The propellant**: heavier, it leaves the burn slower and the coast no heavier, so the
+///   apogee falls on a light rocket and a heavy one.
+///
+/// `crates/hpr/src/tests/motor_mass.rs` flies each on a light rocket and a heavy one. A motor sits
+/// aft of the center of gravity on nearly every rocket, so either part too light puts it forward
+/// and the margin high while that part is aboard.
 ///
 /// [survey]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fetched-mass-survey.md
-const TOO_HEAVY_OR_LIGHT: &str = "reads the apogee low on a heavy rocket and high on a light one; \
-                                  too light, the reverse, and the margin after burnout high";
+const WHICH_WAY: &str = "Too heavy a burnout mass reads the apogee low on a heavy rocket and high \
+                         on a light one; too heavy a propellant mass reads it low on either. Too \
+                         light does the reverse, and reads the margin high";
 
 /// The warning for a file whose propellant mass is more than [`PROPELLANT_SHORT_BOUND`] below its
 /// record's, or `None`: `flies` says whose mass it is, up to the mass. Where the record gives a
@@ -300,7 +310,7 @@ fn light_propellant_warning(
     };
     Some(format!(
         "{flies} {flown_g:.1} g of propellant, {:+.2}% from ThrustCurve.org's record of \
-         {record_g:.1} g{burnout}Too heavy a burnout mass {TOO_HEAVY_OR_LIGHT}",
+         {record_g:.1} g{burnout}{WHICH_WAY}",
         (flown_g / record_g - 1.0) * 100.0
     ))
 }
@@ -338,7 +348,8 @@ pub fn file_mass_warnings(
 /// states `record`'s:
 ///
 /// - a loaded mass more than [`LOADED_MASS_BOUND`] from the record's, either way, naming both,
-///   and both burnout masses where they are more than [`BURNOUT_MASS_BOUND`] apart too;
+///   with how far the propellant and the burnout mass each are from the record's where it states
+///   them, since the apogee's side turns on which is off ([`WHICH_WAY`]);
 /// - else a burnout mass, loaded less propellant, more than [`BURNOUT_MASS_BOUND`] of the
 ///   record's from it, either way, naming both;
 /// - a propellant share outside [`PROPELLANT_SHARE_SPAN`], the span the records state.
@@ -366,25 +377,27 @@ fn record_mass_warnings(
         .filter(|&loaded_g| !within_share(total_g - loaded_g, loaded_g, LOADED_MASS_BOUND));
     let mut warnings = Vec::new();
     match (loaded_off, burnout_off) {
-        (Some(record_g), burnout_off) => {
+        (Some(record_g), _) => {
             let kind = if total_g > record_g {
                 MotorWarningKind::HeavyLoadedMass
             } else {
                 MotorWarningKind::LightLoadedMass
             };
-            let burnout = burnout_off.map_or_else(String::new, |burnout_g| {
-                format!(
-                    ", and a burnout mass, loaded less propellant, of {flown_burnout_g:.1} g where \
-                     it gives {burnout_g:.1} g, {:+.1}%",
+            let parts = match (record.propellant_g, record.burnout_g()) {
+                (Some(recorded_g), Some(burnout_g)) if recorded_g > 0.0 => format!(
+                    ": {:+.1}% in propellant, and a burnout mass, loaded less propellant, of \
+                     {flown_burnout_g:.1} g where it gives {burnout_g:.1} g, {:+.1}%",
+                    (propellant_g / recorded_g - 1.0) * 100.0,
                     (flown_burnout_g / burnout_g - 1.0) * 100.0
-                )
-            });
+                ),
+                _ => String::new(),
+            };
             warnings.push(MotorWarning::new(
                 kind,
                 format!(
                     "{motor} flies a loaded mass of {total_g:.1} g, {:+.1}% from ThrustCurve.org's \
-                     record of {record_g:.1} g{burnout}; the two disagree, so check which describes \
-                     the motor you fly. Too heavy a motor {TOO_HEAVY_OR_LIGHT}",
+                     record of {record_g:.1} g{parts}; the two disagree, so check which describes \
+                     the motor you fly. {WHICH_WAY}",
                     (total_g / record_g - 1.0) * 100.0
                 ),
             ));
@@ -393,8 +406,8 @@ fn record_mass_warnings(
             MotorWarningKind::BurnoutMass,
             format!(
                 "{motor} flies a burnout mass, loaded less propellant, of {flown_burnout_g:.1} g \
-                 where ThrustCurve.org's record gives {burnout_g:.1} g, {:+.1}%, more than {:.0}% \
-                 apart. Too heavy a burnout mass {TOO_HEAVY_OR_LIGHT}",
+                 where ThrustCurve.org's record gives {burnout_g:.1} g, {:+.2}%, more than {:.0}% \
+                 apart. {WHICH_WAY}",
                 (flown_burnout_g / burnout_g - 1.0) * 100.0,
                 BURNOUT_MASS_BOUND * 100.0
             ),
@@ -421,10 +434,10 @@ fn record_mass_warnings(
 
 /// How far a flown loaded mass may be from its motor's record, either way, as a share of the
 /// record's, before flying it warns: 5%, the bound a file's propellant mass has had since issue
-/// #578 ([`PROPELLANT_SHORT_BOUND`]). A heavy motor gives too low an apogee on a heavy rocket, the
-/// side that flatters a waiver, and too high a one on a rocket light enough that the extra mass
-/// saves more speed from drag than it costs; a light motor gives the reverse, and puts the center
-/// of gravity forward, so the margin after burnout reads high. Of the 840 bundled motors whose default file and record both give one, 36 are
+/// #578 ([`PROPELLANT_SHORT_BOUND`]). Which way the apogee moves depends on which part of the mass
+/// is off, the propellant or the case, and for the case on the rocket; either can read it low, the
+/// side that flatters a waiver. A light motor also puts the center of gravity forward, so the
+/// margin reads high. Of the 840 bundled motors whose default file and record both give one, 36 are
 /// further apart than this (issue #1233); the Quest D8's file gives 454 g against 45.6 g.
 pub const LOADED_MASS_BOUND: f64 = 0.05;
 
@@ -895,7 +908,7 @@ impl Catalog {
     /// name `J360`, which is the designation of a 38 mm Cesaroni motor; a file that saved the
     /// first as `J360` must not fly the second, about 20% short on impulse:
     ///
-    /// - where `digest` maps to a bundled file ([`crate::openrocket_curves::file_for`]) of
+    /// - where `digest` maps to a bundled file ([`crate::openrocket_curves::files_for`]) of
     ///   exactly one motor the name matches by designation or common name, that motor alone;
     /// - else, where every motor [`Catalog::find_by_maker`] gives is more than 1 mm from
     ///   `diameter_mm` and another the name matches is within it, every match, so the caller
@@ -913,15 +926,14 @@ impl Catalog {
                 || maker_key(&motor.manufacturer_abbrev) == maker
         };
         let all = self.matching(name, of);
-        if let Some(id) = digest.and_then(crate::openrocket_curves::file_for) {
-            let owners: Vec<&CatalogMotor> = all
-                .iter()
-                .copied()
-                .filter(|motor| motor.curves.iter().any(|curve| curve.simfile_id == id))
-                .collect();
-            if let [owner] = owners[..] {
-                return vec![owner];
-            }
+        let files = digest.map_or(&[][..], crate::openrocket_curves::files_for);
+        let owners: Vec<&CatalogMotor> = all
+            .iter()
+            .copied()
+            .filter(|motor| motor.curve_in(files).is_some())
+            .collect();
+        if let [owner] = owners[..] {
+            return vec![owner];
         }
         let picked = prefer_designations(all.clone(), name);
         let fits = |motor: &&CatalogMotor| {
@@ -1392,7 +1404,7 @@ impl CatalogMotor {
     }
 
     /// The curve a design file's motor flies: the file OpenRocket's curve for `digest` maps to
-    /// ([`crate::openrocket_curves::file_for`]) where it is one of this motor's bundled files
+    /// ([`crate::openrocket_curves::files_for`]) where it is one of this motor's bundled files
     /// ([ADR-288][adr-288] §3), with that file's own masses ([ADR-434][adr-434]); else
     /// [`CatalogMotor::default_curve`], as [`CatalogMotor::motor`] flies it. `None` when the motor
     /// has no bundled file.
@@ -1401,11 +1413,8 @@ impl CatalogMotor {
     /// [adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
     pub fn curve_for_digest<'a>(&'a self, digest: Option<&str>) -> Option<DesignCurve<'a>> {
         let named = digest
-            .and_then(crate::openrocket_curves::file_for)
-            .and_then(|id| {
-                let curve = self.curves.iter().find(|curve| curve.simfile_id == id)?;
-                Some((curve, bundled_curve_text(&curve.file)?))
-            });
+            .and_then(|digest| self.curve_in(crate::openrocket_curves::files_for(digest)))
+            .and_then(|curve| Some((curve, bundled_curve_text(&curve.file)?)));
         let source = match (named, digest) {
             (Some(_), _) => DesignCurveSource::Digest,
             (None, Some(_)) => DesignCurveSource::UnmatchedDigest,
@@ -1418,6 +1427,13 @@ impl CatalogMotor {
             text,
             source,
         })
+    }
+
+    /// The motor's curve whose file's id is one of `files`.
+    fn curve_in(&self, files: &[String]) -> Option<&CatalogCurve> {
+        self.curves
+            .iter()
+            .find(|curve| files.contains(&curve.simfile_id))
     }
 
     /// [`CatalogMotor::default_curve`] with its bundled file's text.
@@ -2931,14 +2947,12 @@ mod tests {
         let mut moved = 0;
         for entry in table["files"].as_array().unwrap() {
             let digest = entry["digest"].as_str().unwrap();
-            let mapped = crate::openrocket_curves::file_for(digest).unwrap();
-            let Some(motor) = catalog
+            let mapped = entry["simfile_id"].as_str().unwrap().to_owned();
+            let motor = catalog
                 .motors
                 .iter()
                 .find(|m| m.curves.iter().any(|c| c.simfile_id == mapped))
-            else {
-                continue;
-            };
+                .unwrap();
             let default = &motor.default_curve().unwrap().simfile_id;
             let picked = |digest| motor.curve_for_digest(digest).map(|c| &c.curve.simfile_id);
             assert_eq!(picked(Some(digest)), Some(&mapped), "{digest}");
@@ -2956,8 +2970,9 @@ mod tests {
                     .iter()
                     .filter_map(|e| e["digest"].as_str())
                     .find(|d| {
-                        crate::openrocket_curves::file_for(d)
-                            .is_some_and(|f| motor.curves.iter().all(|c| c.simfile_id != f))
+                        motor
+                            .curve_in(crate::openrocket_curves::files_for(d))
+                            .is_none()
                     })
                     .unwrap();
                 assert_eq!(picked(Some(other)), Some(default));
@@ -3039,30 +3054,47 @@ mod tests {
         assert_eq!(warnings[1..], i154.flight_warnings(unmatched.curve));
         let silent = i154.curve_for_digest(None).unwrap().warnings();
         assert_eq!(warnings[1..], silent);
-        // Every digest the table matches names its own motor's file, so none warns so.
+        // Every name OpenRocket files a matched digest under finds its own motor, and that motor
+        // the row's file: so the AeroTech G80T, whose digest is the G78G/L's too, flies its own.
         let table: serde_json::Value =
             serde_json::from_str(include_str!("../data/openrocket-curves.json")).unwrap();
-        let mut checked = 0;
+        let mut names = 0;
         for row in table["files"].as_array().unwrap() {
-            let id = row["simfile_id"].as_str().unwrap();
-            let motor = catalog
-                .motors
-                .iter()
-                .find(|motor| motor.curves.iter().any(|curve| curve.simfile_id == id))
-                .unwrap();
-            let named = motor.curve_for_digest(row["digest"].as_str()).unwrap();
-            assert_eq!(named.source, DesignCurveSource::Digest, "{row}");
-            assert!(
-                named
-                    .warnings()
-                    .iter()
-                    .all(|w| !w.contains("is matched to")),
-                "{row}"
-            );
-            named.motor().unwrap();
-            checked += 1;
+            let digest = row["digest"].as_str();
+            // A maker's own name may hold a comma ("Estes Industries, Inc."), so the names are
+            // split where a digest's names can be: before a maker.
+            for name in row["motor"]
+                .as_str()
+                .unwrap()
+                .replace(", Inc.", " Inc.")
+                .split(", ")
+            {
+                let (maker, designation) = name.rsplit_once(' ').unwrap();
+                let found = catalog.find_for_design(maker, designation, digest, None);
+                let [motor] = found[..] else {
+                    panic!("{name} is {} motors: {row}", found.len());
+                };
+                let named = motor.curve_for_digest(digest).unwrap();
+                assert_eq!(named.source, DesignCurveSource::Digest, "{name}: {row}");
+                assert_eq!(named.curve.simfile_id, row["simfile_id"], "{name}");
+                assert!(
+                    named
+                        .warnings()
+                        .iter()
+                        .all(|w| !w.contains("is matched to")),
+                    "{name}: {row}"
+                );
+                named.motor().unwrap();
+                names += 1;
+            }
         }
-        assert_eq!(checked, table["counts"]["matched"].as_u64().unwrap());
+        assert!(names > table["files"].as_array().unwrap().len());
+        let g80 = catalog.find("AeroTech G80T").next().expect("the G80T");
+        let own = g80
+            .curve_for_digest(Some("bc77ef06b0e4f9471985fe24e1d7fbd6"))
+            .unwrap();
+        assert_eq!(own.source, DesignCurveSource::Digest);
+        assert_ne!(own.curve, g80.default_curve().unwrap());
     }
 
     /// #994 and #1314: the one rule a fetched file and a design's file are held to, on two files
@@ -3071,7 +3103,7 @@ mod tests {
     /// apart; a file light on both masses, as Loki's K690-SF, has its light burnout mass given, not
     /// said to be heavy. Neither says the apogee is low without saying on which rocket.
     #[test]
-    fn a_mass_warning_names_the_burnout_mass_and_both_sides_of_the_apogee() {
+    fn a_mass_warning_names_each_part_and_which_way_it_moves_the_apogee() {
         let warned = |flown: [f64; 2], record: [Option<f64>; 2]| {
             file_mass_warnings(
                 "Maker M1",
@@ -3090,9 +3122,14 @@ mod tests {
         let heavy = warned([123.6, 293.0], [Some(123.6), Some(193.0)]);
         assert_eq!(heavy.len(), 1, "{heavy:?}");
         assert_eq!(heavy[0].kind, MotorWarningKind::HeavyLoadedMass);
-        for said in ["293.0 g, +51.8%", "193.0 g", "169.4 g", "69.4 g, +144.1%"] {
-            assert!(heavy[0].message.contains(said), "{said}: {heavy:?}");
-        }
+        assert!(
+            heavy[0].message.contains(
+                "293.0 g, +51.8% from ThrustCurve.org's record of 193.0 g: +0.0% in propellant, \
+                 and a burnout mass, loaded less propellant, of 169.4 g where it gives 69.4 g, \
+                 +144.1%;"
+            ),
+            "{heavy:?}"
+        );
         // The K690-SF, light on both: the burnout mass is light too, 850 g against 1,000 g.
         let light = warned([950.0, 1800.0], [Some(1400.0), Some(2400.0)]);
         let kinds: Vec<MotorWarningKind> = light.iter().map(|w| w.kind).collect();
@@ -3118,27 +3155,42 @@ mod tests {
                 .contains("If the loaded mass is right, that is too heavy a burnout mass."),
             "{unstated:?}"
         );
-        // A loaded mass just past its bound, its burnout mass within its own: that alone.
-        let loaded_only = warned([100.0, 200.0], [Some(95.0), Some(190.4)]);
-        assert_eq!(loaded_only.len(), 1, "{loaded_only:?}");
+        // A loaded mass heavy by its propellant alone, its burnout mass the record's: the warning
+        // says which part is off, so the reader takes the propellant's side, low on any rocket,
+        // not the burnout mass's. The Quest F41W's file and the AeroTech M6000ST's are such.
+        let by_propellant = warned([112.0, 212.0], [Some(100.0), Some(200.0)]);
+        assert_eq!(by_propellant.len(), 1, "{by_propellant:?}");
         assert!(
-            !loaded_only[0].message.contains("a burnout mass,"),
-            "{loaded_only:?}"
+            by_propellant[0].message.contains(
+                "212.0 g, +6.0% from ThrustCurve.org's record of 200.0 g: +12.0% in propellant, \
+                 and a burnout mass, loaded less propellant, of 100.0 g where it gives 100.0 g, \
+                 +0.0%;"
+            ),
+            "{by_propellant:?}"
+        );
+        // With no propellant mass in the record, the loaded mass alone.
+        let bare = warned([100.0, 212.0], [None, Some(200.0)]);
+        assert_eq!(bare.len(), 1, "{bare:?}");
+        assert!(
+            bare[0]
+                .message
+                .contains("record of 200.0 g; the two disagree"),
+            "{bare:?}"
         );
         for warning in heavy
             .iter()
             .chain(&light)
             .chain(&unstated)
-            .chain(&loaded_only)
+            .chain(&by_propellant)
+            .chain(&bare)
         {
+            // Each part's side, whichever is off (`crates/hpr/src/tests/motor_mass.rs`).
             assert!(
-                warning.message.contains(
-                    "low on a heavy rocket and high on a light one; too light, the reverse"
+                warning.message.ends_with(
+                    "Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a \
+                     light one; too heavy a propellant mass reads it low on either. Too light does \
+                     the reverse, and reads the margin high"
                 ),
-                "{warning:?}"
-            );
-            assert!(
-                !warning.message.contains("too low an apogee"),
                 "{warning:?}"
             );
         }
@@ -3357,7 +3409,7 @@ mod tests {
             motor.stated.propellant_mass_g = Some(flown_g - flown_burnout_g / (1.0 + gap));
             motor.mass_warnings(curve)
         };
-        for (gap, said) in [(0.051, "+5.1%"), (-0.051, "-5.1%")] {
+        for (gap, said) in [(0.051, "+5.10%"), (-0.051, "-5.10%")] {
             let warnings = burnout(gap);
             assert_eq!(warnings.len(), 1, "{gap}: {warnings:?}");
             let record_burnout = format!("gives {:.1} g", flown_burnout_g / (1.0 + gap));
