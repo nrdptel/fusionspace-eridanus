@@ -4376,7 +4376,7 @@ fn a_ork_motor_whose_digest_matches_no_bundled_file_says_so() {
             .map(str::to_owned)
             .collect()
     };
-    assert_eq!(warned(&["sim", &unknown]), [said.clone()]);
+    assert_eq!(warned(&["sim", &unknown]), std::slice::from_ref(&said));
     assert!(streams(&["sim", &unknown]).err.contains(&said));
     let named = ork("named.ork", &tag(matched["digest"].as_str().unwrap()));
     let flown = json(&["sim", &named], 0, "sim.schema.json");

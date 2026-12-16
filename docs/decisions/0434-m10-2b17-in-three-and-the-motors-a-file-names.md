@@ -105,8 +105,9 @@ than a session holds too.
 predicted apogee goes from 706.2 m to 706.0 m, and OpenRocket's stored run reads 704.6 m. By
 [ADR-328][adr-328]'s rule the merged number stays beside it, as a revision with this reason. Its
 error against the log goes from −16.20% to −16.23%. Its row moves in each report that flies it: the predictions, the real flights, the tip-off flights
-and [the accuracy census](../accuracy.md), which records it as 0.03 points worse. The other public
-flights don't move, and the reports of the private collection and of OpenRocket's examples fly
+and [the accuracy census](../accuracy.md), which records it as 0.03 points worse. The collection's
+boost report tests its correction on the public flights too, and that test's mean error goes from
+12.94% to 12.95%; it still fails. The other public flights don't move, and the reports of the private collection and of OpenRocket's examples fly
 OpenRocket's own curves, not the bundled ones.
 
 **Alternatives considered.**
