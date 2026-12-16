@@ -396,12 +396,12 @@ A device's charge fires at its `Trigger`:
   the same rule.
   - The height is the center of mass's true height. An altimeter reads its height above the pad
     from the air's pressure, by the standard atmosphere
-    ([its main setting](../research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
+    ([its main setting](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
     So on a day off the standard it fires its main at another true height.
   - By the [hypsometric equation](../glossary.md#hypsometric-equation) the true height goes as the
     air's temperature. From a sea-level pad, a 150 m (492 ft) setting fires at 139.6 m (458 ft) on a
     day 20 K colder than the standard and at 160.4 m (526 ft) on one 20 K warmer.
-  - HPR Sim opens it at 150 m (492 ft) on either day, with `--temperature` or `--weather` too. On a
+  - HPR Sim opens it at a height of 150 m (492 ft) on either day, with `--temperature` or `--weather` too. On a
     cold day the real main opens lower than the flight shows, and its time under the main is shorter.
 - `Time { time_s }`: a time on the flight's clock, which starts at launch, as the first motor
   lights, a little before [liftoff](../glossary.md#liftoff). An altimeter doesn't see the motor
@@ -618,13 +618,13 @@ body's own mass:
 on its sign. No measured hobby opening has checked a filling time.
 
 - Six public flights log a main opening at 500 Hz, all on Featherweight Blue Ravens
-  ([hobby main openings logged at 500 Hz](../research/hobby-deployment-fast-logs.md)). One
+  ([hobby main openings logged at 500 Hz](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-deployment-fast-logs.md)). One
   section's peak deceleration, as a mean over 50 ms, ran 0.49 to 2.65 times the `Instant` figure
-  (median 1.26), above it on four. Over 200 ms it ran 0.16 to 1.05.
+  (a median of 1.26 times), above it on four. Over 200 ms it ran 0.16 to 1.05 times that figure.
 - These factors are the project's own readings of those logs. One section's accelerometer is not
   the canopy's load, and its tumbling adds to the reading.
-- Two load-cell flights of one 72 in (1.83 m) main measured 0.43 and 0.29 of the `Instant` figure
-  ([canopy opening loads](../research/canopy-opening-loads.md)). There `Instant` read 2.3 to 3.5
+- Two load-cell flights of one 72 in (1.83 m) main measured 0.43 and 0.29 times the `Instant` figure
+  ([canopy opening loads](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/canopy-opening-loads.md)). There `Instant` read 2.3 to 3.5
   times high.
 
 So on four of the six logs the simulator's opening shock reads low: the side that flatters a
@@ -1148,7 +1148,7 @@ Some devices never open, and some are refused:
   trigger does (`parachute.py:354-364`). OpenRocket's one probed run never opened it
   ([what the words mean](../format/ork.md#what-the-words-mean)).
   - Of the altimeter makers' manuals, two say what they do then
-    ([the altimeters' main settings](../research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
+    ([the altimeters' main settings](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
     Altus Metrum's: "If the apogee charge fires below this altitude, then the main charge will fire
     two seconds after the apogee charge fires"
     ([*The Altus Metrum System*](https://altusmetrum.org/AltOS/doc/altusmetrum.pdf), v1.9.22.2,

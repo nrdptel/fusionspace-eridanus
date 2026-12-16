@@ -1,7 +1,7 @@
 # ADR-432: M10.2b25, recovery events and the parts that drop away (2026-12-15)
 
 - **Status:** accepted; meets [M10.2b25][m10-2b25] ([ADR-430][adr-430] decision 1); changes no recovery, staging or ejection model, sort, tolerance or reference
-- **Summary:** The four issues of the recovery events and the parts that drop away each get one of [ADR-412][adr-412]'s outcomes. Three are warned of by name wherever HPR Sim prints a flight that meets them: a dropped part's flight that no log has checked (#666), a push whose direction is assumed (#673), and an opening shock that no measured hobby opening checks (#1038). The fourth, #1274, is fixed: `hpr sim` and `hpr mc` note a motor's ejection charge that no device or split waits on, the note on a device set above apogee checks each part against its own top, and the recovery page gives the main's true height against a barometric altimeter's and Altus Metrum's rule for a main set above apogee.
+- **Summary:** The four issues of the recovery events and the parts that drop away each get one of [ADR-412][adr-412]'s outcomes. Three are warned of by name wherever HPR Sim prints a flight that meets them: a dropped part's flight no log has checked (#666), a push whose direction is assumed (#673), and an opening shock no measured hobby opening checks (#1038). #1274 is fixed: `hpr sim` and `hpr mc` note a motor's ejection charge no device or split waits on, the note on a device set above apogee checks each part's own top, and the recovery page gives the main's true height against a barometric altimeter's, and Altus Metrum's rule above apogee.
 
 [m10-2b25]: ../decisions-and-roadmap.md#m10-2b25
 [adr-086]: 0086-ejection-impulse-and-tumbling-pieces.md
