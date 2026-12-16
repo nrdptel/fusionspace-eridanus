@@ -41,6 +41,11 @@ closed = [
   { number = 994, by = "pull request #2064 (M10.2b17, ADR-434): a file's loaded and burnout masses are held to the record's within 5% either way, a fetched file's as a bundled one's, each warning naming the file's mass and the record's, with a mutation probe of the bound", fixed = true },
   { number = 1314, by = "pull request #2064 (M10.2b17, ADR-434): each warning of a motor mass off its record's, its doc comments and the page say which way the apogee moves by which part of the mass is wrong and by the rocket, and a test flies each on a light rocket and a heavy one", fixed = true },
   { number = 1412, by = "pull request #2064 (M10.2b17, ADR-434): the digest table covers the 1,228 solid digests of OpenRocket 24.12's database, 1,142 matched to a bundled file, which flies its own masses; a digest with no match draws a warning", fixed = true },
+  { number = 879, by = "pull request #NNNN (M10.2b26, ADR-435): a design whose stored simulation flies on OpenRocket 26.xx's drag or stability tables is refused, every configuration and --motor alike, with a message naming the simulation and the table and what to do; a stored result flown on tables is excluded as a reference with its own reason", fixed = true, first_sort = "unknown", audit = "unknown" },
+  { number = 916, by = "pull request #NNNN (M10.2b26, ADR-435): three probe designs record what OpenRocket 24.12 saves and weighs for a mass component under an override, cleared before and after saving, and a test holds the reader to all three; the .ork page states the rule and openrocket#3398", fixed = true, first_sort = "unknown", audit = "unknown" },
+  { number = 1067, by = "pull request #NNNN (M10.2b26, ADR-435): the reader places a fin tab by the last <tabposition>, as OpenRocket 24.12 applies it, and reads absolute and after as it measures them, held to eight probe designs; the writer measures the place from the end the last copy names", fixed = true },
+  { number = 1353, by = "pull request #NNNN (M10.2b26, ADR-435): a .ork motor's <nozzleexitdiameter> becomes its nozzle, flown against standard sea-level pressure, as OpenRocket 26.xx flies it, and is written back", fixed = true },
+  { number = 1552, by = "pull request #NNNN (M10.2b26, ADR-435): the .orc reader warns of a surface material over 1 kg/m2, twice the heaviest cloth PIA-C-8021C lists, and a design check warns of a canopy or streamer cut from one", fixed = true },
 ]
 
 [audit]
@@ -1292,17 +1297,6 @@ side = "-"
 evidence = "Docs: explain OpenRocket's tube-fin lift gap (Ribner vs Weissinger formula) on the aero page and ADR-102; code-to-code explanation, no number changes."
 
 [[issue]]
-number = 879
-title = "Fly or refuse an .ork whose whole-rocket aero tables replace OpenRocket's compon"
-sort = "unknown"
-bears_on = "apogee (ork with aero tables)"
-side = "sign not measured"
-evidence = "An .ork carrying OpenRocket 26.xx whole-rocket aero tables flies HPR Sim's component model silently; a different rocket's numbers, direction depends on the tables."
-warned = false
-warned_by = ""
-audit = "unknown"
-
-[[issue]]
 number = 890
 title = "Wind: join a power or log law near the ground to a table aloft"
 sort = "unknown"
@@ -1356,17 +1350,6 @@ bears_on = "none"
 side = "-"
 evidence = "Reason text for withheld GNSS readings names only overshoot; wording, the readings stay withheld."
 audit = "not-accuracy"
-
-[[issue]]
-number = 916
-title = "Read a mass component whose <mass> carries OpenRocket's override value (openrock"
-sort = "unknown"
-bears_on = "mass, CG (ork mass override)"
-side = "sign not measured"
-evidence = "Unprobed: which value the .ork reader takes when <mass> carries OpenRocket's override value (openrocket#3398); no sign or wrong number measured yet."
-warned = false
-warned_by = ""
-audit = "unknown"
 
 [[issue]]
 number = 936
@@ -1575,16 +1558,6 @@ side = "interval covers less than 90% for some loggers"
 evidence = "By-logger counts fail ADR-257's test though pooled passes; the 500 Hz IMU's flight-time interval holds about 87% on set A and 82% on set B."
 warned = true
 warned_by = "crates/hpr-flightdata/src/readings/issues.rs ReadingsIssue::TimesByLogger (hpr analyze and Python, on every 90% interval of liftoff, landing or the flight time; hpr compare on the flight time's; M10.2b11)"
-
-[[issue]]
-number = 1067
-title = "ork: a fin tab placed by a center and an absolute tabposition is read from the f"
-sort = "unknown"
-bears_on = "stability margin (fin-tab CG)"
-side = "sign not measured"
-evidence = "Reader takes the first of two tabposition elements and places the tab several mm from OpenRocket's reading; which element OpenRocket applies is unsettled, so the CG shift's sign is open."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1070
@@ -2071,16 +2044,6 @@ evidence = "Asks M6.4's margin check to bound a deployed brake's own normal forc
 note = "moved in review: the feature it bears on is not built"
 
 [[issue]]
-number = 1353
-title = "Read, or warn about, the nozzle exit diameter a 26.xx .ork may carry"
-sort = "flattering"
-bears_on = "apogee from a 26.xx .ork with nozzle exit"
-side = "apogee reads low"
-evidence = "OpenRocket's nozzle exit diameter raised one design's apogee 8.47%; HPR Sim's reader drops it silently, flying no exit."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1355
 title = "Carry the re-checked figures into the research notes that quote the old ones"
 sort = "not-accuracy"
@@ -2371,16 +2334,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "A note on OpenRocket's new beta for a later oracle run; it claims no error in a number HPR Sim prints."
-
-[[issue]]
-number = 1552
-title = ".orc reader: warn on a surface material far too heavy, as on one too light (a pa"
-sort = "mixed"
-bears_on = "recovery part mass, so apogee, top speed, descent rate"
-side = "flattering where a part is read 1,000x heavy: apogee and top speed read low; descent rate reads high (safe)"
-evidence = "The reader accepts a parts-file Paper at 90 kg/m2 (0.09 meant) with no warning, so a streamer or shroud cut from it weighs a thousand times too much."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1554

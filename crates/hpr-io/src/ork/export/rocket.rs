@@ -816,7 +816,7 @@ impl<'a> Writer<'a> {
             // applies the last, so the number is measured from the end the kept copy names, as
             // the reader measures it: `absolute` and `top` from the leading edge, as `front`.
             // Where no number reads back exactly, the nearest is written, which reads back off by
-            // a rounding error, far under a micrometre; measured from the leading edge, the place
+            // a rounding error, far under a micrometer; measured from the leading edge, the place
             // itself always does. The reader takes the end from `relativeto` alone, and so does
             // this.
             let from = self.kept.attributes.iter().find_map(|kept| {

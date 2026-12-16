@@ -1610,8 +1610,8 @@ fn a_fin_tab_is_placed_from_the_root_leading_edge_whichever_way_the_file_measure
 }
 
 /// #1067: where a file writes `<tabposition>` twice, the last is read, as OpenRocket 24.12 applies
-/// it on its probes, whatever the first says. OpenRocket writes `center` then `absolute` for a tab
-/// it places from the tip; read from the first, such a tab sat `(root - tab)/2` aft of where
+/// it on its probes, whatever the first says. OpenRocket saves `center` then `absolute` for a tab
+/// placed by `absolute`; read from the first, such a tab sat `(root - tab)/2` aft of where
 /// OpenRocket puts it. A last copy that isn't a number leaves the first, with a warning.
 #[test]
 fn a_fin_tab_written_twice_is_placed_by_its_last_copy() {
@@ -3112,7 +3112,6 @@ fn supplied_curves_are_used_by_digest_only() {
     assert_eq!(none.source(), "the supplied curves");
 }
 
-/// Reads a design from raw XML, expecting it to read.
 /// #1353: OpenRocket's 26.xx snapshot writes a motor's nozzle exit as `<nozzleexitdiameter>`, in
 /// meters, at the end of its `<motor>`, `0` for none (its edge build of 2026-10-07,
 /// `26.xx-SNAPSHOT-44feea394`, saving a design with one set). A motor that states one flies with
@@ -3290,6 +3289,7 @@ fn a_design_whose_simulation_flies_on_aerodynamic_tables_is_refused() {
     );
 }
 
+/// Reads a design from raw XML, expecting it to read.
 fn read_design(xml: &[u8]) -> Design {
     design(&read(xml).expect("a readable design").value).value
 }

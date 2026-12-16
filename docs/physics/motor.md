@@ -35,7 +35,7 @@ burn, mass and ejection delay.
   ([the whole catalog](#the-whole-catalog)). Propellant burns in proportion to the
   impulse delivered, an approximation. With only catalog data, the center of mass stays at
   mid-length. Commercial motor files give no nozzle exit size, so thrust at altitude goes
-  uncorrected unless one is supplied. Grain temperature isn't modeled either: every motor flies
+  uncorrected unless one is supplied, as a design's JSON or an OpenRocket 26.xx `.ork` can. Grain temperature isn't modeled either: every motor flies
   its certified curve, fired with the grain at about 15 to 25 °C. A grain 10 K warmer delivers
   0.1% to 0.8% more impulse, which adds 0.06 to 1.3% to apogee. Its shorter, harder burn moves
   apogee by −0.2 to +0.4% too, or by +1.1 to +2.2% for a slow, long burn. So on a hot day the
@@ -310,7 +310,7 @@ Four things to know about a motor built from a file:
   `Propellant::Grains` does better
   ([Where the propellant is](#where-the-propellant-is)).
 - Its nozzle size is unknown, so its thrust is not corrected for altitude
-  ([Thrust at altitude](#thrust-at-altitude)).
+  ([Thrust at altitude](#thrust-at-altitude)), unless an OpenRocket 26.xx `.ork` states it.
 
 ### Which way a wrong mass moves the apogee
 
@@ -746,6 +746,14 @@ $$
   So a motor read from a file or the catalog gets no correction. A flight on such a motor gets
   issue #1264's warning that its thrust is the curve's as measured, at every air pressure: from a
   site above the motor's test stand its apogee reads low ([recovery's warnings](recovery.md#its-warnings)).
+- A `.ork` written by OpenRocket 26.xx can state a motor's exit diameter
+  ([the `.ork` page](../format/ork.md#where-the-thrust-curve-comes-from)). HPR Sim then flies the
+  correction with standard sea-level pressure (101,325 Pa) as $p_{\mathrm{ref}}$, the guess above,
+  and OpenRocket 26.xx's own flights agree with that reference: on a probe of an A8 with a
+  12.3 mm (0.48 in) exit flown from 1,400 m (4,593 ft), the exit adds 58.8 m (193 ft) to the
+  apogee in both. A nozzle that size is too wide for an A8; the probe only tests the
+  correction. The measurement is in
+  [ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md).
 - A nozzle may leave `reference_pressure_pa` empty (`None`, `null` in a design file). The curve is
   then flown as it is at every pressure, which is what RocketPy does by default: its
   `Motor(reference_pressure=None)` makes `pressure_thrust` zero ([`motor.py:1188-1189`][rp-1173]).

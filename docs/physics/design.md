@@ -915,6 +915,7 @@ raises one.
 | `shoulder_tight_in_tube` | warning | a shoulder reaches past the bore it fits into by no more than the fit tolerance: a fit to sand |
 | `shoulder_past_tube_end` | warning | a shoulder runs past the far end of the body part it fits into |
 | `weighs_nothing` | warning | a part with length weighs nothing, and no mass override covers it: its own, a parent's that includes its children, or its stage's ([a part that weighs nothing](#surfaces-shoulders-and-the-exhaust)) |
+| `fabric_too_heavy` | warning | a parachute's canopy or a streamer is cut from a fabric heavier than 1 kg/m² (`HEAVIEST_FABRIC_KG_M2`), and no mass override covers it ([a fabric too heavy](#surfaces-shoulders-and-the-exhaust)) |
 
 - A part's radial reach is measured about the parent's own axis: the distance between the
   part's axis and the parent's, plus the part's radius. A part inside a clustered tube is measured
@@ -953,7 +954,8 @@ and attachments are read; a part inside the body has no outer surface. The named
 flagged.
 
 **The exhaust.** Motors from `.eng` and `.rse` files and from the catalog state no nozzle, so
-their exit radius is unknown ([Motors](motor.md)). For them:
+their exit radius is unknown ([Motors](motor.md)). Nor do `.ork` motors, unless the file, as
+OpenRocket 26.xx can, states the nozzle's exit diameter. For motors with no nozzle:
 
 - A body part of the motor's stage aft of its nozzle that leaves no opening at the motor's axis
   is an error (`exhaust_blocked`). A tail drawn closed to a point, or solid, is the usual case.
@@ -962,9 +964,9 @@ their exit radius is unknown ([Motors](motor.md)). For them:
 - An internal part aft of the nozzle that reaches inside the case's radius warns
   (`exhaust_through_part`). A ring with a smaller bore, a bulkhead or a packed part are examples.
 
-A motor written with its nozzle, as a design's JSON can give it, is held to its exit radius
-instead. Any body part narrower than that from the motor's axis is an error. Any internal part
-reaching inside it warns. Why an unknown exit can't be an error short of a closed tail is
+A motor written with its nozzle, as a design's JSON or such a `.ork` can give it, is held to its
+exit radius instead. Any body part narrower than that from the motor's axis is an error. Any
+internal part reaching inside it warns. Why an unknown exit can't be an error short of a closed tail is
 [ADR-408](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0408-design-checks-hold-an-unknown-nozzle-to-its-axis-and-a-mis-drawn-example-to-its-errors.md).
 
 A nozzle more than one diameter of its body tube forward of its stage's aft end warns
@@ -990,6 +992,15 @@ rigid, so it must pass the narrowest room along it.
 mass override covers it: its own, one on a part it hangs from that includes its children, or its
 stage's. A density of zero, or a tube with no wall, as `.ork` files often have, gives it no mass.
 Set a density or a mass override to weigh it.
+
+**A fabric too heavy.** A parachute's canopy or a streamer cut from a fabric heavier than 1 kg/m²
+warns (`fabric_too_heavy`), unless a mass override covers it as above. No parachute cloth comes
+near that: the heaviest the industry's nylon standard lists, PIA-C-8021C (2013, §1.2), may weigh at
+most 14.00 oz/yd² (474.7 g/m²), under half the bound. Such a density is a value or a unit written
+wrong. One of OpenRocket's own parts files gives a paper as 90 kg/m² where 0.09 kg/m² is meant, which
+would make a 0.6 m (24 in) canopy weigh 25 kg (56 lb). The part flies as heavy as stated: correct
+the density, or set a mass override. The [`.orc` reader](../format/orc.md) warns of such a fabric
+too.
 
 #### Wider than its parent
 

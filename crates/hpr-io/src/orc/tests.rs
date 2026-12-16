@@ -81,6 +81,12 @@ fn every_bundled_file_reads_with_only_the_known_warnings() {
     assert_eq!(count(WarningKind::MaterialUndefined, ""), 3);
     assert_eq!(count(WarningKind::Implausible, "its inside diameter"), 3);
     assert_eq!(count(WarningKind::Implausible, "g/m2 is"), 6);
+    // None is heavier than any parachute cloth (#1552): the heavy paper the issue names is in
+    // OpenRocket's `fliskits-legacy.orc`, which is not built in.
+    assert_eq!(
+        count(WarningKind::Implausible, "heavier than any parachute cloth"),
+        0
+    );
     let fabrics: Vec<_> = warnings
         .iter()
         .filter(|(_, warning)| warning.message.contains("g/m2 is"))

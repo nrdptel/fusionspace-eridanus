@@ -463,6 +463,7 @@ until someone rewrites it in plainer words.
 | [ADR-432: M10.2b25, recovery events and the parts that drop away][adr-432] | The four issues of the recovery events and the parts that drop away each get one of [ADR-412][adr-412]'s outcomes. Three are warned of by name wherever HPR Sim prints a flight that meets them: a dropped part's flight no log has checked (#666), a push whose direction is assumed (#673), and an opening shock no measured hobby opening checks (#1038). #1274 is fixed: `hpr sim` and `hpr mc` note a motor's ejection charge that nothing fires with, the note on a device set above apogee checks each part's own top, and the recovery page gives the main's true height against a barometric altimeter's, and Altus Metrum's rule above apogee. |  |
 | [ADR-433: The boost cut moves a low run on the pad back to it, and what a moved cut does is measured][adr-433] | Before liftoff, a run of readings more than 10 m (33 ft) under the pad that jumps back to it is moved to the pad's height before the boost cut fits a line across the jump. [ADR-424][adr-424]'s 12 early cuts are now made at their clean logs' samples, and so are all 97,272 logs of a new sweep with a run 11 m (36 ft) low or more. On synthetic logs, a cut moved by 1.1 s early to 1.4 s late shifts the predicted apogee by 3% at most. Bad readings that run past ignition, which the fit still reads, shift it by 12% low to 14% high. |  |
 | [ADR-434: M10.2b17 in three, and the motors a file names][adr-434] | [M10.2b17](#m10-2b17)'s twelve issues bear on three places that share little code: the motor a file names, a design file as it is read, and a design written back with its inertia. So it is cut in three. The first, motors, is met here. A `.ork` motor now flies the bundled file its digest names for 1,142 of the 1,228 solid digests in OpenRocket 24.12's database, with that file's own masses, and says so when none matches (#1412). A fetched file's burnout and loaded masses are held to ThrustCurve.org's record, as a bundled motor's are (#994). Each warning of a mass off its record's says which way each part of the mass moves the apogee (#1314). |  |
+| [ADR-435: M10.2b26, design files read as OpenRocket applies them][adr-435] | [M10.2b26](#m10-2b26)'s five issues are each fixed. A fin tab is placed by the last `<tabposition>` a file writes, as OpenRocket 24.12 applies it, with `absolute` and `after` read as it measures them (#1067). A mass override that OpenRocket saved into the part's own mass is read as OpenRocket reads it, now probed and pinned (#916). A `.ork` motor's nozzle exit flies, against standard sea-level pressure, as OpenRocket 26.xx flies it (#1353). A design whose stored simulation flies on aerodynamic tables is refused, with a message naming the table (#879). A fabric over 1 kg/m² is warned of in a parts file and in a design (#1552). |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1136,7 +1137,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b23"></a>[M10.2b23][done-8] | The margin's printed figures | done |
 | <a id="m10-2b24"></a>[M10.2b24][done-8] | The descent's drag | done |
 | <a id="m10-2b25"></a>[M10.2b25][done-8] | Recovery events and the parts that drop away | done |
-| <a id="m10-2b26"></a>[M10.2b26][phase-8] | Design files as they are read | not yet done |
+| <a id="m10-2b26"></a>[M10.2b26][done-8] | Design files as they are read | done |
 | <a id="m10-2b27"></a>[M10.2b27][phase-8] | A design written back, and its inertia | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
@@ -1687,6 +1688,7 @@ is the milestone that added or will add that test.
 [adr-432]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md
 [adr-433]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0433-the-boost-cut-moves-a-low-run-on-the-pad-back-to-it.md
 [adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
+[adr-435]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
