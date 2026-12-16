@@ -646,7 +646,6 @@ three personas and two or three planted defects, void if it catches none (ADR-37
   §4's list carries its warning.
   - [ ] **M10.2b The release** (ADR-412: in eight; met when they are). *Done when:* M10.2's, whole.
     - [ ] **M10.2b3 The warnings the sort asks for** (ADR-414: in ten; -418, -425, -430 more). *Done when:* ADR-412's.
-      - [ ] **M10.2b25 Recovery events and the parts that drop away** *Done when:* ADR-430's.
       - [ ] **M10.2b17 Design files and masses** *Done when:* ADR-414's.
       - [ ] **M10.2b18 Weather, wind and launch** *Done when:* ADR-414's.
     - [ ] **M10.2b4 The analyzer's survey, landing page and tour** *Done when:* ADR-412's.

@@ -37,6 +37,7 @@ closed = [
   { number = 1255, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page names the taper factor's turn above a taper ratio of 0.870, up to 1.04% high, and off-axis wood grain in the coupled class with its open sign", fixed = true },
   { number = 1769, by = "pull request #2042 (M10.2b16, ADR-430): the flutter page and FlutterMargin::speed_ratio give Martin's case for each side above Mach 2, and FlutterPanel::issues warns of a fin the figure 3 reading passes past its flutter speed, a test and a mutation probe pinning it", fixed = true },
   { number = 755, by = "pull request #2054 (ADR-431): the recovery page gives the tumble fit's length range, 2.3 to 2.8 diameters, the length effect's size and sign for a tumbling and a flat fall from TN D-540 Fig. 5, and places the 36 m/s case at the drag crisis's start with both signs", fixed = true },
+  { number = 1274, by = "pull request #2056 (M10.2b25, ADR-432): hpr sim and hpr mc note a motor's ejection charge no device or split waits on, with its delay and when it fires against apogee; the main-above-apogee note checks each part against its own top; the recovery page gives the main's true against barometric height and Altus Metrum's 2 s rule", fixed = true },
 ]
 
 [audit]
@@ -638,8 +639,8 @@ sort = "unknown"
 bears_on = "dropped booster's descent and drift"
 side = "sign not measured"
 evidence = "Dropped booster flown as a point with only its recovery device's drag, validated against nothing; no log yet sizes or signs the error."
-warned = false
-warned_by = "issues.rs #179 and #354 warn on dropped boosters and separated parts, without naming #666"
+warned = true
+warned_by = "KnownIssue::DroppedPartUnchecked in crates/hpr-sim/src/issues.rs (M10.2b25): every booster or parallel stage that flies on its own, beside #179, in hpr sim, compare, fit and Python; its peak, descent rate and landing either way"
 
 [[issue]]
 number = 667
@@ -688,8 +689,8 @@ sort = "unknown"
 bears_on = "ejected parts' deployment paths"
 side = "sign not measured"
 evidence = "Row G20: which end a pushed part leaves through is assumed from body attitude, a guess for a mid-body drogue; no logged deployment sets a sign."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::PushDirectionAssumed in crates/hpr-sim/src/issues.rs (M10.2b25): ejection_issue_warnings, on a push that parts the stack after a device opened on it or a part flying on its own; ejections fly only through the library"
 
 [[issue]]
 number = 674
@@ -1529,8 +1530,8 @@ sort = "mixed"
 bears_on = "opening load"
 side = "Instant reads low on 500 Hz Blue Raven logs"
 evidence = "Measured k above 1 on 4 of 6 Blue Raven mains (50 ms), so Instant reads below the peak; UAH load cells put it 2.3 to 3.5 times above."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::OpeningLoadUnmeasured in crates/hpr-sim/src/issues.rs (M10.2b25): every flight where any device but a tumble opens, in hpr sim, compare, fit and Python, giving both measured sides"
 
 [[issue]]
 number = 1041
@@ -1905,16 +1906,6 @@ side = "passes fins the flutter rule flags; mu* reads zero"
 evidence = "Guide example reports 'within every limit' for fins 2.4 to 4.2x above TN 4197's D/G band; Morris reads an interaction factor zero in 53% of 10-path screenings."
 warned = false
 warned_by = ""
-
-[[issue]]
-number = 1274
-title = "Recovery events: an unheard motor charge isn't flown or noted, the main fires on"
-sort = "mixed"
-bears_on = "deployment speed; main deployment height"
-side = "unflown backup charge hides a deployment at 46.8 m/s; main height either way"
-evidence = "A 6 s backup on a 10.7 s coast blows the bay climbing at 46.8 m/s, unflown; main fires at 139.6 to 164.1 m true height for a 150 m setting."
-warned = false
-warned_by = "the delay line mentions the motor charge (#1257), not naming #1274"
 
 [[issue]]
 number = 1281

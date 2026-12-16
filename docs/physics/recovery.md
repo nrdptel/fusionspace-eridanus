@@ -394,6 +394,15 @@ A device's charge fires at its `Trigger`:
   even if its center of mass rises for a moment. It can rise when a part is let go there
   ([Released mass](released-mass.md#what-happens-at-the-release)). Without a release that is
   the same rule.
+  - The height is the center of mass's true height. An altimeter reads its height above the pad
+    from the air's pressure, by the standard atmosphere
+    ([its main setting](../research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
+    So on a day off the standard it fires its main at another true height.
+  - By the [hypsometric equation](../glossary.md#hypsometric-equation) the true height goes as the
+    air's temperature. From a sea-level pad, a 150 m (492 ft) setting fires at 139.6 m (458 ft) on a
+    day 20 K colder than the standard and at 160.4 m (526 ft) on one 20 K warmer.
+  - HPR Sim opens it at 150 m (492 ft) on either day, with `--temperature` or `--weather` too. On a
+    cold day the real main opens lower than the flight shows, and its time under the main is shorter.
 - `Time { time_s }`: a time on the flight's clock, which starts at launch, as the first motor
   lights, a little before [liftoff](../glossary.md#liftoff). An altimeter doesn't see the motor
   light, so its timer counts from its own launch detection, which comes later. The Raven's
@@ -605,6 +614,24 @@ body's own mass:
   (`a_nose_cone_ejected_before_apogee_leaves_the_summary_with_no_apogee_or_shock`, in
   `pieces.rs`).
 
+**Against measured hobby openings.** Two sets of logs check the `Instant` peak, and they disagree
+on its sign. No measured hobby opening has checked a filling time.
+
+- Six public flights log a main opening at 500 Hz, all on Featherweight Blue Ravens
+  ([hobby main openings logged at 500 Hz](../research/hobby-deployment-fast-logs.md)). One
+  section's peak deceleration, as a mean over 50 ms, ran 0.49 to 2.65 times the `Instant` figure
+  (median 1.26), above it on four. Over 200 ms it ran 0.16 to 1.05.
+- These factors are the project's own readings of those logs. One section's accelerometer is not
+  the canopy's load, and its tumbling adds to the reading.
+- Two load-cell flights of one 72 in (1.83 m) main measured 0.43 and 0.29 of the `Instant` figure
+  ([canopy opening loads](../research/canopy-opening-loads.md)). There `Instant` read 2.3 to 3.5
+  times high.
+
+So on four of the six logs the simulator's opening shock reads low: the side that flatters a
+harness and its hardware. Every flight with a device other than a tumble prints issue
+[#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038) for this
+([Its warnings](#its-warnings)).
+
 **Don't size recovery hardware from the simulator's opening load.** Use a dedicated opening-load
 method and the hardware's own ratings. Ludtke's law and Pflanz's $X_1$ reduction factor are
 candidates for a later [milestone](../glossary.md#milestone).
@@ -743,15 +770,19 @@ both landings, and let the range safety officer decide.
 
 ### Its warnings
 
-`hpr sim`, `hpr compare`, `hpr fit` and Python's flights name four known issues of the descent and
+`hpr sim`, `hpr compare`, `hpr fit` and Python's flights name five known issues of the descent and
 the motor wherever a flight meets them, each message with both signs
-([ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings). A flight on a drag of its own
-meets them too: the devices and the motor's thrust are no part of the drag's buildup.
+([ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings, and
+[ADR-432](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md), the opening shock's). A flight on a drag of its own
+meets them too: the devices and the motor's thrust are no part of the drag's buildup. The parts
+that come apart have their own (issues #179, #354, #666 and #673, in
+[Validation](../VALIDATION.md#the-separated-parts-warnings)).
 
 | issue | the condition | which way |
 |---|---|---|
 | [#741](https://github.com/nrdptel/fusionspace-eridanus/issues/741) | a canopy, or a drag area given directly (as a `.ork` file's parachute flies), opens | on lines about as long as the canopy is wide, a main's descent time and drift read short; on lines 0.6 as long, at 20 to 22 ft/s, its landing energy reads low ([Drag area](#drag-area)) |
 | [#756](https://github.com/nrdptel/fusionspace-eridanus/issues/756) | any device but a tumble opens | the descent time and drift read short, most under a drogue ([what the airframe's drag would add](#airframe-drag)) |
+| [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038) | any device but a tumble opens | the opening shock, opening at once or over a filling time, may read low or high: low on four of six public 500 Hz logs of hobby mains, high on two load-cell flights ([Against measured hobby openings](#the-opening-load)) |
 | [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | a streamer whose drag a correlation gives opens | a pleated streamer's descent time and drift read short; a rolled one's descent rate may read low |
 | [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low, and from below it high if the motor burns out below the stand's height |
 
@@ -1046,6 +1077,9 @@ taken that away.
 - **The push's direction is assumed** whenever the airframe isn't flying whole with nothing open
   ([evidence row G20](../evidence.md#g20)).
   It goes by the velocity through the air, as above. A payload always leaves forward.
+  [`ejection_issue_warnings`](../api/hpr_sim/issues/fn.ejection_issue_warnings.html) names issue
+  [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) for such a push, and the
+  example prints it. A push of zero, or one on the whole airframe with nothing open, doesn't warn.
 - **No powered separation with ejections.** A sustainer flies on a design cut at its stage
   boundary, whose components aren't the pieces the ejections were given for. So it is refused,
   and so is an ejection ahead of a separation that would light a motor.
@@ -1110,10 +1144,20 @@ Some devices never open, and some are refused:
   to open at `lowerstageseparation` opens at the split right behind its stage when that split
   comes with nothing left to burn ([Staging](staging.md#a-payload-dropped-with-nothing-left-to-burn)).
   It is refused otherwise. The flight then falls on its airframe alone, with the reason in its notes.
-- **A height above the apogee.** HPR Sim opens such a device at apogee, as an altimeter below its
-  main's height at apogee would fire. OpenRocket's one probed run never opened it
-  ([what the words mean](../format/ork.md#what-the-words-mean)). `hpr sim` notes when this
-  happens.
+- **A height above the apogee.** HPR Sim opens such a device at apogee, as RocketPy's numeric
+  trigger does (`parachute.py:354-364`). OpenRocket's one probed run never opened it
+  ([what the words mean](../format/ork.md#what-the-words-mean)).
+  - Of the altimeter makers' manuals, two say what they do then
+    ([the altimeters' main settings](../research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
+    Altus Metrum's: "If the apogee charge fires below this altitude, then the main charge will fire
+    two seconds after the apogee charge fires"
+    ([*The Altus Metrum System*](https://altusmetrum.org/AltOS/doc/altusmetrum.pdf), v1.9.22.2,
+    p. 39). The Jolly Logic Chute Release lets go at once. The others don't say.
+  - Against an Altus Metrum altimeter, the flight opens the main 2 s early. In those 2 s the rocket
+    gains at most $g \times 2\ \mathrm{s} = 19.6$ m/s (64 ft/s) of falling speed. So the flight's
+    main opens slower than the real one, and its opening shock reads low.
+  - `hpr sim` notes when this happens. It checks a part dropped at a split against that part's own
+    highest point.
 - **The height's zero.** HPR Sim counts a height from the ground. OpenRocket counts it from where the
   center of mass starts on the pad. So HPR Sim opens a device set to a height that much lower.
 
