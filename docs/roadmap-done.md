@@ -496,6 +496,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b23 The margin's printed figures ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b16 Flutter ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b24 The descent's drag ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b25 Recovery events and the parts that drop away ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2452,6 +2453,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b23 The margin's printed figures** *Done when:* ADR-425's.
       - [x] **M10.2b16 Flutter** *Done when:* ADR-430's.
       - [x] **M10.2b24 The descent's drag** *Done when:* ADR-430's.
+      - [x] **M10.2b25 Recovery events and the parts that drop away** *Done when:* ADR-430's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

@@ -21,9 +21,10 @@ use std::error::Error;
 
 use hpr_core::geodesy::Geodetic;
 use hpr_design::{Ignition, Rocket};
+use hpr_sim::issues::separated_part_issue_warnings;
 use hpr_sim::{
-    CanopyType, Device, DeviceDrag, Environment, EventKind, FlightSettings, Rail, Separation,
-    Simulation, Trigger,
+    CanopyType, Device, DeviceDrag, Environment, EventKind, FlightMetrics, FlightSettings, Rail,
+    Separation, Simulation, Trigger,
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -89,7 +90,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             0,
         ))?;
 
-    let flight = simulation.run(&mut ())?;
+    let mut metrics = FlightMetrics::new();
+    let flight = simulation.run(&mut metrics)?;
+    let summary = metrics.summary(&flight, simulation.environment())?;
 
     println!("A 54 mm sustainer on a 75 mm booster, J760 then I175, calm air");
     println!("Not yet validated: see the Accuracy page before trusting these numbers.");
@@ -137,6 +140,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             body.final_sample.time_s,
             body.final_sample.cg_velocity_enu_m_s.length(),
         );
+    }
+    // The known issues of a part flown on its own, each by its number.
+    for warning in separated_part_issue_warnings(&flight, summary.max_mach) {
+        println!("{}", warning.message());
     }
     Ok(())
 }

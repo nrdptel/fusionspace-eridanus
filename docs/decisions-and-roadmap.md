@@ -460,6 +460,7 @@ until someone rewrites it in plainer words.
 | [ADR-429: M10.2b23, the margin's printed figures][adr-429] | Three fixes and one warning. #1223: the text rounds each margin and the rail exit speed down and the vertical descent and landing speeds up, and on one log `hpr analyze` its top speed down and descent rates up, so none of them prints on its flattering side. #1249: `hpr sim` gives the margin on the pad, motors loaded, before the rail exit's and the least, names a caliber that isn't the widest body's, and `hpr mc` spreads all three. #1354: the margin line names its center of gravity's source. #1777: a shoulder drawn out of place warns by name, at any speed. |  |
 | [ADR-430: M10.2b16 in three, and the flutter readings' warnings][adr-430] | [ADR-414][adr-414] gave [M10.2b16](#m10-2b16) fourteen recovery and flutter issues. They print in three places that share no code: the fin flutter readings, the descent under the recovery devices, and the recovery events with the parts that drop away. So [M10.2b16](#m10-2b16) is cut in three by those places, and the first, flutter, is met here. A flutter reading now gives its known issues: #675 on every reading, and #1769 where the figure 3 reading passes a fin that flies faster than its flutter speed, which only happens past Mach 2. The flutter page closes #1150, #1155, #1255 and #1769. |  |
 | [ADR-431: M10.2b24, the descent's drag warnings][adr-431] | The five issues of the descent's drag each get one of [ADR-412][adr-412]'s outcomes. Four are warned of by name wherever HPR Sim prints a flight that meets them: a parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve flown as measured at every air pressure (#1264). The fifth, #755, closes on the recovery page's text, which its *done when* asks for. |  |
+| [ADR-432: M10.2b25, recovery events and the parts that drop away][adr-432] | The four issues of the recovery events and the parts that drop away each get one of [ADR-412][adr-412]'s outcomes. Three are warned of by name wherever HPR Sim prints a flight that meets them: a dropped part's flight no log has checked (#666), a push whose direction is assumed (#673), and an opening shock no measured hobby opening checks (#1038). #1274 is fixed: `hpr sim` and `hpr mc` note a motor's ejection charge that nothing fires with, the note on a device set above apogee checks each part's own top, and the recovery page gives the main's true height against a barometric altimeter's, and Altus Metrum's rule above apogee. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1132,7 +1133,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b22"></a>[M10.2b22][done-8] | Past the base, faster than sound, imported tables | done |
 | <a id="m10-2b23"></a>[M10.2b23][done-8] | The margin's printed figures | done |
 | <a id="m10-2b24"></a>[M10.2b24][done-8] | The descent's drag | done |
-| <a id="m10-2b25"></a>[M10.2b25][phase-8] | Recovery events and the parts that drop away | not yet done |
+| <a id="m10-2b25"></a>[M10.2b25][done-8] | Recovery events and the parts that drop away | done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1679,6 +1680,7 @@ is the milestone that added or will add that test.
 [adr-429]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0429-m10-2b23-the-margins-printed-figures.md
 [adr-430]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0430-m10-2b16-in-three-and-the-flutter-readings-warnings.md
 [adr-431]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md
+[adr-432]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

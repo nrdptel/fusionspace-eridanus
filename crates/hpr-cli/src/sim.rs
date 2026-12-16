@@ -259,7 +259,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         configuration_label,
         flown_motors: _,
         motor_source: _,
-        placed: _,
+        placed,
         names: _,
         design_name,
         rocket: _,
@@ -285,6 +285,8 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let apogee_s = flight.summary().apogee.map(|apogee| apogee.time_s);
     let braked = braked(&recovery, apogee_s);
     read.notes.extend(flight_notes(&recovery, &flight));
+    read.notes
+        .extend(unheard_charges(&placed, &devices, &separations, &flight));
     read.warnings.extend(beyond_profile(
         args.flight.weather.as_deref(),
         flight.beyond_tables(),
@@ -2476,8 +2478,12 @@ fn flown_separation(
 }
 
 /// What a flown flight's own numbers add to its notes: a fall from apogee before the first device
-/// opened, a device set to open above the apogee, and a dropped part that climbs above the
-/// flight's apogee. `recovery` is [`recovery_flown`]'s.
+/// opened, a device set to open above the apogee of the part that carries it (#1274), and a
+/// dropped part that climbs above the flight's apogee. `recovery` is [`recovery_flown`]'s.
+///
+/// A separated part's highest point is its own apogee or, for one that never climbed after it
+/// came apart, where it started; a device set above it opens there, as the stack's opens at its
+/// apogee.
 pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<String> {
     let mut notes = Vec::new();
     let apogee_s = flight.summary().apogee.map(|apogee| apogee.time_s);
@@ -2492,18 +2498,47 @@ pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<Strin
             opened_s - apogee_s
         ));
     }
-    if let Some(apogee_m) = flight.apogee_m() {
-        for device in recovery {
-            if let Some(height_m) = device
-                .height_above_ground_m
-                .filter(|height_m| *height_m > apogee_m)
-            {
-                notes.push(format!(
-                    "`{}` is set to open {height_m} m ({}) above the site, above the apogee, so \
-                     it opened at apogee. OpenRocket's flight of such a file never opens it",
-                    device.name,
-                    crate::units::feet(height_m)
-                ));
+    for device in recovery {
+        let Some(height_m) = device.height_above_ground_m else {
+            continue;
+        };
+        match device.body {
+            None => {
+                if flight
+                    .apogee_m()
+                    .is_some_and(|apogee_m| height_m > apogee_m)
+                {
+                    notes.push(format!(
+                        "`{}` is set to open {height_m} m ({}) above the site, above the apogee, \
+                         so it opened at apogee. OpenRocket's flight of such a file never \
+                         opens it. {ABOVE_APOGEE}",
+                        device.name,
+                        crate::units::feet(height_m)
+                    ));
+                }
+            }
+            Some(part) => {
+                let Some(body) = flight.result().bodies.iter().find(|body| body.body == part)
+                else {
+                    continue;
+                };
+                let (top_m, at) = match body.event(hpr_sim::EventKind::Apogee) {
+                    Some(apogee) => (apogee.sample.height_above_ground_m, "its apogee"),
+                    None => (
+                        body.start_sample.height_above_ground_m,
+                        "the split, falling",
+                    ),
+                };
+                if height_m > top_m {
+                    notes.push(format!(
+                        "`{}` is set to open {height_m} m ({}) above the site, above the highest \
+                         point of part {part}, which carries it, {}, so it opened at {at}. \
+                         {ABOVE_APOGEE}",
+                        device.name,
+                        crate::units::feet(height_m),
+                        crate::units::meters(top_m)
+                    ));
+                }
             }
         }
     }
@@ -2527,6 +2562,134 @@ pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<Strin
                     peak.sample.time_s
                 ));
             }
+        }
+    }
+    notes
+}
+
+/// What an altimeter does with a main set above its apogee, where its maker says (#1274): the
+/// Altus Metrum manual, v1.9.22.2, §12.6.1 (printed p. 39), and the Jolly Logic Chute Release's
+/// guide (`docs/research/altimeter-deploy-logic.md` §3).
+const ABOVE_APOGEE: &str = "An Altus Metrum altimeter fires its main 2 s after its apogee charge \
+                            in that case, and a Jolly Logic Chute Release lets go at once; other \
+                            makers' manuals don't say";
+
+/// A note for each motor whose ejection charge fires in `flight` with nothing set to it (#1274).
+/// A charge is heard when a device or split in `devices` and `separations`, or a motor's
+/// ignition, set to a charge or a burnout of a motor of its stage fires at the charge's own
+/// instant: a `.ork` file's `ejection` opens at its stage's first charge, an `ejectioncharge`
+/// split or ignition comes at the burnout plus that delay, and a cluster's motors of one delay
+/// fire together. One set later than the charge, as a `burnout` split with a longer delay, leaves
+/// it unheard: the charge comes first.
+///
+/// HPR Sim flies only the charges something is set to, so the note names the motor, its delay and
+/// when its charge fires: against the apogee, or, in a stage already dropped, against that
+/// stage's separation. A motor plugged, with no delay in seconds, failing or never lit (`placed`,
+/// the flight's motors) has no charge to note; motors with one designation and charge time are
+/// noted once.
+pub(crate) fn unheard_charges(
+    placed: &[hpr_design::PlacedMotor],
+    devices: &[hpr::Device],
+    separations: &[hpr::Separation],
+    flight: &Flight,
+) -> Vec<String> {
+    let events = &flight.result().events;
+    let ignition_s = |index: usize| match placed.get(index)?.mounted.ignition {
+        Ignition::Launch => Some(0.0),
+        _ => events
+            .iter()
+            .find(|event| event.kind == hpr_sim::EventKind::Ignition(index))
+            .map(|event| event.sample.time_s),
+    };
+    let burnout_s =
+        |index: usize| Some(ignition_s(index)? + placed.get(index)?.mounted.motor.burnout_time_s());
+    let fires_s = |index: usize| match placed.get(index)?.mounted.delay {
+        Some(Delay::Seconds(delay_s)) => Some(burnout_s(index)? + delay_s),
+        _ => None,
+    };
+    // Each instant something is set to a charge or a burnout, with the stage of the motor it is
+    // set to.
+    let set_to: Vec<(usize, f64)> = devices
+        .iter()
+        .map(|device| device.trigger)
+        .chain(separations.iter().map(|separation| separation.trigger))
+        .filter_map(|trigger| match trigger {
+            hpr::Trigger::MotorDelay { motor } => Some((placed.get(motor)?.stage, fires_s(motor)?)),
+            hpr::Trigger::Burnout { motor, delay_s } => {
+                Some((placed.get(motor)?.stage, burnout_s(motor)? + delay_s))
+            }
+            _ => None,
+        })
+        .chain(placed.iter().filter_map(|lit| {
+            let Ignition::Burnout { mount, delay_s } = &lit.mounted.ignition else {
+                return None;
+            };
+            let from = placed
+                .iter()
+                .position(|motor| &motor.mounted.mount == mount)?;
+            Some((placed[from].stage, burnout_s(from)? + delay_s))
+        }))
+        .collect();
+    // When each stage left the stack: the k-th separation event is `separations[k]`'s, and it
+    // drops every stage after its `after_stage`.
+    let separated_s: Vec<f64> = events
+        .iter()
+        .filter(|event| event.kind == hpr_sim::EventKind::Separation)
+        .map(|event| event.sample.time_s)
+        .collect();
+    let dropped_s = |stage: usize| {
+        separations
+            .iter()
+            .zip(&separated_s)
+            .filter(|(separation, _)| separation.after_stage < stage)
+            .map(|(_, &time_s)| time_s)
+            .reduce(f64::min)
+    };
+    let apogee_s = flight.apogee_time_s();
+    let mut notes: Vec<String> = Vec::new();
+    for (index, motor) in placed.iter().enumerate() {
+        let (Some(Delay::Seconds(delay_s)), Some(fires_s)) = (motor.mounted.delay, fires_s(index))
+        else {
+            continue;
+        };
+        let heard = set_to
+            .iter()
+            .any(|&(stage, time_s)| stage == motor.stage && (time_s - fires_s).abs() <= 1e-9);
+        if motor.fails || heard {
+            continue;
+        }
+        let (against, climbing) = match (dropped_s(motor.stage), apogee_s) {
+            (Some(dropped_s), _) if dropped_s < fires_s => (
+                format!(", after its stage was dropped at {dropped_s:.2} s"),
+                false,
+            ),
+            (_, Some(apogee_s)) if (fires_s - apogee_s).abs() < 0.005 => {
+                (", at apogee".to_owned(), false)
+            }
+            (_, Some(apogee_s)) if fires_s < apogee_s => {
+                (format!(", {:.2} s before apogee", apogee_s - fires_s), true)
+            }
+            (_, Some(apogee_s)) => (format!(", {:.2} s after apogee", fires_s - apogee_s), false),
+            (_, None) => (String::new(), false),
+        };
+        let after = if delay_s == 0.0 {
+            "at its burnout".to_owned()
+        } else {
+            format!("{delay_s} s after its burnout")
+        };
+        let climb = if climbing {
+            ", and can part the rocket while it climbs"
+        } else {
+            ""
+        };
+        let note = format!(
+            "`{}`'s ejection charge fires {after}, at {fires_s:.2} s{against}, and nothing in \
+             the design is set to fire with it, so this flight leaves it out. A real one fires \
+             then unless it is taken out{climb} (issue #1274)",
+            motor.mounted.designation
+        );
+        if !notes.contains(&note) {
+            notes.push(note);
         }
     }
     notes

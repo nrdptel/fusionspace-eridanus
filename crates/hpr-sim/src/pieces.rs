@@ -1962,6 +1962,99 @@ mod tests {
     }
 
     #[test]
+    fn a_push_whose_direction_is_assumed_warns_of_673() {
+        // M10.2b25: a push's direction is assumed where the body it parts has no attitude of its
+        // own: the stack once a device has deployed on it, or a body already flying as a point.
+        // The stack flying whole with nothing open is pushed along its axis, and a device that
+        // opens at the parting's own instant isn't hung from yet; neither warns, nor a parting
+        // with no push.
+        use crate::issues::{IssueKind, KnownIssue, ejection_issue_warnings};
+        let peak = crate::metrics::Peak {
+            value: 0.5,
+            time_s: 0.0,
+            height_above_ground_m: 0.0,
+        };
+        let warned = |sim: &Simulation, result: &FlightResult| -> Vec<KnownIssue> {
+            ejection_issue_warnings(sim.ejections(), result, Some(peak))
+                .into_iter()
+                .map(|warning| warning.issue)
+                .collect()
+        };
+        let assumed = [KnownIssue::PushDirectionAssumed];
+        let at_300_m = Trigger::Altitude {
+            height_above_ground_m: 300.0,
+        };
+        // The stack hanging from a drogue since apogee: its attitude froze there.
+        let drogue = || vec![canopy(0, 0.3, Trigger::Apogee), canopy(1, 0.9, at_300_m)];
+        let (sim, hanging) = nose_off_at_300_m(drogue(), 1.0);
+        assert_eq!(warned(&sim, &hanging), assumed);
+        let (sim, unpushed) = nose_off_at_300_m(drogue(), 0.0);
+        assert_eq!(warned(&sim, &unpushed), []);
+        // Whole with nothing open until 300 m, where both canopies open as the nose cone leaves.
+        let (sim, whole) = nose_off_at_300_m(
+            vec![canopy(0, 0.45, at_300_m), canopy(1, 0.9, at_300_m)],
+            1.0,
+        );
+        let parting_s = whole.event(EventKind::Ejection(0)).unwrap().sample.time_s;
+        let deployments = || {
+            whole
+                .events
+                .iter()
+                .filter(|event| matches!(event.kind, EventKind::Deployment(_)))
+        };
+        assert!(deployments().count() > 0);
+        assert!(deployments().all(|event| event.sample.time_s == parting_s));
+        assert_eq!(warned(&sim, &whole), []);
+        // A deployment just before the parting's instant hangs it; a NaN time can't hide one.
+        for time_s in [parting_s.next_down(), f64::NAN] {
+            let mut earlier = whole.clone();
+            let deployment = earlier
+                .events
+                .iter_mut()
+                .find(|event| matches!(event.kind, EventKind::Deployment(_)))
+                .unwrap();
+            deployment.sample.time_s = time_s;
+            assert_eq!(warned(&sim, &earlier), assumed, "{time_s}");
+        }
+        // The milestone's flight: the nose cone leaves the whole stack at apogee, its canopy
+        // opening at that instant, so its push goes along the axis; the payload leaves the
+        // airframe's body at 300 m, a point by then.
+        let environment = || analytic_environment(UniformAir::sea_level(), G);
+        let sim = simulation_with(environment(), pushed(1.0));
+        let both = sim.run(&mut ()).unwrap();
+        assert!(
+            both.bodies[1]
+                .event(EventKind::Ejection(1))
+                .is_some_and(|parting| parting.sample.time_s > both.bodies[1].start_sample.time_s)
+        );
+        assert_eq!(warned(&sim, &both), assumed);
+        // A split not yet fired on the stack is asked again on a pushed body at its start, so a
+        // parting at that instant is a point's too.
+        let mut at_start = both.clone();
+        let start_s = at_start.bodies[1].start_sample.time_s;
+        for event in &mut at_start.bodies[1].events {
+            event.sample.time_s = start_s;
+        }
+        assert_eq!(warned(&sim, &at_start), assumed);
+        let [nose, payload] = &ejections()[..] else {
+            panic!("two ejections")
+        };
+        let nose_only = vec![nose.clone().with_impulse(1.0), payload.clone()];
+        let sim = simulation_with(environment(), nose_only);
+        assert_eq!(warned(&sim, &sim.run(&mut ()).unwrap()), []);
+        // No top Mach number, or another flight's ejections, warn of nothing.
+        assert_eq!(ejection_issue_warnings(&pushed(1.0), &both, None), []);
+        assert_eq!(ejection_issue_warnings(&[], &both, Some(peak)), []);
+        let issue = KnownIssue::PushDirectionAssumed;
+        assert_eq!((issue.number(), issue.kind()), (673, IssueKind::Flight));
+        assert!(!issue.has_mach_condition());
+        assert_eq!(
+            serde_json::to_string(&issue).unwrap(),
+            "\"push_direction_assumed\""
+        );
+    }
+
+    #[test]
     fn a_stack_tumbling_since_apogee_is_pushed_along_its_flight() {
         // Only a tumble on the stack since apogee: its attitude froze then, so the push goes by
         // its velocity through the air, but it hangs from nothing, so the nose cone is pushed

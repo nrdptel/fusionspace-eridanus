@@ -2535,7 +2535,9 @@ The same probe measures three things the words do not say:
   (170 ft), the parachute never opened. The flight reached the ground. That is one run of one design, not a
   rule OpenRocket states. HPR Sim's own altitude trigger opens at apogee instead
   ([Recovery](../physics/recovery.md#triggers-lag-and-release)), so the two differ here. HPR Sim
-  keeps its own rule for a `.ork` too, and `hpr sim`'s notes say when it applies.
+  keeps its own rule for a `.ork` too, and `hpr sim`'s notes say when it applies, with what
+  altimeters do then where their makers say
+  ([a height above the apogee](../physics/recovery.md#from-an-openrocket-file)).
 - **`<cd>auto</cd>`** is reported as 0.8 for a parachute, on the canopy's area. OpenRocket's
   [technical documentation][techdoc] gives 0.8 as the default (section 4.2.5), and the probe reads
   it back. For a streamer it is worked out from the strip's length and material, on the strip's

@@ -276,25 +276,32 @@ a nose cone or a shoulder, where the room widens aft of it, names
 [#367](https://github.com/nrdptel/fusionspace-eridanus/issues/367). Its mass could sit only farther
 aft than drawn. So the margin may read high.
 
-<a id="the-separated-parts-warnings"></a>Two more warn where a part flies on its own after a
-[separation](glossary.md#separation) ([the separated parts'
-warnings](decisions-and-roadmap.md#m10-1d5); [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0200-the-separated-parts-warnings.md)).
+<a id="the-separated-parts-warnings"></a>Four more warn where a part flies on its own after a
+[separation](glossary.md#separation), or where a charge pushes a piece off
+([the separated parts' warnings](decisions-and-roadmap.md#m10-1d5); [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0200-the-separated-parts-warnings.md);
+[the recovery events' increment](decisions-and-roadmap.md#m10-2b25) added #666 and #673).
 HPR Sim flies such a part as a point mass, with no airframe and only its open recovery devices'
-drag. Neither error has been measured, so neither has a speed edge. Each warning gives a
-direction, not a size:
+drag. No error here has been measured, so none has a speed edge. Each warning gives the way
+its numbers lean where that is known, and no measured size:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179) | a [booster](glossary.md#booster) [tumbles](glossary.md#tumble-recovery) side-on from the split, where the issue expects a real one first to coast nose-first on its airframe's drag, so its peak and drift likely read short | a booster or a [parallel stage](glossary.md#parallel-stage), any part aft of a stage's joint, flies on its own |
 | [#354](https://github.com/nrdptel/fusionspace-eridanus/issues/354) | a part with no device open has no drag at all until its first one opens: falling, it likely lands early and its drift likely reads short; climbing, its peak reads high; its opening speed reads high after a long fall, low for a light part split off climbing that opens near its drag-free top | a part starts its own flight with no device open, and none opens at that instant |
+| [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | no log of a dropped part's flight has checked it ([evidence row G13](evidence.md#g13)), so its peak, its descent rate, and where and when it lands may each read high or low | as #179: a booster or a parallel stage flies on its own |
+| [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) | a charge's push takes its direction from the way the parting body is assumed to point as it falls ([evidence row G20](evidence.md#g20)); each piece's velocity just after may be off by up to twice the push over its mass (the push reversed), and its peak and landing may read either way | an [ejection](glossary.md#ejection) with a push parts a body with no attitude of its own: the whole rocket after a device opened on it, or a part already flying on its own |
 
-A booster with no device open at the split prints both: #179 for the missing airframe, #354 for
-the gap before its device opens. With no drag at all, its peak reads high, not short. Treat a
+A booster with no device open at the split prints all three. #179 is for the missing airframe,
+#354 for the gap before its device opens, and #666 for the flight no log has checked. With no drag
+at all, its peak reads high, not short. Treat a
 dropped part's printed landing point as rough. Search a wider area than it suggests, and don't use
 it to clear a boundary.
 
-Both read the flight's parts, not its drag, so a flight on a drag of your own keeps them. They
-print as `warning: drag, issue #N:` lines and name no parts. `hpr sim` can't meet #354 today, since a `.ork`
+Each reads the flight's parts, not its drag, so a flight on a drag of your own keeps them. #179
+and #354 print as `warning: drag, issue #N:` lines and #666 and #673 as `warning: flight, issue
+#N:` lines; none names a part. Ejections are given only through the library
+(`hpr_sim::issues::ejection_issue_warnings`; [Ejected pieces](physics/recovery.md#ejected-pieces)), so
+only it, and its `ejected_pieces` example, can print #673. `hpr sim` can't meet #354 today, since a `.ork`
 payload's delayed device is refused before the flight. `hpr mc` warns only of its nominal flight's
 issues. So a sample whose [Monte Carlo](glossary.md#monte-carlo) deployment lag leaves a part
 closed at the split isn't warned.

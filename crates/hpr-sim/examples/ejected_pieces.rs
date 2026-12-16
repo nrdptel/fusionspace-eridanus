@@ -23,9 +23,10 @@ use std::error::Error;
 use hpr_atmos::ConstantWind;
 use hpr_core::geodesy::Geodetic;
 use hpr_design::{Part, Position, Rocket};
+use hpr_sim::issues::ejection_issue_warnings;
 use hpr_sim::{
-    CanopyType, Device, DeviceDrag, Ejection, Environment, EventKind, FlightSettings, Rail,
-    Simulation, Trigger, terminal_speed_m_s,
+    CanopyType, Device, DeviceDrag, Ejection, Environment, EventKind, FlightMetrics,
+    FlightSettings, Rail, Simulation, Trigger, terminal_speed_m_s,
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -171,7 +172,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         canopy("airframe chute", 0.9, Trigger::Apogee, 1),
         canopy("payload chute", 0.6, at_300_m, 2),
     ])?;
-    let pushed_flight = pushed.run(&mut ())?;
+    let mut metrics = FlightMetrics::new();
+    let pushed_flight = pushed.run(&mut metrics)?;
+    let summary = metrics.summary(&pushed_flight, pushed.environment())?;
 
     println!();
     println!("Again, with a 1 N·s push at each parting and the nose cone tumbling:");
@@ -219,5 +222,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         after.mass_kg,
         airframe_change.z,
     );
+    // The payload left a body already flying as a point, so its push's direction is assumed.
+    for warning in ejection_issue_warnings(pushed.ejections(), &pushed_flight, summary.max_mach) {
+        println!("{}", warning.message());
+    }
     Ok(())
 }
