@@ -2677,7 +2677,7 @@ title = "Boost cut: long runs of bad readings near ignition still move the cut"
 sort = "mixed"
 bears_on = "boost cut, so a log's prediction from the cut"
 side = "cut early on 13 logs of a sweep, late on 27; the predicted apogee either way"
-evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts. On synthetic logs the moved cut shifts the predicted apogee by 3% at most, the runs left in the fit by 12% low to 14% high, stalls by 28% low to 7% high (#2004)."
+evidence = "Sweep of 6,144 logs: bad runs reaching ignition move 40 cuts. Synthetic logs' predicted apogees shift by 3% at most for the cut alone, 12% low to 14% high for the runs, 28% low to 7% high for stalls (#2004)."
 warned = true
 warned_by = "crates/hpr-validate/src/known_issues.rs BOOST_CUT_LONG_RUN (the Known issues of from-boost.md, collection-boost.md and scoreboard.md, on every apogee predicted from the boost cut and each mean, interval and fit of them; the fit page's apogee from the boost and the start page; M10.2b20)"
 

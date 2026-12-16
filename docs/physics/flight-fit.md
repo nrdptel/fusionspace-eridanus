@@ -506,10 +506,10 @@ scales may.
 
 Open issues bear on the numbers in this part. The [public flights' report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/from-boost.md) and
 the [collection's report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/collection-boost.md) list them with the flights each covers. One bears on every
-prediction from the cut, and on each mean, difference and interval of them. On synthetic logs, bad readings
-that run past ignition still move the cut, as can a barometer that stalls in the coast, by 1.1 s early to 1.4 s late
-([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). [What a moved cut does](#what-a-moved-cut-does)
-gives its size in a predicted apogee: 3% at most for the cut alone, and more for the bad readings the fit then reads.
+prediction from the cut, and on each mean, difference and interval of them. Bad readings that run past ignition, and
+a barometer that stalls in the coast, can still move the cut. On synthetic logs they move it by 1.1 s early to 1.4 s late
+([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). The moved cut alone shifts the predicted apogee
+by 3% at most, and the bad readings shift it more ([what a moved cut does](#what-a-moved-cut-does)).
 [#676](https://github.com/nrdptel/fusionspace-eridanus/issues/676) bears on every error on real flights here. No flight is held out from every choice of model and
 every fit with its prediction written first. [#674](https://github.com/nrdptel/fusionspace-eridanus/issues/674) and [#1403](https://github.com/nrdptel/fusionspace-eridanus/issues/1403) bear on the public flights'
 errors, Bella Lui's among them, and on the correction's public rows. Some of those altimeters are taken as
@@ -589,17 +589,17 @@ such logs were cut up to 1.50 s late ([#1767](https://github.com/nrdptel/fusions
 
 A few readings can also drop under the pad and come back. The rocket stood on its pad all through them, so they are
 the barometer's error. HPR Sim moves such a run up to the pad's height before it fits a line across the jump back
-([#2004](https://github.com/nrdptel/fusionspace-eridanus/issues/2004)). Left low, the jump reads as climb: a top speed up
-to 11.9 m/s (39 ft/s) over the flight's own in the fourth test below, too little for the refusal of such a top to catch, and the
-cut comes early. A run is moved when all of these hold:
+([#2004](https://github.com/nrdptel/fusionspace-eridanus/issues/2004)). Left low, the jump reads as climb. In the fourth
+test below that gives a top speed up to 11.9 m/s (39 ft/s) over the flight's own. It is too little for the refusal of
+such a top to catch, so the cut comes early. A run is moved when all of these hold:
 
 - It comes before liftoff is read, and every reading in it is more than 10 m (33 ft) under the pad.
-- Its last reading stands at most 2 m (6.6 ft) above its lowest.
-- The first reading after it is more than 10 m (33 ft) higher, and within 2 m (6.6 ft) of the pad's height.
+- The height read after it jumps up by more than 10 m (33 ft), to within 2 m (6.6 ft) of the pad's height.
+- The run itself doesn't climb: its last height is no further than that above its lowest.
 
 The last two tell a bad run from a step down that stays, whose climb rises through the pad's height. A rocket only
-climbs after ignition. So where the reading after a run is that near the pad's height, the rocket was no higher during the
-run, and moving it takes little of a climb away. Two kinds of bad reading are left as they are: high ones, and a run that goes on until the rocket has
+climbs after ignition, so during the run it stood no higher than at the reading after it. Moving the run then takes
+little of a climb away. Two kinds of bad reading are left as they are: high ones, and a run that goes on until the rocket has
 left the pad. So are readings less than 10 m (33 ft) low. They can still bring the cut early: 145 times in 48,636 in the
 fifth test below, by 0.50 s at most. Only the cut is found on the moved readings. The fit of the flight still reads the run as
 it was logged, and [what a moved cut does](#what-a-moved-cut-does) sizes that too.
@@ -635,8 +635,8 @@ the height dropping 30 to 100 m (98 to 328 ft), on eight synthetic flights. Thei
 steps start 1.5 s to 0.05 s before ignition. On the three shortest burns it also flies three bad readings in a row,
 high or low, and steps up that stay. That makes 1,440 logs. Each is cut at its clean log's sample or refused, 3 of
 them for such a top ([#1767](https://github.com/nrdptel/fusionspace-eridanus/issues/1767)). The test also walks each
-log with the three rules off. Then 40 are cut 0.05 to 1.50 s late, all steps down of 60 m (197 ft) or 100 m (328 ft),
-and 15 are cut 1.00 to 1.35 s early. A second test puts a smooth dip of 20 to 80 m (66 to 262 ft) in the height on
+log with the three rules off. Then 40 are cut 0.05 to 1.50 s late, all steps down of 60 m (197 ft) or 100 m (328 ft).
+Another 15 are cut 1.00 to 1.35 s early. A second test puts a smooth dip of 20 to 80 m (66 to 262 ft) in the height on
 the pad, ending just before ignition. Of its 432 logs, 431 are cut where their clean log is and 1 is refused.
 
 A third test flies bad readings of the height, 30 to 100 m (98 to 328 ft) off, before the three shortest burns. Its 2,808 logs are
@@ -652,15 +652,15 @@ cut 0.10 to 1.05 s early. A fifth flies low runs alone, one to eight readings lo
 0.125 to 0.5 s, each on 21 draws of the noise. All 97,272 logs whose heights read 11 to 60 m (36 to 197 ft) low are cut at their clean log's sample.
 In another 48,636 the heights read 6 to 10 m (20 to 33 ft) low, and the run isn't moved. Of these, 145 are cut early, by 0.50 s at most. All of them are on
 the shortest burn, 0.125 s ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). A sixth flies steps down of 11 to 30 m
-(36 to 98 ft) that stay, before climbs at 400 to 640 m/s² (41 to 65 g). None of its 9,600 cuts is moved by the rule for low runs.
+(36 to 98 ft) that stay, before climbs with an acceleration of 400 to 640 m/s² (41 to 65 g). None of its 9,600 cuts is moved by the rule for low runs.
 
 The sweeps' climbs have no drag. Drag may slow a light model rocket hard just after a burn shorter than half a second. Such a log can be refused too. No such flight has been flown through the rule. The refusal costs logs:
 on 90 of the dip test's 1,801 dipped logs (below) it refuses a log with a dip in the burn. Walked without the
 refusal, each of the 90 is cut 0.76 to 1.73 s early
 ([ADR-421](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md)).
 One flight of the private collection is refused this way. It had no prediction before either, and whether its log
-holds bad readings isn't checked. All three rules were checked on synthetic flights only: the pad following the line down, the refusal of a top read across
-the pad, and the low runs moved up to it. Those were the sweeps'
+holds bad readings isn't checked. So there are three rules: the pad follows the line down, a top read across the pad is refused, and low runs are moved up
+to the pad. All three were checked on synthetic flights only. Those were the sweeps'
 drag-free climbs with 0.3 m (1 ft) of noise, and set A's flights in the dip test. None of them moved a public
 flight's cut, and moving the low runs moved none of the private collection's either. No real log is known to hold such a run.
 
@@ -682,7 +682,7 @@ A test flies two synthetic logs that stall like this, one keeping the lag and on
 cut at the same sample as the log without the stalls, the second within three samples of it. With the rule
 on every fall the first was cut about 11 s late (19.65 s against 8.65 s; run once, not committed). A short burn's own top can be read from a window that reaches
 back to the pad, and then its coast's stalls can still read as new climbs. On twelve synthetic flights with
-burns of 0.3 to 2.8 s, stalls move the cut from 0.40 s earlier to 0.30 s later, and none runs on into the
+burns of 0.3 to 2.8 s, stalls move the cut from 0.40 s earlier to 0.30 s later. None runs on into the
 coast ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). [What a moved cut does](#what-a-moved-cut-does)
 flies them. Burns under 0.3 s weren't tried, and twelve flights are a sample, not a bound.
 
@@ -823,15 +823,15 @@ is the clean log, read up to where the bad log was cut. *As logged* is the bad l
 
 The last column counts predictions, three to a log, and leaves out the logs whose cut is refused. Every cut falls after burnout.
 
-So where the cut lands matters little: 3% of the apogee at most. In 129 predictions from low runs the cut came so early that the clean
-log held too little to fit up to it, and those have no size. The bad readings matter more, because the fit reads them
+So where the cut lands matters little: 3% of the apogee at most. For 129 predictions from low runs the cut came so early that the clean
+log held too little to fit. Those have no size. The bad readings matter more, because the fit reads them
 too ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)). Low ones mostly put the predicted apogee high, and
 high ones low. In the last row every log whose cut moved was refused, so its *as logged* range is of logs cut where their clean log is.
 A barometer that stalls and keeps its lag reads every later height low, its own apogee too. Cut where its clean log is, such a log is
-still predicted up to 27.5% low, so that error is the barometer's and not the cut's.
+still predicted up to 27.5% low. That error is the barometer's, not the cut's.
 
 > **How far to trust it.** These are sizes from logs built by hand, not from flights. Each log has 0.3 m
-> (1 ft) of noise in its height, and the model that fits it is the one that made it, with its drag known to 20%. A real flight's
+> (1 ft) of noise in its height. The model that fits it is the one that made it, with its drag known to 20%. A real flight's
 > prediction may move more. No real log has been checked for such a run, so look at a log's heights near ignition
 > before you rely on its prediction.
 
