@@ -366,7 +366,9 @@ in OpenRocket 24.12's database, 1,228 digests in all, as of December 16, 2026:
 
 Of the files, 274 aren't their motor's default one. For 151 of those the default's thrust is 1% of the
 peak or more away. The file's masses are OpenRocket's to a millionth of the loaded mass on every
-motor but the AeroTech I175WS, where they are 3.4% apart.
+motor but the AeroTech I175WS, where they are 3.4% apart. The case's size is still the catalog's, so
+the motor's center of gravity can sit elsewhere than OpenRocket's
+([issue #2067](https://github.com/nrdptel/fusionspace-eridanus/issues/2067)).
 
 A digest from another OpenRocket release isn't in the table, so it draws the warning too. A motor
 you name yourself flies its default file. `cargo xtask ork-curves` writes the table and prints these

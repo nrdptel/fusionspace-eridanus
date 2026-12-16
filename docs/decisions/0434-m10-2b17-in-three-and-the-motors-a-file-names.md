@@ -73,7 +73,9 @@ than a session holds too.
    own. The named file's header gives OpenRocket's masses to a millionth of the loaded mass on
    1,143 of the 1,144. The catalog's pair is over 0.1% of the loaded mass away on 121, over 1% on
    95 and over 5% on 42, with the largest, 67%, on the AeroTech L1500T. So the thrust and the masses now
-   come from the one file the design names, and the mass warnings are held to the masses flown. A
+   come from the one file the design names, and the mass warnings are held to the masses flown. The
+   case's size stays the catalog entry's, which sets where the mass sits
+   ([#2067](https://github.com/nrdptel/fusionspace-eridanus/issues/2067)). A
    motor named by hand, or a design's motor with no match, still flies the default file and its
    masses.
 
