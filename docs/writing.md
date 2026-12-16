@@ -1016,15 +1016,20 @@ CI runs the figure check in the tests on every system, and `cargo xtask site` in
 `scripts/gate.sh test site` runs both locally. The gate's site step adds `--cache`. It keeps the
 layout and vitals results of each passing run in the checkout's git folder (`.git/site-check-cache`,
 where `cargo clean` doesn't delete them; `target/site-check-cache` where git can't name that folder)
-and checks again only the pages whose built HTML, or a figure in it, changed since its last passing
-run. A page's date of issue is left out. It checks every page if the checker, Chrome, the part
-(`--widths`), the operating system or the processor changed, or any built file but these:
+and checks again only the pages that changed since its last passing run: those with new HTML or a
+changed figure. A new date of issue alone doesn't count. It checks every page if the checker, Chrome,
+the part (`--widths`), the operating system or the processor changed, or any built file but these:
 
 - the pages, the search index and `api/`;
-- the figures that only the pages naming them show: an image some page names in a `src`, `srcset`,
-  `data` or `poster` attribute, and no stylesheet, script or other image names. Its file name must
-  be plain: letters, digits, `.`, `_` and `-`;
+- an image that a page names in a `src`, `srcset`, `data` or `poster` attribute, and that no
+  stylesheet, script or other image names. Its file name must be plain (ASCII letters, digits, `.`,
+  `_` and `-`), as HTML can write any other name more than one way. When it changes, each page with
+  that name in its HTML is checked again;
 - the data files (`.toml`, `.txt`) that nothing loads (no page, script, image or stylesheet).
+
+The local check can miss a page that shows a changed figure in one of two ways: its address is
+built from parts or written escaped, or the page shows another page that has the figure inside it
+(`<iframe>`). After changing such a figure, run the check without `--cache`.
 
 A run that reuses pages skips the canaries, and its lines say how many pages it checked now and how
 many it reused. CI never uses the cache and checks every page. To check every page locally, delete
