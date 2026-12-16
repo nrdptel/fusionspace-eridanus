@@ -1154,7 +1154,7 @@ Some devices never open, and some are refused:
     ([*The Altus Metrum System*](https://altusmetrum.org/AltOS/doc/altusmetrum.pdf), v1.9.22.2,
     p. 39). The Jolly Logic Chute Release lets go at once. The others don't say.
   - Against an Altus Metrum altimeter, the flight opens the main 2 s early. In those 2 s the rocket
-    gains at most $g \times 2\ \mathrm{s} = 19.6$ m/s (64 ft/s) of falling speed. So the flight's
+    gains at most $g \times 2\ \mathrm{s} = 19.6\,\mathrm{m/s}$ (64 ft/s) of falling speed. So the flight's
     main opens slower than the real one, and its opening shock reads low.
   - `hpr sim` notes when this happens. It checks a part dropped at a split against that part's own
     highest point.
