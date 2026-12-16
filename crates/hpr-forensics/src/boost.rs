@@ -353,7 +353,7 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// ([`NoCut::TopFromPad`], [#1979][i1979]). Before liftoff the pad follows the line down, so a step down that
 /// stays just before ignition doesn't wait for the climb to make it up ([#1767][i1767]). Nor can a
 /// rocket stand under its pad and be back on it a sample later: a run of readings more than
-/// [`LIFTOFF_RISE_M`] under the pad, the last of them not risen from the lowest, is the barometer's
+/// [`LIFTOFF_RISE_M`] under the pad, the last of them near the lowest, is the barometer's
 /// where the next reading jumps back to within [`BACK_ON_PAD_M`] of the pad, and is moved to the
 /// pad's height before the line is fitted on ([#2004][i2004]). A run high by as much, or low by
 /// less, is left as it reads, as is one that reaches far enough past ignition that the rocket has
@@ -2019,8 +2019,9 @@ mod tests {
     /// [#1979][i1979]'s logs: bad samples before the three short burns of
     /// [`a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused`], sampled
     /// every 0.1, 0.07, 0.05 and 0.02 s. One to four samples side by side, ±30, ±60 or ±100 m,
-    /// from 2.40 to 2.95 s, each run ending by ignition. Each log is cut at its clean log's sample
-    /// or refused, each with low readings is cut there, and the test prints each refusal by its name.
+    /// from 2.40 to 2.95 s, each run ending by ignition. Each log with low readings is cut
+    /// at its clean log's sample. Each with high ones is cut there or refused, and the test prints
+    /// each refusal by its name.
     /// Measured: 2,808 logs, 2,670 cut at the clean log's sample and 138 refused as transonic, each
     /// with high readings. Before a low run on the pad was moved back to it ([#2004][i2004]), 2,492
     /// were cut and 290 refused as transonic. When only the window's later half checked the top
@@ -3169,7 +3170,7 @@ mod tests {
         if coast == 0.0 {
             return boosted;
         }
-        let burnout_m_s = (a / k).sqrt() * ((a * k).sqrt() * burn_s).tanh();
+        let burnout_m_s = burnout_speed_m_s(a, burn_s, k);
         let rate = (g * k).sqrt();
         let up = (burnout_m_s * (k / g).sqrt()).atan();
         let left = up - rate * coast;
@@ -3188,8 +3189,12 @@ mod tests {
         if k == 0.0 {
             return boosted + (climb_m_s2 * burn_s).powi(2) / (2.0 * g);
         }
-        let burnout_m_s = (climb_m_s2 / k).sqrt() * ((climb_m_s2 * k).sqrt() * burn_s).tanh();
-        boosted + (1.0 + k * burnout_m_s * burnout_m_s / g).ln() / (2.0 * k)
+        boosted + (1.0 + k * burnout_speed_m_s(climb_m_s2, burn_s, k).powi(2) / g).ln() / (2.0 * k)
+    }
+
+    /// The speed of [`height_after_m`]'s climb at burnout, m/s, with drag.
+    fn burnout_speed_m_s(climb_m_s2: f64, burn_s: f64, drag_per_m: f64) -> f64 {
+        (climb_m_s2 / drag_per_m).sqrt() * ((climb_m_s2 * drag_per_m).sqrt() * burn_s).tanh()
     }
 
     /// [`stalling_log`]'s flight climbing at `climb_m_s2` for `burn_s`, losing `drag_per_m v²` to
@@ -3518,8 +3523,8 @@ mod tests {
         by_s: (f64, f64),
         /// The clean log, cut where the bad log is: what moving the cut does alone.
         cut_alone: Percents,
-        /// The moved logs whose clean log isn't predicted from that cut: too little of it to fit.
-        cut_alone_unpredicted: usize,
+        /// The moved logs whose clean log holds too little to fit up to that cut.
+        cut_alone_too_short: usize,
         /// The moved logs themselves: the moved cut, and the bad readings the fit still reads.
         moved_as_logged: Percents,
         /// The moved logs with no prediction.
@@ -3542,7 +3547,7 @@ mod tests {
             moved: 0,
             by_s: NO_PERCENTS,
             cut_alone: NO_PERCENTS,
-            cut_alone_unpredicted: 0,
+            cut_alone_too_short: 0,
             moved_as_logged: NO_PERCENTS,
             moved_unpredicted: 0,
             at_clean: 0,
@@ -3559,7 +3564,7 @@ mod tests {
                 moved: self.moved + o.moved,
                 by_s: wider(self.by_s, o.by_s),
                 cut_alone: wider(self.cut_alone, o.cut_alone),
-                cut_alone_unpredicted: self.cut_alone_unpredicted + o.cut_alone_unpredicted,
+                cut_alone_too_short: self.cut_alone_too_short + o.cut_alone_too_short,
                 moved_as_logged: wider(self.moved_as_logged, o.moved_as_logged),
                 moved_unpredicted: self.moved_unpredicted + o.moved_unpredicted,
                 at_clean: self.at_clean + o.at_clean,
@@ -3629,14 +3634,19 @@ mod tests {
                 None => all.moved_unpredicted += 1,
             }
             let percent = *alone.entry(cut.index).or_insert_with(|| {
-                read_at(clean, cut, 0)
-                    .and_then(|seen| predict_from(cut, &seen, stated, noise, forward))
-                    .ok()
-                    .map(off)
+                let seen = match read_at(clean, cut, 0) {
+                    Ok(seen) => seen,
+                    Err(Unpredicted::NothingToFit(_)) => return None,
+                    Err(why) => panic!("the clean log up to {cut:?}: {why:?}"),
+                };
+                let found = predict_from(cut, &seen, stated, noise, forward);
+                Some(off(
+                    found.expect("the clean log is predicted from the moved cut")
+                ))
             });
             match percent {
                 Some(percent) => at(&mut all.cut_alone, percent),
-                None => all.cut_alone_unpredicted += 1,
+                None => all.cut_alone_too_short += 1,
             }
         }
         all
@@ -3658,16 +3668,17 @@ mod tests {
     ///   cut elsewhere.
     ///
     /// Moving the cut alone, the clean log read up to the bad log's cut, moves the apogee by 2.1%
-    /// low to 2.6% high: the fit still reads a coast. Some of the low runs cut so early that the
-    /// clean log holds too little to fit there either. The bad readings themselves, which the fit
+    /// low to 2.6% high: the fit still reads a coast. Some of the low runs are cut so early that the
+    /// clean log holds too little to fit up to there either. The bad readings themselves, which the fit
     /// reads too, move it more: low runs past ignition by 3.0% low to 13.1% high, high ones by
     /// 12.0% low to 2.3% high, and the fit refuses some of each. It refuses each of the 40. A
     /// stalled barometer that keeps its lag reads every later height low, its apogee too, so its
     /// logs' predictions stand up to 27.5% under the clean log's, at the clean log's cut as well.
     /// Runs all on the pad move no cut; the fit alone reads those 3.0% low to 4.2% high. The clean
     /// logs' own predictions, told the drag right, stand within 0.8% of their climbs' apogees in
-    /// closed form. The test prints each range and pins those here, rounded outward. The climbs go
-    /// straight up with their drag known to 20%, so a real flight's move may be larger.
+    /// closed form. The test prints each range and pins those here, rounded outward, some a tenth of a
+    /// point wider. The climbs go straight up with their drag known to 20%, so a real flight's move
+    /// may be larger, and other climbs can move the cut further.
     ///
     /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
     /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
@@ -3691,6 +3702,9 @@ mod tests {
             climb(100.0, 2.0, LARGE_DRAG_PER_M),
             climb(60.0, 3.0, LARGE_DRAG_PER_M),
         ];
+        let burnout_m_s = flights.map(|c| burnout_speed_m_s(c.push_m_s2, c.burn_s, c.drag_per_m));
+        println!("burnout speeds, m/s: {burnout_m_s:.1?}");
+        assert!(burnout_m_s.iter().all(|v| (79.0..=194.5).contains(v)));
         // A clean log's true apogee, asked only where the drag is told right: the model is then the
         // log's own climb.
         let truth = |c: Climb, off: f64| {

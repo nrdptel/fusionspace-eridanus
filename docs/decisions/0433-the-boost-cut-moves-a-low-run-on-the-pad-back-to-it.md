@@ -64,7 +64,7 @@ held the clean cut. What a moved cut does to the predicted apogee had not been m
 simple model of its own climb, told its drag right, 20% too high and 20% too low. It sets each against
 its clean log's prediction. The climbs reach 79 to 194 m/s with a small or a large rocket's drag. The
 logs [#2004][i2004] names are flown with no drag: #1774's 160 m/s² climb, and stalls in the coast, those
-with a small rocket's drag as well.
+with a small rocket's drag as well. Their 20% is of the small rocket's drag.
 
 - The moved cut alone, read on the clean log: −2.1% to +2.6%, for cuts moved by −1.10 to +1.40 s.
 - Runs past ignition 8 to 60 m off, as logged: low ones −3.0% to +13.1%, high ones −12.0% to +2.3%.

@@ -681,10 +681,10 @@ reason: 0.7% high, not 3.6% low (run once, not committed;
 A test flies two synthetic logs that stall like this, one keeping the lag and one catching up. The first is
 cut at the same sample as the log without the stalls, the second within three samples of it. With the rule
 on every fall the first was cut about 11 s late (19.65 s against 8.65 s; run once, not committed). A short burn's own top can be read from a window that reaches
-back to the pad, and then its coast's stalls can still read as new climbs. On twelve synthetic flights with
+back to the pad, and then its coast's stalls can still read as new climbs. On twelve synthetic logs with no drag and
 burns of 0.3 to 2.8 s, stalls move the cut from 0.40 s earlier to 0.30 s later. None runs on into the
 coast ([#1774](https://github.com/nrdptel/fusionspace-eridanus/issues/1774)). [What a moved cut does](#what-a-moved-cut-does)
-flies them. Burns under 0.3 s weren't tried, and twelve flights are a sample, not a bound.
+flies them, and the same climbs with drag. Burns under 0.3 s weren't tried, and twelve logs are a sample, not a bound.
 
 A fast climb doesn't stand still before its cut. A reading that dips in the boost can bring the speed
 under 5 m/s (16.4 ft/s), and the pad is then read again there; the dip test below still finds every cut after burnout.
@@ -801,13 +801,13 @@ as a factor of 0.954. The whole log reads the impulse 0.95 and the drag 0.71. Ea
 Bad readings near ignition, and a barometer that stalls in the coast, can still cut a log early or late. This section sizes what
 that does to the predicted apogee, so you can judge a prediction from a log that holds some. The figures are what one test
 prints, `a_moved_cut_moves_the_predicted_apogee_little_and_the_bad_readings_more` in
-[`boost.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/boost.rs). It fails if a range grows.
+[`boost.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-forensics/src/boost.rs). It fails if a range grows by more than about a tenth of a point.
 
 The test builds each log by hand, climbing straight up, and predicts it with a simple model of the same climb. The *clean
 log* is the same flight without the bad readings. Each log is predicted three times: with the drag told right, 20% too high and 20%
 too low. The runs of bad readings are 8 to 60 m (26 to 197 ft) off and one to eight readings long, on six climbs to 79 to
 194 m/s (260 to 637 ft/s). Four of the climbs have the drag of a 54 mm (2.1 in) rocket of 1 kg (2.2 lb), and two that of a
-98 mm (3.9 in) rocket of 10 kg (22 lb).
+98 mm (3.9 in) rocket of 10 kg (22 lb). On the logs that flew no drag, the 20% is of the small rocket's.
 
 In the table a minus sign means a cut that came early, or a predicted apogee lower than the clean log's. *The cut alone*
 is the clean log, read up to where the bad log was cut. *As logged* is the bad log itself.
@@ -825,14 +825,14 @@ The last column counts predictions, three to a log, and leaves out the logs whos
 
 So where the cut lands matters little: 3% of the apogee at most. For 129 predictions from low runs the cut came so early that the clean
 log held too little to fit. Those have no size. The bad readings matter more, because the fit reads them
-too ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)). Low ones mostly put the predicted apogee high, and
-high ones low. In the last row every log whose cut moved was refused, so its *as logged* range is of logs cut where their clean log is.
+too ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)). The largest errors from low ones put the
+predicted apogee high, and those from high ones put it low. In the last row every log whose cut moved was refused, so its *as logged* range is of logs cut where their clean log is.
 A barometer that stalls and keeps its lag reads every later height low, its own apogee too. Cut where its clean log is, such a log is
 still predicted up to 27.5% low. That error is the barometer's, not the cut's.
 
 > **How far to trust it.** These are sizes from logs built by hand, not from flights. Each log has 0.3 m
 > (1 ft) of noise in its height. The model that fits it is the one that made it, with its drag known to 20%. A real flight's
-> prediction may move more. No real log has been checked for such a run, so look at a log's heights near ignition
+> prediction may move more, and other climbs can move the cut further. No real log has been checked for such a run, so look at a log's heights near ignition
 > before you rely on its prediction.
 
 ## Sources
