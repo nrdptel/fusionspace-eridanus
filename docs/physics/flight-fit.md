@@ -595,12 +595,12 @@ such a top to catch, so the cut comes early. A run is moved when all of these ho
 
 - It comes before liftoff is read, and every reading in it is more than 10 m (33 ft) under the pad.
 - The height read after it jumps up by more than 10 m (33 ft), to within 2 m (6.6 ft) of the pad's height.
-- The run itself doesn't climb: its last height is no further than that above its lowest.
+- The run itself doesn't climb: its last height is within the same distance of its lowest.
 
 The last two tell a bad run from a step down that stays, whose climb rises through the pad's height. A rocket only
 climbs after ignition, so during the run it stood no higher than at the reading after it. Moving the run then takes
-little of a climb away. Two kinds of bad reading are left as they are: high ones, and a run that goes on until the rocket has
-left the pad. So are readings less than 10 m (33 ft) low. They can still bring the cut early: 145 times in 48,636 in the
+little of a climb away. Three kinds of bad reading are left as they are: high ones, a run that goes on until the rocket has
+left the pad, and readings less than 10 m (33 ft) low. The last can still bring the cut early: 145 times in 48,636 in the
 fifth test below, by 0.50 s at most. Only the cut is found on the moved readings. The fit of the flight still reads the run as
 it was logged, and [what a moved cut does](#what-a-moved-cut-does) sizes that too.
 
@@ -821,12 +821,13 @@ is the clean log, read up to where the bad log was cut. *As logged* is the bad l
 | Stalls in the coast, no drag | −0.40 to +0.30 s | −2.1% to +2.3% | −27.5% to +6.5% | 0 of 36 |
 | Runs 60 m (197 ft) off across a 0.5 s burn, no drag | −0.07 to +0.40 s | −0.3% to +0.5% | −1.5% to +1.6% | 834 of 1,131 |
 
-The last column counts predictions, three to a log, and leaves out the logs whose cut is refused. Every cut falls after burnout.
+The last column counts the predictions that fail once a log is cut, of three to a log. Logs that can't be cut aren't counted. Every cut falls after burnout.
 
 So where the cut lands matters little: 3% of the apogee at most. For 129 predictions from low runs the cut came so early that the clean
 log held too little to fit. Those have no size. The bad readings matter more, because the fit reads them
 too ([#2059](https://github.com/nrdptel/fusionspace-eridanus/issues/2059)). The largest errors from low ones put the
-predicted apogee high, and those from high ones put it low. In the last row every log whose cut moved was refused, so its *as logged* range is of logs cut where their clean log is.
+predicted apogee high, and those from high ones put it low. In the last row the fit refuses every log whose cut moved, so none of those gets a
+prediction. Its *as logged* range is of the logs cut where their clean log is.
 A barometer that stalls and keeps its lag reads every later height low, its own apogee too. Cut where its clean log is, such a log is
 still predicted up to 27.5% low. That error is the barometer's, not the cut's.
 
