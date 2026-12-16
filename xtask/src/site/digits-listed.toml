@@ -3331,6 +3331,34 @@ why = "The US conversion of the vent lag's largest change in apogee, 2.1 cm, a d
 
 [[figure]]
 page = "docs/physics/flight-fit.md"
+figure = "2 m"
+near = "The height read after it jumps up"
+is = "chosen"
+why = "How near the pad the height must come back to for a low run before it to be moved (BACK_ON_PAD_M in crates/hpr-forensics/src/boost.rs, ADR-433), a limit the boost cut sets, not a result."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "6.6 ft"
+near = "The height read after it jumps up"
+is = "chosen"
+why = "The US conversion of how near the pad the height must come back to for a low run before it to be moved, a limit the boost cut sets."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "2 m"
+near = "its last height is within"
+is = "chosen"
+why = "How far above its lowest reading a low run's last one may stand for the run to be moved (BACK_ON_PAD_M in crates/hpr-forensics/src/boost.rs, ADR-433), a limit the boost cut sets, not a result."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
+figure = "6.6 ft"
+near = "its last height is within"
+is = "chosen"
+why = "The US conversion of how far above its lowest reading a low run's last one may stand, a limit the boost cut sets."
+
+[[figure]]
+page = "docs/physics/flight-fit.md"
 figure = "0.36"
 near = "drag scale (times the simulator’s drag)"
 is = "chosen"

@@ -316,7 +316,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 71] = [
     (
         1774,
         "crates/hpr-validate/src/known_issues.rs",
-        "\"issue #1774: bad readings near ignition, from one sample to long runs, and a \\",
+        "\"issue #1774: bad readings that run past ignition, and a barometer that stalls in the \\",
     ),
     (
         585,

@@ -11,7 +11,10 @@
 //!   Liftoff is where that line stands [`LIFTOFF_RISE_M`] above the pad, the line where it last
 //!   stood still ([`STILL_M_S`]), or before that the first window's, or lower where the line
 //!   has stood lower since: before liftoff the rocket is on the pad, so a line under it is the
-//!   barometer's, a step down that stays among them ([#1767][i1767]). The cut is at
+//!   barometer's, a step down that stays among them ([#1767][i1767]). For the same reason a run of
+//!   readings more than [`LIFTOFF_RISE_M`] under the pad that jumps back to within
+//!   [`BACK_ON_PAD_M`] of it is moved to the pad's height before the line is fitted on
+//!   ([#2004][i2004]). The cut is at
 //!   the first sample where the speed has stood below its top by [`DROP_SHARE`] of it, and by at
 //!   least [`DROP_FLOOR_M_S`], for [`HOLD_S`], and is the lowest it has been over the last
 //!   [`HOLD_S`]. After burnout gravity takes about 9.8 m/s off the vertical speed every second,
@@ -68,6 +71,7 @@
 //! [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
 //! [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
 //! [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+//! [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
 
 use std::borrow::Cow;
 use std::collections::VecDeque;
@@ -145,9 +149,9 @@ pub const HOLD_S: f64 = 0.75;
 /// burn that ends inside the window reads a true top across the pad too, and its next window is
 /// slower by what the coast takes off. The top's window's later half is checked as well, against
 /// [`DROP_FLOOR_M_S`], where it holds enough samples to fit. On [#1979][i1979]'s sweep (drag-free
-/// climbs with 0.3 m of noise) this module's tests pin that no log is cut early; smaller bad
-/// readings still cut a few early, and [#1774][i1774]'s sweep some, each
-/// count pinned as a bound. The falls the window after read on the sweeps, measured once, are in
+/// climbs with 0.3 m of noise) this module's tests pin that no log is cut early. Runs of bad
+/// readings reaching past ignition still cut some of [#1774][i1774]'s sweep early or late, a count
+/// pinned as a bound. The falls the window after read on the sweeps, measured once, are in
 /// [a comment on #1979][m1979]. Drag takes more off in the coast: a rocket that drag slows hard
 /// just after a burn shorter than the window, as a light model rocket's may, can be refused; no
 /// such flight has been flown through the rule. HPR Sim's choice.
@@ -158,6 +162,17 @@ pub const HOLD_S: f64 = 0.75;
 /// [m1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979#issuecomment-7668335076
 pub const TOP_FROM_PAD_FALL_M_S: f64 =
     DROP_FLOOR_M_S + hpr_core::gravity::STANDARD_GRAVITY_MPS2 * SPEED_WINDOW_S;
+
+/// How near the pad, either way, the reading after a low run must stand for the run to be moved
+/// back to it, and the most the run's last reading may stand above its lowest, m ([#2004][i2004]).
+/// A rocket only climbs after ignition, so wherever the run ends, the rocket stood no higher at
+/// each of its readings than at the one after it: within this much of the pad, and that reading's
+/// own error. So the rule never takes more than that of a climb away. It is over six times the
+/// 0.3 m noise of this module's hand-built logs. On a pad noisier than this the rule acts less
+/// often, and the log is cut or refused as it was before the rule. HPR Sim's choice.
+///
+/// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
+pub const BACK_ON_PAD_M: f64 = 2.0;
 
 /// How long the fitted flight is flown to find its apogee, s: past any hobby rocket's climb.
 pub const APOGEE_HORIZON_S: f64 = 300.0;
@@ -336,7 +351,13 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// leave, and the bad samples then stay the top: such a top, read across the pad and more than
 /// [`TOP_FROM_PAD_FALL_M_S`] faster than the window after it, refuses the log
 /// ([`NoCut::TopFromPad`], [#1979][i1979]). Before liftoff the pad follows the line down, so a step down that
-/// stays just before ignition doesn't wait for the climb to make it up ([#1767][i1767]).
+/// stays just before ignition doesn't wait for the climb to make it up ([#1767][i1767]). Nor can a
+/// rocket stand under its pad and be back on it a sample later: a run of readings more than
+/// [`LIFTOFF_RISE_M`] under the pad, the last of them near the lowest, is the barometer's
+/// where the next reading jumps back to within [`BACK_ON_PAD_M`] of the pad, and is moved to the
+/// pad's height before the line is fitted on ([#2004][i2004]). A run high by as much, or low by
+/// less, is left as it reads, as is one that reaches far enough past ignition that the rocket has
+/// left the pad.
 ///
 /// A GNSS receiver's altitude in the boost can drop out at ignition and burnout and lag the
 /// climb, by up to 440 m in one flight a flyer reports, while its fix reads valid
@@ -351,6 +372,7 @@ fn in_order_count(times: &[f64], cut_s: f64) -> usize {
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
 /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
 /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+/// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
 #[must_use]
 pub fn find_cut(log: &FlightLog) -> Option<Cut> {
     try_cut(log).ok()
@@ -415,10 +437,11 @@ pub fn try_cut(log: &FlightLog) -> Result<Cut, NoCut> {
     walk(log, HOLD_S, Rules::ALL, &mut |_, _, _| {})
 }
 
-/// The two rules for bad readings near ignition ([#1767][i1767]), each on in [`try_cut`]; the
-/// tests turn them off to show what each changes.
+/// The three rules for bad readings near ignition ([#1767][i1767], [#2004][i2004]), each on in
+/// [`try_cut`]; the tests turn them off to show what each changes.
 ///
 /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
+/// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
 #[derive(Debug, Clone, Copy)]
 struct Rules {
     /// Before liftoff the pad follows the line down.
@@ -426,14 +449,65 @@ struct Rules {
     /// A top read across the pad that its window's later half or the window after it doesn't bear
     /// out refuses the log.
     refuse_top_from_pad: bool,
+    /// Before liftoff, a run of readings under the pad that jumps back to it is moved back to it.
+    raise_low_runs: bool,
 }
 
 impl Rules {
-    /// Both rules, as [`try_cut`] walks.
+    /// Every rule, as [`try_cut`] walks.
     const ALL: Self = Self {
         pad_follows_down: true,
         refuse_top_from_pad: true,
+        raise_low_runs: true,
     };
+}
+
+/// A run of readings more than [`LIFTOFF_RISE_M`] under the pad, read before liftoff. A rocket on
+/// its pad can't go under it, so the run is the barometer's: bad readings, or a step down that
+/// stays and that the climb then starts from. The reading after the run tells the two apart
+/// ([`LowRun::ends_back_on_pad`]).
+#[derive(Debug, Clone, Copy)]
+struct LowRun {
+    /// The pad's height when the run began, m.
+    pad_m: f64,
+    /// The time of its first reading, s.
+    from_s: f64,
+    /// Its lowest reading, m.
+    lowest_m: f64,
+    /// Its last reading, m.
+    last_m: f64,
+}
+
+impl LowRun {
+    /// The run `so_far` with a reading `h` at `t` added, or one that begins there, under a pad at
+    /// `pad_m`.
+    fn with(so_far: Option<Self>, pad_m: f64, t: f64, h: f64) -> Self {
+        so_far.map_or(
+            Self {
+                pad_m,
+                from_s: t,
+                lowest_m: h,
+                last_m: h,
+            },
+            |run| Self {
+                lowest_m: run.lowest_m.min(h),
+                last_m: h,
+                ..run
+            },
+        )
+    }
+
+    /// Whether `h`, the reading after the run, shows its readings were bad: it stands within
+    /// [`BACK_ON_PAD_M`] of the pad the run began under and more than [`LIFTOFF_RISE_M`] above the
+    /// run's last reading, which stands at most [`BACK_ON_PAD_M`] above its lowest. A climb from a
+    /// step down that stays passes the pad's height too, but its own readings rise to it. Sampled
+    /// every 0.1 s, it would take a steady push of over 800 m/s² (80 g) to rise by 2 m at most up to
+    /// one sample and by 10 m more at the next.
+    fn ends_back_on_pad(&self, h: f64) -> bool {
+        (h - self.pad_m).abs() <= BACK_ON_PAD_M
+            && h - self.last_m > LIFTOFF_RISE_M
+            && self.last_m - self.lowest_m <= BACK_ON_PAD_M
+    }
 }
 
 /// [`try_cut`]'s walk, with the fall held for `hold_s` before the cut and `rules` on, telling `fell` of each fall
@@ -481,12 +555,38 @@ fn walk(
     let mut full = false;
     let mut scratch = Scratch::default();
     let mut half: VecDeque<(f64, f64)> = VecDeque::new();
+    // The readings under the pad since the last one that wasn't, before liftoff.
+    let mut low_run: Option<LowRun> = None;
     for (index, (&t, &h)) in times.iter().zip(&heights).enumerate() {
         // A sample out of order or not a number is passed over, as it is read.
         if !t.is_finite() || !h.is_finite() || t <= last_s {
             continue;
         }
         last_s = t;
+        // Readings under the pad that jump back to it are the barometer's, and the rocket stood at
+        // its pad's height all through them, to within the reading after them: they are moved to it,
+        // where the window still holds them, before a line is fitted across the jump. Left low, they read the jump as a
+        // climb, a top above a short burn's own by too little for the refusal below to tell
+        // (#2004).
+        if lifted {
+            low_run = None;
+        } else if rules.raise_low_runs
+            && let Some(pad) = low_run.map(|run| run.pad_m).or(still_pad_m)
+        {
+            if h < pad - LIFTOFF_RISE_M {
+                low_run = Some(LowRun::with(low_run, pad, t, h));
+            } else if let Some(run) = low_run.take()
+                && run.ends_back_on_pad(h)
+            {
+                for (at_s, height_m) in &mut window {
+                    if *at_s >= run.from_s {
+                        *height_m = run.pad_m;
+                    }
+                }
+                pad_m = Some(run.pad_m);
+                still_pad_m = Some(run.pad_m);
+            }
+        }
         window.push_back((t, h));
         while window.front().is_some_and(|&(s, _)| s < t - SPEED_WINDOW_S) {
             window.pop_front();
@@ -799,6 +899,11 @@ pub enum Unpredicted {
 /// and `extra` samples of its track past it (none but in the test's probe).
 fn read_to_cut(log: &FlightLog, extra: usize) -> Result<(Cut, Observations), Unpredicted> {
     let cut = try_cut(log).map_err(Unpredicted::NoCut)?;
+    Ok((cut, read_at(log, cut, extra)?))
+}
+
+/// What a fit reads of `log` up to `cut` and `extra` samples of its track past it.
+fn read_at(log: &FlightLog, cut: Cut, extra: usize) -> Result<Observations, Unpredicted> {
     let nothing = Unpredicted::NothingToFit(cut);
     let to_s = match extra {
         0 => cut.time_s,
@@ -816,9 +921,7 @@ fn read_to_cut(log: &FlightLog, extra: usize) -> Result<(Cut, Observations), Unp
     let read = readings::read(&boost);
     let kind = HeightKind::of(read.source.ok_or(nothing)?);
     // The probe reads its extra sample into the fit, past the whole bins the prediction keeps to.
-    let observed =
-        fit::observations_until(&boost, &read, to_s.next_up(), kind, extra == 0).ok_or(nothing)?;
-    Ok((cut, observed))
+    fit::observations_until(&boost, &read, to_s.next_up(), kind, extra == 0).ok_or(nothing)
 }
 
 /// Apogee predicted from `log` cut after burnout: the boost fitted by [`fit::fit`], each
@@ -847,7 +950,18 @@ fn predict_reading(
     forward: &mut dyn Forward,
 ) -> Result<Prediction, Unpredicted> {
     let (cut, observed) = read_to_cut(log, extra)?;
-    let fit = fit::fit(Some(&observed), &stated(&observed), noise, forward);
+    predict_from(cut, &observed, stated, noise, forward)
+}
+
+/// The prediction from `observed`, what was read of a log up to `cut`.
+fn predict_from(
+    cut: Cut,
+    observed: &Observations,
+    stated: impl FnOnce(&Observations) -> Stated,
+    noise: Noise,
+    forward: &mut dyn Forward,
+) -> Result<Prediction, Unpredicted> {
+    let fit = fit::fit(Some(observed), &stated(observed), noise, forward);
     if !fit.fitted {
         return Err(Unpredicted::NotFitted {
             cut,
@@ -1030,9 +1144,22 @@ mod tests {
     use crate::synthetic::logger::Profile;
     use crate::synthetic::{Flight, Flyer, Set};
 
+    /// Every rule but the one that moves a low run on the pad back to it ([#2004][i2004]).
+    ///
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
+    const LOW_RUNS_KEPT: Rules = Rules {
+        raise_low_runs: false,
+        ..Rules::ALL
+    };
+
     /// A draw far from anything a flight logs, in any column's unit: ±2,500.
     fn draws() -> impl FnMut() -> f64 {
-        let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+        draws_from(0)
+    }
+
+    /// [`draws`] from another seed: `seed` 0 gives [`draws`]' own.
+    fn draws_from(seed: u64) -> impl FnMut() -> f64 {
+        let mut state: u64 = 0x9E37_79B9_7F4A_7C15 ^ seed;
         move || {
             state = state
                 .wrapping_mul(6_364_136_223_846_793_005)
@@ -1436,6 +1563,26 @@ mod tests {
         run: u32,
         step_s: f64,
     ) -> FlightLog {
+        pad_bad_log_seeded(climb, burn_s, bad_m, stays, at_s, run, step_s, 0, 0.0)
+    }
+
+    /// [`pad_bad_log`] with its noise drawn from `seed` ([`draws_from`]), on a climb that loses
+    /// `drag_per_m v²` to drag, 1/m.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a test's log, each argument one of its settings"
+    )]
+    fn pad_bad_log_seeded(
+        climb: &dyn Fn(f64) -> f64,
+        burn_s: f64,
+        bad_m: f64,
+        stays: bool,
+        at_s: f64,
+        run: u32,
+        step_s: f64,
+        seed: u64,
+        drag_per_m: f64,
+    ) -> FlightLog {
         const SUBSTEPS: u32 = 50;
         #[expect(
             clippy::cast_possible_truncation,
@@ -1444,7 +1591,7 @@ mod tests {
         )]
         let samples = (25.0 / step_s).round() as u32;
         let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
-        let mut draw = draws();
+        let mut draw = draws_from(seed);
         let (mut v, mut h) = (0.0_f64, 0.0_f64);
         let mut time_s = Vec::new();
         let mut altitude_m = Vec::new();
@@ -1457,10 +1604,9 @@ mod tests {
                     let tau = t - step_s + (f64::from(j) + 0.5) * dt - 3.0;
                     let a = if tau <= 0.0 {
                         0.0
-                    } else if tau < burn_s {
-                        climb(tau)
                     } else {
-                        -g
+                        let push = if tau < burn_s { climb(tau) } else { -g };
+                        push - drag_per_m * v * v.abs()
                     };
                     h += v * dt + 0.5 * a * dt * dt;
                     v += a * dt;
@@ -1633,18 +1779,20 @@ mod tests {
     /// three short burns, 320 m/s² for 0.25 s, 240 m/s² for a third of a second and 640 m/s² for
     /// 0.125 s, each to about 80 m/s; on the short burns, that sweep's six spikes and two steps up
     /// too. Each log is cut at its clean log's sample, its top read after ignition, or refused as
-    /// transonic, or refused as [`NoCut::TopFromPad`]. Of the 1,440 logs, 1,382 are cut there with
+    /// transonic, or refused as [`NoCut::TopFromPad`]. Of the 1,440 logs, 1,421 are cut there with
     /// the clean log's top and 3 with a top 0.2 m/s faster read 0.1 s earlier (spikes of 30, 60
-    /// and 100 m from 2.95 s before the shortest burn); 40 are refused as transonic and 15 as
-    /// [`NoCut::TopFromPad`], every one a −30 or −60 m spike from 2.80 s on before a short burn or
-    /// a 60 m step up at 2.95 s before the shortest (the 3 and the 15 pinned as bounds). The test
-    /// also walks each log with both rules off ([`Rules`]): then 40, steps of −60 and −100 m from
-    /// 2.80 s on, are cut 0.05 to 1.50 s late, and the 15 are cut 1.00 to 1.35 s early, their tops
+    /// and 100 m from 2.95 s before the shortest burn); 13 are refused as transonic and 3 as
+    /// [`NoCut::TopFromPad`], each before the shortest burn: spikes of −30 and −60 m from 2.95 s,
+    /// which reach past ignition, and a 60 m step up there (the counts pinned). Before a low run on
+    /// the pad was moved back to it ([#2004][i2004]), 40 and 15 were refused. The test
+    /// also walks each log with every rule off ([`Rules`]): then 40, steps of −60 and −100 m from
+    /// 2.80 s on, are cut 0.05 to 1.50 s late, and 15 are cut 1.00 to 1.35 s early, their tops
     /// 102.0 to 197.4 m/s against the clean logs' 77.9 to 78.0 (the two counts pinned). Each of
-    /// the 15, with the refusal alone off, is cut before its clean log's sample from a top more than
+    /// the 3, with the refusal alone off, is cut before its clean log's sample from a top more than
     /// [`DROP_FLOOR_M_S`] faster than the clean log's: the early cut the refusal stands in for.
     ///
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
     fn a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused() {
         let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
@@ -1681,7 +1829,7 @@ mod tests {
         ];
         let (mut logs, mut same, mut other_top) = (0_usize, 0_usize, 0_usize);
         let (mut transonic, mut from_pad) = (0_usize, 0_usize);
-        // Without the two rules: how many are cut late and early, and by how much (s).
+        // Without the rules: how many are cut late and early, and by how much (s).
         let (mut late, mut early) = (0_usize, 0_usize);
         let (mut late_s, mut early_s) = ((f64::INFINITY, 0.0_f64), (f64::INFINITY, 0.0_f64));
         let mut early_top = (f64::INFINITY, 0.0_f64);
@@ -1689,6 +1837,7 @@ mod tests {
         let none = Rules {
             pad_follows_down: false,
             refuse_top_from_pad: false,
+            raise_low_runs: false,
         };
         let pad_only = Rules {
             refuse_top_from_pad: false,
@@ -1766,7 +1915,7 @@ mod tests {
         println!(
             "{logs} logs: {same} cut where the clean log is with its top, {other_top} there with \
              another top, {transonic} refused as transonic, {from_pad} refused for a top read \
-             across the pad; without the two rules {late} cut {:.2} to {:.2} s late and {early} \
+             across the pad; without the rules {late} cut {:.2} to {:.2} s late and {early} \
              {:.2} to {:.2} s early, their tops {:.1} to {:.1} m/s against their clean logs' {:.1} \
              to {:.1}",
             late_s.0,
@@ -1778,10 +1927,10 @@ mod tests {
             clean_top.0,
             clean_top.1
         );
-        assert_eq!((late, early), (40, 15), "without the two rules");
+        assert_eq!((late, early), (40, 15), "without the rules");
         assert_eq!(logs, 1_440);
         assert!(
-            same >= 1_382 && other_top <= 3 && transonic <= 40 && from_pad <= 15,
+            same >= 1_421 && other_top <= 3 && transonic <= 13 && from_pad <= 3,
             "{same} cut with the clean top, {other_top} with another top, {transonic} refused as \
              transonic, {from_pad} refused for a top read across the pad"
         );
@@ -1870,18 +2019,22 @@ mod tests {
     /// [#1979][i1979]'s logs: bad samples before the three short burns of
     /// [`a_step_down_or_a_short_burn_just_after_bad_readings_is_cut_clean_or_refused`], sampled
     /// every 0.1, 0.07, 0.05 and 0.02 s. One to four samples side by side, ±30, ±60 or ±100 m,
-    /// from 2.40 to 2.95 s, each run ending by ignition. Each log is cut at its clean log's sample
-    /// or refused, and the test prints each refusal by its name. Measured: 2,808 logs, 2,492 cut
-    /// at the clean log's sample. When only the window's later half checked the top
+    /// from 2.40 to 2.95 s, each run ending by ignition. Each log with low readings is cut
+    /// at its clean log's sample. Each with high ones is cut there or refused, and the test prints
+    /// each refusal by its name.
+    /// Measured: 2,808 logs, 2,670 cut at the clean log's sample and 138 refused as transonic, each
+    /// with high readings. Before a low run on the pad was moved back to it ([#2004][i2004]), 2,492
+    /// were cut and 290 refused as transonic. When only the window's later half checked the top
     /// ([ADR-421][adr-421]), 19 were cut early, 12 every 0.1 s, 6 every 0.07 s and 1 every 0.05 s,
     /// all on the 0.125 s burn: a quarter second sampled every 0.1 or 0.07 s holds fewer than the
-    /// [`readings::SPEED_MIN_SAMPLES`] its fit needs. The window after the top refuses each of
-    /// them as [`NoCut::TopFromPad`].
+    /// [`readings::SPEED_MIN_SAMPLES`] its fit needs. The window after the top refused each of
+    /// them, and 7 more, as [`NoCut::TopFromPad`]; none of the 26 is refused so now.
     /// The counts at each rate are pinned: the cuts at the clean sample as floors, the refusals
     /// as bounds.
     ///
     /// [adr-421]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0421-the-boost-cut-s-pad-and-a-bad-top.md
     /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
     fn bad_readings_before_the_shortest_burns_are_cut_clean_or_refused_at_any_rate() {
         let short = |_tau: f64| 320.0;
@@ -1897,9 +2050,9 @@ mod tests {
         // (interval, fewest at the clean cut, most refused for a top read across the pad, most
         // refused otherwise): as printed.
         for (step_s, least_same, most_from_pad, most_other) in [
-            (0.1, 438, 12, 126),
-            (0.07, 545, 6, 97),
-            (0.05, 681, 8, 67),
+            (0.1, 513, 0, 63),
+            (0.07, 603, 0, 45),
+            (0.05, 726, 0, 30),
             (0.02, 828, 0, 0),
         ] {
             let (mut logs, mut same, mut from_pad, mut other) = (0, 0, 0, 0);
@@ -1925,6 +2078,10 @@ mod tests {
                                     );
                                     same += 1;
                                 }
+                                Err(why) if bad_m < 0.0 => panic!(
+                                    "{what} every {step_s} s, {run} samples {bad_m} m from \
+                                     {at_s:.2} s: refused, {why:?}"
+                                ),
                                 Err(NoCut::TopFromPad { .. }) => from_pad += 1,
                                 Err(why) => {
                                     other += 1;
@@ -1950,15 +2107,15 @@ mod tests {
     }
 
     /// [#1979][i1979]'s logs with smaller bad readings, ±4 to ±25 m, which lift the window's line
-    /// less than the 30 m and more of the sweep above. Not every log is cut at its clean log's
-    /// sample: some are cut early even with both checks on. The
-    /// counts at each rate are pinned as printed: the cuts at the clean sample as floors, the
-    /// early cuts and the refusals as bounds, so neither check can be dropped without a bound
-    /// failing.
+    /// less than the 30 m and more of the sweep above: 5,616 logs, each cut at its clean log's
+    /// sample. Before a low run on the pad was moved back to it ([#2004][i2004]), 12 were cut 0.10
+    /// to 1.05 s early, each with readings 12 to 20 m low on the 0.125 s burn, and 19 refused as
+    /// [`NoCut::TopFromPad`]. With that rule off the test counts those 12 again.
     ///
     /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
-    fn small_bad_readings_before_the_shortest_burns_cut_early_at_most_as_pinned() {
+    fn small_bad_readings_before_the_shortest_burns_are_cut_where_the_clean_log_is() {
         let short = |_tau: f64| 320.0;
         let shorter = |_tau: f64| 240.0;
         let shortest = |_tau: f64| 640.0;
@@ -1969,17 +2126,12 @@ mod tests {
             ("240 m/s² for 1/3 s", &shorter, 1.0 / 3.0),
             ("640 m/s² for 0.125 s", &shortest, 0.125),
         ];
-        // (interval, fewest at the clean cut, most cut early, most refused for a top read across
-        // the pad): as printed.
-        for (step_s, least_same, most_early, most_from_pad) in [
-            (0.1, 1144, 2, 6),
-            (0.07, 1287, 3, 6),
-            (0.05, 1500, 5, 7),
-            (0.02, 1654, 2, 0),
-        ] {
-            let (mut logs, mut same, mut early, mut late, mut from_pad, mut other) =
-                (0, 0, 0, 0, 0, 0);
-            let mut early_s = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut logs, mut early_without) = (0, 0);
+        // Of those early ones: by how much, s, and how far their tops stand over the clean log's,
+        // m/s.
+        let mut by_s = (f64::INFINITY, 0.0_f64);
+        let mut over_m_s = (f64::INFINITY, 0.0_f64);
+        for step_s in [0.1, 0.07, 0.05, 0.02] {
             for (what, climb, burn_s) in flights {
                 let clean = try_cut(&pad_bad_log(climb, burn_s, 0.0, false, 0.0, 0, step_s))
                     .unwrap_or_else(|why| panic!("{what} every {step_s} s, clean: {why:?}"));
@@ -1994,37 +2146,215 @@ mod tests {
                             }
                             logs += 1;
                             let log = pad_bad_log(climb, burn_s, bad_m, false, at_s, run, step_s);
-                            match try_cut(&log) {
-                                Ok(cut) if cut.index == clean.index => same += 1,
-                                Ok(cut) if cut.index < clean.index => {
-                                    early += 1;
-                                    let by_s = clean.time_s - cut.time_s;
-                                    early_s = (early_s.0.min(by_s), early_s.1.max(by_s));
-                                }
-                                Ok(_) => late += 1,
-                                Err(NoCut::TopFromPad { .. }) => from_pad += 1,
-                                Err(_) => other += 1,
+                            let found = try_cut(&log);
+                            assert!(
+                                found.as_ref().is_ok_and(|cut| cut.index == clean.index),
+                                "{what} every {step_s} s, {run} samples {bad_m} m from {at_s:.2} \
+                                 s: {found:?}, clean {clean:?}"
+                            );
+                            let without = walk(&log, HOLD_S, LOW_RUNS_KEPT, &mut |_, _, _| {});
+                            if let Ok(cut) = without
+                                && cut.index < clean.index
+                            {
+                                assert!(
+                                    burn_s == 0.125 && (-20.0..=-12.0).contains(&bad_m),
+                                    "{what} every {step_s} s, {run} samples {bad_m} m from \
+                                     {at_s:.2} s: {cut:?}"
+                                );
+                                early_without += 1;
+                                let early_s = clean.time_s - cut.time_s;
+                                by_s = (by_s.0.min(early_s), by_s.1.max(early_s));
+                                let over = cut.top_speed_m_s - clean.top_speed_m_s;
+                                over_m_s = (over_m_s.0.min(over), over_m_s.1.max(over));
                             }
                         }
                     }
                 }
             }
-            println!(
-                "every {step_s} s, ±4 to ±25 m: {logs} logs, {same} cut where the clean log is, \
-                 {early} cut early ({:.2} to {:.2} s), {late} cut late, {from_pad} refused for a \
-                 top read across the pad, {other} refused otherwise",
-                early_s.0, early_s.1
-            );
-            assert!(
-                same >= least_same
-                    && early <= most_early
-                    && from_pad <= most_from_pad
-                    && late == 0
-                    && other == 0,
-                "every {step_s} s: {same} at the clean cut, {early} early, {from_pad} refused for \
-                 a top read across the pad"
-            );
         }
+        println!(
+            "{logs} logs, each cut where its clean log is; without the rule {early_without} cut \
+             {:.2} to {:.2} s early, their tops {:.1} to {:.1} m/s over the clean log's",
+            by_s.0, by_s.1, over_m_s.0, over_m_s.1
+        );
+        assert_eq!((logs, early_without), (5_616, 12));
+    }
+
+    /// The rule for a low run on the pad ([`LowRun`], [#2004][i2004]) on depths, lengths and noise
+    /// its 12 logs don't hold: runs of 1 to 8 samples 6 to 60 m low, all before ignition, on four
+    /// burns of 0.125 to 0.5 s sampled at four rates, each on 21 draws of the noise. Every log
+    /// whose run is 11 m low or deeper, past [`LIFTOFF_RISE_M`], is cut at its own draw's clean
+    /// sample. A run within [`LIFTOFF_RISE_M`] of the pad isn't moved: on the 0.125 s burn some of
+    /// those are still cut early, by 0.50 s at most ([#1774][i1774]): that count and the most are
+    /// pinned as bounds. With the rule off, the test prints how many of the deeper runs are cut
+    /// early or refused, all on that burn or the 0.25 s one.
+    ///
+    /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
+    #[test]
+    fn a_low_run_on_the_pad_is_moved_back_to_it_on_any_noise_draw() {
+        /// The net push, as a function of the time since ignition.
+        type Climb<'a> = &'a (dyn Fn(f64) -> f64 + Sync);
+        let flights: [(&str, Climb, f64); 4] = [
+            ("640 m/s² for 0.125 s", &|_| 640.0, 0.125),
+            ("320 m/s² for 0.25 s", &|_| 320.0, 0.25),
+            ("240 m/s² for 1/3 s", &|_| 240.0, 1.0 / 3.0),
+            ("160 m/s² for 0.5 s", &|_| 160.0, 0.5),
+        ];
+        // For each flight and rate: deep logs, shallow logs, shallow ones cut early and by how
+        // much at most (s), and the deep ones early and refused with the rule off.
+        let sweep = |what: &str, climb: Climb, burn_s: f64, step_s: f64| {
+            let (mut deep, mut shallow, mut early, mut most_s) = (0, 0, 0, 0.0_f64);
+            let (mut early_without, mut refused_without) = (0, 0);
+            for seed in 0..=20_u64 {
+                let made = |bad_m: f64, at_s: f64, run: u32| {
+                    pad_bad_log_seeded(climb, burn_s, bad_m, false, at_s, run, step_s, seed, 0.0)
+                };
+                let clean = try_cut(&made(0.0, 0.0, 0))
+                    .unwrap_or_else(|why| panic!("{what}, draw {seed}, clean: {why:?}"));
+                for low_m in [6.0, 8.0, 10.0, 11.0, 12.0, 15.0, 20.0, 30.0, 60.0] {
+                    for run in [1, 2, 3, 4, 6, 8_u32] {
+                        for k in 0..12_u32 {
+                            let at_s = 2.4 + 0.05 * f64::from(k);
+                            if at_s + f64::from(run) * step_s > 3.0 + 1e-9 {
+                                continue;
+                            }
+                            let log = made(-low_m, at_s, run);
+                            let found = try_cut(&log);
+                            let same = found.as_ref().is_ok_and(|cut| cut.index == clean.index);
+                            let which = format!(
+                                "{what} every {step_s} s, draw {seed}, {run} samples {low_m} m \
+                                 low from {at_s:.2} s: {found:?}, clean {clean:?}"
+                            );
+                            if low_m > LIFTOFF_RISE_M {
+                                assert!(same, "{which}");
+                                deep += 1;
+                                match walk(&log, HOLD_S, LOW_RUNS_KEPT, &mut |_, _, _| {}) {
+                                    Ok(cut) if cut.index < clean.index => early_without += 1,
+                                    Ok(_) => continue,
+                                    Err(_) => refused_without += 1,
+                                }
+                                assert!(burn_s <= 0.25, "{which}: not cut clean without the rule");
+                                continue;
+                            }
+                            shallow += 1;
+                            if !same {
+                                let cut = found.unwrap_or_else(|_| panic!("{which}"));
+                                assert!(
+                                    cut.index < clean.index
+                                        && cut.time_s > 3.0 + burn_s
+                                        && burn_s == 0.125,
+                                    "{which}"
+                                );
+                                early += 1;
+                                most_s = most_s.max(clean.time_s - cut.time_s);
+                            }
+                        }
+                    }
+                }
+            }
+            (deep, shallow, early, most_s, early_without, refused_without)
+        };
+        let sweep = &sweep;
+        let found: Vec<_> = std::thread::scope(|scope| {
+            let workers: Vec<_> = flights
+                .iter()
+                .flat_map(|&(what, climb, burn_s)| {
+                    [0.1, 0.07, 0.05, 0.02]
+                        .map(|step_s| scope.spawn(move || sweep(what, climb, burn_s, step_s)))
+                })
+                .collect();
+            workers
+                .into_iter()
+                .map(|worker| worker.join().expect("a worker's assertion failed"))
+                .collect()
+        });
+        let (deep, shallow, early, most_s, early_without, refused_without) = found
+            .iter()
+            .fold((0, 0, 0, 0.0_f64, 0, 0), |(a, b, c, d, e, f), x| {
+                (a + x.0, b + x.1, c + x.2, d.max(x.3), e + x.4, f + x.5)
+            });
+        println!(
+            "{deep} logs with a run 11 to 60 m low on the pad, each cut where its clean log is \
+             (without the rule {early_without} cut early and {refused_without} refused); {shallow} \
+             with one 6 to 10 m low, {early} cut early, by {most_s:.2} s at most"
+        );
+        assert!(
+            early <= 145 && most_s <= 0.5 + 1e-9,
+            "{early} of the shallow runs cut early, by {most_s} s at most"
+        );
+        assert_eq!((deep, shallow), (97_272, 48_636));
+        assert!(early_without > 0 && refused_without > 0);
+    }
+
+    /// What tells a low run on the pad from a step down the climb starts from
+    /// ([`LowRun::ends_back_on_pad`]): the reading after it must stand within [`BACK_ON_PAD_M`] of
+    /// the pad and more than [`LIFTOFF_RISE_M`] over the run's last, and that last at most
+    /// [`BACK_ON_PAD_M`] over the run's lowest. Each condition is failed alone.
+    #[test]
+    fn a_low_run_ends_only_where_the_reading_jumps_back_to_the_pad() {
+        let run_of = |heights: &[f64]| {
+            heights
+                .iter()
+                .fold(None, |run, &h| Some(LowRun::with(run, 100.0, 1.0, h)))
+                .expect("a run of at least one reading")
+        };
+        let low = run_of(&[85.0, 84.6, 85.3]);
+        assert!(low.ends_back_on_pad(100.0));
+        assert!(low.ends_back_on_pad(98.0) && low.ends_back_on_pad(102.0));
+        // Not back on the pad, under it or over.
+        assert!(!low.ends_back_on_pad(97.9) && !low.ends_back_on_pad(102.1));
+        // Bad readings needn't be even, only not rising at the end.
+        assert!(run_of(&[70.0, 86.0, 71.9]).ends_back_on_pad(100.0));
+        // A climb from a step down of 12 m, at the pad's height again: it rose there from close
+        // under it.
+        let step = run_of(&[88.0, 88.2, 89.5]);
+        assert!(!step.ends_back_on_pad(98.5) && step.ends_back_on_pad(99.6));
+        // Climbs from steps down of 14 and 60 m, fast enough to jump the last 11 and 12 m: their
+        // own readings rose.
+        assert!(!run_of(&[86.0, 86.2, 88.3]).ends_back_on_pad(99.4));
+        assert!(!run_of(&[40.0, 40.2, 75.0, 88.0]).ends_back_on_pad(100.0));
+        assert!(!low.ends_back_on_pad(f64::NAN));
+    }
+
+    /// A step down that stays isn't taken for a low run where the climb from it is hard enough to
+    /// jump more than [`LIFTOFF_RISE_M`] between samples as it passes the pad's old height: steps
+    /// of 11 to 30 m on climbs at 400 to 640 m/s² to 80 to 200 m/s, sampled every 0.1 and 0.07 s.
+    /// Each log is cut where it is with the rule for low runs off, after burnout.
+    #[test]
+    fn a_step_down_before_a_hard_climb_is_not_taken_for_a_low_run() {
+        let mut logs = 0;
+        for step_s in [0.1, 0.07] {
+            for climb_m_s2 in [400.0, 480.0, 560.0, 640.0] {
+                for top_m_s in [80.0, 120.0, 160.0, 200.0] {
+                    let burn_s = top_m_s / climb_m_s2;
+                    let climb = |_tau: f64| climb_m_s2;
+                    for low_m in 11..=30_u32 {
+                        for at_s in [1.5, 2.0, 2.5, 2.8, 2.9] {
+                            for seed in 0..3_u64 {
+                                let low = -f64::from(low_m);
+                                let log = pad_bad_log_seeded(
+                                    &climb, burn_s, low, true, at_s, 0, step_s, seed, 0.0,
+                                );
+                                logs += 1;
+                                let cut = try_cut(&log);
+                                let which = format!(
+                                    "{climb_m_s2} m/s² to {top_m_s} m/s every {step_s} s, draw \
+                                     {seed}, {low_m} m down from {at_s} s: {cut:?}"
+                                );
+                                assert_eq!(
+                                    cut,
+                                    walk(&log, HOLD_S, LOW_RUNS_KEPT, &mut |_, _, _| {}),
+                                    "{which}"
+                                );
+                                assert!(cut.is_ok_and(|cut| cut.time_s > 3.0 + burn_s), "{which}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(logs, 9_600);
     }
 
     /// [#1441][i1441]'s logs: bad samples so close to ignition, on [`pad_spiked_log_at`]'s
@@ -2175,6 +2505,7 @@ mod tests {
     /// [i1767]: https://github.com/nrdptel/fusionspace-eridanus/issues/1767
     /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
     /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
     fn a_dip_in_the_boost_is_not_burnout() {
         let latest_s = (DROP_SHARE * readings::TRANSONIC_SPEED_M_S).max(DROP_FLOOR_M_S)
@@ -2819,9 +3150,63 @@ mod tests {
     /// samples. Either way the window's speed swings down and back up by more than the cut's fall
     /// all through the coast.
     fn stalling_log(stalls: bool, catch_up: bool) -> FlightLog {
+        stalling_log_of(60.0, 2.8, 0.0, stalls, catch_up)
+    }
+
+    /// The height a steady net push of `climb_m_s2` for `burn_s`, then gravity alone, reaches by
+    /// `tau` after ignition, m, losing `drag_per_m v²` to drag, 1/m: in closed form, up and back
+    /// down.
+    fn height_after_m(climb_m_s2: f64, burn_s: f64, drag_per_m: f64, tau: f64) -> f64 {
+        let (a, g, k) = (
+            climb_m_s2,
+            hpr_core::gravity::STANDARD_GRAVITY_MPS2,
+            drag_per_m,
+        );
+        let (burning, coast) = (tau.clamp(0.0, burn_s), (tau - burn_s).max(0.0));
+        if k == 0.0 {
+            return 0.5 * a * burning * burning + a * burn_s * coast - 0.5 * g * coast * coast;
+        }
+        let boosted = ((a * k).sqrt() * burning).cosh().ln() / k;
+        if coast == 0.0 {
+            return boosted;
+        }
+        let burnout_m_s = burnout_speed_m_s(a, burn_s, k);
+        let rate = (g * k).sqrt();
+        let up = (burnout_m_s * (k / g).sqrt()).atan();
+        let left = up - rate * coast;
+        let climbed = if left > 0.0 {
+            (left.cos() / up.cos()).ln()
+        } else {
+            -up.cos().ln() - left.cosh().ln()
+        };
+        boosted + climbed / k
+    }
+
+    /// The apogee of [`height_after_m`]'s climb, m.
+    fn apogee_after_m(climb_m_s2: f64, burn_s: f64, drag_per_m: f64) -> f64 {
+        let (g, k) = (hpr_core::gravity::STANDARD_GRAVITY_MPS2, drag_per_m);
+        let boosted = height_after_m(climb_m_s2, burn_s, k, burn_s);
+        if k == 0.0 {
+            return boosted + (climb_m_s2 * burn_s).powi(2) / (2.0 * g);
+        }
+        boosted + (1.0 + k * burnout_speed_m_s(climb_m_s2, burn_s, k).powi(2) / g).ln() / (2.0 * k)
+    }
+
+    /// The speed of [`height_after_m`]'s climb at burnout, m/s, with drag.
+    fn burnout_speed_m_s(climb_m_s2: f64, burn_s: f64, drag_per_m: f64) -> f64 {
+        (climb_m_s2 / drag_per_m).sqrt() * ((climb_m_s2 * drag_per_m).sqrt() * burn_s).tanh()
+    }
+
+    /// [`stalling_log`]'s flight climbing at `climb_m_s2` for `burn_s`, losing `drag_per_m v²` to
+    /// drag, 1/m.
+    fn stalling_log_of(
+        climb_m_s2: f64,
+        burn_s: f64,
+        drag_per_m: f64,
+        stalls: bool,
+        catch_up: bool,
+    ) -> FlightLog {
         const STEP_S: f64 = 0.05;
-        const BURN_S: f64 = 2.8;
-        let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
         let mut draw = draws();
         let mut time_s = Vec::new();
         let mut altitude_m = Vec::new();
@@ -2829,14 +3214,8 @@ mod tests {
         for i in 0..500_u32 {
             let t = f64::from(i) * STEP_S;
             let tau = (t - 3.0).max(0.0);
-            // The height in closed form: constant acceleration, then gravity alone.
-            let h = if tau <= BURN_S {
-                0.5 * 60.0 * tau * tau
-            } else {
-                let c = tau - BURN_S;
-                0.5 * 60.0 * BURN_S * BURN_S + 60.0 * BURN_S * c - 0.5 * g * c * c
-            };
-            if stalls && tau > BURN_S {
+            let h = height_after_m(climb_m_s2, burn_s, drag_per_m, tau);
+            if stalls && tau > burn_s {
                 if i % 13 < 3 {
                     lag_m += (h - previous_m) * 2.0 / 3.0;
                     back_m = lag_m / 3.0;
@@ -2907,11 +3286,12 @@ mod tests {
     /// The sweep then flies those six flights every 0.1, 0.07 (ignition between samples), 0.05 and
     /// 0.02 s, with 1 to 8 bad samples side by side, up and down by the flight's bad meters, from
     /// 2.40 to 3.15 s: 6,144 logs. Every log with every bad sample on the pad is cut where its
-    /// clean log is or refused as transonic. Measured: 5,257 cut where the clean log is and 684
+    /// clean log is or refused as transonic. Measured: 5,474 cut where the clean log is and 467
     /// refused as transonic; of those with bad samples reaching ignition, 163 are refused as
     /// [`NoCut::TopFromPad`] and 40 cut elsewhere, 13 early and 27 late (the test prints them),
-    /// pinned as bounds, and the 5,257 as a floor: a change that loses #1441's protection fails
-    /// here, as the form above did. When only the window's later half checked the top
+    /// pinned as bounds, and the 5,474 as a floor: a change that loses #1441's protection fails
+    /// here, as the form above did. Before a low run on the pad was moved back to it
+    /// ([#2004][i2004]), 5,257 were cut there and 684 refused as transonic. When only the window's later half checked the top
     /// ([#1767][i1767]), 21 were refused and 182 cut elsewhere, 155 early and 27 late; the window
     /// after the top ([#1979][i1979]) refuses 142 of those 155.
     /// Before the pad followed the line down and [`NoCut::TopFromPad`] ([#1767][i1767]), 5,174
@@ -2923,6 +3303,7 @@ mod tests {
     /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
     /// [i1771]: https://github.com/nrdptel/fusionspace-eridanus/issues/1771
     /// [i1979]: https://github.com/nrdptel/fusionspace-eridanus/issues/1979
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
     #[test]
     fn bad_samples_near_ignition_at_any_rate_keep_the_clean_cut() {
         let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
@@ -3015,9 +3396,467 @@ mod tests {
              cut elsewhere or refused otherwise"
         );
         assert!(
-            on_pad == 0 && same >= 5257 && into_climb <= 40 && from_pad <= 163,
+            on_pad == 0 && same >= 5474 && into_climb <= 40 && transonic <= 467 && from_pad <= 163,
             "{on_pad} on the pad, {into_climb} reaching, {from_pad} refused for a top read across \
              the pad"
+        );
+    }
+
+    /// What drag takes off a small rocket's climb, a share of `v²`, 1/m: a 54 mm (2.1 in) rocket of
+    /// 1 kg (2.2 lb) at a drag coefficient of 0.5 in sea-level air loses `v² / 1,430 m`.
+    const SMALL_DRAG_PER_M: f64 = 1.0 / 1_430.0;
+
+    /// The same for a 98 mm (3.9 in) rocket of 10 kg (22 lb): `v² / 4,330 m`.
+    const LARGE_DRAG_PER_M: f64 = 1.0 / 4_330.0;
+
+    /// A hand-built climb: a steady net push for a burn, then gravity alone, straight up in no
+    /// wind, losing `drag_per_m v²` to drag.
+    #[derive(Debug, Clone, Copy)]
+    struct Climb {
+        push_m_s2: f64,
+        burn_s: f64,
+        drag_per_m: f64,
+    }
+
+    /// A [`Climb`] as a fit's forward model. The impulse's scale, the burn's length and the mass
+    /// scale the push, and drag takes `(drag's scale × told_per_m - missing_per_m) v²` off it.
+    struct Climber {
+        climb: Climb,
+        told_per_m: f64,
+        missing_per_m: f64,
+    }
+
+    impl Climber {
+        /// The model told a drag `off` of the climb's own too high; for a climb with no drag,
+        /// `off` of [`SMALL_DRAG_PER_M`].
+        fn told(climb: Climb, off: f64) -> Self {
+            let (told_per_m, missing_per_m) = if climb.drag_per_m > 0.0 {
+                ((1.0 + off) * climb.drag_per_m, 0.0)
+            } else {
+                (SMALL_DRAG_PER_M, (1.0 - off) * SMALL_DRAG_PER_M)
+            };
+            Self {
+                climb,
+                told_per_m,
+                missing_per_m,
+            }
+        }
+    }
+
+    impl Forward for Climber {
+        fn fly(
+            &mut self,
+            p: &fit::Parameters,
+            until_s: f64,
+        ) -> Result<crate::residuals::Simulated, String> {
+            const STEP_S: f64 = 0.01;
+            const SUBSTEPS: u32 = 2;
+            let g = hpr_core::gravity::STANDARD_GRAVITY_MPS2;
+            if !(p.impulse_scale > 0.0 && p.burn_time_scale > 0.0 && p.mass_scale > 0.0) {
+                return Err("no push".to_owned());
+            }
+            let burn_s = self.climb.burn_s * p.burn_time_scale;
+            let push_m_s2 =
+                (self.climb.push_m_s2 + g) * p.impulse_scale / (p.burn_time_scale * p.mass_scale);
+            let drag_per_m = self.told_per_m * p.drag_scale - self.missing_per_m;
+            let gained = |t: f64, v: f64| {
+                let push = if t < burn_s { push_m_s2 } else { 0.0 };
+                push - g - drag_per_m * v * v.abs()
+            };
+            let (mut v, mut h) = (0.0_f64, 0.0_f64);
+            let mut heights = Vec::new();
+            let mut t = 0.0;
+            while t <= until_s + 2.0 * STEP_S {
+                heights.push(h);
+                let dt = STEP_S / f64::from(SUBSTEPS);
+                for j in 0..SUBSTEPS {
+                    let a = gained(t + (f64::from(j) + 0.5) * dt, v);
+                    h += v * dt + 0.5 * a * dt * dt;
+                    v += a * dt;
+                }
+                if h < 0.0 {
+                    (h, v) = (0.0, 0.0);
+                }
+                t += STEP_S;
+            }
+            let heights = std::cell::RefCell::new(heights.into_iter());
+            // Asked for each 0.01 s in turn, from 0.
+            Ok(crate::residuals::tests_support::simulated_of(
+                until_s,
+                |_| (heights.borrow_mut().next().unwrap_or(0.0), 0.0, 0.0),
+            ))
+        }
+
+        fn fly_sheared(
+            &mut self,
+            p: &fit::Parameters,
+            until_s: f64,
+            _exponent: f64,
+        ) -> Result<crate::residuals::Simulated, String> {
+            self.fly(p, until_s)
+        }
+    }
+
+    /// A range of percentages, each the least and the most: none yet where the least is over the
+    /// most.
+    type Percents = (f64, f64);
+
+    const NO_PERCENTS: Percents = (f64::INFINITY, f64::NEG_INFINITY);
+
+    fn wider(a: Percents, b: Percents) -> Percents {
+        (a.0.min(b.0), a.1.max(b.1))
+    }
+
+    /// Whether `held` holds a range, and from `least` to `most` at the widest.
+    fn within(held: Percents, least: f64, most: f64) -> bool {
+        least <= held.0 && held.0 <= held.1 && held.1 <= most
+    }
+
+    /// How far a set of logs' predicted apogees stand from their clean logs', percent.
+    #[derive(Debug, Clone, Copy)]
+    struct ApogeeMoves {
+        /// The logs, and those of them whose cut was refused.
+        logs: usize,
+        refused: usize,
+        /// Logs whose cut moved from the clean log's sample, and by how much, s.
+        moved: usize,
+        by_s: (f64, f64),
+        /// The clean log, cut where the bad log is: what moving the cut does alone.
+        cut_alone: Percents,
+        /// The moved logs whose clean log holds too little to fit up to that cut.
+        cut_alone_too_short: usize,
+        /// The moved logs themselves: the moved cut, and the bad readings the fit still reads.
+        moved_as_logged: Percents,
+        /// The moved logs with no prediction.
+        moved_unpredicted: usize,
+        /// The same for the logs cut at the clean sample.
+        at_clean: usize,
+        at_clean_as_logged: Percents,
+        at_clean_unpredicted: usize,
+        /// Of the logs with no prediction, those the fit refused ([`Unpredicted::NotFitted`]).
+        not_fitted: usize,
+        /// The clean logs' own predictions against their climbs' true apogees, with the drag told
+        /// right.
+        clean_off: Percents,
+    }
+
+    impl ApogeeMoves {
+        const NONE: Self = Self {
+            logs: 0,
+            refused: 0,
+            moved: 0,
+            by_s: NO_PERCENTS,
+            cut_alone: NO_PERCENTS,
+            cut_alone_too_short: 0,
+            moved_as_logged: NO_PERCENTS,
+            moved_unpredicted: 0,
+            at_clean: 0,
+            at_clean_as_logged: NO_PERCENTS,
+            at_clean_unpredicted: 0,
+            not_fitted: 0,
+            clean_off: NO_PERCENTS,
+        };
+
+        fn with(self, o: Self) -> Self {
+            Self {
+                logs: self.logs + o.logs,
+                refused: self.refused + o.refused,
+                moved: self.moved + o.moved,
+                by_s: wider(self.by_s, o.by_s),
+                cut_alone: wider(self.cut_alone, o.cut_alone),
+                cut_alone_too_short: self.cut_alone_too_short + o.cut_alone_too_short,
+                moved_as_logged: wider(self.moved_as_logged, o.moved_as_logged),
+                moved_unpredicted: self.moved_unpredicted + o.moved_unpredicted,
+                at_clean: self.at_clean + o.at_clean,
+                at_clean_as_logged: wider(self.at_clean_as_logged, o.at_clean_as_logged),
+                at_clean_unpredicted: self.at_clean_unpredicted + o.at_clean_unpredicted,
+                not_fitted: self.not_fitted + o.not_fitted,
+                clean_off: wider(self.clean_off, o.clean_off),
+            }
+        }
+
+        /// Every cut log's prediction, its cut moved or not.
+        fn as_logged(&self) -> Percents {
+            wider(self.moved_as_logged, self.at_clean_as_logged)
+        }
+
+        fn unpredicted(&self) -> usize {
+            self.moved_unpredicted + self.at_clean_unpredicted
+        }
+    }
+
+    /// `bad`'s logs, each against `clean`'s prediction, through `forward`. Each cut falls after
+    /// burnout.
+    fn apogee_moves(
+        clean: &FlightLog,
+        bad: &mut dyn Iterator<Item = FlightLog>,
+        forward: &mut Climber,
+        true_apogee_m: Option<f64>,
+    ) -> ApogeeMoves {
+        let stated = |seen: &Observations| stated_for(Some(seen));
+        let noise = Noise::FromResiduals;
+        let clean_cut = try_cut(clean).expect("the clean log is cut");
+        let burnout_s = 3.0 + forward.climb.burn_s;
+        assert!(clean_cut.time_s > burnout_s, "{clean_cut:?}");
+        let of_clean = predict(clean, stated, noise, forward)
+            .expect("the clean log is predicted")
+            .apogee_above_pad_m;
+        let off = |p: Prediction| 100.0 * (p.apogee_above_pad_m / of_clean - 1.0);
+        let at = |range: &mut Percents, percent: f64| *range = wider(*range, (percent, percent));
+        // Many bad logs are cut at the same sample, where the clean log's prediction is the same.
+        let mut alone = BTreeMap::new();
+        let mut all = ApogeeMoves::NONE;
+        if let Some(apogee_m) = true_apogee_m {
+            at(&mut all.clean_off, 100.0 * (of_clean / apogee_m - 1.0));
+        }
+        for log in bad {
+            all.logs += 1;
+            let Ok(cut) = try_cut(&log) else {
+                all.refused += 1;
+                continue;
+            };
+            assert!(cut.time_s > burnout_s, "{cut:?}, burnout at {burnout_s} s");
+            let logged = predict(&log, stated, noise, forward);
+            all.not_fitted += usize::from(matches!(logged, Err(Unpredicted::NotFitted { .. })));
+            let logged = logged.ok().map(off);
+            if cut.index == clean_cut.index {
+                all.at_clean += 1;
+                match logged {
+                    Some(percent) => at(&mut all.at_clean_as_logged, percent),
+                    None => all.at_clean_unpredicted += 1,
+                }
+                continue;
+            }
+            all.moved += 1;
+            at(&mut all.by_s, cut.time_s - clean_cut.time_s);
+            match logged {
+                Some(percent) => at(&mut all.moved_as_logged, percent),
+                None => all.moved_unpredicted += 1,
+            }
+            let percent = *alone.entry(cut.index).or_insert_with(|| {
+                let seen = match read_at(clean, cut, 0) {
+                    Ok(seen) => seen,
+                    Err(Unpredicted::NothingToFit(_)) => return None,
+                    Err(why) => panic!("the clean log up to {cut:?}: {why:?}"),
+                };
+                let found = predict_from(cut, &seen, stated, noise, forward);
+                Some(off(
+                    found.expect("the clean log is predicted from the moved cut")
+                ))
+            });
+            match percent {
+                Some(percent) => at(&mut all.cut_alone, percent),
+                None => all.cut_alone_too_short += 1,
+            }
+        }
+        all
+    }
+
+    /// What a cut moved within the coast does to the predicted apogee ([#2004][i2004],
+    /// [#1774][i1774]): each log is fitted up to its cut and flown on by [`predict`], with
+    /// [`Climber`] as the forward model and the fit told a drag right, 20% too high and 20% too low,
+    /// and set against its clean log's prediction told the same. Every cut falls after burnout. The
+    /// sets:
+    ///
+    /// - runs of bad readings 8 to 60 m low, and as many high, that reach past ignition, sampled
+    ///   every 0.1 and 0.05 s, on six climbs to 79 to 194 m/s with a small or a large rocket's drag;
+    ///   and the same runs ending by ignition;
+    /// - [`stalling_log`]'s stalls after six burns of 0.3 to 2.8 s, with a small rocket's drag and
+    ///   with none;
+    /// - the logs of [`bad_samples_near_ignition_at_any_rate_keep_the_clean_cut`]'s hardest climb,
+    ///   160 m/s² for 0.5 s with readings 60 m off and no drag, which hold all 40 that test finds
+    ///   cut elsewhere.
+    ///
+    /// Moving the cut alone, the clean log read up to the bad log's cut, moves the apogee by 2.1%
+    /// low to 2.6% high: the fit still reads a coast. Some of the low runs are cut so early that the
+    /// clean log holds too little to fit up to there either. The bad readings themselves, which the fit
+    /// reads too, move it more: low runs past ignition by 3.0% low to 13.1% high, high ones by
+    /// 12.0% low to 2.3% high, and the fit refuses some of each. It refuses each of the 40. A
+    /// stalled barometer that keeps its lag reads every later height low, its apogee too, so its
+    /// logs' predictions stand up to 27.5% under the clean log's, at the clean log's cut as well.
+    /// Runs all on the pad move no cut; the fit alone reads those 3.0% low to 4.2% high. The clean
+    /// logs' own predictions, told the drag right, stand within 0.8% of their climbs' apogees in
+    /// closed form. The test prints each range and pins those here, rounded outward, some a tenth of a
+    /// point wider. The climbs go straight up with their drag known to 20%, so a real flight's move
+    /// may be larger, and other climbs can move the cut further.
+    ///
+    /// [i1774]: https://github.com/nrdptel/fusionspace-eridanus/issues/1774
+    /// [i2004]: https://github.com/nrdptel/fusionspace-eridanus/issues/2004
+    #[test]
+    fn a_moved_cut_moves_the_predicted_apogee_little_and_the_bad_readings_more() {
+        // How far off the drag the fit is told, a share of it.
+        const OFF: [f64; 3] = [0.0, 0.2, -0.2];
+        const LOW: [f64; 4] = [-60.0, -30.0, -15.0, -8.0];
+        const HIGH: [f64; 4] = [8.0, 15.0, 30.0, 60.0];
+        const LENGTHS: [u32; 5] = [1, 2, 4, 6, 8];
+        let climb = |push_m_s2: f64, burn_s: f64, drag_per_m: f64| Climb {
+            push_m_s2,
+            burn_s,
+            drag_per_m,
+        };
+        let flights = [
+            climb(640.0, 0.125, SMALL_DRAG_PER_M),
+            climb(160.0, 0.5, SMALL_DRAG_PER_M),
+            climb(200.0, 1.0, SMALL_DRAG_PER_M),
+            climb(100.0, 2.0, SMALL_DRAG_PER_M),
+            climb(100.0, 2.0, LARGE_DRAG_PER_M),
+            climb(60.0, 3.0, LARGE_DRAG_PER_M),
+        ];
+        let burnout_m_s = flights.map(|c| burnout_speed_m_s(c.push_m_s2, c.burn_s, c.drag_per_m));
+        println!("burnout speeds, m/s: {burnout_m_s:.1?}");
+        assert!(burnout_m_s.iter().all(|v| (79.0..=194.5).contains(v)));
+        // A clean log's true apogee, asked only where the drag is told right: the model is then the
+        // log's own climb.
+        let truth = |c: Climb, off: f64| {
+            (off == 0.0).then(|| apogee_after_m(c.push_m_s2, c.burn_s, c.drag_per_m))
+        };
+        // Runs of bad readings, those whose last is before ignition or the others.
+        let runs = |c: Climb,
+                    off: f64,
+                    step_s: f64,
+                    on_pad: bool,
+                    offs: &[f64],
+                    lengths: &[u32],
+                    starts: &[f64]| {
+            let push = |_tau: f64| c.push_m_s2;
+            let made = |bad_m: f64, at_s: f64, run: u32| {
+                let drag = c.drag_per_m;
+                pad_bad_log_seeded(&push, c.burn_s, bad_m, false, at_s, run, step_s, 0, drag)
+            };
+            let made = &made;
+            let mut bad = offs.iter().flat_map(|&bad_m| {
+                lengths.iter().flat_map(move |&run| {
+                    starts
+                        .iter()
+                        .filter(move |&&at_s| {
+                            (at_s + f64::from(run) * step_s <= 3.0 + 1e-9) == on_pad
+                        })
+                        .map(move |&at_s| made(bad_m, at_s, run))
+                })
+            });
+            let clean = made(0.0, 0.0, 0);
+            apogee_moves(&clean, &mut bad, &mut Climber::told(c, off), truth(c, off))
+        };
+        let stalled = |drag_per_m: f64, off: f64| {
+            let burns = [
+                (150.0, 0.3),
+                (150.0, 0.5),
+                (150.0, 1.0),
+                (60.0, 1.5),
+                (60.0, 2.0),
+                (60.0, 2.8),
+            ];
+            burns
+                .iter()
+                .fold(ApogeeMoves::NONE, |all, &(push_m_s2, burn_s)| {
+                    let c = climb(push_m_s2, burn_s, drag_per_m);
+                    let made = |stalls: bool, catch_up: bool| {
+                        stalling_log_of(push_m_s2, burn_s, drag_per_m, stalls, catch_up)
+                    };
+                    let mut bad = [false, true]
+                        .into_iter()
+                        .map(|catch_up| made(true, catch_up));
+                    let clean = made(false, false);
+                    all.with(apogee_moves(
+                        &clean,
+                        &mut bad,
+                        &mut Climber::told(c, off),
+                        truth(c, off),
+                    ))
+                })
+        };
+        let every = |step_s: f64, count: u32| -> Vec<f64> {
+            (0..count).map(|k| 2.4 + step_s * f64::from(k)).collect()
+        };
+        let (fine, coarse) = (every(0.05, 16), every(0.1, 12));
+        let (runs, stalled, climb, fine, coarse) = (&runs, &stalled, &climb, &fine, &coarse);
+        let [low, high, on_pad, stalls, free_stalls, free_sweep] = std::thread::scope(|scope| {
+            let mut sets: [Vec<std::thread::ScopedJoinHandle<'_, ApogeeMoves>>; 6] =
+                std::array::from_fn(|_| Vec::new());
+            for off in OFF {
+                for flight in flights {
+                    for step_s in [0.1, 0.05] {
+                        for (set, bad) in [(0, &LOW), (1, &HIGH)] {
+                            sets[set].push(scope.spawn(move || {
+                                runs(flight, off, step_s, false, bad, &LENGTHS, coarse)
+                            }));
+                            sets[2].push(scope.spawn(move || {
+                                runs(flight, off, step_s, true, bad, &[2, 6], coarse)
+                            }));
+                        }
+                    }
+                }
+                sets[3].push(scope.spawn(move || stalled(SMALL_DRAG_PER_M, off)));
+                sets[4].push(scope.spawn(move || stalled(0.0, off)));
+                for step_s in [0.1, 0.07, 0.05, 0.02] {
+                    sets[5].push(scope.spawn(move || {
+                        let (bad, lengths) = ([60.0, -60.0], [1, 2, 3, 4, 5, 6, 7, 8]);
+                        runs(
+                            climb(160.0, 0.5, 0.0),
+                            off,
+                            step_s,
+                            false,
+                            &bad,
+                            &lengths,
+                            fine,
+                        )
+                    }));
+                }
+            }
+            sets.map(|set| {
+                set.into_iter()
+                    .map(|worker| worker.join().expect("a worker's assertion failed"))
+                    .fold(ApogeeMoves::NONE, ApogeeMoves::with)
+            })
+        });
+        for (what, set) in [
+            ("low runs past ignition", low),
+            ("high runs past ignition", high),
+            ("bad readings on the pad", on_pad),
+            ("stalls in the coast", stalls),
+            ("stalls in the coast, no drag", free_stalls),
+            ("the 160 m/s² sweep, no drag", free_sweep),
+        ] {
+            println!("{what}: {set:.3?}");
+        }
+        // The figures the page and the reports' warning quote, rounded outward.
+        let moved = [low, high, stalls, free_stalls, free_sweep]
+            .into_iter()
+            .fold(ApogeeMoves::NONE, ApogeeMoves::with);
+        assert!(
+            within(moved.by_s, -1.1 - 1e-9, 1.4 + 1e-9) && within(moved.cut_alone, -2.1, 2.6),
+            "{moved:?}"
+        );
+        assert!(
+            within(low.as_logged(), -3.1, 13.1) && within(high.as_logged(), -12.0, 2.4),
+            "{low:?}, {high:?}"
+        );
+        assert!(
+            within(stalls.as_logged(), -18.5, 0.4) && within(free_stalls.as_logged(), -27.5, 6.5),
+            "{stalls:?}, {free_stalls:?}"
+        );
+        assert!(
+            on_pad.moved == 0 && within(on_pad.as_logged(), -3.1, 4.2),
+            "{on_pad:?}"
+        );
+        assert!(
+            within(moved.with(on_pad).clean_off, -0.8, 0.2),
+            "{moved:?}, {on_pad:?}"
+        );
+        // Most of the logs with runs past ignition are predicted, so the ranges above are of more
+        // than a few of them.
+        for set in [low, high, on_pad] {
+            assert!(
+                4 * set.unpredicted() < set.moved + set.at_clean,
+                "{set:?}: more than a quarter not predicted"
+            );
+        }
+        // None of the rate sweep's logs cut elsewhere is predicted at all.
+        assert!(
+            (1..=40 * OFF.len()).contains(&free_sweep.moved)
+                && free_sweep.moved_unpredicted == free_sweep.moved
+                && free_sweep.not_fitted == free_sweep.unpredicted(),
+            "{free_sweep:?}"
         );
     }
 }
