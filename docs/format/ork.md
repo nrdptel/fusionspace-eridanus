@@ -1113,10 +1113,12 @@ first copy, as HPR Sim read it before
 that far aft of where OpenRocket puts it. A last copy whose number can't be read is dropped with a
 warning, and the first is read, so the design isn't flown.
 
-**Checked against OpenRocket.** Eight [probe designs](../glossary.md#probe-design) place the same
+**Checked against OpenRocket.** Nine [probe designs](../glossary.md#probe-design) place the same
 tab on the same root, 20 mm (0.79 in) from `center`, `end` and `absolute` alone, and from
 `center` and `absolute`, and `front` and `center`, each pair written in both orders. The one by
-`after` says −70 mm (−2.8 in), to keep the tab on the root. OpenRocket 24.12 records the method
+`after` says −70 mm (−2.8 in), to keep the tab on the root. The ninth writes `front` at 10 mm
+(0.39 in), then `top` at 20 mm (0.79 in), and OpenRocket applies the second copy's number.
+OpenRocket 24.12 records the method
 it applies, where the tab's leading edge sits, and the two copies it saves.
 `a_fin_tab_is_where_openrocket_puts_it` in `hpr_validate::openrocket` holds HPR Sim's tab to that
 edge, and the probe's mass and center of mass to OpenRocket's, all to 1e-12. Writing a file back,
@@ -2333,8 +2335,8 @@ lighting a sustainer on the pad.
   refused too. The message names the simulation and the table: remove the tables from the
   simulation's options in OpenRocket and save the design again to fly HPR Sim's model of the
   parts. The tables are kept with the design. Before
-  [issue #879](https://github.com/nrdptel/fusionspace-eridanus/issues/879) was fixed, `hpr sim`
-  flew that probe's design with no word of its tables.
+  [issue #879](https://github.com/nrdptel/fusionspace-eridanus/issues/879) was fixed, no code of
+  HPR Sim's read those tags, so `hpr sim` flew such a design's parts with its tables unread.
 
 Every other configuration is still read, whole, with the first reason it can't be flown. The
 motors' reasons are checked first, each across every motor, then the two about the whole rocket,

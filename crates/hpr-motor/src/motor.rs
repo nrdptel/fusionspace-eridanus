@@ -688,7 +688,7 @@ mod tests {
 
     /// A nozzle given to a motor that had none, as a `.ork`'s nozzle exit gives one, replaces it
     /// and corrects the thrust; one `SolidMotor::new` would refuse is refused here too, for the
-    /// same reason, and leaves the caller its motor.
+    /// same reason.
     #[test]
     fn a_nozzle_given_later_is_checked_as_one_given_first() {
         let dry = MassElement::thin_tube(0.3, 0.125, 0.019, 0.25);

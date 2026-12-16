@@ -78,8 +78,9 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    simulation's drag and stability tables in its `<conditions>`, as `<draglookup>` and
    `<stabilitylookup>` holding the CSV's lines as `<row>`s, and still names `BarrowmanCalculator`.
    The same script gives the example's first simulation a drag table and a stability table,
-   saves it as `tables.ork`, and records those tags. `hpr sim` built at f93c9d44, the main branch
-   before this change, flew `tables.ork` with no word of them. Now, when any stored simulation
+   saves it as `tables.ork`, and records those tags. At f93c9d44, the main branch before this
+   change, no code in `crates/` reads `<draglookup>` or `<stabilitylookup>` (`git grep` finds
+   none), so `hpr sim` flew such a file's parts with the tables unread. Now, when any stored simulation
    flies on a table, every configuration is left out
    (`NotFlown::AerodynamicTables`, checked after every other reason), `--motor` is refused too,
    and the message names the simulation, the table and its file, and says to remove the tables in
