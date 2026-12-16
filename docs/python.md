@@ -255,7 +255,7 @@ pitch-moment slope per radian. It also holds its `time_s` and `height_above_grou
 `message`. The list is empty for a flight that raises none.
 
 `flight.issue_warnings` lists the known errors in the simulator's drag, stability or flight path
-the flight meets ([the list](VALIDATION.md#operating-envelope)). Each warning is a dictionary
+the flight meets ([the list](VALIDATION.md#operating-envelope), and [the descent's](physics/recovery.md#its-warnings)). Each warning is a dictionary
 with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"flight"`), and its
 `url`. It also holds the flight's `max_mach` and its `time_s`, the `parts` whose shape meets it, and a
 `message` saying which way its numbers lean. `flight.to_json()` is the whole record as JSON text.

@@ -685,7 +685,7 @@ mod tests {
     use crate::flight::{EventKind, FlightResult, FlightSettings, Simulation, Termination};
     use crate::rail::Rail;
     use crate::recovery::{
-        BodyEvent, CanopyType, Device, DeviceDrag, Inflation, terminal_speed_m_s,
+        BodyEvent, BodyFlight, CanopyType, Device, DeviceDrag, Inflation, terminal_speed_m_s,
     };
     use crate::state::State;
     use crate::testing::{UniformAir, analytic_environment, analytic_wind_environment, design};
@@ -943,6 +943,78 @@ mod tests {
         let apart_m = landings[0].cg_enu_m.x - landings[1].cg_enu_m.x;
         let drift_m = 4.0 * (landings[0].time_s - landings[1].time_s);
         close(apart_m, drift_m, 0.01, "the nose cone's extra drift");
+    }
+
+    /// #1264 (ADR-431): a device's speeds are read on the parts that carry its piece, from its
+    /// opening on. The nose cone's streamer opens on the stack in the pass that parts it, so it is
+    /// read on the nose cone's body, not at the split. The payload's opens on the payload as it
+    /// leaves the airframe at 300 m, and is read there alone.
+    #[test]
+    fn a_device_is_read_on_the_parts_that_carry_its_piece() {
+        let wind = ConstantWind::new(4.0, 1.5 * std::f64::consts::PI).unwrap();
+        let streamer = |body: usize, trigger: Trigger| {
+            Device::new(
+                "streamer",
+                DeviceDrag::Streamer {
+                    length_m: 0.5,
+                    width_m: 0.08,
+                    surface_density_kg_m2: 0.04,
+                    model: crate::recovery::StreamerModel::OpenRocket,
+                },
+                trigger,
+            )
+            .on_body(body)
+        };
+        let mut devices = devices();
+        devices[0] = streamer(0, Trigger::Apogee);
+        let payload_height = Trigger::Altitude {
+            height_above_ground_m: 300.0,
+        };
+        devices[2] = streamer(2, payload_height);
+        let sim = simulation(analytic_wind_environment(UniformAir::sea_level(), G, wind))
+            .with_recovery(devices.clone())
+            .unwrap();
+        let result = sim.run(&mut ()).unwrap();
+        assert_eq!(result.termination, Termination::Separated);
+        let opened = crate::issues::opened_devices(&devices, &result);
+        let span = |speeds: Vec<f64>| {
+            let slowest = speeds.iter().copied().fold(f64::INFINITY, f64::min);
+            let fastest = speeds.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            Some((slowest, fastest))
+        };
+        let after = |body: &BodyFlight, opened_s: f64| {
+            let mut speeds: Vec<f64> = body
+                .events
+                .iter()
+                .filter(|event| event.sample.time_s > opened_s)
+                .map(|event| event.sample.airspeed_m_s)
+                .collect();
+            speeds.push(body.final_sample.airspeed_m_s);
+            speeds
+        };
+        // The nose's streamer opened on the stack, at the split: read on the nose cone's body.
+        let split_s = result.final_sample.time_s;
+        let opened_nose = result.event(EventKind::Deployment(0)).unwrap().sample;
+        assert_eq!(opened_nose.time_s, split_s);
+        let nose = &result.bodies[0];
+        assert_eq!(opened[0], (0, span(after(nose, split_s))));
+        // Falling faster than at apogee, so the split's speed would have read it slow.
+        assert!(nose.final_sample.airspeed_m_s > result.final_sample.airspeed_m_s + 5.0);
+        // The airframe's canopy and the payload's streamer opened on their own bodies.
+        let airframe = &result.bodies[1];
+        let opened_s = airframe
+            .event(EventKind::Deployment(1))
+            .unwrap()
+            .sample
+            .time_s;
+        assert_eq!(opened[1], (1, span(after(airframe, opened_s))));
+        let payload = &result.bodies[2];
+        let opened_s = payload
+            .event(EventKind::Deployment(2))
+            .unwrap()
+            .sample
+            .time_s;
+        assert_eq!(opened[2], (2, span(after(payload, opened_s))));
     }
 
     /// #231's other half: an ejection known to come while the rocket is still on the rail is

@@ -8708,7 +8708,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // supersonic pressure drag), #858 and #69 (its two fin sets' edges and junction, at any
     // speed), #706 (the ogive nose's supersonic pressure drag), #1513 (the whole drag faster
     // than sound, every rocket), #18 (fully turbulent friction, every flight on hpr's drag),
-    // #913 (the base rule, every flight on hpr's drag) and the stability issues #730, its
+    // #913 (the base rule, every flight on hpr's drag), #1264 (its motors' curves flown as measured
+    // at every air pressure, with no nozzle given) and the stability issues #730, its
     // booster's fins behind its sustainer's, #1020, its sustainer's fins ahead of the stack's
     // center of pressure, #172, which every flight with a margin raises
     // (ADR-181), #1290, the center of pressure from Mach 0.6, #1198, the fins' transonic join past
@@ -8727,8 +8728,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     assert_eq!(
         numbers,
         [
-            67, 68, 222, 858, 69, 706, 1513, 18, 913, 730, 1020, 172, 1290, 1198, 680, 219, 1777,
-            106, 1019
+            67, 68, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 219,
+            1777, 106, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -8744,6 +8745,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "drag",
             "drag",
             "drag",
+            "flight",
             "stability",
             "stability",
             "stability",
@@ -8756,18 +8758,18 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "flight"
         ]
     );
-    for empty in [6, 8, 11, 12, 13, 15, 18] {
+    for empty in [6, 8, 9, 12, 13, 14, 16, 19] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
-    assert_eq!(issues[14]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[16]["parts"], serde_json::json!(["interstage"]));
-    assert_eq!(issues[10]["parts"], serde_json::json!(["sustainer-fins"]));
+    assert_eq!(issues[15]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[17]["parts"], serde_json::json!(["interstage"]));
+    assert_eq!(issues[11]["parts"], serde_json::json!(["sustainer-fins"]));
     assert_eq!(
-        issues[17]["parts"],
+        issues[18]["parts"],
         serde_json::json!(["nose", "sustainer-airframe", "interstage"])
     );
     assert_eq!(issues[5]["parts"], serde_json::json!(["nose"]));
-    for fins in [3, 4, 9] {
+    for fins in [3, 4, 10] {
         assert_eq!(
             issues[fins]["parts"],
             serde_json::json!(["sustainer-fins", "booster-fins"])
@@ -8811,7 +8813,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     );
     // Calisto tops out at Mach 0.73, short of every Mach edge but #1290's 0.6 (the next, 0.8):
     // it raises #73 for its 18.4° boattail, which needs no speed (ADR-189), its fins' #858 and
-    // #69, #18, #913, #1572 for the base behind that boattail, #172, #1290 and #1019.
+    // #69, #18, #913, #1572 for the base behind that boattail, #1264 for its motor's curve flown
+    // as measured at every air pressure, #172, #1290 and #1019.
     let path = repo_file("validation/designs/rocketpy-calisto-tests-motor-at-minus-1.373.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
     let numbers: Vec<u64> = document["issues"]
@@ -8820,7 +8823,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .iter()
         .map(|i| i["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(numbers, [73, 858, 69, 18, 913, 1572, 172, 1290, 1019]);
+    assert_eq!(numbers, [73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1019]);
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
     let drag: Vec<&str> = out
         .lines()
@@ -12407,7 +12410,7 @@ fn compare_carries_the_warnings_its_flight_meets() {
     let compared = json(&args, 0, "compare.schema.json");
     let flown = json(&["sim", &slow, "--offline"], 0, "sim.schema.json");
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
-    assert_eq!(numbers(&compared), [858, 69, 18, 913, 172, 1019]);
+    assert_eq!(numbers(&compared), [858, 69, 18, 913, 1264, 172, 1019]);
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
     for number in [67, 68, 70, 72, 222, 87, 120, 121] {
@@ -13124,14 +13127,14 @@ fn fit_fits_a_public_flight() {
     let fitted_apogee = document["fitted_apogee_m"].as_f64().unwrap();
     assert!((fitted_apogee - 1320.0).abs() < 15.0, "{fitted_apogee}");
     // The warnings of the flight it meets: the steep boattail's rule, the fins' edges and
-    // junction, friction, the base rule, the margin and the top Mach number.
+    // junction, friction, the base rule, the motor's curve, the margin and the top Mach number.
     let met: Vec<u64> = document["issues"]
         .as_array()
         .unwrap()
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(met, [73, 858, 69, 18, 913, 172, 1019]);
+    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1019]);
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
     assert!(
         out.contains(

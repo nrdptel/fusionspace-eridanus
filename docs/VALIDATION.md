@@ -190,8 +190,8 @@ warns at any speed, since every flight is subsonic for a while. Its error runs b
 warning covers the side where the drag reads high.
 
 Where an issue leaves a range unmeasured, such as boattails between 10° and 15°, the warning takes
-it in. A flight flown on a drag table or model of your own warns of none, as its drag isn't HPR
-Sim's. `hpr sim` prints a `warning: drag, issue #N:` line for each and lists them under `issues` in its JSON.
+it in. A flight flown on a drag table or model of your own warns of none of these, as its drag isn't
+HPR Sim's. `hpr sim` prints a `warning: drag, issue #N:` line for each and lists them under `issues` in its JSON.
 The library has `Flight::issue_warnings`, and Python `Flight.issue_warnings`.
 
 Barrowman (1967) gives no rule for how rough a surface must be to trip its flow at once. So #18
