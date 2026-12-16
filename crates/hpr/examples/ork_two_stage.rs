@@ -26,8 +26,10 @@ use std::error::Error;
 
 use hpr_core::geodesy::Geodetic;
 use hpr_design::Ignition;
+use hpr_sim::issues::separated_part_issue_warnings;
 use hpr_sim::{
-    Device, DeviceDrag, Environment, EventKind, FlightSettings, Rail, Simulation, Trigger,
+    Device, DeviceDrag, Environment, EventKind, FlightMetrics, FlightSettings, Rail, Simulation,
+    Trigger,
 };
 
 /// A made-up two-stage rocket as OpenRocket 24.12 writes one: 33 mm tubes, three fins on each
@@ -147,7 +149,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             Device::new("booster, tumbling", booster, Trigger::Time { time_s: 0.0 }).on_body(1),
         ])?
         .with_separation(separation)?;
-    let flight = simulation.run(&mut ())?;
+    let mut metrics = FlightMetrics::new();
+    let flight = simulation.run(&mut metrics)?;
+    let summary = metrics.summary(&flight, simulation.environment())?;
 
     println!();
     for event in &flight.events {
@@ -173,6 +177,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             "the booster leaves at {:.2} s and lands at {:.2} s",
             body.start_sample.time_s, body.final_sample.time_s
         );
+    }
+    // The known issues of a part flown on its own, each by its number.
+    for warning in separated_part_issue_warnings(&flight, summary.max_mach) {
+        println!("{}", warning.message());
     }
     Ok(())
 }

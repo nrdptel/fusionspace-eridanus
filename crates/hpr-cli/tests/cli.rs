@@ -2075,6 +2075,118 @@ fn payload_ork(delay_s: f64, payload_opens: &str) -> String {
     )
 }
 
+/// #1274: a motor's ejection charge that no device or split waits on is noted with the motor, its
+/// delay and when it fires against the apogee, and that it can part the rocket only where it fires
+/// before apogee; a charge a device waits on, or one a split is timed to, is not noted.
+#[test]
+fn a_motor_charge_nothing_waits_on_is_noted() {
+    let level_1 = std::fs::read_to_string(root().join("validation/fixtures/ork/guides/level-1.ork"))
+        .unwrap();
+    let ejection = "<deployevent>ejection</deployevent>";
+    assert_eq!(level_1.matches(ejection).count(), 1);
+    let folder = tempfile::tempdir().unwrap();
+    let fly = |name: &str, ork: &str| -> (String, Value) {
+        let path = folder.path().join(name);
+        std::fs::write(&path, ork).unwrap();
+        let path = path.to_string_lossy().into_owned();
+        let notes = streams(&["sim", &path, "--no-spread"]).err;
+        let document = json(&["sim", &path, "--no-spread"], 0, "sim.schema.json");
+        (notes, document)
+    };
+    let (heard, _) = fly("heard.ork", &level_1);
+    assert!(!heard.contains("issue #1274"), "{heard}");
+    let at_apogee = level_1.replace(ejection, "<deployevent>apogee</deployevent>");
+    for (name, delay_s, ork) in [
+        ("after.ork", 10.0, at_apogee.clone()),
+        (
+            "before.ork",
+            6.0,
+            at_apogee.replacen("<delay>10.0</delay>", "<delay>6.0</delay>", 1),
+        ),
+    ] {
+        let (notes, document) = fly(name, &ork);
+        let burnout_s = document["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|event| event["kind"] == "burnout")
+            .unwrap()["time_s"]
+            .as_f64()
+            .unwrap();
+        let apogee_s = document["summary"]["apogee"]["time_s"].as_f64().unwrap();
+        let fires_s = burnout_s + delay_s;
+        let against = if fires_s < apogee_s {
+            format!("{:.2} s before apogee", apogee_s - fires_s)
+        } else {
+            format!("{:.2} s after apogee", fires_s - apogee_s)
+        };
+        let climb = if fires_s < apogee_s {
+            ", and can part the rocket while it climbs"
+        } else {
+            ""
+        };
+        let note = format!(
+            "note: `H170M`'s ejection charge fires {delay_s} s after its burnout, at {fires_s:.2} \
+             s, {against}, and no device or split is set to it, so this flight leaves it out. A \
+             real one fires then unless it is taken out{climb} (issue #1274)\n"
+        );
+        assert!(notes.contains(&note), "{note}\n{notes}");
+        assert_eq!(notes.matches("issue #1274").count(), 1, "{notes}");
+    }
+    // A split timed to the booster's charge waits on it: no note, though no device does.
+    let payload = payload_ork(2.0, "lowerstageseparation").replace(
+        "<deployevent>ejection</deployevent>",
+        "<deployevent>apogee</deployevent>",
+    );
+    let (split, _) = fly("split.ork", &payload);
+    assert!(!split.contains("issue #1274"), "{split}");
+}
+
+/// #1274: a dropped part's device set to a height above that part's own highest point is noted
+/// against that part's apogee, not the flight's (the payload's, here a little lower), with what an
+/// altimeter does then where its maker says.
+#[test]
+fn a_parts_device_set_above_its_own_apogee_is_noted() {
+    let folder = tempfile::tempdir().unwrap();
+    let height_m = 1000.0;
+    let ork = payload_ork(2.0, "lowerstageseparation").replacen(
+        "<deployevent>ejection</deployevent>",
+        &format!(
+            "<deployevent>altitude</deployevent><deployaltitude>{height_m}</deployaltitude>"
+        ),
+        1,
+    );
+    let path = folder.path().join("high.ork");
+    std::fs::write(&path, &ork).unwrap();
+    let path = path.to_string_lossy().into_owned();
+    let (flight, _) = library_staged_flight(&path);
+    let booster = flight
+        .result()
+        .bodies
+        .iter()
+        .find(|body| body.body == 1)
+        .unwrap();
+    let top_m = booster
+        .event(hpr::hpr_sim::EventKind::Apogee)
+        .unwrap()
+        .sample
+        .height_above_ground_m;
+    let apogee_m = flight.apogee_m().unwrap();
+    assert!((top_m - apogee_m).abs() > 1.0, "{apogee_m} {top_m}");
+    assert!(height_m > top_m.max(apogee_m), "{apogee_m} {top_m}");
+    let notes = streams(&["sim", &path, "--no-spread"]).err;
+    let note = format!(
+        "note: `Booster chute` is set to open {height_m} m ({:.0} ft) above the site, above the \
+         highest point of part 1, which carries it, {top_m:.1} m ({:.0} ft), so it opened at its \
+         apogee. An Altus Metrum altimeter fires its main 2 s after its apogee charge in that \
+         case; other makers' manuals don't say\n",
+        height_m / FOOT_M,
+        top_m / FOOT_M
+    );
+    assert!(notes.contains(&note), "{note}\n{notes}");
+    assert!(!notes.contains("above the apogee, so"), "{notes}");
+}
+
 /// M4.5g3: a `.ork` payload that drops away from its spent booster at the booster's ejection
 /// charge, before apogee, flies in `hpr sim` as the library flies it, bit for bit: the stack's
 /// flight ends at the split, and the part that keeps the nose flies on as a point under the

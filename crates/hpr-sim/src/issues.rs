@@ -47,19 +47,23 @@
 //! normal force was found, and one weak one of its center of pressure. Its warning names [#228][i228]'s center of pressure,
 //! [#234][i234], the body's interference left out, and [#767][i767].
 //!
-//! Two more warn where a part flies on its own after a separation, with only its devices' drag
+//! Three more warn where a part flies on its own after a separation, with only its devices' drag
 //! ([`separated_part_issue_warnings`]): a booster ([#179][i179]), and a part that starts with
-//! nothing open ([#354][i354]). They read the flight's bodies, not its drag, so a flight on a drag
-//! of its own meets them too.
+//! nothing open ([#354][i354]); and, with #179, that no log has checked a dropped part's flight
+//! ([#666][i666]). One more warns where a charge pushes a piece off a body with no attitude of its
+//! own, so the push's direction is assumed ([#673][i673], [`ejection_issue_warnings`]). They read
+//! the flight's bodies, not its drag, so a flight on a drag of its own meets them too
+//! ([ADR-432][adr-432] added #666 and #673).
 //!
-//! Four more bear on the descent and the motor, and a flight on a drag of its own meets them too
-//! ([`recovery_issue_warnings`], [`fit_issue_warnings`], [ADR-431][adr-431]). Their signs depend on
-//! the case, so each message gives both:
+//! Five more bear on the descent and the motor, and a flight on a drag of its own meets them too
+//! ([`recovery_issue_warnings`], [`fit_issue_warnings`], [ADR-431][adr-431], [ADR-432][adr-432]).
+//! Their signs depend on the case, so each message gives both:
 //!
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#741][i741] | a parachute flies one drag coefficient at every speed; Knacke's curves put a small canopy's higher at a main's speeds, lower on short lines | a canopy, or a drag area given directly, opens |
 //! | [#756][i756] | the airframe's own drag under an open device is left out, so the descent time and drift read short | any device but a tumble opens |
+//! | [#1038][i1038] | the opening shock, at once or over a filling time, checked against no measured hobby opening: low on four of six public 500 Hz logs of mains, high on two load-cell flights | any device but a tumble opens |
 //! | [#1165][i1165] | neither streamer correlation takes pleats, which slow a streamer's fall; a rolled one falls faster than the default predicts | a streamer opens |
 //! | [#1264][i1264] | a streamer flown past the ranges its correlation was fitted over, or a motor's curve flown as measured at every air pressure | a streamer that opens past one of its correlation's ranges ([`StreamerPastFit`]), or a motor that burns with no nozzle, or no test-stand pressure, given ([`motor_curve_as_measured`]) |
 //!
@@ -141,6 +145,10 @@
 //! [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
 //! [i1264]: https://github.com/nrdptel/fusionspace-eridanus/issues/1264
 //! [adr-431]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md
+//! [adr-432]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md
+//! [i666]: https://github.com/nrdptel/fusionspace-eridanus/issues/666
+//! [i673]: https://github.com/nrdptel/fusionspace-eridanus/issues/673
+//! [i1038]: https://github.com/nrdptel/fusionspace-eridanus/issues/1038
 //! [adr-188]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0188-release-notes-and-the-flattering-side-survey.md
 //! [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
 //! [adr-190]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0190-the-friction-and-freeform-fin-warnings.md
@@ -716,6 +724,19 @@ pub enum KnownIssue {
     /// motor that flies its thrust curve as measured at every air pressure
     /// ([`IssueDetail::PastFits`]).
     PastItsFit,
+    /// [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666): a booster or middle
+    /// stage dropped at a separation flies on as a point under its own devices' drag, a flight
+    /// no log of a dropped part has checked (evidence row G13), so its peak, descent and landing
+    /// may read high or low.
+    DroppedPartUnchecked,
+    /// [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673): a pushed piece left a
+    /// body with no attitude of its own, so the push's direction was taken from the body's flight
+    /// through the air, an assumption no logged deployment has checked (evidence row G20).
+    PushDirectionAssumed,
+    /// [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038): the opening shock is
+    /// flown on an inflation law no hobby opening has checked; logged section peaks put the
+    /// default instant opening below the measured peak on some flights and above it on others.
+    OpeningLoadUnmeasured,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -800,6 +821,9 @@ impl KnownIssue {
             Self::AirframeDragUnderDevice => 756,
             Self::PleatedStreamer => 1165,
             Self::PastItsFit => 1264,
+            Self::DroppedPartUnchecked => 666,
+            Self::PushDirectionAssumed => 673,
+            Self::OpeningLoadUnmeasured => 1038,
         }
     }
 
@@ -807,8 +831,9 @@ impl KnownIssue {
     /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213 and #219,
     /// whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
-    /// for #1264, whose models are a streamer's drag and a motor's thrust; the drag for the rest,
-    /// the descent's (#741, #756, #1165) among them.
+    /// for #1264, whose models are a streamer's drag and a motor's thrust, and for #666 and #673,
+    /// a dropped part's flight and a pushed piece's path; the drag for the rest, the descent's
+    /// (#741, #756, #1165) and the opening shock's (#1038) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
     #[must_use]
@@ -835,7 +860,9 @@ impl KnownIssue {
             | Self::BodyDampingStation
             | Self::NearCalmWindDirection
             | Self::TopMachReadsLow
-            | Self::PastItsFit => IssueKind::Flight,
+            | Self::PastItsFit
+            | Self::DroppedPartUnchecked
+            | Self::PushDirectionAssumed => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -857,7 +884,8 @@ impl KnownIssue {
             | Self::TubeFinDrag
             | Self::CanopyDragAtSpeed
             | Self::AirframeDragUnderDevice
-            | Self::PleatedStreamer => IssueKind::Drag,
+            | Self::PleatedStreamer
+            | Self::OpeningLoadUnmeasured => IssueKind::Drag,
         }
     }
 
@@ -871,8 +899,9 @@ impl KnownIssue {
 
     /// Whether the issue has a Mach condition, so its message quotes the flight's top speed:
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
-    /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179 and #354, which are a separated part's,
-    /// #741, #756, #1165 and #1264, which are the descent's and the motor's,
+    /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
+    /// #673, which are a separated part's or a pushed piece's,
+    /// #741, #756, #1038, #1165 and #1264, which are the descent's and the motor's,
     /// and #8, #213 and #219, which are the wind's and the rocket's at any speed. #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
     /// [`BASE_RULE_HIGH_MACH`], so they quote it; so does #1019, whose subject is the top Mach
@@ -903,6 +932,9 @@ impl KnownIssue {
                 | Self::AirframeDragUnderDevice
                 | Self::PleatedStreamer
                 | Self::PastItsFit
+                | Self::DroppedPartUnchecked
+                | Self::PushDirectionAssumed
+                | Self::OpeningLoadUnmeasured
         )
     }
 
@@ -1353,7 +1385,7 @@ impl IssueWarning {
                  point with only its devices' drag. A real one first coasts nose-first on its \
                  airframe's drag. As HPR Sim tumbles a .ork file's booster side-on from the \
                  split, its peak and drift likely read short. For a booster with nothing open at \
-                 the split, see #354. Its flight is not validated"
+                 the split, see #354"
                 .to_owned(),
             KnownIssue::DragFreeSeparatedPart => "a separated part flies on as a point with only \
                  its open devices' drag. Until its first device opens, it has no drag at all, \
@@ -1630,6 +1662,32 @@ impl IssueWarning {
                  rate and landing speed may read low"
                 .to_owned(),
             KnownIssue::PastItsFit => past_fits_message(self.detail.as_ref()),
+            KnownIssue::DroppedPartUnchecked => "a booster or middle stage dropped at a \
+                 separation flies on as a point, a mass under its own devices' drag alone. No log \
+                 of a dropped part's flight has checked that flight. So its peak, its descent \
+                 rate, and where and when it lands may each read high or low. #179 says which \
+                 way its airframe's drag likely leans"
+                .to_owned(),
+            KnownIssue::PushDirectionAssumed => "a pushed piece left a body with no attitude of \
+                 its own, so HPR Sim took the push's direction from the body's flight through the \
+                 air. A body hanging from an open device is taken to point its forward end \
+                 against that flight, up as it falls, as if the device left through that end; one \
+                 with nothing open, or only tumbling, along it. No logged deployment has checked which end a part \
+                 leaves through, and for a drogue between the booster and the avionics bay it is \
+                 a guess. So each piece's velocity just after the push may be off by up to twice \
+                 the push over its mass, and its peak and where and when it lands may read either \
+                 way"
+                .to_owned(),
+            // `docs/research/hobby-deployment-fast-logs.md` §4 and `canopy-opening-loads.md` §4.
+            KnownIssue::OpeningLoadUnmeasured => "the opening shock is flown with a device's \
+                 whole drag area at once, the default, or growing over a filling time, and no \
+                 measured hobby opening checks either. On six public 500 Hz logs of hobby mains, \
+                 one section's peak deceleration over 50 ms ran 0.49 to 2.65 times the figure \
+                 opening at once gives, above it on four. There the opening shock reads low, the \
+                 side that flatters a harness and its hardware. On two load-cell flights of one \
+                 72 in main, that figure read 2.3 to 3.5 times the measured peak. Don't size \
+                 recovery hardware from it"
+                .to_owned(),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
                  a sustainer's, takes its normal force as if alone, though it flies in the \
                  other's downwash. On a two-stage tunnel model at low speed, summing so gave the \
@@ -1939,6 +1997,7 @@ pub fn top_mach_issue_warnings(max_mach: Option<Peak>) -> Vec<IssueWarning> {
 /// - [#179][i179] when a body aft of a stage boundary flew on its own: a booster dropped at a
 ///   separation, or a parallel stage. Its first stage is past the nose's (stage 0), whatever
 ///   devices it carries; the error is unsized, so no speed at the split is excluded.
+/// - [#666][i666] on the same condition: no log of a dropped part's flight has checked it.
 /// - [#354][i354] when a body started its own flight with no drag area open (zero, or not a
 ///   number, so a broken one can't hide it), and no device opened at that same instant (an event
 ///   at its start time, as a device fired by the split with no lag is): it flies with no drag
@@ -1954,6 +2013,7 @@ pub fn top_mach_issue_warnings(max_mach: Option<Peak>) -> Vec<IssueWarning> {
 /// [adr-200]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0200-the-separated-parts-warnings.md
 /// [i179]: https://github.com/nrdptel/fusionspace-eridanus/issues/179
 /// [i354]: https://github.com/nrdptel/fusionspace-eridanus/issues/354
+/// [i666]: https://github.com/nrdptel/fusionspace-eridanus/issues/666
 #[must_use]
 pub fn separated_part_issue_warnings(
     result: &FlightResult,
@@ -1977,6 +2037,7 @@ pub fn separated_part_issue_warnings(
     });
     [
         (booster, KnownIssue::BoosterAirframeDrag),
+        (booster, KnownIssue::DroppedPartUnchecked),
         (drag_free, KnownIssue::DragFreeSeparatedPart),
     ]
     .into_iter()
@@ -1988,6 +2049,63 @@ pub fn separated_part_issue_warnings(
         detail: None,
     })
     .collect()
+}
+
+/// The pushed partings' issue a flight meets ([#673][i673]), `ejections` being the flight's
+/// ([`crate::Simulation::ejections`]): an ejection with a push ([`crate::Ejection::with_impulse`])
+/// that fired where the body it parted had no attitude of its own, so the push's direction was
+/// taken from that body's flight through the air ([ADR-086][adr-086]). That is the stack's first
+/// parting once a device has deployed on it, at an earlier instant, and any parting of a body
+/// already flying on its own as a point. The stack flying whole with nothing open, or only a
+/// device that opens at the parting's own instant, is pushed along its axis, and meets none. A
+/// NaN impulse counts as a push, and a NaN time as earlier, so a broken one can't hide it.
+///
+/// Warns once, whatever the number of partings that meet it, and only for a flight with a top
+/// Mach number (`max_mach`), as the others. An ejection index past `ejections` is another
+/// flight's, and meets none.
+///
+/// [adr-086]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-086-ejection-impulse-and-tumbling-pieces-2026-09-26
+/// [i673]: https://github.com/nrdptel/fusionspace-eridanus/issues/673
+#[must_use]
+pub fn ejection_issue_warnings(
+    ejections: &[crate::Ejection],
+    result: &FlightResult,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    use crate::flight::EventKind;
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let pushed = |kind: EventKind| match kind {
+        EventKind::Ejection(index) => ejections
+            .get(index)
+            .is_some_and(|ejection| ejection.impulse_n_s != 0.0),
+        _ => false,
+    };
+    // The stack's attitude freezes at its first deployment; one at the parting's own instant
+    // isn't hung from yet.
+    let on_the_stack = result.events.iter().any(|parting| {
+        pushed(parting.kind)
+            && result.events.iter().any(|event| {
+                matches!(event.kind, EventKind::Deployment(_))
+                    && !(event.sample.time_s >= parting.sample.time_s)
+            })
+    });
+    // A body's own events after its start are partings of a point mass.
+    let on_a_body = result.bodies.iter().any(|body| {
+        body.events.iter().any(|parting| {
+            pushed(parting.kind) && !(parting.sample.time_s <= body.start_sample.time_s)
+        })
+    });
+    if !(on_the_stack || on_a_body) {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::PushDirectionAssumed,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
+    }]
 }
 
 /// One flight's events as `(kind, time s, airspeed m/s)`, for [`opened_devices`]: the flight's
@@ -2106,6 +2224,9 @@ pub(crate) fn opened_devices(
 /// - [#1165][i1165], where a streamer whose drag a correlation gives opens
 ///   ([`DeviceDrag::Streamer`]). Nothing says whether it is pleated, rolled or flat, so it warns
 ///   wherever one may be.
+/// - [#1038][i1038], where any device but a tumble opens: its opening shock is flown on an
+///   inflation law ([`crate::Inflation`]) that no measured hobby opening checks, whichever law.
+///   A tumble has no inflation: its drag is the airframe's own from the instant it starts.
 ///
 /// Each warns once, whatever the number of devices that meet it, and only for a flight with a
 /// top Mach number (`max_mach`), as the others. A device index past `devices` is another
@@ -2114,6 +2235,7 @@ pub(crate) fn opened_devices(
 /// [i741]: https://github.com/nrdptel/fusionspace-eridanus/issues/741
 /// [i756]: https://github.com/nrdptel/fusionspace-eridanus/issues/756
 /// [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
+/// [i1038]: https://github.com/nrdptel/fusionspace-eridanus/issues/1038
 #[must_use]
 pub fn recovery_issue_warnings(
     devices: &[Device],
@@ -2146,6 +2268,10 @@ pub fn recovery_issue_warnings(
         (
             any(|drag| matches!(drag, DeviceDrag::Streamer { .. })),
             KnownIssue::PleatedStreamer,
+        ),
+        (
+            any(|drag| !matches!(drag, DeviceDrag::Tumble { .. })),
+            KnownIssue::OpeningLoadUnmeasured,
         ),
     ]
     .into_iter()
@@ -6905,7 +7031,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 44] = [
+    const EVERY_ISSUE: [KnownIssue; 47] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -6950,6 +7076,9 @@ mod tests {
         KnownIssue::AirframeDragUnderDevice,
         KnownIssue::PleatedStreamer,
         KnownIssue::PastItsFit,
+        KnownIssue::DroppedPartUnchecked,
+        KnownIssue::PushDirectionAssumed,
+        KnownIssue::OpeningLoadUnmeasured,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -7000,6 +7129,9 @@ mod tests {
             KnownIssue::AirframeDragUnderDevice => 41,
             KnownIssue::PleatedStreamer => 42,
             KnownIssue::PastItsFit => 43,
+            KnownIssue::DroppedPartUnchecked => 44,
+            KnownIssue::PushDirectionAssumed => 45,
+            KnownIssue::OpeningLoadUnmeasured => 46,
         }
     }
 

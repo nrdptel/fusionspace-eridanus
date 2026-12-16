@@ -427,6 +427,11 @@ impl Flight {
             &result,
             summary.max_mach,
         ));
+        issue_warnings.extend(hpr_sim::issues::ejection_issue_warnings(
+            simulation.ejections(),
+            &result,
+            summary.max_mach,
+        ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
         // their issues stay with a drag of the flight's own (#741, #756, #1165, #1264).
         issue_warnings.extend(hpr_sim::issues::recovery_issue_warnings(

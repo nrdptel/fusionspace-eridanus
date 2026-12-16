@@ -5721,7 +5721,8 @@ mod tests {
     fn the_descents_issues_warn_where_their_devices_open() {
         // M10.2b24 (ADR-431): a parachute, as a canopy or a drag area, meets #741 and #756; a
         // streamer #756 and #1165, and #1264 where it falls past its fit's speeds; a tumble none
-        // of them, and a device that never opens nothing.
+        // of them, and a device that never opens nothing. M10.2b25: every device that opens but
+        // a tumble meets #1038, its opening shock's.
         use crate::issues::{IssueDetail, KnownIssue, fit_issue_warnings, recovery_issue_warnings};
         use crate::metrics::Peak;
         let peak = Peak {
@@ -5746,6 +5747,7 @@ mod tests {
         let parachute = [
             KnownIssue::CanopyDragAtSpeed,
             KnownIssue::AirframeDragUnderDevice,
+            KnownIssue::OpeningLoadUnmeasured,
         ];
         let canopy = open_at_start(DeviceDrag::canopy(CanopyType::FlatCircular, 1.5));
         let (devices, result, warned) = fly(vec![canopy]);
@@ -5784,7 +5786,8 @@ mod tests {
             warned,
             [
                 KnownIssue::AirframeDragUnderDevice,
-                KnownIssue::PleatedStreamer
+                KnownIssue::PleatedStreamer,
+                KnownIssue::OpeningLoadUnmeasured
             ]
         );
         let past = fit_issue_warnings(&devices, &result, false, Some(peak));
@@ -5931,7 +5934,7 @@ mod tests {
     #[test]
     fn a_separated_part_warns_of_179_and_of_354_while_it_has_nothing_open() {
         // M10.1d5 (ADR-200): the stack parts on the way down. The booster tumbles from the split,
-        // so the flight meets #179 whatever the sustainer does; the sustainer's canopy fired
+        // so the flight meets #179 whatever the sustainer does, and #666 with it (M10.2b25); the sustainer's canopy fired
         // 0.3 s before the split meets #354 only when its lag leaves it closed at the split.
         use crate::issues::{KnownIssue, separated_part_issue_warnings};
         use crate::metrics::Peak;
@@ -5993,7 +5996,11 @@ mod tests {
         let tumbled = booster.event(EventKind::Deployment(1)).unwrap().sample;
         assert_eq!(tumbled.time_s, booster.start_sample.time_s);
         assert!(tumbled.recovery_drag_area_m2 > 0.0);
-        assert_eq!(warned(&open), [KnownIssue::BoosterAirframeDrag]);
+        let booster_issues = [
+            KnownIssue::BoosterAirframeDrag,
+            KnownIssue::DroppedPartUnchecked,
+        ];
+        assert_eq!(warned(&open), booster_issues);
         // Open 0.7 s after it: the sustainer falls with nothing open until then, so #354 too.
         let lagging = fly(1.0);
         assert!(lagging.bodies_landed(), "{:?}", lagging.bodies.len());
@@ -6009,6 +6016,7 @@ mod tests {
             warned(&lagging),
             [
                 KnownIssue::BoosterAirframeDrag,
+                KnownIssue::DroppedPartUnchecked,
                 KnownIssue::DragFreeSeparatedPart
             ]
         );
@@ -6019,26 +6027,37 @@ mod tests {
         let deployment = &mut late.bodies[1].events[1];
         assert_eq!(deployment.kind, EventKind::Deployment(1));
         deployment.sample.time_s = deployment.sample.time_s.next_up();
-        assert_eq!(warned(&late).len(), 2);
+        assert_eq!(warned(&late).len(), 3);
         let mut broken = open.clone();
         broken.bodies[0].start_sample.recovery_drag_area_m2 = f64::NAN;
-        assert_eq!(warned(&broken).len(), 2);
+        assert_eq!(warned(&broken).len(), 3);
         let mut timeless = open.clone();
         timeless.bodies[1].events[1].sample.time_s = f64::NAN;
-        assert_eq!(warned(&timeless).len(), 2);
-        // Both are drag issues, by these names in a record.
-        for (issue, name) in [
-            (KnownIssue::BoosterAirframeDrag, "\"booster_airframe_drag\""),
+        assert_eq!(warned(&timeless).len(), 3);
+        // #179 and #354 are drag issues and #666 the flight's, by these names in a record.
+        for (issue, name, kind) in [
+            (
+                KnownIssue::BoosterAirframeDrag,
+                "\"booster_airframe_drag\"",
+                crate::issues::IssueKind::Drag,
+            ),
             (
                 KnownIssue::DragFreeSeparatedPart,
                 "\"drag_free_separated_part\"",
+                crate::issues::IssueKind::Drag,
+            ),
+            (
+                KnownIssue::DroppedPartUnchecked,
+                "\"dropped_part_unchecked\"",
+                crate::issues::IssueKind::Flight,
             ),
         ] {
-            assert!(!issue.is_stability() && !issue.has_mach_condition());
+            assert!(!issue.has_mach_condition());
+            assert_eq!(issue.kind(), kind);
             assert_eq!(serde_json::to_string(&issue).unwrap(), name);
         }
         assert!(separated_part_issue_warnings(&lagging, None).is_empty());
-        // Bodies all in the nose's stage, as an ejection's are, meet no #179.
+        // Bodies all in the nose's stage, as an ejection's are, meet neither #179 nor #666.
         let mut forward = open.clone();
         forward.bodies.truncate(1);
         assert!(warned(&forward).is_empty());
