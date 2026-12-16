@@ -17,7 +17,7 @@ as totals. Roll is common, differs from rocket to rocket, and mostly stays with 
 - **Damping.** Rockets take 1.83 times as long to settle into their roll as HPR Sim has them take (1.45 to 2.30; 14
   airframes). That agrees in direction with the wind tunnels, but rests on roll inertias nobody measured.
 - **Apogee.** In HPR Sim as it stands, a cant of up to 1° moves apogee by 0.08% at most (seven designs). What a cant
-  input buys is the roll rate itself. Coning, read from other logs, costs 0.42% at most at the median (§6).
+  input buys is the roll rate itself. Coning, sized in §6, costs 0.42% at most at the median, 6.9% at worst.
 - **How sure.** High in the rates, medium in the cant's spread (a heavy tail, 42 airframes), low in the damping's size.
 
 ## 1. How the logs were read
@@ -99,9 +99,9 @@ The size of the mean cant, one value an airframe, for 42 airframes whose design 
   same way. Two teams that looked for the cause of their roll found fins that weren't flat, or might have warped [4, 5].
 - **What others assume.** No measured spread of roll cant was found. Box, Bishop and Hunt use 0.0087 (0.50° if in
   radians), one standard deviation on one cant for the whole fin set, and call it an expert guess [6]. The 0.003° to
-  0.07° that [dispersion sigmas](dispersion-sigmas.md) quotes for professional rockets is of fins that tip the path.
+  0.07° in [dispersion sigmas](dispersion-sigmas.md) for professional rockets is of fin errors that tip the path.
 - **Reports agree with the logs.** Seven flights by five teams that published a rate imply 0.01° to 0.43° as HPR Sim
-  reads. Five of the seven speeds are assumed, one flight is supersonic, and teams that write of roll had more of it.
+  reads. Five of seven speeds are assumed, one flight is supersonic, and teams that write of roll had more than most.
 
 ## 5. What the logs say about roll damping
 
@@ -134,11 +134,11 @@ inertia over the damping, so too much damping in the model makes $L$ too short. 
   apogee for each 1% of drag, that larger one would take 0.2% to 0.5% off apogee (**Inference**).
 - **Coning costs little at the median, more on a few.** The flights above lose nothing to it, so HPR Sim reads high by
   what real ones lose. The [steady-angle note](coast-steady-angle-of-attack.md#5-what-a-steady-angle-costs) puts that at
-  0.05% to 0.42% of apogee at the median and 0.9% to 6.9% on the worst of 20 private coasts, if all it reads that turns
-  with the body is angle (**Inference**). The 3.5° to 7° cone the same author blames for that rocket's lost altitude [5]
-  is a [horizon's tilt on video](coast-angle-of-attack-literature.md#3-project-r-read-again), which bounds no such angle.
+  0.05% to 0.42% of apogee at the median and 0.9% to 6.9% on the worst of the private coasts, if all it reads that
+  turns with the body is angle (**Inference**). The same author blames a cone of 3.5° to 7° for lost altitude [5]. That
+  is a [horizon's tilt on video](coast-angle-of-attack-literature.md#3-project-r-read-again) and bounds no such angle.
 - **An off-axis thrust is barely averaged** (**Inference**). HPR Sim flies none yet, and a misaligned motor's turn is
-  [set early](hobby-thrust-misalignment.md). At its steady rate a median rocket turns under a quarter in its first 60 m.
+  [set early](hobby-thrust-misalignment.md). At its steady rate a median rocket turns under 90° in its first 60 m.
 
 ## 7. Roll near the pitch swing
 
@@ -148,9 +148,9 @@ $k\lambda/360$, with $\lambda$ the meters flown in one swing. At $\lambda$ = 50 
 - **Few flights are near it, if 50 m is typical.** That length comes from one public flight. With it, 14 of 171 flights
   (8 airframes) hold a $k$ between 5.0 and 9.4 °/m, within about 30% of the meeting point. The median roll is about a
   fifth as fast as the swing.
-- **More cross it late.** The [coast note](coast-angle-of-attack.md#3-what-papers-and-reports-add) counts the roll
-  crossing the swing's line on 16 of 33 flights. It follows each coast, where the pitch frequency falls toward apogee;
-  the count above takes one $k$ and one length a flight, so it can't show a crossing on the way (**Inference**).
+- **More cross it somewhere.** The [coast note](coast-angle-of-attack.md#3-what-papers-and-reports-add) counts the roll
+  crossing the swing's line on 16 of 33 flights, a different set. It follows each coast to the top, as the pitch
+  frequency falls. The count above asks who is near, by one $k$ read above 40 m/s and one 50 m swing.
 - **The danger is known, the margin isn't.** NASA's Nike Apache study says never to hold the roll at the pitch
   frequency, where the angle of attack usually grows 15 times or more [7]. No published numeric margin was found. River
   City's report has roll and pitch meeting near 0.6 Hz, by eye [4].
