@@ -104,11 +104,12 @@ than a session holds too.
 310.016 g of propellant and 555.072 g loaded, where the catalog's pair is 313.6 g and 555.52 g. Its
 predicted apogee goes from 706.2 m to 706.0 m, and OpenRocket's stored run reads 704.6 m. By
 [ADR-328][adr-328]'s rule the merged number stays beside it, as a revision with this reason. Its
-error against the log goes from −16.20% to −16.23%. Its row moves in each report that flies it: the predictions, the real flights, the tip-off flights
-and [the accuracy census](../accuracy.md), which records it as 0.03 points worse. The collection's
-boost report tests its correction on the public flights too, and that test's mean error goes from
-12.94% to 12.95%; it still fails. The other public flights don't move, and the reports of the private collection and of OpenRocket's examples fly
-OpenRocket's own curves, not the bundled ones.
+error against the log goes from −16.20% to −16.23%. Its row moves in each report that flies it: the
+predictions, the real flights, the tip-off flights and [the accuracy census](../accuracy.md), which
+records it as 0.03 points worse. The collection's boost report tests its correction on the public
+flights too, and one of that test's mean absolute errors goes from 12.94% to 12.95%; the test failed
+before and still does. The other public flights don't move. The reports of the private collection
+and of OpenRocket's examples fly OpenRocket's own curves, not the bundled ones.
 
 **Alternatives considered.**
 
