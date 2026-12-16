@@ -21,6 +21,14 @@
 //! motor is looked up in the bundled catalog by manufacturer and designation. A motor found in none
 //! of these places is read with its reason, and nothing is invented for it.
 //!
+//! **The nozzle exit.** From OpenRocket's development line (schema 1.11), a `<motor>` can state its
+//! nozzle's exit diameter, `<nozzleexitdiameter>`, in meters; OpenRocket's 26.xx snapshot writes it
+//! there, and `0` means none (#1353). OpenRocket then corrects the thrust for the air's pressure,
+//! by `(p_ref − p) A_e` with `p_ref` = 101,325 Pa. A motor whose file states one flies with that
+//! nozzle ([`hpr_motor::Nozzle`]), its curve taken as measured at the same 101,325 Pa
+//! ([`hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA`]), so HPR Sim makes the same correction.
+//! One wider than the motor's case is dropped with a warning, so its configurations don't fly.
+//!
 //! **What HPR Sim flies.** A configuration whose every motor has a curve and a size, in a mount HPR Sim
 //! reads, and lights when HPR Sim can light it, becomes one of the rocket's configurations, with each
 //! motor's ignition and its separations read as the [`staging`]
@@ -322,6 +330,11 @@ pub struct OrkMotor {
     /// burnout to the charge, and `0` fires it at burnout (OpenRocket's technical documentation,
     /// pages 8 and 10).
     pub delay: Option<Delay>,
+    /// `<nozzleexitdiameter>`, m, as written: the nozzle exit OpenRocket's development line lets a
+    /// design state (schema 1.11; `0` is none). Where it is more than zero, the curve's motor flies
+    /// with that nozzle (the [module](self)'s *The nozzle exit*).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nozzle_exit_diameter_m: Option<f64>,
     /// When it ignites in this configuration: the configuration's `<ignitionconfiguration>` where
     /// the mount has one, the mount's own default where it does not.
     pub ignition: Ignition,
@@ -433,6 +446,10 @@ pub enum NotFlown {
     /// separation behind it; one at launch, or at the ignition of a motor that never lights; a
     /// negative delay; or an event HPR Sim has no trigger for ([`staging`]).
     SeparationNotFlown,
+    /// A stored simulation of the design flies on whole-rocket aerodynamic tables in place of its
+    /// parts' aerodynamics, which HPR Sim doesn't fly ([`super::aerodynamic_tables`]). Checked
+    /// after the rest, for the whole design: it leaves out every configuration that would fly.
+    AerodynamicTables,
 }
 
 /// Every motor configuration a `.ork` design holds.
@@ -461,6 +478,7 @@ struct MotorRead {
     diameter_m: Option<f64>,
     length_m: Option<f64>,
     delay: Option<Delay>,
+    nozzle_exit_diameter_m: Option<f64>,
 }
 
 /// A `<motormount>`, read while its component is: the walk that builds the rocket hands these to
@@ -590,14 +608,82 @@ fn motor(element: &Element, at: &str, warnings: &mut Vec<Warning>) -> MotorRead 
         None => None,
         Some(text) => delay(&text, &mut values),
     };
+    let diameter_m = values.number(&["diameter"]);
+    let nozzle_exit_diameter_m = nozzle_exit(&mut values, diameter_m);
     MotorRead {
         kind: values.word(&["type"]),
         manufacturer: values.word(&["manufacturer"]).unwrap_or_default(),
         designation: values.word(&["designation"]).unwrap_or_default(),
         digest: values.word(&["digest"]).filter(|digest| !digest.is_empty()),
-        diameter_m: values.number(&["diameter"]),
+        diameter_m,
         length_m: values.number(&["length"]),
         delay,
+        nozzle_exit_diameter_m,
+    }
+}
+
+/// A `<nozzleexitdiameter>`, m, as written. A negative one, or one wider than the case, can't be a
+/// motor's: it is dropped, with a warning, so the motor's configurations don't fly.
+fn nozzle_exit(values: &mut Values<'_>, case_m: Option<f64>) -> Option<f64> {
+    let exit_m = values.number(&["nozzleexitdiameter"])?;
+    let why = if exit_m < 0.0 {
+        "negative"
+    } else if case_m.is_some_and(|case_m| exit_m > case_m) {
+        "wider than the motor's case"
+    } else {
+        return Some(exit_m);
+    };
+    values.warn_at(
+        WarningKind::Dropped,
+        format!("the nozzle exit diameter, {exit_m} m, is {why}; it was left out"),
+    );
+    values.forget(&["nozzleexitdiameter"]);
+    None
+}
+
+/// The motor `curve` flies with the nozzle exit its `<motor>` states, its curve taken as measured
+/// at 101,325 Pa, as OpenRocket's development line takes it; a curve with no motor, or a motor
+/// stating no exit, is as it was.
+fn with_nozzle(curve: Curve, exit_diameter_m: Option<f64>) -> Curve {
+    let Some(exit_m) = exit_diameter_m.filter(|exit_m| *exit_m > 0.0) else {
+        return curve;
+    };
+    let nozzle = hpr_motor::Nozzle {
+        exit_radius_m: 0.5 * exit_m,
+        throat_radius_m: None,
+        reference_pressure_pa: Some(hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA),
+    };
+    let fit = |motor: Box<SolidMotor>| -> Box<SolidMotor> {
+        // `nozzle_exit` passed only a positive, finite exit, the one nozzle `with_nozzle` checks.
+        match (*motor).clone().with_nozzle(nozzle) {
+            Ok(fitted) => Box::new(fitted),
+            Err(_) => motor,
+        }
+    };
+    match curve {
+        Curve::Embedded { entry, motor } => Curve::Embedded {
+            entry,
+            motor: fit(motor),
+        },
+        Curve::Supplied {
+            digest,
+            from,
+            motor,
+        } => Curve::Supplied {
+            digest,
+            from,
+            motor: fit(motor),
+        },
+        Curve::Catalog {
+            motor_id,
+            simfile_id,
+            motor,
+        } => Curve::Catalog {
+            motor_id,
+            simfile_id,
+            motor: fit(motor),
+        },
+        other => other,
     }
 }
 
@@ -718,7 +804,10 @@ pub(super) fn read(
                 },
                 None => mount.default_ignition.clone(),
             };
-            let curve = curve(read, attachments, supplied, &catalog, &mount.at, warnings);
+            let curve = with_nozzle(
+                curve(read, attachments, supplied, &catalog, &mount.at, warnings),
+                read.nozzle_exit_diameter_m,
+            );
             configurations[index].motors.push(OrkMotor {
                 mount: mount_id.clone(),
                 stage,
@@ -729,6 +818,7 @@ pub(super) fn read(
                 diameter_m: read.diameter_m,
                 length_m: read.length_m,
                 delay: read.delay,
+                nozzle_exit_diameter_m: read.nozzle_exit_diameter_m,
                 ignition,
                 curve,
             });
@@ -1332,6 +1422,7 @@ mod check_tests {
             diameter_m: None,
             length_m: None,
             delay: None,
+            nozzle_exit_diameter_m: None,
         }
     }
 
@@ -1357,6 +1448,7 @@ mod check_tests {
             diameter_m: None,
             length_m: None,
             delay: None,
+            nozzle_exit_diameter_m: None,
         };
         let catalog = CatalogWhenNeeded {
             names: BTreeSet::from([carried.designation.as_str(), "1266J760-19A"]),

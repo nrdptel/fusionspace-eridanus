@@ -132,6 +132,46 @@ fn f15(config: &str, delay: &str) -> String {
     )
 }
 
+/// #1353: a motor's nozzle exit goes back as OpenRocket's development line writes it, at the end
+/// of its `<motor>`, and reads back to the same nozzle.
+#[test]
+fn a_nozzle_exit_round_trips() {
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<openrocket version="1.11" creator="OpenRocket 26.xx">
+  <rocket><name>Sounder</name>
+    <motorconfiguration configid="c1" default="true"><name>F15</name></motorconfiguration>
+    <subcomponents><stage><name>Sustainer</name><id>sustainer</id><subcomponents>
+      <nosecone><name>Nose</name><id>nose</id>
+        <material type="bulk" density="1000.0">Invented plastic</material>
+        <length>0.15</length><thickness>0.002</thickness><shape>ogive</shape>
+        <aftradius>0.0165</aftradius></nosecone>
+      <bodytube><name>Body</name><id>body</id>
+        <material type="bulk" density="680.0">Invented paper</material>
+        <length>0.6</length><thickness>0.001</thickness><radius>0.0165</radius>
+        <motormount><ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay>
+          <overhang>0.0</overhang><motor configid="c1"><type>single</type>
+          <manufacturer>Estes</manufacturer><designation>F15</designation>
+          <diameter>0.029</diameter><length>0.114</length><delay>4.0</delay>
+          <nozzleexitdiameter>0.0123</nozzleexitdiameter></motor></motormount></bodytube>
+    </subcomponents></stage></subcomponents></rocket>
+</openrocket>"#;
+    let design = design_of(xml.as_bytes());
+    let before = &design.motors.configurations[0].motors[0];
+    assert_eq!(before.nozzle_exit_diameter_m, Some(0.0123));
+    let (back, text, _) = written_and_read(&design);
+    let squeezed: String = text.split_whitespace().collect();
+    assert!(
+        squeezed.contains("<delay>4</delay><nozzleexitdiameter>0.0123</nozzleexitdiameter></motor>"),
+        "{text}"
+    );
+    let after = &back.motors.configurations[0].motors[0];
+    assert_eq!(after.nozzle_exit_diameter_m, Some(0.0123));
+    assert_eq!(
+        after.curve.motor().and_then(hpr_motor::SolidMotor::nozzle),
+        before.curve.motor().and_then(hpr_motor::SolidMotor::nozzle)
+    );
+}
+
 /// The invented two-stage design of Loft lesson L67's test: three configurations; a sustainer
 /// whose mount lights at its own default in one configuration and differently in the other two
 /// (at the booster's burnout and half a second after it, and at its ejection charge and 1.25 s

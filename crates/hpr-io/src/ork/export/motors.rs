@@ -226,6 +226,7 @@ fn motor(id: &str, motor: &OrkMotor) -> Element {
     if let Some(delay) = motor.delay {
         element.leaf("delay", self::delay(delay));
     }
+    element.maybe_number("nozzleexitdiameter", motor.nozzle_exit_diameter_m);
     element
 }
 

@@ -3113,6 +3113,183 @@ fn supplied_curves_are_used_by_digest_only() {
 }
 
 /// Reads a design from raw XML, expecting it to read.
+/// #1353: OpenRocket's 26.xx snapshot writes a motor's nozzle exit as `<nozzleexitdiameter>`, in
+/// meters, at the end of its `<motor>`, `0` for none (its edge build of 2026-10-07,
+/// `26.xx-SNAPSHOT-44feea394`, saving a design with one set). A motor that states one flies with
+/// that nozzle, its curve taken as measured at 101,325 Pa, as OpenRocket's development line takes
+/// it. `0` or no tag flies none. One negative, or wider than the case, is dropped with a warning,
+/// so the configuration doesn't fly.
+#[test]
+fn a_nozzle_exit_a_motor_states_is_flown() {
+    let design_with = |exit: &str| {
+        motor_design(
+            r#"<motorconfiguration configid="c1" default="true"><name>F15</name></motorconfiguration>"#,
+            &format!(
+                r"<ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay>
+                  <overhang>0.01</overhang>
+                  <motor configid='c1'><type>single</type><manufacturer>Estes</manufacturer>
+                    <designation>F15</designation><diameter>0.029</diameter>
+                    <length>0.114</length><delay>4.0</delay>{exit}</motor>"
+            ),
+            "",
+        )
+    };
+    let stated = read_design(
+        design_with("<nozzleexitdiameter>0.0123</nozzleexitdiameter>").as_bytes(),
+    );
+    let motor = &stated.motors.configurations[0].motors[0];
+    assert_eq!(motor.nozzle_exit_diameter_m, Some(0.0123));
+    let nozzle = motor.curve.motor().expect("a curve").nozzle().expect("a nozzle");
+    assert_eq!(
+        nozzle,
+        hpr_motor::Nozzle {
+            exit_radius_m: 0.5 * 0.0123,
+            throat_radius_m: None,
+            reference_pressure_pa: Some(101_325.0),
+        }
+    );
+    let assembly = stated.rocket.assemble("c1").expect("it flies");
+    assert_eq!(assembly.motors[0].mounted.motor.nozzle(), Some(nozzle));
+
+    for none in ["", "<nozzleexitdiameter>0.0</nozzleexitdiameter>"] {
+        let design = read_design(design_with(none).as_bytes());
+        let motor = &design.motors.configurations[0].motors[0];
+        assert_eq!(motor.curve.motor().expect("a curve").nozzle(), None, "{none:?}");
+        assert!(design.rocket.assemble("c1").is_ok(), "{none:?}");
+    }
+
+    for (exit, why) in [("-0.01", "negative"), ("0.03", "wider than the motor's case")] {
+        let xml = design_with(&format!("<nozzleexitdiameter>{exit}</nozzleexitdiameter>"));
+        let file = read(xml.as_bytes()).expect("a readable design");
+        let read = design(&file.value);
+        assert!(
+            read.warnings
+                .iter()
+                .any(|w| w.message.contains(why) && w.message.contains("nozzle exit")),
+            "{exit}: {:?}",
+            read.warnings
+        );
+        let configuration = &read.value.motors.configurations[0];
+        assert_eq!(configuration.motors[0].nozzle_exit_diameter_m, None, "{exit}");
+        assert_eq!(
+            configuration.left_out.as_ref().map(|out| out.why),
+            Some(NotFlown::AirframeNotAsWritten),
+            "{exit}"
+        );
+    }
+}
+
+/// #879: OpenRocket's 26.xx snapshot writes a simulation's whole-rocket aerodynamic tables in its
+/// `<conditions>`, as `<draglookup>` and `<stabilitylookup>` holding the CSV's lines as `<row>`s,
+/// and still names `BarrowmanCalculator` (its edge build of 2026-10-07 saving a design with both
+/// set). Before, the reader kept them silently and flew the parts' model. Now each table is
+/// recorded on its simulation, a result flown on one is no reference, by its own reason, every
+/// configuration is left out with a reason naming the table and what to do, and the tables stay
+/// as written for an export. A design whose simulations carry none flies as before.
+#[test]
+fn a_design_whose_simulation_flies_on_aerodynamic_tables_is_refused() {
+    let mount = r"<ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay>
+        <overhang>0.01</overhang>
+        <motor configid='c1'><type>single</type><manufacturer>Estes</manufacturer>
+          <designation>F15</designation><diameter>0.029</diameter><length>0.114</length>
+          <delay>4.0</delay></motor>";
+    let configurations = r#"<motorconfiguration configid="c1" default="true"><name>F15</name></motorconfiguration>
+        <motorconfiguration configid="c2"><name>F15 again</name></motorconfiguration>"#;
+    let mount = format!(
+        "{mount}{}",
+        mount.replace("configid='c1'", "configid='c2'").split_once("<motor").map_or(
+            String::new(),
+            |(_, motor)| format!("<motor{motor}")
+        )
+    );
+    let simulations = |tables: &str| {
+        format!(
+            r#"<simulations><simulation status="uptodate"><name>Simulation 1</name>
+              <simulator>RK4Simulator</simulator><calculator>BarrowmanCalculator</calculator>
+              <conditions><configid>c1</configid><launchrodlength>1.0</launchrodlength>
+                {tables}</conditions>
+              <flightdata maxaltitude="150" maxvelocity="60" maxacceleration="120" maxmach="0.18"
+                timetoapogee="5" flighttime="30"/></simulation></simulations>"#
+        )
+    };
+    let tables = r#"<draglookup file="/home/flyer/tables/drag.csv">
+          <row>Mach,CD</row><row>0.0,0.40</row><row>0.5,0.42</row><row>1.2,0.70</row></draglookup>
+        <stabilitylookup file="C:\tables\stability.csv">
+          <row>Mach,CN,Cm,CP</row><row>0.0,10.0,-1.0,0.25</row></stabilitylookup>"#;
+    let xml = |tables: &str| {
+        motor_design(configurations, &mount, "")
+            .replace("</openrocket>", &format!("{}</openrocket>", simulations(tables)))
+    };
+
+    let plain = read_design(xml("").as_bytes());
+    assert!(plain.simulations[0].aerodynamic_tables.is_empty());
+    assert_eq!(plain.simulations[0].reference_exclusion(), None);
+    assert!(plain.motors.configurations.iter().all(|c| c.left_out.is_none()));
+    assert_eq!(plain.rocket.configurations.len(), 2);
+    assert_eq!(aerodynamic_tables(&plain.simulations), None);
+
+    let file = read(xml(tables).as_bytes()).expect("a readable design");
+    let read = design(&file.value);
+    assert!(read.warnings.is_empty(), "{:?}", read.warnings);
+    let refused = read.value;
+    let simulation = &refused.simulations[0];
+    assert_eq!(
+        simulation.aerodynamic_tables,
+        [
+            AerodynamicTable {
+                kind: AerodynamicTableKind::Drag,
+                file: Some("/home/flyer/tables/drag.csv".to_owned()),
+                rows: 4,
+            },
+            AerodynamicTable {
+                kind: AerodynamicTableKind::Stability,
+                file: Some(r"C:\tables\stability.csv".to_owned()),
+                rows: 2,
+            },
+        ]
+    );
+    assert_eq!(
+        simulation.reference_exclusion(),
+        Some(StoredReferenceExclusion::AerodynamicTables)
+    );
+    assert_eq!(
+        StoredReferenceExclusion::AerodynamicTables.reason(),
+        "aerodynamic-tables"
+    );
+    let message = aerodynamic_tables(&refused.simulations).expect("a reason");
+    assert_eq!(
+        message,
+        "its stored simulation `Simulation 1` flies on OpenRocket's drag table (`drag.csv`) and 1 \
+         more table in place of the aerodynamics of the rocket's parts. HPR Sim doesn't fly \
+         such tables yet, and its own model of the parts would give another rocket's numbers. To \
+         fly HPR Sim's model, remove the tables from the simulation's options in OpenRocket and \
+         save the design again"
+    );
+    // The table speaks for the rocket: the configuration its simulation names, and the other.
+    for configuration in &refused.motors.configurations {
+        let out = configuration.left_out.as_ref().expect("left out");
+        assert_eq!(out.why, NotFlown::AerodynamicTables, "{}", configuration.id);
+        assert_eq!(out.message, message);
+    }
+    assert!(refused.rocket.configurations.is_empty());
+    // Looked at, not read: the tables stay in the design's extension, as written.
+    let kept = serde_json::to_string(&refused.extensions).expect("JSON");
+    assert!(kept.contains("draglookup") && kept.contains("stabilitylookup"), "{kept}");
+    assert!(kept.contains("0.5,0.42"), "{kept}");
+
+    // A stability table alone, with no file named, is named as such.
+    let alone = read_design(
+        xml("<stabilitylookup><row>Mach,CN,Cm,CP</row></stabilitylookup>").as_bytes(),
+    );
+    let message = aerodynamic_tables(&alone.simulations).expect("a reason");
+    assert!(
+        message.starts_with(
+            "its stored simulation `Simulation 1` flies on OpenRocket's stability table in place"
+        ),
+        "{message}"
+    );
+}
+
 fn read_design(xml: &[u8]) -> Design {
     design(&read(xml).expect("a readable design").value).value
 }

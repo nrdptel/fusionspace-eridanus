@@ -110,6 +110,33 @@ impl Nozzle {
     pub fn exit_area_m2(&self) -> f64 {
         PI * self.exit_radius_m * self.exit_radius_m
     }
+
+    /// The checks [`SolidMotor::new`] and [`SolidMotor::with_nozzle`] make of a nozzle.
+    fn validate(&self) -> Result<(), MotorError> {
+        if !(self.exit_radius_m.is_finite() && self.exit_radius_m > 0.0) {
+            return Err(MotorError::Domain {
+                what: "nozzle exit radius (m)",
+                value: self.exit_radius_m,
+            });
+        }
+        if let Some(throat) = self.throat_radius_m
+            && !(throat.is_finite() && throat > 0.0 && throat <= self.exit_radius_m)
+        {
+            return Err(MotorError::Domain {
+                what: "nozzle throat radius (m), which must be in (0, exit radius]",
+                value: throat,
+            });
+        }
+        if let Some(reference) = self.reference_pressure_pa
+            && !(reference.is_finite() && reference >= 0.0)
+        {
+            return Err(MotorError::Domain {
+                what: "thrust-curve reference pressure (Pa)",
+                value: reference,
+            });
+        }
+        Ok(())
+    }
 }
 
 /// A solid rocket motor.
@@ -267,28 +294,7 @@ impl SolidMotor {
             }
         };
         if let Some(nozzle) = &nozzle {
-            if !(nozzle.exit_radius_m.is_finite() && nozzle.exit_radius_m > 0.0) {
-                return Err(MotorError::Domain {
-                    what: "nozzle exit radius (m)",
-                    value: nozzle.exit_radius_m,
-                });
-            }
-            if let Some(throat) = nozzle.throat_radius_m
-                && !(throat.is_finite() && throat > 0.0 && throat <= nozzle.exit_radius_m)
-            {
-                return Err(MotorError::Domain {
-                    what: "nozzle throat radius (m), which must be in (0, exit radius]",
-                    value: throat,
-                });
-            }
-            if let Some(reference) = nozzle.reference_pressure_pa
-                && !(reference.is_finite() && reference >= 0.0)
-            {
-                return Err(MotorError::Domain {
-                    what: "thrust-curve reference pressure (Pa)",
-                    value: reference,
-                });
-            }
+            nozzle.validate()?;
         }
         // A mass-unit slip is the failure this catches: the 411I175 built from grams read as
         // kilograms is accepted by every check above, and flies with an effective exhaust velocity
@@ -388,6 +394,20 @@ impl SolidMotor {
             "added dry transverse inertia (kg·m²)",
         ])?;
         self.dry = MassElement::combine([&self.dry, &hardware]);
+        Ok(self)
+    }
+
+    /// The same motor with `nozzle` in place of its own, such as the nozzle exit a design file
+    /// states for a motor whose curve file gives none.
+    ///
+    /// # Errors
+    ///
+    /// [`MotorError::Domain`] for a nozzle [`SolidMotor::new`] refuses: a non-positive exit
+    /// radius, a throat radius outside `(0, exit radius]`, or a negative or non-finite reference
+    /// pressure.
+    pub fn with_nozzle(mut self, nozzle: Nozzle) -> Result<Self, MotorError> {
+        nozzle.validate()?;
+        self.nozzle = Some(nozzle);
         Ok(self)
     }
 

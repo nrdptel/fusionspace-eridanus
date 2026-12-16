@@ -63,8 +63,9 @@ pub use recovery::{
     SeparationEvent, StageSeparation, UnreadDevice,
 };
 pub use simulations::{
-    Atmosphere, LaunchConditions, OPENROCKET_CALCULATOR, OPENROCKET_SIMULATOR, StoredBranch,
-    StoredEvent, StoredReferenceExclusion, StoredResults, StoredSimulation, WindLevel,
+    AerodynamicTable, AerodynamicTableKind, Atmosphere, LaunchConditions, OPENROCKET_CALCULATOR,
+    OPENROCKET_SIMULATOR, StoredBranch, StoredEvent, StoredReferenceExclusion, StoredResults,
+    StoredSimulation, WindLevel,
 };
 pub use staging::{Staging, StagingTrigger};
 pub use value::{AXIAL_OFFSET, Dimension, INSTANCE_COUNT, Overrides, Values};
@@ -296,6 +297,9 @@ pub fn design_with(file: &OrkFile, supplied: &SuppliedCurves) -> Imported<Design
         // in `read_design`; a document can hold them without a design, as Debrief's results-only
         // file does.
         design.simulations = simulations::read(&file.document, &mut warnings);
+        if let Some(message) = aerodynamic_tables(&design.simulations) {
+            leave_out_every_configuration(&mut design, &message);
+        }
         (design, warnings, read)
     });
     design.extensions = Extensions {
@@ -305,6 +309,64 @@ pub fn design_with(file: &OrkFile, supplied: &SuppliedCurves) -> Imported<Design
         value: design,
         warnings,
     }
+}
+
+/// Why a design whose stored simulations are these can't be flown, or `None` if nothing in them
+/// stops it: a simulation flew on whole-rocket aerodynamic tables in place of the parts'
+/// aerodynamics (#879). OpenRocket's development line lets a simulation carry a drag table, a
+/// stability table or both ([`StoredSimulation::aerodynamic_tables`]). HPR Sim doesn't fly them
+/// yet, and flying its own model of the parts would print the numbers of a rocket the designer
+/// replaced. So the reason names the first such table and the simulation that holds it, and says
+/// what to do. One table refuses every configuration, since it speaks for the rocket, not for one
+/// motor; a program that puts a motor of its own into the design, as `hpr sim --motor` does, asks
+/// this as it asks [`airframe_not_as_written`].
+#[must_use]
+pub fn aerodynamic_tables(simulations: &[StoredSimulation]) -> Option<String> {
+    let mut tables = simulations.iter().flat_map(|simulation| {
+        simulation
+            .aerodynamic_tables
+            .iter()
+            .map(move |table| (simulation, table))
+    });
+    let (simulation, table) = tables.next()?;
+    let others = tables.count();
+    let file = table
+        .file
+        .as_deref()
+        .map(|file| {
+            let name = file.rsplit(['/', '\\']).next().unwrap_or(file);
+            format!(" (`{name}`)")
+        })
+        .unwrap_or_default();
+    let more = match others {
+        0 => String::new(),
+        1 => " and 1 more table".to_owned(),
+        n => format!(" and {n} more tables"),
+    };
+    Some(format!(
+        "its stored simulation `{}` flies on OpenRocket's {}{file}{more} in place of the \
+         aerodynamics of the rocket's parts. HPR Sim doesn't fly such tables yet, and its own \
+         model of the parts would give another rocket's numbers. To fly HPR Sim's model, remove \
+         the tables from the simulation's options in OpenRocket and save the design again",
+        simulation.name,
+        table.kind.words()
+    ))
+}
+
+/// Leaves out of flight every configuration of `design` that would fly, for `message`: a reason
+/// that holds for the whole rocket ([`aerodynamic_tables`]).
+fn leave_out_every_configuration(design: &mut Design, message: &str) {
+    for configuration in &mut design.motors.configurations {
+        if configuration.left_out.is_none() {
+            configuration.left_out = Some(LeftOut {
+                why: NotFlown::AerodynamicTables,
+                message: message.to_owned(),
+            });
+            configuration.staging = None;
+            configuration.later_stagings.clear();
+        }
+    }
+    design.rocket.configurations.clear();
 }
 
 /// Why the rocket in `file` was not read exactly as written, or `None` if it was. A rocket read

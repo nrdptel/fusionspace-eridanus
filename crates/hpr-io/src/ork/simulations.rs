@@ -28,7 +28,19 @@
 //! All of this is measured on OpenRocket 24.12; a file written by a much older version may have
 //! meant the rod's direction otherwise, which is not measured.
 //!
+//! **Whole-rocket aerodynamic tables.** OpenRocket's development line (schema 1.11) lets a
+//! simulation fly on tables of drag, or of normal force, pitch moment and center of pressure, by
+//! Mach number and optionally angle of attack, in place of its parts' aerodynamics ([its user
+//! guide][tables], *Aerodynamic lookup tables*). Its 26.xx snapshot writes each in the
+//! simulation's `<conditions>`, as `<draglookup>` and `<stabilitylookup>`, with the CSV file's
+//! name in `file` and its lines as `<row>`s, and still names `BarrowmanCalculator` (its edge build
+//! of 2026-10-07, `26.xx-SNAPSHOT-44feea394`, saving a design with both set; #879). Each table is
+//! recorded ([`StoredSimulation::aerodynamic_tables`]) and kept as written for an export, a result
+//! flown on one is no reference ([`StoredReferenceExclusion::AerodynamicTables`]), and a design
+//! that holds one doesn't fly (`hpr_io::ork::aerodynamic_tables`).
+//!
 //! [spec]: https://openrocket.readthedocs.io/en/latest/dev_guide/file_specification.html
+//! [tables]: https://openrocket.readthedocs.io/en/latest/user_guide/advanced_flight_simulation.html
 //! [l64]: https://hpr.fusionspace.co/decisions-and-roadmap.html#l64
 
 use serde::{Deserialize, Serialize};
@@ -59,6 +71,46 @@ pub struct StoredSimulation {
     /// Whether reading this simulation required dropping or reinterpreting stored data.
     #[serde(default)]
     pub parser_warnings: bool,
+    /// The whole-rocket aerodynamic tables it flew on in place of the parts' aerodynamics, in file
+    /// order: `<draglookup>` and `<stabilitylookup>` in its `<conditions>` (the [module](self)'s
+    /// *Whole-rocket aerodynamic tables*).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aerodynamic_tables: Vec<AerodynamicTable>,
+}
+
+/// A whole-rocket aerodynamic table a stored simulation flew on (#879).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[non_exhaustive]
+#[serde(deny_unknown_fields)]
+pub struct AerodynamicTable {
+    /// What it gives.
+    pub kind: AerodynamicTableKind,
+    /// The CSV file it was read from, as the `file` attribute names it.
+    pub file: Option<String>,
+    /// How many `<row>`s it holds, the header among them.
+    pub rows: usize,
+}
+
+/// What a whole-rocket aerodynamic table gives in place of the parts' aerodynamics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum AerodynamicTableKind {
+    /// `<draglookup>`: the drag coefficient.
+    Drag,
+    /// `<stabilitylookup>`: the normal force, pitch moment and center of pressure.
+    Stability,
+}
+
+impl AerodynamicTableKind {
+    /// The table's name in words, as OpenRocket's guide names it.
+    #[must_use]
+    pub const fn words(self) -> &'static str {
+        match self {
+            Self::Drag => "drag table",
+            Self::Stability => "stability table",
+        }
+    }
 }
 
 /// Why a stored simulation cannot be used as a validation reference.
@@ -117,6 +169,9 @@ pub enum StoredReferenceExclusion {
     UnknownConfiguration,
     /// The named configuration cannot be flown by HPR Sim as read.
     UnflyableConfiguration,
+    /// The run flew on whole-rocket aerodynamic tables in place of the parts' aerodynamics
+    /// ([`StoredSimulation::aerodynamic_tables`]), which HPR Sim doesn't fly.
+    AerodynamicTables,
 }
 
 impl StoredReferenceExclusion {
@@ -147,6 +202,7 @@ impl StoredReferenceExclusion {
             Self::MissingConfiguration => "configuration-missing",
             Self::UnknownConfiguration => "configuration-unknown",
             Self::UnflyableConfiguration => "configuration-unflyable",
+            Self::AerodynamicTables => "aerodynamic-tables",
         }
     }
 }
@@ -204,6 +260,11 @@ impl StoredSimulation {
         };
         if simulator != OPENROCKET_SIMULATOR {
             return Some(StoredReferenceExclusion::UnsupportedSimulator);
+        }
+        // OpenRocket's development line still names its component calculator for a run on
+        // tables, so the calculator's name can't tell.
+        if !self.aerodynamic_tables.is_empty() {
+            return Some(StoredReferenceExclusion::AerodynamicTables);
         }
         let Some(calculator) = self.calculator.as_deref() else {
             return Some(StoredReferenceExclusion::MissingCalculator);
@@ -591,9 +652,9 @@ fn simulation(element: &Element, at: &str, warnings: &mut Vec<Warning>) -> Store
     let name = values.word(&["name"]).unwrap_or_default();
     let simulator = values.word(&["simulator"]);
     let calculator = values.word(&["calculator"]);
-    let conditions = element
-        .child("conditions")
-        .map(|c| conditions(c, &format!("{at}/conditions"), warnings));
+    let conditions_element = element.child("conditions");
+    let conditions = conditions_element.map(|c| conditions(c, &format!("{at}/conditions"), warnings));
+    let aerodynamic_tables = conditions_element.map_or_else(Vec::new, aerodynamic_tables);
     let results = element
         .child("flightdata")
         .map(|f| results(f, &format!("{at}/flightdata"), warnings));
@@ -605,7 +666,34 @@ fn simulation(element: &Element, at: &str, warnings: &mut Vec<Warning>) -> Store
         conditions,
         results,
         parser_warnings: warnings.len() > warning_count,
+        aerodynamic_tables,
     }
+}
+
+/// The whole-rocket aerodynamic tables in a simulation's `<conditions>`. They are looked at, not
+/// read: HPR Sim flies none, so each stays in the design's `x-openrocket` extension, as written,
+/// for an export to put back.
+fn aerodynamic_tables(conditions: &Element) -> Vec<AerodynamicTable> {
+    conditions
+        .elements()
+        .filter_map(|element| {
+            let kind = match element.name.as_str() {
+                "draglookup" => AerodynamicTableKind::Drag,
+                "stabilitylookup" => AerodynamicTableKind::Stability,
+                _ => return None,
+            };
+            let file = element
+                .attributes
+                .iter()
+                .find(|(name, _)| name == "file")
+                .map(|(_, file)| file.clone());
+            Some(AerodynamicTable {
+                kind,
+                file,
+                rows: element.children_named("row").count(),
+            })
+        })
+        .collect()
 }
 
 fn conditions(element: &Element, at: &str, warnings: &mut Vec<Warning>) -> LaunchConditions {
