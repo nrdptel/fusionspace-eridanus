@@ -2073,6 +2073,7 @@ pub fn ejection_issue_warnings(
     max_mach: Option<Peak>,
 ) -> Vec<IssueWarning> {
     use crate::flight::EventKind;
+    use core::cmp::Ordering::{Equal, Greater, Less};
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
@@ -2083,18 +2084,25 @@ pub fn ejection_issue_warnings(
         _ => false,
     };
     // The stack's attitude freezes at its first deployment; one at the parting's own instant
-    // isn't hung from yet.
+    // isn't hung from yet. A NaN time counts as earlier, so a broken time warns.
     let on_the_stack = result.events.iter().any(|parting| {
         pushed(parting.kind)
             && result.events.iter().any(|event| {
                 matches!(event.kind, EventKind::Deployment(_))
-                    && !(event.sample.time_s >= parting.sample.time_s)
+                    && !matches!(
+                        event.sample.time_s.partial_cmp(&parting.sample.time_s),
+                        Some(Greater | Equal)
+                    )
             })
     });
     // A body's own events after its start are partings of a point mass.
     let on_a_body = result.bodies.iter().any(|body| {
         body.events.iter().any(|parting| {
-            pushed(parting.kind) && !(parting.sample.time_s <= body.start_sample.time_s)
+            pushed(parting.kind)
+                && !matches!(
+                    parting.sample.time_s.partial_cmp(&body.start_sample.time_s),
+                    Some(Less | Equal)
+                )
         })
     });
     if !(on_the_stack || on_a_body) {
