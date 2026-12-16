@@ -82,11 +82,11 @@
 //! wider than the window, with text cut off by its box, or with text over text, so nothing a
 //! reader needs is clipped by an edge at any width. Pages built to fail, loaded on every run,
 //! prove the check still finds each problem. With `--cache` ([`cache`]), a run lays out and
-//! measures again only the pages whose HTML changed since its last passing run (the date of issue
-//! left out), and loads the pages built to fail only when it has no usable cache, or the checker,
-//! the browser, the part,
-//! the operating system or processor, or another file of the built site (all but its pages, the search index and `api/`)
-//! changed.
+//! measures again only the pages whose HTML, or a figure in it, changed since its last passing run
+//! (the date of issue left out), and loads the pages built to fail only when it has no usable
+//! cache, or the checker, the browser, the part, the operating system or processor, or another
+//! file of the built site changed: all but its pages, the figures only the pages naming them show,
+//! the search index, `api/` and the data files nothing loads.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;

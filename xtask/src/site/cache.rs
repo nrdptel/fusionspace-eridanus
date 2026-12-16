@@ -148,9 +148,10 @@ impl Check {
 /// every page again.
 const DATA: [&str; 2] = [".toml", ".txt"];
 
-/// The endings of the built site's images. On 2026-12-16 the site had 14: eight plots and
-/// drawings, each shown by one page of the guide and by `print.html`, which holds every page; and
-/// six no page names as a source, such as the icons and the README's badges.
+/// The endings of the built site's images. On 2026-12-16 the site had 14 outside `api/`: eight
+/// plots and drawings, each shown by one page of the guide and by `print.html`, which holds the
+/// guide's pages in one; and six no page names as a source, such as the icons and the README's
+/// badges.
 const FIGURES: [&str; 7] = [".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"];
 
 /// What a file of the built site is to the checks.
@@ -322,12 +323,13 @@ fn sources(page: &str, html: &str) -> BTreeSet<String> {
 /// - a page names it as a source ([`sources`]);
 /// - no stylesheet, script, other image or other such file has its file name in its text, as it
 ///   could then show it on any page;
-/// - its file name is all letters, digits, `.`, `_` and `-`, which HTML writes as they are.
+/// - its file name is all ASCII letters, digits, `.`, `_` and `-`, which HTML writes as they are.
 ///
 /// It is then kept with every page whose HTML has its file name anywhere, in an inline style or
 /// a sentence as well as a source, so a mention can only have a page checked that needn't be.
-/// What this can't see is an address a script or a page builds from parts or writes escaped,
-/// for a figure another page names plainly.
+/// For a figure some page names plainly, what this can't see is an address that a page, a
+/// stylesheet, a script or an image builds from parts or writes escaped, and a page that shows
+/// the naming one inside it (`<iframe>`), which an edit to the naming one's HTML misses too.
 fn figures(
     pages: &BTreeMap<String, String>,
     others: &BTreeMap<String, String>,
@@ -1564,8 +1566,8 @@ mod tests {
         }
     }
 
-    /// #1642: a changed figure under `docs/images/` changed every page's key, and all 83 pages
-    /// were checked again.
+    /// #1642: a changed figure under `docs/images/` changed every page's key, and every page was
+    /// checked again.
     #[test]
     fn a_changed_figure_checks_only_the_pages_naming_it() {
         let cached = showing(&[]).first();
@@ -1588,8 +1590,9 @@ mod tests {
     }
 
     /// The twin of [`a_changed_figure_checks_only_the_pages_naming_it`]: no page whose figure
-    /// changed is reused, however its HTML names the figure. Each page here has the same HTML
-    /// before and after, so the figure's hash in its entry is all that tells the two apart.
+    /// changed is reused, whichever of these ways its HTML names the figure. Each page here has
+    /// the same HTML before and after, so the figure's hash in its entry is all that tells the
+    /// two apart.
     #[test]
     fn a_page_whose_figure_changed_is_not_reused() {
         for html in [
@@ -1623,7 +1626,7 @@ mod tests {
     }
 
     #[test]
-    fn a_changed_figure_no_page_names_checks_everything() {
+    fn a_changed_figure_any_page_could_show_checks_everything() {
         let edited = "<svg>new</svg>";
         for (case, edits, figure) in [
             // The stylesheet's, which no page names.
@@ -1654,6 +1657,14 @@ mod tests {
             (
                 "a page's text's",
                 vec![("index.html", "<p>og.svg</p>"), ("images/og.svg", "<svg/>")],
+                "images/og.svg",
+            ),
+            (
+                "a link's",
+                vec![
+                    ("index.html", r#"<a href="images/og.svg">the card</a>"#),
+                    ("images/og.svg", "<svg/>"),
+                ],
                 "images/og.svg",
             ),
             (

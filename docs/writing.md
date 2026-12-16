@@ -1022,14 +1022,15 @@ run. A page's date of issue is left out. It checks every page if the checker, Ch
 
 - the pages, the search index and `api/`;
 - the figures that only the pages naming them show: an image some page names in a `src`, `srcset`,
-  `data` or `poster` attribute, and no stylesheet, script or other image names;
+  `data` or `poster` attribute, and no stylesheet, script or other image names. Its file name must
+  be plain: letters, digits, `.`, `_` and `-`;
 - the data files (`.toml`, `.txt`) that nothing loads (no page, script, image or stylesheet).
 
 A run that reuses pages skips the canaries, and its lines say how many pages it checked now and how
-many it reused. CI never uses the cache and checks every page. To check every page locally, delete `.git/site-check-cache` (in a worktree, the
-`site-check-cache` folder that `git rev-parse --git-dir` names) or run `cargo xtask site` without
-`--cache`. A
-failure names the page or figure, the widths, and the label or element with how far it reaches.
+many it reused. CI never uses the cache and checks every page. To check every page locally, delete
+`.git/site-check-cache` (in a worktree, the `site-check-cache` folder that `git rev-parse --git-dir`
+names) or run `cargo xtask site` without `--cache`. A failure names the page or figure, the widths,
+and the label or element with how far it reaches.
 
 `cargo xtask site` also loads pages built to fail, and fails if it stops finding them. The figure
 check's tests do the same with a committed figure's label moved out or laid over another. Not
