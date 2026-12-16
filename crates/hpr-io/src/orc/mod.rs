@@ -46,7 +46,7 @@
 //! **Warnings.** A part or material that can't be read is left out with a [`Warning`] saying why,
 //! rather than failing the file; so are fields ignored or repeated, and values read as written but
 //! implausible (an inside diameter not less than the outside, a solid lighter than air, a fabric
-//! under 1 g/m²). The bundled files give 55.
+//! under 1 g/m² or over 1 kg/m²). The bundled files give 55.
 
 mod bundled;
 #[cfg(test)]
@@ -735,6 +735,12 @@ fn density_factor(kind: MaterialKind, unit: &str) -> Option<f64> {
 /// for a fabric of about 67 g/m²).
 const LIGHTEST_FABRIC_KG_M2: f64 = 0.001;
 
+/// The heaviest fabric this reads without a warning, kg/m²: twice the heaviest parachute cloth
+/// found ([`hpr_design::checks::HEAVIEST_FABRIC_KG_M2`], with its sources). The heaviest in the
+/// bundled files is 67 g/m²; OpenRocket 24.12's `fliskits-legacy.orc`, inside its jar, gives paper
+/// as 90 kg/m² (#1552).
+const HEAVIEST_FABRIC_KG_M2: f64 = hpr_design::checks::HEAVIEST_FABRIC_KG_M2;
+
 /// The lightest solid this reads without a warning, kg/m³: 1 kg/m³, below air at sea level
 /// (1.225 kg/m³). Two bundled files give a paper `0.0011` kg/m³, where paper is roughly 1,000
 /// kg/m³: the value or its unit is wrong.
@@ -850,6 +856,17 @@ fn read_materials(
                 format!(
                     "{value} {} is {density} kg/m², lighter than any fabric: the unit is likely \
                      wrong; it was read as written, as OpenRocket reads it",
+                    quote(unit)
+                ),
+            );
+        }
+        if kind == MaterialKind::Surface && density > HEAVIEST_FABRIC_KG_M2 {
+            warnings.push(
+                &at,
+                WarningKind::Implausible,
+                format!(
+                    "{value} {} is {density} kg/m², heavier than any parachute cloth: the value or \
+                     its unit is likely wrong; it was read as written, as OpenRocket reads it",
                     quote(unit)
                 ),
             );

@@ -682,6 +682,9 @@ fn read_design(path: &Path, recovery: bool) -> PyResult<ReadDesign> {
             if let Some(why) = hpr::hpr_io::ork::airframe_not_as_written(&file.value) {
                 notes.push(format!("the airframe is not flown as written: {why}"));
             }
+            if let Some(why) = hpr::hpr_io::ork::aerodynamic_tables(&design.value.simulations) {
+                notes.push(format!("no configuration is flown: {why}"));
+            }
             design.value
         }
         Some(kind @ ("hpr" | "hprz")) => {
@@ -714,7 +717,11 @@ fn read_design(path: &Path, recovery: bool) -> PyResult<ReadDesign> {
             {
                 notes.push(format!("the airframe is not flown as written: {why}"));
             }
-            document.design()
+            let design = document.design();
+            if let Some(why) = hpr::hpr_io::ork::aerodynamic_tables(&design.simulations) {
+                notes.push(format!("no configuration is flown: {why}"));
+            }
+            design
         }
         Some("json") => {
             let rocket: hpr::hpr_design::Rocket =

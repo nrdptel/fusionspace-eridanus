@@ -1381,11 +1381,17 @@ fn cross_section(values: &mut Values<'_>) -> FinCrossSection {
 /// `relativeto`; `hpr-design` states one thing, the distance from the root leading edge aft to the
 /// tab's leading edge.
 ///
-/// **What each word measures from is read off the corpus, not a specification.** `center` is taken
-/// as center-to-center, which is the only reading under which the corpus's eight non-zero offsets
-/// land inside their root chords. Any other puts some of those tabs past an end of their root.
-/// `end` is the mirror of `front` and appears in no file at all, so
-/// that arm rests on symmetry alone.
+/// **Each word is read as OpenRocket 24.12 reads it**, measured on probe designs whose tab it
+/// places (`validation/oracles/openrocket/conventions.py`, #1067): `front` and `top` put the tab's
+/// leading edge the offset aft of the root's leading edge, and so does `absolute`; `center` and
+/// `middle` put its center the offset aft of the root's center; `end` and `bottom` put its
+/// trailing edge the offset aft of the root's trailing edge; `after` puts its leading edge the
+/// offset aft of the root's trailing edge.
+///
+/// **Where the file writes `<tabposition>` twice, the last is read,** as OpenRocket applies it.
+/// OpenRocket 24.12 saves two with the same number: the older word (`front`, `center` or `end`)
+/// first, then the newer (`top`, `middle`, `bottom`, `absolute` or `after`). For a tab placed by
+/// `absolute` or `after` it saves `center` first, which places the tab apart from the second.
 fn tab(values: &mut Values<'_>, root_chord_m: f64) -> Option<FinTab> {
     let height_m = values.number(&["tabheight"])?;
     let length_m = values.number(&["tablength"]).unwrap_or_default();
@@ -1393,19 +1399,41 @@ fn tab(values: &mut Values<'_>, root_chord_m: f64) -> Option<FinTab> {
         return None;
     }
     let element = values.element(&["tabposition"]);
-    let relative_to = element
+    let first_word = element
         .and_then(|element| element.attribute("relativeto"))
         .unwrap_or("front")
         .to_owned();
-    let offset_m = values.number(&["tabposition"]).unwrap_or_default();
+    let first_m = values.number(&["tabposition"]).unwrap_or_default();
+    let (relative_to, offset_m) = match values.last_of_several("tabposition") {
+        None => (first_word, first_m),
+        Some(last) => {
+            let word = last
+                .attributes
+                .iter()
+                .find(|(name, _)| name == "relativeto")
+                .map_or("front", |(_, word)| word.as_str())
+                .to_owned();
+            match super::value::finite(last.text().trim()) {
+                Some(offset_m) => (word, offset_m),
+                None => {
+                    values.warn_at(
+                        WarningKind::Dropped,
+                        format!(
+                            "the last `<tabposition>`, the one OpenRocket applies, says `{}`, \
+                             which is not a number; the first was read",
+                            last.text().trim()
+                        ),
+                    );
+                    (first_word, first_m)
+                }
+            }
+        }
+    };
     let offset_m = match relative_to.as_str() {
-        // OpenRocket writes `<tabposition>` twice, the newer name's frame first. The older
-        // vocabulary is the same three places under the names the axial offset uses, and across
-        // the reference library the two elements always carry the same number, so either spelling
-        // means the same tab.
-        "front" | "top" => offset_m,
+        "front" | "top" | "absolute" => offset_m,
         "center" | "middle" => 0.5 * (root_chord_m - length_m) + offset_m,
         "end" | "bottom" => root_chord_m - length_m + offset_m,
+        "after" => root_chord_m + offset_m,
         other => {
             values.warn_at(
                 WarningKind::Unusual,

@@ -498,6 +498,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b24 The descent's drag ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b25 Recovery events and the parts that drop away ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b17 The motors a file names ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b26 Design files as they are read ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2456,6 +2457,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b24 The descent's drag** *Done when:* ADR-430's.
       - [x] **M10.2b25 Recovery events and the parts that drop away** *Done when:* ADR-430's.
       - [x] **M10.2b17 The motors a file names** *Done when:* ADR-434's.
+      - [x] **M10.2b26 Design files as they are read** *Done when:* ADR-434's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

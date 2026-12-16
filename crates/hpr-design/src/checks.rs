@@ -442,6 +442,15 @@ pub enum Finding {
         /// Component id.
         component: String,
     },
+    /// A parachute's canopy or a streamer is cut from a fabric heavier than
+    /// [`HEAVIEST_FABRIC_KG_M2`], and no mass override covers it: a density or its unit written
+    /// wrong, as in a parts file that gives paper as 90 kg/m² (warning).
+    FabricTooHeavy {
+        /// Component id.
+        component: String,
+        /// The fabric's density, kg/m².
+        density_kg_m2: f64,
+    },
 }
 
 impl Finding {
@@ -476,7 +485,8 @@ impl Finding {
             | Self::NozzleForwardOfBodyEnd { .. }
             | Self::ShoulderTightInTube { .. }
             | Self::ShoulderPastTubeEnd { .. }
-            | Self::WeighsNothing { .. } => Severity::Warning,
+            | Self::WeighsNothing { .. }
+            | Self::FabricTooHeavy { .. } => Severity::Warning,
         }
     }
 
@@ -866,6 +876,16 @@ impl Finding {
                  gives it no mass. Set one, or a mass override, to weigh it",
                 name(component)
             ),
+            Self::FabricTooHeavy {
+                component,
+                density_kg_m2,
+            } => format!(
+                "{} is cut from a fabric of {density_kg_m2} kg/m², heavier than any parachute \
+                 cloth, and no mass override covers it: its density or the density's unit is \
+                 likely wrong, and it flies as heavy as stated. Correct the density, or set a mass \
+                 override, to weigh it as built",
+                name(component)
+            ),
         }
     }
 }
@@ -925,6 +945,7 @@ impl LaidOut {
 fn check_on(rocket: &Rocket, layout: &Layout) -> Result<Vec<Finding>, DesignError> {
     let mut findings = check_layout(layout);
     findings.extend(weightless(rocket, layout));
+    findings.extend(heavy_fabric(rocket));
     for configuration in &rocket.configurations {
         findings.extend(check_configuration(layout, configuration)?);
     }
@@ -1122,6 +1143,53 @@ fn weightless(rocket: &Rocket, layout: &Layout) -> Vec<Finding> {
             &stage.components,
             stage.overrides.mass_kg.is_some(),
             layout,
+            &mut findings,
+        );
+    }
+    findings
+}
+
+/// The heaviest fabric a parachute's canopy or a streamer is taken to be cut from, kg/m²: 1 kg/m².
+/// The heaviest parachute cloth found is Type III of PIA-C-8021C's cargo and deceleration nylon,
+/// which weighs 14.00 oz/yd² (474.7 g/m²) at most (2013, §1.2); a weighed large streamer
+/// with its hardware comes to about 130 g/m² of its planform
+/// (`docs/research/large-streamer-descent.md`). A fabric heavier than twice that cloth is a value
+/// or unit written wrong, such as the paper of 90 kg/m² that OpenRocket 24.12's
+/// `fliskits-legacy.orc`, inside its jar, gives (#1552). `hpr_io`'s `.orc` reader warns of one too.
+pub const HEAVIEST_FABRIC_KG_M2: f64 = 1.0;
+
+/// The parachutes and streamers cut from a fabric heavier than [`HEAVIEST_FABRIC_KG_M2`] that no
+/// mass override covers ([`Finding::FabricTooHeavy`]): one covering the part weighs it whatever
+/// its fabric, as [`weightless`] takes it.
+fn heavy_fabric(rocket: &Rocket) -> Vec<Finding> {
+    fn walk(components: &[crate::tree::Component], covered: bool, findings: &mut Vec<Finding>) {
+        for component in components {
+            let own = component.overrides.mass_kg.is_some();
+            let fabric = match &component.part {
+                Part::Parachute(parachute) => Some(&parachute.canopy_material),
+                Part::Streamer(streamer) => Some(&streamer.material),
+                _ => None,
+            };
+            if !covered
+                && !own
+                && let Some(crate::material::Density::Surface { kg_m2 }) =
+                    fabric.map(|fabric| &fabric.density)
+                && *kg_m2 > HEAVIEST_FABRIC_KG_M2
+            {
+                findings.push(Finding::FabricTooHeavy {
+                    component: component.id.clone(),
+                    density_kg_m2: *kg_m2,
+                });
+            }
+            let children_covered = covered || (own && component.overrides_include_children);
+            walk(&component.children, children_covered, findings);
+        }
+    }
+    let mut findings = Vec::new();
+    for stage in &rocket.stages {
+        walk(
+            &stage.components,
+            stage.overrides.mass_kg.is_some(),
             &mut findings,
         );
     }
@@ -3953,5 +4021,68 @@ mod tests {
             set.material = crate::Material::bulk("air", 0.0);
         }
         assert_eq!(kind_names(&check(&design).unwrap()), ["weighs_nothing"]);
+    }
+
+    /// #1552: a canopy cut from a fabric heavier than any parachute cloth warns, unless a mass
+    /// override covers it; at the bound, and at ripstop nylon's 67 g/m², none does. The paper of
+    /// 90 kg/m² that one of OpenRocket's parts files gives warns.
+    #[test]
+    fn a_canopy_heavier_than_any_parachute_cloth_gets_a_note() {
+        let canopy = |kg_m2: f64, cover: u8| {
+            let mut design = three_fin_rocket();
+            let airframe = &mut design.stages[0].components[1];
+            let chute = &mut airframe.children[4];
+            let Part::Parachute(parachute) = &mut chute.part else {
+                unreachable!("the test rocket's fifth attachment is its parachute")
+            };
+            parachute.canopy_material = crate::Material::surface("paper", kg_m2);
+            match cover {
+                1 => chute.overrides.mass_kg = Some(0.05),
+                2 => {
+                    airframe.overrides.mass_kg = Some(0.3);
+                    airframe.overrides_include_children = true;
+                }
+                3 => design.stages[0].overrides.mass_kg = Some(0.5),
+                _ => {}
+            }
+            check(&design).unwrap()
+        };
+        let findings = canopy(90.0, 0);
+        assert!(
+            matches!(
+                &findings[..],
+                [Finding::FabricTooHeavy { component, density_kg_m2 }]
+                    if component == "chute" && *density_kg_m2 == 90.0
+            ),
+            "{findings:?}"
+        );
+        assert_eq!(findings[0].severity(), Severity::Warning);
+        assert_eq!(kind_names(&findings), ["fabric_too_heavy"]);
+        assert_eq!(
+            findings[0].describe(&|id: &str| id.to_owned()),
+            "chute is cut from a fabric of 90 kg/m², heavier than any parachute cloth, and no mass \
+             override covers it: its density or the density's unit is likely wrong, and it flies \
+             as heavy as stated. Correct the density, or set a mass override, to weigh it as built"
+        );
+        for cover in 1..=3 {
+            assert!(canopy(90.0, cover).is_empty(), "{cover}");
+        }
+        for light in [HEAVIEST_FABRIC_KG_M2, 0.067] {
+            assert!(canopy(light, 0).is_empty(), "{light}");
+        }
+        // A streamer, too.
+        let mut design = three_fin_rocket();
+        design.stages[0].components[1].children[4].part = Part::Streamer(crate::parts::Streamer {
+            length_m: 1.0,
+            width_m: 0.05,
+            material: crate::Material::surface("paper", 90.0),
+            packing: crate::parts::Packing {
+                length_m: 0.05,
+                radius_m: 0.0,
+                radial_offset_m: 0.0,
+                angle_rad: 0.0,
+            },
+        });
+        assert_eq!(kind_names(&check(&design).unwrap()), ["fabric_too_heavy"]);
     }
 }

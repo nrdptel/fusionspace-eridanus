@@ -2022,6 +2022,9 @@ pub(crate) struct Read {
     /// Why a `.ork` rocket wasn't read exactly as written, if it wasn't
     /// ([`ork::airframe_not_as_written`]).
     airframe: Option<String>,
+    /// Why a design whose stored simulation flies on whole-rocket aerodynamic tables can't be
+    /// flown, if one does ([`ork::aerodynamic_tables`]): no configuration flies, nor `--motor`.
+    tables: Option<String>,
     /// The file's recovery settings, where it has any to read.
     recovery: Option<ork::Recovery>,
     /// The launch conditions of the simulations OpenRocket stored with the design, which aren't
@@ -2954,6 +2957,7 @@ fn read_design(path: &str, fetching: Option<Fetching<'_>>) -> Result<Read, Failu
                 rocket,
                 ork: None,
                 airframe: None,
+                tables: None,
                 recovery: None,
                 stored: Vec::new(),
                 notes,
@@ -3022,11 +3026,13 @@ impl Read {
                     .to_owned(),
             );
         }
+        let tables = ork::aerodynamic_tables(&design.simulations);
         Self {
             format,
             rocket: design.rocket,
             ork: Some(design.motors),
             airframe,
+            tables,
             recovery: Some(design.recovery),
             stored: design
                 .simulations
@@ -3229,6 +3235,10 @@ impl Read {
             } else {
                 format!("the airframe was not read exactly as written: {why}")
             });
+        }
+        // The same words as each configuration's own reason, which it leaves out of flight.
+        if let Some(why) = &self.tables {
+            return Some(why.clone());
         }
         if let Some(chosen) = chosen {
             if let Some(staging) = chosen.stagings().next() {
@@ -3442,6 +3452,7 @@ fn not_flown(configuration: &ork::MotorConfiguration, read: bool) -> Option<Stri
             ork::NotFlown::IgnitionNotFlown => "an ignition HPR Sim doesn't fly",
             ork::NotFlown::AirframeNotAsWritten => "the airframe not read as written",
             ork::NotFlown::SeparationNotFlown => "a separation HPR Sim doesn't fly",
+            ork::NotFlown::AerodynamicTables => "a simulation on aerodynamic tables",
             _ => "not flown",
         }
         .to_owned(),

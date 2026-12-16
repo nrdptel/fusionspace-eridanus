@@ -23,6 +23,49 @@
       ],
       "type": "object"
     },
+    "AerodynamicTable": {
+      "additionalProperties": false,
+      "description": "A whole-rocket aerodynamic table a stored simulation flew on (#879).",
+      "properties": {
+        "file": {
+          "description": "The CSV file it was read from, as the `file` attribute names it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/AerodynamicTableKind",
+          "description": "What it gives."
+        },
+        "rows": {
+          "description": "How many `<row>`s it holds, the header among them.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "AerodynamicTableKind": {
+      "description": "What a whole-rocket aerodynamic table gives in place of the parts' aerodynamics.",
+      "oneOf": [
+        {
+          "const": "drag",
+          "description": "`<draglookup>`: the drag coefficient.",
+          "type": "string"
+        },
+        {
+          "const": "stability",
+          "description": "`<stabilitylookup>`: the normal force, pitch moment and center of pressure.",
+          "type": "string"
+        }
+      ]
+    },
     "Atmosphere": {
       "description": "The atmosphere a stored simulation was flown in.",
       "oneOf": [
@@ -2381,6 +2424,11 @@
           "const": "separation_not_flown",
           "description": "Its stages come apart in a way HPR Sim doesn't fly: one with no motor ahead of it still burning\nor yet to light when it fires, beside another; one with a motor behind it not yet spent;\none at or after apogee beside another; one that comes before the\nseparation behind it; one at launch, or at the ignition of a motor that never lights; a\nnegative delay; or an event HPR Sim has no trigger for ([`staging`]).",
           "type": "string"
+        },
+        {
+          "const": "aerodynamic_tables",
+          "description": "A stored simulation of the design flies on whole-rocket aerodynamic tables in place of its\nparts' aerodynamics, which HPR Sim doesn't fly ([`super::aerodynamic_tables`]). Checked\nafter the rest, for the whole design: it leaves out every configuration that would fly.",
+          "type": "string"
         }
       ]
     },
@@ -2539,6 +2587,14 @@
         "mount": {
           "description": "The id of the mount component in the rocket.",
           "type": "string"
+        },
+        "nozzle_exit_diameter_m": {
+          "description": "`<nozzleexitdiameter>`, m, as written: the nozzle exit OpenRocket's development line lets a\ndesign state (schema 1.11; `0` is none). Where it is more than zero, the curve's motor flies\nwith that nozzle (the [module](self)'s *The nozzle exit*).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
         },
         "stage": {
           "description": "The index of the mount's stage in [`Rocket::stages`].",
@@ -4021,6 +4077,13 @@
       "additionalProperties": false,
       "description": "A simulation stored in a `.ork`.",
       "properties": {
+        "aerodynamic_tables": {
+          "description": "The whole-rocket aerodynamic tables it flew on in place of the parts' aerodynamics, in file\norder: `<draglookup>` and `<stabilitylookup>` in its `<conditions>` (the [module](self)'s\n*Whole-rocket aerodynamic tables*).",
+          "items": {
+            "$ref": "#/$defs/AerodynamicTable"
+          },
+          "type": "array"
+        },
         "calculator": {
           "description": "`<calculator>`, such as `BarrowmanCalculator`.",
           "type": [

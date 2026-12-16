@@ -811,30 +811,36 @@ impl<'a> Writer<'a> {
             }
             let root_m = fins.planform.root_chord_m();
             // OpenRocket writes the tab's place twice, and what the design keeps of the second
-            // copy says which end the file measured from: that end is written if the offset from
-            // it reads back exactly, and otherwise the root's leading edge, which always does.
-            let from = self.kept.attributes.iter().find_map(|kept| {
-                (kept.at == format!("{at}/@tabposition[1]")
-                    && (kept.name == "relativeto" || kept.name == "type"))
-                    .then_some(kept.value.as_str())
-            });
+            // copy says which end the file measured from. The kept copy is written back after
+            // this one with the same number (`copies`), and the reader, as OpenRocket does,
+            // applies the last, so the number is measured from the end the kept copy names, as
+            // the reader measures it: `absolute` and `top` from the leading edge, as `front`.
+            // Where no number reads back exactly, the nearest is written, which reads back off by
+            // a rounding error, far under a micrometer; measured from the leading edge, the place
+            // itself always does. The reader takes the end from the last copy's `relativeto`
+            // alone, and so does this: a file that wrote three keeps the third's word.
+            let copy = format!("{at}/@tabposition[");
+            let from = self
+                .kept
+                .attributes
+                .iter()
+                .filter(|kept| kept.name == "relativeto")
+                .filter_map(|kept| {
+                    let index = kept.at.strip_prefix(&copy)?.strip_suffix(']')?;
+                    Some((index.parse::<usize>().ok()?, kept.value.as_str()))
+                })
+                .max_by_key(|(index, _)| *index)
+                .map(|(_, word)| word);
             let base_m = root_m - tab.length_m;
-            let (frame, offset_m) = match from {
-                Some("middle" | "center") => (
-                    "center",
-                    preimage(tab.offset_m, tab.offset_m - 0.5 * base_m, |o| {
-                        0.5 * base_m + o
-                    }),
-                ),
-                Some("bottom" | "end") => (
-                    "end",
-                    preimage(tab.offset_m, tab.offset_m - base_m, |o| base_m + o),
-                ),
-                _ => ("front", Some(tab.offset_m)),
+            let measured = |from_m: f64| {
+                preimage(tab.offset_m, tab.offset_m - from_m, |o| from_m + o)
+                    .unwrap_or(tab.offset_m - from_m)
             };
-            let (frame, offset_m) = match offset_m {
-                Some(offset_m) => (frame, offset_m),
-                None => ("front", tab.offset_m),
+            let (frame, offset_m) = match from {
+                Some("middle" | "center") => ("center", measured(0.5 * base_m)),
+                Some("bottom" | "end") => ("end", measured(base_m)),
+                Some("after") => ("after", measured(root_m)),
+                _ => ("front", tab.offset_m),
             };
             let mut position = xml::tag("tabposition", xml::number(offset_m));
             position.with_attribute("relativeto", frame);
@@ -2164,6 +2170,81 @@ pub(super) mod tests {
         assert!(text.contains("<isflipped>true</isflipped>"), "{text}");
         assert!(text.contains(r#"<tabposition relativeto="center">0.004</tabposition>"#));
         assert!(text.contains(r#"<tabposition relativeto="middle">0.004</tabposition>"#));
+    }
+
+    /// A fin tab whose file writes its place twice, as OpenRocket 24.12 saves one, goes back with
+    /// its second word, and the number is measured from the end that word names: read back by its
+    /// last copy, as OpenRocket reads it, the tab is where the design puts it, moved or not
+    /// (#1067). A file that writes three goes back by its third.
+    #[test]
+    fn a_tab_placed_twice_reads_back_where_the_design_puts_it() {
+        fn tab(built: &mut Design) -> &mut hpr_design::fins::FinTab {
+            let Part::FinSet(fins) = &mut built.rocket.stages[0].components[1].children[0].part
+            else {
+                panic!("not a fin set");
+            };
+            fins.tab.as_mut().expect("a tab")
+        }
+        let copies: [(&[&str], &str); 6] = [
+            (&["front", "top"], "0.004"),
+            (&["center", "middle"], "0.004"),
+            (&["end", "bottom"], "-0.01"),
+            (&["center", "absolute"], "0.004"),
+            (&["front", "after"], "-0.08"),
+            (&["front", "middle", "bottom"], "-0.01"),
+        ];
+        for (words, number) in copies {
+            let second = words[words.len() - 1];
+            let places: String = words
+                .iter()
+                .map(|word| format!(r#"<tabposition relativeto="{word}">{number}</tabposition>"#))
+                .collect();
+            let xml = uuids(&tube_of(&format!(
+                r#"
+          <trapezoidfinset><name>Fins</name><id>fins</id>
+            <instancecount>3</instancecount><axialoffset method="bottom">0.0</axialoffset>
+            <thickness>0.003</thickness>
+            <tabheight>0.01</tabheight><tablength>0.05</tablength>
+            {places}
+            <rootchord>0.12</rootchord><tipchord>0.05</tipchord><sweeplength>0.06</sweeplength>
+            <height>0.08</height></trapezoidfinset>"#
+            )));
+            let file = read(xml.as_bytes()).expect("the test design reads").value;
+            let read_in = design(&file);
+            assert!(
+                read_in.warnings.is_empty(),
+                "{second}: {:?}",
+                read_in.warnings
+            );
+            let mut built = read_in.value;
+            for moved_m in [None, Some(0.0213)] {
+                if let Some(moved_m) = moved_m {
+                    tab(&mut built).offset_m = moved_m;
+                }
+                let written = document(&built);
+                assert!(
+                    written.warnings.is_empty(),
+                    "{second}: {:?}",
+                    written.warnings
+                );
+                let text = written.value.to_xml();
+                assert_eq!(text.matches("<tabposition").count(), words.len(), "{text}");
+                let last = text.rfind("<tabposition").expect("a place");
+                assert!(
+                    text[last..].starts_with(&format!(r#"<tabposition relativeto="{second}">"#)),
+                    "{text}"
+                );
+                let file = read(text.as_bytes())
+                    .expect("the written design reads")
+                    .value;
+                let mut back = design(&file).value;
+                assert_eq!(
+                    tab(&mut back).offset_m.to_bits(),
+                    tab(&mut built).offset_m.to_bits(),
+                    "{second}, moved to {moved_m:?}: {text}"
+                );
+            }
+        }
     }
 
     /// Each of OpenRocket's cluster patterns, turned and scaled, is written as a pattern, scale

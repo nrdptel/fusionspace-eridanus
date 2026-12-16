@@ -224,7 +224,10 @@ example's sustainer reads 37.93% below OpenRocket's apogee; it turns over before
 programs. OpenRocket aborts its own flight of that example's first configuration, so that one is
 compared only up to the abort. And on two pod examples the stability margin reads about 0.07
 calibers high, the flattering side. A part HPR Sim can't shape honestly is left out with a
-warning.
+warning. A file from OpenRocket's development line flies its motors' nozzle exits
+([the nozzle exit](format/ork.md#where-the-thrust-curve-comes-from)). One whose stored simulation
+flies on aerodynamic tables is refused, with a message naming them and how to remove them
+([which configurations fly](format/ork.md#which-configurations-the-rocket-flies)).
 
 `hpr sim` flies 116 of the 170 motor configurations in the reference library and OpenRocket's
 examples as saved, 49 of OpenRocket's 56 among them. It flies 45 more with

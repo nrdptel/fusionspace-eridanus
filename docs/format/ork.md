@@ -358,6 +358,21 @@ measured: a value other than `true` or `false`, which is dropped with a warning 
 not flown). Also not measured: a flag tag written twice on one part, which is read at its first
 copy, with a warning too.
 
+**An override OpenRocket saved into the part's own mass.** OpenRocket 24.12 saves a mass
+component under a mass override with the override's figure in its `<mass>` too
+([openrocket/openrocket#3398](https://github.com/openrocket/openrocket/issues/3398)). A 0.1 kg
+part under a 0.5 kg override is saved as `<overridemass>0.5</overridemass>`, then
+`<mass>0.5</mass>`, so its own 0.1 kg is gone from the file. HPR Sim reads `<mass>` as the part's
+own mass and `<overridemass>` as the override, as OpenRocket does. So the part weighs what
+OpenRocket gives it: 0.5 kg under the override, and 0.5 kg too once the override is cleared in the
+saved file. Clear it before saving and OpenRocket's part weighs 0.1 kg again. A file can't say
+which mass was meant, so a design saved this way and then cleared weighs the override's figure in
+both programs. Check such a part's mass. Three [probe designs](../glossary.md#probe-design) (the
+part, it as saved, and it saved with the override cleared) record what OpenRocket saves and
+weighs, and `a_mass_override_saved_into_the_mass_is_read_as_openrocket_reads_it` in
+`hpr_validate::openrocket` holds HPR Sim to all three (issue
+[#916](https://github.com/nrdptel/fusionspace-eridanus/issues/916)).
+
 #### A stage's mass and center of gravity overrides
 
 **A stage's override** is read as OpenRocket 24.12 weighs it, and that depends on the override's
@@ -1069,6 +1084,46 @@ Automatic **outer** radii resolve in a pass before any ring's automatic **bore**
 answer cannot depend on whether the tube inside it was written first. In Loft, which resolved as it
 walked, a bulkhead inside a coupler stayed `NaN` (not a number: no numeric value was available).
 That is [Loft lesson L60](../decisions-and-roadmap.md#l60).
+
+#### A fin tab's place
+
+A fin's tab is the strip of the fin below its root that sits in a slot in the body tube. A `.ork`
+places it with `<tabposition>`: a number, and a word, `relativeto`, saying what the number is
+measured from. `hpr-design` holds one figure, how far the tab's leading edge sits aft of the
+root's leading edge. Each word is read as OpenRocket 24.12 places the tab. The number is how far
+aft of the root's point in the third column the tab's point in the second sits:
+
+| word | the tab's | aft of the root's |
+|---|---|---|
+| `front`, `top` or `absolute` | leading edge | leading edge |
+| `center` or `middle` | center | center |
+| `end` or `bottom` | trailing edge | trailing edge |
+| `after` | leading edge | trailing edge |
+
+For a tab, `absolute` measures from the root's leading edge, as `front` does, not from the rocket's
+tip.
+
+**A place written twice.** OpenRocket 24.12 saves the place twice, with the same number: the
+older word (`front`, `center` or `end`) first, then the newer (`top`, `middle`, `bottom`,
+`absolute` or `after`). It applies the last, and so does HPR Sim. Mostly the two words agree, but
+for a tab placed by `absolute` or `after` OpenRocket saves `center` first. On a 100 mm (3.9 in)
+root, `center`, then `absolute`, place a 50 mm (2.0 in) tab 25 mm (0.98 in) apart. Read by its
+first copy, as HPR Sim read it before
+[issue #1067](https://github.com/nrdptel/fusionspace-eridanus/issues/1067) was fixed, the tab sat
+that far aft of where OpenRocket puts it. A last copy whose number can't be read is dropped with a
+warning, and the first is read, so the design isn't flown.
+
+**Checked against OpenRocket.** Nine [probe designs](../glossary.md#probe-design) place the same
+tab on the same root, 20 mm (0.79 in) from `center`, `end` and `absolute` alone, and from
+`center` and `absolute`, and `front` and `center`, each pair written in both orders. The one by
+`after` says −70 mm (−2.8 in), to keep the tab on the root. The ninth writes `front` at 10 mm
+(0.39 in), then `top` at 20 mm (0.79 in), and OpenRocket applies the second copy's number.
+OpenRocket 24.12 records the method
+it applies, where the tab's leading edge sits, and the two copies it saves.
+`a_fin_tab_is_where_openrocket_puts_it` in `hpr_validate::openrocket` holds HPR Sim's tab to that
+edge, and the probe's mass and center of mass to OpenRocket's, all to 1e-12. Writing a file back,
+the number is measured from the end the last copy names, so it reads back where the design puts
+it (`a_tab_placed_twice_reads_back_where_the_design_puts_it`).
 
 #### Inside a nose cone or a transition
 
@@ -2093,6 +2148,26 @@ curve's gives its mass. A motor found in none of the three places is kept with i
 is invented for it. A hybrid motor (solid fuel burned with a liquid or gas oxidiser) never gets a
 curve: HPR Sim flies commercial solid motors only.
 
+**The nozzle exit.** OpenRocket 26.xx (its development line, schema 1.11) can save a motor's
+nozzle exit diameter, in meters, as `<nozzleexitdiameter>` at the end of its `<motor>`, `0` for
+none. HPR Sim reads it into the motor's nozzle, whichever of the three places gives the curve, and
+corrects the thrust for the air's pressure with it, taking the curve as measured at standard
+sea-level pressure, 101,325 Pa ([Thrust at altitude](../physics/motor.md#thrust-at-altitude)).
+OpenRocket 26.xx's own flights agree with that: on a probe of an A8 given a 12.3 mm (0.48 in) exit
+and flown from 1,400 m (4,593 ft), the exit adds 58.8 m (193 ft) to the apogee in both. An exit
+that size is too wide for an A8, so the probe checks the correction and nothing else. The script
+[`edge_probes.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/edge_probes.py)
+flies both, run by hand, as the development build isn't in CI. Its record,
+[`openrocket-edge-probes.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-edge-probes.json),
+is checked in CI by `a_nozzle_exit_and_aerodynamic_tables_from_openrocket_26_are_read_as_it_writes_them`,
+and
+[ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md)
+gives its run.
+An exit that is negative or wider than the motor's case is dropped with a warning, so the
+configuration isn't flown. A file written back keeps the exit
+(`a_nozzle_exit_a_motor_states_is_flown`, `a_nozzle_exit_round_trips`; issue
+[#1353](https://github.com/nrdptel/fusionspace-eridanus/issues/1353)).
+
 To fly a motor none of the three places has, build the configuration yourself. Read its `.eng` or
 `.rse` file with `hpr_motor` ([Solid motors](../physics/motor.md)) and put it in an
 `hpr_design::Configuration`.
@@ -2247,10 +2322,25 @@ lighting a sustainer on the pad.
   A separation timed after launch but before the rocket leaves the rod fires only as it leaves.
   HPR Sim's flight fires none on the rod
   ([#231](https://github.com/nrdptel/fusionspace-eridanus/issues/231)).
+- No stored simulation of the design flies on aerodynamic tables. OpenRocket 26.xx lets a
+  simulation fly on tables of the whole rocket's drag, or of its normal force, pitch moment and
+  center of pressure, by Mach number and optionally angle of attack. They are loaded from CSV
+  files, in place of the aerodynamics it works out from the parts
+  ([its user guide](https://openrocket.readthedocs.io/en/latest/user_guide/advanced_flight_simulation.html),
+  *Aerodynamic lookup tables*). It saves them in the simulation's `<conditions>`, as
+  `<draglookup>` and `<stabilitylookup>`, as the probe record
+  [`openrocket-edge-probes.json`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/ork/openrocket-edge-probes.json)
+  shows. A design saved with such a table is a rocket whose aerodynamics its parts don't give,
+  and HPR Sim doesn't fly tables yet. So none of its configurations flies, and `--motor` is
+  refused too. The message names the simulation and the table: remove the tables from the
+  simulation's options in OpenRocket and save the design again to fly HPR Sim's model of the
+  parts. The tables are kept with the design. Before
+  [issue #879](https://github.com/nrdptel/fusionspace-eridanus/issues/879) was fixed, no code of
+  HPR Sim's read those tags, so `hpr sim` flew such a design's parts with its tables unread.
 
 Every other configuration is still read, whole, with the first reason it can't be flown. The
-motors' reasons are checked first, each across every motor, and the two about the whole rocket
-last.
+motors' reasons are checked first, each across every motor, then the two about the whole rocket,
+and last whether a stored simulation flies on aerodynamic tables.
 
 This is the doctest on
 [`hpr_io::ork::design`](../api/hpr_io/ork/fn.design.html), which CI runs. The Estes F15 has no
@@ -2694,7 +2784,7 @@ figures (100,796.6 Pa is stored as 100,800). `NaN` means “not a number”. Ope
 that quantity at that step. HPR Sim stores it as Rust's `None` value, meaning no numeric value is
 available. A design with stored results therefore survives being saved as JSON and read back.
 
-This is from the test [`stored_results_are_read_back`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-io/src/ork/tests.rs#L3578): a stored run reads back through `design.simulations`, and a column comes out by its name.
+This is from the test [`stored_results_are_read_back`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-io/src/ork/tests.rs#L4119): a stored run reads back through `design.simulations`, and a column comes out by its name.
 
 [`hpr_io::ork::StoredSimulation::reference_exclusion`](https://hpr.fusionspace.co/api/hpr_io/ork/simulations/struct.StoredSimulation.html#method.reference_exclusion) then classifies the stored run without
 altering it. An explicitly `uptodate` run must name both `RK4Simulator` and `BarrowmanCalculator`,
@@ -2720,6 +2810,8 @@ branch cannot be identified. Times in rows and events must be finite, non-negati
 When the summary is present, no time may exceed the stored flight time beyond the 1 ms allowance
 for stored precision. The first apogee event must also agree within 1 ms with `timetoapogee`. Fatal
 events (such as `SIM_ABORT`, with case, underscore and hyphen variants normalized) are excluded.
+A run flown on [aerodynamic tables](#which-configurations-the-rocket-flies) is excluded with its
+own reason, `aerodynamic-tables`: its numbers are the tables', not the parts'.
 There is no arbitrary minimum apogee: a small but self-consistent flight is not rejected merely for
 being small.
 
@@ -3834,8 +3926,9 @@ assert_eq!(back, design.extensions);
 
 **What is not kept.** The text of a second copy of a tag a reader takes once by name. A reader asks
 for a tag by name and uses the first copy. So the second's own value is taken as read, though its
-attributes and anything unread inside it are kept. 13 fin tabs in the library carry a second
-`<tabposition>` this way. That text, and everything else, is still in the document itself, which
+attributes and anything unread inside it are kept. A fin tab's `<tabposition>` is the exception:
+the last copy is the one read, as OpenRocket applies it ([a fin tab's place](#a-fin-tabs-place)),
+and its word is kept to write it back. 13 fin tabs in the library carry a second copy. That text, and everything else, is still in the document itself, which
 HPR Sim keeps whole when it opens a file ([the whole-document decision][adr-051]).
 
 #### Kept in the reference library
