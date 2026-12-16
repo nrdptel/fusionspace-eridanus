@@ -227,7 +227,7 @@ mod tests {
             "{page}"
         );
         assert!(
-            page.contains("is not measured. **Covers:** every prediction.\n"),
+            page.contains("leave some logs with no prediction. **Covers:** every prediction.\n"),
             "{page}"
         );
         assert!(!page.contains("#676"), "{page}");
