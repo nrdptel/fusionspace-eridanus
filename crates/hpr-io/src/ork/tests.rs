@@ -1661,10 +1661,9 @@ fn a_fin_tab_written_twice_is_placed_by_its_last_copy() {
     };
     assert_eq!(fins.tab.as_ref().map(|t| t.offset_m), Some(0.004));
     assert!(
-        rocket
-            .warnings
-            .iter()
-            .any(|w| w.message.contains("the last `<tabposition>`, the one OpenRocket applies")),
+        rocket.warnings.iter().any(|w| w
+            .message
+            .contains("the last `<tabposition>`, the one OpenRocket applies")),
         "{:?}",
         rocket.warnings
     );
@@ -3133,12 +3132,16 @@ fn a_nozzle_exit_a_motor_states_is_flown() {
             "",
         )
     };
-    let stated = read_design(
-        design_with("<nozzleexitdiameter>0.0123</nozzleexitdiameter>").as_bytes(),
-    );
+    let stated =
+        read_design(design_with("<nozzleexitdiameter>0.0123</nozzleexitdiameter>").as_bytes());
     let motor = &stated.motors.configurations[0].motors[0];
     assert_eq!(motor.nozzle_exit_diameter_m, Some(0.0123));
-    let nozzle = motor.curve.motor().expect("a curve").nozzle().expect("a nozzle");
+    let nozzle = motor
+        .curve
+        .motor()
+        .expect("a curve")
+        .nozzle()
+        .expect("a nozzle");
     assert_eq!(
         nozzle,
         hpr_motor::Nozzle {
@@ -3153,11 +3156,18 @@ fn a_nozzle_exit_a_motor_states_is_flown() {
     for none in ["", "<nozzleexitdiameter>0.0</nozzleexitdiameter>"] {
         let design = read_design(design_with(none).as_bytes());
         let motor = &design.motors.configurations[0].motors[0];
-        assert_eq!(motor.curve.motor().expect("a curve").nozzle(), None, "{none:?}");
+        assert_eq!(
+            motor.curve.motor().expect("a curve").nozzle(),
+            None,
+            "{none:?}"
+        );
         assert!(design.rocket.assemble("c1").is_ok(), "{none:?}");
     }
 
-    for (exit, why) in [("-0.01", "negative"), ("0.03", "wider than the motor's case")] {
+    for (exit, why) in [
+        ("-0.01", "negative"),
+        ("0.03", "wider than the motor's case"),
+    ] {
         let xml = design_with(&format!("<nozzleexitdiameter>{exit}</nozzleexitdiameter>"));
         let file = read(xml.as_bytes()).expect("a readable design");
         let read = design(&file.value);
@@ -3169,7 +3179,10 @@ fn a_nozzle_exit_a_motor_states_is_flown() {
             read.warnings
         );
         let configuration = &read.value.motors.configurations[0];
-        assert_eq!(configuration.motors[0].nozzle_exit_diameter_m, None, "{exit}");
+        assert_eq!(
+            configuration.motors[0].nozzle_exit_diameter_m, None,
+            "{exit}"
+        );
         assert_eq!(
             configuration.left_out.as_ref().map(|out| out.why),
             Some(NotFlown::AirframeNotAsWritten),
@@ -3196,10 +3209,10 @@ fn a_design_whose_simulation_flies_on_aerodynamic_tables_is_refused() {
         <motorconfiguration configid="c2"><name>F15 again</name></motorconfiguration>"#;
     let mount = format!(
         "{mount}{}",
-        mount.replace("configid='c1'", "configid='c2'").split_once("<motor").map_or(
-            String::new(),
-            |(_, motor)| format!("<motor{motor}")
-        )
+        mount
+            .replace("configid='c1'", "configid='c2'")
+            .split_once("<motor")
+            .map_or(String::new(), |(_, motor)| format!("<motor{motor}"))
     );
     let simulations = |tables: &str| {
         format!(
@@ -3216,14 +3229,22 @@ fn a_design_whose_simulation_flies_on_aerodynamic_tables_is_refused() {
         <stabilitylookup file="C:\tables\stability.csv">
           <row>Mach,CN,Cm,CP</row><row>0.0,10.0,-1.0,0.25</row></stabilitylookup>"#;
     let xml = |tables: &str| {
-        motor_design(configurations, &mount, "")
-            .replace("</openrocket>", &format!("{}</openrocket>", simulations(tables)))
+        motor_design(configurations, &mount, "").replace(
+            "</openrocket>",
+            &format!("{}</openrocket>", simulations(tables)),
+        )
     };
 
     let plain = read_design(xml("").as_bytes());
     assert!(plain.simulations[0].aerodynamic_tables.is_empty());
     assert_eq!(plain.simulations[0].reference_exclusion(), None);
-    assert!(plain.motors.configurations.iter().all(|c| c.left_out.is_none()));
+    assert!(
+        plain
+            .motors
+            .configurations
+            .iter()
+            .all(|c| c.left_out.is_none())
+    );
     assert_eq!(plain.rocket.configurations.len(), 2);
     assert_eq!(aerodynamic_tables(&plain.simulations), None);
 
@@ -3273,13 +3294,15 @@ fn a_design_whose_simulation_flies_on_aerodynamic_tables_is_refused() {
     assert!(refused.rocket.configurations.is_empty());
     // Looked at, not read: the tables stay in the design's extension, as written.
     let kept = serde_json::to_string(&refused.extensions).expect("JSON");
-    assert!(kept.contains("draglookup") && kept.contains("stabilitylookup"), "{kept}");
+    assert!(
+        kept.contains("draglookup") && kept.contains("stabilitylookup"),
+        "{kept}"
+    );
     assert!(kept.contains("0.5,0.42"), "{kept}");
 
     // A stability table alone, with no file named, is named as such.
-    let alone = read_design(
-        xml("<stabilitylookup><row>Mach,CN,Cm,CP</row></stabilitylookup>").as_bytes(),
-    );
+    let alone =
+        read_design(xml("<stabilitylookup><row>Mach,CN,Cm,CP</row></stabilitylookup>").as_bytes());
     let message = aerodynamic_tables(&alone.simulations).expect("a reason");
     assert!(
         message.starts_with(

@@ -161,7 +161,8 @@ fn a_nozzle_exit_round_trips() {
     let (back, text, _) = written_and_read(&design);
     let squeezed: String = text.split_whitespace().collect();
     assert!(
-        squeezed.contains("<delay>4</delay><nozzleexitdiameter>0.0123</nozzleexitdiameter></motor>"),
+        squeezed
+            .contains("<delay>4</delay><nozzleexitdiameter>0.0123</nozzleexitdiameter></motor>"),
         "{text}"
     );
     let after = &back.motors.configurations[0].motors[0];

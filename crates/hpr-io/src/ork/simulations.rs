@@ -653,7 +653,8 @@ fn simulation(element: &Element, at: &str, warnings: &mut Vec<Warning>) -> Store
     let simulator = values.word(&["simulator"]);
     let calculator = values.word(&["calculator"]);
     let conditions_element = element.child("conditions");
-    let conditions = conditions_element.map(|c| conditions(c, &format!("{at}/conditions"), warnings));
+    let conditions =
+        conditions_element.map(|c| conditions(c, &format!("{at}/conditions"), warnings));
     let aerodynamic_tables = conditions_element.map_or_else(Vec::new, aerodynamic_tables);
     let results = element
         .child("flightdata")

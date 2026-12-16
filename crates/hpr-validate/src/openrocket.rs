@@ -2719,7 +2719,11 @@ mod tests {
             .keys()
             .filter(|question| question.starts_with("a tube and a fin set with a tab placed by"))
             .count();
-        assert_eq!(asked, TAB_PLACES.len(), "a tab probe this test doesn't hold");
+        assert_eq!(
+            asked,
+            TAB_PLACES.len(),
+            "a tab probe this test doesn't hold"
+        );
         for (place, method, front_edge_m) in TAB_PLACES {
             let question = tab_question(place);
             let probe = probe(&record, &question);
@@ -2738,7 +2742,10 @@ mod tests {
             };
             let offset_m = fins.tab.as_ref().expect("a tab").offset_m;
             assert!((offset_m - edge).abs() < 1e-12, "{question}: {offset_m} m");
-            assert!(relative(ours[0], theirs[0]).abs() < 1e-12, "{question}: mass");
+            assert!(
+                relative(ours[0], theirs[0]).abs() < 1e-12,
+                "{question}: mass"
+            );
             assert!((ours[1] - theirs[1]).abs() < 1e-12, "{question}: center");
         }
     }
@@ -2825,10 +2832,16 @@ mod tests {
             assert_eq!(part.overrides.mass_kg, override_kg, "{question}");
             let (ours, theirs, warnings) = both(probe);
             assert!(warnings.is_empty(), "{question}: {warnings:?}");
-            assert!(relative(ours[0], theirs[0]).abs() < 1e-12, "{question}: mass");
+            assert!(
+                relative(ours[0], theirs[0]).abs() < 1e-12,
+                "{question}: mass"
+            );
             assert!((ours[1] - theirs[1]).abs() < 1e-9, "{question}: center");
             let tube_kg = 0.307_876_080_051_800_2;
-            assert!((theirs[0] - tube_kg - 0.5).abs() < 1e-12, "{question}: {theirs:?}");
+            assert!(
+                (theirs[0] - tube_kg - 0.5).abs() < 1e-12,
+                "{question}: {theirs:?}"
+            );
         }
     }
 
@@ -3777,7 +3790,10 @@ mod tests {
         read.extend(BORES);
         read.push(BORE_REFUSED);
         read.extend(TUBE_FINS);
-        let tabs: Vec<String> = TAB_PLACES.iter().map(|(place, ..)| tab_question(place)).collect();
+        let tabs: Vec<String> = TAB_PLACES
+            .iter()
+            .map(|(place, ..)| tab_question(place))
+            .collect();
         read.extend(tabs.iter().map(String::as_str));
         read.extend(MASS_OVERRIDES);
         let probes: Vec<&str> = record["probes"]

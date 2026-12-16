@@ -2197,14 +2197,22 @@ pub(super) mod tests {
             )));
             let file = read(xml.as_bytes()).expect("the test design reads").value;
             let read_in = design(&file);
-            assert!(read_in.warnings.is_empty(), "{second}: {:?}", read_in.warnings);
+            assert!(
+                read_in.warnings.is_empty(),
+                "{second}: {:?}",
+                read_in.warnings
+            );
             let mut built = read_in.value;
             for moved_m in [None, Some(0.0213)] {
                 if let Some(moved_m) = moved_m {
                     tab(&mut built).offset_m = moved_m;
                 }
                 let written = document(&built);
-                assert!(written.warnings.is_empty(), "{second}: {:?}", written.warnings);
+                assert!(
+                    written.warnings.is_empty(),
+                    "{second}: {:?}",
+                    written.warnings
+                );
                 let text = written.value.to_xml();
                 assert_eq!(text.matches("<tabposition").count(), 2, "{text}");
                 let last = text.rfind("<tabposition").expect("a place");
@@ -2212,7 +2220,9 @@ pub(super) mod tests {
                     text[last..].starts_with(&format!(r#"<tabposition relativeto="{second}">"#)),
                     "{text}"
                 );
-                let file = read(text.as_bytes()).expect("the written design reads").value;
+                let file = read(text.as_bytes())
+                    .expect("the written design reads")
+                    .value;
                 let mut back = design(&file).value;
                 assert_eq!(
                     tab(&mut back).offset_m.to_bits(),

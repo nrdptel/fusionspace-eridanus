@@ -1187,7 +1187,11 @@ fn heavy_fabric(rocket: &Rocket) -> Vec<Finding> {
     }
     let mut findings = Vec::new();
     for stage in &rocket.stages {
-        walk(&stage.components, stage.overrides.mass_kg.is_some(), &mut findings);
+        walk(
+            &stage.components,
+            stage.overrides.mass_kg.is_some(),
+            &mut findings,
+        );
     }
     findings
 }
