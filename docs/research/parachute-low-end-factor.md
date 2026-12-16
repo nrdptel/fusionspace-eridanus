@@ -29,8 +29,8 @@ main was found**: in these reports the Classic Elliptical flies only as a drogue
   report's pressure and temperature, else ISA pressure at the site (Bragg Farms, Toney, AL 790 ft; Bayboro, NC 14 ft
   [11]) with the stated temperature. Ratio = measured / table.
 - **Drogues stay on the harness** in every flight. The Iris rows add the drogue's table area to the table side;
-  the others subtract it from the measured side, as a range from none to all of it. With drogues of under 5% of
-  the main's table area, the two differ by at most 0.03 on these flights (computed here).
+  the others subtract it from the measured side, as a range from none to all of it. Rated drogues are 1.0% to
+  6.3% of the main's table area; adding one or subtracting all of it differs by at most 0.04 here (computed here).
 - **Plot reads**: page rendered at 200 to 400 dpi, both axes calibrated on two or more labeled gridlines or ticks,
   the trace isolated by color, a straight line fitted over the steady main segment (after the opening, before
   touchdown) in several windows; the window spread is the speed range given. Ratio goes as 1/v², so a ±3% speed
@@ -173,7 +173,7 @@ descent mass) [13].
   heavier than expected" (p. 87); if that isn't in its mass, the ratio is up to 1.79.
 - Not reached: Florida's 2024 FRR (96 in Iris, two flights; dead link), Penn State's 2018 to 2020 reports (site
   gone), JMU's 2025 reports (sign-in), Spaceport America Cup reports, and builder reviews on rocketreviews.com.
-- Whether a drogue in the main's wake adds its table drag is not known; subtracting all of it may over-correct.
+- No test found gives a drogue's drag well below a main. [One estimate](drogue-beside-main-drag.md) is 80% of its own.
 
 ## Sources
 
