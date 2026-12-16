@@ -1,0 +1,23 @@
+{
+  "criteria": [
+    {
+      "name": "designation",
+      "value": "Z24-INVENTED",
+      "matches": 1
+    }
+  ],
+  "matches": 1,
+  "results": [
+    {
+      "motorId": "e000000000000000000000f8",
+      "manufacturer": "Invented Motors",
+      "designation": "Z24-INVENTED",
+      "commonName": "Z24",
+      "impulseClass": "H",
+      "type": "SU",
+      "totalWeightG": 195.2,
+      "propWeightG": 100.0
+    }
+  ],
+  "source_url": "http://www.thrustcurve.org/motors/search.html"
+}

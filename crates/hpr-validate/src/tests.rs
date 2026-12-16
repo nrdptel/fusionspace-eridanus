@@ -4373,9 +4373,9 @@ fn design_file_predictions_fly_the_pinned_file_as_saved() {
             row.id
         );
         assert!(
-            flight
-                .motor
-                .ends_with(entry["designation"].as_str().unwrap()),
+            entry["motor"]
+                .as_str()
+                .is_some_and(|named| named.ends_with(flight.motor.split_once(' ').unwrap().1)),
             "{}: {entry}",
             row.id
         );

@@ -1038,7 +1038,7 @@ fn curve(
             "no motor of that manufacturer and designation in the bundled catalog",
         ),
         [found] => {
-            let Some((curve, text)) = found.curve_for_digest(motor.digest.as_deref()) else {
+            let Some(flown) = found.curve_for_digest(motor.digest.as_deref()) else {
                 return not_found(
                     NoCurve::NotFound,
                     "the bundled catalog lists it without a curve",
@@ -1052,16 +1052,17 @@ fn curve(
                 at,
                 warnings,
             );
-            match found.motor(curve, text) {
+            match flown.motor() {
                 Ok(solid) => {
-                    // A file that fails its 1% check, is light on propellant, or fails a mass
-                    // check against its record flies with a warning (ADR-298 §6, ADR-302, #1233).
-                    for message in found.flight_warnings(curve) {
+                    // A digest no bundled file is matched to (ADR-434), and a file that fails its
+                    // 1% check, is light on propellant, or fails a mass check against its record,
+                    // flies with a warning (ADR-298 §6, ADR-302, #1233).
+                    for message in flown.warnings() {
                         warnings.push(Warning::new(at, WarningKind::Unusual, message));
                     }
                     Curve::Catalog {
                         motor_id: found.motor_id.clone(),
-                        simfile_id: curve.simfile_id.clone(),
+                        simfile_id: flown.curve.simfile_id.clone(),
                         motor: Box::new(solid),
                     }
                 }

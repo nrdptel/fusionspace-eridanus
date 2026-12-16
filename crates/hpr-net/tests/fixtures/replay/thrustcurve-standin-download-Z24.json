@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "motorId": "e000000000000000000000f8",
+      "simfileId": "f000000000000000000000c5",
+      "format": "RASP",
+      "source": "user",
+      "license": "PD",
+      "infoUrl": "/simfiles/f000000000000000000000c5/",
+      "dataUrl": "/simfiles/f000000000000000000000c5/download/data.eng",
+      "data": "OyBJbnZlbnRlZCBzdGFuZC1pbiBjdXJ2ZSAoQURSLTQzNCksIG5vIHJlYWwgbW90b3InczogaXRzIGhlYWRlcidzIGxvYWRlZCBtYXNzIGlzIGhlYXZ5CjsgYWdhaW5zdCB0aGUgcmVjb3JkJ3MsIHdpdGggdGhlIHByb3BlbGxhbnQgcmlnaHQsIHNvIGl0cyBidXJub3V0IG1hc3MgaXMgdG9vCloyNCAyOSAxMjQgUCAwLjEwMCAwLjIwMCBJbnZlbnRlZAowLjA1IDEwMC4wCjEuNSA5MC4wCjIuMCAwLjAK"
+    }
+  ]
+}

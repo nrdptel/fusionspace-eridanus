@@ -3079,10 +3079,9 @@ impl Read {
     }
 
     /// Drops the warnings a `.ork` motor's bundled catalog file draws when flown
-    /// ([`hpr::hpr_motor::CatalogMotor::flight_warnings`]: a failing 1% check, a light propellant
-    /// mass, a loaded mass or burnout mass far from the record's, and a propellant share outside
-    /// the records' span) for each
-    /// motor that doesn't fly: every motor of a configuration other than `flown`,
+    /// ([`hpr::hpr_motor::catalog::DesignCurve::warnings`]: a digest no bundled file is matched to, a
+    /// failing 1% check, a light propellant mass, a loaded mass or burnout mass far from the
+    /// record's, and a propellant share outside the records' span) for each motor that doesn't fly: every motor of a configuration other than `flown`,
     /// and with `None`, as when `--motor` replaces the file's, every one. A warning a flown motor
     /// draws too is kept.
     fn drop_unflown_catalog_warnings(&mut self, flown: Option<&str>) {
@@ -3105,22 +3104,15 @@ impl Read {
             return;
         };
         let drawn = |motor: &ork::OrkMotor| -> Vec<String> {
-            let ork::Curve::Catalog {
-                motor_id,
-                simfile_id,
-                ..
-            } = &motor.curve
-            else {
+            let ork::Curve::Catalog { motor_id, .. } = &motor.curve else {
                 return Vec::new();
             };
             catalog
                 .motors
                 .iter()
                 .find(|m| &m.motor_id == motor_id)
-                .and_then(|m| {
-                    let curve = m.curves.iter().find(|c| &c.simfile_id == simfile_id)?;
-                    Some(m.flight_warnings(curve))
-                })
+                .and_then(|m| m.curve_for_digest(motor.digest.as_deref()))
+                .map(|flown| flown.warnings())
                 .unwrap_or_default()
         };
         let mut kept: Vec<String> = Vec::new();

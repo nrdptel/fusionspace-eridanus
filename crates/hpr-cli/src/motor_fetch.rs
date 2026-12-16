@@ -148,8 +148,8 @@ fn sim_lines(
 
 /// `wanted`, found on ThrustCurve.org through the platform's cache (offline, the cache alone),
 /// with the first file, in [`on_demand::find`]'s order, that makes a motor HPR Sim flies; `command`
-/// names the command running, for a refusal. With it, the warning for a file whose propellant
-/// mass is too far below ThrustCurve.org's record ([`Found::propellant_warning`], issue #578).
+/// names the command running, for a refusal. With it, the warnings for a file whose masses are too
+/// far from ThrustCurve.org's record ([`Found::mass_warnings`], issues #578 and #994).
 pub(crate) fn fetch(
     wanted: &Wanted,
     offline: bool,
@@ -159,13 +159,13 @@ pub(crate) fn fetch(
     let (found, motor) = on_demand::find_with(&client, wanted, now_s(), build)
         .map_err(|error| refused(wanted, &error))?;
     let warnings = found
-        .propellant_warning()
+        .mass_warnings()
+        .into_iter()
         .map(|message| InputWarning {
             at: "ThrustCurve.org".to_owned(),
             kind: WarningKind::Unusual,
             message: printable(&message),
         })
-        .into_iter()
         .collect();
     Ok((motor, described(&found)?, warnings))
 }

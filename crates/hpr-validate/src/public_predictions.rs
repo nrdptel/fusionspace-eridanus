@@ -168,11 +168,12 @@ pub struct Revision {
     pub because: &'static str,
 }
 
-/// The revisions: three. Astra, Andromeda and Erebus 11 each have two rail buttons, and fly the
+/// The revisions: four. Astra, Andromeda and Erebus 11 each have two rail buttons, and fly the
 /// tip-off phase since [ADR-363][adr-363] (decision 1) made it the default: each apogee fell by
 /// 0.02 to 0.51 m. Erebus 11's entry carries its earlier revision too: its apogee rose 46.0 m
-/// with the base drag behind a boattail that [ADR-362][adr-362] relieved. The other nine fly as
-/// they were merged.
+/// with the base drag behind a boattail that [ADR-362][adr-362] relieved. Macie XL's first flight
+/// flies its motor file's own masses since [ADR-434][adr-434], and its apogee fell 0.2 m. The other
+/// eight fly as they were merged.
 ///
 /// An entry here is the only way a prediction may differ from [`MERGED`] by more than 0.05 m
 /// (`MERGED_WITHIN_M`): the real-flights
@@ -182,7 +183,8 @@ pub struct Revision {
 ///
 /// [adr-362]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0362-base-drag-behind-a-boattail-below-mach-0-8-held-to-the-hermes-a-3a.md
 /// [adr-363]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0363-m1-14b10-in-three-the-tip-off-reference-at-rocketpys-rewritten-phase-first.md
-pub const REVISIONS: [Revision; 3] = [
+/// [adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
+pub const REVISIONS: [Revision; 4] = [
     Revision {
         id: "astra",
         apogee_m: 3037.1,
@@ -217,6 +219,17 @@ pub const REVISIONS: [Revision; 3] = [
                   the tip-off phase the default: Erebus 11 has two rail buttons and leaves the \
                   rail turning (ADR-357, ADR-358), which took 0.5 m off. Nothing in its design \
                   or inputs changed.",
+    },
+    Revision {
+        id: "macie-xl-1",
+        apogee_m: 706.0,
+        height_apogee_m: 706.1,
+        catalog_apogee_m: None,
+        because: "M10.2b17 (ADR-434) changed one input, its motor's masses. A `.ork` motor whose \
+                  digest names a bundled curve file now flies that file's own masses, 310.016 g of \
+                  propellant and 555.072 g loaded, which are the ones OpenRocket flies. The merged \
+                  prediction flew that file's thrust with the masses of the motor's first file, \
+                  313.6 g and 555.52 g.",
     },
 ];
 
@@ -466,11 +479,6 @@ const MACIE_XL_MASS_UNTRACED: &str = "no record says the rocket was weighed as f
 const MACIE_XL_CURVE_UNTRACED: &str = "the reader warns that the motor's curve file disagrees \
     with ThrustCurve.org's record of the motor (the figures are in the flight's \
     `reader_warnings` in the JSON); the file the design's digest names is flown";
-/// Flight 1's own: the masses its motor flies are not the ones OpenRocket flew.
-const MACIE_XL_1_MOTOR_MASS_UNTRACED: &str = "the motor flies the bundled catalog's masses for \
-    it, 313.6 g of propellant and 555.52 g loaded, as every catalog motor does, where the curve \
-    file the design's digest names, and OpenRocket's own record of that digest, give 310.016 g \
-    and 555.072 g (the table's `mass_difference`)";
 /// What the page says of how both are flown.
 const MACIE_XL_NOTE: &str = "the stored simulation's wind carries a turbulence of a tenth of \
     its speed, which is not flown: the wind here is steady. The parachutes are not flown \
@@ -507,8 +515,8 @@ pub const DESIGN_FILE_FLIGHTS: [DesignFileFlight; 2] = [
                        file that digest names is flown",
         mass_source: "macie/macie-xl.ork: its parts and the stage's mass and center overrides, \
                       which add to the parts as OpenRocket 24.12 weighs them; the motor's masses \
-                      are the bundled catalog's for the motor, 313.6 g of propellant and 555.52 g \
-                      loaded",
+                      are the named file's own, 310.016 g of propellant and 555.072 g loaded, \
+                      which are OpenRocket's for the design's digest",
         conditions_source: "the stored simulation's launch conditions in macie/macie-xl.ork",
         reference: Reference {
             log: "macie/flights/MRC Summer 26/maciexl-1-sl.pf2",
@@ -524,7 +532,6 @@ pub const DESIGN_FILE_FLIGHTS: [DesignFileFlight; 2] = [
             MACIE_XL_SITE_UNTRACED,
             MACIE_XL_MASS_UNTRACED,
             MACIE_XL_CURVE_UNTRACED,
-            MACIE_XL_1_MOTOR_MASS_UNTRACED,
         ],
         note: MACIE_XL_NOTE,
     },
@@ -542,8 +549,7 @@ pub const DESIGN_FILE_FLIGHTS: [DesignFileFlight; 2] = [
                        file that digest names is flown",
         mass_source: "macie/macie-xl.ork: its parts and the stage's mass and center overrides, \
                       which add to the parts as OpenRocket 24.12 weighs them; the motor's masses \
-                      are the bundled catalog's for the motor, which are OpenRocket's for the \
-                      design's digest",
+                      are the named file's own, which are OpenRocket's for the design's digest",
         conditions_source: "the stored simulation's launch conditions in macie/macie-xl.ork",
         reference: Reference {
             log: "macie/flights/MRC Summer 26/maciexl-2-sl.pf2",

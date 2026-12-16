@@ -111,7 +111,7 @@ expression: snapshot_of(&design)
     {
       "at": "openrocket/rocket/stage[0]/bodytube[2]",
       "kind": "unusual",
-      "says": "AeroTech K550W flies a burnout mass, loaded less propellant, of 567.6 g where ThrustCurve.org's record gives 598.3 g, -5.1%, more than 5% apart. Too heavy gives too low an apogee; too light, too high a margin after burnout"
+      "says": "AeroTech K550W flies a burnout mass, loaded less propellant, of 567.6 g where ThrustCurve.org's record gives 598.3 g, -5.1%, more than 5% apart. Too heavy a burnout mass reads the apogee low on a heavy rocket and high on a light one; too light, the reverse, and the margin after burnout high"
     }
   ]
 }
