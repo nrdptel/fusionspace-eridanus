@@ -2028,6 +2028,14 @@ mod tests {
                 .is_some_and(|parting| parting.sample.time_s > both.bodies[1].start_sample.time_s)
         );
         assert_eq!(warned(&sim, &both), assumed);
+        // A split not yet fired on the stack is asked again on a pushed body at its start, so a
+        // parting at that instant is a point's too.
+        let mut at_start = both.clone();
+        let start_s = at_start.bodies[1].start_sample.time_s;
+        for event in &mut at_start.bodies[1].events {
+            event.sample.time_s = start_s;
+        }
+        assert_eq!(warned(&sim, &at_start), assumed);
         let [nose, payload] = &ejections()[..] else {
             panic!("two ejections")
         };

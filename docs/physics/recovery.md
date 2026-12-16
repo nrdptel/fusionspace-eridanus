@@ -88,8 +88,9 @@ part drifts and lands.
     models were 2.3 to 2.8 times as long as wide, where high-power boosters run about 5 to 20. A nose cone tumbling on its own is outside it too.
   - `hpr sim` warns of the descent's known issues by name on each flight that meets them: a
     parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
-    (#756), a streamer's pleats (#1165), and a streamer past its correlation's fit or a motor's curve
-    flown as measured at every air pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
+    (#756), a streamer's pleats (#1165), an opening shock no measured hobby opening checks (#1038),
+    and a streamer past its correlation's fit or a motor's curve flown as measured at every air
+    pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -397,12 +398,14 @@ A device's charge fires at its `Trigger`:
   - The height is the center of mass's true height. An altimeter reads its height above the pad
     from the air's pressure, by the standard atmosphere
     ([its main setting](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/altimeter-deploy-logic.md#3-main-altitude-and-its-ground-reference)).
-    So on a day off the standard it fires its main at another true height.
+    So on a day off the standard, the altimeter fires the main at another true height.
   - By the [hypsometric equation](../glossary.md#hypsometric-equation) the true height goes as the
     air's temperature. From a sea-level pad, a 150 m (492 ft) setting fires at 139.6 m (458 ft) on a
     day 20 K colder than the standard and at 160.4 m (526 ft) on one 20 K warmer.
-  - HPR Sim opens it at a height of 150 m (492 ft) on either day, with `--temperature` or `--weather` too. On a
-    cold day the real main opens lower than the flight shows, and its time under the main is shorter.
+  - HPR Sim opens the main at a true height of 150 m (492 ft) on either day, with `--temperature`
+    or `--weather` too. On a cold day the real main opens lower than the flight shows, so its time
+    under the main and its drift are shorter. On a warm day it opens higher, and both are longer.
+  - From a pad higher up, the ratio is to the standard atmosphere's temperature at the pad's height.
 - `Time { time_s }`: a time on the flight's clock, which starts at launch, as the first motor
   lights, a little before [liftoff](../glossary.md#liftoff). An altimeter doesn't see the motor
   light, so its timer counts from its own launch detection, which comes later. The Raven's
@@ -419,6 +422,8 @@ A device's charge fires at its `Trigger`:
   delay; a stage separation timed from the booster's burnout, say
   ([Staging](staging.md#powered-separation)). A motor that never lights fires neither this nor
   `MotorDelay`.
+- A motor's charge with nothing set to it isn't flown at all. `hpr sim` notes it in a `.ork`
+  file's flight ([a motor's charge set to nothing](#a-motors-charge-set-to-nothing)).
 
 Charges are only checked in free flight and during the descent. So a `Time` or `MotorDelay`
 trigger whose time passes while the rocket is still on the pad or the rail fires at
@@ -617,10 +622,14 @@ body's own mass:
 **Against measured hobby openings.** Two sets of logs check the `Instant` peak, and they disagree
 on its sign. No measured hobby opening has checked a filling time.
 
-- Six public flights log a main opening at 500 Hz, all on Featherweight Blue Ravens
-  ([hobby main openings logged at 500 Hz](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-deployment-fast-logs.md)). One
-  section's peak deceleration, as a mean over 50 ms, ran 0.49 to 2.65 times the `Instant` figure
-  (a median of 1.26 times), above it on four. Over 200 ms it ran 0.16 to 1.05 times that figure.
+- Six public flights log a main opening at 500 Hz, all on Featherweight Blue Raven flight
+  computers
+  ([hobby main openings logged at 500 Hz](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hobby-deployment-fast-logs.md)).
+  Each logs the deceleration of the airframe section it rides in. That section's peak, as a mean
+  over 50 ms, ran 0.49 to 2.65 times the `Instant` figure (a median of 1.26 times), above it on
+  four. Over 200 ms it ran 0.16 to 1.05 times that figure.
+- A longer mean smooths the peak away. The load cells below read over 5 ms, and over 10 ms the
+  logs read higher still, so the 50 ms figures are the nearer to them.
 - These factors are the project's own readings of those logs. One section's accelerometer is not
   the canopy's load, and its tumbling adds to the reading.
 - Two load-cell flights of one 72 in (1.83 m) main measured 0.43 and 0.29 times the `Instant` figure
@@ -775,8 +784,12 @@ the motor wherever a flight meets them, each message with both signs
 ([ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings, and
 [ADR-432](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md), the opening shock's). A flight on a drag of its own
 meets them too: the devices and the motor's thrust are no part of the drag's buildup. The parts
-that come apart have their own (issues #179, #354, #666 and #673, in
-[Validation](../VALIDATION.md#the-separated-parts-warnings)).
+that come apart have their own: a booster's airframe left out
+([#179](https://github.com/nrdptel/fusionspace-eridanus/issues/179)), a part with nothing open
+([#354](https://github.com/nrdptel/fusionspace-eridanus/issues/354)), a dropped part's flight
+no log has checked ([#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666)) and a
+push's assumed direction ([#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673)).
+[Validation](../VALIDATION.md#the-separated-parts-warnings) gives each one's condition.
 
 | issue | the condition | which way |
 |---|---|---|
@@ -1154,10 +1167,24 @@ Some devices never open, and some are refused:
     ([*The Altus Metrum System*](https://altusmetrum.org/AltOS/doc/altusmetrum.pdf), v1.9.22.2,
     p. 39). The Jolly Logic Chute Release lets go at once. The others don't say.
   - Against an Altus Metrum altimeter, the flight opens the main 2 s early. In those 2 s the rocket
-    gains at most $g \times 2\ \mathrm{s} = 19.6\,\mathrm{m/s}$ (64 ft/s) of falling speed. So the flight's
-    main opens slower than the real one, and its opening shock reads low.
-  - `hpr sim` notes when this happens. It checks a part dropped at a split against that part's own
-    highest point.
+    gains at most $g \times 2\ \mathrm{s} = 19.6\,\mathrm{m/s}$ (64 ft/s) of falling speed, and a
+    drogue, if one is open, slows the speed it carries sideways through the air.
+  - Near a vertical apogee, then, the flight's main opens slower than the real one, and its
+    opening shock reads low. At an apogee with much sideways airspeed, the real main may open slower,
+    and the flight's shock read high.
+  - `hpr sim` notes when this happens, with the makers' rules. It checks a part dropped at a split
+    against that part's own highest point.
+- <a id="a-motors-charge-set-to-nothing"></a>**A motor's charge set to nothing.** A `.ork`
+  motor's ejection charge fires in the flight only where a device, a split or another motor's
+  ignition is set to it at its own instant. A device set to `ejection` opens at its stage's
+  first charge; an `ejectioncharge` split or ignition comes at the motor's burnout plus its delay.
+  - A charge nothing fires with is left out. `hpr sim` and `hpr mc` note it
+    ([issue #1274](https://github.com/nrdptel/fusionspace-eridanus/issues/1274)), naming the
+    motor, its delay and when it fires: before or after apogee, or after its stage was dropped.
+  - Before apogee, a real one can part the rocket while it climbs. A real charge fires unless the
+    motor is plugged or the charge taken out.
+  - A split set later than the charge, as a `burnout` split with a longer delay, doesn't count:
+    the charge comes first.
 - **The height's zero.** HPR Sim counts a height from the ground. OpenRocket counts it from where the
   center of mass starts on the pad. So HPR Sim opens a device set to a height that much lower.
 

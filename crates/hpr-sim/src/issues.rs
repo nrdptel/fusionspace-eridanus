@@ -724,10 +724,10 @@ pub enum KnownIssue {
     /// motor that flies its thrust curve as measured at every air pressure
     /// ([`IssueDetail::PastFits`]).
     PastItsFit,
-    /// [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666): a booster or middle
-    /// stage dropped at a separation flies on as a point under its own devices' drag, a flight
-    /// no log of a dropped part has checked (evidence row G13), so its peak, descent and landing
-    /// may read high or low.
+    /// [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666): a booster, middle or
+    /// parallel stage dropped at a separation flies on as a point under its own devices' drag, a
+    /// flight no log of a dropped part has checked (evidence row G13), so its peak, descent and
+    /// landing may read high or low.
     DroppedPartUnchecked,
     /// [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673): a pushed piece left a
     /// body with no attitude of its own, so the push's direction was taken from the body's flight
@@ -961,7 +961,8 @@ pub struct IssueWarning {
     /// empty for base drag ([`KnownIssue::BaseDrag`], [`KnownIssue::BaseDragRule`]), friction
     /// ([`KnownIssue::TurbulentFriction`]) and the whole drag faster than sound
     /// ([`KnownIssue::SupersonicWholeDrag`]), which every rocket has, for the issues that name no
-    /// part (#121, #172, #179, #354, #672, #1019, #1198, #1290),
+    /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, and the descent's
+    /// #741, #756, #1038 and #1165),
     /// and for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's.
     pub parts: Vec<String>,
@@ -1662,8 +1663,8 @@ impl IssueWarning {
                  rate and landing speed may read low"
                 .to_owned(),
             KnownIssue::PastItsFit => past_fits_message(self.detail.as_ref()),
-            KnownIssue::DroppedPartUnchecked => "a booster or middle stage dropped at a \
-                 separation flies on as a point, a mass under its own devices' drag alone. No log \
+            KnownIssue::DroppedPartUnchecked => "a booster, middle or parallel stage dropped at \
+                 a separation flies on as a point, a mass under its own devices' drag alone. No log \
                  of a dropped part's flight has checked that flight. So its peak, its descent \
                  rate, and where and when it lands may each read high or low. #179 says which \
                  way its airframe's drag likely leans"
@@ -1682,11 +1683,11 @@ impl IssueWarning {
             KnownIssue::OpeningLoadUnmeasured => "the opening shock is flown with a device's \
                  whole drag area at once, the default, or growing over a filling time. No measured \
                  hobby opening checks either. Six public 500 Hz logs of hobby mains each give one \
-                 section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the figure \
-                 opening at once gives, above it on four. There the opening shock reads low, the \
-                 side that flatters a harness and its hardware. On two load-cell flights of one \
-                 72 in main, that figure read 2.3 to 3.5 times the measured peak. Don't size \
-                 recovery hardware from it"
+                 airframe section's peak deceleration. As a mean over 50 ms it ran 0.49 to 2.65 \
+                 times the opening-at-once figure, above it on four. On those four the opening \
+                 shock reads low, the side that flatters a harness and its hardware. Two \
+                 load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times \
+                 that figure, so there it reads high. Don't size recovery hardware from it"
                 .to_owned(),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
                  a sustainer's, takes its normal force as if alone, though it flies in the \
@@ -2056,9 +2057,9 @@ pub fn separated_part_issue_warnings(
 /// that fired where the body it parted had no attitude of its own, so the push's direction was
 /// taken from that body's flight through the air ([ADR-086][adr-086]). That is the stack's first
 /// parting once a device has deployed on it, at an earlier instant, and any parting of a body
-/// already flying on its own as a point. The stack flying whole with nothing open, or only a
-/// device that opens at the parting's own instant, is pushed along its axis, and meets none. A
-/// NaN impulse counts as a push, and a NaN time as earlier, so a broken one can't hide it.
+/// flying on its own as a point, one at the instant it starts too. The stack flying whole with
+/// nothing open, or only a device that opens at the parting's own instant, is pushed along its
+/// axis, and meets none. A NaN deployment time counts as earlier, so a broken one can't hide it.
 ///
 /// Warns once, whatever the number of partings that meet it, and only for a flight with a top
 /// Mach number (`max_mach`), as the others. An ejection index past `ejections` is another
@@ -2073,7 +2074,7 @@ pub fn ejection_issue_warnings(
     max_mach: Option<Peak>,
 ) -> Vec<IssueWarning> {
     use crate::flight::EventKind;
-    use core::cmp::Ordering::{Equal, Greater, Less};
+    use core::cmp::Ordering::{Equal, Greater};
     let Some(max_mach) = max_mach else {
         return Vec::new();
     };
@@ -2095,16 +2096,12 @@ pub fn ejection_issue_warnings(
                     )
             })
     });
-    // A body's own events after its start are partings of a point mass.
-    let on_a_body = result.bodies.iter().any(|body| {
-        body.events.iter().any(|parting| {
-            pushed(parting.kind)
-                && !matches!(
-                    parting.sample.time_s.partial_cmp(&body.start_sample.time_s),
-                    Some(Less | Equal)
-                )
-        })
-    });
+    // A body's own events are its own flight's, as a point mass from its start, so each of its
+    // partings, one at its start instant too, takes an assumed direction.
+    let on_a_body = result
+        .bodies
+        .iter()
+        .any(|body| body.events.iter().any(|parting| pushed(parting.kind)));
     if !(on_the_stack || on_a_body) {
         return Vec::new();
     }

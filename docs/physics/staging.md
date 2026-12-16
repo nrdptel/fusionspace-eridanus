@@ -231,7 +231,7 @@ sustainer lands           865.34             0.0           3.4       0.550
 
 The booster (1.125 kg) leaves at 2.23 s and 642.7 m, tumbling. It peaks at 745.0 m at 5.11 s and lands at 47.21 s at 17.9 m/s.
 issue #179: a booster dropped at a separation flies on as a point with only its devices' drag. A real one first coasts nose-first on its airframe's drag. As HPR Sim tumbles a .ork file's booster side-on from the split, its peak and drift likely read short. For a booster with nothing open at the split, see #354 (https://github.com/nrdptel/fusionspace-eridanus/issues/179)
-issue #666: a booster or middle stage dropped at a separation flies on as a point, a mass under its own devices' drag alone. No log of a dropped part's flight has checked that flight. So its peak, its descent rate, and where and when it lands may each read high or low. #179 says which way its airframe's drag likely leans (https://github.com/nrdptel/fusionspace-eridanus/issues/666)
+issue #666: a booster, middle or parallel stage dropped at a separation flies on as a point, a mass under its own devices' drag alone. No log of a dropped part's flight has checked that flight. So its peak, its descent rate, and where and when it lands may each read high or low. #179 says which way its airframe's drag likely leans (https://github.com/nrdptel/fusionspace-eridanus/issues/666)
 ```
 
 How to read it:
@@ -252,7 +252,9 @@ How to read it:
 - **Two warnings.** The last two lines are the known issues of a booster flown on its own,
   [`separated_part_issue_warnings`](../api/hpr_sim/issues/fn.separated_part_issue_warnings.html)
   ([the separated parts' warnings](../VALIDATION.md#the-separated-parts-warnings)): #179, the
-  airframe's drag left out, and #666, that no log has checked a dropped part's flight.
+  airframe's drag left out, and #666, that no log has checked a dropped part's flight. These are
+  the library's lines; `hpr sim` prints them as `warning: drag, issue #179:` and `warning: flight,
+  issue #666:`.
 
 These numbers are for a made-up rocket that no other program has flown, so nothing checks them
 beyond the tests below.

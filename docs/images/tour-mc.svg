@@ -109,11 +109,11 @@
 <text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    Logged descents have not yet sized it</text>
 <text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">warning: drag of the nominal flight, issue #1038: the opening shock is flown with a device&apos;s whole</text>
 <text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    drag area at once, the default, or growing over a filling time. No measured hobby opening</text>
-<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    checks either. Six public 500 Hz logs of hobby mains each give one section&apos;s peak deceleration.</text>
-<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">    As a mean over 50 ms it ran 0.49 to 2.65 times the figure opening at once gives, above it on</text>
-<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    four. There the opening shock reads low, the side that flatters a harness and its hardware. On</text>
-<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    two load-cell flights of one 72 in main, that figure read 2.3 to 3.5 times the measured peak.</text>
-<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    Don&apos;t size recovery hardware from it</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">    checks either. Six public 500 Hz logs of hobby mains each give one airframe section&apos;s peak</text>
+<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">    deceleration. As a mean over 50 ms it ran 0.49 to 2.65 times the opening-at-once figure, above</text>
+<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    it on four. On those four the opening shock reads low, the side that flatters a harness and its</text>
+<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">    hardware. Two load-cell flights of one 72 in (1.83 m) main measured only 0.29 and 0.43 times</text>
+<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    that figure, so there it reads high. Don&apos;t size recovery hardware from it</text>
 <text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1264: a motor&apos;s thrust is flown as its curve was</text>
 <text x="52" y="1895" xml:space="preserve" fill="#0B0F1C">    measured, at every air pressure, since no nozzle exit or no test-stand pressure is given, and</text>
 <text x="52" y="1911" xml:space="preserve" fill="#0B0F1C">    motor files carry neither. In thinner air than at its test stand a motor pushes harder, by the</text>

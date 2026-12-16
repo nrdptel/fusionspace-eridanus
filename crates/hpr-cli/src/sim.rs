@@ -2568,84 +2568,109 @@ pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<Strin
 }
 
 /// What an altimeter does with a main set above its apogee, where its maker says (#1274): the
-/// Altus Metrum manual, v1.9.22.2, §12.6.1 (printed p. 39).
+/// Altus Metrum manual, v1.9.22.2, §12.6.1 (printed p. 39), and the Jolly Logic Chute Release's
+/// guide (`docs/research/altimeter-deploy-logic.md` §3).
 const ABOVE_APOGEE: &str = "An Altus Metrum altimeter fires its main 2 s after its apogee charge \
-                            in that case; other makers' manuals don't say";
+                            in that case, and a Jolly Logic Chute Release lets go at once; other \
+                            makers' manuals don't say";
 
-/// A note for each motor whose ejection charge fires in `flight` with nothing set to it (#1274):
-/// no device or split in `devices` and `separations` waits on a charge of its stage, as a `.ork`
-/// file's `ejection` opens at its stage's first charge, and it lights no other motor. A split
-/// timed from a motor's burnout at or after its charge waits on it.
-/// HPR Sim flies only the charges something waits on, so the note names the motor, its delay and
-/// when its charge fires against the apogee. A motor plugged, with no delay in seconds, or never
-/// lit (`placed`, the flight's motors) has no charge to note; a cluster's motors with one
-/// designation and charge time are noted once.
+/// A note for each motor whose ejection charge fires in `flight` with nothing set to it (#1274).
+/// A charge is heard when a device or split in `devices` and `separations`, or a motor's
+/// ignition, set to a charge or a burnout of a motor of its stage fires at the charge's own
+/// instant: a `.ork` file's `ejection` opens at its stage's first charge, an `ejectioncharge`
+/// split or ignition comes at the burnout plus that delay, and a cluster's motors of one delay
+/// fire together. One set later than the charge, as a `burnout` split with a longer delay, leaves
+/// it unheard: the charge comes first.
+///
+/// HPR Sim flies only the charges something is set to, so the note names the motor, its delay and
+/// when its charge fires: against the apogee, or, in a stage already dropped, against that
+/// stage's separation. A motor plugged, with no delay in seconds, failing or never lit (`placed`,
+/// the flight's motors) has no charge to note; motors with one designation and charge time are
+/// noted once.
 pub(crate) fn unheard_charges(
     placed: &[hpr_design::PlacedMotor],
     devices: &[hpr::Device],
     separations: &[hpr::Separation],
     flight: &Flight,
 ) -> Vec<String> {
-    // A split the `.ork` reader times from a charge waits on its motor's burnout plus at least
-    // that delay ([`hpr::ork::separation`]).
-    let waits_on = |trigger: hpr::Trigger, stage: usize| {
-        let (motor, after_s) = match trigger {
-            hpr::Trigger::MotorDelay { motor } => (motor, None),
-            hpr::Trigger::Burnout { motor, delay_s } => (motor, Some(delay_s)),
-            _ => return false,
-        };
-        placed.get(motor).is_some_and(|placed| {
-            placed.stage == stage
-                && after_s.is_none_or(|after_s| {
-                    matches!(placed.mounted.delay, Some(Delay::Seconds(delay_s))
-                        if after_s >= delay_s)
-                })
-        })
-    };
-    let heard_stage = |stage: usize| {
-        devices
+    let events = &flight.result().events;
+    let ignition_s = |index: usize| match placed.get(index)?.mounted.ignition {
+        Ignition::Launch => Some(0.0),
+        _ => events
             .iter()
-            .map(|device| device.trigger)
-            .chain(separations.iter().map(|separation| separation.trigger))
-            .any(|trigger| waits_on(trigger, stage))
+            .find(|event| event.kind == hpr_sim::EventKind::Ignition(index))
+            .map(|event| event.sample.time_s),
     };
-    // A charge that lights another motor, as a black-powder booster's lights its sustainer.
-    let lights_another = |mount: &str| {
-        placed.iter().any(|other| {
-            matches!(&other.mounted.ignition, Ignition::Burnout { mount: from, .. } if from == mount)
+    let burnout_s =
+        |index: usize| Some(ignition_s(index)? + placed.get(index)?.mounted.motor.burnout_time_s());
+    let fires_s = |index: usize| match placed.get(index)?.mounted.delay {
+        Some(Delay::Seconds(delay_s)) => Some(burnout_s(index)? + delay_s),
+        _ => None,
+    };
+    // Each instant something is set to a charge or a burnout, with the stage of the motor it is
+    // set to.
+    let set_to: Vec<(usize, f64)> = devices
+        .iter()
+        .map(|device| device.trigger)
+        .chain(separations.iter().map(|separation| separation.trigger))
+        .filter_map(|trigger| match trigger {
+            hpr::Trigger::MotorDelay { motor } => Some((placed.get(motor)?.stage, fires_s(motor)?)),
+            hpr::Trigger::Burnout { motor, delay_s } => {
+                Some((placed.get(motor)?.stage, burnout_s(motor)? + delay_s))
+            }
+            _ => None,
         })
+        .chain(placed.iter().filter_map(|lit| {
+            let Ignition::Burnout { mount, delay_s } = &lit.mounted.ignition else {
+                return None;
+            };
+            let from = placed
+                .iter()
+                .position(|motor| &motor.mounted.mount == mount)?;
+            Some((placed[from].stage, burnout_s(from)? + delay_s))
+        }))
+        .collect();
+    // When each stage left the stack: the k-th separation event is `separations[k]`'s, and it
+    // drops every stage after its `after_stage`.
+    let separated_s: Vec<f64> = events
+        .iter()
+        .filter(|event| event.kind == hpr_sim::EventKind::Separation)
+        .map(|event| event.sample.time_s)
+        .collect();
+    let dropped_s = |stage: usize| {
+        separations
+            .iter()
+            .zip(&separated_s)
+            .filter(|(separation, _)| separation.after_stage < stage)
+            .map(|(_, &time_s)| time_s)
+            .reduce(f64::min)
     };
     let apogee_s = flight.apogee_time_s();
     let mut notes: Vec<String> = Vec::new();
     for (index, motor) in placed.iter().enumerate() {
-        let Some(Delay::Seconds(delay_s)) = motor.mounted.delay else {
+        let (Some(Delay::Seconds(delay_s)), Some(fires_s)) = (motor.mounted.delay, fires_s(index))
+        else {
             continue;
         };
-        if motor.fails || heard_stage(motor.stage) || lights_another(&motor.mounted.mount) {
+        let heard = set_to
+            .iter()
+            .any(|&(stage, time_s)| stage == motor.stage && (time_s - fires_s).abs() <= 1e-9);
+        if motor.fails || heard {
             continue;
         }
-        let ignition_s = match motor.mounted.ignition {
-            Ignition::Launch => Some(0.0),
-            _ => flight
-                .result()
-                .events
-                .iter()
-                .find(|event| event.kind == hpr_sim::EventKind::Ignition(index))
-                .map(|event| event.sample.time_s),
-        };
-        let Some(ignition_s) = ignition_s else {
-            continue;
-        };
-        let fires_s = ignition_s + motor.mounted.motor.burnout_time_s() + delay_s;
-        let (against, climbing) = match apogee_s {
-            Some(apogee_s) if (fires_s - apogee_s).abs() < 0.005 => {
+        let (against, climbing) = match (dropped_s(motor.stage), apogee_s) {
+            (Some(dropped_s), _) if dropped_s < fires_s => (
+                format!(", after its stage was dropped at {dropped_s:.2} s"),
+                false,
+            ),
+            (_, Some(apogee_s)) if (fires_s - apogee_s).abs() < 0.005 => {
                 (", at apogee".to_owned(), false)
             }
-            Some(apogee_s) if fires_s < apogee_s => {
+            (_, Some(apogee_s)) if fires_s < apogee_s => {
                 (format!(", {:.2} s before apogee", apogee_s - fires_s), true)
             }
-            Some(apogee_s) => (format!(", {:.2} s after apogee", fires_s - apogee_s), false),
-            None => (String::new(), false),
+            (_, Some(apogee_s)) => (format!(", {:.2} s after apogee", fires_s - apogee_s), false),
+            (_, None) => (String::new(), false),
         };
         let after = if delay_s == 0.0 {
             "at its burnout".to_owned()
@@ -2658,9 +2683,9 @@ pub(crate) fn unheard_charges(
             ""
         };
         let note = format!(
-            "`{}`'s ejection charge fires {after}, at {fires_s:.2} s{against}, and no device \
-             or split is set to it, so this flight leaves it out. A real one fires then \
-             unless it is taken out{climb} (issue #1274)",
+            "`{}`'s ejection charge fires {after}, at {fires_s:.2} s{against}, and nothing in \
+             the design is set to fire with it, so this flight leaves it out. A real one fires \
+             then unless it is taken out{climb} (issue #1274)",
             motor.mounted.designation
         );
         if !notes.contains(&note) {
