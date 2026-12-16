@@ -2504,7 +2504,10 @@ pub(crate) fn flight_notes(recovery: &[SimDevice], flight: &Flight) -> Vec<Strin
         };
         match device.body {
             None => {
-                if flight.apogee_m().is_some_and(|apogee_m| height_m > apogee_m) {
+                if flight
+                    .apogee_m()
+                    .is_some_and(|apogee_m| height_m > apogee_m)
+                {
                     notes.push(format!(
                         "`{}` is set to open {height_m} m ({}) above the site, above the apogee, \
                          so it opened at apogee. OpenRocket's flight of such a file never \
@@ -2635,11 +2638,12 @@ pub(crate) fn unheard_charges(
         };
         let fires_s = ignition_s + motor.mounted.motor.burnout_time_s() + delay_s;
         let (against, climbing) = match apogee_s {
-            Some(apogee_s) if (fires_s - apogee_s).abs() < 0.005 => (", at apogee".to_owned(), false),
-            Some(apogee_s) if fires_s < apogee_s => (
-                format!(", {:.2} s before apogee", apogee_s - fires_s),
-                true,
-            ),
+            Some(apogee_s) if (fires_s - apogee_s).abs() < 0.005 => {
+                (", at apogee".to_owned(), false)
+            }
+            Some(apogee_s) if fires_s < apogee_s => {
+                (format!(", {:.2} s before apogee", apogee_s - fires_s), true)
+            }
             Some(apogee_s) => (format!(", {:.2} s after apogee", fires_s - apogee_s), false),
             None => (String::new(), false),
         };

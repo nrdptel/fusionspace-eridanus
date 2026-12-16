@@ -2080,8 +2080,8 @@ fn payload_ork(delay_s: f64, payload_opens: &str) -> String {
 /// before apogee; a charge a device waits on, or one a split is timed to, is not noted.
 #[test]
 fn a_motor_charge_nothing_waits_on_is_noted() {
-    let level_1 = std::fs::read_to_string(root().join("validation/fixtures/ork/guides/level-1.ork"))
-        .unwrap();
+    let level_1 =
+        std::fs::read_to_string(root().join("validation/fixtures/ork/guides/level-1.ork")).unwrap();
     let ejection = "<deployevent>ejection</deployevent>";
     assert_eq!(level_1.matches(ejection).count(), 1);
     let folder = tempfile::tempdir().unwrap();
@@ -2151,9 +2151,7 @@ fn a_parts_device_set_above_its_own_apogee_is_noted() {
     let height_m = 1000.0;
     let ork = payload_ork(2.0, "lowerstageseparation").replacen(
         "<deployevent>ejection</deployevent>",
-        &format!(
-            "<deployevent>altitude</deployevent><deployaltitude>{height_m}</deployaltitude>"
-        ),
+        &format!("<deployevent>altitude</deployevent><deployaltitude>{height_m}</deployaltitude>"),
         1,
     );
     let path = folder.path().join("high.ork");
