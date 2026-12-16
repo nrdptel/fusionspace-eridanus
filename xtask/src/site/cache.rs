@@ -3,26 +3,29 @@
 //! without, and checks every page and canary every time.
 //!
 //! The layout check ([`super::pages`]) and the vitals check ([`super::vitals`]) each keep a file
-//! in the checkout's cache folder ([`dir`]), outside the site, which each build clears. A file holds its run's key and, for
-//! each page that passed, the SHA-256 of the page's HTML (its date of issue left out), when it was checked and what the check
-//! measured of it: the lines of its prose, or its vitals. A run reuses a page's result when its key
-//! is the cache's and the page's HTML is the same but for its date of issue ([`undated`]); it
-//! checks the rest. The key ([`key`]) is what
-//! every page's result depends on besides its own HTML:
+//! in the checkout's cache folder ([`dir`]), outside the site, which each build clears. A file
+//! holds its run's key and, for each page that passed, what its result depends on of the page's own
+//! ([`Own`]), when it was checked and what the check measured of it: the lines of its prose, or
+//! its vitals. A page's own is the SHA-256 of its HTML, its date of issue left out ([`undated`]),
+//! and of each figure that only the pages naming it show ([`figures`]). A run reuses a page's
+//! result when its key is the cache's and the page's own is the same; it checks the rest. The key
+//! ([`key`]) is what every page's result depends on besides its own:
 //!
 //! - **The checker**: the sources of both checks, the harness and the product system's rules they
 //!   run in the browser, and this file ([`SOURCES`]), embedded when xtask is built.
 //! - **The browser**: Chrome's program and the version it prints, and the system it runs on.
 //! - **The part** of the widths, or of the pages, a run takes (`--widths K/N`).
-//! - **Every other built file**: each file of the built site but its pages ([`role`]), such as
-//!   the stylesheets, scripts, fonts, images and the sidebar's `toc.js`, which lists every page,
-//!   so adding or renaming a page changes it. Three kinds are left out: `searchindex.js`, which a
-//!   page loads only when a reader opens the search, as the checks never do; the API reference
-//!   under `api/`, which neither check reads; and the data files ([`DATA`]) a page links to but
-//!   doesn't load, such as the flattering-side sort's record, which most pull requests of release
-//!   0.2's warnings edited, and the fonts' licenses. A data file is left out only while nothing
-//!   loads one: no page ([`loads_data`]), no script or SVG image ([`script_names_data`]) and no
-//!   stylesheet ([`css_loads_data`]); once one does, every data file is in the key.
+//! - **Every other built file**: each file of the built site ([`role`]) but its pages and the
+//!   figures kept with them, such as the stylesheets, scripts, fonts, icons and the sidebar's
+//!   `toc.js`, which lists every page, so adding or renaming a page changes it. An image that no
+//!   page names as a source, or that a stylesheet, a script or another image names, stays here.
+//!   Three kinds are left out: `searchindex.js`, which a page loads only when a reader opens the
+//!   search, as the checks never do; the API reference under `api/`, which neither check reads;
+//!   and the data files ([`DATA`]) a page links to but doesn't load, such as the flattering-side
+//!   sort's record, which most pull requests of release 0.2's warnings edited, and the fonts'
+//!   licenses. A data file is left out only while nothing loads one: no page ([`loads_data`]), no
+//!   script or SVG image ([`script_names_data`]) and no stylesheet ([`css_loads_data`]); once one
+//!   does, every data file is in the key.
 //!
 //! With a key unlike the cache's, or no cache, every page is checked and the canaries run, as
 //! without `--cache`. With the same key the canaries don't run, as they prove the checker and the
@@ -37,7 +40,7 @@
 //! and the line the run prints says how much that run slowed the CPU.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -90,7 +93,7 @@ pub(super) fn dir(root: &Path) -> PathBuf {
         .map_or_else(|| root.join(FALLBACK), |folder| folder.join(DIR))
 }
 /// The cache files' format. A file of another is not read, and every page is checked.
-const FORMAT: u32 = 1;
+const FORMAT: u32 = 2;
 /// The site's search index, which a page loads only when the search is opened.
 const SEARCH_INDEX: &str = super::search::FILE;
 
@@ -145,11 +148,21 @@ impl Check {
 /// every page again.
 const DATA: [&str; 2] = [".toml", ".txt"];
 
+/// The endings of the built site's images. On 2026-12-16 the site had 14 outside `api/`: eight
+/// plots and drawings, each shown by one page of the guide and by `print.html`, which holds the
+/// guide's pages in one; and six no page names as a source, such as the icons and the README's
+/// badges.
+const FIGURES: [&str; 7] = [".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"];
+
 /// What a file of the built site is to the checks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Role {
-    /// A page, which each check reads alone: its HTML decides whether it is checked again.
+    /// A page, which each check reads alone: its HTML, and the figures only such pages show,
+    /// decide whether it is checked again ([`Own`]).
     Page,
+    /// An image ([`FIGURES`]): with the pages that name it when only they show it ([`figures`]),
+    /// else in the key of every page.
+    Figure,
     /// Any other file of the built site, in the key of every page.
     Shared,
     /// A data file ([`DATA`]): in the key of every page while a page loads one, else left out
@@ -167,6 +180,8 @@ fn role(path: &str) -> Role {
         Role::Page
     } else if DATA.iter().any(|ending| path.ends_with(ending)) {
         Role::Data
+    } else if FIGURES.iter().any(|ending| path.ends_with(ending)) {
+        Role::Figure
     } else {
         Role::Shared
     }
@@ -226,22 +241,9 @@ fn css_loads_data(code: &str) -> bool {
 /// after it in a page's text.
 fn loads_data(html: &[u8]) -> bool {
     let text = String::from_utf8_lossy(html).to_ascii_lowercase();
-    let attribute = ["src", "data"].iter().any(|name| {
-        text.match_indices(name).any(|(at, _)| {
-            let Some(rest) = text[at + name.len()..].trim_start().strip_prefix('=') else {
-                return false;
-            };
-            let rest = rest.trim_start();
-            let value = match rest.chars().next() {
-                Some(quote @ ('"' | '\'')) => rest[1..].split(quote).next().unwrap_or_default(),
-                _ => rest
-                    .split(|c: char| c.is_whitespace() || c == '>')
-                    .next()
-                    .unwrap_or_default(),
-            };
-            names_data(value)
-        })
-    });
+    let attribute = ["src", "data"]
+        .iter()
+        .any(|name| attribute_values(&text, name).any(names_data));
     let link = text.match_indices("<link").any(|(at, _)| {
         let element = text[at..].split('>').next().unwrap_or_default();
         element
@@ -256,6 +258,114 @@ fn loads_data(html: &[u8]) -> bool {
     let script = inline("script", script_names_data);
     let style = inline("style", css_loads_data);
     attribute || link || script || style
+}
+
+/// The value of each attribute of `html` whose name is `name` or ends in it, quoted or not.
+fn attribute_values<'a>(html: &'a str, name: &'a str) -> impl Iterator<Item = &'a str> {
+    html.match_indices(name).filter_map(move |(at, _)| {
+        let rest = html[at + name.len()..].trim_start().strip_prefix('=')?;
+        let rest = rest.trim_start();
+        Some(match rest.chars().next() {
+            Some(quote @ ('"' | '\'')) => rest[1..].split(quote).next().unwrap_or_default(),
+            _ => rest
+                .split(|c: char| c.is_whitespace() || c == '>')
+                .next()
+                .unwrap_or_default(),
+        })
+    })
+}
+
+/// The path, relative to the site, of the file `address` names on the page at `page`, its query
+/// and fragment left out; none when it climbs out of the site. An address on another site gives
+/// a path no built file has.
+fn resolve(page: &str, address: &str) -> Option<String> {
+    let address = address.trim().split(['?', '#']).next()?.trim_end();
+    let mut path: Vec<&str> = if address.starts_with('/') {
+        Vec::new()
+    } else {
+        page.split('/').collect()
+    };
+    path.pop();
+    for step in address.split('/') {
+        match step {
+            "" | "." => {}
+            ".." => {
+                path.pop()?;
+            }
+            step => path.push(step),
+        }
+    }
+    Some(path.join("/"))
+}
+
+/// The paths, relative to the site, that the page at `page` names as a source: each address in
+/// its `src`, `srcset`, `data` and `poster` attributes ([`resolve`]).
+fn sources(page: &str, html: &str) -> BTreeSet<String> {
+    let whole = ["src", "data", "poster"]
+        .into_iter()
+        .flat_map(|name| attribute_values(html, name));
+    // `drag.svg 1x, drag-large.svg 2x`
+    let listed = attribute_values(html, "srcset")
+        .flat_map(|value| value.split(','))
+        .filter_map(|candidate| candidate.split_whitespace().next());
+    whole
+        .chain(listed)
+        .filter_map(|address| resolve(page, address))
+        .collect()
+}
+
+/// Each page of the site to the figures ([`FIGURES`]) kept with it, not in the key of every
+/// page: those that only the pages naming them show. `pages` is each page's HTML, and `others`
+/// the text of every other file a check may read.
+///
+/// A figure is kept with its pages when all three hold; any other stays in every page's key:
+///
+/// - a page names it as a source ([`sources`]);
+/// - no stylesheet, script, other image or other such file has its file name in its text, as it
+///   could then show it on any page;
+/// - its file name is all ASCII letters, digits, `.`, `_` and `-`, which HTML writes as they are.
+///
+/// It is then kept with every page whose HTML has its file name anywhere, in an inline style or
+/// a sentence as well as a source, so a mention can only have a page checked that needn't be.
+/// For a figure some page names plainly, what this can't see is an address that a page, a
+/// stylesheet, a script or an image builds from parts or writes escaped, and a page that shows
+/// the naming one inside it (`<iframe>`), which an edit to the naming one's HTML misses too.
+fn figures(
+    pages: &BTreeMap<String, String>,
+    others: &BTreeMap<String, String>,
+) -> BTreeMap<String, BTreeSet<String>> {
+    let named: BTreeSet<String> = pages
+        .iter()
+        .flat_map(|(page, html)| sources(page, html))
+        .collect();
+    let lowercase = |files: &BTreeMap<String, String>| -> Vec<(String, String)> {
+        files
+            .iter()
+            .map(|(path, text)| (path.clone(), text.to_ascii_lowercase()))
+            .collect()
+    };
+    let (pages, texts) = (lowercase(pages), lowercase(others));
+    let mut kept: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for path in others.keys().filter(|path| role(path) == Role::Figure) {
+        let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
+        let plain = name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c));
+        let elsewhere = || {
+            texts
+                .iter()
+                .any(|(other, text)| other != path && text.contains(&name))
+        };
+        if !named.contains(path) || !plain || elsewhere() {
+            continue;
+        }
+        for (page, html) in &pages {
+            if html.contains(&name) {
+                kept.entry(page.clone()).or_default().insert(path.clone());
+            }
+        }
+    }
+    kept
 }
 
 /// The endings of the site's scripts and SVG images, files that can load another by naming it
@@ -275,9 +385,51 @@ struct Inputs<'a> {
     os: &'a str,
     arch: &'a str,
     part: Part,
-    /// Every file of the built site a check may read, by its path relative to the site, to the
-    /// SHA-256 of its bytes, a page's with its date of issue left out ([`snapshot`]); only the shared ones ([`role`]) go in the key.
-    site: &'a BTreeMap<String, String>,
+    /// The built site; only its shared files ([`Site::shared`]) go in the key.
+    site: &'a Site,
+}
+
+/// The built site, as the caches read it ([`snapshot`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Site {
+    /// Every file a check may read, by its path relative to the site, `/` between folders, to
+    /// the SHA-256 of its bytes, a page's with its date of issue left out ([`undated`]).
+    files: BTreeMap<String, String>,
+    /// Each page that has any to the figures kept with it ([`figures`]).
+    figures: BTreeMap<String, BTreeSet<String>>,
+}
+
+impl Site {
+    /// The files every page's result depends on, each to its hash: all but the pages, the files
+    /// no check reads and the figures kept with their pages.
+    fn shared(&self) -> impl Iterator<Item = (&String, &String)> {
+        let kept: BTreeSet<&String> = self.figures.values().flatten().collect();
+        self.files.iter().filter(move |(path, _)| match role(path) {
+            Role::Shared | Role::Data => true,
+            Role::Figure => !kept.contains(path),
+            Role::Page | Role::Unread => false,
+        })
+    }
+
+    /// What the result of `page` depends on of its own; none when the site has no such page.
+    fn own(&self, page: &str) -> Option<Own> {
+        let figures = self.figures.get(page).into_iter().flatten();
+        Some(Own {
+            html: self.files.get(page)?.clone(),
+            figures: figures
+                .filter_map(|path| Some((path.clone(), self.files.get(path)?.clone())))
+                .collect(),
+        })
+    }
+}
+
+/// What a page's result depends on of its own, besides the run's key.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct Own {
+    /// The SHA-256 of the page's HTML, its date of issue left out ([`undated`]).
+    pub html: String,
+    /// Each figure kept with the page ([`figures`]) to the SHA-256 of its bytes.
+    pub figures: BTreeMap<String, String>,
 }
 
 /// Adds one field to a key, its name and value each led by its length, so no two lists of fields
@@ -290,7 +442,7 @@ fn field(hasher: &mut Sha256, name: &str, value: &str) {
 }
 
 /// A run's key: the SHA-256 of its [`Inputs`]. Two runs with the same key check each page the
-/// same way, so a page whose HTML is unchanged would get the same result.
+/// same way, so a page whose own ([`Own`]) is unchanged would get the same result.
 fn key(inputs: &Inputs) -> String {
     let mut hasher = Sha256::new();
     field(&mut hasher, "format", &FORMAT.to_string());
@@ -305,11 +457,9 @@ fn key(inputs: &Inputs) -> String {
     field(&mut hasher, "arch", inputs.arch);
     let part = format!("{}/{}", inputs.part.index, inputs.part.count);
     field(&mut hasher, "part", &part);
-    for (path, sha256) in inputs.site {
-        if matches!(role(path), Role::Shared | Role::Data) {
-            field(&mut hasher, "file", path);
-            field(&mut hasher, "sha256", sha256);
-        }
+    for (path, sha256) in inputs.site.shared() {
+        field(&mut hasher, "file", path);
+        field(&mut hasher, "sha256", sha256);
     }
     hex(&hasher.finalize())
 }
@@ -336,8 +486,8 @@ struct Format {
 /// One page that passed, as the cache keeps it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub(super) struct Entry<T> {
-    /// The SHA-256 of the page's HTML, its date of issue left out ([`undated`]).
-    pub html: String,
+    /// What its result depended on of its own.
+    pub own: Own,
     /// When it was checked, `YYYY-MM-DD HH:MM UTC`.
     pub checked: String,
     /// What the check measured of it.
@@ -364,8 +514,8 @@ pub(super) enum Basis {
 pub(super) struct Plan<T> {
     /// The run's key; none when Chrome's version couldn't be read.
     key: Option<String>,
-    /// Every page the run covers, to the SHA-256 of its HTML.
-    pages: BTreeMap<String, String>,
+    /// Every page the run covers, to what its result depends on of its own.
+    pages: BTreeMap<String, Own>,
     /// The pages to check now, in order of name.
     pub check: Vec<String>,
     /// Whether the canaries run.
@@ -376,14 +526,14 @@ pub(super) struct Plan<T> {
 }
 
 /// What a run of a check whose key is `key` takes from its cache file, `cached` (none when there
-/// is no file), for `pages`, each page it covers to the SHA-256 of its HTML. With the cache's key,
-/// a page whose HTML is the cache's is reused and the rest are checked, without the canaries;
-/// otherwise every page is checked, with the canaries. A page of the cache not in `pages` is left
-/// out.
+/// is no file), for `pages`, each page it covers to what its result depends on of its own. With
+/// the cache's key, a page whose own is the cache's is reused and the rest are checked, without
+/// the canaries; otherwise every page is checked, with the canaries. A page of the cache not in
+/// `pages` is left out.
 pub(super) fn plan<T: DeserializeOwned>(
     cached: Option<&str>,
     key: Option<&str>,
-    pages: &BTreeMap<String, String>,
+    pages: &BTreeMap<String, Own>,
 ) -> Plan<T> {
     let everything = |basis| Plan {
         key: key.map(str::to_owned),
@@ -412,9 +562,9 @@ pub(super) fn plan<T: DeserializeOwned>(
     let mut kept = file.pages;
     let mut check = Vec::new();
     let mut reused = BTreeMap::new();
-    for (page, html) in pages {
+    for (page, own) in pages {
         match kept.remove(page) {
-            Some(entry) if entry.html == *html => {
+            Some(entry) if entry.own == *own => {
                 reused.insert(page.clone(), entry);
             }
             _ => check.push(page.clone()),
@@ -445,15 +595,15 @@ impl<T: Serialize> Plan<T> {
             return Ok(None);
         };
         let mut pages = BTreeMap::new();
-        for (page, html) in &self.pages {
+        for (page, own) in &self.pages {
             let entry = match (checked.get(page), self.reused.get(page)) {
                 (Some(result), _) => Entry {
-                    html: html.clone(),
+                    own: own.clone(),
                     checked: now.to_owned(),
                     result,
                 },
                 (None, Some(entry)) => Entry {
-                    html: entry.html.clone(),
+                    own: entry.own.clone(),
                     checked: entry.checked.clone(),
                     result: &entry.result,
                 },
@@ -497,9 +647,9 @@ impl<T> Plan<T> {
                     )
                 };
                 return format!(
-                    "{name}: {} of {} pages {verb} now, their HTML new or changed, and {reused}; \
-                     the canaries not run, as the checker, Chrome and the site's other files are \
-                     unchanged",
+                    "{name}: {} of {} pages {verb} now, their HTML or a figure in them new or \
+                     changed, and {reused}; the canaries not run, as the checker, Chrome and the \
+                     site's other files are unchanged",
                     self.check.len(),
                     self.pages.len()
                 );
@@ -510,8 +660,8 @@ impl<T> Plan<T> {
             }
             Basis::Absent => "there is no cache".to_owned(),
             Basis::Unreadable => format!("its cache file, {}, is not of this format", check.file()),
-            Basis::Changed => "the checker, Chrome, the part (`--widths`), the system or another \
-                               file of the built site changed since the cache's run"
+            Basis::Changed => "the checker, Chrome, the part (`--widths`), the system or a built \
+                               file every page depends on changed since the cache's run"
                 .to_owned(),
         };
         format!(
@@ -537,9 +687,7 @@ fn dates<'a>(dates: impl Iterator<Item = &'a str>) -> String {
 pub(super) struct Run {
     /// Where the cache files are ([`dir`]).
     dir: PathBuf,
-    /// Every file of the site a check may read, to the SHA-256 of its bytes, a page's with its
-    /// date of issue left out ([`snapshot`]).
-    site: BTreeMap<String, String>,
+    site: Site,
     chrome: String,
     /// What Chrome says its version is; none when that couldn't be read.
     version: Option<String>,
@@ -583,17 +731,17 @@ impl Run {
         check: Check,
         pages: &[String],
     ) -> Result<Plan<T>, String> {
-        let mut hashes = BTreeMap::new();
+        let mut owns = BTreeMap::new();
         for page in pages {
-            let html = self
+            let own = self
                 .site
-                .get(page)
+                .own(page)
                 .ok_or_else(|| format!("the page check's cache didn't read {page}"))?;
-            hashes.insert(page.clone(), html.clone());
+            owns.insert(page.clone(), own);
         }
         // A file that can't be read is as none: every page is checked.
         let cached = fs::read_to_string(self.dir.join(check.file())).ok();
-        Ok(plan(cached.as_deref(), self.key(check).as_deref(), &hashes))
+        Ok(plan(cached.as_deref(), self.key(check).as_deref(), &owns))
     }
 
     /// Writes the cache `check`'s run leaves ([`Plan::finish`]), if it leaves one.
@@ -620,27 +768,37 @@ impl Run {
     }
 }
 
-/// Every file of the site built in `output` that a check may read ([`role`]), by its path
-/// relative to the site, `/` between folders, to the SHA-256 of its bytes; a page's are read
-/// with its date of issue left out ([`undated`]). The data files ([`DATA`]) are among them only
+/// The site built in `output`, as the caches read it: every file a check may read ([`role`]) and
+/// the figures kept with their pages ([`figures`]). The data files ([`DATA`]) are among them only
 /// when a page, a script, an SVG image or a stylesheet of the site loads one ([`loads_data`],
 /// [`script_names_data`], [`css_loads_data`]).
-fn snapshot(output: &Path) -> Result<BTreeMap<String, String>, String> {
-    let mut files = BTreeMap::new();
-    let mut loaded = false;
-    walk(output, "", &mut files, &mut loaded)?;
-    if !loaded {
-        files.retain(|path, _| role(path) != Role::Data);
+fn snapshot(output: &Path) -> Result<Site, String> {
+    let mut read = Read::default();
+    walk(output, "", &mut read)?;
+    if !read.loaded {
+        read.files.retain(|path, _| role(path) != Role::Data);
+        read.others.retain(|path, _| role(path) != Role::Data);
     }
-    Ok(files)
+    Ok(Site {
+        figures: figures(&read.pages, &read.others),
+        files: read.files,
+    })
 }
 
-fn walk(
-    dir: &Path,
-    prefix: &str,
-    files: &mut BTreeMap<String, String>,
-    loaded: &mut bool,
-) -> Result<(), String> {
+/// What [`walk`] reads of a built site.
+#[derive(Default)]
+struct Read {
+    /// Every file, by its path relative to the site, to its hash ([`Site::files`]).
+    files: BTreeMap<String, String>,
+    /// Each page's HTML.
+    pages: BTreeMap<String, String>,
+    /// Every other file's text, bytes that aren't UTF-8 replaced.
+    others: BTreeMap<String, String>,
+    /// Whether any of them loads a data file.
+    loaded: bool,
+}
+
+fn walk(dir: &Path, prefix: &str, read: &mut Read) -> Result<(), String> {
     let entries =
         fs::read_dir(dir).map_err(|err| format!("could not read {}: {err}", dir.display()))?;
     for entry in entries {
@@ -654,24 +812,26 @@ fn walk(
         let path = entry.path();
         if path.is_dir() {
             if role(&format!("{name}/")) != Role::Unread {
-                walk(&path, &name, files, loaded)?;
+                walk(&path, &name, read)?;
             }
         } else if role(&name) != Role::Unread {
             let bytes = fs::read(&path)
                 .map_err(|err| format!("could not read {}: {err}", path.display()))?;
+            let text = String::from_utf8_lossy(&bytes).into_owned();
             let digest = if role(&name) == Role::Page {
-                *loaded |= loads_data(&bytes);
+                read.loaded |= loads_data(&bytes);
+                read.pages.insert(name.clone(), text);
                 crate::ork_supply::sha256(&undated(&bytes))
             } else {
-                let text = || String::from_utf8_lossy(&bytes).to_ascii_lowercase();
                 if SCRIPTS.iter().any(|ending| name.ends_with(ending)) {
-                    *loaded |= script_names_data(&text());
+                    read.loaded |= script_names_data(&text.to_ascii_lowercase());
                 } else if name.ends_with(".css") {
-                    *loaded |= css_loads_data(&text());
+                    read.loaded |= css_loads_data(&text.to_ascii_lowercase());
                 }
+                read.others.insert(name.clone(), text);
                 crate::ork_supply::sha256(&bytes)
             };
-            files.insert(name, digest);
+            read.files.insert(name, digest);
         }
     }
     Ok(())
@@ -766,7 +926,7 @@ mod tests {
         chrome: &'static str,
         version: &'static str,
         part: Part,
-        site: BTreeMap<String, String>,
+        site: Site,
     }
 
     impl Setting {
@@ -788,10 +948,13 @@ mod tests {
                 chrome: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                 version: "Google Chrome 142.0.7444.60",
                 part: Part::WHOLE,
-                site: site
-                    .into_iter()
-                    .map(|(path, hash)| (path.to_owned(), hash.to_owned()))
-                    .collect(),
+                site: Site {
+                    files: site
+                        .into_iter()
+                        .map(|(path, hash)| (path.to_owned(), hash.to_owned()))
+                        .collect(),
+                    figures: BTreeMap::new(),
+                },
             }
         }
 
@@ -808,12 +971,13 @@ mod tests {
             })
         }
 
-        /// The pages a run covers, each to its HTML's hash.
-        fn pages(&self) -> BTreeMap<String, String> {
+        /// The pages a run covers, each to what its result depends on of its own.
+        fn pages(&self) -> BTreeMap<String, Own> {
             self.site
-                .iter()
-                .filter(|(path, _)| role(path) == Role::Page)
-                .map(|(path, hash)| (path.clone(), hash.clone()))
+                .files
+                .keys()
+                .filter(|path| role(path) == Role::Page)
+                .map(|path| (path.clone(), self.site.own(path).unwrap()))
                 .collect()
         }
 
@@ -874,6 +1038,7 @@ mod tests {
         let cached = setting.first();
         setting
             .site
+            .files
             .insert("physics/aero.html".to_owned(), "aero, edited".to_owned());
         let plan = setting.plan(Some(&cached));
         assert_eq!(plan.basis, Basis::Same);
@@ -959,6 +1124,7 @@ mod tests {
         let cached = setting.first();
         setting
             .site
+            .files
             .insert("weather.html".to_owned(), "weather".to_owned());
         let plan = setting.plan(Some(&cached));
         assert_eq!(plan.check, ["weather.html"]);
@@ -970,7 +1136,7 @@ mod tests {
     fn a_removed_page_is_dropped() {
         let mut setting = Setting::new();
         let cached = setting.first();
-        setting.site.remove("physics/aero.html");
+        setting.site.files.remove("physics/aero.html");
         let plan = setting.plan(Some(&cached));
         assert!(plan.check.is_empty(), "{:?}", plan.check);
         assert_eq!(reused(&plan), ["index.html"]);
@@ -985,7 +1151,10 @@ mod tests {
         let cached = setting.first();
         for file in ["css/site.css", "toc.js", "fonts/Archivo.woff2"] {
             let mut changed = setting.clone();
-            changed.site.insert(file.to_owned(), "edited".to_owned());
+            changed
+                .site
+                .files
+                .insert(file.to_owned(), "edited".to_owned());
             let plan = changed.plan(Some(&cached));
             assert_eq!(plan.basis, Basis::Changed, "{file}");
             assert!(everything(&plan, &changed), "{file}: {plan:?}");
@@ -994,6 +1163,7 @@ mod tests {
         let mut changed = setting.clone();
         changed
             .site
+            .files
             .insert("images/drag.svg".to_owned(), "figure".to_owned());
         assert!(everything(&changed.plan(Some(&cached)), &changed));
     }
@@ -1008,7 +1178,10 @@ mod tests {
             "api/static.files/rustdoc.css",
         ] {
             let mut changed = setting.clone();
-            changed.site.insert(file.to_owned(), "edited".to_owned());
+            changed
+                .site
+                .files
+                .insert(file.to_owned(), "edited".to_owned());
             let plan = changed.plan(Some(&cached));
             assert_eq!(plan.basis, Basis::Same, "{file}");
             assert!(plan.check.is_empty(), "{file}: {:?}", plan.check);
@@ -1099,6 +1272,7 @@ mod tests {
         let cached = setting.first();
         setting
             .site
+            .files
             .insert("index.html".to_owned(), "landing, broken".to_owned());
         let plan = setting.plan(Some(&cached));
         assert_eq!(plan.check, ["index.html"]);
@@ -1115,9 +1289,13 @@ mod tests {
 
     #[test]
     fn kept_results_read_back_as_measured() {
-        let pages: BTreeMap<String, String> = [("index.html".to_owned(), "landing".to_owned())]
-            .into_iter()
-            .collect();
+        let own = Own {
+            html: "landing".to_owned(),
+            figures: [("images/drag.svg".to_owned(), "figure".to_owned())]
+                .into_iter()
+                .collect(),
+        };
+        let pages: BTreeMap<String, Own> = [("index.html".to_owned(), own)].into_iter().collect();
         fn only<T>(value: T) -> BTreeMap<String, T> {
             [("index.html".to_owned(), value)].into_iter().collect()
         }
@@ -1153,13 +1331,14 @@ mod tests {
         let cached = setting.first();
         setting
             .site
+            .files
             .insert("index.html".to_owned(), "landing, edited".to_owned());
         let line = setting.plan(Some(&cached)).describe(Check::Layout);
         assert_eq!(
             line,
-            "page layout cache: 1 of 2 pages checked now, their HTML new or changed, and 1 \
-             reused from passing runs on 2026-11-01 14:02 UTC; the canaries not run, as the \
-             checker, Chrome and the site's other files are unchanged"
+            "page layout cache: 1 of 2 pages checked now, their HTML or a figure in them new or \
+             changed, and 1 reused from passing runs on 2026-11-01 14:02 UTC; the canaries not \
+             run, as the checker, Chrome and the site's other files are unchanged"
         );
         let line = setting.plan(None).describe(Check::Vitals);
         assert_eq!(
@@ -1221,7 +1400,8 @@ mod tests {
             ("css/site.css", Role::Shared),
             ("toc.js", Role::Shared),
             ("fonts/Archivo.woff2", Role::Shared),
-            ("images/drag.svg", Role::Shared),
+            ("images/drag.svg", Role::Figure),
+            ("images/card.PNG", Role::Shared),
             ("searchindex.js", Role::Unread),
             ("api/hpr/notes.txt", Role::Unread),
         ] {
@@ -1277,7 +1457,7 @@ mod tests {
         // checks nothing again.
         let mut setting = Setting::new();
         setting.site = build("rows = 1", "<p>drag</p>");
-        assert!(!setting.site.contains_key("research/sort.toml"));
+        assert!(!setting.site.files.contains_key("research/sort.toml"));
         let cached = setting.first();
         setting.site = build("rows = 2", "<p>drag</p>");
         let plan = setting.plan(Some(&cached));
@@ -1287,7 +1467,7 @@ mod tests {
         // checks every page again, with the canaries.
         let frame = r#"<iframe src="sort.toml"></iframe>"#;
         setting.site = build("rows = 1", frame);
-        assert!(setting.site.contains_key("research/sort.toml"));
+        assert!(setting.site.files.contains_key("research/sort.toml"));
         let cached = run(&setting.plan(Some(&cached)), true, None).unwrap();
         setting.site = build("rows = 2", frame);
         let plan = setting.plan(Some(&cached));
@@ -1306,15 +1486,20 @@ mod tests {
             snapshot(dir.path()).unwrap()
         };
         let quiet = build("document.body.dataset.ready = 1;");
-        assert!(!quiet.contains_key("sort.toml") && !quiet.contains_key("OFL.txt"));
+        assert!(!quiet.files.contains_key("sort.toml") && !quiet.files.contains_key("OFL.txt"));
         let fetching = build("fetch('SORT.TOML').then(show);");
-        assert!(fetching.contains_key("sort.toml") && fetching.contains_key("OFL.txt"));
+        assert!(fetching.files.contains_key("sort.toml") && fetching.files.contains_key("OFL.txt"));
         // A stylesheet that names one only in a comment, as the fonts' does, doesn't count.
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("index.html"), "<p>drag</p>").unwrap();
         fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
         fs::write(dir.path().join("fonts.css"), "/* OFL.txt */ @font-face { }").unwrap();
-        assert!(!snapshot(dir.path()).unwrap().contains_key("sort.toml"));
+        assert!(
+            !snapshot(dir.path())
+                .unwrap()
+                .files
+                .contains_key("sort.toml")
+        );
         // A stylesheet that loads one, or an SVG image that names one, counts.
         for (name, text) in [
             ("site.css", "@import url(\"OFL.txt\");"),
@@ -1329,8 +1514,241 @@ mod tests {
             fs::write(dir.path().join("sort.toml"), "rows = 1").unwrap();
             fs::write(dir.path().join(name), text).unwrap();
             assert!(
-                snapshot(dir.path()).unwrap().contains_key("sort.toml"),
+                snapshot(dir.path())
+                    .unwrap()
+                    .files
+                    .contains_key("sort.toml"),
                 "{name}"
+            );
+        }
+    }
+
+    /// A built site of five pages and three images: `drag.svg` on a page of its own and on
+    /// `print.html`, `trust.png` on another page, and `copy.svg`, which only the stylesheet
+    /// loads. `edits` replaces or adds files, each by its path.
+    fn illustrated(edits: &[(&str, &str)]) -> Site {
+        let mut files = BTreeMap::from([
+            ("index.html", "<p>home</p>"),
+            (
+                "guides/drag.html",
+                r#"<p>Drag</p><img src="../images/drag.svg" alt="CD by Mach">"#,
+            ),
+            ("guides/trust.html", r#"<img src="../images/trust.png">"#),
+            ("physics/aero.html", "<p>The drag coefficient.</p>"),
+            (
+                "print.html",
+                r#"<img src="images/drag.svg"><p>no other figure</p>"#,
+            ),
+            ("images/drag.svg", "<svg><path d=\"M0 0\"/></svg>"),
+            ("images/trust.png", "pixels"),
+            ("images/copy.svg", "<svg/>"),
+            ("css/site.css", "button { mask: url(../images/copy.svg) }"),
+            (
+                "toc.js",
+                "document.write('<a href=\"guides/drag.html\">Drag</a>')",
+            ),
+        ]);
+        files.extend(edits.iter().copied());
+        let dir = tempfile::tempdir().unwrap();
+        for (path, text) in files {
+            let path = dir.path().join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        snapshot(dir.path()).unwrap()
+    }
+
+    /// A setting whose site is [`illustrated`] with `edits`.
+    fn showing(edits: &[(&str, &str)]) -> Setting {
+        Setting {
+            site: illustrated(edits),
+            ..Setting::new()
+        }
+    }
+
+    /// #1642: a changed figure under `docs/images/` changed every page's key, and every page was
+    /// checked again.
+    #[test]
+    fn a_changed_figure_checks_only_the_pages_naming_it() {
+        let cached = showing(&[]).first();
+        let changed = showing(&[("images/drag.svg", "<svg><path d=\"M9 9\"/></svg>")]);
+        let plan = changed.plan(Some(&cached));
+        assert_eq!(plan.basis, Basis::Same);
+        assert_eq!(plan.check, ["guides/drag.html", "print.html"]);
+        assert!(!plan.canaries);
+        assert_eq!(
+            reused(&plan),
+            ["guides/trust.html", "index.html", "physics/aero.html"]
+        );
+        // Kept with the new figure, so the next run reuses both; back on a branch without the
+        // change, the same two are checked again and no other.
+        let left = run(&plan, true, None).unwrap();
+        assert!(changed.plan(Some(&left)).check.is_empty());
+        let back = showing(&[]).plan(Some(&left));
+        assert_eq!(back.check, ["guides/drag.html", "print.html"]);
+        assert!(!back.canaries);
+    }
+
+    /// The twin of [`a_changed_figure_checks_only_the_pages_naming_it`]: no page whose figure
+    /// changed is reused, whichever of these ways its HTML names the figure. Each page here has
+    /// the same HTML before and after, so the figure's hash in its entry is all that tells the
+    /// two apart.
+    #[test]
+    fn a_page_whose_figure_changed_is_not_reused() {
+        for html in [
+            r#"<img src="../images/drag.svg">"#,
+            r#"<img src='../images/drag.svg?v=2#top'>"#,
+            r#"<img src=/images/drag.svg>"#,
+            r#"<img srcset="../images/trust.png 1x, ../images/drag.svg 2x">"#,
+            r#"<object data="../images/drag.svg"></object>"#,
+            r#"<video poster="../images/drag.svg"></video>"#,
+            // Named another way, while other pages name it as a source.
+            r#"<svg><image href="../images/drag.svg"/></svg>"#,
+            r#"<p style="background: url(../images/DRAG.svg)">x</p>"#,
+            r#"<script>show("../images/" + "drag.svg")</script>"#,
+        ] {
+            let page = ("physics/aero.html", html);
+            let cached = showing(&[page]).first();
+            let changed = showing(&[page, ("images/drag.svg", "<svg>new</svg>")]);
+            let plan = changed.plan(Some(&cached));
+            assert_eq!(plan.basis, Basis::Same, "{html}");
+            assert_eq!(
+                plan.check,
+                ["guides/drag.html", "physics/aero.html", "print.html"],
+                "{html}"
+            );
+        }
+        // A figure its page names that wasn't built, and then was.
+        let late = ("physics/aero.html", r#"<img src="../images/late.svg">"#);
+        let cached = showing(&[late]).first();
+        let plan = showing(&[late, ("images/late.svg", "<svg/>")]).plan(Some(&cached));
+        assert_eq!(plan.check, ["physics/aero.html"]);
+    }
+
+    #[test]
+    fn a_changed_figure_any_page_could_show_checks_everything() {
+        let edited = "<svg>new</svg>";
+        for (case, edits, figure) in [
+            // The stylesheet's, which no page names.
+            ("a stylesheet's own", vec![], "images/copy.svg"),
+            // A page shows it, and so could any page that loads the file naming it.
+            (
+                "a page's and a stylesheet's",
+                vec![("css/site.css", "p { background: url(../images/drag.svg) }")],
+                "images/drag.svg",
+            ),
+            (
+                "a page's and a script's",
+                vec![("site.js", "show('images/Drag.svg')")],
+                "images/drag.svg",
+            ),
+            (
+                "a page's and another image's",
+                vec![("images/card.svg", "<svg><image href='drag.svg'/></svg>")],
+                "images/drag.svg",
+            ),
+            // Named by nothing, only in a page's text, only in a link, or only in an icon's
+            // `<link>`: no page shows it as a source, so how it could be shown isn't known.
+            (
+                "nobody's",
+                vec![("images/og.svg", "<svg/>")],
+                "images/og.svg",
+            ),
+            (
+                "a page's text's",
+                vec![("index.html", "<p>og.svg</p>"), ("images/og.svg", "<svg/>")],
+                "images/og.svg",
+            ),
+            (
+                "a link's",
+                vec![
+                    ("index.html", r#"<a href="images/og.svg">the card</a>"#),
+                    ("images/og.svg", "<svg/>"),
+                ],
+                "images/og.svg",
+            ),
+            (
+                "an icon's",
+                vec![
+                    ("index.html", r#"<link rel="icon" href="images/og.svg">"#),
+                    ("images/og.svg", "<svg/>"),
+                ],
+                "images/og.svg",
+            ),
+            // Another folder's figure of the same name, which no page names.
+            (
+                "a namesake's",
+                vec![("old/drag.svg", "<svg/>")],
+                "old/drag.svg",
+            ),
+            // A name HTML can write another way.
+            (
+                "an escaped name's",
+                vec![
+                    ("index.html", r#"<img src="images/a&b.svg">"#),
+                    ("images/a&b.svg", "<svg/>"),
+                ],
+                "images/a&b.svg",
+            ),
+        ] {
+            let cached = showing(&edits).first();
+            let mut edits = edits.clone();
+            edits.push((figure, edited));
+            let changed = showing(&edits);
+            let plan = changed.plan(Some(&cached));
+            assert_eq!(plan.basis, Basis::Changed, "{case}");
+            assert!(everything(&plan, &changed), "{case}: {plan:?}");
+        }
+    }
+
+    #[test]
+    fn a_figure_is_kept_with_its_pages_or_in_the_key_never_neither() {
+        let site = illustrated(&[]);
+        let shared: Vec<&str> = site.shared().map(|(path, _)| path.as_str()).collect();
+        assert_eq!(shared, ["css/site.css", "images/copy.svg", "toc.js"]);
+        let kept: BTreeMap<&str, Vec<&str>> = site
+            .figures
+            .iter()
+            .map(|(page, figures)| {
+                let figures = figures.iter().map(String::as_str).collect();
+                (page.as_str(), figures)
+            })
+            .collect();
+        assert_eq!(
+            kept,
+            BTreeMap::from([
+                ("guides/drag.html", vec!["images/drag.svg"]),
+                ("guides/trust.html", vec!["images/trust.png"]),
+                ("print.html", vec!["images/drag.svg"]),
+            ])
+        );
+    }
+
+    #[test]
+    fn an_address_is_read_from_the_page_s_own_folder() {
+        for (page, address, path) in [
+            ("index.html", "images/drag.svg", Some("images/drag.svg")),
+            ("index.html", "./images//drag.svg ", Some("images/drag.svg")),
+            (
+                "a/b.html",
+                "../images/drag.svg?v=1#x",
+                Some("images/drag.svg"),
+            ),
+            ("a/b.html", "drag.svg", Some("a/drag.svg")),
+            ("a/b.html", "/images/drag.svg", Some("images/drag.svg")),
+            ("a/b.html", "../../images/drag.svg", None),
+        ] {
+            assert_eq!(resolve(page, address).as_deref(), path, "{page} {address}");
+        }
+        for address in [
+            "https://example.org/images/drag.svg",
+            "//example.org/images/drag.svg",
+            "data:image/svg+xml,images/drag.svg",
+        ] {
+            assert_ne!(
+                resolve("index.html", address).as_deref(),
+                Some("images/drag.svg"),
+                "{address}"
             );
         }
     }
