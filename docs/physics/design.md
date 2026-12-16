@@ -998,7 +998,7 @@ warns (`fabric_too_heavy`), unless a mass override covers it as above. No parach
 near that: the heaviest the industry's nylon standard lists, PIA-C-8021C (2013, §1.2), may weigh at
 most 14.00 oz/yd² (474.7 g/m²), under half the bound. Such a density is a value or a unit written
 wrong. One of OpenRocket's own parts files gives a paper as 90 kg/m² where 0.09 kg/m² is meant, which
-would make a 0.6 m (24 in) canopy weigh 25 kg (56 lb). The part flies as heavy as stated: correct
+would make a canopy cut from it weigh 1,000 times what it should. The part flies as heavy as stated: correct
 the density, or set a mass override. The [`.orc` reader](../format/orc.md) warns of such a fabric
 too.
 

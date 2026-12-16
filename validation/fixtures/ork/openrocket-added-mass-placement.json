@@ -4,7 +4,7 @@
  "inputs_sha256": {
   "added_mass_placement.py": "62306c994f52330ca9bdd464cf5fc285016337cadb11318113a2d934e7b84f22",
   "automatic_radius.py": "71c7eaafeebb0d076714f773ad72aa2ca8484dbd5b0a596c4e270aca82836da3",
-  "conventions.py": "18d697671f14a37f76a87baec6326fc57596478d56922f371e3d5404fac2f3e1",
+  "conventions.py": "06a6b9e3661252439cd6dd2c4a521fc0bc1820d2e006eefeaf327b626f748aca",
   "events.py": "313b72db4daae061e476be01cd429db7c2f34432ae45d314f1bbb1586e1f585d",
   "pod_probes.py": "e9b8f81ec68abd2e9d49accca25a842642848890caf2d86f1d06307afc26978c"
  },

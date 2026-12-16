@@ -2676,17 +2676,33 @@ mod tests {
         }
     }
 
-    /// The fin-tab probes (#1067): the words each writes, the method OpenRocket 24.12 applies, and
-    /// where it puts the tab's front edge, m aft of the root's leading edge.
-    const TAB_PLACES: [(&str, &str, f64); 8] = [
-        ("`center`", "MIDDLE", 0.045),
-        ("`end`", "BOTTOM", 0.07),
-        ("`absolute`", "ABSOLUTE", 0.02),
-        ("`after`", "AFTER", 0.03),
-        ("`center`, then `absolute`", "ABSOLUTE", 0.02),
-        ("`absolute`, then `center`", "MIDDLE", 0.045),
-        ("`front`, then `center`", "MIDDLE", 0.045),
-        ("`center`, then `front`", "TOP", 0.02),
+    /// The fin-tab probes (#1067): the words each writes, the method OpenRocket 24.12 applies,
+    /// where it puts the tab's front edge, m aft of the root's leading edge, and the two words it
+    /// saves the place with.
+    const TAB_PLACES: [(&str, &str, f64, [&str; 2]); 8] = [
+        ("`center`", "MIDDLE", 0.045, ["center", "middle"]),
+        ("`end`", "BOTTOM", 0.07, ["end", "bottom"]),
+        ("`absolute`", "ABSOLUTE", 0.02, ["center", "absolute"]),
+        ("`after`", "AFTER", 0.03, ["center", "after"]),
+        (
+            "`center`, then `absolute`",
+            "ABSOLUTE",
+            0.02,
+            ["center", "absolute"],
+        ),
+        (
+            "`absolute`, then `center`",
+            "MIDDLE",
+            0.045,
+            ["center", "middle"],
+        ),
+        (
+            "`front`, then `center`",
+            "MIDDLE",
+            0.045,
+            ["center", "middle"],
+        ),
+        ("`center`, then `front`", "TOP", 0.02, ["front", "top"]),
     ];
 
     /// The question each fin-tab probe asks.
@@ -2724,11 +2740,24 @@ mod tests {
             TAB_PLACES.len(),
             "a tab probe this test doesn't hold"
         );
-        for (place, method, front_edge_m) in TAB_PLACES {
+        // The probe of one tab placed by `front`, read with the other readings, is saved as
+        // `front`, then `top`.
+        assert_eq!(
+            record["probes"]["a tube and a fin set with a tab"]["saved_tabs"][fins_id],
+            serde_json::json!([["front", "0.02"], ["top", "0.02"]])
+        );
+        for (place, method, front_edge_m, saved) in TAB_PLACES {
             let question = tab_question(place);
             let probe = probe(&record, &question);
             let theirs = &probe["tabs"][fins_id];
             assert_eq!(theirs["method"], method, "{question}");
+            // OpenRocket saves the place twice, the older word first, with one number.
+            let copies = probe["saved_tabs"][fins_id]
+                .as_array()
+                .expect("the saved copies");
+            let words: Vec<&str> = copies.iter().filter_map(|copy| copy[0].as_str()).collect();
+            assert_eq!(words, saved, "{question}");
+            assert_eq!(copies[0][1], copies[1][1], "{question}");
             let edge = theirs["front_edge_m"].as_f64().expect("a front edge");
             assert!((edge - front_edge_m).abs() < 1e-12, "{question}: {edge}");
             let (ours, theirs, warnings) = both(probe);

@@ -27,10 +27,11 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
 
 1. **#1067: a fin tab is placed by its last `<tabposition>`.** Eight new probe designs in
    `validation/oracles/openrocket/conventions.py` place a 50 mm tab on a 100 mm root by one word,
-   and by two copies that disagree, written in both orders. OpenRocket 24.12 applies the last copy
-   on every one. It measures `absolute` from the root's leading edge, as `front`, and `after` from
-   the root's trailing edge. It saves the place twice with the same number, the older word first:
-   `front` then `top`, `center` then `middle`, `end` then `bottom`, and `center` then `absolute`.
+   and by two copies that disagree, written in both orders. On the four that write two copies,
+   OpenRocket 24.12 applies the last. It measures `absolute` from the root's leading edge, as
+   `front`, and `after` from the root's trailing edge. It saves the place twice with the same
+   number, the older word first: `front` then `top`, `center` then `middle`, `end` then `bottom`,
+   and `center` then `absolute` or `after`, as each probe's `saved_tabs` records.
    The reader took the first copy, so an `absolute` tab sat 25 mm aft of OpenRocket's on the
    probe, and warned of `absolute` and `after` alone as words it didn't know, which left the
    design unflown. It now reads the last copy and each word as
@@ -53,24 +54,24 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    motor's nozzle, with standard sea-level pressure, 101,325 Pa, as the pressure the curve was
    measured at, the [motor page][motor]'s stand-in. A negative exit, or one wider than the case,
    is dropped with a warning, which leaves the configuration unflown. The exit is written back.
-   On December 16, 2026, OpenRocket 26.xx and HPR Sim flew the edge build's probe of its example
-   design, an A8 given a 12.3 mm exit, with the exit and without it:
+   `validation/oracles/openrocket/edge_nozzle_exit.py` gives the edge build's own example design's
+   A8 a 12.3 mm exit, saves it with the exit and without, and flies each in both programs. Its run
+   on December 16, 2026, the apogees to the nearest 0.1 m:
 
    | launch site | OpenRocket 26.xx, without; with | HPR Sim, without; with |
    |---|---|---|
-   | sea level | 50.43 m; 50.70 m | 51.2 m; 51.4 m |
-   | 1,400 m | 51.26 m; 110.09 m | 52.1 m; 110.9 m |
+   | sea level | 50.5 m; 50.8 m | 51.2 m; 51.4 m |
+   | 1,400 m | 51.4 m; 110.1 m | 52.1 m; 110.9 m |
 
-   The exit adds 58.8 m from 1,400 m in both, so OpenRocket's correction takes the same reference
-   pressure. HPR Sim's runs are `hpr sim --config 1 --elevation <m>` on the probe; OpenRocket's
-   set the simulation's launch altitude and the motor's exit through its public API, run as an
-   external program. A nozzle that size is too wide for an A8: the probe tests only the correction.
+   The exit adds 58.8 m from 1,400 m in both (58.75 m and 58.81 m), so OpenRocket's correction
+   takes the same reference pressure. A nozzle that size is too wide for an A8: the probe tests
+   only the correction.
 
 4. **#879: a design flown on aerodynamic tables is refused, whole.** OpenRocket 26.xx saves a
    simulation's drag and stability tables in its `<conditions>`, as `<draglookup>` and
    `<stabilitylookup>` holding the CSV's lines as `<row>`s, and still names `BarrowmanCalculator`.
-   On the tree before this, `hpr sim` flew such a probe design with no word of its tables, 316.9 m
-   on its C6-5. Now, when any stored simulation flies on a table, every configuration is left out
+   On the tree before this, `hpr sim` flew such a probe design, saved by the edge build with both
+   tables, with no word of them. Now, when any stored simulation flies on a table, every configuration is left out
    (`NotFlown::AerodynamicTables`, checked after every other reason), `--motor` is refused too,
    and the message names the simulation, the table and its file, and says to remove the tables in
    OpenRocket and save again. A stored result flown on a table is no OpenRocket reference
@@ -87,9 +88,8 @@ build of 2026-10-07 (`26.xx-SNAPSHOT-44feea394`), and two need probe designs run
    streamer cut from such a fabric that no mass override covers, which `hpr sim` prints with the
    other [checks][checks].
 
-**What moved.** No report: none of the 295 `.ork` files under `refs/` writes a table or a nozzle
-exit. One private design writes the `center`, `absolute` pair of decision 1; the validation reports
-are regenerated in this change.
+**What moved.** No report: the gate's `validate` and `refs` steps regenerated every validation
+report, and none changed.
 
 **Alternatives considered.**
 

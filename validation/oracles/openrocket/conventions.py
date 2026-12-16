@@ -20,7 +20,7 @@ sets whose radius OpenRocket works out from the body (#133). M2.3d4 added probes
 mass and center of gravity overrides: under every pairing of their flags on one stage, and on a
 rocket of two a mass alone that doesn't cover the parts and three pairings of both (ADR-335).
 M10.2b26 added probes of a fin tab placed by each word and by two `<tabposition>`s that disagree,
-recording where OpenRocket puts the tab (#1067), and of a mass component under an override,
+recording where OpenRocket puts the tab and the two it saves (#1067), and of a mass component under an override,
 recording what OpenRocket writes back in its `<mass>` (#916, ADR-435).
 
 OpenRocket is run, never read: its source is GPL, and nothing here comes from it. The class and
@@ -997,6 +997,32 @@ def saved_mass_tags(document_, scratch, name):
     return found
 
 
+def saved_tab_positions(document_, scratch, name):
+    """The `<tabposition>` tags OpenRocket writes for each fin set when it saves the design: each
+    copy's `relativeto` and text, in the order written, by id."""
+    import re
+    import zipfile
+
+    from info.openrocket.core.document import StorageOptions
+    from info.openrocket.core.file import GeneralRocketSaver
+    from java.io import File
+
+    path = Path(scratch) / f"{name}-tabs-saved.ork"
+    options = StorageOptions()
+    options.setFileType(StorageOptions.FileType.OPENROCKET)
+    GeneralRocketSaver().save(File(str(path)), document_, options)
+    raw = path.read_bytes()
+    text = zipfile.ZipFile(path).read("rocket.ork").decode("utf-8") if raw[:2] == b"PK" else raw.decode("utf-8")
+    found = {}
+    for part in re.findall(r"<(?:trapezoid|elliptical|freeform)finset>.*?</(?:trapezoid|elliptical|freeform)finset>", text, re.S):
+        id_ = re.search(r"<id>([^<]*)</id>", part).group(1)
+        found[id_] = [
+            [word, value]
+            for word, value in re.findall(r'<tabposition relativeto="([^"]*)">([^<]*)</tabposition>', part)
+        ]
+    return found
+
+
 def measure(text, scratch, name, flags=False, saves=False):
     path = Path(scratch) / f"{name}.ork"
     path.write_text(text, encoding="utf-8")
@@ -1020,6 +1046,7 @@ def measure(text, scratch, name, flags=False, saves=False):
     tabs(document_.getRocket(), placed_tabs)
     if placed_tabs:
         measured["tabs"] = placed_tabs
+        measured["saved_tabs"] = saved_tab_positions(document_, scratch, name)
     if saves:
         measured["saved_mass_component"] = saved_mass_tags(document_, scratch, name)
         if any(c.isMassOverridden() for c in mass_components(document_.getRocket())):

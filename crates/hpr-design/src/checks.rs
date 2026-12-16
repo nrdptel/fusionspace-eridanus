@@ -4025,8 +4025,8 @@ mod tests {
 
     /// #1552: a canopy cut from a fabric heavier than any parachute cloth warns, unless a mass
     /// override covers it; at the bound, and at ripstop nylon's 67 g/m², none does. The paper of
-    /// 90 kg/m² that one of OpenRocket's parts files gives would make this 0.6 m canopy weigh
-    /// 25 kg.
+    /// 90 kg/m² that one of OpenRocket's parts files gives would make this canopy 1,000 times
+    /// too heavy.
     #[test]
     fn a_canopy_heavier_than_any_parachute_cloth_gets_a_note() {
         let canopy = |kg_m2: f64, cover: u8| {

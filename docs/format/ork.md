@@ -1100,14 +1100,15 @@ aft of the root's point in the third column the tab's point in the second sits:
 | `end` or `bottom` | trailing edge | trailing edge |
 | `after` | leading edge | trailing edge |
 
-OpenRocket describes `absolute` as "Tip of the rocket", but for a tab it measures from the root's
-leading edge, as `front` does.
+For a tab, `absolute` measures from the root's leading edge, as `front` does, not from the rocket's
+tip.
 
 **A place written twice.** OpenRocket 24.12 saves the place twice, with the same number: the
-older word (`front`, `center` or `end`) first, then the newer (`top`, `middle`, `bottom` or
-`absolute`). It applies the last, and so does HPR Sim. Mostly the two agree, but for a tab placed
-by `absolute` OpenRocket saves `center`, then `absolute`. On a 100 mm (3.9 in) root, those place a
-50 mm (2.0 in) tab 25 mm (0.98 in) apart. Read by its first copy, as HPR Sim read it before
+older word (`front`, `center` or `end`) first, then the newer (`top`, `middle`, `bottom`,
+`absolute` or `after`). It applies the last, and so does HPR Sim. Mostly the two words agree, but
+for a tab placed by `absolute` or `after` OpenRocket saves `center` first. On a 100 mm (3.9 in)
+root, `center`, then `absolute`, place a 50 mm (2.0 in) tab 25 mm (0.98 in) apart. Read by its
+first copy, as HPR Sim read it before
 [issue #1067](https://github.com/nrdptel/fusionspace-eridanus/issues/1067) was fixed, the tab sat
 that far aft of where OpenRocket puts it. A last copy whose number can't be read is dropped with a
 warning, and the first is read, so the design isn't flown.
@@ -1116,7 +1117,7 @@ warning, and the first is read, so the design isn't flown.
 tab on the same root, 20 mm (0.79 in) from `center`, `end` and `absolute` alone, and from
 `center` and `absolute`, and `front` and `center`, each pair written in both orders. The one by
 `after` says −70 mm (−2.8 in), to keep the tab on the root. OpenRocket 24.12 records the method
-it applies and where the tab's leading edge sits.
+it applies, where the tab's leading edge sits, and the two copies it saves.
 `a_fin_tab_is_where_openrocket_puts_it` in `hpr_validate::openrocket` holds HPR Sim's tab to that
 edge, and the probe's mass and center of mass to OpenRocket's, all to 1e-12. Writing a file back,
 the number is measured from the end the last copy names, so it reads back where the design puts
@@ -2152,7 +2153,10 @@ corrects the thrust for the air's pressure with it, taking the curve as measured
 sea-level pressure, 101,325 Pa ([Thrust at altitude](../physics/motor.md#thrust-at-altitude)).
 OpenRocket 26.xx's own flights agree with that: on a probe of an A8 given a 12.3 mm (0.48 in) exit
 and flown from 1,400 m (4,593 ft), the exit adds 58.8 m (193 ft) to the apogee in both
-([ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md)).
+([`edge_nozzle_exit.py`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/oracles/openrocket/edge_nozzle_exit.py)
+flies both;
+[ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md)
+gives its run).
 An exit that is negative or wider than the motor's case is dropped with a warning, so the
 configuration isn't flown. A file written back keeps the exit
 (`a_nozzle_exit_a_motor_states_is_flown`, `a_nozzle_exit_round_trips`; issue
