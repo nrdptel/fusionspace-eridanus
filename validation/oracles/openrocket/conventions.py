@@ -19,6 +19,9 @@ inside a nose cone or transition (ADR-096). M2.2e8 added probes of tube fin sets
 sets whose radius OpenRocket works out from the body (#133). M2.3d4 added probes of a stage's
 mass and center of gravity overrides: under every pairing of their flags on one stage, and on a
 rocket of two a mass alone that doesn't cover the parts and three pairings of both (ADR-335).
+M10.2b26 added probes of a fin tab placed by each word and by two `<tabposition>`s that disagree,
+recording where OpenRocket puts the tab (#1067), and of a mass component under an override,
+recording what OpenRocket writes back in its `<mass>` (#916, ADR-435).
 
 OpenRocket is run, never read: its source is GPL, and nothing here comes from it. The class and
 method names used are the public API `javap` prints for the jar. Each probe is saved once, to a
@@ -46,7 +49,7 @@ import mass  # noqa: E402 - the structure and the per-part breakdown, asked the 
 
 
 # Provenance written into the fixture (docs/VALIDATION.md). Update when regenerating.
-GENERATED = "2026-11-10"
+GENERATED = "2026-12-16"
 
 
 def uid(n):
@@ -580,6 +583,35 @@ def fins(section="square", extra="", thickness="0.003", outline=("0.1", "0.05", 
     )
 
 
+def tab(*words, offset="0.02"):
+    """A tab 10 mm high and 50 mm long, its place `offset` from each of `words` in turn: a
+    `<tabposition>` for each, in order."""
+    places = "".join(f'<tabposition relativeto="{word}">{offset}</tabposition>' for word in words)
+    return f"<tabheight>0.01</tabheight><tablength>0.05</tablength>{places}"
+
+
+# The tab probes (#1067): what each asks, and the words of its `<tabposition>`s in file order,
+# each 20 mm, but `after`'s, which is 70 mm ahead so that the tab stays on the 0.1 m root.
+TAB_PLACES = {
+    "`center`": tab("center"),
+    "`end`": tab("end"),
+    "`absolute`": tab("absolute"),
+    "`after`": tab("after", offset="-0.07"),
+    "`center`, then `absolute`": tab("center", "absolute"),
+    "`absolute`, then `center`": tab("absolute", "center"),
+    "`front`, then `center`": tab("front", "center"),
+    "`center`, then `front`": tab("center", "front"),
+}
+
+
+def mass_component(body):
+    """A mass component 0.1 m below the top of its tube, packed 50 mm long and 20 mm in radius."""
+    return (
+        f"<masscomponent><name>Mass</name><id>{uid(17)}</id><position type=\"top\">0.1</position>"
+        f"<packedlength>0.05</packedlength><packedradius>0.02</packedradius>{body}</masscomponent>"
+    )
+
+
 def fillets(radius, density="1000.0"):
     return (
         f"<filletradius>{radius}</filletradius>"
@@ -634,6 +666,13 @@ PART_PROBES = {
         extra="<tabheight>0.01</tabheight><tablength>0.05</tablength>"
         '<tabposition relativeto="front">0.02</tabposition>'
     ),
+    # M10.2b26 (#1067): which `<tabposition>` OpenRocket applies when a file writes two, and what
+    # each word measures the tab from. OpenRocket 24.12 itself writes `center` then `absolute` for
+    # a tab whose method is `absolute`.
+    **{
+        f"a tube and a fin set with a tab placed by {question}": fins(extra=extra)
+        for question, extra in TAB_PLACES.items()
+    },
     "a tube and a canted fin set": fins(extra="<cant>5.0</cant>"),
     "a tube and rectangular fins": fins(outline=("0.1", "0.1", "0.0", "0.05")),
     "a tube and rectangular fins of twice the chord": fins(outline=("0.2", "0.2", "0.0", "0.05")),
@@ -752,6 +791,20 @@ PART_PROBES = {
         f"<masscomponent><name>Mass</name><id>{uid(17)}</id><position type=\"top\">0.1</position>"
         "<mass>0.1</mass></masscomponent>"
     ),
+    # M10.2b26 (#916, openrocket/openrocket#3398): OpenRocket 24.12 saves a mass component under an
+    # override with the override's value in `<mass>` too, so the part's own mass is gone from the
+    # file. The first probe is a part of 0.1 kg under a 0.5 kg override; the second is it as
+    # OpenRocket saves it, and the third as it saves it once the override is cleared. Each records
+    # what OpenRocket writes back (`saved_mass_component`, and `..._cleared` with the override off).
+    "a tube and a mass component of 0.1 kg under a 0.5 kg override": mass_component(
+        f"<mass>0.1</mass>{overrides(mass_kg=0.5)}"
+    ),
+    "a tube and a mass component as OpenRocket saves one under an override": mass_component(
+        f"{overrides(mass_kg=0.5, children_mass='false')}<mass>0.5</mass>"
+    ),
+    "a tube and a mass component as OpenRocket saves one whose override was cleared": mass_component(
+        "<mass>0.5</mass>"
+    ),
     "a tube and a mass component of no mass, under a mass override": (
         f"<masscomponent><name>Mass</name><id>{uid(17)}</id><position type=\"top\">0.1</position>"
         "<packedlength>0.05</packedlength><packedradius>0.02</packedradius><mass>0.0</mass>"
@@ -765,6 +818,13 @@ PART_PROBES = {
     ),
 }
 
+
+# The probes that record what OpenRocket writes back for their mass component (#916).
+MASS_SAVE_PROBES = {
+    "a tube and a mass component of 0.1 kg under a 0.5 kg override",
+    "a tube and a mass component as OpenRocket saves one under an override",
+    "a tube and a mass component as OpenRocket saves one whose override was cleared",
+}
 
 def tube_fin_set(count, radius="auto", thickness="0.001", offset=""):
     """`count` tubes 0.1 m long at the bottom of their tube, written as OpenRocket's example writes
@@ -887,7 +947,57 @@ def override_flags(component, found):
         override_flags(child, found)
 
 
-def measure(text, scratch, name, flags=False):
+def tabs(component, found):
+    """Where OpenRocket puts each fin set's tab, by id, through the public getters: the method its
+    place is measured by, the offset as read, and the tab's front edge aft of the root's leading
+    edge, m."""
+    if hasattr(component, "getTabFrontEdge") and component.getTabHeight() > 0:
+        found[str(component.getID())] = {
+            "method": str(component.getTabOffsetMethod().name()),
+            "offset_m": float(component.getTabOffset()),
+            "front_edge_m": float(component.getTabFrontEdge()),
+        }
+    for child in component.getChildren():
+        tabs(child, found)
+
+
+def mass_components(component):
+    """Every mass component in the tree under `component`."""
+    found = [component] if str(component.getClass().getSimpleName()) == "MassComponent" else []
+    for child in component.getChildren():
+        found += mass_components(child)
+    return found
+
+
+def saved_mass_tags(document_, scratch, name):
+    """The mass tags OpenRocket writes for each mass component when it saves the design: each tag's
+    name and text, in the order written, by id."""
+    import re
+    import zipfile
+
+    from info.openrocket.core.document import StorageOptions
+    from info.openrocket.core.file import GeneralRocketSaver
+    from java.io import File
+
+    path = Path(scratch) / f"{name}-saved.ork"
+    options = StorageOptions()
+    options.setFileType(StorageOptions.FileType.OPENROCKET)
+    GeneralRocketSaver().save(File(str(path)), document_, options)
+    raw = path.read_bytes()
+    text = zipfile.ZipFile(path).read("rocket.ork").decode("utf-8") if raw[:2] == b"PK" else raw.decode("utf-8")
+    found = {}
+    for part in re.findall(r"<masscomponent>.*?</masscomponent>", text, re.S):
+        id_ = re.search(r"<id>([^<]*)</id>", part).group(1)
+        found[id_] = [
+            [tag, value]
+            for tag, value in re.findall(
+                r"<(mass|overridemass|overridesubcomponentsmass)>([^<]*)</", part
+            )
+        ]
+    return found
+
+
+def measure(text, scratch, name, flags=False, saves=False):
     path = Path(scratch) / f"{name}.ork"
     path.write_text(text, encoding="utf-8")
     document_ = automatic_radius.load(path)
@@ -906,6 +1016,16 @@ def measure(text, scratch, name, flags=False):
     tube_fins(document_.getRocket(), rings)
     if rings:
         measured["tube_fins"] = rings
+    placed_tabs = {}
+    tabs(document_.getRocket(), placed_tabs)
+    if placed_tabs:
+        measured["tabs"] = placed_tabs
+    if saves:
+        measured["saved_mass_component"] = saved_mass_tags(document_, scratch, name)
+        if any(c.isMassOverridden() for c in mass_components(document_.getRocket())):
+            for component in mass_components(document_.getRocket()):
+                component.setMassOverridden(False)
+            measured["saved_mass_component_cleared"] = saved_mass_tags(document_, scratch, name)
     if flags:
         measured["override_flags"] = {}
         for stage in document_.getRocket().getChildren():
@@ -963,7 +1083,8 @@ def main():
             text = tube(children=chute).replace("<radius>0.05</radius>", f"<radius>{radius}</radius>")
             everything += [(f"{question} tube and a parachute that writes no packed size", document([text]))]
         for k, (question, text) in enumerate(everything):
-            probes[question] = measure(text, scratch, f"probe-{k}")
+            saves = question in MASS_SAVE_PROBES
+            probes[question] = measure(text, scratch, f"probe-{k}", saves=saves)
         for k, (question, (version, tags, parts)) in enumerate(OLD_FLAG_PROBES.items()):
             text = document(parts, tags, version)
             probes[question] = measure(text, scratch, f"old-flag-{k}", flags=True)

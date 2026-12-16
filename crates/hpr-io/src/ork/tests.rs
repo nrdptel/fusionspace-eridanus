@@ -1574,9 +1574,10 @@ fn angles_are_degrees_not_radians() {
 }
 
 /// A fin tab's place along the root is written from the fin's front, its center or its end, under
-/// either of two vocabularies, and `hpr-design` states one thing: the distance from the root
-/// leading edge. A non-zero center offset is what the corpus actually writes (eight fin sets), and
-/// `end` is written nowhere at all, so both are only held up here.
+/// either of two vocabularies, or from the tip or after the root, and `hpr-design` states one
+/// thing: the distance from the root leading edge. Each word places the tab where OpenRocket 24.12
+/// puts it on a probe design (`validation/oracles/openrocket/conventions.py`, #1067), which
+/// `hpr_validate::openrocket` holds HPR Sim to; these are the same rules on another root.
 #[test]
 fn a_fin_tab_is_placed_from_the_root_leading_edge_whichever_way_the_file_measures_it() {
     let root = 0.12;
@@ -1590,6 +1591,8 @@ fn a_fin_tab_is_placed_from_the_root_leading_edge_whichever_way_the_file_measure
         ("middle", -0.0022, 0.5 * (root - tab) - 0.0022),
         ("end", 0.0, root - tab),
         ("bottom", -0.004, root - tab - 0.004),
+        ("absolute", 0.006, 0.006),
+        ("after", -0.004, root - 0.004),
     ] {
         let xml = with_parts([0, 1, 2, 3, 4]).replace(
             "<tabposition relativeto=\"center\">0.0</tabposition>",
@@ -1604,6 +1607,67 @@ fn a_fin_tab_is_placed_from_the_root_leading_edge_whichever_way_the_file_measure
             "`{relative_to}` at {offset}: {placed} m, wanted {expected} m"
         );
     }
+}
+
+/// #1067: where a file writes `<tabposition>` twice, the last is read, as OpenRocket 24.12 applies
+/// it on its probes, whatever the first says. OpenRocket writes `center` then `absolute` for a tab
+/// it places from the tip; read from the first, such a tab sat `(root - tab)/2` aft of where
+/// OpenRocket puts it. A last copy that isn't a number leaves the first, with a warning.
+#[test]
+fn a_fin_tab_written_twice_is_placed_by_its_last_copy() {
+    let (root, tab) = (0.12, 0.03);
+    let center = |offset: f64| 0.5 * (root - tab) + offset;
+    for (first, last, expected) in [
+        (("center", "0.004"), ("absolute", "0.004"), 0.004),
+        (("absolute", "0.004"), ("center", "0.004"), center(0.004)),
+        (("front", "0.004"), ("center", "0.004"), center(0.004)),
+        (("center", "0.004"), ("front", "0.004"), 0.004),
+        (("center", "0.004"), ("middle", "0.004"), center(0.004)),
+        (("end", "-0.01"), ("bottom", "-0.01"), root - tab - 0.01),
+        (("front", "0.004"), ("after", "-0.01"), root - 0.01),
+    ] {
+        let xml = with_parts([0, 1, 2, 3, 4]).replace(
+            "<tabposition relativeto=\"center\">0.0</tabposition>",
+            &format!(
+                "<tabposition relativeto=\"{}\">{}</tabposition>\
+                 <tabposition relativeto=\"{}\">{}</tabposition>",
+                first.0, first.1, last.0, last.1
+            ),
+        );
+        let hpr_design::tree::Part::FinSet(fins) = fins(&xml) else {
+            panic!("a fin set");
+        };
+        let placed = fins.tab.expect("a tab").offset_m;
+        assert!(
+            (placed - expected).abs() < 1e-12,
+            "{first:?} then {last:?}: {placed} m, wanted {expected} m"
+        );
+    }
+    let xml = with_parts([0, 1, 2, 3, 4]).replace(
+        "<tabposition relativeto=\"center\">0.0</tabposition>",
+        "<tabposition relativeto=\"front\">0.004</tabposition>\
+         <tabposition relativeto=\"center\">later</tabposition>",
+    );
+    let read = read(xml.as_bytes()).expect("a readable design");
+    let rocket = component::rocket(&read.value.document);
+    let part = &rocket.value.stages[0].components[1]
+        .children
+        .iter()
+        .find(|child| child.id == "fins")
+        .expect("the fins")
+        .part;
+    let hpr_design::tree::Part::FinSet(fins) = part else {
+        panic!("a fin set");
+    };
+    assert_eq!(fins.tab.as_ref().map(|t| t.offset_m), Some(0.004));
+    assert!(
+        rocket
+            .warnings
+            .iter()
+            .any(|w| w.message.contains("the last `<tabposition>`, the one OpenRocket applies")),
+        "{:?}",
+        rocket.warnings
+    );
 }
 
 /// ADR-309: a tab past either end of its fin's root is read as the file states it, as OpenRocket

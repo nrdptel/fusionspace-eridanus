@@ -2676,6 +2676,162 @@ mod tests {
         }
     }
 
+    /// The fin-tab probes (#1067): the words each writes, the method OpenRocket 24.12 applies, and
+    /// where it puts the tab's front edge, m aft of the root's leading edge.
+    const TAB_PLACES: [(&str, &str, f64); 8] = [
+        ("`center`", "MIDDLE", 0.045),
+        ("`end`", "BOTTOM", 0.07),
+        ("`absolute`", "ABSOLUTE", 0.02),
+        ("`after`", "AFTER", 0.03),
+        ("`center`, then `absolute`", "ABSOLUTE", 0.02),
+        ("`absolute`, then `center`", "MIDDLE", 0.045),
+        ("`front`, then `center`", "MIDDLE", 0.045),
+        ("`center`, then `front`", "TOP", 0.02),
+    ];
+
+    /// The question each fin-tab probe asks.
+    fn tab_question(place: &str) -> String {
+        format!("a tube and a fin set with a tab placed by {place}")
+    }
+
+    /// The mass-override probes (#916): the part, it as OpenRocket saves it, and it saved with the
+    /// override cleared.
+    const MASS_OVERRIDES: [&str; 3] = [
+        "a tube and a mass component of 0.1 kg under a 0.5 kg override",
+        "a tube and a mass component as OpenRocket saves one under an override",
+        "a tube and a mass component as OpenRocket saves one whose override was cleared",
+    ];
+
+    /// #1067: OpenRocket 24.12 places a fin tab by the last `<tabposition>` a file writes, and
+    /// each word measures from where `hpr_io::ork`'s reader says. On each probe, a 50 mm tab 20 mm
+    /// from each word in turn on a 0.1 m root (70 mm ahead of `after`, to keep the tab on the
+    /// root), HPR Sim's tab starts at the front edge OpenRocket gives (to 1e-12 m), and the
+    /// probe's mass and center of mass are OpenRocket's (to 1e-12).
+    /// Before, the reader took the first copy and refused `absolute` and `after`: the `center`
+    /// then `absolute` pair OpenRocket writes for an `absolute` tab sat 25 mm aft of OpenRocket's.
+    #[test]
+    fn a_fin_tab_is_where_openrocket_puts_it() {
+        let record = record();
+        let fins_id = "00000000-0000-4000-8000-000000000005";
+        let asked = record["probes"]
+            .as_object()
+            .expect("probes")
+            .keys()
+            .filter(|question| question.starts_with("a tube and a fin set with a tab placed by"))
+            .count();
+        assert_eq!(asked, TAB_PLACES.len(), "a tab probe this test doesn't hold");
+        for (place, method, front_edge_m) in TAB_PLACES {
+            let question = tab_question(place);
+            let probe = probe(&record, &question);
+            let theirs = &probe["tabs"][fins_id];
+            assert_eq!(theirs["method"], method, "{question}");
+            let edge = theirs["front_edge_m"].as_f64().expect("a front edge");
+            assert!((edge - front_edge_m).abs() < 1e-12, "{question}: {edge}");
+            let (ours, theirs, warnings) = both(probe);
+            assert!(warnings.is_empty(), "{question}: {warnings:?}");
+            let (layout, _) = hpr(probe);
+            let Some((_, placed)) = layout.find(fins_id) else {
+                panic!("{question}: no fins");
+            };
+            let Part::FinSet(fins) = &placed.part else {
+                panic!("{question}: not a fin set");
+            };
+            let offset_m = fins.tab.as_ref().expect("a tab").offset_m;
+            assert!((offset_m - edge).abs() < 1e-12, "{question}: {offset_m} m");
+            assert!(relative(ours[0], theirs[0]).abs() < 1e-12, "{question}: mass");
+            assert!((ours[1] - theirs[1]).abs() < 1e-12, "{question}: center");
+        }
+    }
+
+    /// #916 ([openrocket/openrocket#3398]): OpenRocket 24.12 saves a mass component under an
+    /// override with the override's value in `<mass>` too. A 0.1 kg part under a 0.5 kg override
+    /// is written `<overridemass>0.5`, then `<mass>0.5`, so the part's own 0.1 kg is gone from the
+    /// file: cleared before the save it flies 0.1 kg, but cleared in the saved file it flies
+    /// 0.5 kg. HPR Sim reads `<mass>` as the part's own mass and `<overridemass>` as the override,
+    /// as OpenRocket does, so on all three probes (the part, it as saved, and it saved with the
+    /// override cleared) its mass and center of mass are OpenRocket's.
+    ///
+    /// [openrocket/openrocket#3398]: https://github.com/openrocket/openrocket/issues/3398
+    #[test]
+    fn a_mass_override_saved_into_the_mass_is_read_as_openrocket_reads_it() {
+        let record = record();
+        let id = "00000000-0000-4000-8000-000000000017";
+        let tags = |probe: &Value, key: &str| -> Vec<(String, String)> {
+            probe[key][id]
+                .as_array()
+                .expect("the tags written")
+                .iter()
+                .map(|pair| {
+                    let text = |k: usize| pair[k].as_str().expect("a word").to_owned();
+                    (text(0), text(1))
+                })
+                .collect()
+        };
+        let pairs = |list: &[(&str, &str)]| -> Vec<(String, String)> {
+            list.iter()
+                .map(|(tag, text)| ((*tag).to_owned(), (*text).to_owned()))
+                .collect()
+        };
+        let saved_overridden = pairs(&[
+            ("overridemass", "0.5"),
+            ("overridesubcomponentsmass", "false"),
+            ("mass", "0.5"),
+        ]);
+        for (question, own_kg, override_kg, saved, cleared) in [
+            (
+                MASS_OVERRIDES[0],
+                0.1,
+                Some(0.5),
+                saved_overridden.clone(),
+                Some(pairs(&[("mass", "0.1")])),
+            ),
+            (
+                MASS_OVERRIDES[1],
+                0.5,
+                Some(0.5),
+                saved_overridden.clone(),
+                Some(pairs(&[("mass", "0.5")])),
+            ),
+            (
+                MASS_OVERRIDES[2],
+                0.5,
+                None,
+                pairs(&[("mass", "0.5")]),
+                None,
+            ),
+        ] {
+            let probe = probe(&record, question);
+            assert_eq!(tags(probe, "saved_mass_component"), saved, "{question}");
+            match cleared {
+                Some(cleared) => assert_eq!(
+                    tags(probe, "saved_mass_component_cleared"),
+                    cleared,
+                    "{question}"
+                ),
+                None => assert!(probe["saved_mass_component_cleared"].is_null()),
+            }
+            let document = probe["document"].as_str().expect("the probe's document");
+            let read = ork::read(document.as_bytes()).expect("a probe reads");
+            let rocket = ork::rocket(&read.value.document).value;
+            let part = rocket.stages[0].components[0]
+                .children
+                .iter()
+                .find(|child| child.id == id)
+                .expect("the mass component");
+            let Part::MassComponent(mass) = &part.part else {
+                panic!("{question}: not a mass component");
+            };
+            assert_eq!(mass.mass_kg, own_kg, "{question}");
+            assert_eq!(part.overrides.mass_kg, override_kg, "{question}");
+            let (ours, theirs, warnings) = both(probe);
+            assert!(warnings.is_empty(), "{question}: {warnings:?}");
+            assert!(relative(ours[0], theirs[0]).abs() < 1e-12, "{question}: mass");
+            assert!((ours[1] - theirs[1]).abs() < 1e-9, "{question}: center");
+            let tube_kg = 0.307_876_080_051_800_2;
+            assert!((theirs[0] - tube_kg - 0.5).abs() < 1e-12, "{question}: {theirs:?}");
+        }
+    }
+
     /// hpr's own fin roll inertia against OpenRocket's, set by set: the departure
     /// [ADR-062][adr-062] keeps. OpenRocket's set is its structure's roll inertia less everything
     /// else, which is hpr's (every other part of these probes is OpenRocket's to 1e-15). Pinned to
@@ -3621,6 +3777,9 @@ mod tests {
         read.extend(BORES);
         read.push(BORE_REFUSED);
         read.extend(TUBE_FINS);
+        let tabs: Vec<String> = TAB_PLACES.iter().map(|(place, ..)| tab_question(place)).collect();
+        read.extend(tabs.iter().map(String::as_str));
+        read.extend(MASS_OVERRIDES);
         let probes: Vec<&str> = record["probes"]
             .as_object()
             .expect("probes")

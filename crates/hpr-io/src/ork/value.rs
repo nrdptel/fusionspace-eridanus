@@ -181,6 +181,18 @@ impl<'a> Values<'a> {
         found
     }
 
+    /// The last child called `name`, when the element holds more than one: the copy OpenRocket
+    /// 24.12 applies where a file writes a tag twice to set one place. A fin tab's
+    /// `<tabposition>` is read this way, as measured on probe designs (#1067). Its attributes are
+    /// read without being recorded, so that the copy stays kept, as written, for an export to put
+    /// back after the first.
+    pub fn last_of_several(&mut self, name: &str) -> Option<&'a Element> {
+        super::reads::note(self.element, name);
+        let mut copies = self.element.children_named(name);
+        copies.next()?;
+        copies.last()
+    }
+
     /// The text of the first child called one of `names`, trimmed. An empty tag gives `""`.
     pub fn word(&mut self, names: &[&str]) -> Option<String> {
         self.element(names)
@@ -414,6 +426,6 @@ fn named(frame: Option<&str>) -> String {
 }
 
 /// Rust also parses `inf` and `NaN`, which no design file means.
-fn finite(text: &str) -> Option<f64> {
+pub(super) fn finite(text: &str) -> Option<f64> {
     text.parse::<f64>().ok().filter(|value| value.is_finite())
 }
