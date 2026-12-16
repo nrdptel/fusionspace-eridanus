@@ -279,7 +279,7 @@ aft than drawn. So the margin may read high.
 <a id="the-separated-parts-warnings"></a>Four more warn where a part flies on its own after a
 [separation](glossary.md#separation), or where a charge pushes a piece off
 ([the separated parts' warnings](decisions-and-roadmap.md#m10-1d5); [their decision](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0200-the-separated-parts-warnings.md);
-[the recovery events' increment, M10.2b25](decisions-and-roadmap.md#m10-2b25), added #666 and #673).
+[the recovery events' increment](decisions-and-roadmap.md#m10-2b25) added #666 and #673).
 HPR Sim flies such a part as a point mass, with no airframe and only its open recovery devices'
 drag. No error here has been measured, so none has a speed edge. Each warning gives the way
 its numbers lean where that is known, and no measured size:
@@ -291,9 +291,9 @@ its numbers lean where that is known, and no measured size:
 | [#666](https://github.com/nrdptel/fusionspace-eridanus/issues/666) | no log of a dropped part's flight has checked it ([evidence row G13](evidence.md#g13)), so its peak, its descent rate, and where and when it lands may each read high or low | as #179: a booster or a parallel stage flies on its own |
 | [#673](https://github.com/nrdptel/fusionspace-eridanus/issues/673) | a charge's push takes its direction from the way the parting body is assumed to point as it falls ([evidence row G20](evidence.md#g20)); each piece's velocity just after may be off by up to twice the push over its mass (the push reversed), and its peak and landing may read either way | an [ejection](glossary.md#ejection) with a push parts a body with no attitude of its own: the whole rocket after a device opened on it, or a part already flying on its own |
 
-A booster with no device open at the split prints all three: #179 for the missing airframe, #354
-for the gap before its device opens and #666 for the flight no log has checked. With no drag at
-all, its peak reads high, not short. Treat a
+A booster with no device open at the split prints all three. #179 is for the missing airframe,
+#354 for the gap before its device opens, and #666 for the flight no log has checked. With no drag
+at all, its peak reads high, not short. Treat a
 dropped part's printed landing point as rough. Search a wider area than it suggests, and don't use
 it to clear a boundary.
 
