@@ -837,6 +837,32 @@ fn implausible_values_are_read_as_written_with_a_warning() {
         "",
     );
     assert!(read_ok(&text).warnings.is_empty());
+    // #1552: a fabric heavier than any parachute cloth, as `fliskits-legacy.orc`'s paper at
+    // 90 kg/m², where 0.09 is meant; up to 1 kg/m² reads with no warning.
+    let text = file(
+        "<Material UnitsOfMeasure=\"kg/m2\"><Name>Paper</Name><Density>90</Density>\
+         <Type>SURFACE</Type></Material>",
+        "",
+    );
+    let read = read_ok(&text);
+    assert_eq!(read.materials[0].density, 90.0);
+    assert_eq!(read.warnings.len(), 1);
+    assert_eq!(read.warnings[0].kind, WarningKind::Implausible);
+    assert_eq!(
+        read.warnings[0].message,
+        "90 kg/m2 is 90 kg/m², heavier than any parachute cloth: the value or its unit is likely \
+         wrong; it was read as written, as OpenRocket reads it"
+    );
+    for heavy in ["0.99", "1"] {
+        let text = file(
+            &format!(
+                "<Material UnitsOfMeasure=\"kg/m2\"><Name>Duck</Name><Density>{heavy}</Density>\
+                 <Type>SURFACE</Type></Material>"
+            ),
+            "",
+        );
+        assert!(read_ok(&text).warnings.is_empty(), "{heavy}");
+    }
     // A solid lighter than air; 1 kg/m³ and up reads with no warning.
     let read = read_ok(&file(&bulk("Paper", "0.0011", "kg/m3"), ""));
     assert_eq!(read.materials[0].density, 0.0011);

@@ -655,9 +655,13 @@ fn probes_read_as_openrocket_reads_them() {
             Probe::MaterialRefused => {
                 assert!(theirs.is_none(), "{name}: {probe}");
                 let messages: Vec<_> = read.warnings.iter().map(|w| w.message.as_str()).collect();
+                // The probes' canopy fabric is 3 kg/m², heavier than any parachute cloth
+                // (#1552), which every probe that defines it is warned of too.
                 assert_eq!(
                     messages,
                     [
+                        "3 kg/m2 is 3 kg/m², heavier than any parachute cloth: the value or its \
+                         unit is likely wrong; it was read as written, as OpenRocket reads it",
                         "`oz/in` is not a unit of line density this reads; it was left out, so a part \
                          naming it has no density",
                         "its material `L` is not defined in this file, so it has no density",
