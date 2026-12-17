@@ -46,7 +46,7 @@ closed = [
   { number = 1067, by = "pull request #2069 (M10.2b26, ADR-435): the reader places a fin tab by the last <tabposition>, as OpenRocket 24.12 applies it, and reads absolute and after as it measures them, held to nine probe designs; the writer measures the place from the end the last copy names", fixed = true },
   { number = 1353, by = "pull request #2069 (M10.2b26, ADR-435): a .ork motor's <nozzleexitdiameter> becomes its nozzle, flown against standard sea-level pressure, as OpenRocket 26.xx flies it, and is written back", fixed = true },
   { number = 1552, by = "pull request #2069 (M10.2b26, ADR-435): the .orc reader warns of a surface material over 1 kg/m2, twice the heaviest cloth PIA-C-8021C lists, and a design check warns of a canopy or streamer cut from one", fixed = true },
-  { number = 1479, by = "pull request #2079 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
+  { number = 1479, by = "pull request #2081 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
 ]
 
 [audit]
