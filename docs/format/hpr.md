@@ -227,7 +227,9 @@ parachutes and streamers, as it does a `.ork`'s, and its powered separations
 ([Separation](../cli.md#separation)).) The motors are the exception: they are held twice
 ([what is not there yet](#what-is-not-there-yet)). `hpr sim` flies the motors under
 `rocket.configurations`. The `.ork` writer takes its motors from `motors.configurations`. So change
-a motor in both places, or convert the `.ork` again. Nothing warns when the two disagree. Any
+a motor in both places, or convert the `.ork` again. `hpr convert` to `.ork` warns of each
+configuration where the two disagree on a mount's motor, its delay or when it lights
+([#1240](https://github.com/nrdptel/fusionspace-eridanus/issues/1240)). Any
 program that checks JSON against a JSON Schema can check an edited document before the simulator
 reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz` yet.
 
@@ -609,8 +611,8 @@ Sources:
 - **Reading `.rkt`, `.CDX1` or `.rpy`**: no milestone yet.
 - **The motors are held twice.** `motors.configurations` holds every configuration in the file as
   the `.ork` holds it. `rocket.configurations` holds the ones that fly, each motor ready to fly.
-  `hpr sim` uses the second and the `.ork` writer the first. Editing one doesn't change the other,
-  and nothing checks that they agree yet.
+  `hpr sim` uses the second and the `.ork` writer the first. Editing one doesn't change the other.
+  Writing a `.ork` warns where they disagree, but doesn't settle which one is meant.
 - **An embedded curve is held twice**: as the file's text under `source_files`, and as the motor
   built from it in the configuration. A flight uses the motor; a `.ork` written from the document
   uses the text. Editing one doesn't change the other, and nothing checks that they agree yet.

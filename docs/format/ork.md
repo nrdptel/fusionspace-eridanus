@@ -4044,7 +4044,13 @@ OpenRocket's own examples flew 0.6% to 0.9% low and a private design 10% to 11% 
 
 - A tag the file leaves out, where HPR Sim assumes a value (a radius with nothing to take, a missing
   wall or density). The written file states the assumption, so reading it again no longer warns.
-- A second motor in one mount for one configuration.
+- A second motor in one mount for one configuration. The writer warns of it: a `.ork` holds one
+  motor a mount, so the first is written.
+- A RASP file's delay of zero or plugged. A `.ork` has no word for it, so it is written `none`,
+  plugged, with a warning: a device set to open on the motor's charge never opens in OpenRocket.
+- A motor edited in the design's flown configurations alone. The file is written from the design's
+  other list of motors, with a warning for each mount where the two differ
+  ([what the `.hpr` format leaves out](hpr.md#what-is-not-there-yet)).
 - A configuration with no id, or one declared twice.
 - Simulation rows and events HPR Sim left out on reading.
 - The text of a second copy of a tag ([above](#what-the-simulator-keeps-for-writing-the-file-back)).
