@@ -4820,8 +4820,8 @@ fn a_design_file_flight_flies_what_its_stored_simulation_states() {
     assert_eq!(row.reader_warnings.len(), 2, "{:?}", row.reader_warnings);
     assert!(
         row.reader_warnings[0].contains(
-            "I284W's curve file 5f4294d20002e9000000003b gives its case as 297 mm long, and the \
-             catalog as 298 mm"
+            "I284W: its curve file 5f4294d20002e9000000003b gives the case as 297 mm long, and \
+             HPR Sim's motor catalog as 298 mm"
         ) && row.reader_warnings[0].contains("(issue #2067)"),
         "{:?}",
         row.reader_warnings

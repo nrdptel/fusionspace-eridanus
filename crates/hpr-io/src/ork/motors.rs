@@ -1146,9 +1146,10 @@ fn curve(
             );
             match flown.motor() {
                 Ok(solid) => {
-                    // A digest no bundled file is matched to (ADR-434), and a file that fails its
-                    // 1% check, is light on propellant, or fails a mass check against its record,
-                    // flies with a warning (ADR-298 §6, ADR-302, #1233).
+                    // A digest no bundled file is matched to (ADR-434), a file whose own case
+                    // length is 1 mm or more from the catalog's (ADR-439), and a file that fails
+                    // its 1% check, is light on propellant, or fails a mass check against its
+                    // record, flies with a warning (ADR-298 §6, ADR-302, #1233).
                     for message in flown.warnings() {
                         warnings.push(Warning::new(at, WarningKind::Unusual, message));
                     }

@@ -290,7 +290,7 @@ Four things to know about a motor built from a file:
   554 public-domain files, 66 headers give a length more than 1 mm (0.039 in) off the catalog's.
   Five give a diameter more than 0.5 mm (0.020 in) off
   ([data notes](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/thrustcurve-data.md),
-  section 4). The bundled motors fly their headers' values too. `cargo xtask motor-catalog` refuses a file whose header
+  section 4). The bundled motors fly their headers' values too, but a file a design's digest names flies the catalog's case ([the motor a design file names](#the-motor-a-design-file-names)). `cargo xtask motor-catalog` refuses a file whose header
   diameter is more than 10% from its record's. In Loft, one header listed a 54 mm motor as a 75 mm
   motor ([Loft lesson L43](../decisions-and-roadmap.md#l43)). For any other motor, check the
   header against the motor's page on ThrustCurve.org.
@@ -368,24 +368,33 @@ Of the files, 274 aren't their motor's default one. For 151 of those the default
 peak or more away. The file's masses are OpenRocket's to a millionth of the loaded mass on every
 motor but the AeroTech I175WS, where they are 3.4% apart.
 
-The case's size is the catalog's, whichever file flies. So the motor's mass is centered half the
-catalog's length forward of the nozzle
+Every file the table names flies in the catalog's case, not the one its own header gives (the
+`.eng` or `.rse` file's first lines). HPR Sim places a case of any length with its aft end at the
+nozzle, and centers the motor's whole mass half the catalog's length forward of it
 ([the decision on a named file's length](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md)).
-For 45 files the digest names, the file's own header gives another length, 1 mm (0.039 in) or more
-off. Of those, 29 are longer and 16 shorter, by 1 to 222 mm (0.039 to 8.7 in). A design that flies
-one draws a warning. It gives both lengths and how far the mass sits from the middle of the file's
-case. If the file is right, the margin reads low for a longer file, the safe side. For a shorter
-one it reads high, the side that flatters. Neither length is reliably right. Of 46 files checked
-against makers' and certification figures
-([length check](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/digest-file-case-lengths.md)),
-12 side with the catalog and 9 with the file. Six side with both, and 17 with neither.
+For 45 of the table's rows (44 files, since one sits under two digests), the file's header gives a
+length 1 mm (0.039 in) or more from the catalog's: 29 longer, 16 shorter, by 1 to 222 mm (0.039 to
+8.74 in). A design that flies one draws a warning. It gives both lengths and how much farther
+forward or aft the mass sits if the file's length is right. Then the
+[stability margin](../glossary.md#stability-margin) reads low for a longer file, the safe side. For
+a shorter one it reads high, the side that flatters. Neither length is reliably right. Of the 46
+rows checked against makers' and certification figures, 12 side with the catalog and 9 with the
+file. Six side with both, 17 with neither, and 2 have no figure. A row sides with a length within
+1 mm (0.039 in) of the maker's figure, or of the certification record where the maker gives none
+([length check](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/digest-file-case-lengths.md),
+with its sources).
 
-The largest is the AeroTech L1500T. Its file says 665 mm (26.2 in), as the NAR's certified list
-does; the catalog and the 1998 certification letter say 443 mm (17.4 in). On a 115 mm (4.5 in)
-rocket, flying the file's length moves the center of gravity 59.7 mm (2.35 in) forward. The margin
-at launch goes from 0.53 to 1.05 calibers. OpenRocket 24.12 agrees with neither length. It gives
-the motor the catalog's 443 mm (17.4 in) case, and a launch center of gravity of 332.5 mm (13.1 in): half
-the file's length ([length check](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/digest-file-case-lengths.md#where-openrocket-2412-puts-the-mass)).
+The largest is the AeroTech L1500T. Its file says 665 mm (26.2 in), and so does the NAR's certified
+list. The catalog and the 1998 certification letter say 443 mm (17.4 in). The 443 mm (17.4 in) is the better
+supported: the letter measured it, and the file's total impulse is 71% of the certified one, so the
+file may not be this motor's curve at all. A test rocket shows the size: 115 mm (4.5 in) across and
+4.27 kg (9.41 lb) loaded. Its margin at launch, at Mach 0.3, is 0.53
+[calibers](../glossary.md#caliber) on the catalog's 443 mm (17.4 in) and 1.05 on the file's 665 mm (26.2 in). The
+file's length moves the center of gravity 59.7 mm (2.35 in) forward. A rocket whose motor is a
+smaller share of its mass moves less. OpenRocket 24.12 mixes the two lengths. It gives the motor
+the catalog's 443 mm (17.4 in) case, and a launch center of gravity of 332.5 mm (13.1 in): half the
+file's length
+([length check](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/digest-file-case-lengths.md#where-openrocket-2412-puts-the-mass)).
 
 A digest from another OpenRocket release isn't in the table, so it draws the warning too. A motor
 you name yourself flies its default file. `cargo xtask ork-curves` writes the table and prints these

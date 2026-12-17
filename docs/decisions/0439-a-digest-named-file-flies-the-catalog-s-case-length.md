@@ -1,7 +1,7 @@
 # ADR-439: A digest-named file flies the catalog's case length, and warns where its own differs (2026-12-17)
 
-- **Status:** accepted; closes [#2067][i2067]; amends [ADR-434][adr-434] decision 2 by saying which case length a file the digest names flies; changes no sort, tolerance or reference
-- **Summary:** A `.ork` motor whose digest names a bundled file flies that file's curve and masses ([ADR-434][adr-434]) in the catalog entry's case, as before. For 45 of the 1,144 files the digest table names, the file's own header gives a length 1 mm (0.039 in) or more from the entry's. Published figures side with the entry's length more often than the header's, so the entry's stays. A design that flies one of the 45 now draws a warning that gives both lengths and which way the margin errs if the file is right. On the largest case, the AeroTech L1500T, the two lengths put a 115 mm (4.5 in) rocket's margin at launch 0.52 calibers apart.
+- **Status:** accepted; closes [#2067][i2067]; amends [ADR-434][adr-434] decision 3 by saying which case length a file the digest names flies; changes no sort, tolerance or reference
+- **Summary:** A `.ork` motor whose digest names a bundled file flies that file's curve and masses ([ADR-434][adr-434]) in the catalog entry's case, as before. For 45 of the digest table's 1,144 rows (44 files, one sitting under two digests), the file's own header gives a length 1 mm (0.039 in) or more from the entry's. Published figures side with the entry's length more often than the header's, so the entry's stays. A design that flies one of them now draws a warning that gives both lengths and which way the margin errs if the file is right. On the largest case, the AeroTech L1500T, the two lengths put a 115 mm (4.5 in) rocket's margin at launch 0.52 calibers apart.
 
 [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
 [adr-434]: 0434-m10-2b17-in-three-and-the-motors-a-file-names.md
@@ -16,9 +16,9 @@ default can give another length in its own header. HPR Sim centers a motor's mas
 forward of the nozzle (`SolidMotor::from_envelope`), so the length decides where the mass sits.
 
 [Issue #2067][i2067] compared half the entry's length with OpenRocket 24.12's launch center of
-gravity over the 1,144 files of the digest table. 46 were 0.5 mm or more apart, 29 one way and 17
+gravity over the 1,144 rows of the digest table. 46 were 0.5 mm or more apart, 29 one way and 17
 the other. The largest was the AeroTech L1500T, 111 mm: its file gives 665 mm and the entry 443 mm.
-In 45 of the 46 the file's header gives another length. In the 46th, the AeroTech F32T, the
+In 45 of the 46 rows the file's header gives another length. In the 46th, the AeroTech F32T, the
 lengths agree, and OpenRocket's own center of mass sits 2.5 mm from mid-case. That is
 [ADR-067](0067-curves-come-from-openrockets-own-database-by.md)'s difference in where the weight
 sits, which the [`.ork` page][ork] states.
@@ -33,9 +33,10 @@ first, and the certification record where the maker gives none:
 | Certification record alone, 45 rows | 19 | 11 | 7 | 5 | 3 |
 
 Of the 43 rows with a certification figure, the catalog's length agrees in 27, the header's in 18,
-and ThrustCurve's record in 34. The L1500T's header is the clearest error. The 1998 certification
-letter measured 98 × 443 mm, and AeroTech's bare case is 443.9 mm. The NAR list's 665 mm repeats
-the header. Its file's total impulse is 71% of the certified one.
+and ThrustCurve's record in 34, taking the 1998 letter's 443 mm as the L1500T's figure; on the NAR
+list's 665 mm instead, the catalog's agrees in 26 and the header's in 19. The L1500T's header is the likeliest error. The 1998 certification
+letter measured 98 × 443 mm, and AeroTech's bare case is 443.9 mm. The NAR list gives 665 mm, the
+header's figure. The file's total impulse is 71% of the certified one.
 
 **Decision.**
 
@@ -61,27 +62,29 @@ the header. Its file's total impulse is 71% of the certified one.
    masses. The center of gravity moves 59.7 mm. The margin at launch, at Mach 0.3, is 1.05 calibers
    on the file's length and 0.53 on the entry's.
 
-**OpenRocket.** OpenRocket 24.12 places the mass where neither length does. For the L1500T its
+**OpenRocket.** OpenRocket 24.12 mixes the two lengths. For the L1500T its
 database gives the entry's 443 mm case and a launch center of gravity (`launch_cg_x_m`) of
 332.5 mm, half the file's 665 mm. In all 45 rows its center of gravity is half the file's length.
 Its case length is the file's in 15 of them, the entry's in 24 and neither in 6 ([the length
-check][note], read from the motor oracle's record of its database). So on these
-motors HPR Sim and OpenRocket print different margins whichever length is right, and the warning
-says OpenRocket's differs too.
+check][note], read from the motor oracle's record of its database). Measured from either end of its case, that center of
+gravity is 0.5 mm or more from HPR Sim's in all 45. So on these motors HPR Sim and OpenRocket print
+different margins whichever length is right, and the warning says OpenRocket's differs too.
 
 **What moved.** No flight's numbers: the flown length is the one flown before. A design that flies
-one of the 45 files gains one warning. The public predictions' first Macie XL flight flies one, the
+one of these files gains one warning. The public predictions' first Macie XL flight flies one, the
 AeroTech I284W's file 1 mm short of its entry, so its row keeps two reader warnings where it kept
 one; its predicted numbers are unchanged ([ADR-328](0328-the-2026-11-08-review-twelve-public-flights-predictions-first.md) §1b).
 
 **Alternatives considered.**
 
-- **Fly the header's length.** It agrees with fewer published figures, 18 of 43 against 27. On the
+- **Fly the header's length.** It agrees with fewer published figures, 18 or 19 of 43 against 27
+  or 26. On the
   L1500T it would center the mass 111 mm forward of where the certified case puts it, reading the
   margin high, the side that flatters.
-- **Fly ThrustCurve.org's record length.** It agrees with the most figures, 34 of 43. But it
-  would change every bundled motor's length, not only these 45, and the catalog doesn't hold the
-  record's length apart from the default file's header. It is a change to the catalog of its own.
+- **Fly ThrustCurve.org's record length.** It agrees with the most figures, 34 of 43. The
+  records file (`records.json`) holds it, but the catalog's length is the default file's header,
+  and the two are 0.5 mm or more apart on 172 of the 1,004 bundled motors, not only these 45 rows.
+  It is a change to the catalog of its own.
 - **No warning.** The difference stays either way, and #2067's *done when* asks for a warning
   where it does.
 

@@ -2140,8 +2140,8 @@ places, in this order:
    needed: an Estes `B4` is not a Quest `B4`. Where the motor has several files, the `digest`
    picks the one holding OpenRocket's curve, with that file's masses and the catalog's case. Where
    that file's own header gives a length 1 mm (0.039 in) or more from the catalog's, a warning
-   gives both and which way the margin errs
-   ([issue #2067](https://github.com/nrdptel/fusionspace-eridanus/issues/2067)). A digest with no match
+   gives both lengths and which way the margin errs
+   ([where its mass is placed](../physics/motor.md#the-motor-a-design-file-names)). A digest with no match
    flies the motor's default file, with a warning; a motor with no digest flies it with none
    ([the motor a design file names](../physics/motor.md#the-motor-a-design-file-names)).
 
@@ -2154,8 +2154,9 @@ HPR Sim builds the motor from the curve file's header, as it does for any catalo
 holds the case size and the loaded and propellant masses; a bundled file the digest names takes the
 catalog's case size instead. HPR Sim does not use the mass or
 center-of-gravity column listed beside each thrust point. A warning says so where the design's case
-size and the curve's differ by more than a millimeter. The design's size places the motor, and the
-curve's gives its mass. A motor found in none of the three places is kept with its reason. Nothing
+size and the curve's differ by more than a millimeter. Then the design's size places the case's
+forward end, and the curve's size places its mass, centered half that length forward of the
+nozzle. A motor found in none of the three places is kept with its reason. Nothing
 is invented for it. A hybrid motor (solid fuel burned with a liquid or gas oxidiser) never gets a
 curve: HPR Sim flies commercial solid motors only.
 

@@ -5,9 +5,10 @@ from OpenRocket 24.12's center of gravity (in 45 of them the file's header gives
 published figures side with neither length more often than with either. With the maker's figure
 first, and the certification record where the maker gives none, the count is 12 catalog, 9 header,
 6 both, 17 neither and 2 not found. The certification records alone side with the catalog in 19
-rows and with the header in 11. The answer is firm for the largest case: the L1500T's 665 mm
-header is about 220 mm longer than its case. It is soft for the 1 to 5 mm cases, because makers
-state these lengths several ways. [ADR-439][adr-439] keeps the catalog's length and warns (#2067).
+rows and with the header in 11. The largest case leans to the catalog: the L1500T's 1998 letter
+measured 443 mm and its bare case is 443.9 mm, though the NAR list also gives 665 mm. It is soft
+for the 1 to 5 mm cases, because makers state these lengths several ways. [ADR-439][adr-439] keeps
+the catalog's length and warns (#2067).
 
 [adr-439]: ../decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
 
@@ -38,7 +39,7 @@ more than 1 mm in 14.
 | 2 | CTI 5933M1770-P | 893 | 937 | 893 | 936.5 / 949 [D75] | H/N | 893 [N24] | C | **H** |
 | 3 | AeroTech I225FJ | 202 | 240 | 240 ≠ | none | none | 250 [N24] | N | **N** |
 | 4 | CTI 14005N1100-P | 1,010 | 1,046 | 1,046 ≠ | 1,067–1,080 [D98] | N | 1,046 [N24] | H | **N** |
-| 5 | CTI 4842L610-P | 394 | 427 | 394 | 451–465 [D98] | N | 394 [N24] | C | **N** |
+| 5 | CTI 4842L610-P | 394 | 427 | 394 | 451–464 [D98] | N | 394 [N24] | C | **N** |
 | 6 | AeroTech H70W | 229 | 197 | 229 | none | none | none | none | **none** |
 | 7 | AeroTech G25W | 152.4 | 124 | 124 ≠ | 140 [AS] | N | 124 [NS] | H | **N** |
 | 8 | AeroTech K2050ST (.rse) | 383 | 410 | 383 | 437 [AS] | N | 381 [N24] | N | **N** |
@@ -91,7 +92,7 @@ Notes on marked rows ([4] p. 6 is AeroTech's bare-case table, lengths without th
   1.75 in forward closure and a 0.50 in aft ring [6]: 936.5 or 949.2 mm loaded. The header is
   the Gen1 motor, the catalog's 893 the Gen2 bare body (892.0 mm). Counted as header.
 - **4, 5, 22.** Pro98 bodies are 39.26 or 39.76 in (6-grain) and 15.02 or 15.52 in (2-grain),
-  plus about 2.25 in forward and 0.50 in aft [6]: about 1,067 to 1,080 and 451 to 465 mm loaded.
+  plus about 2.25 in forward and 0.50 in aft [6]: about 1,067 to 1,080 and 451 to 464 mm loaded.
   The catalog's 1,010 and 394 are Gen2 bodies alone. The Pro54 3-grain motor is 12.21 + 0.60 +
   0.375 in = 334.9 mm; the catalog's 320 leaves out the forward closure.
 - **27, 33, 37, 40.** The 2010 Pro38 catalog says 127, 245 and 367 mm [5]; the 2009 drawing,
@@ -115,8 +116,9 @@ Notes on marked rows ([4] p. 6 is AeroTech's bare-case table, lengths without th
 
 The certification row leaves out the L1500T, whose two records split (443 mm catalog, 665 mm
 header). Counting the 43 rows that have a certification figure: the catalog's length agrees in
-27, the header's in 18, and ThrustCurve's record now in 34. The record misses the certification
-figure in 9 rows, by 2 to 22 mm.
+27, the header's in 18, and ThrustCurve's record now in 34, with the L1500T on its 1998 letter's
+443 mm. On the NAR list's 665 mm instead, the catalog's agrees in 26 and the header's in 19. The
+record misses the certification figure in 9 rows, by 2 to 22 mm.
 
 The largest gaps between a file's header and the certification figure are the L1500T (+222 mm),
 the M1770 (+44 mm, though it matches the Gen1 loaded motor), the L610 (+33 mm) and the K2050ST
@@ -126,12 +128,9 @@ the N1100 (−36 mm), the G25W (+28.4 mm) and the J315R (+13 mm).
 ## Patterns
 
 - **Swapped pairs.** In three pairs of AeroTech reloads sharing a case, the catalog and the header
-  carry the pair's two lengths crosswise: H112J and I161W (RMS-38/360, 191 and 202 mm), J275W and
-  J315R (RMS-54/852, 230 and 243 mm), M1939W and M2500T (RMS-98/10240, 732 and 751 mm).
-- **Two lengths per 98 mm case.** The NAR list gives one case's reloads two lengths 16 to 19 mm
-  apart: 427 and 443 (RMS-98/5120), 579 and 597.9 (RMS-98/7680), 732 and 751 mm (RMS-98/10240).
-  AeroTech's bare cases with forward seal disk are 443.9, 597.9 and 751.9 mm [4]. **Inference,
-  unconfirmed:** the shorter figure leaves out 17 to 20 mm, perhaps the seal disk.
+  carry the pair's lengths crosswise: H112J and I161W (RMS-38/360, 191 and 202 mm), M1939W and
+  M2500T (RMS-98/10240, 732 and 751 mm), and nearly J275W and J315R (RMS-54/852: the catalog 230
+  and 243 mm, the headers 241 and 230 mm).
 - **One upload set.** 18 rows are RockSim user uploads in one layout, license unknown. Their
   headers miss the certification figure in 10 (by 2 to 222 mm), match it in 6 and 2 have none.
 
@@ -141,12 +140,13 @@ Read from OpenRocket 24.12's database as its motor oracle records it
 (`validation/oracles/openrocket/motor_database.py`, ADR-067: `length_m` and `launch_cg_x_m`), on
 the 45 rows whose header length is 1 mm or more from the catalog's. The launch center of gravity
 is half the header's length in all 45. The case length is the header's in 15, the catalog's in 24
-and neither in 6. The L1500T's case is 443 mm, with its center of gravity at 332.5 mm.
+and neither in 6. The L1500T's case is 443 mm, with its center of gravity at 332.5 mm. Measured
+from either end of the case, the center of gravity is 0.5 mm or more from HPR Sim's, half the
+catalog's length from the nozzle, in all 45. Which end OpenRocket measures from isn't recorded.
 
 ## How sure each source is
 
-- **High:** ThrustCurve's API as read [1] (the J315R, G80T and Quest A3 records changed on 14 and
-  16 December 2026); NAR sheets and the 1998 letter [9, 10]; Cesaroni's drawings [6] for the case
+- **High:** ThrustCurve's API as read [1]; NAR sheets and the 1998 letter [9, 10]; Cesaroni's drawings [6] for the case
   body (Pro98 loaded totals ±3 mm, its forward closure being approximate: **Inference**); [7].
 - **Medium:** the NAR list [8], a transcription to 1 mm, stable across 2013, 2016 and 2024
   except the K1750R (728, then 727 mm), but repeating measurements that include different parts;
@@ -157,7 +157,7 @@ and neither in 6. The L1500T's case is 443 mm, with its center of gravity at 332
 
 ## What the project can use
 
-The maker pages and PDFs are copyrighted, with no stated license; the NAR list and sheets are a
+The maker pages and PDFs state no license; the NAR list and sheets are a
 members' association's public documents. Cite them all; keep any copy under `refs/` only.
 ThrustCurve's records are published facts the project already uses (ADR-287).
 

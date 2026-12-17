@@ -6442,7 +6442,7 @@ fn a_digest_named_file_with_its_own_case_length_warns() {
     let lengths: Vec<&String> = named.iter().filter(|m| m.contains("#2067")).collect();
     assert_eq!(lengths.len(), 1, "{named:?}");
     assert!(
-        lengths[0].contains("gives its case as 665 mm long, and the catalog as 443 mm")
+        lengths[0].contains("gives the case as 665 mm long, and HPR Sim's motor catalog as 443 mm")
             && lengths[0].contains("the stability margin reads low, the safe side"),
         "{named:?}"
     );

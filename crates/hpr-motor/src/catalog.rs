@@ -1653,21 +1653,18 @@ impl DesignCurve<'_> {
     }
 
     /// The case length the file's own header gives, mm: a `.eng` header's third field, a `.rse`
-    /// engine's `len`. `None` for a file that doesn't read.
+    /// engine's `len`. `None` for a file that doesn't read or holds other than one motor, as
+    /// [`DesignCurve::motor`] refuses one.
     pub fn file_length_mm(&self) -> Option<f64> {
         match self.curve.format {
-            CurveFormat::Rasp => eng::parse(self.text)
-                .ok()?
-                .value
-                .entries
-                .first()
-                .map(|entry| entry.length_mm),
-            CurveFormat::RockSim => rse::parse(self.text)
-                .ok()?
-                .value
-                .engines
-                .first()
-                .map(|engine| engine.length_mm),
+            CurveFormat::Rasp => match eng::parse(self.text).ok()?.value.entries.as_slice() {
+                [entry] => Some(entry.length_mm),
+                _ => None,
+            },
+            CurveFormat::RockSim => match rse::parse(self.text).ok()?.value.engines.as_slice() {
+                [engine] => Some(engine.length_mm),
+                _ => None,
+            },
         }
     }
 
@@ -1676,12 +1673,13 @@ impl DesignCurve<'_> {
     ///
     /// The motor flies the entry's length, as every catalog motor does
     /// ([`SolidMotor::from_envelope`]): its mass is centered half that length forward of the
-    /// nozzle. A file the digest names that isn't the motor's default can give another length,
-    /// and that file's case, ending at the same nozzle, has its middle `(L_file − L_entry)/2`
-    /// forward of where the mass is centered. If the file's length is the right one, the mass
-    /// sits that far forward of where it flies: a longer file reads the stability margin low,
-    /// the safe side, and a shorter one high, the side that flatters. The entry's length is the
-    /// motor's default file's header, so only a file the digest names can draw this.
+    /// nozzle, and HPR Sim places a case of any length with its aft end at the nozzle
+    /// (`hpr_design::PlacedMotor`). A file the digest names that isn't the motor's default can
+    /// give another length. If that length is the right one, the mass sits `(L_file − L_entry)/2`
+    /// farther forward than it flies: a longer file reads the stability margin low, the safe side,
+    /// and a shorter one high, the side that flatters. The entry's length is the motor's default
+    /// file's header, so only a file the digest names can draw this. The `.ork` reader's own
+    /// size check, on the case a design records, warns above 1 mm rather than at it.
     ///
     /// [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
     /// [adr-439]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
@@ -1689,22 +1687,22 @@ impl DesignCurve<'_> {
         let file_mm = self.file_length_mm()?;
         let entry_mm = self.motor.length_mm;
         let longer_mm = file_mm - entry_mm;
-        // The lengths are written to a tenth of a millimeter or coarser; the allowance keeps a
+        // Headers give lengths to a thousandth of a millimeter or coarser; the allowance keeps a
         // difference of exactly 1 mm from falling under it in floating point.
         if !longer_mm.is_finite() || longer_mm.abs() < 1.0 - 1e-9 {
             return None;
         }
         let (side, margin) = if longer_mm > 0.0 {
-            ("aft of", "low, the safe side")
+            ("forward", "low, the safe side")
         } else {
-            ("forward of", "high, the side that flatters")
+            ("aft", "high, the side that flatters")
         };
         Some(format!(
-            "{}'s curve file {} gives its case as {file_mm} mm long, and the catalog as \
-             {entry_mm} mm. HPR Sim flies the catalog's length. Both cases end at the nozzle, so \
-             the motor's mass is centered {:.1} mm {side} the middle of the file's case. If \
-             the file's length is right, the stability margin reads {margin}. OpenRocket 24.12 \
-             places the mass elsewhere, so its margin differs too (issue #2067)",
+            "{}: its curve file {} gives the case as {file_mm} mm long, and HPR Sim's motor \
+             catalog as {entry_mm} mm. HPR Sim flies {entry_mm} mm, with the case's aft end at \
+             the nozzle. If {file_mm} mm is right, the motor's mass sits {:.1} mm farther {side} \
+             than flown, and the stability margin reads {margin}. OpenRocket 24.12 places the \
+             mass elsewhere, so its margin differs too (issue #2067)",
             self.motor.name(),
             self.curve.simfile_id,
             0.5 * longer_mm.abs(),
@@ -3763,10 +3761,10 @@ mod tests {
         );
         let warning = l1500t.length_warning().unwrap();
         for part in [
-            "AeroTech L1500T's curve file 5f4294d20002e900000003d3 gives its case as 665 mm long, and \
-             the catalog as 443 mm",
-            "HPR Sim flies the catalog's length",
-            "centered 111.0 mm aft of the middle of the file's case",
+            "AeroTech L1500T: its curve file 5f4294d20002e900000003d3 gives the case as 665 mm \
+             long, and HPR Sim's motor catalog as 443 mm",
+            "HPR Sim flies 443 mm, with the case's aft end at the nozzle",
+            "If 665 mm is right, the motor's mass sits 111.0 mm farther forward than flown",
             "the stability margin reads low, the safe side",
             "(issue #2067)",
         ] {
@@ -3779,8 +3777,8 @@ mod tests {
         );
         let warning = h70w.length_warning().unwrap();
         for part in [
-            "gives its case as 197 mm long, and the catalog as 229 mm",
-            "centered 16.0 mm forward of the middle of the file's case",
+            "gives the case as 197 mm long, and HPR Sim's motor catalog as 229 mm",
+            "the motor's mass sits 16.0 mm farther aft than flown",
             "the stability margin reads high, the side that flatters",
         ] {
             assert!(warning.contains(part), "{part:?} in {warning}");
@@ -3793,11 +3791,11 @@ mod tests {
         assert!(
             g25w.length_warning()
                 .unwrap()
-                .contains("124 mm long, and the catalog as 152.4 mm")
+                .contains("124 mm long, and HPR Sim's motor catalog as 152.4 mm")
                 && g25w
                     .length_warning()
                     .unwrap()
-                    .contains("centered 14.2 mm forward"),
+                    .contains("sits 14.2 mm farther aft"),
             "{:?}",
             g25w.length_warning()
         );
