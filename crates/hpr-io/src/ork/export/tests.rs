@@ -1334,7 +1334,11 @@ fn a_kept_stage_center_gives_way_to_an_edited_center_or_added_mass() {
     twice.rocket.stages[0].override_rule = hpr_design::StageOverrideRule::PartsInPlace;
     let (back, text, warnings) = written_and_read(&twice);
     assert!(warnings.is_empty(), "{warnings:?}");
-    assert_eq!(back.rocket.stages[0].overrides.cg_aft_m, Some(0.3), "{text}");
+    assert_eq!(
+        back.rocket.stages[0].overrides.cg_aft_m,
+        Some(0.3),
+        "{text}"
+    );
     assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
     assert_eq!(
         text.matches("<overridesubcomponentscg>").count(),
@@ -1357,12 +1361,20 @@ fn a_kept_stage_center_that_is_no_number_goes_back_beside_a_mass() {
     assert_eq!(stage.overrides.cg_aft_m, None);
     let (back, text, _) = written_and_read(&original);
     assert_eq!(back, original, "{text}");
-    assert_eq!(text.matches("<overridecg>abc</overridecg>").count(), 1, "{text}");
+    assert_eq!(
+        text.matches("<overridecg>abc</overridecg>").count(),
+        1,
+        "{text}"
+    );
 
     let mut centered = original.clone();
     centered.rocket.stages[0].overrides.cg_aft_m = Some(0.3);
     let (back, text, _) = written_and_read(&centered);
-    assert_eq!(back.rocket.stages[0].overrides.cg_aft_m, Some(0.3), "{text}");
+    assert_eq!(
+        back.rocket.stages[0].overrides.cg_aft_m,
+        Some(0.3),
+        "{text}"
+    );
     assert!(!text.contains("abc"), "{text}");
     assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
 }

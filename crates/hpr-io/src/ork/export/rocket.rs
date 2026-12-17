@@ -37,8 +37,8 @@ use super::super::Design;
 use super::super::attached::cluster_pattern;
 use super::super::document::Element;
 use super::super::extensions::{Kept, OpenRocketExtension, tag_key};
-use super::super::value::finite;
 use super::super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS};
+use super::super::value::finite;
 use super::super::value::{Dimension, OVERRIDE_FLAGS};
 use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
@@ -1189,9 +1189,8 @@ impl<'a> Writer<'a> {
                 .as_ref()
                 .is_some_and(|added| added.cg_aft_m.is_some());
         let states = states_center || whole.mass_kg.is_some() || stage.added_mass.is_some();
-        let gives_way = |kept: &Kept| {
-            states_center || (states && finite(kept.element.text().trim()).is_some())
-        };
+        let gives_way =
+            |kept: &Kept| states_center || (states && finite(kept.element.text().trim()).is_some());
         if self.kept_tags(at, "overridecg").any(gives_way) {
             let replaced: Vec<String> = std::iter::once("overridecg")
                 .chain(OVERRIDE_FLAGS)
