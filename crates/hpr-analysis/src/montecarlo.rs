@@ -195,7 +195,9 @@ impl FlightInputs {
     /// [`LaidOut::relay`]. `laid_out` is a layout of this design, or of one that differs from it
     /// only in its stages' overrides and its configurations' motors. The parts are then kept and
     /// only the stages are done again, so many flights of one design with their motors scaled
-    /// place its parts once. The simulation is [`FlightInputs::simulation`]'s, bit for bit; a
+    /// place its parts once. The simulation is [`FlightInputs::simulation`]'s, bit for bit, when
+    /// the rest of the two designs is bitwise equal, as a copy's or the same file read again is
+    /// (two values equal under `==` can still differ in a zero's sign; [`LaidOut::relay`]). A
     /// design that differs in anything else is laid out from the start.
     ///
     /// # Errors
