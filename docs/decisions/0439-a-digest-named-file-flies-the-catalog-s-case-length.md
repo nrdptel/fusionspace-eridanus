@@ -42,14 +42,17 @@ header's figure. The file's total impulse is 71% of the certified one.
 
 1. **A file the digest names flies the catalog entry's case length**, as every bundled motor does.
    The entry's length agrees with more published figures than the header's, and the largest gap is
-   the header's error. `a_file_the_digest_names_flies_the_entrys_length_and_warns_which_way`
+   most likely the header's error. `a_file_the_digest_names_flies_the_entrys_length_and_warns_which_way`
    (`hpr-motor`) pins it: the L1500T's file flies with its mass centered 221.5 mm forward of the
    nozzle, half of 443 mm.
 2. **A file whose own header gives a length 1 mm or more from the entry's draws a warning**
    (`DesignCurve::length_warning`, among `DesignCurve::warnings`, which the `.ork` reader adds to
-   the design's warnings). The two cases end at the same nozzle, so the mass is centered half the
-   difference from the middle of the file's case. The warning gives both lengths, that distance and
-   which way the margin errs if the file's length is right. A longer file reads it low, the safe
+   the design's warnings). HPR Sim places a case of any length with its aft end at the nozzle
+   (`PlacedMotor`), so if the file's length is right, the mass sits half the difference farther
+   forward (a longer file) or aft (a shorter one) than it flies. The warning gives both lengths,
+   that distance and which way the margin errs. Where the lengths differ by parts at the aft end,
+   such as a closure one source counts and another doesn't, the mass moves otherwise; the length
+   check finds no source that says where the mass sits. A longer file reads it low, the safe
    side; a shorter file reads it high, the side that flatters. The entry's length is the default
    file's header, so only a file the digest names can draw it. Of the 1,144 rows, 45 do: 29 longer
    and 16 shorter (`the_digest_rows_whose_file_gives_another_length_warn`, which also holds a row
@@ -59,7 +62,7 @@ header's figure. The file's total impulse is 71% of the certified one.
 3. **The margin's change, measured on the largest case.**
    `the_l1500ts_two_case_lengths_move_the_margin` (`hpr`) flies the L1500T's file on a 115 mm
    rocket with a 0.7 m motor tube, at its own 665 mm and at the entry's 443 mm, the same curve and
-   masses. The center of gravity moves 59.7 mm. The margin at launch, at Mach 0.3, is 1.05 calibers
+   masses, 4.27 kg loaded. The center of gravity moves 59.7 mm. The margin at launch, at Mach 0.3, is 1.05 calibers
    on the file's length and 0.53 on the entry's.
 
 **OpenRocket.** OpenRocket 24.12 mixes the two lengths. For the L1500T its

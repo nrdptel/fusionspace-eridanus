@@ -375,7 +375,7 @@ nozzle, and centers the motor's whole mass half the catalog's length forward of 
 For 45 of the table's rows (44 files, since one sits under two digests), the file's header gives a
 length 1 mm (0.039 in) or more from the catalog's: 29 longer, 16 shorter, by 1 to 222 mm (0.039 to
 8.74 in). A design that flies one draws a warning. It gives both lengths and how much farther
-forward or aft the mass sits if the file's length is right. Then the
+forward or aft the mass sits if the file's length is right. If so, the
 [stability margin](../glossary.md#stability-margin) reads low for a longer file, the safe side. For
 a shorter one it reads high, the side that flatters. Neither length is reliably right. Of the 46
 rows checked against makers' and certification figures, 12 side with the catalog and 9 with the
@@ -388,7 +388,7 @@ The largest is the AeroTech L1500T. Its file says 665 mm (26.2 in), and so does 
 list. The catalog and the 1998 certification letter say 443 mm (17.4 in). The 443 mm (17.4 in) is the better
 supported: the letter measured it, and the file's total impulse is 71% of the certified one, so the
 file may not be this motor's curve at all. A test rocket shows the size: 115 mm (4.5 in) across and
-4.27 kg (9.41 lb) loaded. Its margin at launch, at Mach 0.3, is 0.53
+4.27 kg (9.4 lb) loaded. Its margin at launch, at Mach 0.3, is 0.53
 [calibers](../glossary.md#caliber) on the catalog's 443 mm (17.4 in) and 1.05 on the file's 665 mm (26.2 in). The
 file's length moves the center of gravity 59.7 mm (2.35 in) forward. A rocket whose motor is a
 smaller share of its mass moves less. OpenRocket 24.12 mixes the two lengths. It gives the motor

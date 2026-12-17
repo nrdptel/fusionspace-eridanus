@@ -1,4 +1,4 @@
-# Motor lengths of the 46 digest-named files: the catalog's or the header's?
+# Motor lengths of 46 digest rows: the catalog's or the header's?
 
 **In short.** For the 46 rows of the digest table where half the catalog's length is 0.5 mm or more
 from OpenRocket 24.12's center of gravity (in 45 of them the file's header gives another length),
