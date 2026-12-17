@@ -36,8 +36,9 @@ use hpr_design::{Density, Material};
 use super::super::Design;
 use super::super::attached::cluster_pattern;
 use super::super::document::Element;
-use super::super::extensions::{OpenRocketExtension, tag_key};
+use super::super::extensions::{Kept, OpenRocketExtension, tag_key};
 use super::super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS};
+use super::super::value::finite;
 use super::super::value::{Dimension, OVERRIDE_FLAGS};
 use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
@@ -46,9 +47,12 @@ use super::{motors, recovery};
 /// The path of the rocket element, which every part's path starts with.
 const ROCKET: &str = "openrocket/rocket";
 
-/// The `<rocket>` element for `design`.
-pub(super) fn rocket(design: &Design, warnings: &mut Vec<Warning>) -> Element {
-    Writer::new(design, warnings).rocket()
+/// The `<rocket>` element for `design`, and the paths of the kept tags that what the design now
+/// states replaces, which the splice leaves out ([`super::kept::splice`]).
+pub(super) fn rocket(design: &Design, warnings: &mut Vec<Warning>) -> (Element, BTreeSet<String>) {
+    let mut writer = Writer::new(design, warnings);
+    let rocket = writer.rocket();
+    (rocket, writer.superseded)
 }
 
 /// Writes the rocket, knowing where the kept parts go and which part tags the file had.
@@ -63,6 +67,10 @@ struct Writer<'a> {
     known: BTreeSet<String>,
     /// The parallel stages hung on each component, by its id, with their indices.
     hung: BTreeMap<&'a str, Vec<(usize, &'a Stage)>>,
+    /// The paths of the kept tags that what the design states now replaces: a stage's center kept
+    /// as written, and its flags, beside a mass, center or added mass the design was edited to
+    /// state ([`Self::stage_overrides`]). They are not put back.
+    superseded: BTreeSet<String>,
     /// Where what cannot be written so it reads back the same is said.
     warnings: &'a mut Vec<Warning>,
 }
@@ -102,6 +110,7 @@ impl<'a> Writer<'a> {
             kept,
             known,
             hung,
+            superseded: BTreeSet::new(),
             warnings,
         }
     }
@@ -155,10 +164,17 @@ impl<'a> Writer<'a> {
         }
     }
 
-    /// Whether what the design keeps holds a `<name>` tag of the element at `at` itself.
+    /// Whether what the design keeps holds a `<name>` tag of the element at `at` itself, one that
+    /// goes back: not one the design now replaces ([`Self::superseded`]).
     fn keeps_tag(&self, at: &str, name: &str) -> bool {
+        self.kept_tags(at, name)
+            .any(|kept| !self.superseded.contains(&kept.at))
+    }
+
+    /// The `<name>` tags of the element at `at` itself that the design keeps.
+    fn kept_tags<'b>(&'b self, at: &str, name: &str) -> impl Iterator<Item = &'b Kept> + use<'b> {
         let prefix = format!("{at}/@{name}[");
-        self.kept.tags.iter().any(|kept| {
+        self.kept.tags.iter().filter(move |kept| {
             kept.at
                 .strip_prefix(&prefix)
                 .is_some_and(|rest| !rest.contains('/'))
@@ -1159,6 +1175,33 @@ impl<'a> Writer<'a> {
     fn stage_overrides(&mut self, element: &mut Element, at: &str, stage: &Stage) {
         let whole = &stage.overrides;
         let drag = stage.drag_override;
+        // A center the reader kept as a number covers none of the stage's parts and comes with
+        // no mass override (`stage_overrides` in `super::super::component`), and every flag was
+        // kept beside it. A design that now states the stage's mass, its center or an added mass
+        // says what those tags said, so they give way to what is written here. Put back, they
+        // would replace it, and the stage would read back with the file's old center, or with
+        // its added mass at the old station (#1479). A center kept because it isn't a number
+        // (`Values::number`) says nothing the design states unless the design states a center:
+        // beside a mass alone it goes back as kept.
+        let states_center = whole.cg_aft_m.is_some()
+            || stage
+                .added_mass
+                .as_ref()
+                .is_some_and(|added| added.cg_aft_m.is_some());
+        let states = states_center || whole.mass_kg.is_some() || stage.added_mass.is_some();
+        let gives_way =
+            |kept: &Kept| states_center || (states && finite(kept.element.text().trim()).is_some());
+        if self.kept_tags(at, "overridecg").any(gives_way) {
+            let replaced: Vec<String> = std::iter::once("overridecg")
+                .chain(OVERRIDE_FLAGS)
+                .flat_map(|name| {
+                    self.kept_tags(at, name)
+                        .map(|kept| kept.at.clone())
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            self.superseded.extend(replaced);
+        }
         if stage.override_rule.is_rescaled()
             && (whole.mass_kg.is_some() || whole.cg_aft_m.is_some())
             && whole.inertia.is_none()
@@ -1293,6 +1336,7 @@ impl<'a> Writer<'a> {
             .iter()
             .map(|kept| kept.at.as_str())
             .chain(self.kept.attributes.iter().map(|kept| kept.at.as_str()))
+            .filter(|path| !self.superseded.contains(*path))
             .filter_map(|path| path.strip_prefix(&prefix))
             .collect();
         let most = element.elements().count().saturating_add(paths.len());

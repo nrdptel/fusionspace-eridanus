@@ -1562,6 +1562,83 @@ fn two_stage_ork() -> &'static str {
     &example[start..end]
 }
 
+/// A `.ork` stage whose center override covers its parts is read with its parts left in place,
+/// as OpenRocket weighs it (ADR-340), and its flight warns of #1424 (M10.2b27), naming the
+/// stage, on a drag of its own too. One that covers none of them and states no mass is kept as
+/// written and changes nothing, so the flight doesn't.
+#[test]
+fn a_stage_center_override_covering_its_parts_warns_of_its_inertia() {
+    let stage = "<stage><name>Sustainer</name><id>sustainer-stage</id>";
+    assert_eq!(two_stage_ork().matches(stage).count(), 1);
+    let numbers = |flight: &Flight| -> Vec<u32> {
+        flight
+            .issue_warnings()
+            .iter()
+            .map(hpr_sim::issues::IssueWarning::number)
+            .collect()
+    };
+    let environment = environment();
+    let fly = |covers: Option<bool>| {
+        let ork = match covers {
+            Some(covers) => two_stage_ork().replacen(
+                stage,
+                &format!(
+                    "{stage}<overridecg>0.25</overridecg>\
+                     <overridesubcomponentscg>{covers}</overridesubcomponentscg>"
+                ),
+                1,
+            ),
+            None => two_stage_ork().to_owned(),
+        };
+        let file = hpr_io::ork::read(ork.as_bytes()).unwrap().value;
+        let design = hpr_io::ork::design(&file).value;
+        let configuration = &design.motors.configurations[0];
+        let rocket = Rocket::from_design(design.rocket.clone(), &configuration.id).unwrap();
+        (
+            design.rocket,
+            Flight::builder(&rocket, &environment, 1.5).fly().unwrap(),
+        )
+    };
+    let (design, covered) = fly(Some(true));
+    assert_eq!(
+        design.stages[0].override_rule,
+        hpr_design::StageOverrideRule::PartsInPlace
+    );
+    assert_eq!(design.stages[0].overrides.cg_aft_m, Some(0.25));
+    assert!(numbers(&covered).contains(&1424), "{:?}", numbers(&covered));
+    let warning = covered
+        .issue_warnings()
+        .iter()
+        .find(|warning| warning.number() == 1424)
+        .unwrap();
+    assert_eq!(warning.parts, ["sustainer-stage"]);
+    assert_eq!(warning.issue.kind(), hpr_sim::issues::IssueKind::Flight);
+    for covers in [Some(false), None] {
+        let (design, flight) = fly(covers);
+        assert_eq!(design.stages[0].overrides.cg_aft_m, None, "{covers:?}");
+        assert!(!numbers(&flight).contains(&1424), "{covers:?}");
+    }
+    // A drag table of the flight's own keeps it: the inertia is the rocket's mass, not its drag.
+    let ork = two_stage_ork().replacen(
+        stage,
+        &format!(
+            "{stage}<overridecg>0.25</overridecg>\
+             <overridesubcomponentscg>true</overridesubcomponentscg>"
+        ),
+        1,
+    );
+    let file = hpr_io::ork::read(ork.as_bytes()).unwrap().value;
+    let design = hpr_io::ork::design(&file).value;
+    let rocket =
+        Rocket::from_design(design.rocket.clone(), &design.motors.configurations[0].id).unwrap();
+    let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
+    let tabled = Flight::builder(&rocket, &environment, 1.5)
+        .drag_table(table)
+        .fly()
+        .unwrap();
+    assert!(numbers(&tabled).contains(&1424), "{:?}", numbers(&tabled));
+}
+
 /// A tube fin set flown through [`Flight`] warns of #228 and #679 (M10.2b21, ADR-426). A drag
 /// table of the flight's own drops #228, a drag issue, but keeps #679, a stability one (ADR-181).
 /// A normal-force table of its own, the buildup's slope and center at Mach 0.3 held flat, drops

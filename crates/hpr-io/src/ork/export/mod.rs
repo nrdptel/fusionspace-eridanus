@@ -81,7 +81,8 @@ pub fn document(design: &Design) -> Imported<Document> {
     let mut root = xml::element("openrocket");
     root.with_attribute("version", SCHEMA.to_string())
         .with_attribute("creator", creator());
-    root.push(rocket::rocket(design, &mut warnings));
+    let (rocket, superseded) = rocket::rocket(design, &mut warnings);
+    root.push(rocket);
     if let Some(simulations) = simulations::simulations(design, &mut warnings) {
         root.push(simulations);
     }
@@ -90,7 +91,11 @@ pub fn document(design: &Design) -> Imported<Document> {
         creator: Some(creator()),
         root,
     };
-    warnings.extend(kept::splice(&mut document, &design.extensions.x_openrocket));
+    warnings.extend(kept::splice(
+        &mut document,
+        &design.extensions.x_openrocket,
+        &superseded,
+    ));
     Imported {
         value: document,
         warnings,

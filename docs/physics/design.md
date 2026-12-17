@@ -491,6 +491,21 @@ with OpenRocket 24.12, and by hand.
     [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432) records it.
     About the axis the two agree, but for one booster under a covering mass, where HPR Sim's
     is 0.103% under. The parallel stage alone matches on each.
+  - <a id="inertia-beside-a-stages-override"></a>*What a flight says.* Neither tool's figure is
+    measured on a flying rocket: a stage's overrides say what it weighs and where it balances,
+    not how its mass is spread. So a flight warns wherever HPR Sim weighs a stage with its parts
+    left in place (a `.ork` stage's override with its *override for all subcomponents* box
+    ticked), beside an override that states its mass or its center:
+    [#1424](https://github.com/nrdptel/fusionspace-eridanus/issues/1424) on a stage on the axis,
+    and [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432) on a parallel stage
+    ([the flight-path warnings](../VALIDATION.md#the-flight-path-warnings)). A covering mass alone
+    on the axis is among them: no probe has measured it with a motor aboard, but the sum above
+    holds the whole stated mass beside the parts, so it counts them twice once the motor moves the
+    rocket's center off the stage's
+    ([#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078)). A stage that states its
+    inertia too (the `inertia` of its overrides, in an HPR Sim design), or one under HPR Sim's
+    default rule, warns of neither. Where the apogee or the drift sits near a limit, leave room on
+    both sides.
 - The stage a parallel stage hangs on can't carry an added mass above zero with no station. Where the
   parallel stage is one booster off the axis, it can't carry one at a station either. The
   layout refuses both. OpenRocket weighs that

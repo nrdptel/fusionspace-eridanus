@@ -46,6 +46,7 @@ closed = [
   { number = 1067, by = "pull request #2069 (M10.2b26, ADR-435): the reader places a fin tab by the last <tabposition>, as OpenRocket 24.12 applies it, and reads absolute and after as it measures them, held to nine probe designs; the writer measures the place from the end the last copy names", fixed = true },
   { number = 1353, by = "pull request #2069 (M10.2b26, ADR-435): a .ork motor's <nozzleexitdiameter> becomes its nozzle, flown against standard sea-level pressure, as OpenRocket 26.xx flies it, and is written back", fixed = true },
   { number = 1552, by = "pull request #2069 (M10.2b26, ADR-435): the .orc reader warns of a surface material over 1 kg/m2, twice the heaviest cloth PIA-C-8021C lists, and a design check warns of a canopy or streamer cut from one", fixed = true },
+  { number = 1479, by = "pull request #2081 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
 ]
 
 [audit]
@@ -2127,8 +2128,8 @@ sort = "unknown"
 bears_on = "inertia across the axis with a motor aboard"
 side = "reads 1.6% low at launch, 1.1% at burnout"
 evidence = "Pinned 1.6%/1.1% under OpenRocket on the airframe probe; inertia has no listed flattering direction, and OpenRocket's sum may not be a rigid body's (comment)."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::StageCenterInertia in crates/hpr-sim/src/issues.rs (M10.2b27, ADR-436): on any flight of a design whose stage on the axis states its mass or center of gravity with its parts left in place, the rule a .ork's covering override is read with; the inertia stays HPR Sim's one body"
 
 [[issue]]
 number = 1429
@@ -2162,8 +2163,8 @@ sort = "unknown"
 bears_on = "rocket inertia with a parallel stage's covering override"
 side = "reads 0.07-4.67% low vs OpenRocket"
 evidence = "Rocket inertia across the axis short of OpenRocket's by 0.22-0.79% and 0.070-4.673% on probes; OpenRocket's sum is no single body's; inertia has no listed flattering direction."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::ParallelStageInertia in crates/hpr-sim/src/issues.rs (M10.2b27, ADR-436): on any flight of a design whose parallel stage states its mass or center of gravity with its parts left in place; the inertia stays HPR Sim's one body"
 
 [[issue]]
 number = 1436
@@ -2189,16 +2190,6 @@ sort = "flattering"
 bears_on = "Monte Carlo deployment-delay spread (page guidance)"
 side = "delay spread too narrow"
 evidence = "Page sizes delay SD 0.2-0.9 s from bench firings; 30 logged flights show 1.03 s, bench 90% interval held only 70-73%; issue calls it flattering."
-warned = false
-warned_by = ""
-
-[[issue]]
-number = 1479
-title = "An edited stage center or added mass is overwritten by the center the reader kep"
-sort = "unknown"
-bears_on = "stage center of mass after an edited .ork round trip"
-side = "sign not measured"
-evidence = "Edited stage's center or added mass read back at the old kept center; seen in review, not reproduced; direction depends on the edit."
 warned = false
 warned_by = ""
 

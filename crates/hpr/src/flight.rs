@@ -526,6 +526,12 @@ impl Flight {
             &simulation.assembly().layout,
             summary.max_mach,
         ));
+        // A stage's overrides that leave its parts in place, beside OpenRocket's sum of them
+        // (#1424, #1432); the stack's layout holds every stage.
+        issue_warnings.extend(hpr_sim::issues::stage_inertia_issue_warnings(
+            &simulation.assembly().layout,
+            summary.max_mach,
+        ));
         issue_warnings.extend(hpr_sim::issues::body_station_issue_warnings(
             &stations,
             summary.max_mach,
@@ -667,7 +673,7 @@ impl Flight {
     /// and the pushed partings' (#179, #354, #666, #673), the descent's (#741, #756, #1038, #1165,
     /// #1264), HPR Sim's own stability ones unless it flies a normal-force table of its own
     /// ([`FlightBuilder::normal_force_table`]), which meets #672 in their place, and those whose
-    /// signs depend on the case, which no table changes (#8, #106, #213, #219). Empty
+    /// signs depend on the case, which no table changes (#8, #106, #213, #219, #1424, #1432). Empty
     /// for a flight that meets none, and for a record saved before the warnings were kept.
     #[must_use]
     pub fn issue_warnings(&self) -> &[IssueWarning] {
