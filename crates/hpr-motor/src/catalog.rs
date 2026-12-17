@@ -1675,10 +1675,10 @@ impl DesignCurve<'_> {
     /// entry's ([issue #2067][i2067], [ADR-439][adr-439]); `None` for one within it.
     ///
     /// The motor flies the entry's length, as every catalog motor does
-    /// ([`SolidMotor::from_envelope`]): its mass is centred half that length forward of the
+    /// ([`SolidMotor::from_envelope`]): its mass is centered half that length forward of the
     /// nozzle. A file the digest names that isn't the motor's default can give another length,
     /// and that file's case, ending at the same nozzle, has its middle `(L_file − L_entry)/2`
-    /// forward of where the mass is centred. If the file's length is the right one, the mass
+    /// forward of where the mass is centered. If the file's length is the right one, the mass
     /// sits that far forward of where it flies: a longer file reads the stability margin low,
     /// the safe side, and a shorter one high, the side that flatters. The entry's length is the
     /// motor's default file's header, so only a file the digest names can draw this.
@@ -1702,7 +1702,7 @@ impl DesignCurve<'_> {
         Some(format!(
             "{}'s curve file {} gives its case as {file_mm} mm long, and the catalog as \
              {entry_mm} mm. HPR Sim flies the catalog's length. Both cases end at the nozzle, so \
-             the motor's mass is centred {:.1} mm {side} the middle of the file's case. If \
+             the motor's mass is centered {:.1} mm {side} the middle of the file's case. If \
              the file's length is right, the stability margin reads {margin}. OpenRocket 24.12 \
              places the mass elsewhere, so its margin differs too (issue #2067)",
             self.motor.name(),
@@ -3748,7 +3748,7 @@ mod tests {
         assert_eq!(l1500t.source, DesignCurveSource::Digest);
         assert_eq!(l1500t.file_length_mm(), Some(665.0));
         assert_eq!(l1500t.motor.length_mm, 443.0);
-        // Its dry case and its propellant are centred half the entry's length from the nozzle.
+        // Its dry case and its propellant are centered half the entry's length from the nozzle.
         let motor = l1500t.motor().unwrap();
         assert!(
             (motor.dry().cg_m - 0.2215).abs() < 1e-12,
@@ -3766,7 +3766,7 @@ mod tests {
             "AeroTech L1500T's curve file 5f4294d20002e900000003d3 gives its case as 665 mm long, and \
              the catalog as 443 mm",
             "HPR Sim flies the catalog's length",
-            "centred 111.0 mm aft of the middle of the file's case",
+            "centered 111.0 mm aft of the middle of the file's case",
             "the stability margin reads low, the safe side",
             "(issue #2067)",
         ] {
@@ -3780,7 +3780,7 @@ mod tests {
         let warning = h70w.length_warning().unwrap();
         for part in [
             "gives its case as 197 mm long, and the catalog as 229 mm",
-            "centred 16.0 mm forward of the middle of the file's case",
+            "centered 16.0 mm forward of the middle of the file's case",
             "the stability margin reads high, the side that flatters",
         ] {
             assert!(warning.contains(part), "{part:?} in {warning}");
@@ -3797,7 +3797,7 @@ mod tests {
                 && g25w
                     .length_warning()
                     .unwrap()
-                    .contains("centred 14.2 mm forward"),
+                    .contains("centered 14.2 mm forward"),
             "{:?}",
             g25w.length_warning()
         );

@@ -1,7 +1,7 @@
 # ADR-439: A digest-named file flies the catalog's case length, and warns where its own differs (2026-12-17)
 
 - **Status:** accepted; closes [#2067][i2067]; amends [ADR-434][adr-434] decision 2 by saying which case length a file the digest names flies; changes no sort, tolerance or reference
-- **Summary:** A `.ork` motor whose digest names a bundled file flies that file's curve and masses ([ADR-434][adr-434]) in the catalog entry's case, as before. For 45 of the 1,144 files the digest table names, the file's own header gives a length 1 mm or more from the entry's. Published figures side with the entry's length more often than the header's, so the entry's stays. A design that flies one of the 45 now draws a warning that gives both lengths and which way the margin errs if the file is right. On the largest case, the AeroTech L1500T, the two lengths put a 115 mm rocket's margin at launch 0.52 calibers apart.
+- **Summary:** A `.ork` motor whose digest names a bundled file flies that file's curve and masses ([ADR-434][adr-434]) in the catalog entry's case, as before. For 45 of the 1,144 files the digest table names, the file's own header gives a length 1 mm (0.039 in) or more from the entry's. Published figures side with the entry's length more often than the header's, so the entry's stays. A design that flies one of the 45 now draws a warning that gives both lengths and which way the margin errs if the file is right. On the largest case, the AeroTech L1500T, the two lengths put a 115 mm (4.5 in) rocket's margin at launch 0.52 calibers apart.
 
 [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
 [adr-434]: 0434-m10-2b17-in-three-and-the-motors-a-file-names.md

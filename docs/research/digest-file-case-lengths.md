@@ -23,7 +23,7 @@ NAR data sheets [9] or a Tripoli Motor Testing letter [10].
 A side agrees when it is within 1 mm of the figure, or within the figure's stated rounding (an
 inch figure to 0.1 in is good to ±1.3 mm). The **verdict** takes the maker's figure where there
 is a usable one, else the certification record. C is the catalog's length, H the header's, B
-both, N neither, — none found. Lengths are in mm. Table keys: AS [2], C38 [5], D54, D75 and D98
+both, N neither, and "none" means none was found. Lengths are in mm. Table keys: AS [2], C38 [5], D54, D75 and D98
 [6], AMW [7], N24 the 2024 list [8], NS a NAR sheet [9], TMT [10].
 
 The catalog's `length_mm` is its default file's header, not ThrustCurve's record (its own
@@ -34,50 +34,50 @@ more than 1 mm in 14.
 
 | # | Motor | Catalog | Header | TC now | Maker, mm [source] | Says | Cert, mm [source] | Says | Verdict |
 |--:|---|--:|--:|--:|---|:-:|---|:-:|:-:|
-| 1 | AeroTech L1500T | 443 | 665 | 443 | — ‡ | — | 443 [TMT]; 665 [N24] | C/H | **C** |
+| 1 | AeroTech L1500T | 443 | 665 | 443 | none ‡ | none | 443 [TMT]; 665 [N24] | C/H | **C** |
 | 2 | CTI 5933M1770-P | 893 | 937 | 893 | 936.5 / 949 [D75] | H/N | 893 [N24] | C | **H** |
-| 3 | AeroTech I225FJ | 202 | 240 | 240 ≠ | — | — | 250 [N24] | N | **N** |
+| 3 | AeroTech I225FJ | 202 | 240 | 240 ≠ | none | none | 250 [N24] | N | **N** |
 | 4 | CTI 14005N1100-P | 1,010 | 1,046 | 1,046 ≠ | 1,067–1,080 [D98] | N | 1,046 [N24] | H | **N** |
 | 5 | CTI 4842L610-P | 394 | 427 | 394 | 451–465 [D98] | N | 394 [N24] | C | **N** |
-| 6 | AeroTech H70W | 229 | 197 | 229 | — | — | — | — | **—** |
+| 6 | AeroTech H70W | 229 | 197 | 229 | none | none | none | none | **none** |
 | 7 | AeroTech G25W | 152.4 | 124 | 124 ≠ | 140 [AS] | N | 124 [NS] | H | **N** |
 | 8 | AeroTech K2050ST (.rse) | 383 | 410 | 383 | 437 [AS] | N | 381 [N24] | N | **N** |
 | 9 | AeroTech K2050ST (.eng) | 383 | 410 | 383 | 437 [AS] | N | 381 [N24] | N | **N** |
 | 10 | AeroTech M2500T | 751 | 732 | 751 | 732 [AS] | H | 751 [N24] | C | **H** |
 | 11 | AeroTech M1939W | 732 | 751 | 732 | 732 [AS] | C | 732 [N24] | C | **C** |
-| 12 | AeroTech H55W | 191 | 172 | 191 | — | — | 191 [N24] | C | **C** |
+| 12 | AeroTech H55W | 191 | 172 | 191 | none | none | 191 [N24] | C | **C** |
 | 13 | AeroTech M1419W | 579 | 597 | 579 | 597 [AS] | H | 579 [N24] | C | **H** |
 | 14 | AeroTech G78G/L | 146 | 128 | 124 ≠ | 124 [AS] | N | 146 [NS] | C | **N** |
 | 15 | AeroTech G78G/L (again) | 146 | 128 | 124 ≠ | 124 [AS] | N | 146 [NS] | C | **N** |
-| 16 | AeroTech L952W | 427 | 443 | 427 | — | — | 427 [N24] | C | **C** |
+| 16 | AeroTech L952W | 427 | 443 | 427 | none | none | 427 [N24] | C | **C** |
 | 17 | AeroTech J315R | 243 | 230 | 230 ≠ | 243 [AS] | C | 230 [N24] | H | **C** |
 | 18 | AeroTech J275W | 230 | 241 | 230 | 243 [AS] | N | 230 [N24] | C | **N** |
-| 19 | AeroTech H112J | 202 | 191 | 191 ≠ | — | — | 191 [N24] | H | **H** |
+| 19 | AeroTech H112J | 202 | 191 | 191 ≠ | none | none | 191 [N24] | H | **H** |
 | 20 | AeroTech I161W | 191 | 202 | 191 | 213 [AS] | N | 191 [N24] | C | **N** |
-| 21 | Quest Micro Maxx | 26 | 16 | 26 | — | — | 26 [NS] | C | **C** |
+| 21 | Quest Micro Maxx | 26 | 16 | 26 | none | none | 26 [NS] | C | **C** |
 | 22 | CTI 1195J295-16A | 320 | 329 | 320 | 334.9 [D54] | N | 320 [N24] | C | **N** |
-| 23 | AeroTech O5500X-PS | 1,499 | 1,507 | 1,507 ≠ | 1,408 [AS] | N | — | — | **N** |
-| 24 | AeroTech N4800T | 1,194 | 1,201 | 1,201 ≠ | — | — | 1,201 [N24] | H | **H** |
+| 23 | AeroTech O5500X-PS | 1,499 | 1,507 | 1,507 ≠ | 1,408 [AS] | N | none | none | **N** |
+| 24 | AeroTech N4800T | 1,194 | 1,201 | 1,201 ≠ | none | none | 1,201 [N24] | H | **H** |
 | 25 | AeroTech F32T | 95 | 95 | 95 | 95 [AS] | B | 90 [NS] | N | **B** |
-| 26 | AeroTech I132W | 335 | 330 | 335 | — | — | — | — | **—** |
+| 26 | AeroTech I132W | 335 | 330 | 335 | none | none | none | none | **none** |
 | 27 | CTI 601I350-16A | 362 | 367 | 360 ≠ | 367 [C38] | H | 367 [N24] | H | **H** |
-| 28 | AeroTech G71R | 120 | 124 | 124 ≠ | — | — | 124 [NS] | H | **H** |
+| 28 | AeroTech G71R | 120 | 124 | 124 ≠ | none | none | 124 [NS] | H | **H** |
 | 29 | AeroTech G80T | 124 | 128 | 124 | 124 [AS] | C | 128 [NS] | H | **C** |
 | 30 | AMW M1350WW (75-6000) | 781 | 785 | 785 ≠ | 785 [AMW] | H | 785 [NS] | H | **H** |
 | 31 | AeroTech H45W | 194 | 191 | 194 | 203 [AS] | N | 203 [N24] | N | **N** |
-| 32 | AeroTech G8ST | 156 | 153 | 156 | — | — | 156 [N24] | C | **C** |
+| 32 | AeroTech G8ST | 156 | 153 | 156 | none | none | 156 [N24] | C | **C** |
 | 33 | CTI 382I170-14A | 242 | 245 | 245 ≠ | 245 [C38] | H | 245 [N24] | H | **H** |
 | 34 | AeroTech G12ST | 153 | 156 | 156 ≠ | 147 [AS] | N | 156 [N24] | H | **N** |
-| 35 | AeroTech H73J | 152 | 154 | 152 | — | — | 152 [N24] | C | **C** |
+| 35 | AeroTech H73J | 152 | 154 | 152 | none | none | 152 [N24] | C | **C** |
 | 36 | AeroTech H242T | 152 | 154 | 152 | 152 [AS] | C | 152 [N24] | C | **C** |
 | 37 | CTI 117G69-14A (file 133) | 126 | 127 | 127 ≠ | 127 [C38] | B | 127 [N24] | B | **B** |
-| 38 | AeroTech G75J | 194 | 195 | 194 | — | — | 194 [N24] | B | **B** |
-| 39 | AeroTech I195J | 298 | 297 | 299 ≠ | — | — | 299 [N24] | C | **C** |
+| 38 | AeroTech G75J | 194 | 195 | 194 | none | none | 194 [N24] | B | **B** |
+| 39 | AeroTech I195J | 298 | 297 | 299 ≠ | none | none | 299 [N24] | C | **C** |
 | 40 | CTI 117G69-14A (file 131) | 126 | 127 | 127 ≠ | 127 [C38] | B | 127 [N24] | B | **B** |
 | 41 | Kosdon/AT K1750R | 728 | 727 | 727 ≠ | 728 [AMW] | B | 727 [N24] | B | **B** |
 | 42 | AeroTech H128W | 194 | 195 | 194 | 184 [AS] | N | 194 [N24] | B | **N** |
 | 43 | Quest A3 (Q-Jet) | 80 | 81 | 81 ≠ | 70 [AS] | N | 80 [N24] | B | **N** |
-| 44 | AeroTech I435T | 298 | 297 | 299 ≠ | 213 [AS] † | — | 299 [N24] | C | **C** |
+| 44 | AeroTech I435T | 298 | 297 | 299 ≠ | 213 [AS] † | none | 299 [N24] | C | **C** |
 | 45 | AeroTech I284W | 298 | 297 | 299 ≠ | 297 [AS] | B | 299 [N24] | C | **B** |
 | 46 | AeroTech H220T | 238 | 239 | 238 | 229 [AS] | N | 238 [NS] | B | **N** |
 
