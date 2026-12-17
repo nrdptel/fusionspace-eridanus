@@ -1203,11 +1203,19 @@ fn a_fin_on_a_nose_cone_round_trips_as_its_outline() {
 /// A stage whose `<overridecg>` covers none of its parts, with no mass override, as OpenRocket
 /// 24.12 can save one: the design holds no center for it and keeps the tag as written.
 fn a_stage_with_a_center_of_its_own() -> Design {
-    let xml = br#"<?xml version="1.0" encoding="UTF-8"?>
+    a_stage_overridden(
+        "<overridecg>0.45</overridecg><overridesubcomponentscg>false</overridesubcomponentscg>",
+    )
+}
+
+/// A one-stage design, a nose and a tube, whose stage carries `overrides` as written.
+fn a_stage_overridden(overrides: &str) -> Design {
+    let xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
 <openrocket version="1.10" creator="OpenRocket 24.12">
   <rocket><name>Invented centered stage</name><referencetype>maximum</referencetype>
     <subcomponents><stage><name>Sustainer</name><id>stage</id>
-      <overridecg>0.45</overridecg><overridesubcomponentscg>false</overridesubcomponentscg>
+      {overrides}
       <subcomponents>
       <nosecone><name>Nose</name><id>nose</id>
         <material type="bulk" density="1050.0">Invented plastic</material>
@@ -1217,8 +1225,9 @@ fn a_stage_with_a_center_of_its_own() -> Design {
         <material type="bulk" density="680.0">Invented card</material>
         <length>0.6</length><thickness>0.0015</thickness><radius>0.04</radius></bodytube>
     </subcomponents></stage></subcomponents></rocket>
-</openrocket>"#;
-    design_of(xml)
+</openrocket>"#
+    );
+    design_of(xml.as_bytes())
 }
 
 /// Issue #1479: a stage's `<overridecg>` the design keeps as written gives way to a center or an
@@ -1296,4 +1305,64 @@ fn a_kept_stage_center_gives_way_to_an_edited_center_or_added_mass() {
         "{text}"
     );
     assert!(!text.contains("<overridecg>"), "{text}");
+
+    // And to a stage mass alone: the kept center and its flag don't put the mass at 0.45 m.
+    let mut weighed = original.clone();
+    weighed.rocket.stages[0].overrides.mass_kg = Some(1.0);
+    weighed.rocket.stages[0].override_rule = hpr_design::StageOverrideRule::PartsInPlace;
+    let (back, text, warnings) = written_and_read(&weighed);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    let stage = &back.rocket.stages[0];
+    assert_eq!(
+        stage.overrides,
+        hpr_design::Overrides {
+            mass_kg: Some(1.0),
+            ..hpr_design::Overrides::default()
+        },
+        "{text}"
+    );
+    assert_eq!(stage.added_mass, None, "{text}");
+    assert!(!text.contains("0.45"), "the kept center is dropped: {text}");
+
+    // A center and its flag kept twice give way once each: no copy of the written ones.
+    let mut twice = a_stage_overridden(
+        "<overridecg>0.45</overridecg><overridecg>0.45</overridecg>\
+         <overridesubcomponentscg>false</overridesubcomponentscg>\
+         <overridesubcomponentscg>false</overridesubcomponentscg>",
+    );
+    twice.rocket.stages[0].overrides.cg_aft_m = Some(0.3);
+    twice.rocket.stages[0].override_rule = hpr_design::StageOverrideRule::PartsInPlace;
+    let (back, text, warnings) = written_and_read(&twice);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(back.rocket.stages[0].overrides.cg_aft_m, Some(0.3), "{text}");
+    assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
+    assert_eq!(
+        text.matches("<overridesubcomponentscg>").count(),
+        1,
+        "{text}"
+    );
+}
+
+/// A stage center kept because it isn't a number, beside a mass override that covers the parts,
+/// goes back unedited; a center the design is edited to state replaces it (#1479).
+#[test]
+fn a_kept_stage_center_that_is_no_number_goes_back_beside_a_mass() {
+    let original = a_stage_overridden(
+        "<overridemass>2</overridemass>\
+         <overridesubcomponentsmass>true</overridesubcomponentsmass>\
+         <overridecg>abc</overridecg>",
+    );
+    let stage = &original.rocket.stages[0];
+    assert_eq!(stage.overrides.mass_kg, Some(2.0));
+    assert_eq!(stage.overrides.cg_aft_m, None);
+    let (back, text, _) = written_and_read(&original);
+    assert_eq!(back, original, "{text}");
+    assert_eq!(text.matches("<overridecg>abc</overridecg>").count(), 1, "{text}");
+
+    let mut centered = original.clone();
+    centered.rocket.stages[0].overrides.cg_aft_m = Some(0.3);
+    let (back, text, _) = written_and_read(&centered);
+    assert_eq!(back.rocket.stages[0].overrides.cg_aft_m, Some(0.3), "{text}");
+    assert!(!text.contains("abc"), "{text}");
+    assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
 }

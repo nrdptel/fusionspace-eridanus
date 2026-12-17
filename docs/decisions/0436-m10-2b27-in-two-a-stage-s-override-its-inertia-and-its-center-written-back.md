@@ -27,7 +27,8 @@ source showing its sign safe. A survey on December 16, 2026 read what each needs
   copies of a tag it makes, and which tag name a part was read from. Keying them by id means the
   reader records each owner's id and every one of those lookups follows it. With its two warnings
   of motors held twice and its two drops, it is more than a session holds beside the other three.
-- **#1479, a stage's center written back.** One rule in the stage's writer.
+- **#1479, a stage's center written back.** One rule in the stage's writer, over its kept
+  override tags.
 - **#1424 and #1432, the inertia beside a stage's override.** Their *done when* holds HPR Sim to
   OpenRocket 24.12's figure. That figure is no one body's: OpenRocket sums the stage's parts where
   the design puts them beside a point at the stated center, about a rocket center it takes from
@@ -56,8 +57,9 @@ source showing its sign safe. A survey on December 16, 2026 read what each needs
    OpenRocket's sum would trade that for a sum no body gives. So each issue stays open and a
    flight warns of it, as `hpr_sim::issues::stage_inertia_issue_warnings` decides:
 
-   - **#1424:** a stage on the axis whose overrides state its center of gravity and leave its
-     parts in place, the rule the `.ork` reader gives a stage whose override covers its parts.
+   - **#1424:** a stage on the axis whose overrides state its mass or its center of gravity and
+     leave its parts in place, the rule the `.ork` reader gives a stage whose override covers its
+     parts.
    - **#1432:** a parallel stage whose overrides state its mass or its center, by the same rule.
    - **Neither** where the stage states its inertia too, which replaces the tensor under either
      rule, or under HPR Sim's default rule, which moves and rescales the stage as one body. No
@@ -72,10 +74,14 @@ source showing its sign safe. A survey on December 16, 2026 read what each needs
 
 3. **What the warnings cover beyond the issues' probes.** The lower of two stages, whose
    difference [ADR-342][adr-342] keeps pinned, meets #1424's condition too, and warns: it is the
-   same sum. A mass override alone that covers a stage on the axis draws no warning. It leaves the
-   stage's center at its parts', and on OpenRocket's probes of one stage with no motor aboard the
-   two tools agree on it. With a motor aboard no probe has measured OpenRocket's sum there, so
-   [#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078) asks for one.
+   same sum. So does a mass override alone that covers a stage on the axis. On OpenRocket's probes
+   of one stage with no motor aboard the two tools agree on it, but there the rocket's center is
+   the stage's, and any sum agrees. The sum pinned on the lower stage holds the stated mass, the
+   whole stage's, beside the parts, so it counts the parts twice: once a motor or another stage
+   moves the rocket's center `X` off the stage's `x`, it is more than one body's by `m (x − X)²`.
+   No probe has measured that with a motor aboard, so
+   [#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078) asks for one; until then
+   the warning covers it.
 
 4. **#1479: what the design now states replaces a kept stage center.** A stage's `<overridecg>`
    that covers none of its parts, beside no mass override, changes nothing in OpenRocket, so the
@@ -83,10 +89,12 @@ source showing its sign safe. A survey on December 16, 2026 read what each needs
    design states the stage's mass, its center or an added mass, the writer writes those, and the
    kept tags are left out of the splice. Put back, they replaced what was written, and the stage
    read back with the file's old center, or its added mass at the old station.
-   `a_kept_stage_center_gives_way_to_an_edited_center_or_added_mass` edits such a stage three
-   ways: a center that covers its parts, an added mass at a station and one with none. Each reads
-   back as edited, and the unedited stage still writes its kept center back. It failed on the
-   tree before this change.
+   `a_kept_stage_center_gives_way_to_an_edited_center_or_added_mass` edits such a stage four
+   ways: a center that covers its parts, an added mass at a station, one with none, and a stage
+   mass alone. Each reads back as edited, and the unedited stage still writes its kept center
+   back. It failed on the tree before this change. A center kept because it isn't a number says
+   nothing the design states unless the design states a center, so beside a mass alone it goes
+   back as kept (`a_kept_stage_center_that_is_no_number_goes_back_beside_a_mass`).
 
 **What moved.** No number HPR Sim prints. Flights of designs that meet #1424's or #1432's
 condition gain a warning. A design read from a `.ork` and written back unedited writes the same
@@ -95,16 +103,16 @@ file.
 **Alternatives considered.**
 
 - **M10.2b27 whole in one increment.** Rejected: #1240 alone reaches through the writer, and the
-  three others share none of its code.
+  three others touch only a stage's override tags.
 - **Close #1424 and #1432 by matching OpenRocket's sum.** Rejected: the sum is no rigid body's,
   and under a covering mass it counts the boosters twice. It would trade one guess for a worse one.
 - **Warn under the default rule too.** Rejected: no `.ork` is read with it, so no OpenRocket figure
   stands beside it, and the issues are about OpenRocket's sum.
 - **Warn of #1240 on every `.ork` written from a design that keeps tags.** It would meet ADR-414's
-  rule. Rejected: most such designs are unedited and write back exactly, and the warning would
-  name an error that keying the tags by id removes.
+  rule. Rejected: an unedited design writes back exactly, so the warning would name an error it doesn't
+  have, and one that keying the tags by id removes.
 
-**Consequences.** The roadmap names M10.2b27 and M10.2b28 under M10.2b3, each pointing here for its
-*done when*; M10.2b27's line is archived with this record. [The record][record] marks #1424 and
+**Consequences.** M10.2b27 and M10.2b28 each point here for their *done when*: M10.2b27's line is
+archived with this record, and the roadmap names M10.2b28 under M10.2b3. [The record][record] marks #1424 and
 #1432 warned and lists #1479 as closed by a fix, and [its note][note]'s counts follow. The [`.ork`
 page][ork] says a kept stage center gives way to an edited one.

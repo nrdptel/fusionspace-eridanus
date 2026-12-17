@@ -33,7 +33,7 @@ ADR-412 decision 4 lists the 316 issues open with the `env-core` label on 2026-1
 `gh issue list --state open --label env-core --limit 500`. To them the rule adds every issue opened, reopened or labeled
 `P-critical` or `env-core` from that day to the record's. On the record's day the same query gives 317: the 316 and
 #1800 (a follow-up of M10.2b1, opened with `env-core`). No issue of the 316 had closed or lost its label by then; fixes
-have since closed the twenty that §3 names, and the record lists each as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and closed before the population's day.
+have since closed the ones §3 names as closed, and the record lists each as closed with no row. No issue is open with `P-critical`; the last one, #1776 (a failed nightly run), was opened and closed before the population's day.
 
 ## 2. The five sorts and the flattering side
 

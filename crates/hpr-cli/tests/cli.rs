@@ -1741,8 +1741,8 @@ fn sim_flies_a_ork_stage_whose_override_adds_to_its_parts() {
 
 /// A stage whose overrides state its center beside the parts they cover warns of its inertia
 /// (#1424, M10.2b27), and a parallel stage whose override covers its boosters warns of the
-/// rocket's (#1432): each a `warning: flight, issue #N:` line naming the stage, and an entry of
-/// kind `flight` in the JSON. The designs are OpenRocket's probes, `stage_added_mass.py`'s with a
+/// rocket's (#1432): each a `warning: flight, issue #N:` line, and an entry of kind `flight` in
+/// the JSON naming the stage. The designs are OpenRocket's probes, `stage_added_mass.py`'s with a
 /// 2 kg added mass beside a center at 0.4 m that covers the parts, and `added_mass_placement.py`'s
 /// three boosters beside an airframe with an H128W, given a 2 kg mass override on the boosters'
 /// stage whose flag says it covers them. The same airframes with no override warn of neither.
@@ -1806,7 +1806,7 @@ fn sim_warns_of_the_inertia_beside_a_stage_override_that_covers_its_parts() {
     );
     let text = streams(&["sim", &centered, "--motor", "H54", "--color", "never"]).both();
     assert!(
-        text.contains("warning: flight, issue #1424: a stage states its center of gravity"),
+        text.contains("warning: flight, issue #1424: a stage states its mass or center of gravity"),
         "{text}"
     );
     let bare = written("bare.ork", &document_of(&stages, "no override"));

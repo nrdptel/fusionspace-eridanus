@@ -2129,7 +2129,7 @@ bears_on = "inertia across the axis with a motor aboard"
 side = "reads 1.6% low at launch, 1.1% at burnout"
 evidence = "Pinned 1.6%/1.1% under OpenRocket on the airframe probe; inertia has no listed flattering direction, and OpenRocket's sum may not be a rigid body's (comment)."
 warned = true
-warned_by = "KnownIssue::StageCenterInertia in crates/hpr-sim/src/issues.rs (M10.2b27, ADR-436): on any flight of a design whose stage on the axis states its center of gravity with its parts left in place, the rule a .ork's covering override is read with; the inertia stays HPR Sim's one body"
+warned_by = "KnownIssue::StageCenterInertia in crates/hpr-sim/src/issues.rs (M10.2b27, ADR-436): on any flight of a design whose stage on the axis states its mass or center of gravity with its parts left in place, the rule a .ork's covering override is read with; the inertia stays HPR Sim's one body"
 
 [[issue]]
 number = 1429

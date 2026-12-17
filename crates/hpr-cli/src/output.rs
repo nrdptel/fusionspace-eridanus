@@ -1082,7 +1082,8 @@ pub struct SimIssue {
     /// part's (179, 354, 666) and a pushed parting's (673), for the descent's (741, 756, 1038,
     /// 1165), and for the wind's (8) and the center of gravity's (219). For 213 the
     /// single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft
-    /// of each step, and for 1572 the bases behind a boattail.
+    /// of each step, for 1572 the bases behind a boattail, and for 1424 and 1432 the stages
+    /// whose overrides meet it.
     pub parts: Vec<String>,
     /// What the issue means for this flight, with which way its numbers lean.
     pub message: String,

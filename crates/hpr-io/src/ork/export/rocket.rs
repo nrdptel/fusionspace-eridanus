@@ -36,7 +36,8 @@ use hpr_design::{Density, Material};
 use super::super::Design;
 use super::super::attached::cluster_pattern;
 use super::super::document::Element;
-use super::super::extensions::{OpenRocketExtension, tag_key};
+use super::super::extensions::{Kept, OpenRocketExtension, tag_key};
+use super::super::value::finite;
 use super::super::left_out::{Around, Counted, Covered, Lean, NOTHING_DEPENDS};
 use super::super::value::{Dimension, OVERRIDE_FLAGS};
 use super::super::warning::{Warning, WarningKind};
@@ -167,17 +168,16 @@ impl<'a> Writer<'a> {
     /// goes back: not one the design now replaces ([`Self::superseded`]).
     fn keeps_tag(&self, at: &str, name: &str) -> bool {
         self.kept_tags(at, name)
-            .any(|path| !self.superseded.contains(path))
+            .any(|kept| !self.superseded.contains(&kept.at))
     }
 
-    /// The paths of the `<name>` tags of the element at `at` itself that the design keeps.
-    fn kept_tags<'b>(&'b self, at: &str, name: &str) -> impl Iterator<Item = &'b str> + use<'b> {
+    /// The `<name>` tags of the element at `at` itself that the design keeps.
+    fn kept_tags<'b>(&'b self, at: &str, name: &str) -> impl Iterator<Item = &'b Kept> + use<'b> {
         let prefix = format!("{at}/@{name}[");
-        self.kept.tags.iter().filter_map(move |kept| {
+        self.kept.tags.iter().filter(move |kept| {
             kept.at
                 .strip_prefix(&prefix)
                 .is_some_and(|rest| !rest.contains('/'))
-                .then_some(kept.at.as_str())
         })
     }
 
@@ -1175,20 +1175,29 @@ impl<'a> Writer<'a> {
     fn stage_overrides(&mut self, element: &mut Element, at: &str, stage: &Stage) {
         let whole = &stage.overrides;
         let drag = stage.drag_override;
-        // A center the reader kept as written covers none of the stage's parts and comes with no
-        // mass override (`stage_overrides` in `super::super::component`), and every flag was
+        // A center the reader kept as a number covers none of the stage's parts and comes with
+        // no mass override (`stage_overrides` in `super::super::component`), and every flag was
         // kept beside it. A design that now states the stage's mass, its center or an added mass
         // says what those tags said, so they give way to what is written here. Put back, they
         // would replace it, and the stage would read back with the file's old center, or with
-        // its added mass at the old station (#1479).
-        let states =
-            whole.mass_kg.is_some() || whole.cg_aft_m.is_some() || stage.added_mass.is_some();
-        if states && self.keeps_tag(at, "overridecg") {
+        // its added mass at the old station (#1479). A center kept because it isn't a number
+        // (`Values::number`) says nothing the design states unless the design states a center:
+        // beside a mass alone it goes back as kept.
+        let states_center = whole.cg_aft_m.is_some()
+            || stage
+                .added_mass
+                .as_ref()
+                .is_some_and(|added| added.cg_aft_m.is_some());
+        let states = states_center || whole.mass_kg.is_some() || stage.added_mass.is_some();
+        let gives_way = |kept: &Kept| {
+            states_center || (states && finite(kept.element.text().trim()).is_some())
+        };
+        if self.kept_tags(at, "overridecg").any(gives_way) {
             let replaced: Vec<String> = std::iter::once("overridecg")
                 .chain(OVERRIDE_FLAGS)
                 .flat_map(|name| {
                     self.kept_tags(at, name)
-                        .map(str::to_owned)
+                        .map(|kept| kept.at.clone())
                         .collect::<Vec<_>>()
                 })
                 .collect();
@@ -1328,6 +1337,7 @@ impl<'a> Writer<'a> {
             .iter()
             .map(|kept| kept.at.as_str())
             .chain(self.kept.attributes.iter().map(|kept| kept.at.as_str()))
+            .filter(|path| !self.superseded.contains(*path))
             .filter_map(|path| path.strip_prefix(&prefix))
             .collect();
         let most = element.elements().count().saturating_add(paths.len());

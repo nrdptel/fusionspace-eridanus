@@ -67,7 +67,7 @@
 //! | [#1165][i1165] | neither streamer correlation takes pleats, which slow a streamer's fall; a rolled one falls faster than the default predicts | a streamer opens |
 //! | [#1264][i1264] | a streamer flown past the ranges its correlation was fitted over, or a motor's curve flown as measured at every air pressure | a streamer that opens past one of its correlation's ranges ([`StreamerPastFit`]), or a motor that burns with no nozzle, or no test-stand pressure, given ([`motor_curve_as_measured`]) |
 //!
-//! Four more have signs that depend on the case, flattering on some flights and not on others
+//! Six more have signs that depend on the case, flattering on some flights and not on others
 //! ([ADR-188 §2][adr-188], [ADR-201][adr-201]), and warn whatever the rocket's drag. They bear on
 //! the flight's path, the apogee and the drift, rather than on the drag or the margin
 //! ([`IssueKind::Flight`]):
@@ -78,6 +78,8 @@
 //! | [#213][i213] | a single pod's drag and normal force act on the axis, so their trim and roll are left out | a pod set of one pod off the axis that holds a part ([`pod_issue_warnings`]) |
 //! | [#106][i106] | a body part's pitch and yaw damping is sampled away from its own center of pressure | the shock-expansion join, past its start on the stack or on a sustainer, each by its own join and its own top speed ([`body_station_issue_warnings`]) |
 //! | [#8][i8] | a near-calm wind level's direction still swings the interpolated direction | a tabulated level at or below [`NEAR_CALM_WIND_M_S`] turning against its neighbor, inside the flight's heights ([`wind_issue_warnings`]) |
+//! | [#1424][i1424] | a stage weighed as one body at its stated center has an inertia across the axis that OpenRocket's sum of its parts doesn't give, and neither is measured | a stage on the axis whose override states its mass or its center and leaves its parts in place, with no inertia stated ([`stage_inertia_issue_warnings`]) |
+//! | [#1432][i1432] | the same for a parallel stage, whose boosters OpenRocket counts twice under a mass that covers them | a parallel stage whose override states its mass or its center and leaves its parts in place, with no inertia stated ([`stage_inertia_issue_warnings`]) |
 //!
 //! One more, [#1019][i1019], bears on the top Mach number itself, which every Mach edge here and
 //! the envelope's bands read: it read up to [`TOP_MACH_LOW_PERCENT`]% below RocketPy's on the
@@ -129,6 +131,8 @@
 //! [i213]: https://github.com/nrdptel/fusionspace-eridanus/issues/213
 //! [i106]: https://github.com/nrdptel/fusionspace-eridanus/issues/106
 //! [i8]: https://github.com/nrdptel/fusionspace-eridanus/issues/8
+//! [i1424]: https://github.com/nrdptel/fusionspace-eridanus/issues/1424
+//! [i1432]: https://github.com/nrdptel/fusionspace-eridanus/issues/1432
 //! [i1198]: https://github.com/nrdptel/fusionspace-eridanus/issues/1198
 //! [i730]: https://github.com/nrdptel/fusionspace-eridanus/issues/730
 //! [i618]: https://github.com/nrdptel/fusionspace-eridanus/issues/618
@@ -986,7 +990,8 @@ pub struct IssueWarning {
     /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, and the descent's
     /// #741, #756, #1038 and #1165),
     /// and for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
-    /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's.
+    /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's. For a stage's inertia
+    /// (#1424, #1432) it holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106,
     /// #219), and whether a motor burned, for #913; `None` for the rest, and in a record saved
@@ -1713,22 +1718,23 @@ impl IssueWarning {
                 .to_owned(),
             // `docs/physics/design.md`, *Inertia beside a stage's override*, and the tests it
             // names in `hpr_validate::openrocket`.
-            KnownIssue::StageCenterInertia => "a stage states its center of gravity, which \
-                 doesn't say how its mass is spread. HPR Sim weighs the stage as one body at that \
-                 center, its parts' inertia taken about it. OpenRocket sums the parts where they \
-                 are drawn beside a point at that center. Once a motor moves the rocket's center \
-                 off the stage's, the two inertias across the axis differ. Neither is measured on \
-                 a flying rocket. How far the rocket turns into a wind or off a tilted rail goes \
+            KnownIssue::StageCenterInertia => "a stage states its mass or center of gravity, \
+                 which doesn't say how its mass is spread. HPR Sim weighs the stage as one body at \
+                 its center, its parts' inertia taken about it. OpenRocket adds the parts at their \
+                 own places, then a point mass at that center. Under a mass that covers the parts, \
+                 OpenRocket counts their mass twice. Once a motor or another stage moves the \
+                 rocket's center off the stage's, the two inertias across the axis differ. Neither \
+                 is measured on a flying rocket. How far the rocket turns into a wind or off a tilted rail goes \
                  with that inertia. So the apogee and the drift may read low or high. Nothing \
                  measures by how much"
                 .to_owned(),
             KnownIssue::ParallelStageInertia => "a parallel stage states its mass or center of \
                  gravity, which doesn't say how its mass is spread. HPR Sim weighs it as one body \
-                 at its center. OpenRocket sums each booster where it is drawn beside a point at \
-                 that center. Under a mass that covers the boosters it counts their mass twice. So \
-                 the rocket's inertias differ from OpenRocket's. Neither is measured on a flying \
-                 rocket. How far the rocket turns into a wind or off a tilted rail goes with them. \
-                 So the apogee and the drift may read low or high. Nothing measures by how much"
+                 at its center. OpenRocket adds each booster at its own place, then a point mass at \
+                 that center. Under a mass that covers the boosters, OpenRocket counts their mass \
+                 twice. So the rocket's inertia across the axis differs from OpenRocket's. Neither \
+                 is measured on a flying rocket. How far the rocket turns into a wind or off a \
+                 tilted rail goes with that inertia. So the apogee and the drift may read low or high. Nothing measures by how much"
                 .to_owned(),
             KnownIssue::FinSetBehindAnother => "a fin set behind another, as a booster's behind \
                  a sustainer's, takes its normal force as if alone, though it flies in the \
@@ -2648,12 +2654,17 @@ pub fn pod_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<IssueW
 /// overrides leave its parts in place ([`StageOverrideRule::PartsInPlace`], the rule the `.ork`
 /// reader gives a stage whose override covers its parts) and state no inertia of their own:
 ///
-/// - **#1424**, a stage on the axis whose overrides state its center of gravity
-///   ([`hpr_design::Overrides::cg_aft_m`]). HPR Sim weighs it as one body whose center is the
-///   stated one. OpenRocket 24.12 sums its parts where the design puts them, and what its
-///   overrides add as a point at that center, about the rocket's center. The two differ by
-///   `2 m (x − c)(c − X)`, with the parts' mass `m`, their center `x`, the stated center `c` and
-///   the rocket's center `X`, so they differ once a motor or another stage moves `X` off `c`.
+/// - **#1424**, a stage on the axis whose overrides state its mass or its center of gravity
+///   ([`hpr_design::Overrides::mass_kg`], [`hpr_design::Overrides::cg_aft_m`]). HPR Sim weighs
+///   it as one body at the stage's center `c`, the stated one or else its parts'. OpenRocket
+///   24.12 sums, about the rocket's center `X`, its parts where the design puts them and a point
+///   at `c`: what the overrides add, or the whole stated mass under a mass that covers the parts.
+///   With the parts' mass `m` and their center `x`, the two differ by `2 m (x − c)(c − X)` beside
+///   an added mass, and by `m (c − X)²` more under a covering mass, which counts the parts twice.
+///   Both are zero until a motor or another stage moves `X` off `c`. The sum is pinned to 1e-12
+///   on the lower of two stages and, beside an added mass, with a motor aboard; a covering mass
+///   alone with a motor aboard has no probe yet
+///   ([#2078](https://github.com/nrdptel/fusionspace-eridanus/issues/2078)).
 /// - **#1432**, a parallel stage ([`hpr_design::PlacedStage::hung_on`]) whose overrides state its
 ///   mass or its center. OpenRocket sums each booster where the design puts it beside a point at
 ///   the stage's center, the whole stated mass under a mass that covers them.
@@ -2678,12 +2689,12 @@ pub fn stage_inertia_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> 
         if stage.override_rule != StageOverrideRule::PartsInPlace || overrides.inertia.is_some() {
             continue;
         }
+        if overrides.mass_kg.is_none() && overrides.cg_aft_m.is_none() {
+            continue;
+        }
         match stage.hung_on {
-            None if overrides.cg_aft_m.is_some() => axial.push(stage.id.clone()),
-            Some(_) if overrides.mass_kg.is_some() || overrides.cg_aft_m.is_some() => {
-                parallel.push(stage.id.clone());
-            }
-            _ => {}
+            None => axial.push(stage.id.clone()),
+            Some(_) => parallel.push(stage.id.clone()),
         }
     }
     [
@@ -5588,9 +5599,9 @@ mod tests {
 
     #[test]
     fn a_stage_override_left_with_its_parts_in_place_meets_1424_or_1432() {
-        // M10.2b27: a stage on the axis whose overrides state its center and leave its parts in
-        // place meets #1424; a parallel stage whose overrides state its mass or its center meets
-        // #1432. Under the default rule, with a stated inertia, or with no such override, neither.
+        // M10.2b27: a stage whose overrides state its mass or its center and leave its parts in
+        // place meets #1424 on the axis, #1432 hung beside it. Under the default rule, with a
+        // stated inertia, or with no such override, neither.
         use hpr_design::{InertiaOverride, Overrides, StageOverrideRule};
         let in_place = StageOverrideRule::PartsInPlace;
         let center = Overrides {
@@ -5620,8 +5631,10 @@ mod tests {
         assert_eq!(sustainer(both, in_place), named(1424, "sustainer"));
         assert!(sustainer(center, StageOverrideRule::Rescaled).is_empty());
         assert!(sustainer(both, StageOverrideRule::Rescaled).is_empty());
-        // A mass alone leaves the stage's center where its parts put it, and the two sums agree.
-        assert!(sustainer(mass, in_place).is_empty());
+        // A mass alone that covers the parts: OpenRocket's sum holds the parts and the whole
+        // stated mass, so the two differ once the motor moves the rocket's center.
+        assert_eq!(sustainer(mass, in_place), named(1424, "sustainer"));
+        assert!(sustainer(mass, StageOverrideRule::Rescaled).is_empty());
         assert!(sustainer(stated(center), in_place).is_empty());
         assert!(sustainer(Overrides::default(), in_place).is_empty());
         // An added mass at a station moves the center without stating one: one body either way.
@@ -5638,6 +5651,26 @@ mod tests {
         rocket.stages[0].override_rule = in_place;
         let layout = rocket.layout().unwrap();
         assert!(stage_inertia_issue_warnings(&layout, None).is_empty());
+        // The lower of two stages on the axis meets it too: the upper stage moves the rocket's
+        // center off the lower one's.
+        let lower = |overrides: Overrides, rule: StageOverrideRule| {
+            let mut stacked = buttonless();
+            let mut tube = stacked.stages[0].components[1].clone();
+            tube.id = "lower-tube".to_owned();
+            tube.children = Vec::new();
+            tube.auto = Vec::new();
+            let mut stage = stacked.stages[0].clone();
+            stage.id = "lower".to_owned();
+            stage.components = vec![tube];
+            stage.overrides = overrides;
+            stage.override_rule = rule;
+            stacked.stages.push(stage);
+            inertia_numbers(&stacked)
+        };
+        assert_eq!(lower(center, in_place), named(1424, "lower"));
+        assert_eq!(lower(mass, in_place), named(1424, "lower"));
+        assert!(lower(both, StageOverrideRule::Rescaled).is_empty());
+        assert!(lower(stated(both), in_place).is_empty());
 
         let booster = |overrides: Overrides, rule: StageOverrideRule, pods: u32| {
             let mut rocket = boosted(pods);
@@ -5680,7 +5713,7 @@ mod tests {
             .collect();
         assert_eq!(warnings.len(), 2);
         for (warning, opening) in warnings.iter().zip([
-            "issue #1424: a stage states its center of gravity",
+            "issue #1424: a stage states its mass or center of gravity",
             "issue #1432: a parallel stage states its mass or center of gravity",
         ]) {
             assert_eq!(warning.issue.kind(), IssueKind::Flight);
