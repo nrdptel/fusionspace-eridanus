@@ -2476,6 +2476,13 @@
           },
           "type": "array"
         },
+        "owners": {
+          "description": "Each stage and part of the rocket that a kept part, tag or attribute lies on or in, by its\nid, with the path it was read at, in file order: what an export finds each kept thing's\npart by. Empty in a document written before it was kept, whose kept things go back by\ntheir paths alone.",
+          "items": {
+            "$ref": "#/$defs/Owner"
+          },
+          "type": "array"
+        },
         "parts": {
           "default": [],
           "description": "The parts HPR Sim does not read, in file order.",
@@ -2658,6 +2665,25 @@
           ]
         }
       },
+      "type": "object"
+    },
+    "Owner": {
+      "additionalProperties": false,
+      "description": "A stage or part of the rocket that something kept lies on or in: its id in the design, and\nthe path it was read at ([`OpenRocketExtension::owners`]).",
+      "properties": {
+        "at": {
+          "description": "The path it was read at; see [`element_at`]. Its last step names the tag it was read from.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The id of the stage or component, as the design holds it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "at"
+      ],
       "type": "object"
     },
     "Packing": {

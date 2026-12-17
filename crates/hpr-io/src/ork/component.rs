@@ -306,7 +306,7 @@ fn stage(
     if let Some(separation) = recovery::separation(element, &at, warnings) {
         ids.separations.push((id.clone(), separation));
     }
-    ids.read.insert(at.clone());
+    ids.read.insert(at.clone(), id.clone());
     let mut components = Vec::new();
     // The index is part of the path so that a warning can be traced back to one part of the 188
     // body tubes in the reference library, the way a stage's already could (issue #132).
@@ -468,7 +468,7 @@ pub(super) fn body(
             parallel.on.clone_from(&id);
         }
     }
-    ids.read.insert(at.to_owned());
+    ids.read.insert(at.to_owned(), id.clone());
     let component = Component {
         id,
         name,
@@ -991,9 +991,9 @@ pub(super) struct Ids {
     pub(super) devices: Vec<(String, DeviceRead)>,
     /// Every stage that states when it separates, with the stage's id, in file order.
     pub(super) separations: Vec<(String, SeparationRead)>,
-    /// The path of every stage and component read, for [`super::extensions::read`] to keep the
-    /// rest.
-    pub(super) read: std::collections::BTreeSet<String>,
+    /// The path of every stage and component read, with the id it was given, for
+    /// [`super::extensions::read`] to keep the rest and to name the part each thing kept lies on.
+    pub(super) read: std::collections::BTreeMap<String, String>,
     /// The parallel stages read in the stage being read, each to follow it ([`stage`]).
     pub(super) parallel: Vec<Stage>,
     /// Whether parallel stages are read: on a rocket of one axial stage, where OpenRocket numbers
@@ -1010,8 +1010,8 @@ pub(super) struct Walked {
     pub devices: Vec<(String, DeviceRead)>,
     /// The stages' separations.
     pub separations: Vec<(String, SeparationRead)>,
-    /// The path of every stage and component read.
-    pub read: std::collections::BTreeSet<String>,
+    /// The path of every stage and component read, with its id.
+    pub read: std::collections::BTreeMap<String, String>,
 }
 
 impl Ids {

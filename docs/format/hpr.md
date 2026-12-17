@@ -236,6 +236,16 @@ warned of too. The `.ork` is written from `motors.configurations` either way, an
 an edited flown motor back into the motor a `.ork` names. To fly another motor in the `.ork`,
 change it in OpenRocket and convert that `.ork` again.
 
+**What the `.ork` kept follows its part.** A color or a ring's count in a row, kept from the
+`.ork`, goes back on the part with the same `id` (the `id` key of each part), wherever the part is
+now: insert parts or reorder them, and each keeps its own. Take a part out, change its `id`, or
+turn it into another kind of part, and the writer leaves out what was kept on it, with a warning
+naming the part, rather than put it on another. A part you add needs an `id` of its own, and gets
+nothing that was kept. The list that does this is `extensions["x-openrocket"].owners`. A document
+saved before it existed has none, so what it keeps goes back by its place alone: convert the `.ork`
+again before editing such a document
+([what the simulator keeps](ork.md#what-the-simulator-keeps-for-writing-the-file-back)).
+
 Any program that checks JSON against a JSON Schema can check an edited document before the
 simulator reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz`
 yet.
@@ -295,8 +305,9 @@ What a source file holds that the simulator doesn't model is kept under `extensi
 namespace: a key that starts with `x-` and names the program the data belongs to. Version 0.2 has
 one, `x-openrocket`. It holds the parts, sections, tags and attributes of a `.ork` that the
 simulator doesn't read. Each is kept whole with where it was
-([what the simulator keeps](ork.md#what-the-simulator-keeps-for-writing-the-file-back)). That is how
-a `.ork` written from a document gets them back.
+([what the simulator keeps](ork.md#what-the-simulator-keeps-for-writing-the-file-back)). Its list
+`owners` gives each stage and part that a kept thing lies on: the part's `id` and the path it was
+read at. That is how a `.ork` written from a document gets them back, each on its own part.
 
 **A key the version doesn't define is refused, not dropped**, anywhere in the document, an unknown
 namespace included. A document either reads whole or says why it doesn't. Keeping another
@@ -444,10 +455,11 @@ Both are checked on every change:
   configurations as a count of the same JSON in Rust.
 - Each language's own JSON writer (`JSON.stringify`, Python's `json.dumps`) writes the 18
   documents back out, and the simulator reads each as the same design.
-- Tests make 7,164 altered copies of two of those documents. In them a key is added or removed, an
+- Tests (`both_readers_agree_with_the_schema_on_mutations`) make 7,418 altered copies of two of
+  those documents. In them a key is added or removed, an
   array is lengthened or shortened, or a value is replaced by another. The replacement is a
   different type, an out-of-range number, an unknown word, or a string with a final newline. The
-  schema refuses 5,802 of them. Each reader takes a copy exactly when a separate schema checker, the
+  schema refuses 6,012 of them. Each reader takes a copy exactly when a separate schema checker, the
   Rust `jsonschema` library, does.
 - The TypeScript compiler (at `target` ES2020) and mypy are both at their strictest. They accept the
   18 documents written out as values of type `DesignFile`, and the two examples. They refuse a

@@ -3852,7 +3852,8 @@ stage it can't read, OpenRocket's 3D-view settings, a simulation's plug-ins, a p
 group. HPR Sim keeps each whole, beside the design, in an *extension* (a named slot for data
 another program wrote) called `x-openrocket`. Each is kept at a path that leads back to where it
 was. So writing the file back out puts it back
-([writing a `.ork` back out](#writing-a-ork-back-out)). A design whose rocket is missing parts
+([writing a `.ork` back out](#writing-a-ork-back-out)). What was kept on a part goes back on that
+part, found by its id, even after the design is edited. A design whose rocket is missing parts
 this way says it is **reduced**. The flag is on the design, not on its rocket, so check it before
 using the rocket on its own.
 
@@ -3920,6 +3921,28 @@ it stood ([the decision on writing from the design](https://github.com/nrdptel/f
 the path of the element it was on, its name and its value. The function `hpr_io::ork::element_at`
 follows a path back to the element.
 
+**Found by its part, not its place.** A path says where something was in the file that was read.
+An edited design can hold another part in that place. So the extension also has a list,
+`owners`, of the stages and parts that kept things lie on: each part's id and the path it was read
+at. Writing the file back, what was kept on a part goes on the part with that id, wherever the
+design has it now. An example:
+
+- A tube holds a row of three rings, its `<instancecount>` kept, and a second ring after it.
+- Insert a ring before the row. The row is now the second part in its tube, and it still gets its
+  count of three. The new ring gets none.
+- Before [issue #1240](https://github.com/nrdptel/fusionspace-eridanus/issues/1240) was fixed, the
+  count went on the new ring, the first part in the tube now. OpenRocket read three new rings and
+  one row.
+
+What was kept on a part is left out with a warning, rather than put on another part, when the
+part is gone (taken out, or given another id), is another kind of part now (a ring turned into a
+tube), or was not written (a parallel stage hung on no body tube). The test
+`a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning` in `hpr_io::ork::export::tests`
+pins the example and the first two cases, and `a_parallel_stages_kept_parts_and_its_place` the
+third. What is kept on the rocket itself or in a stored simulation lies on no part, and goes back
+by its path. A document saved before the list existed has none, and puts every kept thing back by
+its path, as before.
+
 The extension is written under its namespace when the design is saved as JSON, and reads back
 unchanged. The test `hpr_io::ork::tests::unknown_content_round_trips_through_x_openrocket` checks
 both, and that each kept element is the one at its path in the file:
@@ -3968,7 +3991,8 @@ HPR Sim keeps whole when it opens a file ([the whole-document decision][adr-051]
 uses schema version 1.10 (the file-format version OpenRocket 24.12 writes), and is zipped with the design
 as `rocket.ork`, as OpenRocket packs one. It writes from HPR Sim's design alone, not from a copy of
 the file it came from. So a design built in HPR Sim is written the same way. One exception: a value
-kept from the original file is written as the file had it, even after the design is edited. Read
+kept from the original file is written as the file had it, even after the design is edited, as
+long as its part is still in the design as the same kind of part. Read
 back, the written file gives the same design, bit for bit, for each of the 73 designs HPR Sim
 reads. They are among the `.ork` files the checks use ([which files](#checked-in-openrocket)).
 Some of those files are other people's private designs, so the counts are published but those
@@ -4058,7 +4082,10 @@ OpenRocket's own examples flew 0.6% to 0.9% low and a private design 10% to 11% 
 - The text of a second copy of a tag ([above](#what-the-simulator-keeps-for-writing-the-file-back)).
 
 After an edit to the design, a kept tag's text still wins over the edit. Change a ring written as
-a row in HPR Sim and its original `<instancecount>` is written as it was. A rail button's screw height is the
+a row in HPR Sim and its original `<instancecount>` is written as it was. A tag kept on a part goes
+back on that part, found by its id, however the parts were moved. It is left out with a warning
+when that part is gone or of another kind now
+([what the simulator keeps](#what-the-simulator-keeps-for-writing-the-file-back)). A rail button's screw height is the
 design's since [the powered-pods milestone, which weighed rail-button screw heads](../decisions-and-roadmap.md#m4-5i), so an edit to it is written.
 
 **Checked on the reference library.** `cargo xtask ork` writes every design out, reads it back,

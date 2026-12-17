@@ -951,8 +951,14 @@ fn a_document_of_an_older_version_is_migrated_to_the_current_one() {
     let (archive, entry, rse) = with_attachments();
     let mut fresh = document_of(file_design(&ork::read(&archive).unwrap().value), &archive);
     fresh.provenance = document.provenance.clone();
-    assert_eq!(document, fresh);
+    // 0.2 names the part each kept thing lies on (`owners`), which 0.1 didn't: the old document
+    // puts what it keeps back by path alone, and on a design not edited since, that writes the
+    // same file as the fresh one, whose kept things follow their parts' ids.
     let written = document.to_ork().unwrap().value;
+    assert_eq!(written, fresh.to_ork().unwrap().value);
+    assert!(!fresh.extensions.x_openrocket.owners.is_empty());
+    fresh.extensions.x_openrocket.owners.clear();
+    assert_eq!(document, fresh);
     let file = ork::read(&written).unwrap().value;
     assert_eq!(file.attachment(&entry).unwrap().bytes, rse.as_bytes());
     let flown = apogees(&document.design());
@@ -1723,6 +1729,11 @@ fn the_migration_recovers_the_airframes_reason_from_the_configurations() {
             .as_object_mut()
             .unwrap()
             .remove("airframe_not_as_written");
+        // Nor did it name the part each kept thing lies on.
+        object["extensions"]["x-openrocket"]
+            .as_object_mut()
+            .unwrap()
+            .remove("owners");
         value
     };
     let migrated_reason = |value: &serde_json::Value| {
@@ -1743,6 +1754,7 @@ fn the_migration_recovers_the_airframes_reason_from_the_configurations() {
     let migrated = from_json(&old.to_string()).unwrap();
     let mut expected = reduced.clone();
     expected.provenance.designation = None;
+    expected.extensions.x_openrocket.owners.clear();
     expected
         .provenance
         .source

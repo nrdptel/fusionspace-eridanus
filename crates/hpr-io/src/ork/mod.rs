@@ -52,7 +52,7 @@ pub use component::{OPENROCKET_DEFAULT_RADIUS_M, rocket};
 pub use container::{Attachment, Container, MAX_UNPACKED_BYTES, Unpacked};
 pub use document::{Document, Element, MAX_DEPTH, MAX_KNOWN_MINOR, Node, SchemaVersion};
 pub use error::OrkError;
-pub use extensions::{Extensions, Kept, KeptAttribute, OpenRocketExtension, element_at};
+pub use extensions::{Extensions, Kept, KeptAttribute, OpenRocketExtension, Owner, element_at};
 pub(crate) use left_out::{NOTHING_DEPENDS, nothing_depends};
 pub use motors::{
     CaseSize, Curve, Ignition, IgnitionEvent, LeftOut, MotorConfiguration, Motors, NoCurve,
@@ -414,7 +414,11 @@ fn incomplete(warnings: &[Warning]) -> Option<String> {
 fn read_design(
     file: &OrkFile,
     supplied: &SuppliedCurves,
-) -> (Design, Vec<Warning>, std::collections::BTreeSet<String>) {
+) -> (
+    Design,
+    Vec<Warning>,
+    std::collections::BTreeMap<String, String>,
+) {
     let (rocket, walked) = component::walk(&file.document);
     let Imported {
         value: rocket,
