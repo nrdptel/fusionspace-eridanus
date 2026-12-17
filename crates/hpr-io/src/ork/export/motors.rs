@@ -946,7 +946,7 @@ pub(super) mod tests {
             .clone();
         let mut recurved = original.clone();
         recurved.rocket.configurations[0].motors[0].motor = other;
-        only(&recurved, &["They differ in its thrust curve."]);
+        only(&recurved, &["They differ in its thrust curve or masses."]);
         // The case resized where HPR Sim flies it.
         let mut resized = original.clone();
         resized.rocket.configurations[0].motors[0].diameter_m *= 2.0;
