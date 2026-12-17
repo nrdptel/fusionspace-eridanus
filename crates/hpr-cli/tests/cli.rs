@@ -3097,7 +3097,7 @@ fn convert_to_ork_keeps_what_was_kept_of_a_part_on_that_part() {
     let id = avionics["id"].as_str().unwrap().to_owned();
     let (printed, back) = convert(&document, "unedited");
     assert!(!printed.contains("kept from the file"), "{printed}");
-    assert_eq!(typed(&back), [id.clone()]);
+    assert_eq!(typed(&back), std::slice::from_ref(&id));
 
     // A mass inserted before the avionics, the first part in its bay now: the type stays on the
     // avionics.
@@ -3110,7 +3110,7 @@ fn convert_to_ork_keeps_what_was_kept_of_a_part_on_that_part() {
     inserted["rocket"]["stages"][0]["components"][1]["children"] = Value::Array(parts);
     let (printed, back) = convert(&inserted, "inserted");
     assert!(!printed.contains("kept from the file"), "{printed}");
-    assert_eq!(typed(&back), [id.clone()]);
+    assert_eq!(typed(&back), std::slice::from_ref(&id));
 
     // The avionics taken out: its type goes on no other part, and that is said.
     let mut removed = document.clone();
