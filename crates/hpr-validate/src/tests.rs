@@ -4815,10 +4815,20 @@ fn a_design_file_flight_flies_what_its_stored_simulation_states() {
     assert_eq!(row.openrocket_stored_apogee_m, 512.5);
     assert_eq!(row.altimeter, "barometric");
     assert!(!row.all_inputs_traced);
-    // The reader's one warning on this motor's curve file is kept with the row.
-    assert_eq!(row.reader_warnings.len(), 1, "{:?}", row.reader_warnings);
+    // The reader's two warnings on this motor's curve file are kept with the row: its own case
+    // length, 1 mm short of the catalog's (#2067), and its 1% check.
+    assert_eq!(row.reader_warnings.len(), 2, "{:?}", row.reader_warnings);
     assert!(
-        row.reader_warnings[0].contains("I284W's curve file 5f4294d20002e9000000003b"),
+        row.reader_warnings[0].contains(
+            "I284W: its curve file 5f4294d20002e9000000003b gives the case as 297 mm long, and \
+             HPR Sim's motor catalog as 298 mm"
+        ) && row.reader_warnings[0].contains("(issue #2067)"),
+        "{:?}",
+        row.reader_warnings
+    );
+    assert!(
+        row.reader_warnings[1]
+            .contains("I284W's curve file 5f4294d20002e9000000003b is more than 1% from"),
         "{:?}",
         row.reader_warnings
     );

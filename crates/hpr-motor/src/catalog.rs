@@ -1620,7 +1620,8 @@ impl DesignCurve<'_> {
     }
 
     /// Every warning flying it draws: one for a digest no bundled file is matched to, then
-    /// [`CatalogMotor::flight_warnings`]'s, on the masses [`DesignCurve::motor`] flies.
+    /// [`DesignCurve::length_warning`]'s, then [`CatalogMotor::flight_warnings`]'s, on the masses
+    /// [`DesignCurve::motor`] flies.
     pub fn warnings(&self) -> Vec<String> {
         let name = self.motor.name();
         let mut warnings = Vec::new();
@@ -1632,6 +1633,7 @@ impl DesignCurve<'_> {
                 self.curve.simfile_id
             ));
         }
+        warnings.extend(self.length_warning());
         let Some(masses) = self.own_masses() else {
             warnings.extend(self.motor.flight_warnings(self.curve));
             return warnings;
@@ -1648,6 +1650,63 @@ impl DesignCurve<'_> {
             .map(|warning| warning.message),
         );
         warnings
+    }
+
+    /// The case length the file's own header gives, mm: a `.eng` header's third field, a `.rse`
+    /// engine's `len`. `None` for a file that doesn't read or holds other than one motor, as
+    /// [`DesignCurve::motor`] refuses one.
+    pub fn file_length_mm(&self) -> Option<f64> {
+        match self.curve.format {
+            CurveFormat::Rasp => match eng::parse(self.text).ok()?.value.entries.as_slice() {
+                [entry] => Some(entry.length_mm),
+                _ => None,
+            },
+            CurveFormat::RockSim => match rse::parse(self.text).ok()?.value.engines.as_slice() {
+                [engine] => Some(engine.length_mm),
+                _ => None,
+            },
+        }
+    }
+
+    /// The warning for a file whose own header gives a case length 1 mm or more from the catalog
+    /// entry's ([issue #2067][i2067], [ADR-439][adr-439]); `None` for one within it.
+    ///
+    /// The motor flies the entry's length, as every catalog motor does
+    /// ([`SolidMotor::from_envelope`]): its mass is centered half that length forward of the
+    /// nozzle, and HPR Sim places a case of any length with its aft end at the nozzle
+    /// (`hpr_design::PlacedMotor`). A file the digest names that isn't the motor's default can
+    /// give another length. If that length is the right one, the mass sits `(L_file − L_entry)/2`
+    /// farther forward than it flies: a longer file reads the stability margin low, the safe side,
+    /// and a shorter one high, the side that flatters. The entry's length is the motor's default
+    /// file's header, so only a file the digest names can draw this. The `.ork` reader's own
+    /// size check, on the case a design records, warns above 1 mm rather than at it.
+    ///
+    /// [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
+    /// [adr-439]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
+    pub fn length_warning(&self) -> Option<String> {
+        let file_mm = self.file_length_mm()?;
+        let entry_mm = self.motor.length_mm;
+        let longer_mm = file_mm - entry_mm;
+        // Headers give lengths to a thousandth of a millimeter or coarser; the allowance keeps a
+        // difference of exactly 1 mm from falling under it in floating point.
+        if !longer_mm.is_finite() || longer_mm.abs() < 1.0 - 1e-9 {
+            return None;
+        }
+        let (side, margin) = if longer_mm > 0.0 {
+            ("forward", "low, the safe side")
+        } else {
+            ("aft", "high, the side that flatters")
+        };
+        Some(format!(
+            "{}: its curve file {} gives the case as {file_mm} mm long, and HPR Sim's motor \
+             catalog as {entry_mm} mm. HPR Sim flies {entry_mm} mm, with the case's aft end at \
+             the nozzle. If {file_mm} mm is right, the motor's mass sits {:.1} mm farther {side} \
+             than flown, and the stability margin reads {margin}. OpenRocket 24.12 places the \
+             mass elsewhere, so its margin differs too (issue #2067)",
+            self.motor.name(),
+            self.curve.simfile_id,
+            0.5 * longer_mm.abs(),
+        ))
     }
 
     /// The file's own header masses, where the digest names the file and its header gives both.
@@ -3659,5 +3718,131 @@ mod tests {
             motor.bundled_motor(),
             Err(MotorError::Inconsistent(message)) if message.contains("no bundled curve")
         ));
+    }
+
+    /// The bundled motor holding the file `simfile_id`, and the design curve a `.ork` motor with
+    /// `digest` flies from it.
+    fn flown_for(simfile_id: &str, digest: Option<&str>) -> DesignCurve<'static> {
+        let motor = bundled()
+            .motors
+            .iter()
+            .find(|motor| motor.curves.iter().any(|c| c.simfile_id == simfile_id))
+            .unwrap();
+        motor.curve_for_digest(digest).unwrap()
+    }
+
+    /// A file the digest names flies the catalog entry's case length, not its own header's
+    /// (ADR-439), and warns which way the margin errs where the two are 1 mm or more apart
+    /// (#2067). The AeroTech L1500T's file gives 665 mm against the entry's 443 mm: the mass flies
+    /// 111 mm aft of the file's case's middle, the safe side if the file is right. The H70W's
+    /// gives 197 mm against 229 mm, the side that flatters. The default file, and a design with no
+    /// digest, fly the entry's own header and draw nothing.
+    #[test]
+    fn a_file_the_digest_names_flies_the_entrys_length_and_warns_which_way() {
+        let l1500t = flown_for(
+            "5f4294d20002e900000003d3",
+            Some("9bb696787cf85979df9ddd41cc04efc4"),
+        );
+        assert_eq!(l1500t.source, DesignCurveSource::Digest);
+        assert_eq!(l1500t.file_length_mm(), Some(665.0));
+        assert_eq!(l1500t.motor.length_mm, 443.0);
+        // Its dry case and its propellant are centered half the entry's length from the nozzle.
+        let motor = l1500t.motor().unwrap();
+        assert!(
+            (motor.dry().cg_m - 0.2215).abs() < 1e-12,
+            "{}",
+            motor.dry().cg_m
+        );
+        let crate::Propellant::Column(column) = motor.propellant() else {
+            unreachable!("an envelope motor's propellant is a column")
+        };
+        assert!(
+            (column.center_m - 0.2215).abs() < 1e-12 && (column.length_m - 0.443).abs() < 1e-12
+        );
+        let warning = l1500t.length_warning().unwrap();
+        for part in [
+            "AeroTech L1500T: its curve file 5f4294d20002e900000003d3 gives the case as 665 mm \
+             long, and HPR Sim's motor catalog as 443 mm",
+            "HPR Sim flies 443 mm, with the case's aft end at the nozzle",
+            "If 665 mm is right, the motor's mass sits 111.0 mm farther forward than flown",
+            "the stability margin reads low, the safe side",
+            "(issue #2067)",
+        ] {
+            assert!(warning.contains(part), "{part:?} in {warning}");
+        }
+        assert!(l1500t.warnings().contains(&warning));
+        let h70w = flown_for(
+            "5f4294d20002e90000000391",
+            Some("72c90278c40ed4d75073f062394fa61a"),
+        );
+        let warning = h70w.length_warning().unwrap();
+        for part in [
+            "gives the case as 197 mm long, and HPR Sim's motor catalog as 229 mm",
+            "the motor's mass sits 16.0 mm farther aft than flown",
+            "the stability margin reads high, the side that flatters",
+        ] {
+            assert!(warning.contains(part), "{part:?} in {warning}");
+        }
+        // The G25W's 152.4 mm entry against its file's 124 mm prints to a tenth.
+        let g25w = flown_for(
+            "5f4294d20002e9000000045f",
+            Some("56e65bd8ee64613f9609e090445931b4"),
+        );
+        assert!(
+            g25w.length_warning()
+                .unwrap()
+                .contains("124 mm long, and HPR Sim's motor catalog as 152.4 mm")
+                && g25w
+                    .length_warning()
+                    .unwrap()
+                    .contains("sits 14.2 mm farther aft"),
+            "{:?}",
+            g25w.length_warning()
+        );
+        for no_digest in [
+            flown_for("5f4294d20002e900000003d3", None),
+            flown_for("5f4294d20002e900000003d3", Some("not a digest")),
+        ] {
+            assert_ne!(no_digest.source, DesignCurveSource::Digest);
+            assert_eq!(no_digest.file_length_mm(), Some(443.0));
+            assert_eq!(no_digest.length_warning(), None);
+            assert!(no_digest.warnings().iter().all(|w| !w.contains("#2067")));
+        }
+    }
+
+    /// Of the digest table's rows, the files whose own case length is 1 mm or more from their
+    /// entry's are the ones that warn (#2067): 45, 29 longer than the entry and 16 shorter. Every
+    /// other row flies a file whose header gives the entry's length, within 1 mm, and draws
+    /// nothing. A difference of exactly 1 mm warns.
+    #[test]
+    fn the_digest_rows_whose_file_gives_another_length_warn() {
+        let table: serde_json::Value =
+            serde_json::from_str(include_str!("../data/openrocket-curves.json")).unwrap();
+        let rows = table["files"].as_array().unwrap();
+        let (mut longer, mut shorter, mut one_mm) = (0, 0, 0);
+        for row in rows {
+            let flown = flown_for(row["simfile_id"].as_str().unwrap(), row["digest"].as_str());
+            assert_eq!(flown.source, DesignCurveSource::Digest, "{row}");
+            let apart_mm = flown.file_length_mm().unwrap() - flown.motor.length_mm;
+            let warned = flown.length_warning().is_some();
+            assert_eq!(warned, apart_mm.abs() >= 1.0 - 1e-9, "{row}");
+            assert_eq!(
+                warned,
+                flown.warnings().iter().any(|w| w.contains("#2067")),
+                "{row}"
+            );
+            if warned && apart_mm > 0.0 {
+                longer += 1;
+            } else if warned {
+                shorter += 1;
+            }
+            if (apart_mm.abs() - 1.0).abs() < 1e-9 {
+                one_mm += 1;
+                assert!(warned, "{row}");
+            }
+        }
+        assert_eq!(rows.len(), 1_144);
+        assert_eq!((longer, shorter), (29, 16));
+        assert!(one_mm > 0, "a row 1 mm apart pins the boundary");
     }
 }
