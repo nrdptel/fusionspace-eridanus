@@ -207,9 +207,9 @@ That count was taken before #73, #18, #179, #354 and the flight-path warnings be
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
 #1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14), #706, #913
 and #1513, and its top Mach number's, #1019. Then
-[M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228,
+[M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228, and
 [M10.2b27](decisions-and-roadmap.md#m10-2b27) the inertia beside a stage's override, #1424 and
-#1432, and, most recently, [M10.2b18](decisions-and-roadmap.md#m10-2b18) the rail's, #1201 and
+#1432. Most recently, [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 and
 #1494.
 
 <a id="the-stability-warnings"></a>Sixteen more warn where the stability margin is wrong
