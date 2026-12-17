@@ -6409,3 +6409,48 @@ fn fillets_a_nose_cone_s_bore_and_an_automatic_inner_tube_read_as_openrocket_rea
     let ids: Vec<&str> = nose.children.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(ids, ["coupler"]);
 }
+
+/// A `.ork` motor whose digest names a bundled file with its own case length flies the catalog
+/// entry's length, and the design warns which way the margin errs (#2067, ADR-439). OpenRocket
+/// 24.12 records the AeroTech L1500T as 98 by 443 mm, the entry's size, so the case check is
+/// quiet; the file its digest names gives the case as 665 mm, and only this warning says so.
+#[test]
+fn a_digest_named_file_with_its_own_case_length_warns() {
+    let l1500t = |digest: &str| {
+        motor_design(
+            r#"<motorconfiguration configid="c1" default="true"><name>L1500T</name></motorconfiguration>"#,
+            &format!(
+                "<ignitionevent>automatic</ignitionevent><ignitiondelay>0.0</ignitiondelay>\
+                 <overhang>0.0</overhang>\
+                 <motor configid='c1'><type>reload</type><manufacturer>AeroTech</manufacturer>\
+                 <digest>{digest}</digest><designation>L1500T</designation>\
+                 <diameter>0.098</diameter><length>0.443</length><delay>14.0</delay></motor>"
+            ),
+            "",
+        )
+    };
+    let warned = |xml: String| -> Vec<String> {
+        let read = read(xml.as_bytes()).expect("a readable design");
+        design(&read.value)
+            .warnings
+            .iter()
+            .filter(|w| w.kind == WarningKind::Unusual)
+            .map(|w| w.message.clone())
+            .collect()
+    };
+    let named = warned(l1500t("9bb696787cf85979df9ddd41cc04efc4"));
+    let lengths: Vec<&String> = named.iter().filter(|m| m.contains("#2067")).collect();
+    assert_eq!(lengths.len(), 1, "{named:?}");
+    assert!(
+        lengths[0].contains("gives its case as 665 mm long, and the catalog as 443 mm")
+            && lengths[0].contains("the stability margin reads low, the safe side"),
+        "{named:?}"
+    );
+    assert!(
+        named.iter().all(|m| !m.contains("in the design and")),
+        "{named:?}"
+    );
+    // The motor's other digest names its default file, whose header gives the entry's 443 mm.
+    let default = warned(l1500t("ff0e50eaf612307c954a80f393ac2570"));
+    assert!(default.iter().all(|m| !m.contains("#2067")), "{default:?}");
+}

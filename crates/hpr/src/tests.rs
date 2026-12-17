@@ -3059,3 +3059,55 @@ fn a_burnout_mass_at_its_bound_moves_calistos_margin_little() {
     let earlier = margin(1.0 - 0.05 * 4.771 / 1.815) - nominal;
     assert!((earlier - 0.098).abs() < 5e-4, "{earlier}");
 }
+
+/// The margin on a rocket for the largest case of #2067 (ADR-439): the AeroTech L1500T's file the
+/// digest names gives its case as 665 mm, and the catalog entry as 443 mm. On a 115 mm (4.5 in)
+/// rocket with a 0.7 m motor tube, the same curve and masses on the file's length sit 111 mm
+/// further forward. The rocket's center of gravity moves 59.7 mm, and its margin at launch, at
+/// Mach 0.3, reads 1.05 calibers against 0.53: 0.52 higher. HPR Sim
+/// flies the entry's length, so where the file's length is right, the margin it prints is that
+/// much low: the safe side the warning names.
+#[test]
+fn the_l1500ts_two_case_lengths_move_the_margin() {
+    let text =
+        hpr_motor::catalog::bundled_curve_text("curves/5f4294d20002e900000003d3.rse").unwrap();
+    assert!(text.contains(r#"len="665.""#));
+    let margin = |text: &str| {
+        let mut rocket = Rocket::new("Four and a half inch", 0.115).unwrap();
+        rocket
+            .add_nose(Nose::hollow(
+                NoseShape::Ogive { radius_ratio: 1.0 },
+                0.5,
+                0.003,
+                material("abs").unwrap(),
+            ))
+            .unwrap()
+            .add_tube(Tube::new(1.6, 0.002, material("kraft_phenolic").unwrap()))
+            .unwrap()
+            .add_motor_tube(MotorTube::new(
+                0.7,
+                0.0986,
+                0.0015,
+                material("kraft_phenolic").unwrap(),
+            ))
+            .unwrap()
+            .add_fins(Fins::new(
+                3,
+                trapezoid([0.28, 0.1, 0.14, 0.16]),
+                0.004,
+                material("birch_plywood").unwrap(),
+            ))
+            .unwrap()
+            .set_motor(Motor::from_rse(text).unwrap())
+            .unwrap();
+        let margin = rocket.margin(0.0, 0.3).unwrap();
+        let mass = rocket.mass_properties(0.0).unwrap();
+        (margin.margin_cal.unwrap(), -mass.cg_m.z)
+    };
+    let (file_cal, file_cg_m) = margin(text);
+    let (entry_cal, entry_cg_m) = margin(&text.replace(r#"len="665.""#, r#"len="443.""#));
+    // 1.05 calibers on the file's length, 0.53 on the entry's: the center of gravity 60 mm apart.
+    assert_eq!(format!("{file_cal:.2} {entry_cal:.2}"), "1.05 0.53");
+    assert_eq!(format!("{:.1}", (entry_cg_m - file_cg_m) * 1e3), "59.7");
+    assert_eq!(format!("{:.2}", file_cal - entry_cal), "0.52");
+}
