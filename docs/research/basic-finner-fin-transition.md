@@ -17,7 +17,7 @@ DREV's fins is **Inference**. C_X is on π d²/4; Re_c is the fin's chord Reynol
 - **The root costs about an eighth of each fin.** Turbulence spreads from a turbulent wall at 9.5° at low speed and
   about 5° to 6° at Mach 2 to 3; the photographed root strip at Mach 1.5 was about 0.05 to 0.10 chord wide (§4).
 - **The 0.004-chord edge helps or is neutral.** Moeckel's shock-layer effect could raise transition Reynolds numbers
-  1.2 times at Mach 1.832 and 2.1 times at 3.147; round edges this size did not reverse it in any test found (§3).
+  1.2 times at Mach 1.832 and 2.1 at 3.147. At Mach 2.0 larger round edges reversed it, but not below DREV's Re_c (§3).
 - **Best estimate (Inference): 87% of the fins laminar, 33% to 92% across the evidence,** worth 0.024, 0.022, 0.021
   and 0.020 at Mach 1.832, 2.375, 2.718 and 3.147 (0.008 to 0.026). Laminar or not, the fins' base pressure moves by
   0.004 or less in C_X (§6). A nicked edge would undo all of it, at odds no source bounds.
@@ -85,9 +85,10 @@ Its Reynolds number on the 0.24 mm thickness is 9,800, 12,700, 14,400 and 16,800
   Jillie and Hopkins's blunter edges doubled R_T from Mach 2.5 to 4.0, as predicted (p. 1); between their sharpest and
   0.020 in edges the gain was about 1.4 times at Mach 2.5 and 1.7 at 3.0 (Fig. 3, by pixel).
 - **Reversal.** At Mach 3.1, flat (square) edges turned adverse above an edge Reynolds number of 20,000 to 50,000;
-  round ones never did, up to 0.25 in [5 pp. 1, 11]. At Mach 2.0 the 0.020 and 0.040 in edges (25,000 and 50,000 on
-  radius, **Inference**) fell below the 0.0025 in one [2 Fig. 3], as Monta and others reported at Mach 2.01 (quoted in
-  [2 p. 6]; not read). DREV's round edge, at 4,900 to 8,400 on radius (**Inference**), lies between 0.0025 and 0.020 in.
+  round ones never did, up to 0.25 in [5 pp. 1, 11]. At Mach 2.0 the 0.020 and 0.040 in round edges (25,000 and 50,000
+  on radius) read 1.6 and 1.5 million, below even the sharpest plate [2 Fig. 3], as Monta and others reported at Mach
+  2.01 (quoted in [2 p. 6]; not read). DREV's edge, at 4,900 to 8,400 on radius, lies between 0.0025 and 0.020 in;
+  scaled to its air at Mach 1.832, even 1.5 million is 1.4, above its Re_c of 1.23 (all three **Inference**).
 - **For DREV (Inference).** Near neutral at Mach 1.832 (1.18 at most), favorable above. DREV's edge Reynolds numbers
   on thickness pass the 830 to 5,300 at which the cylinder's plateau began at Mach 3.1, so the full effect is plausible
   there; at lower Mach no test says. A sabot-dented edge would act as a trip; nothing bounds how often.
