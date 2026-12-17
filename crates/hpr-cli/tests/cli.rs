@@ -1850,6 +1850,97 @@ fn sim_warns_of_the_inertia_beside_a_stage_override_that_covers_its_parts() {
     assert_eq!(issues(&document), []);
 }
 
+/// A rail-exit speed that reads high warns where `hpr sim` prints it (M10.2b18, ADR-440). The 54 mm
+/// test design, whose two rail buttons set its rail exit, warns of neither rail issue as drawn,
+/// its motor mount flush with the tube and its motor 5 mm out. With the mount moved 20 mm past
+/// the tube and the motor recessed 10 mm in it, the rocket stands on the mount, 10 mm past the
+/// nozzle the rail's travel is measured from: a `warning: flight, issue #1494:` line giving the
+/// reach, and an entry of kind `flight` naming the mount. With its buttons taken off, the same
+/// design warns of #1201 instead, naming no part.
+#[test]
+fn sim_warns_where_its_rail_exit_speed_reads_high() {
+    let design: Value = serde_json::from_str(
+        &std::fs::read_to_string(repo_file(
+            "validation/designs/synthetic-54mm-three-fin.json",
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    let folder = tempfile::tempdir().unwrap();
+    let written = |name: &str, design: &Value| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, serde_json::to_string(design).unwrap()).unwrap();
+        path.to_string_lossy().into_owned()
+    };
+    let rail_issues = |document: &Value| -> Vec<(u64, String, Vec<String>)> {
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|issue| matches!(issue["issue"].as_u64(), Some(1201 | 1494)))
+            .map(|issue| {
+                (
+                    issue["issue"].as_u64().unwrap(),
+                    issue["kind"].as_str().unwrap().to_owned(),
+                    issue["parts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|part| part.as_str().unwrap().to_owned())
+                        .collect(),
+                )
+            })
+            .collect()
+    };
+    let drawn = written("drawn.json", &design);
+    let document = json(&["sim", &drawn], 0, "sim.schema.json");
+    assert_eq!(rail_issues(&document), []);
+
+    let mut overhung = design.clone();
+    let airframe = &mut overhung["stages"][0]["components"][1]["children"];
+    let mount = airframe
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|child| child["id"] == "sustainer-motor-mount")
+        .unwrap();
+    mount["position"]["aft_offset_m"] = 0.02.into();
+    mount["motor_mount"]["overhang_m"] = (-0.01).into();
+    let path = written("overhung.json", &overhung);
+    let document = json(&["sim", &path], 0, "sim.schema.json");
+    assert_eq!(
+        rail_issues(&document),
+        [(
+            1494,
+            "flight".to_owned(),
+            vec!["sustainer-motor-mount".to_owned()]
+        )]
+    );
+    let text = streams(&["sim", &path, "--color", "never"]).both();
+    assert!(
+        text.contains("warning: flight, issue #1494: the rail's travel is measured from"),
+        "{text}"
+    );
+    assert!(text.contains("reaches 10.000 mm past that point"), "{text}");
+
+    let mut bare = design;
+    bare["stages"][0]["components"][1]["children"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|child| child["part"].get("rail_button").is_none());
+    let path = written("bare.json", &bare);
+    let document = json(&["sim", &path], 0, "sim.schema.json");
+    assert_eq!(
+        rail_issues(&document),
+        [(1201, "flight".to_owned(), Vec::new())]
+    );
+    let text = streams(&["sim", &path, "--color", "never"]).both();
+    assert!(
+        text.contains("warning: flight, issue #1201: the design has no rail button or launch lug"),
+        "{text}"
+    );
+}
+
 /// A parallel stage whose overrides don't cover its parts flies (ADR-341, M2.3d10). The designs
 /// are OpenRocket probes of three boosters beside an airframe with an AeroTech H128W, dropped
 /// half a second after launch, as `added_mass_placement.py` wrote them: one with a 2 kg mass

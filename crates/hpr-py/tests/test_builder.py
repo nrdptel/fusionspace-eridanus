@@ -236,10 +236,11 @@ def test_a_subsonic_flight_meets_no_shape_drag_issue():
     # #913, which every flight on hpr's drag raises (ADR-190, M10.2b14), #172, which every flight
     # with a margin raises (ADR-181), and #1019, which every flight raises (M10.2b14). Its
     # parachute raises #741 and #756, and its catalog motor #1264 (M10.2b24), and the parachute
-    # #1038 too (M10.2b25), at any speed.
+    # #1038 too (M10.2b25), at any speed. It has no rail button or launch lug, so its rail-exit
+    # speed is an upper bound (#1201, M10.2b18).
     warnings = example_flight(example_rocket()).issue_warnings
     assert [warning["issue"] for warning in warnings] == [
-        858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1019
+        858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1019
     ]
 
 

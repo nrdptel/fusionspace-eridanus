@@ -352,7 +352,11 @@ $$
     aft-most point it stands on, of its body, of any part on its outside or of its nozzle exits.
     A swept fin whose tip's trailing edge reaches past the tube counts there, as do a tube fin's
     and a pod's aft ends. So the rail's length runs from that point to the rail's top, and a
-    standoff under the rocket shortens it.
+    standoff under the rocket shortens it. A part inside the body (a motor mount past the tube),
+    an aft shoulder or a fin's tab isn't counted. Where one reaches past that point on a rocket
+    with guides, the rocket truly stands on it and travels less than flown, so the rail-exit speed
+    reads high. The flight warns of it, naming the part and how far it reaches
+    ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
   - It stays until the force along the rail, $\mathbf{T}_{20} \cdot \mathbf{z}_B$ with $\boldsymbol{\omega} = 0$, exceeds friction
     $\mu \lvert \mathbf{T}_{20\perp} \rvert$ (the liftoff event). $\mathbf{T}_{20\perp}$ is the rail's reaction: the weight, the aerodynamic
     force and the mass terms across the axis.
@@ -365,7 +369,10 @@ $$
   - With two or more guides (rail buttons or launch lugs) at different stations, it ends when
     the guide next ahead of the aft-most one passes the top of the rail, and the tip-off phase
     follows. With one guide, or with tip-off turned off, it ends when the aft edge of the
-    aft-most guide passes the top. With no guides, it ends when the aft end does.
+    aft-most guide passes the top. With no guides, it ends when the aft end does, as from a
+    tower. On a rail or a rod that is the longest travel the rail allows, so the rail-exit speed
+    is an upper bound, and the flight warns of it
+    ([#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201)).
   - If the speed along the rail falls to zero, the rocket returns to the pad phase, at rest where
     it stopped. It is held there, even if the force down the rail exceeds friction and a real
     rocket would slide back.

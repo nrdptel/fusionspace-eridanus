@@ -207,9 +207,10 @@ That count was taken before #73, #18, #179, #354 and the flight-path warnings be
 [M10.2b13](decisions-and-roadmap.md#m10-2b13) joined it later: #858, #69, #1514, #870, #864 and
 #1572. So did the fast drag warnings of [M10.2b14](decisions-and-roadmap.md#m10-2b14), #706, #913
 and #1513, and its top Mach number's, #1019. Then
-[M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228, and, most recently,
+[M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228,
 [M10.2b27](decisions-and-roadmap.md#m10-2b27) the inertia beside a stage's override, #1424 and
-#1432.
+#1432, and, most recently, [M10.2b18](decisions-and-roadmap.md#m10-2b18) the rail's, #1201 and
+#1494.
 
 <a id="the-stability-warnings"></a>Sixteen more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
@@ -340,6 +341,19 @@ So the gap lies in the airspeed or the speed of sound each code takes at the pea
 is not found. A flight just under a Mach number where a warning starts or turns, or where a
 validated band of speed ends, may be past it. A test reads the committed report and fails if
 either figure moves.
+
+<a id="the-rail-warnings"></a>Two more concern the
+[rail exit speed](stability-for-certification.md#rail-exit-speed), and each reads it high: beside
+a minimum, the flattering side ([the rail's warnings](decisions-and-roadmap.md#m10-2b18)). Neither
+is sized against a measured launch, so each gives the direction only:
+
+| issue | what reads wrong | when it warns |
+|---|---|---|
+| [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201) | with no [guides](glossary.md#rail-button-launch-lug-and-guide), the rail exit is taken where the rocket's aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the last guide, forward of the aft end, leaves first | a design with no rail button or launch lug |
+| [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | the rail's travel is measured from the aft-most point of the body, its outside parts and its nozzles. A part inside the body (a motor mount past the tube, say), an aft shoulder or a fin's tab past that point is what the rocket stands on, so it travels that much less than flown | a design with guides and such a part past that point by more than round-off, a nanometer; the warning names each part and gives the farthest's reach |
+
+They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python,
+on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nominal flight's.
 
 Why these edges:
 

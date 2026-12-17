@@ -528,6 +528,14 @@ impl Flight {
             &simulation.assembly().layout,
             summary.max_mach,
         ));
+        // The rail's issues are the launch stack's, which stands on the rail, and hold whatever
+        // the drag, on a flight that left the rail and so has a rail-exit speed (#1201, #1494).
+        issue_warnings.extend(hpr_sim::issues::rail_issue_warnings(
+            &simulation.assembly().layout,
+            &simulation.guides(),
+            summary.rail_exit_speed_m_s.is_some(),
+            summary.max_mach,
+        ));
         // A sustainer's layout is a cut of the stack's, so the stack's pods are every pod.
         issue_warnings.extend(hpr_sim::issues::pod_issue_warnings(
             &simulation.assembly().layout,
@@ -680,9 +688,9 @@ impl Flight {
     /// the pushed partings' (#179, #354, #666, #673), the descent's and the motor's (#741, #756,
     /// #1038, #1165, #1264, #2073), HPR Sim's own stability ones unless it flies a normal-force
     /// table of its own ([`FlightBuilder::normal_force_table`]), which meets #672 in their place,
-    /// and those whose signs depend on the case, which no table changes (#8, #106, #213, #219,
-    /// #1424, #1432). Empty for a flight that meets none, and for a record saved before the
-    /// warnings were kept.
+    /// the rail's, which read the rail-exit speed high (#1201, #1494), and those whose signs
+    /// depend on the case, which no table changes (#8, #106, #213, #219, #1424, #1432). Empty
+    /// for a flight that meets none, and for a record saved before the warnings were kept.
     #[must_use]
     pub fn issue_warnings(&self) -> &[IssueWarning] {
         &self.issue_warnings

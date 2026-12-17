@@ -48,6 +48,8 @@ closed = [
   { number = 1552, by = "pull request #2069 (M10.2b26, ADR-435): the .orc reader warns of a surface material over 1 kg/m2, twice the heaviest cloth PIA-C-8021C lists, and a design check warns of a canopy or streamer cut from one", fixed = true },
   { number = 1479, by = "pull request #2081 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
   { number = 1240, by = "pull request #2094 (M10.2b29, ADR-438), with #2091 (M10.2b28, ADR-437): hpr convert to .ork warns where the motors it writes differ from those hpr sim flies, and of a second motor in one mount and a delay of zero or plugged; what a .ork kept of a part goes back on the part with its id, or is left out with a warning; tests pin each", fixed = true },
+  { number = 1251, by = "pull request #2046: the launch line says --wind is the same at every height and points to --weather, and hpr sim and hpr mc note a .ork's stored site, rod or wind that isn't flown; tests pin both notes", fixed = true },
+  { number = 1201, by = "pull request #2111 (M10.2b18, ADR-440): hpr sim, hpr mc, hpr fit, hpr compare and Python warn on a design with no rail button or launch lug that the rail exit is taken at the aft end, so the rail-exit speed is an upper bound; tests pin it without guides and its absence with buttons", fixed = true },
 ]
 
 [audit]
@@ -1708,16 +1710,6 @@ side = "-"
 evidence = "Docs: name drawn unknowns, glossary terms, an accuracy row."
 
 [[issue]]
-number = 1201
-title = "With no rail buttons or lugs, rail exit is taken at the aft end, with no warning"
-sort = "flattering"
-bears_on = "rail-exit speed"
-side = "reads high with no guides"
-evidence = "Exit taken at the aft end, the longest travel; on a 2.44 m rail with a button 0.25 m up, exit speed reads 5.6% high."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1202
 title = "A separation's still-climbing check reads the reference point's vertical speed, "
 sort = "not-accuracy"
@@ -1795,16 +1787,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Three worked-example slips in the docs; the issue says none is a code defect."
-
-[[issue]]
-number = 1251
-title = "Say on the launch line that --wind is the same at every height, and when a .ork'"
-sort = "flattering"
-bears_on = "drift and apogee"
-side = "drift short, apogee low"
-evidence = "Constant wind: drift 374 m vs 535 to 641 m under the 1/7 law (30 to 42% short); a .ork's 1,400 m site unflown: apogee 6% low."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1253
@@ -2199,8 +2181,8 @@ sort = "flattering"
 bears_on = "speed off the rail"
 side = "rail-exit speed reads high"
 evidence = "An internal part past the body's end is left out of the aft end, so rail travel reads 20 mm long in the example; issue calls it flattering."
-warned = false
-warned_by = "design check InternalPartPastParentEnd warns of the overhang, not naming #1494 or the rail"
+warned = true
+warned_by = "KnownIssue::PartPastAftEnd in crates/hpr-sim/src/issues.rs (M10.2b18, ADR-440): on a flight of a design with rail buttons or lugs where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from, naming each part and the farthest's reach; the aft end itself is unchanged"
 
 [[issue]]
 number = 1496

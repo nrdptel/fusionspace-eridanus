@@ -468,6 +468,7 @@ until someone rewrites it in plainer words.
 | [ADR-437: M10.2b28 in two: an edited design's motors, and its kept tags][adr-437] | #1240 asks four things of a `.ork` written from a design edited by hand. Three are warnings the writer can give at once: the design's two lists of motors disagreeing, a second motor in one mount, and a delay of zero or plugged. The fourth needs every tag the design keeps from the file to be found by its part's id, which reaches through the reader and the whole writer. So [M10.2b28](#m10-2b28) takes the three warnings, met here, and [M10.2b29](#m10-2b29) takes the kept tags, after which #1240 is met whole. |  |
 | [ADR-438: M10.2b29: what is kept of a part, found by its id][adr-438] | A `.ork` design's kept tags went back by their place among the parts, so a design edited since could carry one part's tags onto another. The extension now names each stage and part that something kept lies on or in, by its id, with the path it was read at. The writer moves what is kept with the part that has that id, and leaves out, with a warning, what was kept on a part the design no longer has or now writes as another kind. |  |
 | [ADR-439: A digest-named file flies the catalog's case length, and warns where its own differs][adr-439] | A `.ork` motor whose digest names a bundled file flies that file's curve and masses ([ADR-434][adr-434]) in the catalog entry's case, as before. For 45 of the digest table's 1,144 rows (44 files, one sitting under two digests), the file's own header gives a length 1 mm (0.039 in) or more from the entry's. Published figures side with the entry's length more often than the header's, so the entry's stays. A design that flies one of them now draws a warning that gives both lengths and which way the margin errs if the file is right. On the largest case, the AeroTech L1500T, the two lengths put a 115 mm (4.5 in) rocket's margin at launch 0.52 calibers apart. |  |
+| [ADR-440: M10.2b18 in six, and the rail-exit warnings][adr-440] | [M10.2b18](#m10-2b18)'s twenty issues are the last of [M10.2b3](#m10-2b3)'s. Eighteen are still open with no outcome, more than a session holds. A survey on December 17, 2026 sorted them by where their numbers print, into six increments. The first, the rail, is met here. A flight of a design with no rail button or launch lug now warns that its rail-exit speed is an upper bound, which closes #1201. A flight with guides warns where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from (#1494). The record also lists #1251 as closed: a fix merged on December 15 met it. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1133,7 +1134,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b15"></a>[M10.2b15][done-8] | The transonic margin and fins in line | done |
 | <a id="m10-2b16"></a>[M10.2b16][done-8] | Flutter | done |
 | <a id="m10-2b17"></a>[M10.2b17][done-8] | The motors a file names | done |
-| <a id="m10-2b18"></a>[M10.2b18][phase-8] | Weather, wind and launch | not yet done |
+| <a id="m10-2b18"></a>[M10.2b18][done-8] | The rail | done |
 | <a id="m10-2b19"></a>[M10.2b19][done-8] | Synthetic logs, GNSS and the intervals' evidence | done |
 | <a id="m10-2b20"></a>[M10.2b20][done-8] | The boost cut and the accuracy page | done |
 | <a id="m10-2b21"></a>[M10.2b21][done-8] | Tube fins | done |
@@ -1145,6 +1146,11 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b27"></a>[M10.2b27][done-8] | A stage's override: its inertia, and its center written back | done |
 | <a id="m10-2b28"></a>[M10.2b28][done-8] | An edited design's motors written to `.ork` | done |
 | <a id="m10-2b29"></a>[M10.2b29][done-8] | An edited design's kept tags found by part | done |
+| <a id="m10-2b30"></a>[M10.2b30][phase-8] | Scattered flights and the Monte Carlo | not yet done |
+| <a id="m10-2b31"></a>[M10.2b31][phase-8] | The flight's path | not yet done |
+| <a id="m10-2b32"></a>[M10.2b32][phase-8] | The weather | not yet done |
+| <a id="m10-2b33"></a>[M10.2b33][phase-8] | Python and the guides | not yet done |
+| <a id="m10-2b34"></a>[M10.2b34][phase-8] | Roll damping and the Earth's rate | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1699,6 +1705,7 @@ is the milestone that added or will add that test.
 [adr-437]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0437-m10-2b28-in-two-an-edited-design-s-motors-and-its-kept-tags.md
 [adr-438]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0438-m10-2b29-what-is-kept-of-a-part-found-by-its-id.md
 [adr-439]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
+[adr-440]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats
