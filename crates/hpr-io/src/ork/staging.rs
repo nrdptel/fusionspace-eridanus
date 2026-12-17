@@ -277,7 +277,9 @@ fn ignition(
     // never comes, and OpenRocket flies the motor unlit. Its first burnout's for a `burnout`,
     // its one mount's for a charge.
     let below = |at_burnout: bool| -> Result<Option<&OrkMotor>, String> {
-        let Some(below) = (motor.stage + 1..hung_on.len()).find(|&stage| axial(stage)) else {
+        let Some(below) =
+            (motor.stage.saturating_add(1)..hung_on.len()).find(|&stage| axial(stage))
+        else {
             return Ok(None);
         };
         if at_burnout {

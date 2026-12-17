@@ -465,6 +465,7 @@ until someone rewrites it in plainer words.
 | [ADR-434: M10.2b17 in three, and the motors a file names][adr-434] | [M10.2b17](#m10-2b17)'s twelve issues bear on three places that share little code: the motor a file names, a design file as it is read, and a design written back with its inertia. So it is cut in three. The first, motors, is met here. A `.ork` motor now flies the bundled file its digest names for 1,142 of the 1,228 solid digests in OpenRocket 24.12's database, with that file's own masses, and says so when none matches (#1412). A fetched file's burnout and loaded masses are held to ThrustCurve.org's record, as a bundled motor's are (#994). Each warning of a mass off its record's says which way each part of the mass moves the apogee (#1314). |  |
 | [ADR-435: M10.2b26, design files read as OpenRocket applies them][adr-435] | [M10.2b26](#m10-2b26)'s five issues are each fixed. A fin tab is placed by the last `<tabposition>` a file writes, as OpenRocket 24.12 applies it, with `absolute` and `after` read as it measures them (#1067). A mass override that OpenRocket saved into the part's own mass is read as OpenRocket reads it, now probed and pinned (#916). A `.ork` motor's nozzle exit flies, against standard sea-level pressure, as OpenRocket 26.xx flies it (#1353). A design whose stored simulation flies on aerodynamic tables is refused, with a message naming the table (#879). A fabric over 1 kg/m² is warned of in a parts file and in a design (#1552). |  |
 | [ADR-436: M10.2b27 in two: a stage's override, its inertia and its center written back][adr-436] | [M10.2b27](#m10-2b27)'s four issues are two kinds of work. Three are about a stage's override: the inertia beside it on the axis (#1424) and on a parallel stage (#1432), and its center written back after an edit (#1479). The fourth, #1240, needs every tag a `.ork` design keeps to be found by its part's id when it is written back, which reaches through the whole writer. So [M10.2b27](#m10-2b27) keeps the first three, met here, and [M10.2b28](#m10-2b28) takes #1240. A flight now warns of #1424 and #1432 where they apply, and a kept stage center gives way to the center or mass an edited design states (#1479). |  |
+| [ADR-437: M10.2b28 in two: an edited design's motors, and its kept tags][adr-437] | #1240 asks four things of a `.ork` written from a design edited by hand. Three are warnings the writer can give at once: the design's two lists of motors disagreeing, a second motor in one mount, and a delay of zero or plugged. The fourth needs every tag the design keeps from the file to be found by its part's id, which reaches through the reader and the whole writer. So [M10.2b28](#m10-2b28) takes the three warnings, met here, and [M10.2b29](#m10-2b29) takes the kept tags, after which #1240 is met whole. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1140,7 +1141,8 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b25"></a>[M10.2b25][done-8] | Recovery events and the parts that drop away | done |
 | <a id="m10-2b26"></a>[M10.2b26][done-8] | Design files as they are read | done |
 | <a id="m10-2b27"></a>[M10.2b27][done-8] | A stage's override: its inertia, and its center written back | done |
-| <a id="m10-2b28"></a>[M10.2b28][phase-8] | An edited design converted to `.ork` | not yet done |
+| <a id="m10-2b28"></a>[M10.2b28][done-8] | An edited design's motors written to `.ork` | done |
+| <a id="m10-2b29"></a>[M10.2b29][phase-8] | An edited design's kept tags found by part | not yet done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1692,6 +1694,7 @@ is the milestone that added or will add that test.
 [adr-434]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0434-m10-2b17-in-three-and-the-motors-a-file-names.md
 [adr-435]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md
 [adr-436]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0436-m10-2b27-in-two-a-stage-s-override-its-inertia-and-its-center-written-back.md
+[adr-437]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0437-m10-2b28-in-two-an-edited-design-s-motors-and-its-kept-tags.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

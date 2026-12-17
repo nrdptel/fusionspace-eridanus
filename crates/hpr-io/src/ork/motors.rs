@@ -1284,7 +1284,7 @@ pub(super) struct Airframe<'a> {
 
 /// Each motor's ignition and the separations `configuration` flies, in the order they
 /// fire, or the first reason on [`NotFlown`]'s list that it can't be flown as written.
-fn flyable(
+pub(super) fn flyable(
     configuration: &MotorConfiguration,
     hung_on: &[Option<usize>],
     airframe: Airframe<'_>,
@@ -1384,7 +1384,10 @@ fn left_out(configuration: &MotorConfiguration) -> Option<LeftOut> {
 
 /// `configuration` as a [`Configuration`] for [`Rocket::assemble`], each motor lit at `lit`; every
 /// motor has a curve and a size, which [`left_out`] checked.
-fn flown(configuration: &MotorConfiguration, lit: Vec<hpr_design::Ignition>) -> Configuration {
+pub(super) fn flown(
+    configuration: &MotorConfiguration,
+    lit: Vec<hpr_design::Ignition>,
+) -> Configuration {
     Configuration {
         id: configuration.id.clone(),
         name: configuration.name.clone(),

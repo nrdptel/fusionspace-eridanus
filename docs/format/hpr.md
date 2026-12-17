@@ -227,9 +227,18 @@ parachutes and streamers, as it does a `.ork`'s, and its powered separations
 ([Separation](../cli.md#separation)).) The motors are the exception: they are held twice
 ([what is not there yet](#what-is-not-there-yet)). `hpr sim` flies the motors under
 `rocket.configurations`. The `.ork` writer takes its motors from `motors.configurations`. So change
-a motor in both places, or convert the `.ork` again. Nothing warns when the two disagree. Any
-program that checks JSON against a JSON Schema can check an edited document before the simulator
-reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz` yet.
+a motor in both places, or convert the `.ork` again.
+
+`hpr convert` to `.ork` compares the two lists and warns of each difference: a configuration one
+list holds and the other doesn't, or a mount whose motor differs in its designation, thrust curve,
+case size, ejection delay, ignition or failed tubes. A thrust curve swapped under the same name is
+warned of too. The `.ork` is written from `motors.configurations` either way, and no code yet turns
+an edited flown motor back into the motor a `.ork` names. To fly another motor in the `.ork`,
+change it in OpenRocket and convert that `.ork` again.
+
+Any program that checks JSON against a JSON Schema can check an edited document before the
+simulator reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz`
+yet.
 
 The text is canonical: there is exactly one way to write a given design. It uses two-space indents,
 keys in the order above, and a final newline. So the same design always gives the same bytes.
@@ -609,8 +618,8 @@ Sources:
 - **Reading `.rkt`, `.CDX1` or `.rpy`**: no milestone yet.
 - **The motors are held twice.** `motors.configurations` holds every configuration in the file as
   the `.ork` holds it. `rocket.configurations` holds the ones that fly, each motor ready to fly.
-  `hpr sim` uses the second and the `.ork` writer the first. Editing one doesn't change the other,
-  and nothing checks that they agree yet.
+  `hpr sim` uses the second and the `.ork` writer the first. Editing one doesn't change the other.
+  Writing a `.ork` warns where they disagree, but doesn't settle which one is meant.
 - **An embedded curve is held twice**: as the file's text under `source_files`, and as the motor
   built from it in the configuration. A flight uses the motor; a `.ork` written from the document
   uses the text. Editing one doesn't change the other, and nothing checks that they agree yet.

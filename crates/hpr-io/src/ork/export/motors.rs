@@ -23,21 +23,33 @@
 //! wrote the ignition at the mount alone, so every configuration took the same one.
 //!
 //! **Delays.** A plugged motor is written `none`, which is what the reader reads as plugged, and
-//! never `0`, which is a charge at burnout: Loft lesson L67's first part.
+//! never `0`, which is a charge at burnout: Loft lesson L67's first part. A RASP file's `0`, zero
+//! or plugged, is written `none` too, with a warning ([`warnings`]).
+//!
+//! **What the written file flies.** A design holds its motors twice: HPR Sim flies the rocket's
+//! configurations, and the file is written from the motors the `.ork` was read with. A design
+//! edited by hand can change one and not the other, so the reader's own steps are run on what the
+//! file holds, and each configuration HPR Sim flies is compared with the one the file would be
+//! read back as, motor by motor in every field HPR Sim flies; each difference is warned of
+//! ([`warnings`], #1240).
 //!
 //! **Curves.** A motor names its curve by manufacturer, designation and digest; those are written
 //! as read, so reading the file again with the same attachments and supplied curves finds the same
 //! curve. Nothing is written about the curve itself.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use hpr_design::MountedMotor;
 use hpr_design::tree::Component;
 use hpr_motor::Delay;
 
 use super::super::Design;
 use super::super::document::Element;
 use super::super::extensions::{Counter, configuration_key};
-use super::super::motors::{Ignition, MotorConfiguration, OrkMotor};
+use super::super::motors::{
+    Airframe, Ignition, MotorConfiguration, OrkMotor, flown, flyable, stage_of,
+};
+use super::super::warning::{Warning, WarningKind};
 use super::xml::{self, Build as _};
 
 /// The tags the rocket itself carries for its motors: one `<motorconfiguration>` per
@@ -232,14 +244,268 @@ fn motor(id: &str, motor: &OrkMotor) -> Element {
 
 /// A `<delay>`'s text: `none` for a plugged motor, the seconds for a charge.
 ///
-/// A `.ork` never reads as [`Delay::ZeroOrPlugged`], which only a RASP `.eng` file's `0` gives; a
-/// design holding one is written `none`, plugged, which is what most such files mean
+/// A `.ork` never reads as [`Delay::ZeroOrPlugged`], which a RASP `.eng` file's `0` means and a
+/// document can state; a design holding one is written `none`, plugged, which is what most such files mean
 /// (`docs/format/eng.md`), rather than `0`, which a `.ork` reads as a charge at burnout. Any
 /// setting that is not a number of seconds is written the same way: a `.ork` has no other word.
 fn delay(delay: Delay) -> String {
     match delay {
         Delay::Seconds(seconds) => xml::number(seconds),
         _ => "none".to_owned(),
+    }
+}
+
+/// What a `.ork` written from `design` flies or holds differently from what HPR Sim flies, each a
+/// warning (#1240):
+///
+/// - **A second motor in one mount.** A `.ork` holds one motor a configuration and mount
+///   ([`mount`]): the first is written and the rest are left out.
+/// - **A delay of zero or plugged.** A document can state [`Delay::ZeroOrPlugged`], as a RASP
+///   file's `0` means; it is written `none`, plugged ([`delay`]), so a device set to open on the
+///   motor's charge never opens in OpenRocket. A charge at burnout needs a delay of 0 s.
+/// - **A motor in no mount.** A motor is written only into the motor mount it names
+///   ([`mount`]); one naming a part that is no motor mount of the rocket is left out.
+/// - **The two lists of motors.** HPR Sim flies [`hpr_design::Rocket::configurations`]; the file
+///   is written from [`super::super::Motors::configurations`]. Each configuration HPR Sim flies
+///   is set beside the one the file would be read back as: the reader's own
+///   [`flyable`] and [`flown`] run on what the file holds (its first motor in each mount, each in
+///   the stage its mount is in), with the design's separations and an airframe read whole. A
+///   configuration one list holds and the other doesn't, one the file's reader would not fly, or
+///   a mount whose motor differs in any field HPR Sim flies (designation, thrust curve, case
+///   size, ejection delay, ignition, failed tubes) is warned of. A design read from a `.ork` and
+///   left unedited gets none: the reader built its flown list by the same two functions.
+pub(super) fn warnings(design: &Design) -> Vec<Warning> {
+    let mut warnings = Vec::new();
+    let mut warn = |id: &str, message: String| {
+        warnings.push(Warning::new(
+            format!("configuration `{id}`"),
+            WarningKind::Dropped,
+            message,
+        ));
+    };
+    // The stage each parallel stage hangs on, as the reader finds it.
+    let hung_on: Vec<Option<usize>> = design
+        .rocket
+        .stages
+        .iter()
+        .map(|stage| stage_of(&design.rocket, &stage.parallel.as_ref()?.on))
+        .collect();
+    // What the file holds of each configuration: the first motor in each motor mount, each in its
+    // mount's stage, which is all the reader reads back.
+    let mut held: Vec<MotorConfiguration> = Vec::new();
+    for configuration in &design.motors.configurations {
+        let id = configuration.id.as_str();
+        let mut file = configuration.clone();
+        file.motors.clear();
+        let mut firsts: BTreeMap<&str, &str> = BTreeMap::new();
+        for motor in &configuration.motors {
+            if let Some(first) = firsts.get(motor.mount.as_str()) {
+                warn(
+                    id,
+                    format!(
+                        "`motors.configurations` puts a second motor, `{}`, in mount `{}`; a \
+                         `.ork` holds one motor a mount, so only the first, `{first}`, is \
+                         written, and OpenRocket flies the mount with it alone",
+                        motor.designation, motor.mount
+                    ),
+                );
+                continue;
+            }
+            firsts.insert(&motor.mount, &motor.designation);
+            let Some(stage) = mount_stage(&design.rocket, &motor.mount) else {
+                warn(
+                    id,
+                    format!(
+                        "`motors.configurations` puts `{}` in mount `{}`, which is no motor mount \
+                         of the rocket, so the `.ork` leaves it out",
+                        motor.designation, motor.mount
+                    ),
+                );
+                continue;
+            };
+            if motor.delay == Some(Delay::ZeroOrPlugged) {
+                warn(
+                    id,
+                    format!(
+                        "`{}` in mount `{}` has an ejection delay of zero or plugged, as a RASP \
+                         file's `0` can mean; a `.ork` has no word for it, so it is written \
+                         `none`, plugged, and a device set to open on the motor's charge never \
+                         opens in OpenRocket. For a charge at burnout, give a delay of 0 s in \
+                         both `rocket.configurations` and `motors.configurations`",
+                        motor.designation, motor.mount
+                    ),
+                );
+            }
+            let mut motor = motor.clone();
+            motor.stage = stage;
+            file.motors.push(motor);
+        }
+        held.push(file);
+    }
+    let airframe = Airframe {
+        incomplete: None,
+        separations: &design.recovery.separations,
+    };
+    for flies in &design.rocket.configurations {
+        let id = flies.id.as_str();
+        let Some(file) = held.iter().find(|c| c.id == flies.id) else {
+            warn(
+                id,
+                "HPR Sim flies this configuration, from `rocket.configurations`, but \
+                 `motors.configurations`, which the `.ork` is written from, holds none of that \
+                 id, so the file has no such configuration"
+                    .to_owned(),
+            );
+            continue;
+        };
+        let read = match flyable(file, &hung_on, airframe) {
+            Ok((lit, _)) => flown(file, lit),
+            Err(out) => {
+                warn(
+                    id,
+                    format!(
+                        "HPR Sim flies this configuration, from `rocket.configurations`, but the \
+                         `.ork` written from `motors.configurations` would not be flown when read \
+                         again: {}",
+                        out.message
+                    ),
+                );
+                continue;
+            }
+        };
+        for mounted in &flies.motors {
+            let Some(back) = read.motors.iter().find(|m| m.mount == mounted.mount) else {
+                warn(
+                    id,
+                    format!(
+                        "HPR Sim flies `{}` in mount `{}`, from `rocket.configurations`, but \
+                         `motors.configurations`, which the `.ork` is written from, puts no \
+                         motor there",
+                        mounted.designation, mounted.mount
+                    ),
+                );
+                continue;
+            };
+            let differs = differences(mounted, back);
+            if !differs.is_empty() {
+                warn(
+                    id,
+                    format!(
+                        "in mount `{}`, `rocket.configurations`, which HPR Sim flies, has `{}`, \
+                         {}, which {}; `motors.configurations`, which the `.ork` is written \
+                         from, has `{}`, {}, which {}. They differ in {}. Make the same edit in \
+                         both lists; to fly another motor in the `.ork`, change it in OpenRocket \
+                         and convert that `.ork` again",
+                        mounted.mount,
+                        mounted.designation,
+                        said_delay(mounted.delay),
+                        said_ignition(&mounted.ignition),
+                        back.designation,
+                        said_delay(back.delay),
+                        said_ignition(&back.ignition),
+                        differs.join(", "),
+                    ),
+                );
+            }
+        }
+        for back in &read.motors {
+            if !flies.motors.iter().any(|m| m.mount == back.mount) {
+                warn(
+                    id,
+                    format!(
+                        "the `.ork` is written from `motors.configurations` with `{}` in mount \
+                         `{}`, where `rocket.configurations`, which HPR Sim flies, has no motor",
+                        back.designation, back.mount
+                    ),
+                );
+            }
+        }
+    }
+    for written in &design.motors.configurations {
+        let flies = design
+            .rocket
+            .configurations
+            .iter()
+            .any(|c| c.id == written.id);
+        if written.left_out.is_none() && !written.motors.is_empty() && !flies {
+            warn(
+                &written.id,
+                "the `.ork` is written with this configuration and its motors, from \
+                 `motors.configurations`, but `rocket.configurations`, which HPR Sim flies, \
+                 holds none of that id"
+                    .to_owned(),
+            );
+        }
+    }
+    warnings
+}
+
+/// The stage of the motor mount with id `id`, the one part [`mount`] writes a motor into; `None`
+/// when no part of the rocket with that id is a motor mount.
+fn mount_stage(rocket: &hpr_design::Rocket, id: &str) -> Option<usize> {
+    fn holds(components: &[Component], id: &str) -> bool {
+        components
+            .iter()
+            .any(|c| (c.id == id && c.motor_mount.is_some()) || holds(&c.children, id))
+    }
+    rocket
+        .stages
+        .iter()
+        .position(|stage| holds(&stage.components, id))
+}
+
+/// What HPR Sim flies of `flies` that the motor read back, `back`, has differently, in words.
+fn differences(flies: &MountedMotor, back: &MountedMotor) -> Vec<&'static str> {
+    let mut differs = Vec::new();
+    if flies.designation != back.designation {
+        differs.push("its designation");
+    }
+    if flies.motor != back.motor {
+        differs.push("its thrust curve or masses");
+    }
+    if flies.diameter_m != back.diameter_m || flies.length_m != back.length_m {
+        differs.push("its case size");
+    }
+    if flies.delay != back.delay {
+        differs.push("its ejection delay");
+    }
+    if flies.ignition != back.ignition {
+        differs.push("when it lights");
+    }
+    if flies.failed_tubes != back.failed_tubes {
+        differs.push("its failed tubes, which a `.ork` can't hold");
+    }
+    differs
+}
+
+/// A motor's ejection delay in words, for a warning.
+fn said_delay(delay: Option<Delay>) -> String {
+    match delay {
+        Some(Delay::Seconds(seconds)) => format!("ejection delay {} s", xml::number(seconds)),
+        Some(Delay::Plugged) => "plugged".to_owned(),
+        Some(Delay::ZeroOrPlugged) => "ejection delay zero or plugged".to_owned(),
+        None => "no ejection delay given".to_owned(),
+        Some(other) => format!("ejection delay {other:?}"),
+    }
+}
+
+/// When a motor lights, in words, for a warning.
+fn said_ignition(ignition: &hpr_design::Ignition) -> String {
+    match ignition {
+        hpr_design::Ignition::Launch => "lights at launch".to_owned(),
+        hpr_design::Ignition::Time { time_s } => format!("lights at {} s", xml::number(*time_s)),
+        hpr_design::Ignition::Burnout { mount, delay_s } => {
+            format!(
+                "lights {} s after mount `{mount}` burns out",
+                xml::number(*delay_s)
+            )
+        }
+        hpr_design::Ignition::Separation { delay_s } => format!(
+            "lights {} s after its stage separates",
+            xml::number(*delay_s)
+        ),
+        hpr_design::Ignition::Never => "never lights".to_owned(),
+        other => format!("lights {other:?}"),
     }
 }
 
@@ -607,6 +873,194 @@ pub(super) mod tests {
             )
             .expect("a valid case");
         supplied
+    }
+
+    /// #1240: a `.ork` written from a design whose two lists of motors disagree, or that holds what
+    /// a `.ork` can't, is warned of, each case once but the motor in no mount, which gives two; an
+    /// unedited design is not.
+    #[test]
+    fn a_design_whose_written_motors_differ_from_what_flies_is_warned_of() {
+        let (original, _, _) = round_trip(&two_stage(), &supplied());
+        assert!(warnings(&original).is_empty(), "{:?}", warnings(&original));
+        let flown = &original.rocket.configurations[0];
+        let (id, mount) = (flown.id.clone(), flown.motors[0].mount.clone());
+        let at = format!("configuration `{id}`");
+        let said = |design: &Design| -> Vec<String> {
+            warnings(design)
+                .into_iter()
+                .map(|w| format!("{}: {}", w.at, w.message))
+                .collect()
+        };
+        let only = |design: &Design, wanted: &[&str]| {
+            let said = said(design);
+            assert_eq!(said.len(), 1, "{said:?}");
+            assert!(said[0].starts_with(&format!("{at}: ")), "{said:?}");
+            for wanted in wanted {
+                assert!(said[0].contains(wanted), "{wanted}: {said:?}");
+            }
+            // Through the writer itself, as `hpr convert` writes the file: the same one warning.
+            let written: Vec<_> = super::super::document(design)
+                .warnings
+                .into_iter()
+                .filter(|w| w.at == at)
+                .collect();
+            assert_eq!(written.len(), 1, "{written:?}");
+            assert!(written[0].message.contains(wanted[0]), "{written:?}");
+        };
+        fn written_of<'a>(design: &'a mut Design, id: &str) -> &'a mut MotorConfiguration {
+            design
+                .motors
+                .configurations
+                .iter_mut()
+                .find(|c| c.id == id)
+                .unwrap()
+        }
+
+        // A delay changed where HPR Sim flies it, and not in the motors the file is written from.
+        let mut delayed = original.clone();
+        delayed.rocket.configurations[0].motors[0].delay = Some(Delay::Seconds(8.0));
+        only(
+            &delayed,
+            &[
+                &format!("in mount `{mount}`, `rocket.configurations`, which HPR Sim flies"),
+                "ejection delay 8 s",
+                "They differ in its ejection delay.",
+            ],
+        );
+        // The motor's name changed in the other list.
+        let mut renamed = original.clone();
+        written_of(&mut renamed, &id).motors[0].designation = "K185W".to_owned();
+        only(
+            &renamed,
+            &["has `K185W`", "They differ in its designation."],
+        );
+        // The thrust curve changed where HPR Sim flies it, under the same name.
+        let other = original
+            .motors
+            .configurations
+            .iter()
+            .flat_map(|c| &c.motors)
+            .filter_map(|m| m.curve.motor())
+            .find(|m| **m != flown.motors[0].motor)
+            .expect("a second curve")
+            .clone();
+        let mut recurved = original.clone();
+        recurved.rocket.configurations[0].motors[0].motor = other;
+        only(&recurved, &["They differ in its thrust curve or masses."]);
+        // The case resized where HPR Sim flies it.
+        let mut resized = original.clone();
+        resized.rocket.configurations[0].motors[0].diameter_m *= 2.0;
+        only(&resized, &["They differ in its case size."]);
+        // A motor-out study: a `.ork` lights every tube.
+        let mut failed = original.clone();
+        failed.rocket.configurations[0].motors[0].failed_tubes = vec![0];
+        only(&failed, &["They differ in its failed tubes"]);
+        // Its ignition changed where HPR Sim flies it.
+        let mut timed = original.clone();
+        timed.rocket.configurations[0].motors[0].ignition =
+            hpr_design::Ignition::Time { time_s: 2.0 };
+        only(
+            &timed,
+            &["which lights at 2 s", "They differ in when it lights."],
+        );
+        // A configuration HPR Sim flies that the file won't hold, and one it holds HPR Sim won't fly.
+        let mut missing = original.clone();
+        missing.motors.configurations.retain(|c| c.id != id);
+        only(
+            &missing,
+            &["holds none of that id, so the file has no such"],
+        );
+        let mut extra = original.clone();
+        extra.rocket.configurations.remove(0);
+        only(
+            &extra,
+            &["`rocket.configurations`, which HPR Sim flies, holds none"],
+        );
+        // One the file holds, but whose reader would not fly it: a stage switched off.
+        let mut off = original.clone();
+        written_of(&mut off, &id).inactive_stages = vec![Some(1)];
+        only(
+            &off,
+            &["would not be flown when read again: it flies without stage"],
+        );
+        // A motor HPR Sim flies that the file won't hold, and one the file holds HPR Sim won't fly:
+        // the upper stage's, so the booster still flies alone.
+        let mut fewer = original.clone();
+        written_of(&mut fewer, &id)
+            .motors
+            .retain(|m| m.mount != mount);
+        only(
+            &fewer,
+            &[&format!("in mount `{mount}`"), "puts no motor there"],
+        );
+        let mut unflown = original.clone();
+        unflown.rocket.configurations[0]
+            .motors
+            .retain(|m| m.mount != mount);
+        only(
+            &unflown,
+            &[&format!("in mount `{mount}`, where"), "has no motor"],
+        );
+        // The booster's left out instead: the upper stage, lit at its burnout, can't be lit.
+        let booster = flown.motors.last().unwrap().mount.clone();
+        let mut unlit = original.clone();
+        written_of(&mut unlit, &id)
+            .motors
+            .retain(|m| m.mount != booster);
+        only(
+            &unlit,
+            &[
+                "would not be flown when read again",
+                "can't be lit as written",
+            ],
+        );
+
+        // A second motor in one mount: the file holds the first alone.
+        let mut doubled = original.clone();
+        let written = written_of(&mut doubled, &id);
+        let mut second = written.motors[0].clone();
+        second.designation = "K185W".to_owned();
+        written.motors.push(second);
+        only(&doubled, &["puts a second motor, `K185W`, in mount"]);
+        // A delay of zero or plugged, in both lists alike, is written plugged.
+        let mut zero = original.clone();
+        zero.rocket.configurations[0].motors[0].delay = Some(Delay::ZeroOrPlugged);
+        let written = written_of(&mut zero, &id);
+        let first = written
+            .motors
+            .iter_mut()
+            .find(|m| m.mount == mount)
+            .unwrap();
+        first.delay = Some(Delay::ZeroOrPlugged);
+        only(&zero, &["has an ejection delay of zero or plugged"]);
+        // A motor in a part that is no motor mount is left out, so the mount HPR Sim flies is
+        // empty in the file.
+        let mut ghost = original.clone();
+        let written = written_of(&mut ghost, &id);
+        let first = written
+            .motors
+            .iter_mut()
+            .find(|m| m.mount == mount)
+            .unwrap();
+        first.mount = "ghost".to_owned();
+        let said_ghost = said(&ghost);
+        assert_eq!(said_ghost.len(), 2, "{said_ghost:?}");
+        assert!(
+            said_ghost[0].contains("mount `ghost`, which is no motor mount of the rocket"),
+            "{said_ghost:?}"
+        );
+        assert!(
+            said_ghost[1].contains(&format!("in mount `{mount}`"))
+                && said_ghost[1].contains("puts no motor there"),
+            "{said_ghost:?}"
+        );
+        // The stage a motor states is never read: the reader finds it from the mount, so even one
+        // past every stage is neither warned of nor a crash.
+        let mut staged = original.clone();
+        for motor in &mut written_of(&mut staged, &id).motors {
+            motor.stage = usize::MAX;
+        }
+        assert!(warnings(&staged).is_empty(), "{:?}", warnings(&staged));
     }
 
     /// Every configuration, each mount's motors, their ignitions per configuration, a plugged
