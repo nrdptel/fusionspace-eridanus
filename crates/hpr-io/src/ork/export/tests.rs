@@ -11,7 +11,7 @@ use hpr_motor::Delay;
 
 use super::super::document::Element;
 use super::super::motors::{Ignition, IgnitionEvent};
-use super::super::{Container, Kept, KeptAttribute, design, read};
+use super::super::{Container, Kept, KeptAttribute, WarningKind, design, read};
 use super::motors::tests::{assert_same, component};
 use super::*;
 
@@ -1377,4 +1377,170 @@ fn a_kept_stage_center_that_is_no_number_goes_back_beside_a_mass() {
     );
     assert!(!text.contains("abc"), "{text}");
     assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
+}
+
+/// A tube holding two rings and a motor mount, each ring with something the reader keeps unread:
+/// a row of three (`<instancecount>`) and an invented tag.
+const RINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<openrocket version="1.10" creator="OpenRocket 24.12">
+  <rocket><name>Probe</name><referencetype>maximum</referencetype>
+    <subcomponents><stage><name>Sustainer</name><id>sustainer</id><subcomponents>
+      <nosecone><name>Nose</name><id>nose</id>
+        <material type="bulk" density="1000.0">Invented plastic</material>
+        <length>0.25</length><thickness>0.002</thickness><shape>conical</shape>
+        <aftradius>auto</aftradius></nosecone>
+      <bodytube><name>Tube</name><id>tube</id>
+        <material type="bulk" density="700.0">Invented paper</material>
+        <length>0.8</length><thickness>0.0015</thickness><radius>0.05</radius>
+        <subcomponents>
+          <centeringring><name>Row</name><id>row</id>
+            <axialoffset method="bottom">-0.05</axialoffset>
+            <material type="bulk" density="600.0">Invented plywood</material>
+            <length>0.005</length><outerradius>0.0485</outerradius><innerradius>0.0127</innerradius>
+            <instancecount>3</instancecount></centeringring>
+          <centeringring><name>Last</name><id>last</id>
+            <axialoffset method="bottom">-0.15</axialoffset>
+            <material type="bulk" density="600.0">Invented plywood</material>
+            <length>0.005</length><outerradius>0.0485</outerradius><innerradius>0.0127</innerradius>
+            <mystery>last</mystery></centeringring>
+          <innertube><name>Mount</name><id>mount</id>
+            <axialoffset method="bottom">0.0</axialoffset>
+            <material type="bulk" density="700.0">Invented paper</material>
+            <length>0.2</length><outerradius>0.0127</outerradius><thickness>0.0005</thickness>
+            </innertube>
+        </subcomponents></bodytube>
+    </subcomponents></stage></subcomponents></rocket>
+</openrocket>"#;
+
+/// The parts inside the tube of [`RINGS`], to edit.
+fn children(design: &mut Design) -> &mut Vec<hpr_design::tree::Component> {
+    &mut design.rocket.stages[0].components[1].children
+}
+
+/// The text of the written element of the part named `name`: from its tag to the next part's.
+fn written_part<'a>(text: &'a str, name: &str) -> &'a str {
+    let at = text
+        .find(&format!("<name>{name}</name>"))
+        .unwrap_or_else(|| panic!("{name} is written: {text}"));
+    let end = text[at + 1..]
+        .find("<name>")
+        .map_or(text.len(), |next| at + 1 + next);
+    &text[at..end]
+}
+
+/// Issue #1240: what the design keeps of a part follows the part by its id. A part inserted,
+/// taken out, swapped or turned into another kind no longer carries another part's tags onto the
+/// one now in its place: what was kept on a part the design no longer has, or one of another
+/// kind now, is left out with a warning.
+#[test]
+fn a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning() {
+    let original = design_of(RINGS.as_bytes());
+    let row = uuid_of("row");
+    let tube = "openrocket/rocket/stage[0]/bodytube[1]";
+    // The extension names each part something kept lies on or in, by its id.
+    let owners = &original.extensions.x_openrocket.owners;
+    let row_at = format!("{tube}/centeringring[0]");
+    assert!(
+        owners
+            .iter()
+            .any(|owner| owner.id == row && owner.at == row_at),
+        "{owners:?}"
+    );
+    assert!(
+        owners
+            .iter()
+            .any(|owner| owner.id == uuid_of("tube") && owner.at == tube),
+        "{owners:?}"
+    );
+    let count = "<instancecount>3</instancecount>";
+    let mystery = "<mystery>last</mystery>";
+
+    // Unedited, it reads back the same, with no warning.
+    let (back, text, warnings) = written_and_read(&original);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert_eq!(back, original, "{text}");
+
+    // A ring inserted before the row: the row keeps its count, and the new ring gets none.
+    let mut inserted = original.clone();
+    let mut ring = part(&original, "last").clone();
+    ring.id = "00000000-0000-4000-8000-0000000000aa".to_owned();
+    ring.name = "Inserted".to_owned();
+    children(&mut inserted).insert(0, ring);
+    let (back, text, warnings) = written_and_read(&inserted);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert!(written_part(&text, "Row").contains(count), "{text}");
+    assert!(written_part(&text, "Last").contains(mystery), "{text}");
+    let new = written_part(&text, "Inserted");
+    assert!(!new.contains(count) && !new.contains(mystery), "{text}");
+    assert_eq!(back.rocket, inserted.rocket, "{text}");
+
+    // The two rings swapped: each takes its own back.
+    let mut swapped = original.clone();
+    children(&mut swapped).swap(0, 1);
+    let (back, text, warnings) = written_and_read(&swapped);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert!(written_part(&text, "Row").contains(count), "{text}");
+    assert!(written_part(&text, "Last").contains(mystery), "{text}");
+    assert!(!written_part(&text, "Last").contains(count), "{text}");
+    assert_eq!(back.rocket, swapped.rocket, "{text}");
+
+    // The row taken out: its count isn't put on the ring now in its place, and that is said.
+    let mut removed = original.clone();
+    children(&mut removed).remove(0);
+    let (_, text, warnings) = written_and_read(&removed);
+    assert!(!text.contains("<instancecount>"), "{text}");
+    assert!(written_part(&text, "Last").contains(mystery), "{text}");
+    let gone = |warnings: &[Warning], id: &str, what: &str| {
+        assert!(
+            warnings.iter().any(|w| w.kind == WarningKind::Dropped
+                && w.at == row_at
+                && w.message
+                    .contains(&format!("no part of the design has the id `{id}`"))
+                && w.message.contains(what)
+                && w.message
+                    .contains("left out rather than put on the part now in its place")),
+            "{warnings:?}"
+        );
+    };
+    gone(&warnings, &row, "(`<instancecount>`)");
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+
+    // The row's id changed: it is another part now, so the same.
+    let mut renamed = original.clone();
+    children(&mut renamed)[0].id = "00000000-0000-4000-8000-0000000000bb".to_owned();
+    let (_, text, warnings) = written_and_read(&renamed);
+    assert!(!text.contains("<instancecount>"), "{text}");
+    gone(&warnings, &row, "(`<instancecount>`)");
+
+    // The row turned into a tube inside the tube, under its id: its count isn't written on a
+    // part of another kind.
+    let mut turned = original.clone();
+    let mount = part(&original, "mount").part.clone();
+    children(&mut turned)[0].part = mount;
+    let (_, text, warnings) = written_and_read(&turned);
+    assert!(!written_part(&text, "Row").contains(count), "{text}");
+    assert!(
+        warnings.iter().any(|w| w.kind == WarningKind::Dropped
+            && w.at == format!("{tube}/innertube[0]")
+            && w.message.contains(&format!(
+                "the part `{row}` is written as a `<innertube>` now, not the `<centeringring>` \
+                 it was read from"
+            ))
+            && w.message
+                .contains("left out rather than put on another kind of part")),
+        "{warnings:?}"
+    );
+
+    // A document written before the parts were named puts what is kept back by its path, as
+    // every document did before: the count lands on the ring now in the row's place, the one
+    // inserted before it, or the next ring once the row is taken out.
+    for (edited, onto) in [(&inserted, "Inserted"), (&removed, "Last")] {
+        let mut older = edited.clone();
+        older.extensions.x_openrocket.owners.clear();
+        let text = document(&older).value.to_xml();
+        assert!(written_part(&text, onto).contains(count), "{text}");
+        if onto == "Inserted" {
+            assert!(!written_part(&text, "Row").contains(count), "{text}");
+        }
+    }
 }

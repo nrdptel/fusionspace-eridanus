@@ -423,7 +423,7 @@ fn one(
     if let Some(device) = device {
         ids.devices.push((id.clone(), device));
     }
-    ids.read.insert(at.to_owned());
+    ids.read.insert(at.to_owned(), id.clone());
     Some(Component {
         id,
         name,
@@ -751,7 +751,7 @@ fn pod_set(
         }
     }
 
-    ids.read.insert(at.to_owned());
+    ids.read.insert(at.to_owned(), id.clone());
     Some((
         Component {
             id,

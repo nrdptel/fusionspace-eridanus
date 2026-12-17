@@ -43,11 +43,21 @@
 //! and its tag counts among the others of its name that name none. An attribute keeps the path
 //! of the element it was on. [`element_at`] follows a path back.
 //!
+//! **The part, by its id.** A path says where something was in the file read, and a design
+//! edited since can have other parts in those places: a part inserted before it, or one taken
+//! out. So the extension also names each stage and part of the rocket that something kept lies
+//! on or in, by the id the design gives it, with the path it was read at ([`Owner`]). An export
+//! finds the part by that id wherever the design now has it, and puts what is kept back on that
+//! part ([`super::export`]); what was kept on a part the design no longer has, or one now of
+//! another kind, is left out with a warning rather than put on the part now in its place. The
+//! deepest part a path passes through is the one a thing kept lies on. A document written
+//! before this table was, with none, puts everything back by its path alone.
+//!
 //! [l66]: https://hpr.fusionspace.co/decisions-and-roadmap.html#l66
 //! [adr-051]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-051-m31-split-and-the-ork-document-kept-whole-rather-than-interpreted-2026-09-20
 //! [adr-109]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md#adr-109-m32-split-and-a-ork-written-from-the-design-2026-09-29
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -88,6 +98,24 @@ pub struct OpenRocketExtension {
     /// the part needs another.
     #[serde(default)]
     pub attributes: Vec<KeptAttribute>,
+    /// Each stage and part of the rocket that a kept part, tag or attribute lies on or in, by its
+    /// id, with the path it was read at, in file order: what an export finds each kept thing's
+    /// part by. Empty in a document written before it was kept, whose kept things go back by
+    /// their paths alone.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub owners: Vec<Owner>,
+}
+
+/// A stage or part of the rocket that something kept lies on or in: its id in the design, and
+/// the path it was read at ([`OpenRocketExtension::owners`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[non_exhaustive]
+#[serde(deny_unknown_fields)]
+pub struct Owner {
+    /// The id of the stage or component, as the design holds it.
+    pub id: String,
+    /// The path it was read at; see [`element_at`]. Its last step names the tag it was read from.
+    pub at: String,
 }
 
 /// An attribute kept, and the element it was on.
@@ -115,10 +143,10 @@ pub struct Kept {
 }
 
 /// Everything in `document` that HPR Sim does not read, given the paths of the stages and components
-/// the walk read and every tag and attribute the readers asked for.
+/// the walk read, with their ids, and every tag and attribute the readers asked for.
 pub(super) fn read(
     document: &Document,
-    read: &BTreeSet<String>,
+    read: &BTreeMap<String, String>,
     asked: &Reads,
 ) -> OpenRocketExtension {
     let mut kept = OpenRocketExtension::default();
@@ -170,7 +198,66 @@ pub(super) fn read(
             }),
         }
     }
+    kept.owners = owners(&kept, read);
     kept
+}
+
+/// Each stage and part the walk read that something in `kept` lies on or in, in file order.
+fn owners(kept: &OpenRocketExtension, read: &BTreeMap<String, String>) -> Vec<Owner> {
+    let mut under: BTreeSet<&str> = BTreeSet::new();
+    let paths = kept
+        .parts
+        .iter()
+        .chain(&kept.tags)
+        .map(|kept| kept.at.as_str())
+        .chain(kept.attributes.iter().map(|kept| kept.at.as_str()));
+    for at in paths {
+        under.extend(part_steps(at).filter(|prefix| read.contains_key(*prefix)));
+    }
+    let mut owners: Vec<Owner> = under
+        .into_iter()
+        .filter_map(|at| {
+            Some(Owner {
+                id: read.get(at)?.clone(),
+                at: at.to_owned(),
+            })
+        })
+        .collect();
+    // File order: a path's steps compared by place, which its text does not sort by (`[10]`
+    // before `[2]`).
+    owners.sort_by(|a, b| places(&a.at).cmp(&places(&b.at)));
+    owners
+}
+
+/// The paths of the parts a path in the rocket passes through, its own included when it is one:
+/// each prefix of it that ends at a step that is no tag's. `openrocket/rocket/stage[0]/
+/// bodytube[1]/@appearance[0]` passes through `openrocket/rocket/stage[0]` and
+/// `openrocket/rocket/stage[0]/bodytube[1]`. A path outside the rocket passes through none.
+pub(crate) fn part_steps(at: &str) -> impl Iterator<Item = &str> {
+    let inside = at.starts_with("openrocket/rocket/");
+    at.match_indices('/')
+        .map(|(end, _)| end)
+        .chain(std::iter::once(at.len()))
+        .skip(2)
+        .filter(move |_| inside)
+        .map_while(move |end| {
+            let prefix = &at[..end];
+            let last = prefix.rsplit('/').next().unwrap_or_default();
+            (!last.starts_with('@')).then_some(prefix)
+        })
+}
+
+/// A path's steps as names and places, for sorting paths in file order.
+fn places(at: &str) -> Vec<(&str, usize)> {
+    at.split('/')
+        .map(|step| match step.split_once('[') {
+            Some((name, rest)) => (
+                name,
+                rest.trim_end_matches(']').parse().unwrap_or(usize::MAX),
+            ),
+            None => (step, 0),
+        })
+        .collect()
 }
 
 /// Keeps the attributes of `element` no reader asked for, and each child tag no reader asked for,
@@ -214,11 +301,11 @@ fn keep_attributes(element: &Element, at: &str, asked: &Reads, kept: &mut OpenRo
 fn parts(
     element: &Element,
     at: &str,
-    read: &BTreeSet<String>,
+    read: &BTreeMap<String, String>,
     asked: &Reads,
     kept: &mut OpenRocketExtension,
 ) {
-    if !read.contains(at) {
+    if !read.contains_key(at) {
         kept.parts.push(Kept {
             at: at.to_owned(),
             element: element.clone(),

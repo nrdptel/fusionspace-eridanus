@@ -236,6 +236,13 @@ warned of too. The `.ork` is written from `motors.configurations` either way, an
 an edited flown motor back into the motor a `.ork` names. To fly another motor in the `.ork`,
 change it in OpenRocket and convert that `.ork` again.
 
+**What the `.ork` kept follows its part.** Insert, take out or reorder parts as you like. What the
+document keeps of a part from its `.ork` (its color, a ring's count in a row) goes back on the part
+with the same `id`, wherever it is now, listed by `id` under `extensions` (`owners`). Change a
+part's `id`, or turn it into another kind of part, and the writer leaves out what was kept on it,
+with a warning naming the part, rather than put it on another
+([found by its part](ork.md#what-the-simulator-keeps-for-writing-the-file-back)).
+
 Any program that checks JSON against a JSON Schema can check an edited document before the
 simulator reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz`
 yet.
@@ -295,8 +302,9 @@ What a source file holds that the simulator doesn't model is kept under `extensi
 namespace: a key that starts with `x-` and names the program the data belongs to. Version 0.2 has
 one, `x-openrocket`. It holds the parts, sections, tags and attributes of a `.ork` that the
 simulator doesn't read. Each is kept whole with where it was
-([what the simulator keeps](ork.md#what-the-simulator-keeps-for-writing-the-file-back)). That is how
-a `.ork` written from a document gets them back.
+([what the simulator keeps](ork.md#what-the-simulator-keeps-for-writing-the-file-back)), and
+`owners` names, by `id`, each stage and part one lies on. That is how a `.ork` written from a
+document gets them back, each on its own part.
 
 **A key the version doesn't define is refused, not dropped**, anywhere in the document, an unknown
 namespace included. A document either reads whole or says why it doesn't. Keeping another

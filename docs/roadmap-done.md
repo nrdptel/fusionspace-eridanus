@@ -501,6 +501,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b26 Design files as they are read ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b27 A stage's override: its inertia, and its center written back ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b28 An edited design's motors written to `.ork` ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b29 An edited design's kept tags found by part ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2462,6 +2463,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b26 Design files as they are read** *Done when:* ADR-434's.
       - [x] **M10.2b27 A stage's override: its inertia, and its center written back** *Done when:* ADR-436's.
       - [x] **M10.2b28 An edited design's motors written to `.ork`** *Done when:* ADR-437's.
+      - [x] **M10.2b29 An edited design's kept tags found by part** *Done when:* ADR-437's.
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

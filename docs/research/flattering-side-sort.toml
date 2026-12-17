@@ -47,6 +47,7 @@ closed = [
   { number = 1353, by = "pull request #2069 (M10.2b26, ADR-435): a .ork motor's <nozzleexitdiameter> becomes its nozzle, flown against standard sea-level pressure, as OpenRocket 26.xx flies it, and is written back", fixed = true },
   { number = 1552, by = "pull request #2069 (M10.2b26, ADR-435): the .orc reader warns of a surface material over 1 kg/m2, twice the heaviest cloth PIA-C-8021C lists, and a design check warns of a canopy or streamer cut from one", fixed = true },
   { number = 1479, by = "pull request #2081 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
+  { number = 1240, by = "M10.2b28 (#2091, ADR-437) and M10.2b29 (ADR-438): hpr convert to .ork warns where the motors it writes differ from those hpr sim flies, and of a second motor in one mount and a delay of zero or plugged; what a .ork kept of a part goes back on the part with its id, or is left out with a warning; tests pin each", fixed = true },
 ]
 
 [audit]
@@ -1775,16 +1776,6 @@ sort = "unknown"
 bears_on = "landing position; design-check warnings in Python"
 side = "sign not measured"
 evidence = "Python wraps a longitude like -1069.7 to 10.3 E so landing coordinates print wrong, and drops design-check warnings; no sign for the numbers they guard."
-warned = false
-warned_by = ""
-
-[[issue]]
-number = 1240
-title = "Converting a hand-edited .hpr to .ork can write another rocket with no warning"
-sort = "unknown"
-bears_on = "exported .ork delays and parts"
-side = "sign depends on the edit"
-evidence = "hpr convert writes motors.configurations while hpr sim flies rocket.configurations; an edited 8 s delay exports as 14 s, with no warning."
 warned = false
 warned_by = ""
 

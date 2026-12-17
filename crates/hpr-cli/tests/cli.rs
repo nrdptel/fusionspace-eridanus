@@ -3048,6 +3048,86 @@ fn convert_to_ork_warns_when_the_flown_motors_differ_from_the_written() {
     assert!(printed.contains("its thrust curve"), "{printed}");
 }
 
+/// Issue #1240: what a `.ork` kept of a part follows the part by its id when the converted
+/// document is edited by hand. A mass inserted before the dual-deploy design's avionics doesn't
+/// take the avionics' kept type, and the avionics taken out leaves its type out, warned of,
+/// rather than putting it on the part now in its place.
+#[test]
+fn convert_to_ork_keeps_what_was_kept_of_a_part_on_that_part() {
+    let ork = repo_file("validation/fixtures/ork/loft-demo/demo-dual-deploy.ork");
+    let folder = tempfile::tempdir().unwrap();
+    let path = |name: &str| folder.path().join(name).to_string_lossy().into_owned();
+    let converted = path("dual.hpr");
+    assert_eq!(hpr(&["convert", &ork, &converted]).status.code(), Some(0));
+    let document: Value =
+        serde_json::from_str(&std::fs::read_to_string(&converted).unwrap()).unwrap();
+    // Each edit converted to `.ork`: what is printed, and the design the file reads back as.
+    let convert = |document: &Value, name: &str| {
+        let edited = path(&format!("{name}.hpr"));
+        std::fs::write(&edited, serde_json::to_string_pretty(document).unwrap()).unwrap();
+        let written = path(&format!("{name}.ork"));
+        let printed = streams(&["convert", &edited, &written]).both();
+        let bytes = std::fs::read(&written).unwrap();
+        let read = hpr::hpr_io::ork::read(&bytes).unwrap().value;
+        (printed, hpr::hpr_io::ork::design(&read).value)
+    };
+    // The ids of the parts a kept `<masscomponenttype>` lies on, which hpr doesn't read.
+    let typed = |design: &hpr::hpr_io::ork::Design| -> Vec<String> {
+        let kept = &design.extensions.x_openrocket;
+        kept.tags
+            .iter()
+            .filter(|tag| tag.element.name == "masscomponenttype")
+            .filter_map(|tag| {
+                kept.owners
+                    .iter()
+                    .filter(|owner| tag.at.starts_with(&format!("{}/", owner.at)))
+                    .max_by_key(|owner| owner.at.len())
+                    .map(|owner| owner.id.clone())
+            })
+            .collect()
+    };
+    let bay = |document: &Value| -> Vec<Value> {
+        document["rocket"]["stages"][0]["components"][1]["children"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    let avionics = bay(&document)[0].clone();
+    assert_eq!(avionics["name"], "Dual-deploy avionics", "{avionics}");
+    let id = avionics["id"].as_str().unwrap().to_owned();
+    let (printed, back) = convert(&document, "unedited");
+    assert!(!printed.contains("kept from the file"), "{printed}");
+    assert_eq!(typed(&back), [id.clone()]);
+
+    // A mass inserted before the avionics, the first part in its bay now: the type stays on the
+    // avionics.
+    let mut inserted = document.clone();
+    let mut ballast = avionics.clone();
+    ballast["id"] = json!("00000000-0000-4000-8000-0000000000aa");
+    ballast["name"] = json!("Ballast");
+    let mut parts = bay(&inserted);
+    parts.insert(0, ballast);
+    inserted["rocket"]["stages"][0]["components"][1]["children"] = Value::Array(parts);
+    let (printed, back) = convert(&inserted, "inserted");
+    assert!(!printed.contains("kept from the file"), "{printed}");
+    assert_eq!(typed(&back), [id.clone()]);
+
+    // The avionics taken out: its type goes on no other part, and that is said.
+    let mut removed = document.clone();
+    let mut parts = bay(&removed);
+    parts.remove(0);
+    removed["rocket"]["stages"][0]["components"][1]["children"] = Value::Array(parts);
+    let (printed, back) = convert(&removed, "removed");
+    for wanted in [
+        format!("no part of the design has the id `{id}`"),
+        "(`<masscomponenttype>`) was left out rather than put on the part now in its place"
+            .to_owned(),
+    ] {
+        assert!(printed.contains(&wanted), "{wanted}: {printed}");
+    }
+    assert_eq!(typed(&back), Vec::<String>::new());
+}
+
 /// Issue #1252: the descent leaves out the airframe's own drag, so under a small drogue the fall
 /// reads fast and the wind's drift short, the side that flatters a field's size. `hpr sim`
 /// says so under the landing line, with the same flight's landing when the airframe's drag,

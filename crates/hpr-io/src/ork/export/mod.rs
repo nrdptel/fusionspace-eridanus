@@ -82,7 +82,7 @@ pub fn document(design: &Design) -> Imported<Document> {
     root.with_attribute("version", SCHEMA.to_string())
         .with_attribute("creator", creator());
     warnings.extend(motors::warnings(design));
-    let (rocket, superseded) = rocket::rocket(design, &mut warnings);
+    let (rocket, kept) = rocket::rocket(design, &mut warnings);
     root.push(rocket);
     if let Some(simulations) = simulations::simulations(design, &mut warnings) {
         root.push(simulations);
@@ -92,11 +92,7 @@ pub fn document(design: &Design) -> Imported<Document> {
         creator: Some(creator()),
         root,
     };
-    warnings.extend(kept::splice(
-        &mut document,
-        &design.extensions.x_openrocket,
-        &superseded,
-    ));
+    warnings.extend(kept::splice(&mut document, &kept));
     Imported {
         value: document,
         warnings,

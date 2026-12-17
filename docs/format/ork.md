@@ -3920,6 +3920,22 @@ it stood ([the decision on writing from the design](https://github.com/nrdptel/f
 the path of the element it was on, its name and its value. The function `hpr_io::ork::element_at`
 follows a path back to the element.
 
+**Found by its part, not its place.** A path says where something was in the file that was read.
+A design edited since can hold another part in that place, so the extension also lists each stage
+and part that something kept lies on or in. It names each by the id the design gives it, with the
+path it was read at (`owners`). Writing the file back, each kept thing goes on the part with that
+id, wherever the design has it now. Take a ring written as a row of three, its `<instancecount>`
+kept, with a second ring after it. Insert a ring before the row, and the row is the second part in
+its tube, not the first, yet it keeps its count, and the new ring gets none. Before this, the count
+went on whichever part stood first: the new ring, so OpenRocket would read three of it and one of
+the row. What was kept on a part the design no longer has (taken out, or given another id) is left
+out with a warning. So is what was kept on a part now of another kind, such as a ring turned into a
+tube. Neither goes on the part now in its place
+([issue #1240](https://github.com/nrdptel/fusionspace-eridanus/issues/1240)). A document saved
+before the list existed has none, and puts each kept thing back by its path alone. The test
+`a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning` in `hpr_io::ork::export::tests`
+pins each case.
+
 The extension is written under its namespace when the design is saved as JSON, and reads back
 unchanged. The test `hpr_io::ork::tests::unknown_content_round_trips_through_x_openrocket` checks
 both, and that each kept element is the one at its path in the file:
@@ -4058,7 +4074,10 @@ OpenRocket's own examples flew 0.6% to 0.9% low and a private design 10% to 11% 
 - The text of a second copy of a tag ([above](#what-the-simulator-keeps-for-writing-the-file-back)).
 
 After an edit to the design, a kept tag's text still wins over the edit. Change a ring written as
-a row in HPR Sim and its original `<instancecount>` is written as it was. A rail button's screw height is the
+a row in HPR Sim and its original `<instancecount>` is written as it was. Each kept tag goes back on
+its own part, found by its id, however the parts were moved, and is left out with a warning when
+that part is gone or of another kind now
+([found by its part](#what-the-simulator-keeps-for-writing-the-file-back)). A rail button's screw height is the
 design's since [the powered-pods milestone, which weighed rail-button screw heads](../decisions-and-roadmap.md#m4-5i), so an edit to it is written.
 
 **Checked on the reference library.** `cargo xtask ork` writes every design out, reads it back,
