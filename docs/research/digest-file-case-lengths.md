@@ -130,15 +130,18 @@ the N1100 (−36 mm), the G25W (+28.4 mm) and the J315R (+13 mm).
   J315R (RMS-54/852, 230 and 243 mm), M1939W and M2500T (RMS-98/10240, 732 and 751 mm).
 - **Two lengths per 98 mm case.** The NAR list gives one case's reloads two lengths 16 to 19 mm
   apart: 427 and 443 (RMS-98/5120), 579 and 597.9 (RMS-98/7680), 732 and 751 mm (RMS-98/10240).
-  AeroTech's bare cases with forward seal disk are 443.9, 597.9 and 751.9 mm [4]. **Inference:**
-  the shorter figure leaves out 17 to 20 mm, perhaps the seal disk. Unconfirmed.
-- **One upload set.** 18 rows are RockSim user uploads in one attribute-rich layout, license
-  unknown. Their headers miss the certification figure in 10, by 2 to 222 mm, and match it in 6;
-  2 have none. Five of the six swapped-pair rows are in this set.
-- **Cesaroni's bare case.** For the Pro75 and Pro98, the catalog and the CAR entries carry the
-  drawing's bare body, 44 to 71 mm short of the loaded motor; the headers sit between or at Gen1.
-- **AeroTech's "Casing Length" isn't one quantity.** The G25W, H128W, H220T and M1419W pages give
-  the bare case [4] to their stated digits; six pages give more, the RMS-98/10240 ones 0.79 in less.
+  AeroTech's bare cases with forward seal disk are 443.9, 597.9 and 751.9 mm [4]. **Inference,
+  unconfirmed:** the shorter figure leaves out 17 to 20 mm, perhaps the seal disk.
+- **One upload set.** 18 rows are RockSim user uploads in one layout, license unknown. Their
+  headers miss the certification figure in 10 (by 2 to 222 mm), match it in 6 and 2 have none.
+
+## Where OpenRocket 24.12 puts the mass
+
+Read from OpenRocket 24.12's database as its motor oracle records it
+(`validation/oracles/openrocket/motor_database.py`, ADR-067: `length_m` and `launch_cg_x_m`), on
+the 45 rows whose header length is 1 mm or more from the catalog's. The launch center of gravity
+is half the header's length in all 45. The case length is the header's in 15, the catalog's in 24
+and neither in 6. The L1500T's case is 443 mm, with its center of gravity at 332.5 mm.
 
 ## How sure each source is
 
@@ -158,10 +161,8 @@ The maker pages and PDFs are copyrighted, with no stated license; the NAR list a
 members' association's public documents. Cite them all; keep any copy under `refs/` only.
 ThrustCurve's records are published facts the project already uses (ADR-287).
 
-- **Suggestion:** fly a digest-named file in ThrustCurve's record length, not either header. It
-  matches the certification figure in 34 of 43 rows, against 27 for the catalog's and 18 for the
-  header's. Expected effect: the L1500T's 111 mm gap with OpenRocket stays, as a documented
-  OpenRocket input error.
+ADR-439 keeps the catalog's length. ThrustCurve's record length, which matches the certification
+figure in 34 of 43 rows, is left to a later change to the catalog.
 
 ## Open questions
 

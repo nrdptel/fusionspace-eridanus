@@ -385,7 +385,7 @@ does; the catalog and the 1998 certification letter say 443 mm (17.4 in). On a 1
 rocket, flying the file's length moves the center of gravity 59.7 mm (2.35 in) forward. The margin
 at launch goes from 0.53 to 1.05 calibers. OpenRocket 24.12 agrees with neither length. It gives
 the motor the catalog's 443 mm (17.4 in) case, and a launch center of gravity of 332.5 mm (13.1 in): half
-the file's length ([issue #2067](https://github.com/nrdptel/fusionspace-eridanus/issues/2067)).
+the file's length ([length check](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/digest-file-case-lengths.md#where-openrocket-2412-puts-the-mass)).
 
 A digest from another OpenRocket release isn't in the table, so it draws the warning too. A motor
 you name yourself flies its default file. `cargo xtask ork-curves` writes the table and prints these

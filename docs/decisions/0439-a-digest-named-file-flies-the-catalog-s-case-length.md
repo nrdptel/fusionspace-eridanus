@@ -64,7 +64,8 @@ the header. Its file's total impulse is 71% of the certified one.
 **OpenRocket.** OpenRocket 24.12 places the mass where neither length does. For the L1500T its
 database gives the entry's 443 mm case and a launch center of gravity (`launch_cg_x_m`) of
 332.5 mm, half the file's 665 mm. In all 45 rows its center of gravity is half the file's length.
-Its case length is the file's in 15 of them, the entry's in 24 and neither in 6. So on these
+Its case length is the file's in 15 of them, the entry's in 24 and neither in 6 ([the length
+check][note], read from the motor oracle's record of its database). So on these
 motors HPR Sim and OpenRocket print different margins whichever length is right, and the warning
 says OpenRocket's differs too.
 
