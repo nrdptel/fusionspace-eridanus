@@ -743,11 +743,11 @@ pub enum KnownIssue {
     /// default instant opening below the measured peak on some flights and above it on others.
     OpeningLoadUnmeasured,
     /// [#1424](https://github.com/nrdptel/fusionspace-eridanus/issues/1424): a stage on the axis
-    /// whose overrides state its center of gravity and leave its parts in place
-    /// ([`hpr_design::StageOverrideRule::PartsInPlace`]) is weighed as one body at that center.
+    /// whose overrides state its mass or its center of gravity and leave its parts in place
+    /// ([`hpr_design::StageOverrideRule::PartsInPlace`]) is weighed as one body at its center.
     /// OpenRocket 24.12 sums its parts where the design puts them beside a point at that center,
-    /// so with a motor aboard HPR Sim's inertia across the axis is 1.6% under OpenRocket's at
-    /// launch on its probe design. Neither is measured on a flying rocket.
+    /// so with a motor aboard, beside an added mass and a center that covers the parts, HPR Sim's
+    /// inertia across the axis is 1.6% under OpenRocket's at launch on its probe design. Neither is measured on a flying rocket.
     StageCenterInertia,
     /// [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432): a parallel stage whose
     /// overrides state its mass or center of gravity and leave its parts in place is weighed as
@@ -1723,8 +1723,8 @@ impl IssueWarning {
                  its center, its parts' inertia taken about it. OpenRocket adds the parts at their \
                  own places, then a point mass at that center. Under a mass that covers the parts, \
                  OpenRocket counts their mass twice. Once a motor or another stage moves the \
-                 rocket's center off the stage's, the two inertias across the axis differ. Neither \
-                 is measured on a flying rocket. How far the rocket turns into a wind or off a tilted rail goes \
+                 rocket's center off the stage's, the two inertias across the axis can differ. \
+                 Neither is measured on a flying rocket. How far the rocket turns into a wind or off a tilted rail goes \
                  with that inertia. So the apogee and the drift may read low or high. Nothing \
                  measures by how much"
                 .to_owned(),
