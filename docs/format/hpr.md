@@ -227,11 +227,18 @@ parachutes and streamers, as it does a `.ork`'s, and its powered separations
 ([Separation](../cli.md#separation)).) The motors are the exception: they are held twice
 ([what is not there yet](#what-is-not-there-yet)). `hpr sim` flies the motors under
 `rocket.configurations`. The `.ork` writer takes its motors from `motors.configurations`. So change
-a motor in both places, or convert the `.ork` again. `hpr convert` to `.ork` warns of each
-configuration where the two disagree on a mount's motor, its delay or when it lights
-([#1240](https://github.com/nrdptel/fusionspace-eridanus/issues/1240)). Any
-program that checks JSON against a JSON Schema can check an edited document before the simulator
-reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz` yet.
+a motor in both places, or convert the `.ork` again.
+
+`hpr convert` to `.ork` compares the two lists and warns of each difference: a configuration one
+list holds and the other doesn't, or a mount whose motor differs in its designation, thrust curve,
+case size, ejection delay, ignition or failed tubes. A thrust curve swapped under the same name is
+warned of too. The `.ork` is written from `motors.configurations` either way, and no code yet turns
+an edited flown motor back into the motor a `.ork` names. To fly another motor in the `.ork`,
+convert the original `.ork` to `.hpr` again and edit that.
+
+Any program that checks JSON against a JSON Schema can check an edited document before the
+simulator reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz`
+yet.
 
 The text is canonical: there is exactly one way to write a given design. It uses two-space indents,
 keys in the order above, and a final newline. So the same design always gives the same bytes.

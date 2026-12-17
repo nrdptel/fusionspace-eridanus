@@ -2421,7 +2421,9 @@ warning: in openrocket/rocket/stage[0]/bodytube[1]/innertube[2], G40W's curve fi
 
 The document holds everything the simulator read from the `.ork`, including what it doesn't model.
 So `hpr convert demo.hpr demo.ork` writes the `.ork` the simulator would write from the original,
-byte for byte. `hpr sim demo.hpr` flies it to the same flight as the `.ork`. A document of
+byte for byte. `hpr sim demo.hpr` flies it to the same flight as the `.ork`. That holds for a
+document left unedited. The motors are held twice, and an edit to one list and not the other is
+warned of when the `.ork` is written ([what the format leaves out](format/hpr.md#what-is-not-there-yet)). A document of
 an older version of the format is migrated as it's read, and the output says from which version.
 
 `hpr sim` may refuse `--motor` for a version 0.1 document, which didn't record whether the rocket

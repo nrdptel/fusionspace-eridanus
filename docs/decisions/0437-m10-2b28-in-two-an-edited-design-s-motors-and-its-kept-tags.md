@@ -24,8 +24,9 @@ December 17, 2026 read what each needs:
   where they disagree on a flown motor, its delay or its ignition, or a writer that writes the
   flown list. The writer already holds both lists and the reader's own rule for lighting a
   configuration's motors from their events, so a warning is one pass.
-- **A second motor in one mount, and a delay of zero or plugged.** The writer drops the first
-  and writes the second as `none` today. A warning for each is one check.
+- **A second motor in one mount, and a delay of zero or plugged.** Today the writer writes a
+  mount's first motor and leaves out the rest, and writes a delay of zero or plugged as `none`,
+  with no warning for either. A warning for each is one check.
 - **Kept tags placed by position.** The reader records each kept tag by its path, a place among
   its siblings. Keying them by the part's id means the reader records each owner's id, and each of
   the writer's lookups of a kept tag (where kept parts sit, which flags it writes, how many copies
@@ -57,13 +58,18 @@ December 17, 2026 read what each needs:
    maker, designation and digest, and an ignition by an event OpenRocket lights from. No code turns
    the one back into the other yet. So the writer keeps writing the list the file was read with,
    and `export::motors::warnings` sets each flown configuration beside the one the file would be
-   read back as: its first motor in each mount, lit by the reader's own rule. A configuration one
-   list holds and the other doesn't, or a mount whose motor, delay or ignition differs, is warned
-   of, naming both. A design read from a `.ork` and written back unedited gets no warning: every
-   writer test that asserts no warnings still passes.
+   read back as. It runs the reader's own steps for a configuration (whether it flies, when each
+   motor lights, and the motor it flies) on what the file holds: the first motor in each motor
+   mount, in that mount's stage. A configuration one list holds and the other doesn't, one the
+   file's reader would not fly, or a mount whose motor differs in anything HPR Sim flies is warned
+   of, naming both lists. That is the designation, the thrust curve, the case size, the ejection
+   delay, the ignition and the failed tubes. A design read from a `.ork` and written back
+   unedited gets no warning, since the reader built its flown list by those same steps: `cargo
+   xtask ork` wrote the 73 designs of the reference library back out on December 17, 2026 and
+   printed `export warnings: none`.
 
 3. **The two drops warn.** A second motor in one mount names both motors and says the first is
-   written. A delay of zero or plugged, which only a RASP file's `0` gives, says it is written
+   written. A delay of zero or plugged, which a RASP file's `0` can mean, says it is written
    `none`, plugged, so a device set to open on the motor's charge never opens in OpenRocket, and
    that a charge at burnout needs a delay of 0 s.
 
@@ -71,9 +77,11 @@ December 17, 2026 read what each needs:
 
 **What moved.** No number HPR Sim prints, and no byte of a written `.ork`. Converting an edited
 design to `.ork` can now warn. `a_design_whose_written_motors_differ_from_what_flies_is_warned_of`
-pins each warning through the writer, and
-`convert_to_ork_warns_when_the_flown_motors_differ_from_the_written` pins the first through
-`hpr convert`.
+pins each of the writer's warnings, each field of a motor and each way a configuration can be
+missing, through `warnings` and through the writer.
+`convert_to_ork_warns_when_the_flown_motors_differ_from_the_written` pins an edited delay and a
+thrust curve swapped under the same name through `hpr convert`. The reader's step to the stage
+below a motor no longer overflows on a stage number past every stage.
 
 **Alternatives considered.**
 

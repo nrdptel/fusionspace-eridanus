@@ -2993,8 +2993,8 @@ fn sim_flies_a_powered_separation_as_the_library_does() {
 }
 
 /// Issue #1240: a design holds its motors twice, and `hpr convert` to `.ork` writes from the list
-/// `hpr sim` doesn't fly. A delay edited in the flown list alone is warned of when the `.ork` is
-/// written; the design converted unedited is not.
+/// `hpr sim` doesn't fly. A delay, or a thrust curve under the same name, edited in the flown list
+/// alone is warned of when the `.ork` is written; the design converted unedited is not.
 #[test]
 fn convert_to_ork_warns_when_the_flown_motors_differ_from_the_written() {
     let ork = repo_file("validation/fixtures/ork/loft-demo/demo-multi-config.ork");
@@ -3002,25 +3002,50 @@ fn convert_to_ork_warns_when_the_flown_motors_differ_from_the_written() {
     let path = |name: &str| folder.path().join(name).to_string_lossy().into_owned();
     let converted = path("multi.hpr");
     assert_eq!(hpr(&["convert", &ork, &converted]).status.code(), Some(0));
+    // Every one of these warnings names the list the `.ork` is written from.
     let unedited = streams(&["convert", &converted, &path("unedited.ork")]).both();
-    assert!(!unedited.contains("HPR Sim flies"), "{unedited}");
-
-    let mut document: Value =
+    assert!(!unedited.contains("motors.configurations"), "{unedited}");
+    let document: Value =
         serde_json::from_str(&std::fs::read_to_string(&converted).unwrap()).unwrap();
-    let delay = &mut document["rocket"]["configurations"][0]["motors"][0]["delay"];
+    let convert = |document: &Value, name: &str| {
+        let edited = path(&format!("{name}.hpr"));
+        std::fs::write(&edited, serde_json::to_string_pretty(document).unwrap()).unwrap();
+        streams(&["convert", &edited, &path(&format!("{name}.ork"))]).both()
+    };
+
+    let mut delayed = document.clone();
+    let delay = &mut delayed["rocket"]["configurations"][0]["motors"][0]["delay"];
     assert_eq!(delay["value"].as_f64(), Some(6.0), "{delay}");
     delay["value"] = serde_json::json!(8.0);
-    let edited = path("edited.hpr");
-    std::fs::write(&edited, serde_json::to_string_pretty(&document).unwrap()).unwrap();
-    let printed = streams(&["convert", &edited, &path("edited.ork")]).both();
-    assert!(
-        printed.contains("HPR Sim flies `H128W`, delay 8 s"),
-        "{printed}"
-    );
-    assert!(
-        printed.contains("which puts `H128W` there, delay 6 s"),
-        "{printed}"
-    );
+    let printed = convert(&delayed, "delayed");
+    for wanted in [
+        "`rocket.configurations`, which HPR Sim flies, has `H128W`, ejection delay 8 s",
+        "`motors.configurations`, which the `.ork` is written from, has `H128W`, ejection delay 6 s",
+        "They differ in its ejection delay.",
+    ] {
+        assert!(printed.contains(wanted), "{wanted}: {printed}");
+    }
+
+    // Another configuration's motor flown in the first's place, under the first's name: the
+    // `.ork` would still say H128W, and nothing in the name shows it.
+    let flown = &document["rocket"]["configurations"];
+    let first = &flown[0]["motors"][0];
+    let other = flown
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| &c["motors"][0])
+        .find(|m| m["motor"] != first["motor"])
+        .expect("a second curve")
+        .clone();
+    let mut recurved = document.clone();
+    let motor = &mut recurved["rocket"]["configurations"][0]["motors"][0];
+    for field in ["motor", "diameter_m", "length_m"] {
+        motor[field] = other[field].clone();
+    }
+    let printed = convert(&recurved, "recurved");
+    assert!(printed.contains("has `H128W`"), "{printed}");
+    assert!(printed.contains("its thrust curve"), "{printed}");
 }
 
 /// Issue #1252: the descent leaves out the airframe's own drag, so under a small drogue the fall
