@@ -3934,13 +3934,14 @@ design has it now. An example:
   count went on the new ring, the first part in the tube now. OpenRocket read three new rings and
   one row.
 
-Two cases an edit makes are left out with a warning rather than put on another part: the part is
-gone (taken out, or given another id), or it is another kind of part now (a ring turned into a
-tube). What is
-kept on the rocket itself or in a stored simulation lies on no part, and goes back by its path. A
-document saved before the list existed has none, and puts every kept thing back by its path, as
-before. The test `a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning` in
-`hpr_io::ork::export::tests` pins each case.
+What was kept on a part is left out with a warning, rather than put on another part, when the
+part is gone (taken out, or given another id), is another kind of part now (a ring turned into a
+tube), or was not written (a parallel stage hung on no body tube). The test
+`a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning` in `hpr_io::ork::export::tests`
+pins the example and the first two cases, and `a_parallel_stages_kept_parts_and_its_place` the
+third. What is kept on the rocket itself or in a stored simulation lies on no part, and goes back
+by its path. A document saved before the list existed has none, and puts every kept thing back by
+its path, as before.
 
 The extension is written under its namespace when the design is saved as JSON, and reads back
 unchanged. The test `hpr_io::ork::tests::unknown_content_round_trips_through_x_openrocket` checks
