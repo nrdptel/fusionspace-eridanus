@@ -394,8 +394,8 @@ pub(super) fn warnings(design: &Design) -> Vec<Warning> {
                         "in mount `{}`, `rocket.configurations`, which HPR Sim flies, has `{}`, \
                          {}, which {}; `motors.configurations`, which the `.ork` is written \
                          from, has `{}`, {}, which {}. They differ in {}. Make the same edit in \
-                         both lists; to fly another motor in the `.ork`, convert the original \
-                         `.ork` to `.hpr` again and edit that",
+                         both lists; to fly another motor in the `.ork`, change it in OpenRocket \
+                         and convert that `.ork` again",
                         mounted.mount,
                         mounted.designation,
                         said_delay(mounted.delay),
@@ -461,7 +461,7 @@ fn differences(flies: &MountedMotor, back: &MountedMotor) -> Vec<&'static str> {
         differs.push("its designation");
     }
     if flies.motor != back.motor {
-        differs.push("its thrust curve");
+        differs.push("its thrust curve or masses");
     }
     if flies.diameter_m != back.diameter_m || flies.length_m != back.length_m {
         differs.push("its case size");
@@ -876,7 +876,8 @@ pub(super) mod tests {
     }
 
     /// #1240: a `.ork` written from a design whose two lists of motors disagree, or that holds what
-    /// a `.ork` can't, is warned of, each case once; an unedited design is not.
+    /// a `.ork` can't, is warned of, each case once but the motor in no mount, which gives two; an
+    /// unedited design is not.
     #[test]
     fn a_design_whose_written_motors_differ_from_what_flies_is_warned_of() {
         let (original, _, _) = round_trip(&two_stage(), &supplied());

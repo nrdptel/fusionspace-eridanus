@@ -77,11 +77,10 @@ December 17, 2026 read what each needs:
 
 **What moved.** No number HPR Sim prints, and no byte of a written `.ork`. Converting an edited
 design to `.ork` can now warn. `a_design_whose_written_motors_differ_from_what_flies_is_warned_of`
-pins each of the writer's warnings, each field of a motor and each way a configuration can be
-missing, through `warnings` and through the writer.
+pins each of the writer's warnings through `warnings`, and each but the motor in no mount through
+the writer as well.
 `convert_to_ork_warns_when_the_flown_motors_differ_from_the_written` pins an edited delay and a
-thrust curve swapped under the same name through `hpr convert`. The reader's step to the stage
-below a motor no longer overflows on a stage number past every stage.
+thrust curve swapped under the same name through `hpr convert`.
 
 **Alternatives considered.**
 

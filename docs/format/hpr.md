@@ -234,7 +234,7 @@ list holds and the other doesn't, or a mount whose motor differs in its designat
 case size, ejection delay, ignition or failed tubes. A thrust curve swapped under the same name is
 warned of too. The `.ork` is written from `motors.configurations` either way, and no code yet turns
 an edited flown motor back into the motor a `.ork` names. To fly another motor in the `.ork`,
-convert the original `.ork` to `.hpr` again and edit that.
+change it in OpenRocket and convert that `.ork` again.
 
 Any program that checks JSON against a JSON Schema can check an edited document before the
 simulator reads it ([the schema](#the-schema)). No other design program reads `.hpr` or `.hprz`
