@@ -115,7 +115,7 @@ def test_an_ork_nozzle_exit_warns_that_its_test_stand_is_assumed(repo, tmp_path)
     assert 1264 not in numbers(nozzle)
     (warning,) = [w for w in nozzle.issue_warnings if w["issue"] == 2073]
     assert warning["kind"] == "flight"
-    assert "taken to be at standard sea-level pressure, 101.3 kPa (14.7 psi)" in warning["message"]
+    assert "taken to be standard sea level's, 101.3 kPa (14.7 psi)" in warning["message"]
     assert "So the rail-exit speed reads high, the side that flatters." in warning["message"]
 
 

@@ -677,8 +677,8 @@ impl Flight {
     /// its condition and which way its numbers lean ([`hpr_sim::issues`]). A flight on a drag
     /// model or table of its own ([`FlightBuilder::drag_model`], [`FlightBuilder::drag_table`]),
     /// whose drag isn't HPR Sim's, meets none of HPR Sim's drag issues but keeps the separated parts'
-    /// and the pushed partings' (#179, #354, #666, #673), the descent's (#741, #756, #1038, #1165,
-    /// #1264), HPR Sim's own stability ones unless it flies a normal-force table of its own
+    /// and the pushed partings' (#179, #354, #666, #673), the descent's and the motor's (#741,
+    /// #756, #1038, #1165, #1264, #2073), HPR Sim's own stability ones unless it flies a normal-force table of its own
     /// ([`FlightBuilder::normal_force_table`]), which meets #672 in their place, and those whose
     /// signs depend on the case, which no table changes (#8, #106, #213, #219, #1424, #1432). Empty
     /// for a flight that meets none, and for a record saved before the warnings were kept.

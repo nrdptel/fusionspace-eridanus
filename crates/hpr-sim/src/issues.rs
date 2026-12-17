@@ -498,7 +498,7 @@ fn past_fits_message(detail: Option<&IssueDetail>) -> String {
 const EXAMPLE_STAND_HEIGHT_M: f64 = 1_500.0;
 /// Newtons in a pound-force, exactly (the international pound and standard gravity).
 const POUND_FORCE_N: f64 = 4.448_221_615_260_5;
-/// Pascals in a pound-force per square inch, exactly.
+/// Pascals in a pound-force per square inch, to an `f64`'s precision.
 const PSI_PA: f64 = 6_894.757_293_168_361;
 
 /// #2073's message: the stand-in reference pressure, which way the numbers it moves lean, and,
@@ -511,11 +511,11 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
     use hpr_atmos::Atmosphere;
     let reference_pa = hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA;
     let mut message = format!(
-        "a motor's thrust is corrected for the air's pressure from a test stand taken to be at \
-         standard sea-level pressure, {} kPa ({} psi), as OpenRocket takes a .ork's. No motor \
-         file records where its curve was measured. A stand higher up measured it in thinner \
-         air, so the thrust flown is too high through the whole burn, by the drop in pressure \
-         times the nozzle's exit area.",
+        "a motor's thrust is corrected for the air's pressure from the pressure at the test \
+         stand where its curve was measured. No motor file records it, so it is taken to be \
+         standard sea level's, {} kPa ({} psi), as HPR Sim and OpenRocket take a .ork's. A stand \
+         in thinner air, higher up or on a low-pressure day, makes the thrust flown too high \
+         through the whole burn, by the drop in pressure times the nozzle's exit area.",
         tenth(reference_pa / 1000.0),
         tenth(reference_pa / PSI_PA),
     );
@@ -526,19 +526,19 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
         let drop_pa = reference_pa - stand_pa;
         let extra_n = drop_pa * exit_area_m2;
         // The height as written: the test `the_stand_pressure_warning_says_which_way_it_errs`
-        // pins it to `EXAMPLE_STAND_HEIGHT_M`.
+        // pins it to `EXAMPLE_STAND_HEIGHT_M`. The thrust is an error's size, so it rounds up.
         message.push_str(&format!(
             " A stand at 1,500 m (4,921 ft), {} kPa lower, makes that {} N ({} lbf) on the \
-             widest nozzle exit here.",
+             widest nozzle exit here. A cluster's motors add theirs together.",
             tenth(drop_pa / 1000.0),
-            tenth(extra_n),
-            tenth(extra_n / POUND_FORCE_N),
+            two_figures_up(extra_n),
+            two_figures_up(extra_n / POUND_FORCE_N),
         ));
     }
     message.push_str(
         " So the rail-exit speed reads high, the side that flatters. Where a fixed delay fires \
-         soon after apogee, the deployment speed reads low, which flatters too. The apogee and \
-         top speed read high, the safe side for a waiver and for flutter. Only a stand in air \
+         after apogee, the deployment speed reads low, which flatters too. The apogee and top \
+         speed read high, the safe side for a waiver and for flutter. Only a stand in air \
          denser than standard sea level's makes each err the other way",
     );
     message
@@ -554,6 +554,23 @@ const MILE_M: f64 = 1609.344;
 /// `value` to a whole number, never `-0`.
 fn whole(value: f64) -> String {
     unsigned_zero(format!("{value:.0}"))
+}
+
+/// `value`, positive, to two significant figures rounded up, so the size of an error never
+/// reads smaller than it is, nor as zero: 1.99 is `2.0`, 0.448 is `0.45`, 0.0466 is `0.047`. Zero,
+/// a negative and a value that isn't a number print as `{value}` does.
+fn two_figures_up(value: f64) -> String {
+    if !(value.is_finite() && value > 0.0) {
+        return format!("{value}");
+    }
+    // The power of ten of the second figure. A float a hair over a whole count of it (as
+    // 0.45 / 0.01) is that count, not the next.
+    let exponent = value.log10().floor();
+    let step = 10f64.powf(exponent - 1.0);
+    let counted = (value / step * (1.0 - 1e-12)).ceil() * step;
+    // Two figures, with a carry (9.95 to 10) keeping as many decimals as the value had.
+    let decimals = (1.0 - exponent).max(0.0) as usize;
+    format!("{counted:.decimals$}")
 }
 
 /// `value` to a tenth, never `-0.0`.
@@ -915,8 +932,9 @@ impl KnownIssue {
     /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213, #219, #1424 and
     /// #1432, whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
-    /// for #1264 and #2073, whose models are a streamer's drag and a motor's thrust, and for #666
-    /// and #673, a dropped part's flight and a pushed piece's path; the drag for the rest, the descent's
+    /// for #1264, whose models are a streamer's drag and a motor's thrust, for #2073, a motor's
+    /// thrust, and for #666 and #673, a dropped part's flight and a pushed piece's path; the drag
+    /// for the rest, the descent's
     /// (#741, #756, #1165) and the opening shock's (#1038) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
@@ -1059,7 +1077,7 @@ pub struct IssueWarning {
     /// (#1424, #1432) it holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106,
-    /// #219, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record saved
+    /// #219, #1264, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record saved
     /// before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
@@ -1107,8 +1125,9 @@ pub enum IssueDetail {
         /// ([`hpr_motor::Nozzle::reference_pressure_pa`]).
         motor_curve_as_measured: bool,
     },
-    /// #2073: the widest nozzle exit among the motors that burned with their thrust corrected
-    /// from the stand-in sea-level test stand ([`assumed_stand_pressure`]).
+    /// #2073: the widest nozzle exit among the motors, not set to fail, of a flight in which a
+    /// motor burned, whose thrust is corrected from the stand-in sea-level test stand
+    /// ([`assumed_stand_pressure`]).
     StandPressure {
         /// The exit's area, m².
         exit_area_m2: f64,
@@ -2499,16 +2518,20 @@ pub fn motor_curve_as_measured(assembly: &hpr_design::Assembly, result: &FlightR
         })
 }
 
-/// The widest nozzle exit, m², among the motors that burned in `result` with their thrust
-/// corrected from a test stand taken to be at standard sea-level pressure
-/// ([#2073][i2073], [`stand_pressure_issue_warnings`]), `assembly` being the flight's launch
-/// assembly: a motor not set to fail whose nozzle's test-stand pressure
+/// The widest nozzle exit, m², whose thrust is corrected from a test stand taken to be at
+/// standard sea-level pressure ([#2073][i2073], [`stand_pressure_issue_warnings`]), among the
+/// motors of `assembly`, the flight's launch assembly, where a motor burned in `result`: a motor
+/// not set to fail whose nozzle's test-stand pressure
 /// ([`hpr_motor::Nozzle::reference_pressure_pa`]) is exactly
 /// [`hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA`], the stand-in for a stand no file records.
 /// Every `.ork` motor that states a nozzle exit flies it, as does a design file that gives that
 /// pressure; one that gives another, its own stand's, doesn't meet it. A motor burned as
 /// [`motor_curve_as_measured`] takes it: the rocket left the pad, or a motor lit in the air or
-/// burned out. `None` where no such motor burned.
+/// burned out. `None` where none meets it.
+///
+/// Two over-warnings, both toward trusting the numbers less: as #1264's, a flight whose only such
+/// motor never lit, while another burned, still meets it; and one whose only such motor lights
+/// in the air is told its rail-exit speed reads high, though only the later flight does.
 ///
 /// [i2073]: https://github.com/nrdptel/fusionspace-eridanus/issues/2073
 #[must_use]
@@ -7615,7 +7638,7 @@ mod tests {
                     .collect(),
                 motor_curve_as_measured: true,
             }),
-            // A nozzle exit wide enough for its thrust to take three figures.
+            // A nozzle exit wide enough for its thrust to take four figures.
             KnownIssue::AssumedStandPressure => Some(IssueDetail::StandPressure {
                 exit_area_m2: 0.123_456,
             }),
@@ -7639,6 +7662,25 @@ mod tests {
             parts: vec!["nose".to_owned()],
             detail,
         }
+    }
+
+    #[test]
+    fn an_errors_size_rounds_up_to_two_figures() {
+        // #2073's thrust: never smaller than it is, never zero.
+        for (value, written) in [
+            (1.992_5, "2.0"),
+            (0.448, "0.45"),
+            (0.45, "0.45"),
+            (2.0, "2.0"),
+            (0.046_6, "0.047"),
+            (12.01, "13"),
+            (9.95, "10.0"),
+            (2_069.8, "2100"),
+        ] {
+            assert_eq!(two_figures_up(value), written, "{value}");
+        }
+        assert_eq!(two_figures_up(0.0), "0");
+        assert_eq!(two_figures_up(f64::NAN), "NaN");
     }
 
     #[test]
@@ -7671,10 +7713,13 @@ mod tests {
         );
         let message = warning.message();
         for said in [
-            "issue #2073: a motor's thrust is corrected for the air's pressure from a test stand \
-             taken to be at standard sea-level pressure, 101.3 kPa (14.7 psi)",
-            "A stand at 1,500 m (4,921 ft), 16.8 kPa lower, makes that 2.0 N (0.4 lbf) on the \
-             widest nozzle exit here.",
+            "issue #2073: a motor's thrust is corrected for the air's pressure from the pressure \
+             at the test stand where its curve was measured.",
+            "it is taken to be standard sea level's, 101.3 kPa (14.7 psi)",
+            "A stand in thinner air, higher up or on a low-pressure day, makes the thrust flown \
+             too high",
+            "A stand at 1,500 m (4,921 ft), 16.8 kPa lower, makes that 2.0 N (0.45 lbf) on the \
+             widest nozzle exit here. A cluster's motors add theirs together.",
             "So the rail-exit speed reads high, the side that flatters.",
             "the deployment speed reads low, which flatters too.",
             "The apogee and top speed read high, the safe side for a waiver and for flutter.",
@@ -7684,6 +7729,14 @@ mod tests {
         }
         // No Mach condition: it holds at any speed.
         assert!(!message.contains("This flight reaches Mach"), "{message}");
+        // A 4 mm exit's error, 0.21 N, still reads as one: two figures, rounded up.
+        let small =
+            stand_pressure_issue_warnings(Some(std::f64::consts::PI * 0.002 * 0.002), Some(peak));
+        let message = small[0].message();
+        assert!(
+            message.contains("makes that 0.22 N (0.048 lbf)"),
+            "{message}"
+        );
         // With no exit to size it on, the direction is still said.
         let mut bare = warning.clone();
         bare.detail = None;
