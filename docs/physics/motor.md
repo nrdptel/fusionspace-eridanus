@@ -760,7 +760,7 @@ $$
   records where its curve was measured. A stand above sea level measured it in thinner air, so the
   thrust flown, and with it the rail-exit speed, reads high: the side that flatters. The apogee
   and top speed read high too, the safe side for a waiver and for flutter. The warning sizes the
-  extra thrust on the widest exit for the 1,500 m stand above
+  extra thrust on the widest exit for the 1,500 m (4,921 ft) stand above
   ([recovery's warnings](recovery.md#its-warnings)).
 - A nozzle may leave `reference_pressure_pa` empty (`None`, `null` in a design file). The curve is
   then flown as it is at every pressure, which is what RocketPy does by default: its
