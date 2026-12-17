@@ -69,7 +69,9 @@ motors HPR Sim and OpenRocket print different margins whichever length is right,
 says OpenRocket's differs too.
 
 **What moved.** No flight's numbers: the flown length is the one flown before. A design that flies
-one of the 45 files gains one warning.
+one of the 45 files gains one warning. The public predictions' first Macie XL flight flies one, the
+AeroTech I284W's file 1 mm short of its entry, so its row keeps two reader warnings where it kept
+one; its predicted numbers are unchanged ([ADR-328](0328-the-2026-11-08-review-twelve-public-flights-predictions-first.md) §1b).
 
 **Alternatives considered.**
 
