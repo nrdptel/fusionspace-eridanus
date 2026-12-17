@@ -529,7 +529,7 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
         // pins it to `EXAMPLE_STAND_HEIGHT_M`. The thrust is an error's size, so it rounds up.
         message.push_str(&format!(
             " A stand at 1,500 m (4,921 ft), {} kPa lower, makes that {} N ({} lbf) on the \
-             widest nozzle exit here. A cluster's motors add theirs together.",
+             widest nozzle exit here; a cluster's motors add theirs together.",
             tenth(drop_pa / 1000.0),
             two_figures_up(extra_n),
             two_figures_up(extra_n / POUND_FORCE_N),
@@ -537,9 +537,9 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
     }
     message.push_str(
         " So the rail-exit speed reads high, the side that flatters. Where a fixed delay fires \
-         after apogee, the deployment speed reads low, which flatters too. The apogee and top \
-         speed read high, the safe side for a waiver and for flutter. Only a stand in air \
-         denser than standard sea level's makes each err the other way",
+         soon after apogee, the deployment speed reads low, which flatters too. The apogee and \
+         top speed read high, the safe side for a waiver and for flutter. Only a stand at a \
+         higher pressure than standard sea level's makes each err the other way",
     );
     message
 }
@@ -566,7 +566,8 @@ fn two_figures_up(value: f64) -> String {
     // The power of ten of the second figure. A float a hair over a whole count of it (as
     // 0.45 / 0.01) is that count, not the next.
     let exponent = value.log10().floor();
-    let step = 10f64.powf(exponent - 1.0);
+    // A whole power of ten, so the step is as exact as a float can hold it.
+    let step = 10f64.powi(exponent as i32 - 1);
     let counted = (value / step * (1.0 - 1e-12)).ceil() * step;
     // Two figures, with a carry (9.95 to 10) keeping as many decimals as the value had.
     let decimals = (1.0 - exponent).max(0.0) as usize;
@@ -1076,9 +1077,9 @@ pub struct IssueWarning {
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's. For a stage's inertia
     /// (#1424, #1432) it holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
-    /// The flight's own figures the message quotes, for the issues that have them (#8, #106,
-    /// #219, #1264, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record saved
-    /// before they were kept.
+    /// The flight's own figures the message quotes, for the issues that have them (#8, #106, #219,
+    /// #1264, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record
+    /// saved before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
 }
@@ -2529,9 +2530,10 @@ pub fn motor_curve_as_measured(assembly: &hpr_design::Assembly, result: &FlightR
 /// [`motor_curve_as_measured`] takes it: the rocket left the pad, or a motor lit in the air or
 /// burned out. `None` where none meets it.
 ///
-/// Two over-warnings, both toward trusting the numbers less: as #1264's, a flight whose only such
-/// motor never lit, while another burned, still meets it; and one whose only such motor lights
-/// in the air is told its rail-exit speed reads high, though only the later flight does.
+/// Three over-warnings, each toward trusting the numbers less: as #1264's, a flight whose only
+/// such motor never lit, while another burned, still meets it; one whose only such motor lights
+/// in the air is told its rail-exit speed reads high, though only the later flight does; and a
+/// design file whose stand really was at standard sea-level pressure meets it too.
 ///
 /// [i2073]: https://github.com/nrdptel/fusionspace-eridanus/issues/2073
 #[must_use]
@@ -7676,6 +7678,10 @@ mod tests {
             (12.01, "13"),
             (9.95, "10.0"),
             (2_069.8, "2100"),
+            (1.0, "1.0"),
+            (1_000.0, "1000"),
+            (0.001, "0.0010"),
+            (99.5, "100"),
         ] {
             assert_eq!(two_figures_up(value), written, "{value}");
         }
@@ -7719,7 +7725,7 @@ mod tests {
             "A stand in thinner air, higher up or on a low-pressure day, makes the thrust flown \
              too high",
             "A stand at 1,500 m (4,921 ft), 16.8 kPa lower, makes that 2.0 N (0.45 lbf) on the \
-             widest nozzle exit here. A cluster's motors add theirs together.",
+             widest nozzle exit here; a cluster's motors add theirs together.",
             "So the rail-exit speed reads high, the side that flatters.",
             "the deployment speed reads low, which flatters too.",
             "The apogee and top speed read high, the safe side for a waiver and for flutter.",

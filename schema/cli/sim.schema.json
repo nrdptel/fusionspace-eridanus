@@ -1581,7 +1581,7 @@
           "type": "string"
         },
         "parts": {
-          "description": "The ids of the parts whose shape meets the issue's condition; empty for base drag (68,\n913), friction (18) and the whole drag faster than sound (1513), which every rocket has,\nfor 121, 172, 672, 1019, 1198 and 1290, for a separated\npart's (179, 354, 666) and a pushed parting's (673), for the descent's (741, 756, 1038,\n1165), the motor's (1264, 2073), and for the wind's (8) and the center of gravity's (219).\nFor 213 the\nsingle pod sets, for 106 the body parts the supersonic join covers, for 864 the parts aft\nof each step, for 1572 the bases behind a boattail, and for 1424 and 1432 the stages\nwhose overrides meet it.",
+          "description": "The ids of the parts whose shape meets the issue's condition; empty for base drag (68, 913),\nfriction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,\n172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's\n(673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), and for the\nwind's (8) and the center of gravity's (219). For 213 the single pod sets, for 106 the body\nparts the supersonic join covers, for 864 the parts aft of each step, for 1572 the bases\nbehind a boattail, and for 1424 and 1432 the stages whose overrides meet it.",
           "type": "array",
           "items": {
             "type": "string"

@@ -6005,9 +6005,9 @@ mod tests {
         // #2073's directions, flown: Valetudo's nozzle on the stand-in sea-level stand against
         // the same motor measured on a stand in thinner air, 84,600 Pa (about 1,500 m up). The
         // stand-in carries (101,325 - 84,600) Pa x A_e too much thrust through the burn, so the
-        // rail-exit speed, the speed at burnout (the top speed, flown straight up) and the apogee
-        // read high. With a charge on a fixed delay that fires after both apogees, the
-        // stand-in's rocket, which tops out later, is falling slower when it fires: the
+        // rail-exit speed, the speed at burnout (near the top speed, flown straight up) and the
+        // apogee read high. With a charge on a fixed delay that fires soon after both apogees,
+        // the stand-in's rocket, which tops out later, is falling slower when it fires: the
         // deployment speed reads low.
         let text = include_str!("../../../validation/designs/rocketpy-valetudo.json");
         let rocket = |reference: &str| -> hpr_design::Rocket {

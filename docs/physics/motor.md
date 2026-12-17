@@ -763,9 +763,9 @@ $$
   through the whole burn, by the drop in pressure times $A_e$. The
   [rail-exit speed](../glossary.md#rail-exit-and-rail-exit-velocity) then reads high, the side
   that flatters. The real rocket tops out sooner and lower, so a charge on a fixed delay that fires
-  after apogee meets it falling faster than the printed deployment speed, which flatters too. The
-  apogee and top speed read high, the safe side for a waiver and for flutter. The error grows with
-  the exit's area. The warning sizes it on the widest exit for a stand at 1,500 m (4,921 ft), the
+  soon after apogee meets it falling faster than the printed deployment speed, which flatters too.
+  The apogee and top speed read high, the safe side for a waiver and for flutter. The error grows
+  with the exit's area. The warning sizes it on the widest exit for a stand at 1,500 m (4,921 ft), the
   example above; a cluster's motors add theirs together. The unit test
   `a_stand_in_stand_reads_the_rail_exit_speed_high_and_the_deployment_speed_low` flies each
   direction, and `the_stand_pressure_warning_says_which_way_it_errs` pins the warning's words.
