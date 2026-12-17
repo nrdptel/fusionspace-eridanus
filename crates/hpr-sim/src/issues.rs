@@ -2842,9 +2842,8 @@ fn parts_past_aft_end(layout: &Layout, aft_station_m: f64) -> (Vec<String>, Opti
 /// - [#1201][i1201] where `guides` has none, no rail button or launch lug, so the rail exit is
 ///   taken where the aft end passes the rail's top ([`Guides::exit_travel_m`]);
 /// - [#1494][i1494] where it has some and a part of `layout` reaches past
-///   [`Guides::aft_station_m`]: a part inside the body, an aft shoulder or a fin's tab, as
-///   [`parts_past_aft_end`] finds them, naming each, with the farthest's distance
-///   ([`IssueDetail::AftOverhang`]). Without guides the travel is the rail's whole length
+///   [`Guides::aft_station_m`] by more than round-off: a part inside the body, an aft shoulder or a
+///   fin's tab, naming each, with the farthest's distance ([`IssueDetail::AftOverhang`]). Without guides the travel is the rail's whole length
 ///   wherever the aft end is, so #1201 alone holds there.
 ///
 /// Each holds at any speed and whatever the drag, as the rail is no part of it. The layout and
