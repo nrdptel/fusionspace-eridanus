@@ -179,7 +179,7 @@ Measured, the steady pd/2V is 0.77/17.8 = 0.043, as observed, so bearing frictio
 
 ## Open questions
 
-- How the factor of 1.4 to 1.7 splits between strip loading and panel interference (a lifting-surface chart would).
+- Answered since: [how the factor of 1.4 to 1.7 splits](fin-cant-spin-and-damping-measured.md) (strips and panels).
 - Whether AEDC's +41% forcing excess holds at the 1.0 d chord, and above Mach 0.22 (no public forcing set found).
 - Why NAL dips near Mach 1.1 while the ranges don't; Murthy's note would say.
 

@@ -170,7 +170,7 @@ $k\lambda/360$, with $\lambda$ the meters flown in one swing. At $\lambda$ = 50 
 - A measured roll inertia beside a 100 Hz gyro log would turn the damping's direction into a size. None was found.
 - What turns a quarter of the collection's flights in the boost (motors not compared), and how much of $k$'s rise in the
   coast is more than lag.
-- Whether the Basic Finner's 22% to 25% low spin holds for a hobby rocket's thin, swept fins.
+- Answered since: the Basic Finner's low spin [holds on thin, swept fins](fin-cant-spin-and-damping-measured.md).
 - The measured cant of ordinary hand-built kits (none found, no forum searched), and whether how fins attach matters.
 
 ## Sources
