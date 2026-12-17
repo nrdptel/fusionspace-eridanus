@@ -1739,6 +1739,117 @@ fn sim_flies_a_ork_stage_whose_override_adds_to_its_parts() {
     }
 }
 
+/// A stage whose overrides state its center beside the parts they cover warns of its inertia
+/// (#1424, M10.2b27), and a parallel stage whose override covers its boosters warns of the
+/// rocket's (#1432): each a `warning: flight, issue #N:` line naming the stage, and an entry of
+/// kind `flight` in the JSON. The designs are OpenRocket's probes, `stage_added_mass.py`'s with a
+/// 2 kg added mass beside a center at 0.4 m that covers the parts, and `added_mass_placement.py`'s
+/// three boosters beside an airframe with an H128W, given a 2 kg mass override on the boosters'
+/// stage whose flag says it covers them. The same airframes with no override warn of neither.
+#[test]
+fn sim_warns_of_the_inertia_beside_a_stage_override_that_covers_its_parts() {
+    let record = |name: &str| -> Value {
+        serde_json::from_str(
+            &std::fs::read_to_string(repo_file(&format!("validation/fixtures/ork/{name}")))
+                .unwrap(),
+        )
+        .unwrap()
+    };
+    let (stages, placements) = (
+        record("openrocket-stage-added-mass.json"),
+        record("openrocket-added-mass-placement.json"),
+    );
+    let folder = tempfile::tempdir().unwrap();
+    let written = |name: &str, document: &str| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, document).unwrap();
+        path.to_string_lossy().into_owned()
+    };
+    let document_of = |record: &Value, question: &str| {
+        record["probes"][question]["document"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let issues = |document: &Value| -> Vec<(u64, String, Vec<String>)> {
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|issue| matches!(issue["issue"].as_u64(), Some(1424 | 1432)))
+            .map(|issue| {
+                (
+                    issue["issue"].as_u64().unwrap(),
+                    issue["kind"].as_str().unwrap().to_owned(),
+                    issue["parts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|part| part.as_str().unwrap().to_owned())
+                        .collect(),
+                )
+            })
+            .collect()
+    };
+    let stage_id = "00000000-0000-4000-8000-000000000099";
+    let centered = written(
+        "centered.ork",
+        &document_of(
+            &stages,
+            "a mass override on the stage, not its parts, and a center that covers them",
+        ),
+    );
+    let document = json(&["sim", &centered, "--motor", "H54"], 0, "sim.schema.json");
+    assert_eq!(
+        issues(&document),
+        [(1424, "flight".to_owned(), vec![stage_id.to_owned()])]
+    );
+    let text = streams(&["sim", &centered, "--motor", "H54", "--color", "never"]).both();
+    assert!(
+        text.contains("warning: flight, issue #1424: a stage states its center of gravity"),
+        "{text}"
+    );
+    let bare = written("bare.ork", &document_of(&stages, "no override"));
+    let document = json(&["sim", &bare, "--motor", "H54"], 0, "sim.schema.json");
+    assert_eq!(issues(&document), []);
+
+    let boosters = document_of(
+        &placements,
+        "three boosters, a motor in the airframe and no override",
+    );
+    let opening =
+        "<parallelstage><name>Boosters</name><id>00000000-0000-4000-8000-000000000020</id>";
+    assert_eq!(boosters.matches(opening).count(), 1);
+    let covered = written(
+        "covered.ork",
+        &boosters.replacen(
+            opening,
+            &format!(
+                "{opening}<overridemass>2.0</overridemass>\
+                 <overridesubcomponentsmass>true</overridesubcomponentsmass>"
+            ),
+            1,
+        ),
+    );
+    let document = json(&["sim", &covered], 0, "sim.schema.json");
+    assert_eq!(
+        issues(&document),
+        [(
+            1432,
+            "flight".to_owned(),
+            vec!["00000000-0000-4000-8000-000000000020".to_owned()]
+        )]
+    );
+    let text = streams(&["sim", &covered, "--color", "never"]).both();
+    assert!(
+        text.contains("warning: flight, issue #1432: a parallel stage states its mass"),
+        "{text}"
+    );
+    let bare = written("bare-boosters.ork", &boosters);
+    let document = json(&["sim", &bare], 0, "sim.schema.json");
+    assert_eq!(issues(&document), []);
+}
+
 /// A parallel stage whose overrides don't cover its parts flies (ADR-341, M2.3d10). The designs
 /// are OpenRocket probes of three boosters beside an airframe with an AeroTech H128W, dropped
 /// half a second after launch, as `added_mass_placement.py` wrote them: one with a 2 kg mass

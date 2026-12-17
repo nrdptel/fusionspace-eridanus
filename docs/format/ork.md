@@ -482,9 +482,15 @@ example, and the decision records give the measurements: [a stage on the axis][a
   Where every override covers the boosters (a mass, a center, or both), the shortfall is
   0.070% to 4.673%, and about the axis, with one booster under a covering mass, 0.103%.
   No increment is planned for this yet;
-  [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432) records it.
+  [#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432) records it, and a flight
+  of such a design warns of it, as one whose stage on the axis states its center beside the
+  parts it covers warns of [#1424](https://github.com/nrdptel/fusionspace-eridanus/issues/1424)
+  ([the flight-path warnings](../VALIDATION.md#the-flight-path-warnings)).
 - **A center alone that doesn't cover the parts** changes nothing in OpenRocket. It is left out
-  of the design and kept as the file wrote it, so an export writes it back.
+  of the design and kept as the file wrote it, so an export writes it back. A design edited to
+  give the stage a mass, a center or an added mass says what that tag said, so the export leaves
+  the kept tag and the flags kept beside it out, and the stage reads back as edited
+  ([#1479](https://github.com/nrdptel/fusionspace-eridanus/issues/1479)).
 - **A flag that says neither `true` nor `false`** is warned of where it is read, which holds the
   design back, and is taken as not written.
 - **An export** writes an added mass back as a mass override whose flag is `false`. One with a

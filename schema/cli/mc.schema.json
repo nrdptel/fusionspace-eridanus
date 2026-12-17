@@ -1353,7 +1353,7 @@
       "type": "object",
       "properties": {
         "issue": {
-          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,\n913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind\ndrag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 or 1777\nfor stability; 8, 106, 213 or 219 for the flight's path, whose signs depend on the case, and\n1019 for the top Mach number, of kind flight. Some messages name another issue on the same\ncondition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,\n679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,\n1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.",
+          "description": "The issue's number on GitHub: 18, 67, 68, 69, 70, 72, 73, 222, 228, 706, 858, 864, 870,\n913, 1513, 1514 or 1572 for drag; 179 or 354 for a separated part's drag, also of kind\ndrag; 64, 87, 120, 121, 172, 325, 326, 672, 679, 680, 681, 730, 1020, 1198, 1290 or 1777\nfor stability; 8, 106, 213, 219, 1424 or 1432 for the flight's path, whose signs depend on\nthe case, and 1019 for the top Mach number, of kind flight. Some messages name another issue on the same\ncondition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484, 228's names 767,\n679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names 633 and 667,\n1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.",
           "type": "integer",
           "format": "uint32",
           "minimum": 0

@@ -19,6 +19,13 @@
 //!
 //! Something whose path no longer leads anywhere (its parent is not in the written document)
 //! is left out with a warning rather than put somewhere it was not.
+//!
+//! **What the design now states replaces what is kept.** A stage's center of gravity kept as
+//! written, which covers none of its parts, and the flags kept beside it, are left out once the
+//! design states the stage's mass, its center or an added mass (#1479): the written tags say it
+//! now, and the kept ones would go back over them.
+
+use std::collections::BTreeSet;
 
 use super::super::document::{Document, Element, Node};
 use super::super::extensions::{OpenRocketExtension, tag_key};
@@ -29,8 +36,13 @@ use super::xml::{Build as _, element};
 /// A part's catalog preset: the one tag whose place OpenRocket reads meaning into.
 const PRESET: &str = "preset";
 
-/// Puts everything in `kept` back into `document`, and says what could not be.
-pub(super) fn splice(document: &mut Document, kept: &OpenRocketExtension) -> Vec<Warning> {
+/// Puts everything in `kept` back into `document`, but the tags at the paths in `superseded`,
+/// which what the design states replaces, and says what could not be.
+pub(super) fn splice(
+    document: &mut Document,
+    kept: &OpenRocketExtension,
+    superseded: &BTreeSet<String>,
+) -> Vec<Warning> {
     let mut warnings = Vec::new();
     let mut refused_ids = Vec::new();
     let mut lost = |at: &str, what: &str| {
@@ -49,7 +61,11 @@ pub(super) fn splice(document: &mut Document, kept: &OpenRocketExtension) -> Vec
             lost(&part.at, "a part");
         }
     }
-    for kept in kept.sections.iter().chain(&kept.tags) {
+    for kept in kept.sections.iter().chain(
+        kept.tags
+            .iter()
+            .filter(|kept| !superseded.contains(&kept.at)),
+    ) {
         // A part's own id, kept when another part already had it: OpenRocket 24.12 refuses a
         // whole file over an id that is not a UUID, so such a one is not put back.
         if kept.element.name == "id" && !super::rocket::is_uuid(kept.element.text().trim()) {

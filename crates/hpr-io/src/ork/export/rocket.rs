@@ -46,9 +46,12 @@ use super::{motors, recovery};
 /// The path of the rocket element, which every part's path starts with.
 const ROCKET: &str = "openrocket/rocket";
 
-/// The `<rocket>` element for `design`.
-pub(super) fn rocket(design: &Design, warnings: &mut Vec<Warning>) -> Element {
-    Writer::new(design, warnings).rocket()
+/// The `<rocket>` element for `design`, and the paths of the kept tags that what the design now
+/// states replaces, which the splice leaves out ([`super::kept::splice`]).
+pub(super) fn rocket(design: &Design, warnings: &mut Vec<Warning>) -> (Element, BTreeSet<String>) {
+    let mut writer = Writer::new(design, warnings);
+    let rocket = writer.rocket();
+    (rocket, writer.superseded)
 }
 
 /// Writes the rocket, knowing where the kept parts go and which part tags the file had.
@@ -63,6 +66,10 @@ struct Writer<'a> {
     known: BTreeSet<String>,
     /// The parallel stages hung on each component, by its id, with their indices.
     hung: BTreeMap<&'a str, Vec<(usize, &'a Stage)>>,
+    /// The paths of the kept tags that what the design states now replaces: a stage's center kept
+    /// as written, and its flags, beside a mass, center or added mass the design was edited to
+    /// state ([`Self::stage_overrides`]). They are not put back.
+    superseded: BTreeSet<String>,
     /// Where what cannot be written so it reads back the same is said.
     warnings: &'a mut Vec<Warning>,
 }
@@ -102,6 +109,7 @@ impl<'a> Writer<'a> {
             kept,
             known,
             hung,
+            superseded: BTreeSet::new(),
             warnings,
         }
     }
@@ -155,13 +163,21 @@ impl<'a> Writer<'a> {
         }
     }
 
-    /// Whether what the design keeps holds a `<name>` tag of the element at `at` itself.
+    /// Whether what the design keeps holds a `<name>` tag of the element at `at` itself, one that
+    /// goes back: not one the design now replaces ([`Self::superseded`]).
     fn keeps_tag(&self, at: &str, name: &str) -> bool {
+        self.kept_tags(at, name)
+            .any(|path| !self.superseded.contains(path))
+    }
+
+    /// The paths of the `<name>` tags of the element at `at` itself that the design keeps.
+    fn kept_tags<'b>(&'b self, at: &str, name: &str) -> impl Iterator<Item = &'b str> + use<'b> {
         let prefix = format!("{at}/@{name}[");
-        self.kept.tags.iter().any(|kept| {
+        self.kept.tags.iter().filter_map(move |kept| {
             kept.at
                 .strip_prefix(&prefix)
                 .is_some_and(|rest| !rest.contains('/'))
+                .then_some(kept.at.as_str())
         })
     }
 
@@ -1159,6 +1175,25 @@ impl<'a> Writer<'a> {
     fn stage_overrides(&mut self, element: &mut Element, at: &str, stage: &Stage) {
         let whole = &stage.overrides;
         let drag = stage.drag_override;
+        // A center the reader kept as written covers none of the stage's parts and comes with no
+        // mass override (`stage_overrides` in `super::super::component`), and every flag was
+        // kept beside it. A design that now states the stage's mass, its center or an added mass
+        // says what those tags said, so they give way to what is written here. Put back, they
+        // would replace it, and the stage would read back with the file's old center, or with
+        // its added mass at the old station (#1479).
+        let states =
+            whole.mass_kg.is_some() || whole.cg_aft_m.is_some() || stage.added_mass.is_some();
+        if states && self.keeps_tag(at, "overridecg") {
+            let replaced: Vec<String> = std::iter::once("overridecg")
+                .chain(OVERRIDE_FLAGS)
+                .flat_map(|name| {
+                    self.kept_tags(at, name)
+                        .map(str::to_owned)
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            self.superseded.extend(replaced);
+        }
         if stage.override_rule.is_rescaled()
             && (whole.mass_kg.is_some() || whole.cg_aft_m.is_some())
             && whole.inertia.is_none()

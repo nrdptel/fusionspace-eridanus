@@ -325,6 +325,10 @@ center rather than the stage's, and the simulator doesn't. On the probes that sh
 rocket's inertia across the axis is from 1.6% under to 4.95% over OpenRocket's (the 1.6% worked
 by hand from OpenRocket's own output), and another rocket's can differ more
 ([what a stage's added mass leaves out](physics/design.md#a-stages-added-mass-leaves-out)).
+Neither tool's inertia is measured on a flying rocket, so where a ticked override states the
+stage's center, `hpr sim` prints a `warning: flight, issue #1424:` line saying the apogee and
+the drift may read low or high
+([#1424](https://github.com/nrdptel/fusionspace-eridanus/issues/1424)).
 
 Where the ticked override is on boosters strapped beside the core, the boosters' own mass,
 center and inertia match OpenRocket's on the probes. The whole rocket's inertia across the
@@ -333,7 +337,8 @@ OpenRocket's inertia for that rocket.
 [M2.3d14, the rocket's inertia beside a parallel stage's covering override](decisions-and-roadmap.md#m2-3d14),
 is to close that where an unticked override is beside the ticked one. Where every override
 is ticked, no work is planned yet
-([#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432)).
+([#1432](https://github.com/nrdptel/fusionspace-eridanus/issues/1432)). Either way, a ticked
+mass or center override on the boosters' stage prints a `warning: flight, issue #1432:` line.
 
 <a id="boosters-added-mass"></a>**A core with boosters and an unticked mass override.** It is
 refused unless a center override with the box unticked is beside the mass. The message says a

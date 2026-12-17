@@ -1159,6 +1159,13 @@ pub struct PlacedStage {
     /// on; `None` for a stage on the axis. Its stations are its pods'.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hung_on: Option<usize>,
+    /// The stage's own overrides, as the design states them ([`Stage::overrides`]); `mass` is
+    /// what they and its added mass gave.
+    #[serde(default, skip_serializing_if = "Overrides::is_empty")]
+    pub overrides: Overrides,
+    /// The rule its overrides set its inertia by ([`Stage::override_rule`]).
+    #[serde(default, skip_serializing_if = "StageOverrideRule::is_rescaled")]
+    pub override_rule: StageOverrideRule,
 }
 
 /// Each stage's masses before its overrides, as [`Rocket::layout`] combines them, and where it
@@ -1511,6 +1518,8 @@ impl Rocket {
                         .is_some_and(|added| added.cg_aft_m.is_some()),
                 drag_override: stage.drag_override,
                 hung_on,
+                overrides: stage.overrides,
+                override_rule: stage.override_rule,
             });
         }
         let structure = MassProperties::combine(stages.iter().map(|s| &s.mass));

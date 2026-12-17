@@ -227,7 +227,10 @@ calibers high, the flattering side. A part HPR Sim can't shape honestly is left 
 warning. A file from OpenRocket's development line flies its motors' nozzle exits
 ([the nozzle exit](format/ork.md#where-the-thrust-curve-comes-from)). One whose stored simulation
 flies on aerodynamic tables is refused, with a message naming them and how to remove them
-([which configurations fly](format/ork.md#which-configurations-the-rocket-flies)).
+([which configurations fly](format/ork.md#which-configurations-the-rocket-flies)). A stage whose
+override covers its parts and states its center, or a booster stage's that states its mass or
+center, draws a warning that its inertia is unmeasured and differs from OpenRocket's
+([inertia beside a stage's override](physics/design.md#inertia-beside-a-stages-override)).
 
 `hpr sim` flies 116 of the 170 motor configurations in the reference library and OpenRocket's
 examples as saved, 49 of OpenRocket's 56 among them. It flies 45 more with
