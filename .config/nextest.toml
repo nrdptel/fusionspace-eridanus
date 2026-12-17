@@ -1,0 +1,20 @@
+# cargo-nextest's settings for this workspace: `scripts/gate.sh`'s test step and CI's test parts
+# read them.
+
+# A test that times itself against a wall-clock bound (an `elapsed()` assert) runs alone, with
+# the whole machine to itself. Beside the heaviest tests on a four-core runner, one that took 5 to
+# 15 s on earlier nights took 92 s and then 268 s against its 60 s bound (#2070, on the Intel
+# Mac's nightly part). Each bound stays as it is; only the company changes. A new test that times
+# itself joins this list; the damaged-input tests' per-read timeouts are #2077's to decide.
+[[profile.default.overrides]]
+filter = """
+    test(/(^|::)a_burst_of_samples_is_not_walked_over_for_each_of_them$/)
+  | test(/(^|::)a_burst_of_samples_still_gives_the_readings$/)
+  | test(/(^|::)landing_over_a_burst_is_not_walked_for_each_sample$/)
+  | test(/(^|::)a_header_wider_than_the_limit_is_refused_at_once$/)
+  | test(/(^|::)a_long_run_of_capitals_in_a_formula_reads_in_linear_time$/)
+  | test(/(^|::)reusing_one_large_bitmap_costs_no_more_per_field$/)
+  | test(/(^|::)a_metric_the_flight_cannot_measure_is_refused_before_it_flies$/)
+  | test(/(^|::)a_server_that_never_answers_times_out$/)
+"""
+threads-required = "num-cpus"

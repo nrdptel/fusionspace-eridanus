@@ -24,12 +24,14 @@
 
 use std::collections::BTreeMap;
 
+use hpr_analysis::montecarlo::FlightInputs;
 use hpr_atmos::PowerLawWind;
 use hpr_core::random::SeededRng;
+use hpr_design::LaidOut;
 use hpr_flightdata::log::FlightLog;
 use hpr_flightdata::readings;
 use hpr_flightdata::readings::interval::{Interval, Shares, Z_90};
-use hpr_sim::Simulation;
+use hpr_sim::{SimError, Simulation};
 use serde::{Deserialize, Serialize};
 
 use super::designs::{DESIGNS, DesignFiles};
@@ -269,6 +271,9 @@ pub struct Flown<'a> {
     files: &'a DesignFiles,
     weighed: f64,
     tables: &'a mut BTreeMap<usize, Simulation>,
+    /// The design laid out by the first flight, which the others relay: a flight changes only
+    /// its motors, so its parts are placed once ([`FlightInputs::simulation_relaying`]).
+    laid_out: Option<LaidOut>,
 }
 
 impl<'a> Flown<'a> {
@@ -284,6 +289,7 @@ impl<'a> Flown<'a> {
             files,
             weighed,
             tables,
+            laid_out: None,
         }
     }
 }
@@ -344,13 +350,13 @@ impl Flown<'_> {
         }
         inputs.recovery.clear();
         inputs.settings.max_time_s = until_s;
-        let mut simulation = inputs.simulation().map_err(|e| e.to_string())?;
+        let mut simulation = self.simulation(&inputs)?;
         match self.tables.get(&told.design) {
             Some(nominal) => {
                 simulation.share_supersonic_table(nominal.aero());
             }
             None => {
-                let nominal = inputs.simulation().map_err(|e| e.to_string())?;
+                let nominal = self.simulation(&inputs)?;
                 self.tables.insert(told.design, nominal);
             }
         }
@@ -362,6 +368,21 @@ impl Flown<'_> {
         track
             .simulated(&inputs.environment)
             .map_err(|e| e.to_string())
+    }
+
+    /// The simulation of `inputs`, its design laid out once and relayed for every later flight:
+    /// the same simulation, bit for bit, as [`FlightInputs::simulation`] gives.
+    fn simulation(&mut self, inputs: &FlightInputs) -> Result<Simulation, String> {
+        let laid_out = match self.laid_out.take() {
+            Some(laid_out) => laid_out,
+            None => inputs
+                .rocket
+                .lay_out()
+                .map_err(|e| SimError::from(e).to_string())?,
+        };
+        let simulation = inputs.simulation_relaying(&laid_out);
+        self.laid_out = Some(laid_out);
+        simulation.map_err(|e| e.to_string())
     }
 }
 

@@ -191,6 +191,22 @@ impl FlightInputs {
         self.simulation_on(self.rocket.lay_out()?)
     }
 
+    /// As [`FlightInputs::simulation`], with the design laid out from `laid_out` by
+    /// [`LaidOut::relay`]. `laid_out` is a layout of this design, or of one that differs from it
+    /// only in its stages' overrides and its configurations' motors. The parts are then kept and
+    /// only the stages are done again, so many flights of one design with their motors scaled
+    /// place its parts once. The simulation is [`FlightInputs::simulation`]'s, bit for bit, when
+    /// the rest of the two designs is bitwise equal, as a copy's or the same file read again is
+    /// (two values equal under `==` can still differ in a zero's sign; [`LaidOut::relay`]). A
+    /// design that differs in anything else is laid out from the start.
+    ///
+    /// # Errors
+    ///
+    /// As [`FlightInputs::simulation`].
+    pub fn simulation_relaying(&self, laid_out: &LaidOut) -> Result<Simulation, SimError> {
+        self.simulation_on(laid_out.relay(self.rocket.clone())?)
+    }
+
     /// As [`FlightInputs::simulation`], on `laid_out`, which is this design laid out.
     fn simulation_on(&self, laid_out: LaidOut) -> Result<Simulation, SimError> {
         let mut simulation = Simulation::from_laid_out(
@@ -246,7 +262,7 @@ impl FlightInputs {
         let Some(shared) = shared else {
             return self.fly();
         };
-        let mut simulation = self.simulation_on(shared.laid_out.relay(self.rocket.clone())?)?;
+        let mut simulation = self.simulation_relaying(&shared.laid_out)?;
         simulation.share_supersonic_table(&shared.tables);
         self.fly_on(simulation)
     }
@@ -291,7 +307,7 @@ impl FlightInputs {
         let Some(shared) = shared else {
             return self.apogee_height_m();
         };
-        let mut simulation = self.simulation_on(shared.laid_out.relay(self.rocket.clone())?)?;
+        let mut simulation = self.simulation_relaying(&shared.laid_out)?;
         simulation.share_supersonic_table(&shared.tables);
         self.apogee_on(simulation)
     }
@@ -1944,6 +1960,37 @@ pub(crate) mod tests {
                     "{threads}"
                 );
             }
+        }
+    }
+
+    /// [`FlightInputs::simulation_relaying`] on a layout of the nominal design flies as
+    /// [`FlightInputs::simulation`] does, bit for bit, for three designs: the design itself; the
+    /// design with its motor scaled, as a fit's flights are; and a design with a longer nose,
+    /// which is laid out from the start (with the parts kept, it would fly the shorter nose).
+    #[test]
+    fn a_relayed_simulation_flies_as_one_laid_out_from_the_start() {
+        // Debug prints each number to the digits that give it back, and a zero's sign.
+        let flown = |inputs: &FlightInputs, simulation: Simulation| {
+            format!("{:?}", inputs.fly_on(simulation).unwrap())
+        };
+        let base = nominal();
+        let laid_out = base.rocket.lay_out().unwrap();
+        let mut scaled = base.clone();
+        let mounted = &mut scaled.rocket.configurations[0].motors[0];
+        mounted.motor = dispersed_motor(&mounted.motor, 1.05, 0.9).unwrap();
+        let json = include_str!("../../../validation/designs/rocketpy-valetudo.json");
+        let longer_nose = json.replacen("\"length_m\": 0.274,", "\"length_m\": 0.3,", 1);
+        assert_ne!(longer_nose, json);
+        let mut longer = base.clone();
+        longer.rocket = serde_json::from_str(&longer_nose).unwrap();
+        let alone = flown(&base, base.simulation().unwrap());
+        assert_ne!(flown(&scaled, scaled.simulation().unwrap()), alone);
+        assert_ne!(flown(&longer, longer.simulation().unwrap()), alone);
+        for inputs in [&base, &scaled, &longer] {
+            assert_eq!(
+                flown(inputs, inputs.simulation_relaying(&laid_out).unwrap()),
+                flown(inputs, inputs.simulation().unwrap()),
+            );
         }
     }
 

@@ -38,6 +38,7 @@
 
 use hpr_analysis::montecarlo::{FlightInputs, dispersed_motor};
 use hpr_atmos::{ConstantWind, PowerLawWind};
+use hpr_design::LaidOut;
 use hpr_flightdata::log::{FlightLog, LogFormat};
 use hpr_flightdata::readings::interval::Interval;
 use hpr_flightdata::readings::{self, Part, Provenance, Reading, ReadingsIssue, Source};
@@ -47,7 +48,7 @@ use hpr_forensics::residuals::{HeightKind, Simulated, Track};
 use hpr_forensics::synthetic::BURN_TIME_SCALE_DRAWN;
 use hpr_forensics::synthetic::fits::{self as calibrated, Asked};
 use hpr_forensics::synthetic::truth::SHEAR_REFERENCE_HEIGHT_M;
-use hpr_sim::{IssueWarning, Simulation};
+use hpr_sim::{IssueWarning, SimError, Simulation};
 use serde::{Deserialize, Serialize};
 
 use crate::error::Error;
@@ -999,6 +1000,9 @@ pub(crate) struct Flown {
     inputs: FlightInputs,
     /// The first flight's simulation, whose supersonic table the others fly on.
     tables: Option<Simulation>,
+    /// The design laid out by the first flight, which the others relay: a flight changes only
+    /// its motors, so its parts are placed once ([`FlightInputs::simulation_relaying`]).
+    laid_out: Option<LaidOut>,
     /// The pad's height above mean sea level, m, which a sheared wind is measured above.
     ground_msl_m: f64,
 }
@@ -1011,6 +1015,7 @@ impl Flown {
             ground_msl_m: environment.site().height_m - environment.geoid_undulation_m,
             inputs,
             tables: None,
+            laid_out: None,
         }
     }
 
@@ -1053,16 +1058,31 @@ impl Flown {
 
     /// The simulation of `inputs` with the structure's mass scaled, on the shared table.
     fn simulation(&mut self, inputs: &FlightInputs, mass_scale: f64) -> Result<Simulation, String> {
-        let mut simulation = inputs.simulation().map_err(|e| e.to_string())?;
+        let mut simulation = self.relayed(inputs)?;
         match &self.tables {
             Some(first) => {
                 simulation.share_supersonic_table(first.aero());
             }
-            None => self.tables = Some(inputs.simulation().map_err(|e| e.to_string())?),
+            None => self.tables = Some(self.relayed(inputs)?),
         }
         simulation
             .with_structure_mass_scale(mass_scale)
             .map_err(|e| e.to_string())
+    }
+
+    /// The simulation of `inputs`, its design laid out once and relayed for every later flight:
+    /// the same simulation, bit for bit, as [`FlightInputs::simulation`] gives.
+    fn relayed(&mut self, inputs: &FlightInputs) -> Result<Simulation, String> {
+        let laid_out = match self.laid_out.take() {
+            Some(laid_out) => laid_out,
+            None => inputs
+                .rocket
+                .lay_out()
+                .map_err(|e| SimError::from(e).to_string())?,
+        };
+        let simulation = inputs.simulation_relaying(&laid_out);
+        self.laid_out = Some(laid_out);
+        simulation.map_err(|e| e.to_string())
     }
 
     /// The flight on `p`, flown for `until_s`.
