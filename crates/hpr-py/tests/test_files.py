@@ -93,6 +93,32 @@ def test_a_files_parachute_flies_with_recovery(repo):
     assert hpr.Flight(slowed, site, 1.5).landing is not None
 
 
+def test_an_ork_nozzle_exit_warns_that_its_test_stand_is_assumed(repo, tmp_path):
+    # #2073: a `.ork` motor that states a nozzle exit flies its thrust corrected from a test
+    # stand taken to be at sea level, as OpenRocket does. Its flight says so, and that the
+    # rail-exit speed then reads high; with no exit the curve flies as measured (#1264).
+    text = (repo / LEVEL_1).read_text(encoding="utf-8")
+    assert text.count("</delay>") == 2
+    path = tmp_path / "level-1-nozzle.ork"
+    path.write_text(
+        text.replace("</delay>", "</delay><nozzleexitdiameter>0.0123</nozzleexitdiameter>"),
+        encoding="utf-8",
+    )
+    site = hpr.Environment(0.0, 0.0, 0.0)
+
+    def numbers(flight):
+        return [warning["issue"] for warning in flight.issue_warnings]
+
+    plain = hpr.Flight(hpr.Rocket.from_file(repo / LEVEL_1), site, 1.5)
+    assert 1264 in numbers(plain) and 2073 not in numbers(plain)
+    nozzle = hpr.Flight(hpr.Rocket.from_file(path), site, 1.5)
+    assert 1264 not in numbers(nozzle)
+    (warning,) = [w for w in nozzle.issue_warnings if w["issue"] == 2073]
+    assert warning["kind"] == "flight"
+    assert "taken to be at standard sea-level pressure, 101.3 kPa (14.7 psi)" in warning["message"]
+    assert "So the rail-exit speed reads high, the side that flatters." in warning["message"]
+
+
 def test_a_files_parachute_that_never_opens_is_named(repo, tmp_path):
     rocket = hpr.Rocket.from_file(level_1_with(repo, tmp_path, "never"), recovery=True)
     assert "`Parachute` never opens: the file sets it to never" in rocket.notes

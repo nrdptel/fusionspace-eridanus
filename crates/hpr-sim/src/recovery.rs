@@ -5932,6 +5932,59 @@ mod tests {
     }
 
     #[test]
+    fn only_a_nozzle_on_the_stand_in_sea_level_stand_meets_2073() {
+        // #2073: Valetudo's nozzle given the stand-in sea-level pressure meets it, sized on its
+        // exit; given its own stand's, or none (#1264's), it doesn't. A descent that starts after
+        // the burn sees no motor burn, so it doesn't meet it either.
+        use crate::issues::assumed_stand_pressure;
+        let text = include_str!("../../../validation/designs/rocketpy-valetudo.json");
+        let with = |reference: &str| {
+            let changed = text.replace(
+                "\"reference_pressure_pa\": null",
+                &format!("\"reference_pressure_pa\": {reference}"),
+            );
+            assert_ne!(changed, text);
+            changed
+        };
+        let fly = |text: &str| {
+            let rocket: hpr_design::Rocket = serde_json::from_str(text).unwrap();
+            let sim = Simulation::new(
+                &rocket,
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings {
+                    max_time_s: 3600.0,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            assert!(result.events.iter().any(|e| e.kind == EventKind::Liftoff));
+            let exit_m2 = sim.assembly().motors[0]
+                .mounted
+                .motor
+                .nozzle()
+                .map(|nozzle| nozzle.exit_area_m2());
+            (assumed_stand_pressure(sim.assembly(), &result), exit_m2)
+        };
+        let (met, exit_m2) = fly(&with("101325.0"));
+        assert!(met.is_some());
+        assert_eq!(met, exit_m2);
+        assert_eq!(fly(&with("84600.0")).0, None);
+        assert_eq!(fly(text).0, None);
+        let sim = flight(
+            analytic_environment(UniformAir::sea_level(), G),
+            vec![],
+            3600.0,
+        );
+        let dropped = sim
+            .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+            .unwrap();
+        assert_eq!(assumed_stand_pressure(sim.assembly(), &dropped), None);
+    }
+
+    #[test]
     fn a_separated_part_warns_of_179_and_of_354_while_it_has_nothing_open() {
         // M10.1d5 (ADR-200): the stack parts on the way down. The booster tumbles from the split,
         // so the flight meets #179 whatever the sustainer does, and #666 with it (M10.2b25); the sustainer's canopy fired

@@ -433,7 +433,8 @@ impl Flight {
             summary.max_mach,
         ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
-        // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264).
+        // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264,
+        // #2073).
         issue_warnings.extend(hpr_sim::issues::recovery_issue_warnings(
             simulation.recovery(),
             &result,
@@ -443,6 +444,12 @@ impl Flight {
             simulation.recovery(),
             &result,
             hpr_sim::issues::motor_curve_as_measured(simulation.assembly(), &result),
+            summary.max_mach,
+        ));
+        // A motor corrected from the stand-in sea-level test stand, as every `.ork` motor with
+        // a nozzle exit flies (#2073): its thrust is the motor's, so a drag of its own keeps it.
+        issue_warnings.extend(hpr_sim::issues::stand_pressure_issue_warnings(
+            hpr_sim::issues::assumed_stand_pressure(simulation.assembly(), &result),
             summary.max_mach,
         ));
         // Each vehicle the flight flew as a rigid body, on its own top speed. A vehicle the

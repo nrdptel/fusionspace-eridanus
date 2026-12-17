@@ -755,6 +755,13 @@ $$
   correction. `validation/oracles/openrocket/edge_probes.py` flies both, its record
   `validation/fixtures/ork/openrocket-edge-probes.json` is checked in CI, and its run is in
   [ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md).
+  A flight on such a motor, or on a design file's nozzle given that same 101,325 Pa, gets issue
+  [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073)'s warning. No motor file
+  records where its curve was measured. A stand above sea level measured it in thinner air, so the
+  thrust flown, and with it the rail-exit speed, reads high: the side that flatters. The apogee
+  and top speed read high too, the safe side for a waiver and for flutter. The warning sizes the
+  extra thrust on the widest exit for the 1,500 m stand above
+  ([recovery's warnings](recovery.md#its-warnings)).
 - A nozzle may leave `reference_pressure_pa` empty (`None`, `null` in a design file). The curve is
   then flown as it is at every pressure, which is what RocketPy does by default: its
   `Motor(reference_pressure=None)` makes `pressure_thrust` zero ([`motor.py:1188-1189`][rp-1173]).

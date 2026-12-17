@@ -55,9 +55,10 @@
 //! the flight's bodies, not its drag, so a flight on a drag of its own meets them too
 //! ([ADR-432][adr-432] added #666 and #673).
 //!
-//! Five more bear on the descent and the motor, and a flight on a drag of its own meets them too
-//! ([`recovery_issue_warnings`], [`fit_issue_warnings`], [ADR-431][adr-431], [ADR-432][adr-432]).
-//! Their signs depend on the case, so each message gives both:
+//! Six more bear on the descent and the motor, and a flight on a drag of its own meets them too
+//! ([`recovery_issue_warnings`], [`fit_issue_warnings`], [`stand_pressure_issue_warnings`],
+//! [ADR-431][adr-431], [ADR-432][adr-432]). The first five's signs depend on the case, so each
+//! message gives both; #2073's is one way unless a stand sat in air denser than sea level's:
 //!
 //! | issue | the error | the condition |
 //! |---|---|---|
@@ -66,6 +67,7 @@
 //! | [#1038][i1038] | the opening shock, at once or over a filling time, checked against no measured hobby opening: low on four of six public 500 Hz logs of mains, high on two load-cell flights | any device but a tumble opens |
 //! | [#1165][i1165] | neither streamer correlation takes pleats, which slow a streamer's fall; a rolled one falls faster than the default predicts | a streamer opens |
 //! | [#1264][i1264] | a streamer flown past the ranges its correlation was fitted over, or a motor's curve flown as measured at every air pressure | a streamer that opens past one of its correlation's ranges ([`StreamerPastFit`]), or a motor that burns with no nozzle, or no test-stand pressure, given ([`motor_curve_as_measured`]) |
+//! | [#2073][i2073] | a motor's thrust corrected from a test stand taken to be at standard sea-level pressure, which no motor file records: a stand above sea level makes the thrust and the rail-exit speed read high | a motor that burns with a nozzle whose test-stand pressure is [`hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA`], as every `.ork` motor with a nozzle exit is ([`assumed_stand_pressure`]) |
 //!
 //! Six more have signs that depend on the case, flattering on some flights and not on others
 //! ([ADR-188 §2][adr-188], [ADR-201][adr-201]), and warn whatever the rocket's drag. They bear on
@@ -148,6 +150,7 @@
 //! [i756]: https://github.com/nrdptel/fusionspace-eridanus/issues/756
 //! [i1165]: https://github.com/nrdptel/fusionspace-eridanus/issues/1165
 //! [i1264]: https://github.com/nrdptel/fusionspace-eridanus/issues/1264
+//! [i2073]: https://github.com/nrdptel/fusionspace-eridanus/issues/2073
 //! [adr-431]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md
 //! [adr-432]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md
 //! [i666]: https://github.com/nrdptel/fusionspace-eridanus/issues/666
@@ -489,6 +492,58 @@ fn past_fits_message(detail: Option<&IssueDetail>) -> String {
     })
 }
 
+/// The height of [`stand_pressure_message`]'s example test stand, m above sea level: the one
+/// `docs/physics/motor.md` (*Thrust at altitude*) works through, 84.6 kPa in the 1976 standard
+/// atmosphere.
+const EXAMPLE_STAND_HEIGHT_M: f64 = 1_500.0;
+/// Newtons in a pound-force, exactly (the international pound and standard gravity).
+const POUND_FORCE_N: f64 = 4.448_221_615_260_5;
+/// Pascals in a pound-force per square inch, exactly.
+const PSI_PA: f64 = 6_894.757_293_168_361;
+
+/// #2073's message: the stand-in reference pressure, which way the numbers it moves lean, and,
+/// with the widest nozzle exit ([`IssueDetail::StandPressure`]), the thrust a stand at
+/// [`EXAMPLE_STAND_HEIGHT_M`] would have taken off. The term is SP-8039's eq. 2
+/// (`docs/physics/motor.md`, *Thrust at altitude*): a curve measured at `p_stand` and flown from
+/// `p_ref` carries `(p_ref − p_stand) A_e` too much thrust at every height, so a stand in thinner
+/// air than the reference reads the thrust high, and only one in denser air low.
+fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
+    use hpr_atmos::Atmosphere;
+    let reference_pa = hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA;
+    let mut message = format!(
+        "a motor's thrust is corrected for the air's pressure from a test stand taken to be at \
+         standard sea-level pressure, {} kPa ({} psi), as OpenRocket takes a .ork's. No motor \
+         file records where its curve was measured. A stand higher up measured it in thinner \
+         air, so the thrust flown is too high through the whole burn, by the drop in pressure \
+         times the nozzle's exit area.",
+        tenth(reference_pa / 1000.0),
+        tenth(reference_pa / PSI_PA),
+    );
+    if let Some(IssueDetail::StandPressure { exit_area_m2 }) = detail {
+        let stand_pa = hpr_atmos::Ussa76::standard()
+            .air(EXAMPLE_STAND_HEIGHT_M)
+            .map_or(f64::NAN, |sample| sample.air.pressure_pa);
+        let drop_pa = reference_pa - stand_pa;
+        let extra_n = drop_pa * exit_area_m2;
+        // The height as written: the test `the_stand_pressure_warning_says_which_way_it_errs`
+        // pins it to `EXAMPLE_STAND_HEIGHT_M`.
+        message.push_str(&format!(
+            " A stand at 1,500 m (4,921 ft), {} kPa lower, makes that {} N ({} lbf) on the \
+             widest nozzle exit here.",
+            tenth(drop_pa / 1000.0),
+            tenth(extra_n),
+            tenth(extra_n / POUND_FORCE_N),
+        ));
+    }
+    message.push_str(
+        " So the rail-exit speed reads high, the side that flatters. Where a fixed delay fires \
+         soon after apogee, the deployment speed reads low, which flatters too. The apogee and \
+         top speed read high, the safe side for a waiver and for flutter. Only a stand in air \
+         denser than standard sea level's makes each err the other way",
+    );
+    message
+}
+
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
 /// brackets after the meters, as the command line prints them (ADR-210).
 const FOOT_M: f64 = 0.3048;
@@ -756,6 +811,13 @@ pub enum KnownIssue {
     /// its probes the override adds less to HPR Sim's inertia across the axis than to
     /// OpenRocket's, by 0.070% to 4.673% of OpenRocket's. Neither is measured on a flying rocket.
     ParallelStageInertia,
+    /// [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073): a motor's thrust is
+    /// corrected for the air's pressure from a test stand taken to be at standard sea-level
+    /// pressure ([`hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA`]), the stand-in every `.ork`
+    /// motor with a nozzle exit flies, as OpenRocket's own flights take it. No motor file records
+    /// where its curve was measured: a stand above sea level measured it in thinner air, so the
+    /// thrust, and with it the rail-exit speed, reads high ([`IssueDetail::StandPressure`]).
+    AssumedStandPressure,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -845,6 +907,7 @@ impl KnownIssue {
             Self::OpeningLoadUnmeasured => 1038,
             Self::StageCenterInertia => 1424,
             Self::ParallelStageInertia => 1432,
+            Self::AssumedStandPressure => 2073,
         }
     }
 
@@ -852,8 +915,8 @@ impl KnownIssue {
     /// #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198 and #1290, and the margin
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213, #219, #1424 and
     /// #1432, whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
-    /// for #1264, whose models are a streamer's drag and a motor's thrust, and for #666 and #673,
-    /// a dropped part's flight and a pushed piece's path; the drag for the rest, the descent's
+    /// for #1264 and #2073, whose models are a streamer's drag and a motor's thrust, and for #666
+    /// and #673, a dropped part's flight and a pushed piece's path; the drag for the rest, the descent's
     /// (#741, #756, #1165) and the opening shock's (#1038) among them.
     ///
     /// [adr-201]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0201-the-unknown-signs.md
@@ -885,7 +948,8 @@ impl KnownIssue {
             | Self::DroppedPartUnchecked
             | Self::PushDirectionAssumed
             | Self::StageCenterInertia
-            | Self::ParallelStageInertia => IssueKind::Flight,
+            | Self::ParallelStageInertia
+            | Self::AssumedStandPressure => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -924,7 +988,7 @@ impl KnownIssue {
     /// every one but #73, #858, #864 and #1572 (any flight is subsonic for a time), #18, #172,
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
-    /// #741, #756, #1038, #1165 and #1264, which are the descent's and the motor's,
+    /// #741, #756, #1038, #1165, #1264 and #2073, which are the descent's and the motor's,
     /// and #8, #213, #219, #1424 and #1432, which are the wind's and the rocket's at any speed.
     /// #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
@@ -961,6 +1025,7 @@ impl KnownIssue {
                 | Self::OpeningLoadUnmeasured
                 | Self::StageCenterInertia
                 | Self::ParallelStageInertia
+                | Self::AssumedStandPressure
         )
     }
 
@@ -987,14 +1052,14 @@ pub struct IssueWarning {
     /// empty for base drag ([`KnownIssue::BaseDrag`], [`KnownIssue::BaseDragRule`]), friction
     /// ([`KnownIssue::TurbulentFriction`]) and the whole drag faster than sound
     /// ([`KnownIssue::SupersonicWholeDrag`]), which every rocket has, for the issues that name no
-    /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, and the descent's
-    /// #741, #756, #1038 and #1165),
+    /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, the descent's
+    /// #741, #756, #1038 and #1165, and the motor's #1264 and #2073),
     /// and for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's. For a stage's inertia
     /// (#1424, #1432) it holds the ids of the stages whose overrides meet the condition.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106,
-    /// #219), and whether a motor burned, for #913; `None` for the rest, and in a record saved
+    /// #219, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record saved
     /// before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
@@ -1041,6 +1106,12 @@ pub enum IssueDetail {
         /// one with no nozzle, or no test-stand pressure, given
         /// ([`hpr_motor::Nozzle::reference_pressure_pa`]).
         motor_curve_as_measured: bool,
+    },
+    /// #2073: the widest nozzle exit among the motors that burned with their thrust corrected
+    /// from the stand-in sea-level test stand ([`assumed_stand_pressure`]).
+    StandPressure {
+        /// The exit's area, m².
+        exit_area_m2: f64,
     },
 }
 
@@ -1690,6 +1761,7 @@ impl IssueWarning {
                  rate and landing speed may read low"
                 .to_owned(),
             KnownIssue::PastItsFit => past_fits_message(self.detail.as_ref()),
+            KnownIssue::AssumedStandPressure => stand_pressure_message(self.detail.as_ref()),
             KnownIssue::DroppedPartUnchecked => "a booster, middle or parallel stage dropped at \
                  a separation flies on as a point, a mass under its own devices' drag alone. No log \
                  of a dropped part's flight has checked that flight. So its peak, its descent \
@@ -2425,6 +2497,67 @@ pub fn motor_curve_as_measured(assembly: &hpr_design::Assembly, result: &FlightR
                     .and_then(|nozzle| nozzle.reference_pressure_pa)
                     .is_none()
         })
+}
+
+/// The widest nozzle exit, m², among the motors that burned in `result` with their thrust
+/// corrected from a test stand taken to be at standard sea-level pressure
+/// ([#2073][i2073], [`stand_pressure_issue_warnings`]), `assembly` being the flight's launch
+/// assembly: a motor not set to fail whose nozzle's test-stand pressure
+/// ([`hpr_motor::Nozzle::reference_pressure_pa`]) is exactly
+/// [`hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA`], the stand-in for a stand no file records.
+/// Every `.ork` motor that states a nozzle exit flies it, as does a design file that gives that
+/// pressure; one that gives another, its own stand's, doesn't meet it. A motor burned as
+/// [`motor_curve_as_measured`] takes it: the rocket left the pad, or a motor lit in the air or
+/// burned out. `None` where no such motor burned.
+///
+/// [i2073]: https://github.com/nrdptel/fusionspace-eridanus/issues/2073
+#[must_use]
+pub fn assumed_stand_pressure(
+    assembly: &hpr_design::Assembly,
+    result: &FlightResult,
+) -> Option<f64> {
+    use crate::flight::EventKind;
+    let burned = result.events.iter().any(|event| {
+        matches!(
+            event.kind,
+            EventKind::Liftoff | EventKind::Ignition(_) | EventKind::Burnout
+        )
+    });
+    if !burned {
+        return None;
+    }
+    assembly
+        .motors
+        .iter()
+        .filter(|placed| !placed.fails)
+        .filter_map(|placed| placed.mounted.motor.nozzle())
+        .filter(|nozzle| {
+            nozzle.reference_pressure_pa == Some(hpr_motor::motor::STANDARD_SEA_LEVEL_PRESSURE_PA)
+        })
+        .map(|nozzle| nozzle.exit_area_m2())
+        .reduce(largest)
+}
+
+/// [#2073][i2073]'s warning where a motor burned with its thrust corrected from the stand-in
+/// sea-level test stand ([`assumed_stand_pressure`]), `widest_exit_area_m2` the widest such
+/// nozzle exit, m², which the message sizes the error on. Empty where none did, and for a flight
+/// with no top Mach number (`max_mach`), as the others.
+///
+/// [i2073]: https://github.com/nrdptel/fusionspace-eridanus/issues/2073
+#[must_use]
+pub fn stand_pressure_issue_warnings(
+    widest_exit_area_m2: Option<f64>,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let (Some(exit_area_m2), Some(max_mach)) = (widest_exit_area_m2, max_mach) else {
+        return Vec::new();
+    };
+    vec![IssueWarning {
+        issue: KnownIssue::AssumedStandPressure,
+        max_mach,
+        parts: Vec::new(),
+        detail: Some(IssueDetail::StandPressure { exit_area_m2 }),
+    }]
 }
 
 /// The larger of two numbers, NaN if either is, so a broken one can't hide a warning.
@@ -7319,7 +7452,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 49] = [
+    const EVERY_ISSUE: [KnownIssue; 50] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -7369,6 +7502,7 @@ mod tests {
         KnownIssue::OpeningLoadUnmeasured,
         KnownIssue::StageCenterInertia,
         KnownIssue::ParallelStageInertia,
+        KnownIssue::AssumedStandPressure,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -7424,6 +7558,7 @@ mod tests {
             KnownIssue::OpeningLoadUnmeasured => 46,
             KnownIssue::StageCenterInertia => 47,
             KnownIssue::ParallelStageInertia => 48,
+            KnownIssue::AssumedStandPressure => 49,
         }
     }
 
@@ -7480,6 +7615,10 @@ mod tests {
                     .collect(),
                 motor_curve_as_measured: true,
             }),
+            // A nozzle exit wide enough for its thrust to take three figures.
+            KnownIssue::AssumedStandPressure => Some(IssueDetail::StandPressure {
+                exit_area_m2: 0.123_456,
+            }),
             KnownIssue::NearCalmWindDirection => Some(IssueDetail::DirectionTurns {
                 turns: (0..4)
                     .map(|k| DirectionTurn {
@@ -7500,6 +7639,60 @@ mod tests {
             parts: vec!["nose".to_owned()],
             detail,
         }
+    }
+
+    #[test]
+    fn the_stand_pressure_warning_says_which_way_it_errs() {
+        // #2073: a motor whose thrust is corrected from the stand-in sea-level test stand says
+        // so, sizes the error on its widest exit for a stand at 1,500 m, and names the rail-exit
+        // speed as reading high, the flattering side. The height the message writes is the
+        // constant's.
+        assert_eq!(whole(EXAMPLE_STAND_HEIGHT_M), "1500");
+        assert_eq!(whole(EXAMPLE_STAND_HEIGHT_M / FOOT_M), "4921");
+        let peak = Peak {
+            value: 0.5,
+            time_s: 3.0,
+            height_above_ground_m: 100.0,
+        };
+        assert_eq!(stand_pressure_issue_warnings(None, Some(peak)), []);
+        assert_eq!(stand_pressure_issue_warnings(Some(1e-4), None), []);
+        // A 12.3 mm (0.48 in) exit, ADR-435's edge probe's: 16.8 kPa × 1.188 cm² is 2.0 N.
+        let area_m2 = std::f64::consts::PI * 0.006_15 * 0.006_15;
+        let warnings = stand_pressure_issue_warnings(Some(area_m2), Some(peak));
+        assert_eq!(warnings.len(), 1);
+        let warning = &warnings[0];
+        assert_eq!(warning.number(), 2073);
+        assert_eq!(warning.issue.kind(), IssueKind::Flight);
+        assert_eq!(
+            warning.detail,
+            Some(IssueDetail::StandPressure {
+                exit_area_m2: area_m2
+            })
+        );
+        let message = warning.message();
+        for said in [
+            "issue #2073: a motor's thrust is corrected for the air's pressure from a test stand \
+             taken to be at standard sea-level pressure, 101.3 kPa (14.7 psi)",
+            "A stand at 1,500 m (4,921 ft), 16.8 kPa lower, makes that 2.0 N (0.4 lbf) on the \
+             widest nozzle exit here.",
+            "So the rail-exit speed reads high, the side that flatters.",
+            "the deployment speed reads low, which flatters too.",
+            "The apogee and top speed read high, the safe side for a waiver and for flutter.",
+            "(https://github.com/nrdptel/fusionspace-eridanus/issues/2073)",
+        ] {
+            assert!(message.contains(said), "{said:?} not in {message}");
+        }
+        // No Mach condition: it holds at any speed.
+        assert!(!message.contains("This flight reaches Mach"), "{message}");
+        // With no exit to size it on, the direction is still said.
+        let mut bare = warning.clone();
+        bare.detail = None;
+        let message = bare.message();
+        assert!(!message.contains("A stand at"), "{message}");
+        assert!(
+            message.contains("So the rail-exit speed reads high, the side that flatters."),
+            "{message}"
+        );
     }
 
     #[test]
