@@ -89,8 +89,9 @@ part drifts and lands.
   - `hpr sim` warns of the descent's known issues by name on each flight that meets them: a
     parachute's one drag coefficient at every speed (#741), the airframe's drag left out under a device
     (#756), a streamer's pleats (#1165), an opening shock no measured hobby opening checks (#1038),
-    and a streamer past its correlation's fit or a motor's curve flown as measured at every air
-    pressure (#1264). [Its warnings](#its-warnings) gives each one's condition.
+    a streamer past its correlation's fit or a motor's curve flown as measured at every air
+    pressure (#1264), and a motor's thrust corrected from a test stand assumed at sea level
+    (#2073). [Its warnings](#its-warnings) gives each one's condition.
 
 ## Code and sources
 
@@ -779,9 +780,13 @@ both landings, and let the range safety officer decide.
 
 ### Its warnings
 
-`hpr sim`, `hpr compare`, `hpr fit` and Python's flights name five known issues of the descent and
-the motor wherever a flight meets them, each message with both signs
-([ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings, and
+`hpr sim`, `hpr mc`, `hpr compare`, `hpr fit` and Python's flights name six known issues of the
+descent and the motor wherever a flight meets them. #741, #1038, #1165 and #1264 give both signs;
+#756's descent time and drift read short; #2073's thrust reads high unless its stand's pressure was
+above standard sea level's
+([ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md),
+the nozzle's reference;
+[ADR-431](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0431-m10-2b24-the-descents-drag-warnings.md), the descent's warnings, and
 [ADR-432](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0432-m10-2b25-recovery-events.md), the opening shock's). A flight on a drag of its own
 meets them too: the devices and the motor's thrust are no part of the drag's buildup. The parts
 that come apart have their own: a booster's airframe left out
@@ -798,11 +803,15 @@ push's assumed direction ([#673](https://github.com/nrdptel/fusionspace-eridanus
 | [#1038](https://github.com/nrdptel/fusionspace-eridanus/issues/1038) | any device but a tumble opens | the opening shock, opening at once or over a filling time, may read low or high: low on four of six public 500 Hz logs of hobby mains, high on two load-cell flights ([Against measured hobby openings](#the-opening-load)) |
 | [#1165](https://github.com/nrdptel/fusionspace-eridanus/issues/1165) | a streamer whose drag a correlation gives opens | a pleated streamer's descent time and drift read short; a rolled one's descent rate may read low |
 | [#1264](https://github.com/nrdptel/fusionspace-eridanus/issues/1264) | a streamer opens past a range its correlation was fitted over ([Streamers](#streamers)), or a motor burns with no nozzle, or no test-stand pressure, given ([Thrust at altitude](motor.md#thrust-at-altitude)) | past a fit the descent may read either way; from a site above the motor's test stand the apogee reads low, and from below it high if the motor burns out below the stand's height |
+| [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073) | a motor burns with a nozzle whose test-stand pressure is standard sea level's, 101,325 Pa: every `.ork` motor with a nozzle exit, and a design file's that gives that pressure ([Thrust at altitude](motor.md#thrust-at-altitude)) | from a stand in thinner air the thrust reads high. That flatters two numbers: the rail-exit speed reads high, and a fixed delay's deployment speed soon after apogee reads low. The apogee and top speed read high too, the safe side for a waiver and for flutter. Only a stand at a higher pressure than standard sea level's turns each around |
 
 - A drag area given directly may be a streamer's with a stated drag coefficient. It then warns as a
   parachute, an over-warning.
-- Nothing in a design says whether a streamer is pleated or where a motor's curve was measured, so
-  those two warn wherever they may hold.
+- Nothing in a design says whether a streamer is pleated, and no motor file says where its curve
+  was measured, so those warn wherever they may hold.
+- #2073 looks at every motor of a flight in which a motor burned. A flight whose only such motor
+  never lit, or lights in the air, still warns, and so does a design whose stand really was at
+  sea-level pressure: over-warnings, toward trusting the numbers less.
 - A streamer's speeds are those the flight's events see it fall at once it is open, to its release
   or its landing, on the stack and then on the part that lands with it. The fastest is checked
   against the top of its fit's speeds and the slowest against the bottom. Between events it can

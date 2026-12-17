@@ -2170,6 +2170,10 @@ is checked in CI by `a_nozzle_exit_and_aerodynamic_tables_from_openrocket_26_are
 and
 [ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md)
 gives its run.
+A `.ork` motor with a nozzle exit still records no test stand, so its flight warns (issue
+[#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073)): from a stand in thinner air,
+the rail-exit speed reads high, the side that flatters
+([Thrust at altitude](../physics/motor.md#thrust-at-altitude) says why).
 An exit that is negative or wider than the motor's case is dropped with a warning, so the
 configuration isn't flown. A file written back keeps the exit
 (`a_nozzle_exit_a_motor_states_is_flown`, `a_nozzle_exit_round_trips`; issue

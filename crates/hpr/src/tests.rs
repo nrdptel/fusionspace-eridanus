@@ -1639,6 +1639,83 @@ fn a_stage_center_override_covering_its_parts_warns_of_its_inertia() {
     assert!(numbers(&tabled).contains(&1424), "{:?}", numbers(&tabled));
 }
 
+/// A `.ork` motor that states a nozzle exit flies its thrust corrected from the stand-in sea-level
+/// test stand, and its flight warns of #2073, sized on the widest exit, in place of #1264's
+/// curve flown as measured; a design file that gives its own stand's pressure meets neither. The
+/// motor's thrust is no part of the drag, so a drag of the flight's own keeps the warning.
+#[test]
+fn a_ork_nozzle_exit_warns_that_its_test_stand_is_assumed() {
+    let delays = ["<delay>4.0</delay>", "<delay>0.0</delay>"];
+    for delay in delays {
+        assert_eq!(two_stage_ork().matches(delay).count(), 1, "{delay}");
+    }
+    // A 12.3 mm (0.48 in) exit on the sustainer's F15, 10 mm on the booster's.
+    let ork = two_stage_ork()
+        .replacen(
+            delays[0],
+            &format!(
+                "{}<nozzleexitdiameter>0.0123</nozzleexitdiameter>",
+                delays[0]
+            ),
+            1,
+        )
+        .replacen(
+            delays[1],
+            &format!("{}<nozzleexitdiameter>0.01</nozzleexitdiameter>", delays[1]),
+            1,
+        );
+    let environment = environment();
+    let fly = |ork: &str, own_drag: bool| {
+        let file = hpr_io::ork::read(ork.as_bytes()).unwrap().value;
+        let design = hpr_io::ork::design(&file).value;
+        let configuration = &design.motors.configurations[0];
+        let rocket = Rocket::from_design(design.rocket, &configuration.id).unwrap();
+        let builder = Flight::builder(&rocket, &environment, 1.5);
+        if own_drag {
+            let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
+            builder.drag_table(table).fly().unwrap()
+        } else {
+            builder.fly().unwrap()
+        }
+    };
+    let numbers = |flight: &Flight| -> Vec<u32> {
+        flight
+            .issue_warnings()
+            .iter()
+            .map(hpr_sim::issues::IssueWarning::number)
+            .collect()
+    };
+    for own_drag in [false, true] {
+        let flight = fly(&ork, own_drag);
+        let found = numbers(&flight);
+        assert!(found.contains(&2073), "{own_drag}: {found:?}");
+        assert!(!found.contains(&1264), "{own_drag}: {found:?}");
+        let warning = flight
+            .issue_warnings()
+            .iter()
+            .find(|warning| warning.number() == 2073)
+            .unwrap();
+        assert_eq!(warning.issue.kind(), hpr_sim::issues::IssueKind::Flight);
+        let widest_m2 = std::f64::consts::PI * 0.006_15 * 0.006_15;
+        assert_eq!(
+            warning.detail,
+            Some(hpr_sim::issues::IssueDetail::StandPressure {
+                exit_area_m2: widest_m2
+            })
+        );
+        assert!(
+            warning
+                .message()
+                .contains("So the rail-exit speed reads high, the side that flatters."),
+            "{}",
+            warning.message()
+        );
+    }
+    // With no exit the curve flies as measured: #1264, not #2073.
+    let bare = numbers(&fly(two_stage_ork(), false));
+    assert!(bare.contains(&1264) && !bare.contains(&2073), "{bare:?}");
+}
+
 /// A tube fin set flown through [`Flight`] warns of #228 and #679 (M10.2b21, ADR-426). A drag
 /// table of the flight's own drops #228, a drag issue, but keeps #679, a stability one (ADR-181).
 /// A normal-force table of its own, the buildup's slope and center at Mach 0.3 held flat, drops

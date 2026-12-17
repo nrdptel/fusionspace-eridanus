@@ -5932,6 +5932,144 @@ mod tests {
     }
 
     #[test]
+    fn only_a_nozzle_on_the_stand_in_sea_level_stand_meets_2073() {
+        // #2073: Valetudo's nozzle given the stand-in sea-level pressure meets it, sized on its
+        // exit; given its own stand's, or none (#1264's), it doesn't. A descent that starts after
+        // the burn sees no motor burn, so it doesn't meet it either.
+        use crate::issues::assumed_stand_pressure;
+        let text = include_str!("../../../validation/designs/rocketpy-valetudo.json");
+        let with = |reference: &str| {
+            let changed = text.replace(
+                "\"reference_pressure_pa\": null",
+                &format!("\"reference_pressure_pa\": {reference}"),
+            );
+            assert_ne!(changed, text);
+            changed
+        };
+        let fly = |text: &str| {
+            let rocket: hpr_design::Rocket = serde_json::from_str(text).unwrap();
+            let sim = Simulation::new(
+                &rocket,
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings {
+                    max_time_s: 3600.0,
+                    ..FlightSettings::default()
+                },
+            )
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            assert!(result.events.iter().any(|e| e.kind == EventKind::Liftoff));
+            let exit_m2 = sim.assembly().motors[0]
+                .mounted
+                .motor
+                .nozzle()
+                .map(|nozzle| nozzle.exit_area_m2());
+            (assumed_stand_pressure(sim.assembly(), &result), exit_m2)
+        };
+        let (met, exit_m2) = fly(&with("101325.0"));
+        assert!(met.is_some());
+        assert_eq!(met, exit_m2);
+        // A motor set to fail never burns, so it doesn't meet it.
+        {
+            let rocket: hpr_design::Rocket = serde_json::from_str(&with("101325.0")).unwrap();
+            let sim = Simulation::new(
+                &rocket,
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings::default(),
+            )
+            .unwrap();
+            let result = sim.run(&mut ()).unwrap();
+            let mut failed = sim.assembly().clone();
+            failed.motors[0].fails = true;
+            assert_eq!(assumed_stand_pressure(&failed, &result), None);
+        }
+        assert_eq!(fly(&with("84600.0")).0, None);
+        assert_eq!(fly(text).0, None);
+        let sim = flight(
+            analytic_environment(UniformAir::sea_level(), G),
+            vec![],
+            3600.0,
+        );
+        let dropped = sim
+            .run_free(START_S, dropped(&sim, 1_000.0, DVec3::ZERO), &mut ())
+            .unwrap();
+        assert_eq!(assumed_stand_pressure(sim.assembly(), &dropped), None);
+    }
+
+    #[test]
+    fn a_stand_in_stand_reads_the_rail_exit_speed_high_and_the_deployment_speed_low() {
+        // #2073's directions, flown: Valetudo's nozzle on the stand-in sea-level stand against
+        // the same motor measured on a stand in thinner air, 84,600 Pa (about 1,500 m up). The
+        // stand-in carries (101,325 - 84,600) Pa x A_e too much thrust through the burn, so the
+        // rail-exit speed, the speed at burnout (near the top speed, flown straight up) and the
+        // apogee read high. With a charge on a fixed delay that fires soon after both apogees,
+        // the stand-in's rocket, which tops out later, is falling slower when it fires: the
+        // deployment speed reads low.
+        let text = include_str!("../../../validation/designs/rocketpy-valetudo.json");
+        let rocket = |reference: &str| -> hpr_design::Rocket {
+            let changed = text.replace(
+                "\"reference_pressure_pa\": null",
+                &format!("\"reference_pressure_pa\": {reference}"),
+            );
+            assert_ne!(changed, text);
+            serde_json::from_str(&changed).unwrap()
+        };
+        let fly = |rocket: &hpr_design::Rocket, devices: Vec<Device>| {
+            let sim = Simulation::new(
+                rocket,
+                "example",
+                analytic_environment(UniformAir::sea_level(), G),
+                Rail::vertical(3.0),
+                FlightSettings::default(),
+            )
+            .unwrap()
+            .with_recovery(devices)
+            .unwrap();
+            let burnout_s = sim.assembly().motors[0].mounted.motor.burnout_time_s();
+            (sim.run(&mut ()).unwrap(), burnout_s)
+        };
+        let event = |result: &FlightResult, kind: EventKind| result.event(kind).unwrap().sample;
+        let (assumed, burnout_s) = fly(&rocket("101325.0"), vec![]);
+        let (thinner, _) = fly(&rocket("84600.0"), vec![]);
+        for kind in [EventKind::RailExit, EventKind::Burnout] {
+            let (high, low) = (event(&assumed, kind), event(&thinner, kind));
+            assert!(high.airspeed_m_s > low.airspeed_m_s, "{kind:?}");
+        }
+        let (high, low) = (
+            event(&assumed, EventKind::Apogee),
+            event(&thinner, EventKind::Apogee),
+        );
+        assert!(high.height_above_ground_m > low.height_above_ground_m);
+        assert!(
+            high.time_s > low.time_s,
+            "the stand-in's rocket tops out later"
+        );
+        // A delay that fires 1 s after the later apogee.
+        let delay_s = high.time_s + 1.0 - burnout_s;
+        let charged = |reference: &str| {
+            let device = Device::new(
+                "ejection",
+                DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
+                Trigger::MotorDelay { motor: 0 },
+            );
+            let (result, _) = fly(&with_delay(rocket(reference), delay_s), vec![device]);
+            event(&result, EventKind::Deployment(0))
+        };
+        let (assumed, thinner) = (charged("101325.0"), charged("84600.0"));
+        assert_eq!(assumed.time_s, thinner.time_s);
+        assert!(
+            assumed.airspeed_m_s < thinner.airspeed_m_s,
+            "{} vs {}",
+            assumed.airspeed_m_s,
+            thinner.airspeed_m_s
+        );
+    }
+
+    #[test]
     fn a_separated_part_warns_of_179_and_of_354_while_it_has_nothing_open() {
         // M10.1d5 (ADR-200): the stack parts on the way down. The booster tumbles from the split,
         // so the flight meets #179 whatever the sustainer does, and #666 with it (M10.2b25); the sustainer's canopy fired

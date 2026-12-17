@@ -433,7 +433,8 @@ impl Flight {
             summary.max_mach,
         ));
         // The descent's devices and the motor's thrust are no part of the drag's buildup, so
-        // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264).
+        // their issues stay with a drag of the flight's own (#741, #756, #1038, #1165, #1264,
+        // #2073).
         issue_warnings.extend(hpr_sim::issues::recovery_issue_warnings(
             simulation.recovery(),
             &result,
@@ -443,6 +444,12 @@ impl Flight {
             simulation.recovery(),
             &result,
             hpr_sim::issues::motor_curve_as_measured(simulation.assembly(), &result),
+            summary.max_mach,
+        ));
+        // A motor corrected from the stand-in sea-level test stand, as every `.ork` motor with
+        // a nozzle exit flies (#2073): its thrust is the motor's, so a drag of its own keeps it.
+        issue_warnings.extend(hpr_sim::issues::stand_pressure_issue_warnings(
+            hpr_sim::issues::assumed_stand_pressure(simulation.assembly(), &result),
             summary.max_mach,
         ));
         // Each vehicle the flight flew as a rigid body, on its own top speed. A vehicle the
@@ -667,14 +674,15 @@ impl Flight {
 
     /// The known errors in HPR Sim's drag, a separated part's drag, the stability margin and the
     /// flight's path this flight meets, each by its issue number, with the parts whose shape meets
-    /// its condition and which way its numbers lean ([`hpr_sim::issues`]). A flight on a drag
-    /// model or table of its own ([`FlightBuilder::drag_model`], [`FlightBuilder::drag_table`]),
-    /// whose drag isn't HPR Sim's, meets none of HPR Sim's drag issues but keeps the separated parts'
-    /// and the pushed partings' (#179, #354, #666, #673), the descent's (#741, #756, #1038, #1165,
-    /// #1264), HPR Sim's own stability ones unless it flies a normal-force table of its own
-    /// ([`FlightBuilder::normal_force_table`]), which meets #672 in their place, and those whose
-    /// signs depend on the case, which no table changes (#8, #106, #213, #219, #1424, #1432). Empty
-    /// for a flight that meets none, and for a record saved before the warnings were kept.
+    /// its condition and which way its numbers lean ([`hpr_sim::issues`]). A flight on a drag model
+    /// or table of its own ([`FlightBuilder::drag_model`], [`FlightBuilder::drag_table`]), whose
+    /// drag isn't HPR Sim's, meets none of HPR Sim's drag issues but keeps the separated parts' and
+    /// the pushed partings' (#179, #354, #666, #673), the descent's and the motor's (#741, #756,
+    /// #1038, #1165, #1264, #2073), HPR Sim's own stability ones unless it flies a normal-force
+    /// table of its own ([`FlightBuilder::normal_force_table`]), which meets #672 in their place,
+    /// and those whose signs depend on the case, which no table changes (#8, #106, #213, #219,
+    /// #1424, #1432). Empty for a flight that meets none, and for a record saved before the
+    /// warnings were kept.
     #[must_use]
     pub fn issue_warnings(&self) -> &[IssueWarning] {
         &self.issue_warnings

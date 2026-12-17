@@ -727,7 +727,7 @@ $$
 - $p_{\mathrm{ref}}$ is the air pressure at the static test site, where the motor was fired on a test stand
   to measure its curve. It is stored with the nozzle (`Nozzle::reference_pressure_pa`). Motor
   files and catalogs don't record it, so a design gives it, or gives none (below). Standard
-  sea-level pressure (101 325 Pa) suits a motor tested near sea level, but it is a guess. Take a
+  sea-level pressure (101,325 Pa) suits a motor tested near sea level, but it is a guess. Take a
   test at 1,500 m (4,921 ft) elevation, 84.6 kPa in the 1976
   [standard atmosphere](../glossary.md#standard-atmosphere). For that motor, sea-level pressure
   makes the term 16.8 kPa × $A_e$ too large at every altitude.
@@ -755,6 +755,20 @@ $$
   correction. `validation/oracles/openrocket/edge_probes.py` flies both, its record
   `validation/fixtures/ork/openrocket-edge-probes.json` is checked in CI, and its run is in
   [ADR-435](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0435-design-files-read-as-openrocket-applies-them.md).
+  Any flight on a nozzle whose test-stand pressure is 101,325 Pa gets issue
+  [#2073](https://github.com/nrdptel/fusionspace-eridanus/issues/2073)'s warning: every `.ork`
+  motor with a nozzle exit, and a design file's nozzle that gives that pressure. One that gives
+  its own stand's pressure, or `null`, doesn't. No motor file records where its curve was measured.
+  A stand in thinner air, higher up or on a low-pressure day, makes the thrust flown too high
+  through the whole burn, by the drop in pressure times $A_e$. The
+  [rail-exit speed](../glossary.md#rail-exit-and-rail-exit-velocity) then reads high, the side
+  that flatters. The real rocket tops out sooner and lower, so a charge on a fixed delay that fires
+  soon after apogee meets it falling faster than the printed deployment speed, which flatters too.
+  The apogee and top speed read high, the safe side for a waiver and for flutter. The error grows
+  with the exit's area. The warning sizes it on the widest exit for a stand at 1,500 m (4,921 ft), the
+  example above; a cluster's motors add theirs together. The unit test
+  `a_stand_in_stand_reads_the_rail_exit_speed_high_and_the_deployment_speed_low` flies each
+  direction, and `the_stand_pressure_warning_says_which_way_it_errs` pins the warning's words.
 - A nozzle may leave `reference_pressure_pa` empty (`None`, `null` in a design file). The curve is
   then flown as it is at every pressure, which is what RocketPy does by default: its
   `Motor(reference_pressure=None)` makes `pressure_thrust` zero ([`motor.py:1188-1189`][rp-1173]).
