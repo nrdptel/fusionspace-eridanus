@@ -1379,8 +1379,9 @@ fn a_kept_stage_center_that_is_no_number_goes_back_beside_a_mass() {
     assert_eq!(text.matches("<overridecg>").count(), 1, "{text}");
 }
 
-/// A tube holding two rings and a motor mount, each ring with something the reader keeps unread:
-/// a row of three (`<instancecount>`) and an invented tag.
+/// A nose cone and a tube holding two rings and a motor mount, the nose cone and each ring with
+/// something the reader keeps unread: an invented tag, a row of three (`<instancecount>`) and
+/// another invented tag.
 const RINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <openrocket version="1.10" creator="OpenRocket 24.12">
   <rocket><name>Probe</name><referencetype>maximum</referencetype>
@@ -1388,7 +1389,7 @@ const RINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
       <nosecone><name>Nose</name><id>nose</id>
         <material type="bulk" density="1000.0">Invented plastic</material>
         <length>0.25</length><thickness>0.002</thickness><shape>conical</shape>
-        <aftradius>auto</aftradius></nosecone>
+        <aftradius>auto</aftradius><mystery>nose</mystery></nosecone>
       <bodytube><name>Tube</name><id>tube</id>
         <material type="bulk" density="700.0">Invented paper</material>
         <length>0.8</length><thickness>0.0015</thickness><radius>0.05</radius>
@@ -1440,18 +1441,20 @@ fn a_kept_tag_follows_its_part_by_id_or_is_left_out_with_a_warning() {
     // The extension names each part something kept lies on or in, by its id.
     let owners = &original.extensions.x_openrocket.owners;
     let row_at = format!("{tube}/centeringring[0]");
-    assert!(
-        owners
-            .iter()
-            .any(|owner| owner.id == row && owner.at == row_at),
-        "{owners:?}"
-    );
-    assert!(
-        owners
-            .iter()
-            .any(|owner| owner.id == uuid_of("tube") && owner.at == tube),
-        "{owners:?}"
-    );
+    // In file order: the nose cone before the tube, though `bodytube` sorts first by name.
+    let listed: Vec<(String, String)> = owners
+        .iter()
+        .map(|owner| (owner.id.clone(), owner.at.clone()))
+        .collect();
+    let stage = "openrocket/rocket/stage[0]";
+    let wanted = [
+        (uuid_of("sustainer"), stage.to_owned()),
+        (uuid_of("nose"), format!("{stage}/nosecone[0]")),
+        (uuid_of("tube"), tube.to_owned()),
+        (row.clone(), row_at.clone()),
+        (uuid_of("last"), format!("{tube}/centeringring[1]")),
+    ];
+    assert_eq!(listed, wanted);
     let count = "<instancecount>3</instancecount>";
     let mystery = "<mystery>last</mystery>";
 

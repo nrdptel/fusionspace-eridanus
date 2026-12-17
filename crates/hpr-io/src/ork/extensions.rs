@@ -247,15 +247,16 @@ pub(crate) fn part_steps(at: &str) -> impl Iterator<Item = &str> {
         })
 }
 
-/// A path's steps as names and places, for sorting paths in file order.
-fn places(at: &str) -> Vec<(&str, usize)> {
+/// A path's steps as places and names, for sorting paths in file order: a part's place counts
+/// among all its siblings, so it comes first.
+fn places(at: &str) -> Vec<(usize, &str)> {
     at.split('/')
         .map(|step| match step.split_once('[') {
             Some((name, rest)) => (
-                name,
                 rest.trim_end_matches(']').parse().unwrap_or(usize::MAX),
+                name,
             ),
-            None => (step, 0),
+            None => (0, step),
         })
         .collect()
 }

@@ -2,7 +2,7 @@
 //! of those, written as [`super::super::component`] and [`super::super::attached`] read them.
 //!
 //! Each tag is the one those readers ask for, under its newest name, with the value the design
-//! holds, so that reading the written rocket gives back the same rocket. Three things take more
+//! holds, so that reading the written rocket gives back the same rocket. Four things take more
 //! than writing a number down.
 //!
 //! - **A reader that converts a value** is inverted so the value reads back bit for bit: an angle
@@ -86,10 +86,10 @@ struct Writer<'a> {
     design: &'a Design,
     /// What the design keeps of the file it was read from.
     kept: &'a OpenRocketExtension,
-    /// The path of every element something kept that names no part by its id lies in or is
-    /// (in a document written before the parts were named, [`Self::owners`]): the parts' own
-    /// paths, and every part above a kept part, tag or attribute. A part written at one of these
-    /// is the tag its path names.
+    /// For what is kept on no named part ([`Self::owners`]), as in a document written before the
+    /// parts were named: the path of every element such a thing lies in or is, that is, the kept
+    /// parts' own paths and every part above a kept part, tag or attribute. A part written at
+    /// one of these is the tag its path names.
     known: BTreeSet<String>,
     /// The path each stage and part something kept lies on was read at, by its id
     /// ([`OpenRocketExtension::owners`]): the first, for an id named twice.
@@ -163,11 +163,16 @@ impl<'a> Writer<'a> {
     /// Records that the stage or part `id` is written at `at` as a `<name>`, so that what was
     /// kept on it follows it there ([`Self::written_at`]); as another tag than it was read from,
     /// what was kept on it is left out ([`Self::rebased`]). A part nothing kept lies on, or one
-    /// whose id another part written before it had, records nothing.
+    /// whose id another part written before it had, records nothing; nor does one whose path
+    /// [`Self::owners`] gives to another id first.
     fn place(&mut self, id: &str, at: &str, name: &str) {
         let Some(&read) = self.owners.get(id) else {
             return;
         };
+        // A path two ids name, in a document edited by hand, is the first one's.
+        if self.owner_ids.get(read).copied() != Some(id) {
+            return;
+        }
         let placed = if read_tag(read) == Some(name) {
             Placed::At(at.to_owned())
         } else {
@@ -207,9 +212,9 @@ impl<'a> Writer<'a> {
     /// What the design keeps, at the paths it goes back to in the written rocket
     /// ([`Self::written_at`]), and neither the tags what the design now states replaces
     /// ([`Self::superseded`]) nor what was kept on a part not written as the tag it was read
-    /// from. That is left out with a warning, one for each part, rather than put on the part now
-    /// in its place: the design no longer has the part, by its id, or it is written as another
-    /// kind of part.
+    /// from. That is left out with a warning, one for each part, rather than put on another
+    /// part: the design no longer has the part, by its id; it is written as another kind of
+    /// part; or it is in the design but was not written.
     fn rebased(&mut self) -> OpenRocketExtension {
         let kept = self.kept;
         let mut out = OpenRocketExtension {
@@ -501,23 +506,27 @@ impl<'a> Writer<'a> {
         covered: &Covered,
     ) -> Element {
         let mut places = self.places(at, components.len() + hung.len());
-        // A parallel stage something kept lies on or in, read among this tube's parts, goes back
-        // to the place it was read at, found by its id, so what is kept goes back inside it.
-        let mut by_id: Vec<Option<usize>> = Vec::with_capacity(hung.len());
+        // The stages are written in the design's order, which OpenRocket numbers them by. One
+        // something kept lies on or in, read among this tube's parts, goes back to the place it
+        // was read at, found by its id, while those places stay in that order; what is kept
+        // follows a stage wherever it is written ([`Self::place`]).
+        let mut fixed: Vec<Option<usize>> = Vec::with_capacity(hung.len());
+        let mut last: Option<usize> = None;
         for (_, stage) in &hung {
             let place = self
                 .read_place(&stage.id, at)
-                .filter(|place| places.contains(place) && !by_id.contains(&Some(*place)));
-            by_id.push(place);
+                .filter(|place| places.contains(place) && last.is_none_or(|last| *place > last));
+            last = place.or(last);
+            fixed.push(place);
         }
-        // The rest, in a document written before the parts were named: the places parallel
-        // stages with something kept under them were read from, and then places after the tube's
-        // own parts, taken in order, so they read back in the same order. Which stage held what
-        // is kept is known only when each held something, or none did.
-        let rest = by_id.iter().filter(|place| place.is_none()).count();
+        // The rest, and all of them in a document written before the parts were named: the
+        // places parallel stages with something kept under them were read from, then places after
+        // the tube's own parts, so they read back in the same order. Which stage held what is
+        // kept is known only when each held something, or none did.
+        let rest = fixed.iter().filter(|place| place.is_none()).count();
         let (kept, free): (Vec<usize>, Vec<usize>) = places
             .iter()
-            .filter(|place| !by_id.contains(&Some(**place)))
+            .filter(|place| !fixed.contains(&Some(**place)))
             .partition(|&&place| self.was(at, place, "parallelstage"));
         if !kept.is_empty() && kept.len() != rest {
             self.warn(
@@ -530,15 +539,16 @@ impl<'a> Writer<'a> {
                 ),
             );
         }
-        let mut in_order: Vec<usize> = kept.into_iter().take(rest).collect();
-        let more = rest - in_order.len();
-        in_order.extend(free[free.len() - more..].iter().copied());
-        in_order.sort_unstable();
-        let mut in_order = in_order.into_iter();
-        let stage_places: Vec<usize> = by_id
-            .iter()
-            .filter_map(|place| place.or_else(|| in_order.next()))
-            .collect();
+        let stage_places = between(&fixed, &kept, &free).unwrap_or_else(|| {
+            // Too few places between two stages found by their ids: every stage's place taken in
+            // order, so the order still holds.
+            let mut all: Vec<usize> = fixed.iter().flatten().copied().collect();
+            all.extend(kept.iter().take(rest).copied());
+            let more = rest - kept.len().min(rest);
+            all.extend(free[free.len() - more..].iter().copied());
+            all.sort_unstable();
+            all
+        });
         let taken: BTreeSet<usize> = stage_places.iter().copied().collect();
         places.retain(|place| !taken.contains(place));
         let mut written: Vec<(usize, Element)> = Vec::new();
@@ -1843,6 +1853,38 @@ fn preimage(target: f64, guess: f64, read: impl Fn(f64) -> f64) -> Option<f64> {
         }
     }
     None
+}
+
+/// The places of the parallel stages hung on one tube, in the design's order: `fixed` gives
+/// each stage's place found by its id, or none, rising; each run of stages with none takes places
+/// between its neighbors', first those `kept` (where an older document's stages held something
+/// kept), then the last of the `free` ones, rising. `None` when a run has too few places there.
+fn between(fixed: &[Option<usize>], kept: &[usize], free: &[usize]) -> Option<Vec<usize>> {
+    let mut placed: Vec<usize> = Vec::with_capacity(fixed.len());
+    let mut index = 0;
+    while index < fixed.len() {
+        if let Some(place) = fixed[index] {
+            placed.push(place);
+            index += 1;
+            continue;
+        }
+        let start = index;
+        while index < fixed.len() && fixed[index].is_none() {
+            index += 1;
+        }
+        let run = index - start;
+        let (low, high) = (placed.last().copied(), fixed.get(index).copied().flatten());
+        let within = |place: &usize| {
+            low.is_none_or(|low| *place > low) && high.is_none_or(|high| *place < high)
+        };
+        let mut chosen: Vec<usize> = kept.iter().copied().filter(within).take(run).collect();
+        let open: Vec<usize> = free.iter().copied().filter(within).collect();
+        let more = run - chosen.len();
+        chosen.extend(open.get(open.len().checked_sub(more)?..)?.iter().copied());
+        chosen.sort_unstable();
+        placed.extend(chosen);
+    }
+    Some(placed)
 }
 
 /// The tag a part read at path `at` was read from, its last step's name: `bodytube` for
@@ -3958,17 +4000,73 @@ pub(super) mod tests {
             "{:?}",
             written.warnings
         );
-        // On the nose cone: not written, and said.
+        // The stages swapped in the design: written in the design's order, which OpenRocket
+        // numbers them by, each with what it kept inside it, with no warning.
+        let (mut swapped, ..) = round_trip(&both);
+        swapped.rocket.stages.swap(1, 2);
+        let written = document(&swapped);
+        assert!(written.warnings.is_empty(), "{:?}", written.warnings);
+        let text = written.value.to_xml();
+        let back = design(
+            &read(text.as_bytes())
+                .expect("the written design reads")
+                .value,
+        )
+        .value;
+        assert_eq!(names(&back), names(&swapped), "{text}");
+        assert_eq!(back.rocket, swapped.rocket, "{text}");
+        let at = |needle: &str| text.find(needle).unwrap();
+        assert!(
+            at("<name>second</name>") < at("<mystery>two</mystery>"),
+            "{text}"
+        );
+        assert!(
+            at("<mystery>two</mystery>") < at("<name>first</name>"),
+            "{text}"
+        );
+        assert!(
+            at("<name>first</name>") < at("<mystery>one</mystery>"),
+            "{text}"
+        );
+        // Only the second keeps something, and a part of the tube's own follows the stages: read
+        // and written again, the file holds them as it did.
+        let mount = r#"
+          <innertube><name>Mount</name><id>mount</id>
+            <axialoffset method="bottom">0.0</axialoffset>
+            <material type="bulk" density="700.0">Invented paper</material>
+            <length>0.2</length><outerradius>0.0127</outerradius><thickness>0.0005</thickness>
+            </innertube>"#;
+        let after = tube_of(&format!(
+            "{}{}{mount}",
+            stage("first", ""),
+            stage("second", "<mystery>two</mystery>")
+        ));
+        let text = same(&after);
+        order(&text);
+        assert!(text.find("</parallelstage>").unwrap() < text.find("<name>Mount</name>").unwrap());
+        // On the nose cone: not written, and said, and what it kept is left out, and said.
         let (mut original, ..) = round_trip(&both);
         original.rocket.stages[2].parallel.as_mut().unwrap().on = "nose".to_owned();
         let written = document(&original);
         let text = written.value.to_xml();
         assert!(!text.contains("<name>second</name>"), "{text}");
+        assert!(!text.contains("<mystery>two</mystery>"), "{text}");
         assert!(
             written
                 .warnings
                 .iter()
                 .any(|w| w.message.contains("hangs on `nose`, which is no body tube")),
+            "{:?}",
+            written.warnings
+        );
+        assert!(
+            written
+                .warnings
+                .iter()
+                .any(|w| w.kind == WarningKind::Dropped
+                    && w.message
+                        .contains("read as a `<parallelstage>`, was not written")
+                    && w.message.contains("(`<mystery>`)")),
             "{:?}",
             written.warnings
         );

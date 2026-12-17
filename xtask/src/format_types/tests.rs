@@ -425,7 +425,7 @@ fn both_readers_agree_with_the_schema_on_mutations() {
     );
     let (ts, py) = read_all(dir.path(), &names);
     let refused = valid.iter().filter(|v| !**v).count();
-    // The format's page, ADR-113 and the roadmap quote these counts.
+    // The format's page quotes these counts (ADR-113 and the roadmap, older ones).
     assert_eq!(
         (names.len(), refused),
         (7418, 6012),
