@@ -22,15 +22,16 @@ wherever HPR Sim prints the number it bears on, a merged fix meeting its own *do
 cited source showing its sign safe. On December 17, 2026 none of the four was warned of by name:
 
 - **#595**, flattering: ERA5's reader leaves out the humidity, so an ERA5 profile is flown dry.
-  [A research note][humidity] sizes it on three days: the air 0.25% to 1.14% too dense, the
-  apogee 0.08% to 0.65% low. Every other source `hpr weather` reads gives the humidity.
+  [A research note][humidity] works it out for three air states: the air 0.25% to 1.14% too
+  dense, the apogee 0.08% to 0.65% low. No flight in humid air has checked it. Every other
+  source `hpr weather` reads gives the humidity.
 - **#890**, of unknown sign: a wind table holds its lowest level's wind below it and runs in
   straight lines between levels. No power or log law joins it near the ground, where the rocket
   leaves the rail.
-- **#1263**, mixed: a saved profile keeps no valid time. A Wyoming sounding is the one released
-  before the time asked for, and ERA5 blends a file's two times however far apart. Cooler or
-  calmer air than the launch's reads the apogee low or the drift short; warmer or windier air
-  errs the safe way.
+- **#1263**, mixed: a saved profile keeps no valid time. A Wyoming sounding is the latest at or
+  before the time asked for, which need not be the nearest, and ERA5 blends a file's two times
+  however far apart. Cooler or windier air than the launch's reads the apogee low, and calmer air
+  the drift short; warmer air errs the safe way.
 - **#665**, of unknown sign by the register's rule: evidence row G12, the Dryden turbulence
   [the turbulence page][turbulence] describes. The rule sorts a row unknown because a printed
   number rests on a model nothing checked. Row G12's own claim is that no flight uses the model.
@@ -41,8 +42,9 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
    flight whose air is a profile with no humidity on its levels. The atmosphere says so through a
    new `Atmosphere::table_without_humidity`, true for such a `SoundingProfile` and false for the
    standard atmosphere, which is dry by definition. A profile that gives humidity, even 0, is
-   flown as given and doesn't warn. The message quotes the note's three days and says a hotter,
-   more humid day reads lower, since three days are no bound.
+   flown as given and doesn't warn. The message quotes the note's three air states, says no
+   flight in humid air has checked them, and says a hotter, more humid day reads lower, since
+   three states are no bound.
 
 2. **#890 warns on every wind table that isn't calm.** `KnownIssue::WindTableNearGround` warns
    where the flight's wind has a table's ends (`Wind::table_heights_msl_m`). Nothing in a table
@@ -52,18 +54,19 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
 3. **Both are the weather's, of kind `flight`, with no Mach condition.** `hpr sim`, `hpr mc`'s
    nominal flight, `hpr fit` and `hpr compare` carry them, as `weather_issue_warnings` gives them
    to the library's flight. A fit swaps the profile's winds for one fitted wind, so it can meet
-   #595 but not #890. Python flies no profile or wind table, so it meets neither.
+   #595 but not #890. Python flies no weather profile or wind table, and a wind it gives as a
+   function is no table, so it meets neither. Tests pin each in `hpr sim`, `hpr mc`, `hpr fit`
+   and `hpr compare`.
 
 4. **#1263 warns on every `--weather` flight.** The profile keeps no time, so nothing can tell a
    profile of the launch's hour from another's. The warning is on the setup's list, at the
-   profile's file, so `hpr sim`, `hpr mc`, `hpr fit` and `hpr compare` each print it. `--temperature`
-   and `--pressure` replace only the pad's air, and the profile's winds are still flown, so it
-   warns then too. Storing the time, warning on a gap and picking the nearest sounding stay the
-   issue's.
+   profile's file, so `hpr sim`, `hpr mc`, `hpr fit` and `hpr compare` each print it. Storing
+   the time, warning on a gap and picking the nearest sounding stay the issue's.
 
-5. **#665 is no accuracy error, and a test holds it there.** No crate but `hpr-atmos`, which
-   defines the model, names Dryden in its sources, examples, benches or Python, and no report
-   xtask writes does. So nothing HPR Sim prints rests on it, and the register's rule, which sorts
+5. **#665 is no accuracy error, and a test holds it there.** No crate names Dryden in its
+   sources, examples, benches or Python, outside `hpr-atmos`'s own model, and no report xtask
+   writes flies it. The library hands the model out (`hpr::hpr_atmos`), but nothing it flies uses
+   it. So nothing HPR Sim prints rests on it, and the register's rule, which sorts
    a printed number, doesn't apply. This is the move [the note][note] made for #1352, a margin
    for airbrakes that aren't built. `no_flight_flies_the_turbulence_665_is_about` in
    `xtask/src/flattering_sort.rs` fails if one starts to, so #665 is sorted again then and warned
@@ -93,5 +96,6 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
 **Consequences.** [The record][record] marks #595, #890 and #1263 warned and sorts #665 as no
 accuracy error, and [its note][note]'s counts follow: 114 of 119 warned by name, 5 left for
 M10.2b33 and M10.2b34. [The validation page][warnings] gives the warnings. Every `--weather`
-flight prints #1263's warning and #890's, and an ERA5 profile's #595's too. M10.2b33, Python and
-the guides, is next.
+flight prints #1263's warning. One whose profile has some wind prints #890's too, except a fit's,
+and one whose profile gives no humidity, as ERA5's, prints #595's. M10.2b33, Python and the
+guides, is next.

@@ -480,13 +480,12 @@ What each part says:
 | `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or how many of the 1,000 scattered flights behind the apogee's ranges rose past it, and the highest; or the site lies more than 100 km (62 mi) from where the profile was measured; and, on every flight in a profile, that it keeps no time, so nothing checks it against the launch's ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263); [what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
-| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings)), in the rail exit speed (#1201 or #1494, [when they warn](VALIDATION.md#the-rail-warnings)), in the descent and a motor's thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or in the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([each one's condition](VALIDATION.md#operating-envelope)) |
+| `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201 or #1494, [when they warn](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
 | the events | each [event](glossary.md#event)'s time, the height of the [center of gravity](glossary.md#center-of-gravity-cg) above the launch site, and the speed over the ground; the height at liftoff isn't zero, as the rocket stands on the rail. A deployment's row adds its airspeed, the speed through the air that sets the device's opening load: in a wind it differs from the speed over the ground. The JSON gives every event's `airspeed_m_s`, and the summary's `max_deployment_airspeed_m_s` the top one |
 | the last figures | the top speed and [Mach number](glossary.md#mach-number), and the landing |
 
 Each known issue's `warning:` line says which way its numbers lean, and one `help:` line after them
-gives the issues' address, where `<number>` is the issue's. The weather's two, #595 and #890, print
-as `warning: flight, issue #N:` lines too ([when they warn](VALIDATION.md#the-weather-warnings)). A flight on a drag table of your own
+gives the issues' address, where `<number>` is the issue's. A flight on a drag table of your own
 prints no drag warning except a separated part's (#179 and #354) and the descent's (#741, #756, #1038 and #1165), and keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
 on one, from the Rust library's `FlightBuilder::normal_force_table`, prints #672 in place of HPR
 Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stability-warnings)).
@@ -3405,12 +3404,13 @@ with no winds. The text output and `--json` give the same levels with the direct
 
 - **Time between forecast hours**, for GFS and RAP: pick the run and hour nearest your launch.
   Open-Meteo and ERA5 blend the two hours around it; ERA5 blends its file's two times however far
-  apart they are. A Wyoming sounding is the one released before the time asked for, never the
-  nearest. The saved profile keeps no time, so `hpr sim`, `hpr mc`, `hpr fit` and `hpr compare`
-  warn on every flight in one that nothing checks it against the launch's
-  ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). A profile from
-  another hour may hold cooler or calmer air than the launch's: the apogee then reads low and the
-  drift short.
+  apart they are. A Wyoming sounding is the latest at or before the time asked for, which need
+  not be the nearest. The saved profile keeps no time, so `hpr sim`, `hpr mc`, `hpr fit` and
+  `hpr compare` warn on every flight in one that nothing checks it against the launch's
+  ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). Air from another
+  hour may differ either way: cooler or windier air reads the apogee low, and calmer air the drift
+  short. The warning shows whatever the hour; a profile fetched for the launch's hour needs
+  nothing more.
 - **The site's real ground.** A forecast's ground is its model's smoothed terrain, not your pad's
   height. An ERA5 file has no ground at all: its pressure levels start at 1,000 hPa, which can lie below a
   high site.
@@ -3420,8 +3420,9 @@ with no winds. The text output and `--json` give the same levels with the direct
   low.
 - **The wind near the ground.** Below the lowest level the profile's wind is held, and between
   levels it runs in straight lines, not the curve the real wind takes near the ground. A flight in
-  it warns ([issue #890](https://github.com/nrdptel/fusionspace-eridanus/issues/890)); which way
-  the drift errs isn't measured.
+  it warns ([issue #890](https://github.com/nrdptel/fusionspace-eridanus/issues/890)), unless the
+  table is calm or `hpr fit` flies its fitted wind instead; which way the drift errs isn't
+  measured.
 - **Above the top level**, the library carries the air on as the standard atmosphere and holds
   the top wind. Each source's page gives its top. GFS's and RAP's fetches reach about 31 km
   (19 mi) and 16 km (9.9 mi); a balloon sounding can end early; an ERA5 file's top is the highest

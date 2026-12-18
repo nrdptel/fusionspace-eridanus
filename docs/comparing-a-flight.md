@@ -320,8 +320,10 @@ A warning withdraws nothing. It says what to trust less.
 
 `--json` holds them as `reading_issues`, `comparison_issues`, `speed_issues` and `issues`. The design's and the
 motor file's warnings follow the notes, as `hpr sim` gives them. So do the weather profile's. One
-is for a site more than 100 km (62 mi) from where the profile was measured. The other is for a
-simulated flight that rose past the profile's top level, where the top's wind is held. `--json`
+is for a site more than 100 km (62 mi) from where the profile was measured. Another is for a
+simulated flight that rose past the profile's top level, where the top's wind is held. The third
+comes with every profile: it keeps no time, so nothing checks it against the launch's
+([the weather's warnings](VALIDATION.md#the-weather-warnings)). `--json`
 holds all of these as `warnings`. A figure `--plot` writes holds no warning. The run that writes
 it prints them.
 

@@ -484,7 +484,8 @@ impl Flight {
     /// 1538 are of kind flight too, on its path. They are a sustainer unstable after the split, a
     /// motor lit after the apogee, and a steep angle just off the rail. Issues 595 and 890, the
     /// weather's, are of kind flight too: air from a profile with no humidity, and a wind from a
-    /// table. A flight flown here meets neither, as it flies no profile or wind table.
+    /// table. A flight flown here meets neither: it flies no weather profile or wind table, and a
+    /// wind given as a function is no table.
     /// Some messages name another issue on the same condition. Issue 18's names 585 and 782, 68's names 635 and 709,
     /// and 69's names 484. Issue 228's names 767, and 679's names 228, 234 and 767. Issue 706's
     /// names 616, 858's names 614, and 913's names 633 and 667. Issue 1198's names 618, 619, 710

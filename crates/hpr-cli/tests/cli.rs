@@ -3784,7 +3784,47 @@ fn sim_flies_the_profile_hpr_weather_writes() {
     );
     let mut without = vec!["sim", path.as_str()];
     without.extend(site);
-    assert!(unchecked(&json(&without, 0, "sim.schema.json")).is_empty());
+    let plain = json(&without, 0, "sim.schema.json");
+    assert!(unchecked(&plain).is_empty());
+
+    // The weather's issues reach the flight (#595, #890). Open-Meteo's profile gives humidity and
+    // a wind table, so #890 alone; the standard atmosphere with no wind, neither. The same profile
+    // with its humidity taken out, as ERA5's has none, flies its air dry: both, in `hpr sim` and
+    // in `hpr mc`'s nominal flight, beside one #1263 warning.
+    let weathers = |document: &Value| -> Vec<u64> {
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|issue| issue["issue"].as_u64().unwrap())
+            .filter(|number| [595, 890].contains(number))
+            .collect()
+    };
+    assert_eq!(weathers(&document), [890]);
+    assert_eq!(weathers(&plain), Vec::<u64>::new());
+    let mut humidity_out: Value =
+        serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    for level in humidity_out["levels"].as_array_mut().unwrap() {
+        assert!(
+            level
+                .as_object_mut()
+                .unwrap()
+                .remove("relative_humidity")
+                .is_some()
+        );
+    }
+    let no_humidity = scratch.path().join("no-humidity.json");
+    std::fs::write(&no_humidity, humidity_out.to_string()).unwrap();
+    let no_humidity = no_humidity.to_str().unwrap();
+    let mut dry_sim = vec!["sim", path.as_str(), "--weather", no_humidity];
+    dry_sim.extend(site);
+    assert_eq!(weathers(&json(&dry_sim, 0, "sim.schema.json")), [595, 890]);
+    let mut dry_mc = vec!["mc", path.as_str(), "--runs", "2", "--seed", "1"];
+    dry_mc.extend(site);
+    dry_mc.extend(["--weather", no_humidity]);
+    let run = json(&dry_mc, 0, "mc.schema.json");
+    assert_eq!(weathers(&run), [595, 890]);
+    assert_eq!(unchecked(&run), ["no-humidity.json"]);
     // Flown in the profile's air, the trust note says what the report's flights flew in and
     // leaves out the standard-air caveat, in the JSON and the text, as `hpr mc` does (#1256).
     let mut runs = vec!["mc", path.as_str(), "--runs", "2", "--seed", "1"];
@@ -14540,6 +14580,38 @@ fn fit_and_compare_give_the_setups_warnings() {
             "{command}: {text}"
         );
     }
+
+    // The weather's issues on the flight the numbers are against (#595, #890): a comparison
+    // flies the profile's wind table, and a fit one fitted wind, so never #890. The profile with
+    // its humidity taken out, as ERA5's has none, flies its air dry, in both.
+    let mut dry: Value = serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    for level in dry["levels"].as_array_mut().unwrap() {
+        assert!(
+            level
+                .as_object_mut()
+                .unwrap()
+                .remove("relative_humidity")
+                .is_some()
+        );
+    }
+    let dry_path = scratch.path().join("dry.json");
+    std::fs::write(&dry_path, dry.to_string()).unwrap();
+    let dry_path = dry_path.to_str().unwrap();
+    let weathers = |command: &str, profile: &str| -> Vec<u64> {
+        let document: Value =
+            serde_json::from_slice(&run(command, profile, "32.99", true).stdout).unwrap();
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|issue| issue["issue"].as_u64().unwrap())
+            .filter(|number| [595, 890].contains(number))
+            .collect()
+    };
+    assert_eq!(weathers("compare", written), [890]);
+    assert_eq!(weathers("fit", written), Vec::<u64>::new());
+    assert_eq!(weathers("compare", dry_path), [595, 890]);
+    assert_eq!(weathers("fit", dry_path), [595]);
 }
 
 /// Whether a trust note names a range: "range safety officer" names a role, not a range.

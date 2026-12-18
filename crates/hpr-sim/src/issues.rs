@@ -915,8 +915,8 @@ pub enum KnownIssue {
     /// [#595](https://github.com/nrdptel/fusionspace-eridanus/issues/595): air from a weather
     /// profile whose levels give no humidity, as an ERA5 profile's never do
     /// ([`hpr_atmos::Atmosphere::table_without_humidity`]), is flown dry. On a humid day dry air
-    /// is denser than the real air, so the apogee reads low: 0.08% to 0.65% on three days a
-    /// research note sizes (`docs/research/era5-surface-temperature.md` §4).
+    /// is denser than the real air, so the apogee reads low: 0.08% to 0.65% for three air states
+    /// a research note works out (`docs/research/era5-surface-temperature.md` §4).
     DryProfileAir,
     /// [#890](https://github.com/nrdptel/fusionspace-eridanus/issues/890): a wind from a table,
     /// as a weather profile's is, holds its lowest level's wind below that level and runs in
@@ -2086,10 +2086,11 @@ impl IssueWarning {
             // The sizes: `docs/research/era5-surface-temperature.md` §4's table.
             KnownIssue::DryProfileAir => "the weather profile's levels give no humidity, as an \
                  ERA5 profile's never do, so its air is flown dry. On a humid day dry air is \
-                 denser than the real air. On three days a research note sizes, from a cold \
-                 morning to a humid summer afternoon, it was 0.25% to 1.14% too dense and the \
-                 apogee read 0.08% to 0.65% low. A hotter, more humid day reads lower still: the \
-                 side that flatters a ceiling"
+                 denser than the real air. For three air states a research note works out, from \
+                 a cold morning to a humid southern summer, it is 0.25% to 1.14% too dense, and \
+                 the apogee 0.08% to 0.65% low by how the apogee moves with drag. No flight in \
+                 humid air has checked it. Three states are no bound: a hotter, more humid day \
+                 reads lower still, the side that flatters a ceiling"
                 .to_owned(),
             KnownIssue::WindTableNearGround => "the wind is a table's, as a weather profile's \
                  is. Below its lowest level it holds that level's wind, and between levels it \

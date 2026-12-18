@@ -69,7 +69,9 @@ pub trait Atmosphere: fmt::Debug + Send + Sync {
     /// dry ([`crate::SoundingProfile`]); `false`, the default, for a model defined at every height,
     /// such as the standard atmosphere, which is dry by definition. On a humid day dry air is
     /// denser than the real air, so a flight in it reads its apogee low: a flight reads this to
-    /// warn of it ([issue #595](https://github.com/nrdptel/fusionspace-eridanus/issues/595)).
+    /// warn of it ([issue #595](https://github.com/nrdptel/fusionspace-eridanus/issues/595)). A
+    /// model that wraps another reports the other's, as [`AtmosphereModel`] does: a wrapper that
+    /// kept the default would hide the warning, on the side that flatters.
     fn table_without_humidity(&self) -> bool {
         false
     }

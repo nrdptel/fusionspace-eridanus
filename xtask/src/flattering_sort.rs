@@ -1053,7 +1053,6 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
     );
 }
 
-/// The note with its whitespace collapsed, so a check reads past its line breaks.
 /// The names `hpr_atmos` gives its Dryden turbulence: the module and what it exports.
 const TURBULENCE_NAMES: [&str; 6] = [
     "dryden",
@@ -1084,9 +1083,12 @@ fn files_under(dir: &std::path::Path, endings: &[&str], found: &mut Vec<PathBuf>
 
 /// #665 is sorted as no accuracy error because no flight flies the Dryden turbulence its
 /// evidence row G12 is about (ADR-443): nothing HPR Sim prints rests on it. That holds while no
-/// crate but `hpr-atmos`, which defines it, names it in its sources, examples, benches or Python,
-/// and no report xtask writes does. A flight, a command, a binding or a report that starts to fly
-/// it fails here until #665 is sorted again and warned of where it prints.
+/// crate names it in its sources, examples, benches or Python, and xtask, which flies the reports,
+/// doesn't either. `hpr-atmos` defines it: its `dryden.rs`, its errors (an empty gust field's)
+/// and its benches are the model's own, and the rest of its sources may name it only in a comment or where `lib.rs` declares and
+/// re-exports it, so a wind built on it there fails too. A flight, a command, a binding or a
+/// report that starts to fly it fails here until #665 is sorted again and warned of where it
+/// prints.
 #[test]
 fn no_flight_flies_the_turbulence_665_is_about() {
     let row = record()
@@ -1101,10 +1103,13 @@ fn no_flight_flies_the_turbulence_665_is_about() {
         .unwrap_or_else(|e| panic!("crates/: {e}"))
         .flatten()
     {
-        if entry.file_name() == "hpr-atmos" {
-            continue;
-        }
-        for part in ["src", "examples", "python", "benches"] {
+        let own = entry.file_name() == "hpr-atmos";
+        let parts: &[&str] = if own {
+            &["src"]
+        } else {
+            &["src", "examples", "python", "benches"]
+        };
+        for part in parts {
             files_under(
                 &entry.path().join(part),
                 &[".rs", ".py", ".pyi"],
@@ -1114,20 +1119,40 @@ fn no_flight_flies_the_turbulence_665_is_about() {
     }
     // The reports' flights are flown by xtask; this file names the model only to look for it.
     files_under(&root().join("xtask/src"), &[".rs"], &mut files);
-    files.retain(|file| !file.ends_with("xtask/src/flattering_sort.rs"));
+    files.retain(|file| {
+        !file.ends_with("xtask/src/flattering_sort.rs")
+            && !file.ends_with("crates/hpr-atmos/src/dryden.rs")
+            && !file.ends_with("crates/hpr-atmos/src/error.rs")
+    });
     assert!(files.len() > 100, "{} source files", files.len());
+    let atmos = root().join("crates/hpr-atmos/src");
     for file in files {
         let text = fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
-        for name in TURBULENCE_NAMES {
-            assert!(
-                !text.contains(name),
-                "{} names `{name}`: a flight may fly turbulence, so #665 needs a warning",
-                file.display()
-            );
+        let inside = file.starts_with(&atmos);
+        for (index, line) in text.lines().enumerate() {
+            let code = line.trim_start();
+            // Inside `hpr-atmos`, a comment may name the model, and `lib.rs` declares and
+            // re-exports it; anywhere else, any mention counts.
+            if inside
+                && (code.starts_with("//")
+                    || code == "pub mod dryden;"
+                    || code.starts_with("pub use dryden::{"))
+            {
+                continue;
+            }
+            for name in TURBULENCE_NAMES {
+                assert!(
+                    !line.contains(name),
+                    "{}:{} names `{name}`: a flight may fly turbulence, so #665 needs a warning",
+                    file.display(),
+                    index + 1
+                );
+            }
         }
     }
 }
 
+/// The note with its whitespace collapsed, so a check reads past its line breaks.
 fn flat(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }

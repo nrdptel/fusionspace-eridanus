@@ -87,7 +87,7 @@ covering part of an issue's condition without naming it goes in `warned_by` and 
 **One rule for the evidence register.** The issues titled *Evidence G<n>* (rows of the [evidence
 register](../evidence.md), each a printed number resting on a model no reference has checked) are unknown unless the
 issue gives a measured sign, as #675's flutter onsets do (mixed). #981 and #1052 take unknown by this rule, as
-each row's `note` says.
+each row's `note` says. #665 is outside it: no printed number rests on its model (below).
 
 **Moved on review.** A physics review and a validation audit of the record moved 11 rows, each with a `note`:
 #484, #622, #633, #870 and #1514 (drag reading low, from safe to mixed, by the deployment-speed row above); #782

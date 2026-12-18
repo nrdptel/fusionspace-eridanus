@@ -1073,13 +1073,12 @@ pub const PROFILE_TIME_ISSUE_URL: &str =
 
 /// The warning, at the profile's file, that every `--weather` flight carries (#1263, ADR-443):
 /// the profile keeps no time, so nothing checks it against the launch's. `hpr weather`'s Wyoming
-/// sounding is the one released before the time asked for, never the nearest, and its ERA5
-/// profile blends the file's two times around it however far apart they are. A profile from
-/// another hour may hold calmer or cooler air than the launch's: cooler air reads the apogee low,
-/// and calmer air the drift short, the side that flatters. A warmer or windier one errs the safe
-/// way, so the sign is mixed, and the warning holds whenever a profile is flown, since nothing in
-/// it tells the hours apart. `--temperature` and `--pressure` replace its air at the pad, but its
-/// winds are still flown, so it warns then too.
+/// sounding is the latest at or before the time asked for, which need not be the nearest, and its
+/// ERA5 profile blends the file's two times around it however far apart they are. Air from
+/// another hour may differ either way. Cooler air reads the apogee low, and so does windier air,
+/// which turns a stable rocket further into the wind; calmer air reads the drift short. Warmer air
+/// errs the safe way, so the sign is mixed. The warning holds whenever a profile is flown, since
+/// nothing in it tells the hours apart.
 fn profile_time_unchecked(path: &str) -> InputWarning {
     InputWarning {
         at: file_name(path),
@@ -1087,10 +1086,10 @@ fn profile_time_unchecked(path: &str) -> InputWarning {
         message: format!(
             "the profile keeps no time of its own, so HPR Sim can't check it against the \
              launch's (issue #1263, {PROFILE_TIME_ISSUE_URL}). A sounding `hpr weather` fetches \
-             is the one released before the time asked for, and an ERA5 profile blends the \
-             file's two times around it, however far apart. A profile from another hour may hold \
-             cooler or calmer air than the launch's, so the apogee may read low and the drift \
-             short. Fetch it for the launch's hour"
+             is the latest at or before the time asked for, and an ERA5 profile blends the \
+             file's two times around it, however far apart. Air from another hour may differ: \
+             cooler or windier air reads the apogee low, and calmer air the drift short. It \
+             shows on every profile, as none keeps its time: fetch yours for the launch's hour"
         ),
     }
 }
