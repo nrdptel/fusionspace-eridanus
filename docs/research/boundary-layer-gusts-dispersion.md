@@ -88,8 +88,9 @@ the overlap with ERA5 and every hobby-rocket number are **Inference**, the latte
   ([era5-wind-direction-us](era5-wind-direction-us.md) §6); that miss holds the gust slower than about 40 s, which a
   climb meets frozen. The sub-minute band left, σ ≈ 0.6 m/s near the ground [7], raises 1.4 m/s to 1.52 m/s (9%; 1.8
   by 5%) as a uniform error, 0.5–4% with its short memory (§5's L = 30–100 m rows at 0.6 m/s). Those soundings are
-  mostly 00 and 12 UTC; the afternoon's miss, measured since at soundings ERA5 shows no sign of having used, is 1.84
-  m/s per component through 0–3 km ([era5-afternoon-wind-miss](era5-afternoon-wind-miss.md) §2), inside that range.
+  mostly 00 and 12 UTC; a lowland afternoon's miss, measured since at soundings with no sign of having reached ERA5, is
+  1.84 m/s per component through 0–3 km ([era5-afternoon-wind-miss](era5-afternoon-wind-miss.md) §2), inside that
+  range; Plains profilers and mountain places read higher.
 
 ## 4. What the sounding-rocket ranges measured
 
