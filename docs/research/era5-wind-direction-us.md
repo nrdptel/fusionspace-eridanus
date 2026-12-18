@@ -128,10 +128,9 @@ Daily-mean 100 m speed, ERA5 minus observed, where ERA5 assimilated none of the 
 
 ## 5. Between ERA5's hours
 
-- **Windows and look-ahead.** ERA5's 4D-Var windows run 09–21 and 21–09 UTC, and its accuracy "is not uniform
-  throughout each window" [7]. Its 00 and 12 UTC states see 9 hours of later observations, 06 and 18 UTC only 3
-  [11, p. 6]. With 97% of North American soundings at 00 and 12 UTC (§2), the at-sonde scores are for the
-  best-observed hours.
+- **Windows and look-ahead.** ERA5's 4D-Var windows run 09–21 and 21–09 UTC, and its accuracy "is not uniform throughout
+  each window" [7]. Its 00 and 12 UTC states see 9 hours of later observations, 06 and 18 UTC only 3 [11, p. 6]. With
+  97% of North American soundings at 00 and 12 UTC (§2), the at-sonde scores are for the best-observed hours.
 - **A seam at 09–10 and 21–22 UTC.** Hourly analyses show a near-surface wind mismatch where windows meet, mostly
   over low-latitude oceans, but "it can also be seen over Europe and the USA"; it cannot be corrected, and ERA5's
   forecast winds agree better across it [7, known issue 8]. In France the 10 UTC deficit "may be larger than 0.5
@@ -148,10 +147,9 @@ Daily-mean 100 m speed, ERA5 minus observed, where ERA5 assimilated none of the 
   day-ahead forecast at SGP); above 3.2 m/s on the worst nights (that forecast, bias and 12–35 h lead included).
   The 1.8–2 m/s prior in wind-from-descent's *What this suggests*, a speed error, becomes about 2 m/s on each
   axis by day. At night or under a jet 2 errs narrow: σ 3.2 instead of 2 widens a landing ellipse 1.6 times.
-- **Drift.** With one 2 m/s error constant down the column, a main from 1,000 m at 5 m/s (200 s) drifts 1σ = 2 ×
-  200 = 400 m per axis by day, 640 m at σ 3.2: a bound, not the expected miss. The measured layer-mean miss, 1.25 m/s
-  over 0–1 km on lowland afternoons ([afternoon note](era5-afternoon-wind-miss.md) §2), gives 250 m; wind-from-descent
-  §6 now puts drift at 120–270 m per axis, 1σ, and replaces its earlier 100–400 m (speed only).
+- **Drift.** One 2 m/s error held down the column drifts a main from 1,000 m at 5 m/s (200 s) 400 m per axis by day
+  (1σ), 640 m at σ 3.2: a bound. The measured afternoon layer mean ([note](era5-afternoon-wind-miss.md) §2) gives 250 m;
+  wind-from-descent §6 puts drift at 120–270 m per axis, 1σ, replacing its 100–400 m (speed only).
 - **Bias first.** Over the Plains and the West ERA5's 100 m wind is 3–16% slow, 12% on average (§3); uncorrected,
   predicted drift in the lowest few hundred meters is short by about that fraction there, not in the Northeast.
 
