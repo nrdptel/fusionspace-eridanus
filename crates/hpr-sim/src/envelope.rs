@@ -304,7 +304,7 @@ pub fn flags(
 /// `value` rounded down to a hundredth, so a printed margin is never above the model's (#1223):
 /// −4.215 prints as −4.22. A part in 10⁹ is let go, the noise of a stored value, as `hpr`'s own
 /// text does.
-fn hundredths_down(value: f64) -> f64 {
+pub(crate) fn hundredths_down(value: f64) -> f64 {
     let scaled = value * 100.0;
     (scaled + scaled.abs() * 1e-9).floor() / 100.0
 }

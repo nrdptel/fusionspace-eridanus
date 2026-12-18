@@ -223,9 +223,13 @@ def test_a_fit_carries_the_warnings_its_flight_meets(repo):
         assert warning["url"].endswith(f"/issues/{warning['issue']}")
         assert f"Warning. {warning['message']}" in fitted["text"]
     # They are the warnings of the flight at the fitted parameters: the stated flight, flown
-    # higher and so faster, meets at least these.
+    # higher and so faster, meets at least these, but #1538. On a log of height alone the fit
+    # holds the wind to at least the one its intervals were fitted in, which turns the fitted
+    # flight off the rail; flown calm, the stated one leaves it straight.
     stated = hpr.Flight(rocket, site, RAIL_M)
-    assert {w["issue"] for w in warnings} <= {w["issue"] for w in stated.issue_warnings}
+    met = {w["issue"] for w in warnings}
+    assert 1538 in met
+    assert met - {1538} <= {w["issue"] for w in stated.issue_warnings}
     # The fit's own come first. This log is of height alone, read to the height the tests
     # reached, and its fit settled: it meets the impulse interval's issue, those of every fit
     # (#725) and of a barometer's height (#958), and, as a table that can't show its logger, the
@@ -299,7 +303,7 @@ def test_a_public_flight_fits_as_hpr_fit_prints_it(repo, hpr_cli):
     assert fitted["readings"]["apogee"]["source"] == "barometer"
     assert fitted["readings"]["apogee"]["provenance"] == "measured"
     assert [w["issue"] for w in fitted["issue_warnings"]] == [
-        73, 858, 69, 18, 913, 1264, 172, 1019
+        73, 858, 69, 18, 913, 1264, 172, 1538, 1019
     ]
     assert fitted["misfit_share"] < 0.03
     print(fitted["text"])

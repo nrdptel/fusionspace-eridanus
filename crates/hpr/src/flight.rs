@@ -503,6 +503,9 @@ impl Flight {
                 summary.min_static_margin_cal,
                 summary.max_mach,
             ));
+            // A steep angle off the rail is hpr's normal force's too (#1538): a table of the
+            // flight's own gives its own.
+            issue_warnings.extend(hpr_sim::issues::off_rail_issue_warnings(&summary));
             // The method's flare, boattails and blunt tip, each vehicle's own past its join.
             issue_warnings.extend(hpr_sim::issues::supersonic_body_issue_warnings(
                 &stations,
@@ -536,6 +539,14 @@ impl Flight {
             summary.rail_exit_speed_m_s.is_some(),
             summary.max_mach,
         ));
+        // A motor lit after the apogee and a sustainer unstable after the split are the flight's
+        // path, whatever the drag or normal force (#1236, #670).
+        issue_warnings.extend(hpr_sim::issues::late_ignition_issue_warnings(
+            simulation.assembly(),
+            &result,
+            &summary,
+        ));
+        issue_warnings.extend(hpr_sim::issues::sustainer_issue_warnings(&summary));
         // A sustainer's layout is a cut of the stack's, so the stack's pods are every pod.
         issue_warnings.extend(hpr_sim::issues::pod_issue_warnings(
             &simulation.assembly().layout,
@@ -554,7 +565,7 @@ impl Flight {
         // A wind is read by height above mean sea level: the site's ellipsoidal height less the
         // geoid's undulation, plus a height above the site.
         let ground_msl_m = environment.site().height_m - environment.geoid_undulation_m;
-        let top_msl_m = ground_msl_m + hpr_sim::issues::highest_height_m(&result);
+        let top_msl_m = ground_msl_m + hpr_sim::issues::highest_height_m(&result, &summary);
         issue_warnings.extend(hpr_sim::issues::wind_issue_warnings(
             &environment.wind.direction_turns(),
             [ground_msl_m, top_msl_m],

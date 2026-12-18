@@ -401,8 +401,9 @@ fn idle_options(
 /// The warnings for where the run's flights went past an end of the `--weather` profile's levels
 /// (#1222), as `hpr sim` gives them for one flight ([`beyond_profile_in_run`]). The nominal flight's
 /// top is its highest point ([`hpr::hpr_sim::issues::highest_height_m`]); a scattered flight keeps
-/// only its summary, so its apogee stands for its highest point, and one without an apogee (failed,
-/// or flown without reaching one) is counted as unread.
+/// only its summary, so its apogee, or its second climb after a motor lit past that apogee if
+/// higher, stands for its highest point ([`hpr::hpr_sim::issues::summary_top_m`]), and one without
+/// an apogee (failed, or flown without reaching one) is counted as unread.
 fn beyond_profile(
     flight: &FlightArgs,
     environment: &hpr::Environment,
@@ -412,13 +413,12 @@ fn beyond_profile(
     let scattered_tops_m: Vec<f64> = run
         .samples
         .iter()
-        .filter_map(|sample| sample.summary()?.apogee)
-        .map(|apogee| apogee.height_above_ground_m)
+        .filter_map(|sample| hpr::hpr_sim::issues::summary_top_m(sample.summary()?))
         .collect();
     beyond_profile_in_run(
         flight.weather.as_deref(),
         environment.sim(),
-        hpr::hpr_sim::issues::highest_height_m(nominal.result()),
+        hpr::hpr_sim::issues::highest_height_m(nominal.result(), nominal.summary()),
         &scattered_tops_m,
         run.samples.len() - scattered_tops_m.len(),
     )

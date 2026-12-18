@@ -1562,6 +1562,175 @@ mod tests {
         assert_eq!(result.termination, Termination::GroundHit);
     }
 
+    /// The two-stage design flown whole from a 6 m vertical rail in calm standard air, with no
+    /// recovery and the sustainer lit by `ignition`: its summary, its result and its assembly.
+    fn flown_whole(
+        ignition: Ignition,
+    ) -> (
+        crate::metrics::FlightSummary,
+        FlightResult,
+        hpr_design::Assembly,
+    ) {
+        let sim = Simulation::new(
+            &two_stage(ignition),
+            CONFIGURATION,
+            Environment::standard(site()).unwrap(),
+            Rail::vertical(6.0),
+            FlightSettings::default(),
+        )
+        .unwrap();
+        let mut metrics = crate::metrics::FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        (summary, result, sim.assembly().clone())
+    }
+
+    #[test]
+    fn a_motor_lit_after_the_apogee_warns_and_its_second_climb_is_the_top() {
+        // #1236: the stack climbs straight up in calm air on its booster, the sustainer carried
+        // unlit; lit half a second past that apogee, still nose up, it climbs again, higher.
+        let (never, never_result, _) = flown_whole(Ignition::Never);
+        assert!(never.late_ignitions.is_empty());
+        assert!(never.max_height_after_late_ignition_m.is_none());
+        let apogee = never.apogee.unwrap();
+        let lit_s = apogee.time_s + 0.5;
+        let (late, result, assembly) = flown_whole(Ignition::Time { time_s: lit_s });
+        // The same flight up to the ignition: the same apogee.
+        assert_eq!(late.apogee, never.apogee);
+        let sustainer = assembly
+            .motors
+            .iter()
+            .position(|m| m.mount == SUSTAINER_MOUNT)
+            .unwrap();
+        let [lit] = late.late_ignitions[..] else {
+            panic!("{:?}", late.late_ignitions);
+        };
+        assert_eq!(lit.motor, sustainer);
+        assert_eq!(lit.time_s, lit_s);
+        assert!((lit.after_apogee_s - 0.5).abs() < 1e-12, "{lit:?}");
+        let top = late.max_height_after_late_ignition_m.unwrap();
+        assert!(
+            top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
+            "{top:?} against {apogee:?}"
+        );
+        // The staging page's figures: 2,140 m (7,021 ft) at 17.0 s, then 3,300 m (10,800 ft) at
+        // 32.1 s, the flight's to three and two significant digits, the feet converted from the
+        // meters printed.
+        let to_digits = |value: f64, digits: i32| {
+            let unit = 10_f64.powf(value.abs().log10().floor() + 1.0 - f64::from(digits));
+            (value / unit).round() * unit
+        };
+        assert_eq!(
+            to_digits(apogee.height_above_ground_m, 3),
+            2140.0,
+            "{apogee:?}"
+        );
+        assert_eq!((2140.0_f64 / 0.3048).round(), 7021.0);
+        assert_eq!(to_digits(top.value, 2), 3300.0, "{top:?}");
+        assert_eq!(to_digits(3300.0 / 0.3048, 3), 10_800.0);
+        // Their times, 17.0 s and 32.1 s.
+        for (value, page, within) in [(apogee.time_s, 17.0, 0.05), (top.time_s, 32.1, 0.05)] {
+            assert!(
+                (value - page).abs() < within,
+                "{value} against the page's {page}"
+            );
+        }
+        // The flight's highest height takes the second peak; without the ignition it is the
+        // apogee's.
+        let highest = crate::issues::highest_height_m(&result, &late);
+        assert!(highest >= top.value, "{highest} against {top:?}");
+        let never_top = crate::issues::highest_height_m(&never_result, &never);
+        assert!(
+            never_top >= apogee.height_above_ground_m && never_top < top.value,
+            "{never_top} against {apogee:?} and {top:?}"
+        );
+        // The warning names the motor, its time and the time since the apogee, and the climb.
+        let warned = crate::issues::late_ignition_issue_warnings(&assembly, &result, &late);
+        assert_eq!(warned.len(), 1);
+        assert_eq!(warned[0].number(), 1236);
+        assert_eq!(warned[0].parts, [SUSTAINER_MOUNT]);
+        let message = warned[0].message();
+        let designation = &assembly.motors[sustainer].mounted.designation;
+        for needle in [
+            designation.as_str(),
+            &format!("at {lit_s:.1} s, 0.5 s after it"),
+            "above the apogee, so the apogee reads low",
+        ] {
+            assert!(message.contains(needle), "{needle:?} not in {message}");
+        }
+        // A body split from the flight after the ignition that coasts higher still sets the top
+        // the warning gives; one split before the ignition doesn't. The serial plan's booster
+        // stands in for it.
+        let staged = serial_plan()
+            .run(&mut crate::metrics::FlightMetrics::new())
+            .unwrap();
+        let mut body = staged.bodies[0].clone();
+        body.final_sample.height_above_ground_m = top.value + 50.0;
+        let highest_with = |start_s: f64| {
+            let mut split = result.clone();
+            let mut body = body.clone();
+            body.start_sample.time_s = start_s;
+            split.bodies.push(body);
+            let warned = crate::issues::late_ignition_issue_warnings(&assembly, &split, &late);
+            match warned[0].detail {
+                Some(crate::issues::IssueDetail::LateIgnitions { highest_m, .. }) => highest_m,
+                _ => panic!("{warned:?}"),
+            }
+        };
+        assert_eq!(highest_with(lit_s + 1.0), top.value + 50.0);
+        assert_eq!(highest_with(lit_s - 1.0), top.value);
+        // Lit before the apogee, as the air start does, it meets none.
+        let (early, result, assembly) = flown_whole(Ignition::Time { time_s: 3.0 });
+        assert!(early.late_ignitions.is_empty());
+        assert!(crate::issues::late_ignition_issue_warnings(&assembly, &result, &early).is_empty());
+    }
+
+    #[test]
+    fn a_sustainer_unstable_after_the_split_warns() {
+        // #670: the serial plan's sustainer keeps its margin, least at the split, so it meets
+        // none; its fins taken off, the stack still flies on the booster's fins, but the
+        // sustainer alone is unstable from the split.
+        let sim = serial_plan();
+        let mut metrics = crate::metrics::FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        let least = summary.min_sustainer_static_margin_cal.unwrap();
+        assert_eq!(least.time_s, time_of(&result, EventKind::Separation));
+        assert!(least.value > 0.0, "{least:?}");
+        assert!(crate::issues::sustainer_issue_warnings(&summary).is_empty());
+        let mut finless = two_stage(Ignition::Burnout {
+            mount: BOOSTER_MOUNT.to_owned(),
+            delay_s: 1.0,
+        });
+        finless.stages[0].components[1]
+            .children
+            .retain(|child| child.id != "sustainer-fins");
+        let sim = staged(&finless, |sim| {
+            Separation::new(
+                Trigger::Burnout {
+                    motor: motor_index(sim, BOOSTER_MOUNT),
+                    delay_s: 0.5,
+                },
+                0,
+            )
+        });
+        let mut metrics = crate::metrics::FlightMetrics::new();
+        let result = sim.run(&mut metrics).unwrap();
+        let summary = metrics.summary(&result, sim.environment()).unwrap();
+        let split_s = time_of(&result, EventKind::Separation);
+        let least = summary.min_sustainer_static_margin_cal.unwrap();
+        assert!(least.value < 0.0 && least.time_s >= split_s, "{least:?}");
+        // Before the split the stack is stable: the flight's least margin is the sustainer's.
+        assert_eq!(summary.min_static_margin_cal, Some(least));
+        let warned = crate::issues::sustainer_issue_warnings(&summary);
+        assert_eq!(warned.len(), 1);
+        assert_eq!(warned[0].number(), 670);
+        assert!(warned[0].message().contains("after the stages part"));
+        // A rocket of one stage has no sustainer.
+        let (whole, _, _) = flown_whole(Ignition::Launch);
+        assert!(whole.min_sustainer_static_margin_cal.is_none());
+    }
+
     /// The single-stage design with its motor mount a cluster of three tubes on a ring of radius
     /// `A` (at 0°, 120° and 240°) holding its I175 in each, and `failed` the tubes whose motor
     /// fails. The tubes would not fit its airframe; the equations don't ask.

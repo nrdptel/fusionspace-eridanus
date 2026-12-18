@@ -71,6 +71,19 @@ pub struct Peak {
     pub height_above_ground_m: f64,
 }
 
+/// A motor lit after the flight's apogee
+/// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)): by a sustainer's delay
+/// that runs past it, an ignition time set after it, or a stage set to light late.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct LateIgnition {
+    /// Which motor, numbered as [`EventKind::Ignition`] numbers it.
+    pub motor: usize,
+    /// When it lit, s after launch.
+    pub time_s: f64,
+    /// How long after the apogee it lit, s.
+    pub after_apogee_s: f64,
+}
+
 /// A peak over one separated body's own flight, with where and when it came.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct BodyPeak {
@@ -480,6 +493,46 @@ pub struct FlightSummary {
     /// [adr-179]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0179-the-envelope-flags.md
     #[serde(default)]
     pub max_angle_of_attack_rad: Option<Peak>,
+    /// The largest angle of attack from the rail exit to [`HIGH_ANGLE_GRACE_S`] after it, before
+    /// apogee, rad: the window [`Self::max_angle_of_attack_rad`] leaves out, where a crosswind
+    /// turns a rocket just off the rail
+    /// ([#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538)). Every instant
+    /// counts, whatever the normal force. Taken at each step's start, middle and end, not searched
+    /// between. A NaN angle is kept, and then nothing replaces it. `None` for a flight that never
+    /// left a rail (one begun in the air), and in a summary written before this field was.
+    #[serde(default)]
+    pub max_angle_of_attack_off_rail_rad: Option<Peak>,
+    /// The least static margin from the first separation to apogee or the first deployment,
+    /// calibers: the sustainer's, on its own diameter, found inside steps as
+    /// [`Self::min_static_margin_cal`] is. Below zero, the sustainer is unstable after the split
+    /// ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` when no
+    /// powered separation left a sustainer flying before apogee, the margin is nowhere defined
+    /// then, and in a summary written before this field was. A NaN among a step's start, middle
+    /// and end is kept, and then nothing replaces it.
+    #[serde(default)]
+    pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The largest static pitch-moment slope `C_mα` per radian over the same span, taken only at
+    /// instants where the sustainer's static margin is undefined, as
+    /// [`Self::max_powered_moment_slope_per_rad`] is under power: above zero, the air turns the
+    /// sustainer away from its path although HPR Sim can give no margin
+    /// ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). A NaN slope is
+    /// kept, and then nothing replaces it. `None` when the margin is defined at every such
+    /// instant, no sustainer flies, and in a summary written before this field was.
+    #[serde(default)]
+    pub max_sustainer_moment_slope_per_rad: Option<Peak>,
+    /// The motors lit after the flight's apogee, in the order they lit
+    /// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)). Empty when none
+    /// did, and in a summary written before this field was.
+    #[serde(default)]
+    pub late_ignitions: Vec<LateIgnition>,
+    /// The highest the center of mass reached from the first motor lit after the apogee to the
+    /// flight's end, m, found inside steps as a peak is
+    /// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)). The apogee stays
+    /// the first peak, where recovery set for apogee fires; a second climb above it shows here.
+    /// A NaN height is kept, and then nothing replaces it. `None` when no motor lit after the
+    /// apogee, and in a summary written before this field was.
+    #[serde(default)]
+    pub max_height_after_late_ignition_m: Option<Peak>,
     /// Where the flight itself landed: the stack, or after a powered separation the sustainer.
     pub landing: Option<Landing>,
     /// Where each separated body landed, in body order; a body that didn't land is left out.
@@ -575,6 +628,20 @@ pub struct FlightMetrics {
     /// where the angle of attack's window opens.
     free_start_s: Option<f64>,
     max_angle_of_attack: Option<Peak>,
+    /// The largest angle of attack in the first [`HIGH_ANGLE_GRACE_S`] after the rail exit.
+    max_angle_of_attack_off_rail: Option<Peak>,
+    /// Whether a separation has come: from then on the sustainer flies.
+    after_separation: bool,
+    /// The least static margin since the first separation.
+    min_sustainer_static_margin: Option<Peak>,
+    /// The largest moment slope where the sustainer's margin is undefined.
+    max_sustainer_moment_slope: Option<Peak>,
+    /// When the apogee event came, s.
+    apogee_s: Option<f64>,
+    /// The motors lit after the apogee.
+    late_ignitions: Vec<LateIgnition>,
+    /// The highest the center of mass reached from the first late ignition on.
+    max_height_after_late_ignition: Option<Peak>,
 }
 
 /// What a peak is of.
@@ -835,6 +902,11 @@ impl FlightMetrics {
             pad_stability: self.pad,
             rail_exit_stability: self.rail_exit,
             max_angle_of_attack_rad: self.max_angle_of_attack,
+            max_angle_of_attack_off_rail_rad: self.max_angle_of_attack_off_rail,
+            min_sustainer_static_margin_cal: self.min_sustainer_static_margin,
+            max_sustainer_moment_slope_per_rad: self.max_sustainer_moment_slope,
+            late_ignitions: self.late_ignitions.clone(),
+            max_height_after_late_ignition_m: self.max_height_after_late_ignition,
             landing,
             body_landings,
         })
@@ -894,6 +966,12 @@ impl Observer for FlightMetrics {
         if matches!(phase, Phase::Rail | Phase::TipOff) {
             self.on_rail = true;
         }
+        // From the first motor lit after the apogee on, a second climb's top (#1236). The
+        // ignition's event comes before the step it starts, so every step after it counts.
+        if !self.late_ignitions.is_empty() {
+            let best = step_peak_of(step, &samples, |sample| sample.height_above_ground_m)?;
+            keep_highest(&mut self.max_height_after_late_ignition, best);
+        }
         // On the rail the rail holds the rocket, so stability starts at the rail exit.
         if !self.past_apogee && phase == Phase::Free {
             let from_s = *self.free_start_s.get_or_insert(samples[0].time_s);
@@ -936,8 +1014,31 @@ impl Observer for FlightMetrics {
                         height_above_ground_m: sample.height_above_ground_m,
                     });
                 }
+                // The window the flag above leaves out, on a flight that left a rail: where a
+                // crosswind turns the rocket just off it (#1538). Every instant counts.
+                if self.on_rail && sample.time_s - from_s <= HIGH_ANGLE_GRACE_S {
+                    keep_highest(
+                        &mut self.max_angle_of_attack_off_rail,
+                        Peak {
+                            value: sample.angle_of_attack_rad,
+                            time_s: sample.time_s,
+                            height_above_ground_m: sample.height_above_ground_m,
+                        },
+                    );
+                }
             }
             let least_static = least_margin(step, a, b, &entries, static_of)?;
+            // After a separation the step is the sustainer's, its first entry its own at the
+            // split (#670). Kept as under power: a NaN first, and the moment slope where the
+            // margin is undefined.
+            if self.after_separation {
+                keep_least_static(
+                    &mut self.min_sustainer_static_margin,
+                    &entries,
+                    least_static,
+                );
+                keep_moment_without_margin(&mut self.max_sustainer_moment_slope, &entries);
+            }
             for (least, slot) in [
                 (least_static, &mut self.min_static_margin),
                 (
@@ -955,7 +1056,7 @@ impl Observer for FlightMetrics {
             // middle says whether a motor burns through the step. A NaN counts as burning.
             let thrust_n = samples[1].thrust_n;
             if thrust_n > 0.0 || thrust_n.is_nan() {
-                keep_powered(&mut self.min_powered_static_margin, &entries, least_static);
+                keep_least_static(&mut self.min_powered_static_margin, &entries, least_static);
                 keep_moment_without_margin(&mut self.max_powered_moment_slope, &entries);
             }
             self.stability.push(end);
@@ -966,7 +1067,21 @@ impl Observer for FlightMetrics {
 
     fn event(&mut self, event: &FlightEvent) {
         match event.kind {
-            EventKind::Apogee => self.past_apogee = true,
+            EventKind::Apogee => {
+                self.past_apogee = true;
+                self.apogee_s.get_or_insert(event.sample.time_s);
+            }
+            // A motor lit after the apogee (#1236). A flight begun in the air on its way down
+            // has no apogee event, so no time to count from.
+            EventKind::Ignition(motor) => {
+                if let Some(apogee_s) = self.apogee_s {
+                    self.late_ignitions.push(LateIgnition {
+                        motor,
+                        time_s: event.sample.time_s,
+                        after_apogee_s: event.sample.time_s - apogee_s,
+                    });
+                }
+            }
             EventKind::Deployment(_) => {
                 let sample = &event.sample;
                 if self
@@ -982,6 +1097,7 @@ impl Observer for FlightMetrics {
             }
             EventKind::Separation => {
                 self.separated = true;
+                self.after_separation = true;
                 // The vehicle that flies on starts its own peak; the stack's is the first.
                 if self.vehicle_max_mach.is_empty() {
                     self.vehicle_max_mach.push(None);
@@ -1108,8 +1224,18 @@ fn step_peak(
     quantity: Quantity,
     samples: &[Sample; 3],
 ) -> Result<Peak, SimError> {
+    step_peak_of(step, samples, |sample| quantity.of(sample))
+}
+
+/// The largest of `value` over a step, as [`step_peak`] finds a quantity's: its start, middle and
+/// end, and a golden-section search inside when the top is between them.
+fn step_peak_of(
+    step: &dyn FlightStep,
+    samples: &[Sample; 3],
+    value: impl Fn(&Sample) -> f64,
+) -> Result<Peak, SimError> {
     let peak_of = |sample: &Sample| Peak {
-        value: quantity.of(sample),
+        value: value(sample),
         time_s: sample.time_s,
         height_above_ground_m: sample.height_above_ground_m,
     };
@@ -1152,10 +1278,20 @@ fn replaces(a: f64, b: f64) -> bool {
     clearly_below(a, b) || (a < 0.0 && b >= 0.0)
 }
 
-/// Keeps the least static margin of a step where a motor burns in `slot`: a NaN among the step's
-/// `entries` first, which then stays, so a broken number can't hide the flag; else `least`, the
-/// step's least, when it [`replaces`] the slot's.
-fn keep_powered(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option<Peak>) {
+/// Keeps the larger of `slot` and `best` in `slot`: a NaN first, which then stays, so a broken
+/// number can't hide a warning.
+fn keep_highest(slot: &mut Option<Peak>, best: Peak) {
+    if slot
+        .is_none_or(|peak| !peak.value.is_nan() && (best.value.is_nan() || best.value > peak.value))
+    {
+        *slot = Some(best);
+    }
+}
+
+/// Keeps the least static margin of a step in `slot` (one where a motor burns, or the sustainer's):
+/// a NaN among the step's `entries` first, which then stays, so a broken number can't hide the
+/// flag or warning; else `least`, the step's least, when it [`replaces`] the slot's.
+fn keep_least_static(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option<Peak>) {
     if slot.is_some_and(|peak| peak.value.is_nan()) {
         return;
     }
@@ -1178,7 +1314,7 @@ fn keep_powered(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option
     }
 }
 
-/// Keeps in `slot` the largest static pitch-moment slope among a powered step's `entries` where
+/// Keeps in `slot` the largest static pitch-moment slope among a step's `entries` where
 /// the static margin is undefined: a NaN first, which then stays, so a broken number can't hide
 /// the flag; else a larger slope.
 fn keep_moment_without_margin(slot: &mut Option<Peak>, entries: &[Stability; 3]) {
@@ -2902,6 +3038,58 @@ mod tests {
     }
 
     #[test]
+    fn a_crosswind_off_the_rail_is_kept_in_the_first_second_alone() {
+        // #1538: Valetudo leaves its rail into a steady 8.94 m/s (20 mph) crosswind, which turns
+        // its angle of attack past 5° at once; the high angle's flag never counts that second.
+        let windy = valetudo(
+            Environment::standard(site())
+                .unwrap()
+                .with_wind(hpr_atmos::ConstantWind::new(8.94, 90f64.to_radians()).unwrap()),
+            FlightSettings::default(),
+        );
+        let (result, metrics) = fly(&windy);
+        let summary = metrics.summary(&result, windy.environment()).unwrap();
+        let exit = summary.rail_exit_speed_m_s.unwrap();
+        let off = summary.max_angle_of_attack_off_rail_rad.unwrap();
+        assert!(off.value > crate::issues::OFF_RAIL_ANGLE_RAD, "{off:?}");
+        assert!(
+            off.time_s >= exit.time_s && off.time_s <= exit.time_s + HIGH_ANGLE_GRACE_S,
+            "{off:?} against {exit:?}"
+        );
+        let warned = crate::issues::off_rail_issue_warnings(&summary);
+        assert_eq!(warned.len(), 1);
+        assert_eq!(warned[0].number(), 1538);
+        // The metrics page's figures: 28.9° off a 16.2 m/s rail exit, then 4.3° at 1.4 s.
+        let later = summary.max_angle_of_attack_rad.unwrap();
+        for (value, page, within) in [
+            (off.value.to_degrees(), 28.9, 0.05),
+            (exit.value, 16.2, 0.05),
+            (later.value.to_degrees(), 4.3, 0.05),
+            (later.time_s, 1.4, 0.05),
+        ] {
+            assert!(
+                (value - page).abs() < within,
+                "{value} against the page's {page}"
+            );
+        }
+        // The same flight in a layer met at 300 m, long after its first second: off the rail it
+        // meets calm air, so nothing past 5° counts there, though the flag rises later.
+        let layered = valetudo(
+            Environment::standard(site()).unwrap().with_wind(Layer {
+                height_msl_m: site().height_m + 300.0,
+                speed_m_s: 30.0,
+            }),
+            FlightSettings::default(),
+        );
+        let (result, metrics) = fly(&layered);
+        let summary = metrics.summary(&result, layered.environment()).unwrap();
+        let off = summary.max_angle_of_attack_off_rail_rad.unwrap();
+        assert!(off.value < 1f64.to_radians(), "{off:?}");
+        assert!(crate::issues::off_rail_issue_warnings(&summary).is_empty());
+        assert!(!summary.envelope_flags().is_empty());
+    }
+
+    #[test]
     fn a_wind_layer_met_in_a_fast_coast_raises_the_high_angle_flag() {
         // The synthetic two-stage rocket, flown as one stack, burns out within 2 s and coasts at
         // several thousand pascals into a 40 m/s wind 2000 m up, long after its boost's peak:
@@ -3057,6 +3245,79 @@ mod tests {
         let powered = powered.unwrap();
         assert_eq!((powered.value, powered.time_s), (-1e-13, 0.25));
         assert_eq!(names(Some(powered)), ["unstable_under_power"]);
+    }
+
+    /// [`watch_powered`]'s steps in a coast after a separation: the sustainer's.
+    fn watch_sustainer(
+        margin_cal: fn(f64) -> Option<f64>,
+        moment_slope_per_rad: Option<fn(f64) -> f64>,
+    ) -> FlightMetrics {
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let mut metrics = FlightMetrics::new();
+        metrics.after_separation = true;
+        let mut start = 0.0;
+        for end in [0.5, 1.0, 2.0] {
+            let step = PoweredStep {
+                template,
+                span: (start, end),
+                thrust_n: |_| 0.0,
+                margin_cal,
+                moment_slope_per_rad,
+            };
+            metrics.step(&step).unwrap();
+            start = end;
+        }
+        metrics
+    }
+
+    #[test]
+    fn the_sustainers_margin_keeps_a_nan_and_a_moment_without_a_margin() {
+        // #670: a NaN at a later step's middle, after a stable start, is kept, and nothing
+        // replaces it; a stable margin throughout is the least.
+        let metrics = watch_sustainer(|t| Some(if t == 0.75 { f64::NAN } else { 0.8 }), None);
+        let least = metrics.min_sustainer_static_margin.unwrap();
+        assert!(least.value.is_nan() && least.time_s == 0.75, "{least:?}");
+        let metrics = watch_sustainer(|_| Some(0.8), Some(|_| 3.0));
+        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.8);
+        assert_eq!(metrics.max_sustainer_moment_slope, None);
+        // No margin anywhere: the largest moment slope, and a NaN kept the same way.
+        const TINY: f64 = 1.0 / 1_073_741_824.0;
+        let metrics = watch_sustainer(|_| None, Some(|t| if t == 0.75 { TINY } else { -1.0 }));
+        assert_eq!(metrics.min_sustainer_static_margin, None);
+        let peak = metrics.max_sustainer_moment_slope.unwrap();
+        assert_eq!((peak.value, peak.time_s), (TINY, 0.75));
+        let metrics = watch_sustainer(
+            |_| None,
+            Some(|t| if t == 0.75 { f64::NAN } else { 5.0 * t }),
+        );
+        let peak = metrics.max_sustainer_moment_slope.unwrap();
+        assert!(peak.value.is_nan() && peak.time_s == 0.75, "{peak:?}");
+        // Before any separation, neither is kept.
+        let metrics = watch_powered(|_| None, Some(|_| 3.0));
+        assert_eq!(metrics.min_sustainer_static_margin, None);
+        assert_eq!(metrics.max_sustainer_moment_slope, None);
+    }
+
+    #[test]
+    fn keep_highest_keeps_a_nan_first_and_then_holds_it() {
+        let at = |value: f64| Peak {
+            value,
+            time_s: value,
+            height_above_ground_m: 0.0,
+        };
+        let mut slot = None;
+        keep_highest(&mut slot, at(1.0));
+        keep_highest(&mut slot, at(0.5));
+        assert_eq!(slot.unwrap().value, 1.0);
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(9.0));
+        assert!(slot.unwrap().value.is_nan());
+        let mut slot = None;
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(2.0));
+        assert!(slot.unwrap().value.is_nan());
     }
 
     #[test]

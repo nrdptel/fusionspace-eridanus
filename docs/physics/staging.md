@@ -107,6 +107,33 @@ separation becomes a stop time when the separation fires. The design refuses:
 - a separation ignition in the aft-most stage, which has nothing aft of it to separate;
 - a time or delay that is negative or not a number.
 
+### A motor lit after the apogee
+
+A motor can light after the flight has passed its apogee: a sustainer's delay that runs past it,
+a `time` set after it, or a `.ork` stage set to light late. HPR Sim flies it as any other: the
+motor burns on its own clock, and the rocket goes where the thrust takes it. A rocket still nose
+up climbs again; one that has turned over is driven sideways or down. What changes is what the
+summary calls the top
+([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)):
+
+- **The apogee stays the first peak**, where the vertical speed first falls through zero.
+  Recovery set for apogee fires there, before the motor lights.
+- **The highest height counts the second climb.** From the first motor lit after the apogee on,
+  the summary keeps the highest the rocket reached (`max_height_after_late_ignition_m`, found
+  inside steps as a peak is), and the motor's index, ignition time and time since the apogee
+  (`late_ignitions`). The flight's highest height, which the wind's and the weather profile's
+  warnings read, takes it, as does `hpr mc`'s count of scattered flights past the profile's top.
+  `hpr sim`'s scattered flights stop at their apogee, so its count can't see a second climb.
+- **A warning names each such motor**, with its ignition time, the time since the apogee and how
+  high the rocket went from there. Where that is above the apogee, it says the apogee reads low,
+  the side that flatters a waiver's ceiling.
+
+For example, the synthetic two-stage design, flown whole (its stages never part) off a 6 m
+(20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at
+2,140 m (7,021 ft) at 17.0 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
+3,300 m (10,800 ft) at 32.1 s, above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
+apogee, and says the apogee reads low.
+
 ### Powered separation
 
 A separation has a trigger and a stage boundary ([Recovery](recovery.md#separation)). It
@@ -717,6 +744,13 @@ In `crates/hpr-sim/src/staging.rs` and `crates/hpr-design/src/config.rs`:
   to 1e-9 of it, launched 10° off vertical.
 - `an_air_start_lights_at_its_time_and_burns_on_its_own_clock`: a motor lit at 3 s, loaded until
   then, burns out at 3 s plus its burn time.
+- `a_motor_lit_after_the_apogee_warns_and_its_second_climb_is_the_top`: the example above. The
+  apogee is the unlit flight's, the late ignition is 0.5 s after it, the second climb is more than
+  100 m (328 ft) above it and in the highest height, and the warning names the motor and its times. Lit at
+  3 s, before the apogee, the same flight meets none.
+- `a_sustainer_unstable_after_the_split_warns`: the serial plan's sustainer is stable, least at
+  the split, and meets no warning; with its fins taken off, its margin falls below zero after the
+  split and it warns of [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670).
 - `staging_refuses_what_it_cannot_fly`: a drag table or a drag model past a powered separation, and
   a separation timed while the booster burns. It also refuses a delay that is negative or not a
   number, and a booster with nothing open at the split. A separation that could never fire is

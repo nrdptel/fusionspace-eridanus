@@ -209,8 +209,9 @@ That count was taken before #73, #18, #179, #354 and the flight-path warnings be
 and #1513, and its top Mach number's, #1019. Then
 [M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228, and
 [M10.2b27](decisions-and-roadmap.md#m10-2b27) the inertia beside a stage's override, #1424 and
-#1432. Most recently, [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 and
-#1494.
+#1432. Then [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 and #1494, and
+most recently [M10.2b31](decisions-and-roadmap.md#m10-2b31) three on the flight's path, #1236, #670
+and #1538.
 
 <a id="the-stability-warnings"></a>Sixteen more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
@@ -319,7 +320,7 @@ drift sits near a limit, leave room on both sides, since the warning can't say w
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
-| [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219) | HPR Sim flies the turn that thrust makes about a [center of gravity](glossary.md#center-of-gravity-cg) off the axis; OpenRocket's flights don't, and nothing measures which is right ([evidence row G15](evidence.md#g15)). The turn reverses with the offset's side, so against a wind or a tilted rail the apogee or the drift can read low | the center of gravity of the rocket, or of a sustainer flying on after a split, more than 1e-9 m off the axis at launch, at a motor's ignition or burnout, or with its motors spent (exact while one motor burns at a time; two off-axis motors burning together could peak between): most designs with a lug or a rail button, since each sits off the axis. 1e-9 m only screens out rounding (a symmetric design sits near 1e-18 m off), it is not a measured limit |
+| [#219](https://github.com/nrdptel/fusionspace-eridanus/issues/219) | HPR Sim flies the turn that thrust makes about a [center of gravity](glossary.md#center-of-gravity-cg) off the axis; OpenRocket's flights don't, and nothing measures which is right ([evidence row G15](evidence.md#g15)). Its message names [#668](https://github.com/nrdptel/fusionspace-eridanus/issues/668), the logged calm, vertical flight that row waits on. The turn reverses with the offset's side, so against a wind or a tilted rail the apogee or the drift can read low | the center of gravity of the rocket, or of a sustainer flying on after a split, more than 1e-9 m off the axis at launch, at a motor's ignition or burnout, or with its motors spent (exact while one motor burns at a time; two off-axis motors burning together could peak between): most designs with a lug or a rail button, since each sits off the axis. 1e-9 m only screens out rounding (a symmetric design sits near 1e-18 m off), it is not a measured limit |
 | [#213](https://github.com/nrdptel/fusionspace-eridanus/issues/213) | a single side [pod](glossary.md#pod)'s drag and normal force are applied on the rocket's axis, so the steady tilt its drag would give (about 0.15° on [the pods' worked example](physics/aero.md#pods)) and the roll its normal force would give are left out; which way that moves the flight turns with the pod's side | a rocket with one pod, not two or more, off the axis and holding a part; two or more pods stand evenly round the axis and cancel |
 | [#106](https://github.com/nrdptel/fusionspace-eridanus/issues/106) | where the supersonic [shock-expansion method](physics/aero.md#the-body-faster-than-sound-in-a-flight) hands over from [slender-body theory](glossary.md#slender-body-theory), over 0.3 in Mach number, a body part's pitch and yaw damping is sampled away from its own center of pressure (4.71 calibers apart at Mach 1.3 on the tests' 54 mm (2.1 in) rocket); the margins don't use it, but the apogee and drift can lean either way | the top speed of the rocket, or of a sustainer flying on after a split, past the start of its own handover (Mach 1.2 or later). The message names the handover's span, or every speed past its start where a lip rides partly in a boattail's wake or a part behind a boattail keeps slender-body theory's station |
 | [#8](https://github.com/nrdptel/fusionspace-eridanus/issues/8) | a wind level of 1.5 m/s (4.9 ft/s) or less (light air, whose direction a vane doesn't show) still turns the interpolated direction; where the other levels share one direction, that likely shortens the drift | a wind table interpolated by speed and direction ([`SpeedDirection`](physics/wind.md#models)) whose near-calm level turns by any angle against its neighbor inside the flight's heights. The library's flights meet it. So do `hpr sim`'s, `hpr compare`'s and `hpr mc`'s on a weather profile given with `--weather`. So does `hpr compare --launch-time`'s, on the profile it fetches. Every profile `hpr weather` writes or fetches interpolates this way. A single `--wind` can't meet it. Nor can `hpr fit`, whose fitted wind is constant even on a profile, or a flight from Python, whose wind is constant or a function |
@@ -356,6 +357,22 @@ launch, so each gives the direction only:
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python,
 on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nominal flight's, and
 Python's `MonteCarlo.issue_warnings` lists them.
+
+<a id="the-late-split-and-off-rail-warnings"></a>Three more concern the flight's path at any speed
+([the flight's path](decisions-and-roadmap.md#m10-2b31)). #1236 can make the apogee read low. The
+other two can err either way, so each is treated as if it flattered. None is sized against a
+measured flight:
+
+| issue | what reads wrong | when it warns |
+|---|---|---|
+| [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236) | the apogee is the flight's first peak, where recovery set for apogee fires. A motor lit later can climb the rocket past it, or drive it sideways or down. The summary keeps the highest height from that ignition on. The wind's and the weather profile's warnings use that highest height, so they see a second climb; the apogee doesn't | a motor lit after the apogee; the message names each, with its ignition time, the time since the apogee and how high the rocket went from there |
+| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin below zero from the first separation to apogee or the first deployment, or, where no margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
+| [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | just off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6° on RocketPy's thirteen example designs ([the tip-off report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md)). A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17° ([the body-lift note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)) | an angle of attack past 5° in the first second after the rail exit, which the [15° high angle of attack flag](#operating-envelope) skips, on HPR Sim's own normal force |
+
+They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python.
+A flight on a drag table of your own keeps all three; one on a normal-force table of its own keeps
+#1236 and #670. The 5° edge is that test's lowest angle: below it the body's lift, which grows as
+the angle's square, is a small part of the force.
 
 Why these edges:
 

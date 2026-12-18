@@ -27,10 +27,10 @@ use crate::choose::{self, Choice};
 use crate::motors::MotorFile;
 use crate::output::{
     Apogee, BodyPeak, CgSource, DesignConfiguration, DesignFormat, DeviceEvent, EventKind, Export,
-    ExportFormat, ExportMeta, FileFormat, FlagKind, InputWarning, IssueKind, Landing, Launch,
-    Margin, Peak, PlotData, ReferenceKind, SimAirframeDrag, SimDelayBand, SimDesign, SimDevice,
-    SimEvent, SimFlag, SimFlight, SimHeld, SimIssue, SimMotor, SimMotorSource, SimReference,
-    Stability, Summary, Termination, ThrustCurveMotor, WarningKind,
+    ExportFormat, ExportMeta, FileFormat, FlagKind, InputWarning, IssueKind, Landing, LateIgnition,
+    Launch, Margin, Peak, PlotData, ReferenceKind, SimAirframeDrag, SimDelayBand, SimDesign,
+    SimDevice, SimEvent, SimFlag, SimFlight, SimHeld, SimIssue, SimMotor, SimMotorSource,
+    SimReference, Stability, Summary, Termination, ThrustCurveMotor, WarningKind,
 };
 use crate::typed::as_given;
 use crate::{Failure, Out};
@@ -308,7 +308,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     read.warnings.extend(crate::spread::past_the_top(
         args.flight.weather.as_deref(),
         environment.sim(),
-        hpr_sim::issues::highest_height_m(flight.result()),
+        hpr_sim::issues::highest_height_m(flight.result(), flight.summary()),
         &scattered_apogees_m,
     ));
     let mut written = Vec::new();
@@ -4177,6 +4177,19 @@ fn summary(summary: &FlightSummary) -> Summary {
         pad_stability: summary.pad_stability.as_ref().map(stability),
         rail_exit_stability: summary.rail_exit_stability.as_ref().map(stability),
         max_angle_of_attack_rad: summary.max_angle_of_attack_rad.map(mark),
+        max_angle_of_attack_off_rail_rad: summary.max_angle_of_attack_off_rail_rad.map(mark),
+        min_sustainer_static_margin_cal: summary.min_sustainer_static_margin_cal.map(mark),
+        max_sustainer_moment_slope_per_rad: summary.max_sustainer_moment_slope_per_rad.map(mark),
+        late_ignitions: summary
+            .late_ignitions
+            .iter()
+            .map(|late| LateIgnition {
+                motor: late.motor,
+                time_s: late.time_s,
+                after_apogee_s: late.after_apogee_s,
+            })
+            .collect(),
+        max_height_after_late_ignition_m: summary.max_height_after_late_ignition_m.map(mark),
         landing: summary.landing.as_ref().map(landing),
         body_landings: summary.body_landings.iter().map(landing).collect(),
     }

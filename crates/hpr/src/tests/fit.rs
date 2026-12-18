@@ -815,38 +815,41 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         numbers(&sharp),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 172,
-            1290, 1198, 681, 1201, 106, 1019
+            1290, 1198, 1538, 681, 1201, 106, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
         [
-            67, 68, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198, 1201,
-            1019
+            67, 68, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198, 1538,
+            1201, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
             67, 68, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290, 1198,
-            1201, 1019
+            1538, 1201, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
             67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264, 87,
-            172, 1290, 1198, 1201, 1019
+            172, 1290, 1198, 1538, 1201, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of
     // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
     // base behind a boattail; and M10.2b14's four: the ogive's, the base rule's, the whole drag
-    // faster than sound and the top Mach number's; and M10.2b18's #1201, as none of these rockets
-    // has a rail button or a launch lug.
+    // faster than sound and the top Mach number's; M10.2b18's #1201, as none of these rockets
+    // has a rail button or a launch lug; and M10.2b31's #1538: on a log of height alone each fit
+    // holds the wind to at least the one its intervals were fitted in, and its fitted flight
+    // leaves the rail at more than 5°.
     let all = [&sharp, &steep_tip, &lip, &step];
     for number in [
         87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572, 706, 913, 1513, 1019, 1201,
+        1538,
     ] {
         let carrier = all
             .iter()
@@ -864,10 +867,13 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         );
         assert!(carrier.lines().contains(&said), "{said}");
     }
-    // The same launch flown plainly raises the same.
+    // The same launch flown plainly raises the same but #1538: in calm air it leaves the rail
+    // straight, where the fit's wind turns it.
     let rocket = shaped(ogive, 0.25, FinCrossSection::Airfoil, Tail::SteepBoattail);
     let flown = Flight::builder(&rocket, &environment, 1.8).fly().unwrap();
-    assert_eq!(numbers(&sharp), super::numbers(&flown));
+    let mut plain = numbers(&sharp);
+    plain.retain(|number| *number != 1538);
+    assert_eq!(plain, super::numbers(&flown));
     // The warnings are the fitted flight's, not the stated one's. A log flown with half the drag
     // fits to a faster flight, which passes Mach 0.6 and meets #1290; as stated it stays under.
     let slow = built();
@@ -880,10 +886,11 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     );
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
     assert!(faster.fitted_max_mach.unwrap() > 0.61);
+    // It meets #1538 too, as the fit's wind turns it off the rail.
     assert_eq!(
         numbers(&faster),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1201, 1019
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 1019
         ]
     );
     // That drag scale lies outside what its interval was tested over, and is marked so.
