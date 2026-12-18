@@ -279,9 +279,9 @@ $$
 With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 ft) against 525 m
 (1,722 ft). With 10 they would be 36% longer.
 
-Read the other way, the same formula gives how much of the next flight a plain ellipse holds
-([`ellipse::prediction_level`]): from 10 landings the 95% ellipse holds 84.9% of it, from 100
-landings 94.2%. With fewer than 50 landings, `hpr mc` prints that share for each plain ellipse
+Read the other way, the same formula gives the share of the next flight a plain ellipse holds
+([`ellipse::prediction_level`]). From 10 landings, the ellipse drawn for a share of 95% holds a
+share of 84.9% of the next flight; from 100 landings, a share of 94.2%. With fewer than 50 landings, `hpr mc` prints that share for each plain ellipse
 under its table and points to the next-flight row ([`hpr mc`](cli.md#hpr-mc)). For a range call,
 use the next-flight row.
 
