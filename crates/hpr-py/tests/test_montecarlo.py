@@ -204,6 +204,11 @@ def test_the_nominal_flight_and_the_dispersion(runs):
     assert run.dispersion == output["dispersion"]
     assert run.seed == SEED == output["seed"]
     assert repr(run) == f"MonteCarlo(runs={RUNS}, seed={SEED}, failed={run.failed})"
+    # The nominal flight's known issues, as `hpr mc` warns of them. The guide rocket has no rail
+    # button or launch lug, so its rail-exit speed reads high (#1201, M10.2b18, ADR-440).
+    warned = [(w["issue"], w["kind"], w["parts"], w["message"]) for w in run.issue_warnings]
+    assert warned == [(i["issue"], i["kind"], i["parts"], i["message"]) for i in output["issues"]]
+    assert 1201 in [issue for issue, *_ in warned]
 
 
 def test_with_nothing_scattered_every_flight_is_the_nominal(repo):

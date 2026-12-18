@@ -16,7 +16,7 @@
 every issue [the record][record] lists as flattering, mixed or of unknown sign has one of
 [ADR-412][adr-412]'s three outcomes. That is a warning naming it wherever HPR Sim prints the number
 it bears on, a merged fix meeting its own *done when*, or a cited source showing its sign safe.
-Two of the twenty need nothing more. #1220 closed with a fix in November, and the record lists it.
+Two of the twenty need nothing more. #1220 closed with a fix, and the record lists it.
 #1251 closed on December 15 with pull request #2046, which met its *done when*: the launch line
 says `--wind` is the same at every height and points to `--weather`, and `hpr sim` and `hpr mc`
 note a `.ork`'s stored site, rod or wind that isn't flown. The record still held its row.
@@ -67,20 +67,21 @@ A survey on December 17, 2026 read the other eighteen, their rows and where each
    outside parts and its nozzles. A part inside the body, a nose cone's or transition's aft
    shoulder, and a fin's tab aren't counted. `KnownIssue::PartPastAftEnd` warns where one reaches
    past that point by more than round-off, 1 nm, the slack the design checks give an internal
-   part past its parent's end. It names each such part and quotes the farthest's reach. It warns only
-   with guides: without them the travel is the rail's whole length, wherever the aft end sits, so
-   #1201 alone holds. The fix, counting those parts in the aft end, stays the issue's.
+   part past its parent's end. Its `parts` name each such part, in the JSON and in Python, and its
+   message quotes the farthest's reach. It warns only with guides: without them the travel is the
+   rail's whole length, wherever the aft end sits, so #1201 alone holds. The fix, counting those
+   parts in the aft end, stays the issue's.
 
 4. **Both are the rail's and hold whatever the drag.** Each is of kind `flight`, with no Mach
    condition, and only on a flight that left the rail. So `hpr sim`, `hpr mc`'s nominal flight,
    `hpr fit`, `hpr compare` and Python's `Flight.issue_warnings` carry them
-   ([the rail's warnings][rail]).
+   ([the rail's warnings][rail]). Python's `MonteCarlo` gave the rail-exit speed with no
+   flight's warning, of any issue. It gains `issue_warnings`, the nominal flight's, as `hpr mc`
+   warns of them.
 
 5. **Each pins which way it errs.** Two flown tests show the printed speed reads high. The same
    rocket, its mass and drag unchanged, leaves the rail faster with no guides than on its buttons. On
    an aft end 20 mm farther aft, as a part past it would put it, it leaves slower than flown.
-   Three mutation probes each failed their tests: #1201's condition negated, #1494's reach turned
-   around, and the travel rule's sign turned around.
 
 **Alternatives considered.**
 
@@ -89,12 +90,12 @@ A survey on December 17, 2026 read the other eighteen, their rows and where each
   The warning meets ADR-414's rule; the issue stays open for the fix.
 - **Give the guide rocket rail buttons.** The guides' example, `level-1.ork`, has no guides, so
   each page that runs it now shows #1201's warning. Rejected: every figure the guides quote from
-  it would move, for a warning that is true of the file as drawn. The pages that discuss its
-  rail-exit speed now call it an upper bound.
+  it would move, for a warning that is true of the file as drawn. *Fly your .ork* now calls its
+  rail-exit speed an upper bound.
 - **Warn of #1494 only past a size, such as 1 mm.** Rejected: any overhang reads the speed high,
   and no measurement says which size matters. The warning quotes the reach instead.
 - **Fewer, larger increments.** Rejected: the six share little code, and two need research first
-  (#1538's angle needs a cited bound, #1521 a measured cost).
+  (#1538 needs an independent reference, #1521 a measured cost).
 
 **Consequences.** The roadmap names M10.2b30 to M10.2b34 under M10.2b3 and points here for each
 *done when*; M10.2b18's line is archived with this record. [The record][record] lists #1201 and

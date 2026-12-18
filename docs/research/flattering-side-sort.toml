@@ -49,7 +49,7 @@ closed = [
   { number = 1479, by = "pull request #2081 (M10.2b27, ADR-436): a stage's center kept as written, and its flags, give way to the mass, center or added mass an edited design states, so it reads back as edited; a test edits such a stage three ways", fixed = true },
   { number = 1240, by = "pull request #2094 (M10.2b29, ADR-438), with #2091 (M10.2b28, ADR-437): hpr convert to .ork warns where the motors it writes differ from those hpr sim flies, and of a second motor in one mount and a delay of zero or plugged; what a .ork kept of a part goes back on the part with its id, or is left out with a warning; tests pin each", fixed = true },
   { number = 1251, by = "pull request #2046: the launch line says --wind is the same at every height and points to --weather, and hpr sim and hpr mc note a .ork's stored site, rod or wind that isn't flown; tests pin both notes", fixed = true },
-  { number = 1201, by = "pull request #2111 (M10.2b18, ADR-440): hpr sim, hpr mc, hpr fit, hpr compare and Python warn on a design with no rail button or launch lug that the rail exit is taken at the aft end, so the rail-exit speed is an upper bound; tests pin it without guides and its absence with buttons", fixed = true },
+  { number = 1201, by = "pull request #2113 (M10.2b18, ADR-440): hpr sim, hpr mc, hpr fit, hpr compare and Python warn on a design with no rail button or launch lug that the rail exit is taken at the aft end, so the rail-exit speed is an upper bound; tests pin it without guides and its absence with buttons", fixed = true },
 ]
 
 [audit]
@@ -2182,7 +2182,7 @@ bears_on = "speed off the rail"
 side = "rail-exit speed reads high"
 evidence = "An internal part past the body's end is left out of the aft end, so rail travel reads 20 mm long in the example; issue calls it flattering."
 warned = true
-warned_by = "KnownIssue::PartPastAftEnd in crates/hpr-sim/src/issues.rs (M10.2b18, ADR-440): on a flight of a design with rail buttons or lugs where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from, naming each part and the farthest's reach; the aft end itself is unchanged"
+warned_by = "KnownIssue::PartPastAftEnd in crates/hpr-sim/src/issues.rs (M10.2b18, ADR-440): on a flight of a design with rail buttons or lugs where a part inside the body, an aft shoulder or a fin's tab reaches past the aft end the rail's travel is measured from, its `parts` naming each part and its message the farthest's reach; the aft end itself is unchanged"
 
 [[issue]]
 number = 1496

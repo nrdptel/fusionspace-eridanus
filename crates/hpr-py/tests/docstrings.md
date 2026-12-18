@@ -552,6 +552,11 @@ Each group is one dictionary, of:
 
 How many flights flew: `runs` less `failed`.
 
+### `MonteCarlo.issue_warnings`
+
+The known issues the nominal flight meets, each a dictionary as `Flight.issue_warnings`
+gives it, and an empty list for a flight that meets none. `hpr mc` warns of the same ones.
+
 ### `MonteCarlo.keys`
 
 The column names, as `columns`: with `run[name]`, a run reads as a dictionary of arrays.

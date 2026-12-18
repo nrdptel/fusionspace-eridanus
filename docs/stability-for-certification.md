@@ -330,7 +330,7 @@ standoff the rocket sits on, and `--wind` sets the wind
 ([Fly your .ork](fly-your-ork.md#choose-the-configuration-and-the-launch)).
 
 The speed `hpr sim` prints can read high. Beside a minimum, that's the flattering side, and it
-makes the angle above read small. Three things lean it high:
+makes the angle above read small. Each of these leans it high:
 
 - HPR Sim's rail has no friction, and no option of `hpr sim` adds any.
 - HPR Sim takes the speed as the aft-most [guide](glossary.md#rail-button-launch-lug-and-guide)

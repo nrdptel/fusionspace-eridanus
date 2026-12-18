@@ -492,21 +492,7 @@ impl Flight {
     /// 1038, 1165, 1264 and 2073. For 1494 it names the parts that reach past the aft end.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
-        self.flight
-            .issue_warnings()
-            .iter()
-            .map(|warning| {
-                let dict = PyDict::new(py);
-                dict.set_item("issue", warning.number())?;
-                dict.set_item("kind", warning.issue.kind().name())?;
-                dict.set_item("url", warning.issue.url())?;
-                dict.set_item("max_mach", warning.max_mach.value)?;
-                dict.set_item("time_s", warning.max_mach.time_s)?;
-                dict.set_item("parts", warning.parts.clone())?;
-                dict.set_item("message", warning.message())?;
-                Ok(dict)
-            })
-            .collect()
+        issue_warning_dicts(py, self.flight.issue_warnings())
     }
 
     /// Where the flight's numbers deserve less trust. An empty list for a flight that raises none.
@@ -654,4 +640,26 @@ impl Flight {
         array.readwrite().make_nonwriteable();
         array
     }
+}
+
+/// Each known issue's warning as a dictionary, as `Flight.issue_warnings` gives it: its `issue`,
+/// `kind`, `url`, `max_mach`, `time_s`, `parts` and `message`.
+pub(crate) fn issue_warning_dicts<'py>(
+    py: Python<'py>,
+    warnings: &[hpr::hpr_sim::issues::IssueWarning],
+) -> PyResult<Vec<Bound<'py, PyDict>>> {
+    warnings
+        .iter()
+        .map(|warning| {
+            let dict = PyDict::new(py);
+            dict.set_item("issue", warning.number())?;
+            dict.set_item("kind", warning.issue.kind().name())?;
+            dict.set_item("url", warning.issue.url())?;
+            dict.set_item("max_mach", warning.max_mach.value)?;
+            dict.set_item("time_s", warning.max_mach.time_s)?;
+            dict.set_item("parts", warning.parts.clone())?;
+            dict.set_item("message", warning.message())?;
+            Ok(dict)
+        })
+        .collect()
 }

@@ -355,7 +355,7 @@ $$
     standoff under the rocket shortens it. A part inside the body (a motor mount past the tube),
     an aft shoulder or a fin's tab isn't counted. Where one reaches past that point on a rocket
     with guides, the rocket truly stands on it and travels less than flown, so the rail-exit speed
-    reads high. The flight warns of it, naming the part and how far it reaches
+    reads high. The flight warns of it, saying how far it reaches
     ([#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494)).
   - It stays until the force along the rail, $\mathbf{T}_{20} \cdot \mathbf{z}_B$ with $\boldsymbol{\omega} = 0$, exceeds friction
     $\mu \lvert \mathbf{T}_{20\perp} \rvert$ (the liftoff event). $\mathbf{T}_{20\perp}$ is the rail's reaction: the weight, the aerodynamic

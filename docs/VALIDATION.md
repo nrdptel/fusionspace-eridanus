@@ -343,17 +343,19 @@ validated band of speed ends, may be past it. A test reads the committed report 
 either figure moves.
 
 <a id="the-rail-warnings"></a>Two more concern the
-[rail exit speed](stability-for-certification.md#rail-exit-speed), and each reads it high: beside
-a minimum, the flattering side ([the rail's warnings](decisions-and-roadmap.md#m10-2b18)). Neither
-is sized against a measured launch, so each gives the direction only:
+[rail exit speed](stability-for-certification.md#rail-exit-speed). Each makes it read high, and
+beside a minimum that's the flattering side
+([the rail's warnings](decisions-and-roadmap.md#m10-2b18)). Neither is sized against a measured
+launch, so each gives the direction only:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201) | with no [guides](glossary.md#rail-button-launch-lug-and-guide), the rail exit is taken where the rocket's aft end passes the rail's top, as from a tower, the longest travel the rail allows. On a rail or a rod the last guide, forward of the aft end, leaves first | a design with no rail button or launch lug |
-| [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | the rail's travel is measured from the aft-most point of the body, its outside parts and its nozzles. A part inside the body (a motor mount past the tube, say), an aft shoulder or a fin's tab past that point is what the rocket stands on, so it travels that much less than flown | a design with guides and such a part past that point by more than round-off, a nanometer; the warning names each part and gives the farthest's reach |
+| [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494) | the rail's travel is measured from the aft-most point of the body, its outside parts and its nozzles. A part inside the body (a motor mount past the tube, say), an aft shoulder or a fin's tab past that point is what the rocket stands on, so it travels that much less than flown | a design with guides and such a part past that point by more than round-off, a nanometer; its `parts` name each one, and its message gives the farthest's reach |
 
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python,
-on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nominal flight's.
+on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nominal flight's, and
+Python's `MonteCarlo.issue_warnings` lists them.
 
 Why these edges:
 

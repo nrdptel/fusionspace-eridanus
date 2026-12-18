@@ -7,12 +7,13 @@ use hpr::hpr_analysis::montecarlo::{
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::{RunTable, Values};
 use hpr::hpr_sim::FlightSummary;
+use hpr::hpr_sim::issues::IssueWarning;
 use numpy::{PyArray1, PyArrayMethods};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use serde::Serialize;
 
-use crate::flight::{DragTable, Environment, with_drag};
+use crate::flight::{DragTable, Environment, issue_warning_dicts, with_drag};
 use crate::models::Raised;
 use crate::rocket::Rocket;
 use crate::{error, to_python};
@@ -76,6 +77,8 @@ pub struct MonteCarlo {
     given: Vec<(&'static str, f64)>,
     /// The nominal flight's metrics.
     nominal: FlightSummary,
+    /// The known issues the nominal flight meets, as `hpr mc` warns of them.
+    issue_warnings: Vec<IssueWarning>,
     /// The failed flights, grouped by where they failed and why.
     failures: Vec<Failure>,
     failed: usize,
@@ -229,6 +232,7 @@ impl MonteCarlo {
             seed,
             given,
             nominal: nominal.summary().clone(),
+            issue_warnings: nominal.issue_warnings().to_vec(),
             failures: failures(&run),
             failed: run.failed().count(),
             table: RunTable::new(&run),
@@ -288,6 +292,13 @@ impl MonteCarlo {
     #[getter]
     fn nominal<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         to_python(py, &self.nominal)
+    }
+
+    /// The known issues the nominal flight meets, each a dictionary as `Flight.issue_warnings`
+    /// gives it, and an empty list for a flight that meets none. `hpr mc` warns of the same ones.
+    #[getter]
+    fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
+        issue_warning_dicts(py, &self.issue_warnings)
     }
 
     /// The table's column names, in `hpr mc --export`'s order. First come `index`, `outcome`,
