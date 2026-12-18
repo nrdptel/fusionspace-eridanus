@@ -3164,12 +3164,15 @@ pub fn late_ignition_issue_warnings(
                 .chain(part.events.iter().map(|event| &event.sample))
                 .chain(std::iter::once(&part.final_sample))
         });
-    let highest_m = bodies.chain(released).map(|sample| sample.height_above_ground_m).fold(
-        summary
-            .max_height_after_late_ignition_m
-            .map_or(f64::NAN, |peak| peak.value),
-        largest,
-    );
+    let highest_m = bodies
+        .chain(released)
+        .map(|sample| sample.height_above_ground_m)
+        .fold(
+            summary
+                .max_height_after_late_ignition_m
+                .map_or(f64::NAN, |peak| peak.value),
+            largest,
+        );
     vec![IssueWarning {
         issue: KnownIssue::MotorLitAfterApogee,
         max_mach,

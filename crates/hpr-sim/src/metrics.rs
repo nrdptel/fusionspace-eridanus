@@ -1032,7 +1032,11 @@ impl Observer for FlightMetrics {
             // split (#670). Kept as under power: a NaN first, and the moment slope where the
             // margin is undefined.
             if self.after_separation {
-                keep_least_static(&mut self.min_sustainer_static_margin, &entries, least_static);
+                keep_least_static(
+                    &mut self.min_sustainer_static_margin,
+                    &entries,
+                    least_static,
+                );
                 keep_moment_without_margin(&mut self.max_sustainer_moment_slope, &entries);
             }
             for (least, slot) in [
