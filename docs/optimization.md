@@ -375,7 +375,7 @@ fins. A thinner fin is lighter and has less drag, so a run for the highest apoge
 thickness is pushed toward the thickness's lower bound, though the flutter speed grows as the
 thickness to the power 1.5. Write the limit from Martin's chart, as HPR Sim's [flutter
 check](physics/flutter.md#the-line-in-martins-data) does: [`FlutterPanel`]'s `figure_3_ratio` at the
-launch site's pressure, Martin's ordinate $D/G_E$, must be below the band, which runs from 0.25 to
+launch site's pressure, $D/G_E$, must be below the band, which runs from 0.25 to
 0.31 (`FIGURE_3_BAND`). As a limit scaled by the band's lower edge, that's $g = (D/G_E)/0.25 - 1$.
 The reading decides only below Mach 2 ([Which reading
 decides](physics/flutter.md#the-line-in-martins-data)). A design whose `FlutterPanel` can't be built

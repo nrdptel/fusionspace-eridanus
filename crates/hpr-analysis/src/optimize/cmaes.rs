@@ -234,7 +234,7 @@ pub struct Optimum {
     /// taking there (`σ √Cᵢᵢ` times the variable's step and its margin scale `Aᵢ`). The mean counts
     /// too because the distribution may keep closing on the bound after the best value was found,
     /// its spread shrinking far below that value's distance. Within that of both bounds, the nearer
-    /// counts. Once the spread isn't finite, the steps overflowed, only a value equal to a bound
+    /// counts. Once the spread isn't finite, the steps overflowed, only equality with a bound
     /// counts. A run that stopped with its steps still wide, on its evaluations or on
     /// [`Stop::Condition`], may count a value inside. A variable on a bound often means the goal
     /// pushes it there and nothing holds it back: a constraint missing, or a bound to write as a
@@ -257,8 +257,8 @@ pub enum Bound {
 /// How many of the distribution's final standard deviations from a bound a continuous variable's
 /// value, or the distribution's final mean in it, may lie and count as on it
 /// ([`Optimum::at_bound`]). On the problems `a_bound_pushed_on_is_found_and_an_inner_optimum_isn_t`
-/// flies, a variable the goal pushes onto a bound ends with one of the two within about 10 of
-/// them, and an inner optimum's thousands away once the run has closed in.
+/// flies, a variable the goal pushes onto a bound ends well inside that reach, and an inner
+/// optimum far outside it once the run has closed in.
 pub const BOUND_REACH_SDS: f64 = 100.0;
 
 /// The bound the best value `x` is on, for `variable` and the run's final mean `mean` and
@@ -266,7 +266,7 @@ pub const BOUND_REACH_SDS: f64 = 100.0;
 /// it equals the bound. A continuous one's when `x` or the mean lies within [`BOUND_REACH_SDS`]
 /// of `sd` of it, or equals it once the spread isn't finite: the mean, as the distribution keeps
 /// closing on a bound after its best value was found, and the spread shrinks with it. The
-/// nearer bound if both. An infinite bound is never reached; nor is a bound by a NaN.
+/// nearer bound if both. An infinite bound is never reached.
 fn bound_reached(variable: &Variable, x: f64, mean: f64, sd: f64) -> Option<Bound> {
     let (to_low, to_high) = if variable.is_integer() {
         (x - variable.low(), variable.high() - x)
@@ -281,10 +281,8 @@ fn bound_reached(variable: &Variable, x: f64, mean: f64, sd: f64) -> Option<Boun
     } else {
         BOUND_REACH_SDS * sd
     };
-    // A finite bound only: an infinite one is ∞ away, which an overflowed spread would reach.
-    let near_low = variable.low().is_finite() && to_low <= reach;
-    let near_high = variable.high().is_finite() && to_high <= reach;
-    match (near_low, near_high) {
+    // An infinite bound is ∞ away, beyond any finite reach.
+    match (to_low <= reach, to_high <= reach) {
         (true, true) if to_high < to_low => Some(Bound::High),
         (true, _) => Some(Bound::Low),
         (false, true) => Some(Bound::High),
@@ -1261,10 +1259,11 @@ mod tests {
     }
 
     /// A variable the goal pushes onto a bound is reported on it, low or high, continuous or
-    /// integer, on every seed; one whose best value is inside its bounds, or that has none,
-    /// never is. Two problems: five variables of each kind for 4,000 evaluations, over 200
-    /// seeds; five pushed onto their low bound beside five with an inner optimum, for 10,000,
-    /// over 40.
+    /// integer, on every seed. One with no bounds never is; one whose best value is inside its
+    /// bounds isn't, unless a run stopped on its evaluations or on `Condition` with its steps
+    /// still wide. Two problems: five variables, one of each kind, for 4,000 evaluations, over
+    /// 200 seeds; five pushed onto their low bound beside five with an inner optimum, for 10,000,
+    /// over 40, strict both ways.
     #[test]
     fn a_bound_pushed_on_is_found_and_an_inner_optimum_isn_t() {
         let bounded = |name: &str| {
@@ -1343,7 +1342,7 @@ mod tests {
 
     /// The rule itself: an integer value only on the bound; a continuous one within
     /// [`BOUND_REACH_SDS`] standard deviations, the nearer bound if within that of both, or only
-    /// on it once the spread isn't finite; never an infinite bound, nor for a NaN value.
+    /// on it once the spread isn't finite; never an infinite bound.
     #[test]
     fn a_bound_is_reached_within_the_final_spread() {
         let continuous = Variable::new("x", 2.0, 1.0)
@@ -1366,9 +1365,9 @@ mod tests {
             Some(Bound::Low)
         );
         assert_eq!(bound_reached(&continuous, f64::NAN, f64::NAN, 1.0), None);
-        // The best value found early, 4e-12 off; the mean closed on in after, the spread with it.
+        // The best value found early, 8e-12 off; the mean closed in after, the spread with it.
         assert_eq!(
-            bound_reached(&continuous, 1.0 + 4e-12, 1.0 + 5e-14, 4e-14),
+            bound_reached(&continuous, 1.0 + 8e-12, 1.0 + 5e-14, 4e-14),
             Some(Bound::Low)
         );
         assert_eq!(
