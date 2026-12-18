@@ -9,14 +9,15 @@
 # Needs uv (https://docs.astral.sh/uv/), which fetches the pinned maturin and pytest, NumPy and
 # any Python not already installed. The wheel lands in target/wheels/, and nothing is published.
 #
-# A run leaves uv's cache as it found it once the packages it needs are in it (#2110: runs
-# had left about 110 MB each, and the cache's archive-v0 folder had grown to 144 GiB). Each run used to leave behind a copy of its new wheel, unpacked, and an environment
-# uv made at a new path in its cache for each Python, along with a note on that environment's
-# interpreter. Now the wheel goes in with `--no-cache`, so uv unpacks it in a throwaway folder,
-# and NumPy and pytest come from uv's cache as before. The tests run in a venv that Python's
-# own `venv` makes at a fixed path under target/python-envs/, which uv fills with `--target`
-# against the base Python. So uv's cache gets no note on a new interpreter and no copy of a
-# new wheel, whatever the checkout's path.
+# A run leaves uv's cache as it found it once the packages it needs are in it (#2110: runs had
+# left about 110 MB each, and the cache's archive-v0 folder had grown to 144 GiB). Each run used
+# to leave behind a copy of its new wheel, unpacked, and an environment uv made at a new path in
+# its cache for each Python, along with a note on that environment's interpreter. Now the wheel
+# goes in with `--no-cache`, so uv unpacks it in a throwaway folder, and NumPy and pytest come
+# from uv's cache as before. The tests run in a venv that Python's own `venv` makes at a fixed
+# path under target/python-envs/, which uv fills with `--target` against the base Python. So uv's
+# cache gets no note on a new interpreter and no copy of a new wheel, whatever the checkout's
+# path.
 #
 # Usage:
 #   scripts/python-tests.sh              # 3.10 and 3.13
