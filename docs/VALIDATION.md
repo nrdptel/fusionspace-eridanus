@@ -210,8 +210,8 @@ and #1513, and its top Mach number's, #1019. Then
 [M10.2b21](decisions-and-roadmap.md#m10-2b21) added the tube fins' drag, #228, and
 [M10.2b27](decisions-and-roadmap.md#m10-2b27) the inertia beside a stage's override, #1424 and
 #1432. Then [M10.2b18](decisions-and-roadmap.md#m10-2b18) added the rail's, #1201 and #1494, and
-most recently [M10.2b31](decisions-and-roadmap.md#m10-2b31) three on the flight's path, #1236, #670
-and #1538.
+[M10.2b31](decisions-and-roadmap.md#m10-2b31) three on the flight's path, #1236, #670 and #1538.
+Most recently [M10.2b32](decisions-and-roadmap.md#m10-2b32) added two on the weather, #595 and #890.
 
 <a id="the-stability-warnings"></a>Sixteen more warn where the stability margin is wrong
 ([the stability issue warnings](decisions-and-roadmap.md#m1-14a3);
@@ -373,6 +373,29 @@ They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the 
 A flight on a drag table of your own keeps all three; one on a normal-force table of its own keeps
 #1236 and #670. The 5° edge is that test's lowest angle: below it the body's lift, which grows as
 the angle's square, is a small part of the force.
+
+<a id="the-weather-warnings"></a>Three more concern a weather profile, at any speed and
+whatever the drag ([the weather](decisions-and-roadmap.md#m10-2b32)). Two are the flight's, in
+the table below. #595 makes the apogee read low. #890 can err either way, so it is treated as if
+it [flattered](glossary.md#flattering-side):
+
+| issue | what reads wrong | when it warns |
+|---|---|---|
+| [#595](https://github.com/nrdptel/fusionspace-eridanus/issues/595) | the profile gives no humidity, so its air is flown dry. Humid air is lighter than dry air, so on a humid day the air flown is too dense and the apogee reads low. [A research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/era5-surface-temperature.md#4-humidity-a-larger-one-sided-term) works it out for three air states, from a cold morning to a humid southern summer: the air 0.25% to 1.14% too dense, and the apogee 0.08% to 0.65% low by how the apogee moves with drag. No flight in humid air has checked it. Three states are no bound: a hotter, more humid day reads lower | the flight's air is a [weather profile](cli.md#hpr-weather) whose levels give no humidity. `hpr weather era5`'s never do; the other sources' do, and a profile written by hand without it warns too. The standard atmosphere is dry by definition and doesn't warn |
+| [#890](https://github.com/nrdptel/fusionspace-eridanus/issues/890) | a wind from a table holds its lowest level's wind below that level and runs in straight lines between levels. Near the ground the real wind curves, slowest at the ground, and no [power or log law](physics/wind.md#not-yet-modeled) joins the table there. So the wind the rocket leaves the rail into, how far it weathercocks and its drift may read high or low, by an amount not measured | the flight's wind is a table with some wind on it, as a `--weather` profile's is unless it is calm |
+
+They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON. `hpr mc`
+warns of its nominal flight's. `hpr fit` flies the profile's air with a fitted wind, so it can meet
+#595 but not #890. Python flies no weather profile or wind table: a wind it gives as a function
+is no table, so it meets neither. The fix for each stays its issue's: reading ERA5's humidity,
+and a law joined to the table near the ground.
+
+The third is the profile's own, a `warning: <file>,` line at the profile's file, in the JSON's
+`warnings` ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). The
+profile keeps no time, so nothing checks it against the launch's. Air from another hour may differ
+either way: cooler or windier air reads the apogee low, and calmer air the drift short. It shows
+on every `--weather` flight, since no profile keeps its time
+([what the profile leaves out](cli.md#what-the-profile-leaves-out)).
 
 Why these edges:
 

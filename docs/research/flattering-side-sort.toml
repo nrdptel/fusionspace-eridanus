@@ -504,8 +504,8 @@ sort = "flattering"
 bears_on = "apogee (ERA5 weather flights)"
 side = "apogee reads low (dry air too dense)"
 evidence = "ERA5 reader ignores humidity, so air is 0.25-1.14% too dense and apogee reads 0.08-0.65% low; the issue calls the error one-sided."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::DryProfileAir in crates/hpr-sim/src/issues.rs (M10.2b32, ADR-443): air from a profile whose levels give no humidity, as ERA5's, in hpr sim, mc, fit and compare; the reader's fix stays the issue's"
 
 [[issue]]
 number = 603
@@ -640,13 +640,11 @@ evidence = "Wrong stated reason for ThrustCurve.org's terms in docs and comments
 [[issue]]
 number = 665
 title = "Evidence G12: turbulence against measured rocket flights"
-sort = "unknown"
-bears_on = "turbulence in scattered flights"
-side = "sign not measured"
-evidence = "Evidence-register sample search for turbulence; the model is unvalidated but no error or sign is measured, only a missing reference."
-warned = false
-warned_by = ""
-note = "an evidence-register row: a printed number rests on a model no real flight has checked, so unknown, as the register's other rows (one rule across the sort)"
+sort = "not-accuracy"
+bears_on = "none (no flight flies turbulence)"
+side = "-"
+evidence = "Evidence-register sample search for Dryden turbulence, which no flight, command, binding or report flies (its row G12 says so); nothing printed rests on it."
+note = "moved on 2026-12-18 (M10.2b32, ADR-443): the register's rule takes a printed number resting on the model, and none does; xtask's no_flight_flies_the_turbulence_665_is_about fails if one starts to"
 
 [[issue]]
 number = 666
@@ -1311,8 +1309,8 @@ sort = "unknown"
 bears_on = "drift, apogee (wind near ground)"
 side = "sign not measured"
 evidence = "Below a table's lowest level the flight holds that level's wind; no join to a ground law exists and the issue gives no sign for the result."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::WindTableNearGround in crates/hpr-sim/src/issues.rs (M10.2b32, ADR-443): a wind from a table that isn't calm, as a --weather profile's, in hpr sim, mc and compare; the join stays the issue's"
 
 [[issue]]
 number = 910
@@ -1797,10 +1795,10 @@ number = 1263
 title = "hpr sim --weather: say how far the profile is from the launch's time and place"
 sort = "mixed"
 bears_on = "apogee and drift under --weather"
-side = "cooler or calmer profile flatters; warmer or windier is safe"
-evidence = "A 12 UTC sounding 9 h early reads 22.6 C, 3.1 m/s vs 35.8 C, 7.4 m/s (calmer, cooler: apogee low); the ERA5 blend reads warmer and windier."
-warned = false
-warned_by = ""
+side = "cooler or windier air reads the apogee low, calmer air the drift short; warmer air is safe"
+evidence = "A 12 UTC sounding 9 h early reads 22.6 C, 3.1 m/s vs 35.8 C, 7.4 m/s (cooler: apogee low; calmer: drift short); the ERA5 blend reads warmer and windier."
+warned = true
+warned_by = "crates/hpr-cli/src/sim.rs profile_time_unchecked (M10.2b32, ADR-443): every flight flown in a --weather profile, at its file, in hpr sim, mc, fit and compare, since the profile keeps no time"
 
 [[issue]]
 number = 1264

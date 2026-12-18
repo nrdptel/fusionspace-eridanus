@@ -257,7 +257,11 @@ the conversion above.
 ### What it leaves out
 
 - **Humidity.** The simulator doesn't read the humidity yet, so it flies in dry air. At 20 °C and
-  50% relative humidity, dry air is about 0.4% denser than the real air.
+  50% relative humidity, dry air is about 0.4% denser than the real air. Air that is too dense
+  makes the apogee read low, so `hpr sim`, `hpr mc`, `hpr fit` and `hpr compare` warn of it on
+  every flight in a profile with no humidity
+  ([issue #595](https://github.com/nrdptel/fusionspace-eridanus/issues/595),
+  [the weather's warnings](../VALIDATION.md#the-weather-warnings)).
 - **Surface files.** ERA5's single-level files, with the 10 m (33 ft) wind and 2 m (6.6 ft) temperature, are not
   read.
 - **GRIB and netCDF-4.** Convert them first, as above.

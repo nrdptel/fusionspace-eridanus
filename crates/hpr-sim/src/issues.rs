@@ -105,6 +105,14 @@
 //! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin below zero after the first separation, or a pitch-moment slope above zero where it has none ([`sustainer_issue_warnings`]) |
 //! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the first second off the rail ([`off_rail_issue_warnings`]) |
 //!
+//! Two more bear on the weather a flight is flown in, at any speed, whatever the drag
+//! ([`weather_issue_warnings`], [ADR-443][adr-443]):
+//!
+//! | issue | the error | the condition |
+//! |---|---|---|
+//! | [#595][i595] | a profile with no humidity is flown dry, denser than a humid day's air, so the apogee reads low | air from a profile whose levels give no humidity ([`hpr_atmos::Atmosphere::table_without_humidity`]), as ERA5's do |
+//! | [#890][i890] | a wind table holds its lowest level's wind below it and runs in straight lines between its levels, where the real wind near the ground curves; no power or log law joins it | a wind from a table ([`hpr_atmos::Wind::table_heights_msl_m`]) that isn't calm |
+//!
 //! Each Mach edge is exclusive, as the envelope's are ([`crate::envelope`]): a flight whose top
 //! Mach number is exactly at an edge raises nothing, and a NaN top Mach number raises every
 //! warning whose shape the design has, so a broken number can't hide one.
@@ -115,6 +123,9 @@
 //! [i670]: https://github.com/nrdptel/fusionspace-eridanus/issues/670
 //! [i1236]: https://github.com/nrdptel/fusionspace-eridanus/issues/1236
 //! [i1538]: https://github.com/nrdptel/fusionspace-eridanus/issues/1538
+//! [i595]: https://github.com/nrdptel/fusionspace-eridanus/issues/595
+//! [i890]: https://github.com/nrdptel/fusionspace-eridanus/issues/890
+//! [adr-443]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0443-m10-2b32-the-weather.md
 //! [sort]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md
 //! [adr-422]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0422-m10-2b13-the-subsonic-drag-warnings.md
 //! [i67]: https://github.com/nrdptel/fusionspace-eridanus/issues/67
@@ -901,6 +912,18 @@ pub enum KnownIssue {
     /// rocket. HPR Sim's normal force there is 1.23 to 2.71 times RocketPy's, and nothing measured
     /// on a whole hobby rocket says which is nearer ([`IssueDetail::OffRailAngle`]).
     OffRailAngleOfAttack,
+    /// [#595](https://github.com/nrdptel/fusionspace-eridanus/issues/595): air from a weather
+    /// profile whose levels give no humidity, as an ERA5 profile's never do
+    /// ([`hpr_atmos::Atmosphere::table_without_humidity`]), is flown dry. On a humid day dry air
+    /// is denser than the real air, so the apogee reads low: 0.08% to 0.65% for three air states
+    /// a research note works out (`docs/research/era5-surface-temperature.md` §4).
+    DryProfileAir,
+    /// [#890](https://github.com/nrdptel/fusionspace-eridanus/issues/890): a wind from a table,
+    /// as a weather profile's is, holds its lowest level's wind below that level and runs in
+    /// straight lines between levels. Near the ground the real wind curves, slowest at the
+    /// ground, and no power or log law joins the table there, so the wind the rocket leaves the
+    /// rail into is the table's. Which way that moves the drift and the apogee isn't measured.
+    WindTableNearGround,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -997,6 +1020,8 @@ impl KnownIssue {
             Self::MotorLitAfterApogee => 1236,
             Self::UnstableSustainer => 670,
             Self::OffRailAngleOfAttack => 1538,
+            Self::DryProfileAir => 595,
+            Self::WindTableNearGround => 890,
         }
     }
 
@@ -1046,7 +1071,9 @@ impl KnownIssue {
             | Self::PartPastAftEnd
             | Self::MotorLitAfterApogee
             | Self::UnstableSustainer
-            | Self::OffRailAngleOfAttack => IssueKind::Flight,
+            | Self::OffRailAngleOfAttack
+            | Self::DryProfileAir
+            | Self::WindTableNearGround => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -1087,6 +1114,7 @@ impl KnownIssue {
     /// #673, which are a separated part's or a pushed piece's,
     /// #741, #756, #1038, #1165, #1264 and #2073, which are the descent's and the motor's,
     /// #1201 and #1494, which are the rail's, #670, #1236 and #1538, which are the path's,
+    /// #595 and #890, which are the weather's,
     /// and #8, #213, #219, #1424 and #1432, which are the wind's and the rocket's at any speed.
     /// #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
@@ -1129,6 +1157,8 @@ impl KnownIssue {
                 | Self::MotorLitAfterApogee
                 | Self::UnstableSustainer
                 | Self::OffRailAngleOfAttack
+                | Self::DryProfileAir
+                | Self::WindTableNearGround
         )
     }
 
@@ -1159,8 +1189,8 @@ pub struct IssueWarning {
     /// #741, #756, #1038 and #1165, and the motor's #1264 and #2073),
     /// for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's, and for a design with no
-    /// guides (#1201, [`KnownIssue::NoRailGuides`]), and for an unstable sustainer (#670) and an
-    /// angle off the rail (#1538). For a late ignition (#1236) it holds the mounts of the motors
+    /// guides (#1201, [`KnownIssue::NoRailGuides`]), for an unstable sustainer (#670) and an
+    /// angle off the rail (#1538), and for the weather's (#595, #890). For a late ignition (#1236) it holds the mounts of the motors
     /// lit after the apogee. For a stage's inertia (#1424, #1432) it
     /// holds the ids of the stages whose overrides meet the condition, and for #1494 the parts
     /// that reach past the aft end: a part inside the body, a nose cone or transition by its aft
@@ -2053,6 +2083,21 @@ impl IssueWarning {
                      weathercocks, its path and its drift may read high or low"
                 )
             }
+            // The sizes: `docs/research/era5-surface-temperature.md` §4's table.
+            KnownIssue::DryProfileAir => "the weather profile's levels give no humidity, as an \
+                 ERA5 profile's never do, so its air is flown dry. On a humid day dry air is \
+                 denser than the real air. For three air states a research note works out, from \
+                 a cold morning to a humid southern summer, it is 0.25% to 1.14% too dense, and \
+                 the apogee 0.08% to 0.65% low by how the apogee moves with drag. No flight in \
+                 humid air has checked it. Three states are no bound: a hotter, more humid day \
+                 reads lower still, the side that flatters a ceiling"
+                .to_owned(),
+            KnownIssue::WindTableNearGround => "the wind is a table's, as a weather profile's \
+                 is. Below its lowest level it holds that level's wind, and between levels it \
+                 runs in straight lines. Near the ground the real wind curves, slowest at the \
+                 ground, and no power or log law joins the table there. So the wind the rocket \
+                 leaves the rail into, how far it weathercocks and its drift may read high or low"
+                .to_owned(),
             KnownIssue::DroppedPartUnchecked => "a booster, middle or parallel stage dropped at \
                  a separation flies on as a point, a mass under its own devices' drag alone. No log \
                  of a dropped part's flight has checked that flight. So its peak, its descent \
@@ -3693,6 +3738,50 @@ pub fn wind_issue_warnings(
         parts: Vec::new(),
         detail: Some(IssueDetail::DirectionTurns { turns }),
     }]
+}
+
+/// The weather's issues a flight in `environment` meets ([ADR-443][adr-443]), at any speed and
+/// whatever the drag:
+///
+/// - [#595][i595] where the air is a profile whose levels give no humidity
+///   ([`hpr_atmos::Atmosphere::table_without_humidity`]), so it is flown dry and the apogee reads
+///   low on a humid day. A profile that gives humidity, even 0, is flown as given, and the
+///   standard atmosphere is dry by definition, so neither meets it.
+/// - [#890][i890] where the wind is a table ([`hpr_atmos::Wind::table_heights_msl_m`]) that isn't
+///   calm: no law of the boundary layer joins it near the ground. A wind given at every height (a
+///   constant wind, a power or a log law) meets none, and neither does a calm table, whose wind
+///   near the ground is calm too.
+///
+/// Each is the flight's whole: it names no part and quotes no figure. A flight with no top Mach
+/// number meets none, as every warning here.
+///
+/// [i595]: https://github.com/nrdptel/fusionspace-eridanus/issues/595
+/// [i890]: https://github.com/nrdptel/fusionspace-eridanus/issues/890
+/// [adr-443]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0443-m10-2b32-the-weather.md
+#[must_use]
+pub fn weather_issue_warnings(
+    environment: &crate::Environment,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let dry = environment.atmosphere.table_without_humidity();
+    let table_wind =
+        environment.wind.table_heights_msl_m().is_some() && !environment.wind.is_calm();
+    [
+        (dry, KnownIssue::DryProfileAir),
+        (table_wind, KnownIssue::WindTableNearGround),
+    ]
+    .into_iter()
+    .filter(|(meets, _)| *meets)
+    .map(|(_, issue)| IssueWarning {
+        issue,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
+    })
+    .collect()
 }
 
 /// Whether a fin's leading edge sweeps forward anywhere: a trapezoid's tip ahead of its root's
@@ -8255,7 +8344,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 55] = [
+    const EVERY_ISSUE: [KnownIssue; 57] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -8311,6 +8400,8 @@ mod tests {
         KnownIssue::MotorLitAfterApogee,
         KnownIssue::UnstableSustainer,
         KnownIssue::OffRailAngleOfAttack,
+        KnownIssue::DryProfileAir,
+        KnownIssue::WindTableNearGround,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -8372,6 +8463,8 @@ mod tests {
             KnownIssue::MotorLitAfterApogee => 52,
             KnownIssue::UnstableSustainer => 53,
             KnownIssue::OffRailAngleOfAttack => 54,
+            KnownIssue::DryProfileAir => 55,
+            KnownIssue::WindTableNearGround => 56,
         }
     }
 
@@ -8558,6 +8651,85 @@ mod tests {
         assert!(summary_top_m(&summary).unwrap().is_nan());
         summary.apogee = None;
         assert_eq!(summary_top_m(&summary), None);
+    }
+
+    #[test]
+    fn the_weathers_warnings_hold_on_a_dry_profile_and_a_wind_table() {
+        // #595 and #890, each on both sides: the standard atmosphere and a constant wind meet
+        // neither; a dry profile meets #595 and, through its winds, #890; the same profile with
+        // humidity, even 0, meets #890 alone; a calm table meets nothing of #890's; no top Mach
+        // number, none.
+        use hpr_atmos::{SoundingLevel, SoundingProfile, WindInterpolation};
+        let site = crate::testing::site();
+        let standard = crate::Environment::standard(site).unwrap();
+        let column = |humidity: Option<f64>, speed_m_s: f64| {
+            let level =
+                |height_msl_m: f64, temperature_k: f64, pressure_pa: Option<f64>| SoundingLevel {
+                    height_msl_m,
+                    temperature_k,
+                    pressure_pa,
+                    relative_humidity: humidity,
+                    wind_speed_m_s: Some(speed_m_s),
+                    wind_direction_from_rad: Some(1.0),
+                };
+            SoundingProfile::new(
+                vec![
+                    level(site.height_m - 50.0, 300.0, Some(86_000.0)),
+                    level(site.height_m + 3_000.0, 280.0, None),
+                ],
+                site.latitude_rad,
+                WindInterpolation::SpeedDirection,
+            )
+            .unwrap()
+        };
+        let flown = |profile: SoundingProfile| {
+            let mut environment = crate::Environment::standard(site).unwrap();
+            environment.wind = std::sync::Arc::new(profile.wind().unwrap().clone());
+            environment.atmosphere = std::sync::Arc::new(profile);
+            environment
+        };
+        let issues = |environment: &crate::Environment, max_mach| -> Vec<u32> {
+            weather_issue_warnings(environment, max_mach)
+                .iter()
+                .map(IssueWarning::number)
+                .collect()
+        };
+        let top = peak(0.4);
+        assert_eq!(issues(&standard, top), Vec::<u32>::new());
+        let windy = standard
+            .clone()
+            .with_wind(hpr_atmos::ConstantWind::new(5.0, 1.0).unwrap());
+        assert_eq!(issues(&windy, top), Vec::<u32>::new());
+        assert_eq!(issues(&flown(column(None, 5.0)), top), [595, 890]);
+        assert_eq!(issues(&flown(column(Some(0.6), 5.0)), top), [890]);
+        assert_eq!(issues(&flown(column(Some(0.0), 5.0)), top), [890]);
+        assert_eq!(issues(&flown(column(None, 0.0)), top), [595]);
+        assert_eq!(
+            issues(&flown(column(Some(0.6), 0.0)), top),
+            Vec::<u32>::new()
+        );
+        assert_eq!(issues(&flown(column(None, 5.0)), None), Vec::<u32>::new());
+        for warning in weather_issue_warnings(&flown(column(None, 5.0)), top) {
+            assert_eq!(warning.issue.kind(), IssueKind::Flight);
+            assert!(!warning.issue.has_mach_condition());
+            assert!(warning.parts.is_empty() && warning.detail.is_none());
+        }
+        let dry = KnownIssue::DryProfileAir;
+        let message = IssueWarning {
+            issue: dry,
+            max_mach: top.unwrap(),
+            parts: Vec::new(),
+            detail: None,
+        }
+        .message();
+        // The sizes are the research note's table's, and the side is the low apogee's.
+        for words in [
+            "0.25% to 1.14% too dense",
+            "0.08% to 0.65% low",
+            "flatters a ceiling",
+        ] {
+            assert!(message.contains(words), "{message}");
+        }
     }
 
     #[test]

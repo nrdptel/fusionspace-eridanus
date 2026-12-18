@@ -712,6 +712,7 @@ impl Setup {
             let profile = weather_profile(path, flight.elevation)?;
             read.warnings
                 .extend(profile_far_from_site(&profile, flight, path));
+            read.warnings.push(profile_time_unchecked(path));
             // `weather_profile` refuses a profile with no winds.
             if let Some(wind) = profile.wind() {
                 environment = environment.with_wind(wind.clone());
@@ -1063,6 +1064,34 @@ fn profile_far_from_site(
             PROFILE_DISTANCE_WARNING_M / 1000.0,
         ),
     })
+}
+
+/// The address of [issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263),
+/// which [`profile_time_unchecked`]'s warning names.
+pub const PROFILE_TIME_ISSUE_URL: &str =
+    "https://github.com/nrdptel/fusionspace-eridanus/issues/1263";
+
+/// The warning, at the profile's file, that every `--weather` flight carries (#1263, ADR-443):
+/// the profile keeps no time, so nothing checks it against the launch's. `hpr weather`'s Wyoming
+/// sounding is the latest at or before the time asked for, which need not be the nearest, and its
+/// ERA5 profile blends the file's two times around it however far apart they are. Air from
+/// another hour may differ either way. Cooler air reads the apogee low, and so does windier air,
+/// which turns a stable rocket further into the wind; calmer air reads the drift short. Warmer air
+/// errs the safe way, so the sign is mixed. The warning holds whenever a profile is flown, since
+/// nothing in it tells the hours apart.
+fn profile_time_unchecked(path: &str) -> InputWarning {
+    InputWarning {
+        at: file_name(path),
+        kind: WarningKind::Unusual,
+        message: format!(
+            "the profile keeps no time of its own, so HPR Sim can't check it against the \
+             launch's (issue #1263, {PROFILE_TIME_ISSUE_URL}). A sounding `hpr weather` fetches \
+             is the latest at or before the time asked for, and an ERA5 profile blends the \
+             file's two times around it, however far apart. Air from another hour may differ: \
+             cooler or windier air reads the apogee low, and calmer air the drift short. It \
+             shows on every profile, as none keeps its time: fetch yours for the launch's hour"
+        ),
+    }
 }
 
 /// The warnings for where a flight, `named` so in the message, went past an end of its

@@ -312,9 +312,10 @@ keep. The last is for a barometric log that climbed past 4,800 m (15,748 ft).
 
 The design's and the motor file's warnings follow the notes, as `hpr sim` gives them. So do the
 weather profile's. One is for a site more than 100 km (62 mi) from where the profile was
-measured. The other is for a fitted flight that rose past the profile's top level. The fit flies
+measured. Another is for a fitted flight that rose past the profile's top level. The fit flies
 one fitted wind at every height, so past the top it is the air that carries on as the standard
-atmosphere's.
+atmosphere's. The third comes with every profile: it keeps no time, so nothing checks it against
+the launch's ([the weather's warnings](VALIDATION.md#the-weather-warnings)).
 
 ## The launch day
 

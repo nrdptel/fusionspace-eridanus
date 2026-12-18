@@ -571,6 +571,12 @@ impl Flight {
             [ground_msl_m, top_msl_m],
             summary.max_mach,
         ));
+        // The weather's issues hold whatever the drag: air from a profile with no humidity
+        // (#595), and a wind from a table (#890).
+        issue_warnings.extend(hpr_sim::issues::weather_issue_warnings(
+            environment,
+            summary.max_mach,
+        ));
         // The top Mach number reads low against RocketPy's on a drag both fly, so a flight on its
         // own drag meets it too.
         issue_warnings.extend(hpr_sim::issues::top_mach_issue_warnings(summary.max_mach));

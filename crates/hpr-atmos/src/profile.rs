@@ -463,6 +463,12 @@ impl Atmosphere for SoundingProfile {
     fn table_heights_msl_m(&self) -> Option<[f64; 2]> {
         Some([*self.heights_m.first()?, *self.heights_m.last()?])
     }
+
+    /// Whether its levels give no relative humidity: humidity is given on every level or on
+    /// none ([`SoundingProfile::new`]).
+    fn table_without_humidity(&self) -> bool {
+        self.humidities.is_empty()
+    }
 }
 
 /// `γ₄₅ = 9.80665 m/s²`, the gravity that defines the geopotential meter.
@@ -995,6 +1001,29 @@ mod tests {
             Some([1400.0, 3000.0])
         );
         assert_eq!(Ussa76::standard().table_heights_msl_m(), None);
+    }
+
+    /// A profile whose levels give no humidity is flown dry and says so (#595); one with humidity
+    /// on every level, and the standard atmosphere, don't, through the tagged model too.
+    #[test]
+    fn a_profile_without_humidity_says_its_air_is_dry() {
+        let column = |u: Option<f64>| {
+            vec![
+                level(1400.0, 300.0, Some(86_000.0), u),
+                level(3000.0, 290.0, None, u),
+            ]
+        };
+        let dry = profile_at(column(None), LATITUDE_RAD);
+        let moist = profile_at(column(Some(0.4)), LATITUDE_RAD);
+        assert!(dry.table_without_humidity());
+        assert!(!moist.table_without_humidity());
+        assert!(!Ussa76::standard().table_without_humidity());
+        assert!(crate::AtmosphereModel::Sounding(Box::new(dry)).table_without_humidity());
+        assert!(!crate::AtmosphereModel::Sounding(Box::new(moist)).table_without_humidity());
+        assert!(!crate::AtmosphereModel::default().table_without_humidity());
+        // A humidity of zero is given, and flown as given: the air is dry because the day was.
+        let zero = profile_at(column(Some(0.0)), LATITUDE_RAD);
+        assert!(!zero.table_without_humidity());
     }
 
     /// A profile `hpr weather --output` wrote opens with the program that wrote it, which reading
