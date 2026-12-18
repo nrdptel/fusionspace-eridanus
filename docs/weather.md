@@ -103,7 +103,8 @@ and the pressure is hydrostatic. The wind is interpolated by its speed and direc
 ask, by its east and north parts, as RocketPy does. Above the top level the standard atmosphere
 continues and the top level's wind is held. When a flight rises past the top level, `hpr sim` and
 `hpr mc` print a warning that says how far past it went
-([what the profile leaves out](cli.md#what-the-profile-leaves-out)).
+([what the profile leaves out](cli.md#what-the-profile-leaves-out)). `hpr sim` checks the
+scattered flights behind its apogee's ranges too, and says how many rose past.
 
 **Humidity** is taken as relative to liquid water. A model that reports it relative to ice at cold
 levels changes the density there very little. The two are at most 27 Pa of vapor pressure apart

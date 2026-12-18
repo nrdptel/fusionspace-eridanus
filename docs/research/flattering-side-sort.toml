@@ -50,6 +50,9 @@ closed = [
   { number = 1240, by = "pull request #2094 (M10.2b29, ADR-438), with #2091 (M10.2b28, ADR-437): hpr convert to .ork warns where the motors it writes differ from those hpr sim flies, and of a second motor in one mount and a delay of zero or plugged; what a .ork kept of a part goes back on the part with its id, or is left out with a warning; tests pin each", fixed = true },
   { number = 1251, by = "pull request #2046: the launch line says --wind is the same at every height and points to --weather, and hpr sim and hpr mc note a .ork's stored site, rod or wind that isn't flown; tests pin both notes", fixed = true },
   { number = 1201, by = "pull request #2113 (M10.2b18, ADR-440): hpr sim, hpr mc, hpr fit, hpr compare and Python warn on a design with no rail button or launch lug that the rail exit is taken at the aft end, so the rail-exit speed is an upper bound; tests pin it without guides and its absence with buttons", fixed = true },
+  { number = 1253, by = "pull request #2115 (M10.2b30, ADR-441): from fewer than 50 landings hpr mc says under its ellipses how much of the next flight each plain one holds, were the landings normal, and points to the next flight's row; the JSON gives each plain ellipse's share; a test pins the note at 10 landings and its absence at 50", fixed = true, first_sort = "flattering", audit = "flattering" },
+  { number = 1474, by = "pull request #2115 (M10.2b30, ADR-441): the Monte Carlo page gives the delay's in-flight spread, 1.03 s on 30 logged flights and 0.49 s within a motor type, beside the bench firings', and the motor page says the delay line's band is the code's tolerance, not an interval holding a stated share; no default changes", fixed = true },
+  { number = 1727, by = "pull request #2115 (M10.2b30, ADR-441): hpr sim warns where any of the scattered flights behind the apogee's ranges rises past the --weather profile's top, how many did and how far the highest went; a test pins it with the flight itself under the top", fixed = true },
 ]
 
 [audit]
@@ -1789,17 +1792,6 @@ side = "-"
 evidence = "Three worked-example slips in the docs; the issue says none is a code defect."
 
 [[issue]]
-number = 1253
-title = "hpr mc: with few runs the plain 95% ellipse holds far less of the next flight, w"
-sort = "flattering"
-bears_on = "Monte Carlo 95% landing ellipse"
-side = "ellipse holds less than 95% with few runs"
-evidence = "Plain 95% ellipse holds 70% at 5 runs, 85% at 10, 94.2% at 100; at 10 runs semi-axes are 1/1.357 of the next flight's."
-warned = false
-warned_by = ""
-audit = "flattering"
-
-[[issue]]
 number = 1262
 title = "hpr compare: name the simulation's air, say what the log's interval covers, and "
 sort = "flattering"
@@ -2157,16 +2149,6 @@ evidence = "Scope loose sentences after public flights went to 12; issue and com
 audit = "not-accuracy"
 
 [[issue]]
-number = 1474
-title = "The Monte Carlo page sizes the delay spread from bench firings; logged flights s"
-sort = "flattering"
-bears_on = "Monte Carlo deployment-delay spread (page guidance)"
-side = "delay spread too narrow"
-evidence = "Page sizes delay SD 0.2-0.9 s from bench firings; 30 logged flights show 1.03 s, bench 90% interval held only 70-73%; issue calls it flattering."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1486
 title = "ork: a structure's center of mass aft of OpenRocket's at equal mass, where mass "
 sort = "safe"
@@ -2466,16 +2448,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "A docs table's figures lack a committed source; documentation sourcing."
-
-[[issue]]
-number = 1727
-title = "hpr sim's apogee-range flights aren't checked against the weather profile's top"
-sort = "unknown"
-bears_on = "apogee ranges past a weather profile's top"
-side = "sign not given"
-evidence = "Only the nominal flight is checked against the profile's top; scattered flights rising past it fly the held top wind with no warning."
-warned = false
-warned_by = "hpr sim warns only when the nominal flight passes the top (#1222)"
 
 [[issue]]
 number = 1746

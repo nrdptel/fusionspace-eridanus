@@ -69,6 +69,16 @@
 //! normal ellipse's `−2 ln(1 − p)`: at 200 flights and 95% it is 2.6% above it, and the semi-axes
 //! 1.3% longer.
 //!
+//! Read the other way, an ellipse of any scale `k` about `n` normal landings' mean and covariance
+//! holds a new flight with the probability
+//!
+//! `P = 1 − (1 + k² n / (n² − 1))^(−(n − 2)/2)`
+//!
+//! ([`prediction_level`]), the `F` function above at `f = k² n (n − 2) / (2 (n² − 1))`. Put the
+//! plain ellipse's `k² = −2 ln(1 − p)` in it and it gives the share of the next flight that
+//! ellipse holds: at 95%, 70.3% from 5 landings, 84.9% from 10, 90.6% from 20, 93.4% from 50 and
+//! 94.2% from 100 (issue #1253).
+//!
 //! # Whether the landings are normal
 //!
 //! Neither ellipse is right if the landings aren't normal, and they often aren't: a wind whose
@@ -120,6 +130,36 @@ pub fn prediction_scale(level: f64, count: usize) -> Result<f64, AnalysisError> 
     let n = count as f64;
     let power = (-2.0 / (n - 2.0)) * (-level).ln_1p();
     Ok(((n - 1.0) * (n + 1.0) / n * power.exp_m1()).sqrt())
+}
+
+/// The chance that a new flight lands inside an ellipse of scale `k` (`scale`) about the mean
+/// of `count` normal landings, its axes from their covariance:
+/// `1 − (1 + k² n / (n² − 1))^(−(n − 2)/2)` (the module's docs). It inverts
+/// [`prediction_scale`]. Given the plain ellipse's scale, [`gaussian_scale`]'s, it is the share
+/// of the next flight that ellipse holds, less than its level, much less with few landings.
+///
+/// # Errors
+///
+/// - [`AnalysisError::Domain`] for a scale below zero, infinite, or not a number.
+/// - [`AnalysisError::TooFew`] for fewer than 3 landings, which leave no degrees of freedom.
+pub fn prediction_level(scale: f64, count: usize) -> Result<f64, AnalysisError> {
+    if !(scale.is_finite() && scale >= 0.0) {
+        return Err(AnalysisError::Domain {
+            what: "ellipse scale",
+            value: scale,
+        });
+    }
+    if count < 3 {
+        return Err(AnalysisError::TooFew {
+            what: "landings for a prediction ellipse",
+            count,
+            minimum: 3,
+        });
+    }
+    // Cast: a count of landings is far below 2⁵³.
+    let n = count as f64;
+    let ratio = scale * scale * n / ((n - 1.0) * (n + 1.0));
+    Ok(-(-(n - 2.0) / 2.0 * ratio.ln_1p()).exp_m1())
 }
 
 /// Refuses a level outside `(0, 1)`, or one that isn't a number.
@@ -962,7 +1002,64 @@ mod tests {
             assert!((share - level).abs() < 5.0 * binomial, "{count}: {share}");
             let short = f64::from(normal) / f64::from(trials);
             assert!(short < level - 10.0 * binomial, "{count}: {short}");
+            // The plain ellipse holds the new one at the share `prediction_level` gives it.
+            let expected = prediction_level(gaussian_scale(level).unwrap(), count).unwrap();
+            let error = (expected * (1.0 - expected) / f64::from(trials)).sqrt();
+            assert!(
+                (short - expected).abs() < 5.0 * error,
+                "{count}: {short} against {expected}"
+            );
         }
+    }
+
+    #[test]
+    fn the_share_of_the_next_flight_by_hand_and_in_the_limit() {
+        // It inverts the prediction scale, at every level and count.
+        for level in [0.5, 0.9, 0.95, 0.99] {
+            for count in [3, 5, 10, 100, 10_000] {
+                let k = prediction_scale(level, count).unwrap();
+                let back = prediction_level(k, count).unwrap();
+                assert!(close(back, level, 1e-13), "{level} {count}: {back}");
+            }
+        }
+        // Issue #1253's shares of the next flight in the plain 95% ellipse: 70%, 85%, 91% and
+        // 94.2% from 5, 10, 20 and 100 landings. By hand at 10: k² = 2 ln 20 = 5.9915, and
+        // (1 + 5.9915 · 10/99)^(−4) = 1.60520^(−4) = 0.15062, so 84.94%.
+        let k = gaussian_scale(0.95).unwrap();
+        for (count, share) in [
+            (5, 0.703_352),
+            (10, 0.849_379),
+            (20, 0.905_912),
+            (50, 0.933_944),
+            (100, 0.942_243),
+        ] {
+            let got = prediction_level(k, count).unwrap();
+            assert!((got - share).abs() < 1e-6, "{count}: {got}");
+        }
+        // It rises with the landings to the normal ellipse's level, 1 − e^(−k²/2).
+        let mut last = 0.0;
+        for count in [3, 10, 100, 1000, 10_000, 1_000_000] {
+            let got = prediction_level(k, count).unwrap();
+            assert!(got > last && got < 0.95, "{count}: {got}");
+            last = got;
+        }
+        assert!(close(last, 0.95, 1e-5), "{last}");
+        // A point at the center holds nothing; a wide ellipse almost everything.
+        assert_eq!(prediction_level(0.0, 10).unwrap(), 0.0);
+        assert!(prediction_level(1e3, 10).unwrap() > 1.0 - 1e-12);
+        for scale in [-1.0, f64::NAN, f64::INFINITY] {
+            assert!(
+                matches!(
+                    prediction_level(scale, 10),
+                    Err(AnalysisError::Domain { .. })
+                ),
+                "{scale}"
+            );
+        }
+        assert!(matches!(
+            prediction_level(k, 2),
+            Err(AnalysisError::TooFew { minimum: 3, .. })
+        ));
     }
 
     #[test]

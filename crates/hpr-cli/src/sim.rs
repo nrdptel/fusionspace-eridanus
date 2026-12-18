@@ -224,15 +224,28 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
     let unstable = flags(flight.summary())
         .iter()
         .any(|flag| crate::sim_text::is_unstable(flag.flag));
-    let (apogee_spread, apogee_spread_not_given) = if flight.summary().apogee.is_none() {
-        (None, Some("the flight reached no apogee".to_owned()))
-    } else if args.no_spread {
-        (None, Some(crate::spread::Skipped::Asked.reason()))
-    } else if unstable {
-        (None, Some(crate::spread::Skipped::Unstable.reason()))
-    } else {
-        crate::spread::fly(&builder, to)
-    };
+    let (apogee_spread, apogee_spread_not_given, scattered_apogees_m) =
+        if flight.summary().apogee.is_none() {
+            (
+                None,
+                Some("the flight reached no apogee".to_owned()),
+                Vec::new(),
+            )
+        } else if args.no_spread {
+            (
+                None,
+                Some(crate::spread::Skipped::Asked.reason()),
+                Vec::new(),
+            )
+        } else if unstable {
+            (
+                None,
+                Some(crate::spread::Skipped::Unstable.reason()),
+                Vec::new(),
+            )
+        } else {
+            crate::spread::fly(&builder, to)
+        };
     // The note says what the ranges were checked against only where they are shown.
     let air = crate::trust::Air::of(
         args.flight.weather.as_deref(),
@@ -291,6 +304,12 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         args.flight.weather.as_deref(),
         flight.beyond_tables(),
         "the flight",
+    ));
+    read.warnings.extend(crate::spread::past_the_top(
+        args.flight.weather.as_deref(),
+        environment.sim(),
+        hpr_sim::issues::highest_height_m(flight.result()),
+        &scattered_apogees_m,
     ));
     let mut written = Vec::new();
     let name = format!("{design_name}, {configuration_label}");

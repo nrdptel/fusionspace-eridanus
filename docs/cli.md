@@ -477,7 +477,7 @@ What each part says:
 | `launched at ...` | the site, the rail and the wind, [below](#the-launch) |
 | `note:` | what the flight leaves out of the design, and which numbers that spoils: a motor's ejection charge that nothing is set to, say ([a motor's charge set to nothing](physics/recovery.md#a-motors-charge-set-to-nothing)), or a device set above the apogee of the part that carries it ([a height above the apogee](physics/recovery.md#from-an-openrocket-file)) |
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
-| `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or the site lies more than 100 km (62 mi) from where the profile was measured ([what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
+| `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or how many of the 1,000 scattered flights behind the apogee's ranges rose past it, and the highest; or the site lies more than 100 km (62 mi) from where the profile was measured ([what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
 | `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings)), in the rail exit speed (#1201 or #1494, [when they warn](VALIDATION.md#the-rail-warnings)), in the descent and a motor's thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or in the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([each one's condition](VALIDATION.md#operating-envelope)) |
@@ -1732,7 +1732,10 @@ a heading over the landing lines says so (`landing.separates` in the JSON):
 `where each flight's part that keeps the nose landed; the other parts are left out`. The
 `50%` and `95%` ellipses hold that share of a normal scatter with the run's mean and spread. The last,
 `95%, the next flight`, allows for the run's spread being only an estimate, so the next flight
-lands inside it that often. `flights inside` counts the run's own landings inside each, a failed flight counted
+lands inside it that often. The `50%` and `95%` ellipses hold less of the next flight than their
+levels. With 3 to 49 landings a note under the table says how much, were the landings normal: from
+10 landings the 95% ellipse holds 84.9% of it (`next_flight_share` in the JSON). For where the
+next flight lands, use the `95%, the next flight` row. `flights inside` counts the run's own landings inside each, a failed flight counted
 outside. The figure after `≥` is a lower bound on the share of all such flights each holds, at
 about 95% confidence (`inside_at_least` in the JSON). It would be exact for an ellipse drawn before
 the run; these are fitted to the same landings, so the confidence is a little less than 95%.
@@ -3410,8 +3413,12 @@ with no winds. The text output and `--json` give the same levels with the direct
   `warning: profile.json, the flight rose to 9000 m above sea level, 3400 m above the weather
   profile's highest level at 5600 m; above it, the end level's wind is held and ...` (the worked
   case below, as the library's test gives it). `hpr mc`
-  gives its highest flight and counts how many went past. The run goes on; fetch or ask for
-  levels that reach past your apogee to clear it.
+  gives its highest flight and counts how many went past. `hpr sim` checks the 1,000 scattered
+  flights its [apogee's ranges](#the-apogees-ranges) come from too. The highest of them can
+  rise past the top while the flight stays under it, so its warning can come alone. It says how
+  many rose past, how high the highest went and how far past the top, and whether the flight
+  itself stayed below. The run goes on; fetch or ask for levels that reach past your apogee to
+  clear it.
 - **How much the held wind can matter.** Where the real wind keeps its direction and grows with
   height above the top, as under a jet stream, the held wind is too weak: the drift there is too
   short, and the landing reads too far upwind, which for a flight that drifts downwind of the
