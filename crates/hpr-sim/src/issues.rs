@@ -2189,9 +2189,9 @@ impl IssueWarning {
                  examples checked, that reads the margin low, the safe side. Lift behind the \
                  fins, or fins large against the body, can put the rocket's center of pressure \
                  aft of where a fin set's carryover acts. Adding the carryover then moves it \
-                 forward. On OpenRocket's Base drag hack example, whose tail widens behind its \
-                 fins, it moves the margin 0.015 calibers lower acting at the fins' center of \
-                 pressure and 0.054 at their quarter chord. That \
+                 forward. OpenRocket's Base drag hack example has a tail that widens behind its \
+                 fins. There, acting at the fins' center of pressure, it lowers the margin 0.015 \
+                 calibers; at their quarter chord, 0.054. That \
                  is this project's own arithmetic on one example, a sample and not a bound. A fin \
                  set whose root runs past its body's end, as that example's do, warns too. So the \
                  margin may read high"
@@ -2207,8 +2207,9 @@ impl IssueWarning {
             KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes Washington and Pettis's measured increment. It \
                  is within about 15% for conical boattails of 4° to 9.5°, unchecked on a whole \
                  rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
-                 reading. On one test rocket's 30° boattail, from Mach 1.5 to 4.63, that holds the \
-                 center of pressure 0.67 to 1.35 calibers forward of letting the increment fade. A \
+                 reading. On one test rocket's 30° boattail, that holds the center of pressure \
+                 0.67 to 1.35 calibers forward of letting the increment fade. Those figures span \
+                 Mach 1.5 to 4.63. A \
                  blunt or vertical nose tip takes a Newtonian cap checked on one sphere-cone only, \
                  where the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
                  power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3. \
@@ -6049,9 +6050,9 @@ mod tests {
              39 of the 42 configurations of OpenRocket's examples checked, that reads the margin \
              low, the safe side. Lift behind the fins, or fins large against the body, can put \
              the rocket's center of pressure aft of where a fin set's carryover acts. Adding the \
-             carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail \
-             widens behind its fins, it moves the margin 0.015 calibers lower acting at the \
-             fins' center of pressure and 0.054 at their quarter chord. That is this project's \
+             carryover then moves it forward. OpenRocket's Base drag hack example has a tail \
+             that widens behind its fins. There, acting at the fins' center of pressure, it \
+             lowers the margin 0.015 calibers; at their quarter chord, 0.054. That is this project's \
              own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's \
              end, as that example's do, warns too. So the margin may read high. This flight \
              reaches Mach 1.40 at 2.5 s \
@@ -7245,9 +7246,9 @@ mod tests {
             "issue #681: faster than sound, a boattail takes Washington and Pettis's measured \
              increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on \
              a whole rocket, and an extrapolation for any other. One steeper than 16° takes the \
-             16° reading. On one test rocket's 30° boattail, from Mach 1.5 to 4.63, that holds \
-             the center of pressure 0.67 to 1.35 calibers forward of letting the increment fade. \
-             A blunt or vertical nose tip takes a Newtonian cap checked on one sphere-cone only, \
+             16° reading. On one test rocket's 30° boattail, that holds the center of pressure \
+             0.67 to 1.35 calibers forward of letting the increment fade. Those figures span Mach \
+             1.5 to 4.63. A blunt or vertical nose tip takes a Newtonian cap checked on one sphere-cone only, \
              where the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
              power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3. \
              So the margin may read high or low. This flight reaches Mach 2.50 at 2.5 s \
