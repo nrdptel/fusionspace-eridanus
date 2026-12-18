@@ -3409,8 +3409,7 @@ with no winds. The text output and `--json` give the same levels with the direct
   `hpr compare` warn on every flight in one that nothing checks it against the launch's
   ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). Air from another
   hour may differ either way: cooler or windier air reads the apogee low, and calmer air the drift
-  short. The warning shows whatever the hour; a profile fetched for the launch's hour needs
-  nothing more.
+  short. The warning shows whatever the hour.
 - **The site's real ground.** A forecast's ground is its model's smoothed terrain, not your pad's
   height. An ERA5 file has no ground at all: its pressure levels start at 1,000 hPa, which can lie below a
   high site.

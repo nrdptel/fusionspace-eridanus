@@ -374,7 +374,7 @@ A flight on a drag table of your own keeps all three; one on a normal-force tabl
 #1236 and #670. The 5° edge is that test's lowest angle: below it the body's lift, which grows as
 the angle's square, is a small part of the force.
 
-<a id="the-weather-warnings"></a>Three more concern a `--weather` profile, at any speed and
+<a id="the-weather-warnings"></a>Three more concern a weather profile, at any speed and
 whatever the drag ([the weather](decisions-and-roadmap.md#m10-2b32)). Two are the flight's, in
 the table below. #595 makes the apogee read low. #890 can err either way, so it is treated as if
 it [flattered](glossary.md#flattering-side):
@@ -394,8 +394,8 @@ The third is the profile's own, a `warning: <file>,` line at the profile's file,
 `warnings` ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263)). The
 profile keeps no time, so nothing checks it against the launch's. Air from another hour may differ
 either way: cooler or windier air reads the apogee low, and calmer air the drift short. It shows
-on every `--weather` flight, since no profile keeps its time; a profile fetched for the launch's
-hour needs nothing more ([what the profile leaves out](cli.md#what-the-profile-leaves-out)).
+on every `--weather` flight, since no profile keeps its time
+([what the profile leaves out](cli.md#what-the-profile-leaves-out)).
 
 Why these edges:
 
