@@ -9,10 +9,10 @@
 # Needs uv (https://docs.astral.sh/uv/), which fetches the pinned maturin and pytest, NumPy and
 # any Python not already installed. The wheel lands in target/wheels/, and nothing is published.
 #
-# A run leaves uv's cache as it found it once the pinned packages and Pythons are in it (#2110:
-# runs had left about 110 MB each, and the cache's archive-v0 folder had grown to 144 GiB). Two
-# things used to stay behind: a copy of each run's new wheel, unpacked, and an environment uv
-# made at a new path in its cache for each Python, along with a note on that environment's
+# A run leaves uv's cache as it found it once the packages and Pythons it needs are in it
+# (#2110: runs had left about 110 MB each, and the cache's archive-v0 folder had grown to
+# 144 GiB). Each run used to leave behind a copy of its new wheel, unpacked, and an environment
+# uv made at a new path in its cache for each Python, along with a note on that environment's
 # interpreter. Now the wheel goes in with `--no-cache`, so uv unpacks it in a throwaway folder,
 # and NumPy and pytest come from uv's cache as before. The tests run in a venv that Python's
 # own `venv` makes at a fixed path under target/python-envs/, which uv fills with `--target`
@@ -57,7 +57,10 @@ for python in $PYTHONS; do
   # A venv keeps its programs in bin/ on macOS and Linux and in Scripts/ on Windows.
   env_python="$env/bin/python"
   if [ -d "$env/Scripts" ]; then env_python="$env/Scripts/python"; fi
-  site="$("$env_python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+  # Written with no newline: Python on Windows ends a printed line with \r\n, and $(...) may
+  # drop only the \n.
+  site="$("$env_python" -c \
+    'import sys, sysconfig; sys.stdout.write(sysconfig.get_path("purelib"))')"
   # The wheel's dependencies, as its pyproject.toml lists them, and pytest: from uv's cache.
   uv pip install --quiet --python "$base" --target "$site" \
     -r crates/hpr-py/pyproject.toml "pytest==$PYTEST"
