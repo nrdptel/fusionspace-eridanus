@@ -279,6 +279,12 @@ $$
 With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 ft) against 525 m
 (1,722 ft). With 10 they would be 36% longer.
 
+Read the other way, the same formula gives how much of the next flight a plain ellipse holds
+([`ellipse::prediction_level`]): from 10 landings the 95% ellipse holds 84.9% of it, from 100
+landings 94.2%. With fewer than 50 landings, `hpr mc` prints that share for each plain ellipse
+under its table and points to the next-flight row ([`hpr mc`](cli.md#hpr-mc)). For a range call,
+use the next-flight row.
+
 **Landings inside** counts the run's landings each ellipse really holds
 ([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the
 [standard error](glossary.md#standard-error) of a share $p$ from a run of 200, $\sqrt{p(1 - p)/200}$:
@@ -306,7 +312,8 @@ inside for its `high` and `high_bound`
 > - 100,000 random points drawn from a known normal spread give back its covariance, and land inside
 >   each ellipse at its level, within five standard errors.
 > - A new point lands inside the next-flight ellipse of 3, 5 or 20 others at its level, within
->   five standard errors. It lands inside the plain ellipse visibly less often.
+>   five standard errors. It lands inside the plain ellipse visibly less often, at the share
+>   `prediction_level` gives, within five standard errors.
 
 The tests can catch a wrong ellipse. Take a spread 200 m (656 ft) long and 30 m (98 ft) wide,
 one standard deviation each way. Its 95% ellipse, turned 6° off the spread's axes, holds a share of
@@ -522,9 +529,17 @@ The spread a run gives is the spread you put in. Some places to start:
   So 2% to 3% is a fair guess, and 6.7% the most the code allows.
 - **Ejection delay.** The code lets a measured delay differ from its label by "1.5 seconds or
   20 percent (whichever is greater, but not to exceed 3 seconds)". The E12 and G80 reports'
-  firings of one delay scatter by 0.2 to 0.9 s. A delay's average can sit more than a second from
+  firings of one delay scatter by 0.2 to 0.9 s. Those are firings on a test stand; in flight,
+  delays scatter wider. On 30 logged flights, 12 motor types from a C6 to a J270W, the delay
+  timed from each log's accelerometer had a standard deviation of 1.03 s about its label, and
+  0.49 s within one motor type ([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)). A spread fitted to
+  the stand's firings held 21 or 22 of the 30 inside its 90% interval, 70% to 73%
+  ([motor delay spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-delay-spread.md#7-a-delay-distribution-a-monte-carlo-could-fly-inference), §7). Of the 30, 26 were model motors, so the figure says
+  little of high power. A `--delay-sd` taken from the stand puts too few flights at a fast
+  deployment; near 1 s matches those flights. A delay's average can sit more than a second from
   its label: the G80's 7 s delay averaged 5.88 s. A dispersion is about the nominal value, so give
-  the delay you expect, not only the one printed on the motor.
+  the delay you expect, not only the one printed on the motor. `hpr mc` scatters the delay only
+  when you give `--delay-sd`.
 - **Burn time.** The code sets no limit of its own. The four reports disagree: the E12's and G80's
   burn times scatter by 1.5% and 1.8%, the older C6's and D12's by 17% and 18%. Why isn't recorded;
   the older sheets may time the burn differently. Start from a few percent for a composite motor,
@@ -631,3 +646,4 @@ The API reference is [`hpr_analysis::montecarlo`](api/hpr_analysis/montecarlo/in
 [`Scatter::prediction_ellipse`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.prediction_ellipse
 [`Scatter::share_inside`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.share_inside
 [`Scatter::points`]: api/hpr_analysis/ellipse/struct.Scatter.html#method.points
+[`ellipse::prediction_level`]: api/hpr_analysis/ellipse/fn.prediction_level.html

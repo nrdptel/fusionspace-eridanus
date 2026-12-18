@@ -3974,6 +3974,130 @@ fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
     assert!(warnings(&sim(written, "33.49")).is_empty());
 }
 
+/// Issue #1727: `hpr sim`'s scattered flights, the 1,000 behind the apogee's ranges, are checked
+/// against the `--weather` profile's top. With the top 4% of the apogee above the flight's own,
+/// the flight stays under it and some scattered flights rise past: one warning at the profile's
+/// file counts them, gives the highest, and says the flight stayed below.
+#[test]
+fn sim_counts_its_scattered_flights_past_the_profiles_top() {
+    let scratch = tempfile::tempdir().unwrap();
+    let written = scratch.path().join("profile.json");
+    let written = written.to_str().unwrap();
+    let recording = repo_file("crates/hpr-net/tests/fixtures/replay/open-meteo-historical.json");
+    let fetched = hpr(&[
+        "weather",
+        "open-meteo",
+        "--time",
+        "2025-06-21T15:30Z",
+        "--from",
+        &recording,
+        "--output",
+        written,
+    ]);
+    assert_eq!(fetched.status.code(), Some(0));
+    let path = repo_file("validation/designs/synthetic-54mm-three-fin.json");
+    let site = [
+        "--latitude",
+        "32.99",
+        "--longitude",
+        "-106.97",
+        "--elevation",
+        "1400",
+    ];
+    let sim = |profile: &str| {
+        let mut args = vec!["sim", path.as_str(), "--weather", profile];
+        args.extend(site);
+        args.push("--json");
+        let output = hpr_whole(&args);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()
+    };
+    let apogee = |document: &Value| {
+        document["summary"]["apogee"]["height_above_ground_m"]
+            .as_f64()
+            .unwrap()
+    };
+    let warnings = |document: &Value| -> Vec<(String, String)> {
+        document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| {
+                (
+                    w["at"].as_str().unwrap().to_owned(),
+                    w["message"].as_str().unwrap().to_owned(),
+                )
+            })
+            .collect()
+    };
+    // The whole profile reaches 24 km: no warning, from the flight or its scattered ones.
+    let whole = sim(written);
+    assert!(warnings(&whole).is_empty(), "{:?}", warnings(&whole));
+    let apogee_m = apogee(&whole);
+    // The profile cut at a top 4% of the apogee above the flight's, a level drawn between the
+    // two that bracket it, each value straight between theirs.
+    let top_msl_m = 1400.0 + 1.04 * apogee_m;
+    let mut profile: Value =
+        serde_json::from_str(&std::fs::read_to_string(written).unwrap()).unwrap();
+    let levels = profile["levels"].as_array_mut().unwrap();
+    let above = levels
+        .iter()
+        .position(|level| level["height_msl_m"].as_f64().unwrap() > top_msl_m)
+        .unwrap();
+    let (low, high) = (levels[above - 1].clone(), levels[above].clone());
+    let height = |level: &Value| level["height_msl_m"].as_f64().unwrap();
+    let fraction = (top_msl_m - height(&low)) / (height(&high) - height(&low));
+    let mut top = low.clone();
+    for (key, value) in top.as_object_mut().unwrap() {
+        let (a, b) = (low[key.as_str()].as_f64(), high[key.as_str()].as_f64());
+        if let (Some(a), Some(b)) = (a, b) {
+            *value = serde_json::json!(a + fraction * (b - a));
+        }
+    }
+    levels.truncate(above);
+    levels.push(top);
+    let cut = scratch.path().join("cut.json");
+    std::fs::write(&cut, profile.to_string()).unwrap();
+    let document = sim(cut.to_str().unwrap());
+    // The flight stays under the top.
+    assert!(
+        1400.0 + apogee(&document) < top_msl_m,
+        "{}",
+        apogee(&document)
+    );
+    let [(at, message)] = &warnings(&document)[..] else {
+        panic!("{:?}", warnings(&document))
+    };
+    assert_eq!(at, "cut.json");
+    let (count, rest) = message.split_once(' ').unwrap();
+    let count: usize = count.parse().unwrap();
+    assert!((1..1000).contains(&count), "{message}");
+    let said = format!(
+        "of the 1000 scattered flights the apogee's ranges come from rose above the weather \
+         profile's highest level at {top_msl_m:.0} m above sea level, the highest to "
+    );
+    assert!(rest.starts_with(&said), "{message}\n{said}");
+    assert!(
+        message.contains(
+            "; the flight itself stayed below it. Above that level the top level's wind is held"
+        ),
+        "{message}"
+    );
+    // The ranges reach past the top: their upper ends are among those flights.
+    let high_m = document["apogee_spread"]["ranges"][1]["high_m"]
+        .as_f64()
+        .unwrap();
+    assert!(1400.0 + high_m > top_msl_m, "{high_m}");
+    // The text gives it as a warning at the file.
+    let mut text_args = vec!["sim", path.as_str(), "--weather", cut.to_str().unwrap()];
+    text_args.extend(site);
+    let text = String::from_utf8(hpr_whole(&text_args).stderr).unwrap();
+    assert!(
+        text.contains(&format!("cut.json, {count} of the 1000 scattered flights")),
+        "{text}"
+    );
+}
+
 /// An hpr design file flies with its own motor, from a site, a leaning rail and a wind given on
 /// the command line, as the library flies it with the same.
 #[test]
@@ -12787,6 +12911,85 @@ fn fit_parameter<'a>(document: &'a Value, name: &str) -> &'a Value {
 fn fit_holds(document: &Value, name: &str, value: f64) -> bool {
     let interval = &fit_parameter(document, name)["interval_90"];
     interval["low"].as_f64().unwrap() <= value && value <= interval["high"].as_f64().unwrap()
+}
+
+/// Issue #1253: from fewer than 50 landings, `hpr mc` says under its ellipses how much of the next
+/// flight the plain ones hold, were the landings normal, and points to the next flight's row; the
+/// JSON gives each plain ellipse's share. From 10 landings the 95% ellipse holds 84.9% of it,
+/// `1 − (1 + 2 ln 20 · 10/99)^(−4)`, the 50% 40.7%. From 50 or more there is no note.
+#[test]
+fn mc_says_how_much_of_the_next_flight_few_landings_ellipses_hold() {
+    let design = repo_file("validation/fixtures/ork/guides/level-1.ork");
+    let run = |runs: &'static str| {
+        [
+            "mc",
+            design.as_str(),
+            "--runs",
+            runs,
+            "--drag-sd",
+            "0.1",
+            "--wind",
+            "5",
+            "--wind-sd",
+            "0.2",
+        ]
+    };
+    let document = json(&run("10"), 0, "mc.schema.json");
+    assert_eq!(document["landing"]["count"].as_u64(), Some(10));
+    let ellipses = document["landing"]["ellipses"].as_array().unwrap();
+    let shares: Vec<(String, f64, Option<f64>)> = ellipses
+        .iter()
+        .map(|ellipse| {
+            (
+                ellipse["kind"].as_str().unwrap().to_owned(),
+                ellipse["level"].as_f64().unwrap(),
+                ellipse["next_flight_share"].as_f64(),
+            )
+        })
+        .collect();
+    let by_hand = |level: f64| {
+        let k2 = -2.0 * (-level).ln_1p();
+        1.0 - (1.0 + k2 * 10.0 / 99.0).powi(-4)
+    };
+    let [
+        (plain_half, half, Some(half_share)),
+        (plain_most, most, Some(most_share)),
+        (next, _, None),
+    ] = &shares[..]
+    else {
+        panic!("{shares:?}")
+    };
+    assert_eq!(
+        (plain_half.as_str(), plain_most.as_str()),
+        ("scatter", "scatter")
+    );
+    assert_eq!(next, "next_flight");
+    assert!((half_share - by_hand(*half)).abs() < 1e-12, "{half_share}");
+    assert!((most_share - by_hand(*most)).abs() < 1e-12, "{most_share}");
+    assert!((most_share - 0.849_379).abs() < 1e-6, "{most_share}");
+    let shown = streams(&[&run("10")[..], &["--color", "never"]].concat());
+    let out = shown.out.replace('\n', " ");
+    assert!(
+        out.contains(
+            "from 10 landings, fewer than 50, the plain ellipses hold less of the next flight \
+             than their levels, were the landings normal: the 50% holds 40.7% and the 95% holds \
+             84.9%; for where the next flight lands, use `95%, the next flight`"
+        ),
+        "{out}"
+    );
+    // From 50 landings, none; the JSON still gives the shares.
+    let shown = streams(&[&run("50")[..], &["--color", "never"]].concat());
+    assert!(
+        shown.out.contains("50 of 50 flights landed"),
+        "{}",
+        shown.out
+    );
+    assert!(!shown.out.contains("fewer than 50"), "{}", shown.out);
+    let document = json(&run("50"), 0, "mc.schema.json");
+    let most = document["landing"]["ellipses"][1]["next_flight_share"]
+        .as_f64()
+        .unwrap();
+    assert!((most - 0.933_944).abs() < 1e-6, "{most}");
 }
 
 /// M7.3f: `hpr fit` fits a design's simulation to its log. A log of the simulation's own flight

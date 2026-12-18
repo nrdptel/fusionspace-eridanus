@@ -768,6 +768,14 @@
           "type": "number",
           "format": "double"
         },
+        "next_flight_share": {
+          "description": "For a `scatter` ellipse, the chance the next flight lands inside it, were the landings\nnormal, given how many landed (`hpr_analysis::ellipse::prediction_level`, issue #1253):\nless than its level, much less with few landings. `null` for the next flight's ellipse,\nwhose level is that chance, and with fewer than 3 landings, which can't size it.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
         "semi_major_m": {
           "description": "Half its long axis, m.",
           "type": "number",

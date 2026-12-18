@@ -988,6 +988,11 @@ pub struct McEllipse {
     /// counted outside. The bound is exact for an ellipse fixed before the run; this one is fitted
     /// to the same landings it counts, so its confidence is a little under 95%.
     pub inside_at_least: f64,
+    /// For a `scatter` ellipse, the chance the next flight lands inside it, were the landings
+    /// normal, given how many landed (`hpr_analysis::ellipse::prediction_level`, issue #1253):
+    /// less than its level, much less with few landings. `null` for the next flight's ellipse,
+    /// whose level is that chance, and with fewer than 3 landings, which can't size it.
+    pub next_flight_share: Option<f64>,
 }
 
 /// What an ellipse about a run's landings holds.

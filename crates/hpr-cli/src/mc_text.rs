@@ -12,7 +12,7 @@ use std::io::{self, Write};
 
 use crate::console::{Diagnostics, Level, Text};
 use crate::output::{
-    EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McRun, McSpread,
+    EllipseKind, FlagKind, IssueKind, McCountedQuantile, McDispersion, McEllipse, McRun, McSpread,
 };
 use crate::sim_text::{
     caliber, cg_source, design_lines, flag_help, flag_prefix, issue_help, issue_text, launch_lines,
@@ -506,7 +506,51 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
     ) {
         writeln!(out, "{line}")?;
     }
+    if let Some(note) = few_landings(landing.count, &landing.ellipses) {
+        for line in crate::trust::wrap(&note, 96) {
+            writeln!(out, "{line}")?;
+        }
+    }
     Ok(())
+}
+
+/// Below this many landings the plain ellipses come with a note of how much of the next flight
+/// they hold (#1253): at 95%, 93.4% from 49 landings, 84.9% from 10. The issue's own example of a
+/// line; the next flight's row is right at any count.
+pub(crate) const FEW_LANDINGS: usize = 50;
+
+/// The note under ellipses drawn from fewer than [`FEW_LANDINGS`] landings (#1253): the plain
+/// ellipses hold less of the next flight than their levels, how much at this count, each rounded
+/// down, and which row to plan by.
+fn few_landings(count: usize, ellipses: &[McEllipse]) -> Option<String> {
+    if count >= FEW_LANDINGS || ellipses.is_empty() {
+        return None;
+    }
+    let shares: Vec<String> = ellipses
+        .iter()
+        .filter(|ellipse| ellipse.kind == EllipseKind::Scatter)
+        .filter_map(|ellipse| {
+            let share = ellipse.next_flight_share?;
+            Some(format!(
+                "the {:.0}% holds {}",
+                100.0 * ellipse.level,
+                percent_down(share)
+            ))
+        })
+        .collect();
+    let lead = format!(
+        "from {count} landings, fewer than {FEW_LANDINGS}, the plain ellipses hold less of the \
+         next flight than their levels"
+    );
+    Some(if shares.is_empty() {
+        format!("{lead}, by how much {count} landings can't say; the next flight's takes three")
+    } else {
+        format!(
+            "{lead}, were the landings normal: {}; for where the next flight lands, use \
+             `95%, the next flight`",
+            shares.join(" and ")
+        )
+    })
 }
 
 /// The flags no flight raised, each with its upper bound at 95%: a run that raises none still

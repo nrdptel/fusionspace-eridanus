@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use hpr::hpr_analysis::ellipse::{Ellipse, Scatter};
+use hpr::hpr_analysis::ellipse::{Ellipse, Scatter, gaussian_scale, prediction_level};
 use hpr::hpr_analysis::montecarlo::{Dispersion, FailedAt, IdleScatter, MonteCarlo, Outcome, Run};
 use hpr::hpr_analysis::statistics::{CountedQuantile, Distribution, Share};
 use hpr::hpr_analysis::table::RunTable;
@@ -690,9 +690,16 @@ fn landing(run: &Run, separates: bool) -> Result<McLanding, hpr::hpr_analysis::A
     })
 }
 
-/// An ellipse as the output states it.
+/// An ellipse as the output states it: for a plain one, with the share of the next flight it
+/// holds (#1253).
 fn ellipse_out(kind: EllipseKind, ellipse: &Ellipse, scatter: &Scatter) -> McEllipse {
     let share = scatter.share_inside(ellipse);
+    let next_flight_share = match kind {
+        EllipseKind::Scatter => gaussian_scale(ellipse.level)
+            .and_then(|scale| prediction_level(scale, scatter.count()))
+            .ok(),
+        EllipseKind::NextFlight => None,
+    };
     McEllipse {
         kind,
         level: ellipse.level,
@@ -703,6 +710,7 @@ fn ellipse_out(kind: EllipseKind, ellipse: &Ellipse, scatter: &Scatter) -> McEll
         major_heading_deg: ellipse.major_heading_rad.to_degrees(),
         inside: share.map_or(0.0, |share| share.low),
         inside_at_least: share.map_or(0.0, |share| share.low_bound),
+        next_flight_share,
     }
 }
 

@@ -25,8 +25,11 @@ use hpr::hpr_analysis::AnalysisError;
 use hpr::hpr_analysis::montecarlo::{DESIGN_FILE_SAMPLES, Dispersion, MonteCarlo};
 use hpr::hpr_analysis::statistics::Distribution;
 
+use hpr::hpr_core::interp::Side;
+use hpr::hpr_sim::{BeyondTable, Environment, ProfileTable};
+
 use crate::Out;
-use crate::output::{McDispersion, SimApogeeRange, SimApogeeSpread};
+use crate::output::{InputWarning, McDispersion, SimApogeeRange, SimApogeeSpread, WarningKind};
 use crate::units::{FOOT_M, fixed};
 
 /// The logged flights the ranges were counted against: those the collection's report compares.
@@ -97,18 +100,118 @@ fn degrees(rad: f64) -> f64 {
 /// flight flown to the ground, bit for bit, in less time (`docs/perf.md`), and a test holds the
 /// ranges to those of the flights flown to the ground. A flight that would stop with an error
 /// on its way down, past its apogee, counts with the apogee it reached.
+///
+/// The third item is each scattered flight's apogee height above the ground, m, `None` for one
+/// with no apogee; none where the run wasn't set up. [`past_the_top`] reads them.
 pub(crate) fn fly(
     builder: &FlightBuilder<'_>,
     to: &mut Out<'_>,
-) -> (Option<SimApogeeSpread>, Option<String>) {
+) -> (Option<SimApogeeSpread>, Option<String>, Vec<Option<f64>>) {
     let monte_carlo = match scattered(builder) {
         Ok(monte_carlo) => monte_carlo,
-        Err(why) => return (None, Some(why)),
+        Err(why) => return (None, Some(why), Vec::new()),
     };
     let heights_m = crate::mc::each_flight(DESIGN_FILE_SAMPLES, to, |index| {
         monte_carlo.sample_apogee_m(SEED, index)
     });
-    ranges(&heights_m)
+    let (spread, not_given) = ranges(&heights_m);
+    (spread, not_given, heights_m)
+}
+
+/// The warnings for the scattered flights the apogee's ranges come from that rose past the top
+/// of the `--weather` profile's levels (#1727), each at the profile's file `weather`. Each says
+/// how many rose past, of how many reached an apogee, how far the highest went, and whether the
+/// flight itself did, whose own warning is [`crate::sim::beyond_profile`]'s.
+///
+/// A scattered flight stops at its apogee (`fly`), so its apogee, `heights_m`, m above the ground,
+/// stands for its highest point, as in `hpr mc`; `nominal_top_m` is the flight's own highest
+/// point. A NaN height counts as past, as the flight's own check counts it. Above the top the top
+/// level's wind is held and the air continued from it, which no measurement or forecast gives,
+/// and those flights' apogees are flown in it. None without `--weather`, where the wind and the
+/// air are given at every height, or with every scattered flight under the top.
+pub(crate) fn past_the_top(
+    weather: Option<&str>,
+    environment: &Environment,
+    nominal_top_m: f64,
+    heights_m: &[Option<f64>],
+) -> Vec<InputWarning> {
+    let Some(path) = weather else {
+        return Vec::new();
+    };
+    // Heights above mean sea level, as the profile is read.
+    let ground_msl_m = environment.site().height_m - environment.geoid_undulation_m;
+    let read: Vec<f64> = heights_m
+        .iter()
+        .flatten()
+        .map(|height_m| ground_msl_m + height_m)
+        .collect();
+    let unread = heights_m.len() - read.len();
+    let Some(top_msl_m) = read.iter().copied().reduce(|top, height| {
+        if top.is_nan() || height.is_nan() {
+            f64::NAN
+        } else {
+            top.max(height)
+        }
+    }) else {
+        return Vec::new();
+    };
+    let above: Vec<BeyondTable> = environment
+        .beyond_tables([ground_msl_m, top_msl_m])
+        .into_iter()
+        .filter(|end| end.side == Side::Above)
+        .collect();
+    // The wind's and the air's tops share one message when they share one height.
+    let mut levels: Vec<f64> = above.iter().map(|end| end.level_msl_m).collect();
+    levels.dedup_by(|a, b| a.to_bits() == b.to_bits());
+    levels
+        .into_iter()
+        .map(|level_msl_m| {
+            let at_level = |table: ProfileTable| {
+                above.iter().any(|end| {
+                    end.table == table && end.level_msl_m.to_bits() == level_msl_m.to_bits()
+                })
+            };
+            let (whose, held) = match (at_level(ProfileTable::Wind), at_level(ProfileTable::Air)) {
+                (true, true) => (
+                    "the weather profile's",
+                    "the top level's wind is held and the air is the standard atmosphere's, \
+                     continued from that level",
+                ),
+                (true, false) => ("the wind table's", "the top level's wind is held"),
+                _ => (
+                    "the air table's",
+                    "the air is the standard atmosphere's, continued from the top level",
+                ),
+            };
+            let past = |height_msl_m: f64| height_msl_m.is_nan() || height_msl_m > level_msl_m;
+            let count = read.iter().filter(|&&height| past(height)).count();
+            let itself = if past(ground_msl_m + nominal_top_m) {
+                "the flight itself rose above it too"
+            } else {
+                "the flight itself stayed below it"
+            };
+            let unread = match unread {
+                0 => String::new(),
+                1 => ", and 1 more reached no apogee, so its height went unread".to_owned(),
+                unread => {
+                    format!(", and {unread} more reached no apogee, so their heights went unread")
+                }
+            };
+            InputWarning {
+                at: crate::sim::file_name(path),
+                kind: WarningKind::Unusual,
+                message: format!(
+                    "{count} of the {} scattered flights the apogee's ranges come from rose above \
+                     {whose} highest level at {level_msl_m:.0} m above sea level, the highest to \
+                     {top_msl_m:.0} m, {:.0} m above it; {itself}{unread}. Above that level \
+                     {held}, so what those flights met there, up to their apogees, is no \
+                     measurement or forecast",
+                    read.len(),
+                    top_msl_m - level_msl_m,
+                ),
+            }
+        })
+        .collect()
 }
 
 /// The run of scattered flights of the flight `builder` flies, on the design-file spreads, or
@@ -275,7 +378,73 @@ pub(crate) fn checked() -> String {
 
 #[cfg(test)]
 mod tests {
+    use hpr::hpr_atmos::{LayeredWind, WindInterpolation, WindLevel};
+    use hpr::hpr_core::geodesy::Geodetic;
+
     use super::*;
+
+    /// Issue #1727: where scattered flights rise past the `--weather` profile's top and the
+    /// flight itself stays under it, the warning counts those that did, of those with an apogee,
+    /// gives the highest's height and how far past, says the flight stayed below, and names those
+    /// it couldn't read. With every scattered flight under the top, or no profile, none.
+    #[test]
+    fn scattered_flights_past_the_top_are_counted_with_the_flight_under_it() {
+        let level = |height_msl_m: f64| WindLevel {
+            height_msl_m,
+            speed_m_s: 6.0,
+            direction_from_rad: 1.0,
+        };
+        let site = Geodetic::from_degrees(32.99, -106.97, 1400.0).unwrap();
+        let environment = Environment::standard(site).unwrap().with_wind(
+            LayeredWind::new(
+                vec![level(1400.0), level(3000.0)],
+                WindInterpolation::default(),
+            )
+            .unwrap(),
+        );
+        // The flight to 2,950 m above sea level, under the top at 3,000 m; of the scattered ones,
+        // two past it, to 3,120 and 3,010 m, two under, and one with no apogee.
+        let heights = [Some(1720.0), Some(1500.0), None, Some(1610.0), Some(1200.0)];
+        let warnings = past_the_top(Some("dir/profile.json"), &environment, 1550.0, &heights);
+        let [warning] = &warnings[..] else {
+            panic!("{warnings:?}")
+        };
+        assert_eq!(warning.at, "profile.json");
+        assert_eq!(warning.kind, WarningKind::Unusual);
+        assert_eq!(
+            warning.message,
+            "2 of the 4 scattered flights the apogee's ranges come from rose above the wind \
+             table's highest level at 3000 m above sea level, the highest to 3120 m, 120 m above \
+             it; the flight itself stayed below it, and 1 more reached no apogee, so its height \
+             went unread. Above that level the top level's wind is held, so what those flights \
+             met there, up to their apogees, is no measurement or forecast"
+        );
+        // The flight past it too, every scattered flight read.
+        let warnings = past_the_top(Some("profile.json"), &environment, 1650.0, &[Some(1610.0)]);
+        assert!(
+            warnings[0].message.starts_with(
+                "1 of the 1 scattered flights the apogee's ranges come from rose above the wind \
+                 table's highest level at 3000 m above sea level, the highest to 3010 m, 10 m \
+                 above it; the flight itself rose above it too. Above"
+            ),
+            "{}",
+            warnings[0].message
+        );
+        // Every scattered flight under the top, none read, or no profile: no warning, whatever
+        // the flight itself did (its own warning is the flight's).
+        let under = [Some(1599.0), Some(1200.0)];
+        assert!(past_the_top(Some("profile.json"), &environment, 1650.0, &under).is_empty());
+        assert!(past_the_top(Some("profile.json"), &environment, 1650.0, &[None]).is_empty());
+        assert!(past_the_top(None, &environment, 1550.0, &heights).is_empty());
+        // A height that isn't a number counts as past.
+        let warnings = past_the_top(Some("p.json"), &environment, 1550.0, &[Some(f64::NAN)]);
+        assert!(
+            warnings[0]
+                .message
+                .starts_with("1 of the 1 scattered flights"),
+            "{warnings:?}"
+        );
+    }
 
     /// The committed ranges report, read from the repository.
     fn report() -> serde_json::Value {
