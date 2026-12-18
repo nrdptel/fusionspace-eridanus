@@ -572,12 +572,12 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
 
 /// The angle of attack past which a flight's first second off the rail warns of
 /// [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) ([`off_rail_issue_warnings`]):
-/// 5°, the lowest angle of the one public test found that gives a body alone's normal force at
-/// a hobby rocket's speed (Cranfield's, College of Aeronautics Note 29, Mach 0.12, 5° to 17°).
+/// 5°, the lowest angle of the lowest-speed public test found that gives a body alone's normal
+/// force (Cranfield's, College of Aeronautics Note 29, Mach 0.12, 5° to 17°).
 /// From there that body needs a quarter to a half of the body lift HPR Sim gives it
 /// (`docs/research/body-lift-below-critical-crossflow.md`), so HPR Sim's normal force and its
-/// center are in question; below it the body's lift, which grows as the angle's square, is a
-/// small part of the force. Exclusive: a NaN angle counts as past it.
+/// center are in question; below it the body's lift falls off as the angle's square. Exclusive:
+/// a NaN angle counts as past it.
 pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
@@ -891,7 +891,8 @@ pub enum KnownIssue {
     /// reads low ([`IssueDetail::LateIgnitions`]).
     MotorLitAfterApogee,
     /// [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): a sustainer whose static
-    /// margin falls below zero after the stages part. No logged flight checks how HPR Sim flies an
+    /// margin falls below zero after the stages part, or whose pitching moment turns it away from
+    /// its path where HPR Sim can give no margin. No logged flight checks how HPR Sim flies an
     /// unstable sustainer, and its flights of one differ off a rod and off a rail, untraced
     /// ([`IssueDetail::SustainerMargin`]).
     UnstableSustainer,
@@ -1235,7 +1236,8 @@ pub enum IssueDetail {
         /// The apogee's height above the launch site, m.
         apogee_m: f64,
         /// The highest the center of mass reached from the first of them on, m above the launch
-        /// site ([`crate::FlightSummary::max_height_after_late_ignition_m`]).
+        /// site ([`crate::FlightSummary::max_height_after_late_ignition_m`]), or any body or part
+        /// that split from the flight after it, if higher.
         highest_m: f64,
     },
     /// #670: the sustainer's least static margin after the split
@@ -1524,8 +1526,7 @@ fn late_ignition_message(detail: Option<&IssueDetail>) -> String {
     // Written out so a NaN height takes the side that warns of a higher top.
     let then = if *highest_m <= *apogee_m {
         format!(
-            "From the ignition the rocket rises no higher than {}: the motor drives it sideways \
-             or down",
+            "From the ignition the rocket rises no higher than {}, below the apogee",
             height_text(*highest_m)
         )
     } else {
@@ -2002,17 +2003,26 @@ impl IssueWarning {
             }
             KnownIssue::MotorLitAfterApogee => late_ignition_message(self.detail.as_ref()),
             KnownIssue::UnstableSustainer => {
-                let (margin, time) = match &self.detail {
-                    Some(IssueDetail::SustainerMargin { margin_cal, time_s }) => (
-                        format!("{:.2}", crate::envelope::hundredths_down(*margin_cal)),
-                        format!(" at {:.2} s", time_s),
-                    ),
-                    _ => ("below zero".to_owned(), String::new()),
+                let falls = match &self.detail {
+                    Some(IssueDetail::SustainerMargin { margin_cal, time_s })
+                        if !margin_cal.is_nan() =>
+                    {
+                        format!(
+                            "the sustainer's static margin falls to {:.2} calibers at {:.2} s",
+                            crate::envelope::hundredths_down(*margin_cal),
+                            time_s
+                        )
+                    }
+                    Some(IssueDetail::SustainerMargin { .. }) => {
+                        "the sustainer's static margin is not a number".to_owned()
+                    }
+                    _ => "the air turns the sustainer away from its path where HPR Sim can give \
+                          no static margin"
+                        .to_owned(),
                 };
                 // The rod and the rail: `docs/format/ork.md`, *Flights OpenRocket aborted*.
                 format!(
-                    "the sustainer's static margin falls to {margin} calibers{time}, after the \
-                     stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
+                    "{falls}, after the stages part: it is unstable. HPR Sim flies it on, but no logged flight of an \
                      unstable sustainer checks how it turns. How it is launched matters too: one \
                      such sustainer turns over off a 0.15 m (0.49 ft) rod and not off a 1.5 m \
                      (4.9 ft) rail, both with no wind, and why is not traced. So its apogee and \
@@ -2021,8 +2031,12 @@ impl IssueWarning {
             }
             KnownIssue::OffRailAngleOfAttack => {
                 let (angle, time) = match &self.detail {
-                    Some(IssueDetail::OffRailAngle { angle_rad, time_s }) => (
+                    Some(IssueDetail::OffRailAngle { angle_rad, time_s }) if !angle_rad.is_nan() => (
                         format!("{}°", tenth(angle_rad.to_degrees())),
+                        format!(" at {:.2} s", time_s),
+                    ),
+                    Some(IssueDetail::OffRailAngle { time_s, .. }) => (
+                        "an angle that is not a number".to_owned(),
                         format!(" at {:.2} s", time_s),
                     ),
                     _ => ("a steep angle".to_owned(), String::new()),
@@ -2032,8 +2046,8 @@ impl IssueWarning {
                 format!(
                     "the rocket meets the air at {angle}{time}, within {HIGH_ANGLE_GRACE_S:.0} s \
                      of leaving the rail, as a crosswind turns it. HPR Sim's normal force at such \
-                     angles is in question. On RocketPy's thirteen example designs it is 1.23 to \
-                     2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 \
+                     angles is in question. On RocketPy's thirteen example designs, HPR Sim's is \
+                     1.23 to 2.71 times RocketPy's at 9.7° to 25.6°. A body alone measured at Mach 0.12 \
                      needs a quarter to a half of HPR Sim's body lift from 5° to 17°. Nothing \
                      measured on a whole hobby rocket says which is nearer, so how fast it \
                      weathercocks, its path and its drift may read high or low"
@@ -3081,8 +3095,9 @@ pub fn rail_issue_warnings(
 /// lit after the apogee ([`FlightSummary::late_ignitions`]), named by its designation, its mount
 /// listed in the warning's parts, with the apogee's height from `result` and the highest the
 /// rocket reached from the first of them on
-/// ([`FlightSummary::max_height_after_late_ignition_m`]). At any speed, whatever the drag; none
-/// for a flight with no top Mach number or no motor lit after its apogee.
+/// ([`FlightSummary::max_height_after_late_ignition_m`], or a body or part of `result`'s split
+/// from the flight after it, if higher). At any speed, whatever the drag; none for a flight with
+/// no top Mach number or no motor lit after its apogee.
 ///
 /// [i1236]: https://github.com/nrdptel/fusionspace-eridanus/issues/1236
 /// [adr-442]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0442-m10-2b31-the-flights-path.md
@@ -3123,9 +3138,38 @@ pub fn late_ignition_issue_warnings(
     let apogee_m = result
         .event(crate::flight::EventKind::Apogee)
         .map_or(f64::NAN, |event| event.sample.height_above_ground_m);
-    let highest_m = summary
-        .max_height_after_late_ignition_m
-        .map_or(f64::NAN, |peak| peak.value);
+    // The flight's own climb from the first late ignition on, then any body or part that split
+    // from it after: a climb that coasts on in separated bodies tops out there.
+    let first_s = summary
+        .late_ignitions
+        .iter()
+        .map(|late| late.time_s)
+        .fold(f64::INFINITY, f64::min);
+    let split_after = |start: &crate::recovery::BodySample| !(start.time_s < first_s);
+    let bodies = result
+        .bodies
+        .iter()
+        .filter(|body| split_after(&body.start_sample))
+        .flat_map(|body| {
+            std::iter::once(&body.start_sample)
+                .chain(body.events.iter().map(|event| &event.sample))
+                .chain(std::iter::once(&body.final_sample))
+        });
+    let released = result
+        .released
+        .iter()
+        .filter(|part| split_after(&part.start_sample))
+        .flat_map(|part| {
+            std::iter::once(&part.start_sample)
+                .chain(part.events.iter().map(|event| &event.sample))
+                .chain(std::iter::once(&part.final_sample))
+        });
+    let highest_m = bodies.chain(released).map(|sample| sample.height_above_ground_m).fold(
+        summary
+            .max_height_after_late_ignition_m
+            .map_or(f64::NAN, |peak| peak.value),
+        largest,
+    );
     vec![IssueWarning {
         issue: KnownIssue::MotorLitAfterApogee,
         max_mach,
@@ -3140,9 +3184,12 @@ pub fn late_ignition_issue_warnings(
 
 /// The unstable sustainer's issue a flight meets ([#670][i670], [ADR-442][adr-442]): the least
 /// static margin after the first separation
-/// ([`FlightSummary::min_sustainer_static_margin_cal`]) below zero, a NaN counting as below. At any
-/// speed, whatever the drag; none for a flight with no top Mach number or no sustainer flown
-/// before apogee.
+/// ([`FlightSummary::min_sustainer_static_margin_cal`]) below zero, a NaN counting as below; or,
+/// where that margin is undefined, a static pitch-moment slope above zero
+/// ([`FlightSummary::max_sustainer_moment_slope_per_rad`]), a NaN counting as above. The detail
+/// gives the margin when it is below zero, and is `None` for the slope alone. At any speed,
+/// whatever the drag; none for a flight with no top Mach number or no sustainer flown before
+/// apogee.
 ///
 /// [i670]: https://github.com/nrdptel/fusionspace-eridanus/issues/670
 /// [adr-442]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0442-m10-2b31-the-flights-path.md
@@ -3151,18 +3198,21 @@ pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
     let Some(max_mach) = summary.max_mach else {
         return Vec::new();
     };
-    let Some(least) = summary.min_sustainer_static_margin_cal else {
-        return Vec::new();
-    };
-    // Written out so a NaN margin warns.
-    if least.value >= 0.0 {
+    // Written out so a NaN warns.
+    let least = summary
+        .min_sustainer_static_margin_cal
+        .filter(|least| !(least.value >= 0.0));
+    let turned_away = summary
+        .max_sustainer_moment_slope_per_rad
+        .is_some_and(|peak| !(peak.value <= 0.0));
+    if least.is_none() && !turned_away {
         return Vec::new();
     }
     vec![IssueWarning {
         issue: KnownIssue::UnstableSustainer,
         max_mach,
         parts: Vec::new(),
-        detail: Some(IssueDetail::SustainerMargin {
+        detail: least.map(|least| IssueDetail::SustainerMargin {
             margin_cal: least.value,
             time_s: least.time_s,
         }),
@@ -3545,6 +3595,23 @@ pub fn normal_force_table_issue_warnings(
         }],
         _ => Vec::new(),
     }
+}
+
+/// The top of a flight known only by its summary, m above the launch site: its apogee, or the
+/// highest it reached after a motor lit past that apogee
+/// ([`FlightSummary::max_height_after_late_ignition_m`], [#1236][i1236]) if higher, a NaN in
+/// either giving a NaN. `None` for a flight with no apogee. A summary keeps no body or part that
+/// split from the flight, so where the full flight is at hand [`highest_height_m`] is the one.
+///
+/// [i1236]: https://github.com/nrdptel/fusionspace-eridanus/issues/1236
+#[must_use]
+pub fn summary_top_m(summary: &FlightSummary) -> Option<f64> {
+    let apogee_m = summary.apogee?.height_above_ground_m;
+    Some(
+        summary
+            .max_height_after_late_ignition_m
+            .map_or(apogee_m, |late| largest(apogee_m, late.value)),
+    )
 }
 
 /// The highest a flight reached, m above the launch site: the largest height of its events, its
@@ -8368,6 +8435,32 @@ mod tests {
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
+        // A NaN margin says so, rather than printing one.
+        summary.min_sustainer_static_margin_cal = peak(f64::NAN);
+        let message = sustainer_issue_warnings(&summary)[0].message();
+        assert!(
+            message.contains("issue #670: the sustainer's static margin is not a number, after"),
+            "{message}"
+        );
+        // Where no margin can be given, a moment slope just above zero warns, with no margin in
+        // the message; zero or below doesn't; a NaN does.
+        summary.min_sustainer_static_margin_cal = None;
+        for (slope, warns) in [(1e-9, true), (0.0, false), (-1.0, false), (f64::NAN, true)] {
+            summary.max_sustainer_moment_slope_per_rad = peak(slope);
+            let warned = sustainer_issue_warnings(&summary);
+            assert_eq!(warned.len(), usize::from(warns), "{slope}");
+        }
+        summary.max_sustainer_moment_slope_per_rad = peak(0.3);
+        let warned = sustainer_issue_warnings(&summary);
+        assert_eq!(warned[0].detail, None);
+        let message = warned[0].message();
+        assert!(
+            message.contains(
+                "issue #670: the air turns the sustainer away from its path where HPR Sim can \
+                 give no static margin, after the stages part: it is unstable"
+            ),
+            "{message}"
+        );
         summary.max_mach = None;
         assert!(sustainer_issue_warnings(&summary).is_empty());
     }
@@ -8394,10 +8487,18 @@ mod tests {
         let message = warned[0].message();
         for needle in [
             "issue #1538: the rocket meets the air at 17.3° at 1.25 s, within 1 s of leaving",
-            "On RocketPy's thirteen example designs it is 1.23 to 2.71 times RocketPy's at 9.7°",
+            "On RocketPy's thirteen example designs, HPR Sim's is 1.23 to 2.71 times \
+             RocketPy's at 9.7°",
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
+        // A NaN angle says so, rather than printing one.
+        summary.max_angle_of_attack_off_rail_rad = peak(f64::NAN);
+        let message = off_rail_issue_warnings(&summary)[0].message();
+        assert!(
+            message.contains("meets the air at an angle that is not a number at 1.25 s"),
+            "{message}"
+        );
         summary.max_angle_of_attack_off_rail_rad = None;
         assert!(off_rail_issue_warnings(&summary).is_empty());
         summary.max_angle_of_attack_off_rail_rad = peak(0.5);
@@ -8408,7 +8509,7 @@ mod tests {
     #[test]
     fn a_late_ignitions_message_turns_on_the_second_peak() {
         // #1236: a climb above the apogee says the apogee reads low; one that stays below says
-        // the motor drives the rocket sideways or down; a NaN top takes the first.
+        // so; a NaN top takes the first.
         let warning = |highest_m: f64| IssueWarning {
             issue: KnownIssue::MotorLitAfterApogee,
             max_mach: at(0.5).unwrap(),
@@ -8436,13 +8537,35 @@ mod tests {
                 .contains("climbs to 4400 m (14436 ft), above the apogee, so the apogee reads low")
         );
         let below = warning(2_000.0).message();
-        assert!(below.contains("rises no higher than 2000 m (6562 ft): the motor drives it"));
+        assert!(below.contains("rises no higher than 2000 m (6562 ft), below the apogee"));
         assert!(!below.contains("reads low"));
         assert!(
             warning(f64::NAN)
                 .message()
                 .contains("climbs to an unknown height")
         );
+    }
+
+    #[test]
+    fn a_summarys_top_takes_the_second_climb() {
+        // #1236: a scattered flight's top is its apogee, or the climb after a late ignition if
+        // higher; a NaN in either gives a NaN; no apogee, none.
+        let mut summary = short_summary();
+        let apogee_m = 500.0;
+        summary.apogee = Some(crate::metrics::Apogee {
+            time_s: 12.0,
+            height_above_ground_m: apogee_m,
+            gain_m: None,
+        });
+        assert_eq!(summary_top_m(&summary), Some(apogee_m));
+        summary.max_height_after_late_ignition_m = peak(apogee_m + 10.0);
+        assert_eq!(summary_top_m(&summary), Some(apogee_m + 10.0));
+        summary.max_height_after_late_ignition_m = peak(apogee_m - 10.0);
+        assert_eq!(summary_top_m(&summary), Some(apogee_m));
+        summary.max_height_after_late_ignition_m = peak(f64::NAN);
+        assert!(summary_top_m(&summary).unwrap().is_nan());
+        summary.apogee = None;
+        assert_eq!(summary_top_m(&summary), None);
     }
 
     #[test]

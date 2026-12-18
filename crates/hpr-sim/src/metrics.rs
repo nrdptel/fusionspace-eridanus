@@ -507,9 +507,19 @@ pub struct FlightSummary {
     /// [`Self::min_static_margin_cal`] is. Below zero, the sustainer is unstable after the split
     /// ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). `None` when no
     /// powered separation left a sustainer flying before apogee, the margin is nowhere defined
-    /// then, and in a summary written before this field was.
+    /// then, and in a summary written before this field was. A NaN among a step's start, middle
+    /// and end is kept, and then nothing replaces it.
     #[serde(default)]
     pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The largest static pitch-moment slope `C_mα` per radian over the same span, taken only at
+    /// instants where the sustainer's static margin is undefined, as
+    /// [`Self::max_powered_moment_slope_per_rad`] is under power: above zero, the air turns the
+    /// sustainer away from its path although HPR Sim can give no margin
+    /// ([#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670)). A NaN slope is
+    /// kept, and then nothing replaces it. `None` when the margin is defined at every such
+    /// instant, no sustainer flies, and in a summary written before this field was.
+    #[serde(default)]
+    pub max_sustainer_moment_slope_per_rad: Option<Peak>,
     /// The motors lit after the flight's apogee, in the order they lit
     /// ([#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)). Empty when none
     /// did, and in a summary written before this field was.
@@ -624,6 +634,8 @@ pub struct FlightMetrics {
     after_separation: bool,
     /// The least static margin since the first separation.
     min_sustainer_static_margin: Option<Peak>,
+    /// The largest moment slope where the sustainer's margin is undefined.
+    max_sustainer_moment_slope: Option<Peak>,
     /// When the apogee event came, s.
     apogee_s: Option<f64>,
     /// The motors lit after the apogee.
@@ -892,6 +904,7 @@ impl FlightMetrics {
             max_angle_of_attack_rad: self.max_angle_of_attack,
             max_angle_of_attack_off_rail_rad: self.max_angle_of_attack_off_rail,
             min_sustainer_static_margin_cal: self.min_sustainer_static_margin,
+            max_sustainer_moment_slope_per_rad: self.max_sustainer_moment_slope,
             late_ignitions: self.late_ignitions.clone(),
             max_height_after_late_ignition_m: self.max_height_after_late_ignition,
             landing,
@@ -1016,14 +1029,11 @@ impl Observer for FlightMetrics {
             }
             let least_static = least_margin(step, a, b, &entries, static_of)?;
             // After a separation the step is the sustainer's, its first entry its own at the
-            // split (#670).
-            if self.after_separation
-                && let Some(least) = least_static
-                && self
-                    .min_sustainer_static_margin
-                    .is_none_or(|peak| replaces(least.value, peak.value))
-            {
-                self.min_sustainer_static_margin = Some(least);
+            // split (#670). Kept as under power: a NaN first, and the moment slope where the
+            // margin is undefined.
+            if self.after_separation {
+                keep_least_static(&mut self.min_sustainer_static_margin, &entries, least_static);
+                keep_moment_without_margin(&mut self.max_sustainer_moment_slope, &entries);
             }
             for (least, slot) in [
                 (least_static, &mut self.min_static_margin),
@@ -1042,7 +1052,7 @@ impl Observer for FlightMetrics {
             // middle says whether a motor burns through the step. A NaN counts as burning.
             let thrust_n = samples[1].thrust_n;
             if thrust_n > 0.0 || thrust_n.is_nan() {
-                keep_powered(&mut self.min_powered_static_margin, &entries, least_static);
+                keep_least_static(&mut self.min_powered_static_margin, &entries, least_static);
                 keep_moment_without_margin(&mut self.max_powered_moment_slope, &entries);
             }
             self.stability.push(end);
@@ -1274,10 +1284,10 @@ fn keep_highest(slot: &mut Option<Peak>, best: Peak) {
     }
 }
 
-/// Keeps the least static margin of a step where a motor burns in `slot`: a NaN among the step's
-/// `entries` first, which then stays, so a broken number can't hide the flag; else `least`, the
-/// step's least, when it [`replaces`] the slot's.
-fn keep_powered(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option<Peak>) {
+/// Keeps the least static margin of a step in `slot` (one where a motor burns, or the sustainer's):
+/// a NaN among the step's `entries` first, which then stays, so a broken number can't hide the
+/// flag or warning; else `least`, the step's least, when it [`replaces`] the slot's.
+fn keep_least_static(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option<Peak>) {
     if slot.is_some_and(|peak| peak.value.is_nan()) {
         return;
     }
@@ -1300,7 +1310,7 @@ fn keep_powered(slot: &mut Option<Peak>, entries: &[Stability; 3], least: Option
     }
 }
 
-/// Keeps in `slot` the largest static pitch-moment slope among a powered step's `entries` where
+/// Keeps in `slot` the largest static pitch-moment slope among a step's `entries` where
 /// the static margin is undefined: a NaN first, which then stays, so a broken number can't hide
 /// the flag; else a larger slope.
 fn keep_moment_without_margin(slot: &mut Option<Peak>, entries: &[Stability; 3]) {
@@ -3231,6 +3241,79 @@ mod tests {
         let powered = powered.unwrap();
         assert_eq!((powered.value, powered.time_s), (-1e-13, 0.25));
         assert_eq!(names(Some(powered)), ["unstable_under_power"]);
+    }
+
+    /// [`watch_powered`]'s steps in a coast after a separation: the sustainer's.
+    fn watch_sustainer(
+        margin_cal: fn(f64) -> Option<f64>,
+        moment_slope_per_rad: Option<fn(f64) -> f64>,
+    ) -> FlightMetrics {
+        let sim = valetudo(Environment::standard(site()).unwrap(), capped(2.0));
+        let template = fly(&sim).0.final_sample;
+        let mut metrics = FlightMetrics::new();
+        metrics.after_separation = true;
+        let mut start = 0.0;
+        for end in [0.5, 1.0, 2.0] {
+            let step = PoweredStep {
+                template,
+                span: (start, end),
+                thrust_n: |_| 0.0,
+                margin_cal,
+                moment_slope_per_rad,
+            };
+            metrics.step(&step).unwrap();
+            start = end;
+        }
+        metrics
+    }
+
+    #[test]
+    fn the_sustainers_margin_keeps_a_nan_and_a_moment_without_a_margin() {
+        // #670: a NaN at a later step's middle, after a stable start, is kept, and nothing
+        // replaces it; a stable margin throughout is the least.
+        let metrics = watch_sustainer(|t| Some(if t == 0.75 { f64::NAN } else { 0.8 }), None);
+        let least = metrics.min_sustainer_static_margin.unwrap();
+        assert!(least.value.is_nan() && least.time_s == 0.75, "{least:?}");
+        let metrics = watch_sustainer(|_| Some(0.8), Some(|_| 3.0));
+        assert_eq!(metrics.min_sustainer_static_margin.unwrap().value, 0.8);
+        assert_eq!(metrics.max_sustainer_moment_slope, None);
+        // No margin anywhere: the largest moment slope, and a NaN kept the same way.
+        const TINY: f64 = 1.0 / 1_073_741_824.0;
+        let metrics = watch_sustainer(|_| None, Some(|t| if t == 0.75 { TINY } else { -1.0 }));
+        assert_eq!(metrics.min_sustainer_static_margin, None);
+        let peak = metrics.max_sustainer_moment_slope.unwrap();
+        assert_eq!((peak.value, peak.time_s), (TINY, 0.75));
+        let metrics = watch_sustainer(
+            |_| None,
+            Some(|t| if t == 0.75 { f64::NAN } else { 5.0 * t }),
+        );
+        let peak = metrics.max_sustainer_moment_slope.unwrap();
+        assert!(peak.value.is_nan() && peak.time_s == 0.75, "{peak:?}");
+        // Before any separation, neither is kept.
+        let metrics = watch_powered(|_| None, Some(|_| 3.0));
+        assert_eq!(metrics.min_sustainer_static_margin, None);
+        assert_eq!(metrics.max_sustainer_moment_slope, None);
+    }
+
+    #[test]
+    fn keep_highest_keeps_a_nan_first_and_then_holds_it() {
+        let at = |value: f64| Peak {
+            value,
+            time_s: value,
+            height_above_ground_m: 0.0,
+        };
+        let mut slot = None;
+        keep_highest(&mut slot, at(1.0));
+        keep_highest(&mut slot, at(0.5));
+        assert_eq!(slot.unwrap().value, 1.0);
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(9.0));
+        assert!(slot.unwrap().value.is_nan());
+        let mut slot = None;
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(f64::NAN));
+        keep_highest(&mut slot, at(2.0));
+        assert!(slot.unwrap().value.is_nan());
     }
 
     #[test]

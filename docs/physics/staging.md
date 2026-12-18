@@ -122,13 +122,14 @@ summary calls the top
   the summary keeps the highest the rocket reached (`max_height_after_late_ignition_m`, found
   inside steps as a peak is), and the motor's index, ignition time and time since the apogee
   (`late_ignitions`). The flight's highest height, which the wind's and the weather profile's
-  warnings read, takes it.
+  warnings read, takes it, as does `hpr mc`'s count of scattered flights past the profile's top.
+  `hpr sim`'s scattered flights stop at their apogee, so its count can't see a second climb.
 - **A warning names each such motor**, with its ignition time, the time since the apogee and how
   high the rocket went from there. Where that is above the apogee, it says the apogee reads low,
   the side that flatters a waiver's ceiling.
 
-For example, the synthetic two-stage design, flown whole off a 6 m (20 ft) vertical rail in calm
-air with its sustainer's I175 carried unlit, peaks at 2,143 m (7,029 ft) at 17.0 s. Lit 0.5 s
+For example, the synthetic two-stage design, flown whole (its stages never part) off a 6 m
+(20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at 2,143 m (7,029 ft) at 17.0 s. Lit 0.5 s
 after that, still nose up, the I175 climbs it to 3,261 m (10,697 ft) at 32.1 s, 52% above the
 apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
 apogee, and says the apogee reads low.

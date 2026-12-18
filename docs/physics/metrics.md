@@ -147,10 +147,10 @@ is the apogee of the part that keeps the nose (body 0). If an
 summary has no apogee (`None`): what the charge leaves at the nose is lighter, and coasts to a
 height of its own. [Ejected pieces](recovery.md#ejected-pieces) gives each case.
 
-The apogee is the first peak, where the vertical speed first falls through zero. A motor lit
-after it can climb the rocket higher. The summary then lists each such motor in `late_ignitions`
-and keeps the highest height from the first one on in `max_height_after_late_ignition_m`, and the
-flight warns of [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)
+A motor lit after the apogee can climb the rocket higher. The summary then lists each such
+motor in `late_ignitions` and keeps the highest height from the first one on in
+`max_height_after_late_ignition_m`, which the `hpr sim` readout doesn't print but its warning
+does, and the flight warns of [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)
 ([Staging: a motor lit after the apogee](staging.md#a-motor-lit-after-the-apogee)).
 
 A flight ends when its center of mass comes back down to the site's height, so a landing is at
@@ -530,7 +530,10 @@ from the first separation to apogee or the first deployment, on the sustainer's 
 found as `min_static_margin_cal` is, powered or coasting. Below zero, the flight warns of
 [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
 unstable sustainer, and HPR Sim's flights of one differ off a rod and off a rail
-([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee.
+([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee. Where
+the sustainer's margin is undefined, `max_sustainer_moment_slope_per_rad` keeps the largest
+pitch-moment slope there, as below for a rocket under power; above zero, the flight warns of
+#670 too.
 
 A flight that is unstable while a motor burns raises one of two flags, and its apogee is not a
 prediction ([#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)). Unstable means the air turns

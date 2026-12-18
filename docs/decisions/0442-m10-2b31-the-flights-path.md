@@ -40,7 +40,10 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
    event, with its ignition time and the time since the apogee (`late_ignitions`). From the first
    such ignition on it keeps the highest height of the center of mass, searched inside steps as
    a peak is (`max_height_after_late_ignition_m`). `highest_height_m` takes it, so the wind's
-   and the weather profile's warnings read a second climb. `KnownIssue::MotorLitAfterApogee`
+   and the weather profile's warnings read a second climb; so does `hpr mc`'s count of
+   scattered flights past the profile's top (`summary_top_m`). `hpr sim`'s scattered flights
+   stop at their apogee, so they can't, and its page says so. The warning's top also takes a body
+   split from the flight after the ignition, where a climb coasts on in separated bodies. `KnownIssue::MotorLitAfterApogee`
    names each motor by its designation, with both times and the height from there. Above the
    apogee, it says the apogee reads low. The apogee itself stays the first peak: recovery set for
    apogee fires there, and the issue's *done when* asks for the highest height, not a moved
@@ -50,21 +53,23 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
    logged calm, vertical flight of such a rocket was found.
 3. **#670 warns on a sustainer's margin below zero.** The watcher keeps the least static margin
    from the first separation to apogee or the first deployment, the sustainer's own, found as
-   the flight's least is (`min_sustainer_static_margin_cal`). `KnownIssue::UnstableSustainer`
-   warns below zero, a NaN counting, and quotes the margin rounded down, its time and the rod
+   the flight's least is (`min_sustainer_static_margin_cal`), a NaN in any step kept as under
+   power, and where that margin is undefined the largest pitch-moment slope
+   (`max_sustainer_moment_slope_per_rad`). `KnownIssue::UnstableSustainer` warns on a margin
+   below zero or a slope above zero, a NaN counting, and quotes the margin rounded down, its time and the rod
    against the rail. A powered sustainer and a coasting one both count: the register's row is
    about the sustainer, not its motor.
 4. **#1538 warns past 5° in the first second off the rail.** The watcher keeps the largest angle
    of attack from the rail exit to 1 s after it, before apogee, at every instant
    (`max_angle_of_attack_off_rail_rad`). `KnownIssue::OffRailAngleOfAttack` warns past 5°. That
-   is the lowest angle of the one public test of a body alone at a hobby rocket's speed,
+   is the lowest angle of the lowest-speed public test found of a body alone,
    Cranfield's at Mach 0.12 from 5° to 17°, which needs a quarter to a half of HPR Sim's body
-   lift ([the body-lift note][body]). Below it the body's lift, which grows as the angle's square,
-   is a small part of the force. A flight on a normal-force table of its own doesn't meet it,
-   as it meets none of the stability issues.
+   lift ([the body-lift note][body]). Below it the body's lift falls off as the angle's square.
+   A flight on a normal-force table of its own doesn't meet it, as it meets none of the stability
+   issues.
 5. **All three are of kind `flight`, with no Mach condition.** `hpr sim`, `hpr mc`'s nominal
    flight, `hpr fit`, `hpr compare` and Python carry them, as the rail's do. The command line's
-   JSON summary gains the four fields.
+   JSON summary gains the five fields.
 
 **Alternatives considered.**
 
@@ -72,7 +77,7 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
   and every report that compares an apogee would read a different event. The warning says which
   is higher.
 - **Warn of #1538 from 9.7°, the report's least angle, or 15°, the flag's.** Rejected: 9.7° is
-  only where the thirteen designs happen to sit, and 15° leaves out most of the measured gap.
+  only where the thirteen designs happen to sit, and 15° leaves out most of the measured test's range, 5° to 17°.
   The 5° edge comes from the measured test's own range.
 - **Warn of #1538 only where the normal force counts against the weight, as the flag does.**
   Rejected: the floor is there for the turn-over near apogee, and the first second off the rail

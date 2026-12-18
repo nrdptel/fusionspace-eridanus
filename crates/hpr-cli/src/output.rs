@@ -1073,11 +1073,14 @@ pub struct SimIssue {
     /// or 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
-    /// at sea level, 1201 or 1494 for a rail-exit speed that reads high, and 1019 for the top Mach
-    /// number, of kind flight. Some messages name another
+    /// at sea level, 1201 or 1494 for a rail-exit speed that reads high, 1019 for the top Mach
+    /// number, 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee
+    /// and 1538 for a steep angle in the first second off the rail, of kind flight. Some messages
+    /// name another
     /// issue on the same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
-    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.
+    /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678, and
+    /// 1514's names 622.
     pub issue: u32,
     /// Which numbers it bears on.
     pub kind: IssueKind,
@@ -1089,7 +1092,8 @@ pub struct SimIssue {
     /// friction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,
     /// 172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's
     /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
-    /// (8) and the center of gravity's (219), and for a design with no rail guides (1201). For 213
+    /// (8) and the center of gravity's (219), for 670 and 1538, and for a design with no rail
+    /// guides (1201). For 1236 the mounts of the motors lit late, for 213
     /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
     /// aft of each step, for 1572 the bases behind a boattail, for 1424 and 1432 the stages whose
     /// overrides meet it, and for 1494 the parts that reach past the aft end the rail's travel is
@@ -1495,6 +1499,10 @@ pub struct Summary {
     /// deployment: the sustainer's, on its own diameter. Below zero, `issue_warnings` has #670.
     /// Null when no sustainer flew on before apogee.
     pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The largest static pitch-moment slope per radian over the same span where the sustainer's
+    /// margin is undefined. Above zero, `issue_warnings` has #670. Null when the margin is
+    /// defined throughout, or no sustainer flew on before apogee.
+    pub max_sustainer_moment_slope_per_rad: Option<Peak>,
     /// The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.
     pub late_ignitions: Vec<LateIgnition>,
     /// The highest the rocket reached, m above the site, from the first motor lit after the

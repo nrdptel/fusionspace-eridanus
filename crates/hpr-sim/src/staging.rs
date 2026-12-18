@@ -1613,7 +1613,15 @@ mod tests {
             top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
             "{top:?} against {apogee:?}"
         );
-        // The staging page's figures: 2,143 m at 17.0 s, then 3,261 m at 32.1 s.
+        // The staging page's figures: 2,143 m (7,029 ft) at 17.0 s, then 3,261 m (10,697 ft) at
+        // 32.1 s, each rounded from the flight's.
+        for (height_m, page_m, page_ft) in [
+            (apogee.height_above_ground_m, 2143.0, 7029.0),
+            (top.value, 3261.0, 10697.0),
+        ] {
+            assert_eq!(height_m.round(), page_m, "{height_m}");
+            assert_eq!((height_m / 0.3048).round(), page_ft, "{height_m}");
+        }
         for (value, page, within) in [
             (apogee.height_above_ground_m, 2143.0, 0.5),
             (apogee.time_s, 17.0, 0.05),
@@ -1648,6 +1656,27 @@ mod tests {
         ] {
             assert!(message.contains(needle), "{needle:?} not in {message}");
         }
+        // A body split from the flight after the ignition that coasts higher still sets the top
+        // the warning gives; one split before the ignition doesn't. The serial plan's booster
+        // stands in for it.
+        let staged = serial_plan()
+            .run(&mut crate::metrics::FlightMetrics::new())
+            .unwrap();
+        let mut body = staged.bodies[0].clone();
+        body.final_sample.height_above_ground_m = top.value + 50.0;
+        let highest_with = |start_s: f64| {
+            let mut split = result.clone();
+            let mut body = body.clone();
+            body.start_sample.time_s = start_s;
+            split.bodies.push(body);
+            let warned = crate::issues::late_ignition_issue_warnings(&assembly, &split, &late);
+            match warned[0].detail {
+                Some(crate::issues::IssueDetail::LateIgnitions { highest_m, .. }) => highest_m,
+                _ => panic!("{warned:?}"),
+            }
+        };
+        assert_eq!(highest_with(lit_s + 1.0), top.value + 50.0);
+        assert_eq!(highest_with(lit_s - 1.0), top.value);
         // Lit before the apogee, as the air start does, it meets none.
         let (early, result, assembly) = flown_whole(Ignition::Time { time_s: 3.0 });
         assert!(early.late_ignitions.is_empty());

@@ -124,8 +124,10 @@ pub(crate) fn fly(
 /// flight itself did, whose own warning is [`crate::sim::beyond_profile`]'s.
 ///
 /// A scattered flight stops at its apogee (`fly`), so its apogee, `heights_m`, m above the ground,
-/// stands for its highest point, as in `hpr mc`; `nominal_top_m` is the flight's own highest
-/// point. A NaN height counts as past, as the flight's own check counts it. Above the top the top
+/// stands for its highest point; `nominal_top_m` is the flight's own highest point. A scattered
+/// flight's second climb after a motor lit past its apogee (#1236) is never flown here, so not
+/// counted; `hpr mc`, which flies each to the ground, counts it, and the flight's own #1236
+/// warning names its own. A NaN height counts as past, as the flight's own check counts it. Above the top the top
 /// level's wind is held and the air continued from it, which no measurement or forecast gives,
 /// and those flights' apogees are flown in it. None without `--weather`, where the wind and the
 /// air are given at every height, or with every scattered flight under the top.

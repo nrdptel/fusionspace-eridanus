@@ -4179,6 +4179,7 @@ fn summary(summary: &FlightSummary) -> Summary {
         max_angle_of_attack_rad: summary.max_angle_of_attack_rad.map(mark),
         max_angle_of_attack_off_rail_rad: summary.max_angle_of_attack_off_rail_rad.map(mark),
         min_sustainer_static_margin_cal: summary.min_sustainer_static_margin_cal.map(mark),
+        max_sustainer_moment_slope_per_rad: summary.max_sustainer_moment_slope_per_rad.map(mark),
         late_ignitions: summary
             .late_ignitions
             .iter()
