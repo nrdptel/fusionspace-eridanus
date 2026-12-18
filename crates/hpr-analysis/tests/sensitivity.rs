@@ -6,6 +6,7 @@
 
 use std::f64::consts::PI;
 
+use hpr_analysis::sensitivity::Factor;
 use hpr_analysis::sensitivity::benchmark::{Ishigami, SobolG};
 use hpr_analysis::sensitivity::morris::{ElementaryEffects, Morris};
 use hpr_analysis::sensitivity::sobol::Sobol;
@@ -314,4 +315,52 @@ fn the_same_seed_gives_the_same_numbers_bit_for_bit() {
         morris.screen(5, |x| f.evaluate(x)).unwrap(),
         morris.screen(5, |x| f.evaluate(x)).unwrap()
     );
+}
+
+#[test]
+fn morris_at_the_advised_paths_often_misses_a_factor_that_acts_in_one_corner() {
+    // x₀ acts only when x₁ and x₂ both sit at their top level. On four levels each is there at
+    // x₀'s step in one path in four, independently (each factor's sign is its own coin), so no
+    // path of r sees x₀ act with probability (15/16)^r: 52% at the guide's ten paths, 27% at
+    // twenty. Then μ* and its standard error are both exactly zero, and the screening looks sure
+    // of a factor whose true μ* isn't zero. The guide warns of this; the test keeps it true.
+    let factors = (0..6)
+        .map(|i| Factor::new(format!("x{i}"), 0.0, 1.0).unwrap())
+        .collect::<Vec<_>>();
+    let f = |x: &[f64]| {
+        let corner = if x[1] > 0.9 && x[2] > 0.9 {
+            10.0 * x[0]
+        } else {
+            0.0
+        };
+        corner + x[3] + 2.0 * x[4] + 3.0 * x[5]
+    };
+    let population = Morris::new(factors.clone(), 4, 2)
+        .unwrap()
+        .population(f)
+        .unwrap();
+    assert!(
+        (population[0].mean_absolute - 10.0 / 16.0).abs() < 1e-12,
+        "{population:?}"
+    );
+    let seeds = 1000;
+    for paths in [10, 20] {
+        let morris = Morris::new(factors.clone(), 4, paths).unwrap();
+        let mut missed = 0;
+        for seed in 0..seeds {
+            let x0 = &morris.screen(seed, f).unwrap().effects[0];
+            if x0.mean_absolute == 0.0 {
+                assert_eq!(x0.mean_absolute_standard_error, 0.0);
+                missed += 1;
+            }
+        }
+        let p = (15.0_f64 / 16.0).powi(paths as i32);
+        let share = f64::from(missed) / seeds as f64;
+        // Four binomial standard errors of the share over the seeds.
+        let bound = 4.0 * (p * (1.0 - p) / seeds as f64).sqrt();
+        assert!(
+            (share - p).abs() < bound,
+            "{paths} paths: {share} missed, expected {p:.3}"
+        );
+    }
 }

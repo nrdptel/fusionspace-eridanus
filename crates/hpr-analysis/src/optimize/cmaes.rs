@@ -51,7 +51,8 @@
 //! ([`Stop::Bounds`]). The chance that a draw falls inside halves with each variable whose mean
 //! sits on a bound, so with many variables near their bounds this comes soon. A best point *on* a
 //! bound is reached only slowly this way; for a bound that binds, leave the variable unbounded on
-//! that side and write the bound as a constraint.
+//! that side and write the bound as a constraint. [`Optimum::at_bound`] says which variables
+//! ended on a bound.
 //!
 //! # Integer variables
 //!
@@ -223,6 +224,44 @@ pub struct Optimum {
     pub spread: f64,
     /// Why it stopped.
     pub stop: Stop,
+    /// For each variable, in the variables' order, the bound its value in `point` ended on, if
+    /// any. An integer variable is on a bound when its value equals it. A continuous one is
+    /// never repaired onto a bound (see [Bounds](self#bounds)), so it counts as on one when its
+    /// value lies within the distribution's final standard deviation in that variable of it:
+    /// `σ √Cᵢᵢ` times the variable's step and its margin scale `Aᵢ`, the steps the run was still
+    /// taking there. Within that of both bounds, the nearer counts. A variable on a bound often
+    /// means the goal pushes it there and nothing holds it back: a constraint missing, or a bound
+    /// to write as a constraint. Empty when the run evaluated no point; read as empty from JSON
+    /// written before it was added.
+    #[serde(default)]
+    pub at_bound: Vec<Option<Bound>>,
+}
+
+/// Which of a variable's two bounds a value is on ([`Optimum::at_bound`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bound {
+    /// The low bound.
+    Low,
+    /// The high bound.
+    High,
+}
+
+/// The bound `x` is on, for `variable` and the run's final standard deviation `sd` in it
+/// ([`Optimum::at_bound`]): exactly for an integer variable, within `sd` for a continuous one,
+/// the nearer if both. An infinite bound is never reached; nor is a bound by a NaN `x`.
+fn bound_reached(variable: &Variable, x: f64, sd: f64) -> Option<Bound> {
+    let (to_low, to_high) = (x - variable.low(), variable.high() - x);
+    let reach = if variable.is_integer() { 0.0 } else { sd };
+    // A finite bound only: an infinite one is ∞ away, which an overflowed spread would reach.
+    let near_low = variable.low().is_finite() && to_low <= reach;
+    let near_high = variable.high().is_finite() && to_high <= reach;
+    match (near_low, near_high) {
+        (true, true) if to_high < to_low => Some(Bound::High),
+        (true, _) => Some(Bound::Low),
+        (false, true) => Some(Bound::High),
+        (false, false) => None,
+    }
 }
 
 /// The serialized form of a number that is finite or `+∞`, the only infinity an [`Optimum`]
@@ -980,16 +1019,23 @@ impl Run {
         let n = self.n;
         // A NaN here can only come of an overflowed σ times a zero: count it as infinite, as
         // `f64::max` would drop it.
-        let spread = (0..n)
+        let sds: Vec<f64> = (0..n)
             .map(|i| self.sigma * self.c[i * n + i].sqrt() * self.scale[i] * self.a[i])
             .map(|t| if t.is_nan() { f64::INFINITY } else { t })
-            .fold(0.0, f64::max);
+            .collect();
+        let spread = sds.iter().copied().fold(0.0, f64::max);
         // A run is only told after a generation is evaluated, so there is a best point; the
         // default is never used.
         let (point, best, evaluation) =
             self.best
                 .clone()
                 .unwrap_or((Vec::new(), Evaluation::feasible(f64::INFINITY), 0));
+        let at_bound = point
+            .iter()
+            .zip(&self.variables)
+            .zip(&sds)
+            .map(|((&x, variable), &sd)| bound_reached(variable, x, sd))
+            .collect();
         Optimum {
             point,
             value: best.value,
@@ -1000,6 +1046,7 @@ impl Run {
             mean: self.mean.clone(),
             spread,
             stop,
+            at_bound,
         }
     }
 }
@@ -1183,6 +1230,113 @@ mod tests {
         };
         assert_eq!(optimum.stop, Stop::Target);
         assert!(optimum.value <= 1e-12);
+    }
+
+    /// A variable the goal pushes onto a bound is reported on it, low or high, continuous or
+    /// integer; one whose best value is inside its bounds, or that has none, isn't.
+    #[test]
+    fn a_variable_pushed_onto_a_bound_is_reported_on_it() {
+        let bounded = |name: &str| {
+            Variable::new(name, 3.0, 1.0)
+                .unwrap()
+                .within(1.0, 5.0)
+                .unwrap()
+        };
+        let vars = vec![
+            bounded("low"),
+            bounded("high"),
+            bounded("inside"),
+            Variable::new("free", 3.0, 1.0).unwrap(),
+            Variable::new("count", 4.0, 1.0)
+                .unwrap()
+                .within(0.0, 8.0)
+                .unwrap()
+                .integer()
+                .unwrap(),
+        ];
+        for seed in 0..5 {
+            let optimum = Cmaes::new(vars.clone())
+                .unwrap()
+                .with_max_evaluations(4000)
+                .unwrap()
+                .minimize(seed, |x| {
+                    x[0] - x[1] + (x[2] - 2.5).powi(2) + (x[3] - 7.0).powi(2) - x[4]
+                })
+                .unwrap();
+            assert_eq!(
+                optimum.at_bound,
+                [
+                    Some(Bound::Low),
+                    Some(Bound::High),
+                    None,
+                    None,
+                    Some(Bound::High)
+                ],
+                "seed {seed}: {optimum:?}"
+            );
+        }
+    }
+
+    /// The rule itself: an integer value only on the bound; a continuous one within the
+    /// standard deviation, the nearer bound if within it of both; never an infinite bound, nor
+    /// for a NaN value.
+    #[test]
+    fn a_bound_is_reached_within_the_final_spread() {
+        let continuous = Variable::new("x", 2.0, 1.0)
+            .unwrap()
+            .within(1.0, 5.0)
+            .unwrap();
+        assert_eq!(bound_reached(&continuous, 1.4, 0.5), Some(Bound::Low));
+        assert_eq!(bound_reached(&continuous, 1.6, 0.5), None);
+        assert_eq!(bound_reached(&continuous, 4.6, 0.5), Some(Bound::High));
+        assert_eq!(bound_reached(&continuous, 2.9, 10.0), Some(Bound::Low));
+        assert_eq!(bound_reached(&continuous, 3.1, 10.0), Some(Bound::High));
+        assert_eq!(
+            bound_reached(&continuous, 3.0, f64::INFINITY),
+            Some(Bound::Low)
+        );
+        assert_eq!(bound_reached(&continuous, f64::NAN, 1.0), None);
+        let free = Variable::new("y", 0.0, 1.0).unwrap();
+        assert_eq!(bound_reached(&free, 1e300, f64::INFINITY), None);
+        let count = Variable::new("n", 1.0, 1.0)
+            .unwrap()
+            .within(0.0, 3.0)
+            .unwrap()
+            .integer()
+            .unwrap();
+        assert_eq!(bound_reached(&count, 0.0, 5.0), Some(Bound::Low));
+        assert_eq!(bound_reached(&count, 1.0, 5.0), None);
+        assert_eq!(bound_reached(&count, 3.0, 5.0), Some(Bound::High));
+    }
+
+    /// The bounds an optimum reached survive JSON, and an optimum written before they were
+    /// reported reads with none.
+    #[test]
+    fn the_bounds_reached_survive_json_and_older_files_read() {
+        let vars = vec![
+            Variable::new("x", 3.0, 1.0)
+                .unwrap()
+                .within(1.0, 5.0)
+                .unwrap(),
+        ];
+        let optimum = Cmaes::new(vars)
+            .unwrap()
+            .with_max_evaluations(500)
+            .unwrap()
+            .minimize(1, |x| x[0])
+            .unwrap();
+        assert_eq!(optimum.at_bound, [Some(Bound::Low)]);
+        let json = serde_json::to_string(&optimum).unwrap();
+        assert!(json.contains("\"at_bound\":[\"low\"]"), "{json}");
+        assert_eq!(serde_json::from_str::<Optimum>(&json).unwrap(), optimum);
+        let older = json.replace(",\"at_bound\":[\"low\"]", "");
+        assert!(!older.contains("at_bound"), "{older}");
+        assert!(
+            serde_json::from_str::<Optimum>(&older)
+                .unwrap()
+                .at_bound
+                .is_empty()
+        );
     }
 
     /// Steps far larger than the bounds can't draw a first candidate: an error, not a hang.

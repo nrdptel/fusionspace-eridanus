@@ -21,8 +21,10 @@ use std::error::Error;
 use hpr::hpr_aero::AeroModel;
 use hpr::hpr_analysis::optimize::cmaes::Cmaes;
 use hpr::hpr_analysis::optimize::{Evaluation, Variable};
+use hpr::hpr_atmos::{Atmosphere, Ussa76};
 use hpr::hpr_io::orc;
-use hpr::hpr_sim::{Adaptive, FlightMetrics, FlightSettings, Method};
+use hpr::hpr_sim::flutter::FIGURE_3_BAND;
+use hpr::hpr_sim::{Adaptive, FlightMetrics, FlightSettings, FlutterPanel, Method};
 use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
 use hpr::{
     CanopyType, Device, DeviceDrag, Environment, FinCrossSection, FinPlanform, Flight, Motor,
@@ -51,6 +53,14 @@ const RAIL_M: f64 = 3.0;
 
 /// The body tube's length, m: fixed, so that every design with one nose cone has one shape.
 const BODY_M: f64 = 1.0;
+
+/// The launch site's height, m, taken as above sea level for its air.
+const SITE_M: f64 = 1400.0;
+
+/// The fins' root chord, tip chord and thickness, m: 3.175 mm (0.125 in) G10.
+const FIN_ROOT_M: f64 = 0.14;
+const FIN_TIP_M: f64 = 0.05;
+const FIN_THICKNESS_M: f64 = 0.003175;
 
 /// The five 54 mm motors of the built-in catalog that fit the 18 in motor tube.
 const MOTORS: [&str; 5] = ["J450DM", "J760", "J300LR", "K400C", "K940"];
@@ -199,12 +209,27 @@ fn main() -> Result<(), Box<dyn Error>> {
     let hit = |flown: &Flown| (flown.apogee_m - TARGET_M).abs() <= HIT_M && flown.keeps_limits();
     let met_again = hit(&again) && hit(&tighter);
     println!(
-        "Both flights within {HIT_M} m of 3,048 m and within every limit: {}",
+        "Both flights within {HIT_M} m of 3,048 m and within the margin and rail-exit limits: {}",
         if met_again { "yes" } else { "no" }
     );
     if !met_again {
         return Err("the winner flown again misses the target or breaks a limit".into());
     }
+
+    // Flutter isn't among the limits: HPR Sim has no shear modulus for G10. Martin's figure 3
+    // (NACA TN 4197) gives the one these fins would need to sit below its band at the site's air.
+    let panel = FlutterPanel::new(
+        2.0 * fin_span_m / (FIN_ROOT_M + FIN_TIP_M),
+        FIN_TIP_M / FIN_ROOT_M,
+        FIN_THICKNESS_M / FIN_ROOT_M,
+    )?;
+    let site_air = Ussa76::standard().air(SITE_M)?.air;
+    let needed_pa = panel.denominator_pa(site_air.pressure_pa)? / FIGURE_3_BAND[0];
+    println!(
+        "The limits leave out flutter. Below Martin's band at the site, these fins need a shear \
+         modulus above {:.1} GPa; HPR Sim has none for G10.",
+        needed_pa / 1e9
+    );
     Ok(())
 }
 
@@ -255,12 +280,12 @@ impl Design {
                 Fins::new(
                     3,
                     FinPlanform::Trapezoidal {
-                        root_chord_m: 0.14,
-                        tip_chord_m: 0.05,
+                        root_chord_m: FIN_ROOT_M,
+                        tip_chord_m: FIN_TIP_M,
                         span_m: self.fin_span_m,
                         sweep_m: 0.08,
                     },
-                    0.003175,
+                    FIN_THICKNESS_M,
                     material("fiberglass_g10")?,
                 )
                 .with_cross_section(FinCrossSection::Rounded),
@@ -333,7 +358,7 @@ impl Flyer {
     fn fly(&mut self, motor: &Motor, design: &Design) -> Result<Flown, Box<dyn Error>> {
         let rocket = design.rocket(motor)?;
         let environment =
-            Environment::new(32.99, -106.97, 1400.0)?.with_constant_wind(5.0, 270.0)?;
+            Environment::new(32.99, -106.97, SITE_M)?.with_constant_wind(5.0, 270.0)?;
         let mut simulation = Flight::builder(&rocket, &environment, RAIL_M)
             .inclination_deg(85.0)
             .heading_deg(270.0)
