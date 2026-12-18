@@ -129,9 +129,9 @@ summary calls the top
   the side that flatters a waiver's ceiling.
 
 For example, the synthetic two-stage design, flown whole (its stages never part) off a 6 m
-(20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at 2,143 m (7,029 ft) at 17.0 s. Lit 0.5 s
-after that, still nose up, the I175 climbs it to 3,261 m (10,697 ft) at 32.1 s, 52% above the
-apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
+(20 ft) vertical rail in calm air, its sustainer's I175 set to light on a timer, peaks at
+2,140 m (7,030 ft) at 17.0 s. Lit 0.5 s after that, still nose up, the I175 climbs it to
+3,260 m (10,700 ft) at 32.1 s, 52% above the apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
 apogee, and says the apogee reads low.
 
 ### Powered separation

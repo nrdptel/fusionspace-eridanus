@@ -3145,7 +3145,8 @@ pub fn late_ignition_issue_warnings(
         .iter()
         .map(|late| late.time_s)
         .fold(f64::INFINITY, f64::min);
-    let split_after = |start: &crate::recovery::BodySample| !(start.time_s < first_s);
+    let split_after =
+        |start: &crate::recovery::BodySample| start.time_s.is_nan() || start.time_s >= first_s;
     let bodies = result
         .bodies
         .iter()
@@ -3204,10 +3205,10 @@ pub fn sustainer_issue_warnings(summary: &FlightSummary) -> Vec<IssueWarning> {
     // Written out so a NaN warns.
     let least = summary
         .min_sustainer_static_margin_cal
-        .filter(|least| !(least.value >= 0.0));
+        .filter(|least| least.value.is_nan() || least.value < 0.0);
     let turned_away = summary
         .max_sustainer_moment_slope_per_rad
-        .is_some_and(|peak| !(peak.value <= 0.0));
+        .is_some_and(|peak| peak.value.is_nan() || peak.value > 0.0);
     if least.is_none() && !turned_away {
         return Vec::new();
     }
