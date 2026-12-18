@@ -518,10 +518,10 @@ same way. `None` for a flight that never left a rail. Past 5°, the flight warns
 [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): HPR Sim's normal force at
 such angles is in question
 ([the flight's path warnings](../VALIDATION.md#the-late-split-and-off-rail-warnings)). Valetudo
-leaving its rail at 16.2 m/s (53 ft/s) into an 8.94 m/s (20 mph) crosswind meets the air at 28.9°
+leaving its rail at 16.2 m/s (53 ft/s) into a 20 mph (8.9 m/s) crosswind meets the air at 28.9°
 there, and then weathercocks: 1.4 s after launch its counted angle is 4.3°. The test
-`a_crosswind_off_the_rail_is_kept_in_the_first_second_alone` flies it, and the 300 m (984 ft)
-wind layer above, which meets calm air off the rail and keeps the first second under 1°.
+`a_crosswind_off_the_rail_is_kept_in_the_first_second_alone` flies it, and the wind layer above,
+whose rocket meets calm air off the rail and keeps the first second under 1°.
 
 ### Unstable under power
 

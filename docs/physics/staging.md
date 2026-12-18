@@ -130,8 +130,8 @@ summary calls the top
 For example, the synthetic two-stage design, flown whole off a 6 m (20 ft) vertical rail in calm
 air with its sustainer's I175 carried unlit, peaks at 2,143 m (7,029 ft) at 17.0 s. Lit 0.5 s
 after that, still nose up, the I175 climbs it to 3,261 m (10,697 ft) at 32.1 s, 52% above the
-apogee printed. The warning reads, in part: "a motor lights after the apogee at 2143 m (7029 ft):
-411I175-14A at 17.5 s, 0.5 s after it. The apogee printed is that first peak".
+apogee printed. The warning names the motor, `411I175-14A`, lit at 17.5 s, 0.5 s after the
+apogee, and says the apogee reads low.
 
 ### Powered separation
 
@@ -745,7 +745,7 @@ In `crates/hpr-sim/src/staging.rs` and `crates/hpr-design/src/config.rs`:
   then, burns out at 3 s plus its burn time.
 - `a_motor_lit_after_the_apogee_warns_and_its_second_climb_is_the_top`: the example above. The
   apogee is the unlit flight's, the late ignition is 0.5 s after it, the second climb is more than
-  100 m above it and in the highest height, and the warning names the motor and its times. Lit at
+  100 m (328 ft) above it and in the highest height, and the warning names the motor and its times. Lit at
   3 s, before the apogee, the same flight meets none.
 - `a_sustainer_unstable_after_the_split_warns`: the serial plan's sustainer is stable, least at
   the split, and meets no warning; with its fins taken off, its margin falls below zero after the
