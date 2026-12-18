@@ -281,8 +281,11 @@ fn bound_reached(variable: &Variable, x: f64, mean: f64, sd: f64) -> Option<Boun
     } else {
         BOUND_REACH_SDS * sd
     };
-    // An infinite bound is ∞ away, beyond any finite reach.
-    match (to_low <= reach, to_high <= reach) {
+    // A finite bound only: 100 times a spread near `f64::MAX` overflows to ∞, which an infinite
+    // bound's distance would meet.
+    let near_low = variable.low().is_finite() && to_low <= reach;
+    let near_high = variable.high().is_finite() && to_high <= reach;
+    match (near_low, near_high) {
         (true, true) if to_high < to_low => Some(Bound::High),
         (true, _) => Some(Bound::Low),
         (false, true) => Some(Bound::High),
@@ -1376,6 +1379,8 @@ mod tests {
         );
         let free = Variable::new("y", 0.0, 1.0).unwrap();
         assert_eq!(bound_reached(&free, 1e300, 1e300, f64::INFINITY), None);
+        // A spread so large that 100 of it overflows.
+        assert_eq!(bound_reached(&free, 1.0, 1.0, 1e307), None);
         let count = Variable::new("n", 1.0, 1.0)
             .unwrap()
             .within(0.0, 3.0)
