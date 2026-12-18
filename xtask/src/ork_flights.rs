@@ -1346,8 +1346,8 @@ pub(crate) const MARGIN_ISSUES: &str = "margin_issues";
 /// (`hpr_sim::issues::layout_stability_issue_warnings`: #64, #325, #730, #326, #679), the fins'
 /// carryover on the stack the margin is taken on (#1020) and a shoulder out of place (#1777), as
 /// `hpr::Flight` wires them, and #1290 and #1198 where the step's Mach number meets them. A drag of
-/// the flight's own keeps them all; a normal-force table of its own meets none of them (it would
-/// meet #672 instead, and the report flies no such table). #172, which every margin meets, is not
+/// the flight's own keeps them all; a normal-force table of its own keeps only #1777, a mass
+/// issue, and swaps the rest for #672 (the report flies no such table). #172, which every margin meets, is not
 /// listed: the section says so. Each is `{"number", "what"}`, `what` being the warning's text
 /// without its number, link or the flight's top speed.
 fn margin_issues(
@@ -1357,28 +1357,28 @@ fn margin_issues(
     time_s: f64,
 ) -> Vec<Value> {
     use hpr_sim::issues;
-    if aero.normal_force_table().is_some() {
-        return Vec::new();
-    }
     let at = Some(hpr_sim::metrics::Peak {
         value: mach,
         time_s,
         // No warning here reads the height.
         height_above_ground_m: f64::NAN,
     });
-    let mut warnings = issues::layout_stability_issue_warnings(layout, at);
-    warnings.extend(issues::fin_carryover_issue_warnings(
-        &[(layout, aero, at)],
-        at,
-    ));
-    warnings.extend(issues::shoulder_issue_warnings(layout, at));
-    // #1290 from Mach 0.6 and #1198 past 0.8, judged at the step; #172 holds on every margin, so
-    // the section's lead-in names it once rather than each flight.
-    warnings.extend(
-        issues::stability_issue_warnings(None, at, at)
-            .into_iter()
-            .filter(|warning| warning.number() != 172),
-    );
+    // A shoulder out of place is the mass's, which a table of the flight's own keeps.
+    let mut warnings = issues::shoulder_issue_warnings(layout, at);
+    if aero.normal_force_table().is_none() {
+        warnings.extend(issues::layout_stability_issue_warnings(layout, at));
+        warnings.extend(issues::fin_carryover_issue_warnings(
+            &[(layout, aero, at)],
+            at,
+        ));
+        // #1290 from Mach 0.6 and #1198 past 0.8, judged at the step; #172 holds on every margin,
+        // so the section's lead-in names it once rather than each flight.
+        warnings.extend(
+            issues::stability_issue_warnings(None, at, at)
+                .into_iter()
+                .filter(|warning| warning.number() != 172),
+        );
+    }
     warnings
         .iter()
         .map(|warning| {
