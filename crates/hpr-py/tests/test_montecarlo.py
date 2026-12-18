@@ -206,8 +206,9 @@ def test_the_nominal_flight_and_the_dispersion(runs):
     assert repr(run) == f"MonteCarlo(runs={RUNS}, seed={SEED}, failed={run.failed})"
     # The nominal flight's known issues, as `hpr mc` warns of them. The guide rocket has no rail
     # button or launch lug, so its rail-exit speed reads high (#1201, M10.2b18, ADR-440).
-    warned = [(w["issue"], w["kind"], w["parts"], w["message"]) for w in run.issue_warnings]
-    assert warned == [(i["issue"], i["kind"], i["parts"], i["message"]) for i in output["issues"]]
+    keys = ("issue", "kind", "url", "parts", "message")
+    warned = [tuple(w[key] for key in keys) for w in run.issue_warnings]
+    assert warned == [tuple(i[key] for key in keys) for i in output["issues"]]
     assert 1201 in [issue for issue, *_ in warned]
 
 
@@ -367,3 +368,9 @@ def test_a_flight_tips_off_by_default_and_tip_off_false_holds_it_straight(repo, 
         assert output["launch"]["tip_off"] is (not flag)
         assert height(run.nominal) == output["nominal"]["apogee_m"]
         assert height(run.nominal) == height(flight.summary)
+        # On its two buttons the rail-exit speed draws no #1201 (M10.2b18), and the run's
+        # warnings are `hpr mc`'s.
+        keys = ("issue", "kind", "url", "parts", "message")
+        warned = [tuple(w[key] for key in keys) for w in run.issue_warnings]
+        assert warned == [tuple(i[key] for key in keys) for i in output["issues"]]
+        assert 1201 not in [issue for issue, *_ in warned]
