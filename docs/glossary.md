@@ -583,10 +583,11 @@ The aerodynamics leaves them out. See [Mass properties](physics/mass.md#fin-fill
 The lift a fin set puts on the body tube beside its root: the fins turn the flow, and the body
 between them carries some of the push. NACA Report 1307 gives it as a share of the fins' lift,
 acting a tenth to a half of the way back along the root chord at low speed and further back
-faster than sound. HPR Sim, like Barrowman's method and OpenRocket, counts the body's effect on
+faster than sound. HPR Sim, like Barrowman's 1966 method and OpenRocket 24.12, counts the body's effect on
 the fins' own lift but leaves the carryover out. That usually reads the margin low, the safe side.
-Where the rocket's [center of pressure](#center-of-pressure-cp) sits aft of where a set's
-carryover acts, a flight warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020).
+Lift added ahead of the [center of pressure](#center-of-pressure-cp) moves it forward, which cuts
+the margin. So where the center of pressure sits aft of where a set's carryover acts, a flight
+warns of [#1020, the fins' carryover](https://github.com/nrdptel/fusionspace-eridanus/issues/1020).
 See [Stability for certification](stability-for-certification.md#accuracy-of-the-margin).
 
 ### Fineness ratio
@@ -738,10 +739,11 @@ site, weighting each more as the site nears it (bilinear interpolation). See
 
 ### Haack series
 
-A family of nose and transition shapes drawn from Sears and Haack's bodies of least wave drag, set by
-one parameter, $C$: $C = 0$ is the von Kármán (LD-Haack) ogive and $C = 1/3$ the LV-Haack. Its
-profile leaves the tip square to the axis, so faster than sound HPR Sim flies the tip on a
-[Newtonian cap](#newtonian-cap). See [Shapes](physics/shapes.md#profiles).
+A family of nose and transition shapes drawn from the bodies of least [wave drag](#wave-drag) that
+Sears and Haack worked out, set by one parameter, $C$: $C = 0$ is the von Kármán (least drag for
+a given length and diameter) and $C = 1/3$ the LV-Haack (for a given length and volume). Its
+profile is perpendicular to the axis at the tip, so the tip is blunt though it looks pointed, and
+faster than sound HPR Sim flies it on a [Newtonian cap](#newtonian-cap). See [Shapes](physics/shapes.md#profiles).
 
 ### Height above sea level (MSL)
 
@@ -915,11 +917,11 @@ converted first. See [ERA5 weather files](format/era5.md#the-netcdf-reader).
 
 ### Newtonian cap
 
-The small front of a blunt or vertical nose tip that HPR Sim flies by
-[Newtonian theory](#newtonian-theory) faster than sound, because the shock-expansion method can't
-start at a 90° tip. Behind the cap, where the body's slope falls to the hand-over angle, the method
-takes over. It is checked on one sphere-cone only. A flight that uses it warns of
-[#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681). See
+The small blunt end of a nose tip that HPR Sim flies by [Newtonian theory](#newtonian-theory)
+faster than sound, because the shock-expansion method, which marches the flow along the body, can't
+start where the profile is perpendicular to the axis. Behind the cap, where the body's slope falls
+to a set angle, that method takes over. It is checked on one sphere-cone only. A flight that uses
+it warns of [#681, a blunt tip faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/681). See
 [Aerodynamics](physics/aero.md#blunt-tips).
 
 ### Newtonian theory

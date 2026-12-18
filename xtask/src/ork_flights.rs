@@ -1345,10 +1345,11 @@ pub(crate) const MARGIN_ISSUES: &str = "margin_issues";
 /// the rod-clearance step's Mach number `mach` and time `time_s` (issue #2023): the shape's
 /// (`hpr_sim::issues::layout_stability_issue_warnings`: #64, #325, #730, #326, #679), the fins'
 /// carryover on the stack the margin is taken on (#1020) and a shoulder out of place (#1777), as
-/// `hpr::Flight` wires them. The report's flights fly HPR Sim's own normal force, so each holds
-/// whatever the drag. The issues every margin meets (#172, #1290, #1198) are not listed: the
-/// section says so. Each is `{"number", "what"}`, `what` being the warning's text without its
-/// number, link or the flight's top speed.
+/// `hpr::Flight` wires them, and #1290 and #1198 where the step's Mach number meets them. A drag of
+/// the flight's own keeps them all; a normal-force table of its own meets none of them (it would
+/// meet #672 instead, and the report flies no such table). #172, which every margin meets, is not
+/// listed: the section says so. Each is `{"number", "what"}`, `what` being the warning's text
+/// without its number, link or the flight's top speed.
 fn margin_issues(
     layout: &hpr_design::Layout,
     aero: &hpr_aero::AeroModel,
@@ -1356,6 +1357,9 @@ fn margin_issues(
     time_s: f64,
 ) -> Vec<Value> {
     use hpr_sim::issues;
+    if aero.normal_force_table().is_some() {
+        return Vec::new();
+    }
     let at = Some(hpr_sim::metrics::Peak {
         value: mach,
         time_s,
@@ -1368,6 +1372,13 @@ fn margin_issues(
         at,
     ));
     warnings.extend(issues::shoulder_issue_warnings(layout, at));
+    // #1290 from Mach 0.6 and #1198 past 0.8, judged at the step; #172 holds on every margin, so
+    // the section's lead-in names it once rather than each flight.
+    warnings.extend(
+        issues::stability_issue_warnings(None, at, at)
+            .into_iter()
+            .filter(|warning| warning.number() != 172),
+    );
     warnings
         .iter()
         .map(|warning| {
@@ -1403,8 +1414,16 @@ fn margin_issues_section(report: &Value) -> String {
     // Each issue with its text and the flights it covers, by design: each design once, with
     // its flights' motors in the report's order.
     let mut met: Vec<MetIssue> = Vec::new();
-    for flight in report["flights"].as_array().unwrap_or(&empty) {
-        let design = flight["design"].as_str().unwrap_or_default();
+    let flights = report["flights"].as_array().unwrap_or(&empty).iter();
+    let probes = report["probes"].as_array().unwrap_or(&empty).iter();
+    for (flight, probe) in flights.map(|f| (f, false)).chain(probes.map(|p| (p, true))) {
+        let name = flight["design"].as_str().unwrap_or_default();
+        let design = if probe {
+            format!("the pod probe {name}")
+        } else {
+            name.to_owned()
+        };
+        let design = design.as_str();
         let motors = flight["motors"].as_str().unwrap_or_default();
         for issue in flight[MARGIN_ISSUES].as_array().unwrap_or(&empty) {
             let Some(number) = issue["number"].as_u64() else {
@@ -1430,11 +1449,13 @@ fn margin_issues_section(report: &Value) -> String {
     }
     met.sort_by_key(|(number, _, _)| *number);
     let mut out = String::from(
-        "\n## Known issues\n\nOpen issues that bear on hpr's margins in this report, each with \
-         the flights whose design meets it at the rod-clearance step. None of them changes a \
-         number here. Each says which way it may err, or that the way is not measured. The \
-         issues every margin meets (#172, #1290 and #1198) are not listed: they are on the \
-         stability page ([accuracy of the margin][margin-accuracy]).\n\n",
+        "\n## Known issues\n\nIssues that bear on hpr's margins in this report, the flights' and \
+         the pod probes', each with the flights whose design meets it at the rod-clearance step's \
+         Mach number. None of them changes a number here. Each says which way it may err, or \
+         that the way is not measured. One more bears on every margin and is not listed: \
+         [issue #172](https://github.com/nrdptel/fusionspace-eridanus/issues/172), margins that \
+         read high on four private designs, cause unknown (the stability page's [accuracy of the \
+         margin][margin-accuracy]).\n\n",
     );
     for (number, what, designs) in &met {
         let flights: Vec<String> = designs
@@ -2956,7 +2977,6 @@ pub(crate) fn page(report: &Value) -> String {
             fixed(&hpr["mass_kg"], 4),
         ));
     }
-    out.push_str(&margin_issues_section(report));
     let checked: Vec<&Value> = report["flights"]
         .as_array()
         .unwrap_or(&empty)
@@ -2981,6 +3001,7 @@ pub(crate) fn page(report: &Value) -> String {
             ));
         }
     }
+    out.push_str(&margin_issues_section(report));
     out.push_str(&descents_table(report));
     out.push_str(&unpowered_table(report));
     out.push_str(&aborted_table(report));
@@ -4212,16 +4233,22 @@ mod tests {
             flight
         };
         let carryover = "the carryover may read high";
+        let mut checked = flight("Plain", "[B6-4]", Vec::new());
+        checked["design_errors_accepted"] = json!(["a finding"]);
         let report = json!({ "flights": [
             flight("Hack", "[C11-5]", vec![issue(1020, carryover)]),
             flight("Plain", "[A8-3]", Vec::new()),
             flight("Hack", "[D12-3]", vec![issue(1020, carryover), issue(730, "behind")]),
             flight("Stack", "[H148R-0; H148R-0]", vec![issue(1020, carryover)]),
+            checked,
+        ], "probes": [
+            flight("pods-winglets-2", "[H128W-0]", vec![issue(1020, carryover)]),
+            flight("pods-none", "[H128W-0]", Vec::new()),
         ]});
         let section = margin_issues_section(&report);
         assert!(section.starts_with("\n## Known issues\n\n"), "{section}");
         assert!(
-            section.contains("(#172, #1290 and #1198) are not listed"),
+            section.contains("One more bears on every margin and is not listed: [issue #172]"),
             "{section}"
         );
         let lines: Vec<&str> = section.lines().filter(|l| l.starts_with("- ")).collect();
@@ -4231,12 +4258,19 @@ mod tests {
                 "- [issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730): \
                  behind. **Covers:** Hack [D12-3].",
                 "- [issue #1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020): \
-                 the carryover may read high. **Covers:** Hack [C11-5], [D12-3] and Stack \
-                 [H148R-0; H148R-0].",
+                 the carryover may read high. **Covers:** Hack [C11-5], [D12-3], Stack \
+                 [H148R-0; H148R-0] and the pod probe pods-winglets-2 [H128W-0].",
             ]
         );
         assert!(!section.contains("Plain"), "{section}");
-        assert!(page(&report).contains("## Known issues"));
+        assert!(!section.contains("pods-none"), "{section}");
+        // The section is its own: the design checks' table sits before its heading, not under it.
+        let page_text = page(&report);
+        let checks = page_text
+            .find("What hpr's design checks object to")
+            .unwrap();
+        let known = page_text.find("## Known issues").unwrap();
+        assert!(checks < known, "{page_text}");
         let none = json!({ "flights": [flight("Plain", "[A8-3]", Vec::new())] });
         assert_eq!(margin_issues_section(&none), "");
         assert!(!page(&none).contains("## Known issues"));
@@ -4280,6 +4314,37 @@ mod tests {
             }
         }
         assert!(texts > 0);
+    }
+
+    /// `margin_issues` judges a flight at the Mach number it is given, the rod-clearance step's,
+    /// not the time: #1290 from Mach 0.6 and #1198 past 0.8, never #172.
+    #[test]
+    fn margin_issues_reads_the_rod_clearance_step_s_mach_number() {
+        // A public pod probe with no pods: no shape issue, so what it meets is the speed's alone.
+        let root = crate::ork::root().unwrap();
+        let bytes =
+            fs::read(root.join("validation/fixtures/ork/pod-flights/pods-none.ork")).unwrap();
+        let read = ork::read(&bytes).unwrap();
+        let design = ork::design(&read.value).value;
+        let layout = design.rocket.layout().unwrap();
+        let aero = hpr_aero::AeroModel::new(&layout).unwrap();
+        let numbers = |mach: f64, time_s: f64| -> Vec<u64> {
+            margin_issues(&layout, &aero, mach, time_s)
+                .iter()
+                .filter_map(|issue| issue["number"].as_u64())
+                .filter(|number| [1290, 1198].contains(number))
+                .collect()
+        };
+        // A time far past any threshold changes nothing: the Mach number decides.
+        assert!(numbers(0.2, 5.0).is_empty());
+        assert_eq!(numbers(0.6, 0.3), [1290]);
+        assert_eq!(numbers(0.9, 0.3), [1290, 1198]);
+        // #172 holds on every margin and the section names it once, not here.
+        assert!(
+            margin_issues(&layout, &aero, 0.9, 0.3)
+                .iter()
+                .all(|issue| issue["number"] != 172)
+        );
     }
 
     /// The committed report's margin issues are HPR Sim's own warnings at the rod-clearance step:

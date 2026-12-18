@@ -446,35 +446,45 @@ The margin's checks, case by case:
   against the body. The warning is per set, and the other fins' own carryover can outweigh
   it, so the margin may still read low where it warns. On the *Base drag hack* example, whose tail
   widens behind its fins, the carryover would lower the margin by 0.015 calibers acting at the
-  fins' center of pressure, and by 0.054 calibers at their quarter chord
+  fins' center of pressure, and by 0.054 calibers acting a quarter of the way back along their
+  root chord
   ([the note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/fin-body-interference.md#5-what-adding-it-would-move)).
   That is this project's own arithmetic, a sample and not a bound. The warning's own point, a
-  tenth of the root chord, is further forward than either, so there the carryover would lower the
-  margin by more. A fin set whose root runs past the aft end of the body it sits on warns too.
+  tenth of the root chord, is further forward than either. The note doesn't work the margin out
+  there, so by how much more it would fall is unknown. A fin set whose root runs past the aft end
+  of the body it sits on warns too.
 
-  On seeing #1020, leave room below the margin HPR Sim prints, and check the design in a program
-  that models the carryover. On a stack whose sustainer's fins warn, HPR Sim can't say whether the
-  booster's carryover outweighs theirs: it doesn't sum the sets. So the stack's margin may read
-  high or low there; leave room for the high side.
+  On seeing [#1020, the fins' carryover](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), read the printed margin as possibly high.
+  Neither HPR Sim nor OpenRocket 24.12 counts the carryover, and no program this project
+  compares with is known to. So keep the margin comfortably above your limit. On a stack whose
+  sustainer's fins warn, HPR Sim can't say whether the booster's carryover outweighs theirs: it
+  doesn't sum the sets. So the stack's margin may read high or low there; leave room for the
+  high side.
 - Faster than sound, past the speed where the body's supersonic method takes over (Mach 1.2 or
   later), a flight warns of [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) for a conical [flare](glossary.md#flare), such as a
   two-stage rocket's interstage, and of [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) for a boattail or a blunt nose tip, such as
-  a von Kármán nose's (a [Haack series](glossary.md#haack-series)). Each warning gives the
-  measurements behind its part, few for both
+  a von Kármán nose's (a [Haack series](glossary.md#haack-series), whose tip is blunt though it
+  looks pointed). Each warning gives the measurements behind its part, few for both
   ([evidence rows G28](evidence.md#g28) and [G29](evidence.md#g29)), and says the margin may read
   high or low. Both bear on the margin in flight past that speed; the
   margin at Mach 0 is untouched.
-  - #680: on the one measured flare, HPR Sim's normal-force slope reads 1.9% low to 13.4% high
-    from Mach 1.9 to 2.96 and about 51% high at 3.95 and 4.63, with its center of pressure within
-    0.05 calibers through Mach 2.96.
-  - #681: a conical boattail of 4° to 9.5° takes a measured increment, within about 15%; a blunt
-    tip's [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
-    sphere-cone, and 37.2% high at Mach 1.5 on the Arcas Robin's nose.
+  - [#680, a flare faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/680): on the one measured flare, HPR Sim's normal-force
+    slope reads 1.9% low to 13.4% high from Mach 1.9 to 2.96, and 51.5% and 50.4% high at 3.95
+    and 4.63. Its center of pressure is within 0.05 calibers through Mach 2.96 and within about
+    0.09 at 3.95.
+  - [#681, a boattail or blunt tip faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/681): a boattail takes Washington and
+    Pettis's measured increment, within about 15% for the conical boattails of 4° to 9.5° it was
+    measured on. One steeper than 16° takes the 16° reading, worth 0.67 to 1.35 calibers of
+    center of pressure on one finless test body's 30° boattail. A blunt tip's
+    [Newtonian cap](glossary.md#newtonian-cap) reads the body 1.2% low to 32.1% high on one
+    sphere-cone, and 37.2% high at Mach 1.5 on the nose of the Arcas Robin, a sounding rocket
+    measured in a NASA wind tunnel.
 
   On seeing either, leave room both ways near a limit that matters past Mach 1.2, and compare the
   margin there with another program's. A flare that isn't conical warns of neither, though it
-  takes the whole body off the supersonic method, which reads the margin high on a test rocket
-  ([#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
+  takes the whole body off the supersonic method. On the test rocket the code checks, that puts
+  the center of pressure aft and reads the margin high
+  ([#2127, a flare that isn't conical](https://github.com/nrdptel/fusionspace-eridanus/issues/2127)).
 - A flight on a normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops HPR Sim's own normal-force warnings,
   [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020), [#680](https://github.com/nrdptel/fusionspace-eridanus/issues/680) and [#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681) among them. It warns of [#672](https://github.com/nrdptel/fusionspace-eridanus/issues/672) in their place: one real RASAero II export has
