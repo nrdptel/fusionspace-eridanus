@@ -53,6 +53,7 @@ closed = [
   { number = 1253, by = "pull request #2115 (M10.2b30, ADR-441): from fewer than 50 landings hpr mc says under its ellipses how much of the next flight each plain one holds, were the landings normal, and points to the next flight's row; the JSON gives each plain ellipse's share; a test pins the note at 10 landings and its absence at 50", fixed = true, first_sort = "flattering", audit = "flattering" },
   { number = 1474, by = "pull request #2115 (M10.2b30, ADR-441): the Monte Carlo page gives the delay's in-flight spread, 1.03 s on 30 logged flights and 0.49 s within a motor type, beside the bench firings', and the motor page says the delay line's band is the code's tolerance, not an interval holding a stated share; no default changes", fixed = true },
   { number = 1727, by = "pull request #2115 (M10.2b30, ADR-441): hpr sim warns where any of the scattered flights behind the apogee's ranges rises past the --weather profile's top, how many did and how far the highest went; a test pins it with the flight itself under the top", fixed = true },
+  { number = 1236, by = "pull request #2123 (M10.2b31, ADR-442): a motor lit after the apogee warns, naming it, its ignition time and the time since the apogee; the summary keeps the highest height from that ignition on, which the warnings' highest height reads, so a second climb above the first peak is reported; staging.md says what happens; tests pin both, a mutation dropping the warning fails", fixed = true },
 ]
 
 [audit]
@@ -674,8 +675,8 @@ sort = "unknown"
 bears_on = "flight path, drift (CG off axis)"
 side = "sign not measured"
 evidence = "HPR Sim turns a rocket with an off-axis CG under thrust and OpenRocket doesn't; no flight measures which is right."
-warned = false
-warned_by = "issues.rs #219 warns a CG off the axis, without naming #668"
+warned = true
+warned_by = "crates/hpr-sim/src/issues.rs: KnownIssue::OffAxisCenterOfGravity's message (#219's) names it on every flight whose center of gravity sits off the axis, the same condition (M10.2b31, ADR-442)"
 
 [[issue]]
 number = 670
@@ -684,8 +685,8 @@ sort = "unknown"
 bears_on = "apogee of an unstable sustainer; flight off a rod or rail"
 side = "sign not measured"
 evidence = "Register row G17: the printed apogee assumes an unstable sustainer stays upright and rod/rail differences are untraced; evidence is reasoning only, no logged flight sets a sign."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::UnstableSustainer in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442): a static margin below zero from the first separation to apogee or the first deployment, in hpr sim, mc, fit, compare and Python; its message gives the least margin, its time and the rod-against-rail case"
 
 [[issue]]
 number = 672
@@ -1755,16 +1756,6 @@ side = "-"
 evidence = "Commit fins-on moment points to score CP; changes the validation report's committed error, not any printed number."
 
 [[issue]]
-number = 1236
-title = "A motor lit after apogee gets no warning, and a second climb isn't counted in th"
-sort = "flattering"
-bears_on = "apogee"
-side = "apogee reads low after a late ignition"
-evidence = "Apogee recorded at the first peak only; a hand model of the staging page's sustainer lit after apogee climbs to 4,400 to 4,660 m against 2,134 m printed."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1239
 title = "Python: three checks and notes hpr sim gives are missing (trigger above apogee, "
 sort = "unknown"
@@ -2237,8 +2228,8 @@ sort = "unknown"
 bears_on = "normal force off the rail in a crosswind; weathercocking"
 side = "sign against reality unknown"
 evidence = "HPR Sim's normal force 1.23-2.71 times RocketPy's at 9.7-25.6 deg off the rail; no independent reference says which is nearer a real rocket."
-warned = false
-warned_by = "the high-angle-of-attack note starts only 1 s after rail exit"
+warned = true
+warned_by = "KnownIssue::OffRailAngleOfAttack in crates/hpr-sim/src/issues.rs (M10.2b31, ADR-442): an angle of attack past 5° from the rail exit to 1 s after it, the window the high angle's flag leaves out, in hpr sim, mc, fit, compare and Python, on HPR Sim's own normal force"
 
 [[issue]]
 number = 1540

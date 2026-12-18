@@ -418,7 +418,7 @@ fn beyond_profile(
     beyond_profile_in_run(
         flight.weather.as_deref(),
         environment.sim(),
-        hpr::hpr_sim::issues::highest_height_m(nominal.result()),
+        hpr::hpr_sim::issues::highest_height_m(nominal.result(), nominal.summary()),
         &scattered_tops_m,
         run.samples.len() - scattered_tops_m.len(),
     )

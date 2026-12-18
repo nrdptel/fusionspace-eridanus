@@ -751,6 +751,33 @@
         "descent_rate_m_s"
       ]
     },
+    "LateIgnition": {
+      "description": "A motor lit after the flight's apogee (#1236).",
+      "type": "object",
+      "properties": {
+        "after_apogee_s": {
+          "description": "How long after the apogee it lit, s.",
+          "type": "number",
+          "format": "double"
+        },
+        "motor": {
+          "description": "Which motor, by its index among the design's motors.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "time_s": {
+          "description": "When it lit, s after launch.",
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "motor",
+        "time_s",
+        "after_apogee_s"
+      ]
+    },
     "Launch": {
       "description": "Where and how the rocket was launched.",
       "type": "object",
@@ -1855,6 +1882,13 @@
             }
           ]
         },
+        "late_ignitions": {
+          "description": "The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LateIgnition"
+          }
+        },
         "launch_height_m": {
           "description": "The center of gravity's height above the launch site at launch, m: not zero, as the rocket\nstands on the rail.",
           "type": [
@@ -1865,6 +1899,17 @@
         },
         "max_acceleration_m_s2": {
           "description": "The top acceleration of the nose tip relative to the launch site's frame, from liftoff\nuntil a recovery device opens, m/s²: the motion's, not what an accelerometer reads.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_angle_of_attack_off_rail_rad": {
+          "description": "The largest angle of attack, rad, from the rail exit to 1 s after it, before apogee: the\nsecond `max_angle_of_attack_rad` leaves out, where a crosswind turns a rocket just off the\nrail. Past 5°, `issue_warnings` has #1538. Null for a flight that never left a rail.",
           "anyOf": [
             {
               "$ref": "#/$defs/Peak"
@@ -1909,6 +1954,17 @@
         },
         "max_dynamic_pressure_pa": {
           "description": "The top dynamic pressure, Pa.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_height_after_late_ignition_m": {
+          "description": "The highest the rocket reached, m above the site, from the first motor lit after the\napogee on. The apogee stays the first peak; a second climb above it shows here. Null when\nno motor lit after the apogee.",
           "anyOf": [
             {
               "$ref": "#/$defs/Peak"
@@ -1984,6 +2040,17 @@
             }
           ]
         },
+        "min_sustainer_static_margin_cal": {
+          "description": "The least static margin, calibers, from the first separation to apogee or the first\ndeployment: the sustainer's, on its own diameter. Below zero, `issue_warnings` has #670.\nNull when no sustainer flew on before apogee.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Peak"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "pad_stability": {
           "description": "The stability on the pad, at the flight's first instant, with every motor loaded and none\nyet burned: the margin a rule for the pad asks for. As the motors burn, the center of\ngravity moves forward on most rockets, so this margin is below the rail exit's (#1249).",
           "anyOf": [
@@ -2025,6 +2092,7 @@
       "required": [
         "termination",
         "body_max_descent_acceleration_m_s2",
+        "late_ignitions",
         "body_landings"
       ]
     },

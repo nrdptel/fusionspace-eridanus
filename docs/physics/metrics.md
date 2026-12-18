@@ -147,6 +147,12 @@ is the apogee of the part that keeps the nose (body 0). If an
 summary has no apogee (`None`): what the charge leaves at the nose is lighter, and coasts to a
 height of its own. [Ejected pieces](recovery.md#ejected-pieces) gives each case.
 
+The apogee is the first peak, where the vertical speed first falls through zero. A motor lit
+after it can climb the rocket higher. The summary then lists each such motor in `late_ignitions`
+and keeps the highest height from the first one on in `max_height_after_late_ignition_m`, and the
+flight warns of [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236)
+([Staging: a motor lit after the apogee](staging.md#a-motor-lit-after-the-apogee)).
+
 A flight ends when its center of mass comes back down to the site's height, so a landing is at
 height 0 by this measure.
 
@@ -506,7 +512,25 @@ tests `a_tilted_calm_climb_passes_15_degrees_only_with_too_little_force`,
 `a_wind_layer_met_in_a_fast_coast_raises_the_high_angle_flag` (in the flight engine's `metrics.rs`) fly
 these cases.
 
+The first second has a figure of its own, `max_angle_of_attack_off_rail_rad`: the largest angle
+from the rail exit to 1 s after it, before apogee, at every instant whatever the force, read the
+same way. `None` for a flight that never left a rail. Past 5°, the flight warns of
+[#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538): HPR Sim's normal force at
+such angles is in question
+([the flight's path warnings](../VALIDATION.md#the-late-split-and-off-rail-warnings)). Valetudo
+leaving its rail at 16.2 m/s (53 ft/s) into an 8.94 m/s (20 mph) crosswind meets the air at 28.9°
+there, and then weathercocks: 1.4 s after launch its counted angle is 4.3°. The test
+`a_crosswind_off_the_rail_is_kept_in_the_first_second_alone` flies it, and the 300 m (984 ft)
+wind layer above, which meets calm air off the rail and keeps the first second under 1°.
+
 ### Unstable under power
+
+A sustainer has its own least margin, `min_sustainer_static_margin_cal`: the least static margin
+from the first separation to apogee or the first deployment, on the sustainer's own diameter,
+found as `min_static_margin_cal` is, powered or coasting. Below zero, the flight warns of
+[#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670): no logged flight checks an
+unstable sustainer, and HPR Sim's flights of one differ off a rod and off a rail
+([evidence row G17](../evidence.md#g17)). `None` when no sustainer flew on before apogee.
 
 A flight that is unstable while a motor burns raises one of two flags, and its apogee is not a
 prediction ([#335](https://github.com/nrdptel/fusionspace-eridanus/issues/335)). Unstable means the air turns

@@ -2927,7 +2927,9 @@ fn a_geoid_undulation_moves_the_flights_heights_for_its_wind() {
     };
     // The flight's highest point above sea level: the table's lower level sits below it all the
     // way up, so the wind and the apogee hardly move with the level.
-    let top_msl_m = |flight: &Flight| 1400.0 + hpr_sim::issues::highest_height_m(flight.result());
+    let top_msl_m = |flight: &Flight| {
+        1400.0 + hpr_sim::issues::highest_height_m(flight.result(), flight.summary())
+    };
     let first = fly(1400.0);
     let lower_msl_m = top_msl_m(&first) - 25.0;
     let flight = fly(lower_msl_m);
@@ -2978,10 +2980,10 @@ fn a_flight_records_how_far_it_went_past_its_winds_levels() {
         "{:?}",
         covered.beyond_tables()
     );
-    let top_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(covered.result());
+    let top_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(covered.result(), covered.summary());
     // The same wind cut 100 m under the flight's top, and starting 50 m over its ground.
     let cut = fly(1450.0, top_msl_m - 100.0);
-    let reached_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(cut.result());
+    let reached_msl_m = 1400.0 + hpr_sim::issues::highest_height_m(cut.result(), cut.summary());
     // Each end as (table, side, level, reached): the record's fields.
     let ends: Vec<_> = cut
         .beyond_tables()

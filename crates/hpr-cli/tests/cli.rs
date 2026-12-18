@@ -13370,7 +13370,13 @@ fn fit_carries_the_warnings_its_flight_meets() {
     assert!(fitted["fitted_max_mach"].as_f64().unwrap() > 1.5);
     let flown = json(&["sim", &fast, "--offline"], 0, "sim.schema.json");
     let met = numbers(&fitted);
-    assert_eq!(met, numbers(&flown));
+    // The same but #1538: on a log of height alone the fit holds the wind to at least the one
+    // its intervals were fitted in, which turns the fitted flight off the rail; flown calm,
+    // `hpr sim`'s leaves it straight.
+    let mut plain = met.clone();
+    plain.retain(|number| *number != 1538);
+    assert_ne!(plain, met);
+    assert_eq!(plain, numbers(&flown));
     for number in [67, 68, 222, 172] {
         assert!(met.contains(&number), "#{number} in {met:?}");
     }
@@ -13411,7 +13417,9 @@ fn fit_carries_the_warnings_its_flight_meets() {
     assert!(fitted["fitted_max_mach"].as_f64().unwrap() < 1.1);
     let met = numbers(&fitted);
     let flown = json(&["sim", &slow, "--offline"], 0, "sim.schema.json");
-    assert_eq!(met, numbers(&flown));
+    let mut plain = met.clone();
+    plain.retain(|number| *number != 1538);
+    assert_eq!(plain, numbers(&flown));
     assert!(met.contains(&172), "{met:?}");
     for number in [70, 72, 87, 120, 121] {
         assert!(!met.contains(&number), "#{number} in {met:?}");
@@ -14029,14 +14037,15 @@ fn fit_fits_a_public_flight() {
     let fitted_apogee = document["fitted_apogee_m"].as_f64().unwrap();
     assert!((fitted_apogee - 1320.0).abs() < 15.0, "{fitted_apogee}");
     // The warnings of the flight it meets: the steep boattail's rule, the fins' edges and
-    // junction, friction, the base rule, the motor's curve, the margin and the top Mach number.
+    // junction, friction, the base rule, the motor's curve, the margin, the fitted wind's angle
+    // off the rail and the top Mach number.
     let met: Vec<u64> = document["issues"]
         .as_array()
         .unwrap()
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1019]);
+    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1538, 1019]);
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
     assert!(
         out.contains(

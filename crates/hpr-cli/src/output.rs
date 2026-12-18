@@ -1487,12 +1487,37 @@ pub struct Summary {
     /// the first deployment, counting only instants where a 15° angle would give a normal force of
     /// at least a fifth of the rocket's weight.
     pub max_angle_of_attack_rad: Option<Peak>,
+    /// The largest angle of attack, rad, from the rail exit to 1 s after it, before apogee: the
+    /// second `max_angle_of_attack_rad` leaves out, where a crosswind turns a rocket just off the
+    /// rail. Past 5°, `issue_warnings` has #1538. Null for a flight that never left a rail.
+    pub max_angle_of_attack_off_rail_rad: Option<Peak>,
+    /// The least static margin, calibers, from the first separation to apogee or the first
+    /// deployment: the sustainer's, on its own diameter. Below zero, `issue_warnings` has #670.
+    /// Null when no sustainer flew on before apogee.
+    pub min_sustainer_static_margin_cal: Option<Peak>,
+    /// The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.
+    pub late_ignitions: Vec<LateIgnition>,
+    /// The highest the rocket reached, m above the site, from the first motor lit after the
+    /// apogee on. The apogee stays the first peak; a second climb above it shows here. Null when
+    /// no motor lit after the apogee.
+    pub max_height_after_late_ignition_m: Option<Peak>,
     /// Where and how fast the rocket landed. With no recovery device opened, the fall from apogee
     /// rests on small-angle aerodynamics far outside their range: not a prediction (the notes say
     /// so).
     pub landing: Option<Landing>,
     /// Where each part that came apart from the rocket landed, if any did.
     pub body_landings: Vec<Landing>,
+}
+
+/// A motor lit after the flight's apogee (#1236).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, JsonSchema)]
+pub struct LateIgnition {
+    /// Which motor, by its index among the design's motors.
+    pub motor: usize,
+    /// When it lit, s after launch.
+    pub time_s: f64,
+    /// How long after the apogee it lit, s.
+    pub after_apogee_s: f64,
 }
 
 /// Why a flight ended.

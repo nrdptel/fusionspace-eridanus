@@ -593,6 +593,8 @@ pages = [
   "cli.md#separation",
   "physics/staging.md#against-openrocket",
   "format/ork.md#flights-openrocket-aborted",
+  "VALIDATION.md#the-late-split-and-off-rail-warnings",
+  "physics/metrics.md#unstable-under-power",
 ]
 kind = "reasoning"
 wanted = "real"

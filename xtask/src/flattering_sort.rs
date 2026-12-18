@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 71] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 72] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -317,6 +317,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 71] = [
         1774,
         "crates/hpr-validate/src/known_issues.rs",
         "\"issue #1774: bad readings that run past ignition, and a barometer that stalls in the \\",
+    ),
+    (
+        668,
+        "crates/hpr-sim/src/issues.rs",
+        "no logged calm, vertical flight of such a rocket was found (#668). \\",
     ),
     (
         585,
