@@ -3045,6 +3045,19 @@ mod tests {
         let warned = crate::issues::off_rail_issue_warnings(&summary);
         assert_eq!(warned.len(), 1);
         assert_eq!(warned[0].number(), 1538);
+        // The metrics page's figures: 28.9° off a 16.2 m/s rail exit, then 4.3° at 1.4 s.
+        let later = summary.max_angle_of_attack_rad.unwrap();
+        for (value, page, within) in [
+            (off.value.to_degrees(), 28.9, 0.05),
+            (exit.value, 16.2, 0.05),
+            (later.value.to_degrees(), 4.3, 0.05),
+            (later.time_s, 1.4, 0.05),
+        ] {
+            assert!(
+                (value - page).abs() < within,
+                "{value} against the page's {page}"
+            );
+        }
         // The same flight in a layer met at 300 m, long after its first second: off the rail it
         // meets calm air, so nothing past 5° counts there, though the flag rises later.
         let layered = valetudo(

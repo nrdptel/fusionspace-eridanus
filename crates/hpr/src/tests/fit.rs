@@ -843,8 +843,9 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     // M10.2b13's drag issues these shapes meet: the fins' edges and junction, the step and the
     // base behind a boattail; and M10.2b14's four: the ogive's, the base rule's, the whole drag
     // faster than sound and the top Mach number's; M10.2b18's #1201, as none of these rockets
-    // has a rail button or a launch lug; and M10.2b31's #1538, as each fit finds about 5 m/s of
-    // wind across the rail, which the fitted flight leaves at more than 5°.
+    // has a rail button or a launch lug; and M10.2b31's #1538: on a log of height alone each fit
+    // holds the wind to at least the one its intervals were fitted in, and its fitted flight
+    // leaves the rail at more than 5°.
     let all = [&sharp, &steep_tip, &lip, &step];
     for number in [
         87, 120, 121, 222, 172, 67, 70, 72, 68, 858, 69, 864, 1572, 706, 913, 1513, 1019, 1201,

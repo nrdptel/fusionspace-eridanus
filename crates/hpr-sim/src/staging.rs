@@ -1613,6 +1613,18 @@ mod tests {
             top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
             "{top:?} against {apogee:?}"
         );
+        // The staging page's figures: 2,143 m at 17.0 s, then 3,261 m at 32.1 s.
+        for (value, page, within) in [
+            (apogee.height_above_ground_m, 2143.0, 0.5),
+            (apogee.time_s, 17.0, 0.05),
+            (top.value, 3261.0, 0.5),
+            (top.time_s, 32.1, 0.05),
+        ] {
+            assert!(
+                (value - page).abs() < within,
+                "{value} against the page's {page}"
+            );
+        }
         // The flight's highest height takes the second peak; without the ignition it is the
         // apogee's.
         let highest = crate::issues::highest_height_m(&result, &late);

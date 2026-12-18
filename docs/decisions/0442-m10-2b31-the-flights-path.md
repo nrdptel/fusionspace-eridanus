@@ -83,6 +83,6 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
 **Consequences.** [The record][record] lists #1236 as closed by a fix and marks #668, #670 and
 #1538 warned, and [its note][note]'s counts follow: 111 of 120 warned by name, 9 left for M10.2b32
 to M10.2b34. [The validation page][warnings] gives the three warnings. Fits of a log of height
-alone hold the wind to at least the one their intervals were fitted in, about 5 m/s, so their
-fitted flights now warn of #1538 where the same launch flown calm doesn't. The guides' windy
+alone hold the wind to at least the one their intervals were fitted in, so their fitted flights
+now warn of #1538 where the same launch flown calm doesn't. The guides' windy
 examples gain the #1538 line. M10.2b32, the weather, is next.
