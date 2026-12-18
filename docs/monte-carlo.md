@@ -281,9 +281,9 @@ With 200 landings the next-flight ellipse's axes are 1.3% longer: 532 m (1,745 f
 
 Read the other way, the same formula gives the share of the next flight a plain ellipse holds
 ([`ellipse::prediction_level`]). From 10 landings, the ellipse drawn for a share of 95% holds a
-share of 84.9% of the next flight; from 100 landings, a share of 94.2%. With fewer than 50 landings, `hpr mc` prints that share for each plain ellipse
-under its table and points to the next-flight row ([`hpr mc`](cli.md#hpr-mc)). For a range call,
-use the next-flight row.
+share of 84.9% of the next flight, were the landings normal; from 100 landings, a share of 94.2%.
+With 3 to 49 landings, `hpr mc` prints that share for each plain ellipse under its table and points
+to the next-flight row ([`hpr mc`](cli.md#hpr-mc)). For a range call, use the next-flight row.
 
 **Landings inside** counts the run's landings each ellipse really holds
 ([`Scatter::share_inside`]). Here the shares are 48.0%, 94.5% and 95.5%. Those are within the
@@ -535,8 +535,10 @@ The spread a run gives is the spread you put in. Some places to start:
   0.49 s within one motor type ([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)). A spread fitted to
   the stand's firings held 21 or 22 of the 30 inside its 90% interval, 70% to 73%
   ([motor delay spread](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-delay-spread.md#7-a-delay-distribution-a-monte-carlo-could-fly-inference), §7). Of the 30, 26 were model motors, so the figure says
-  little of high power. A `--delay-sd` taken from the stand puts too few flights at a fast
-  deployment; near 1 s matches those flights. A delay's average can sit more than a second from
+  little of high power. A `--delay-sd` taken from the stand is too narrow for flights, and puts too
+  few of them at a fast deployment. About 1 s matches the spread of those 30 flights about their
+  labels; about 0.5 s is the spread within one motor type, about that type's own average in
+  flight. A delay's average can sit more than a second from
   its label: the G80's 7 s delay averaged 5.88 s. A dispersion is about the nominal value, so give
   the delay you expect, not only the one printed on the motor. `hpr mc` scatters the delay only
   when you give `--delay-sd`.

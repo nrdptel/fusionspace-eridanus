@@ -515,8 +515,8 @@ fn landing(run: &McRun, out: &mut Text<'_>) -> io::Result<()> {
 }
 
 /// Below this many landings the plain ellipses come with a note of how much of the next flight
-/// they hold (#1253): at 95%, 93.4% from 49 landings, 84.9% from 10. The issue's own example of a
-/// line; the next flight's row is right at any count.
+/// they hold (#1253): at 95%, under 93.4% from 49 landings, 84.9% from 10. The issue's own example
+/// of a line; the next flight's row holds its level at any count from 3 landings.
 pub(crate) const FEW_LANDINGS: usize = 50;
 
 /// The note under ellipses drawn from fewer than [`FEW_LANDINGS`] landings (#1253): the plain
@@ -648,5 +648,60 @@ fn flag_words(flag: FlagKind) -> &'static str {
         FlagKind::HighAngleOfAttack => "above 15° angle of attack after the rail",
         FlagKind::OutsideCoreBand => "past Mach 2.5, the core band's top",
         FlagKind::BeyondEnvelope => "past Mach 3.5, the envelope's top",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A plain or next-flight ellipse with `level` and the share of the next flight it holds.
+    fn ellipse(kind: EllipseKind, level: f64, next_flight_share: Option<f64>) -> McEllipse {
+        McEllipse {
+            kind,
+            level,
+            center_east_m: 0.0,
+            center_north_m: 0.0,
+            semi_major_m: 100.0,
+            semi_minor_m: 50.0,
+            major_heading_deg: 0.0,
+            inside: 1.0,
+            inside_at_least: 0.5,
+            next_flight_share,
+        }
+    }
+
+    /// Issue #1253's note: from two landings the plain ellipses are drawn but no share can be
+    /// given, and the note says so; from 3 to 49 it gives each share rounded down; from 50, or
+    /// with no ellipse, none.
+    #[test]
+    fn the_few_landings_note_on_each_side_of_its_counts() {
+        let two = [
+            ellipse(EllipseKind::Scatter, 0.5, None),
+            ellipse(EllipseKind::Scatter, 0.95, None),
+        ];
+        assert_eq!(
+            few_landings(2, &two).as_deref(),
+            Some(
+                "from 2 landings, fewer than 50, the plain ellipses hold less of the next flight \
+                 than their levels, by how much 2 landings can't say; the next flight's takes three"
+            )
+        );
+        let many = [
+            ellipse(EllipseKind::Scatter, 0.5, Some(0.407_981)),
+            ellipse(EllipseKind::Scatter, 0.95, Some(0.849_379)),
+            ellipse(EllipseKind::NextFlight, 0.95, None),
+        ];
+        let note = few_landings(10, &many).unwrap();
+        assert!(
+            note.ends_with(
+                "were the landings normal: the 50% holds 40.7% and the 95% holds 84.9%; for where \
+                 the next flight lands, use `95%, the next flight`"
+            ),
+            "{note}"
+        );
+        assert_eq!(few_landings(49, &many).map(|_| ()), Some(()));
+        assert_eq!(few_landings(FEW_LANDINGS, &many), None);
+        assert_eq!(few_landings(1, &[]), None);
     }
 }

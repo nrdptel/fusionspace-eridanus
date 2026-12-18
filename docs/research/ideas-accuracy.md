@@ -105,7 +105,7 @@ of the speed at the rail's end was promoted by the next review ([M2.14][m2-14],
 - SOON: the delay's spread held to logged delays. User: a flyer choosing an ejection delay from a
   scattered run. The spread fitted to bench firings is too narrow for flights: its 90% interval
   held 21 or 22 of 30 logged delays, 70% to 73% ([the delay-spread note][delay-spread], section 7;
-  [#1474][i1474] asks the Monte Carlo page to say so). Workflow: `hpr mc` gets a named delay spread fitted
+  the Monte Carlo page says so, [#1474][i1474]). Workflow: `hpr mc` gets a named delay spread fitted
   to logged delays, and the report scores its intervals on logged flights the fit didn't read.
   Moves: a new row `uncertainty.delay-90`, nearer 90% better, beside the apogee ranges of
   [M2.8][m2-8]. *Done when:* the report gives the share of logged delays inside the 50% and the
