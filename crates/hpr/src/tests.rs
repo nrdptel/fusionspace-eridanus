@@ -2694,6 +2694,105 @@ fn two_stage_flight(booster: &str, sustainer: &str, coast_s: f64) -> Flight {
         .unwrap()
 }
 
+/// The synthetic two-stage design as drawn, its sustainer lit by `ignition`, with `fins` on the
+/// sustainer or not.
+fn two_stage_design(ignition: Ignition, fins: bool) -> (hpr_design::Rocket, String) {
+    let mut design: hpr_design::Rocket = serde_json::from_str(include_str!(
+        "../../../validation/designs/synthetic-two-stage-75mm-54mm.json"
+    ))
+    .unwrap();
+    let id = design.configurations[0].id.clone();
+    let sustainer = design.configurations[0]
+        .motors
+        .iter_mut()
+        .find(|mounted| mounted.mount == "sustainer-motor-mount")
+        .unwrap();
+    sustainer.ignition = ignition;
+    if !fins {
+        design.stages[0].components[1]
+            .children
+            .retain(|child| child.id != "sustainer-fins");
+    }
+    (design, id)
+}
+
+/// M10.2b31 (ADR-442): the flight's path warnings reach the flight `hpr sim`, `hpr fit`,
+/// `hpr compare` and Python read, on each side of their conditions. A motor lit after the apogee
+/// (#1236): the stack flown whole in calm air, its sustainer lit 0.5 s past the apogee it reaches
+/// unlit, warns, and its highest height is the second climb; unlit, it meets none. A sustainer
+/// unstable after the split (#670): with its fins taken off it warns; with them, not. A steep
+/// angle off the rail (#1538): in a 20 mph crosswind it warns; calm, not.
+#[test]
+fn the_flights_path_warnings_reach_the_flight() {
+    let whole = |ignition: Ignition| {
+        let (design, id) = two_stage_design(ignition, true);
+        let rocket = Rocket::from_design(design, &id).unwrap();
+        Flight::builder(&rocket, &environment(), 1.8).fly().unwrap()
+    };
+    let unlit = whole(Ignition::Never);
+    assert!(!numbers(&unlit).contains(&1236), "{:?}", numbers(&unlit));
+    let apogee = unlit.summary().apogee.unwrap();
+    let late = whole(Ignition::Time {
+        time_s: apogee.time_s + 0.5,
+    });
+    let message = warning(&late, 1236).message();
+    assert!(message.contains("0.5 s after it"), "{message}");
+    let top = late.summary().max_height_after_late_ignition_m.unwrap();
+    assert!(top.value > apogee.height_above_ground_m, "{top:?}");
+    assert!(hpr_sim::issues::highest_height_m(late.result(), late.summary()) >= top.value);
+
+    let split = |fins: bool| {
+        let (design, id) = two_stage_design(Ignition::Separation { delay_s: 0.2 }, fins);
+        let assembly = design.assemble(&id).unwrap();
+        let booster = assembly
+            .motors
+            .iter()
+            .find(|placed| placed.mount == "booster-motor-mount")
+            .unwrap();
+        let burnout_s = booster.mounted.motor.burnout_time_s();
+        let tumble = DeviceDrag::tumbling_stages(&assembly, (1, 1)).unwrap();
+        let mut rocket = Rocket::from_design(design, &id).unwrap();
+        rocket.add_parachute(Device::new(
+            "sustainer main",
+            DeviceDrag::canopy(CanopyType::FlatCircular, 1.2),
+            Trigger::Apogee,
+        ));
+        rocket.add_parachute(
+            Device::new("booster tumble", tumble, Trigger::Time { time_s: 0.0 }).on_body(1),
+        );
+        let separation = hpr_sim::Separation::new(
+            Trigger::Time {
+                time_s: burnout_s + 0.5,
+            },
+            0,
+        );
+        Flight::builder(&rocket, &environment(), 1.8)
+            .separation(separation)
+            .fly()
+            .unwrap()
+    };
+    let finned = split(true);
+    assert!(!numbers(&finned).contains(&670), "{:?}", numbers(&finned));
+    let finless = split(false);
+    assert!(
+        warning(&finless, 670)
+            .message()
+            .contains("after the stages part")
+    );
+
+    let (design, id) = two_stage_design(Ignition::Never, true);
+    let rocket = Rocket::from_design(design, &id).unwrap();
+    let windy =
+        environment().with_wind(hpr_atmos::ConstantWind::new(8.94, 90f64.to_radians()).unwrap());
+    let blown = Flight::builder(&rocket, &windy, 1.8).fly().unwrap();
+    assert!(
+        warning(&blown, 1538)
+            .message()
+            .contains("as a crosswind turns it")
+    );
+    assert!(!numbers(&unlit).contains(&1538), "{:?}", numbers(&unlit));
+}
+
 /// The joins of a flight's #106 warning, by vehicle.
 fn joins(flight: &Flight) -> Vec<hpr_sim::issues::SupersonicJoin> {
     match &warning(flight, 106).detail {
