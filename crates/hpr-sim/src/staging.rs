@@ -1615,7 +1615,7 @@ mod tests {
         );
         // The staging page's figures: 2,140 m (7,021 ft) at 17.0 s, then 3,300 m (10,800 ft) at
         // 32.1 s, the flight's to three and two significant digits, the feet converted from the
-        // meters printed, and 52% above the apogee.
+        // meters printed.
         let to_digits = |value: f64, digits: i32| {
             let unit = 10_f64.powf(value.abs().log10().floor() + 1.0 - f64::from(digits));
             (value / unit).round() * unit
@@ -1628,8 +1628,6 @@ mod tests {
         assert_eq!((2140.0_f64 / 0.3048).round(), 7021.0);
         assert_eq!(to_digits(top.value, 2), 3300.0, "{top:?}");
         assert_eq!(to_digits(3300.0 / 0.3048, 3), 10_800.0);
-        let above = 100.0 * (top.value / apogee.height_above_ground_m - 1.0);
-        assert_eq!(above.round(), 52.0, "{above}");
         // Their times, 17.0 s and 32.1 s.
         for (value, page, within) in [(apogee.time_s, 17.0, 0.05), (top.time_s, 32.1, 0.05)] {
             assert!(

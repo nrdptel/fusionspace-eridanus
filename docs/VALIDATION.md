@@ -359,14 +359,14 @@ on a flight that leaves the rail, whatever its drag. `hpr mc` warns of its nomin
 Python's `MonteCarlo.issue_warnings` lists them.
 
 <a id="the-late-split-and-off-rail-warnings"></a>Three more concern the flight's path at any speed
-([the flight's path](decisions-and-roadmap.md#m10-2b31)). #1236 makes the apogee read low. The
+([the flight's path](decisions-and-roadmap.md#m10-2b31)). #1236 can make the apogee read low. The
 other two can err either way, so each is treated as if it flattered. None is sized against a
 measured flight:
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
 | [#1236](https://github.com/nrdptel/fusionspace-eridanus/issues/1236) | the apogee is the flight's first peak, where recovery set for apogee fires. A motor lit later can climb the rocket past it, or drive it sideways or down. The summary keeps the highest height from that ignition on. The wind's and the weather profile's warnings use that highest height, so they see a second climb; the apogee doesn't | a motor lit after the apogee; the message names each, with its ignition time, the time since the apogee and how high the rocket went from there |
-| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin below zero from the first separation to apogee or the first deployment, or, where no margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time |
+| [#670](https://github.com/nrdptel/fusionspace-eridanus/issues/670) | no logged flight checks how HPR Sim flies an unstable sustainer, and HPR Sim's flights of one sustainer differ off a 0.15 m (0.49 ft) rod and a 1.5 m (4.9 ft) rail, for reasons not traced ([evidence row G17](evidence.md#g17)) | a static margin below zero from the first separation to apogee or the first deployment, or, where no margin can be given, a pitching moment turning the sustainer away from its path; the message gives the least margin and its time, where there is one |
 | [#1538](https://github.com/nrdptel/fusionspace-eridanus/issues/1538) | just off the rail in a crosswind, HPR Sim's normal force is 1.23 to 2.71 times RocketPy's at 9.7° to 25.6° on RocketPy's thirteen example designs ([the tip-off report](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/tip-off-model.md)). A body alone measured at Mach 0.12 needs a quarter to a half of HPR Sim's body lift from 5° to 17° ([the body-lift note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/body-lift-below-critical-crossflow.md)) | an angle of attack past 5° in the first second after the rail exit, which the [15° high angle of attack flag](#operating-envelope) skips, on HPR Sim's own normal force |
 
 They print as `warning: flight, issue #N:` lines, with `kind` `"flight"` in the JSON and in Python.

@@ -102,7 +102,7 @@
 //! | issue | the error | the condition |
 //! |---|---|---|
 //! | [#1236][i1236] | the apogee is the first peak, so a climb after a late ignition isn't in it | a motor lit after the apogee ([`late_ignition_issue_warnings`]) |
-//! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin below zero after the first separation ([`sustainer_issue_warnings`]) |
+//! | [#670][i670] | no logged flight checks an unstable sustainer, and HPR Sim's flights of one off a rod and off a rail differ, untraced | a static margin below zero after the first separation, or a pitch-moment slope above zero where it has none ([`sustainer_issue_warnings`]) |
 //! | [#1538][i1538] | HPR Sim's normal force at a steep angle is 1.23 to 2.71 times RocketPy's, and nothing measured on a whole rocket says which is nearer | an angle of attack past [`OFF_RAIL_ANGLE_RAD`] in the first second off the rail ([`off_rail_issue_warnings`]) |
 //!
 //! Each Mach edge is exclusive, as the envelope's are ([`crate::envelope`]): a flight whose top
@@ -1236,8 +1236,8 @@ pub enum IssueDetail {
         /// The apogee's height above the launch site, m.
         apogee_m: f64,
         /// The highest the center of mass reached from the first of them on, m above the launch
-        /// site ([`crate::FlightSummary::max_height_after_late_ignition_m`]), or any body or part
-        /// that split from the flight after it, if higher.
+        /// site ([`crate::FlightSummary::max_height_after_late_ignition_m`]), or any body that
+        /// split from the flight after it, if higher.
         highest_m: f64,
     },
     /// #670: the sustainer's least static margin after the split
@@ -3095,8 +3095,8 @@ pub fn rail_issue_warnings(
 /// lit after the apogee ([`FlightSummary::late_ignitions`]), named by its designation, its mount
 /// listed in the warning's parts, with the apogee's height from `result` and the highest the
 /// rocket reached from the first of them on
-/// ([`FlightSummary::max_height_after_late_ignition_m`], or a body or part of `result`'s split
-/// from the flight after it, if higher). At any speed, whatever the drag; none for a flight with
+/// ([`FlightSummary::max_height_after_late_ignition_m`], or a body of `result`'s split from the
+/// flight after it, if higher). At any speed, whatever the drag; none for a flight with
 /// no top Mach number or no motor lit after its apogee.
 ///
 /// [i1236]: https://github.com/nrdptel/fusionspace-eridanus/issues/1236
@@ -3138,8 +3138,8 @@ pub fn late_ignition_issue_warnings(
     let apogee_m = result
         .event(crate::flight::EventKind::Apogee)
         .map_or(f64::NAN, |event| event.sample.height_above_ground_m);
-    // The flight's own climb from the first late ignition on, then any body or part that split
-    // from it after: a climb that coasts on in separated bodies tops out there.
+    // The flight's own climb from the first late ignition on, then any body that split from it
+    // after: a climb that coasts on in separated bodies tops out there.
     let first_s = summary
         .late_ignitions
         .iter()
@@ -3156,24 +3156,12 @@ pub fn late_ignition_issue_warnings(
                 .chain(body.events.iter().map(|event| &event.sample))
                 .chain(std::iter::once(&body.final_sample))
         });
-    let released = result
-        .released
-        .iter()
-        .filter(|part| split_after(&part.start_sample))
-        .flat_map(|part| {
-            std::iter::once(&part.start_sample)
-                .chain(part.events.iter().map(|event| &event.sample))
-                .chain(std::iter::once(&part.final_sample))
-        });
-    let highest_m = bodies
-        .chain(released)
-        .map(|sample| sample.height_above_ground_m)
-        .fold(
-            summary
-                .max_height_after_late_ignition_m
-                .map_or(f64::NAN, |peak| peak.value),
-            largest,
-        );
+    let highest_m = bodies.map(|sample| sample.height_above_ground_m).fold(
+        summary
+            .max_height_after_late_ignition_m
+            .map_or(f64::NAN, |peak| peak.value),
+        largest,
+    );
     vec![IssueWarning {
         issue: KnownIssue::MotorLitAfterApogee,
         max_mach,

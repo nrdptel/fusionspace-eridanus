@@ -1493,14 +1493,14 @@ pub struct Summary {
     pub max_angle_of_attack_rad: Option<Peak>,
     /// The largest angle of attack, rad, from the rail exit to 1 s after it, before apogee: the
     /// second `max_angle_of_attack_rad` leaves out, where a crosswind turns a rocket just off the
-    /// rail. Past 5°, `issue_warnings` has #1538. Null for a flight that never left a rail.
+    /// rail. Past 5°, `issues` has #1538. Null for a flight that never left a rail.
     pub max_angle_of_attack_off_rail_rad: Option<Peak>,
     /// The least static margin, calibers, from the first separation to apogee or the first
-    /// deployment: the sustainer's, on its own diameter. Below zero, `issue_warnings` has #670.
+    /// deployment: the sustainer's, on its own diameter. Below zero, `issues` has #670.
     /// Null when no sustainer flew on before apogee.
     pub min_sustainer_static_margin_cal: Option<Peak>,
     /// The largest static pitch-moment slope per radian over the same span where the sustainer's
-    /// margin is undefined. Above zero, `issue_warnings` has #670. Null when the margin is
+    /// margin is undefined. Above zero, `issues` has #670. Null when the margin is
     /// defined throughout, or no sustainer flew on before apogee.
     pub max_sustainer_moment_slope_per_rad: Option<Peak>,
     /// The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.
