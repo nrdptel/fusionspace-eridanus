@@ -22,6 +22,7 @@
 [wind-descent]: ../research/wind-from-descent.md
 [era5-direction]: ../research/era5-wind-direction-us.md
 [glide]: ../research/hobby-canopy-glide-and-swing.md
+[era5-afternoon]: ../research/era5-afternoon-wind-miss.md
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [latest]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/latest.md
 [fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
@@ -71,9 +72,10 @@ came to rest, or how sure that is.
 
 The research notes say how large a miss the winds alone can make. ERA5's winds differ from
 weather-balloon winds by 1.4 to 1.9 m/s (3.1 to 4.3 mph) RMS in speed through the lowest 3 km
-(9,800 ft). The note turns that into 100 to 400 m (330 to 1,310 ft) of drift at one standard
+(9,800 ft). The note turned that into 100 to 400 m (330 to 1,310 ft) of drift at one standard
 deviation, from speed alone, on its two worked descents; an error in direction adds to it
-([wind read from a descent][wind-descent]). Over the Plains and the West its wind in
+([wind read from a descent][wind-descent]). That drift figure is replaced: see the amendment
+of 2026-12-18 at the end. Over the Plains and the West its wind in
 the boundary layer runs 3% to 16% slow ([ERA5's wind direction][era5-direction]). If that
 holds on a launch day, a predicted drift is short through those heights, the flattering way.
 A flat or elliptical main can glide sideways at about 1 to 3 m/s (2 to 7 mph), which HPR Sim
@@ -216,9 +218,11 @@ comparison come first, as they do for the descent rates.
 - The analyzer gains its first readings from a position track, the pad's point and the
   landing point with their intervals, checked against synthetic tracks before they are used
   on a real one.
-- The first numbers will carry the wind analysis's error, which the note puts at 100 to 400 m
-  (330 to 1,310 ft) of drift at one standard deviation, before any error in direction. The row is honest only with the
-  calm-air miss beside it, so [M2.13b][m2-13b]'s *done when* asks for both.
+- The first numbers will carry the wind analysis's error, which the note put at 100 to 400 m
+  (330 to 1,310 ft) of drift at one standard deviation, before any error in direction; replaced
+  by about 120 to 270 m (390 to 890 ft) on each axis on a lowland afternoon, direction
+  included, and more on the Plains and at night (the amendment of 2026-12-18, at the end). The row is honest only with the calm-air miss beside it, so
+  [M2.13b][m2-13b]'s *done when* asks for both.
 - The review's new ideas are in [the backlog][ideas], under its date.
 
 **How it was checked.** The guide's sentence and the analyzer's are quoted from their pages.
@@ -229,3 +233,26 @@ scoreboard][score]: none reads a landing point. The fixture report has no landin
 today, the analyzer reads no landing point from a track, and the scoreboard has no
 `accuracy.landing`, so both *done when*s fail today.
 `cargo test -p xtask` checks that the queue's ids are open in the roadmap.
+
+**Amended 2026-12-18 ([#2066](https://github.com/nrdptel/fusionspace-eridanus/issues/2066)).**
+The drift figure in the context and the consequences, 100 to 400 m at one standard deviation
+"on its two worked descents", is replaced. The note's re-check found that those descents give 205
+to 290 m and about 390 m, and that they score wind speed alone. The note now takes ERA5's measured miss in the layer-mean wind, per component, times the time the
+descent spends in the layer ([wind read from a descent][wind-descent], §6). On lowland
+afternoons, at soundings with no sign of having reached ERA5, that miss is 1.25 m/s (2.8 mph)
+through the lowest 1 km (3,300 ft) and 0.79 m/s (1.8 mph) through the lowest 3 km (9,800 ft)
+([ERA5's afternoon wind miss][era5-afternoon], §2). The drift it makes, an inference as the note
+marks it, is about 120 to 270 m (390 to 890 ft) at one standard deviation on each axis, so an RMS distance of about 170 to
+380 m (560 to 1,250 ft):
+
+- one main from 1,000 m (3,300 ft) at 5 m/s (16 ft/s), 200 s under canopy: 250 m (820 ft), or 230 to
+  270 m (750 to 890 ft) across the miss's interval;
+- a dual deploy from 3,000 m (9,800 ft), drogue at 25 m/s (82 ft/s) to 450 m (1,480 ft) and
+  main at 6 m/s (20 ft/s): 120 to 190 m (390 to 620 ft).
+
+Each axis carries its own component's miss, so the figure includes direction, and "an error in
+direction adds to it" no longer applies. It is larger elsewhere: three Plains wind profilers,
+their own error included, put the single main at about 420 m (1,380 ft), and nights can be
+worse: at night, the Plains profilers read about 3.3 m/s (7.4 mph) per component at each height
+through the lowest 1 km, their own error included. [M2.13b][m2-13b]'s
+*done when* is unchanged: the row still carries the calm-air miss beside it.
