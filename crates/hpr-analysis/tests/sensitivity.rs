@@ -319,11 +319,11 @@ fn the_same_seed_gives_the_same_numbers_bit_for_bit() {
 
 #[test]
 fn morris_at_the_advised_paths_often_misses_a_factor_that_acts_in_one_corner() {
-    // x₀ acts only when x₁ and x₂ both sit at their top level. On four levels each is there at
-    // x₀'s step in one path in four, independently (each factor's sign is its own coin), so no
-    // path of r sees x₀ act with probability (15/16)^r: 52% at the guide's ten paths, 27% at
-    // twenty. Then μ* and its standard error are both exactly zero, and the screening looks sure
-    // of a factor whose true μ* isn't zero. The guide warns of this; the test keeps it true.
+    // x₀ acts only when x₁ and x₂ both sit at their top level. On four levels each is there at x₀'s
+    // step in one path in four, independently (each factor's sign is its own coin), so no path of r
+    // sees x₀ act with probability (15/16)^r: 52% at the guide's ten paths, over a quarter at
+    // twenty. Then μ* and its standard error are both exactly zero, and the screening looks sure of
+    // a factor whose true μ* isn't zero. The guide warns of this; the test keeps it true.
     let factors = (0..6)
         .map(|i| Factor::new(format!("x{i}"), 0.0, 1.0).unwrap())
         .collect::<Vec<_>>();

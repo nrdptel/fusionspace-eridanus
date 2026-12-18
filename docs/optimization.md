@@ -358,26 +358,31 @@ with its own error ([Accuracy](accuracy.md)). So write each limit with an allowa
 you must meet. Then fly the winner through a dispersion: in code ([Monte Carlo
 dispersion](monte-carlo.md)), or with [`hpr mc`](cli.md#hpr-mc) on the winner saved as a design
 file. Check that every dispersed flight keeps the limits too. The `--export` table gives each
-flight's rail-exit speed and least margins, but not its largest.
+flight's rail-exit speed and least margins, so those limits can be checked there. It has no largest
+margin and no flutter figure: work those out for the dispersed designs yourself.
 
 The [`Optimum`]'s `at_bound` says which variables ended on one of their bounds, low or high. A run
-never moves a candidate onto a bound, so a continuous variable counts as on one when its value lies
-within the steps the run was still taking there: one standard deviation of its final distribution
-in that variable. An integer variable is on a bound when its value equals it. A variable on its
-bound often means the goal pushes it there and nothing holds it back, which may mean a missing
-limit.
+never moves a continuous variable onto a bound: its draws close on the bound from inside. So a
+continuous variable counts as on one when its best value, or the run's final mean in it, lies
+within 100 of the run's final standard deviations in that variable of the bound. An integer
+variable is on a bound when its value equals it. Take it as a hint, not a proof: a run that stopped
+with its steps still wide can flag a variable that sits inside. A variable on its bound often means
+the goal pushes it there and nothing holds it back, which may mean a missing limit. For a choice
+from a list, a motor or a part, it only means the first or last item won.
 
 A fin variable needs a flutter limit. Without one, nothing stops a run from choosing thin or long
 fins. A thinner fin is lighter and has less drag, so a run for the highest apogee that varies fin
-thickness ends at the thickness's lower bound, though the flutter speed grows as the thickness to
-the power 1.5. Write the limit from Martin's chart, as HPR Sim's [flutter
+thickness is pushed toward the thickness's lower bound, though the flutter speed grows as the
+thickness to the power 1.5. Write the limit from Martin's chart, as HPR Sim's [flutter
 check](physics/flutter.md#the-line-in-martins-data) does: [`FlutterPanel`]'s `figure_3_ratio` at the
-launch site's pressure must be below the band. As a limit scaled by the band's lower edge, that's
-$g = (D/G_E)/0.25 - 1$. A design whose `FlutterPanel` can't be built returns `Evaluation::failed()`.
-Below the band is no guarantee: a wing Langley tested sat below it and still fluttered ([A rocket's
-fins](physics/flutter.md#a-rockets-fins)). Give this limit an allowance too. The shear modulus $G_E$
-is your fin material's. HPR Sim has one for 14 built-in materials, but not for G10 fiberglass
-([Shear moduli](physics/flutter.md#shear-moduli)).
+launch site's pressure, Martin's ordinate $D/G_E$, must be below the band, which runs from 0.25 to
+0.31 (`FIGURE_3_BAND`). As a limit scaled by the band's lower edge, that's $g = (D/G_E)/0.25 - 1$.
+The reading decides only below Mach 2 ([Which reading
+decides](physics/flutter.md#the-line-in-martins-data)). A design whose `FlutterPanel` can't be built
+returns `Evaluation::failed()`. Below the band is no guarantee: a wing Langley tested sat below it
+and still fluttered ([A rocket's fins](physics/flutter.md#a-rockets-fins)). Give this limit an
+allowance too. The shear modulus $G_E$ is your fin material's. HPR Sim has one for 14 built-in
+materials, but not for G10 fiberglass ([Shear moduli](physics/flutter.md#shear-moduli)).
 
 For a bound the answer will sit on, leave the variable unbounded on that side and write the bound as
 a limit. Clamp the value you fly (no negative ballast), and work the limit out from the unclamped
@@ -538,15 +543,16 @@ The winner was flown again, with the integrator's tolerances as set and then 100
 Both flights are within a tolerance of 0.1 m (0.3 ft) of the target, 3,048 m (10,000 ft), and
 keep every limit over the whole ascent.
 
-The limits the example checks are the margins and the rail-exit speed listed above, and none of
-them is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no shear modulus
-for G10, so the example can't check them ([Shear moduli](physics/flutter.md#shear-moduli)). Its
-last line reads Martin's chart backward instead, at the pressure of the 1,400 m (4,593 ft) launch
-site. To sit below the band, these fins would need a shear modulus above 15.1 GPa ([The line in
-Martin's data](physics/flutter.md#the-line-in-martins-data)). That's three times the built-in carbon
-fiber's 4.83 GPa, so HPR Sim's own rule doesn't show them safe. Take the winner as a demonstration of the
-search, not a design to build. Your own run needs a flutter limit ([Limits on a
-design](#limits-on-a-design)).
+The limits the example checks are the margins and the rail-exit speed listed above, and none of them
+is flutter. The winner's fins are 3.175 mm (0.125 in) G10, and HPR Sim has no shear modulus for G10,
+so the example can't check them ([Shear moduli](physics/flutter.md#shear-moduli)). Its last line
+solves Martin's chart for the shear modulus that would put these fins at the band's lower edge, at
+the pressure of the 1,400 m (4,593 ft) launch site. To sit below the band, these fins would need a
+shear modulus above 15.1 GPa ([The line in Martin's
+data](physics/flutter.md#the-line-in-martins-data)). That's three times the built-in carbon fiber's
+4.83 GPa. HPR Sim has no modulus for G10, so its own rule can't show these fins safe. Take the
+winner as a demonstration of the search, not a design to build. Your own run needs a flutter limit
+([Limits on a design](#limits-on-a-design)).
 
 Read the table as what this one run saw, not as what each motor can do. A few designs, or a few
 dozen, say little about a motor.

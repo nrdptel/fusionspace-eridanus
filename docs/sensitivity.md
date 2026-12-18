@@ -66,18 +66,18 @@ numbers for each factor ([`ElementaryEffects`]):
 | $\sigma$ (`standard_deviation`) | how much the effects vary | a large $\sigma$ means the factor's effect bends, or depends on other factors |
 | $\mu$ (`mean`) | the mean of the effects, with their signs | effects of opposite sign cancel here, so use $\mu^*$ to rank |
 
-A factor with $\mu^*$ near zero can be left at its planned value. The screening also gives $\mu^*$'s
-standard error, which shrinks as $1/\sqrt{r}$: ten paths are usually enough to rank, and the cost is
-$r(k + 1)$ runs.
+A factor with $\mu^*$ near zero can be left at its planned value, unless it could act only together
+with others (below). The screening also gives $\mu^*$'s standard error, which shrinks as
+$1/\sqrt{r}$: ten paths are usually enough to rank, and the cost is $r(k + 1)$ runs.
 
 A $\mu^*$ of zero after a few paths isn't evidence that a factor does nothing. Its standard error is
 zero too, so the screening looks sure. A factor can act only in one corner of the other factors'
 ranges, and a few paths may never step it there. Take a factor that acts only when two others both
 sit at their top level. On a four-level grid, each of the two is at its top level at the moment of
 the factor's step in one path in four, and both are in one path in 16. So the chance that no path
-sees the factor act is $(15/16)^r$: 52% after 10 paths, 27% after 20. Before leaving a factor with a
-$\mu^*$ of zero at its planned value, ask whether it could act only together with others. If it
-could, run more paths, or check it with [Sobol' indices](#sobol-indices).
+sees the factor act is $(15/16)^r$: 52% after 10 paths, still over a quarter after 20. Before
+leaving a factor with a $\mu^*$ of zero at its planned value, ask whether it could act only together
+with others. If it could, run more paths, or check it with [Sobol' indices](#sobol-indices).
 
 For example, Ishigami's test function (below) has the term $a \sin^2 x_2$, with $a = 7$. On a
 four-level grid from $-\pi$ to $\pi$, a step of $x_2$ moves $\sin^2$ by exactly 3/4, up or down. So
