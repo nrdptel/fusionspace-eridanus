@@ -51,7 +51,8 @@
 //! ([`Stop::Bounds`]). The chance that a draw falls inside halves with each variable whose mean
 //! sits on a bound, so with many variables near their bounds this comes soon. A best point *on* a
 //! bound is reached only slowly this way; for a bound that binds, leave the variable unbounded on
-//! that side and write the bound as a constraint.
+//! that side and write the bound as a constraint. [`Optimum::at_bound`] says which variables
+//! ended on a bound.
 //!
 //! # Integer variables
 //!
@@ -223,6 +224,73 @@ pub struct Optimum {
     pub spread: f64,
     /// Why it stopped.
     pub stop: Stop,
+    /// For each variable, in the variables' order, the bound its value in `point` ended on, if any:
+    /// a hint, not a proof. An integer variable is on a bound when its value equals it; for a
+    /// choice from a list, that is only its first or last item. A continuous one is never moved
+    /// onto a bound (see [Bounds](self#bounds)): the run's distribution is cut off there and closes
+    /// on it while its mean stays a little inside. So it counts as on a bound when its value, or
+    /// the distribution's final mean in it, lies within [`BOUND_REACH_SDS`] of the distribution's
+    /// final standard deviations in that variable of it, the size of the steps the run was still
+    /// taking there (`σ √Cᵢᵢ` times the variable's step and its margin scale `Aᵢ`). The mean counts
+    /// too because the distribution may keep closing on the bound after the best value was found,
+    /// its spread shrinking far below that value's distance. Within that of both bounds, the nearer
+    /// counts. Once the spread isn't finite, the steps overflowed, only equality with a bound
+    /// counts. A run that stopped with its steps still wide, on its evaluations or on
+    /// [`Stop::Condition`], may count a value inside. A variable on a bound often means the goal
+    /// pushes it there and nothing holds it back: a constraint missing, or a bound to write as a
+    /// constraint. JSON written before this field was added reads with it empty, so look a variable
+    /// up with `get`.
+    #[serde(default)]
+    pub at_bound: Vec<Option<Bound>>,
+}
+
+/// Which of a variable's two bounds a value is on ([`Optimum::at_bound`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bound {
+    /// The low bound.
+    Low,
+    /// The high bound.
+    High,
+}
+
+/// How many of the distribution's final standard deviations from a bound a continuous variable's
+/// value, or the distribution's final mean in it, may lie and count as on it
+/// ([`Optimum::at_bound`]). On the problems `a_bound_pushed_on_is_found_and_an_inner_optimum_isn_t`
+/// flies, a variable the goal pushes onto a bound ends well inside that reach, and an inner
+/// optimum far outside it once the run has closed in.
+pub const BOUND_REACH_SDS: f64 = 100.0;
+
+/// The bound the best value `x` is on, for `variable` and the run's final mean `mean` and
+/// standard deviation `sd` in it ([`Optimum::at_bound`]). An integer variable's `x` only when
+/// it equals the bound. A continuous one's when `x` or the mean lies within [`BOUND_REACH_SDS`]
+/// of `sd` of it, or equals it once the spread isn't finite: the mean, as the distribution keeps
+/// closing on a bound after its best value was found, and the spread shrinks with it. The
+/// nearer bound if both. An infinite bound is never reached.
+fn bound_reached(variable: &Variable, x: f64, mean: f64, sd: f64) -> Option<Bound> {
+    let (to_low, to_high) = if variable.is_integer() {
+        (x - variable.low(), variable.high() - x)
+    } else {
+        (
+            (x - variable.low()).min(mean - variable.low()),
+            (variable.high() - x).min(variable.high() - mean),
+        )
+    };
+    let reach = if variable.is_integer() || !sd.is_finite() {
+        0.0
+    } else {
+        BOUND_REACH_SDS * sd
+    };
+    // A finite bound only: 100 times a spread near `f64::MAX` overflows to ∞, which an infinite
+    // bound's distance would meet.
+    let near_low = variable.low().is_finite() && to_low <= reach;
+    let near_high = variable.high().is_finite() && to_high <= reach;
+    match (near_low, near_high) {
+        (true, true) if to_high < to_low => Some(Bound::High),
+        (true, _) => Some(Bound::Low),
+        (false, true) => Some(Bound::High),
+        (false, false) => None,
+    }
 }
 
 /// The serialized form of a number that is finite or `+∞`, the only infinity an [`Optimum`]
@@ -980,16 +1048,23 @@ impl Run {
         let n = self.n;
         // A NaN here can only come of an overflowed σ times a zero: count it as infinite, as
         // `f64::max` would drop it.
-        let spread = (0..n)
+        let sds: Vec<f64> = (0..n)
             .map(|i| self.sigma * self.c[i * n + i].sqrt() * self.scale[i] * self.a[i])
             .map(|t| if t.is_nan() { f64::INFINITY } else { t })
-            .fold(0.0, f64::max);
+            .collect();
+        let spread = sds.iter().copied().fold(0.0, f64::max);
         // A run is only told after a generation is evaluated, so there is a best point; the
         // default is never used.
         let (point, best, evaluation) =
             self.best
                 .clone()
                 .unwrap_or((Vec::new(), Evaluation::feasible(f64::INFINITY), 0));
+        let at_bound = point
+            .iter()
+            .zip(&self.variables)
+            .zip(self.mean.iter().zip(&sds))
+            .map(|((&x, variable), (&mean, &sd))| bound_reached(variable, x, mean, sd))
+            .collect();
         Optimum {
             point,
             value: best.value,
@@ -1000,6 +1075,7 @@ impl Run {
             mean: self.mean.clone(),
             spread,
             stop,
+            at_bound,
         }
     }
 }
@@ -1183,6 +1259,169 @@ mod tests {
         };
         assert_eq!(optimum.stop, Stop::Target);
         assert!(optimum.value <= 1e-12);
+    }
+
+    /// A variable the goal pushes onto a bound is reported on it, low or high, continuous or
+    /// integer, on every seed. One with no bounds never is; one whose best value is inside its
+    /// bounds isn't, unless a run stopped on its evaluations or on `Condition` with its steps
+    /// still wide. Two problems: five variables, one of each kind, for 4,000 evaluations, over
+    /// 200 seeds; five pushed onto their low bound beside five with an inner optimum, for 10,000,
+    /// over 40, strict both ways.
+    #[test]
+    fn a_bound_pushed_on_is_found_and_an_inner_optimum_isn_t() {
+        let bounded = |name: &str| {
+            Variable::new(name, 3.0, 1.0)
+                .unwrap()
+                .within(1.0, 5.0)
+                .unwrap()
+        };
+        let vars = vec![
+            bounded("low"),
+            bounded("high"),
+            bounded("inside"),
+            Variable::new("free", 3.0, 1.0).unwrap(),
+            Variable::new("count", 4.0, 1.0)
+                .unwrap()
+                .within(0.0, 8.0)
+                .unwrap()
+                .integer()
+                .unwrap(),
+        ];
+        let cmaes = Cmaes::new(vars)
+            .unwrap()
+            .with_max_evaluations(4000)
+            .unwrap();
+        let mut wide = 0;
+        for seed in 0..200 {
+            let optimum = cmaes
+                .minimize(seed, |x| {
+                    x[0] - x[1] + (x[2] - 2.5).powi(2) + (x[3] - 7.0).powi(2) - x[4]
+                })
+                .unwrap();
+            let found = &optimum.at_bound;
+            assert_eq!(
+                [found[0], found[1], found[3], found[4]],
+                [Some(Bound::Low), Some(Bound::High), None, Some(Bound::High)],
+                "seed {seed}: {optimum:?}"
+            );
+            // The inner one only from a run stopped unconverged, its steps still wide enough to
+            // reach a bound: here, an integer variable pressed on its bound can keep them large.
+            if found[2].is_some() {
+                let to_bound = (optimum.point[2] - 1.0).min(5.0 - optimum.point[2]);
+                assert!(
+                    matches!(optimum.stop, Stop::Evaluations | Stop::Condition)
+                        && BOUND_REACH_SDS * optimum.spread >= to_bound,
+                    "seed {seed}: {optimum:?}"
+                );
+                wide += 1;
+            }
+        }
+        assert!(wide < 200, "every run stopped wide");
+        let vars: Vec<Variable> = (0..10)
+            .map(|i| {
+                Variable::new(format!("x{i}"), 5.0, 1.0)
+                    .unwrap()
+                    .within(0.0, 10.0)
+                    .unwrap()
+            })
+            .collect();
+        let cmaes = Cmaes::new(vars)
+            .unwrap()
+            .with_max_evaluations(10_000)
+            .unwrap();
+        let expected: Vec<Option<Bound>> = (0..10)
+            .map(|i| if i < 5 { Some(Bound::Low) } else { None })
+            .collect();
+        for seed in 0..40 {
+            let optimum = cmaes
+                .minimize(seed, |x| {
+                    x[..5].iter().sum::<f64>()
+                        + x[5..].iter().map(|v| (v - 3.0).powi(2)).sum::<f64>()
+                })
+                .unwrap();
+            assert_eq!(optimum.at_bound, expected, "seed {seed}: {optimum:?}");
+        }
+    }
+
+    /// The rule itself: an integer value only on the bound; a continuous one within
+    /// [`BOUND_REACH_SDS`] standard deviations, the nearer bound if within that of both, or only
+    /// on it once the spread isn't finite; never an infinite bound.
+    #[test]
+    fn a_bound_is_reached_within_the_final_spread() {
+        let continuous = Variable::new("x", 2.0, 1.0)
+            .unwrap()
+            .within(1.0, 5.0)
+            .unwrap();
+        let sd = 0.5 / BOUND_REACH_SDS;
+        assert_eq!(bound_reached(&continuous, 1.4, 1.4, sd), Some(Bound::Low));
+        assert_eq!(bound_reached(&continuous, 1.6, 1.6, sd), None);
+        assert_eq!(bound_reached(&continuous, 4.6, 4.6, sd), Some(Bound::High));
+        let wide = 10.0 / BOUND_REACH_SDS;
+        assert_eq!(bound_reached(&continuous, 2.9, 2.9, wide), Some(Bound::Low));
+        assert_eq!(
+            bound_reached(&continuous, 3.1, 3.1, wide),
+            Some(Bound::High)
+        );
+        assert_eq!(bound_reached(&continuous, 3.0, 3.0, f64::INFINITY), None);
+        assert_eq!(
+            bound_reached(&continuous, 1.0, 1.0, f64::INFINITY),
+            Some(Bound::Low)
+        );
+        assert_eq!(bound_reached(&continuous, f64::NAN, f64::NAN, 1.0), None);
+        // The best value found early, 8e-12 off; the mean closed in after, the spread with it.
+        assert_eq!(
+            bound_reached(&continuous, 1.0 + 8e-12, 1.0 + 5e-14, 4e-14),
+            Some(Bound::Low)
+        );
+        assert_eq!(
+            bound_reached(&continuous, 1.0 + 8e-12, 1.0 + 9e-12, 4e-14),
+            None
+        );
+        let free = Variable::new("y", 0.0, 1.0).unwrap();
+        assert_eq!(bound_reached(&free, 1e300, 1e300, f64::INFINITY), None);
+        // A spread so large that 100 of it overflows.
+        assert_eq!(bound_reached(&free, 1.0, 1.0, 1e307), None);
+        let count = Variable::new("n", 1.0, 1.0)
+            .unwrap()
+            .within(0.0, 3.0)
+            .unwrap()
+            .integer()
+            .unwrap();
+        assert_eq!(bound_reached(&count, 0.0, 0.0, 5.0), Some(Bound::Low));
+        assert_eq!(bound_reached(&count, 1.0, 1.0, 5.0), None);
+        // An integer variable's mean may lie past its bound; only its value counts.
+        assert_eq!(bound_reached(&count, 1.0, -5.0, 5.0), None);
+        assert_eq!(bound_reached(&count, 3.0, 3.0, 5.0), Some(Bound::High));
+    }
+
+    /// The bounds an optimum reached survive JSON, and an optimum written before they were
+    /// reported reads with none.
+    #[test]
+    fn the_bounds_reached_survive_json_and_older_files_read() {
+        let vars = vec![
+            Variable::new("x", 3.0, 1.0)
+                .unwrap()
+                .within(1.0, 5.0)
+                .unwrap(),
+        ];
+        let optimum = Cmaes::new(vars)
+            .unwrap()
+            .with_max_evaluations(500)
+            .unwrap()
+            .minimize(1, |x| x[0])
+            .unwrap();
+        assert_eq!(optimum.at_bound, [Some(Bound::Low)]);
+        let json = serde_json::to_string(&optimum).unwrap();
+        assert!(json.contains("\"at_bound\":[\"low\"]"), "{json}");
+        assert_eq!(serde_json::from_str::<Optimum>(&json).unwrap(), optimum);
+        let older = json.replace(",\"at_bound\":[\"low\"]", "");
+        assert!(!older.contains("at_bound"), "{older}");
+        assert!(
+            serde_json::from_str::<Optimum>(&older)
+                .unwrap()
+                .at_bound
+                .is_empty()
+        );
     }
 
     /// Steps far larger than the bounds can't draw a first candidate: an error, not a hang.
