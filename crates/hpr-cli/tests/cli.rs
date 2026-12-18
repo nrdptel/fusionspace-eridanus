@@ -3765,6 +3765,26 @@ fn sim_flies_the_profile_hpr_weather_writes() {
         text.contains("in the air and winds of profile.json"),
         "{text}"
     );
+    // The profile's time is unchecked (#1263): warned of at its file, in the JSON and on standard
+    // error, and never without a profile.
+    let unchecked = |document: &Value| {
+        document["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|w| w["message"].as_str().unwrap().contains("issue #1263"))
+            .map(|w| w["at"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(unchecked(&document), ["profile.json"]);
+    let said = String::from_utf8(hpr(&args).stderr).unwrap();
+    assert!(
+        said.contains("the profile keeps no time of its own") && said.contains("issues/1263"),
+        "{said}"
+    );
+    let mut without = vec!["sim", path.as_str()];
+    without.extend(site);
+    assert!(unchecked(&json(&without, 0, "sim.schema.json")).is_empty());
     // Flown in the profile's air, the trust note says what the report's flights flew in and
     // leaves out the standard-air caveat, in the JSON and the text, as `hpr mc` does (#1256).
     let mut runs = vec!["mc", path.as_str(), "--runs", "2", "--seed", "1"];
@@ -3865,11 +3885,14 @@ fn sim_warns_past_the_profiles_top_and_far_from_its_site() {
         assert_eq!(output.status.code(), Some(0), "{output:?}");
         serde_json::from_slice::<Value>(&output.stdout).unwrap()
     };
+    // Every `--weather` flight warns that its profile's time is unchecked (#1263), once, at the
+    // profile's file; the rest are this test's.
     let warnings = |document: &Value| -> Vec<(String, String)> {
-        document["warnings"]
-            .as_array()
-            .unwrap()
-            .iter()
+        let all = document["warnings"].as_array().unwrap();
+        let unchecked = |w: &&Value| w["message"].as_str().unwrap().contains("issue #1263");
+        assert_eq!(all.iter().filter(unchecked).count(), 1, "{all:?}");
+        all.iter()
+            .filter(|w| !unchecked(w))
             .map(|w| {
                 (
                     w["at"].as_str().unwrap().to_owned(),
@@ -4017,11 +4040,14 @@ fn sim_counts_its_scattered_flights_past_the_profiles_top() {
             .as_f64()
             .unwrap()
     };
+    // Every `--weather` flight warns that its profile's time is unchecked (#1263), once, at the
+    // profile's file; the rest are this test's.
     let warnings = |document: &Value| -> Vec<(String, String)> {
-        document["warnings"]
-            .as_array()
-            .unwrap()
-            .iter()
+        let all = document["warnings"].as_array().unwrap();
+        let unchecked = |w: &&Value| w["message"].as_str().unwrap().contains("issue #1263");
+        assert_eq!(all.iter().filter(unchecked).count(), 1, "{all:?}");
+        all.iter()
+            .filter(|w| !unchecked(w))
             .map(|w| {
                 (
                     w["at"].as_str().unwrap().to_owned(),
@@ -14454,10 +14480,17 @@ fn fit_and_compare_give_the_setups_warnings() {
         let output = run(command, profile, latitude, true);
         let document: Value = serde_json::from_slice(&output.stdout).unwrap();
         validate(&format!("{command}.schema.json"), &document);
-        document["warnings"]
-            .as_array()
-            .unwrap()
-            .iter()
+        // Every `--weather` flight warns that its profile's time is unchecked (#1263), once, at
+        // the profile's file; the rest are this test's.
+        let all = document["warnings"].as_array().unwrap();
+        let unchecked = |w: &&Value| w["message"].as_str().unwrap().contains("issue #1263");
+        assert_eq!(
+            all.iter().filter(unchecked).count(),
+            1,
+            "{command}: {all:?}"
+        );
+        all.iter()
+            .filter(|w| !unchecked(w))
             .map(|w| {
                 (
                     w["at"].as_str().unwrap().to_owned(),

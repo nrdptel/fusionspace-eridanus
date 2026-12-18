@@ -1074,9 +1074,9 @@ pub struct SimIssue {
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
     /// at sea level, 1201 or 1494 for a rail-exit speed that reads high, 1019 for the top Mach
-    /// number, 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee
-    /// and 1538 for a steep angle in the first second off the rail, of kind flight. Some messages
-    /// name another
+    /// number, 670 for a sustainer unstable after the split, 1236 for a motor lit after the apogee,
+    /// 1538 for a steep angle in the first second off the rail, 595 for air from a weather profile
+    /// with no humidity and 890 for a wind from a table, of kind flight. Some messages name another
     /// issue on the same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
     /// 633 and 667, 1198's names 618, 619, 710 and 1346, 219's names 668, 1513's names 678, and
@@ -1092,8 +1092,8 @@ pub struct SimIssue {
     /// friction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,
     /// 172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's
     /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
-    /// (8) and the center of gravity's (219), for 670 and 1538, and for a design with no rail
-    /// guides (1201). For 1236 the mounts of the motors lit late, for 213
+    /// (8) and the center of gravity's (219), for 670 and 1538, for the weather's (595, 890), and
+    /// for a design with no rail guides (1201). For 1236 the mounts of the motors lit late, for 213
     /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
     /// aft of each step, for 1572 the bases behind a boattail, for 1424 and 1432 the stages whose
     /// overrides meet it, and for 1494 the parts that reach past the aft end the rail's travel is

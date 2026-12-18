@@ -694,7 +694,12 @@ other fields are that model's inputs:
 
 A flight takes one wind model, so it can't join a power or log law near the ground to a table of
 levels aloft. How to join them isn't decided yet
-([issue #890](https://github.com/nrdptel/fusionspace-eridanus/issues/890)).
+([issue #890](https://github.com/nrdptel/fusionspace-eridanus/issues/890)). Until it is, a flight
+whose wind is a table that isn't calm, as every `--weather` profile's is, warns of it: the wind
+the rocket leaves the rail into is the table's straight lines, and which way that moves the drift
+isn't measured ([the weather's warnings](../VALIDATION.md#the-weather-warnings)). The warning
+covers every such flight, since nothing in a table says how far its levels near the ground are
+from the real wind's curve.
 
 ## Tests that pin this
 

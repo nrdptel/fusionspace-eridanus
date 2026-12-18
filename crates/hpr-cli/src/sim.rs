@@ -712,6 +712,7 @@ impl Setup {
             let profile = weather_profile(path, flight.elevation)?;
             read.warnings
                 .extend(profile_far_from_site(&profile, flight, path));
+            read.warnings.push(profile_time_unchecked(path));
             // `weather_profile` refuses a profile with no winds.
             if let Some(wind) = profile.wind() {
                 environment = environment.with_wind(wind.clone());
@@ -1063,6 +1064,35 @@ fn profile_far_from_site(
             PROFILE_DISTANCE_WARNING_M / 1000.0,
         ),
     })
+}
+
+/// The address of [issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263),
+/// which [`profile_time_unchecked`]'s warning names.
+pub const PROFILE_TIME_ISSUE_URL: &str =
+    "https://github.com/nrdptel/fusionspace-eridanus/issues/1263";
+
+/// The warning, at the profile's file, that every `--weather` flight carries (#1263, ADR-443):
+/// the profile keeps no time, so nothing checks it against the launch's. `hpr weather`'s Wyoming
+/// sounding is the one released before the time asked for, never the nearest, and its ERA5
+/// profile blends the file's two times around it however far apart they are. A profile from
+/// another hour may hold calmer or cooler air than the launch's: cooler air reads the apogee low,
+/// and calmer air the drift short, the side that flatters. A warmer or windier one errs the safe
+/// way, so the sign is mixed, and the warning holds whenever a profile is flown, since nothing in
+/// it tells the hours apart. `--temperature` and `--pressure` replace its air at the pad, but its
+/// winds are still flown, so it warns then too.
+fn profile_time_unchecked(path: &str) -> InputWarning {
+    InputWarning {
+        at: file_name(path),
+        kind: WarningKind::Unusual,
+        message: format!(
+            "the profile keeps no time of its own, so HPR Sim can't check it against the \
+             launch's (issue #1263, {PROFILE_TIME_ISSUE_URL}). A sounding `hpr weather` fetches \
+             is the one released before the time asked for, and an ERA5 profile blends the \
+             file's two times around it, however far apart. A profile from another hour may hold \
+             cooler or calmer air than the launch's, so the apogee may read low and the drift \
+             short. Fetch it for the launch's hour"
+        ),
+    }
 }
 
 /// The warnings for where a flight, `named` so in the message, went past an end of its

@@ -51,7 +51,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 72] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -412,6 +412,11 @@ const OTHER_WARNINGS: [(u32, &str, &str); 72] = [
         675,
         "crates/hpr-sim/src/flutter.rs",
         "\"issue #675: no measured flutter onset of a hobby rocket's fin checks this \\",
+    ),
+    (
+        1263,
+        "crates/hpr-cli/src/sim.rs",
+        "\"the profile keeps no time of its own, so HPR Sim can't check it against the \\",
     ),
 ];
 
@@ -1049,6 +1054,80 @@ fn the_audits_thirty_are_adr_412s_rule_and_no_disagreement_left_the_cautious_sor
 }
 
 /// The note with its whitespace collapsed, so a check reads past its line breaks.
+/// The names `hpr_atmos` gives its Dryden turbulence: the module and what it exports.
+const TURBULENCE_NAMES: [&str; 6] = [
+    "dryden",
+    "DrydenGenerator",
+    "DrydenParameters",
+    "GustField",
+    "GustSample",
+    "TurbulenceSeverity",
+];
+
+/// Every file under `dir` whose name ends in one of `endings`, at any depth.
+fn files_under(dir: &std::path::Path, endings: &[&str], found: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            files_under(&path, endings, found);
+        } else if endings
+            .iter()
+            .any(|ending| path.to_string_lossy().ends_with(ending))
+        {
+            found.push(path);
+        }
+    }
+}
+
+/// #665 is sorted as no accuracy error because no flight flies the Dryden turbulence its
+/// evidence row G12 is about (ADR-443): nothing HPR Sim prints rests on it. That holds while no
+/// crate but `hpr-atmos`, which defines it, names it in its sources, examples, benches or Python,
+/// and no report xtask writes does. A flight, a command, a binding or a report that starts to fly
+/// it fails here until #665 is sorted again and warned of where it prints.
+#[test]
+fn no_flight_flies_the_turbulence_665_is_about() {
+    let row = record()
+        .issue
+        .into_iter()
+        .find(|row| row.number == 665)
+        .unwrap_or_else(|| panic!("{RECORD}: no row for #665"));
+    assert_eq!(row.sort, "not-accuracy", "#665");
+    let mut files = Vec::new();
+    let crates = root().join("crates");
+    for entry in fs::read_dir(&crates)
+        .unwrap_or_else(|e| panic!("crates/: {e}"))
+        .flatten()
+    {
+        if entry.file_name() == "hpr-atmos" {
+            continue;
+        }
+        for part in ["src", "examples", "python", "benches"] {
+            files_under(
+                &entry.path().join(part),
+                &[".rs", ".py", ".pyi"],
+                &mut files,
+            );
+        }
+    }
+    // The reports' flights are flown by xtask; this file names the model only to look for it.
+    files_under(&root().join("xtask/src"), &[".rs"], &mut files);
+    files.retain(|file| !file.ends_with("xtask/src/flattering_sort.rs"));
+    assert!(files.len() > 100, "{} source files", files.len());
+    for file in files {
+        let text = fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        for name in TURBULENCE_NAMES {
+            assert!(
+                !text.contains(name),
+                "{} names `{name}`: a flight may fly turbulence, so #665 needs a warning",
+                file.display()
+            );
+        }
+    }
+}
+
 fn flat(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }

@@ -493,7 +493,9 @@ These are left out of a flight, or approximated:
   travel is measured from ([the rail's warnings](VALIDATION.md#the-rail-warnings)). Three more
   warnings concern the flight's path: a motor lit after the apogee, a sustainer unstable after the
   split and a steep angle in the first second off the rail
-  ([the flight's path](VALIDATION.md#the-late-split-and-off-rail-warnings)). It ends with how far to trust
+  ([the flight's path](VALIDATION.md#the-late-split-and-off-rail-warnings)). Three concern a
+  `--weather` profile: it gives no humidity, its wind is a table near the ground, or nothing
+  checks its time ([the weather's](VALIDATION.md#the-weather-warnings)). It ends with how far to trust
   it, from 60 logged flights ([how far to trust a result](decisions-and-roadmap.md#m0-9c3)). It
   calls configurations and parts by name, such as `[C6-5]` for a configuration the file leaves
   unnamed ([readable output](decisions-and-roadmap.md#m4-5d)). It flies a `.ork` file's
