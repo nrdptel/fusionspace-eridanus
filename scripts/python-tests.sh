@@ -9,13 +9,15 @@
 # Needs uv (https://docs.astral.sh/uv/), which fetches the pinned maturin and pytest, NumPy and
 # any Python not already installed. The wheel lands in target/wheels/, and nothing is published.
 #
-# uv's cache stays the size it was (#2110: it had grown to 144 GiB, about 110 MB a run). maturin
-# and each Python's tests run in virtual environments at fixed paths under target/python-envs/,
-# not in environments uv caches at a new path each run, each of which also left a note on its
-# interpreter that nothing removes. They are made again each run, from packages uv has cached,
-# so the tests always load the new wheel. On exit, pass or fail, `uv cache prune` drops the copy of the last run's wheel that uv
-# unpacked, keeping the downloaded packages, so a run needs no network once they are cached. It
-# waits at most PRUNE_LOCK_S seconds for other uv processes to let go of the cache, then warns.
+# A run leaves uv's cache as it found it once the pinned packages and Pythons are in it (#2110:
+# runs had left about 110 MB each, and the cache's archive-v0 folder had grown to 144 GiB). Two
+# things used to stay behind: a copy of each run's new wheel, unpacked, and an environment uv
+# made at a new path in its cache for each Python, along with a note on that environment's
+# interpreter. Now the wheel goes in with `--no-cache`, so uv unpacks it in a throwaway folder,
+# and NumPy and pytest come from uv's cache as before. The tests run in a venv that Python's
+# own `venv` makes at a fixed path under target/python-envs/, which uv fills with `--target`
+# against the base Python. So uv's cache gets no note on a new interpreter and no copy of a
+# new wheel, whatever the checkout's path.
 #
 # Usage:
 #   scripts/python-tests.sh              # 3.10 and 3.13
@@ -29,30 +31,12 @@ PYTEST="9.1.1"
 PYTHONS="${*:-3.10 3.13}"
 OUT="target/wheels"
 ENVS="target/python-envs"
-PRUNE_LOCK_S=60
-
-prune_uv_cache() {
-  if ! UV_LOCK_TIMEOUT="$PRUNE_LOCK_S" uv cache prune --quiet; then
-    echo "warning: uv cache prune did not run (another uv process held the cache);" \
-      "this run's copy of the wheel stays in $(uv cache dir)" >&2
-  fi
-}
-trap prune_uv_cache EXIT
-
-# An environment's programs: bin/ on macOS and Linux, Scripts/ on Windows.
-env_bin() {
-  if [ -d "$1/Scripts" ]; then echo "$1/Scripts"; else echo "$1/bin"; fi
-}
 
 rm -rf "$OUT"
 # The command line, built as the wheel is: `test_montecarlo.py` holds the package's runs to
 # `hpr mc`'s, bit for bit, and a debug build's last digits can differ from a release build's.
 cargo build --release --locked --package fusionspace-hpr-cli
-# As under `uvx`, maturin's environment's programs come first on PATH.
-rm -rf "$ENVS/maturin"
-uv venv --quiet "$ENVS/maturin"
-uv pip install --quiet --python "$ENVS/maturin" "maturin==$MATURIN"
-PATH="$PWD/$(env_bin "$ENVS/maturin"):$PATH" maturin build --release --locked \
+uvx --from "maturin==$MATURIN" maturin build --release --locked \
   --manifest-path crates/hpr-py/Cargo.toml --out "$OUT"
 shopt -s nullglob
 wheels=("$OUT"/*.whl)
@@ -62,9 +46,22 @@ if [ "${#wheels[@]}" -ne 1 ]; then
 fi
 for python in $PYTHONS; do
   echo "pytest on Python $python"
+  # A Python already here, else one uv downloads, as `uv run --python` found them.
+  if ! base="$(uv python find "$python" 2>/dev/null)"; then
+    uv python install --quiet "$python"
+    base="$(uv python find "$python")"
+  fi
   env="$ENVS/test-$python"
   rm -rf "$env"
-  uv venv --quiet --python "$python" "$env"
-  uv pip install --quiet --python "$env" "${wheels[0]}" "pytest==$PYTEST"
-  "$(env_bin "$env")/python" -m pytest -q crates/hpr-py/tests
+  "$base" -m venv --without-pip "$env"
+  # A venv keeps its programs in bin/ on macOS and Linux and in Scripts/ on Windows.
+  env_python="$env/bin/python"
+  if [ -d "$env/Scripts" ]; then env_python="$env/Scripts/python"; fi
+  site="$("$env_python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+  # The wheel's dependencies, as its pyproject.toml lists them, and pytest: from uv's cache.
+  uv pip install --quiet --python "$base" --target "$site" \
+    -r crates/hpr-py/pyproject.toml "pytest==$PYTEST"
+  # The wheel itself: new each run, so it stays out of uv's cache.
+  uv pip install --quiet --no-cache --no-deps --python "$base" --target "$site" "${wheels[0]}"
+  "$env_python" -m pytest -q crates/hpr-py/tests
 done
