@@ -6247,7 +6247,10 @@ mod tests {
             };
             transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
             let bent = model(&drawn);
-            assert!(bent.supersonic_body().is_none(), "a {deg}° power series doesn't");
+            assert!(
+                bent.supersonic_body().is_none(),
+                "a {deg}° power series doesn't"
+            );
             assert_eq!(bent.supersonic_fallback(), Some(SupersonicFallback::Other));
             for mach in [1.5, 2.0, 3.0, 4.0] {
                 let (cone, other) = (read(&conical, mach), read(&bent, mach));
@@ -6259,9 +6262,8 @@ mod tests {
                     calibers >= -1e-4,
                     "{deg}° at Mach {mach}: the center of pressure moves {calibers:e} calibers"
                 );
-                if let Some((_, _, want_force, want_calibers)) = pinned
-                    .iter()
-                    .find(|(d, m, _, _)| *d == deg && *m == mach)
+                if let Some((_, _, want_force, want_calibers)) =
+                    pinned.iter().find(|(d, m, _, _)| *d == deg && *m == mach)
                 {
                     assert!(
                         (force - want_force).abs() < 5e-4
