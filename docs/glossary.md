@@ -578,6 +578,17 @@ body tube on each side. Its face is a circle of the fillet's radius. HPR Sim wei
 OpenRocket does, as a prism of that corner's section along the root chord, in their own material.
 The aerodynamics leaves them out. See [Mass properties](physics/mass.md#fin-fillets).
 
+### Fin-body carryover
+
+The lift a fin set puts on the body tube beside its root: the fins turn the flow, and the body
+between them carries some of the push. NACA Report 1307 gives it as a share of the fins' lift,
+acting a tenth to a half of the way back along the root chord at low speed and further back
+faster than sound. HPR Sim, like Barrowman's method and OpenRocket, counts the body's effect on
+the fins' own lift but leaves the carryover out. That usually reads the margin low, the safe side.
+Where the rocket's [center of pressure](#center-of-pressure-cp) sits aft of where a set's
+carryover acts, a flight warns of [#1020](https://github.com/nrdptel/fusionspace-eridanus/issues/1020).
+See [Stability for certification](stability-for-certification.md#accuracy-of-the-margin).
+
 ### Fineness ratio
 
 A nose cone's length divided by its base diameter. A 3:1 tangent ogive has a fineness ratio of 3,
@@ -724,6 +735,13 @@ level over the grid. The values are packed as whole numbers, with a formula to t
 A place where a weather model gives its values. Between grid points HPR Sim blends the four around a
 site, weighting each more as the site nears it (bilinear interpolation). See
 [NOAA forecasts: GFS and RAP](nomads.md#how-the-answer-becomes-a-sounding).
+
+### Haack series
+
+A family of nose and transition shapes drawn from Sears and Haack's bodies of least wave drag, set by
+one parameter, $C$: $C = 0$ is the von Kármán (LD-Haack) ogive and $C = 1/3$ the LV-Haack. Its
+profile leaves the tip square to the axis, so faster than sound HPR Sim flies the tip on a
+[Newtonian cap](#newtonian-cap). See [Shapes](physics/shapes.md#profiles).
 
 ### Height above sea level (MSL)
 
@@ -894,6 +912,15 @@ but often holds the full designation. See [RASP `.eng` files](format/eng.md#head
 A file format for gridded data, such as weather over a map at several heights and times, from
 Unidata. HPR Sim reads its two classic kinds; the newer netCDF-4 kind is HDF5 inside and is
 converted first. See [ERA5 weather files](format/era5.md#the-netcdf-reader).
+
+### Newtonian cap
+
+The small front of a blunt or vertical nose tip that HPR Sim flies by
+[Newtonian theory](#newtonian-theory) faster than sound, because the shock-expansion method can't
+start at a 90° tip. Behind the cap, where the body's slope falls to the hand-over angle, the method
+takes over. It is checked on one sphere-cone only. A flight that uses it warns of
+[#681](https://github.com/nrdptel/fusionspace-eridanus/issues/681). See
+[Aerodynamics](physics/aero.md#blunt-tips).
 
 ### Newtonian theory
 

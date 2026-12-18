@@ -40,8 +40,8 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Those
     // off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
-    // its join, and #1020 for the steep tip's center of pressure, which reaches its fins' root
-    // chord near Mach 1.2) are the same flight's.
+    // its join, and #1020 for the steep tip's center of pressure, which passes a tenth of its
+    // fins' root chord behind their leading edge near Mach 1.2) are the same flight's.
     assert_eq!(
         numbers(&sharp),
         [

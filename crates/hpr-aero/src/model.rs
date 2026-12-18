@@ -6209,6 +6209,72 @@ mod tests {
 
     /// A nose, a tube, a conical flare of `flare_deg`, a tail tube and four fins: the shape
     /// M1.8e17 flies through the method.
+    /// **A flare that isn't conical loses the method for the whole body.** The run takes a conical
+    /// flare only, so a flare drawn as a power series with an exponent of 0.9999, a hair off a
+    /// cone, ends the run without joining it: something past the run carries a slope, and the
+    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Other`], which
+    /// no warning names; issue #2023's first item). On [`flared_rocket`] at 4°, against the same
+    /// flare drawn as a cone, its center of pressure sits aft at every flare angle and Mach number
+    /// here, by up to 0.91 calibers, so the margin reads high; the normal force moves −4.4% to
+    /// +12.3%. Below the conical flare's join start both bodies fly slender-body theory, so the
+    /// two agree there (18.5° at Mach 1.5). The aero page's table of switches quotes the Mach 3
+    /// rows.
+    #[test]
+    fn a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft() {
+        let read = |model: &AeroModel, mach: f64| {
+            let force = model
+                .normal_force(&flow(mach, 4f64.to_radians(), 0.0))
+                .unwrap();
+            (
+                force.coefficient,
+                force.cp_station_m.unwrap() / model.reference_diameter_m(),
+            )
+        };
+        // (flare angle, Mach number, the force's share and the calibers, bent less conical)
+        let pinned = [
+            (2.0, 3.0, -0.0345, 0.7362),
+            (10.0, 3.0, 0.0597, 0.1593),
+            (18.5, 3.0, 0.1234, 0.0497),
+            (2.0, 4.0, -0.0435, 0.9058),
+        ];
+        for deg in [2.0, 5.0, 10.0, 18.5] {
+            let rocket = flared_rocket(deg);
+            let conical = model(&rocket);
+            assert!(conical.supersonic_body().is_some(), "a {deg}° cone marches");
+            let mut drawn = rocket.clone();
+            let Part::Transition(transition) = &mut drawn.stages[0].components[2].part else {
+                panic!("the flared rocket's third part is its flare")
+            };
+            transition.shape = NoseShape::PowerSeries { exponent: 0.9999 };
+            let bent = model(&drawn);
+            assert!(bent.supersonic_body().is_none(), "a {deg}° power series doesn't");
+            assert_eq!(bent.supersonic_fallback(), Some(SupersonicFallback::Other));
+            for mach in [1.5, 2.0, 3.0, 4.0] {
+                let (cone, other) = (read(&conical, mach), read(&bent, mach));
+                let force = other.0 / cone.0 - 1.0;
+                let calibers = other.1 - cone.1;
+                // The drawn shape alone, a hair off the cone, moves it by about 2e-5 calibers
+                // where both fly slender-body theory (18.5° at Mach 1.5).
+                assert!(
+                    calibers >= -1e-4,
+                    "{deg}° at Mach {mach}: the center of pressure moves {calibers:e} calibers"
+                );
+                if let Some((_, _, want_force, want_calibers)) = pinned
+                    .iter()
+                    .find(|(d, m, _, _)| *d == deg && *m == mach)
+                {
+                    assert!(
+                        (force - want_force).abs() < 5e-4
+                            && (calibers - want_calibers).abs() < 5e-4,
+                        "{deg}° at Mach {mach}: the force moves {force:.4} and the center of \
+                         pressure {calibers:.4} calibers, against {want_force} and \
+                         {want_calibers}"
+                    );
+                }
+            }
+        }
+    }
+
     fn flared_rocket(flare_deg: f64) -> hpr_design::Rocket {
         let (fore_r, flare_l) = (0.027, 0.3);
         let aft_r = fore_r + flare_l * flare_deg.to_radians().tan();

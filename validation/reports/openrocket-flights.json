@@ -2556,6 +2556,16 @@
         "hpr": 0.15858141744807147,
         "openrocket": 0.1582513265121257
       },
+      "margin_issues": [
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.13883665659853003,
       "metrics": {
         "apogee_m": {
@@ -2715,6 +2725,16 @@
         "hpr": 0.16588141744807147,
         "openrocket": 0.16555132651212567
       },
+      "margin_issues": [
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.21705875412381298,
       "metrics": {
         "apogee_m": {
@@ -2938,6 +2958,16 @@
         "hpr": 0.18318141744807148,
         "openrocket": 0.18285132651212568
       },
+      "margin_issues": [
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.269405522469346,
       "metrics": {
         "apogee_m": {
@@ -6332,6 +6362,24 @@
         "hpr": 0.07260591294403511,
         "openrocket": 0.07259924927041521
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.07321196116832153,
       "metrics": {
         "apogee_m": {
@@ -6478,6 +6526,24 @@
         "hpr": 0.07693591294403511,
         "openrocket": 0.07692924927041521
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.13447561313074902,
       "metrics": {
         "apogee_m": {
@@ -6624,6 +6690,24 @@
         "hpr": 0.0818159129440351,
         "openrocket": 0.0818092492704152
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.21196886579237897,
       "metrics": {
         "apogee_m": {
@@ -6770,6 +6854,24 @@
         "hpr": 0.08241591294403511,
         "openrocket": 0.08240924927041521
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.3020431637097439,
       "metrics": {
         "apogee_m": {
@@ -6916,6 +7018,24 @@
         "hpr": 0.08441591294403511,
         "openrocket": 0.08440924927041521
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.3733984455707923,
       "metrics": {
         "apogee_m": {
@@ -7046,6 +7166,24 @@
         "hpr": 0.14770195901898248,
         "openrocket": 0.1477045604992015
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.2278995046324416,
       "metrics": {
         "apogee_m": {
@@ -7189,6 +7327,24 @@
         "hpr": 0.13070195901898246,
         "openrocket": 0.13070456049920148
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.24921253838460275,
       "metrics": {
         "apogee_m": {
@@ -7345,6 +7501,24 @@
         "hpr": 0.11248195901898247,
         "openrocket": 0.1124845604992015
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.1486624959760648,
       "metrics": {
         "apogee_m": {
@@ -7504,6 +7678,24 @@
         "hpr": 0.11810195901898249,
         "openrocket": 0.11810456049920151
       },
+      "margin_issues": [
+        {
+          "number": 325,
+          "what": "fin sets that share a station, more than 4 fins between them, are each counted alone for fin-fin interference. OpenRocket counts them together (about 0.029 calibers of margin on its pods example), so the margin may read high"
+        },
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.15477889968576553,
       "metrics": {
         "apogee_m": {
@@ -7658,6 +7850,20 @@
         "hpr": 0.12750790046610086,
         "openrocket": 0.12744008889308456
       },
+      "margin_issues": [
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.23049217431545763,
       "metrics": {
         "apogee_m": {
@@ -7828,6 +8034,20 @@
         "hpr": 0.13425790046610084,
         "openrocket": 0.13419008889308456
       },
+      "margin_issues": [
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.3525613007144943,
       "metrics": {
         "apogee_m": {
@@ -7990,6 +8210,20 @@
         "hpr": 0.14925790046610085,
         "openrocket": 0.14919008889308455
       },
+      "margin_issues": [
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 326,
+          "what": "a kinked freeform fin's center of pressure sat 1.6 mm aft of OpenRocket's (about 0.047 calibers of margin on its pods example). Other freeform outlines are unprobed, so the margin may read high"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.3831660688974499,
       "metrics": {
         "apogee_m": {
@@ -8152,6 +8386,12 @@
         "hpr": 0.07640159755083761,
         "openrocket": 0.07640142820160639
       },
+      "margin_issues": [
+        {
+          "number": 679,
+          "what": "no measurement of a tube fin's normal force was found, and one weak one of its center of pressure. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's. Up to Mach 0.5 their center sits a quarter of their length aft of the leading edge. On long tubes HPR Sim's center sits near the leading edge. On OpenRocket's Tube fin rocket the margin is 0.79 calibers in HPR Sim and 1.87 in OpenRocket, and the center of the longest ring measured, which sits ahead of its leading edge, would give 0.29. A 1997 blower-jet test of four small models measured where tube fins move the center of pressure, and both codes miss it by about as much (#228). Slender-body theory says the body raises the tubes' lift, which HPR Sim leaves out, but rings measured around a body lifted less than alone, and no measurement of tubes beside a body was found (#234). So the margin may read low, or high by 0.50 calibers on that rocket or more. Check the design in OpenRocket too, and take the smaller margin as the more cautious figure, not a bound. Each tube's flow is taken as unchoked up to Mach 0.8, whatever its length, and no source covers tube fins near that speed. Angle of attack, the gaps between the tubes and the body and separation at the lip may choke a tube sooner (#767). Where a tube chokes, the margin may read either way"
+        }
+      ],
       "max_mach_openrocket": 0.35138992130993607,
       "metrics": {
         "apogee_m": {
@@ -8375,6 +8615,16 @@
         "hpr": 2.574304730842905,
         "openrocket": 2.574301854035005
       },
+      "margin_issues": [
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.46825112586942846,
       "metrics": {
         "apogee_m": {
@@ -8543,6 +8793,16 @@
         "hpr": 2.792504730842905,
         "openrocket": 2.792501854035005
       },
+      "margin_issues": [
+        {
+          "number": 730,
+          "what": "a fin set behind another, as a booster's behind a sustainer's, takes its normal force as if alone, though it flies in the other's downwash. On a two-stage tunnel model at low speed, summing so gave the rocket a normal-force slope of 36.6 per radian against 14.8 to 19.2 measured. On the model's fin stations, that puts the center of pressure 1.0 to 2.0 calibers forward of the summed one. So the margin may read high by as much or more"
+        },
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.5187318048296213,
       "metrics": {
         "apogee_m": {
@@ -9170,6 +9430,12 @@
         "hpr": 0.5868888692009823,
         "openrocket": 0.586888861413433
       },
+      "margin_issues": [
+        {
+          "number": 1020,
+          "what": "HPR Sim takes a fin set's lift with none carried over onto the body. On 39 of the 42 configurations of OpenRocket's examples checked, that reads the margin low, the safe side. Lift behind the fins, or fins large against the body, can put the rocket's center of pressure aft of where a fin set's carryover acts. Adding the carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins' center of pressure and 0.054 at their quarter chord. That is this project's own arithmetic on one example, a sample and not a bound. A fin set whose root runs past its body's end, as that example's do, warns too. So the margin may read high"
+        }
+      ],
       "max_mach_openrocket": 0.7123275115609885,
       "metrics": {
         "apogee_m": {
