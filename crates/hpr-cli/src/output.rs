@@ -1068,7 +1068,8 @@ pub struct SimIssue {
     /// or 1432 for the flight's path, whose signs depend on the case, 666 or 673 for a dropped
     /// part's flight or a pushed parting's path, 1264 for a streamer past its fit or a motor's
     /// curve flown as measured, 2073 for a motor's thrust corrected from a test stand taken to be
-    /// at sea level, and 1019 for the top Mach number, of kind flight. Some messages name another
+    /// at sea level, 1201 or 1494 for a rail-exit speed that reads high, and 1019 for the top Mach
+    /// number, of kind flight. Some messages name another
     /// issue on the same condition: 18's names 585 and 782, 68's names 635 and 709, 69's names 484,
     /// 228's names 767, 679's names 228, 234 and 767, 706's names 616, 858's names 614, 913's names
     /// 633 and 667, 1198's names 618, 619, 710 and 1346, 1513's names 678, and 1514's names 622.
@@ -1082,10 +1083,12 @@ pub struct SimIssue {
     /// The ids of the parts whose shape meets the issue's condition; empty for base drag (68, 913),
     /// friction (18) and the whole drag faster than sound (1513), which every rocket has, for 121,
     /// 172, 672, 1019, 1198 and 1290, for a separated part's (179, 354, 666) and a pushed parting's
-    /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), and for the
-    /// wind's (8) and the center of gravity's (219). For 213 the single pod sets, for 106 the body
-    /// parts the supersonic join covers, for 864 the parts aft of each step, for 1572 the bases
-    /// behind a boattail, and for 1424 and 1432 the stages whose overrides meet it.
+    /// (673), for the descent's (741, 756, 1038, 1165), the motor's (1264, 2073), for the wind's
+    /// (8) and the center of gravity's (219), and for a design with no rail guides (1201). For 213
+    /// the single pod sets, for 106 the body parts the supersonic join covers, for 864 the parts
+    /// aft of each step, for 1572 the bases behind a boattail, for 1424 and 1432 the stages whose
+    /// overrides meet it, and for 1494 the parts that reach past the aft end the rail's travel is
+    /// measured from.
     pub parts: Vec<String>,
     /// What the issue means for this flight, with which way its numbers lean.
     pub message: String,

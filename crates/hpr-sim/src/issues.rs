@@ -88,6 +88,15 @@
 //! flights both fly on the same inputs, cause not found. It warns on every flight, whatever its
 //! drag ([`top_mach_issue_warnings`]), so a flight just under an edge reads as maybe past it.
 //!
+//! Two more bear on the rail-exit speed and read it high, the side that flatters a minimum-speed
+//! check. They warn at any speed, whatever the drag, on a flight that leaves the rail
+//! ([`rail_issue_warnings`], [ADR-440][adr-440]):
+//!
+//! | issue | the error | the condition |
+//! |---|---|---|
+//! | [#1201][i1201] | with no guides the rail exit is taken where the aft end passes the rail's top, as from a tower, the longest travel the rail allows | a design with no rail button or launch lug |
+//! | [#1494][i1494] | the aft end the rail's travel is measured from ([`crate::rail::Guides::aft_station_m`]) leaves out a part inside the body, an aft shoulder and a fin's tab, so a rocket that stands on one is flown that much too far along the rail | a design with guides, one of those reaching past that aft end ([`IssueDetail::AftOverhang`]) |
+//!
 //! Each Mach edge is exclusive, as the envelope's are ([`crate::envelope`]): a flight whose top
 //! Mach number is exactly at an edge raises nothing, and a NaN top Mach number raises every
 //! warning whose shape the design has, so a broken number can't hide one.
@@ -126,6 +135,9 @@
 //! [i1513]: https://github.com/nrdptel/fusionspace-eridanus/issues/1513
 //! [i678]: https://github.com/nrdptel/fusionspace-eridanus/issues/678
 //! [i1019]: https://github.com/nrdptel/fusionspace-eridanus/issues/1019
+//! [i1201]: https://github.com/nrdptel/fusionspace-eridanus/issues/1201
+//! [i1494]: https://github.com/nrdptel/fusionspace-eridanus/issues/1494
+//! [adr-440]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
 //! [i326]: https://github.com/nrdptel/fusionspace-eridanus/issues/326
 //! [i179]: https://github.com/nrdptel/fusionspace-eridanus/issues/179
 //! [i354]: https://github.com/nrdptel/fusionspace-eridanus/issues/354
@@ -172,6 +184,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::FlightResult;
 use crate::metrics::Peak;
+use crate::rail::Guides;
 use crate::recovery::{Device, DeviceDrag, StreamerModel, StreamerQuantity};
 
 /// Where the closed-form cone's transonic pressure drag starts to read high: Mach 0.8
@@ -836,6 +849,18 @@ pub enum KnownIssue {
     /// where its curve was measured: a stand above sea level measured it in thinner air, so the
     /// thrust, and with it the rail-exit speed, reads high ([`IssueDetail::StandPressure`]).
     AssumedStandPressure,
+    /// [#1201](https://github.com/nrdptel/fusionspace-eridanus/issues/1201): a design with no rail
+    /// button or launch lug leaves the rail when its aft end passes the top, as from a tower
+    /// ([`crate::rail::Guides::exit_travel_m`]). On a rail or a rod its last guide, forward of
+    /// the aft end, leaves first, so the rail-exit speed is an upper bound: it reads high.
+    NoRailGuides,
+    /// [#1494](https://github.com/nrdptel/fusionspace-eridanus/issues/1494): the aft end the
+    /// rail's travel is measured from ([`crate::rail::Guides::aft_station_m`]) counts the body,
+    /// the parts on its outside and the nozzle exits, but not a part inside the body, a nose
+    /// cone's or transition's aft shoulder, or a fin's tab. With guides, a rocket that stands on
+    /// one of those is flown that much too far along the rail, so the rail-exit speed reads high
+    /// ([`IssueDetail::AftOverhang`]).
+    PartPastAftEnd,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -852,7 +877,8 @@ pub enum IssueKind {
     Stability,
     /// The flight's path, through something other than the drag or the margin (a moment, the
     /// damping, the wind): the apogee and the drift. Also the top Mach number, which every
-    /// warning with a Mach edge and the envelope's bands read (#1019).
+    /// warning with a Mach edge and the envelope's bands read (#1019), and the rail-exit speed
+    /// (#1201, #1494, #2073).
     Flight,
 }
 
@@ -926,6 +952,8 @@ impl KnownIssue {
             Self::StageCenterInertia => 1424,
             Self::ParallelStageInertia => 1432,
             Self::AssumedStandPressure => 2073,
+            Self::NoRailGuides => 1201,
+            Self::PartPastAftEnd => 1494,
         }
     }
 
@@ -934,7 +962,8 @@ impl KnownIssue {
     /// by its center of gravity for #1777; the flight's path for #8, #106, #213, #219, #1424 and
     /// #1432, whose signs depend on the case ([ADR-201][adr-201]), for #1019, the top Mach number, and
     /// for #1264, whose models are a streamer's drag and a motor's thrust, for #2073, a motor's
-    /// thrust, and for #666 and #673, a dropped part's flight and a pushed piece's path; the drag
+    /// thrust, for #1201 and #1494, the rail-exit speed, and for #666 and #673, a dropped part's
+    /// flight and a pushed piece's path; the drag
     /// for the rest, the descent's
     /// (#741, #756, #1165) and the opening shock's (#1038) among them.
     ///
@@ -968,7 +997,9 @@ impl KnownIssue {
             | Self::PushDirectionAssumed
             | Self::StageCenterInertia
             | Self::ParallelStageInertia
-            | Self::AssumedStandPressure => IssueKind::Flight,
+            | Self::AssumedStandPressure
+            | Self::NoRailGuides
+            | Self::PartPastAftEnd => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -1008,6 +1039,7 @@ impl KnownIssue {
     /// #228, #325, #326, #679, #730, #870 and #1777, which hold at any speed, #179, #354, #666 and
     /// #673, which are a separated part's or a pushed piece's,
     /// #741, #756, #1038, #1165, #1264 and #2073, which are the descent's and the motor's,
+    /// #1201 and #1494, which are the rail's,
     /// and #8, #213, #219, #1424 and #1432, which are the wind's and the rocket's at any speed.
     /// #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
@@ -1045,6 +1077,8 @@ impl KnownIssue {
                 | Self::StageCenterInertia
                 | Self::ParallelStageInertia
                 | Self::AssumedStandPressure
+                | Self::NoRailGuides
+                | Self::PartPastAftEnd
         )
     }
 
@@ -1073,13 +1107,16 @@ pub struct IssueWarning {
     /// ([`KnownIssue::SupersonicWholeDrag`]), which every rocket has, for the issues that name no
     /// part (#121, #172, #179, #354, #666, #672, #673, #1019, #1198, #1290, the descent's
     /// #741, #756, #1038 and #1165, and the motor's #1264 and #2073),
-    /// and for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
-    /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's. For a stage's inertia
-    /// (#1424, #1432) it holds the ids of the stages whose overrides meet the condition.
+    /// for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
+    /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's, and for a design with no
+    /// guides (#1201, [`KnownIssue::NoRailGuides`]). For a stage's inertia (#1424, #1432) it
+    /// holds the ids of the stages whose overrides meet the condition, and for #1494 the parts
+    /// that reach past the aft end: a part inside the body, a nose cone or transition by its aft
+    /// shoulder, a fin set by its tab.
     pub parts: Vec<String>,
     /// The flight's own figures the message quotes, for the issues that have them (#8, #106, #219,
-    /// #1264, #2073), and whether a motor burned, for #913; `None` for the rest, and in a record
-    /// saved before they were kept.
+    /// #1264, #1494, #2073), and whether a motor burned, for #913; `None` for the rest, and in a
+    /// record saved before they were kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<IssueDetail>,
 }
@@ -1132,6 +1169,12 @@ pub enum IssueDetail {
     StandPressure {
         /// The exit's area, m².
         exit_area_m2: f64,
+    },
+    /// #1494: how far the farthest of the parts reaches past the aft end the rail's travel is
+    /// measured from ([`crate::rail::Guides::aft_station_m`], [`rail_issue_warnings`]).
+    AftOverhang {
+        /// The distance, m.
+        overhang_m: f64,
     },
 }
 
@@ -1782,6 +1825,27 @@ impl IssueWarning {
                 .to_owned(),
             KnownIssue::PastItsFit => past_fits_message(self.detail.as_ref()),
             KnownIssue::AssumedStandPressure => stand_pressure_message(self.detail.as_ref()),
+            // The travel rule is `Guides::exit_travel_m`'s; `docs/physics/flight.md`, *Phases*.
+            KnownIssue::NoRailGuides => "the design has no rail button or launch lug. So the \
+                 rail exit is taken where its aft end passes the rail's top, as from a tower, the \
+                 longest travel the rail allows. On a rail or a rod the rocket leaves when its \
+                 last guide does, forward of its aft end. So the rail-exit speed is an upper \
+                 bound and reads high, the side that flatters. Add the guides to the design for \
+                 the speed it leaves at"
+                .to_owned(),
+            KnownIssue::PartPastAftEnd => {
+                let overhang = match &self.detail {
+                    Some(IssueDetail::AftOverhang { overhang_m }) => millimeters(*overhang_m),
+                    _ => "a distance".to_owned(),
+                };
+                format!(
+                    "the rail's travel is measured from the rocket's aft end, the aft-most point \
+                     of its body, its outside parts and its nozzle exits. A part inside the body, \
+                     an aft shoulder or a fin's tab reaches {overhang} past that point, and the \
+                     rocket stands on it. So it is flown that much too far along the rail before \
+                     its last guide leaves. Its rail-exit speed reads high, the side that flatters"
+                )
+            }
             KnownIssue::DroppedPartUnchecked => "a booster, middle or parallel stage dropped at \
                  a separation flies on as a point, a mass under its own devices' drag alone. No log \
                  of a dropped part's flight has checked that flight. So its peak, its descent \
@@ -2726,6 +2790,97 @@ pub fn shoulder_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<I
         max_mach,
         parts,
         detail: None,
+    }]
+}
+
+/// The parts of `layout` a rocket can stand on that [`Guides::aft_station_m`] leaves out, each
+/// reaching past `aft_station_m` by more than
+/// [`LENGTH_TOLERANCE_M`](hpr_design::tree::LENGTH_TOLERANCE_M), the slack the design checks give
+/// an internal part past its parent's end: a part inside the body (a motor mount, a ring, a mass)
+/// by its aft end, a nose cone or transition by its aft shoulder, and a fin set by its tab. A part
+/// with no copies isn't there, as [`Guides::of`] takes it. Their ids, in the layout's order, and
+/// how far the farthest reaches, m, `None` where none does; a NaN station counts as past
+/// ([`past`]) and makes the distance NaN ([`largest`]), so a broken number can't hide one.
+fn parts_past_aft_end(layout: &Layout, aft_station_m: f64) -> (Vec<String>, Option<f64>) {
+    let tolerance = hpr_design::tree::LENGTH_TOLERANCE_M;
+    let mut parts = Vec::new();
+    let mut farthest: Option<f64> = None;
+    for component in layout.components.iter().filter(|c| !c.copies.is_empty()) {
+        // Shoulders aren't in a body part's length, so an aft one starts at its aft end.
+        let shoulder_aft = |shoulder: &Option<hpr_design::Shoulder>| -> Option<f64> {
+            shoulder
+                .as_ref()
+                .map(|shoulder| component.aft_station_m() + shoulder.length_m)
+        };
+        let aft_m = match &component.part {
+            Part::NoseCone(nose) => shoulder_aft(&nose.shoulder),
+            Part::Transition(transition) => shoulder_aft(&transition.aft_shoulder),
+            // A tab is placed from the root's leading edge, the fin set's fore station.
+            Part::FinSet(fins) => fins
+                .tab
+                .as_ref()
+                .map(|tab| component.fore_station_m + tab.offset_m + tab.length_m),
+            // The rest of the body and of its outside are the aft end already.
+            part if part.is_body() || part.is_external() => None,
+            _ => Some(component.aft_station_m()),
+        };
+        let Some(aft_m) = aft_m else {
+            continue;
+        };
+        let reach_m = aft_m - aft_station_m;
+        if past(reach_m, tolerance) {
+            parts.push(component.id.clone());
+            farthest = Some(farthest.map_or(reach_m, |far| largest(far, reach_m)));
+        }
+    }
+    (parts, farthest)
+}
+
+/// The rail's issues a flight meets, which bear on its rail-exit speed and read it high, the side
+/// that flatters a minimum-speed check ([ADR-440][adr-440]):
+///
+/// - [#1201][i1201] where `guides` has none, no rail button or launch lug, so the rail exit is
+///   taken where the aft end passes the rail's top ([`Guides::exit_travel_m`]);
+/// - [#1494][i1494] where it has some and a part of `layout` reaches past
+///   [`Guides::aft_station_m`] by more than round-off: a part inside the body, an aft shoulder or a
+///   fin's tab, naming each, with the farthest's distance ([`IssueDetail::AftOverhang`]). Without guides the travel is the rail's whole length
+///   wherever the aft end is, so #1201 alone holds there.
+///
+/// Each holds at any speed and whatever the drag, as the rail is no part of it. The layout and
+/// the guides are the launch stack's, which stands on the rail. `left_rail` is whether the flight
+/// left it, so has a rail-exit speed to print; a flight that didn't, or one with no top Mach
+/// number, meets neither.
+///
+/// [adr-440]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
+/// [i1201]: https://github.com/nrdptel/fusionspace-eridanus/issues/1201
+/// [i1494]: https://github.com/nrdptel/fusionspace-eridanus/issues/1494
+#[must_use]
+pub fn rail_issue_warnings(
+    layout: &Layout,
+    guides: &Guides,
+    left_rail: bool,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach.filter(|_| left_rail) else {
+        return Vec::new();
+    };
+    if guides.last_guide_station_m.is_none() {
+        return vec![IssueWarning {
+            issue: KnownIssue::NoRailGuides,
+            max_mach,
+            parts: Vec::new(),
+            detail: None,
+        }];
+    }
+    let (parts, farthest) = parts_past_aft_end(layout, guides.aft_station_m);
+    let Some(overhang_m) = farthest else {
+        return Vec::new();
+    };
+    vec![IssueWarning {
+        issue: KnownIssue::PartPastAftEnd,
+        max_mach,
+        parts,
+        detail: Some(IssueDetail::AftOverhang { overhang_m }),
     }]
 }
 
@@ -4716,6 +4871,244 @@ mod tests {
         assert!(!message.contains("This flight reaches"), "{message}");
         // No top Mach number, no flight: nothing.
         assert!(shoulder_issue_warnings(&nose_shouldered(0.901, false), None).is_empty());
+    }
+
+    /// A part of the 54 mm test design's tree by its id, among the airframe's children.
+    fn airframe_child<'a>(
+        rocket: &'a mut hpr_design::Rocket,
+        id: &str,
+    ) -> &'a mut hpr_design::Component {
+        rocket.stages[0].components[1]
+            .children
+            .iter_mut()
+            .find(|child| child.id == id)
+            .unwrap_or_else(|| panic!("the test design has {id}"))
+    }
+
+    /// The 54 mm test design with `edit` made to its tree, assembled on its I175, laid out with
+    /// its guides. Its airframe ends 1.15 m aft of the nose tip; its motor mount is flush with that
+    /// end and holds the motor 5 mm out, so its aft end is the nozzle's, 1.155 m. Its two rail
+    /// buttons are 0.45 m apart, and its fins end 5 mm forward of the airframe's end.
+    fn railed(edit: impl FnOnce(&mut hpr_design::Rocket)) -> (Layout, Guides) {
+        let mut rocket = crate::testing::design("synthetic-54mm-three-fin");
+        edit(&mut rocket);
+        let assembly = rocket
+            .assemble("i175")
+            .unwrap_or_else(|error| panic!("{error}"));
+        let guides = Guides::of(&assembly);
+        (assembly.layout, guides)
+    }
+
+    /// The rail's warnings on a flight that left the rail at Mach 0.3: each issue's number, its
+    /// parts and #1494's distance.
+    fn rail_numbers((layout, guides): &(Layout, Guides)) -> Vec<(u32, Vec<String>, Option<f64>)> {
+        rail_issue_warnings(layout, guides, true, at(0.3))
+            .into_iter()
+            .map(|warning| {
+                let overhang = match warning.detail {
+                    Some(IssueDetail::AftOverhang { overhang_m }) => Some(overhang_m),
+                    _ => None,
+                };
+                (warning.number(), warning.parts, overhang)
+            })
+            .collect()
+    }
+
+    fn without_buttons(rocket: &mut hpr_design::Rocket) {
+        rocket.stages[0].components[1]
+            .children
+            .retain(|child| !matches!(child.part, Part::RailButton(_)));
+    }
+
+    /// The motor mount moved `past_m` aft of the airframe's end, holding the motor `overhang_m`
+    /// out of it (negative: recessed).
+    fn mount_past(past_m: f64, overhang_m: f64) -> impl FnOnce(&mut hpr_design::Rocket) {
+        move |rocket| {
+            let mount = airframe_child(rocket, "sustainer-motor-mount");
+            mount.position = Some(hpr_design::Position::Bottom {
+                aft_offset_m: past_m,
+            });
+            mount.motor_mount = Some(hpr_design::MotorMount { overhang_m });
+        }
+    }
+
+    /// Issue #1201: a design with no rail button or launch lug meets it, naming no part; the same
+    /// design with its buttons doesn't. A flight that never leaves the rail, or has no top Mach
+    /// number, meets it nowhere. Without guides an overhang past the aft end changes nothing, as
+    /// the travel is the rail's whole length, so #1494 never joins it. Its message says the exit
+    /// is taken at the aft end, so the speed is an upper bound that reads high, at any speed.
+    #[test]
+    fn a_design_with_no_guides_meets_1201() {
+        let bare = railed(without_buttons);
+        assert_eq!(bare.1.last_guide_station_m, None);
+        assert_eq!(rail_numbers(&bare), [(1201, Vec::new(), None)]);
+        assert!(rail_numbers(&railed(|_| {})).is_empty());
+        let overhung = railed(|rocket| {
+            without_buttons(rocket);
+            mount_past(0.02, -0.01)(rocket);
+        });
+        assert_eq!(rail_numbers(&overhung), [(1201, Vec::new(), None)]);
+        let (layout, guides) = &bare;
+        assert!(rail_issue_warnings(layout, guides, false, at(0.3)).is_empty());
+        assert!(rail_issue_warnings(layout, guides, true, None).is_empty());
+
+        assert_eq!(KnownIssue::NoRailGuides.kind(), IssueKind::Flight);
+        assert!(!KnownIssue::NoRailGuides.has_mach_condition());
+        let message = rail_issue_warnings(layout, guides, true, at(2.5))[0].message();
+        assert!(
+            message.starts_with("issue #1201: the design has no rail button or launch lug"),
+            "{message}"
+        );
+        assert!(
+            message.contains("aft end passes the rail's top"),
+            "{message}"
+        );
+        assert!(message.contains("upper bound and reads high"), "{message}");
+        assert!(!message.contains("This flight reaches"), "{message}");
+    }
+
+    /// Issue #1494: with guides, a part the aft end leaves out that reaches past it meets it, naming
+    /// the part and the farthest's distance. The aft end is the airframe's or the nozzle's,
+    /// whichever is farther, so each case is held on both sides of it:
+    ///
+    /// - a motor mount 20 mm past the airframe, its motor recessed 10 mm, reaches 10 mm past the
+    ///   nozzle; recessed 1 µm, 1 µm past; flush with the nozzle, not past;
+    /// - the aft centering ring 3 mm past the airframe stays inside the motor's 5 mm;
+    /// - a fin tab flush with the airframe's end, then 20 mm past it, 15 mm past the nozzle;
+    /// - the nose's shoulder run through the 0.9 m airframe to 45 mm past the nozzle, and a tail
+    ///   transition's aft shoulder;
+    /// - a part with no copies, and a NaN station, which counts.
+    #[test]
+    fn a_part_past_the_aft_end_meets_1494() {
+        let close = |got: &[(u32, Vec<String>, Option<f64>)], part: &str, want_m: f64| {
+            let [(1494, parts, Some(overhang_m))] = got else {
+                panic!("{got:?}");
+            };
+            assert_eq!(parts, &[part.to_owned()], "{got:?}");
+            assert!(
+                (overhang_m - want_m).abs() < 1e-12,
+                "{overhang_m} vs {want_m}"
+            );
+        };
+        let mount = "sustainer-motor-mount";
+        assert!(rail_numbers(&railed(|_| {})).is_empty());
+        close(&rail_numbers(&railed(mount_past(0.02, -0.01))), mount, 0.01);
+        close(&rail_numbers(&railed(mount_past(0.02, -1e-6))), mount, 1e-6);
+        assert!(rail_numbers(&railed(mount_past(0.02, 0.0))).is_empty());
+
+        // The aft ring past the airframe, but not the nozzle.
+        let ring = |past_m: f64| {
+            move |rocket: &mut hpr_design::Rocket| {
+                airframe_child(rocket, "sustainer-ring-aft").position =
+                    Some(hpr_design::Position::Bottom {
+                        aft_offset_m: past_m,
+                    });
+            }
+        };
+        assert!(rail_numbers(&railed(ring(0.003))).is_empty());
+        close(
+            &rail_numbers(&railed(ring(0.008))),
+            "sustainer-ring-aft",
+            0.003,
+        );
+
+        // A tab past the 150 mm root, the fins flush with the airframe's end.
+        let tabbed = |past_root_m: f64| {
+            move |rocket: &mut hpr_design::Rocket| {
+                let fins = airframe_child(rocket, "sustainer-fins");
+                fins.position = Some(hpr_design::Position::Bottom { aft_offset_m: 0.0 });
+                let Part::FinSet(set) = &mut fins.part else {
+                    panic!("the fins are a fin set");
+                };
+                set.tab = Some(hpr_design::FinTab {
+                    height_m: 0.005,
+                    length_m: 0.05,
+                    offset_m: 0.1 + past_root_m,
+                });
+            }
+        };
+        assert!(rail_numbers(&railed(tabbed(0.0))).is_empty());
+        close(
+            &rail_numbers(&railed(tabbed(0.02))),
+            "sustainer-fins",
+            0.015,
+        );
+
+        // The nose's 60 mm shoulder, open, run through the airframe and 50 mm past it.
+        let shouldered = railed(|rocket| {
+            let Part::NoseCone(nose) = &mut rocket.stages[0].components[0].part else {
+                panic!("the test design starts with a nose cone");
+            };
+            if let Some(shoulder) = &mut nose.shoulder {
+                shoulder.length_m = 0.95;
+                shoulder.capped = false;
+            }
+            rocket.stages[0].components[1]
+                .children
+                .retain(|child| child.part.is_external() || child.id.contains("motor-mount"));
+        });
+        close(&rail_numbers(&shouldered), "nose", 0.045);
+
+        // A 40 mm tail cone after the airframe, its 30 mm aft shoulder past everything.
+        let tailed = railed(|rocket| {
+            let mut tail = rocket.stages[0].components[1].clone();
+            tail.id = "tail".to_owned();
+            tail.children.clear();
+            tail.auto.clear();
+            tail.part = Part::Transition(hpr_design::Transition {
+                shape: hpr_design::NoseShape::Conical {},
+                clipped: false,
+                length_m: 0.04,
+                fore_radius_m: 0.02815,
+                aft_radius_m: 0.02,
+                wall: hpr_design::Wall::Shell {
+                    thickness_m: 0.0015,
+                },
+                fore_shoulder: None,
+                aft_shoulder: Some(hpr_design::Shoulder {
+                    length_m: 0.03,
+                    outer_radius_m: 0.018,
+                    thickness_m: 0.0015,
+                    capped: false,
+                }),
+                material: hpr_design::Material::bulk("ABS", 1050.0),
+            });
+            rocket.stages[0].components.push(tail);
+        });
+        close(&rail_numbers(&tailed), "tail", 0.03);
+
+        // A part with no copies isn't there; a NaN station counts, and so does its distance.
+        let (mut layout, guides) = railed(mount_past(0.02, -0.01));
+        let index = layout
+            .components
+            .iter()
+            .position(|part| part.id == mount)
+            .unwrap_or_else(|| panic!("the mount is laid out"));
+        layout.components[index].copies.clear();
+        assert!(rail_numbers(&(layout.clone(), guides)).is_empty());
+        layout.components[index].copies = vec![hpr_design::Placement::HERE];
+        layout.components[index].length_m = f64::NAN;
+        let broken = rail_numbers(&(layout, guides));
+        let [(1494, parts, Some(overhang_m))] = &broken[..] else {
+            panic!("{broken:?}");
+        };
+        assert_eq!(parts, &[mount.to_owned()]);
+        assert!(overhang_m.is_nan());
+
+        assert_eq!(KnownIssue::PartPastAftEnd.kind(), IssueKind::Flight);
+        assert!(!KnownIssue::PartPastAftEnd.has_mach_condition());
+        let overhung = railed(mount_past(0.02, -0.01));
+        let message = rail_issue_warnings(&overhung.0, &overhung.1, true, at(0.3))[0].message();
+        assert!(
+            message.starts_with("issue #1494: the rail's travel is measured from"),
+            "{message}"
+        );
+        assert!(message.contains("reaches 10.000 mm past"), "{message}");
+        assert!(message.contains("rail-exit speed reads high"), "{message}");
+        assert!(!message.contains("This flight reaches"), "{message}");
+        // No flight off the rail, or no top Mach number: nothing.
+        assert!(rail_issue_warnings(&overhung.0, &overhung.1, false, at(0.3)).is_empty());
+        assert!(rail_issue_warnings(&overhung.0, &overhung.1, true, None).is_empty());
     }
 
     /// Issue #730: every pair of fin or tube fin sets on one body meets it, each listed, at any
@@ -7477,7 +7870,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 50] = [
+    const EVERY_ISSUE: [KnownIssue; 52] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -7528,6 +7921,8 @@ mod tests {
         KnownIssue::StageCenterInertia,
         KnownIssue::ParallelStageInertia,
         KnownIssue::AssumedStandPressure,
+        KnownIssue::NoRailGuides,
+        KnownIssue::PartPastAftEnd,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -7584,6 +7979,8 @@ mod tests {
             KnownIssue::StageCenterInertia => 47,
             KnownIssue::ParallelStageInertia => 48,
             KnownIssue::AssumedStandPressure => 49,
+            KnownIssue::NoRailGuides => 50,
+            KnownIssue::PartPastAftEnd => 51,
         }
     }
 
@@ -7643,6 +8040,10 @@ mod tests {
             // A nozzle exit wide enough for its thrust to take four figures.
             KnownIssue::AssumedStandPressure => Some(IssueDetail::StandPressure {
                 exit_area_m2: 0.123_456,
+            }),
+            // A part reaching past the aft end by six figures of millimeters.
+            KnownIssue::PartPastAftEnd => Some(IssueDetail::AftOverhang {
+                overhang_m: 0.123_456,
             }),
             KnownIssue::NearCalmWindDirection => Some(IssueDetail::DirectionTurns {
                 turns: (0..4)

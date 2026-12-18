@@ -488,7 +488,9 @@ These are left out of a flight, or approximated:
 - **`hpr sim` reads by name.** Its readout leads with the static margin, and the center of
   gravity and center of pressure it came from. Then come the apogee with its two ranges, the
   rail exit speed, the ejection delay and the descent speed under open parachutes. Each height and speed is in SI, with
-  feet or feet per second in parentheses ([units](cli.md#units)). It ends with how far to trust
+  feet or feet per second in parentheses ([units](cli.md#units)). A rail exit speed that reads
+  high draws a warning: a design with no rail buttons or lugs, or a part past the aft end the rail's
+  travel is measured from ([the rail's warnings](VALIDATION.md#the-rail-warnings)). It ends with how far to trust
   it, from 60 logged flights ([how far to trust a result](decisions-and-roadmap.md#m0-9c3)). It
   calls configurations and parts by name, such as `[C6-5]` for a configuration the file leaves
   unnamed ([readable output](decisions-and-roadmap.md#m4-5d)). It flies a `.ork` file's

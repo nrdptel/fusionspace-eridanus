@@ -16,14 +16,14 @@ review and a validation audit of the record moved 11 more (§2). A sort moves wh
 [M10.2b8](../decisions-and-roadmap.md#m10-2b8) sorts each issue opened since in the same way.
 
 **In short.**
-- **290 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
-  label, less the 27 a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479 and #1240 (§3). None was closed or unlabeled by the
+- **288 issues:** the 316 open with `env-core` on 2026-12-08 (ADR-412 decision 4) and #1800, opened that day with the
+  label, less the 29 a fix has closed since: #1726, #1786, #871, #1180, #1767, #1327, #1743, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251 and #1201 (§3). None was closed or unlabeled by the
   record's day, and none is `P-critical`.
-- **126 need a warning:** 43 flattering, 33 mixed and 50 of unknown sign. The other 164 are 11 on the safe side and
+- **124 need a warning:** 41 flattering, 33 mixed and 50 of unknown sign. The other 164 are 11 on the safe side and
   153 that are no accuracy error.
-- **107 of the 126 are warned by name, 19 are not.** Those 19 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
-  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16 and M10.2b19
-  to M10.2b25 and M10.2b27 warned of 87 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479 and #1240 (§3).
+- **108 of the 124 are warned by name, 16 are not.** Those 16 are [M10.2b3](../decisions-and-roadmap.md#m10-2b3)'s
+  work: a warning, a merged fix, or evidence that the sign is safe. The sort found 22; M10.2b9 to M10.2b16, M10.2b18, M10.2b19
+  to M10.2b25 and M10.2b27 warned of 88 more (§2). Fixes have closed #1726, #1786 and #1767 (two of those), #871, #1180, #1220, #1223, #1249, #1354, #1150, #1155, #1255, #1769, #755, #1274, #994, #1314, #1412, #879, #916, #1067, #1353, #1552, #1479, #1240, #1251 and #1201 (§3).
 - **The four warnings that name a closed issue still hold** (#1198, #1290, #1788 and #1790, §4).
 - **The blind audit:** 1 disagreement of 30 on whether a warning is needed, under ADR-412's limit of 3 (§5).
 
@@ -79,7 +79,7 @@ three: the smoother's, from `crates/hpr-flightdata/src/smoother/issues.rs` (#981
 compare`). M10.2b11 added the eighth: the readings' own, from `crates/hpr-flightdata/src/readings/issues.rs` (#701,
 #761, #773, #774, #779, #805, #872, #1056, #1062, #1103, #1281 and #1301, on `hpr analyze` and Python, and on `hpr
 compare` and `hpr fit` for the readings each prints), and M10.2b12 #787, #789 and #1070 on the accelerometer's.
-M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`, and M10.2b14 ten more and the top Mach number's (#1019). M10.2b15 added fin sets in line (#730), M10.2b21 tube fins' drag (#228) and normal force (#679), and M10.2b22 the fins' carryover (#1020), a flare (#680) and a boattail or blunt tip (#681) faster than sound, and a normal-force table of the flight's own (#672). M10.2b23 added a shoulder drawn out of place (#1777), and M10.2b16 a flutter reading's own warnings, in `flutter.rs`: no hobby fin's measured flutter (#675). M10.2b25 added a dropped part's unchecked flight (#666), a push's assumed direction (#673) and the opening shock (#1038), and M10.2b27 the inertia beside a stage's override, on the axis (#1424) and parallel (#1432).
+M10.2b19 added #717, #725, #875, #876, #958, #1052 and #1299 across the readings', the smoother's and the fit's. M10.2b13 added ten drag issues to `issues.rs`, and M10.2b14 ten more and the top Mach number's (#1019). M10.2b15 added fin sets in line (#730), M10.2b21 tube fins' drag (#228) and normal force (#679), and M10.2b22 the fins' carryover (#1020), a flare (#680) and a boattail or blunt tip (#681) faster than sound, and a normal-force table of the flight's own (#672). M10.2b23 added a shoulder drawn out of place (#1777), and M10.2b16 a flutter reading's own warnings, in `flutter.rs`: no hobby fin's measured flutter (#675). M10.2b25 added a dropped part's unchecked flight (#666), a push's assumed direction (#673) and the opening shock (#1038), and M10.2b27 the inertia beside a stage's override, on the axis (#1424) and parallel (#1432). M10.2b18 added a part past the aft end the rail's travel is measured from (#1494).
 M10.2b20 added the ninth, the reports' own (`crates/hpr-validate/src/known_issues.rs`: #674, #676, #1344, #1403, #1767,
 #1774), in each report that prints a number they bear on and beside the pages' passages that quote it. A warning
 covering part of an issue's condition without naming it goes in `warned_by` and leaves the issue unwarned.
@@ -100,24 +100,24 @@ error, as #866 and #867). #1774 moved from unknown to mixed on 2026-12-16, when 
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 43 | 35 | 8 |
+| flattering | 41 | 36 | 5 |
 | mixed | 33 | 32 | 1 |
 | unknown sign | 50 | 40 | 10 |
 | safe side | 11 | not needed | not needed |
 | not an accuracy error | 153 | not needed | not needed |
-| all | 290 | 107 | 19 |
+| all | 288 | 108 | 16 |
 
 The sort found 22 warned by name: 10 flattering, 7 mixed and 5 of unknown sign. The table and lists also count the warnings §2 names since: three of
-M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four, M10.2b22's four, M10.2b23's one, M10.2b16's one (#675) and M10.2b24's four (#741, #756, #1165, #1264), M10.2b25's three (#666, #673, #1038) and M10.2b27's two (#1424, #1432). 27 left the table,
+M10.2b9's four (#1782, #1788, #1790), M10.2b10's ten, M10.2b11's twelve, M10.2b12's three, M10.2b13's ten, M10.2b14's eleven, M10.2b15's five, M10.2b19's seven, M10.2b20's six, M10.2b21's four, M10.2b22's four, M10.2b23's one, M10.2b16's one (#675) and M10.2b24's four (#741, #756, #1165, #1264), M10.2b25's three (#666, #673, #1038), M10.2b27's two (#1424, #1432) and M10.2b18's one (#1494). 29 left the table,
 each fixed: #1726 (unknown; M10.2b10: the setup's warnings in the fit and comparison), #1786 (flattering, warned by M10.2b9; ADR-416), #871 (unknown;
 M10.2b11: a note when an altimeter's temperature moved), #1180 (unknown; M10.2b12: a note on Blue Raven events), #1767 (unknown, warned by
-M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments), #1743 (no accuracy error; #1961: the digits check), #1220 (flattering; #2037: hpr mc's warnings of a scatter that changes no flight), #1223 (mixed; M10.2b23: margins and speeds rounded to their cautious side), #1249 (flattering; M10.2b23: the pad's margin, the caliber's diameter named and hpr mc's margins) #1354 (mixed; M10.2b23: the CG's source named), and four of M10.2b16's, on the flutter page: #1150 (mixed; coupled and wash-in laminates), #1155 (mixed; a glued root), #1255 (mixed; the taper factor near a rectangle and off-axis grain) and #1769 (unknown; the figure 3 reading above Mach 2, its warning beside), and #755 (mixed; M10.2b24: the tumble fit's length range and the drag crisis's start, on the recovery page) and #1274 (mixed; M10.2b25: a note on a motor charge nothing fires with, the main set above a part's own apogee noted, and the main's true height on the recovery page), and M10.2b17's three: #994 (mixed; a fetched file's loaded and burnout masses held to the record's), #1314 (mixed; which way each part of a wrong motor mass moves the apogee) and #1412 (unknown; the curve and masses a design file's motor names), and M10.2b26's five: #879 (unknown; a design flown on aerodynamic tables refused), #916 (unknown; a mass override saved into the part's mass, probed and pinned), #1067 (unknown; a fin tab placed by its last `<tabposition>`), #1353 (flattering; a `.ork` motor's nozzle exit flown) and #1552 (mixed; a fabric over 1 kg/m² warned of), and M10.2b27's #1479 (unknown; a kept stage center gives way to an edited one), and M10.2b28's and M10.2b29's #1240 (unknown; an edited design's motors warned of, and what a `.ork` kept of a part found by its id). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
+M10.2b20; #1980: the boost cut), #1327 (no accuracy error; #2011: the RocketPy mass comparison's comments), #1743 (no accuracy error; #1961: the digits check), #1220 (flattering; #2037: hpr mc's warnings of a scatter that changes no flight), #1223 (mixed; M10.2b23: margins and speeds rounded to their cautious side), #1249 (flattering; M10.2b23: the pad's margin, the caliber's diameter named and hpr mc's margins) #1354 (mixed; M10.2b23: the CG's source named), and four of M10.2b16's, on the flutter page: #1150 (mixed; coupled and wash-in laminates), #1155 (mixed; a glued root), #1255 (mixed; the taper factor near a rectangle and off-axis grain) and #1769 (unknown; the figure 3 reading above Mach 2, its warning beside), and #755 (mixed; M10.2b24: the tumble fit's length range and the drag crisis's start, on the recovery page) and #1274 (mixed; M10.2b25: a note on a motor charge nothing fires with, the main set above a part's own apogee noted, and the main's true height on the recovery page), and M10.2b17's three: #994 (mixed; a fetched file's loaded and burnout masses held to the record's), #1314 (mixed; which way each part of a wrong motor mass moves the apogee) and #1412 (unknown; the curve and masses a design file's motor names), and M10.2b26's five: #879 (unknown; a design flown on aerodynamic tables refused), #916 (unknown; a mass override saved into the part's mass, probed and pinned), #1067 (unknown; a fin tab placed by its last `<tabposition>`), #1353 (flattering; a `.ork` motor's nozzle exit flown) and #1552 (mixed; a fabric over 1 kg/m² warned of), and M10.2b27's #1479 (unknown; a kept stage center gives way to an edited one), and M10.2b28's and M10.2b29's #1240 (unknown; an edited design's motors warned of, and what a `.ork` kept of a part found by its id), and #1251 (flattering; #2046: the launch line says `--wind` is the same at every height, with notes on `--weather` and on a `.ork`'s stored launch not flown) and M10.2b18's #1201 (flattering; a warning that a design with no guides leaves the rail at its aft end). M10.2b13 names #484, #585, #614 and #782 in the warning of another issue on the same condition, and M10.2b14
 names #616, #622, #633, #635, #667, #678 and #709. M10.2b15 names #618, #619, #710 and #1346 in #1198's. M10.2b21 names #234 in #679's, and #767 in #228's and #679's.
 
 Warned by name:
-- **flattering (35):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #756,
-  #773, #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1651, #1752, #1760, #1777,
-  #1790.
+- **flattering (36):** #18, #67, #70, #72, #172, #179, #325, #326, #354, #367, #585, #635, #706, #709, #730, #756,
+  #773, #774, #779, #787, #864, #872, #876, #1019, #1041, #1056, #1062, #1221, #1262, #1344, #1494, #1651, #1752, #1760,
+  #1777, #1790.
 - **mixed (32):** #68, #69, #73, #87, #120, #121, #222, #484, #614, #616, #622, #633, #675, #725, #741, #782, #789,
   #805, #858, #870, #913, #1020, #1038, #1070, #1103, #1108, #1165, #1264, #1513, #1514, #1774, #1788.
 - **unknown sign (40):** #8, #64, #106, #213, #219, #228, #234, #618, #619, #666, #667, #672, #673, #674, #676, #678, #679, #680,
@@ -125,7 +125,7 @@ Warned by name:
   #1572, #1597, #1654, #1782.
 
 Not warned, M10.2b3's list:
-- **flattering (8):** #595, #1201, #1236, #1251, #1253, #1272, #1474, #1494.
+- **flattering (5):** #595, #1236, #1253, #1272, #1474.
 - **mixed (1):** #1263.
 - **unknown sign (10):** #665, #668, #670, #890, #1033, #1239, #1348, #1521, #1538, #1727.
 

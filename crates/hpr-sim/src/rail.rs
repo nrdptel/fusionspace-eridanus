@@ -140,8 +140,9 @@ impl Guides {
         let body_aft = assembly.layout.length_m;
         // Every body component (a pod's too) and every part on the outside, as far aft as it
         // reaches: a fin set by its outline, not its root chord. A part with no copies isn't
-        // there. Internal parts aren't counted (a design check warns when one runs past its
-        // parent's end); a motor reaches out by its nozzle.
+        // there. Internal parts, aft shoulders and fin tabs aren't counted (a design check warns
+        // when an internal part runs past its parent's end, and a flight with guides where one of
+        // them reaches past this aft end, #1494); a motor reaches out by its nozzle.
         let outside_aft = assembly
             .layout
             .components

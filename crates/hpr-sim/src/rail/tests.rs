@@ -233,6 +233,105 @@ fn rail_exit_is_when_the_last_button_leaves() {
     assert!(rubbing.airspeed_m_s < frictionless.airspeed_m_s);
 }
 
+/// The rail-exit speed as `hpr sim` prints it: the center of gravity's speed at the rail exit.
+fn rail_exit_speed_m_s(sim: &Simulation) -> f64 {
+    let result = sim.run(&mut ()).unwrap();
+    result
+        .event(EventKind::RailExit)
+        .unwrap()
+        .sample
+        .cg_velocity_enu_m_s
+        .length()
+}
+
+/// The rail's issues the flight of `sim` meets at Mach 0.3, by number.
+fn rail_issues(sim: &Simulation) -> Vec<u32> {
+    let mach = crate::metrics::Peak {
+        value: 0.3,
+        time_s: 1.0,
+        height_above_ground_m: 10.0,
+    };
+    crate::issues::rail_issue_warnings(&sim.assembly().layout, &sim.guides(), true, Some(mach))
+        .iter()
+        .map(crate::issues::IssueWarning::number)
+        .collect()
+}
+
+#[test]
+fn without_guides_the_rail_exit_speed_reads_high() {
+    // #1201 (ADR-440): with no guides the rocket leaves when its aft end passes the top, the
+    // longest travel the rail allows, so its rail-exit speed is an upper bound. The Valetudo
+    // without its buttons takes exactly those guides. Flown on them, its own mass and drag
+    // unchanged, it leaves faster than on its buttons, with or without tip-off, and only that
+    // flight warns of #1201.
+    let rocket = design("rocketpy-valetudo");
+    let mut bare = serde_json::to_value(&rocket).unwrap();
+    fn strip(value: &mut serde_json::Value) {
+        match value {
+            serde_json::Value::Object(map) => {
+                if let Some(serde_json::Value::Array(children)) = map.get_mut("children") {
+                    children.retain(|child| {
+                        child["part"].get("rail_button").is_none()
+                            && child["part"].get("launch_lug").is_none()
+                    });
+                }
+                map.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(items) => items.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    strip(&mut bare);
+    let bare: hpr_design::Rocket = serde_json::from_value(bare).unwrap();
+    let guided = first_second(&rocket, valetudo_rail(0.0));
+    let on_buttons = guided.guides();
+    assert!(on_buttons.last_guide_station_m.is_some());
+    let none = Guides {
+        first_guide_station_m: None,
+        last_guide_station_m: None,
+        next_guide_station_m: None,
+        pivot_station_m: None,
+        ..on_buttons
+    };
+    assert_eq!(first_second(&bare, valetudo_rail(0.0)).guides(), none);
+    let unguided = first_second(&rocket, valetudo_rail(0.0)).with_guides(none);
+    let (high, real) = (rail_exit_speed_m_s(&unguided), rail_exit_speed_m_s(&guided));
+    assert!(high > real, "{high} vs {real}");
+    let (high, real) = (
+        rail_exit_speed_m_s(&first_second(&rocket, valetudo_rail(0.0)).with_guides(none)),
+        rail_exit_speed_m_s(&first_second(&rocket, valetudo_rail(0.0)).without_tip_off()),
+    );
+    assert!(high > real, "{high} vs {real}");
+    assert_eq!(rail_issues(&unguided), [1201]);
+    assert_eq!(
+        rail_issues(&first_second(&bare, valetudo_rail(0.0))),
+        [1201]
+    );
+    assert!(rail_issues(&guided).is_empty());
+}
+
+#[test]
+fn a_part_past_the_aft_end_makes_the_rail_exit_speed_read_high() {
+    // #1494 (ADR-440): a part the aft end leaves out that reaches past it is what the rocket
+    // stands on, so its last guide starts that much nearer the rail's top. The Valetudo flown on
+    // an aft end 20 mm farther aft, as such a part would put it, travels exactly 20 mm less and
+    // leaves the rail slower than as HPR Sim flies it: the printed speed reads high.
+    let rocket = design("rocketpy-valetudo");
+    let rail = valetudo_rail(0.0);
+    let flown = first_second(&rocket, rail);
+    let guides = flown.guides();
+    assert!(guides.last_guide_station_m.is_some());
+    let standing = Guides {
+        aft_station_m: guides.aft_station_m + 0.02,
+        ..guides
+    };
+    let travel = guides.exit_travel_m(rail.length_m);
+    assert!((standing.exit_travel_m(rail.length_m) - (travel - 0.02)).abs() < 1e-12);
+    let truly = first_second(&rocket, rail).with_guides(standing);
+    let (high, real) = (rail_exit_speed_m_s(&flown), rail_exit_speed_m_s(&truly));
+    assert!(high > real, "{high} vs {real}");
+}
+
 /// The Valetudo with `count` rail buttons `spacing_m` apart, the first where the design's is.
 fn with_buttons(count: u32, spacing_m: f64) -> hpr_design::Rocket {
     fn set(value: &mut serde_json::Value, count: u32, spacing_m: f64) -> bool {

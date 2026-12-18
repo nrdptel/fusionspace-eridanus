@@ -154,8 +154,9 @@ fn sim_writes_its_diagnostics_to_stderr() {
     // and every flight on hpr's drag #913 (the base rule) and #1019 (the top Mach number). Its
     // parachute adds #741 (one drag coefficient at every speed), #756 (no airframe drag under
     // it) and #1038 (its opening shock), and its catalog motor #1264 (its curve flown as measured
-    // at every air pressure).
-    assert_eq!(printed.err.lines().count(), 17, "{}", printed.err);
+    // at every air pressure). It has no rail button or launch lug, so #1201 (its rail exit taken
+    // at its aft end).
+    assert_eq!(printed.err.lines().count(), 18, "{}", printed.err);
     assert!(
         printed.out.contains("\nHow far to trust it. Simulated"),
         "{}",

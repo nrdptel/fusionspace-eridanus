@@ -478,33 +478,21 @@ impl Flight {
     /// Mach number. Issues 666 and 673, a dropped part's flight and a pushed piece's path, are of
     /// kind flight too. So are 1264, a streamer past its fit or a motor's curve flown as measured,
     /// and 2073. Issue 2073 says the rail-exit speed reads high where a stand in thinner air than
-    /// sea level's measured the curve. Some messages name another issue on the same condition.
-    /// Issue 18's names 585 and 782, 68's names 635 and 709, and 69's names 484. Issue 228's names
-    /// 767, and 679's names 228, 234 and 767. Issue 706's names 616, 858's names 614, and 913's
-    /// names 633 and 667. Issue 1198's names 618, 619, 710 and 1346. Issue 1513's names 678, and
-    /// 1514's names 622.
+    /// sea level's measured the curve. Issues 1201 and 1494 are of kind flight too, each a
+    /// rail-exit speed that reads high: a design with no rail button or launch lug, and a part
+    /// that reaches past the aft end the rail's travel is measured from. Some messages name
+    /// another issue on the same condition. Issue 18's names 585 and 782, 68's names 635 and 709,
+    /// and 69's names 484. Issue 228's names 767, and 679's names 228, 234 and 767. Issue 706's
+    /// names 616, 858's names 614, and 913's names 633 and 667. Issue 1198's names 618, 619, 710
+    /// and 1346. Issue 1513's names 678, and 1514's names 622.
     ///
     /// `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
     /// whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 666, 672,
-    /// 673, 1019, 1198 and 1290 too. So is it for the descent's and the motor's: 741, 756, 1038,
-    /// 1165, 1264 and 2073.
+    /// 673, 1019, 1198, 1201 and 1290 too. So is it for the descent's and the motor's: 741, 756,
+    /// 1038, 1165, 1264 and 2073. For 1494 it names the parts that reach past the aft end.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
-        self.flight
-            .issue_warnings()
-            .iter()
-            .map(|warning| {
-                let dict = PyDict::new(py);
-                dict.set_item("issue", warning.number())?;
-                dict.set_item("kind", warning.issue.kind().name())?;
-                dict.set_item("url", warning.issue.url())?;
-                dict.set_item("max_mach", warning.max_mach.value)?;
-                dict.set_item("time_s", warning.max_mach.time_s)?;
-                dict.set_item("parts", warning.parts.clone())?;
-                dict.set_item("message", warning.message())?;
-                Ok(dict)
-            })
-            .collect()
+        issue_warning_dicts(py, self.flight.issue_warnings())
     }
 
     /// Where the flight's numbers deserve less trust. An empty list for a flight that raises none.
@@ -652,4 +640,26 @@ impl Flight {
         array.readwrite().make_nonwriteable();
         array
     }
+}
+
+/// Each known issue's warning as a dictionary, as `Flight.issue_warnings` gives it: its `issue`,
+/// `kind`, `url`, `max_mach`, `time_s`, `parts` and `message`.
+pub(crate) fn issue_warning_dicts<'py>(
+    py: Python<'py>,
+    warnings: &[hpr::hpr_sim::issues::IssueWarning],
+) -> PyResult<Vec<Bound<'py, PyDict>>> {
+    warnings
+        .iter()
+        .map(|warning| {
+            let dict = PyDict::new(py);
+            dict.set_item("issue", warning.number())?;
+            dict.set_item("kind", warning.issue.kind().name())?;
+            dict.set_item("url", warning.issue.url())?;
+            dict.set_item("max_mach", warning.max_mach.value)?;
+            dict.set_item("time_s", warning.max_mach.time_s)?;
+            dict.set_item("parts", warning.parts.clone())?;
+            dict.set_item("message", warning.message())?;
+            Ok(dict)
+        })
+        .collect()
 }
