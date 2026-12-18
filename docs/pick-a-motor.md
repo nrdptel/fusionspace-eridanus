@@ -320,8 +320,8 @@ its label by 1.5 s or 20%, whichever is greater, up to 3 s
 ([Choosing the numbers](monte-carlo.md#choosing-the-numbers)). The limit holds for a motor type's
 certification firings. It doesn't bound every motor, nor a delay drilled to a time no label gives.
 So the band is the code's tolerance, not an interval that holds a stated share of firings. Of 30
-public flight logs, 26 of them model motors, 4 fired outside it, three of them early. With 39 field
-flights of F motors from one national meet, 9 of 69 did: 13%, between 6.1% and 23.3% at 95%
+public flight logs, 26 of them model motors, 4 fired outside it, three of them early. With one flyer's
+39 field flights of F motors, 9 of 69 did: 13%, between 6.1% and 23.3% at 95%
 confidence, most of them early
 ([the delays read from flight logs](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/delay-offset-in-flight-logs.md)).
 The band's speeds are vertical, up or down; the events table's are the total speed.
