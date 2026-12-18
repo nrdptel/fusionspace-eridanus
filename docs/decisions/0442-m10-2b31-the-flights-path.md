@@ -48,7 +48,7 @@ cited source showing its sign safe. On December 17, 2026 none of the four was wa
    apogee, it says the apogee reads low. The apogee itself stays the first peak: recovery set for
    apogee fires there, and the issue's *done when* asks for the highest height, not a moved
    apogee. [The staging page][staging] says what happens, with a flown example: the synthetic
-   two-stage design's I175, lit 0.5 s past a 2,140 m apogee, climbs to 3,260 m.
+   two-stage design's I175, lit 0.5 s past a 2,140 m apogee, climbs to 3,300 m.
 2. **#668 is named in #219's message**, on its condition, as #913's names #667, evidence row G14. It says no
    logged calm, vertical flight of such a rocket was found.
 3. **#670 warns on a sustainer's margin below zero.** The watcher keeps the least static margin

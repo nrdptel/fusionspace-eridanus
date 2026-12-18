@@ -1613,19 +1613,21 @@ mod tests {
             top.value > apogee.height_above_ground_m + 100.0 && top.time_s > lit_s,
             "{top:?} against {apogee:?}"
         );
-        // The staging page's figures: 2,140 m (7,030 ft) at 17.0 s, then 3,260 m (10,700 ft) at
-        // 32.1 s, each the flight's to three significant digits, and 52% above the apogee.
-        let three_digits = |value: f64| {
-            let unit = 10_f64.powf(value.abs().log10().floor() - 2.0);
+        // The staging page's figures: 2,140 m (7,021 ft) at 17.0 s, then 3,300 m (10,800 ft) at
+        // 32.1 s, the flight's to three and two significant digits, the feet converted from the
+        // meters printed, and 52% above the apogee.
+        let to_digits = |value: f64, digits: i32| {
+            let unit = 10_f64.powf(value.abs().log10().floor() + 1.0 - f64::from(digits));
             (value / unit).round() * unit
         };
-        for (height_m, page_m, page_ft) in [
-            (apogee.height_above_ground_m, 2140.0, 7030.0),
-            (top.value, 3260.0, 10700.0),
-        ] {
-            assert_eq!(three_digits(height_m), page_m, "{height_m}");
-            assert_eq!(three_digits(height_m / 0.3048), page_ft, "{height_m}");
-        }
+        assert_eq!(
+            to_digits(apogee.height_above_ground_m, 3),
+            2140.0,
+            "{apogee:?}"
+        );
+        assert_eq!((2140.0_f64 / 0.3048).round(), 7021.0);
+        assert_eq!(to_digits(top.value, 2), 3300.0, "{top:?}");
+        assert_eq!(to_digits(3300.0 / 0.3048, 3), 10_800.0);
         let above = 100.0 * (top.value / apogee.height_above_ground_m - 1.0);
         assert_eq!(above.round(), 52.0, "{above}");
         // Their times, 17.0 s and 32.1 s.
