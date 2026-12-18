@@ -148,8 +148,10 @@ Daily-mean 100 m speed, ERA5 minus observed, where ERA5 assimilated none of the 
   day-ahead forecast at SGP); above 3.2 m/s on the worst nights (that forecast, bias and 12–35 h lead included).
   The 1.8–2 m/s prior in wind-from-descent's *What this suggests*, a speed error, becomes about 2 m/s on each
   axis by day. At night or under a jet 2 errs narrow: σ 3.2 instead of 2 widens a landing ellipse 1.6 times.
-- **Drift.** With the error constant down the column, a main from 1,000 m at 5 m/s (200 s) drifts 1σ = 2 × 200 =
-  400 m per axis by day, 640 m at σ 3.2: the earlier 100–400 m (speed only) becomes a disk, less if decorrelated.
+- **Drift.** With one 2 m/s error constant down the column, a main from 1,000 m at 5 m/s (200 s) drifts 1σ = 2 ×
+  200 = 400 m per axis by day, 640 m at σ 3.2: a bound, not the expected miss. The measured layer-mean miss, 1.25 m/s
+  over 0–1 km on lowland afternoons ([afternoon note](era5-afternoon-wind-miss.md) §2), gives 250 m; wind-from-descent
+  §6 now puts drift at 120–270 m per axis, 1σ, and replaces its earlier 100–400 m (speed only).
 - **Bias first.** Over the Plains and the West ERA5's 100 m wind is 3–16% slow, 12% on average (§3); uncorrected,
   predicted drift in the lowest few hundred meters is short by about that fraction there, not in the Northeast.
 

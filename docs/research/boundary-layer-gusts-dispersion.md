@@ -87,8 +87,9 @@ the overlap with ERA5 and every hobby-rocket number are **Inference**, the latte
   ([wind-from-descent](wind-from-descent.md) §5), 1.8–2.4 m/s per component by day
   ([era5-wind-direction-us](era5-wind-direction-us.md) §6); that miss holds the gust slower than about 40 s, which a
   climb meets frozen. The sub-minute band left, σ ≈ 0.6 m/s near the ground [7], raises 1.4 m/s to 1.52 m/s (9%; 1.8
-  by 5%) as a uniform error, 0.5–4% with its short memory (§5's L = 30–100 m rows at 0.6 m/s). Caveat: those soundings
-  are mostly 00 and 12 UTC, at most a decaying late-afternoon layer; a full afternoon's miss may be larger, unbounded.
+  by 5%) as a uniform error, 0.5–4% with its short memory (§5's L = 30–100 m rows at 0.6 m/s). Those soundings are
+  mostly 00 and 12 UTC; the afternoon's miss, measured since at soundings ERA5 shows no sign of having used, is 1.84
+  m/s per component through 0–3 km ([era5-afternoon-wind-miss](era5-afternoon-wind-miss.md) §2), inside that range.
 
 ## 4. What the sounding-rocket ranges measured
 
@@ -159,8 +160,6 @@ the overlap with ERA5 and every hobby-rocket number are **Inference**, the latte
 
 - Not read (AMS bot check, paywalls): Kaimal et al. (1976), Lenschow et al. (1980) in the original, Caughey and
   Palmer (1979), Lenschow and Stankov (1986), Panofsky et al. (1977); so no measured horizontal integral scales here.
-- ERA5's miss in a full afternoon mixed layer is unbounded: the scored soundings are mostly 00 and 12 UTC, and
-  ECMWF's representation figure a global winter one. ARM's Southern Great Plains afternoon soundings would size it.
 - The M2 tower sits at the foot of the Front Range, not on open plains; a Plains tower would test the period split.
 - Every hobby number rests on one planar toy model with assumed vehicles; a turn-into-wind-at-once variant loses 5–15%
   of apogee in 5 m/s, far beyond the tools in [openrocket-wind-apogee](openrocket-wind-apogee.md): only a bound.

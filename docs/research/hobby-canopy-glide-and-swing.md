@@ -137,8 +137,8 @@ Builds on [wind-from-descent](wind-from-descent.md) §4 (Knacke's oscillation ta
 - **M7.3's wind fit (suggestion).** Carry the canopy glide as an error term, not as zero: 1–2 m/s for flat canopies,
   up to about 3 m/s for elliptical ones (the computed hemisphere in §1), under about 0.5 m/s for toroidal and cross
   ones (**Inference** from the oscillation table). Its heading may hold for the whole descent, so averaging may not
-  remove it (**Inference**). Effect: under a 75 s main, 75–225 m of drift the fit can't explain, beside the 100–400
-  m from ERA5's miss (wind-from-descent §6). Fit over 8 s or two swings, not 1 s.
+  remove it (**Inference**). Effect: under a 75 s main, 75–225 m of drift the fit can't explain, beside the 120–270
+  m per axis (1σ) from ERA5's miss (wind-from-descent §6). Fit over 8 s or two swings, not 1 s.
 - **Issue #903 (suggestion).** The walk back from landing stops on this flight's swing. A rough re-run of its rule (2
   s median of 1 s rates) on the other public flights stopped late on none; only a real `hpr analyze` run settles how
   often (**Inference**). Over 8 s least-squares windows the #903 flight stays within −4.9 to −3.1 m/s, under its 5.8
