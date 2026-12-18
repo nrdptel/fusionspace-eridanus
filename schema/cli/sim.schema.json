@@ -1883,7 +1883,7 @@
           ]
         },
         "late_ignitions": {
-          "description": "The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.",
+          "description": "The motors lit after the apogee, in the order they lit; `issues` then has #1236.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/LateIgnition"

@@ -1503,7 +1503,7 @@ pub struct Summary {
     /// margin is undefined. Above zero, `issues` has #670. Null when the margin is
     /// defined throughout, or no sustainer flew on before apogee.
     pub max_sustainer_moment_slope_per_rad: Option<Peak>,
-    /// The motors lit after the apogee, in the order they lit; `issue_warnings` then has #1236.
+    /// The motors lit after the apogee, in the order they lit; `issues` then has #1236.
     pub late_ignitions: Vec<LateIgnition>,
     /// The highest the rocket reached, m above the site, from the first motor lit after the
     /// apogee on. The apogee stays the first peak; a second climb above it shows here. Null when
