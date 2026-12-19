@@ -992,6 +992,41 @@ fn moved_apogees(
     ])
 }
 
+/// The apogees of `design`'s flight with every part's finish set to each of
+/// [`crate::bias_sensitivity::FINISHES`] in turn, the rest as the report flies it, in meters
+/// climbed (issue #585). A finish moves the skin friction alone; parts inside the body ignore it.
+fn smoother_apogees(
+    design: &ork::Design,
+    configuration: &ork::MotorConfiguration,
+    day: &Environment,
+    rail: Rail,
+) -> Result<[f64; 2], String> {
+    let mut apogees = [0.0; 2];
+    for (apogee, (_, finish)) in apogees
+        .iter_mut()
+        .zip(crate::bias_sensitivity::FINISHES.iter())
+    {
+        let rocket = with_finish(&design.rocket, *finish);
+        *apogee = climbed_m(&flown_of(&rocket, configuration, day.clone(), rail, None)?)?;
+    }
+    Ok(apogees)
+}
+
+/// `rocket` with every component's finish set to `finish`, its children's too.
+fn with_finish(rocket: &hpr_design::Rocket, finish: hpr_design::Finish) -> hpr_design::Rocket {
+    fn set(components: &mut [hpr_design::Component], finish: hpr_design::Finish) {
+        for component in components {
+            component.finish = Some(finish);
+            set(&mut component.children, finish);
+        }
+    }
+    let mut rocket = rocket.clone();
+    for stage in &mut rocket.stages {
+        set(&mut stage.components, finish);
+    }
+    rocket
+}
+
 /// Who flew each of the collection's flights, by its id: the team or flier its catalog's
 /// `flights.csv` names. Read only to pool the sources' flights (issue #479); never written.
 fn sources(root: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -1494,6 +1529,8 @@ fn fly_all(
         // (issue #479): never written but in aggregate.
         let [heavier_m, draggier_m, weaker_m] = moved_apogees(&design, chosen, &day, rail)
             .map_err(|error| format!("{at}: an input moved: {error}"))?;
+        let smoother_m = smoother_apogees(&design, chosen, &day, rail)
+            .map_err(|error| format!("{at}: one finish: {error}"))?;
         let document = ork::read(&bytes).map_err(|error| format!("{at}: {error}"))?;
         sensitivities.push(crate::bias_sensitivity::CollectionFlight {
             design: design_sha.clone(),
@@ -1509,6 +1546,7 @@ fn fly_all(
             heavier_m,
             draggier_m,
             weaker_m,
+            smoother_m,
         });
         println!(
             "fixture-flights: {at:<48} moved: mass {:+6.2}%  drag {:+6.2}%  impulse {:+6.2}%",

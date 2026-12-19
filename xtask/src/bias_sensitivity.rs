@@ -7,6 +7,14 @@
 //!   stage's mass without its motors times [`DRY_MASS_SCALE`], the zero-lift drag coefficient
 //!   times [`DRAG_SCALE`], and every motor's total impulse times [`IMPULSE_SCALE`]. Each run is
 //!   flown once. They are sensitivity runs, not a correction: no default of HPR Sim changes.
+//! - **The finish runs (issue #585).** Each flight is flown twice more with every part's finish
+//!   set to one of [`FINISHES`]: Hoerner's optimum paint-sprayed surface, 5 µm, and a polished
+//!   one, 0.5 µm (Barrowman 1967 Table 4-1, after Hoerner 1965 p. 5-3). Most painted, gel-coated
+//!   or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness
+//!   (`docs/research/hobby-finish-roughness.md`), far below the 20 µm default and OpenRocket's
+//!   60 µm regular paint, so these runs size what a truer finish would do to the bias. A finish
+//!   changes skin friction alone. Each run's errors are split by a stage's override as the
+//!   report's own are, so the gap between the two groups can be read at one finish.
 //! - **The split.** Each flight's design file is sorted by its widest mass override
 //!   ([`Widest`]), read as `scripts/collection-mass-overrides.py` reads it. A stage's override
 //!   that covers its parts is the one a weighed rocket's mass would sit in, so the bias is split
@@ -23,6 +31,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
+use hpr_design::Finish;
 use hpr_io::ork::Element;
 use serde::{Deserialize, Serialize};
 
@@ -36,6 +45,18 @@ pub const DRAG_SCALE: f64 = 1.1;
 pub const IMPULSE_SCALE: f64 = 0.97;
 /// The sources pooled: the two with the most flights flagged as deploying before apogee.
 pub const POOLED_SOURCES: usize = 2;
+/// The finish runs (issue #585): every part's finish set to each in turn, with its name in the
+/// report. Each is a row of Barrowman 1967 Table 4-1 ([`Finish`]).
+pub const FINISHES: [(&str, Finish); 2] = [
+    (
+        "every part at 5 µm, an optimum paint-sprayed surface",
+        Finish::OptimumPaint {},
+    ),
+    (
+        "every part at 0.5 µm, a polished surface",
+        Finish::Polished {},
+    ),
+];
 
 /// The tags of the parts OpenRocket gives a surface finish: the outside of the airframe
 /// (`hpr_io::ork`'s reader, `attached.rs`'s `finish`).
@@ -192,6 +213,8 @@ pub(crate) struct CollectionFlight {
     pub draggier_m: f64,
     /// With every motor's total impulse times [`IMPULSE_SCALE`], m climbed.
     pub weaker_m: f64,
+    /// With every part's finish each of [`FINISHES`], in its order, m climbed.
+    pub smoother_m: [f64; 2],
 }
 
 impl CollectionFlight {
@@ -212,6 +235,22 @@ const RUNS: [(&str, f64); 4] = [
     ("drag coefficient ×1.1", DRAG_SCALE),
     ("total impulse −3%", IMPULSE_SCALE),
 ];
+
+/// One finish run over every flight compared (issue #585).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FinishRun {
+    /// The finish every part is given.
+    pub name: String,
+    /// Its roughness height, µm.
+    pub roughness_um: f64,
+    /// The errors against the logs, per cent.
+    pub errors: Errors,
+    /// The apogee's mean move from the report's own run, per cent of that run's apogee.
+    pub mean_move_percent: f64,
+    /// Its errors split as [`BiasSensitivity::by_stage_override`] splits the report's own:
+    /// published or held back with it.
+    pub by_stage_override: Vec<Group>,
+}
 
 /// One run over every flight compared.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -319,6 +358,8 @@ pub struct BiasSensitivity {
     pub flights: usize,
     /// The report's own run, then each input moved.
     pub runs: Vec<Run>,
+    /// The finish runs, in [`FINISHES`]' order (issue #585).
+    pub finish_runs: Vec<FinishRun>,
     /// Of the flights with a stage's override covering its parts, how many say in a comment on
     /// that stage or on the rocket that a mass was weighed; the rest can't be told apart from a
     /// catalog or drawn figure.
@@ -372,9 +413,20 @@ fn partition(
     parent_published: bool,
     of: impl Fn(&CollectionFlight) -> usize,
 ) -> Vec<Group> {
+    partition_of(flights, names, parent_published, of, |f| f.as_flown_m)
+}
+
+/// [`partition`] of the errors of the apogee `apogee` gives each flight: a finish run's.
+fn partition_of(
+    flights: &[&CollectionFlight],
+    names: &[&str],
+    parent_published: bool,
+    of: impl Fn(&CollectionFlight) -> usize,
+    apogee: impl Fn(&CollectionFlight) -> f64,
+) -> Vec<Group> {
     let mut members: Vec<Vec<f64>> = vec![Vec::new(); names.len()];
     for flight in flights {
-        members[of(flight)].push(flight.error_percent(flight.as_flown_m));
+        members[of(flight)].push(flight.error_percent(apogee(flight)));
     }
     let counts: Vec<usize> = members.iter().map(Vec::len).collect();
     let published = parent_published && publishable(&counts);
@@ -444,6 +496,8 @@ impl BiasSensitivity {
                 f.heavier_m,
                 f.draggier_m,
                 f.weaker_m,
+                f.smoother_m[0],
+                f.smoother_m[1],
             ]
             .iter()
             .any(|v| !(v.is_finite() && *v > 0.0))
@@ -487,15 +541,34 @@ impl BiasSensitivity {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let every: Vec<&CollectionFlight> = flights.iter().collect();
-        let by_stage_override = partition(
-            &every,
-            &[
-                "a stage's override, covering its parts",
-                "no stage's override covering its parts",
-            ],
-            true,
-            |f| usize::from(f.facts.widest != Widest::Stage),
-        );
+        let stage_names = [
+            "a stage's override, covering its parts",
+            "no stage's override covering its parts",
+        ];
+        let by_stage = |f: &CollectionFlight| usize::from(f.facts.widest != Widest::Stage);
+        let by_stage_override = partition(&every, &stage_names, true, by_stage);
+        let finish_runs = FINISHES
+            .iter()
+            .enumerate()
+            .map(|(i, (name, finish))| {
+                let errors: Vec<f64> = flights
+                    .iter()
+                    .map(|f| f.error_percent(f.smoother_m[i]))
+                    .collect();
+                let moves = flights.iter().fold(0.0, |sum, f| {
+                    sum + 100.0 * (f.smoother_m[i] - f.as_flown_m) / f.as_flown_m
+                });
+                Ok(FinishRun {
+                    name: (*name).to_owned(),
+                    roughness_um: finish.roughness_m().map_err(|e| e.to_string())? * 1e6,
+                    errors: rounded(Errors::of(&errors).ok_or("no errors")?),
+                    mean_move_percent: round(moves / n),
+                    by_stage_override: partition_of(&every, &stage_names, true, by_stage, |f| {
+                        f.smoother_m[i]
+                    }),
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
         let stage_published = published(&by_stage_override);
         let without: Vec<&CollectionFlight> = flights
             .iter()
@@ -546,6 +619,7 @@ impl BiasSensitivity {
         Ok(Self {
             flights: flights.len(),
             runs,
+            finish_runs,
             stage_overrides_saying_weighed: flights
                 .iter()
                 .filter(|f| f.facts.widest == Widest::Stage && f.facts.says_weighed)
@@ -624,6 +698,21 @@ impl BiasSensitivity {
                 !any_published(&self.without_by_override) || published(&self.by_stage_override),
                 "a split of a held-back group is published",
             ),
+            (
+                self.finish_runs.len() == FINISHES.len()
+                    && self.finish_runs.iter().all(|run| {
+                        run.by_stage_override.len() == self.by_stage_override.len()
+                            && run
+                                .by_stage_override
+                                .iter()
+                                .zip(&self.by_stage_override)
+                                .all(|(a, b)| {
+                                    a.flights == b.flights
+                                        && a.errors.is_some() == b.errors.is_some()
+                                })
+                    }),
+                "the finish runs aren't two, or their split isn't the report's own",
+            ),
         ];
         match checks.iter().find(|(holds, _)| !holds) {
             Some((_, why)) => Err(format!("the bias's sensitivity: {why}")),
@@ -667,6 +756,7 @@ impl BiasSensitivity {
                     .map_or(String::new(), |z| format!("{z:+.1}%")),
             );
         }
+        md.push_str(&self.finish_markdown());
         let stage = self
             .by_stage_override
             .first()
@@ -838,6 +928,75 @@ impl BiasSensitivity {
 }
 
 /// A table of `groups`: each one's count, and its errors or why they're not given.
+impl BiasSensitivity {
+    /// The finish runs' subsection (issue #585).
+    fn finish_markdown(&self) -> String {
+        let (p, r) = (&self.pool.pooled, &self.pool.rest);
+        let mut md = format!(
+            "\n### One smooth finish on every part (issue #585)\n\nThe default finish is 20 µm \
+             of roughness, and OpenRocket's regular paint 60 µm, which {} of the {} outside \
+             parts of the distinct designs these flights fly. Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm \
+             ([the research note on hobby finishes](../../docs/research/hobby-finish-roughness.md)). \
+             To size what a truer finish would do, every flight compared is flown twice more \
+             with every part at one finish, each run once, the rest as above: Hoerner's optimum \
+             paint-sprayed surface, 5 µm, and a polished one, 0.5 µm (Barrowman 1967 Table \
+             4-1). A finish changes the skin friction alone. These are sensitivity runs, not a \
+             correction: no default of HPR Sim changes, and no flight's own finish is known to \
+             be either.\n\n\
+             | run | mean | mean absolute | the apogee's mean move |\n|---|---:|---:|---:|\n",
+            p.regular_paint + r.regular_paint,
+            p.outside_parts + r.outside_parts,
+        );
+        if let Some(own) = self.runs.first() {
+            let _ = writeln!(
+                md,
+                "| {} | {:+.2}% | {:.2}% |  |",
+                own.name, own.errors.mean_percent, own.errors.mean_absolute_percent
+            );
+        }
+        for run in &self.finish_runs {
+            let _ = writeln!(
+                md,
+                "| {} | {:+.2}% | {:.2}% | {:+.2}% |",
+                run.name,
+                run.errors.mean_percent,
+                run.errors.mean_absolute_percent,
+                run.mean_move_percent
+            );
+        }
+        md.push_str(
+            "\nEach run's errors split by the design's widest mass override, as the next \
+             subsection splits the report's own:\n\n",
+        );
+        let mut columns = String::from("| the design's widest mass override | flights |");
+        let mut rule = String::from("|---|---:|");
+        for name in std::iter::once("as the report flies it")
+            .chain(self.finish_runs.iter().map(|run| run.name.as_str()))
+        {
+            let _ = write!(columns, " {name}, mean |");
+            rule.push_str("---:|");
+        }
+        let _ = writeln!(md, "{columns}\n{rule}");
+        for (i, group) in self.by_stage_override.iter().enumerate() {
+            let mut row = format!("| {} | {} |", group.name, group.flights);
+            for errors in std::iter::once(group.errors).chain(
+                self.finish_runs
+                    .iter()
+                    .map(|run| run.by_stage_override.get(i).and_then(|g| g.errors)),
+            ) {
+                match errors {
+                    Some(e) => {
+                        let _ = write!(row, " {:+.2}% |", e.mean_percent);
+                    }
+                    None => row.push_str(" held back |"),
+                }
+            }
+            let _ = writeln!(md, "{row}");
+        }
+        md
+    }
+}
+
 fn groups_table(what: &str, groups: &[Group]) -> String {
     let mut md = format!("| {what} | flights | mean | mean absolute |\n|---|---:|---:|---:|\n");
     for group in groups {
@@ -1005,6 +1164,7 @@ mod tests {
             heavier_m: as_flown_m * 0.98,
             draggier_m: as_flown_m * 0.95,
             weaker_m: as_flown_m * 0.96,
+            smoother_m: [as_flown_m * 1.03, as_flown_m * 1.05],
         }
     }
 
@@ -1042,6 +1202,99 @@ mod tests {
         // Per 1% of its input, every flight here moves most with the impulse: 4/3 against 0.4
         // for mass and 0.5 for drag.
         assert_eq!(aggregate.by_most_moved[2].flights, 18);
+    }
+
+    /// The finish runs (issue #585), worked by hand on the test collection. Its flights read
+    /// 10 to 15% high with a stage's override (mean 12.5%), 2% high with parts' overrides and 4%
+    /// low with an assembly's, six of each; every apogee rises 3% at 5 µm and 5% at 0.5 µm.
+    #[test]
+    fn the_finish_runs_give_their_errors_moves_and_split() {
+        let aggregate = BiasSensitivity::of(&collection()).unwrap();
+        aggregate.check(18).unwrap();
+        let group = |name: &str, flights, mean, absolute| Group {
+            name: name.to_owned(),
+            flights,
+            errors: Some(Errors {
+                mean_absolute_percent: absolute,
+                mean_percent: mean,
+            }),
+        };
+        let (stage, rest) = (
+            "a stage's override, covering its parts",
+            "no stage's override covering its parts",
+        );
+        // At 5 µm: 1.03 × 112.5 − 100 = 15.875 with a stage's override; 1.03 × 102 − 100 = 5.06
+        // and 1.03 × 96 − 100 = −1.12 without, mean 1.97 and absolute (5.06 + 1.12) / 2 = 3.09.
+        // The whole: mean 1.03 × 103.5 − 100 = 6.605, absolute (15.875 + 5.06 + 1.12) / 3 =
+        // 7.3517.
+        let paint = FinishRun {
+            name: FINISHES[0].0.to_owned(),
+            roughness_um: 5.0,
+            errors: Errors {
+                mean_absolute_percent: 7.3517,
+                mean_percent: 6.605,
+            },
+            mean_move_percent: 3.0,
+            by_stage_override: vec![group(stage, 6, 15.875, 15.875), group(rest, 12, 1.97, 3.09)],
+        };
+        // At 0.5 µm every error is positive: 18.125, 7.1 and 0.8, mean and absolute 8.675;
+        // without a stage's override (7.1 + 0.8) / 2 = 3.95.
+        let polished = FinishRun {
+            name: FINISHES[1].0.to_owned(),
+            roughness_um: 0.5,
+            errors: Errors {
+                mean_absolute_percent: 8.675,
+                mean_percent: 8.675,
+            },
+            mean_move_percent: 5.0,
+            by_stage_override: vec![group(stage, 6, 18.125, 18.125), group(rest, 12, 3.95, 3.95)],
+        };
+        let close = |a: &FinishRun, b: &FinishRun| {
+            let near = |x: f64, y: f64| (x - y).abs() < 1e-9;
+            a.name == b.name
+                && near(a.roughness_um, b.roughness_um)
+                && near(a.errors.mean_percent, b.errors.mean_percent)
+                && near(
+                    a.errors.mean_absolute_percent,
+                    b.errors.mean_absolute_percent,
+                )
+                && near(a.mean_move_percent, b.mean_move_percent)
+                && a.by_stage_override.len() == b.by_stage_override.len()
+                && a.by_stage_override
+                    .iter()
+                    .zip(&b.by_stage_override)
+                    .all(|(g, h)| {
+                        let (e, f) = (g.errors.unwrap(), h.errors.unwrap());
+                        g.name == h.name
+                            && g.flights == h.flights
+                            && near(e.mean_percent, f.mean_percent)
+                            && near(e.mean_absolute_percent, f.mean_absolute_percent)
+                    })
+        };
+        assert_eq!(aggregate.finish_runs.len(), 2);
+        assert!(
+            close(&aggregate.finish_runs[0], &paint),
+            "{:#?}",
+            aggregate.finish_runs[0]
+        );
+        assert!(
+            close(&aggregate.finish_runs[1], &polished),
+            "{:#?}",
+            aggregate.finish_runs[1]
+        );
+        let md = aggregate.markdown();
+        assert!(
+            md.contains(
+                "| every part at 5 µm, an optimum paint-sprayed surface | +6.61% | 7.35% | +3.00% |"
+            ),
+            "{md}"
+        );
+        assert!(
+            md.contains(
+                "| a stage's override, covering its parts | 6 | +12.50% | +15.88% | +18.12% |"
+            ),
+            "{md}"
+        );
     }
 
     #[test]

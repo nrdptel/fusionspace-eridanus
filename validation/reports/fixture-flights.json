@@ -1357,6 +1357,62 @@
         "to_zero_percent": -7.0647
       }
     ],
+    "finish_runs": [
+      {
+        "name": "every part at 5 µm, an optimum paint-sprayed surface",
+        "roughness_um": 5.0,
+        "errors": {
+          "mean_absolute_percent": 14.457,
+          "mean_percent": 13.4517
+        },
+        "mean_move_percent": 5.3775,
+        "by_stage_override": [
+          {
+            "name": "a stage's override, covering its parts",
+            "flights": 34,
+            "errors": {
+              "mean_absolute_percent": 16.8665,
+              "mean_percent": 15.7833
+            }
+          },
+          {
+            "name": "no stage's override covering its parts",
+            "flights": 26,
+            "errors": {
+              "mean_absolute_percent": 11.3063,
+              "mean_percent": 10.4027
+            }
+          }
+        ]
+      },
+      {
+        "name": "every part at 0.5 µm, a polished surface",
+        "roughness_um": 0.5,
+        "errors": {
+          "mean_absolute_percent": 14.4918,
+          "mean_percent": 13.4969
+        },
+        "mean_move_percent": 5.4199,
+        "by_stage_override": [
+          {
+            "name": "a stage's override, covering its parts",
+            "flights": 34,
+            "errors": {
+              "mean_absolute_percent": 16.9169,
+              "mean_percent": 15.8332
+            }
+          },
+          {
+            "name": "no stage's override covering its parts",
+            "flights": 26,
+            "errors": {
+              "mean_absolute_percent": 11.3204,
+              "mean_percent": 10.4417
+            }
+          }
+        ]
+      }
+    ],
     "stage_overrides_saying_weighed": 0,
     "stage_overrides_whole_rocket": 34,
     "by_stage_override": [

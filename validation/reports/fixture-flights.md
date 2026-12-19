@@ -306,6 +306,23 @@ HPR Sim's apogees run high on these flights. Two causes that could be that large
 | drag coefficient ×1.1 | +3.60% | 9.94% | -4.10% | -0.410% | +18.1% |
 | total impulse −3% | +4.61% | 10.27% | -3.14% | +1.045% | -7.1% |
 
+### One smooth finish on every part (issue #585)
+
+The default finish is 20 µm of roughness, and OpenRocket's regular paint 60 µm, which 178 of the 288 outside parts of the distinct designs these flights fly. Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm ([the research note on hobby finishes](../../docs/research/hobby-finish-roughness.md)). To size what a truer finish would do, every flight compared is flown twice more with every part at one finish, each run once, the rest as above: Hoerner's optimum paint-sprayed surface, 5 µm, and a polished one, 0.5 µm (Barrowman 1967 Table 4-1). A finish changes the skin friction alone. These are sensitivity runs, not a correction: no default of HPR Sim changes, and no flight's own finish is known to be either.
+
+| run | mean | mean absolute | the apogee's mean move |
+|---|---:|---:|---:|
+| as the report flies it | +8.01% | 12.10% |  |
+| every part at 5 µm, an optimum paint-sprayed surface | +13.45% | 14.46% | +5.38% |
+| every part at 0.5 µm, a polished surface | +13.50% | 14.49% | +5.42% |
+
+Each run's errors split by the design's widest mass override, as the next subsection splits the report's own:
+
+| the design's widest mass override | flights | as the report flies it, mean | every part at 5 µm, an optimum paint-sprayed surface, mean | every part at 0.5 µm, a polished surface, mean |
+|---|---:|---:|---:|---:|
+| a stage's override, covering its parts | 34 | +12.50% | +15.78% | +15.83% |
+| no stage's override covering its parts | 26 | +2.15% | +10.40% | +10.44% |
+
 ### The bias by the design's mass override
 
 Each flight's design file is sorted by its widest mass override, as `scripts/collection-mass-overrides.py` reads it: a stage's that covers its parts (OpenRocket's guides advise one to match a weighed rocket), another part's that covers the parts inside it, or parts' own only. Of the 34 flights with a stage's override, 34 override every stage of their design that way, the whole rocket's mass but its motors. A file doesn't record whether such a mass was weighed or copied from a catalog or a drawing: of the 34, 0 say so in a comment on that stage or on the rocket (a word such as "weighed"), and the other 34 can't be classed either way. If an as-built mass above the file's were the main cause of the bias, and these overrides weighed masses, the flights with no such override would read higher than the others by about the gap [the as-built mass note](../../docs/research/as-built-mass-growth.md) expects; if the bias held on the flights with one, under-counted mass would not be its main cause.
