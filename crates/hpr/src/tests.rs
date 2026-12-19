@@ -2414,25 +2414,30 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
     // hpr's drag adds the fins' #858 and #69, #18 (fully turbulent friction) and #913 (the base
     // rule); a drag of the flight's own drops them, and keeps #1019, the top Mach number's, the
     // parachute's #741, #756 and #1038 and the motor's #1264, which are no part of the drag's
-    // buildup, and #1201, as the rocket has no rail button or launch lug.
+    // buildup, #1201, as the rocket has no rail button or launch lug, and #1521, as the Earth
+    // turns in its flight.
     assert_eq!(
         numbers(&launch.fly().unwrap()),
-        [858, 69, 18, 913, 741, 756, 1038, 1264, 325, 172, 1201, 1019]
+        [
+            858, 69, 18, 913, 741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019
+        ]
     );
     assert_eq!(
         numbers(&launch.clone().drag_model(HprsOwn).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1019]
+        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
     );
     let table = hpr_aero::DragTable::from_csv("0,0.5\n1,0.5\n", None).unwrap();
     assert_eq!(
         numbers(&launch.clone().drag_table(table).fly().unwrap()),
-        [741, 756, 1038, 1264, 325, 172, 1201, 1019]
+        [741, 756, 1038, 1264, 325, 172, 1201, 1521, 1019]
     );
     // The rocket as built, one fin set: its #858 and #69, #18, #913, #741, #756, #1264, #172,
     // #1201 and #1019.
     assert_eq!(
         numbers(&Flight::builder(&built(), &environment, 1.8).fly().unwrap()),
-        [858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1019]
+        [
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1521, 1019
+        ]
     );
 }
 
