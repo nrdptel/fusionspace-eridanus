@@ -199,15 +199,22 @@ mod tests {
         for phrase in &said {
             assert!(note.contains(phrase.as_str()), "the note: {phrase}");
         }
-        // The pages say the ranges in calibers' singular, as the notes do.
+        // The pages say each range in caliber's singular, as the notes do, and which way it errs.
         let pages = [
             flat(include_str!("../../../docs/physics/motor.md")),
             flat(include_str!("../../../docs/your-own-rocket.md")),
         ];
+        let ranges = [
+            (range(&full_length), "high"),
+            (range(&standard), "high"),
+            (range(&enlarged), "high"),
+            (range(&spacer), "high"),
+            (range(&cesaroni_full), "low"),
+        ];
         for page in &pages {
-            for phrase in &said {
-                let singular = phrase.replace("calibers", "caliber");
-                assert!(page.contains(singular.as_str()), "a page: {singular}");
+            for (range, way) in &ranges {
+                let phrase = format!("{range} caliber {way}");
+                assert!(page.contains(phrase.as_str()), "a page: {phrase}");
             }
         }
     }
