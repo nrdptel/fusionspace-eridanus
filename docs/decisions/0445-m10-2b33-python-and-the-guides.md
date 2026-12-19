@@ -1,7 +1,7 @@
 # ADR-445: M10.2b33: Python and the guides, the checks Python lacked and the optimizer guide's fix (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b33][m10-2b33] ([ADR-440][adr-440] decision 1); closes [#1239][i1239] by a fix that meets its own *done when*, and lists [#1272][i1272] as closed by the fix that met its own on December 18; changes no sort, tolerance or reference
-- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in `hpr sim`'s sentence, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
+- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in the finding's own sentence, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
 
 [m10-2b33]: ../decisions-and-roadmap.md#m10-2b33
 [adr-440]: 0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
@@ -62,8 +62,7 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 
 **Alternatives considered.**
 
-- **Raise design errors from `from_file`.** Rejected: `Flight` refuses them already, with every
-  finding, and so do `Rocket.margin` and `mass_properties`. Refusing at the read would also stop
+- **Raise design errors from `from_file`.** Rejected: `Flight` refuses them already, and so do `Rocket.margin` and `mass_properties`. Refusing at the read would also stop
   a script that reads a file only for its notes or its design's JSON.
 - **Run the design checks on a rocket built part by part.** Not done here: `hpr sim` reads only
   files, so the issue's parity is a file's. A built rocket's nose narrower than its tube is a
@@ -76,6 +75,13 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 - **Port `hpr sim`'s configuration labels.** Not done here: a label is the configuration's name
   or its motors and delays in brackets, by `hpr sim`'s own rules for a delay. Python takes and
   gives configurations by id, so its notes do too.
+
+**How #1239's *done when* is read.** It names three behaviors, and each now holds in Python with
+a test pinning it: the note for a trigger above the apogee, the design checks and file notes
+raised as `UserWarning`s, and a longitude outside ±180° refused. The differences above are in a
+design check's sentence (a configuration's name, the margin clause), in what a flight refuses
+past the configuration flown, and in a built rocket's checks. None of them stops a check, note
+or refusal the issue names from happening, so this record takes the *done when* as met.
 
 **Consequences.** [The record][record] lists #1239 and #1272 as closed by fixes, and
 [its note][note]'s counts follow: 114 of 117 warned by name, 3 left for M10.2b34 (#1033, #1348,

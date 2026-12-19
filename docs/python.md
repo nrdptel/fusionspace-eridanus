@@ -265,7 +265,8 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 
 `flight.notes` lists what the flight's own numbers add. Today that's a parachute set to open at an
 altitude above the apogee. It opens at the apogee, and the note says what an Altus Metrum altimeter
-and a Jolly Logic Chute Release do then, in `hpr sim`'s words less the height in feet
+and a Jolly Logic Chute Release do then. It's `hpr sim`'s note less the height in feet, and, for a
+parachute added with `add_parachute`, less the sentence on OpenRocket's flight of the file
 ([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)). `Flight` raises
 each note as a `UserWarning` too. `MonteCarlo` gives no such note.
 
@@ -321,8 +322,11 @@ why.
 
 The [design's checks](physics/design.md#checks-and-verification) run on the configuration flown,
 as `hpr sim` runs them. Each warning they find ends `rocket.notes` after `design checks: `. One is
-a nose that ends narrower than the tube behind it, a step in the body's outline. The sentence is
-`hpr sim`'s, but a configuration is named by its id, the one `from_file` takes. A check's error,
+a nose that ends narrower than the tube behind it, a step in the body's outline. It's the
+finding's own sentence, as `hpr sim` prints it, with two differences. A configuration is named by
+its id, the one `from_file` takes, where `hpr sim` gives its label. And for a motor case past its
+mount, `hpr sim` adds the static margin with the case where it would stop, which Python leaves
+out. A check's error,
 such as a motor wider than its mount, makes `Flight` raise `HprError`. Python has no
 `--accept-design-errors`, so fix the design. Unlike `hpr sim`, `Flight` also refuses an error in
 a configuration that isn't flown.
