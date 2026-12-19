@@ -1,7 +1,7 @@
 # ADR-445: M10.2b33: Python and the guides, the checks Python lacked and the optimizer guide's fix (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b33][m10-2b33] ([ADR-440][adr-440] decision 1); closes [#1239][i1239] by a fix that meets its own *done when*, and lists [#1272][i1272] as closed by the fix that met its own on December 18; changes no sort, tolerance or reference
-- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside -180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in `hpr sim`'s words, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
+- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in `hpr sim`'s words, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
 
 [m10-2b33]: ../decisions-and-roadmap.md#m10-2b33
 [adr-440]: 0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
@@ -29,7 +29,7 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 
 **Decision.**
 
-1. **A longitude outside -180 to 180 is refused.** `Environment` raises `HprError` for one, and
+1. **A longitude outside −180 to 180 is refused.** `Environment` raises `HprError` for one, and
    for NaN, before the library sees it. The range and the reason are `hpr sim`'s `--longitude`
    refusal: the library would wrap it, and none is meant there.
 

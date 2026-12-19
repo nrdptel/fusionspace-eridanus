@@ -134,7 +134,7 @@ Landing:   905 m from the pad, descending at 4.6 m/s
 Line by line:
 
 - `Environment` takes the launch site's latitude and longitude in degrees (longitude positive
-  east, so negative in the Americas) and its elevation in meters. A longitude outside -180 to 180
+  east, so negative in the Americas) and its elevation in meters. A longitude outside −180 to 180
   raises `HprError`, as `hpr sim` refuses it, so a slip such as `-1069.7` can't move the site. The air is the
   [US Standard Atmosphere 1976](physics/atmosphere.md). The wind is the same at every height, and
   blows **from** `wind_from_deg`, clockwise from north.
