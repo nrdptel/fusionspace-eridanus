@@ -238,7 +238,7 @@ note: a log's main altitude, or a column you mapped, is taken as a barometer's: 
 A residual can't say whether the log, the simulation or the clocks got it wrong.
 [Fitting a simulation to a flight](fitting-a-flight.md) finds which inputs would explain the
 flight. It moves the drag, impulse, wind and mass until the simulation passes through the log.
-Its drag interval fails its own synthetic test: the fitted drag can read high, so a flight
+Its drag interval fails one of its synthetic tests: the fitted drag can read high, so a flight
 predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
@@ -258,14 +258,15 @@ Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after
 bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,050 m (10,007 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
 That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
-wider than the gap between them. A barometer's port or vent can also read a climb off by tens to
-hundreds of meters ([a known issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)).
+wider than the gap between them. A barometer's port or vent can also read the climb's heights off by
+tens to hundreds of meters ([a known issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)).
 For a waiver or a field's ceiling, a low reading is the side that flatters: the rocket climbs past
 the height that was planned for.
 
 A miss here is the simulated apogee less the logged one, over the logged one, so a low reading is
 below zero. The report's residuals go the other way, the logged value less the simulated one. Its
-page gives each reading's interval, and its JSON file also gives the bound.
+page gives each reading's interval where it states one, and its JSON file also gives the
+bound.
 
 One flight says little alone, so here it is beside the rest. Of the report's 7 logs, the analyzer
 read the apogee from 6. It withheld the other's: that log's top is a spike, such as a charge's,

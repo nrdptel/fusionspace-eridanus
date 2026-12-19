@@ -35,8 +35,8 @@ It's three commands of the `hpr` command line. Each runs with no network, though
   ([Comparing a flight with its simulation](comparing-a-flight.md)).
 - `hpr fit` moves the simulation's drag, impulse, wind and mass until it passes through the log's
   heights. It gives most of them an interval
-  ([Fitting a simulation to a flight](fitting-a-flight.md)). The drag's interval fails its own
-  synthetic test, so the fitted drag can read high ([the caveat](fitting-a-flight.md#the-caveat)).
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). The drag's interval fails one of its
+  synthetic tests, so the fitted drag can read high ([the caveat](fitting-a-flight.md#the-caveat)).
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks
@@ -72,7 +72,8 @@ cargo build --release -p fusionspace-hpr-cli
 The program is then `target/release/hpr`. To try the release instead, download the archive for
 your system from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases);
 [Install a release](getting-started.md#install-a-release) lists the systems each file serves.
-For Python, run `pip install fusionspace-hpr`, then import it with `from fusionspace import hpr`.
+The release's Python package has no `FlightLog`, so to read logs from Python, build the package
+from the repository too ([Python](python.md#install-it)).
 
 ## Next
 

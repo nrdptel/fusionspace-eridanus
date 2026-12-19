@@ -64,7 +64,7 @@ const REPORTS: [&str; 10] = [
     analyzer::RESIDUALS,
 ];
 /// The reports a quote or a figure may read as text, each read whole at the pointer `""`: the
-/// fixture report's page, which holds the weather's attribution.
+/// fixture report's page and the residuals report's, each holding the weather's attribution.
 const REPORT_PAGES: [&str; 2] = [FIXTURE_PAGE, analyzer::RESIDUALS_PAGE];
 
 /// One guide: its page, the quotes its text holds, and the figures it shows.

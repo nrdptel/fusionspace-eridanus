@@ -1,7 +1,7 @@
 # ADR-447: M10.2b4: the analyzer's survey, landing page and tour (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number
-- **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since the teams' logs state no license.
+- **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since `THIRD-PARTY-NOTICES.md` has no license entry that lets one be drawn from the teams' logs.
 
 [m10-2b4]: ../decisions-and-roadmap.md#m10-2b4
 [adr-196]: 0196-the-2026-10-07-product-guides.md
@@ -28,8 +28,9 @@ ending on a public flight ([ADR-196][adr-196] §1). What was there on December 1
   simulator's guide alone.
 - **The public flights:** [the residuals report][residuals] reads 7 public teams' logs as the
   analyzer reads any log, and sets each against HPR Sim's flight of the team's design in its
-  day's reanalyzed weather. No whole public flight log is committed. RocketPy's teams' logs state
-  no license, so only numbers derived from them are published.
+  day's reanalyzed weather. No whole public flight log is committed. RocketPy publishes the
+  teams' logs with their permission recorded in its notebooks, and `THIRD-PARTY-NOTICES.md` has
+  no entry that lets a trace be drawn from them, so only numbers derived from them are published.
 
 **Decision.**
 
