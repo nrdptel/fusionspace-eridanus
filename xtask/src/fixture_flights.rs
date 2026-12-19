@@ -2310,6 +2310,8 @@ impl Report {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     /// `with_finish` gives every component its finish, nested children and the second stage's
     /// too, and changes nothing else (issue #585).
     #[test]
@@ -2350,8 +2352,6 @@ mod tests {
         }
         assert_eq!(restored, rocket);
     }
-
-    use super::*;
 
     /// M10.2b20 (ADR-420): the page warns of #676 on hpr's apogee errors, before them, and not
     /// once no set has a flight.

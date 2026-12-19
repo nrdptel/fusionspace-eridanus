@@ -9,12 +9,14 @@
 //!   flown once. They are sensitivity runs, not a correction: no default of HPR Sim changes.
 //! - **The finish runs (issue #585).** Each flight is flown twice more with every part's finish
 //!   set to one of [`FINISHES`]: Hoerner's optimum paint-sprayed surface, 5 µm, and a polished
-//!   one, 0.5 µm (Barrowman 1967 Table 4-1, after Hoerner 1965 p. 5-3). Painted, gel-coated and
-//!   sanded surfaces measured in published work convert to about 0.1 to 14 µm of sand-grain
-//!   roughness (`docs/research/hobby-finish-roughness.md`), below the 60 µm of OpenRocket's
-//!   regular paint that most of these designs' outside parts fly, so these runs size what a truer
-//!   finish would do to the bias. A finish changes skin friction alone. Each run's errors are split by a stage's override as the
-//!   report's own are, so the gap between the two groups can be read at one finish.
+//!   one, 0.5 µm (Barrowman 1967 Table 4-1, after Hoerner 1965 p. 5-3). Automotive-type paint,
+//!   gel coat and sanded fiberglass measured in published work convert to about 0.1 to 14 µm of
+//!   sand-grain roughness at 2 to 6 times their Ra; coarse marine coatings and sanded wood read
+//!   higher (`docs/research/hobby-finish-roughness.md`). Most of these designs' outside parts fly
+//!   OpenRocket's regular paint, 60 µm, so these runs size what a truer finish would do to the
+//!   bias. A finish changes skin friction alone. Each run's errors are split by a stage's
+//!   override as the report's own are, so the gap between the two groups can be read at one
+//!   finish.
 //! - **The split.** Each flight's design file is sorted by its widest mass override
 //!   ([`Widest`]), read as `scripts/collection-mass-overrides.py` reads it. A stage's override
 //!   that covers its parts is the one a weighed rocket's mass would sit in, so the bias is split
@@ -942,9 +944,11 @@ impl BiasSensitivity {
             "\n### One smooth finish on every part (issue #585)\n\nOf the {} outside parts of \
              the distinct designs these flights fly, {} carry OpenRocket's regular paint, 60 µm, \
              which the `.ork` reader also gives a part that states no finish, and {} its \
-             polished finish, 2 µm. Painted, gel-coated and sanded surfaces measured in \
-             published work convert to about 0.1 to 14 µm of sand-grain roughness ([the research \
-             note on hobby finishes](../../docs/research/hobby-finish-roughness.md)). To size what \
+             polished finish, which the reader flies at 2 µm. Automotive-type paint, gel coat and \
+             sanded fiberglass measured in published work convert to about 0.1 to 14 µm of \
+             sand-grain roughness at 2 to 6 times their Ra; coarse marine coatings and sanded wood \
+             read higher ([the research note on hobby \
+             finishes](../../docs/research/hobby-finish-roughness.md)). To size what \
              a truer finish would do, every flight compared is flown twice more with every part \
              at one finish, each run once, the rest as above: Hoerner's optimum paint-sprayed \
              surface, 5 µm, and a polished one, 0.5 µm (Barrowman 1967 Table 4-1). The 5 µm run \
