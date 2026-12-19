@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2715" viewBox="0 0 760 2715" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2811" viewBox="0 0 760 2811" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr mc validation/fixtures/ork/guides/level-1.ork --runs 200 --seed 2026 --mass-sd 0.02 --drag-sd 0.05 --impulse-sd 0.03` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="2715" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="2683" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="2811" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="2779" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr mc validation/fixtures/ork/guides/level-1.ork --runs 200 --seed 2026 --mass-sd 0.02</text>
 <text x="52" y="55" xml:space="preserve" font-weight="600" fill="#0B0F1C">    --drag-sd 0.05 --impulse-sd 0.03</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">Level 1 guide rocket (level-1.ork)</text>
@@ -149,22 +149,28 @@
 <text x="52" y="2391" xml:space="preserve" fill="#0B0F1C">    travel the rail allows. On a rail or a rod the rocket leaves when its last guide does, forward</text>
 <text x="52" y="2407" xml:space="preserve" fill="#0B0F1C">    of its aft end. So the rail-exit speed is an upper bound and reads high, the side that</text>
 <text x="52" y="2423" xml:space="preserve" fill="#0B0F1C">    flatters. Add the guides to the design for the speed it leaves at</text>
-<text x="52" y="2439" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1019: the top Mach number read below RocketPy&apos;s on 8</text>
-<text x="52" y="2455" xml:space="preserve" fill="#0B0F1C">    of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed</text>
-<text x="52" y="2471" xml:space="preserve" fill="#0B0F1C">    within 0.052%. The cause is not found, so this flight&apos;s may read low by as much or more. A</text>
-<text x="52" y="2487" xml:space="preserve" fill="#0B0F1C">    flight just under a Mach number where a warning starts or turns, or where a validated band of</text>
-<text x="52" y="2503" xml:space="preserve" fill="#0B0F1C">    speed ends, may be past it. This flight reaches Mach 0.84 at 1.7 s</text>
-<text x="52" y="2519" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
-<text x="52" y="2551" xml:space="preserve" fill="#0B0F1C">How far to trust it. Simulated from the design file, not measured; the spread above comes from the</text>
-<text x="52" y="2567" xml:space="preserve" fill="#0B0F1C">inputs&apos; scatter alone, not from the model&apos;s error. Against 60 logged flights of fliers&apos; own designs,</text>
-<text x="52" y="2583" xml:space="preserve" fill="#0B0F1C">the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in its day&apos;s air from</text>
-<text x="52" y="2599" xml:space="preserve" fill="#0B0F1C">ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee</text>
-<text x="52" y="2615" xml:space="preserve" fill="#0B0F1C">was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard</text>
-<text x="52" y="2631" xml:space="preserve" fill="#0B0F1C">atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;</text>
-<text x="52" y="2647" xml:space="preserve" fill="#0B0F1C">--weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the</text>
-<text x="52" y="2663" xml:space="preserve" fill="#0B0F1C">altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
-<text x="52" y="2679" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
+<text x="52" y="2439" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1521: the rotational equations take the launch frame</text>
+<text x="52" y="2455" xml:space="preserve" fill="#0B0F1C">    as inertial, so the Earth&apos;s rate turns the flight only through the Coriolis force on its center</text>
+<text x="52" y="2471" xml:space="preserve" fill="#0B0F1C">    of gravity. Where the air barely turns the rocket, its attitude relative to the ground may</text>
+<text x="52" y="2487" xml:space="preserve" fill="#0B0F1C">    drift by about the Earth&apos;s rate, 0.0042°/s, and a tumbling body&apos;s rates by more. On NASA&apos;s</text>
+<text x="52" y="2503" xml:space="preserve" fill="#0B0F1C">    tumbling brick, in no air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or</text>
+<text x="52" y="2519" xml:space="preserve" fill="#0B0F1C">    stability figure is known to move, and which way any would isn&apos;t known</text>
+<text x="52" y="2535" xml:space="preserve" fill="#0B0F1C">warning: flight of the nominal flight, issue #1019: the top Mach number read below RocketPy&apos;s on 8</text>
+<text x="52" y="2551" xml:space="preserve" fill="#0B0F1C">    of the 9 flights both fly on the same inputs, by up to 0.235%, while their top speeds agreed</text>
+<text x="52" y="2567" xml:space="preserve" fill="#0B0F1C">    within 0.052%. The cause is not found, so this flight&apos;s may read low by as much or more. A</text>
+<text x="52" y="2583" xml:space="preserve" fill="#0B0F1C">    flight just under a Mach number where a warning starts or turns, or where a validated band of</text>
+<text x="52" y="2599" xml:space="preserve" fill="#0B0F1C">    speed ends, may be past it. This flight reaches Mach 0.84 at 1.7 s</text>
+<text x="52" y="2615" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
+<text x="52" y="2647" xml:space="preserve" fill="#0B0F1C">How far to trust it. Simulated from the design file, not measured; the spread above comes from the</text>
+<text x="52" y="2663" xml:space="preserve" fill="#0B0F1C">inputs&apos; scatter alone, not from the model&apos;s error. Against 60 logged flights of fliers&apos; own designs,</text>
+<text x="52" y="2679" xml:space="preserve" fill="#0B0F1C">the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in its day&apos;s air from</text>
+<text x="52" y="2695" xml:space="preserve" fill="#0B0F1C">ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee</text>
+<text x="52" y="2711" xml:space="preserve" fill="#0B0F1C">was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard</text>
+<text x="52" y="2727" xml:space="preserve" fill="#0B0F1C">atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;</text>
+<text x="52" y="2743" xml:space="preserve" fill="#0B0F1C">--weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the</text>
+<text x="52" y="2759" xml:space="preserve" fill="#0B0F1C">altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
+<text x="52" y="2775" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="179.3" x2="40" y2="179.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="179.3" r="9" fill="#0B0F1C"/><text x="18" y="183.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="515.3" x2="40" y2="515.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="515.3" r="9" fill="#0B0F1C"/><text x="18" y="519.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
-<line x1="27" y1="2547.3" x2="40" y2="2547.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="2547.3" r="9" fill="#0B0F1C"/><text x="18" y="2551.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>
+<line x1="27" y1="2643.3" x2="40" y2="2643.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="2643.3" r="9" fill="#0B0F1C"/><text x="18" y="2647.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>
 </svg>

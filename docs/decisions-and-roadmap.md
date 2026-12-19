@@ -474,6 +474,7 @@ until someone rewrites it in plainer words.
 | [ADR-443: M10.2b32: the weather, a dry profile, a wind table near the ground and a profile's unchecked time][adr-443] | [ADR-440][adr-440] gave [M10.2b32](#m10-2b32) four issues on the weather. A flight in air from a profile whose levels give no humidity, as every ERA5 profile's, now warns of #595: its air is too dense on a humid day, so the apogee reads low. A flight whose wind is a table that isn't calm warns of #890: no law of the boundary layer joins the table near the ground. Every flight in a `--weather` profile warns of #1263: the profile keeps no time, so nothing checks it against the launch's. #665, the Dryden turbulence, bears on no number HPR Sim prints, because no flight flies it, so the record moves it to no accuracy error. |  |
 | [ADR-444: The 2026-12-18 review: nine measurements still wait, the split by mass override read, and the finish test moved up][adr-444] | Nine promoted measurements against the logs wait unstarted, so this review promotes none; no tolerance against logged flights is met, so it tightens none. The split [ADR-428][adr-428] moved up has run. The flights whose design files override a whole stage's mass read +12.50% high on average, the others +2.15%: the gap runs the opposite way to the one a heavier built rocket predicts. The two sources behind most of the first group's flights also differ from the rest in the surface finish their files state: almost none of their outside parts fly regular paint. Flying every flight at one finish tests that, and it moves to P-high with its expected result recorded first. |  |
 | [ADR-445: M10.2b33: Python and the guides, the checks Python lacked and the optimizer guide's fix][adr-445] | [ADR-440][adr-440] gave [M10.2b33](#m10-2b33) two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in the finding's own sentence, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it. |  |
+| [ADR-446: M10.2b34: roll damping and the Earth's rate, and M10.2b3 met][adr-446] | [ADR-440][adr-440] gave [M10.2b34](#m10-2b34) the last three issues of [M10.2b3](#m10-2b3). A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the Basic Finner. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. The spin reads low below Mach 1.5, its sign unsettled near it. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so [M10.2b3](#m10-2b3) is met. |  |
 
 These rows keep part of their detail here, so the table stays readable.
 
@@ -1124,7 +1125,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
 | <a id="m10-2b1"></a>[M10.2b1][done-8] | Residuals' warnings; a smoke test reads a log | done |
 | <a id="m10-2b2"></a>[M10.2b2][done-8] | The flattering-side sort | done |
-| <a id="m10-2b3"></a>[M10.2b3][phase-8] | The warnings the sort asks for | not yet done |
+| <a id="m10-2b3"></a>[M10.2b3][done-8] | The warnings the sort asks for | done |
 | <a id="m10-2b4"></a>[M10.2b4][phase-8] | The analyzer's survey, landing page and tour | not yet done |
 | <a id="m10-2b5"></a>[M10.2b5][phase-8] | Python in the tour and its comparison section | not yet done |
 | <a id="m10-2b6"></a>[M10.2b6][phase-8] | Version, changelog, install pages, README's top | not yet done |
@@ -1155,7 +1156,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b31"></a>[M10.2b31][done-8] | The flight's path | done |
 | <a id="m10-2b32"></a>[M10.2b32][done-8] | The weather | done |
 | <a id="m10-2b33"></a>[M10.2b33][done-8] | Python and the guides | done |
-| <a id="m10-2b34"></a>[M10.2b34][phase-8] | Roll damping and the Earth's rate | not yet done |
+| <a id="m10-2b34"></a>[M10.2b34][done-8] | Roll damping and the Earth's rate | done |
 | <a id="m10-3"></a>[M10.3][phase-8] | Release 0.3: accuracy and diagnosis | not yet done |
 | <a id="m10-4"></a>[M10.4][phase-8] | Release 0.4: the competition kit | not yet done |
 | <a id="m10-5"></a>[M10.5][phase-8] | Release 0.5: the app preview | not yet done |
@@ -1716,6 +1717,7 @@ is the milestone that added or will add that test.
 [adr-443]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0443-m10-2b32-the-weather.md
 [adr-444]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0444-the-2026-12-18-review-nine-still-wait-the-override-split-read-and-the-finish-test-moved-up.md
 [adr-445]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0445-m10-2b33-python-and-the-guides.md
+[adr-446]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0446-m10-2b34-roll-damping-and-the-earths-rate.md
 [decisions]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/DECISIONS.md
 [lessons]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md
 [lessons-formats]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/loft-lessons.md#file-formats

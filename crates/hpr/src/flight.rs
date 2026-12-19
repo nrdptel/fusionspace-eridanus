@@ -577,6 +577,16 @@ impl Flight {
             environment,
             summary.max_mach,
         ));
+        // The roll damping canted fins spin against (#1033, #1348), and the Earth's rate the
+        // rotational equations leave out (#1521), whatever the drag.
+        issue_warnings.extend(hpr_sim::issues::roll_issue_warnings(
+            &simulation.assembly().layout,
+            summary.max_mach,
+        ));
+        issue_warnings.extend(hpr_sim::issues::earth_rate_issue_warnings(
+            environment,
+            summary.max_mach,
+        ));
         // The top Mach number reads low against RocketPy's on a drag both fly, so a flight on its
         // own drag meets it too.
         issue_warnings.extend(hpr_sim::issues::top_mach_issue_warnings(summary.max_mach));

@@ -1850,6 +1850,97 @@ fn sim_warns_of_the_inertia_beside_a_stage_override_that_covers_its_parts() {
     assert_eq!(issues(&document), []);
 }
 
+/// The roll damping's and the Earth's rate's warnings print where `hpr sim` flies (M10.2b34,
+/// ADR-446). The 54 mm test design, its fins with no cant, warns of #1521 alone: the Earth turns
+/// in its flight. With its fins canted 1°, it warns of #1033 too, naming the fin set, as a
+/// `warning: flight, issue #1033:` line. It stays under Mach 1.5, so not of #1348.
+#[test]
+fn sim_warns_of_the_roll_damping_on_canted_fins_and_of_the_earths_rate() {
+    let design: Value = serde_json::from_str(
+        &std::fs::read_to_string(repo_file(
+            "validation/designs/synthetic-54mm-three-fin.json",
+        ))
+        .unwrap(),
+    )
+    .unwrap();
+    let folder = tempfile::tempdir().unwrap();
+    let written = |name: &str, design: &Value| {
+        let path = folder.path().join(name);
+        std::fs::write(&path, serde_json::to_string(design).unwrap()).unwrap();
+        path.to_string_lossy().into_owned()
+    };
+    let turning_issues = |document: &Value| -> Vec<(u64, String, Vec<String>)> {
+        document["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|issue| matches!(issue["issue"].as_u64(), Some(1033 | 1348 | 1521)))
+            .map(|issue| {
+                (
+                    issue["issue"].as_u64().unwrap(),
+                    issue["kind"].as_str().unwrap().to_owned(),
+                    issue["parts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|part| part.as_str().unwrap().to_owned())
+                        .collect(),
+                )
+            })
+            .collect()
+    };
+    // Every fin set's cant, wherever it sits in the tree; the ids of the sets set.
+    fn cant(value: &mut Value, cant_rad: f64, ids: &mut Vec<String>) {
+        match value {
+            Value::Object(map) => {
+                let id = map.get("id").and_then(Value::as_str).map(str::to_owned);
+                if let Some(Value::Object(part)) = map.get_mut("part")
+                    && let Some(Value::Object(fins)) = part.get_mut("fin_set")
+                {
+                    fins.insert("cant_rad".to_owned(), Value::from(cant_rad));
+                    ids.extend(id);
+                }
+                for child in map.values_mut() {
+                    cant(child, cant_rad, ids);
+                }
+            }
+            Value::Array(items) => {
+                for item in items {
+                    cant(item, cant_rad, ids);
+                }
+            }
+            _ => {}
+        }
+    }
+    let drawn = written("drawn.json", &design);
+    let document = json(&["sim", &drawn], 0, "sim.schema.json");
+    assert_eq!(
+        turning_issues(&document),
+        [(1521, "flight".to_owned(), Vec::new())]
+    );
+
+    let mut canted = design;
+    let mut fins = Vec::new();
+    cant(&mut canted, 1.0_f64.to_radians(), &mut fins);
+    assert!(!fins.is_empty());
+    let path = written("canted.json", &canted);
+    let document = json(&["sim", &path], 0, "sim.schema.json");
+    assert_eq!(
+        turning_issues(&document),
+        [
+            (1033, "flight".to_owned(), fins),
+            (1521, "flight".to_owned(), Vec::new()),
+        ]
+    );
+    let text = streams(&["sim", &path, "--color", "never"]).both();
+    for line in [
+        "warning: flight, issue #1033: canted fins spin the rocket",
+        "warning: flight, issue #1521: the rotational equations take the launch frame",
+    ] {
+        assert!(text.contains(line), "{text}");
+    }
+}
+
 /// A rail-exit speed that reads high warns where `hpr sim` prints it (M10.2b18, ADR-440). The 54 mm
 /// test design, whose two rail buttons set its rail exit, warns of neither rail issue as drawn,
 /// its motor mount flush with the tube and its motor 5 mm out. With the mount moved 20 mm past
@@ -9606,7 +9697,8 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
     // body's join; then two of the flight's path, whose signs depend on the case (ADR-201): #219,
     // its rail buttons putting its center of gravity off the axis, then #1777, its interstage's
     // fore shoulder through the sustainer's aft centering ring, and #106, past the body's
-    // supersonic join's start; last, #1019, the top Mach number's, which every flight raises.
+    // supersonic join's start; then #1521, the Earth's rate, which every flight where the Earth
+    // turns raises; last, #1019, the top Mach number's, which every flight raises.
     let path = repo_file("validation/designs/synthetic-two-stage-75mm-54mm.json");
     let document = json(&["sim", &path, "--offline"], 0, "sim.schema.json");
     let issues = document["issues"].as_array().unwrap();
@@ -9618,7 +9710,7 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         numbers,
         [
             67, 68, 222, 858, 69, 706, 1513, 18, 913, 1264, 730, 1020, 172, 1290, 1198, 680, 219,
-            1777, 106, 1019
+            1777, 106, 1521, 1019
         ]
     );
     let kinds: Vec<&str> = issues.iter().map(|i| i["kind"].as_str().unwrap()).collect();
@@ -9644,10 +9736,11 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
             "flight",
             "stability",
             "flight",
+            "flight",
             "flight"
         ]
     );
-    for empty in [6, 8, 9, 12, 13, 14, 16, 19] {
+    for empty in [6, 8, 9, 12, 13, 14, 16, 19, 20] {
         assert_eq!(issues[empty]["parts"], serde_json::json!([]), "{empty}");
     }
     assert_eq!(issues[15]["parts"], serde_json::json!(["interstage"]));
@@ -9712,7 +9805,10 @@ fn sim_warns_of_the_drag_issues_a_flight_meets_by_number() {
         .iter()
         .map(|i| i["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(numbers, [73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1019]);
+    assert_eq!(
+        numbers,
+        [73, 858, 69, 18, 913, 1572, 1264, 172, 1290, 1521, 1019]
+    );
     let out = streams(&["sim", &path, "--offline", "--color", "never"]).both();
     let drag: Vec<&str> = out
         .lines()
@@ -13378,7 +13474,10 @@ fn compare_carries_the_warnings_its_flight_meets() {
     let compared = json(&args, 0, "compare.schema.json");
     let flown = json(&["sim", &slow, "--offline"], 0, "sim.schema.json");
     assert!(flown["summary"]["max_mach"]["value"].as_f64().unwrap() < 0.4);
-    assert_eq!(numbers(&compared), [858, 69, 18, 913, 1264, 172, 1019]);
+    assert_eq!(
+        numbers(&compared),
+        [858, 69, 18, 913, 1264, 172, 1521, 1019]
+    );
     assert_eq!(compared["issues"], flown["issues"]);
     let err = streams(&[&args[..], &["--color", "never"]].concat()).err;
     for number in [67, 68, 70, 72, 222, 87, 120, 121] {
@@ -14111,7 +14210,7 @@ fn fit_fits_a_public_flight() {
         .iter()
         .map(|issue| issue["issue"].as_u64().unwrap())
         .collect();
-    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1538, 1019]);
+    assert_eq!(met, [73, 858, 69, 18, 913, 1264, 172, 1538, 1521, 1019]);
     let out = streams(&[&args[..], &["--color", "never"]].concat()).out;
     assert!(
         out.contains(

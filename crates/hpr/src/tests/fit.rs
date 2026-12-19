@@ -815,28 +815,28 @@ fn a_fit_carries_each_warning_its_flight_meets() {
         numbers(&sharp),
         [
             67, 68, 70, 72, 222, 73, 858, 69, 706, 1513, 18, 913, 1572, 741, 756, 1038, 1264, 172,
-            1290, 1198, 1538, 681, 1201, 106, 1019
+            1290, 1198, 1538, 681, 1201, 106, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&steep_tip),
         [
             67, 68, 858, 69, 1513, 18, 913, 741, 756, 1038, 1264, 1020, 121, 172, 1290, 1198, 1538,
-            1201, 1019
+            1201, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&lip),
         [
             67, 68, 222, 858, 69, 706, 1513, 18, 913, 741, 756, 1038, 1264, 120, 172, 1290, 1198,
-            1538, 1201, 1019
+            1538, 1201, 1521, 1019
         ]
     );
     assert_eq!(
         numbers(&step),
         [
             67, 68, 72, 222, 73, 858, 69, 706, 1513, 864, 18, 913, 1572, 741, 756, 1038, 1264, 87,
-            172, 1290, 1198, 1538, 1201, 1019
+            172, 1290, 1198, 1538, 1201, 1521, 1019
         ]
     );
     // Each of the list's nine is carried by one of them, with its own message, in the text. So are the four of
@@ -882,7 +882,9 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert!(stated.max_mach().unwrap() < 0.58);
     assert_eq!(
         super::numbers(&stated),
-        [858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1019]
+        [
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1201, 1521, 1019
+        ]
     );
     let faster = fit::fit(&launch, &logged(&launch, 0.5, false), None).unwrap();
     assert!(faster.fitted_max_mach.unwrap() > 0.61);
@@ -890,7 +892,7 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     assert_eq!(
         numbers(&faster),
         [
-            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 1019
+            858, 69, 18, 913, 741, 756, 1038, 1264, 172, 1290, 1538, 1201, 1521, 1019
         ]
     );
     // That drag scale lies outside what its interval was tested over, and is marked so.

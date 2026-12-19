@@ -482,6 +482,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2a7 Intel Macs, #438 ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b1 Residuals' warnings; a smoke test reads a log ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b2 The flattering-side sort ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b3 The warnings the sort asks for ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b9 The day's air given ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b10 The smoother, fit and comparison ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b11 The height track's readings ([Phase 8](#phase-8-releases-adr-162))
@@ -507,6 +508,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b31 The flight's path ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b32 The weather ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b33 Python and the guides ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b34 Roll damping and the Earth's rate ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2448,7 +2450,7 @@ One line per milestone or increment, in the order it was archived within its pha
   - **M10.2b** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
     - [x] **M10.2b1 Residuals' warnings; a smoke test reads a log** *Done when:* ADR-412's for M10.2b1.
     - [x] **M10.2b2 The flattering-side sort** *Done when:* ADR-412's for M10.2b2.
-    - **M10.2b3** is open; its entry: [roadmap](ROADMAP.md#phase-8-releases-adr-162).
+    - [x] **M10.2b3 The warnings the sort asks for** (ADR-414; its splits to -440). *Done when:* ADR-412's.
       - [x] **M10.2b9 The day's air given** *Done when:* ADR-414's.
       - [x] **M10.2b10 The smoother, fit and comparison** *Done when:* ADR-414's.
       - [x] **M10.2b11 The height track's readings** (ADR-417) *Done when:* ADR-414's.
@@ -2474,6 +2476,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b31 The flight's path** *Done when:* ADR-440's (met: ADR-442).
       - [x] **M10.2b32 The weather** *Done when:* ADR-440's (met: ADR-443).
       - [x] **M10.2b33 Python and the guides** *Done when:* ADR-440's (met: ADR-445).
+      - [x] **M10.2b34 Roll damping and the Earth's rate** *Done when:* ADR-440's (met: ADR-446).
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 
