@@ -6,7 +6,7 @@
 //! length, so its center of mass stays there, full or spent. No maker or certifier publishes a
 //! measured motor center of mass. A parts model of commercial motors puts it aft of mid-length on
 //! most families, so the static margin printed on the pad reads high, the flattering side; on a
-//! full Cesaroni 75 or 98 mm case it sits forward, and the margin reads low
+//! full Cesaroni 75 or 98 mm case it sits forward, and the margin on the pad reads low
 //! ([where a COTS motor's center of mass sits][loaded-spent] §5, [the 75 and 98 mm
 //! hardware][hardware] §4). Every figure is that model's (an inference), not a measurement. The
 //! note says which way and how far; it changes no number.
@@ -26,8 +26,8 @@ pub(crate) const MID_LENGTH_NOTE: &str = "the static margin takes the motor's ce
      98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its \
      enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A \
      full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 \
-     one up to 0.09 high. Unpublished masses widen one motor's range to 0.06 low through 0.16 \
-     high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
+     one up to 0.09 high. Unpublished masses widen one motor's pad range to 0.06 low \
+     through 0.16 high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
 
 /// Whether `motor` holds its center of mass at mid-length, as the envelope default lays it out:
 /// a solid propellant column centered on its own length, and the dry mass centered at the same

@@ -705,13 +705,13 @@ pad then reads high, the flattering side. The two notes' tables size it by motor
 | A Cesaroni reload in a longer case, its spacer forward | on the pad, 0.03 to 0.30 caliber high |
 | A full Cesaroni 75 mm (3.0 in) or 98 mm (3.9 in) case | on the pad, 0 to 0.04 caliber low; spent, a Pro98 case up to 0.09 caliber high |
 
-- **On the pad only.** A full Cesaroni case reads low on the pad but high once spent (the table's
-  last row). So the least margin in flight, after burnout, can read high.
+- **On the pad only.** A full Pro98 case reads low on the pad but high once spent (the table's
+  last row). So its margin after burnout can read high.
 - **Central values.** Each figure is the model's central value, an inference, not a measurement.
-  The masses no maker publishes widen them: on the two motors swept, from 0.06 caliber low to 0.16
-  caliber high.
+  The masses no maker publishes widen them: on the motors swept, the pad margin's error runs from
+  0.06 caliber low to 0.16 caliber high.
 - **Which rocket.** Light airframes on long motors are 2 to 6 times as sensitive as heavy, wide
-  ones. No figure is sized for motors under 54 mm (2.1 in).
+  ones. No margin figure is sized for motors under 54 mm (2.1 in).
 
 The printed margin is not corrected: `hpr sim` and `hpr mc` print these ranges as a note on any
 flight whose motor takes the envelope default. A design that lays its motor out any other way, as a

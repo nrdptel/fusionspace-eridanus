@@ -37,7 +37,7 @@
 <text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    0.07 calibers high for full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for</text>
 <text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    AeroTech&apos;s standard 98 mm reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni</text>
 <text x="52" y="599" xml:space="preserve" fill="#0B0F1C">    reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers</text>
-<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor&apos;s</text>
+<text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    low on the pad, but a spent Pro98 one up to 0.09 high. Unpublished masses widen one motor&apos;s pad</text>
 <text x="52" y="631" xml:space="preserve" fill="#0B0F1C">    range to 0.06 low through 0.16 high.</text>
 <text x="52" y="647" xml:space="preserve" fill="#0B0F1C">    https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs</text>
 <text x="52" y="663" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads high from Mach 0.8</text>
