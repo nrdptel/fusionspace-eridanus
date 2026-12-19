@@ -31,6 +31,7 @@ use serde_json::Value;
 
 use crate::fixture_flights::{BINS_PERCENT, REPORT_JSON as FIXTURE, REPORT_MD as FIXTURE_PAGE};
 
+mod analyzer;
 mod compared;
 mod drag;
 mod flutter;
@@ -50,7 +51,7 @@ const REAL: &str = "validation/reports/real-flights.json";
 const RANGES: &str = crate::apogee_ranges::REPORT_JSON;
 
 /// The reports a quote or a figure may read, as JSON.
-const REPORTS: [&str; 9] = [
+const REPORTS: [&str; 10] = [
     FIXTURE,
     REAL,
     RANGES,
@@ -60,6 +61,7 @@ const REPORTS: [&str; 9] = [
     flutter::REPORT,
     drag::REPORT,
     drag::TUNNEL,
+    analyzer::RESIDUALS,
 ];
 /// The reports a quote or a figure may read as text, each read whole at the pointer `""`: the
 /// fixture report's page, which holds the weather's attribution.
@@ -140,6 +142,16 @@ fn guides() -> Vec<Guide> {
         Guide {
             page: tour::TOUR,
             quotes: tour::tour_quotes(),
+            figures: Vec::new(),
+        },
+        Guide {
+            page: analyzer::LANDING,
+            quotes: analyzer::landing_quotes(),
+            figures: Vec::new(),
+        },
+        Guide {
+            page: analyzer::TOUR,
+            quotes: analyzer::tour_quotes(),
             figures: Vec::new(),
         },
         Guide {

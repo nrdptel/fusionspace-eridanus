@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="2027" viewBox="0 0 760 2027" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<title id="title">What `hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping validation/fixtures/logs/compare/level-1.mapping.json` prints, as a terminal shows it</title>
+<desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D, E mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
+<rect width="760" height="2027" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="1995" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping</text>
+<text x="52" y="55" xml:space="preserve" font-weight="600" fill="#0B0F1C">    validation/fixtures/logs/compare/level-1.mapping.json</text>
+<text x="52" y="71" xml:space="preserve" fill="#0B0F1C">level-1-flown.csv: read by the mapping level-1.mapping.json</text>
+<text x="52" y="87" xml:space="preserve" fill="#0B0F1C">2596 samples, from 0.00 s to 259.50 s</text>
+<text x="52" y="103" xml:space="preserve" fill="#0B0F1C">readings from the logger&apos;s barometric altitude, sampled every 0.100 s in steps of 0.305 m, after a</text>
+<text x="52" y="119" xml:space="preserve" fill="#0B0F1C">    0.40 s running median</text>
+<text x="52" y="135" xml:space="preserve" fill="#0B0F1C">1 channel: Altitude (ft) (altitude above ground)</text>
+<text x="52" y="167" xml:space="preserve" fill="#0B0F1C">liftoff           10.10 s, within 0.89 s, 90% interval 9.67 to 9.93 s</text>
+<text x="52" y="183" xml:space="preserve" fill="#0B0F1C">apogee            1015.6 m (3332 ft) above the pad, within 77.2 m (253 ft), 90% interval 966.7 to</text>
+<text x="52" y="199" xml:space="preserve" fill="#0B0F1C">    1063.9 m (3171 to 3491 ft); at 21.65 s, within 0.93 s, 90% interval 21.44 to 21.97 s, 11.55 s</text>
+<text x="52" y="215" xml:space="preserve" fill="#0B0F1C">    after liftoff</text>
+<text x="52" y="231" xml:space="preserve" fill="#0B0F1C">top speed         withheld: the climb&apos;s speed reaches 269.4 m/s, at or above 227.7 m/s, where the</text>
+<text x="52" y="247" xml:space="preserve" fill="#0B0F1C">    barometer&apos;s port may read the transonic flow over the nose</text>
+<text x="52" y="263" xml:space="preserve" fill="#0B0F1C">landing           254.00 s, within 4.06 s, 90% interval 253.49 to 255.36 s; 232.35 s from apogee,</text>
+<text x="52" y="279" xml:space="preserve" fill="#0B0F1C">    at 4.4 m/s (15 ft/s) on average, within 0.5 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 16</text>
+<text x="52" y="295" xml:space="preserve" fill="#0B0F1C">    ft/s)</text>
+<text x="52" y="311" xml:space="preserve" fill="#0B0F1C">flight time       243.90 s, within 4.95 s, 90% interval 244.56 to 245.80 s</text>
+<text x="52" y="327" xml:space="preserve" fill="#0B0F1C">drogue descent    withheld: the descent shows no drogue&apos;s leg, which at the ground&apos;s density falls</text>
+<text x="52" y="343" xml:space="preserve" fill="#0B0F1C">    faster than 7.2 m/s up to the main&apos;s opening. That mark is 1.6 times the rate near the ground,</text>
+<text x="52" y="359" xml:space="preserve" fill="#0B0F1C">    4.2 m/s, or 3 m/s more if that is more. A drogue&apos;s leg would also fall on median faster than</text>
+<text x="52" y="375" xml:space="preserve" fill="#0B0F1C">    1.4 times the rate near the ground. So the rocket came down under one canopy, or under a drogue</text>
+<text x="52" y="391" xml:space="preserve" fill="#0B0F1C">    no faster than the mark, which reads as one. The main&apos;s descent is then the whole descent&apos;s,</text>
+<text x="52" y="407" xml:space="preserve" fill="#0B0F1C">    from apogee</text>
+<text x="52" y="423" xml:space="preserve" fill="#0B0F1C">main descent      4.4 m/s (15 ft/s), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15</text>
+<text x="52" y="439" xml:space="preserve" fill="#0B0F1C">    ft/s), from apogee at 21.65 s to landing at 254.00 s, 1015.6 m (3332 ft) to 1.8 m (6 ft) up;</text>
+<text x="52" y="455" xml:space="preserve" fill="#0B0F1C">    the mean rate from apogee: height lost over time taken, so the fall from rest there is included</text>
+<text x="52" y="471" xml:space="preserve" fill="#0B0F1C">top acceleration  withheld: the log has no accelerometer; HPR Sim doesn&apos;t difference a height twice</text>
+<text x="52" y="487" xml:space="preserve" fill="#0B0F1C">    to make one, as its steps would read as spikes of many g</text>
+<text x="52" y="503" xml:space="preserve" fill="#0B0F1C">burnout           withheld: burnout from the speed&apos;s peak needs the top speed, which is withheld</text>
+<text x="52" y="519" xml:space="preserve" fill="#0B0F1C">    above</text>
+<text x="52" y="535" xml:space="preserve" fill="#0B0F1C">smoothed apogee   1016.1 m (3334 ft), 90% interval 962.7 to 1069.5 m (3158 to 3509 ft), at 21.70 s</text>
+<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">health card       barometer: 2596 samples, 2596 fused, 0 rejected, 0 not weighed, 0 resets; 100.0%</text>
+<text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    inside the gate; mean NIS 0.0273; largest test ratio 0.0315 at 10.2 s, Mach 0.03</text>
+<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">                  barometer de-weighted: transonic 11.3–13.0 s, charge 20.6–23.6 s</text>
+<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">                  pass back: every step smoothed</text>
+<text x="52" y="631" xml:space="preserve" fill="#0B0F1C">How far to trust it. The logger&apos;s own samples, read by HPR Sim in the units your mapping, layout or</text>
+<text x="52" y="647" xml:space="preserve" fill="#0B0F1C">FIP header states, not simulated. They are as right as those units are. Each reading states the</text>
+<text x="52" y="663" xml:space="preserve" fill="#0B0F1C">bound its error stayed within on HPR Sim&apos;s synthetic flights. They cover rates from 500 to 0.5</text>
+<text x="52" y="679" xml:space="preserve" fill="#0B0F1C">samples a second, steps up to 10 m or 100 Pa, and air within 15 K of standard. A reading the log</text>
+<text x="52" y="695" xml:space="preserve" fill="#0B0F1C">can&apos;t support is withheld, with the reason. The top speed is derived from the heights, and withheld</text>
+<text x="52" y="711" xml:space="preserve" fill="#0B0F1C">from Mach 0.8, where a barometer&apos;s port may read the flow over the nose. Those bounds hold only if</text>
+<text x="52" y="727" xml:space="preserve" fill="#0B0F1C">the units are right. Check a unit against a known height, such as the launch site&apos;s elevation from a</text>
+<text x="52" y="743" xml:space="preserve" fill="#0B0F1C">GPS altitude. For a record, go by the logger&apos;s own figures.</text>
+<text x="52" y="759" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/your-own-logger.html</text>
+<text x="52" y="775" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #701: the heights are the altitude the log&apos;s record holds, for most</text>
+<text x="52" y="791" xml:space="preserve" fill="#0B0F1C">    loggers the logger&apos;s own height column, and nothing here checks it against the height a logged</text>
+<text x="52" y="807" xml:space="preserve" fill="#0B0F1C">    pressure gives; public logs&apos; height columns have read above their own pressure&apos;s height, and a</text>
+<text x="52" y="823" xml:space="preserve" fill="#0B0F1C">    pad reading taken off inside the logger can carry a step, so a height, speed or rate off the</text>
+<text x="52" y="839" xml:space="preserve" fill="#0B0F1C">    track may be off by more than its bound</text>
+<text x="52" y="855" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #725: the 90% intervals and lower ends were fitted and judged on synthetic</text>
+<text x="52" y="871" xml:space="preserve" fill="#0B0F1C">    flights whose loggers&apos; noise was drawn from datasheets and from a few public logs, and no</text>
+<text x="52" y="887" xml:space="preserve" fill="#0B0F1C">    synthetic log has been compared as a whole with real logs of its family; a real logger whose</text>
+<text x="52" y="903" xml:space="preserve" fill="#0B0F1C">    noise is louder, runs on longer from sample to sample, or dips deeper at a charge can make an</text>
+<text x="52" y="919" xml:space="preserve" fill="#0B0F1C">    interval hold less than it says</text>
+<text x="52" y="935" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #761: a charge&apos;s pressure transient that climbs into the track&apos;s top no</text>
+<text x="52" y="951" xml:space="preserve" fill="#0B0F1C">    faster than a coast can reads as the apogee, however high it stands; no synthetic logger writes</text>
+<text x="52" y="967" xml:space="preserve" fill="#0B0F1C">    one, so the apogee&apos;s height, its time, their bounds and the rates of descent measured from the</text>
+<text x="52" y="983" xml:space="preserve" fill="#0B0F1C">    apogee were never held against one</text>
+<text x="52" y="999" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #774: the apogee time&apos;s bound counts the track&apos;s noise once where the</text>
+<text x="52" y="1015" xml:space="preserve" fill="#0B0F1C">    other bounds count it at both ends, so it may be too narrow, and the mean descent rate&apos;s bound,</text>
+<text x="52" y="1031" xml:space="preserve" fill="#0B0F1C">    which carries it, with it; it held on the synthetic flights it was tuned on</text>
+<text x="52" y="1047" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #805: the descent reads as one canopy&apos;s, and so does one under a drogue no</text>
+<text x="52" y="1063" xml:space="preserve" fill="#0B0F1C">    faster than the walk&apos;s mark, 1.6 times the rate near the ground or 3 m/s more, whichever is</text>
+<text x="52" y="1079" xml:space="preserve" fill="#0B0F1C">    more; if the rocket fell under a drogue first, the rate given is the whole descent&apos;s, higher</text>
+<text x="52" y="1095" xml:space="preserve" fill="#0B0F1C">    than the main&apos;s own, and its bound may not reach the main&apos;s true rate</text>
+<text x="52" y="1111" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #958: the synthetic barometers the intervals were judged on draw a noise</text>
+<text x="52" y="1127" xml:space="preserve" fill="#0B0F1C">    unlike real files&apos;. A real Blue Raven holds each value for two rows over white noise at 25 Hz,</text>
+<text x="52" y="1143" xml:space="preserve" fill="#0B0F1C">    the fast correlated term fitted to it is drawn on every synthetic logger, and about a quarter</text>
+<text x="52" y="1159" xml:space="preserve" fill="#0B0F1C">    of real logs dip deeper at a charge than the synthetic pulse; how that moves the intervals of</text>
+<text x="52" y="1175" xml:space="preserve" fill="#0B0F1C">    readings off a barometer isn&apos;t measured</text>
+<text x="52" y="1191" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1052: the 90% intervals of liftoff, the apogee&apos;s height and time, the top</text>
+<text x="52" y="1207" xml:space="preserve" fill="#0B0F1C">    speed, landing, the flight time and the mean descent rate were fitted and checked on synthetic</text>
+<text x="52" y="1223" xml:space="preserve" fill="#0B0F1C">    flights alone; no real flight with a truth taken apart from its log, such as a second logger&apos;s</text>
+<text x="52" y="1239" xml:space="preserve" fill="#0B0F1C">    or a ground tracker&apos;s record, has checked them, and a real logger&apos;s port, noise or day&apos;s air</text>
+<text x="52" y="1255" xml:space="preserve" fill="#0B0F1C">    may make them miss more often than they say</text>
+<text x="52" y="1271" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1056: the apogee time&apos;s 90% interval is fitted over the synthetic loggers</text>
+<text x="52" y="1287" xml:space="preserve" fill="#0B0F1C">    together and leans by logger; on the synthetic AltOS logs, whose sample rate drops at apogee,</text>
+<text x="52" y="1303" xml:space="preserve" fill="#0B0F1C">    the truth lay later than the interval more often than 1 time in 20, and on another synthetic</text>
+<text x="52" y="1319" xml:space="preserve" fill="#0B0F1C">    logger&apos;s earlier, so the interval may hold less than it says</text>
+<text x="52" y="1335" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1062: the 90% intervals of liftoff, landing and the flight time are</text>
+<text x="52" y="1351" xml:space="preserve" fill="#0B0F1C">    fitted over the synthetic loggers together and lean by logger; a logger&apos;s sample rate and step</text>
+<text x="52" y="1367" xml:space="preserve" fill="#0B0F1C">    move each reading in ways one share of its bound doesn&apos;t follow, so on some loggers an interval</text>
+<text x="52" y="1383" xml:space="preserve" fill="#0B0F1C">    holds less than it says</text>
+<text x="52" y="1399" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1103: one or two bad samples at a log&apos;s start can pass for the pad or for</text>
+<text x="52" y="1415" xml:space="preserve" fill="#0B0F1C">    the climb, and no log shows that its first samples are good; on invented flights, high ones the</text>
+<text x="52" y="1431" xml:space="preserve" fill="#0B0F1C">    climb reaches read the apogee low and landing early, each by more than its bound, and low ones</text>
+<text x="52" y="1447" xml:space="preserve" fill="#0B0F1C">    read the apogee high and, at 10 samples a second, the top speed high by more than its bound.</text>
+<text x="52" y="1463" xml:space="preserve" fill="#0B0F1C">    Liftoff, the flight time, the mean descent rate and the main&apos;s opening height rest on the same</text>
+<text x="52" y="1479" xml:space="preserve" fill="#0B0F1C">    pad and landing. No sample log is known to hold such samples</text>
+<text x="52" y="1495" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1299: the synthetic flights the intervals were judged on write a Blue</text>
+<text x="52" y="1511" xml:space="preserve" fill="#0B0F1C">    Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s descent at 20</text>
+<text x="52" y="1527" xml:space="preserve" fill="#0B0F1C">    Hz, where a real one logs 2 Hz after nose-over by default; if this log is of either family, an</text>
+<text x="52" y="1543" xml:space="preserve" fill="#0B0F1C">    interval was judged on samples up to ten times as dense as its file&apos;s, and how that moves it</text>
+<text x="52" y="1559" xml:space="preserve" fill="#0B0F1C">    isn&apos;t measured</text>
+<text x="52" y="1575" xml:space="preserve" fill="#0B0F1C">warning: readings, issue #1301: the bounds take the barometer&apos;s gain error as 0.25% of the</text>
+<text x="52" y="1591" xml:space="preserve" fill="#0B0F1C">    pressure&apos;s change from the pad, a reading of the MS5607 datasheet&apos;s band for a sensor at 0 to</text>
+<text x="52" y="1607" xml:space="preserve" fill="#0B0F1C">    50 °C that the sheet doesn&apos;t state as a gain; for a colder or hotter sensor the sheet&apos;s band is</text>
+<text x="52" y="1623" xml:space="preserve" fill="#0B0F1C">    wider than the bounds take, so the heights&apos;, the top speed&apos;s and the descent rates&apos; bounds may</text>
+<text x="52" y="1639" xml:space="preserve" fill="#0B0F1C">    be too narrow</text>
+<text x="52" y="1655" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #725: the smoother&apos;s 90% intervals were judged on synthetic flights whose</text>
+<text x="52" y="1671" xml:space="preserve" fill="#0B0F1C">    loggers&apos; noise was drawn from datasheets and from a few public logs, and no synthetic log has</text>
+<text x="52" y="1687" xml:space="preserve" fill="#0B0F1C">    been compared as a whole with real logs of its family; a real logger whose noise is louder or</text>
+<text x="52" y="1703" xml:space="preserve" fill="#0B0F1C">    runs on longer from sample to sample can make them hold less than they say</text>
+<text x="52" y="1719" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #958: the synthetic barometers the smoother&apos;s intervals were judged on</text>
+<text x="52" y="1735" xml:space="preserve" fill="#0B0F1C">    draw a noise unlike real files&apos;. A real Blue Raven holds each value for two rows over white</text>
+<text x="52" y="1751" xml:space="preserve" fill="#0B0F1C">    noise at 25 Hz, the fast correlated term fitted to it is drawn on every synthetic logger, and</text>
+<text x="52" y="1767" xml:space="preserve" fill="#0B0F1C">    about a quarter of real logs dip deeper at a charge than the synthetic pulse; how that moves</text>
+<text x="52" y="1783" xml:space="preserve" fill="#0B0F1C">    the intervals isn&apos;t measured</text>
+<text x="52" y="1799" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #981: the smoother&apos;s 90% intervals are checked on synthetic flights alone;</text>
+<text x="52" y="1815" xml:space="preserve" fill="#0B0F1C">    no real flight with a truth taken apart from its log has checked them, and a real logger&apos;s</text>
+<text x="52" y="1831" xml:space="preserve" fill="#0B0F1C">    port, noise or charges may make them miss more often than they say</text>
+<text x="52" y="1847" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1041: with no trusted GNSS track across the flight&apos;s heights, the</text>
+<text x="52" y="1863" xml:space="preserve" fill="#0B0F1C">    smoothed heights and speeds hold the day&apos;s air at a prior of 15 K either side of the standard</text>
+<text x="52" y="1879" xml:space="preserve" fill="#0B0F1C">    atmosphere, which no measurement of launch days backs; on a day hotter than that the truth lies</text>
+<text x="52" y="1895" xml:space="preserve" fill="#0B0F1C">    outside the interval, the heights and speeds reading too small, and on a colder day too large</text>
+<text x="52" y="1911" xml:space="preserve" fill="#0B0F1C">warning: smoother, issue #1299: the synthetic flights the smoother&apos;s intervals were judged on write</text>
+<text x="52" y="1927" xml:space="preserve" fill="#0B0F1C">    a Blue Raven&apos;s barometer at 500 Hz, where a real one logs it at 50 Hz, and an Eggtimer&apos;s</text>
+<text x="52" y="1943" xml:space="preserve" fill="#0B0F1C">    descent at 20 Hz, where a real one logs 2 Hz after nose-over by default; if this log is of</text>
+<text x="52" y="1959" xml:space="preserve" fill="#0B0F1C">    either family, the intervals were judged on samples up to ten times as dense as its file&apos;s, and</text>
+<text x="52" y="1975" xml:space="preserve" fill="#0B0F1C">    how that moves them isn&apos;t measured</text>
+<text x="52" y="1991" xml:space="preserve" fill="#0B0F1C">help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/&lt;number&gt;</text>
+<line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
+<line x1="27" y1="179.3" x2="40" y2="179.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="179.3" r="9" fill="#0B0F1C"/><text x="18" y="183.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
+<line x1="27" y1="531.3" x2="40" y2="531.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="531.3" r="9" fill="#0B0F1C"/><text x="18" y="535.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>
+<line x1="27" y1="627.3" x2="40" y2="627.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="627.3" r="9" fill="#0B0F1C"/><text x="18" y="631.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">D</text>
+<line x1="27" y1="771.3" x2="40" y2="771.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="771.3" r="9" fill="#0B0F1C"/><text x="18" y="775.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">E</text>
+</svg>
