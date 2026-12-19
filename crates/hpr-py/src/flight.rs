@@ -10,7 +10,7 @@ use pyo3::types::{PyDict, PyList};
 
 use crate::models::{PythonDrag, PythonWind, Raised};
 use crate::rocket::Rocket;
-use crate::{error, key, to_python};
+use crate::{error, key, to_python, warn_each};
 use pyo3::{PyTraverseError, PyVisit};
 
 /// Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wind.
@@ -18,7 +18,8 @@ use pyo3::{PyTraverseError, PyVisit};
 /// `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
 /// wind_from_deg=0.0, gravity="ellipsoidal", wind=None)`: a launch site at `latitude_deg` and
 /// `longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
-/// the Americas.
+/// the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
+/// would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
 ///
 /// By default there's no wind. `wind_speed_m_s` makes one blowing **from** `wind_from_deg`,
 /// clockwise from true north, the same at every height. Or give a wind of your own, as a Python
@@ -41,6 +42,9 @@ pub struct Environment {
     wind: Option<Py<PyAny>>,
 }
 
+/// The largest longitude a site takes, degrees east or west, as `hpr sim`'s `--longitude`.
+const MAX_LONGITUDE_DEG: f64 = 180.0;
+
 #[pymethods]
 impl Environment {
     #[new]
@@ -54,6 +58,14 @@ impl Environment {
         gravity: &str,
         wind: Option<Py<PyAny>>,
     ) -> PyResult<Self> {
+        // The library takes any finite longitude and wraps it, but past ±180° none is meant
+        // (#1239): `hpr sim` refuses one, and so does this.
+        if longitude_deg.is_nan() || longitude_deg.abs() > MAX_LONGITUDE_DEG {
+            return Err(error(format!(
+                "the site's longitude is {longitude_deg}°, and must be in degrees, from -180 to \
+                 180, east positive and west negative"
+            )));
+        }
         let mut environment =
             hpr::Environment::new(latitude_deg, longitude_deg, elevation_m).map_err(error)?;
         let gravity = gravity_model(gravity)?;
@@ -344,10 +356,15 @@ impl DragTable {
 ///
 /// Heights are the rocket's center of gravity's, above the launch site. The rocket stands on the
 /// rail at the start, so the first height isn't zero. Speeds are relative to the ground.
+///
+/// A parachute set to open at an altitude above the flight's apogee opens at the apogee. The
+/// flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`.
 #[pyclass(module = "fusionspace.hpr", frozen, skip_from_py_object)]
 #[derive(Debug)]
 pub struct Flight {
     flight: hpr::Flight,
+    /// What the flight's own numbers add: each device set to open above its apogee.
+    notes: Vec<String>,
     /// The recording's column names, and each column's values.
     columns: Vec<String>,
     values: Vec<Vec<f64>>,
@@ -405,6 +422,8 @@ impl Flight {
             return Err(raised);
         }
         let flight = flown.map_err(error)?;
+        let notes = above_apogee(&rocket, &flight);
+        warn_each(py, &notes)?;
         let columns = recorder.columns();
         let rows = recorder.rows();
         let values = (0..columns.len())
@@ -416,9 +435,17 @@ impl Flight {
             .collect();
         Ok(Self {
             flight,
+            notes,
             columns,
             values,
         })
+    }
+
+    /// What the flight's own numbers add, one line each: a parachute set to open at an altitude
+    /// above the apogee, which opened at the apogee. `Flight` raises each as a `UserWarning` too.
+    #[getter]
+    fn notes(&self) -> Vec<String> {
+        self.notes.clone()
     }
 
     /// The apogee, m above the launch site; `None` if the flight has none.
@@ -647,6 +674,38 @@ impl Flight {
         array
     }
 }
+
+/// A note for each of `rocket`'s devices set to open at an altitude above `flight`'s apogee,
+/// which opens at the apogee instead (#1239), as `hpr sim` notes it. A flight from Python flies
+/// its stages as one stack, so every device is on body 0, whose apogee is the flight's; one on
+/// another body isn't judged here.
+fn above_apogee(rocket: &hpr::Rocket, flight: &hpr::Flight) -> Vec<String> {
+    let Some(apogee_m) = flight.apogee_m() else {
+        return Vec::new();
+    };
+    rocket
+        .recovery()
+        .iter()
+        .filter(|device| device.body == 0)
+        .filter_map(|device| match device.trigger {
+            hpr::Trigger::Altitude {
+                height_above_ground_m,
+            } if height_above_ground_m > apogee_m => Some(format!(
+                "`{}` is set to open {height_above_ground_m} m above the site, above the apogee, \
+                 {apogee_m:.1} m, so it opened at apogee. {ABOVE_APOGEE}",
+                device.name
+            )),
+            _ => None,
+        })
+        .collect()
+}
+
+/// What an altimeter does with a main set above its apogee, where its maker says, as `hpr sim`
+/// gives it: the Altus Metrum manual, v1.9.22.2, §12.6.1 (printed p. 39), and the Jolly Logic
+/// Chute Release's guide (`docs/research/altimeter-deploy-logic.md` §3).
+const ABOVE_APOGEE: &str = "An Altus Metrum altimeter fires its main 2 s after its apogee charge \
+                            in that case, and a Jolly Logic Chute Release lets go at once; other \
+                            makers' manuals don't say";
 
 /// Each known issue's warning as a dictionary, as `Flight.issue_warnings` gives it: its `issue`,
 /// `kind`, `url`, `max_mach`, `time_s`, `parts` and `message`.

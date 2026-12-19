@@ -1166,7 +1166,7 @@ Some devices never open, and some are refused:
   to open at `lowerstageseparation` opens at the split right behind its stage when that split
   comes with nothing left to burn ([Staging](staging.md#a-payload-dropped-with-nothing-left-to-burn)).
   It is refused otherwise. The flight then falls on its airframe alone, with the reason in its notes.
-- **A height above the apogee.** HPR Sim opens such a device at apogee, as RocketPy's numeric
+- <a id="a-height-above-the-apogee"></a>**A height above the apogee.** HPR Sim opens such a device at apogee, as RocketPy's numeric
   trigger does (`parachute.py:354-364`). OpenRocket's one probed run never opened it
   ([what the words mean](../format/ork.md#what-the-words-mean)).
   - Of the altimeter makers' manuals, two say what they do then
@@ -1182,7 +1182,8 @@ Some devices never open, and some are refused:
     opening shock reads low. At an apogee with much sideways airspeed, the real main may open slower,
     and the flight's shock read high.
   - `hpr sim` notes when this happens, with the makers' rules. It checks a part dropped at a split
-    against that part's own highest point.
+    against that part's own highest point. Python's `Flight` notes it too, in `flight.notes` and
+    as a `UserWarning` ([Python](../python.md)).
 - <a id="a-motors-charge-set-to-nothing"></a>**A motor's charge set to nothing.** A `.ork`
   motor's ejection charge fires in the flight only where a device, a split or another motor's
   ignition is set to it at its own instant. A device set to `ejection` opens at its stage's

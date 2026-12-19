@@ -329,7 +329,8 @@ The `hpr` package builds the rocket, motor, site and flight from Python, returns
 NumPy arrays, and reads a design from a file. It runs Monte Carlo too, its flights as NumPy arrays.
 Install it with `pip install fusionspace-hpr` from PyPI, or build it from source. It has no
 staging. A design read from a file flies its stored parachutes with `recovery=True`, but most `.ork`
-configurations are refused, as they don't fly as written ([Python](python.md)).
+configurations are refused, as they don't fly as written ([Python](python.md)). Reading a file
+raises its notes and its design checks' warnings as `UserWarning`s, as `hpr sim` prints them.
 
 ### Evidence
 

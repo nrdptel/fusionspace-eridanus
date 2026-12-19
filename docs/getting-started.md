@@ -66,7 +66,7 @@ The guides use these, which 0.1.0's tagged source lacks:
 - The `apogee, 50% range` and `apogee, 90% range` lines that `hpr sim` prints under the apogee.
 - Reading a log other than a PerfectFlite `.pf2`, with a mapping or a layout
   ([Reading a flight log](reading-a-flight-log.md), [Your own logger](your-own-logger.md)).
-- In Python, `MonteCarlo.spread`, `tip_off=`, `Motor.warnings`, `FlightLog` and `log.fit`
+- In Python, `MonteCarlo.spread`, `tip_off=`, `Motor.warnings`, `Flight.notes`, `FlightLog` and `log.fit`
   ([Python](python.md)).
 
 To use what these pages show, build from a clone of the repository. [What you

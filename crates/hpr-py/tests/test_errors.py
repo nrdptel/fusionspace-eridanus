@@ -21,6 +21,10 @@ def test_the_error_is_a_value_error():
     [
         (lambda: hpr.Rocket("R", -1.0), "rocket diameter, m is -1"),
         (lambda: hpr.Environment(91.0, 0.0, 0.0), "latitude"),
+        # #1239: as `hpr sim` refuses it, where the library would wrap it to 10.3° E.
+        (lambda: hpr.Environment(32.99, -1069.7, 1400.0), r"longitude is -1069\.7°.*from -180 to 180"),
+        (lambda: hpr.Environment(32.99, 180.5, 1400.0), "longitude"),
+        (lambda: hpr.Environment(32.99, float("nan"), 1400.0), "longitude"),
         (lambda: hpr.Motor.from_catalog("Z9000"), "no motor in the bundled catalog"),
         (lambda: hpr.Motor.from_catalog("H54", delay_s=-1.0), "delay"),
         (lambda: rocket_with_nose().add_tube(0.9, 0.001, "unobtainium"), r"`hpr\.materials\(\)` lists them"),
@@ -120,3 +124,9 @@ def test_the_materials_are_listed():
     names = hpr.materials()
     assert {"abs", "kraft_phenolic", "birch_plywood"} <= set(names)
     assert len(names) == len(set(names))
+
+
+def test_a_longitude_to_180_either_way_is_taken():
+    # The ends of the range `hpr sim` takes (#1239).
+    for longitude in (-180.0, 180.0, -106.97):
+        hpr.Environment(32.99, longitude, 1400.0)

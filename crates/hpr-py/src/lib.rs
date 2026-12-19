@@ -71,6 +71,17 @@ fn error(error: impl std::fmt::Display) -> PyErr {
     HprError::new_err(error.to_string())
 }
 
+/// Raises each of `messages` as a Python `UserWarning`, pointing at the caller's line. A NUL,
+/// which a C string can't hold, is written as U+FFFD.
+fn warn_each(py: Python<'_>, messages: &[String]) -> PyResult<()> {
+    let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
+    for message in messages {
+        let message = std::ffi::CString::new(message.replace('\0', "\u{fffd}")).map_err(error)?;
+        PyErr::warn(py, &category, &message, 1)?;
+    }
+    Ok(())
+}
+
 /// A value the library serializes, as the Python object `json.loads` makes of its JSON: numbers,
 /// strings, lists, dictionaries and `None`.
 fn to_python<'py>(py: Python<'py>, value: &impl Serialize) -> PyResult<Bound<'py, PyAny>> {
