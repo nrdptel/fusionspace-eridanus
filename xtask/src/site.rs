@@ -216,7 +216,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     // Every check of the sources runs, and one failure carries all their findings
     // ([`all_failed`]). None needs another's findings fixed first; only the parts and the
-    // openings need the pages' report, so they alone are left out when a page can't be read.
+    // openings need the pages' report, so they alone are left out when the contents can't be read.
     let mut failed: Vec<(&str, String)> = Vec::new();
     if let Err(message) = crate::spelling::run(&[]) {
         failed.push(("the spelling", message));
@@ -224,8 +224,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if let Err(message) = xtask_voice::voice::check(&root) {
         failed.push(("the voice", message));
     }
-    // An error here is not a finding but a file that could not be read: its message says so, and
-    // says that the parts and the openings, which read the pages' report, were not checked.
+    // An error here is not a finding but the contents (`SUMMARY.md`) not read: its message says
+    // so, and says that the parts and the openings, which read the pages' report, were not checked.
     let report = match check_sources(&root) {
         Ok(report) => Some(report),
         Err(message) => {

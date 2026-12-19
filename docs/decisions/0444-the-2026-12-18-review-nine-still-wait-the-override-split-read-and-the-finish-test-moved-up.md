@@ -35,7 +35,7 @@ flights only once the tolerance is met three times inside. Otherwise it records 
 neither and gives the count.
 
 No number on the [scoreboard][score] has changed since 2026-11-28. The work since
-[ADR-428][adr-428] was research notes and release 0.2's warnings ([M10.2][m10-2]). On the private
+[ADR-428][adr-428] was mostly research notes and release 0.2's warnings ([M10.2][m10-2]). On the private
 collection's 60 logged flights, HPR Sim's apogees still average +8.01% above the logs (the
 [bias][glossary-bias], the error's mean with its sign), and OpenRocket 24.12's +6.72% ([the
 collection's report][fixture]). The collection is a set of other people's designs, each paired
@@ -63,7 +63,7 @@ and [its section of the report][sens] gives the result.
    | the [scoreboard][score]'s check | no tolerance; it holds the collection's error, bias and two ranges by the calibration half's values, as before |
    | the public flights' mean absolute apogee error, 5% | 8.83% over 12 flights ([the report][real]) |
    | a public flight's climb within 3% of its apogee | the largest of 7 is 6.80% ([the report][real]) |
-   | release 0.3's targets on the 23 flights held out of every fit | a mean absolute error of 16.33% against OpenRocket 24.12's 14.98%, and a bias of +13.54% ([the scoreboard][score]) |
+   | release 0.3's targets on the scoreboard's 23 held-out flights | a mean absolute error of 16.33% against OpenRocket 24.12's 14.98%, and a bias of +13.54% ([the scoreboard][score]) |
    | the apogee ranges, each level inside its 95% bounds | 50%: missed on all 60 (30.00%) and on the 23 held out (21.74%); 90%: met on both (83.33%, 78.26%), a test at a stated confidence, not a tolerance ([the report][ranges]) |
 
    For the public flights' 5%, a tightening still needs a mean of 1.66% or less: a third of the
@@ -123,7 +123,7 @@ and [its section of the report][sens] gives the result.
      rockets', weights each group's parts by its flights, and takes a flight whose parts already
      state a smoother finish to move little.
    - **The collection's bias rises above +8.01%.** Of the 288 outside parts counted, 178 fly
-     regular paint, and 5 µm is smoother, so most flights fly higher. The note expects a painted
+     regular paint, and 5 µm is smoother, so the flights that carry them fly higher. The note expects a painted
      rocket to fly roughly 3% to 8% higher than the 20 µm model puts it, and so further above
      the 60 µm one.
    - **What each result would mean.** If the gap narrows by 2.3 points or more, the finish a file
