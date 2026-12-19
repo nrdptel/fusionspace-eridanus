@@ -67,12 +67,12 @@ The four share one condition, a tube fin set, and bear on two numbers:
 4. **Signs.** #228's gives the drag's low side, which Staab's flights point to: one rocket on one
    motor, a sample and not a bound. Drag that reads low makes the apogee and top speed read high,
    and a fixed delay's deployment speed low (ADR-422's sentence). The tube walls' edge terms may read
-   high at low speed on thin walls, a figure #228's warning gives since #2130; near Mach 0.8 no
+   high up to Mach 0.3 on thin walls, as #228's warning now says; near Mach 0.8 no
    source covers so thin an edge, and #858's warning, which holds on the same sets, gives a flat
    fin's as low. #679's gives both sides: the
    margin may read low, or high by 0.50 calibers on OpenRocket's example (0.79 against Fletcher's
    0.29) or more. Before #767's passage, it gives the advice the aero page gives: check the design in OpenRocket too,
-   and take the smaller margin as the more cautious figure, not a bound. #767's says the drag or the margin may read either way where a tube chokes, as no source
+   and take the smaller of the two margins as the more cautious figure, not a bound. #767's says the drag or the margin may read either way where a tube chokes, as no source
    gives its sign.
 
 **Alternatives considered.**

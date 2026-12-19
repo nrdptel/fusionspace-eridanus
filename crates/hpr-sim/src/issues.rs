@@ -2159,22 +2159,24 @@ impl IssueWarning {
                  without drag inserts, blades set in some tubes to add drag (Staab, 2012), the \
                  apogees put the drag coefficient near 2.5. With the impulse one standard \
                  deviation off and the air's density and the rocket's mass at their range ends, \
-                 it is 1.9 to 2.9. That range covers an altimeter that assumes the standard \
-                 atmosphere's temperature. Whether Staab's did was not checked. HPR Sim gives \
+                 it is 1.9 to 2.9. That range allows for an altimeter that assumed the standard \
+                 atmosphere's temperature. Whether Staab's altimeter did was not checked. HPR Sim \
+                 gives \
                  OpenRocket's rocket 1.65, and a simple flight model at that drag overshoots \
                  those apogees by 15% to 18%. That is one rocket on one motor, a sample and not \
-                 a bound. So the drag may read low: {high}. At low speed, this project's \
-                 arithmetic on Hoerner's formulas puts a tube wall's trailing edge at 0.07 to \
-                 0.12, against HPR Sim's 0.12 to 0.13. That is for a wall 0.33 mm thick and 76 \
-                 mm long, so thin walls' edge drag may read high there. Near Mach 0.8 no source \
-                 covers so thin an edge, and #858's warning gives a flat fin's as low. {}",
+                 a bound. So the drag may read low: {high}. Up to Mach 0.3, HPR Sim gives a tube \
+                 wall's trailing edge a drag coefficient of 0.12 to 0.13. This project's \
+                 arithmetic on Hoerner's formulas gives 0.07 to 0.12 for a wall 0.33 mm thick and \
+                 76 mm long. So thin walls' edge drag may read high there. Near Mach 0.8 no \
+                 source covers so thin an edge, and #858's warning gives a flat fin's square \
+                 trailing edge as low. {}",
                 tube_choke("the drag")
             ),
             // #228's center of pressure, #234 and #767 hold wherever a tube fin set flies, at any
             // speed, and bear on the same normal force and center of pressure.
             KnownIssue::TubeFinNormalForce => format!(
                 "no measurement of a tube fin's normal force was found, and one weak one of its \
-                 center of pressure. So the margin may read low or high. Check the design in \
+                 center of pressure. So HPR Sim's margin may read low or high. Check the design in \
                  OpenRocket too, and take the smaller of the two margins as the more cautious \
                  figure, not a bound. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's. Up to Mach 0.5, \
                  OpenRocket puts their center a quarter of their length aft of the leading edge. \
@@ -6187,17 +6189,18 @@ mod tests {
                  C6-5 motors without drag inserts, blades set in some tubes to add drag (Staab, \
                  2012), the apogees put the drag coefficient near 2.5. With the impulse one \
                  standard deviation off and the air's density and the rocket's mass at their \
-                 range ends, it is 1.9 to 2.9. That range covers an altimeter that assumes the \
-                 standard atmosphere's temperature. Whether Staab's did was not checked. HPR Sim \
-                 gives OpenRocket's rocket 1.65, and a simple flight model at that drag \
+                 range ends, it is 1.9 to 2.9. That range allows for an altimeter that assumed \
+                 the standard atmosphere's temperature. Whether Staab's altimeter did was not \
+                 checked. HPR Sim gives OpenRocket's rocket 1.65, and a simple flight model at that drag \
                  overshoots those apogees by 15% to 18%. That is one rocket on one motor, a \
                  sample and not a bound. So the drag may read low: the apogee and top speed read \
                  high, and where a fixed delay fires soon after apogee the deployment speed reads \
-                 low. At low speed, this project's arithmetic on Hoerner's formulas puts a tube \
-                 wall's trailing edge at 0.07 to 0.12, against HPR Sim's 0.12 to 0.13. That is \
-                 for a wall 0.33 mm thick and 76 mm long, so thin walls' edge drag may read high \
-                 there. Near Mach 0.8 no source covers so thin an edge, and #858's warning gives \
-                 a flat fin's as low. {} (https://github.com/nrdptel/fusionspace-eridanus/issues/228)",
+                 low. Up to Mach 0.3, HPR Sim gives a tube wall's trailing edge a drag \
+                 coefficient of 0.12 to 0.13. This project's arithmetic on Hoerner's formulas \
+                 gives 0.07 to 0.12 for a wall 0.33 mm thick and 76 mm long. So thin walls' edge \
+                 drag may read high there. Near Mach 0.8 no source covers so thin an edge, and \
+                 #858's warning gives a flat fin's square trailing edge as low. {} \
+                 (https://github.com/nrdptel/fusionspace-eridanus/issues/228)",
                 choke("the drag")
             )
         );
@@ -6212,7 +6215,7 @@ mod tests {
             lift.message(),
             format!(
                 "issue #679: no measurement of a tube fin's normal force was found, and one weak \
-                 one of its center of pressure. So the margin may read low or high. Check the \
+                 one of its center of pressure. So HPR Sim's margin may read low or high. Check the \
                  design in OpenRocket too, and take the smaller of the two margins as the more \
                  cautious figure, not a bound. OpenRocket's tubes lift 1.26 to 1.86 times HPR Sim's. Up to \
                  Mach 0.5, OpenRocket puts their center a quarter of their length aft of the \
