@@ -8863,7 +8863,9 @@ mod tests {
         // a canted set meets #1033 at any speed and #1348 only past Mach 1.5, the edge exclusive;
         // a cant that isn't a number counts; no top Mach number, none.
         let canted = |cant_rad: f64| {
-            let mut layout = buttonless().layout().unwrap_or_else(|error| panic!("{error}"));
+            let mut layout = buttonless()
+                .layout()
+                .unwrap_or_else(|error| panic!("{error}"));
             for component in &mut layout.components {
                 if let Part::FinSet(set) = &mut component.part {
                     set.cant_rad = cant_rad;
@@ -8898,10 +8900,7 @@ mod tests {
             issues(&canted(cant), 1.6),
             [(1033, fins.clone()), (1348, fins.clone())]
         );
-        assert_eq!(
-            issues(&canted(f64::NAN), 0.3),
-            [(1033, fins.clone())]
-        );
+        assert_eq!(issues(&canted(f64::NAN), 0.3), [(1033, fins.clone())]);
         assert!(roll_issue_warnings(&canted(cant), None).is_empty());
         for warning in roll_issue_warnings(&canted(cant), at(1.6)) {
             assert_eq!(warning.issue.kind(), IssueKind::Flight);
@@ -8924,7 +8923,10 @@ mod tests {
             detail: None,
         }
         .message();
-        assert!(subsonic.contains("66% to 99% high at Mach 0.22"), "{subsonic}");
+        assert!(
+            subsonic.contains("66% to 99% high at Mach 0.22"),
+            "{subsonic}"
+        );
         let supersonic = IssueWarning {
             issue: KnownIssue::SupersonicRollDamping,
             max_mach: at(1.6).unwrap(),
