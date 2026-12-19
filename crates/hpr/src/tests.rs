@@ -1759,11 +1759,11 @@ fn a_tube_fin_flight_warns_of_its_drag_and_its_margin() {
     );
     // A drag model of its own drops #228 the same way: the builder sets the flight's own drag
     // from either.
-    let modelled = Flight::builder(&rocket, &environment, 1.5)
+    let modeled = Flight::builder(&rocket, &environment, 1.5)
         .drag_model(ConstantDrag(0.5))
         .fly()
         .unwrap();
-    let warned = numbers(&modelled);
+    let warned = numbers(&modeled);
     assert!(
         !warned.contains(&228) && warned.contains(&679),
         "{warned:?}"
