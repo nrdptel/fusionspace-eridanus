@@ -497,8 +497,7 @@ These are left out of a flight, or approximated:
   ([the flight's path](VALIDATION.md#the-late-split-and-off-rail-warnings)). Three concern a
   weather profile: it gives no humidity, its wind is a table near the ground, or nothing
   checks its time ([the weather's](VALIDATION.md#the-weather-warnings)). Three concern how
-  the rocket turns: two on canted fins' spin, and one on the Earth's rate, which
-  the turning leaves out
+  the rocket turns: two on canted fins, one on the Earth's rate
   ([roll and the Earth's rate](VALIDATION.md#the-roll-and-earth-rate-warnings)). It ends with how far to trust
   it, from 60 logged flights ([how far to trust a result](decisions-and-roadmap.md#m0-9c3)). It
   calls configurations and parts by name, such as `[C6-5]` for a configuration the file leaves
