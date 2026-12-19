@@ -477,6 +477,25 @@ mod tests {
         assert!(withheld_one(&with(&[(Some(100.0), 90.0, true)])).is_err());
     }
 
+    /// The simulated apogee is placed against the log's interval on each side, its ends inside.
+    #[test]
+    fn the_simulated_apogee_is_placed_against_the_logs_interval() {
+        let at = |simulated: f64| Readings {
+            logged: 100.0,
+            bound: 10.0,
+            low: 95.0,
+            high: 105.0,
+            simulated,
+            logged_s: 10.0,
+            simulated_s: 10.0,
+        };
+        assert_eq!(against_interval(&at(90.0)), "below");
+        assert_eq!(against_interval(&at(95.0)), "inside");
+        assert_eq!(against_interval(&at(100.0)), "inside");
+        assert_eq!(against_interval(&at(105.0)), "inside");
+        assert_eq!(against_interval(&at(110.0)), "above");
+    }
+
     /// On the committed report, a reader's subtraction of the median flight's two apogees as the
     /// page writes them gives the report's miss at the page's precision, and its sign says which
     /// way HPR Sim read.
