@@ -34,7 +34,8 @@ burn, mass and ejection delay.
   solids. The 80 catalog motors with no curve file that reads can't fly
   ([the whole catalog](#the-whole-catalog)). Propellant burns in proportion to the
   impulse delivered, an approximation. With only catalog data, the center of mass stays at
-  mid-length. Commercial motor files give no nozzle exit size, so thrust at altitude goes
+  mid-length, which makes the margin on the pad read high on most motors
+  ([which way it errs](#which-way-the-mid-length-center-errs)). Commercial motor files give no nozzle exit size, so thrust at altitude goes
   uncorrected unless one is supplied, as a design's JSON or an OpenRocket 26.xx `.ork` can. Grain temperature isn't modeled either: every motor flies
   its certified curve, fired with the grain at about 15 to 25 °C. A grain 10 K warmer delivers
   0.1% to 0.8% more impulse, which adds 0.06 to 1.3% to apogee. Its shorter, harder burn moves
@@ -160,7 +161,8 @@ finds both the AeroTech I175WS and the Cesaroni 411I175-14A. Then
 masses. The catalog doesn't say where inside the motor its mass sits, so the simulator uses a
 rough guess, the *envelope default*. The propellant and the rest of the motor (case, nozzle and
 closures) are each spread evenly along its length. So the center of mass stays at mid-length as
-it burns ([The whole motor](#the-whole-motor) gives the details).
+it burns ([The whole motor](#the-whole-motor) gives the details, and
+[which way that errs](#which-way-the-mid-length-center-errs)).
 
 #### The whole catalog
 
@@ -677,6 +679,29 @@ $$
   - [RP] `GenericMotor.load_from_eng` sets its chamber radius to the motor **diameter**
     ([`motor.py:1759-1761`][rp-1759]). That quadruples the $r^2$ inertia terms (and the default
     nozzle area it derives from that radius). HPR Sim uses $D/2$.
+
+#### Which way the mid-length center errs
+
+No maker or certifier publishes a measured motor center of mass, and no motor has been weighed and
+balanced. A parts model of commercial motors, built on listed masses and drawings, puts the real
+one aft of $L/2$ on most families: 4 to 29 mm aft loaded and 5 to 31 mm aft spent on six worked
+motors ([where a COTS motor's center of mass sits][motor-cg], §2 to §5). A motor whose center the
+model leaves forward of where it really sits moves the rocket's CG forward, so the printed static
+margin on the pad reads high, the flattering side. By the research notes' tables:
+
+- 0.02 to 0.07 caliber for full-length 54 to 98 mm motors on public kits;
+- 0.01 to 0.06 for AeroTech's standard 98 mm reloads, and 0.03 to 0.14 with its enlarged nozzle;
+- 0.03 to 0.30 for a Cesaroni reload in a longer case, whose spacer sits forward;
+- a full Cesaroni 75 or 98 mm case errs the other way, 0 to 0.04 caliber low, the cautious side
+  ([the 75 and 98 mm hardware][motor-hw], §4).
+
+Each figure is that model's, an inference, not a measurement. The size depends on the rocket: a light
+airframe on a long motor is 2 to 6 times as sensitive as a heavy 5.5 to 8 in one. No number changes: `hpr sim` and
+`hpr mc` print these ranges as a note on any flight whose motor takes the envelope default. A
+design that states its motor's propellant and dry mass, as a RocketPy input does, gets no note.
+
+[motor-cg]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-cg-loaded-and-spent.md
+[motor-hw]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/motor-hardware-masses-75-98.md
 - A catalog entry's diameter, length and masses are its curve file's header values
   ([A motor from a file](#a-motor-from-a-file)). ThrustCurve.org's own records differ in a few
   places ([the bundled motors](#the-bundled-motors)).

@@ -216,6 +216,8 @@ pub(crate) fn run(args: &McArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &setup.configuration,
         &args.flight,
     ));
+    read.notes
+        .extend(crate::motor_cg::note(&setup.flown_motors));
     // `hpr sim`'s notes on the flight's own numbers, said of the nominal flight; a scattered
     // flight may differ, and its figures are in the export.
     let recovery = sim::recovery_flown(

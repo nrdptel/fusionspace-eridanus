@@ -270,7 +270,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         configuration,
         configuration_name,
         configuration_label,
-        flown_motors: _,
+        flown_motors,
         motor_source: _,
         placed,
         names: _,
@@ -287,6 +287,7 @@ pub(crate) fn run(args: &SimArgs, to: &mut Out<'_>) -> Result<(), Failure> {
         &configuration,
         &args.flight,
     ));
+    read.notes.extend(crate::motor_cg::note(&flown_motors));
 
     let recovery = recovery_flown(
         &devices,
