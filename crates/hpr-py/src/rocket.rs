@@ -10,7 +10,7 @@ use numpy::{PyArray1, ToPyArray};
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use crate::{by_name, error, key, to_python};
+use crate::{by_name, error, key, to_python, warn_each};
 
 /// A solid rocket motor: its thrust curve, masses and size, and its ejection delay.
 #[pyclass(module = "fusionspace.hpr", frozen, from_py_object)]
@@ -41,11 +41,7 @@ impl Motor {
     #[pyo3(signature = (name, *, delay_s = None))]
     fn from_catalog(py: Python<'_>, name: &str, delay_s: Option<f64>) -> PyResult<Self> {
         let motor = Self::delayed(hpr::Motor::from_catalog(name).map_err(error)?, delay_s)?;
-        let category = py.get_type::<pyo3::exceptions::PyUserWarning>();
-        for warning in motor.motor.warnings() {
-            let message = std::ffi::CString::new(warning.as_str()).map_err(error)?;
-            PyErr::warn(py, &category, &message, 1)?;
-        }
+        warn_each(py, motor.motor.warnings())?;
         Ok(motor)
     }
 
@@ -161,6 +157,8 @@ pub struct Rocket {
     pub(crate) rocket: hpr::Rocket,
     /// What reading its design file said: warnings, and what isn't flown.
     notes: Vec<String>,
+    /// How many of its recovery devices, the first, are its design file's (`recovery=True`).
+    pub(crate) file_devices: usize,
 }
 
 #[pymethods]
@@ -170,6 +168,7 @@ impl Rocket {
         Ok(Self {
             rocket: hpr::Rocket::new(name, diameter_m).map_err(error)?,
             notes: Vec::new(),
+            file_devices: 0,
         })
     }
 
@@ -193,9 +192,17 @@ impl Rocket {
     /// parachute 0. A device that never opens in the configuration is named in `notes`. A file
     /// whose devices HPR Sim can't fly is refused, with the reason. Left out, the file's devices
     /// aren't flown.
+    ///
+    /// The design's checks run on the configuration flown, as `hpr sim` runs them: a part that
+    /// runs past its parent's end, or a motor case past its mount's forward end, for example.
+    /// Each warning they find is kept in `notes`, after `design checks: `, a configuration named
+    /// by its id. A check's error is left to `Flight`, which refuses the design. Unlike `hpr sim`,
+    /// it refuses an error in any of the file's configurations, not only the one flown. Every
+    /// note is raised as a `UserWarning` too.
     #[staticmethod]
     #[pyo3(signature = (path, configuration = None, *, recovery = false))]
     fn from_file(
+        py: Python<'_>,
         path: std::path::PathBuf,
         configuration: Option<&str>,
         recovery: bool,
@@ -229,11 +236,18 @@ impl Rocket {
             Some(stored) => file_recovery(&path, &design, &configuration, &stored, &mut notes)?,
             None => Vec::new(),
         };
+        notes.extend(design_warnings(&design, &configuration));
         let mut rocket = hpr::Rocket::from_design(design, &configuration).map_err(error)?;
+        let file_devices = devices.len();
         for device in devices {
             rocket.add_parachute(device);
         }
-        Ok(Self { rocket, notes })
+        warn_each(py, &notes)?;
+        Ok(Self {
+            rocket,
+            notes,
+            file_devices,
+        })
     }
 
     /// Adds the nose cone, which goes first. `shape` is `"conical"`, `"ogive"`, `"elliptical"`,
@@ -608,7 +622,8 @@ impl Rocket {
     /// What reading the design file said, one line each: the `.ork` reader's warnings, an older
     /// format version migrated, and an airframe not flown as written. Without `from_file`'s
     /// `recovery=True`, it names the file's recovery devices, which aren't flown. With it, it
-    /// names any that never open. It names the stages that fly as one stack too. Empty for a
+    /// names any that never open. It names the stages that fly as one stack too, and ends with
+    /// the design checks' warnings. `from_file` raises each as a `UserWarning`. Empty for a
     /// rocket built part by part.
     #[getter]
     fn notes(&self) -> Vec<String> {
@@ -640,6 +655,58 @@ impl Rocket {
     fn __repr__(&self) -> String {
         format!("Rocket({:?})", self.rocket.design().name)
     }
+}
+
+/// The warnings the design's checks ([`hpr::hpr_design::checks`]) find on the configuration
+/// `configuration` alone, as `hpr sim` checks it, one note each after `design checks: `, the parts
+/// by name and a configuration by its id. Another configuration's findings aren't this flight's.
+/// A check's error isn't noted: a flight refuses the design
+/// ([`hpr::hpr_sim::SimError::DesignChecks`]). Nor is a design that doesn't lay out, which a
+/// flight refuses with the reason.
+fn design_warnings(design: &hpr::hpr_design::Rocket, configuration: &str) -> Vec<String> {
+    use hpr::hpr_design::checks::{self, Severity};
+    let mut flown = design.clone();
+    flown.configurations.retain(|c| c.id == configuration);
+    let Ok(findings) = checks::check(&flown) else {
+        return Vec::new();
+    };
+    let names = part_names(&flown);
+    let name = |id: &str| {
+        names
+            .iter()
+            .find(|(known, _)| known == id)
+            .map_or_else(|| id.to_owned(), |(_, label)| label.clone())
+    };
+    findings
+        .iter()
+        .filter(|finding| finding.severity() != Severity::Error)
+        .map(|finding| format!("design checks: {}", finding.describe(&name)))
+        .collect()
+}
+
+/// Each stage's and part's id in `design` with what a note calls it: its name in backticks, or
+/// its id where it has no name, a control character as `?`, as `hpr sim` names parts and stages.
+fn part_names(design: &hpr::hpr_design::Rocket) -> Vec<(String, String)> {
+    fn label(id: &str, name: &str) -> String {
+        let name = name.trim();
+        let shown: String = if name.is_empty() { id } else { name }
+            .chars()
+            .map(|c| if c.is_control() { '?' } else { c })
+            .collect();
+        format!("`{shown}`")
+    }
+    fn each(components: &[hpr::hpr_design::Component], names: &mut Vec<(String, String)>) {
+        for component in components {
+            names.push((component.id.clone(), label(&component.id, &component.name)));
+            each(&component.children, names);
+        }
+    }
+    let mut names = Vec::new();
+    for stage in &design.stages {
+        names.push((stage.id.clone(), label(&stage.id, &stage.name)));
+        each(&stage.components, &mut names);
+    }
+    names
 }
 
 /// A file's extension, in lower case.

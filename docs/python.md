@@ -49,7 +49,8 @@ pip builds the source package, which needs Rust
 
 This page describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks
 `MonteCarlo.spread`, `MonteCarlo.issue_warnings`, the `tip_off=` argument, `Motor.warnings`,
-`FlightLog` and `log.fit`. Its `flight.issue_warnings` lacks issues
+`Flight.notes`, `FlightLog` and `log.fit`. Its `Environment` takes a longitude past ±180°, and its
+`from_file` raises no `UserWarning` and runs no design checks. Its `flight.issue_warnings` lacks issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). They warn that the flight
 margin may read high from Mach 0.6 and past Mach 0.8
@@ -137,6 +138,8 @@ Line by line:
   east, so negative in the Americas) and its elevation in meters. The air is the
   [US Standard Atmosphere 1976](physics/atmosphere.md). The wind is the same at every height, and
   blows **from** `wind_from_deg`, clockwise from north.
+- `Environment(...)` raises `HprError` for a longitude outside −180 to 180, as `hpr sim` refuses
+  one. The Rust library would wrap it, so a slip such as `-1069.7` would put the site at 10.3° E.
 - `Rocket` takes a name and the airframe's outside diameter, m.
 - The nose is a [tangent ogive](glossary.md#tangent-ogive) 0.22 m (8.7 in) long, of ABS, hollow
   with a 1.5 mm (0.059 in) wall. The tube is 0.9 m (35.4 in) long with a 1.15 mm (0.045 in) wall. The motor tube is 0.2 m
@@ -260,6 +263,13 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 `url`. It also holds the flight's `max_mach` and its `time_s`, the `parts` whose shape meets it, and a
 `message` saying which way its numbers lean. `flight.to_json()` is the whole record as JSON text.
 
+`flight.notes` lists what the flight's own numbers add. Today that's a parachute set to open at an
+altitude above the apogee. It opens at the apogee, and the note says what an Altus Metrum altimeter
+and a Jolly Logic Chute Release do then. It's `hpr sim`'s note less the height in feet, and, for a
+parachute added with `add_parachute`, less the sentence on OpenRocket's flight of the file
+([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)). `Flight` raises
+each note as a `UserWarning` too. `MonteCarlo` gives no such note.
+
 ## Files and RocketPy
 
 Fly a design read from a file, and fly RocketPy's example rocket as the validation suite flies it.
@@ -309,6 +319,20 @@ a design written by an older version of the format. It also notes what the file 
 flown, and a file's parachute that never opens in the configuration flown. A file's recovery the
 simulator can't fly, such as a device opened by an event it doesn't read, raises `HprError` with
 why.
+
+The [design's checks](physics/design.md#checks-and-verification) run on the configuration flown,
+as `hpr sim` runs them. Each warning they find ends `rocket.notes` after `design checks: `. One is
+a nose that ends narrower than the tube behind it, a step in the body's outline. It's the
+finding's own sentence, as `hpr sim` prints it, with two differences. A configuration is named by
+its id, the one `from_file` takes, where `hpr sim` gives its label. And for a motor case past its
+mount, `hpr sim` adds the static margin with the case where it would stop, which Python leaves
+out. A check's error,
+such as a motor wider than its mount, makes `Flight` raise `HprError`. Python has no
+`--accept-design-errors`, so fix the design. Unlike `hpr sim`, `Flight` also refuses an error in
+a configuration that isn't flown.
+
+`from_file` raises every entry of `rocket.notes` as a `UserWarning`, not only the design checks'.
+A script sees them without asking, so one that read such a file quietly before now warns.
 
 This one is [RocketPy](glossary.md#rocketpy)'s example rocket, Calisto, from the file the
 validation suite uses, with its two parachutes as RocketPy's example gives them. The path is the
@@ -707,7 +731,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 | `add_mass(mass_kg, position=, offset_m=, packed_length_m=, packed_diameter_m=, name=)` | a mass, at a point or packed in a cylinder |
 | `set_motor(motor)`, `add_parachute(name, ..., released_by=)` | the motor, and a parachute, cut away once parachute `released_by` is fully open |
 | `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin; the design as JSON |
-| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `landing`, `envelope_flags`, `issue_warnings`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
+| `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
 | `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `dispersion`, `columns`, `run[name]`, `spread(name)` and `to_csv()` |
 | `FlightLog.read(path, mapping=, layout=, sheet=, recording=, fip_header=)`, `FlightLog.header_mapping(path, sheet=)` | a flight log, read by its format's own reader, by a column mapping, by a record layout or, for a Raven FIP export below no header, by a FIP header, each a dict or a JSON file's path ([Reading your own logger](your-own-logger.md#from-python)); `sheet=` picks a workbook's sheet, `recording=` a raw dump's recording, each from 0 ([A file of several records](cli.md#a-file-of-several-records)); its `format`, `logger`, `serial_number`, `firmware`, `flight_number`, `time_s`, `altitude_m`, `channels`, `events`, `stated`, `notes`, `to_dict()`, `smoothed()`, [the smoother](physics/smoother.md)'s track, card and [`issues`](physics/smoother.md#its-warnings), and `readings()`, a dict of the readings `hpr analyze` takes, each within its bound, some with a 90% interval, or withheld ([Flight-log readings](physics/log-readings.md#the-90-intervals)), their known [`issues`](physics/log-readings.md#warnings-that-name-an-issue) and the [`sensor_temperature`](physics/log-readings.md#the-altimeters-own-temperature); and what a table's header states, as a mapping to edit |
 | `log.fit(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, tip_off=, height_reads=)` | a least-squares fit of the rocket's simulation to a `FlightLog`, as `hpr fit` runs it: a dict of the `parameters`, each with its `value`, `interval_90` or `no_interval`, what the fit was told (`stated`) and a `caveat` on an interval that fails its test; the `readings` taken from the log, each with its `source` and `provenance`; the `reading_issues` of the log's liftoff and apogee, the fit's own `fit_issues` ([its warnings](physics/flight-fit.md#its-warnings)) and the fitted flight's `issue_warnings`; and `text`, the result as lines to print ([Fitting a simulation to a flight](fitting-a-flight.md#from-python)) |

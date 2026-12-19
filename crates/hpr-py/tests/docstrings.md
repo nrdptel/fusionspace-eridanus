@@ -56,7 +56,8 @@ Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wi
 `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
 wind_from_deg=0.0, gravity="ellipsoidal", wind=None)`: a launch site at `latitude_deg` and
 `longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
-the Americas.
+the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
+would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
 
 By default there's no wind. `wind_speed_m_s` makes one blowing **from** `wind_from_deg`,
 clockwise from true north, the same at every height. Or give a wind of your own, as a Python
@@ -101,6 +102,9 @@ raises it unchanged.
 
 Heights are the rocket's center of gravity's, above the launch site. The rocket stands on the
 rail at the start, so the first height isn't zero. Speeds are relative to the ground.
+
+A parachute set to open at an altitude above the flight's apogee opens at the apogee. The
+flight notes it, as `hpr sim` does, in `notes` and as a `UserWarning`.
 
 ### `Flight.apogee_m`
 
@@ -197,6 +201,11 @@ The top Mach number.
 ### `Flight.max_speed_m_s`
 
 The top speed, m/s.
+
+### `Flight.notes`
+
+What the flight's own numbers add, one line each: a parachute set to open at an altitude
+above the apogee, which opened at the apogee. `Flight` raises each as a `UserWarning` too.
 
 ### `Flight.rail_exit_speed_m_s`
 
@@ -785,6 +794,13 @@ parachute 0. A device that never opens in the configuration is named in `notes`.
 whose devices HPR Sim can't fly is refused, with the reason. Left out, the file's devices
 aren't flown.
 
+The design's checks run on the configuration flown, as `hpr sim` runs them: a part that
+runs past its parent's end, or a motor case past its mount's forward end, for example.
+Each warning they find is kept in `notes`, after `design checks: `, a configuration named
+by its id. A check's error is left to `Flight`, which refuses the design. Unlike `hpr sim`,
+it refuses an error in any of the file's configurations, not only the one flown. Every
+note is raised as a `UserWarning` too.
+
 ### `Rocket.margin`
 
 The stability margin `time_s` after ignition at `mach` and what it comes from, as a
@@ -809,7 +825,8 @@ The rocket's name.
 What reading the design file said, one line each: the `.ork` reader's warnings, an older
 format version migrated, and an airframe not flown as written. Without `from_file`'s
 `recovery=True`, it names the file's recovery devices, which aren't flown. With it, it
-names any that never open. It names the stages that fly as one stack too. Empty for a
+names any that never open. It names the stages that fly as one stack too, and ends with
+the design checks' warnings. `from_file` raises each as a `UserWarning`. Empty for a
 rocket built part by part.
 
 ### `Rocket.set_motor`

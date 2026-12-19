@@ -506,6 +506,7 @@ One line per milestone or increment, in the order it was archived within its pha
 - M10.2b30 Scattered flights and the Monte Carlo ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b31 The flight's path ([Phase 8](#phase-8-releases-adr-162))
 - M10.2b32 The weather ([Phase 8](#phase-8-releases-adr-162))
+- M10.2b33 Python and the guides ([Phase 8](#phase-8-releases-adr-162))
 
 ## Phase 0: Foundations
 
@@ -2472,6 +2473,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b30 Scattered flights and the Monte Carlo** *Done when:* ADR-440's (met: ADR-441).
       - [x] **M10.2b31 The flight's path** *Done when:* ADR-440's (met: ADR-442).
       - [x] **M10.2b32 The weather** *Done when:* ADR-440's (met: ADR-443).
+      - [x] **M10.2b33 Python and the guides** *Done when:* ADR-440's (met: ADR-445).
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

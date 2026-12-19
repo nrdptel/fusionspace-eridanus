@@ -54,6 +54,8 @@ closed = [
   { number = 1474, by = "pull request #2115 (M10.2b30, ADR-441): the Monte Carlo page gives the delay's in-flight spread, 1.03 s on 30 logged flights and 0.49 s within a motor type, beside the bench firings', and the motor page says the delay line's band is the code's tolerance, not an interval holding a stated share; no default changes", fixed = true },
   { number = 1727, by = "pull request #2115 (M10.2b30, ADR-441): hpr sim warns where any of the scattered flights behind the apogee's ranges rises past the --weather profile's top, how many did and how far the highest went; a test pins it with the flight itself under the top", fixed = true },
   { number = 1236, by = "pull request #2123 (M10.2b31, ADR-442): a motor lit after the apogee warns, naming it, its ignition time and the time since the apogee; the summary keeps the highest height from that ignition on, which the warnings' highest height reads, so a second climb above the first peak is reported; staging.md says what happens; tests pin both, a mutation dropping the warning fails", fixed = true },
+  { number = 1272, by = "pull request #2121: the optimizer guide's example names the limits it checks and prints the shear modulus its fins would need below figure 3's band; the guide says a fin variable needs a flutter limit and that limits hold on one nominal flight, with an allowance and a dispersion run; cmaes::Optimum::at_bound flags a variable on its bound; the sensitivity page gives Morris's one-corner case, a test at 10 and 20 paths pinning it", fixed = true },
+  { number = 1239, by = "pull request #2144 (M10.2b33, ADR-445): Python refuses a longitude outside -180 to 180, raises the design checks' warnings and a file's notes as UserWarnings from Rocket.from_file, and notes a parachute set above the apogee in Flight.notes and as a UserWarning, as hpr sim does, with the differences ADR-445 lists (a configuration named by its id, no margin clause, heights without feet); a Python test pins each", fixed = true },
 ]
 
 [audit]
@@ -1754,16 +1756,6 @@ side = "-"
 evidence = "Commit fins-on moment points to score CP; changes the validation report's committed error, not any printed number."
 
 [[issue]]
-number = 1239
-title = "Python: three checks and notes hpr sim gives are missing (trigger above apogee, "
-sort = "unknown"
-bears_on = "landing position; design-check warnings in Python"
-side = "sign not measured"
-evidence = "Python wraps a longitude like -1069.7 to 10.3 E so landing coordinates print wrong, and drops design-check warnings; no sign for the numbers they guard."
-warned = false
-warned_by = ""
-
-[[issue]]
 number = 1247
 title = "Validation harness: the gate's private-data checks skip hpr-core, one reproducti"
 sort = "not-accuracy"
@@ -1817,16 +1809,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Docs figure for vent lag (4 to 15 cm, not under 3 cm); issue says the conclusion holds and no model changes."
-
-[[issue]]
-number = 1272
-title = "Optimizer guide: an example reports fins within every limit that hpr's flutter r"
-sort = "flattering"
-bears_on = "optimizer feasibility and Morris sensitivity"
-side = "passes fins the flutter rule flags; mu* reads zero"
-evidence = "Guide example reports 'within every limit' for fins 2.4 to 4.2x above TN 4197's D/G band; Morris reads an interaction factor zero in 53% of 10-path screenings."
-warned = false
-warned_by = ""
 
 [[issue]]
 number = 1281
