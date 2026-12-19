@@ -1,7 +1,7 @@
 # ADR-446: M10.2b34: roll damping and the Earth's rate, and M10.2b3 met (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b34][m10-2b34] ([ADR-440][adr-440] decision 1), and with it [M10.2b3][m10-2b3]'s own *done when*, whole; warns of [#1033][i1033], [#1348][i1348] and [#1521][i1521] by name; changes no tolerance or reference
-- **Summary:** [ADR-440][adr-440] gave M10.2b34 the last three issues of M10.2b3. A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the one body measured. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. Both make the spin read low. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so M10.2b3 is met.
+- **Summary:** [ADR-440][adr-440] gave M10.2b34 the last three issues of M10.2b3. A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the Basic Finner. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. Below Mach 1.5 the spin reads low; near Mach 1.5 the forcing reads higher still, so the spin reads high there. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so M10.2b3 is met.
 
 [m10-2b34]: ../decisions-and-roadmap.md#m10-2b34
 [m10-2b3]: ../decisions-and-roadmap.md#m10-2b3
@@ -16,7 +16,6 @@
 [record]: ../research/flattering-side-sort.toml
 [note]: ../research/flattering-side-sort.md
 [warnings]: ../VALIDATION.md#the-roll-and-earth-rate-warnings
-[roll]: ../physics/aero.md#roll-forcing-and-damping
 [cases]: ../physics/flight.md#a-free-body-against-nasas-check-cases
 
 **Context.** [ADR-414][adr-414] decision 1's rule holds for each issue: a warning naming it
@@ -25,8 +24,8 @@ cited source showing its sign safe. On December 17, 2026 none of the three was w
 and [the record][record] sorts each of unknown sign:
 
 - **#1033:** below Mach 1.5 the roll fixture holds no measured point, only Barrowman's computed
-  value at Mach 0.07. On the Basic Finner, the one body measured, NAVORD 6652 and AEDC-TR-76-58
-  put HPR Sim's damping 66% to 99% high at Mach 0.22 ([roll damping][roll]).
+  value at Mach 0.07. On the Basic Finner, NAVORD 6652 and AEDC-TR-76-58 put HPR Sim's damping
+  66% to 99% high at Mach 0.22 ([research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/basic-finner-roll-damping-below-mach-1-5.md), §3).
 - **#1348:** past Mach 1.5 the row is scored on NOL's tunnel points, 11.7% to 27.5% high, and on
   DREV's range. NAVORD 6652's replot of the BRL 799 range curve isn't scored.
 - **#1521:** the rotational equations take the launch frame as inertial ([ADR-011][adr-011]).
@@ -34,8 +33,7 @@ and [the record][record] sorts each of unknown sign:
   Earth's rate ([check case 2][cases]).
 
 No summary figure HPR Sim prints reads any of the three. The spin, the body rates and the attitude
-show in the trace a flight exports, and they bend the path through how the spin couples into the
-pitch and yaw.
+show in the trace a flight exports.
 
 **Decision.**
 
@@ -45,9 +43,10 @@ pitch and yaw.
    `KnownIssue::SupersonicRollDamping` (#1348) on the same flight past
    `SUPERSONIC_ROLL_DAMPING_MACH`, Mach 1.5, an exclusive edge, where the fixture's lowest tunnel
    point is Mach 1.53. Each names the canted fin sets. A cant that isn't a number counts. A design
-   with no canted fins meets neither: a cant alone drives the roll here, so its spin stays near
-   zero whatever the damping. Both say the damping reads high, so the spin the fins drive reads
-   low, as far as their roll forcing is right.
+   with no canted fins meets neither: a cant is the one aerodynamic roll forcing here, so its spin stays near
+   zero whatever the damping. Both say the damping reads high. #1033 says the spin the fins drive
+   reads low, as far as their roll forcing is right; #1348 that near Mach 1.5 the forcing reads
+   higher still, so the spin reads high there, and low or about right from Mach 2.3.
 
 2. **#1521 warns on every flight where the Earth turns.** `earth_rate_issue_warnings` gives
    `KnownIssue::EarthRateLeftOut` when the flight's Earth has `EarthRotation::Coriolis`, the
@@ -77,7 +76,7 @@ pitch and yaw.
 - **Carry the Earth's rate in the rotational equations (#1521's fix).** Rejected for this
   increment. The equations of motion couple the rotation with the translation about a point off
   the center of gravity, with changing mass and the rail's constraint. The rate enters each of
-  those terms, and every flight's numbers move, with every committed report flown on them.
+  those terms.
 - **Measure #1521's cost and keep it out.** Rejected here. A measurement needs the rate carried
   first, as a second set of equations to fly against. That is most of the fix's work.
 - **Warn of #1521 only on a long, high coast.** Rejected: no measurement says which height,

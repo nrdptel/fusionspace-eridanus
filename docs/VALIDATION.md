@@ -402,19 +402,20 @@ on every `--weather` flight, since no profile keeps its time
 <a id="the-roll-and-earth-rate-warnings"></a>Three more concern how the rocket turns about
 itself, whatever the drag ([roll damping and the Earth's rate](decisions-and-roadmap.md#m10-2b34)).
 No figure HPR Sim prints in its summary reads them. They show in the body rates and the attitude
-a flight exports, and in how the spin couples into the pitch and yaw. The roll damping's two make
-the spin read low. No one has sized which way the Earth's rate leans, so it is treated as if it
+a flight exports, and in how the spin couples into the pitch and yaw. Below Mach 1.5 the roll
+damping's two make the spin read low; near Mach 1.5 the roll forcing reads higher still, so the
+spin reads high there. No one has sized which way the Earth's rate leans, so it is treated as if it
 [flattered](glossary.md#flattering-side):
 
 | issue | what reads wrong | when it warns |
 |---|---|---|
-| [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033) | below Mach 1.5 no committed comparison checks the roll damping. On the Basic Finner, a standard finned test body and the one body measured, two public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22 ([roll damping](physics/aero.md#roll-forcing-and-damping)). Damping that reads high makes the spin the fins drive read low, as far as their roll forcing is right | a fin set has a [cant](glossary.md#cant), at any speed: every flight is subsonic for a time |
-| [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) | past Mach 1.5 the roll damping reads 11.7% to 27.5% high against the Basic Finner's in the US Naval Ordnance Laboratory's wind tunnel, Mach 1.53 to 2.76. No range curve but Canada's DREV's scores it there yet, so the spin reads low there too | a fin set has a cant, and the flight passes Mach 1.5 |
+| [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033) | below Mach 1.5 no committed comparison checks the roll damping. On the Basic Finner, a standard finned test body, two public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22 ([research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/basic-finner-roll-damping-below-mach-1-5.md), §3). Damping that reads high makes the spin the fins drive read low, as far as their roll forcing is right | a fin set has a [cant](glossary.md#cant), at any speed: every flight is subsonic for a time |
+| [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) | past Mach 1.5 the roll damping reads 11.7% to 27.5% high against the Basic Finner's in the US Naval Ordnance Laboratory's wind tunnel, Mach 1.53 to 2.76. No range curve but Canada's DREV's scores it there yet. Near Mach 1.5 the roll forcing reads higher still, so the spin reads high there, and low or about right from Mach 2.3 ([roll damping](physics/aero.md#roll-forcing-and-damping)) | a fin set has a cant, and the flight passes Mach 1.5 |
 | [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521) | the rotational equations take the launch frame as inertial ([the flight's equations](physics/flight.md#equations-of-motion)). Where the air barely turns the rocket, its attitude relative to the ground may drift by about the Earth's rate, 0.0042°/s, and a tumbling body's rates by more: on NASA's tumbling brick, in no air, up to 0.016°/s in 30 s ([check cases](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/check-cases.md)). No apogee, landing point or stability figure is known to move | the Earth turns in the flight, the default; a flight with the Earth's rotation ignored takes the launch frame as inertial throughout and doesn't warn |
 
-A design with no canted fins meets neither roll warning: nothing drives its roll, so its spin
-stays near zero whatever the damping. They print as `warning: flight, issue #N:` lines, with
-`kind` `"flight"` in the JSON and the canted fin sets in `parts`. `hpr mc` warns of its nominal
+A design with no canted fins meets neither roll warning: no aerodynamic forcing drives its roll,
+so its spin stays near zero whatever the damping. They print as `warning: flight, issue #N:` lines, with
+`kind` `"flight"` in the JSON and, for the roll's two, the canted fin sets in `parts`. `hpr mc` warns of its nominal
 flight's, and `hpr fit`, `hpr compare` and Python carry them too. Each fix stays its issue's: the
 measured subsonic points in the roll fixture (#1033), the range curve scored (#1348), and the
 Earth's rate carried in the rotational equations (#1521).

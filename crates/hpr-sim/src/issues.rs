@@ -932,21 +932,22 @@ pub enum KnownIssue {
     /// rail into is the table's. Which way that moves the drift and the apogee isn't measured.
     WindTableNearGround,
     /// [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033): the roll damping
-    /// below Mach 1.5, which no committed comparison checks. On the Basic Finner, the one body
-    /// measured, public tunnel sets put HPR Sim's 66% to 99% high at Mach 0.22, so the roll
-    /// rate canted fins drive reads low ([`roll_issue_warnings`]). Every flight is subsonic for a
-    /// time, so it holds at any speed.
+    /// below Mach 1.5, which no committed comparison checks. On the Basic Finner, public tunnel
+    /// sets put HPR Sim's 66% to 99% high at Mach 0.22, so the roll rate canted fins drive reads
+    /// low ([`roll_issue_warnings`]). Every flight is subsonic for a time, so it holds at any
+    /// speed.
     SubsonicRollDamping,
     /// [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348): the roll damping
     /// past Mach 1.5, 11.7% to 27.5% high against the Basic Finner's in NOL's wind tunnel, Mach
-    /// 1.53 to 2.76, and scored on no range curve there but DREV's, so the roll rate canted fins
-    /// drive reads low past [`SUPERSONIC_ROLL_DAMPING_MACH`] ([`roll_issue_warnings`]).
+    /// 1.53 to 2.76, and scored on no range curve there but DREV's. Near Mach 1.5 the roll forcing
+    /// reads higher still, so the roll rate canted fins drive reads high there, and low or about
+    /// right from Mach 2.3 ([`roll_issue_warnings`]).
     SupersonicRollDamping,
     /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
     /// equations take the launch frame as inertial, so the Earth's rate enters a flight only
     /// through the Coriolis force on its center of gravity ([ADR-011][adr-011]). The attitude
     /// relative to the ground may drift by about the Earth's rate, 0.0042°/s, where the air barely
-    /// turns the rocket, and a tumbling body's rates by more: up to 3.9 times it in 30 s on NASA's
+    /// turns the rocket, and a tumbling body's rates by more: 3.9 times it in 30 s on NASA's
     /// check case 2 ([`earth_rate_issue_warnings`]).
     ///
     /// [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0011-rigid-body-flight-equations-of-motion.md
@@ -2138,9 +2139,8 @@ impl IssueWarning {
             // The sizes: `docs/research/basic-finner-roll-damping-below-mach-1-5.md` §3 and the
             // aero page's roll section.
             KnownIssue::SubsonicRollDamping => "canted fins spin the rocket, against a roll \
-                 damping no committed comparison checks below Mach 1.5. On the Basic Finner, the \
-                 one body measured, two public tunnel reports put HPR Sim's 66% to 99% high at \
-                 Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
+                 damping no committed comparison checks below Mach 1.5. On the Basic Finner, two \
+                 public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
                  as far as their roll forcing is right. It shows in the body rates a flight \
                  exports, and in how the spin couples into the pitch and yaw. One body is a \
                  sample, not a bound"
@@ -2148,8 +2148,9 @@ impl IssueWarning {
             KnownIssue::SupersonicRollDamping => format!(
                 "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
                  27.5% high against the Basic Finner's in NOL's wind tunnel, Mach 1.53 to 2.76. \
-                 No range curve but DREV's scores it there yet. So the roll rate the canted fins \
-                 drive reads low there too, as far as their roll forcing is right"
+                 No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
+                 reads higher still, so the roll rate the canted fins drive reads high there, and \
+                 low or about right from Mach 2.3"
             ),
             // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
             KnownIssue::EarthRateLeftOut => "the rotational equations take the launch frame \
@@ -3819,15 +3820,15 @@ pub fn wind_issue_warnings(
 }
 
 /// The roll damping's issues a flight of `layout` meets ([ADR-446][adr-446]), each naming the fin
-/// sets with a cant, which alone drive a roll here, in the layout's order:
+/// sets with a cant, the one aerodynamic roll forcing here, in the layout's order:
 ///
 /// - [#1033][i1033] at any speed: every flight is subsonic for a time, and below Mach 1.5 no
 ///   committed comparison checks the damping.
 /// - [#1348][i1348] past [`SUPERSONIC_ROLL_DAMPING_MACH`], where the damping reads high against
 ///   NOL's tunnel points.
 ///
-/// A design with no canted fin set meets neither: nothing drives its roll, so its roll rate
-/// stays near zero whatever the damping. A cant that isn't a number counts as one. A flight with
+/// A design with no canted fin set meets neither: no aerodynamic forcing drives its roll, so its
+/// roll rate stays near zero whatever the damping. A cant that isn't a number counts as one. A flight with
 /// no top Mach number meets none, as every warning here.
 ///
 /// [i1033]: https://github.com/nrdptel/fusionspace-eridanus/issues/1033
@@ -8909,12 +8910,16 @@ mod tests {
                 warning.issue == KnownIssue::SupersonicRollDamping
             );
             let message = warning.message();
-            // The side: the damping high, so the spin the fins drive reads low.
             assert!(message.contains("roll rate the"), "{message}");
-            assert!(
-                message.contains("read low") || message.contains("reads low"),
-                "{message}"
-            );
+            // The side: below Mach 1.5 the damping high, so the spin the fins drive reads low;
+            // near Mach 1.5 the forcing reads higher still, so the spin reads high there.
+            if warning.issue == KnownIssue::SupersonicRollDamping {
+                assert!(message.contains("reads high there"), "{message}");
+                assert!(message.contains("low or about right"), "{message}");
+                assert!(!message.contains("reads low"), "{message}");
+            } else {
+                assert!(message.contains("read low"), "{message}");
+            }
         }
         let subsonic = IssueWarning {
             issue: KnownIssue::SubsonicRollDamping,

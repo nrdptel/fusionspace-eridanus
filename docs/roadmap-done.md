@@ -2476,7 +2476,7 @@ One line per milestone or increment, in the order it was archived within its pha
       - [x] **M10.2b31 The flight's path** *Done when:* ADR-440's (met: ADR-442).
       - [x] **M10.2b32 The weather** *Done when:* ADR-440's (met: ADR-443).
       - [x] **M10.2b33 Python and the guides** *Done when:* ADR-440's (met: ADR-445).
-      - [x] **M10.2b34 Roll damping and the Earth's rate** *Done when:* ADR-440's.
+      - [x] **M10.2b34 Roll damping and the Earth's rate** *Done when:* ADR-440's (met: ADR-446).
 ## Phase 9: The suite's new lines, one at a time after 1.0 (ADR-162 §4, ADR-163 §5)
 
 

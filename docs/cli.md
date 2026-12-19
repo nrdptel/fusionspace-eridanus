@@ -488,9 +488,10 @@ What each part says:
 
 Each known issue's `warning:` line says which way its numbers lean, and one `help:` line after them
 gives the issues' address, where `<number>` is the issue's. Three more flight warnings concern
-how the rocket turns about itself: #1033 and #1348 on canted fins, whose spin reads low, and #1521
-on every flight where the Earth turns
-([the roll damping's and the Earth's rate's](VALIDATION.md#the-roll-and-earth-rate-warnings)). A flight on a drag table of your own
+how the rocket turns about itself: #1033 and #1348 on canted fins, whose spin reads low below
+Mach 1.5, and #1521 on every flight where the Earth turns
+([the roll damping's and the Earth's rate's](VALIDATION.md#the-roll-and-earth-rate-warnings)).
+A flight on a drag table of your own
 prints no drag warning except a separated part's (#179 and #354) and the descent's (#741, #756, #1038 and #1165), and keeps the stability and flight warnings. `hpr` takes no normal-force table; a flight
 on one, from the Rust library's `FlightBuilder::normal_force_table`, prints #672 in place of HPR
 Sim's own stability warnings ([the stability warnings](VALIDATION.md#the-stability-warnings)).
