@@ -1482,7 +1482,8 @@
         ],
         "outside_parts": 52,
         "unstated_finish": 0,
-        "regular_paint": 2
+        "regular_paint": 2,
+        "polished": 42
       },
       "rest": {
         "flights": 36,
@@ -1496,7 +1497,8 @@
         ],
         "outside_parts": 236,
         "unstated_finish": 0,
-        "regular_paint": 176
+        "regular_paint": 176,
+        "polished": 9
       }
     }
   }

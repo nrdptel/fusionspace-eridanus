@@ -9,11 +9,11 @@
 //!   flown once. They are sensitivity runs, not a correction: no default of HPR Sim changes.
 //! - **The finish runs (issue #585).** Each flight is flown twice more with every part's finish
 //!   set to one of [`FINISHES`]: Hoerner's optimum paint-sprayed surface, 5 µm, and a polished
-//!   one, 0.5 µm (Barrowman 1967 Table 4-1, after Hoerner 1965 p. 5-3). Most painted, gel-coated
-//!   or sanded hobby finishes come to 0.1 to 14 µm of sand-grain roughness
-//!   (`docs/research/hobby-finish-roughness.md`), far below the 20 µm default and OpenRocket's
-//!   60 µm regular paint, so these runs size what a truer finish would do to the bias. A finish
-//!   changes skin friction alone. Each run's errors are split by a stage's override as the
+//!   one, 0.5 µm (Barrowman 1967 Table 4-1, after Hoerner 1965 p. 5-3). Painted, gel-coated and
+//!   sanded surfaces measured in published work convert to about 0.1 to 14 µm of sand-grain
+//!   roughness (`docs/research/hobby-finish-roughness.md`), below the 60 µm of OpenRocket's
+//!   regular paint that most of these designs' outside parts fly, so these runs size what a truer
+//!   finish would do to the bias. A finish changes skin friction alone. Each run's errors are split by a stage's override as the
 //!   report's own are, so the gap between the two groups can be read at one finish.
 //! - **The split.** Each flight's design file is sorted by its widest mass override
 //!   ([`Widest`]), read as `scripts/collection-mass-overrides.py` reads it. A stage's override
@@ -105,6 +105,9 @@ pub(crate) struct DesignFacts {
     /// reader has no roughness for (`hpr_io::ork`'s `finish`), as OpenRocket flies each
     /// (`validation/oracles/openrocket/finish.py`).
     pub regular_paint: usize,
+    /// Of those, the ones that state OpenRocket's polished finish, which the reader flies at
+    /// 2 µm: rougher in the 5 µm finish run (issue #585).
+    pub polished: usize,
 }
 
 /// Whether a component's mass override covers its parts: the later written of the flag for the
@@ -163,6 +166,7 @@ pub(crate) fn facts(root: &Element) -> Result<DesignFacts, String> {
         outside_parts: 0,
         unstated_finish: 0,
         regular_paint: 0,
+        polished: 0,
     };
     let mut stack = vec![rocket];
     while let Some(element) = stack.pop() {
@@ -186,6 +190,7 @@ pub(crate) fn facts(root: &Element) -> Result<DesignFacts, String> {
                     .as_deref()
                     .is_none_or(|f| f == "normal" || !FINISH_WORDS.contains(&f)),
             );
+            facts.polished += usize::from(finish.as_deref() == Some("polished"));
         }
         stack.extend(element.elements());
     }
@@ -214,7 +219,7 @@ pub(crate) struct CollectionFlight {
     /// With every motor's total impulse times [`IMPULSE_SCALE`], m climbed.
     pub weaker_m: f64,
     /// With every part's finish each of [`FINISHES`], in its order, m climbed.
-    pub smoother_m: [f64; 2],
+    pub smoother_m: [f64; FINISHES.len()],
 }
 
 impl CollectionFlight {
@@ -319,6 +324,8 @@ pub struct Builds {
     pub unstated_finish: usize,
     /// Of those, the ones that fly regular paint, OpenRocket's default ([`DesignFacts`]).
     pub regular_paint: usize,
+    /// Of those, the ones that state the polished finish, 2 µm ([`DesignFacts`]).
+    pub polished: usize,
 }
 
 impl Builds {
@@ -333,6 +340,7 @@ impl Builds {
                 builds.outside_parts += flight.facts.outside_parts;
                 builds.unstated_finish += flight.facts.unstated_finish;
                 builds.regular_paint += flight.facts.regular_paint;
+                builds.polished += flight.facts.polished;
             }
         }
         builds.designs = designs.len();
@@ -496,10 +504,9 @@ impl BiasSensitivity {
                 f.heavier_m,
                 f.draggier_m,
                 f.weaker_m,
-                f.smoother_m[0],
-                f.smoother_m[1],
             ]
             .iter()
+            .chain(&f.smoother_m)
             .any(|v| !(v.is_finite() && *v > 0.0))
             {
                 return Err("a collection flight's apogee is not a positive number".to_owned());
@@ -927,25 +934,27 @@ impl BiasSensitivity {
     }
 }
 
-/// A table of `groups`: each one's count, and its errors or why they're not given.
 impl BiasSensitivity {
     /// The finish runs' subsection (issue #585).
     fn finish_markdown(&self) -> String {
         let (p, r) = (&self.pool.pooled, &self.pool.rest);
         let mut md = format!(
-            "\n### One smooth finish on every part (issue #585)\n\nThe default finish is 20 µm \
-             of roughness, and OpenRocket's regular paint 60 µm, which {} of the {} outside \
-             parts of the distinct designs these flights fly. Most painted, gel-coated or sanded hobby finishes come to 0.1 to 14 µm \
-             ([the research note on hobby finishes](../../docs/research/hobby-finish-roughness.md)). \
-             To size what a truer finish would do, every flight compared is flown twice more \
-             with every part at one finish, each run once, the rest as above: Hoerner's optimum \
-             paint-sprayed surface, 5 µm, and a polished one, 0.5 µm (Barrowman 1967 Table \
-             4-1). A finish changes the skin friction alone. These are sensitivity runs, not a \
-             correction: no default of HPR Sim changes, and no flight's own finish is known to \
-             be either.\n\n\
+            "\n### One smooth finish on every part (issue #585)\n\nOf the {} outside parts of \
+             the distinct designs these flights fly, {} carry OpenRocket's regular paint, 60 µm, \
+             which the `.ork` reader also gives a part that states no finish, and {} its \
+             polished finish, 2 µm. Painted, gel-coated and sanded surfaces measured in \
+             published work convert to about 0.1 to 14 µm of sand-grain roughness ([the research \
+             note on hobby finishes](../../docs/research/hobby-finish-roughness.md)). To size what \
+             a truer finish would do, every flight compared is flown twice more with every part \
+             at one finish, each run once, the rest as above: Hoerner's optimum paint-sprayed \
+             surface, 5 µm, and a polished one, 0.5 µm (Barrowman 1967 Table 4-1). The 5 µm run \
+             makes the parts at 2 µm rougher. A finish changes the skin friction alone. These are \
+             sensitivity runs, not a correction: no default of HPR Sim changes, and no flight's \
+             own finish is known to be 5 or 0.5 µm.\n\n\
              | run | mean | mean absolute | the apogee's mean move |\n|---|---:|---:|---:|\n",
-            p.regular_paint + r.regular_paint,
             p.outside_parts + r.outside_parts,
+            p.regular_paint + r.regular_paint,
+            p.polished + r.polished,
         );
         if let Some(own) = self.runs.first() {
             let _ = writeln!(
@@ -997,6 +1006,7 @@ impl BiasSensitivity {
     }
 }
 
+/// A table of `groups`: each one's count, and its errors or why they're not given.
 fn groups_table(what: &str, groups: &[Group]) -> String {
     let mut md = format!("| {what} | flights | mean | mean absolute |\n|---|---:|---:|---:|\n");
     for group in groups {
@@ -1156,6 +1166,7 @@ mod tests {
                 outside_parts: 10,
                 unstated_finish: 3,
                 regular_paint: 5,
+                polished: 1,
             },
             source: source.to_owned(),
             early,
@@ -1295,6 +1306,16 @@ mod tests {
             ),
             "{md}"
         );
+        // The check refuses a finish run whose split isn't the report's own, or a run missing.
+        let mut split = aggregate.clone();
+        split.finish_runs[1].by_stage_override[0].flights += 1;
+        assert!(split.check(18).unwrap_err().contains("finish runs"));
+        let mut held = aggregate.clone();
+        held.finish_runs[0].by_stage_override[1].errors = None;
+        assert!(held.check(18).unwrap_err().contains("finish runs"));
+        let mut missing = aggregate;
+        missing.finish_runs.pop();
+        assert!(missing.check(18).unwrap_err().contains("finish runs"));
     }
 
     #[test]
