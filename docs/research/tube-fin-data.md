@@ -136,10 +136,10 @@ edge's pressure drag: 0.85 q_stag/q at the face plus base drag 0.12 + 0.13M² be
   at chord Reynolds numbers of 0.7 to 2.1 million. His rings are thick and rounded, so this checks friction only.
 - **Edges (Inference).** Hoerner's two-dimensional data put a square leading edge, past reattachment, about 0.4 above a
   rounded one [R14, Fig. 22, p. 3-12]. A thin blunt trailing edge's base drag (eqs. 38–39, p. 3-21) comes to 0.07 to
-  0.12 for a 0.33 mm wall 76 mm long, against HPR Sim's 0.12 to 0.20. This repeats [fin-edge-drag](fin-edge-drag.md)
-  for flat fins. On the *Tube fin rocket*'s tube with C_f = 0.004, the edges are 34% of one tube's zero-lift drag in
-  HPR Sim; Hoerner's values cut that tube's drag by 16% to 18%. That raises the apogee, widening the 6.95% gap above
-  OpenRocket rather than closing it.
+  0.12 for a 0.33 mm wall 76 mm long, against HPR Sim's 0.12 + 0.13M²: 0.12 to 0.13 up to Mach 0.3, 0.20 by Mach 0.8.
+  This repeats [fin-edge-drag](fin-edge-drag.md) for flat fins. On the *Tube fin rocket*'s tube with C_f = 0.004, the
+  edges are 34% of one tube's zero-lift drag in HPR Sim; Hoerner's values cut that tube's drag by 16% to 18%. That
+  raises the apogee, widening the 6.95% gap above OpenRocket rather than closing it.
 - **What no source measures.** The drag of thin tubes against the body and each other: junction lines, the channels
   between tubes, a lip in the body's boundary layer. It is likely positive, as for fin–body junctions
   ([junction-drag](junction-drag.md)), and unbounded: the one candidate found that could make HPR Sim's drag read low.

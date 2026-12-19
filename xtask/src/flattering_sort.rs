@@ -366,7 +366,7 @@ const OTHER_WARNINGS: [(u32, &str, &str); 73] = [
     (
         234,
         "crates/hpr-sim/src/issues.rs",
-        "alone, and no measurement of tubes beside a body was found (#234). So the margin \\",
+        "measurement of tubes beside a body was found (#234). On the Tube fin rocket, \\",
     ),
     (
         767,

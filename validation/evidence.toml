@@ -974,6 +974,13 @@ looked = [
 found = "no wind-tunnel or flight measurement of a tube fin's lift or center. The private collection has 8 .ork files (copies included) with a tube fin set. 1 of their flights has a parsing log, which can check an apogee but not the lift or center"
 
 [[row.searched]]
+on = "2026-11-03"
+looked = [
+  "the NAR R&D reports on tube fins: Avecilla (1997), Rangitsch (2002), Staab (2012), VanMilligan (2013) and two with no usable number (docs/research/tube-fin-nar-reports.md)",
+]
+found = "one weak measured center of pressure, Avecilla's blower-jet test of four small models, which tells neither code from the other; no measured normal force. Staab's flights measure the drag, #228's"
+
+[[row.searched]]
 on = "2026-11-22"
 looked = [
   "the CORE index, for tube-fin and tubular-fin titles",

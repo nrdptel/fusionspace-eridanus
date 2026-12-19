@@ -1717,7 +1717,8 @@ fn a_ork_nozzle_exit_warns_that_its_test_stand_is_assumed() {
 }
 
 /// A tube fin set flown through [`Flight`] warns of #228 and #679 (M10.2b21, ADR-426). A drag
-/// table of the flight's own drops #228, a drag issue, but keeps #679, a stability one (ADR-181).
+/// table or drag model of the flight's own drops #228, a drag issue, but keeps #679, a stability
+/// one (ADR-181).
 /// A normal-force table of its own, the buildup's slope and center at Mach 0.3 held flat, drops
 /// #679 for #672, the table's own issue (M10.2b22), but keeps #228; with both tables it meets
 /// #672 alone of the three.
@@ -1752,6 +1753,17 @@ fn a_tube_fin_flight_warns_of_its_drag_and_its_margin() {
         .fly()
         .unwrap();
     let warned = numbers(&tabled);
+    assert!(
+        !warned.contains(&228) && warned.contains(&679),
+        "{warned:?}"
+    );
+    // A drag model of its own drops #228 the same way: the builder sets the flight's own drag
+    // from either.
+    let modeled = Flight::builder(&rocket, &environment, 1.5)
+        .drag_model(ConstantDrag(0.5))
+        .fly()
+        .unwrap();
+    let warned = numbers(&modeled);
     assert!(
         !warned.contains(&228) && warned.contains(&679),
         "{warned:?}"

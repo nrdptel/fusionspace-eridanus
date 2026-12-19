@@ -793,11 +793,11 @@ What the example can't do yet, and where to go from here.
   For tubes longer than 1.5 diameters, the center of pressure comes from this project's own
   derivation, a judgment.
 - The tube fins' drag applies the flat fins' rules. Five flights of a near twin of OpenRocket's
-  example put its drag well above HPR Sim's, so HPR Sim's tube-fin drag probably reads low: treat
-  an apogee as high. On OpenRocket's example HPR Sim's margin is 0.79 calibers against
-  OpenRocket's 1.87; nothing measured says which is right. A tube fin flight on HPR Sim's own drag
-  and normal force warns of both, by issue number. A drag table of your own drops the drag
-  warning. A normal-force table of your own, flown through the Rust library's
+  example put its drag coefficient near 2.5, against HPR Sim's 1.65 on OpenRocket's, so HPR Sim's
+  tube-fin drag probably reads low: treat an apogee as high. On OpenRocket's example HPR Sim's
+  margin is 0.79 calibers against OpenRocket's 1.87; nothing measured says which is right. A tube
+  fin flight on HPR Sim's own drag and normal force warns of both, by issue number. A drag table or
+  drag model of your own drops the drag warning. A normal-force table of your own, flown through the Rust library's
   `FlightBuilder::normal_force_table`, drops the stability one and warns of #672 instead
   ([the stability warnings](VALIDATION.md#the-stability-warnings),
   [the drag warnings](VALIDATION.md#the-drag-warnings)).
