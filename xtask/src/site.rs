@@ -214,48 +214,83 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if digits_only {
         return check_digits(&root, true);
     }
-    crate::spelling::run(&[])?;
-    xtask_voice::voice::check(&root)?;
-    let report = check_sources(&root)?;
-    if !report.problems.is_empty() {
-        return Err(failure("the site's pages", &report.problems));
+    // Every check of the sources runs, and one failure carries all their findings
+    // ([`all_failed`]). None needs another's findings fixed first; only the parts and the
+    // openings need the pages' report, so they alone are left out when the contents can't be read.
+    let mut failed: Vec<(&str, String)> = Vec::new();
+    if let Err(message) = crate::spelling::run(&[]) {
+        failed.push(("the spelling", message));
+    }
+    if let Err(message) = xtask_voice::voice::check(&root) {
+        failed.push(("the voice", message));
+    }
+    // An error here is not a finding but the contents (`SUMMARY.md`) not read: its message says
+    // so, and says that the parts and the openings, which read the pages' report, were not checked.
+    let report = match check_sources(&root) {
+        Ok(report) => Some(report),
+        Err(message) => {
+            failed.push((
+                IN_PAGES,
+                format!("{message}\n  (the pages' parts and openings were not checked)"),
+            ));
+            None
+        }
+    };
+    if let Some(report) = &report
+        && !report.problems.is_empty()
+    {
+        failed.push((IN_PAGES, failure(IN_PAGES, &report.problems)));
     }
     let readmes = check_readmes(&root);
     if !readmes.is_empty() {
-        return Err(failure("the READMEs", &readmes));
+        failed.push((IN_READMES, failure(IN_READMES, &readmes)));
     }
-    println!(
-        "site pages: {} pages, {} links ({} to the web, not fetched), no problems",
-        report.pages, report.links, report.web
-    );
-    check_digits(&root, false)?;
-    let parts = parts::part_counts(&report.sheets);
-    if !parts.is_empty() {
-        return Err(failure("the site's parts", &parts));
+    if let Some(report) = &report
+        && report.problems.is_empty()
+        && readmes.is_empty()
+    {
+        println!(
+            "site pages: {} pages, {} links ({} to the web, not fetched), no problems",
+            report.pages, report.links, report.web
+        );
     }
-    println!(
-        "site parts: every page {} to {} parts",
-        parts::PARTS.start(),
-        parts::PARTS.end()
-    );
-    if !report.openings.is_empty() {
-        return Err(failure("the site's openings", &report.openings));
+    if let Err(message) = check_digits(&root, false) {
+        failed.push((IN_DIGITS, message));
     }
-    println!("site openings: every page opens with how far to trust it");
-    let looks = theme::check_sources(&root, &root.join(SOURCE))?;
-    if !looks.problems.is_empty() {
-        return Err(failure("the site's theme and title block", &looks.problems));
-    }
-    println!(
-        "site theme: the product system's mdBook theme and fonts, each copied file {}; the \
-         title block is on the landing page",
-        if looks.compared {
-            "the same as refs/fusionspace-design's"
+    if let Some(report) = &report {
+        let parts = parts::part_counts(&report.sheets);
+        if parts.is_empty() {
+            println!(
+                "site parts: every page {} to {} parts",
+                parts::PARTS.start(),
+                parts::PARTS.end()
+            );
         } else {
-            "opening with its license line (refs/fusionspace-design is not checked out, so not \
-             compared with it)"
+            failed.push((IN_PARTS, failure(IN_PARTS, &parts)));
         }
-    );
+        if report.openings.is_empty() {
+            println!("site openings: every page opens with how far to trust it");
+        } else {
+            failed.push((IN_OPENINGS, failure(IN_OPENINGS, &report.openings)));
+        }
+    }
+    match theme::check_sources(&root, &root.join(SOURCE)) {
+        Ok(looks) if looks.problems.is_empty() => {
+            println!(
+                "site theme: the product system's mdBook theme and fonts, each copied file {}; the \
+             title block is on the landing page",
+                if looks.compared {
+                    "the same as refs/fusionspace-design's"
+                } else {
+                    "opening with its license line (refs/fusionspace-design is not checked out, so not \
+                 compared with it)"
+                }
+            );
+        }
+        Ok(looks) => failed.push((IN_THEME, failure(IN_THEME, &looks.problems))),
+        Err(message) => failed.push((IN_THEME, message)),
+    }
+    all_failed(&failed)?;
     if !build {
         return Ok(());
     }
@@ -656,7 +691,7 @@ fn check_digits(root: &Path, list: bool) -> Result<(), String> {
         }
     }
     if !tally.problems.is_empty() {
-        return Err(failure("the figures' digits", &tally.problems));
+        return Err(failure(IN_DIGITS, &tally.problems));
     }
     for line in tally.lines() {
         println!("{line}");
@@ -697,6 +732,45 @@ fn slowdowns(plan: &cache::Plan<vitals::Reading>) -> String {
         format!("{least:.1}×")
     } else {
         format!("{least:.1}× to {most:.1}×")
+    }
+}
+
+// What [`failure`] calls each check of the sources, and [`all_failed`]'s last line with it.
+/// The pages' own sources: links, units, tables, sentences.
+const IN_PAGES: &str = "the site's pages";
+/// The two READMEs, held to the pages' rules.
+const IN_READMES: &str = "the READMEs";
+/// The digits check of the pages' and the READMEs' figures.
+const IN_DIGITS: &str = "the figures' digits";
+/// How many parts each page has.
+const IN_PARTS: &str = "the site's parts";
+/// Each page's opening, which says how far to trust it.
+const IN_OPENINGS: &str = "the site's openings";
+/// The copied theme and the landing page's title block.
+const IN_THEME: &str = "the site's theme and title block";
+
+/// One failure for every check of the sources that failed, each with its own findings, in the
+/// order the checks ran, so a single run shows all there is to fix. One check's failure is passed
+/// on as it is. With more, a last line names the checks, so the end of the output, which
+/// `scripts/gate.sh` repeats, says how much lies above it.
+///
+/// Until 2026-12-19 the checks stopped at the first that failed, and a change with a finding of
+/// each kind took a run for each.
+fn all_failed(failed: &[(&str, String)]) -> Result<(), String> {
+    match failed {
+        [] => Ok(()),
+        [(_, message)] => Err(message.clone()),
+        many => {
+            let messages: Vec<&str> = many.iter().map(|(_, message)| message.as_str()).collect();
+            let names: Vec<&str> = many.iter().map(|(name, _)| *name).collect();
+            Err(format!(
+                "{}\n\n{} checks of the pages failed, each above with its own findings: {}. Fix \
+                 them all, then run again",
+                messages.join("\n\n"),
+                many.len(),
+                names.join("; ")
+            ))
+        }
     }
 }
 
@@ -3738,6 +3812,39 @@ mod tests {
     use super::*;
 
     #[test]
+    fn every_failed_check_of_the_sources_is_in_the_one_failure() {
+        // None failed: the checks pass. One failed: its failure as it is, nothing added.
+        assert_eq!(all_failed(&[]), Ok(()));
+        let digits = failure(IN_DIGITS, &["a.md:1: x".to_owned()]);
+        assert_eq!(
+            all_failed(&[(IN_DIGITS, digits.clone())]),
+            Err(digits.clone())
+        );
+        // Several: each one's findings whole, in the order they ran, and a last line naming them.
+        let pages = failure(IN_PAGES, &["b.md:2: y".to_owned(), "b.md:3: z".to_owned()]);
+        let joined = all_failed(&[
+            ("the spelling", "c.md:4: w".to_owned()),
+            (IN_PAGES, pages.clone()),
+            (IN_DIGITS, digits.clone()),
+        ])
+        .unwrap_err();
+        assert_eq!(
+            joined,
+            format!(
+                "c.md:4: w\n\n{pages}\n\n{digits}\n\n3 checks of the pages failed, each above with \
+                 its own findings: the spelling; the site's pages; the figures' digits. Fix them all, \
+                 then run again"
+            )
+        );
+        assert!(
+            joined
+                .lines()
+                .last()
+                .is_some_and(|last| last.starts_with("3 checks"))
+        );
+    }
+
+    #[test]
     fn only_mdbooks_search_size_warning_passes() {
         // Lines in mdBook's log format; the size warning's words are mdBook 0.5.4's.
         assert!(!complaint(
@@ -3891,11 +3998,7 @@ mod tests {
         let report = check_sources(&crate::designs::root().unwrap()).unwrap();
         assert_eq!(report.sheets.len(), report.pages);
         let problems = parts::part_counts(&report.sheets);
-        assert!(
-            problems.is_empty(),
-            "{}",
-            failure("the site's parts", &problems)
-        );
+        assert!(problems.is_empty(), "{}", failure(IN_PARTS, &problems));
     }
 
     #[test]
