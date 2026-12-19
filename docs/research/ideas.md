@@ -75,7 +75,7 @@ third part](ideas-accuracy-3.md): 12-01 ([ADR-398][adr-398]; the pitch wavelengt
 
 ## The 2026-12-18 planning review
 
-Placed with [ADR-444][adr-444], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON:
+Placed with [ADR-444][adr-444], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON (a name after *Moves* is a row of [the scoreboard](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md)):
 
 - SOON: the motor a log shows, held to the motor the design file names. User: a flyer setting a log beside its simulation with
   `hpr compare`. A design file can hold several motor choices, and the one flown is not always the one compared: another
@@ -88,7 +88,7 @@ Placed with [ADR-444][adr-444], which promotes none while nine measurements agai
   timing error on synthetic logs, and merged before any flight's error is read by it; the report counts the flights confirmed,
   not confirmed and not readable, with each group's mean and mean absolute error, a group under five flights held back; `hpr
   compare` prints both burn times where they disagree; and a test pins that a log whose burn is half the named motor's is never
-  marked confirmed, with a mutation probe that widens the tolerance.
+  marked confirmed, with a mutation probe that widens the tolerance. Leaving flights out can flatter, so every group stays shown.
 - SOON: the descent rate with the drogue's drag left out. User: a flyer sizing a main for a dual-deploy rocket, whose drogue
   stays out beside the open main. HPR Sim adds the two canopies' drag areas. No test was found of a small canopy hanging
   several main widths below a large one, and every measured loss between close canopies makes the real fall faster ([the drogue
@@ -112,7 +112,7 @@ Placed with [ADR-444][adr-444], which promotes none while nine measurements agai
   `uncertainty.range-90`, as shown figures beside the held ones. *Done when:* the weighting and the interval's rule are merged
   before either is computed on the logs; the report gives both countings on every flight compared and on each half; a test on a
   made-up set, one design flown many times beside designs flown once, pins the design-counted share against a hand count and
-  that its interval is no narrower than the flight-counted one; and each level's verdict keeps its rule.
+  that its interval is no narrower than the flight-counted one; and each level's verdict keeps its rule, since a design-counted share can read higher, which flatters.
 
 ## MAINTAINER'S CALL (money, outreach)
 

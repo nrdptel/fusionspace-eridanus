@@ -116,8 +116,8 @@ Its three new ideas, each SOON:
 ## From the 2026-12-14 planning review ([ADR-428][adr-428])
 
 That review promoted none: nine measurements against the logs still waited in [the queue](../ROADMAP.md#queue).
-Its three new ideas, each SOON:
-
+Its three new ideas, each SOON. [ADR-444][adr-444] holds the first behind [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585)'s run: the
+files with no stage's mass override don't read higher than the others.
 
 - SOON: the apogee ranges' mass, centered on how much heavier built rockets fly. User: a flyer reading `hpr sim`'s 50% and 90%
   apogee ranges for a design file whose finished rocket nobody has weighed, before a waiver or a record attempt. The scattered
@@ -169,3 +169,4 @@ Its three new ideas, each SOON:
 [ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
 [m2-13]: ../decisions-and-roadmap.md#m2-13
 [m2-16]: ../decisions-and-roadmap.md#m2-16
+[adr-444]: ../decisions/0444-the-2026-12-18-review-nine-still-wait-the-override-split-read-and-the-finish-test-moved-up.md

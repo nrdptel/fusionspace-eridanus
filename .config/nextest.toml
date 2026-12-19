@@ -2,14 +2,15 @@
 # read them.
 
 # A test that times itself against a wall-clock bound (an `elapsed()` assert) takes four test
-# slots: every slot of a four-core runner, so it runs alone there, and of a smaller one, since
-# nextest gives a test that asks for more slots than there are all of them. Beside the heaviest
+# slots, so it runs alone on a four-core runner and on a smaller one (nextest gives a test that
+# asks for more slots than there are all of them); on a larger machine the other slots stay in
+# use. Beside the heaviest
 # tests on a four-core runner, one that took 5 to 15 s on earlier nights took 92 s and then 268 s
 # against its 60 s bound (#2070, on the Intel Mac's nightly part). Each bound stays as it is; only
 # the company changes. Four, not every core: on a ten-core machine a test that needs every slot
 # starts only once every test running has ended, and the eight of them made a run of the
 # workspace's tests about 53 s longer than four slots do (329 s and 329 s, against 285 s and
-# 267 s on four slots and 269 s with no rule; 2026-12-19, one after the other on a warm build).
+# 267 s on four slots and 269 s with no rule; 2026-12-19 UTC, one after the other on a warm build).
 # A new test that times itself joins this list; the damaged-input tests' per-read timeouts are
 # #2077's to decide.
 [[profile.default.overrides]]
