@@ -21,12 +21,13 @@ use hpr::hpr_motor::{Propellant, SolidMotor};
 /// by motor family, rounded to a hundredth of a caliber; a test reads them from the tables.
 pub(crate) const MID_LENGTH_NOTE: &str = "the static margin takes the motor's center of mass at \
      its mid-length, full or spent, as only its catalog data are known. A parts model of \
-     commercial motors puts it aft (no motor's has been measured), so the margin on the pad reads \
-     high. It reads 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, \
-     and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to \
-     0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case \
-     reads 0 to 0.04 calibers low. \
-     https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
+     commercial motors puts it aft on most (no measured center of mass turned up), so the margin \
+     on the pad reads high. Its central values: 0.02 to 0.07 calibers high for full-length 54 to \
+     98 mm motors on public kits, and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its \
+     enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A \
+     full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low on the pad, but a spent Pro98 \
+     one up to 0.09 high. Unpublished masses widen one motor's range to 0.06 low through 0.16 \
+     high. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
 
 /// Whether `motor` holds its center of mass at mid-length, as the envelope default lays it out:
 /// a solid propellant column centered on its own length, and the dry mass centered at the same
@@ -97,43 +98,72 @@ mod tests {
         assert!(at_mid_length(&short));
     }
 
-    /// A pad-margin cell's numbers: `0.068 (−0.061 to 0.160)` gives 0.068 (the sweep in brackets
-    /// is not a central value), `0.048 / 0.035` both, `0.10 to 0.15` both ends.
+    /// A margin cell's central numbers: `0.068 (−0.061 to 0.160)` gives 0.068 (the sweep in
+    /// brackets is [`sweep_numbers`]'s), `0.048 / 0.035` both, `0.10 to 0.15` both ends. A cell
+    /// that gives none, or fewer than its `/`s say, fails: a typed dash must not drop a row.
     fn cell_numbers(cell: &str) -> Vec<f64> {
         let central = cell.split('(').next().unwrap_or(cell);
-        central
+        let numbers: Vec<f64> = central
             .replace('−', "-")
             .split(['/', ' '])
             .filter_map(|word| word.trim().parse::<f64>().ok())
-            .collect()
+            .collect();
+        let wanted = if central.contains(" to ") {
+            2
+        } else {
+            central.matches('/').count() + 1
+        };
+        assert_eq!(numbers.len(), wanted, "the cell {cell:?}");
+        numbers
     }
 
-    /// Each table row under `heading` in `note`: its first cell and its pad-margin cell.
-    fn pad_rows<'a>(note: &'a str, heading: &str, pad_column: usize) -> Vec<(&'a str, Vec<f64>)> {
+    /// The sweep in a cell's brackets: `0.068 (−0.061 to 0.160)` gives −0.061 and 0.160.
+    fn sweep_numbers(cell: &str) -> Vec<f64> {
+        cell.split_once('(')
+            .map(|(_, sweep)| {
+                sweep
+                    .replace('−', "-")
+                    .split([' ', ')'])
+                    .filter_map(|word| word.parse::<f64>().ok())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// A table under `heading` in `note`: each body row's first cell, its pad cell and its
+    /// burnout cell, found by the columns' heads (`Pad, caliber`, `Burnout, caliber`).
+    fn margin_rows<'a>(note: &'a str, heading: &str) -> Vec<(&'a str, &'a str, &'a str)> {
         let section = note
             .split(heading)
             .nth(1)
             .unwrap_or_else(|| panic!("the note has a section {heading}"));
-        let rows: Vec<_> = section
+        let mut lines = section
             .lines()
             .skip_while(|line| !line.starts_with('|'))
-            .take_while(|line| line.starts_with('|'))
-            .skip(2)
+            .take_while(|line| line.starts_with('|'));
+        let cells = |line: &'a str| -> Vec<&'a str> {
+            line.trim_matches('|').split('|').map(str::trim).collect()
+        };
+        let head = cells(lines.next().unwrap_or_default());
+        let column = |name: &str| {
+            head.iter()
+                .position(|cell| cell.starts_with(name))
+                .unwrap_or_else(|| panic!("{heading}: no column {name}: {head:?}"))
+        };
+        let (pad, burnout) = (column("Pad"), column("Burnout"));
+        let rows: Vec<_> = lines
+            .skip(1)
             .map(|line| {
-                let cells: Vec<&str> = line.trim_matches('|').split('|').collect();
-                (cells[0].trim(), cell_numbers(cells[pad_column]))
+                let row = cells(line);
+                (row[0], row[pad], row[burnout])
             })
             .collect();
         assert!(rows.len() >= 7, "{heading}: {rows:?}");
         rows
     }
 
-    /// `low to high` as the note prints a range: two decimals, a zero bare.
+    /// `low to high` as the note prints a range of sizes: two decimals, a zero bare.
     fn range(values: &[f64]) -> String {
-        let print = |value: f64| match format!("{:.2}", value.abs()) {
-            zero if zero == "0.00" => "0".to_owned(),
-            other => other,
-        };
         let (low, high) = values
             .iter()
             .map(|value| value.abs())
@@ -143,38 +173,57 @@ mod tests {
         format!("{} to {}", print(low), print(high))
     }
 
-    /// The note's ranges are the research notes' tables (#2132): the first note's §5 for
-    /// full-length 54 to 98 mm motors and a reload in a longer case, the hardware note's §4 for
-    /// AeroTech's 98 mm families, Cesaroni's full cases (which read low) and its spacers. The
-    /// solid-motor page and the your-own-rocket limits say the same ranges.
+    fn print(value: f64) -> String {
+        match format!("{:.2}", value.abs()) {
+            zero if zero == "0.00" => "0".to_owned(),
+            other => other,
+        }
+    }
+
+    /// The note's figures are the research notes' tables (#2132): the first note's §5 for
+    /// full-length 54 to 98 mm motors, a reload in a longer case and the swept range, the hardware
+    /// note's §4 for AeroTech's 98 mm families, Cesaroni's full Pro98 cases (low on the pad, high
+    /// spent) and its spacers. The 75 mm half of the full-case claim is that note's summary, not
+    /// its table. The solid-motor page and the your-own-rocket limits say the same ranges.
     #[test]
     fn the_ranges_are_the_research_notes_tables() {
         let loaded_spent = include_str!("../../../docs/research/motor-cg-loaded-and-spent.md");
         let hardware = include_str!("../../../docs/research/motor-hardware-masses-75-98.md");
-        let mut full_length = Vec::new();
-        let mut spacer = Vec::new();
-        for (row, pad) in pad_rows(loaded_spent, "## 5. What it moves in the margin", 1) {
+        let (mut full_length, mut spacer, mut swept) = (Vec::new(), Vec::new(), Vec::new());
+        for (row, pad, _) in margin_rows(loaded_spent, "## 5. What it moves in the margin") {
             if row.contains("spacer") || row.starts_with("The same") {
-                spacer.extend(pad);
+                spacer.extend(cell_numbers(pad));
             } else {
-                full_length.extend(pad);
+                full_length.extend(cell_numbers(pad));
             }
+            swept.extend(sweep_numbers(pad));
         }
-        let (mut standard, mut enlarged, mut cesaroni_full) = (Vec::new(), Vec::new(), Vec::new());
-        for (row, pad) in pad_rows(hardware, "## 4. What it moves in the margin", 2) {
+        let (mut standard, mut enlarged) = (Vec::new(), Vec::new());
+        let (mut full_pad, mut full_spent) = (Vec::new(), Vec::new());
+        for (row, pad, burnout) in margin_rows(hardware, "## 4. What it moves in the margin") {
+            let values = cell_numbers(pad);
             if row.contains("enlarged") {
-                enlarged.extend(pad);
+                enlarged.extend(values);
             } else if row.contains(" in a ") {
-                spacer.extend(pad);
-            } else if row.starts_with("Pro98") {
-                assert!(pad.iter().all(|&value| value <= 0.0), "{row}: reads low");
-                cesaroni_full.extend(pad);
+                spacer.extend(values);
+            } else if row.starts_with("Pro98-6GXL") {
+                full_pad.extend(values);
+                full_spent.extend(cell_numbers(burnout));
+            } else if ["L1300R", "M1939W", "N2000W"].contains(&row) {
+                // The three standard 98 mm reloads (98/5120, 98/10240, 98/15360).
+                standard.extend(values);
             } else {
-                standard.extend(pad);
+                // The 75 mm L1520T is the first note's full-length row too.
+                assert_eq!(row, "L1520T", "a row in no family");
             }
         }
         let high = [&full_length, &standard, &enlarged, &spacer];
         assert!(high.iter().all(|values| values.iter().all(|&v| v > 0.0)));
+        assert!(full_pad.iter().all(|&value| value <= 0.0), "{full_pad:?}");
+        let spent_high = full_spent.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let swept_low = swept.iter().copied().fold(f64::INFINITY, f64::min);
+        let swept_high = swept.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        assert!(swept_low < 0.0 && spent_high > 0.0);
         let said = [
             format!(
                 "{} calibers high for full-length 54 to 98 mm",
@@ -183,7 +232,13 @@ mod tests {
             format!("{} for AeroTech's standard 98 mm reloads", range(&standard)),
             format!("enlarged nozzle reads {},", range(&enlarged)),
             format!("in a longer case {}.", range(&spacer)),
-            format!("reads {} calibers low", range(&cesaroni_full)),
+            format!("reads {} calibers low on the pad", range(&full_pad)),
+            format!("up to {} high", print(spent_high)),
+            format!(
+                "{} low through {} high",
+                print(swept_low),
+                print(swept_high)
+            ),
         ];
         assert_eq!(
             said,
@@ -192,7 +247,9 @@ mod tests {
                 "0.01 to 0.06 for AeroTech's standard 98 mm reloads",
                 "enlarged nozzle reads 0.03 to 0.14,",
                 "in a longer case 0.03 to 0.30.",
-                "reads 0 to 0.04 calibers low",
+                "reads 0 to 0.04 calibers low on the pad",
+                "up to 0.09 high",
+                "0.06 low through 0.16 high",
             ]
         );
         let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -201,22 +258,33 @@ mod tests {
             assert!(note.contains(phrase.as_str()), "the note: {phrase}");
         }
         // The pages say each range in caliber's singular, as the notes do, and which way it errs.
-        let pages = [
-            flat(include_str!("../../../docs/physics/motor.md")),
-            flat(include_str!("../../../docs/your-own-rocket.md")),
-        ];
+        let motor_page = flat(include_str!("../../../docs/physics/motor.md"));
+        let limits = flat(include_str!("../../../docs/your-own-rocket.md"));
         let ranges = [
             (range(&full_length), "high"),
             (range(&standard), "high"),
             (range(&enlarged), "high"),
             (range(&spacer), "high"),
-            (range(&cesaroni_full), "low"),
+            (range(&full_pad), "low"),
         ];
-        for page in &pages {
+        for page in [&motor_page, &limits] {
             for (range, way) in &ranges {
                 let phrase = format!("{range} caliber {way}");
                 assert!(page.contains(phrase.as_str()), "a page: {phrase}");
             }
+        }
+        for phrase in [
+            format!("up to {} caliber high", print(spent_high)),
+            format!(
+                "from {} caliber low to {} caliber high",
+                print(swept_low),
+                print(swept_high)
+            ),
+        ] {
+            assert!(
+                motor_page.contains(phrase.as_str()),
+                "the motor page: {phrase}"
+            );
         }
     }
 }
