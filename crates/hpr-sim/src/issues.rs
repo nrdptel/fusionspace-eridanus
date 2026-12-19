@@ -940,8 +940,8 @@ pub enum KnownIssue {
     /// [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348): the roll damping
     /// past Mach 1.5, 11.7% to 27.5% high against the Basic Finner's in NOL's wind tunnel, Mach
     /// 1.53 to 2.76, and scored on no range curve there but DREV's. Near Mach 1.5 the roll forcing
-    /// reads higher still, so the roll rate canted fins drive reads high there, and low or about
-    /// right from Mach 2.3 ([`roll_issue_warnings`]).
+    /// reads high too, so which way the roll rate canted fins drive errs there isn't settled; from
+    /// Mach 2.3 it reads low or about right ([`roll_issue_warnings`]).
     SupersonicRollDamping,
     /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
     /// equations take the launch frame as inertial, so the Earth's rate enters a flight only
@@ -2149,8 +2149,8 @@ impl IssueWarning {
                 "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
                  27.5% high against the Basic Finner's in NOL's wind tunnel, Mach 1.53 to 2.76. \
                  No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
-                 reads higher still. So the roll rate the canted fins drive reads high there, and \
-                 low or about right from Mach 2.3"
+                 reads high too, so which way the roll rate the canted fins drive errs there isn't \
+                 settled. From Mach 2.3 it reads low or about right"
             ),
             // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
             KnownIssue::EarthRateLeftOut => "the rotational equations take the launch frame \
@@ -8912,11 +8912,10 @@ mod tests {
             let message = warning.message();
             assert!(message.contains("roll rate the"), "{message}");
             // The side: below Mach 1.5 the damping high, so the spin the fins drive reads low;
-            // near Mach 1.5 the forcing reads higher still, so the spin reads high there.
+            // near Mach 1.5 the forcing reads high too, so the spin's side isn't settled there.
             if warning.issue == KnownIssue::SupersonicRollDamping {
-                assert!(message.contains("reads high there"), "{message}");
+                assert!(message.contains("errs there isn't settled"), "{message}");
                 assert!(message.contains("low or about right"), "{message}");
-                assert!(!message.contains("reads low"), "{message}");
             } else {
                 assert!(message.contains("read low"), "{message}");
             }

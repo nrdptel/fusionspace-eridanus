@@ -2661,7 +2661,7 @@ What it leaves out:
   A flight with canted fins warns of it, and past Mach 1.5 of
   [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) too
   ([the roll warnings](../VALIDATION.md#the-roll-and-earth-rate-warnings)). The spin the fins
-  drive reads low below Mach 1.5, and high near it, where the forcing reads higher still.
+  drive reads low below Mach 1.5; near it, which way isn't settled.
 - A fast spin at low airspeed meets the fins at angles past stall, where the linear damping no longer holds. Valetudo spinning at 17 rad/s at 5 m/s (16 ft/s) meets the air 23° off at its fin tips.
 - The angle of attack: the measured roll effectiveness changes by up to 13% between 0° and ±4°
   (TN D-4014 Fig. 14). HPR Sim's is the same at every angle. A single fin's roll from its normal

@@ -1,7 +1,7 @@
 # ADR-446: M10.2b34: roll damping and the Earth's rate, and M10.2b3 met (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b34][m10-2b34] ([ADR-440][adr-440] decision 1), and with it [M10.2b3][m10-2b3]'s own *done when*, whole; warns of [#1033][i1033], [#1348][i1348] and [#1521][i1521] by name; changes no tolerance or reference
-- **Summary:** [ADR-440][adr-440] gave M10.2b34 the last three issues of M10.2b3. A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the Basic Finner. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. The spin reads low below Mach 1.5 and high near it. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so M10.2b3 is met.
+- **Summary:** [ADR-440][adr-440] gave M10.2b34 the last three issues of M10.2b3. A flight of a design with canted fins now warns of #1033: below Mach 1.5 no committed comparison checks the roll damping, and two public tunnel reports put it 66% to 99% high on the Basic Finner. Past Mach 1.5 it warns of #1348 too: the damping reads 11.7% to 27.5% high against the tunnel there. The spin reads low below Mach 1.5, its sign unsettled near it. Every flight where the Earth turns, the default, warns of #1521: the rotational equations leave the Earth's rate out. With these, all 117 issues the record sorts as flattering, mixed or of unknown sign are warned of by name, so M10.2b3 is met.
 
 [m10-2b34]: ../decisions-and-roadmap.md#m10-2b34
 [m10-2b3]: ../decisions-and-roadmap.md#m10-2b3
@@ -46,7 +46,8 @@ show in the trace a flight exports.
    with no canted fins meets neither: a cant is the one aerodynamic roll forcing here, so its spin stays near
    zero whatever the damping. Both say the damping reads high. #1033 says the spin the fins drive
    reads low, as far as their roll forcing is right; #1348 that near Mach 1.5 the forcing reads
-   higher still, so the spin reads high there, and low or about right from Mach 2.3.
+   high too, so which way the spin errs there isn't settled, and that from Mach 2.3 it reads low or
+   about right.
 
 2. **#1521 warns on every flight where the Earth turns.** `earth_rate_issue_warnings` gives
    `KnownIssue::EarthRateLeftOut` when the flight's Earth has `EarthRotation::Coriolis`, the
