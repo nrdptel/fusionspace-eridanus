@@ -2836,7 +2836,8 @@ A [tube fin](../glossary.md#tube-fin) set is a ring of short open tubes around t
 place of flat fins. HPR Sim flies each tube as an **annular wing** (a ring wing). That is a wing bent round into a tube, which lifts when the air meets it at an angle.
 
 **Only its parts are validated: no tube fin rocket's margin has been checked against a measured
-flight.** The one weak measurement of the tubes' center, a blower-jet test of four small models,
+flight.** The one weak measurement of the tubes' center, Avecilla's 1997 blower-jet test of four small
+models ([the NAR reports note, §1](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tube-fin-nar-reports.md#1-avecilla-stability-of-tube-fins-naram-39-1997-a-measured-cp)),
 can't tell HPR Sim and OpenRocket apart ([#228](https://github.com/nrdptel/fusionspace-eridanus/issues/228)). The ring wing's slope is within 3% of five rings measured in a wind tunnel,
 which were thick and cambered, not paper tubes. What the tubes do to each other and to the body is
 not modeled. Nothing measures it, and theory predicts more lift than HPR Sim gives

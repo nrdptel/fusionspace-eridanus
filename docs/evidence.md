@@ -576,6 +576,10 @@ The register holds 42 rows, as of December 15, 2026.
   - the private collection's .ork files, counted only
 
   It found no wind-tunnel or flight measurement of a tube fin's lift or center. The private collection has 8 .ork files (copies included) with a tube fin set. 1 of their flights has a parsing log, which can check an apogee but not the lift or center.
+- [G27](#g27), November 3, 2026, looked at:
+  - the NAR R&D reports on tube fins: Avecilla (1997), Rangitsch (2002), Staab (2012), VanMilligan (2013) and two with no usable number (docs/research/tube-fin-nar-reports.md)
+
+  It found one weak measured center of pressure, Avecilla's blower-jet test of four small models, which tells neither code from the other; no measured normal force. Staab's flights measure the drag, #228's.
 - [G27](#g27), November 22, 2026, looked at:
   - the CORE index, for tube-fin and tubular-fin titles
   - NC State's undergraduate fin-configuration tunnel page
