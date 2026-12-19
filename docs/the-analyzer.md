@@ -3,22 +3,20 @@
 The analyzer reads a rocket's flight log, says what it shows and how far to trust each reading,
 and sets it beside a simulation.
 
-This is the first page of the analyzer's guide, for a flier or a team with an altimeter's log who
-wants to know what their rocket did, and why it parted from the simulation. It says what the
+This is the first page of the analyzer's guide. It's for a flier or a team with an altimeter's
+log who wants to know what their rocket did and where the simulation missed. It says what the
 analyzer is, who it's for, how far its readings can be trusted, and how to install it.
 [A tour of the analyzer](analyzer-tour.md) comes next and shows it working.
 
-> **How far to trust it.** A test reads every number on this page from a committed report. The
-> analyzer's readings are the logger's own samples, not simulated. Each states a bound on its
-> error, set and checked on HPR Sim's synthetic flights. No real flight with a truth apart from
-> its log has checked them yet
-> ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)). The analyzer has
-> read 7 public teams' logs, each beside HPR Sim's flight of the team's design in its day's
-> reanalyzed weather ([report][residuals]). It read the apogee from 6 of them, and withheld the
-> other's with its reason. HPR Sim's apogees missed those 6 by −9.13% to +10.44% one by one,
-> 6.0% on average without signs. A miss is one flight against one simulation: it doesn't say
-> which is wrong. The safety code and the range safety officer (the RSO) decide whether a rocket
-> flies.
+> **How far to trust it.** A test reads every number on this page from a committed report. Each
+> reading states a bound on its error, set and checked on HPR Sim's synthetic flights. No real
+> flight with a truth apart from its log has checked them yet
+> ([the issue that tracks it](https://github.com/nrdptel/fusionspace-eridanus/issues/1052)). The
+> analyzer has read 7 public teams' logs, each beside HPR Sim's flight of the team's design in
+> its day's reanalyzed weather ([report][residuals]). It read the apogee from 6 of them and
+> withheld the other's. HPR Sim's apogees missed those 6 by −9.1% to +10.4% one by one, 6.0% on
+> average without signs. The safety code and the range safety officer (the RSO) decide whether a
+> rocket flies.
 
 ## What it is
 
@@ -26,16 +24,16 @@ It's three commands of the `hpr` command line, and none needs a network:
 
 - `hpr analyze` reads a log on its own, with no design file. It gives the liftoff, the apogee,
   the top speed, the landing, the flight time and the descent rates. Each comes with the bound
-  its error stayed within, most with an interval that held the truth nine times in ten, or is
-  withheld with the reason the log
-  can't support it ([Reading a flight log](reading-a-flight-log.md)). It reads the formats of
-  the altimeters it knows by itself, and any other logger's file once you say what its columns
-  hold ([Reading your own logger](your-own-logger.md)).
-- `hpr compare` sets the log beside HPR Sim's flight of the design: how far the heights, the
-  speeds and each reading lie apart, phase by phase
+  its error stayed within, and most with an interval that held the truth nine times in ten. A
+  reading the log can't support is withheld, with the reason
+  ([Reading a flight log](reading-a-flight-log.md)). It reads the altimeters it knows by their
+  own formats. Any other logger's file it reads once you say what its columns hold
+  ([Reading your own logger](your-own-logger.md)).
+- `hpr compare` sets the log beside HPR Sim's flight of the design. It shows how far the heights,
+  the speeds and each reading lie apart, phase by phase
   ([Comparing a flight with its simulation](comparing-a-flight.md)).
 - `hpr fit` moves the simulation's drag, impulse, wind and mass until it passes through the log's
-  heights, and gives most of them an interval
+  heights. It gives most of them an interval
   ([Fitting a simulation to a flight](fitting-a-flight.md)).
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
@@ -48,9 +46,9 @@ it. The first release is out, but the analyzer isn't ready to rely on yet.
 I built the analyzer for three kinds of user:
 
 - A flier who has flown and wants to know how high the rocket went and how fast it came down,
-  with the error stated rather than one bare number.
+  with the error stated.
 - A team that has to compare a flight with its simulation, as NASA Student Launch asks after
-  each subscale and full-scale flight, and wants to see where the two parted.
+  each subscale and full-scale flight.
 - A developer who wants a log reader inside a program or a notebook, for many makers' files.
 
 It doesn't download a log from an altimeter, so use the maker's program for that. It doesn't

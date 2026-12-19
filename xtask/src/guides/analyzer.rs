@@ -140,9 +140,9 @@ pub(super) fn landing_quotes() -> Vec<Quote> {
             holes: |r| Ok(vec![flight_count(r)?.to_string()]),
         },
         Quote {
-            template: "It read the apogee from {} of them, and withheld the other's with its \
-                       reason. HPR Sim's apogees missed those {} by {} to {} one by one, {} on \
-                       average without signs",
+            template: "It read the apogee from {} of them and withheld the other's. HPR Sim's \
+                       apogees missed those {} by {} to {} one by one, {} on average without \
+                       signs",
             holes: |r| {
                 let read = withheld_one(r)?;
                 let (least, most, unsigned, _) = spread(r)?;
@@ -183,8 +183,8 @@ fn spread(r: &Reports) -> Result<(String, String, String, String), String> {
     let unsigned = misses.iter().map(|miss| miss.abs()).sum::<f64>() / count;
     let signed = misses.iter().sum::<f64>() / count;
     Ok((
-        signed_percent(least, 2),
-        signed_percent(most, 2),
+        signed_percent(least, 1),
+        signed_percent(most, 1),
         percent(unsigned, super::MEAN_DECIMALS),
         signed_percent(signed, super::MEAN_DECIMALS),
     ))
@@ -262,14 +262,14 @@ fn against_interval(it: &Readings) -> &'static str {
 pub(super) fn tour_quotes() -> Vec<Quote> {
     vec![
         Quote {
-            template: "It's one of {} public teams' logs the analyzer has read, where HPR Sim's \
-                       apogees missed the logged ones by {} on average without signs",
+            template: "It's one of {} public teams' logs the analyzer has read. Where it read the \
+                       apogee, HPR Sim's missed the logged one by {} on average without signs",
             holes: |r| Ok(vec![flight_count(r)?.to_string(), spread(r)?.2]),
         },
         Quote {
-            template: "Of the {} flights whose log reaches the landing and reads the apogee, the \
-                       one whose apogee miss, without its sign, is the median is {}, the report's \
-                       case {}",
+            template: "Of the {} flights whose log reaches the landing and reads the apogee, it \
+                       takes the one whose miss, without its sign, is the median. That's {}, the \
+                       report's case {}",
             holes: |r| {
                 let it = median_flight(r)?;
                 Ok(vec![
@@ -280,8 +280,8 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
             },
         },
         Quote {
-            template: "{}'s log read the apogee at {} above the pad, within {}, with an interval \
-                       of {} to {}, at {} s after liftoff",
+            template: "{}'s log read the apogee at {} above the pad, {} s after liftoff. Its \
+                       bound is {}, and its interval runs from {} to {}",
             holes: |r| {
                 let it = median_flight(r)?;
                 let name = title(r, &it.flight)?;
@@ -289,11 +289,11 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                 let at = readings(r)?;
                 Ok(vec![
                     name,
-                    meters(at.logged, 1),
-                    meters(at.bound, 1),
-                    meters(at.low, 1),
-                    meters(at.high, 1),
+                    meters(at.logged, 0),
                     fixed(at.logged_s, 2),
+                    meters(at.bound, 0),
+                    meters(at.low, 0),
+                    meters(at.high, 0),
                 ])
             },
         },
@@ -304,9 +304,9 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                 let at = readings(r)?;
                 let miss = miss(r, &median_flight(r)?)?;
                 Ok(vec![
-                    meters(at.simulated, 1),
+                    meters(at.simulated, 0),
                     fixed(at.simulated_s, 2),
-                    signed_percent(miss, 2),
+                    signed_percent(miss, 1),
                     read(miss).to_owned(),
                     against_interval(&at).to_owned(),
                 ])
@@ -470,7 +470,7 @@ mod tests {
         let (least, most, unsigned, signed) = spread(&r).unwrap();
         assert_eq!(
             (least.as_str(), most.as_str(), unsigned.as_str()),
-            ("−10.00%", "+4.00%", "7.0%")
+            ("−10.0%", "+4.0%", "7.0%")
         );
         assert_eq!(signed, "−3.0%");
         assert_eq!(withheld_one(&r).unwrap(), 2);
@@ -486,9 +486,9 @@ mod tests {
         let r = Reports::load(&root).unwrap();
         let it = readings(&r).unwrap();
         let miss_now = miss(&r, &median_flight(&r).unwrap()).unwrap();
-        let (logged, simulated) = (written(it.logged, 1), written(it.simulated, 1));
+        let (logged, simulated) = (written(it.logged, 0), written(it.simulated, 0));
         let miss_written = (simulated - logged) / logged * 100.0;
-        assert_eq!(signed_percent(miss_written, 2), signed_percent(miss_now, 2));
+        assert_eq!(signed_percent(miss_written, 1), signed_percent(miss_now, 1));
         assert_eq!(read(miss_now) == "low", simulated < logged);
         // The interval the page gives holds the logged apogee it gives.
         assert!(it.low <= it.logged && it.logged <= it.high);

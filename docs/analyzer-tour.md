@@ -16,10 +16,10 @@ covers it in full.
 > invented, made from a simulation with its heights read low, so it shows the reading, not a real
 > flight.
 >
-> The tour ends on a public flight. It's one of 7 public teams' logs the analyzer has read, where
-> HPR Sim's apogees missed the logged ones by 6.0% on average without signs
+> The tour ends on a public flight. It's one of 7 public teams' logs the analyzer has read. Where
+> it read the apogee, HPR Sim's missed the logged one by 6.0% on average without signs
 > ([report][residuals]). A miss is one flight against one simulation: it doesn't say which is
-> wrong. The tour gives ranges, not verdicts. The safety code and the range safety officer (the
+> wrong. The safety code and the range safety officer (the
 > RSO) decide whether a rocket flies.
 
 ## Read a log
@@ -27,8 +27,7 @@ covers it in full.
 **`hpr analyze` reads a log on its own, with no design file, and says what the rocket did.** The
 tour's log is
 [`validation/fixtures/logs/compare/level-1-flown.csv`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/compare/level-1-flown.csv).
-It is the guide rocket's flight in a wind, with its heights read low and rounded to a foot, as a
-logger's table of altitudes would hold them
+It is the guide rocket's flight in a wind, with its heights read low and rounded to a foot
 ([how it is made](https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/fixtures/logs/compare/make.py)).
 Its mapping file says what its one column holds and in which unit, as you'd write one for your own
 logger ([Reading your own logger](your-own-logger.md)).
@@ -39,18 +38,18 @@ terminal shows it, with five parts marked:
 
 ![What `hpr analyze` prints for the guide rocket's log, as a terminal shows it, with balloons A to E at how the file was read, the readings, the smoothed apogee and health card, the trust note and the warnings.](images/analyzer-tour-analyze.svg)
 
-- **A, how it was read.** The file, the mapping that read it, how many samples it holds and over
-  what time, and the logger's sampling and step, which set how fine any reading can be.
+- **A, how it was read.** The file, the mapping that read it, and how many samples it holds over
+  what time. Then the logger's sampling and step, which set how fine a reading can be.
 - **B, the readings.** The liftoff, the apogee, the top speed, the landing, the flight time, the
   descent rates, the top acceleration and the burnout. Each gives the bound its error stayed
-  within on HPR Sim's synthetic flights, and most give an interval the truth fell in nine times
+  within on HPR Sim's synthetic flights. Most also give an interval the truth fell in nine times
   in ten. An interval need not hold its reading: liftoff is read late, so its interval lies
   before it ([the intervals](physics/log-readings.md#the-90-intervals)). A reading the log can't
   support is withheld, with the reason. Here the top speed is: the climb is fast enough that the
   barometer's port may read the flow over the nose.
 - **C, the smoother.** A second reading of the apogee, from a track smoothed through every
-  sample, and a health card that says how many samples it weighed and which stretches it
-  trusted less ([the smoother](physics/smoother.md)).
+  sample. Under it, a health card says how many samples the smoother weighed and which stretches
+  it trusted less ([the smoother](physics/smoother.md)).
 - **D, how far to trust it.** What the readings are, what their bounds were checked on, and what
   to do before relying on them.
 - **E, the warnings.** Each names a known gap in how the readings or the smoother work, the issue
@@ -227,43 +226,42 @@ note: a log's main altitude, or a column you mapped, is taken as a barometer's: 
 
 <!-- cli: end -->
 
-- **The header** says what was flown and in what air. With no weather given, the design flies in
+- The header says what was flown and in what air. With no weather given, the design flies in
   the standard atmosphere and no wind, which this log's flight didn't have. It also says how the
   two clocks were lined up, and that the simulation's height is read as the log's barometer would
   read it.
-- **The residuals** are the logged height and speed less the simulated ones, phase by phase. The
+- The residuals are the logged height and speed less the simulated ones, phase by phase. The
   log's heights were read low, so the height's residuals are below zero all the way.
-- **The readings** set each of the log's readings beside the same reading taken from the
+- The readings set each of the log's readings beside the same reading taken from the
   simulation. One withheld on the log is withheld on both.
 
-A residual can't say whether the log, the simulation or the clocks got it wrong. To find which of
-the simulation's inputs would explain the flight, [Fitting a simulation to a flight](fitting-a-flight.md)
-moves the drag, impulse, wind and mass until the simulation passes through the log.
+A residual can't say whether the log, the simulation or the clocks got it wrong.
+[Fitting a simulation to a flight](fitting-a-flight.md) finds which inputs would explain the
+flight. It moves the drag, impulse, wind and mass until the simulation passes through the log.
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
 ## A public flight
 
 The guide rocket's log is invented, so it says nothing about real loggers. The public teams'
 logs in the [residuals report][residuals] are real. The analyzer reads each one as it reads any
-log, and HPR Sim flies the team's design in a [reanalysis](glossary.md#reanalysis) of its day's
+log. HPR Sim flies the team's design in a [reanalysis](glossary.md#reanalysis) of its day's
 weather, read as the team's altimeter would read it.
 
 The tour takes the middle one by a rule, not by choice. Of the 5 flights whose log reaches the
-landing and reads the apogee, the one whose apogee miss, without its sign, is the median is Genesis, EuRoC 2023, the
-report's case *genesis*. EuRoC is the European Rocketry Challenge. If a rerun of the report moves
+landing and reads the apogee, it takes the one whose miss, without its sign, is the median.
+That's Genesis, EuRoC 2023, the report's case *genesis*. EuRoC is the European Rocketry Challenge. If a rerun of the report moves
 the middle, the tour moves to the new one.
 
-Genesis's log read the apogee at 2,915.3 m (9,565 ft) above the pad, within 214.5 m (704 ft),
-with an interval of 2,779.6 m (9,119 ft) to 3,049.6 m (10,005 ft), at 23.69 s after liftoff.
-Read the same way, HPR Sim's flight of its design topped out at 2,745.2 m (9,007 ft), at
-23.04 s. That's a miss of
-−5.84%, so HPR Sim read low, below the log's interval. For a waiver or a field's ceiling, a low
+Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
+bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,050 m (10,007 ft).
+Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
+That's a miss of −5.8%, so HPR Sim read low, below the log's interval. For a waiver or a field's ceiling, a low
 reading is the side that flatters: the rocket climbs past the height that was planned for.
 
 One flight says little alone, so here it is beside the rest. Of the report's 7 logs, the analyzer
 read the apogee from 6. It withheld the other's: that log's top is a spike, such as a charge's,
-so which sample is the apogee can't be told. On those 6, HPR Sim's apogee missed by −9.13% to
-+10.44% one by one, 6.0% on average without signs and +1.0% with them. The report's known issues
+so which sample is the apogee can't be told. On those 6, HPR Sim's apogee missed by −9.1% to
++10.4% one by one, 6.0% on average without signs and +1.0% with them. The report's known issues
 say the altimeters are taken as barometric without evidence, and the designs' fin edges are
 guesses.
 
