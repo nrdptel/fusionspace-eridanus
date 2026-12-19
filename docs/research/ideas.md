@@ -1,30 +1,26 @@
 # Ideas backlog
 
-Every idea from Neer's 2026-10-03 review of the project, where he accepted all of each research
-pass, plus his own, custom ejection charge sizing. Ideas live here, not in the roadmap
-([ADR-144, that review's decisions][adr-144]). This page holds the rules and the scope
-questions; the ideas themselves are in the theme notes below, one line each.
+Every idea from Neer's 2026-10-03 review of the project, where he accepted all of each research pass, plus his own, custom
+ejection charge sizing. Ideas live here, not in the roadmap ([ADR-144, that review's decisions][adr-144]). This page holds
+the rules and the scope questions; the ideas themselves are in the theme notes below, one line each.
 
 ## Tiers
 
-- **NEXT**: feeds a queued milestone: [M4.5, flying a `.ork` as saved][m4-5] or
-  [M1.14, accuracy inside the envelope][m1-14]. Only these are in the roadmap already.
-- **SOON**: the phase after the queue; most attach to an existing milestone, such as
-  [M6.3, competition rules][m6-3], [M6.4, airbrakes][m6-4] or the flight-log milestones
-  [M7.1][m7-1] to [M7.4][m7-4].
+- **NEXT**: feeds a queued milestone: [M4.5, flying a `.ork` as saved][m4-5] or [M1.14, accuracy inside the envelope][m1-14].
+  Only these are in the roadmap already.
+- **SOON**: the phase after the queue; most attach to an existing milestone, such as [M6.3, competition rules][m6-3], [M6.4,
+  airbrakes][m6-4] or the flight-log milestones [M7.1][m7-1] to [M7.4][m7-4].
 - **LATER**: the UI phase, community features and moonshots.
-- **MAINTAINER'S CALL**: money, outreach, accounts or a change of scope. Listed below, for the
-  maintainer to decide.
-- **PROMOTED**: moved into the roadmap, with the milestone named, such as
-  [M8.3, CAD interop][m8-3] from Neer's own idea of the same day.
+- **MAINTAINER'S CALL**: money, outreach, accounts or a change of scope. Listed below, for the maintainer to decide.
+- **PROMOTED**: moved into the roadmap, with the milestone named, such as [M8.3, CAD interop][m8-3] from Neer's own idea of
+  the same day.
 
 ## Promotion rule
 
-An idea moves into the roadmap only with a named user, the workflow it serves and a *done when*.
-At most 3 user-facing surfaces are in progress at once. Safety-relevant outputs follow the
-guardrails in [ADR-144][adr-144]: estimates with ranges, never a go/no-go; the range safety
-officer (RSO) and the safety code decide; charge sizing always says "ground test first"; each
-safety number has a test pinning which way it errs.
+An idea moves into the roadmap only with a named user, the workflow it serves and a *done when*. At most 3 user-facing
+surfaces are in progress at once. Safety-relevant outputs follow the guardrails in [ADR-144][adr-144]: estimates with ranges,
+never a go/no-go; the range safety officer (RSO) and the safety code decide; charge sizing always says "ground test first";
+each safety number has a test pinning which way it errs.
 
 ## Theme notes
 
@@ -35,31 +31,28 @@ against real flights](ideas-accuracy.md) and [its continuation](ideas-accuracy-2
 
 ## The suite's new lines and the second pass (2026-10-04)
 
-PROMOTED to the roadmap's Phase 9, after release 1.0 ([ADR-162, the suite and its releases][adr-162]): a
-motor designer, a recovery designer for custom parachutes, and avionics. Their research:
-[propulsion](suite-propulsion.md), [parachutes](suite-parachutes.md), [avionics](suite-avionics.md).
-PROMOTED by [ADR-163, the second pass][adr-163]: Student Launch and IREC submission packs, a declared
-apogee with its bound and a ballast solver (M6.6); ejection-charge sizing (M6.7); Monte Carlo from the
-CLI and Python (M4.6); pad day on a phone (M9.4).
+PROMOTED to the roadmap's Phase 9, after release 1.0 ([ADR-162, the suite and its releases][adr-162]): a motor designer, a
+recovery designer for custom parachutes, and avionics. Their research: [propulsion](suite-propulsion.md),
+[parachutes](suite-parachutes.md), [avionics](suite-avionics.md). PROMOTED by [ADR-163, the second pass][adr-163]: Student
+Launch and IREC submission packs, a declared apogee with its bound and a ballast solver (M6.6); ejection-charge sizing (M6.7);
+Monte Carlo from the CLI and Python (M4.6); pad day on a phone (M9.4).
 
 ## Neer's 2026-10-06 ideas and 2026-10-07 field tools, guides and parts catalog
 
-Placed by [ADR-191, the 2026-10-06 ideas][adr-191], [ADR-194, the field tools][adr-194], [ADR-195, the
-guides][adr-195] and [ADR-196, the product guides][adr-196]; the ideas are in
-[avionics](ideas-avionics.md#neers-2026-10-06-ideas), [competitions and
-clubs](ideas-competitions-and-clubs.md#neers-2026-10-07-field-tools) and [the ecosystem
-note](ideas-ecosystem-and-ui.md#neers-2026-10-07-guides-and-product-guides).
-The parts catalog's ideas were placed by [ADR-197, the parts catalog][adr-197]; research in [parts catalog](parts-catalog.md).
+Placed by [ADR-191, the 2026-10-06 ideas][adr-191], [ADR-194, the field tools][adr-194], [ADR-195, the guides][adr-195] and
+[ADR-196, the product guides][adr-196]; the ideas are in [avionics](ideas-avionics.md#neers-2026-10-06-ideas), [competitions
+and clubs](ideas-competitions-and-clubs.md#neers-2026-10-07-field-tools) and [the ecosystem
+note](ideas-ecosystem-and-ui.md#neers-2026-10-07-guides-and-product-guides). The parts catalog's ideas were placed by
+[ADR-197, the parts catalog][adr-197]; research in [parts catalog](parts-catalog.md).
 
-- PROMOTED: a catalog of hpr's own beside OpenRocket's, every value sourced and dated; search, a
-  parts list to buy from, parachutes with their Cd's area, motor hardware, more makers (M5.6a to
-  M5.6d); a part picker in the editor (M9.1).
+- PROMOTED: a catalog of hpr's own beside OpenRocket's, every value sourced and dated; search, a parts list to buy from,
+  parachutes with their Cd's area, motor hardware, more makers (M5.6a to M5.6d); a part picker in the editor (M9.1).
 - LATER: masses flyers measure, sent in with their scale's resolution.
 - LATER: a "vendor confirmed" flag for data a maker sends.
 - LATER: live prices through `hpr-net`, cached and dated.
 - LATER: regional vendors (Klima, Wizard Rockets); parts that fit `.orc` offered upstream.
 
-## Earlier planning reviews (2026-10-08 to 2026-12-08)
+## Earlier planning reviews (2026-10-08 to 2026-12-14)
 
 PROMOTED: OpenRocket's newest release as the bar ([M2.3c3][m2-3c3]), the gap to it by cause ([ADR-226][adr-226]) with
 OpenRocket's supersonic ogive drag as its own cause ([M2.3c6][m2-3c6], [ADR-273][adr-273]), apogees past Mach 1
@@ -77,45 +70,49 @@ speed off the rail, [M2.14][m2-14]). To [its continuation](ideas-accuracy-2.md):
 [M2.15][m2-15]), 11-22 ([ADR-370][adr-370]; the next flight from the last one's log, [M2.16][m2-16]), 11-26
 ([ADR-380][adr-380]; time to apogee, [M2.17][m2-17]) and 11-28 ([ADR-388][adr-388]; the top speed, [M2.18][m2-18]). To [the
 third part](ideas-accuracy-3.md): 12-01 ([ADR-398][adr-398]; the pitch wavelength against the gyro logs, [M2.19][m2-19]) and
-12-04 ([ADR-401][adr-401]; the fast flights' top speed against the accelerometer logs, [M2.20][m2-20]), and the three of 12-08
-([ADR-413][adr-413]), which promoted none.
+12-04 ([ADR-401][adr-401]; the fast flights' top speed against the accelerometer logs, [M2.20][m2-20]), and the three each of
+12-08 ([ADR-413][adr-413]) and 12-14 ([ADR-428][adr-428]), which promoted none.
 
-## The 2026-12-14 planning review
+## The 2026-12-18 planning review
 
-Placed with [ADR-428][adr-428], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON:
+Placed with [ADR-444][adr-444], which promotes none while nine measurements against the logs wait. Three new ideas, each SOON:
 
-- SOON: the apogee ranges' mass, centered on how much heavier built rockets fly. User: a flyer reading `hpr sim`'s 50% and 90%
-  apogee ranges for a design file whose finished rocket nobody has weighed, before a waiver or a record attempt. The scattered
-  flights behind those ranges draw the rocket's mass without motors around the file's own figure, with a standard deviation of
-  10.75% ([the ranges' report][ranges]). 23 rockets flew a median 6.8% heavier than their files (interquartile range −0.8% to
-  +13.2%) ([as-built mass](as-built-mass-growth.md)). On [the collection][fixture]'s 60 logged flights, 31 logs fall below the
-  50% range and 11 above it, and 9 below the 90% range and 1 above it: the ranges sit high. Workflow: where the file weighs no
-  stage as a whole, by the rule [#479](https://github.com/nrdptel/fusionspace-eridanus/issues/479) fixes, the scattered flights
-  draw that mass around the file's figure raised by the median growth, with the measured spread; a file that weighs a whole
-  stage is flown as now. Moves: `uncertainty.range-50` (30.00%) and `uncertainty.range-90` (83.33%), toward 50% and 90%. *Done
-  when:* the rule, each level's expected share and the expected count of logs above each range's top are merged before any
-  range is flown with the growth; the report gives each level's share with its Clopper–Pearson bounds and the logs below and
-  above it, on each half; and a test pins which way the 90% range's top errs, since a top too low flatters a waiver's ceiling,
-  with a mutation probe that centers the mass too heavy.
-- SOON: a ground wind reading grown with height. User: a flyer with a handheld anemometer and no forecast file, who enters the
-  wind read at the pad. HPR Sim flies an entered wind at every height, while by day over open grass the wind at 300 m to 1,500
-  m runs 1.5 to 1.8 times a reading taken 2 m up, so a 1 km to 3.3 km flight lands 35% to 41% short of where the measured
-  median profile puts it ([wind shear](launch-field-wind-shear.md)). Workflow: the wind is entered with the height it was read
-  at and grown with the measured daytime profile. Moves: `accuracy.landing`, the row [M2.13][m2-13] adds to the scoreboard,
-  once M2.13 flies the logged reading where a flight has one (a side row till then). *Done when:* the profile, and the record
-  of which flights carry a flyer's reading, are merged before any tracked landing is read; the report gives the landing error
-  with the reading flown flat and grown, on each half, each holding a flight with a reading; and a test pins that a reading
-  taken 2 m up never flies less drift than the same speed read at 10 m, since too little drift flatters a field's size.
-- SOON: part of the last flight's miss carried to the next. User: a flyer predicting a rocket's next flight from its last log.
-  Over 33 public pairs, the next prediction scaled by the last flight's logged over predicted apogee left a mean absolute error
-  of 7.0% against 8.2% with nothing carried (17 pairs better, 13 worse, p = 0.58: not shown), and the next flight's error
-  follows the last one's with a slope of 0.69 (95% interval 0.31 to 0.89): carrying the whole miss overcorrects ([one flight's
-  fit for the next](refit-drag-next-flight.md)). Workflow: that ratio is carried raised to a fixed power under 1. Moves:
-  `accuracy.second-flight`, the row [M2.16][m2-16] adds, once M2.16 carries the part. *Done when:* the power is fixed on
-  synthetic pairs and merged before any later flight's log is read; the report gives the error with nothing carried, the whole
-  ratio and the part, on each half, each with its signed mean, and a sign test of the last two; and a test pins that the part
-  never moves an apogee further than the whole ratio would, and that after a flight above its prediction it raises the next by
-  the power's share, never less, since too little flatters a waiver's ceiling, with a mutation probe that carries too little.
+- SOON: the motor a log shows, held to the motor the design file names. User: a flyer setting a log beside its simulation with
+  `hpr compare`. A design file can hold several motor choices, and the one flown is not always the one compared: another
+  simulator's accuracy page sets a blind flight aside with "Flown motor does not match the .ork motor" ([Astraea][astraea],
+  read 2026-12-18). Of the three inputs the collection's report moves, the motor's total impulse moves the apogee most, 1.045%
+  for each 1% ([its sensitivity runs][sens]). Workflow: the log's burn, from liftoff to the end of the boost as the boost cut
+  reads it, is set against the named motor's burn time from its curve; a flight whose two differ by more than a tolerance fixed
+  beforehand is marked as not confirmed. Moves: `accuracy.collection` and `bias.collection`, as shown figures beside the held
+  ones, never a correction. *Done when:* the tolerance is fixed from the certified motors' burn-time scatter and the cut's own
+  timing error on synthetic logs, and merged before any flight's error is read by it; the report counts the flights confirmed,
+  not confirmed and not readable, with each group's mean and mean absolute error, a group under five flights held back; `hpr
+  compare` prints both burn times where they disagree; and a test pins that a log whose burn is half the named motor's is never
+  marked confirmed, with a mutation probe that widens the tolerance.
+- SOON: the descent rate with the drogue's drag left out. User: a flyer sizing a main for a dual-deploy rocket, whose drogue
+  stays out beside the open main. HPR Sim adds the two canopies' drag areas. No test was found of a small canopy hanging
+  several main widths below a large one, and every measured loss between close canopies makes the real fall faster ([the drogue
+  beside a main](drogue-beside-main-drag.md)). If the drogue adds nothing, the landing is √(1+r) times as fast as simulated,
+  where r is the drogue's drag area over the main's: 2.5% faster at r = 0.05 and 9.5% at 0.2. Over 117 dual-deploy designs the
+  median r is 0.117, worth 5.7%; the note's central estimate is 1.1%. Workflow: where both canopies are open, `hpr sim`'s
+  landing line gives the speed with the drogue's drag left out beside the plain sum, and [M2.12][m2-12]'s report gains the same
+  column. Moves: `accuracy.descent`, the row M2.12 adds to the scoreboard (a side column till then). *Done when:* the column's
+  rule is merged before any log's descent is read ([ADR-338][adr-338]'s rule); the report gives both rates' signed mean and
+  mean absolute error on the flights that land under both canopies, on each half, a group under five flights held back; and a
+  test pins that the rate with the drogue left out is never slower than the plain sum, since a landing speed too low flatters,
+  with a mutation probe that counts the drogue twice.
+- SOON: the apogee ranges' shares with each design counted once. User: a reader of the scoreboard asking how far `hpr sim`'s
+  50% and 90% ranges can be trusted on a rocket outside the collection. The collection's 60 flights are of 42 distinct designs,
+  and 24 of them of 10 ([the collection's report][fixture]), so flights of one rocket share its file's errors. The ranges' 95%
+  bounds count each flight as independent: 18.84% to 43.21% around the 50% range's 30.00%, and 71.47% to 91.71% around the 90%
+  range's 83.33% ([the ranges' report][ranges]). Another simulator gives its 90% interval's coverage both ways over 61 flights
+  of 26 airframes: 85.4% with each airframe weighted once, 70.5% by flight ([Astraea][astraea], read 2026-12-18). Workflow:
+  beside each level's share of flights, the report gives the share with each design weighted once, a design's share being the
+  part of its flights inside, with a 95% interval from a bootstrap that resamples designs. Moves: `uncertainty.range-50` and
+  `uncertainty.range-90`, as shown figures beside the held ones. *Done when:* the weighting and the interval's rule are merged
+  before either is computed on the logs; the report gives both countings on every flight compared and on each half; a test on a
+  made-up set, one design flown many times beside designs flown once, pins the design-counted share against a hand count and
+  that its interval is no narrower than the flight-counted one; and each level's verdict keeps its rule.
 
 ## MAINTAINER'S CALL (money, outreach)
 
@@ -198,3 +195,6 @@ Placed with [ADR-428][adr-428], which promotes none while nine measurements agai
 [adr-413]: ../decisions/0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
 [ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
 [adr-428]: ../decisions/0428-the-2026-12-14-review-nine-still-wait-and-the-bias-causes-sized.md
+[adr-444]: ../decisions/0444-the-2026-12-18-review-nine-still-wait-the-override-split-read-and-the-finish-test-moved-up.md
+[astraea]: https://github.com/akhan157/astraea/blob/main/docs/accuracy.md
+[sens]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md#what-the-bias-is-sensitive-to-issue-479

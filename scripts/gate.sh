@@ -115,8 +115,9 @@
 # Markdown file, or xtask's site checks) against origin/main, and runs right after fmt. A failing
 # pages step stops the run as fmt does: the site step would fail the same way after the code
 # steps had run (the site step failed in 21 of its 54 runs from 2026-10-12 to 10-13, about 9
-# of them on page checks this step runs). Name it to run it alone (`scripts/gate.sh pages`), or set
-# GATE_PAGES=0 to leave it out.
+# of them on page checks this step runs). One run reports every page check that fails, each with
+# its findings, and ends on a line that names them; until 2026-12-19 it stopped at the first.
+# Name it to run it alone (`scripts/gate.sh pages`), or set GATE_PAGES=0 to leave it out.
 # Step site: `xtask site --locked --cache`. It lays out and measures again only the pages whose
 # built HTML, or a figure in it, changed since its last passing run (its date of issue left out),
 # and reuses that run's results for the rest; every page, with the canaries, when there is no

@@ -4,7 +4,7 @@
 - **Summary:** Nine promoted measurements against the logs wait unstarted, so by ADR-413 this review promotes none; no tolerance against logged flights is met, so it tightens none. What changed is what is known of the collection's +8.01% apogee bias. Notes since ADR-413 size four candidate causes: the coast's angle of attack, the rail's lean and the turn off the rail are each a point and a half or less, while built rockets' extra mass could be 27% to 77% of it if no file is weighed. 46 of the 83 files override a whole stage's mass, as OpenRocket's guides advise for a weighed rocket. Splitting the flights by that override, the cheapest test of the largest candidate, moves to P-high.
 
 [queue]: ../ROADMAP.md#queue
-[ideas]: ../research/ideas.md#the-2026-12-14-planning-review
+[ideas]: ../research/ideas-accuracy-3.md#from-the-2026-12-14-planning-review-adr-428
 [m1-14]: ../decisions-and-roadmap.md#m1-14
 [m2-12]: ../decisions-and-roadmap.md#m2-12
 [m2-13]: ../decisions-and-roadmap.md#m2-13

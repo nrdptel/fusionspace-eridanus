@@ -113,6 +113,45 @@ Its three new ideas, each SOON:
   a permutation test of the trend (Spearman's rank correlation, 100,000 shuffles on a stated seed); and a band of fewer than five
   flights is merged with its neighbor.
 
+## From the 2026-12-14 planning review ([ADR-428][adr-428])
+
+That review promoted none: nine measurements against the logs still waited in [the queue](../ROADMAP.md#queue).
+Its three new ideas, each SOON:
+
+
+- SOON: the apogee ranges' mass, centered on how much heavier built rockets fly. User: a flyer reading `hpr sim`'s 50% and 90%
+  apogee ranges for a design file whose finished rocket nobody has weighed, before a waiver or a record attempt. The scattered
+  flights behind those ranges draw the rocket's mass without motors around the file's own figure, with a standard deviation of
+  10.75% ([the ranges' report][ranges]). 23 rockets flew a median 6.8% heavier than their files (interquartile range −0.8% to
+  +13.2%) ([as-built mass](as-built-mass-growth.md)). On [the collection][fixture]'s 60 logged flights, 31 logs fall below the
+  50% range and 11 above it, and 9 below the 90% range and 1 above it: the ranges sit high. Workflow: where the file weighs no
+  stage as a whole, by the rule [#479](https://github.com/nrdptel/fusionspace-eridanus/issues/479) fixes, the scattered flights
+  draw that mass around the file's figure raised by the median growth, with the measured spread; a file that weighs a whole
+  stage is flown as now. Moves: `uncertainty.range-50` (30.00%) and `uncertainty.range-90` (83.33%), toward 50% and 90%. *Done
+  when:* the rule, each level's expected share and the expected count of logs above each range's top are merged before any
+  range is flown with the growth; the report gives each level's share with its Clopper–Pearson bounds and the logs below and
+  above it, on each half; and a test pins which way the 90% range's top errs, since a top too low flatters a waiver's ceiling,
+  with a mutation probe that centers the mass too heavy.
+- SOON: a ground wind reading grown with height. User: a flyer with a handheld anemometer and no forecast file, who enters the
+  wind read at the pad. HPR Sim flies an entered wind at every height, while by day over open grass the wind at 300 m to 1,500
+  m runs 1.5 to 1.8 times a reading taken 2 m up, so a 1 km to 3.3 km flight lands 35% to 41% short of where the measured
+  median profile puts it ([wind shear](launch-field-wind-shear.md)). Workflow: the wind is entered with the height it was read
+  at and grown with the measured daytime profile. Moves: `accuracy.landing`, the row [M2.13][m2-13] adds to the scoreboard,
+  once M2.13 flies the logged reading where a flight has one (a side row till then). *Done when:* the profile, and the record
+  of which flights carry a flyer's reading, are merged before any tracked landing is read; the report gives the landing error
+  with the reading flown flat and grown, on each half, each holding a flight with a reading; and a test pins that a reading
+  taken 2 m up never flies less drift than the same speed read at 10 m, since too little drift flatters a field's size.
+- SOON: part of the last flight's miss carried to the next. User: a flyer predicting a rocket's next flight from its last log.
+  Over 33 public pairs, the next prediction scaled by the last flight's logged over predicted apogee left a mean absolute error
+  of 7.0% against 8.2% with nothing carried (17 pairs better, 13 worse, p = 0.58: not shown), and the next flight's error
+  follows the last one's with a slope of 0.69 (95% interval 0.31 to 0.89): carrying the whole miss overcorrects ([one flight's
+  fit for the next](refit-drag-next-flight.md)). Workflow: that ratio is carried raised to a fixed power under 1. Moves:
+  `accuracy.second-flight`, the row [M2.16][m2-16] adds, once M2.16 carries the part. *Done when:* the power is fixed on
+  synthetic pairs and merged before any later flight's log is read; the report gives the error with nothing carried, the whole
+  ratio and the part, on each half, each with its signed mean, and a sign test of the last two; and a test pins that the part
+  never moves an apogee further than the whole ratio would, and that after a flight above its prediction it raises the next by
+  the power's share, never less, since too little flatters a waiver's ceiling, with a mutation probe that carries too little.
+
 [score]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/scoreboard.md
 [adr-398]: ../decisions/0398-the-2026-12-01-review-the-pitch-wavelength-held-to-the-gyro-logs-predictions-first.md
 [m2-19]: ../decisions-and-roadmap.md#m2-19
@@ -126,3 +165,7 @@ Its three new ideas, each SOON:
 [adr-413]: ../decisions/0413-the-2026-12-08-review-no-promotion-while-nine-measurements-wait.md
 [fixture]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
 [m1-14]: ../decisions-and-roadmap.md#m1-14
+[adr-428]: ../decisions/0428-the-2026-12-14-review-nine-still-wait-and-the-bias-causes-sized.md
+[ranges]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/apogee-ranges.md
+[m2-13]: ../decisions-and-roadmap.md#m2-13
+[m2-16]: ../decisions-and-roadmap.md#m2-16

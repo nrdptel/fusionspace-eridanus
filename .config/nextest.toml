@@ -1,11 +1,17 @@
 # cargo-nextest's settings for this workspace: `scripts/gate.sh`'s test step and CI's test parts
 # read them.
 
-# A test that times itself against a wall-clock bound (an `elapsed()` assert) runs alone, with
-# the whole machine to itself. Beside the heaviest tests on a four-core runner, one that took 5 to
-# 15 s on earlier nights took 92 s and then 268 s against its 60 s bound (#2070, on the Intel
-# Mac's nightly part). Each bound stays as it is; only the company changes. A new test that times
-# itself joins this list; the damaged-input tests' per-read timeouts are #2077's to decide.
+# A test that times itself against a wall-clock bound (an `elapsed()` assert) takes four test
+# slots: every slot of a four-core runner, so it runs alone there, and of a smaller one, since
+# nextest gives a test that asks for more slots than there are all of them. Beside the heaviest
+# tests on a four-core runner, one that took 5 to 15 s on earlier nights took 92 s and then 268 s
+# against its 60 s bound (#2070, on the Intel Mac's nightly part). Each bound stays as it is; only
+# the company changes. Four, not every core: on a ten-core machine a test that needs every slot
+# starts only once every test running has ended, and the eight of them made a run of the
+# workspace's tests about 53 s longer than four slots do (329 s and 329 s, against 285 s and
+# 267 s on four slots and 269 s with no rule; 2026-12-19, one after the other on a warm build).
+# A new test that times itself joins this list; the damaged-input tests' per-read timeouts are
+# #2077's to decide.
 [[profile.default.overrides]]
 filter = """
     test(/(^|::)a_burst_of_samples_is_not_walked_over_for_each_of_them$/)
@@ -17,4 +23,4 @@ filter = """
   | test(/(^|::)a_metric_the_flight_cannot_measure_is_refused_before_it_flies$/)
   | test(/(^|::)a_server_that_never_answers_times_out$/)
 """
-threads-required = "num-cpus"
+threads-required = 4
