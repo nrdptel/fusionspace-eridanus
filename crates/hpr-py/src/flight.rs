@@ -515,7 +515,8 @@ impl Flight {
     /// motor lit after the apogee, and a steep angle just off the rail. Issues 595 and 890, the
     /// weather's, are of kind flight too: air from a profile with no humidity, and a wind from a
     /// table. A flight flown here meets neither: it flies no weather profile or wind table, and a
-    /// wind given as a function is no table.
+    /// wind given as a function is no table. Issues 1033 and 1348 are of kind flight too: the roll
+    /// damping that canted fins spin against. So is 1521, the Earth's rate left out of the turning.
     /// Some messages name another issue on the same condition. Issue 18's names 585 and 782, 68's names 635 and 709,
     /// and 69's names 484. Issue 228's names 767, and 679's names 228, 234 and 767. Issue 706's
     /// names 616, 858's names 614, and 913's names 633 and 667. Issue 1198's names 618, 619, 710
@@ -523,9 +524,10 @@ impl Flight {
     ///
     /// `parts` is empty for what every rocket has: base drag (68 and 913), friction (18) and the
     /// whole drag faster than sound (1513). It's empty for 8, 121, 172, 179, 219, 354, 595, 666,
-    /// 670, 672, 673, 890, 1019, 1198, 1201, 1290 and 1538 too. So is it for the descent's and the motor's:
+    /// 670, 672, 673, 890, 1019, 1198, 1201, 1290, 1521 and 1538 too. So is it for the descent's and the motor's:
     /// 741, 756, 1038, 1165, 1264 and 2073. For 1494 it names the parts that reach past the aft
-    /// end, and for 1236 the mounts of the motors lit after the apogee.
+    /// end, and for 1236 the mounts of the motors lit after the apogee. For 1033 and 1348 it names
+    /// the canted fin sets.
     #[getter]
     fn issue_warnings<'py>(&self, py: Python<'py>) -> PyResult<Vec<Bound<'py, PyDict>>> {
         issue_warning_dicts(py, self.flight.issue_warnings())

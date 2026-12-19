@@ -591,6 +591,12 @@ fn stand_pressure_message(detail: Option<&IssueDetail>) -> String {
 /// a NaN angle counts as past it.
 pub const OFF_RAIL_ANGLE_RAD: f64 = 5.0_f64.to_radians();
 
+/// The Mach number past which a flight with canted fins meets #1348
+/// ([`KnownIssue::SupersonicRollDamping`]): the lowest of the Basic Finner's measured roll
+/// damping that the roll fixture scores, NOL's Mach 1.53 tunnel points, rounded down to where
+/// the roll row's band starts. Exclusive, as every Mach edge here.
+pub const SUPERSONIC_ROLL_DAMPING_MACH: f64 = 1.5;
+
 /// Meters in a foot, exactly (the international foot): a warning's heights carry feet in
 /// brackets after the meters, as the command line prints them (ADR-210).
 const FOOT_M: f64 = 0.3048;
@@ -925,6 +931,26 @@ pub enum KnownIssue {
     /// ground, and no power or log law joins the table there, so the wind the rocket leaves the
     /// rail into is the table's. Which way that moves the drift and the apogee isn't measured.
     WindTableNearGround,
+    /// [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033): the roll damping
+    /// below Mach 1.5, which no committed comparison checks. On the Basic Finner, the one body
+    /// measured, public tunnel sets put HPR Sim's 66% to 99% high at Mach 0.22, so the roll
+    /// rate canted fins drive reads low ([`roll_issue_warnings`]). Every flight is subsonic for a
+    /// time, so it holds at any speed.
+    SubsonicRollDamping,
+    /// [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348): the roll damping
+    /// past Mach 1.5, 11.7% to 27.5% high against the Basic Finner's in NOL's wind tunnel, Mach
+    /// 1.53 to 2.76, and scored on no range curve there but DREV's, so the roll rate canted fins
+    /// drive reads low past [`SUPERSONIC_ROLL_DAMPING_MACH`] ([`roll_issue_warnings`]).
+    SupersonicRollDamping,
+    /// [#1521](https://github.com/nrdptel/fusionspace-eridanus/issues/1521): the rotational
+    /// equations take the launch frame as inertial, so the Earth's rate enters a flight only
+    /// through the Coriolis force on its center of gravity ([ADR-011][adr-011]). The attitude
+    /// relative to the ground may drift by about the Earth's rate, 0.0042°/s, where the air barely
+    /// turns the rocket, and a tumbling body's rates by more: up to 3.9 times it in 30 s on NASA's
+    /// check case 2 ([`earth_rate_issue_warnings`]).
+    ///
+    /// [adr-011]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0011-rigid-body-flight-equations-of-motion.md
+    EarthRateLeftOut,
 }
 
 /// Which of a flight's numbers a known issue bears on.
@@ -1023,6 +1049,9 @@ impl KnownIssue {
             Self::OffRailAngleOfAttack => 1538,
             Self::DryProfileAir => 595,
             Self::WindTableNearGround => 890,
+            Self::SubsonicRollDamping => 1033,
+            Self::SupersonicRollDamping => 1348,
+            Self::EarthRateLeftOut => 1521,
         }
     }
 
@@ -1074,7 +1103,10 @@ impl KnownIssue {
             | Self::UnstableSustainer
             | Self::OffRailAngleOfAttack
             | Self::DryProfileAir
-            | Self::WindTableNearGround => IssueKind::Flight,
+            | Self::WindTableNearGround
+            | Self::SubsonicRollDamping
+            | Self::SupersonicRollDamping
+            | Self::EarthRateLeftOut => IssueKind::Flight,
             Self::TransonicNoseDrag
             | Self::BaseDrag
             | Self::SharpFinDrag
@@ -1115,7 +1147,8 @@ impl KnownIssue {
     /// #673, which are a separated part's or a pushed piece's,
     /// #741, #756, #1038, #1165, #1264 and #2073, which are the descent's and the motor's,
     /// #1201 and #1494, which are the rail's, #670, #1236 and #1538, which are the path's,
-    /// #595 and #890, which are the weather's,
+    /// #595 and #890, which are the weather's, #1033, the roll damping below Mach 1.5, which any
+    /// flight is for a time, #1521, the Earth's rate,
     /// and #8, #213, #219, #1424 and #1432, which are the wind's and the rocket's at any speed.
     /// #69 and #913
     /// hold at any speed too, but their messages turn at [`FIN_JUNCTION_HIGH_TOP_MACH`] and
@@ -1160,6 +1193,8 @@ impl KnownIssue {
                 | Self::OffRailAngleOfAttack
                 | Self::DryProfileAir
                 | Self::WindTableNearGround
+                | Self::SubsonicRollDamping
+                | Self::EarthRateLeftOut
         )
     }
 
@@ -1191,7 +1226,8 @@ pub struct IssueWarning {
     /// for the wind's (#8, [`KnownIssue::NearCalmWindDirection`]) and the center of gravity's (#219,
     /// [`KnownIssue::OffAxisCenterOfGravity`]), which are no part's, and for a design with no
     /// guides (#1201, [`KnownIssue::NoRailGuides`]), for an unstable sustainer (#670) and an
-    /// angle off the rail (#1538), and for the weather's (#595, #890). For a late ignition (#1236) it holds the mounts of the motors
+    /// angle off the rail (#1538), for the weather's (#595, #890), and for the Earth's rate
+    /// (#1521). For the roll damping (#1033, #1348) it holds the canted fin sets. For a late ignition (#1236) it holds the mounts of the motors
     /// lit after the apogee. For a stage's inertia (#1424, #1432) it
     /// holds the ids of the stages whose overrides meet the condition, and for #1494 the parts
     /// that reach past the aft end: a part inside the body, a nose cone or transition by its aft
@@ -2098,6 +2134,31 @@ impl IssueWarning {
                  runs in straight lines. Near the ground the real wind curves, slowest at the \
                  ground, and no power or log law joins the table there. So the wind the rocket \
                  leaves the rail into, how far it weathercocks and its drift may read high or low"
+                .to_owned(),
+            // The sizes: `docs/research/basic-finner-roll-damping-below-mach-1-5.md` §3 and the
+            // aero page's roll section.
+            KnownIssue::SubsonicRollDamping => "canted fins spin the rocket, against a roll \
+                 damping no committed comparison checks below Mach 1.5. On the Basic Finner, the \
+                 one body measured, two public tunnel reports put HPR Sim's 66% to 99% high at \
+                 Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
+                 as far as their roll forcing is right. It shows in the body rates a flight \
+                 exports, and in how the spin couples into the pitch and yaw. One body is a \
+                 sample, not a bound"
+                .to_owned(),
+            KnownIssue::SupersonicRollDamping => format!(
+                "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
+                 27.5% high against the Basic Finner's in NOL's wind tunnel, Mach 1.53 to 2.76. \
+                 No range curve but DREV's scores it there yet. So the roll rate the canted fins \
+                 drive reads low there too, as far as their roll forcing is right"
+            ),
+            // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
+            KnownIssue::EarthRateLeftOut => "the rotational equations take the launch frame \
+                 as inertial, so the Earth's rate turns the flight only through the Coriolis \
+                 force on its center of gravity. Where the air barely turns the rocket, its \
+                 attitude relative to the ground may drift by about the Earth's rate, \
+                 0.0042°/s, and a tumbling body's rates by more. On NASA's tumbling brick, in no \
+                 air, they differed by up to 0.016°/s in 30 s. No apogee, landing point or \
+                 stability figure is known to move, and which way any would isn't known"
                 .to_owned(),
             KnownIssue::DroppedPartUnchecked => "a booster, middle or parallel stage dropped at \
                  a separation flies on as a point, a mass under its own devices' drag alone. No log \
@@ -3754,6 +3815,81 @@ pub fn wind_issue_warnings(
         max_mach,
         parts: Vec::new(),
         detail: Some(IssueDetail::DirectionTurns { turns }),
+    }]
+}
+
+/// The roll damping's issues a flight of `layout` meets ([ADR-446][adr-446]), each naming the fin
+/// sets with a cant, which alone drive a roll here, in the layout's order:
+///
+/// - [#1033][i1033] at any speed: every flight is subsonic for a time, and below Mach 1.5 no
+///   committed comparison checks the damping.
+/// - [#1348][i1348] past [`SUPERSONIC_ROLL_DAMPING_MACH`], where the damping reads high against
+///   NOL's tunnel points.
+///
+/// A design with no canted fin set meets neither: nothing drives its roll, so its roll rate
+/// stays near zero whatever the damping. A cant that isn't a number counts as one. A flight with
+/// no top Mach number meets none, as every warning here.
+///
+/// [i1033]: https://github.com/nrdptel/fusionspace-eridanus/issues/1033
+/// [i1348]: https://github.com/nrdptel/fusionspace-eridanus/issues/1348
+/// [adr-446]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0446-m10-2b34-roll-damping-and-the-earths-rate.md
+#[must_use]
+pub fn roll_issue_warnings(layout: &Layout, max_mach: Option<Peak>) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    let parts: Vec<String> = layout
+        .components
+        .iter()
+        .filter(|component| matches!(&component.part, Part::FinSet(set) if set.cant_rad != 0.0))
+        .map(|component| component.id.clone())
+        .collect();
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    let mut warnings = vec![IssueWarning {
+        issue: KnownIssue::SubsonicRollDamping,
+        max_mach,
+        parts: parts.clone(),
+        detail: None,
+    }];
+    if past(max_mach.value, SUPERSONIC_ROLL_DAMPING_MACH) {
+        warnings.push(IssueWarning {
+            issue: KnownIssue::SupersonicRollDamping,
+            max_mach,
+            parts,
+            detail: None,
+        });
+    }
+    warnings
+}
+
+/// The Earth's rate left out of the rotational equations ([#1521][i1521], [ADR-446][adr-446]),
+/// on a flight in `environment` at any speed, whatever the drag, where the Earth turns
+/// ([`hpr_core::earth::EarthRotation::Coriolis`], the default). With
+/// [`hpr_core::earth::EarthRotation::Ignore`] the launch frame is taken as inertial throughout,
+/// the translation as much as the rotation, so the rotational equations leave nothing out that
+/// the rest keeps. The warning is the flight's whole: it names no part and quotes no figure. A
+/// flight with no top Mach number meets none, as every warning here.
+///
+/// [i1521]: https://github.com/nrdptel/fusionspace-eridanus/issues/1521
+/// [adr-446]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0446-m10-2b34-roll-damping-and-the-earths-rate.md
+#[must_use]
+pub fn earth_rate_issue_warnings(
+    environment: &crate::Environment,
+    max_mach: Option<Peak>,
+) -> Vec<IssueWarning> {
+    let Some(max_mach) = max_mach else {
+        return Vec::new();
+    };
+    if environment.earth.rotation() == hpr_core::earth::EarthRotation::Ignore {
+        return Vec::new();
+    }
+    vec![IssueWarning {
+        issue: KnownIssue::EarthRateLeftOut,
+        max_mach,
+        parts: Vec::new(),
+        detail: None,
     }]
 }
 
@@ -8406,7 +8542,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 57] = [
+    const EVERY_ISSUE: [KnownIssue; 60] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -8464,6 +8600,9 @@ mod tests {
         KnownIssue::OffRailAngleOfAttack,
         KnownIssue::DryProfileAir,
         KnownIssue::WindTableNearGround,
+        KnownIssue::SubsonicRollDamping,
+        KnownIssue::SupersonicRollDamping,
+        KnownIssue::EarthRateLeftOut,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -8527,6 +8666,9 @@ mod tests {
             KnownIssue::OffRailAngleOfAttack => 54,
             KnownIssue::DryProfileAir => 55,
             KnownIssue::WindTableNearGround => 56,
+            KnownIssue::SubsonicRollDamping => 57,
+            KnownIssue::SupersonicRollDamping => 58,
+            KnownIssue::EarthRateLeftOut => 59,
         }
     }
 
@@ -8713,6 +8855,116 @@ mod tests {
         assert!(summary_top_m(&summary).unwrap().is_nan());
         summary.apogee = None;
         assert_eq!(summary_top_m(&summary), None);
+    }
+
+    #[test]
+    fn the_roll_dampings_warnings_hold_on_canted_fins() {
+        // #1033 and #1348, each on both sides: fins with no cant meet neither, whatever the speed;
+        // a canted set meets #1033 at any speed and #1348 only past Mach 1.5, the edge exclusive;
+        // a cant that isn't a number counts; no top Mach number, none.
+        let canted = |cant_rad: f64| {
+            let mut layout = buttonless().layout().unwrap_or_else(|error| panic!("{error}"));
+            for component in &mut layout.components {
+                if let Part::FinSet(set) = &mut component.part {
+                    set.cant_rad = cant_rad;
+                }
+            }
+            layout
+        };
+        let issues = |layout: &Layout, mach: f64| -> Vec<(u32, Vec<String>)> {
+            roll_issue_warnings(layout, at(mach))
+                .iter()
+                .map(|warning| (warning.number(), warning.parts.clone()))
+                .collect()
+        };
+        let fins: Vec<String> = canted(0.0)
+            .components
+            .iter()
+            .filter(|component| matches!(component.part, Part::FinSet(_)))
+            .map(|component| component.id.clone())
+            .collect();
+        assert!(!fins.is_empty());
+        for mach in [0.3, 1.5, 2.5] {
+            assert!(issues(&canted(0.0), mach).is_empty(), "{mach}");
+        }
+        let cant = 1.0_f64.to_radians();
+        assert_eq!(issues(&canted(cant), 0.3), [(1033, fins.clone())]);
+        assert_eq!(issues(&canted(-cant), 0.3), [(1033, fins.clone())]);
+        assert_eq!(
+            issues(&canted(cant), SUPERSONIC_ROLL_DAMPING_MACH),
+            [(1033, fins.clone())]
+        );
+        assert_eq!(
+            issues(&canted(cant), 1.6),
+            [(1033, fins.clone()), (1348, fins.clone())]
+        );
+        assert_eq!(
+            issues(&canted(f64::NAN), 0.3),
+            [(1033, fins.clone())]
+        );
+        assert!(roll_issue_warnings(&canted(cant), None).is_empty());
+        for warning in roll_issue_warnings(&canted(cant), at(1.6)) {
+            assert_eq!(warning.issue.kind(), IssueKind::Flight);
+            assert_eq!(
+                warning.issue.has_mach_condition(),
+                warning.issue == KnownIssue::SupersonicRollDamping
+            );
+            let message = warning.message();
+            // The side: the damping high, so the spin the fins drive reads low.
+            assert!(message.contains("roll rate the"), "{message}");
+            assert!(
+                message.contains("read low") || message.contains("reads low"),
+                "{message}"
+            );
+        }
+        let subsonic = IssueWarning {
+            issue: KnownIssue::SubsonicRollDamping,
+            max_mach: at(0.3).unwrap(),
+            parts: fins.clone(),
+            detail: None,
+        }
+        .message();
+        assert!(subsonic.contains("66% to 99% high at Mach 0.22"), "{subsonic}");
+        let supersonic = IssueWarning {
+            issue: KnownIssue::SupersonicRollDamping,
+            max_mach: at(1.6).unwrap(),
+            parts: fins,
+            detail: None,
+        }
+        .message();
+        assert!(supersonic.contains("11.7% to 27.5% high"), "{supersonic}");
+    }
+
+    #[test]
+    fn the_earths_rate_warns_where_the_earth_turns() {
+        // #1521 on both sides: the Earth turning (the default) meets it, at any speed; a launch
+        // frame taken as inertial throughout doesn't; no top Mach number, none.
+        let air = crate::testing::UniformAir::sea_level();
+        let still = crate::testing::analytic_environment(air, 9.81);
+        let turning = crate::testing::rotating_analytic_environment(air, 9.81);
+        let numbers = |environment: &crate::Environment, max_mach| -> Vec<u32> {
+            earth_rate_issue_warnings(environment, max_mach)
+                .iter()
+                .map(IssueWarning::number)
+                .collect()
+        };
+        for mach in [0.3, 1.6, 3.2] {
+            assert_eq!(numbers(&turning, at(mach)), [1521], "{mach}");
+            assert_eq!(numbers(&still, at(mach)), Vec::<u32>::new(), "{mach}");
+        }
+        let standard = crate::Environment::standard(crate::testing::site()).unwrap();
+        assert_eq!(numbers(&standard, at(0.3)), [1521]);
+        assert_eq!(numbers(&turning, None), Vec::<u32>::new());
+        let [warning] = &earth_rate_issue_warnings(&turning, at(0.3))[..] else {
+            panic!("one warning");
+        };
+        assert_eq!(warning.issue.kind(), IssueKind::Flight);
+        assert!(!warning.issue.has_mach_condition());
+        assert!(warning.parts.is_empty() && warning.detail.is_none());
+        let message = warning.message();
+        for words in ["0.0042°/s", "0.016°/s in 30 s", "isn't known"] {
+            assert!(message.contains(words), "{message}");
+        }
     }
 
     #[test]

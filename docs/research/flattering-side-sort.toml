@@ -1496,8 +1496,8 @@ sort = "unknown"
 bears_on = "roll rate"
 side = "roll damping reads high, spin low"
 evidence = "Subsonic roll damping about twice measured: +66% to +99% at Mach 0.22 (NAVORD 6652, AEDC-TR-76-58). Roll rate has no flattering direction; no safety number's sign given."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::SubsonicRollDamping in crates/hpr-sim/src/issues.rs (M10.2b34, ADR-446): a design with canted fins, at any speed, in hpr sim, mc, fit and compare and Python; the fixture's measured subsonic points stay the issue's"
 
 [[issue]]
 number = 1037
@@ -1951,8 +1951,8 @@ sort = "unknown"
 bears_on = "roll damping (roll rate)"
 side = "roll damping reads high; no flattering direction listed"
 evidence = "Basic Finner roll damping +11.7% to +27.5% over NOL tunnel points; roll rate has no stated flattering direction, bearing on safety numbers unclear."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::SupersonicRollDamping in crates/hpr-sim/src/issues.rs (M10.2b34, ADR-446): a design with canted fins past Mach 1.5, in hpr sim, mc, fit and compare and Python; scoring the BRL 799 curve stays the issue's"
 audit = "unknown"
 
 [[issue]]
@@ -2190,8 +2190,8 @@ sort = "unknown"
 bears_on = "body rates and attitude in long near-vacuum coasts"
 side = "sign not given"
 evidence = "Earth's rate left out of rotational equations; pitch rate off up to 0.01633 deg/s on NASA check case 2; no apogee, landing or stability figure known to move."
-warned = false
-warned_by = ""
+warned = true
+warned_by = "KnownIssue::EarthRateLeftOut in crates/hpr-sim/src/issues.rs (M10.2b34, ADR-446): every flight where the Earth turns, the default, in hpr sim, mc, fit and compare and Python; carrying the rate stays the issue's"
 
 [[issue]]
 number = 1535

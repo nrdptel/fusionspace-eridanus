@@ -52,7 +52,8 @@ as its motor burns.
   and its path through the air), with no stall. A flight that reaches Mach 5, the top of the
   aerodynamic models, stops with an error. The rotational equations leave out the Earth's rate;
   on NASA's tumbling brick that moves a body rate by as much as 0.01633 deg/s over 30 s
-  ([#1521][i-1521]).
+  ([#1521][i-1521]). Every flight where the Earth turns warns of it
+  ([the warning](../VALIDATION.md#the-roll-and-earth-rate-warnings)).
 
 ## About the model
 
