@@ -403,7 +403,7 @@ on every `--weather` flight, since no profile keeps its time
 itself, whatever the drag ([roll damping and the Earth's rate](decisions-and-roadmap.md#m10-2b34)).
 No figure HPR Sim prints in its summary reads them. They show in the body rates and the attitude
 a flight exports, and in how the spin couples into the pitch and yaw. Below Mach 1.5 the roll
-damping's two make the spin read low; near Mach 1.5 the roll forcing reads higher still, so the
+damping's two make the spin read low. Near Mach 1.5 the roll forcing reads higher still, so the
 spin reads high there. No one has sized which way the Earth's rate leans, so it is treated as if it
 [flattered](glossary.md#flattering-side):
 

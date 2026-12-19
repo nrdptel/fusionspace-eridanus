@@ -2659,9 +2659,9 @@ What it leaves out:
 - The damping reads high faster than sound, most near Mach 1.5 (+27.5% against NOL's wind tunnel). Near Mach 1.5 the likely cause (an inference, not shown) is that linear theory's load rises as $1/\beta$ toward Mach 1 faster than the fins' does, as the forcing does. The fins' thickness, 8% of the diameter, is unlikely to be the cause: what evidence there is says a thickness term would raise the damping.
 - No committed measurement checks roll below Mach 1.5. Measured sets there put the damping 24.5% to 200% high ([research note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/basic-finner-roll-damping-below-mach-1-5.md), §3); [#1033](https://github.com/nrdptel/fusionspace-eridanus/issues/1033) adds one at Mach 0.22.
   A flight with canted fins warns of it, and past Mach 1.5 of
-  [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) too: the spin the fins
-  drive reads low below Mach 1.5, and high near it, where the forcing reads higher still
-  ([the roll warnings](../VALIDATION.md#the-roll-and-earth-rate-warnings)).
+  [#1348](https://github.com/nrdptel/fusionspace-eridanus/issues/1348) too
+  ([the roll warnings](../VALIDATION.md#the-roll-and-earth-rate-warnings)). The spin the fins
+  drive reads low below Mach 1.5, and high near it, where the forcing reads higher still.
 - A fast spin at low airspeed meets the fins at angles past stall, where the linear damping no longer holds. Valetudo spinning at 17 rad/s at 5 m/s (16 ft/s) meets the air 23° off at its fin tips.
 - The angle of attack: the measured roll effectiveness changes by up to 13% between 0° and ±4°
   (TN D-4014 Fig. 14). HPR Sim's is the same at every angle. A single fin's roll from its normal

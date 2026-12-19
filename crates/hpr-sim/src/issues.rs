@@ -2149,7 +2149,7 @@ impl IssueWarning {
                 "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
                  27.5% high against the Basic Finner's in NOL's wind tunnel, Mach 1.53 to 2.76. \
                  No range curve but DREV's scores it there yet. Near Mach 1.5 the roll forcing \
-                 reads higher still, so the roll rate the canted fins drive reads high there, and \
+                 reads higher still. So the roll rate the canted fins drive reads high there, and \
                  low or about right from Mach 2.3"
             ),
             // The sizes: `validation/reports/check-cases.md`, NASA's case 2.
