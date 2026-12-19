@@ -992,6 +992,41 @@ fn moved_apogees(
     ])
 }
 
+/// The apogees of `design`'s flight with every part's finish set to each of
+/// [`crate::bias_sensitivity::FINISHES`] in turn, the rest as the report flies it, in meters
+/// climbed (issue #585). A finish moves the skin friction alone; parts inside the body ignore it.
+fn smoother_apogees(
+    design: &ork::Design,
+    configuration: &ork::MotorConfiguration,
+    day: &Environment,
+    rail: Rail,
+) -> Result<[f64; crate::bias_sensitivity::FINISHES.len()], String> {
+    let mut apogees = [0.0; crate::bias_sensitivity::FINISHES.len()];
+    for (apogee, (_, finish)) in apogees
+        .iter_mut()
+        .zip(crate::bias_sensitivity::FINISHES.iter())
+    {
+        let rocket = with_finish(&design.rocket, *finish);
+        *apogee = climbed_m(&flown_of(&rocket, configuration, day.clone(), rail, None)?)?;
+    }
+    Ok(apogees)
+}
+
+/// `rocket` with every component's finish set to `finish`, its children's too.
+fn with_finish(rocket: &hpr_design::Rocket, finish: hpr_design::Finish) -> hpr_design::Rocket {
+    fn set(components: &mut [hpr_design::Component], finish: hpr_design::Finish) {
+        for component in components {
+            component.finish = Some(finish);
+            set(&mut component.children, finish);
+        }
+    }
+    let mut rocket = rocket.clone();
+    for stage in &mut rocket.stages {
+        set(&mut stage.components, finish);
+    }
+    rocket
+}
+
 /// Who flew each of the collection's flights, by its id: the team or flier its catalog's
 /// `flights.csv` names. Read only to pool the sources' flights (issue #479); never written.
 fn sources(root: &Path) -> Result<BTreeMap<String, String>, String> {
@@ -1494,6 +1529,8 @@ fn fly_all(
         // (issue #479): never written but in aggregate.
         let [heavier_m, draggier_m, weaker_m] = moved_apogees(&design, chosen, &day, rail)
             .map_err(|error| format!("{at}: an input moved: {error}"))?;
+        let smoother_m = smoother_apogees(&design, chosen, &day, rail)
+            .map_err(|error| format!("{at}: one finish: {error}"))?;
         let document = ork::read(&bytes).map_err(|error| format!("{at}: {error}"))?;
         sensitivities.push(crate::bias_sensitivity::CollectionFlight {
             design: design_sha.clone(),
@@ -1509,6 +1546,7 @@ fn fly_all(
             heavier_m,
             draggier_m,
             weaker_m,
+            smoother_m,
         });
         println!(
             "fixture-flights: {at:<48} moved: mass {:+6.2}%  drag {:+6.2}%  impulse {:+6.2}%",
@@ -2273,6 +2311,47 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `with_finish` gives every component its finish, nested children and the second stage's
+    /// too, and changes nothing else (issue #585).
+    #[test]
+    fn every_component_takes_the_finish_and_nothing_else_moves() {
+        let rocket: hpr_design::Rocket = serde_json::from_str(include_str!(
+            "../../validation/designs/synthetic-two-stage-75mm-54mm.json"
+        ))
+        .unwrap();
+        let finish = hpr_design::Finish::OptimumPaint {};
+        let finished = super::with_finish(&rocket, finish);
+        fn all(components: &[hpr_design::Component], out: &mut Vec<Option<hpr_design::Finish>>) {
+            for component in components {
+                out.push(component.finish);
+                all(&component.children, out);
+            }
+        }
+        let mut finishes = Vec::new();
+        for stage in &finished.stages {
+            all(&stage.components, &mut finishes);
+        }
+        assert_eq!(finished.stages.len(), 2);
+        assert!(
+            finishes.len() > finished.stages.len() * 2,
+            "{}",
+            finishes.len()
+        );
+        assert!(finishes.iter().all(|f| *f == Some(finish)));
+        // Put each component's own finish back and the rocket is the design's again.
+        fn restore(to: &mut [hpr_design::Component], from: &[hpr_design::Component]) {
+            for (component, original) in to.iter_mut().zip(from) {
+                component.finish = original.finish;
+                restore(&mut component.children, &original.children);
+            }
+        }
+        let mut restored = finished.clone();
+        for (stage, original) in restored.stages.iter_mut().zip(&rocket.stages) {
+            restore(&mut stage.components, &original.components);
+        }
+        assert_eq!(restored, rocket);
+    }
 
     /// M10.2b20 (ADR-420): the page warns of #676 on hpr's apogee errors, before them, and not
     /// once no set has a flight.
