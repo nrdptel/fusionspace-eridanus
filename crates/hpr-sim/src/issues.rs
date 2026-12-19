@@ -800,8 +800,9 @@ pub enum KnownIssue {
     /// side. Where the rocket's center of pressure lies aft of the point a fin set's carryover acts
     /// at ([`CARRYOVER_FORE_CHORD_FRACTION`], [`fin_carryover_issue_warnings`]), adding it moves
     /// the center of pressure forward instead: on OpenRocket's *Base drag hack* example, whose
-    /// tail widens behind its fins, it moves the margin 0.015 to 0.054 calibers lower by where the
-    /// carryover acts, by the note's own arithmetic (`docs/research/fin-body-interference.md` §5).
+    /// tail widens behind its fins, it moves the margin 0.015 calibers lower acting at the fins'
+    /// center of pressure and 0.054 acting a quarter of the way back along their root chord, by
+    /// the note's own arithmetic (`docs/research/fin-body-interference.md` §5).
     /// A fin set whose root runs past its body's end ([`FINS_PAST_BODY_END_M`]), as that
     /// example's do, warns too. So the margin may read high.
     FinBodyCarryover,
@@ -2189,8 +2190,9 @@ impl IssueWarning {
                  examples checked, that reads the margin low, the safe side. Lift behind the \
                  fins, or fins large against the body, can put the rocket's center of pressure \
                  aft of where a fin set's carryover acts. Adding the carryover then moves it \
-                 forward. On OpenRocket's Base drag hack example, whose tail widens behind its \
-                 fins, it moves the margin 0.015 to 0.054 calibers lower by where it acts. That \
+                 forward. OpenRocket's Base drag hack example has a tail that widens behind its \
+                 fins. There, acting at the fins' center of pressure, it lowers the margin 0.015 \
+                 calibers; acting a quarter of the way back along their root chord, 0.054. That \
                  is this project's own arithmetic on one example, a sample and not a bound. A fin \
                  set whose root runs past its body's end, as that example's do, warns too. So the \
                  margin may read high"
@@ -2204,21 +2206,23 @@ impl IssueWarning {
                  nothing measures. So the margin may read high or low"
                 .to_owned(),
             KnownIssue::SupersonicBoattailOrBluntTip => "faster than sound, a boattail takes \
-                 Washington and Pettis's measured increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a whole \
-                 rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
-                 reading, worth 0.67 to 1.35 calibers of center of pressure on a 30° one. A blunt \
-                 or vertical \
-                 nose tip takes a Newtonian cap checked on one sphere-cone only, where the body's \
-                 normal force reads 1.2% low to 32.1% high. On the Arcas Robin's power-series nose \
-                 the body reads 37.2% high at Mach 1.5 and within 5% past Mach 3. So the margin \
-                 may read high or low"
+                 Washington and Pettis's measured increment. It is within about 15% for conical \
+                 boattails of 4° to 9.5°, unchecked on a whole rocket, and an extrapolation for \
+                 any other. One steeper than 16° takes the 16° reading. On one finless test body's \
+                 30° boattail, that holds the center of pressure 0.67 to 1.35 calibers forward of \
+                 letting the increment fade. Those figures span Mach 1.5 to 4.63. A blunt or \
+                 vertical nose tip takes a Newtonian cap checked on one sphere-cone only, where \
+                 the body's normal force reads 1.2% low to 32.1% high. On the Arcas Robin's \
+                 power-series nose the body reads 37.2% high at Mach 1.5 and within 5% past Mach \
+                 3. So the margin may read high or low"
                 .to_owned(),
-            KnownIssue::ImportedNormalForceTable => "the normal force and its center come from \
-                 the flight's own table, read from a RASAero II export, and the damping from HPR \
-                 Sim. One real export has been flown, to Mach 0.75; faster, unit tests alone check \
-                 the table. Past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim \
-                 assumes the values; past 4° they probably give too much force at Mach 3 and \
-                 above. So the margin may read high or low"
+            KnownIssue::ImportedNormalForceTable => "the normal force and its center come from the \
+                 flight's own table, read from a RASAero II export, and the damping from HPR Sim. \
+                 One real export has been flown, to Mach 0.75; faster, unit tests alone check the \
+                 table. Past the export's last angle, and at 0° faster than Mach 1.3, HPR Sim \
+                 assumes the values. On the one export tested, whose last angle is 4°, those past \
+                 it probably give too much force at Mach 3 and above. So the margin may read high \
+                 or low"
                 .to_owned(),
         };
         // An issue with no Mach condition doesn't quote the flight's top speed.
@@ -3536,6 +3540,13 @@ pub fn body_station_issue_warnings(
 /// issue ([`normal_force_table_issue_warnings`]). A lip in a boattail's wake, which carries nothing
 /// faster than sound, meets neither, nor does a flight with no top Mach number.
 ///
+/// Two flares meet neither though slender-body theory flies them past Mach 1.2. One the method
+/// doesn't march (not conical, or followed by a part that carries lift) takes the whole body off
+/// the method; losing it reads the margin high on the flared test rocket, and
+/// [#2127][i2127] owns that gap, which no warning names yet. A conical flare the method marches
+/// flies slender-body theory until the vehicle passes its join's start, as every body does there.
+///
+/// [i2127]: https://github.com/nrdptel/fusionspace-eridanus/issues/2127
 /// [i680]: https://github.com/nrdptel/fusionspace-eridanus/issues/680
 /// [i681]: https://github.com/nrdptel/fusionspace-eridanus/issues/681
 /// [i672]: https://github.com/nrdptel/fusionspace-eridanus/issues/672
@@ -4210,7 +4221,16 @@ pub fn layout_stability_issue_warnings(
 /// moves it forward, so leaving that carryover out reads the margin high. A NaN `top_mach` reads
 /// every Mach number to [`CARRYOVER_TOP_MACH`]; a NaN station, a center of pressure the model
 /// can't give or a root chord `layout` doesn't hold counts, so a broken one can't hide the
-/// warning. Tube fins aren't flat fins: #679 warns of their normal force.
+/// warning. So with tube fins and a NaN `top_mach`, the steps pass the tube fins' Mach limit, the
+/// normal force errs there, and every flat fin set warns: the cautious side. Tube fins aren't flat
+/// fins: #679 warns of their normal force.
+///
+/// What it can miss, and where it over-warns: it reads the center of pressure at 0° alone, so a
+/// shift the angle of attack brings is not read, and a window narrower than a step of 0.05 in Mach
+/// could fall between two steps. Its point, a tenth of the root chord, is the forward end of Report
+/// 1307's range at low speed, and the rule keeps it at every speed, though faster than sound the
+/// carryover acts further back; there it can warn of a set whose carryover would move the
+/// center of pressure aft.
 fn fin_sets_ahead_of_the_cp(layout: &Layout, aero: &AeroModel, top_mach: f64) -> Vec<String> {
     let top_mach = if top_mach.is_nan() {
         CARRYOVER_TOP_MACH
@@ -4254,23 +4274,24 @@ fn fin_sets_ahead_of_the_cp(layout: &Layout, aero: &AeroModel, top_mach: f64) ->
     ahead
 }
 
-/// The fin sets' carryover issue a flight meets, [#1020][i1020], each part named once in the
-/// first vehicle's layout order (the stack's, which holds every vehicle's parts): each flat fin set
-/// ahead of the center of pressure of a vehicle it flies on, at a speed that vehicle reaches
-/// ([`CARRYOVER_FORE_CHORD_FRACTION`]), and each whose root runs past the end of the body of one
-/// ([`FINS_PAST_BODY_END_M`]), as on OpenRocket's *Base drag hack* example. `vehicles` are the
-/// vehicles the flight flew as rigid bodies, the stack's and then each sustainer's as it flies on
-/// ([`crate::FlownVehicle`]), each with its own top Mach number: a sustainer's fins over the
+/// The fin sets' carryover issue a flight meets, [#1020][i1020]. It names each part once, in the
+/// first vehicle's layout order (the stack's, which holds every vehicle's parts). A flat fin set
+/// meets it ahead of the center of pressure of a vehicle it flies on, at a speed that vehicle
+/// reaches ([`CARRYOVER_FORE_CHORD_FRACTION`]), and wherever its root runs past the end of the
+/// body of one ([`FINS_PAST_BODY_END_M`]), as on OpenRocket's *Base drag hack* example. `vehicles`
+/// are the vehicles the flight flew as rigid bodies, the stack's and then each sustainer's as it
+/// flies on ([`crate::FlownVehicle`]), each with its own top Mach number: a sustainer's fins over the
 /// booster's front stand past its end only once the booster drops, and a booster's fins behind
 /// the sustainer's put the stack's center of pressure aft of the sustainer's. A vehicle with no
 /// top Mach number is read at Mach 0 alone. An error in HPR Sim's normal force, so a flight on a
 /// drag of its own meets it and one on a normal-force table of its own doesn't, as with
 /// [`layout_stability_issue_warnings`]. A flight with no top Mach number meets none.
 ///
-/// Per fin set, it is the condition for that set's carryover to move the center of pressure
-/// forward; it doesn't sum the sets', which takes a carryover HPR Sim doesn't model. So a stack
-/// whose sustainer's fins sit ahead of its center of pressure warns, though its booster's
-/// carryover may outweigh theirs.
+/// It is a test per fin set of whether that set's carryover could move the center of pressure
+/// forward, taking the forward end of where the carryover may act; it doesn't sum the sets', which
+/// takes a carryover HPR Sim doesn't model. So a stack whose sustainer's fins sit ahead of its
+/// center of pressure warns, though its booster's carryover, acting aft of that center, may
+/// outweigh theirs and move it aft: the warning then over-warns, the cautious side.
 ///
 /// [i1020]: https://github.com/nrdptel/fusionspace-eridanus/issues/1020
 #[must_use]
@@ -6030,14 +6051,14 @@ mod tests {
             warning.message(),
             "issue #1020: HPR Sim takes a fin set's lift with none carried over onto the body. On \
              39 of the 42 configurations of OpenRocket's examples checked, that reads the margin \
-             low, the safe side. Lift behind the fins, or fins large against the body, can put \
-             the rocket's center of pressure aft of where a fin set's carryover acts. Adding the \
-             carryover then moves it forward. On OpenRocket's Base drag hack example, whose tail \
-             widens behind its fins, it moves the margin 0.015 to 0.054 calibers lower by where \
-             it acts. That is this project's own arithmetic on one example, a sample and not a \
-             bound. A fin set whose root runs past its body's \
-             end, as that example's do, warns too. So the margin may read high. This flight \
-             reaches Mach 1.40 at 2.5 s \
+             low, the safe side. Lift behind the fins, or fins large against the body, can put the \
+             rocket's center of pressure aft of where a fin set's carryover acts. Adding the \
+             carryover then moves it forward. OpenRocket's Base drag hack example has a tail that \
+             widens behind its fins. There, acting at the fins' center of pressure, it lowers the \
+             margin 0.015 calibers; acting a quarter of the way back along their root chord, \
+             0.054. That is this project's own arithmetic on one example, a sample and not a \
+             bound. A fin set whose root runs past its body's end, as that example's do, warns \
+             too. So the margin may read high. This flight reaches Mach 1.40 at 2.5 s \
              (https://github.com/nrdptel/fusionspace-eridanus/issues/1020)"
         );
         assert_eq!(
@@ -7144,7 +7165,10 @@ mod tests {
         ] {
             let aero = nosed_aero(shape, None);
             assert!(!aero.has_blunt_tip(), "{shape:?}");
-            assert!(body_warnings(&aero, 3.0).is_empty(), "{shape:?}");
+            let start = aero.supersonic_body().unwrap().join_start_mach;
+            for mach in [above(start), 2.0, 3.0, 4.0, 4.95, f64::NAN] {
+                assert!(body_warnings(&aero, mach).is_empty(), "{shape:?} at {mach}");
+            }
         }
         // A flare and a blunt tip meet both, in the issues' order.
         let both = nosed_aero(NoseShape::Elliptical {}, Some(transition_at(10.0)));
@@ -7216,6 +7240,32 @@ mod tests {
         assert_eq!(
             serde_json::to_value(KnownIssue::SupersonicBoattailOrBluntTip).unwrap(),
             "supersonic_boattail_or_blunt_tip"
+        );
+        // The whole of #681's and #672's texts, pinned, so a change to either is a change here.
+        // The 16° clause sizes one finless test body's boattail, and 4° is the one export's last
+        // angle, not a general limit.
+        assert_eq!(
+            message(KnownIssue::SupersonicBoattailOrBluntTip),
+            "issue #681: faster than sound, a boattail takes Washington and Pettis's measured \
+             increment. It is within about 15% for conical boattails of 4° to 9.5°, unchecked on a \
+             whole rocket, and an extrapolation for any other. One steeper than 16° takes the 16° \
+             reading. On one finless test body's 30° boattail, that holds the center of pressure \
+             0.67 to 1.35 calibers forward of letting the increment fade. Those figures span Mach \
+             1.5 to 4.63. A blunt or vertical nose tip takes a Newtonian cap checked on one \
+             sphere-cone only, where the body's normal force reads 1.2% low to 32.1% high. On the \
+             Arcas Robin's power-series nose the body reads 37.2% high at Mach 1.5 and within 5% \
+             past Mach 3. So the margin may read high or low. This flight reaches Mach 2.50 at 2.5 \
+             s (https://github.com/nrdptel/fusionspace-eridanus/issues/681)"
+        );
+        assert_eq!(
+            message(KnownIssue::ImportedNormalForceTable),
+            "issue #672: the normal force and its center come from the flight's own table, read \
+             from a RASAero II export, and the damping from HPR Sim. One real export has been \
+             flown, to Mach 0.75; faster, unit tests alone check the table. Past the export's last \
+             angle, and at 0° faster than Mach 1.3, HPR Sim assumes the values. On the one export \
+             tested, whose last angle is 4°, those past it probably give too much force at Mach 3 \
+             and above. So the margin may read high or low. This flight reaches Mach 2.50 at 2.5 s \
+             (https://github.com/nrdptel/fusionspace-eridanus/issues/672)"
         );
     }
 

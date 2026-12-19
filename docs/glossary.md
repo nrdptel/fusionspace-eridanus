@@ -578,6 +578,18 @@ body tube on each side. Its face is a circle of the fillet's radius. HPR Sim wei
 OpenRocket does, as a prism of that corner's section along the root chord, in their own material.
 The aerodynamics leaves them out. See [Mass properties](physics/mass.md#fin-fillets).
 
+### Fin-body carryover
+
+The lift a fin set puts on the body tube beside its root: the fins turn the flow, and the body
+between them carries some of the push. NACA Report 1307 gives it as a share of the fins' lift,
+acting a tenth to a half of the way back along the root chord at low speed and further back
+faster than sound. HPR Sim, like Barrowman's 1966 method and OpenRocket 24.12, counts the body's effect on
+the fins' own lift but leaves the carryover out. That usually reads the margin low, the safe side.
+Lift added ahead of the [center of pressure](#center-of-pressure-cp) moves it forward, which cuts
+the margin. So where the center of pressure sits aft of where a set's carryover acts, a flight
+warns of [#1020, the fins' carryover](https://github.com/nrdptel/fusionspace-eridanus/issues/1020).
+See [Stability for certification](stability-for-certification.md#accuracy-of-the-margin).
+
 ### Fineness ratio
 
 A nose cone's length divided by its base diameter. A 3:1 tangent ogive has a fineness ratio of 3,
@@ -724,6 +736,14 @@ level over the grid. The values are packed as whole numbers, with a formula to t
 A place where a weather model gives its values. Between grid points HPR Sim blends the four around a
 site, weighting each more as the site nears it (bilinear interpolation). See
 [NOAA forecasts: GFS and RAP](nomads.md#how-the-answer-becomes-a-sounding).
+
+### Haack series
+
+A family of nose and transition shapes drawn from the bodies of least [wave drag](#wave-drag) that
+Sears and Haack worked out, set by one parameter, $C$: $C = 0$ is the von Kármán (least drag for
+a given length and diameter) and $C = 1/3$ the LV-Haack (for a given length and volume). Its
+profile is perpendicular to the axis at the tip, so the tip is blunt though it looks pointed, and
+faster than sound HPR Sim flies it on a [Newtonian cap](#newtonian-cap). See [Shapes](physics/shapes.md#profiles).
 
 ### Height above sea level (MSL)
 
@@ -894,6 +914,15 @@ but often holds the full designation. See [RASP `.eng` files](format/eng.md#head
 A file format for gridded data, such as weather over a map at several heights and times, from
 Unidata. HPR Sim reads its two classic kinds; the newer netCDF-4 kind is HDF5 inside and is
 converted first. See [ERA5 weather files](format/era5.md#the-netcdf-reader).
+
+### Newtonian cap
+
+The small blunt end of a nose tip that HPR Sim flies by [Newtonian theory](#newtonian-theory)
+faster than sound, because the shock-expansion method, which marches the flow along the body, can't
+start where the profile is perpendicular to the axis. Behind the cap, where the body's slope falls
+to a set angle, that method takes over. It is checked on one sphere-cone only. A flight that uses
+it warns of [#681, a blunt tip faster than sound](https://github.com/nrdptel/fusionspace-eridanus/issues/681). See
+[Aerodynamics](physics/aero.md#blunt-tips).
 
 ### Newtonian theory
 

@@ -126,7 +126,10 @@ pub enum DragOverride {
 
 /// Everything one flight is flown from: the inputs of [`Simulation::new`] and the options a
 /// Monte Carlo run disperses. `hpr::FlightBuilder::inputs` makes one from the facade's builder.
+/// Outside this crate, make one with [`FlightInputs::new`] and set the fields after: it gains a
+/// field with each option a flight takes, so it is `#[non_exhaustive]`.
 #[derive(Debug, Clone)]
+#[non_exhaustive]
 pub struct FlightInputs {
     /// The design.
     pub rocket: Rocket,
