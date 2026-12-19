@@ -404,7 +404,10 @@ impl Flight {
         }
         let mut recorder = Recorder::new(Channel::ALL.to_vec(), interval_s).map_err(error)?;
         // A copy, so the rocket isn't held borrowed while the flight runs without the GIL.
-        let rocket = rocket.borrow().rocket.clone();
+        let (rocket, file_devices) = {
+            let held = rocket.borrow();
+            (held.rocket.clone(), held.file_devices)
+        };
         // One slot for this flight's functions: its drag and its environment's wind.
         let raised = Raised::default();
         let environment = environment.bound(py, &raised);
@@ -422,7 +425,7 @@ impl Flight {
             return Err(raised);
         }
         let flight = flown.map_err(error)?;
-        let notes = above_apogee(&rocket, &flight);
+        let notes = above_apogee(&rocket, file_devices, &flight);
         warn_each(py, &notes)?;
         let columns = recorder.columns();
         let rows = recorder.rows();
@@ -676,24 +679,31 @@ impl Flight {
 }
 
 /// A note for each of `rocket`'s devices set to open at an altitude above `flight`'s apogee,
-/// which opens at the apogee instead (#1239), as `hpr sim` notes it. A flight from Python flies
-/// its stages as one stack, so every device is on body 0, whose apogee is the flight's; one on
-/// another body isn't judged here.
-fn above_apogee(rocket: &hpr::Rocket, flight: &hpr::Flight) -> Vec<String> {
+/// which opens at the apogee instead (#1239), in `hpr sim`'s words less its height in feet. Its
+/// first `file_devices` are its design file's, which OpenRocket's flight of the file never opens,
+/// as `hpr sim`'s note says too. A flight from Python flies its stages as one stack, so every
+/// device is on body 0, whose apogee is the flight's; one on another body isn't judged here.
+fn above_apogee(rocket: &hpr::Rocket, file_devices: usize, flight: &hpr::Flight) -> Vec<String> {
     let Some(apogee_m) = flight.apogee_m() else {
         return Vec::new();
     };
     rocket
         .recovery()
         .iter()
-        .filter(|device| device.body == 0)
-        .filter_map(|device| match device.trigger {
+        .enumerate()
+        .filter(|(_, device)| device.body == 0)
+        .filter_map(|(index, device)| match device.trigger {
             hpr::Trigger::Altitude {
                 height_above_ground_m,
             } if height_above_ground_m > apogee_m => Some(format!(
                 "`{}` is set to open {height_above_ground_m} m above the site, above the apogee, \
-                 {apogee_m:.1} m, so it opened at apogee. {ABOVE_APOGEE}",
-                device.name
+                 so it opened at apogee. {}{ABOVE_APOGEE}",
+                device.name,
+                if index < file_devices {
+                    "OpenRocket's flight of such a file never opens it. "
+                } else {
+                    ""
+                }
             )),
             _ => None,
         })

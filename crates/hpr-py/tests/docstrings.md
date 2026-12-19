@@ -796,9 +796,10 @@ aren't flown.
 
 The design's checks run on the configuration flown, as `hpr sim` runs them: a part that
 runs past its parent's end, or a motor case past its mount's forward end, for example.
-Each warning they find is kept in `notes`, after `design checks: `. A check's error is
-left to `Flight`, which refuses the design, as `hpr sim` does. Every note is raised as a
-`UserWarning` too.
+Each warning they find is kept in `notes`, after `design checks: `, a configuration named
+by its id. A check's error is left to `Flight`, which refuses the design. Unlike `hpr sim`,
+it refuses an error in any of the file's configurations, not only the one flown. Every
+note is raised as a `UserWarning` too.
 
 ### `Rocket.margin`
 

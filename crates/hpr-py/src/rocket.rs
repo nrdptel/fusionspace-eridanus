@@ -157,6 +157,8 @@ pub struct Rocket {
     pub(crate) rocket: hpr::Rocket,
     /// What reading its design file said: warnings, and what isn't flown.
     notes: Vec<String>,
+    /// How many of its recovery devices, the first, are its design file's (`recovery=True`).
+    pub(crate) file_devices: usize,
 }
 
 #[pymethods]
@@ -166,6 +168,7 @@ impl Rocket {
         Ok(Self {
             rocket: hpr::Rocket::new(name, diameter_m).map_err(error)?,
             notes: Vec::new(),
+            file_devices: 0,
         })
     }
 
@@ -192,9 +195,10 @@ impl Rocket {
     ///
     /// The design's checks run on the configuration flown, as `hpr sim` runs them: a part that
     /// runs past its parent's end, or a motor case past its mount's forward end, for example.
-    /// Each warning they find is kept in `notes`, after `design checks: `. A check's error is
-    /// left to `Flight`, which refuses the design, as `hpr sim` does. Every note is raised as a
-    /// `UserWarning` too.
+    /// Each warning they find is kept in `notes`, after `design checks: `, a configuration named
+    /// by its id. A check's error is left to `Flight`, which refuses the design. Unlike `hpr sim`,
+    /// it refuses an error in any of the file's configurations, not only the one flown. Every
+    /// note is raised as a `UserWarning` too.
     #[staticmethod]
     #[pyo3(signature = (path, configuration = None, *, recovery = false))]
     fn from_file(
@@ -234,11 +238,16 @@ impl Rocket {
         };
         notes.extend(design_warnings(&design, &configuration));
         let mut rocket = hpr::Rocket::from_design(design, &configuration).map_err(error)?;
+        let file_devices = devices.len();
         for device in devices {
             rocket.add_parachute(device);
         }
         warn_each(py, &notes)?;
-        Ok(Self { rocket, notes })
+        Ok(Self {
+            rocket,
+            notes,
+            file_devices,
+        })
     }
 
     /// Adds the nose cone, which goes first. `shape` is `"conical"`, `"ogive"`, `"elliptical"`,
@@ -650,9 +659,10 @@ impl Rocket {
 
 /// The warnings the design's checks ([`hpr::hpr_design::checks`]) find on the configuration
 /// `configuration` alone, as `hpr sim` checks it, one note each after `design checks: `, the parts
-/// by name. Another configuration's findings aren't this flight's. A check's error isn't noted:
-/// a flight refuses the design ([`hpr::Error::DesignChecks`]), as does `hpr sim`. Nor is a design
-/// that doesn't lay out, which a flight refuses with the reason.
+/// by name and a configuration by its id. Another configuration's findings aren't this flight's.
+/// A check's error isn't noted: a flight refuses the design
+/// ([`hpr::hpr_sim::SimError::DesignChecks`]). Nor is a design that doesn't lay out, which a
+/// flight refuses with the reason.
 fn design_warnings(design: &hpr::hpr_design::Rocket, configuration: &str) -> Vec<String> {
     use hpr::hpr_design::checks::{self, Severity};
     let mut flown = design.clone();
@@ -675,11 +685,15 @@ fn design_warnings(design: &hpr::hpr_design::Rocket, configuration: &str) -> Vec
 }
 
 /// Each stage's and part's id in `design` with what a note calls it: its name in backticks, or
-/// its id where it has no name, as `hpr sim` names them.
+/// its id where it has no name, a control character as `?`, as `hpr sim` names parts and stages.
 fn part_names(design: &hpr::hpr_design::Rocket) -> Vec<(String, String)> {
     fn label(id: &str, name: &str) -> String {
         let name = name.trim();
-        format!("`{}`", if name.is_empty() { id } else { name })
+        let shown: String = if name.is_empty() { id } else { name }
+            .chars()
+            .map(|c| if c.is_control() { '?' } else { c })
+            .collect();
+        format!("`{shown}`")
     }
     fn each(components: &[hpr::hpr_design::Component], names: &mut Vec<(String, String)>) {
         for component in components {

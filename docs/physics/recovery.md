@@ -1182,8 +1182,9 @@ Some devices never open, and some are refused:
     opening shock reads low. At an apogee with much sideways airspeed, the real main may open slower,
     and the flight's shock read high.
   - `hpr sim` notes when this happens, with the makers' rules. It checks a part dropped at a split
-    against that part's own highest point. Python's `Flight` notes it too, in `flight.notes` and
-    as a `UserWarning` ([Python](../python.md)).
+    against that part's own highest point. Python's `Flight` notes a parachute set by altitude
+    the same way, in `flight.notes` and as a `UserWarning`; Python flies no splits
+    ([Python](../python.md)).
 - <a id="a-motors-charge-set-to-nothing"></a>**A motor's charge set to nothing.** A `.ork`
   motor's ejection charge fires in the flight only where a device, a split or another motor's
   ignition is set to it at its own instant. A device set to `ejection` opens at its stage's

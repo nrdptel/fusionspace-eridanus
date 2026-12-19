@@ -146,14 +146,14 @@ def test_the_design_checks_and_file_notes_warn_as_hpr_sim_does(repo, tmp_path, h
     # The file's own notes are raised too: here, its recovery devices, which aren't flown.
     with pytest.warns(UserWarning, match="recovery=True flies them"):
         hpr.Rocket.from_file(repo / LEVEL_1)
-    # Unstepped, the checks find nothing, and only the reader's own note on its motor is raised.
+    # Unstepped, the checks find nothing, and the reader's own notes are the ones raised.
     with pytest.warns(UserWarning) as raised:
         plain = hpr.Rocket.from_file(repo / PROBE)
     assert not any(note.startswith("design checks: ") for note in plain.notes)
     assert [str(warning.message) for warning in raised] == plain.notes
 
 
-def test_a_parachute_set_above_the_apogee_is_noted(repo):
+def test_a_parachute_set_above_the_apogee_is_noted(repo, tmp_path, hpr_cli):
     # #1239: an altitude trigger above the apogee opens the parachute at the apogee, and the
     # flight says so, as `hpr sim` does. One below the apogee opens on the way down, unnoted.
     site = hpr.Environment(0.0, 0.0, 0.0)
@@ -164,9 +164,29 @@ def test_a_parachute_set_above_the_apogee_is_noted(repo):
     (note,) = flight.notes
     assert [str(warning.message) for warning in raised] == [note]
     assert note.startswith(
-        f"`main` is set to open 5000 m above the site, above the apogee, {flight.apogee_m:.1f} m, "
-        "so it opened at apogee. An Altus Metrum altimeter fires its main 2 s after"
+        "`main` is set to open 5000 m above the site, above the apogee, so it opened at apogee. "
+        "An Altus Metrum altimeter fires its main 2 s after"
     )
+    # The file's own parachute, set as high, gets `hpr sim`'s note word for word, less its feet.
+    text = (repo / LEVEL_1).read_text(encoding="utf-8")
+    event = "<deployevent>ejection</deployevent>"
+    assert text.count(event) == 1
+    filed = tmp_path / "level-1-high.ork"
+    filed.write_text(
+        text.replace(event, "<deployevent>altitude</deployevent><deployaltitude>5000</deployaltitude>"),
+        encoding="utf-8",
+    )
+    printed = json.loads(
+        subprocess.run(
+            [str(hpr_cli), "sim", "--no-spread", str(filed), "--offline", "--json"],
+            capture_output=True, check=True, text=True,
+        ).stdout
+    )
+    (said,) = [n for n in printed["notes"] if "above the apogee" in n]
+    with pytest.warns(UserWarning):
+        (note,) = hpr.Flight(hpr.Rocket.from_file(filed, recovery=True), site, 1.5).notes
+    assert note == re.sub(r" \(\d+ ft\)", "", said)
+    assert "OpenRocket's flight of such a file never opens it." in note
     (deployment,) = [event for event in flight.events if event["kind"] == "deployment"]
     assert deployment["time_s"] == pytest.approx(flight.apogee_time_s, abs=0.01)
     low = hpr.Rocket.from_file(repo / LEVEL_1)
@@ -174,6 +194,29 @@ def test_a_parachute_set_above_the_apogee_is_noted(repo):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert hpr.Flight(low, site, 1.5).notes == []
+
+
+def test_the_design_checks_look_at_the_configuration_flown_alone(repo, tmp_path):
+    # #1239: as `hpr sim` sets the other configurations aside, a warning found on another
+    # configuration isn't this flight's. Calisto's JSON gains a second configuration whose motor,
+    # 0.9 m long, runs past its mount's forward end; Python names it by its id.
+    design = json.loads((repo / CALISTO).read_text(encoding="utf-8"))
+    (example,) = design["configurations"]
+    long = json.loads(json.dumps(example))
+    long["id"], long["name"] = "long", "a case too long"
+    long["motors"][0]["length_m"] = 0.9
+    design["configurations"].append(long)
+    path = tmp_path / "calisto-two.json"
+    path.write_text(json.dumps(design), encoding="utf-8")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        flown = hpr.Rocket.from_file(path, "example")
+    assert not any(note.startswith("design checks: ") for note in flown.notes)
+    with pytest.warns(UserWarning) as raised:
+        other = hpr.Rocket.from_file(path, "long")
+    (checked,) = [note for note in other.notes if note.startswith("design checks: ")]
+    assert "past the mount's forward end (configuration long). " in checked
+    assert [str(warning.message) for warning in raised] == other.notes
 
 
 def test_a_files_parachute_that_never_opens_is_named(repo, tmp_path):

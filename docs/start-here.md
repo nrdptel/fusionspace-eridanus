@@ -330,7 +330,7 @@ NumPy arrays, and reads a design from a file. It runs Monte Carlo too, its fligh
 Install it with `pip install fusionspace-hpr` from PyPI, or build it from source. It has no
 staging. A design read from a file flies its stored parachutes with `recovery=True`, but most `.ork`
 configurations are refused, as they don't fly as written ([Python](python.md)). Reading a file
-raises its notes and its design checks' warnings as `UserWarning`s, as `hpr sim` prints them.
+raises every entry of `rocket.notes`, the design checks' warnings among them, as a `UserWarning`.
 
 ### Evidence
 

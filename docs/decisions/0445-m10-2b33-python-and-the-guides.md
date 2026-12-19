@@ -1,7 +1,7 @@
 # ADR-445: M10.2b33: Python and the guides, the checks Python lacked and the optimizer guide's fix (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b33][m10-2b33] ([ADR-440][adr-440] decision 1); closes [#1239][i1239] by a fix that meets its own *done when*, and lists [#1272][i1272] as closed by the fix that met its own on December 18; changes no sort, tolerance or reference
-- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in `hpr sim`'s words, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
+- **Summary:** [ADR-440][adr-440] gave M10.2b33 two issues, and both now close with fixes. Python now does three things `hpr sim` does that it skipped (#1239). It refuses a longitude outside −180 to 180, which the library would wrap: a slip such as `-1069.7` moved the site to 10.3° E. `Rocket.from_file` runs the design checks on the configuration flown, keeps each warning in `notes` in `hpr sim`'s sentence, and raises every note as a `UserWarning`. `Flight` notes a parachute set to open above the apogee, which opens at the apogee, in a new `Flight.notes` and as a `UserWarning`. #1272, the optimizer guide's fins and limits, was closed by pull request #2121 on December 18; the record now lists it.
 
 [m10-2b33]: ../decisions-and-roadmap.md#m10-2b33
 [adr-440]: 0440-m10-2b18-in-six-and-the-rail-exit-warnings.md
@@ -35,10 +35,14 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 
 2. **`Rocket.from_file` runs the design checks on the configuration flown.** The other
    configurations are set aside first, as `hpr sim` sets them aside, so another's finding isn't
-   this flight's. Each warning goes at the end of `notes`, after `design checks: `, in the
-   finding's own sentence, the parts by name. A test holds the note to `hpr sim`'s JSON warning,
-   word for word. A check's error isn't noted: `Flight` already refuses such a design
-   (`Error::DesignChecks`), as `hpr sim` refuses it without `--accept-design-errors`.
+   this flight's; a test pins it. Each warning goes at the end of `notes`, after
+   `design checks: `, in the finding's own sentence, the parts by name. A test holds a step's
+   note to `hpr sim`'s JSON warning, word for word. A configuration is named by its id, the one
+   `from_file` takes, where `hpr sim` gives its label. A check's error isn't noted: `Flight`
+   already refuses such a design (`SimError::DesignChecks`), as `hpr sim` refuses it without
+   `--accept-design-errors`. `Flight` checks every configuration the file holds, though, so it
+   also refuses an error in one that isn't flown, which `hpr sim` sets aside. That was so
+   before this increment; the follow-up issue keeps it.
 
 3. **Every note `from_file` keeps is raised as a `UserWarning`.** That covers the reader's
    warnings, what isn't flown, the stages flown as one stack and the design checks. A script sees
@@ -48,8 +52,10 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 4. **A parachute set above the apogee is noted.** `Flight` gains `notes`, raised as `UserWarning`s
    too. A device whose altitude trigger is above the flight's apogee gets `hpr sim`'s note: it
    opened at apogee, and what an Altus Metrum altimeter and a Jolly Logic Chute Release do then
-   ([a height above the apogee][above]). Python flies one stack, so every device is on body 0,
-   whose apogee is the flight's.
+   ([a height above the apogee][above]). A file's own device, flown with `recovery=True`, adds
+   that OpenRocket's flight of the file never opens it, as `hpr sim` says. A test holds that note
+   to `hpr sim`'s, word for word, less its height in feet: Python's numbers are SI. Python flies
+   one stack, so every device is on body 0, whose apogee is the flight's.
 
 5. **#1272 is listed as closed.** [The record][record] moves its row to the closed list with
    #2121's outcome, as ADR-440 moved #1251's.
@@ -57,17 +63,19 @@ cited source showing its sign safe. On December 17, 2026 neither issue had an ou
 **Alternatives considered.**
 
 - **Raise design errors from `from_file`.** Rejected: `Flight` refuses them already, with every
-  finding. Refusing at the read would also stop a script that reads a file only to check its
-  margin or mass.
+  finding, and so do `Rocket.margin` and `mass_properties`. Refusing at the read would also stop
+  a script that reads a file only for its notes or its design's JSON.
 - **Run the design checks on a rocket built part by part.** Not done here: `hpr sim` reads only
   files, so the issue's parity is a file's. A built rocket's nose narrower than its tube is a
   step the checks would find; the follow-up issue keeps it.
 - **Add `hpr sim`'s margin clause to a motor case past its mount.** Not done here: `hpr sim` ends
   that finding with the static margin with the case where it would stop. Python's note gives the
   finding alone, and `Rocket.margin` gives the margin; the follow-up issue keeps the clause.
-- **Quote the feet and the OpenRocket sentence in the apogee note.** Rejected: Python's numbers
-  are SI, and a device added with `add_parachute` is no file's, so OpenRocket's flight of a file
-  doesn't apply to it.
+- **Quote the feet in the apogee note.** Rejected: Python's numbers are SI. A device added with
+  `add_parachute` is no file's, so its note leaves out the OpenRocket sentence.
+- **Port `hpr sim`'s configuration labels.** Not done here: a label is the configuration's name
+  or its motors and delays in brackets, by `hpr sim`'s own rules for a delay. Python takes and
+  gives configurations by id, so its notes do too.
 
 **Consequences.** [The record][record] lists #1239 and #1272 as closed by fixes, and
 [its note][note]'s counts follow: 114 of 117 warned by name, 3 left for M10.2b34 (#1033, #1348,

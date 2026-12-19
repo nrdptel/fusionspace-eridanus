@@ -49,7 +49,8 @@ pip builds the source package, which needs Rust
 
 This page describes the `main` branch, which is ahead of 0.1.0. Release 0.1.0 lacks
 `MonteCarlo.spread`, `MonteCarlo.issue_warnings`, the `tip_off=` argument, `Motor.warnings`,
-`Flight.notes`, `FlightLog` and `log.fit`. Its `flight.issue_warnings` lacks issues
+`Flight.notes`, `FlightLog` and `log.fit`. Its `Environment` takes a longitude past ±180°, and its
+`from_file` raises no `UserWarning` and runs no design checks. Its `flight.issue_warnings` lacks issues
 [#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290) and
 [#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198). They warn that the flight
 margin may read high from Mach 0.6 and past Mach 0.8
@@ -134,10 +135,11 @@ Landing:   905 m from the pad, descending at 4.6 m/s
 Line by line:
 
 - `Environment` takes the launch site's latitude and longitude in degrees (longitude positive
-  east, so negative in the Americas) and its elevation in meters. A longitude outside −180 to 180
-  raises `HprError`, as `hpr sim` refuses it, so a slip such as `-1069.7` can't move the site. The air is the
+  east, so negative in the Americas) and its elevation in meters. The air is the
   [US Standard Atmosphere 1976](physics/atmosphere.md). The wind is the same at every height, and
   blows **from** `wind_from_deg`, clockwise from north.
+- `Environment(...)` raises `HprError` for a longitude outside −180 to 180, as `hpr sim` refuses
+  one. The Rust library would wrap it, so a slip such as `-1069.7` would put the site at 10.3° E.
 - `Rocket` takes a name and the airframe's outside diameter, m.
 - The nose is a [tangent ogive](glossary.md#tangent-ogive) 0.22 m (8.7 in) long, of ABS, hollow
   with a 1.5 mm (0.059 in) wall. The tube is 0.9 m (35.4 in) long with a 1.15 mm (0.045 in) wall. The motor tube is 0.2 m
@@ -261,11 +263,11 @@ with its `issue` number, such as `67`, its `kind` (`"drag"`, `"stability"` or `"
 `url`. It also holds the flight's `max_mach` and its `time_s`, the `parts` whose shape meets it, and a
 `message` saying which way its numbers lean. `flight.to_json()` is the whole record as JSON text.
 
-`flight.notes` lists what the flight's own numbers add, as `hpr sim` notes them. Today that's a
-parachute set to open at an altitude above the apogee. It opens at the apogee, and the note gives
-what two altimeter makers' units do then
-([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)).
-`Flight` raises each note as a `UserWarning` too.
+`flight.notes` lists what the flight's own numbers add. Today that's a parachute set to open at an
+altitude above the apogee. It opens at the apogee, and the note says what an Altus Metrum altimeter
+and a Jolly Logic Chute Release do then, in `hpr sim`'s words less the height in feet
+([a height above the apogee](physics/recovery.md#a-height-above-the-apogee)). `Flight` raises
+each note as a `UserWarning` too. `MonteCarlo` gives no such note.
 
 ## Files and RocketPy
 
@@ -317,10 +319,16 @@ flown, and a file's parachute that never opens in the configuration flown. A fil
 simulator can't fly, such as a device opened by an event it doesn't read, raises `HprError` with
 why.
 
-The design's checks run on the configuration flown, as `hpr sim` runs them. Each warning they find,
-such as a step in the body's outline, ends `rocket.notes` after `design checks: `, in `hpr sim`'s
-words. A check's error, such as a motor wider than its mount, makes `Flight` raise `HprError`.
-`from_file` raises each note as a `UserWarning`, so a script sees them without asking.
+The [design's checks](physics/design.md#checks-and-verification) run on the configuration flown,
+as `hpr sim` runs them. Each warning they find ends `rocket.notes` after `design checks: `. One is
+a nose that ends narrower than the tube behind it, a step in the body's outline. The sentence is
+`hpr sim`'s, but a configuration is named by its id, the one `from_file` takes. A check's error,
+such as a motor wider than its mount, makes `Flight` raise `HprError`. Python has no
+`--accept-design-errors`, so fix the design. Unlike `hpr sim`, `Flight` also refuses an error in
+a configuration that isn't flown.
+
+`from_file` raises every entry of `rocket.notes` as a `UserWarning`, not only the design checks'.
+A script sees them without asking, so one that read such a file quietly before now warns.
 
 This one is [RocketPy](glossary.md#rocketpy)'s example rocket, Calisto, from the file the
 validation suite uses, with its two parachutes as RocketPy's example gives them. The path is the
