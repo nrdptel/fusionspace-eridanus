@@ -155,8 +155,9 @@ fn sim_writes_its_diagnostics_to_stderr() {
     // parachute adds #741 (one drag coefficient at every speed), #756 (no airframe drag under
     // it) and #1038 (its opening shock), and its catalog motor #1264 (its curve flown as measured
     // at every air pressure). It has no rail button or launch lug, so #1201 (its rail exit taken
-    // at its aft end).
-    assert_eq!(printed.err.lines().count(), 18, "{}", printed.err);
+    // at its aft end). The motor's center of mass is taken at its mid-length, which one note says
+    // (#2132).
+    assert_eq!(printed.err.lines().count(), 19, "{}", printed.err);
     assert!(
         printed.out.contains("\nHow far to trust it. Simulated"),
         "{}",

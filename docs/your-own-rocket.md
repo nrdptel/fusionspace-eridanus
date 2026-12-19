@@ -785,8 +785,14 @@ What the example can't do yet, and where to go from here.
   ([Released mass](physics/released-mass.md), with the example
   [`released_ballast.rs`](https://github.com/nrdptel/fusionspace-eridanus/blob/main/crates/hpr-sim/examples/released_ballast.rs)).
 - The simulator flies commercial solid motors only ([COTS motors](glossary.md#cots-motor)). With
-  only catalog data, a motor's own CG stays at its mid-length, full or spent
-  ([Solid motors](physics/motor.md)).
+  only catalog data, a motor's own CG stays at its mid-length, full or spent. A parts model puts it
+  aft on most motors, so the margin on the pad reads high. By its central values, full-length 54 to
+  98 mm motors on public kits read 0.02 to 0.07 caliber high. AeroTech's standard 98 mm reloads
+  read 0.01 to 0.06 caliber high. AeroTech's enlarged nozzle reads 0.03 to 0.14 caliber high,
+  and a Cesaroni reload in a longer case 0.03 to 0.30 caliber high. A full Cesaroni 75 or 98 mm
+  case reads 0 to 0.04 caliber low on the pad, but a spent Pro98 one reads high. These are a model's figures,
+  not measurements, and no margin figure is sized for a motor under 54 mm (2.1 in). The table and both research notes
+  are in [which way the mid-length center errs](physics/motor.md#which-way-the-mid-length-center-errs).
 - Tube fins fly as ring wings, below Mach 0.8, with three tubes or more. Tube fins are open tubes
   that run along the body, touching it, in place of flat fins. Each tube's slope comes from a cited
   ring-wing formula. Its center of pressure comes from Fletcher's wind-tunnel rings for short tubes.

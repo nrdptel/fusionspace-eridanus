@@ -48,6 +48,7 @@ mod help;
 mod launch_notes;
 pub mod mc;
 mod mc_text;
+mod motor_cg;
 pub mod motor_fetch;
 pub mod motor_search;
 pub mod motors;
