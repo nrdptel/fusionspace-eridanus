@@ -33,10 +33,10 @@
 <text x="52" y="503" xml:space="preserve" fill="#0B0F1C">    point under the open devices&apos; drag alone</text>
 <text x="52" y="519" xml:space="preserve" fill="#0B0F1C">note: the static margin takes the motor&apos;s center of mass at its mid-length, full or spent, as only</text>
 <text x="52" y="535" xml:space="preserve" fill="#0B0F1C">    its catalog data are known. A parts model of commercial motors puts it aft (no motor&apos;s has been</text>
-<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">    measured), so the margin on the pad reads high: by 0.02 to 0.07 calibers for full-length 54 to</text>
-<text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    98 mm motors on public kits, 0.01 to 0.06 for AeroTech&apos;s standard 98 mm reloads, 0.03 to 0.14</text>
-<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    with its enlarged nozzle, and 0.03 to 0.30 for a Cesaroni reload in a longer case. A full</text>
-<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">    Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low.</text>
+<text x="52" y="551" xml:space="preserve" fill="#0B0F1C">    measured), so the margin on the pad reads high. It reads 0.02 to 0.07 calibers high for</text>
+<text x="52" y="567" xml:space="preserve" fill="#0B0F1C">    full-length 54 to 98 mm motors on public kits, and 0.01 to 0.06 for AeroTech&apos;s standard 98 mm</text>
+<text x="52" y="583" xml:space="preserve" fill="#0B0F1C">    reloads. Its enlarged nozzle reads 0.03 to 0.14, and a Cesaroni reload in a longer case 0.03 to</text>
+<text x="52" y="599" xml:space="preserve" fill="#0B0F1C">    0.30. A full Cesaroni 75 or 98 mm case reads 0 to 0.04 calibers low.</text>
 <text x="52" y="615" xml:space="preserve" fill="#0B0F1C">    https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs</text>
 <text x="52" y="631" xml:space="preserve" fill="#0B0F1C">warning: drag, issue #67: a cone-like nose&apos;s or shoulder&apos;s pressure drag reads high from Mach 0.8</text>
 <text x="52" y="647" xml:space="preserve" fill="#0B0F1C">    (about twice a measured cone&apos;s at Mach 0.85, still +15% at 1.5). So the apogee, top speed and</text>

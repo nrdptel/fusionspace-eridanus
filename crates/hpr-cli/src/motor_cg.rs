@@ -22,10 +22,11 @@ use hpr::hpr_motor::{Propellant, SolidMotor};
 pub(crate) const MID_LENGTH_NOTE: &str = "the static margin takes the motor's center of mass at \
      its mid-length, full or spent, as only its catalog data are known. A parts model of \
      commercial motors puts it aft (no motor's has been measured), so the margin on the pad reads \
-     high: by 0.02 to 0.07 calibers for full-length 54 to 98 mm motors on public kits, 0.01 to \
-     0.06 for AeroTech's standard 98 mm reloads, 0.03 to 0.14 with its enlarged nozzle, and 0.03 \
-     to 0.30 for a Cesaroni reload in a longer case. A full Cesaroni 75 or 98 mm case reads 0 to \
-     0.04 calibers low. https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
+     high. It reads 0.02 to 0.07 calibers high for full-length 54 to 98 mm motors on public kits, \
+     and 0.01 to 0.06 for AeroTech's standard 98 mm reloads. Its enlarged nozzle reads 0.03 to \
+     0.14, and a Cesaroni reload in a longer case 0.03 to 0.30. A full Cesaroni 75 or 98 mm case \
+     reads 0 to 0.04 calibers low. \
+     https://hpr.fusionspace.co/physics/motor.html#which-way-the-mid-length-center-errs";
 
 /// Whether `motor` holds its center of mass at mid-length, as the envelope default lays it out:
 /// a solid propellant column centered on its own length, and the dry mass centered at the same
@@ -176,22 +177,22 @@ mod tests {
         assert!(high.iter().all(|values| values.iter().all(|&v| v > 0.0)));
         let said = [
             format!(
-                "{} calibers for full-length 54 to 98 mm",
+                "{} calibers high for full-length 54 to 98 mm",
                 range(&full_length)
             ),
             format!("{} for AeroTech's standard 98 mm reloads", range(&standard)),
-            format!("{} with its enlarged nozzle", range(&enlarged)),
-            format!("{} for a Cesaroni reload in a longer case", range(&spacer)),
-            format!("{} calibers low", range(&cesaroni_full)),
+            format!("enlarged nozzle reads {},", range(&enlarged)),
+            format!("in a longer case {}.", range(&spacer)),
+            format!("reads {} calibers low", range(&cesaroni_full)),
         ];
         assert_eq!(
             said,
             [
-                "0.02 to 0.07 calibers for full-length 54 to 98 mm",
+                "0.02 to 0.07 calibers high for full-length 54 to 98 mm",
                 "0.01 to 0.06 for AeroTech's standard 98 mm reloads",
-                "0.03 to 0.14 with its enlarged nozzle",
-                "0.03 to 0.30 for a Cesaroni reload in a longer case",
-                "0 to 0.04 calibers low",
+                "enlarged nozzle reads 0.03 to 0.14,",
+                "in a longer case 0.03 to 0.30.",
+                "reads 0 to 0.04 calibers low",
             ]
         );
         let flat = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
