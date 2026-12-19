@@ -20,9 +20,10 @@
 #   scripts/gate.sh clippy test     # just these steps
 #   GATE_TAIL=80 scripts/gate.sh    # show more of each failure (default 40 lines)
 #
-# Steps: fmt clippy test doc wasm deny evidence site validate, and pages, refs, ego and python when
-# they apply. `examples` (every example program run, its output held to the committed
-# `<name>.output.txt`) runs only when named, `scripts/gate.sh examples`: CI runs it on five
+# Steps: fmt clippy test doc wasm deny evidence site, and pages, refs, ego and python when they
+# apply. `validate` runs only when named or with GATE_VALIDATE=1 (see that step below). `examples`
+# (every example program run, its output held to the committed `<name>.output.txt`) runs only
+# when named, `scripts/gate.sh examples`: CI runs it on five
 # platforms on every pull request, and main requires those jobs (ADR-406). Here it ran 522 times
 # from 2026-10-20 to 12-06, 18.7 hours in all, and failed three times, none in its last 133 runs,
 # while 15 of the 62 full runs that passed from 11-30 to 12-06 took over the gate's 30 minutes.
@@ -63,7 +64,8 @@
 # doesn't, stops on one carrying part of it, and flies the release with all three edits), and
 # `tip_off.py --stays-on-rail` (#1585: the tip-off oracle fails a flight that never leaves the rail).
 # `mapleaf/flights.py --check` (M1.14b8, ADR-378: MAPLEAF, in its own environment `refs/venv-mapleaf`,
-# flies the three public designs again and its committed flights reproduce).
+# flies the three public designs again and its committed flights reproduce), and `motor-catalog
+# --check` (with the raw snapshot under refs/; see step validate).
 # The checks run side by side, each a lane of `scripts/lanes.sh` (#700). Each reads its own files,
 # and the three that write anything write what no other lane touches: `ghost --check` its
 # target/ghost-files/, `ork-cli --check` its target/ork-cli/, and `evidence --samples` the tests it
@@ -87,16 +89,14 @@
 # request. The synthetic census's slice runs in the optimized build too, where that census is written
 # (ADR-372); the dev profile writes the other reports. So this checks that what's committed is what
 # each writes, byte for byte.
-# The default run leaves validate out when the branch changes only prose that none of its five
-# checks reads: pages under docs/, the site's theme/ and book.toml, and Markdown files at the top,
-# but not README.md, docs/accuracy.md and docs/images/ (the census writes their tables and badges),
-# docs/ROADMAP.md or docs/decisions/ (the scoreboard and its features table read them), nor a
-# deleted or renamed file (the features table checks its pages exist). Read on 2026-11-01, the five
-# checks' code reads no other prose, so such a change leaves what they compare as it was; CI runs
-# validate and motor-catalog on every pull request but a change to research notes alone, and the
-# censuses each night. 33 of the 96 pull requests merged from 2026-10-25 to 11-02 (UTC) changed
-# only such prose. A run that leaves validate out this way still counts as a full
-# run. Name it to run it anyway (`scripts/gate.sh validate`), or set GATE_VALIDATE=1.
+# The default run leaves validate out (from 2026-12-19), as it leaves out `examples`: CI runs each
+# of its checks on every pull request but one that changes research notes alone, the slices on
+# five platforms, and main requires those jobs. Here, from 2026-12-05 to 12-19, it ran 146 times,
+# 24.3 hours in all, and failed once. Until 12-19 it left the default run only when a branch
+# changed prose none of its checks reads. Name it to run it (`scripts/gate.sh validate`), or set
+# GATE_VALIDATE=1; a run that leaves it out still counts as a full run. With the raw motor snapshot
+# under refs/, `motor-catalog --check` also holds the committed records and files to it, which CI
+# can't do, so step refs runs it as one of its lanes.
 # It joins any run that includes `test` (the default set, or a fix's `scripts/gate.sh clippy test`)
 # when refs/ is present and the branch changes a physics crate (hpr-aero, hpr-sim, hpr-motor,
 # hpr-design, hpr-atmos, hpr-io), the log readers (hpr-flightdata), the logs against the
@@ -174,7 +174,7 @@
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 
-ALL="fmt clippy test doc wasm deny evidence site validate"
+ALL="fmt clippy test doc wasm deny evidence site"
 PHYSICS_CRATES="hpr-aero hpr-sim hpr-motor hpr-design hpr-atmos hpr-io hpr-flightdata hpr-forensics hpr-cli"
 
 # Whether this branch changes a physics crate or the evidence register, committed or not, against
@@ -204,25 +204,6 @@ touches_physics() {
   # What MAPLEAF's flights are flown from and with (M1.14b8, ADR-378): CI has no MAPLEAF to fly.
   grep -qE "^(validation/oracles/mapleaf/|validation/fixtures/flight/mapleaf-|crates/hpr-validate/src/mapleaf\.rs$)" <<<"$changed" && return 0
   grep -qE "^validation/reports/(descent-wind\.(md|json)|tip-off-flights\.(md|json)|fixture-flights\.(md|json)|apogee-ranges\.(md|json)|collection-boost\.(md|json)|predictions\.sha256|m2\.7a-flights\.sha256|held-out(-fits)?\.sha256)$" <<<"$changed" && return 0
-  return 1
-}
-
-# Whether this branch changes what step validate reads (see the header): anything but the prose it
-# doesn't read, or a deleted or renamed file. Exit 1 when every change is such prose, 2 when there
-# is no origin/main to compare with; a branch with no change at all counts as a change.
-VALIDATE_PROSE='^(docs/|theme/|book\.toml$|[^/]+\.md$)'
-VALIDATE_READS='^(README\.md$|docs/accuracy\.md$|docs/images/|docs/ROADMAP\.md$|docs/decisions/)'
-touches_validate() {
-  local base changed status
-  base=$(git merge-base HEAD origin/main 2>/dev/null) || return 2
-  changed=$( { git diff --name-only "$base"; git diff --name-only; git diff --name-only --cached
-    git ls-files --others --exclude-standard; } 2>/dev/null)
-  [ -n "$changed" ] || return 0
-  status=$( { git diff --name-status --no-renames "$base"
-    git diff --name-status --no-renames --cached; } 2>/dev/null)
-  grep -q '^D' <<<"$status" && return 0
-  grep -vqE "$VALIDATE_PROSE" <<<"$changed" && return 0
-  grep -qE "$VALIDATE_READS" <<<"$changed" && return 0
   return 1
 }
 
@@ -358,16 +339,12 @@ case " $STEPS " in
       echo "SKIP python: no origin/main to tell whether what it reads changed (git fetch origin)"
     fi ;;
 esac
-# Step validate leaves the default run when nothing it reads changed (see the header).
-VALIDATE_LEFT=""
-if [ -z "${*:-}" ] && [ "${GATE_VALIDATE:-0}" != 1 ]; then
-  touches_validate; reads=$?
-  if [ "$reads" -eq 1 ]; then
-    STEPS=" $STEPS "; STEPS="${STEPS/ validate / }"; STEPS="${STEPS# }"; STEPS="${STEPS% }"
-    VALIDATE_LEFT=1
-    echo "SKIP validate: the branch changes only prose its checks don't read (CI still runs them; GATE_VALIDATE=1 runs them here)"
-  elif [ "$reads" -eq 2 ]; then
-    echo "validate stays in: no origin/main to tell whether what it reads changed (git fetch origin)"
+# Step validate joins the default run only with GATE_VALIDATE=1 (see the header).
+if [ -z "${*:-}" ]; then
+  if [ "${GATE_VALIDATE:-0}" = 1 ]; then
+    STEPS="$STEPS validate"
+  else
+    echo "SKIP validate: CI runs it on every pull request (\`scripts/gate.sh validate\` or GATE_VALIDATE=1 runs it here)"
   fi
 fi
 # Step site leaves the default run when the branch changes only the words of pages (see the
@@ -415,13 +392,13 @@ cmd_for() {
     types) echo "$XTASK format --typecheck" ;;
     python) echo "scripts/python-tests.sh" ;;
     ego) echo "cargo bench --locked -p fusionspace-hpr-analysis --bench ego_hartmann6" ;;
-    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check'" ;;
+    refs) echo "cargo build --locked --quiet --package xtask && scripts/lanes.sh '$XTASK ork-flights --check' '$XTASK roll-drev --check' '$XTASK check-cases --check' '$XTASK tip-off --check' '$XTASK ork-flights --library --check' '$XTASK real-flights --check' '$XTASK public-predictions --check' '$XTASK tip-off-flights --check' '$XTASK descent-wind --check' '$XTASK ghost --check' '$XTASK ork-cli --check' '$XTASK fixture-flights --check' 'cargo run --locked --quiet --package xtask --profile report-check -- apogee-ranges --check' '$XTASK ork-export-flights --check' '$XTASK logs --check' '$XTASK evidence --samples' 'node validation/oracles/thrustcurve/analyze_stats.js --recount' 'refs/venv/bin/python -I validation/oracles/rocketpy/corrections.py --check' 'refs/venv/bin/python -I validation/oracles/rocketpy/tip_off.py --stays-on-rail' 'refs/venv-mapleaf/bin/python -I validation/oracles/mapleaf/flights.py --check' '$XTASK motor-catalog --check'" ;;
     *) return 1 ;;
   esac
 }
 
 for step in $STEPS; do
-  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL examples pages refs ego docs voice types python)" >&2; exit 64; }
+  cmd_for "$step" >/dev/null || { echo "unknown step: $step (known: $ALL validate examples pages refs ego docs voice types python)" >&2; exit 64; }
 done
 mkdir -p "$LOGDIR"
 
@@ -506,19 +483,19 @@ total=$(( $(date +%s) - start_all ))
 # One line a run in the git directory, where `cargo clean` can't reach it, so gate times and failed
 # runs can be compared across weeks: UTC time, HEAD, whether the tree had changes, whether every
 # default step ran, the result, the seconds, and each step's seconds (`:FAIL` marks a failed one),
-# then `validate-left` and `site-left` when the prose rules left validate or site out, so a check
-# of the history can tell such a full run from one that ran them.
+# then `site-left` when the prose rule left site out, so a check of the history can tell such a
+# full run from one that ran it (rows before 2026-12-19 may carry `validate-left`, the same for
+# validate's old prose rule).
 history="${HPR_GATE_HISTORY:-}"
 if [ -z "$history" ] && gitdir=$(git rev-parse --git-common-dir 2>/dev/null); then
   history="$gitdir/gate-history.tsv"
 fi
-[ -n "$VALIDATE_LEFT" ] && times="$times validate-left"
 [ -n "$SITE_LEFT" ] && times="$times site-left"
 full=1
 for s in $ALL; do
   case " $STEPS " in
     *" $s "*) ;;
-    *) { [ "$s" = validate ] && [ -n "$VALIDATE_LEFT" ]; } || { [ "$s" = site ] && [ -n "$SITE_LEFT" ]; } || full=0 ;;
+    *) { [ "$s" = site ] && [ -n "$SITE_LEFT" ]; } || full=0 ;;
   esac
 done
 if [ -n "$history" ]; then
