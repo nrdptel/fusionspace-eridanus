@@ -45,16 +45,16 @@ terminal shows it, with five parts marked:
   within on HPR Sim's synthetic flights. Most also give an interval the truth fell in nine times
   in ten. An interval need not hold its reading: liftoff is read late, so its interval lies
   before it ([the intervals](physics/log-readings.md#the-90-intervals)). A reading the log can't
-  support is withheld, with the reason. Here the top speed is: the climb is fast enough that the
-  barometer's port may read the flow over the nose.
+  support is withheld, with the reason. Here four are, the top speed because the climb is fast
+  enough that the barometer's port may read the flow over the nose.
 - **C, the smoother.** A second reading of the apogee, from a track smoothed through every
   sample. Under it, a health card says how many samples the smoother weighed and which stretches
   it trusted less ([the smoother](physics/smoother.md)).
 - **D, how far to trust it.** What the readings are, what their bounds were checked on, and what
   to do before relying on them.
 - **E, the warnings.** Each names a known gap in how the readings or the smoother work, the issue
-  that tracks it, and which way it can push them. Most say the intervals were judged on synthetic
-  flights alone.
+  that tracks it, and which way it can push them, or that the way isn't measured. Most say the
+  intervals were judged on synthetic flights alone.
 
 The same run as text, to copy or search:
 
@@ -233,11 +233,13 @@ note: a log's main altitude, or a column you mapped, is taken as a barometer's: 
 - The residuals are the logged height and speed less the simulated ones, phase by phase. The
   log's heights were read low, so the height's residuals are below zero all the way.
 - The readings set each of the log's readings beside the same reading taken from the
-  simulation. One withheld on the log is withheld on both.
+  simulation.
 
 A residual can't say whether the log, the simulation or the clocks got it wrong.
 [Fitting a simulation to a flight](fitting-a-flight.md) finds which inputs would explain the
 flight. It moves the drag, impulse, wind and mass until the simulation passes through the log.
+Its drag interval fails its own synthetic test: the fitted drag can read high, so a flight
+predicted with it reads low ([the caveat](fitting-a-flight.md#the-caveat)).
 [Comparing a flight with its simulation](comparing-a-flight.md) covers the weather and the plot.
 
 ## A public flight
@@ -255,13 +257,20 @@ the middle, the tour moves to the new one.
 Genesis's log read the apogee at 2,915 m (9,564 ft) above the pad, 23.69 s after liftoff. Its
 bound is 215 m (705 ft), and its interval runs from 2,780 m (9,121 ft) to 3,050 m (10,007 ft).
 Read the same way, HPR Sim's flight of its design topped out at 2,745 m (9,006 ft), at 23.04 s.
-That's a miss of −5.8%, so HPR Sim read low, below the log's interval. For a waiver or a field's ceiling, a low
-reading is the side that flatters: the rocket climbs past the height that was planned for.
+That's a miss of −5.8%, so HPR Sim read low, below the log's interval. The log's own bound is
+wider than the gap between them. A barometer's port or vent can also read a climb off by tens to
+hundreds of meters ([a known issue](https://github.com/nrdptel/fusionspace-eridanus/issues/1344)).
+For a waiver or a field's ceiling, a low reading is the side that flatters: the rocket climbs past
+the height that was planned for.
+
+A miss here is the simulated apogee less the logged one, over the logged one, so a low reading is
+below zero. The report's residuals go the other way, the logged value less the simulated one. Its
+page gives each reading's interval, and its JSON file also gives the bound.
 
 One flight says little alone, so here it is beside the rest. Of the report's 7 logs, the analyzer
 read the apogee from 6. It withheld the other's: that log's top is a spike, such as a charge's,
 so which sample is the apogee can't be told. On those 6, HPR Sim's apogee missed by −9.1% to
-+10.4% one by one, 6.0% on average without signs and +1.0% with them. The report's known issues
++10.4% one by one, 6.0% on average without signs and +1.0% with them. Its known issues
 say the altimeters are taken as barometric without evidence, and the designs' fin edges are
 guesses.
 
@@ -269,7 +278,7 @@ guesses.
 teams' logs. The reanalysis is ERA5, generated using Copernicus Climate Change Service information
 2026, and contains modified Copernicus Climate Change Service information 2026. Neither the
 European Commission nor ECMWF is responsible for any use made of it. The
-[logged flights' report][fixture-report] gives the full attribution and the ERA5 citations.
+[residuals report][residuals] gives the full attribution and the ERA5 citation.
 
 ## Where next
 
@@ -282,4 +291,3 @@ European Commission nor ECMWF is responsible for any use made of it. The
 - To simulate a flight first, take [A tour of HPR Sim](simulator-tour.md).
 
 [residuals]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
-[fixture-report]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md

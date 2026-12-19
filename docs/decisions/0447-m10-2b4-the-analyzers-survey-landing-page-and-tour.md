@@ -1,7 +1,7 @@
 # ADR-447: M10.2b4: the analyzer's survey, landing page and tour (2026-12-19)
 
 - **Status:** accepted; meets [M10.2b4][m10-2b4] ([ADR-412][adr-412] decision 1); adds no model and changes no tolerance, reference or scoreboard number
-- **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since the teams' logs are licensed for numbers derived from them only.
+- **Summary:** The analyzer gets the simulator's kind of guide. A survey note sets it beside the tools fliers read logs with, each tool's claims re-read on the survey's day. A landing page says what the analyzer is and how far to trust it, and a tour reads the guide rocket's invented log and ends on a public flight. A rule picks that flight: among the logs that reach the landing, the median apogee miss. No measured trace is drawn, since the teams' logs state no license.
 
 [m10-2b4]: ../decisions-and-roadmap.md#m10-2b4
 [adr-196]: 0196-the-2026-10-07-product-guides.md
@@ -28,8 +28,8 @@ ending on a public flight ([ADR-196][adr-196] §1). What was there on December 1
   simulator's guide alone.
 - **The public flights:** [the residuals report][residuals] reads 7 public teams' logs as the
   analyzer reads any log, and sets each against HPR Sim's flight of the team's design in its
-  day's reanalyzed weather. No whole public flight log is committed. RocketPy's teams' logs are
-  licensed for the numbers derived from them, not for a redrawn trace.
+  day's reanalyzed weather. No whole public flight log is committed. RocketPy's teams' logs state
+  no license, so only numbers derived from them are published.
 
 **Decision.**
 
@@ -37,7 +37,7 @@ ending on a public flight ([ADR-196][adr-196] §1). What was there on December 1
    and table. Each statement about another tool is re-read against that tool's documents on the
    survey's day, or keeps its older date and says so. Its axes are where the analyzer aims to win,
    each tied to a committed report. "Better" stays off the site until M10.2b5's measured
-   comparison ([ADR-209][adr-209] §1).
+   comparison ([ADR-209][adr-209] §2).
 2. **The guide is two pages under *Product guides*:** [the landing page][landing] and
    [the tour][tour], in the simulator's form. Each opens with how far to trust it, and a test
    reads each number in their text from a committed report.
@@ -47,8 +47,7 @@ ending on a public flight ([ADR-196][adr-196] §1). What was there on December 1
    run: its last digits differ by platform, so a figure of it couldn't be held exactly.
 4. **The tour ends on a public flight by a rule:** among the report's flights whose log reaches
    the landing, and whose apogee both the log and the simulation read, the one whose apogee miss,
-   without its sign, is the median (the lower of the two middle ones of an even count). A flight
-   that reaches the landing shows the descent's readings too. The rule picks Genesis today. Its
+   without its sign, is the median (the lower of the two middle ones of an even count). The rule picks Genesis today. Its
    numbers stand beside the spread over every flight in the report, the one whose apogee the
    analyzer withholds named with its reason.
 5. **No measured trace is drawn.** The pages quote numbers derived from the logs, and both carry
@@ -58,8 +57,8 @@ ending on a public flight ([ADR-196][adr-196] §1). What was there on December 1
 **Alternatives considered.**
 
 - **Commit one public log whole, so the tour runs on a real file.** Rejected: of the public logs,
-  only Macie XL's repository licenses its files for that, and [ADR-337][adr-337] decided no file
-  of it is committed. Its misses are also the collection's largest.
+  Macie XL's repository licenses its files, but [ADR-337][adr-337] decided no file of it is
+  committed. Its misses are also the collection's largest.
 - **Pick the median over every flight.** Rejected: that picks Cavour today, whose log ends before
   the landing, and the simulator's tour already ends on it.
 - **Draw `hpr compare` as a second figure.** Rejected for now: one figure keeps the tour short, and

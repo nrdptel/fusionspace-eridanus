@@ -16,8 +16,8 @@ stands only beside a committed comparison (ADR-209 §2), so the axes are aims. *
 - **Axis 1, a reading with its error stated.** Twelve readings carry 90% intervals, and all 24 rows of the synthetic
   sets' coverage test hold. No other tool documents a range on a logged apogee, speed or descent rate.
 - **Axis 2, a log explained by its simulation.** Seven public flights are compared phase by phase, and a fit gives drag,
-  impulse, wind and mass with tested intervals. Four tools compare and four fit drag; none fits wind or mass.
-- **Axis 3, many makers' layouts read offline.** The importer reads 1,051 files of 55 log families, none refused, from a
+  impulse, wind and mass, most with tested intervals. Four tools compare and four fit drag; none fits wind or mass.
+- **Axis 3, many makers' layouts read offline.** The importer reads 1,051 files of 55 log families from a
   command or a library, with no account and nothing published.
 - **Where it is behind:** no download from a device, phone at the field, 3D replay, named flight fault or measured
   comparison. The fit's drag interval fails one synthetic set's test; no interval is checked on a real flight.
@@ -49,7 +49,7 @@ What each does best is **Inference** from its documented features. "Read" gives 
 | mDACS Web | both sensors' apogee side by side, in a browser by Bluetooth | 12-19; manual 12-11 | [MW2][MW5] |
 | Entacore AIM | the widest sensor set in one viewer | 12-19; manual 12-11 | [EN1][EN3] |
 | FlightSketch | a phone app and a web flight log; the Mini is out of stock | 12-19; guide 12-11 | [FS1][FS2] |
-| AltimeterThree app | events marked automatically; many flights exported as one table | 12-19 | [JL1][JL3] |
+| AltimeterThree app | events marked automatically; a flight shared as a spreadsheet | 12-19 | [JL1][JL3] |
 | FlightLab | most makers' logs in one place; up to 200 flights compared | 12-19 | [JL4][JL6] |
 | Altimeter Cloud | 15 named checks; drag and thrust from a log alone; adjusted apogee | 12-19 | [AC1][AC2][AC5] |
 | SDSHub | Silicdyne's blackbox review, in Chrome or on Windows | 12-19 | [SD4] |
@@ -88,7 +88,7 @@ Each reading states a bound and, for twelve readings, a 90% interval, or is with
 rows hold: twelve readings on each of sets A and B, of 1,000 flights each. The apogee height on set A had 820 compared:
 55 truths below the interval, 720 inside, 45 above. Set B had 845: 40, 758 and 47. The report's withheld table names ten
 reasons, such as `transonic` and `sampled_too_slowly`. With the day's temperature given, `intervals.sets[].known_air`
-holds on all 6 rows, with at most 4.53% of truths above, the side that flatters.
+holds on all 6 rows.
 
 No other tool of the 23 documents a range on a reading from a log. Altimeter Cloud's one ± is on the rail angle [AC1].
 Ranges elsewhere are on predictions: Pocket Rocket Flight Lab's apogee ±, Astraea's 90% interval, Monte Carlo in
@@ -106,14 +106,14 @@ on all five on set A and on four of five on set B. In
 burnout missed by 2.37% on average, against 5.75% for the forward simulation, on the 2 flights it covers.
 
 Four other tools set a log beside a simulation: RocketPy with MAE, RMSE and four events, Pocket Rocket Flight Lab event
-by event, Astraea by a tolerance band, RockSim Pro in 3D [RP1][PR4][AS4][RS2]. Four fit drag from a log and stop there:
+by event, Astraea by a tolerance band, RockSim Pro in 3D [RP1][PR4][AS4][RS2]. Four fit drag from a log:
 Altimeter Cloud, Pocket Rocket Flight Lab, Astraea and RockSim Pro [AC5][PR1][AS1][RS7]. None documents a fit of wind or
 mass, or an interval on a fitted value; Altimeter Cloud's article lists error sources only [AC5].
 
 ### 3. Many makers' layouts, read offline, from a command or a library
 
 [`log-import.json`](../../validation/reports/log-import.json) at `families` lists 77 families of file. Its 55 log
-layouts with a reader hold 1,051 files, each read, none refused; the rest are 3 damaged files and files that are not
+layouts with a reader hold 1,051 files, each read; the rest are 3 damaged files and files that are not
 logs. Reading needs no network, account or upload, from the command, Python or Rust.
 
 Three others read many makers: FlightLab, a web service with a sign-in [JL5]; Altimeter Cloud, whose uploads are public
@@ -123,7 +123,7 @@ rank the tools. The aim is the offline library, not the larger number.
 
 ## Where it won't win yet
 
-- **No measured comparison.** [`scoreboard.md`](../../validation/reports/scoreboard.md) has no row for the analyzer, so
+- **No measured comparison.** [`scoreboard.md`](../../validation/reports/scoreboard.md) compares no other tool's analysis of a log, so
   no axis above can say "better" (ADR-209 §2). Each lead is an absence in another tool's documents.
 - **No real flight checks an interval.** The readings', the smoother's, the fit's and the day's-air intervals were
   tested on synthetic flights only ([G34, G33, G38, G42](../evidence.md#g34)). The from-boost prediction covers 2 of the
@@ -154,7 +154,7 @@ rank the tools. The aim is the offline library, not the larger number.
 - Does Fili Rocketry compare a log with a simulation, or fit anything? Its listing says neither way.
 - Which of Astraea's figures is current? Its accuracy page gives 85.4% coverage and its 2.0.0 entry 88.8%, and its
   README gives other interval ends [AS1][AS2][AS3].
-- Would RocketPy's `FlightComparator` on the 7 public flights give the scoreboard its first analyzer row? **Inference:**
+- Would RocketPy's `FlightComparator` on the 7 public flights give the scoreboard a row that measures another tool? **Inference:**
   it is the one comparison tool that is MIT and scriptable, so it is the cheapest to add.
 
 ## Sources

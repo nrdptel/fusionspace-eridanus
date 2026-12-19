@@ -15,9 +15,13 @@ pub(super) const LANDING: &str = "docs/the-analyzer.md";
 pub(super) const TOUR: &str = "docs/analyzer-tour.md";
 /// The analyzer's residuals against the public teams' logs (M7.3a).
 pub(super) const RESIDUALS: &str = "validation/reports/flight-residuals.json";
+/// That report's page, read for its ERA5 credit and its known issues' words.
+pub(super) const RESIDUALS_PAGE: &str = "validation/reports/flight-residuals.md";
 
 /// A flight's apogee as both sides read it, by its pointer in [`RESIDUALS`].
 struct Apogee {
+    /// The flight's place in the report's list.
+    at: usize,
     /// The flight's pointer, `/flights/<at>`.
     flight: String,
     /// The apogee-height row's pointer, `/flights/<at>/rows/<row>`.
@@ -49,12 +53,17 @@ fn apogee_row(r: &Reports, at: usize) -> Result<String, String> {
     Ok(format!("/flights/{at}/rows/{row}"))
 }
 
-/// Whether both the log and the simulation read flight `at`'s apogee.
+/// Whether both the log and the simulation read the apogee at `row` as a value. A floor, a
+/// reading that gives only a lower end, isn't one: its miss would be a bound, not a miss.
 fn read_on_both(r: &Reports, row: &str) -> Result<bool, String> {
-    Ok(
-        r.text(RESIDUALS, &format!("{row}/logged/status"))? == "read"
-            && r.text(RESIDUALS, &format!("{row}/simulated/status"))? == "read",
-    )
+    for side in ["logged", "simulated"] {
+        if r.text(RESIDUALS, &format!("{row}/{side}/status"))? != "read"
+            || r.flag(RESIDUALS, &format!("{row}/{side}/is_floor"))?
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// The flights whose apogee both sides read, in the report's order.
@@ -64,6 +73,7 @@ fn apogees(r: &Reports) -> Result<Vec<Apogee>, String> {
         let row = apogee_row(r, at)?;
         if read_on_both(r, &row)? {
             read.push(Apogee {
+                at,
                 flight: format!("/flights/{at}"),
                 row,
             });
@@ -110,13 +120,15 @@ fn eligible(r: &Reports) -> Result<Vec<Apogee>, String> {
 
 /// The flight the tour ends on: of the [`eligible`] flights, the one whose apogee miss, without
 /// its sign, is the median, the lower of the two middle ones of an even count, ties broken by the
-/// report's order. A rerun that moves the middle names another flight.
+/// report's order. A rerun that moves the middle names another flight. The tour also gives the
+/// apogee's time, so a median flight whose time either side withholds fails the quotes closed
+/// ([`readings`]) rather than passing to another flight.
 fn median_flight(r: &Reports) -> Result<Apogee, String> {
     let mut flights: Vec<(f64, Apogee)> = eligible(r)?
         .into_iter()
         .map(|apogee| Ok((miss(r, &apogee)?.abs(), apogee)))
         .collect::<Result<_, String>>()?;
-    flights.sort_by(|a, b| a.0.total_cmp(&b.0));
+    flights.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.at.cmp(&b.1.at)));
     let middle = (flights.len() - 1) / 2;
     Ok(flights.swap_remove(middle).1)
 }
@@ -155,22 +167,59 @@ pub(super) fn landing_quotes() -> Vec<Quote> {
                 ])
             },
         },
-        super::tour::copernicus(),
+        copernicus(),
     ]
 }
 
-/// How many flights' apogees both sides read, when the log withholds exactly one flight's apogee,
-/// as the pages say ("the other's"); else an error asking for the pages to be reworded.
-fn withheld_one(r: &Reports) -> Result<usize, String> {
-    let read = apogees(r)?.len();
-    let flights = flight_count(r)?;
-    if flights != read + 1 {
+/// The ERA5 weather's credit, with the years the residuals report's page gives: its flights fly
+/// in the weather RocketPy's examples read, which that page attributes.
+fn copernicus() -> Quote {
+    Quote {
+        template: "generated using Copernicus Climate Change Service information {}, and contains \
+                   modified Copernicus Climate Change Service information {}",
+        holes: |r| {
+            Ok(vec![
+                r.copernicus_year_in(RESIDUALS_PAGE, "generated using")?,
+                r.copernicus_year_in(RESIDUALS_PAGE, "contains modified")?,
+            ])
+        },
+    }
+}
+
+/// The pointer of the apogee-height row of the one flight whose apogee isn't read on both sides,
+/// when the log withholds it and the simulation reads it, as the pages say ("withheld the
+/// other's"); else an error asking for the pages to be reworded.
+fn withheld_row(r: &Reports) -> Result<String, String> {
+    let mut rows = Vec::new();
+    for at in 0..flight_count(r)? {
+        let row = apogee_row(r, at)?;
+        if !read_on_both(r, &row)? {
+            rows.push(row);
+        }
+    }
+    let [row] = rows.as_slice() else {
         return Err(format!(
-            "{RESIDUALS} reads the apogee on {read} of {flights} flights, not all but one: \
-             reword the analyzer's pages and their quotes"
+            "{RESIDUALS} leaves {} flights' apogees unread on a side, not one: reword the \
+             analyzer's pages and their quotes",
+            rows.len()
+        ));
+    };
+    if r.text(RESIDUALS, &format!("{row}/logged/status"))? != "withheld"
+        || r.text(RESIDUALS, &format!("{row}/simulated/status"))? != "read"
+    {
+        return Err(format!(
+            "{row} isn't an apogee the log withholds and the simulation reads: reword the \
+             analyzer's pages and their quotes"
         ));
     }
-    Ok(read)
+    Ok(row.clone())
+}
+
+/// How many flights' apogees both sides read, when exactly one flight's is withheld by its log
+/// ([`withheld_row`]).
+fn withheld_one(r: &Reports) -> Result<usize, String> {
+    withheld_row(r)?;
+    apogees(r).map(|read| read.len())
 }
 
 /// The apogee misses' spread over every flight both sides read: the least and the largest, signed,
@@ -313,11 +362,25 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
             },
         },
         Quote {
+            template: "The log's own bound is {} than the gap between them",
+            holes: |r| {
+                let at = readings(r)?;
+                Ok(vec![
+                    if at.bound > (at.simulated - at.logged).abs() {
+                        "wider"
+                    } else {
+                        "narrower"
+                    }
+                    .to_owned(),
+                ])
+            },
+        },
+        Quote {
             template: "For a waiver or a field's ceiling, {}",
             holes: |r| {
                 // A miss is simulated less logged, over logged, so a negative one read low: the
-                // side that flatters a ceiling (`the_median_flights_miss_follows_from_its_readings`
-                // pins the sign).
+                // side that flatters a ceiling
+                // (`the_median_flights_miss_follows_from_its_readings_as_written` pins the sign).
                 Ok(vec![
                     if miss(r, &median_flight(r)?)? < 0.0 {
                         "a low reading is the side that flatters: the rocket climbs past the \
@@ -336,17 +399,12 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
             holes: |r| {
                 let read = withheld_one(r)?;
                 // The page gives the withheld log's reason in words: hold it to the report's.
-                for at in 0..flight_count(r)? {
-                    let row = apogee_row(r, at)?;
-                    let status = r.text(RESIDUALS, &format!("{row}/logged/status"))?;
-                    if status == "withheld" {
-                        let detail = r.text(RESIDUALS, &format!("{row}/logged/detail"))?;
-                        if !detail.contains("Its top is a spike, such as a charge's") {
-                            return Err(format!(
-                                "the withheld apogee's reason is now \"{detail}\": reword the tour"
-                            ));
-                        }
-                    }
+                let row = withheld_row(r)?;
+                let detail = r.text(RESIDUALS, &format!("{row}/logged/detail"))?;
+                if !detail.contains("Its top is a spike, such as a charge's") {
+                    return Err(format!(
+                        "the withheld apogee's reason is now \"{detail}\": reword the tour"
+                    ));
                 }
                 Ok(vec![flight_count(r)?.to_string(), read.to_string()])
             },
@@ -356,6 +414,16 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                        without signs and {} with them",
             holes: |r| {
                 let (least, most, unsigned, signed) = spread(r)?;
+                // The paragraph goes on to the report's known issues in words: hold them to its.
+                let page = r.text(RESIDUALS_PAGE, "")?;
+                for words in [
+                    "the altimeter is taken as barometric without evidence",
+                    "the design's fin edges are guesses",
+                ] {
+                    if !page.contains(words) {
+                        return Err(format!("{RESIDUALS_PAGE} no longer says \"{words}\""));
+                    }
+                }
                 Ok(vec![
                     apogees(r)?.len().to_string(),
                     least,
@@ -365,7 +433,7 @@ pub(super) fn tour_quotes() -> Vec<Quote> {
                 ])
             },
         },
-        super::tour::copernicus(),
+        copernicus(),
     ]
 }
 
@@ -386,7 +454,7 @@ mod tests {
             .enumerate()
             .map(|(at, (logged, simulated, landing))| {
                 let logged = match logged {
-                    Some(value) => json!({ "status": "read", "value": value }),
+                    Some(value) => json!({ "status": "read", "value": value, "is_floor": false }),
                     None => json!({ "status": "withheld", "detail": "a spike" }),
                 };
                 json!({
@@ -398,7 +466,11 @@ mod tests {
                         {
                             "what": "apogee_height",
                             "logged": logged,
-                            "simulated": { "status": "read", "value": simulated }
+                            "simulated": {
+                                "status": "read",
+                                "value": simulated,
+                                "is_floor": false
+                            }
                         }
                     ]
                 })
@@ -412,9 +484,19 @@ mod tests {
         }
     }
 
+    /// Sets the field at `pointer` of [`RESIDUALS`] in `r` to `value`.
+    fn set(r: &mut Reports, pointer: &str, value: serde_json::Value) {
+        let file = r.files.get_mut(RESIDUALS).unwrap();
+        *file.pointer_mut(pointer).unwrap() = value;
+    }
+
     fn picked(flights: &[(Option<f64>, f64, bool)]) -> String {
-        let r = with(flights);
-        let it = median_flight(&r).unwrap();
+        name(&with(flights))
+    }
+
+    /// The id of the flight the rule picks in `r`.
+    fn name(r: &Reports) -> String {
+        let it = median_flight(r).unwrap();
         r.text(RESIDUALS, &format!("{}/id", it.flight))
             .unwrap()
             .to_owned()
@@ -453,6 +535,15 @@ mod tests {
             ]),
             "f2"
         );
+        // Equal misses without their signs go by the report's order.
+        assert_eq!(
+            picked(&[(Some(100.0), 95.0, true), (Some(100.0), 105.0, true)]),
+            "f0"
+        );
+        assert_eq!(
+            picked(&[(Some(100.0), 105.0, true), (Some(100.0), 95.0, true)]),
+            "f0"
+        );
         // No flight that reaches its landing fails closed.
         assert!(median_flight(&with(&[(Some(100.0), 101.0, false)])).is_err());
         assert!(median_flight(&with(&[])).is_err());
@@ -475,6 +566,52 @@ mod tests {
         assert_eq!(signed, "−3.0%");
         assert_eq!(withheld_one(&r).unwrap(), 2);
         assert!(withheld_one(&with(&[(Some(100.0), 90.0, true)])).is_err());
+    }
+
+    /// A floor on either side, a reading of only a lower end, isn't read: the rule passes over it,
+    /// and the spread leaves it out.
+    #[test]
+    fn a_floor_is_not_an_apogee_read() {
+        let flights = [
+            (Some(100.0), 90.0, true),
+            (Some(100.0), 102.0, true),
+            (Some(100.0), 105.0, true),
+        ];
+        assert_eq!(picked(&flights), "f2");
+        for side in ["logged", "simulated"] {
+            let mut r = with(&flights);
+            set(
+                &mut r,
+                &format!("/flights/2/rows/1/{side}/is_floor"),
+                json!(true),
+            );
+            // Of 2% and 10% left, the lower middle.
+            assert_eq!(name(&r), "f1");
+            assert_eq!(apogees(&r).unwrap().len(), 2);
+            // The floor isn't a withheld log, so the pages' "withheld the other's" fails closed.
+            assert!(withheld_one(&r).is_err());
+        }
+    }
+
+    /// "Withheld the other's" needs the one flight unread on a side to be withheld by its log and
+    /// read by the simulation.
+    #[test]
+    fn the_withheld_apogee_is_the_logs_alone() {
+        let mut r = with(&[(Some(100.0), 90.0, true), (Some(100.0), 95.0, true)]);
+        set(
+            &mut r,
+            "/flights/1/rows/1/simulated/status",
+            json!("withheld"),
+        );
+        assert!(withheld_one(&r).is_err());
+        let mut r = with(&[(Some(100.0), 90.0, true), (None, 95.0, true)]);
+        assert_eq!(withheld_one(&r).unwrap(), 1);
+        set(
+            &mut r,
+            "/flights/1/rows/1/simulated/status",
+            json!("withheld"),
+        );
+        assert!(withheld_one(&r).is_err());
     }
 
     /// The simulated apogee is placed against the log's interval on each side, its ends inside.

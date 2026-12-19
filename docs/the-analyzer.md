@@ -20,7 +20,8 @@ analyzer is, who it's for, how far its readings can be trusted, and how to insta
 
 ## What it is
 
-It's three commands of the `hpr` command line, and none needs a network:
+It's three commands of the `hpr` command line. Each runs with no network, though `compare` and
+`fit` can fetch the launch day's weather when you ask:
 
 - `hpr analyze` reads a log on its own, with no design file. It gives the liftoff, the apogee,
   the top speed, the landing, the flight time and the descent rates. Each comes with the bound
@@ -34,11 +35,12 @@ It's three commands of the `hpr` command line, and none needs a network:
   ([Comparing a flight with its simulation](comparing-a-flight.md)).
 - `hpr fit` moves the simulation's drag, impulse, wind and mass until it passes through the log's
   heights. It gives most of them an interval
-  ([Fitting a simulation to a flight](fitting-a-flight.md)).
+  ([Fitting a simulation to a flight](fitting-a-flight.md)). The drag's interval fails its own
+  synthetic test, so the fitted drag can read high ([the caveat](fitting-a-flight.md#the-caveat)).
 
 Python reads the same logs and takes the same readings ([Python](python.md)). Like the simulator,
 the analyzer prints the known gaps that bear on what it read, each naming the issue that tracks
-it. The first release is out, but the analyzer isn't ready to rely on yet.
+it. The first release holds only part of it, and the analyzer isn't ready to rely on yet.
 [Start here](start-here.md) lists what works today and what doesn't yet.
 
 ## Who it is for
@@ -56,16 +58,21 @@ replay a flight in three dimensions yet. For a record attempt, go by the logger'
 
 ## Install it
 
-The analyzer comes with HPR Sim, in the same download:
+The analyzer comes with HPR Sim, but the release out now holds only its first part. It reads a
+PerfectFlite log, with no mapping file, and has no `compare` or `fit`
+([which version these pages describe](getting-started.md#which-version-these-pages-describe)).
+For the rest, and for the tour, build `hpr` from a copy of the repository, with Rust installed:
 
-- For the command line, download the archive for your system from
-  [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases) and put `hpr` on
-  your path. With Rust installed, you can run `cargo install fusionspace-hpr-cli --locked`
-  instead.
-- For Python, run `pip install fusionspace-hpr`, then import it with `from fusionspace import hpr`.
+```text
+git clone https://github.com/nrdptel/fusionspace-eridanus
+cd fusionspace-eridanus
+cargo build --release -p fusionspace-hpr-cli
+```
 
-[Install a release](getting-started.md#install-a-release) lists the systems each file serves, and
-what to do on macOS when it can't check the program.
+The program is then `target/release/hpr`. To try the release instead, download the archive for
+your system from [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases);
+[Install a release](getting-started.md#install-a-release) lists the systems each file serves.
+For Python, run `pip install fusionspace-hpr`, then import it with `from fusionspace import hpr`.
 
 ## Next
 
@@ -81,8 +88,7 @@ The trust note's flights are among those RocketPy's documentation flies against 
 logs. University rocketry teams published them. HPR Sim flies each in ERA5 weather: generated
 using Copernicus Climate Change Service information 2026, and contains modified Copernicus
 Climate Change Service information 2026. Neither the European Commission nor ECMWF is responsible
-for any use made of it. The [logged flights' report][fixture-report] gives the full attribution
-and the ERA5 citations.
+for any use made of it. The [residuals report][residuals] gives the full attribution and the
+ERA5 citation.
 
 [residuals]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/flight-residuals.md
-[fixture-report]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/validation/reports/fixture-flights.md
