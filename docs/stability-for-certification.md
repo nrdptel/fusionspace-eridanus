@@ -448,13 +448,14 @@ The margin's checks, case by case:
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
   In that arithmetic each 25.4 mm (1 in) between the sets adds 0.13 to 0.28 calibers.
 
-  A wider gap can move it further. Take an invented stack with the same fins on both stages and a
-  gap of 5.9 calibers. Grigsby measured fin sets in line in another tunnel at Mach 1.62 (NACA
+  A wider gap can move it further. Take an invented stack with the same fins on both stages. Its
+  gap from the upper set's trailing edges to the lower set's leading edges is 5.9 calibers. Grigsby measured fin sets in line in another tunnel at Mach 1.62 (NACA
   RM L51J15, 1952). His measured shares put that stack's center of pressure 1.2 to 4.0 calibers
   forward. That can leave a stack the sum calls stable by 1 to 2 calibers neutral or unstable
   ([the downwash note](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/tandem-fin-downwash.md)). Nothing
-  measures a tube fin set in another's downwash: tube fins count by analogy. Between Mach 0.09 and
-  1.62, no measurement of two fin sets in line gives a whole model's normal force. So on such a
+  measures a tube fin set in another's downwash: tube fins count by analogy. No other subsonic
+  measurement of two equal fin sets in line that gives a whole model's normal force was found. This
+  page uses none between Mach 0.09 and 1.62. So on such a
   design the margin may read high by a caliber or more, perhaps several. A margin of 1 to 2
   calibers may be none. The range safety officer and the safety code decide whether it flies.
 
