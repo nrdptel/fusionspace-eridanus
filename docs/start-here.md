@@ -42,7 +42,8 @@ repository and run `cargo xtask validate --check` ([what it checks](accuracy.md#
 [HPR Sim](the-simulator.md) is the simulator's guide. [A tour of HPR Sim](simulator-tour.md) shows
 it working on a small rocket and a public flight, and
 [Compared with other simulators](simulator-compared.md) sets it beside OpenRocket, RocketPy and
-RASAero II.
+RASAero II. [FusionSpace HPR · Analyzer](the-analyzer.md) is the analyzer's guide, and
+[A tour of the analyzer](analyzer-tour.md) reads a log and a public team's flight.
 
 I built it to be checked, too. Every model cites a published source, and tests pin every model.
 The simulator is compared with RocketPy, [OpenRocket](https://openrocket.info/),

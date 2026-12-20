@@ -31,6 +31,7 @@ use serde_json::Value;
 
 use crate::fixture_flights::{BINS_PERCENT, REPORT_JSON as FIXTURE, REPORT_MD as FIXTURE_PAGE};
 
+mod analyzer;
 mod compared;
 mod drag;
 mod flutter;
@@ -50,7 +51,7 @@ const REAL: &str = "validation/reports/real-flights.json";
 const RANGES: &str = crate::apogee_ranges::REPORT_JSON;
 
 /// The reports a quote or a figure may read, as JSON.
-const REPORTS: [&str; 9] = [
+const REPORTS: [&str; 10] = [
     FIXTURE,
     REAL,
     RANGES,
@@ -60,10 +61,11 @@ const REPORTS: [&str; 9] = [
     flutter::REPORT,
     drag::REPORT,
     drag::TUNNEL,
+    analyzer::RESIDUALS,
 ];
 /// The reports a quote or a figure may read as text, each read whole at the pointer `""`: the
-/// fixture report's page, which holds the weather's attribution.
-const REPORT_PAGES: [&str; 1] = [FIXTURE_PAGE];
+/// fixture report's page and the residuals report's, each holding the weather's attribution.
+const REPORT_PAGES: [&str; 2] = [FIXTURE_PAGE, analyzer::RESIDUALS_PAGE];
 
 /// One guide: its page, the quotes its text holds, and the figures it shows.
 struct Guide {
@@ -140,6 +142,16 @@ fn guides() -> Vec<Guide> {
         Guide {
             page: tour::TOUR,
             quotes: tour::tour_quotes(),
+            figures: Vec::new(),
+        },
+        Guide {
+            page: analyzer::LANDING,
+            quotes: analyzer::landing_quotes(),
+            figures: Vec::new(),
+        },
+        Guide {
+            page: analyzer::TOUR,
+            quotes: analyzer::tour_quotes(),
             figures: Vec::new(),
         },
         Guide {
@@ -256,11 +268,17 @@ impl Reports {
     /// The year the fixture report's page credits the Copernicus Climate Change Service with,
     /// after `lead` ("Generated using" or "Contains modified").
     fn copernicus_year(&self, lead: &str) -> Result<String, String> {
-        let page = self.text(FIXTURE_PAGE, "")?;
+        self.copernicus_year_in(FIXTURE_PAGE, lead)
+    }
+
+    /// The year the report page `file` credits the Copernicus Climate Change Service with, after
+    /// `lead`, as that page writes it.
+    fn copernicus_year_in(&self, file: &'static str, lead: &str) -> Result<String, String> {
+        let page = self.text(file, "")?;
         let marker = format!("{lead} Copernicus Climate Change Service information ");
         let at = page
             .find(&marker)
-            .ok_or_else(|| format!("{FIXTURE_PAGE} doesn't say \"{marker}\""))?;
+            .ok_or_else(|| format!("{file} doesn't say \"{marker}\""))?;
         let year: String = page[at + marker.len()..]
             .chars()
             .take_while(char::is_ascii_digit)
@@ -268,7 +286,7 @@ impl Reports {
         if year.len() == 4 {
             Ok(year)
         } else {
-            Err(format!("{FIXTURE_PAGE} gives no year after \"{marker}\""))
+            Err(format!("{file} gives no year after \"{marker}\""))
         }
     }
 

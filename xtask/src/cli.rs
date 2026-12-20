@@ -50,7 +50,7 @@ const SCHEMAS: &str = "schema/cli";
 /// The guide's page.
 const PAGE: &str = "docs/cli.md";
 /// The how-to guides, whose examples are run as the guide's are.
-const GUIDES: [&str; 9] = [
+const GUIDES: [&str; 10] = [
     "docs/fly-your-ork.md",
     "docs/physics/motor.md",
     "docs/pick-a-motor.md",
@@ -60,6 +60,7 @@ const GUIDES: [&str; 9] = [
     "docs/your-own-logger.md",
     "docs/comparing-a-flight.md",
     "docs/fitting-a-flight.md",
+    "docs/analyzer-tour.md",
 ];
 /// The guides whose examples run the least-squares fit. Its last digits differ from one platform
 /// to another: of one run, Windows printed a burn time scale of 1.036 where macOS printed 1.037.
@@ -112,7 +113,7 @@ fn words(text: &str) -> String {
 
 /// The terminal figures (ADR-247 §3): each drawn from its page's example of the same command, with
 /// lettered callouts at the lines the page explains.
-const SHOTS: [Shot; 2] = [
+const SHOTS: [Shot; 3] = [
     Shot {
         page: "docs/simulator-tour.md",
         command: "hpr sim validation/fixtures/ork/guides/level-1.ork",
@@ -133,6 +134,19 @@ const SHOTS: [Shot; 2] = [
             ('A', "nominal "),
             ('B', "landing ellipse "),
             ('C', "How far to trust it."),
+        ],
+    },
+    Shot {
+        page: "docs/analyzer-tour.md",
+        command: "hpr analyze validation/fixtures/logs/compare/level-1-flown.csv --mapping \
+                  validation/fixtures/logs/compare/level-1.mapping.json",
+        path: "docs/images/analyzer-tour-analyze.svg",
+        callouts: &[
+            ('A', "level-1-flown.csv: read by"),
+            ('B', "apogee "),
+            ('C', "smoothed apogee"),
+            ('D', "How far to trust it."),
+            ('E', "warning: "),
         ],
     },
 ];

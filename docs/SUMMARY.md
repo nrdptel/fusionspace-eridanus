@@ -61,6 +61,8 @@
 - [HPR Sim](the-simulator.md)
   - [A tour of HPR Sim](simulator-tour.md)
   - [Compared with other simulators](simulator-compared.md)
+- [FusionSpace HPR · Analyzer](the-analyzer.md)
+  - [A tour of the analyzer](analyzer-tour.md)
 
 # Rocketry explained
 
