@@ -359,7 +359,7 @@ impl RangesIssue {
                 "issue #1814: the counts of logged flights such a range held treat the 60 \
                  flights as independent, but flights of one design or one owner share their \
                  errors, so how often such a range holds is known less closely than the count \
-                 reads: for the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen \
+                 reads. For the 90% range's 50 of 60, the 95% bounds of 71.48% to 91.71% widen \
                  to 65.3% to 94.4% if the flights count as 30 independent ones"
             }
             Self::BurnTimeSpreadAtItsLowEnd => {

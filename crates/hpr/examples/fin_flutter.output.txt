@@ -14,5 +14,8 @@ warning, for aluminum_6061, carbon_fiber, birch_plywood, basswood, balsa:
   issue #675: no measured flutter onset of a hobby rocket's fin checks this criterion. In
   published tests, coupled laminates, built-up wings, soft-edged wings and solid swept wings
   fluttered below its speed. It leaves out how a fin is mounted. Take its readings as a screen,
-  not a bound
+  not a bound. The built-in moduli are room-temperature values, and a fin warms in flight,
+  toward about 345 K at Mach 1.05 and 460 K at Mach 2; a section thinner toward its edges than
+  an airfoil's, such as a double wedge, is softer in torsion than its material's modulus gives.
+  Either puts the flutter speed high (#1807 names both)
 help: https://github.com/nrdptel/fusionspace-eridanus/issues/675
