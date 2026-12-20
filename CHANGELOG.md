@@ -9,8 +9,8 @@ patch release (0.1.1) carries only a fix for a critical issue
 ## 0.2.0 (being prepared)
 
 **The second release: the flight log analyzer beside the simulator, and a warning wherever a
-flight meets one of the 161 issues the flattering-side sort found can make a number look safer
-than it is.** Every number it prints
+flight meets one of the 161 issues that the flattering-side sort found can, or may, make a
+number look safer than it is.** Every number it prints
 is an estimate from a model or a reading of a log, never a go/no-go verdict: a motor's printed data
 and your range safety officer decide. Until this release is out, the latest one is 0.1.0, below.
 
@@ -107,8 +107,8 @@ information 2026; neither the European Commission nor ECMWF is responsible for a
 
 **Errors that can flatter a number.** These are the 161 issues that
 [the flattering-side sort](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/flattering-side-sort.md)
-found can make a number look safer than it is on some flight: a margin or a speed off the rail too
-high, an apogee, a top speed or a drift too low, or an interval narrower than it claims. 57 err on
+found can, or may, make a number look safer than it is on some flight: a margin or a speed off
+the rail too high, an apogee, a top speed or a drift too low, or an interval narrower than it claims. 57 err on
 that side, 45 err either way by the flight, and for 59 the sign isn't known. The sort read the
 issues open on December 8, 2026, and its update on December 20 the 149 opened since. Each prints a
 warning naming it where a flight, a log, a fit or a comparison meets its condition. Near a limit, leave
