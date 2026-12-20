@@ -816,7 +816,9 @@ fn a_fit_carries_each_warning_its_flight_meets() {
     let step = fitted(&shaped(ogive, 0.25, rounded, Tail::Step));
     // In `hpr_sim::issues`' order: the drag's, then friction's #18, then the stability's and the
     // flight path's, which aren't on the list but are the same flight's (#1020 on the steep tip,
-    // whose center of pressure passes a tenth of its fins' root chord near Mach 1.2).
+    // whose center of pressure passes a tenth of its fins' root chord near Mach 1.2). Every flight
+    // that leaves the rail meets #2134 and one past Mach 0.4 #2137; one whose motor's delay fires
+    // a device #1813; the supersonic one #2139 and #2140 for its marched nose.
     assert_eq!(
         numbers(&sharp),
         [

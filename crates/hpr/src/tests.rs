@@ -2415,7 +2415,8 @@ fn a_drag_of_the_flights_own_keeps_the_shapes_stability_warnings() {
     // rule); a drag of the flight's own drops them, and keeps #1019, the top Mach number's, the
     // parachute's #741, #756 and #1038 and the motor's #1264, which are no part of the drag's
     // buildup, #1201, as the rocket has no rail button or launch lug, and #1521, as the Earth
-    // turns in its flight.
+    // turns in its flight. So are #1813, as its motor's delay fires the parachute, #2134, as it
+    // leaves the rail, and #2137, the pitch damping past Mach 0.4.
     assert_eq!(
         numbers(&launch.fly().unwrap()),
         [

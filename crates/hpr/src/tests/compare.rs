@@ -38,7 +38,9 @@ fn a_comparison_carries_each_warning_its_flight_meets() {
     let steep_tip = compared(&shaped(NoseShape::Conical {}, 0.045, rounded, Tail::Plain));
     let lip = compared(&shaped(ogive, 0.25, rounded, Tail::LongLip));
     let step = compared(&shaped(ogive, 0.25, rounded, Tail::Step));
-    // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Those
+    // In `hpr_sim::issues`' order: the drag's, then the stability's and the flight path's. Every
+    // flight that leaves the rail meets #2134, and one past Mach 0.4 #2137; one whose motor's
+    // delay fires a device #1813; the supersonic one #2139 and #2140 for its marched nose. Those
     // off the list (#73, #18, #1290, #1198, #106, #681 for the boattail the method marches past
     // its join, and #1020 for the steep tip's center of pressure, which passes a tenth of its
     // fins' root chord behind their leading edge near Mach 1.2) are the same flight's.
