@@ -446,7 +446,7 @@ The margin's checks, case by case:
   That gives 0.9 to 1.7 calibers, and 1.2 to 1.7 near 0°
   ([the measurement](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-tunnel-lift.md#5-two-fin-sets-in-line),
   [the stations](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/hagerty-full-paper.md)).
-  In that arithmetic each inch (25 mm) between the sets adds 0.13 to 0.28 calibers.
+  In that arithmetic each 25.4 mm (1 in) between the sets adds 0.13 to 0.28 calibers.
 
   A wider gap can move it further. Take an invented stack with the same fins on both stages and a
   gap of 5.9 calibers. Grigsby measured fin sets in line in another tunnel at Mach 1.62 (NACA
