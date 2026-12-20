@@ -520,6 +520,17 @@ The exponent sets the shape of the growth:
   this law ($n D_0/v$ diverges). So the canopy is taken as open at once and fills as the rocket
   picks up speed.
 
+  Just above rest the time is long, not zero: Knacke's law is a filling distance, "parachutes
+  should open within a fixed distance", $s_f = n D_p$ (printed pp. 5-42 to 5-43), turned into a
+  time by a speed held through the fill. Fixed from a small airspeed, the time lets a canopy
+  deployed near rest fall almost drag-free while it fills. An 8.3 kg (18.3 lb) rocket's 1.5 m
+  (4.9 ft) flat circular canopy, deployed at apogee at 1 m/s (3.3 ft/s), lost 216 m (709 ft)
+  before full, against 12 m (39 ft) filled over the distance. So its descent reads short in time
+  and drift, the flattering side for a field, and its speeds high
+  ([#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811), whose warning
+  `Inflation::issues` gives a library caller). `hpr sim`, an OpenRocket file's flight and the
+  Python package fly `Instant`, so none meets it.
+
 #### The fill constant at hobby speeds
 
 Knacke states the linear form only "in the medium-velocity range of about 150 to 500 ft/s"

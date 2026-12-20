@@ -703,6 +703,16 @@ pub enum Inflation {
     /// (`t_f = n D₀/v^0.85`, `n = 4.0` for solid flat circular canopies) is dimensional, so it
     /// cannot be used in SI as printed. [`Inflation::FILL_CONSTANT_RANGE_M_S`] holds the range,
     /// and `docs/physics/recovery.md` says what using it outside costs.
+    ///
+    /// # Known issue
+    ///
+    /// The filling time is fixed once, from the airspeed at line stretch, and the drag area grows
+    /// on elapsed time, so a deployment near rest, as at apogee with a short lag in light wind,
+    /// fills over a long time and falls nearly drag-free meanwhile. Knacke's law is a filling
+    /// distance, `n D₀` ([#1811]). [`Inflation::issues`] gives the warning to print beside any
+    /// number from a flight that flies this law.
+    ///
+    /// [#1811]: https://github.com/nrdptel/fusionspace-eridanus/issues/1811
     FillConstant {
         /// The fill constant `n` (Table 5-6).
         constant: f64,
@@ -717,11 +727,26 @@ impl Inflation {
     pub const FILL_CONSTANT_RANGE_M_S: (f64, f64) = (45.72, 152.4);
 
     /// Knacke's filling time and growth exponent for `kind`, where his tables print both.
+    ///
+    /// The law given is [`Inflation::FillConstant`], which meets a known issue: print
+    /// [`Inflation::issues`]' warning beside any number from a flight that flies it.
     #[must_use]
     pub const fn knacke(kind: CanopyType) -> Option<Self> {
         match (kind.fill_constant(), kind.growth_exponent()) {
             (Some(constant), Some(exponent)) => Some(Self::FillConstant { constant, exponent }),
             _ => None,
+        }
+    }
+
+    /// The known issues a device filling by this law meets ([`InflationIssue`]): #1811 for
+    /// [`Self::FillConstant`], whatever the airspeed at line stretch, which only the flight
+    /// knows; none for [`Self::Instant`], which `hpr sim` and an OpenRocket file's flight fly, or
+    /// [`Self::FillingTime`], whose time is the caller's.
+    #[must_use]
+    pub fn issues(self) -> Vec<InflationIssue> {
+        match self {
+            Self::FillConstant { .. } => vec![InflationIssue::FillTimeFromLineStretch],
+            Self::Instant | Self::FillingTime { .. } => Vec::new(),
         }
     }
 
@@ -745,6 +770,63 @@ impl Inflation {
         match *self {
             Self::Instant => 1.0,
             Self::FillingTime { exponent, .. } | Self::FillConstant { exponent, .. } => exponent,
+        }
+    }
+}
+
+/// A known issue an inflation law meets, by its number on GitHub ([`Inflation::issues`]).
+///
+/// Nothing `hpr sim`, an OpenRocket file's flight or the Python package flies meets one: they
+/// open every device at once ([`Inflation::Instant`]). A library caller who flies another law
+/// prints the warning beside the descent's numbers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum InflationIssue {
+    /// [#1811](https://github.com/nrdptel/fusionspace-eridanus/issues/1811):
+    /// [`Inflation::FillConstant`] fixes `t_f = n D₀/v` once, from the airspeed `v` at line
+    /// stretch, and grows the drag area on elapsed time. Knacke's law is a filling distance:
+    /// "parachutes should open within a fixed distance", `s_f = n D_p` (*Parachute Recovery
+    /// Systems Design Manual*, NWC TP 6575, 1991, printed pp. 5-42 to 5-43). Near rest the time
+    /// grows without bound and the canopy falls almost drag-free while it fills. The issue's case,
+    /// an 8.3 kg rocket under a 1.5 m flat circular canopy deployed at apogee at sea level: at
+    /// 1 m/s the time law loses 216 m before full against 12 m filled over the distance, and
+    /// tops out at 29.3 against 11.7 m/s; at 20 m/s the two agree (1.6 against 1.9 m). The peak
+    /// load barely moves (116 against 110 N). The descent's time reads short, and with it the
+    /// drift, the flattering side for a field; its speeds and the fill speed read high.
+    FillTimeFromLineStretch,
+}
+
+impl InflationIssue {
+    /// The issue's number on GitHub.
+    #[must_use]
+    pub const fn number(self) -> u32 {
+        match self {
+            Self::FillTimeFromLineStretch => 1811,
+        }
+    }
+
+    /// The issue's address.
+    #[must_use]
+    pub fn url(self) -> String {
+        format!(
+            "https://github.com/nrdptel/fusionspace-eridanus/issues/{}",
+            self.number()
+        )
+    }
+
+    /// The warning's text, which names the issue first.
+    #[must_use]
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::FillTimeFromLineStretch => {
+                "issue #1811: a canopy on Knacke's fill constant fills over a time fixed from \
+                 its airspeed at line stretch, not over his filling distance of n nominal \
+                 diameters, so one deployed near rest falls almost drag-free for a long \
+                 stretch: in the issue's case, an 8.3 kg rocket's 1.5 m canopy deployed at \
+                 1 m/s lost 216 m before full against 12 m. The descent's time and drift read \
+                 short, its speeds high"
+            }
         }
     }
 }
@@ -1969,6 +2051,25 @@ mod tests {
         }
 
         assert_eq!(Inflation::knacke(CanopyType::Hemispherical), None);
+        // Issue #1811: Knacke's fill-constant law warns that it fills on time, not distance;
+        // the instant opening `hpr sim` flies, and a time the caller fixes, don't.
+        let knacke = Inflation::knacke(CanopyType::FlatCircular).unwrap();
+        assert_eq!(
+            knacke.issues(),
+            vec![InflationIssue::FillTimeFromLineStretch]
+        );
+        for law in [
+            Inflation::Instant,
+            Inflation::FillingTime {
+                time_s: 1.0,
+                exponent: 2.0,
+            },
+        ] {
+            assert!(law.issues().is_empty(), "{law:?}");
+        }
+        let issue = InflationIssue::FillTimeFromLineStretch;
+        assert!(issue.message().starts_with("issue #1811: "));
+        assert!(issue.url().ends_with("/issues/1811"));
         assert_eq!(
             Inflation::knacke(CanopyType::FlatCircular),
             Some(Inflation::FillConstant {
