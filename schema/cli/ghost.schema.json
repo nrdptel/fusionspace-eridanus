@@ -86,7 +86,13 @@
           "minimum": 0
         },
         "not_a_place": {
-          "description": "Left out: an empty cell, not a place, or a receiver's zero. An NMEA 0183 log's position\nthat its receiver marks as not measured (a `GGA` fix quality of 0 or 6, an `RMC` status\nof `V`) is read as an empty cell, and counted here.",
+          "description": "Left out: an empty cell, not a place, or a receiver's zero.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "not_measured": {
+          "description": "Left out: a position its receiver marks as not measured, which the log's reader holds as\na gap and marks ([`crate::nmea::NOT_MEASURED`]): an NMEA 0183 `GGA` of fix quality 0 or\n6, or an `RMC` of status `V` (#1818). Not counted in [`FixCounts::not_a_place`].",
           "type": "integer",
           "format": "uint",
           "minimum": 0
@@ -108,6 +114,7 @@
         "given",
         "kept",
         "not_a_place",
+        "not_measured",
         "clock_back",
         "out_of_reach",
         "too_fast"

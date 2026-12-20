@@ -89,6 +89,11 @@ Each track counts what it leaves out, in `fixes`, `heights_too_fast`, `heights_b
 `moments_left_out`. CZML and glTF say how many rows went. A fix goes when any of these holds:
 
 - it is empty, out of range, or within 0.01° of latitude 0° and longitude 0°, which is a receiver's way of saying no fix;
+- its receiver marks it as not measured: in an NMEA 0183 log, a `GGA` of fix quality 0 (no fix)
+  or 6 (dead reckoning), or an `RMC` of status `V` (void), whose position the reader keeps as a
+  gap ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)). These have a count
+  of their own, `fixes.not_measured`, apart from the empty cells' `fixes.not_a_place`, and CZML
+  and glTF say how many went;
 - its clock didn't go forward;
 - it lies more than 200 km (124 mi) from the track's median (taken across the 180° meridian as
   [the pad's](#the-pad) is), as a longitude with its sign flipped does;

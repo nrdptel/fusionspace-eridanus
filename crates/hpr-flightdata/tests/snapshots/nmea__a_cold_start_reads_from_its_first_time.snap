@@ -220,6 +220,46 @@ expression: log
       ]
     },
     {
+      "column": "GPGGA position not measured",
+      "quantity": "number",
+      "time_s": [
+        null,
+        null,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1.0,
+        null
+      ]
+    },
+    {
       "column": "GPGGA altitude",
       "quantity": "gnss_altitude",
       "time_s": [
@@ -777,6 +817,46 @@ expression: log
         1.0,
         6.0,
         1.0
+      ]
+    },
+    {
+      "column": "GPRMC position not measured",
+      "quantity": "number",
+      "time_s": [
+        null,
+        null,
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0
+      ],
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1.0,
+        null
       ]
     },
     {

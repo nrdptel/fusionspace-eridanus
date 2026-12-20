@@ -2571,7 +2571,9 @@ the point keeps its place with its time a gap.
     write such sentences repeating the last fix's position while they report a speed, so the
     reader keeps their latitude and longitude as gaps, with a note counting them, and a track
     takes no fix from them ([#1818](https://github.com/nrdptel/fusionspace-eridanus/issues/1818)).
-    The rest of each sentence is read as written.
+    A channel such as `GPGGA position not measured` marks each such sentence with 1, so a [ghost
+    file](ghost-files.md#what-is-left-out) counts them apart. The rest of each sentence is read
+    as written.
 - **Missile Works' RTx**, a GPS tracker: the `.rtx` file its maker's program saves, and the CSV
   and text files it exports. They have been read since
   [M7.1c12](../decisions-and-roadmap.md#m7-1c12) ([below](#missile-works-rtx)).

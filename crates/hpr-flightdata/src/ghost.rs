@@ -215,10 +215,12 @@ pub struct FixCounts {
     pub given: usize,
     /// Those kept.
     pub kept: usize,
-    /// Left out: an empty cell, not a place, or a receiver's zero. An NMEA 0183 log's position
-    /// that its receiver marks as not measured (a `GGA` fix quality of 0 or 6, an `RMC` status
-    /// of `V`) is read as an empty cell, and counted here.
+    /// Left out: an empty cell, not a place, or a receiver's zero.
     pub not_a_place: usize,
+    /// Left out: a position its receiver marks as not measured, which the log's reader holds as
+    /// a gap and marks ([`crate::nmea::NOT_MEASURED`]): an NMEA 0183 `GGA` of fix quality 0 or
+    /// 6, or an `RMC` of status `V` (#1818). Not counted in [`FixCounts::not_a_place`].
+    pub not_measured: usize,
     /// Left out: the clock didn't go forward.
     pub clock_back: usize,
     /// Left out: past [`REACH_M`] from the median.
@@ -465,6 +467,16 @@ fn screened_fixes(log: &FlightLog) -> Fixes {
     let rows = latitude.values.len().min(longitude.values.len());
     let height = channel(log, Quantity::GnssAltitude).filter(|c| c.values.len() == rows);
     out.counts.given = rows;
+    // The reader's marks of positions held as not measured, beside the latitude's sentence.
+    let held = latitude
+        .column
+        .strip_suffix(" latitude")
+        .and_then(|address| {
+            let name = format!("{address} {}", crate::nmea::NOT_MEASURED);
+            log.channels_of(Quantity::Number)
+                .find(|c| c.column == name && c.values.len() == latitude.values.len())
+        })
+        .filter(|_| log.format == LogFormat::Nmea0183);
     let in_clock = clock_test(&latitude.time_s);
     let mut places = Vec::new();
     for row in 0..rows {
@@ -475,6 +487,8 @@ fn screened_fixes(log: &FlightLog) -> Fixes {
         );
         if in_clock(time) && a_place(lat, lon) {
             places.push((row, time, lat, lon));
+        } else if held.is_some_and(|c| c.values[row] == 1.0) {
+            out.counts.not_measured += 1;
         } else {
             out.counts.not_a_place += 1;
         }
@@ -964,6 +978,13 @@ fn assumed(ghost: &Ghost, track: &Track) -> String {
              its first rows' with no liftoff."
                 .to_owned(),
         );
+    }
+    if track.fixes.not_measured > 0 {
+        words.push(format!(
+            "{} of the log's positions are left out of the fixes: its receiver marks them as not \
+             measured.",
+            track.fixes.not_measured
+        ));
     }
     let left_out = track.moments_left_out + track.heights_too_fast + track.heights_below_pad;
     if left_out > 0 {
@@ -1656,6 +1677,7 @@ mod tests {
                 given: 10,
                 kept: 3,
                 not_a_place: 3,
+                not_measured: 0,
                 clock_back: 2,
                 out_of_reach: 1,
                 too_fast: 1,
@@ -2225,8 +2247,8 @@ mod tests {
 
     /// #1818: the cold-start sample's second of dead reckoning, a `GGA` of quality 6 and an
     /// `RMC` of status `V` repeating the last fix's position, gives the ghost no fix: the reader
-    /// holds its position as a gap, which the counts take as not a place, beside the five rows
-    /// before the first fix.
+    /// holds its position as a gap and marks it, and the counts take it as not measured, apart
+    /// from the five empty rows before the first fix, which stay not a place.
     #[test]
     fn a_held_nmea_position_is_no_fix() {
         let log =
@@ -2237,12 +2259,40 @@ mod tests {
         assert!(latitude.values[14].is_nan());
         let fixes = screened_fixes(&log);
         assert_eq!(fixes.counts.given, 16);
-        assert_eq!(fixes.counts.not_a_place, 6, "{:?}", fixes.counts);
+        // Its own count, apart from the five empty rows before the first fix.
+        assert_eq!(fixes.counts.not_measured, 1, "{:?}", fixes.counts);
+        assert_eq!(fixes.counts.not_a_place, 5, "{:?}", fixes.counts);
         assert_eq!(fixes.counts.kept, 7, "{:?}", fixes.counts);
         // Held at 9 s on the log's clock, after a kept fix at 8 s: kept had it been read.
         assert!((held_s - 9.0).abs() < 1e-9, "{held_s}");
         assert!(!fixes.time_s.contains(&held_s), "{:?}", fixes.time_s);
         assert!(fixes.time_s.contains(&8.0) && fixes.time_s.contains(&10.0));
+        // The reader's mark is on that row alone.
+        let marks = log
+            .channels
+            .iter()
+            .find(|c| c.column == format!("GPGGA {}", crate::nmea::NOT_MEASURED))
+            .unwrap();
+        let marked: Vec<usize> = (0..marks.values.len())
+            .filter(|&k| marks.values[k] == 1.0)
+            .collect();
+        assert_eq!(marked, [14]);
+        // Through the ghost: its track's counts, its JSON and its text.
+        let ghost = built(&log, None).unwrap();
+        let track = &ghost.tracks[0];
+        assert_eq!(track.fixes.not_measured, 1, "{:?}", track.fixes);
+        assert_eq!(track.fixes.not_a_place, 5, "{:?}", track.fixes);
+        let json = serde_json::to_value(track).unwrap();
+        assert_eq!(json["fixes"]["not_measured"], 1);
+        let words = assumed(&ghost, track);
+        assert!(
+            words.contains("1 of the log's positions are left out of the fixes"),
+            "{words}"
+        );
+        // A log with no held position counts none, and says nothing of it.
+        let plain = built(&climb(), None).unwrap();
+        assert_eq!(plain.tracks[0].fixes.not_measured, 0);
+        assert!(!assumed(&plain, &plain.tracks[0]).contains("not measured"));
     }
 
     /// #1817 on the samples whose first position isn't the rocket's: a Featherweight ground
@@ -2251,7 +2301,9 @@ mod tests {
     #[test]
     fn a_log_with_another_position_first_warns_that_the_ghost_takes_the_first() {
         let read = |bytes: &[u8]| crate::import::read(bytes).unwrap();
-        let station = read(include_bytes!("../tests/samples/fwgps-ground-station-lora.csv"));
+        let station = read(include_bytes!(
+            "../tests/samples/fwgps-ground-station-lora.csv"
+        ));
         assert!(
             channel(&station, Quantity::Latitude)
                 .unwrap()
@@ -2270,6 +2322,10 @@ mod tests {
         assert_eq!(issues(&climb()), []);
         let message = GhostIssue::FirstPositionChannel.message();
         assert!(message.starts_with("issue #1817: "), "{message}");
-        assert!(GhostIssue::FirstPositionChannel.url().ends_with("/issues/1817"));
+        assert!(
+            GhostIssue::FirstPositionChannel
+                .url()
+                .ends_with("/issues/1817")
+        );
     }
 }

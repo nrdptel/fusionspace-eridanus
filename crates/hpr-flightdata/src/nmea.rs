@@ -91,8 +91,11 @@
 //! and an `RMC` whose status is `V` (void), don't give a measured position (*NMEA Revealed*, the
 //! `GGA` and `RMC` fields). The samples show such sentences repeating the last fix's position
 //! while the receiver reports a speed, so a track that took them would stop for a second and
-//! catch up (#1818). Their `latitude` and `longitude` are gaps, counted in a note; the rest of
-//! each sentence, its altitude, speed, quality and status among it, is read as written.
+//! catch up (#1818). Their `latitude` and `longitude` are gaps, counted in a note, and a channel
+//! such as `GPGGA position not measured` ([`NOT_MEASURED`]) holds 1 on each such sentence that
+//! wrote a position and a gap on the rest, so a track's user can count them; it is left out where
+//! none was held. The rest of each sentence, its altitude, speed, quality and status among it, is
+//! read as written.
 //!
 //! `RMC`'s magnetic variation and mode, and `GGA`'s DGPS age and station, are left out when every
 //! sentence leaves them empty (no sample fills the variation). A `GSV` sentence's message count
@@ -757,6 +760,12 @@ struct Reader {
     held_positions: usize,
 }
 
+/// The name, after the address, of a `GGA`'s or `RMC`'s channel that marks with 1 each sentence
+/// whose written position was held as a gap ([`held_position`]), and is a gap on every other: a
+/// track's user counts the fixes so dropped by it ([`crate::ghost::FixCounts::not_measured`]).
+/// It is left out of a file where no position was held.
+pub const NOT_MEASURED: &str = "position not measured";
+
 /// Whether a `GGA` or `RMC` sentence's position isn't a measured one: a `GGA` whose fix quality
 /// is 0, no fix, or 6, estimated (dead reckoning), or an `RMC` whose status is `V`, void
 /// (*NMEA Revealed*, "GGA - Global Positioning System Fix Data" and "RMC - Recommended Minimum
@@ -933,6 +942,11 @@ impl Reader {
         if held_written {
             self.held_positions += 1;
         }
+        if matches!(kind, Kind::Gga | Kind::Rmc) {
+            let track = self.addresses[index].fixed[layout.len()];
+            let mark = if held_written { 1.0 } else { f64::NAN };
+            self.tracks[track].push(time_s, mark);
+        }
         match kind {
             Kind::Gga => {
                 self.by_unit(index, time_s, fields, 8, "altitude", Quantity::GnssAltitude);
@@ -1031,14 +1045,15 @@ impl Reader {
         let extra = match kind {
             Kind::Gsa => Some("satellites used"),
             Kind::Gsv => Some("satellites in view"),
-            Kind::Gga | Kind::Rmc => None,
+            Kind::Gga | Kind::Rmc => Some(NOT_MEASURED),
         };
         if let Some(name) = extra {
             fixed.push(self.tracks.len());
+            // The held positions' marks are left out where none was held.
             self.tracks.push(Track::new(
                 format!("{address} {name}"),
                 Quantity::Number,
-                false,
+                matches!(kind, Kind::Gga | Kind::Rmc),
             ));
         }
         self.addresses.push(Address {
