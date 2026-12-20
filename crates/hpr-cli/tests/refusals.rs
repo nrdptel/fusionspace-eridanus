@@ -163,7 +163,11 @@ fn cases(folder: &Path) -> Vec<Case> {
         ),
         // A design given where the log goes: the two files swapped, with or without a mapping.
         case(
-            &["fit", &guide, &repo("validation/fixtures/logs/compare/level-1-flown.csv")],
+            &[
+                "fit",
+                &guide,
+                &repo("validation/fixtures/logs/compare/level-1-flown.csv"),
+            ],
             "give the log first and the design after it",
         ),
         case(
