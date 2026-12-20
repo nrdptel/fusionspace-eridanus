@@ -91,8 +91,8 @@ Each part installs without a copy of the repository, on six systems: Linux on x8
 64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM. Release
 0.2.0 is being prepared. Until it's out, each line below that names no version installs 0.1.0, the
 latest release, and each line that names 0.2.0 fails. Release 0.1.0 has files for Linux on x86-64,
-Macs with Apple silicon and Windows on x86-64 only. On the other three, build it from source, the
-last way in the list below, or from the repository as the rest of this page does. Release 0.1.0
+Macs with Apple silicon and Windows on x86-64 only. On the other three, build it from the
+repository, as the rest of this page does, until 0.2.0 is out. Release 0.1.0
 also lacks some of what these pages show, the margin warnings among it
 ([which version these pages describe](#which-version-these-pages-describe)).
 
@@ -105,7 +105,7 @@ Release 0.2.0's files, by system:
 | Macs with Apple silicon | `fusionspace-hpr-0.2.0-aarch64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
 | Intel Macs | `fusionspace-hpr-0.2.0-x86_64-apple-darwin.tar.gz` | Homebrew | CPython 3.10 and later |
 | Windows on x86-64 | `fusionspace-hpr-0.2.0-x86_64-pc-windows-msvc.zip` | Scoop | CPython 3.10 and later |
-| Windows on ARM | `fusionspace-hpr-0.2.0-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, its oldest |
+| Windows on ARM | `fusionspace-hpr-0.2.0-aarch64-pc-windows-msvc.zip` | Scoop | CPython 3.11 and later, the first for Windows on ARM |
 
 - A package manager installs the command line, `hpr`, and keeps it up to date, or you can
   download it yourself. Packages for winget and conda-forge are planned
@@ -133,7 +133,7 @@ Release 0.2.0's files, by system:
   the CPython versions it names. Elsewhere pip builds it from source, which needs Rust
   ([Python](python.md#install-it)).
 - For your own Rust program, `cargo add fusionspace-hpr@0.2.0` adds the library's front-door
-  crate, on any of the six systems and any other that Rust builds for. A program uses it as `hpr`
+  crate, on any of the six systems. A program uses it as `hpr`
   (`use hpr::Rocket;`), and it re-exports the others ([The builder](the-builder.md); [the API
   reference](api.md#using-it-from-your-own-program)).
 

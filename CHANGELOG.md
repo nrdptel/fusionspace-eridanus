@@ -9,7 +9,8 @@ patch release (0.1.1) carries only a fix for a critical issue
 ## 0.2.0 (being prepared)
 
 **The second release: the flight log analyzer beside the simulator, and a warning wherever a
-flight meets an open issue that can make a number look safer than it is.** Every number it prints
+flight meets one of the 117 issues the flattering-side sort found can make a number look safer
+than it is.** Every number it prints
 is an estimate from a model or a reading of a log, never a go/no-go verdict: a motor's printed data
 and your range safety officer decide. Until this release is out, the latest one is 0.1.0, below.
 
@@ -58,8 +59,8 @@ has each part with its pages.
 - **The motors.** ThrustCurve.org's 1,004 solid motors are bundled, as of October 28, 2026, where
   0.1.0 had 32. The 924 with a curve file fly offline, and `hpr motors update` fetches newer ones.
 - **The warnings.** Each of the 117 issues in *Known gaps* below prints a warning naming it
-  on a flight, log, fit or comparison that meets its condition. Among them, the flight margin may
-  read high from Mach 0.6
+  on a flight, log, fit or comparison that meets its condition. Two closed issues warn too: the
+  flight margin may read high from Mach 0.6
   ([#1290](https://github.com/nrdptel/fusionspace-eridanus/issues/1290)) and past Mach 0.8
   ([#1198](https://github.com/nrdptel/fusionspace-eridanus/issues/1198)).
 - **Tip-off,** the rocket pitching as it leaves the rail, is flown by default for a design with
@@ -78,17 +79,23 @@ In brief:
 
 - **Against 60 logged flights of fliers' own designs, flown in their day's air, HPR Sim's apogees
   are +8.0% above the logs on average (12.1% without signs), and OpenRocket's +6.7% (11.3%).**
-  Neither meets the 5% target. On the 23 held out from later choices of model, HPR Sim misses by
-  16.3% without signs
+  Neither meets the 5% target. HPR Sim's apogee was within 10% on 31 of them and read low on 15,
+  by at most 20%. On the 23 held out from later choices of model, HPR Sim misses by 16.3% without
+  signs
   ([private collection](https://hpr.fusionspace.co/accuracy.html#real-flights-of-the-private-collection)).
 - **Against 12 public real flights, the mean absolute apogee error is 8.8%,** within 5% on 3 of
-  the 12 ([real flights](https://hpr.fusionspace.co/accuracy.html#real-flights)).
-- **The apogee's ranges hold less than they say.** On those 60 flights a 90% range held the logged
-  apogee on 50 and a 50% range on 18; in most misses the logged apogee fell below its range.
+  the 12. One by one they miss by −29.16% to +10.39%, and 7 of the 12 read low
+  ([real flights](https://hpr.fusionspace.co/accuracy.html#real-flights)).
+- **The apogee's ranges.** On those 60 flights a 90% range held the logged apogee on 50, and a 50%
+  range on 18, too few for a 50% range; in most misses the logged apogee fell below its range.
 - **Given the same drag, whole flights match RocketPy's:** 142 of 142 gated metrics pass on 9
   flights ([against RocketPy](https://hpr.fusionspace.co/accuracy.html#whole-flights-against-rocketpy)).
 - **The analyzer's and the fit's 90% intervals were tested on synthetic flights only;** no real
   flight has checked them ([Fitting a flight](https://hpr.fusionspace.co/fitting-a-flight.html)).
+
+The 60 flights' weather is ERA5, a reanalysis of past weather, generated using Copernicus Climate
+Change Service information 2026, and contains modified Copernicus Climate Change Service
+information 2026; neither the European Commission nor ECMWF is responsible for any use made of it.
 
 ### Known gaps
 
@@ -103,8 +110,8 @@ waiver's ceiling with room above it, a recovery area wider than the drift printe
 have closed since the sort without removing their error, and their warnings still print:
 [#585](https://github.com/nrdptel/fusionspace-eridanus/issues/585), which sized the bias a smooth
 finish leaves, and [#1788](https://github.com/nrdptel/fusionspace-eridanus/issues/1788) and
-[#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two of the day's-air
-corrections.
+[#1790](https://github.com/nrdptel/fusionspace-eridanus/issues/1790), two issues about the
+day's-air correction.
 
 **The 37 that err on the flattering side:**
 

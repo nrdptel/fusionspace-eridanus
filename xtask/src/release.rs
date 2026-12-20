@@ -552,7 +552,8 @@ mod tests {
         let version = workspace["workspace"]["package"]["version"]
             .as_str()
             .unwrap();
-        let licensed = format!("`FS-ACHERNAR · SW · TOOL 001` · version {version} · part of");
+        let designation = hpr_core::tool::DESIGNATION;
+        let licensed = format!("`{designation}` · version {version} · part of");
         let readmes: [(&str, &[&str]); 2] = [
             (
                 "README.md",
@@ -649,14 +650,21 @@ mod tests {
                 "the status says it in the drawing word {word}, not in words"
             ));
         }
-        if !status.contains(&format!("version {version} ")) {
+        // The version as a word: not the start of a longer one, such as 0.2.0 in 0.2.01.
+        let given = status
+            .match_indices(&format!("version {version}"))
+            .any(|(at, word)| {
+                !status[at + word.len()..].starts_with(|c: char| c.is_ascii_alphanumeric())
+            });
+        if !given {
             problems.push(format!("the status doesn't give version {version}"));
         }
         problems
     }
 
-    /// What keeps the project README's top from leading with a flight HPR Sim flew (#1444):
-    /// between its title and its first section, its first block must be a sentence, then a
+    /// What keeps the project README's top from leading with a flight HPR Sim flew (#1444): the
+    /// title opens the file, and between it and the first section the first block must be a
+    /// sentence, then a
     /// `text` block that opens with an example's command as typed, `$ hpr sim …`, and whose
     /// every other line is a line of what that example prints further down, as `cargo xtask cli`
     /// writes it, so the lead can't go stale. No picture, badge or status comes before the
@@ -664,11 +672,11 @@ mod tests {
     /// *License*.
     fn readme_lead_problems(text: &str) -> Vec<String> {
         let mut problems = Vec::new();
-        let Some((_, after_title)) = text.split_once("# FusionSpace HPR\n") else {
+        let Some(after_title) = text.strip_prefix("# FusionSpace HPR\n") else {
             return vec!["the README doesn't open with its title, `# FusionSpace HPR`".to_owned()];
         };
         let top = after_title.split("\n## ").next().unwrap_or_default();
-        if top.contains(tool_designation()) {
+        if top.contains(hpr_core::tool::DESIGNATION) {
             problems.push("the designation is given above the first section".to_owned());
         }
         let Some((before, rest)) = top.split_once("```text\n") else {
@@ -690,6 +698,7 @@ mod tests {
             .next()
             .unwrap_or_default()
             .lines()
+            .filter(|line| !line.trim().is_empty())
             .collect();
         let Some(command) = lead.first().and_then(|line| line.strip_prefix("$ ")) else {
             problems.push("the flight's block doesn't open with `$ ` and the command".to_owned());
@@ -722,9 +731,13 @@ mod tests {
         problems
     }
 
-    /// The designation as the README writes it.
-    fn tool_designation() -> &'static str {
-        "FS-ACHERNAR · SW · TOOL 001"
+    /// Whether the first of `problems` says `what`: a check that no longer catches its planted
+    /// fault fails by name, not by an index out of bounds.
+    fn first_says(problems: &[String], what: &str, fault: &str) {
+        assert!(
+            problems.first().is_some_and(|p| p.contains(what)),
+            "{fault} got past the check: {problems:?}"
+        );
     }
 
     #[test]
@@ -738,28 +751,88 @@ mod tests {
         assert!(readme_lead_problems(&text).is_empty());
         assert!(status_problems(&text, version).is_empty());
         let title = "# FusionSpace HPR\n";
-        // A banner or badges over the flight, as the README had before #1444.
+        // The banner above the title, as the README had it before #1444, or one under it.
+        let above = format!("<picture></picture>\n\n{text}");
+        first_says(
+            &readme_lead_problems(&above),
+            "doesn't open with its title",
+            "a banner above the title",
+        );
         let banner = text.replacen(title, &format!("{title}<picture></picture>\n\n"), 1);
-        assert!(readme_lead_problems(&banner)[0].contains("doesn't lead"));
+        first_says(
+            &readme_lead_problems(&banner),
+            "doesn't lead",
+            "a banner over the flight",
+        );
         let badge = text.replacen(title, &format!("{title}[![a badge](b.svg)](a.md)\n\n"), 1);
-        assert!(readme_lead_problems(&badge)[0].contains("doesn't lead"));
-        let designated = text.replacen(title, &format!("{title}{}\n\n", tool_designation()), 1);
-        assert!(readme_lead_problems(&designated)[0].contains("designation"));
+        first_says(
+            &readme_lead_problems(&badge),
+            "doesn't lead",
+            "a badge over the flight",
+        );
+        let designation = hpr_core::tool::DESIGNATION;
+        let designated = text.replacen(title, &format!("{title}{designation}\n\n"), 1);
+        first_says(
+            &readme_lead_problems(&designated),
+            "designation",
+            "the designation on top",
+        );
+        // A lead of the command alone, its lines blank.
+        let start = text.find("```text\n$ hpr sim ").unwrap() + "```text\n".len();
+        let command_end = start + text[start..].find('\n').unwrap() + 1;
+        let block_end = command_end + text[command_end..].find("```").unwrap();
+        let blank = format!("{}\n{}", &text[..command_end], &text[block_end..]);
+        first_says(
+            &readme_lead_problems(&blank),
+            "gives no line",
+            "a lead with no flight",
+        );
         // A lead line the example no longer prints: a stale apogee.
         let lead_apogee = text
             .lines()
             .find(|line| line.starts_with("apogee  "))
             .unwrap();
         let stale = text.replacen(lead_apogee, &format!("{lead_apogee}0"), 1);
-        assert!(readme_lead_problems(&stale)[0].contains("isn't a line the example prints"));
+        first_says(
+            &readme_lead_problems(&stale),
+            "isn't a line the example prints",
+            "a stale lead line",
+        );
         // A command no example runs.
         let other = text.replacen("$ hpr sim ", "$ hpr sim --offline ", 1);
-        assert!(readme_lead_problems(&other)[0].contains("no example below runs"));
-        // The status in a drawing word, or without the version.
+        first_says(
+            &readme_lead_problems(&other),
+            "no example below runs",
+            "another command",
+        );
+        // The status in a drawing word, or without the version, or with a longer one.
         let drawn = text.replacen("**Status:** ", "**Status:** RELEASED. ", 1);
-        assert!(status_problems(&drawn, version)[0].contains("drawing word RELEASED"));
+        first_says(
+            &status_problems(&drawn, version),
+            "drawing word RELEASED",
+            "a drawing word",
+        );
         let old = status_problems(&text, "0.1.9");
         assert_eq!(old, ["the status doesn't give version 0.1.9"]);
+        let longer = text.replacen(
+            &format!("version {version}"),
+            &format!("version {version}1"),
+            1,
+        );
+        first_says(
+            &status_problems(&longer, version),
+            "doesn't give version",
+            "a longer version",
+        );
+        let ended = text.replacen(
+            &format!("version {version} "),
+            &format!("version {version}. "),
+            1,
+        );
+        assert!(
+            status_problems(&ended, version).is_empty(),
+            "a version ending its sentence"
+        );
         let none = text.replacen("**Status:** ", "Status: ", 1);
         assert_eq!(
             status_problems(&none, version),

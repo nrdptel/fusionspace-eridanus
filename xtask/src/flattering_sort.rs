@@ -1320,7 +1320,7 @@ fn gaps_table(gaps: &str, heading: &str) -> Vec<u32> {
         .collect()
 }
 
-/// M10.2b6 (ADR-412 decision 1): the known gaps of the changelog's first entry, release 0.2.0's,
+/// M10.2b6 (ADR-412 decision 1): the known gaps of the changelog's entry for release 0.2.0,
 /// list by number every issue this record sorts as flattering, mixed or of unknown sign, warned or
 /// not, each in its sort's table under a heading that counts it; and #462, #504 and the fit's drag
 /// interval (ADR-385), which the release goes ahead without.
@@ -1330,12 +1330,8 @@ fn the_changelog_lists_every_issue_the_sort_needs_a_warning_for() {
     let changelog = read("CHANGELOG.md");
     let entry = changelog
         .split("\n## ")
-        .nth(1)
-        .expect("CHANGELOG.md has an entry");
-    assert!(
-        entry.starts_with("0.2.0 ("),
-        "CHANGELOG.md's first entry isn't 0.2.0's"
-    );
+        .find(|entry| entry.starts_with("0.2.0 ("))
+        .expect("CHANGELOG.md has release 0.2.0's entry");
     let gaps = between(
         entry,
         "### Known gaps\n",

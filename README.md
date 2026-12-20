@@ -1,7 +1,7 @@
 # FusionSpace HPR
 
-Here's a flight [HPR Sim](https://hpr.fusionspace.co/) flew: the how-to guides' Level 1 rocket, an
-OpenRocket design, on an AeroTech H170M motor.
+Here's a simulated flight, as [HPR Sim](https://hpr.fusionspace.co/) flies it: the how-to guides'
+Level 1 rocket, an OpenRocket design, on an AeroTech H170M motor.
 
 ```text
 $ hpr sim validation/fixtures/ork/guides/level-1.ork
@@ -9,10 +9,9 @@ apogee                1065.1 m (3494 ft) above the site at 11.62 s
 rail exit speed       26.3 m/s (86 ft/s)
 vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 top speed             285.6 m/s (937 ft/s) at 1.73 s
-landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.5 m/s (15 ft/s)
 ```
 
-Those are five lines of what it prints. [The whole readout](#install-and-first-flight) also gives
+Those are four lines of what it prints. [The whole readout](#install-and-first-flight) also gives
 the apogee's 50% and 90% ranges, each with how many of 60 real flights such a range held, and a
 warning for each known error the flight meets.
 
@@ -111,8 +110,8 @@ library:
 - **The command line with Scoop,** on Windows:
   `scoop bucket add fusionspace https://github.com/nrdptel/scoop-bucket` once, then
   `scoop install fusionspace/fusionspace-hpr`.
-- **The command line by hand,** on any of the six: download the archive named
-  `fusionspace-hpr-0.2.0-` and your system from
+- **The command line by hand,** on any of the six: download your system's archive, such as
+  `fusionspace-hpr-0.2.0-x86_64-unknown-linux-gnu.tar.gz`, from
   [the releases page](https://github.com/nrdptel/fusionspace-eridanus/releases), or, with Rust,
   run `cargo binstall fusionspace-hpr-cli@0.2.0` or
   `cargo install fusionspace-hpr-cli --version 0.2.0 --locked`.

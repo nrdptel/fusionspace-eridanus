@@ -49,8 +49,9 @@ pip install fusionspace-hpr==0.2.0
 Release 0.2.0 has a wheel for CPython 3.10 and later on each of six systems: Linux on x86-64,
 Linux on 64-bit ARM, Macs with Apple silicon, Intel Macs, Windows on x86-64 and Windows on ARM
 (CPython 3.11 and later there). Until 0.2.0 is out, `pip install fusionspace-hpr` installs 0.1.0,
-which has wheels for Linux on x86-64, Macs with Apple silicon and Windows on x86-64 only. On any
-other system pip builds the source package, which needs Rust.
+which has wheels for Linux on x86-64, Macs with Apple silicon and Windows on x86-64 only. The
+Linux wheels need glibc 2.17 or later. On any other system pip builds the source package, which
+needs Rust.
 
 Then fly a first rocket:
 

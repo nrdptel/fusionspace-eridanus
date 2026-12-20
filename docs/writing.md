@@ -700,7 +700,7 @@ SVG figure, which the rule covers, joins each number to its unit with one, and a
 Many of the product system's rules are not met yet. The
 [design audit](https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/research/design-conformance.md)
 checks each of its sections against the site, the command line, the exports and the plot. Of
-the 65 sections that apply to them today, 37 are met and 21 are not.
+the 65 sections that apply to them today, 38 are met and 20 are not.
 
 Each gap has an issue and the milestone that closes it. The command line, exports and plot came
 first, then the site's look. Then came the spelling, minus signs, number columns and READMEs.

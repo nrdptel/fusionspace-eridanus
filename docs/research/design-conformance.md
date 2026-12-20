@@ -9,7 +9,7 @@ units, errors, provenance); none of them changes a number the simulator computes
 
 It has one row for every `##` section of those files ([ADR-205](../decisions/0205-the-2026-10-08-one-name-one-design.md)
 §2, [ADR-208](../decisions/0208-the-design-audit.md)), so a rule nobody re-read can't be missed.
-Of the 65 sections that apply to something shipping today, 37 are met, 21 are not, 3 wait for a
+Of the 65 sections that apply to something shipping today, 38 are met, 20 are not, 3 wait for a
 later surface and 4 govern nothing the project ships; the 48 sections for apps, watches,
 firmware, hardware and airframes wait for the milestones that build them. How far to trust it:
 a row held by a test is checked on every change; a row "reviewed at" the commit was read against
