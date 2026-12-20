@@ -84,6 +84,12 @@ def printed(rocket: hpr.Rocket, flight: hpr.Flight) -> str:
         "",
         "From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:",
         f"Rail exit:  {flight.rail_exit_speed_m_s:.1f} m/s",
+        # The warnings on the rail-exit speed: the design has no rail button or launch lug.
+        *(
+            f"warning: {warning['kind']}, {warning['message']}"
+            for warning in flight.issue_warnings
+            if warning["issue"] in (1201, 1494)
+        ),
         f"Apogee:     {flight.apogee_m:.1f} m above the pad, at {flight.apogee_time_s:.2f} s, "
         f"{-apogee['sample']['cg_enu_m'][0]:.0f} m west of it",
         f"Top speed:  {flight.max_speed_m_s:.0f} m/s (Mach {flight.max_mach:.2f})",

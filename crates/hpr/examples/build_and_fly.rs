@@ -17,6 +17,7 @@
 use std::error::Error;
 
 use hpr::hpr_sim::EventKind;
+use hpr::hpr_sim::issues::KnownIssue;
 use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
 use hpr::{
     CanopyType, Device, DeviceDrag, Environment, FinCrossSection, FinPlanform, Flight, Motor,
@@ -132,6 +133,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("From a 1.8 m rail leaning 5° west, in 5 m/s of wind from the west:");
     let rail_exit_m_s = flight.rail_exit_speed_m_s().ok_or("no rail exit")?;
     println!("Rail exit:  {rail_exit_m_s:.1} m/s");
+    // The warnings that bear on that speed, as `hpr sim` prints them: this design has no rail
+    // button or launch lug, so the speed is taken at its aft end, an upper bound (issue #1201).
+    for warning in flight.issue_warnings().iter().filter(|warning| {
+        matches!(
+            warning.issue,
+            KnownIssue::NoRailGuides | KnownIssue::PartPastAftEnd
+        )
+    }) {
+        println!(
+            "warning: {}, {}",
+            warning.issue.kind().name(),
+            warning.message()
+        );
+    }
     let (apogee_m, apogee_s) = (
         flight.apogee_m().ok_or("no apogee")?,
         flight.apogee_time_s().ok_or("no apogee")?,

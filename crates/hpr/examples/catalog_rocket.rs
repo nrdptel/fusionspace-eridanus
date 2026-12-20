@@ -17,6 +17,7 @@
 use std::error::Error;
 
 use hpr::hpr_io::orc::{self, PartKind};
+use hpr::hpr_sim::issues::KnownIssue;
 use hpr::rocket::{Fins, Fitting, MotorTube, Nose, Tube, material};
 use hpr::{
     CanopyType, Device, DeviceDrag, Environment, FinPlanform, Flight, Motor, Position, Rocket,
@@ -135,6 +136,20 @@ fn main() -> Result<(), Box<dyn Error>> {
         "Rail exit:  {:.1} m/s",
         flight.rail_exit_speed_m_s().ok_or("no rail exit")?
     );
+    // The warnings that bear on that speed, as `hpr sim` prints them: this design has no rail
+    // button, so the speed is taken at its aft end, an upper bound (issue #1201).
+    for warning in flight.issue_warnings().iter().filter(|warning| {
+        matches!(
+            warning.issue,
+            KnownIssue::NoRailGuides | KnownIssue::PartPastAftEnd
+        )
+    }) {
+        println!(
+            "warning: {}, {}",
+            warning.issue.kind().name(),
+            warning.message()
+        );
+    }
     println!(
         "Apogee:     {:.1} m above the pad, at {:.2} s",
         flight.apogee_m().ok_or("no apogee")?,

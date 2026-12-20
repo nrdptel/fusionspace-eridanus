@@ -15,6 +15,7 @@
 
 use std::error::Error;
 
+use hpr::hpr_sim::issues::KnownIssue;
 use hpr::hpr_sim::metrics::optimum_delays;
 use hpr::rocket::{Fins, Mass, MotorTube, Nose, Tube, material};
 use hpr::{
@@ -67,6 +68,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!();
     println!("motor        liftoff  margin  rail exit   apogee  top speed  best delay");
     println!("               (kg)   (cal)     (m/s)      (m)     (m/s)        (s)");
+    // The warnings that bear on the rail-exit speeds, as `hpr sim` prints them, each once below
+    // the table: this design has no rail button or launch lug, so each speed is taken at its aft
+    // end, an upper bound (issue #1201).
+    let mut rail_warnings: Vec<String> = Vec::new();
     // The three 29 mm motors with a bundled thrust curve. `set_motor` swaps the motor in the tube.
     for name in ["F15", "F52C", "168H54-10A"] {
         rocket.set_motor(Motor::from_catalog(name)?)?;
@@ -84,6 +89,24 @@ fn main() -> Result<(), Box<dyn Error>> {
             flight.apogee_m().ok_or("no apogee")?,
             flight.max_speed_m_s().ok_or("no top speed")?,
         );
+        for warning in flight.issue_warnings().iter().filter(|warning| {
+            matches!(
+                warning.issue,
+                KnownIssue::NoRailGuides | KnownIssue::PartPastAftEnd
+            )
+        }) {
+            let line = format!(
+                "warning: {}, {}",
+                warning.issue.kind().name(),
+                warning.message()
+            );
+            if !rail_warnings.contains(&line) {
+                rail_warnings.push(line);
+            }
+        }
+    }
+    for line in rail_warnings {
+        println!("{line}");
     }
     Ok(())
 }
