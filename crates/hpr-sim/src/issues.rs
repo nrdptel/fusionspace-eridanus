@@ -2469,8 +2469,9 @@ impl IssueWarning {
                  public tunnel reports put HPR Sim's 66% to 99% high at Mach 0.22. Damping that reads high makes the roll rate the fins drive read low, \
                  as far as their roll forcing is right. On median fin shapes at Mach 0.3, \
                  against a vortex lattice and measured spins, the roll model reads the spin about \
-                 22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body rates a flight exports, and in how the spin couples \
-                 into the pitch and yaw. One body is a sample, not a bound"
+                 22% low and the damping 78% high, 90% at Mach 0.8 (#2138). It shows in the body \
+                 rates a flight exports, and in how the spin couples into the pitch and yaw. One \
+                 body is a sample, not a bound"
                 .to_owned(),
             KnownIssue::SupersonicRollDamping => format!(
                 "past Mach {SUPERSONIC_ROLL_DAMPING_MACH} HPR Sim's roll damping reads 11.7% to \
