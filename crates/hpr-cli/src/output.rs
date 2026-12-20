@@ -602,6 +602,23 @@ pub struct SimApogeeSpread {
     /// The 50% range, then the 90% range; empty when too many flights reached no apogee to
     /// bound both.
     pub ranges: Vec<SimApogeeRange>,
+    /// The known issues the ranges and the counts beside them meet, each beside the ranges it
+    /// bears on; empty when no range is given.
+    pub issues: Vec<SimRangesIssue>,
+}
+
+/// A known issue the apogee's ranges, or the counts of logged flights beside them, meet: 1814
+/// for counts that treat the logged flights as independent, 1815 for the burn time's spread
+/// taken at the low end of its range, 1878 for the mass's spread from the first reading of its
+/// source.
+#[derive(Debug, Clone, PartialEq, Serialize, JsonSchema)]
+pub struct SimRangesIssue {
+    /// The issue's number on GitHub.
+    pub issue: u32,
+    /// What it means for the ranges, starting `issue #<number>: `.
+    pub message: String,
+    /// The issue's page.
+    pub url: String,
 }
 
 /// One range of the apogee over the scattered flights, with the count of logged flights such a

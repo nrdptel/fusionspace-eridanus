@@ -80,6 +80,7 @@ pub(crate) fn print(
     }
     let kinds: Vec<FlagKind> = flight.flags.iter().map(|flag| flag.flag).collect();
     flag_help(&kinds, diagnostics)?;
+    ranges_issue_lines(flight, diagnostics)?;
     issue_lines(&flight.issues, diagnostics)?;
     writeln!(out)?;
     events(&flight.events, out)?;
@@ -378,6 +379,26 @@ pub(crate) fn issue_lines_after(
         return diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"));
     }
     issue_lines(issues, diagnostics)
+}
+
+/// Each known issue the apogee's ranges meet (`crate::spread::RangesIssue`) as a `warning:`
+/// line, `apogee's ranges` first; then, when the flight itself meets none of its own, the
+/// `help:` line [`issue_help`] gives after those. None where no range is given.
+fn ranges_issue_lines(flight: &SimFlight, diagnostics: &mut Diagnostics<'_>) -> io::Result<()> {
+    let issues = flight
+        .apogee_spread
+        .as_ref()
+        .map_or(&[][..], |spread| &spread.issues[..]);
+    for issue in issues {
+        diagnostics.line(
+            Level::Warning,
+            &format!("apogee's ranges, {}", issue.message),
+        )?;
+    }
+    if !issues.is_empty() && flight.issues.is_empty() {
+        diagnostics.line(Level::Help, &format!("issues: {ISSUES_URL}<number>"))?;
+    }
+    Ok(())
 }
 
 /// After the known issues' warnings, one `help:` line saying where each issue's page is; none

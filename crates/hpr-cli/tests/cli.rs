@@ -6308,6 +6308,21 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
         "{out}"
     );
     assert!(lines[apogee + 3].starts_with("rail exit speed"), "{out}");
+    // Issues #1814, #1815 and #1878 warn beside the ranges, once each, with the line that says
+    // where an issue's page is, once.
+    let said = text(&output.stderr);
+    for number in [1814, 1815, 1878] {
+        let warning = format!("warning: apogee's ranges, issue #{number}: ");
+        assert_eq!(said.matches(&warning).count(), 1, "{number}: {said}");
+    }
+    assert_eq!(
+        said.matches(
+            "help: issues: https://github.com/nrdptel/fusionspace-eridanus/issues/<number>"
+        )
+        .count(),
+        1,
+        "{said}"
+    );
     // No flight failed, so no line counts any.
     assert!(
         !lines.iter().any(|line| line.starts_with("apogee's ranges")),
@@ -6367,6 +6382,13 @@ fn sim_gives_the_apogees_ranges_with_their_counts() {
     );
     let ranges = spread["ranges"].as_array().unwrap();
     assert_eq!(ranges.len(), 2);
+    let numbers: Vec<&Value> = spread["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|issue| &issue["issue"])
+        .collect();
+    assert_eq!(numbers, [1814, 1815, 1878]);
     let edge = |range: &Value, name: &str| range[name].as_f64().unwrap();
     for (range, (level, held)) in ranges.iter().zip([(0.5, 18), (0.9, 50)]) {
         assert_eq!(range["level"], level);
@@ -6536,6 +6558,9 @@ fn sim_says_why_the_apogee_has_no_ranges() {
     assert!(!out.contains("% range"), "{out}");
     assert!(!out.contains("of 60 flights"), "{out}");
     assert!(!out.contains("The apogee's ranges are from"), "{out}");
+    // No range, so none of the ranges' known issues (#1814, #1815, #1878).
+    let said = text(&output.stderr);
+    assert!(!said.contains("apogee's ranges, issue #"), "{said}");
     let document = json(&args, 0, "sim.schema.json");
     assert_eq!(document["apogee_spread"], Value::Null);
     assert_eq!(
@@ -6662,6 +6687,8 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     // 99 on the machine this was written on: over 50, far under all.
     assert!((60..=400).contains(&without), "{spread:#}");
     assert_eq!(spread["ranges"], json!([]));
+    // No range, so none of the ranges' known issues (#1814, #1815, #1878).
+    assert_eq!(spread["issues"], json!([]));
     assert_eq!(spread["runs"], 1000);
     let why = format!(
         "{without} of the 1000 scattered flights reached no apogee, too many to bound both ranges"
@@ -6686,6 +6713,8 @@ fn sim_gives_no_ranges_when_too_many_scattered_flights_reach_no_apogee() {
     );
     assert!(!out.contains("% range"), "{out}");
     assert!(!out.contains("of 60 flights"), "{out}");
+    let said = text(&output.stderr);
+    assert!(!said.contains("apogee's ranges, issue #"), "{said}");
 }
 
 /// `--plot` draws the flight: three panels, a numbered marker for each instant with events, each

@@ -1260,6 +1260,13 @@
           "description": "One standard deviation of each input scattered, in the units of `hpr mc`'s options.",
           "$ref": "#/$defs/McDispersion"
         },
+        "issues": {
+          "description": "The known issues the ranges and the counts beside them meet, each beside the ranges it\nbears on; empty when no range is given.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SimRangesIssue"
+          }
+        },
         "median_m": {
           "description": "The median of the apogees of the scattered flights that reached one, m above the site,\nthe flights without one left out; `None` when none reached an apogee.",
           "type": [
@@ -1299,7 +1306,8 @@
         "seed",
         "without_apogee",
         "dispersion",
-        "ranges"
+        "ranges",
+        "issues"
       ]
     },
     "SimDelayBand": {
@@ -1767,6 +1775,31 @@
             "kind"
           ]
         }
+      ]
+    },
+    "SimRangesIssue": {
+      "description": "A known issue the apogee's ranges, or the counts of logged flights beside them, meet: 1814\nfor counts that treat the logged flights as independent, 1815 for the burn time's spread\ntaken at the low end of its range, 1878 for the mass's spread from the first reading of its\nsource.",
+      "type": "object",
+      "properties": {
+        "issue": {
+          "description": "The issue's number on GitHub.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "message": {
+          "description": "What it means for the ranges, starting `issue #<number>: `.",
+          "type": "string"
+        },
+        "url": {
+          "description": "The issue's page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issue",
+        "message",
+        "url"
       ]
     },
     "SimReference": {

@@ -480,6 +480,7 @@ What each part says:
 | `note:` | what the flight leaves out of the design, and which numbers that spoils: a motor's ejection charge that nothing is set to, say ([a motor's charge set to nothing](physics/recovery.md#a-motors-charge-set-to-nothing)), or a device set above the apogee of the part that carries it ([a height above the apogee](physics/recovery.md#from-an-openrocket-file)) |
 | `warning:` | what the simulator's `.ork` or motor-file reader accepted with a caveat, such as a part it left out, and what the [design's checks](physics/design.md#checks) found unusual but buildable, each in a sentence naming the parts; the same words about several parts of one name are printed once, with a count such as `(×2)` |
 | `warning: profile.json, ...` | with `--weather`, a warning about the profile, named by its file: the flight rose past the profile's highest level, how high and how far past, and that the top level's wind was held there; or how many of the 1,000 scattered flights behind the apogee's ranges rose past it, and the highest; or the site lies more than 100 km (62 mi) from where the profile was measured; and, on every flight in a profile, that it keeps no time, so nothing checks it against the launch's ([issue #1263](https://github.com/nrdptel/fusionspace-eridanus/issues/1263); [what the profile leaves out](#what-the-profile-leaves-out)). Like every `warning:`, it changes no number and doesn't stop the run. In the JSON it is in `warnings`, its `at` the profile's file name |
+| `warning: apogee's ranges, issue #N:` | a known issue the [apogee's ranges](#the-apogees-ranges) and their counts meet, printed wherever the ranges are: #1814, the counts treat the logged flights as independent; #1815, the burn time's spread is at its low end; #1878, the mass's spread is from its source's first reading. In the JSON each is in `apogee_spread.issues` |
 | `warning: unstable:` | the rocket is unstable while a motor burns, before apogee or the first deployment, and the `apogee` figure says it is not a prediction ([Flight metrics: unstable under power](physics/metrics.md#unstable-under-power)). Either the static margin falls below zero, or, where the simulator can give no margin, the pitching moment's slope $C_{m\alpha}$ is above zero; a flight prints one of the two. A `help:` line links that page. In the JSON, `flags` lists the first as `unstable_under_power`, its `peak` the least margin under power in calibers, which the summary also has as `min_powered_static_margin_cal`; and the second as `unstable_without_margin`, its `peak` the largest $C_{m\alpha}$ per radian where the margin is undefined under power, which the summary also has as `max_powered_moment_slope_per_rad` |
 | `warning: envelope:` | a flag of the [operating envelope](VALIDATION.md#operating-envelope): the flight went faster than any public flight the simulator has been compared with a reference on (currently Mach 1.15; it rises as references are added), past the core band (Mach 2.5) or the envelope (Mach 3.5), or flew above 15° angle of attack while the air was strong enough to matter. Each says when, and a `help:` line links the page. A flag changes no number. In the JSON, `flags` lists them, each with its `flag`, the `peak` that raised it (its `value`, a Mach number or an angle in radians, with its `time_s` and height, as every peak has) and its `message` |
 | `warning: drag, issue #N:`, `warning: stability, issue #N:`, `warning: flight, issue #N:` | a known error in the drag (#18, #67, #68, #69, #70, #72, #73, #222, #228, #706, #858, #864, #870, #913, #1513, #1514 or #1572), in a separated part's drag or flight (#179, #354 or #666, [when they warn](VALIDATION.md#the-separated-parts-warnings)), in the stability margin (#64, #87, #120, #121, #172, #325, #326, #672, #679, #680, #681, #730, #1020, #1198, #1290 or #1777), in the flight's path (#8, #106, #213, #219, #1424 or #1432, [when they warn](VALIDATION.md#the-flight-path-warnings); #670, #1236 or #1538, [these](VALIDATION.md#the-late-split-and-off-rail-warnings); #595 or #890, [the weather's](VALIDATION.md#the-weather-warnings)), in the rail exit speed (#1201 or #1494, [when they warn](VALIDATION.md#the-rail-warnings)), in the descent and thrust (#741, #756, #1038, #1165, #1264 or #2073, [when they warn](physics/recovery.md#its-warnings)) or the top Mach number ([#1019](VALIDATION.md#the-top-mach-warning)) the flight meets ([conditions](VALIDATION.md#operating-envelope)) |
@@ -576,6 +577,19 @@ apogee, 90% range     733.0 to 1016.2 m (2404 to 3334 ft); such a range held the
 - **The edges are rounded outward,** the low one down and the high one up. A printed range is
   never narrower than the range found.
 
+Three known issues bear on the ranges, and wherever they are printed a `warning: apogee's
+ranges, issue #N:` line names each, with which way it leans:
+
+- [#1814](https://github.com/nrdptel/fusionspace-eridanus/issues/1814): the count's bounds treat
+  the 60 flights as independent. Flights of one design or one owner share their errors, so the
+  share a range holds is known less closely than those bounds say.
+- [#1815](https://github.com/nrdptel/fusionspace-eridanus/issues/1815): the burn time is
+  scattered at the low end of how far a flown motor's burn can differ from its file's, so the
+  ranges may read a little narrow.
+- [#1878](https://github.com/nrdptel/fusionspace-eridanus/issues/1878): the mass's spread is the
+  first reading of its source; the re-checked reading is a little smaller, so on this count the
+  ranges err a little wide.
+
 The count's own flights differed from yours. Each rocket flew with nothing deployed, in the air
 and wind of its day, and its apogee was taken as the height its center of mass climbed. Yours is
 the flight you asked for, flown with its recovery, its air and its wind as you gave them. Only
@@ -636,8 +650,9 @@ error, as `hpr mc` draws it.
 In the JSON, `apogee_spread` holds the run: its `runs` and `seed`, the count `without_apogee`,
 the apogees' `median_m`, the two `ranges`, and `dispersion`, the standard deviation of every
 input `hpr mc` can scatter: the six above and zero for the rest. Each range has its `level`, its
-edges `low_m` and `high_m` as found, and the count as `logs_held` of `logs`. With no ranges,
-`apogee_spread_not_given` holds the reason.
+edges `low_m` and `high_m` as found, and the count as `logs_held` of `logs`. Its `issues` holds
+the three known issues above, each with its `issue` number, `message` and `url`, and is empty
+with no ranges. With no ranges, `apogee_spread_not_given` holds the reason.
 
 #### The landing
 
