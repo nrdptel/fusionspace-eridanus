@@ -1,7 +1,7 @@
 # Flyer A's brief, as given on 2026-12-20
 
 Played by the first of two reviewers; the second played B and C, and a third planted the defects.
-The three flyers ran at the same time, each in a folder of its own.
+The three flyers ran at the same time, each in a folder of its own. None of the three reviewers took part in building the analyzer or its guide.
 
 > Read /tmp/flyers/rules.txt first and follow it, with FOLDER = /tmp/flyers/A.
 >

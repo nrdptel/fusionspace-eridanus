@@ -1,7 +1,7 @@
 # ADR-450: M10.2b7: the emulated flyers' pass for release 0.2.0 (2026-12-20)
 
 - **Status:** accepted; meets [M10.2b7][m10-2b7] ([ADR-412][adr-412]); the first pass of [ADR-377][adr-377] §3; adds no model and changes no tolerance or reference
-- **Summary:** Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 21 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note.
+- **Summary:** Three written flyers, played by two reviewers that built none of it, did twelve tasks from a `Release` build's files and the analyzer's guide alone. All twelve succeeded inside their budgets. They caught two of the three defects a third reviewer planted in their copy, so the pass stands. The command line now refuses a design given where the log goes, and six pages were fixed. The other 24 problems are filed in #2166. The record says what the pass doesn't show, and so do the changelog and the guide's trust note.
 
 [m10-2b7]: ../decisions-and-roadmap.md#m10-2b7
 [adr-377]: 0377-no-release-waits-on-users-and-release-0-2-comes-next.md

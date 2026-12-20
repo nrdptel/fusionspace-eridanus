@@ -10,8 +10,7 @@ committed before the pass ran, so what counts as success couldn't move to fit wh
 
 > **How far to trust it.** The pass shows that a careful newcomer could do these tasks with the
 > release's files and the guide. It doesn't show that fliers want the tool or trust its numbers. Nor
-> does it show them fitting it into their own workflow, using it on a launch field, or still using
-> it after weeks. The project assumes that written flyers keep going where people give up, and
+> does it show them using it in their own workflow, on a launch field, or after weeks. The project assumes that written flyers keep going where people give up, and
 > report fewer problems. It also assumes they agree with each other more than people do, so they
 > are never counted as people. That gap stays open until people outside
 > the project use a release
@@ -169,7 +168,7 @@ The pull request that records the pass fixes these:
   is linked and named.
 
 The other problems are listed in one issue,
-[#2166](https://github.com/nrdptel/fusionspace-eridanus/issues/2166), 21 of them. It holds the
+[#2166](https://github.com/nrdptel/fusionspace-eridanus/issues/2166), 24 of them. It holds the
 output's wording, the guide's smaller gaps, the fitted drag that isn't a drag coefficient, the
 design formats the new refusal doesn't name, and checksums for the release's files. The pages' "being prepared" sentences confused all three flyers, as the
 plan expected. They change in the commit the release is built from, and
