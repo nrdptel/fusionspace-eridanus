@@ -364,10 +364,13 @@ pub const STEEP_BOATTAIL_RAD: f64 = 10.0_f64.to_radians();
 
 /// Where a steep boattail's drag starts to read high: Mach 0.8, where the boattail's pressure
 /// drag starts its straight-line rise to the supersonic value #72 measures high
-/// (`hpr_aero::afterbody`, ADR-030), so much of that excess arrives below Mach 1
+/// (`hpr_aero::afterbody`; [ADR-030][adr-030], the boattail's wave drag), so much of that excess
+/// arrives below Mach 1
 /// ([issue #1827](https://github.com/nrdptel/fusionspace-eridanus/issues/1827)): on Cubbage's 16°
 /// boattails (NACA RM L57B21, `validation/fixtures/aero/drag-vs-mach.json`, `boattails`) HPR Sim
 /// reads +38.2% and +60.4% at Mach 0.9.
+///
+/// [adr-030]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0030-the-afterbody-faster-than-sound-a-boattails-wave.md
 pub const STEEP_BOATTAIL_MACH: f64 = 0.8;
 
 /// A fin thicker than this share of its root chord takes a fin-body junction drag that Hoerner's
