@@ -9,21 +9,21 @@ agreed on 9 (below). The rules, the five sorts and the flattering side of each n
 
 [ADR-451](../decisions/0451-m10-2b8-the-checklist.md), for [M10.2b8](../decisions-and-roadmap.md#m10-2b8), sorts the same
 way each issue opened, reopened or labeled `P-critical` or `env-core` after the record's day, to December 20, 2026: 149, all
-opened in that time, none reopened or labeled later. A merged fix had closed 43 of them, which have no row.
-#2150, a night run's timing flake closed by hand, keeps one. So 106 rows are sorted, each marked `since = true`.
+opened in that time, none reopened or labeled later. A merged fix had closed 50 of them, which have no row.
+#2150, a night run's timing flake closed by hand, keeps one. So 99 rows are sorted, each marked `since = true`.
 
 ## What the sort found
 
 | sort | issues | warned by name | not warned |
 |---|---|---|---|
-| flattering | 20 | 11 | 9 |
-| mixed | 12 | 4 | 8 |
-| unknown sign | 12 | 4 | 8 |
+| flattering | 17 | 11 | 6 |
+| mixed | 8 | 4 | 4 |
+| unknown sign | 11 | 6 | 5 |
 | safe side | 3 | not needed | not needed |
-| not an accuracy error | 59 | not needed | not needed |
-| all | 106 | 19 | 25 |
+| not an accuracy error | 60 | not needed | not needed |
+| all | 99 | 21 | 15 |
 
-**Warned by name (19):** #1805, #1807, #1811, #1812, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1878, #1888, #1936, #1942, #1950, #1977, #1984 and #2059. **Not warned (25):** #1813, #1818, #1830, #1831, #1870, #1871, #1881, #1882, #2041, #2045, #2078, #2080, #2109, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139, #2140 and #2149.
+**Warned by name (21):** #1805, #1807, #1811, #1812, #1814, #1815, #1817, #1826, #1827, #1828, #1829, #1870, #1878, #1888, #1936, #1950, #1977, #1984, #2059, #2109 and #2149. **Not warned (15):** #1813, #1830, #2078, #2080, #2114, #2124, #2127, #2133, #2134, #2135, #2136, #2137, #2138, #2139 and #2140.
 
 ## The blind audit
 

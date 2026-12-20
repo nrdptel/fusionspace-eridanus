@@ -52,7 +52,7 @@ const LABELS: [&str; 5] = [
 /// prints it, and the printed text in that file that names it (not a doc comment's). Those in
 /// `issues.rs` are the issues a `KnownIssue`'s message names beside its own, on its condition
 /// (M10.2b13).
-const OTHER_WARNINGS: [(u32, &str, &str); 90] = [
+const OTHER_WARNINGS: [(u32, &str, &str); 93] = [
     (
         367,
         "crates/hpr-design/src/checks.rs",
@@ -499,6 +499,21 @@ const OTHER_WARNINGS: [(u32, &str, &str); 90] = [
         2059,
         "crates/hpr-validate/src/known_issues.rs",
         "(issue #2059, which the cut's rules",
+    ),
+    (
+        2149,
+        "crates/hpr-io/src/ork/attached.rs",
+        "and top speed low or high (issue #2149)",
+    ),
+    (
+        2109,
+        "crates/hpr-motor/src/catalog.rs",
+        "neither, the margin may read high or low (issue #2109)",
+    ),
+    (
+        1870,
+        "crates/hpr-design/src/checks.rs",
+        "may read high (issue #1870, \\",
     ),
 ];
 

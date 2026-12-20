@@ -265,6 +265,13 @@ closed = [
   { number = 2086, by = "pull request #2076: Fit flights relay their design's layout, and wall-clock tests run alone (the night run failed before it merged; closed by hand once a full run passed with it)", fixed = true },
   { number = 2132, by = "pull request #2146: Say which way and how far a mid-length motor center of mass moves the pad margin", fixed = true },
   { number = 2150, by = "closed by hand on 2026-12-19: the night run's failed job, the site's page-vitals check, passed when rerun on the same commit; nothing on main to fix", fixed = false },
+  { number = 1818, by = "M10.2b8's pull request (ADR-451): the NMEA reader keeps a position its receiver marks as not measured (GGA quality 0 or 6, RMC status V) out of the fixes, and the ghost counts them apart as not_measured; a test on the cold-start sample", fixed = true },
+  { number = 1831, by = "M10.2b8's pull request (ADR-451): hpr motors list and show take a catalog motor's impulse class from its certified designation, and show names the curve's class where it differs; tests on both", fixed = true },
+  { number = 1871, by = "M10.2b8's pull request (ADR-451): the trust note under hpr sim and hpr mc gives the 12 public flights' low side, 7 low, the lowest by 29.2%, held to the committed report by a test, and hpr mc's names its own flights", fixed = true },
+  { number = 1881, by = "M10.2b8's pull request (ADR-451): Python's Environment takes the pad's temperature and pressure, refused as hpr sim refuses them, and Flight, MonteCarlo and fit fly that air; tests on a warm pad", fixed = true },
+  { number = 1882, by = "M10.2b8's pull request (ADR-451): Python's static_margin_cal() and margin() default to Mach 0, as hpr sim's margin; a test holds them to a flight's", fixed = true },
+  { number = 1942, by = "M10.2b8's pull request (ADR-451): the corrected readings' turn to geometric height states its latitude's part (WGS 84's Somigliana gravity), on the readings page and in a test, and #1788's warning names it", fixed = true },
+  { number = 2045, by = "M10.2b8's pull request (ADR-451): a motor's overhang is defined from the end its stated length is counted from, in the design format, both pages and Python", fixed = true },
 ]
 
 [since.audit]
@@ -2903,17 +2910,6 @@ warned_by = "crates/hpr-flightdata/src/ghost.rs GhostIssue (hpr analyze --ghost 
 since = true
 
 [[issue]]
-number = 1818
-title = "NMEA: keep void and dead-reckoned positions out of the fixes a track is built fr"
-sort = "unknown"
-bears_on = "GPS track from NMEA logs: the ghost and the fit's horizontal track"
-side = "held positions read as fixes; sign not given"
-evidence = "GGA quality 6 and RMC status V rows repeating the 164215 position while the receiver reports 22.4 kn read as fixes: a false one-second stop about 11.5 m short and zero velocity, then a catch-up; sign not given."
-warned = false
-warned_by = ""
-since = true
-
-[[issue]]
 number = 1826
 title = "Raise the sharp-fin warning (#70) for fins drawn square or rounded too: a bevele"
 sort = "flattering"
@@ -2964,17 +2960,6 @@ sort = "flattering"
 bears_on = "hpr sim's delay band and the deployment speed at its short end"
 side = "band holds less than it claims, mostly early"
 evidence = "The line's 'may fire 2.0 s short or long', but flown delays leave the band 9 of 69 and TMT's re-fires 12 of 40, 11 early; a delay 1.0 s shorter meets 24.5 m/s, 2.8 times the printed end's pressure."
-warned = false
-warned_by = ""
-since = true
-
-[[issue]]
-number = 1831
-title = "Take a catalog motor's impulse class from its certified designation, not its cur"
-sort = "mixed"
-bears_on = "printed impulse class (hpr motors list and show) against certification level"
-side = "class low on 6 motors, high on 16"
-evidence = "Class is the curve file's integrated impulse; certification, by designation: 22 of 1,004 motors differ, 6 a class lower (I218R reads H at 319.15 N s; J440 reads I, a Level 2 motor under --class I), 16 higher."
 warned = false
 warned_by = ""
 since = true
@@ -3161,19 +3146,8 @@ sort = "mixed"
 bears_on = "center of gravity, stability margin (part wedged in a nose or transition)"
 side = "margin high where room widens aft, low where it narrows"
 evidence = "A part fitting only aft of its drawn place flies its CG forward: the nose example's 0.3 kg bay sits 13.6 mm forward, about +0.2 calibers on the printed margin; a transition narrowing aft reads margin low instead."
-warned = false
-warned_by = "checks.rs Finding::InternalPartWedgedInParent design check (hpr sim, Python): says the part flies where drawn, gives no margin direction and names no issue"
-since = true
-
-[[issue]]
-number = 1871
-title = "Trust note: its low side quotes the 60 logged flights, \"by at most 20%\", though"
-sort = "flattering"
-bears_on = "the trust note's low-side figure under hpr sim and hpr mc"
-side = "range too narrow: 'by at most 20%' where a public flight read 29% low"
-evidence = "Every hpr sim and hpr mc result's note quotes 60 logged flights, 'read low on 15, by at most 20%', but 12 public flights read low on 7, the lowest by 29.16%, so the printed bound overclaims."
-warned = false
-warned_by = "trust.rs's closing note (hpr sim, hpr mc) advises room above the apogee, quoting the 60 flights' 20% alone"
+warned = true
+warned_by = "crates/hpr-design/src/checks.rs: Finding::InternalPartWedgedInParent names it where the room widens aft (hpr sim, Python)"
 since = true
 
 [[issue]]
@@ -3195,28 +3169,6 @@ side = "spread wide; growth's effect unsigned"
 evidence = "The re-checked note moves the spread from 10.75% to 10.4% (ranges 'err a little wide, not narrow') and the median growth from +7.4% to +6.8%, which shifts the report's growth-adjusted count with no sign given."
 warned = true
 warned_by = "crates/hpr-cli/src/spread.rs RangesIssue::MassSpreadFromTheFirstReading (hpr sim's apogee ranges, text and JSON apogee_spread.issues)"
-since = true
-
-[[issue]]
-number = 1881
-title = "Python: an Environment flies only the standard atmosphere, with no pad temperatu"
-sort = "flattering"
-bears_on = "apogee from Python's Flight, MonteCarlo and FlightLog.fit"
-side = "a hot day's apogee reads low"
-evidence = "Python flies only the 1976 standard atmosphere, no pad temperature, pressure or warm-day sentence; the 54 mm example climbs 1,680 m standard, 1,790 m at 35 deg C (+6.5%), the page's rocket 1,020 m, 1,074 m (+5.3%)."
-warned = false
-warned_by = "none in Python; hpr sim's and hpr mc's trust note (trust.rs) says a day warmer than standard can climb higher"
-since = true
-
-[[issue]]
-number = 1882
-title = "Python: static_margin_cal() and margin() default to Mach 0.3, so they read about"
-sort = "flattering"
-bears_on = "static stability margin in Python"
-side = "margin reads high"
-evidence = "Python's static_margin_cal() and margin() default to Mach 0.3 where hpr sim takes it at Mach 0; on the docs' rocket the CP moves aft from 0.7773 to 0.7789 m, 0.029 caliber higher, fin slope up to 4.8% more."
-warned = false
-warned_by = ""
 since = true
 
 [[issue]]
@@ -3275,17 +3227,6 @@ sort = "safe"
 bears_on = "a real-flight comparison's logged apogee (macie-xl-1)"
 side = "logged apogee reads high, so HPR Sim's error reads more negative"
 evidence = "The StratoLogger header lifts flight 1's logged apogee 16.2 to 20.5 m above the smooth apex, one-sided upward; read the smooth way the error moves from -16.20% to about -14.6%, the direction the issue says flatters HPR Sim."
-since = true
-
-[[issue]]
-number = 1942
-title = "State or draw the latitude's part of the corrected readings' turn to geometric h"
-sort = "mixed"
-bears_on = "corrected apogee, top speed and descent rate (hpr analyze --temperature)"
-side = "low below 45.5 deg latitude, high above"
-evidence = "The turn to geometric height takes g0 at every latitude, so corrected readings sit low by 0.04% at 40.8 N, 0.12% at 31.9 N and 0.17% at 25 N (the flattering side), and about 0.03% high at 49 N."
-warned = true
-warned_by = "crates/hpr-flightdata/src/readings/known_air.rs KnownAirIssue::ThermometerAndPad's message (#1788's; hpr analyze --temperature, text and JSON)"
 since = true
 
 [[issue]]
@@ -3451,12 +3392,11 @@ since = true
 [[issue]]
 number = 2041
 title = "Follow-ups from M10.2b23: rounding the remaining speeds, tests, the #1777 rule a"
-sort = "mixed"
+sort = "not-accuracy"
 bears_on = "deployment, delay-line and top speeds; analyze and compare speeds"
 side = "rounding to nearest flatters values just short of a digit"
 evidence = "Charge and deployment rows, the delay line's 'falling at' speed, the top speed, and hpr analyze on two or more logs and hpr compare still round to nearest: half a digit either way; low flatters a deployment speed."
-warned = false
-warned_by = ""
+note = "Moved from mixed on 2026-12-20, when M10.2b8's pull request rounded the speeds it names on their cautious side (ADR-451): what it leaves is tests, docs and the #1777 rule's extra warning, on the cautious side."
 since = true
 
 [[issue]]
@@ -3466,17 +3406,6 @@ sort = "not-accuracy"
 bears_on = "none"
 side = "-"
 evidence = "Wording and rounding on the flutter page, guide and row G22; the issue says 'None changes a reading or a warning'."
-since = true
-
-[[issue]]
-number = 2045
-title = "Define a motor's overhang from the end its catalog length is counted from, not t"
-sort = "mixed"
-bears_on = "stability margin from the motor overhang as the docs define it"
-side = "margin low for most reloadables, high with the 01750 nozzle"
-evidence = "Measured from nozzle exit, most RMS and Pro motors sit 4 to 49 mm too far aft (margin low); 01750 nozzle 10 mm too far forward (margin high); 0.013 to 0.076 caliber per 10 mm, 54 to 98 mm kits."
-warned = false
-warned_by = ""
 since = true
 
 [[issue]]
@@ -3636,8 +3565,8 @@ sort = "unknown"
 bears_on = "catalog motor case length and center of mass, stability margin"
 side = "length off the certification figure; sign not given"
 evidence = "The catalog flies each motor's file-header length, which matches the certification figure in 27 of 43 checked rows against 34 for ThrustCurve.org's record and is 0.5 mm or more off on 172 of 1,004 motors; margin change unmeasured."
-warned = false
-warned_by = "catalog.rs's case-length warning (#2067), on a digest-named .ork file 1 mm or more from the catalog's length (hpr sim)"
+warned = true
+warned_by = "crates/hpr-motor/src/catalog.rs: DesignCurve::length_warning names it on a digest-named file 1 mm or more from the catalog's length (hpr sim)"
 since = true
 
 [[issue]]
@@ -3835,8 +3764,8 @@ sort = "unknown"
 bears_on = "skin-friction roughness of outside parts with unread finish words"
 side = "15 parts flown at 60 um; the real finish may be smoother or rougher"
 evidence = "15 outside collection parts carry finish words the .ork reader has no roughness for (run-together, polished or unfinished) and fly 60 um with a warning; OpenRocket reads unknown words as 60 um too; each part's sign is open."
-warned = false
-warned_by = ".ork reader's Unusual warning on a finish word it has no roughness for (crates/hpr-io/src/ork/attached.rs finish(), on reading the design)"
+warned = true
+warned_by = "crates/hpr-io/src/ork/attached.rs: the .ork reader's warning on an outside part's unread finish word names it (on reading the design; hpr sim, mc, Python)"
 since = true
 
 [[issue]]
