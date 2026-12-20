@@ -375,8 +375,8 @@ impl KnownAirIssue {
                  the same nine dry stations' soundings as the top speed, and how far humidity \
                  pulls a corrected height low isn't sized, so on a humid field they may read low \
                  past their intervals; and a temperature given more than 2 K off the pad's air \
-                 can put a day colder than the intervals' coldest on the warm side of #1888's \
-                 line, with no cold-day warning"
+                 can put a day colder than the intervals' coldest on the warm side of the \
+                 cold-day warning's line, with no cold-day warning"
             }
             Self::ColdDay => {
                 "issue #1888: on days more than 15 K colder than standard, colder than any day \

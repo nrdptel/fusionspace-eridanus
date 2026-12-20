@@ -7809,7 +7809,7 @@ fn analyze_reads_an_axial_accelerometer() {
             readings_warnings(&["analyze", &repo_file(AXIAL_LOG)])
                 + &smoother_warnings(
                     &["analyze", &repo_file(AXIAL_LOG)],
-                    &[725, 876, 958, 981, 1041, 1299],
+                    &[725, 876, 958, 981, 1041, 1299, 1950],
                 )
         };
         assert_eq!(text(&output.stderr), warned);
@@ -8152,7 +8152,7 @@ fn analyze_gives_a_log_cut_on_the_climb_floors_with_no_interval() {
     assert_eq!(smoother["apogee_is_floor"], true, "{smoother}");
     assert!(smoother["apogee_height_interval_m"].is_null(), "{smoother}");
 
-    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299]);
+    let printed = analyzed(&["analyze", path], &[725, 958, 981, 1041, 1299, 1950]);
     for (row, said) in [
         ("top speed", "may have gone faster"),
         ("smoothed apogee", "may have gone higher"),
@@ -14359,8 +14359,8 @@ fn analyze_warns_of_the_smoothers_known_issues() {
     let design = repo_file("validation/designs/synthetic-54mm-three-fin.json");
     let (log, mapping) = compare_log(folder.path(), &design);
     for (factor, numbers) in [
-        (3.0, &[725, 958, 981, 1041, 1299][..]),
-        (3.2, &[725, 958, 981, 1041, 1299, 1752][..]),
+        (3.0, &[725, 958, 981, 1041, 1299, 1950][..]),
+        (3.2, &[725, 958, 981, 1041, 1299, 1752, 1950][..]),
     ] {
         let scaled = altered_log(&log, "scaled.csv", |height| factor * height);
         let args = ["analyze", scaled.as_str(), "--mapping", mapping.as_str()];
@@ -14401,10 +14401,11 @@ fn analyze_warns_of_the_smoothers_known_issues() {
         "analyze-together.schema.json",
     );
     for log in together["logs"].as_array().unwrap() {
-        // Tables read by their headers, which can't show their logger (#1299).
+        // Tables read by their headers, which can't show their logger (#1299), with a charge
+        // the barometer was de-weighted for (#1950).
         assert_eq!(
             listed_issues(log, &["smoother", "issues"]),
-            [725, 958, 981, 1041, 1299]
+            [725, 958, 981, 1041, 1299, 1950]
         );
     }
     let warned = streams(&["analyze", first, second]).err;
@@ -14415,6 +14416,7 @@ fn analyze_warns_of_the_smoothers_known_issues() {
             SmootherIssue::NoRealFlight,
             SmootherIssue::DaysAirPrior,
             SmootherIssue::SyntheticRates,
+            SmootherIssue::BlueRavenCharge,
         ] {
             let line = format!("warning: {place}, smoother, {}\n", issue.message());
             assert_eq!(warned.matches(&line).count(), 1, "{line}\n{warned}");
@@ -14471,17 +14473,18 @@ fn compare_warns_of_what_makes_it_look_closer() {
     assert_eq!(messages(&clean), [ComparisonIssue::DaysAir.message()]);
     // The speeds are the smoother's, of a barometer alone: its tuning's synthetic noise, the
     // barometer's noise shape, its intervals' issue, the day's air on its prior, the sample
-    // rates' of a table that can't show its logger, and its speed's own.
+    // rates' of a table that can't show its logger, its speed's own, and a charge's window on
+    // such a table (#1950).
     assert_eq!(
         listed_issues(&clean, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760]
+        [725, 958, 981, 1041, 1299, 1760, 1950]
     );
     // Read as a height climbed, neither part holds.
     let climbed = run(&log, &["--height-reads", "height-climbed"]);
     assert!(messages(&climbed).is_empty(), "{climbed}");
     assert_eq!(
         listed_issues(&climbed, &["speed_issues"]),
-        [725, 958, 981, 1041, 1299, 1760]
+        [725, 958, 981, 1041, 1299, 1760, 1950]
     );
     // In 3 m steps the log's liftoff is read more loosely: the liftoffs' part, first.
     let stepped = altered_log(&log, "stepped.csv", |height| (height / 3.0).round() * 3.0);
