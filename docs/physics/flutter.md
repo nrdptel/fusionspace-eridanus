@@ -298,7 +298,13 @@ The columns `V_f 0 m` and `V_f 3 km` are eq. 18's flutter speed in standard air 
 - **The warning** after the table comes from
   [`FlutterPanel::issues`](../api/hpr_sim/flutter/struct.FlutterPanel.html#method.issues). Every
   reading carries [#675](https://github.com/nrdptel/fusionspace-eridanus/issues/675): no measured
-  flutter onset of a hobby rocket's fin checks the criterion ([In short](#in-short)). A fin the
+  flutter onset of a hobby rocket's fin checks the criterion ([In short](#in-short)). The same
+  warning names [#1807](https://github.com/nrdptel/fusionspace-eridanus/issues/1807): the moduli
+  are room-temperature values and a fin warms in flight
+  ([Moduli in a warm fin](#moduli-in-a-warm-fin)), and a section thinner toward its edges than an
+  airfoil is softer than its material
+  ([Readings where the source leaves room](#readings-where-the-source-leaves-room)). Each puts the
+  flutter speed high. A fin the
   figure 3 reading passes above Mach 2, though it flies faster than its $V_f$, carries
   [#1769](https://github.com/nrdptel/fusionspace-eridanus/issues/1769) too
   ([The line in Martin's data](#the-line-in-martins-data)).
