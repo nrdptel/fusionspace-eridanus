@@ -1,6 +1,7 @@
 //! `Environment` and `Flight`: where a rocket flies, and its flight.
 
 use hpr::hpr_aero::DragTable as RustDragTable;
+use hpr::hpr_atmos::Ussa76;
 use hpr::hpr_core::earth::GravityModel;
 use hpr::hpr_core::interp::{Extrapolation, Interpolation, Table1D};
 use hpr::hpr_sim::{Channel, Recorder};
@@ -16,10 +17,11 @@ use pyo3::{PyTraverseError, PyVisit};
 /// Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wind.
 ///
 /// `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
-/// wind_from_deg=0.0, gravity="ellipsoidal", wind=None)`: a launch site at `latitude_deg` and
-/// `longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
-/// the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
-/// would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
+/// wind_from_deg=0.0, gravity="ellipsoidal", wind=None, temperature_c=None, pressure_hpa=None)`:
+/// a launch site at `latitude_deg` and `longitude_deg`, `elevation_m` above sea level. Longitude
+/// is positive east, so negative in the Americas. A longitude outside -180 to 180 is refused, as
+/// `hpr sim` refuses it. The library would wrap it, so a slip such as `-1069.7` for `-106.97`
+/// would put the site somewhere else.
 ///
 /// By default there's no wind. `wind_speed_m_s` makes one blowing **from** `wind_from_deg`,
 /// clockwise from true north, the same at every height. Or give a wind of your own, as a Python
@@ -34,10 +36,25 @@ use pyo3::{PyTraverseError, PyVisit};
 ///   height, along the launch site's vertical.
 /// - `"vertical_taylor"`: RocketPy's formula, a Taylor series in height along the vertical, for
 ///   like-for-like comparisons with RocketPy.
+///
+/// The air is the 1976 standard atmosphere at the site unless `temperature_c` or `pressure_hpa`
+/// gives the pad's, as `hpr sim`'s `--temperature` and `--pressure` do: the standard is then
+/// shifted to pass through them, either one the standard's where it isn't given. In the standard
+/// atmosphere, on a day warmer than it at the site, the rocket can climb higher than the apogee
+/// given: from a 1,400 m field `hpr sim`'s 54 mm example climbs about 6.5% higher on a 35 °C
+/// day. A temperature outside -90 to 60 °C is refused, and so is a pressure more than 15% from
+/// the standard's at the site, which may be one reduced to sea level as a weather report gives
+/// it: give the station's own. The shift holds all the way up, which a real day's warmth does
+/// not, so a flight from a warm pad that climbs more than 10 km above it (or past 11 km above sea
+/// level) says in `Flight.notes` that the air flown there may be denser than the day's.
 #[pyclass(module = "fusionspace.hpr", frozen, skip_from_py_object)]
 #[derive(Debug)]
 pub struct Environment {
     environment: hpr::Environment,
+    /// The height above sea level, m, above which no sounding backs the air flown, and the
+    /// site's elevation above sea level, m: set for a pad given warmer than the standard's
+    /// ([`checked_to_m`]).
+    unchecked_above_m: Option<(f64, f64)>,
     /// A Python wind function, bound to each flight's own exception slot as the flight starts.
     wind: Option<Py<PyAny>>,
 }
@@ -45,10 +62,86 @@ pub struct Environment {
 /// The largest longitude a site takes, degrees east or west, as `hpr sim`'s `--longitude`.
 const MAX_LONGITUDE_DEG: f64 = 180.0;
 
+/// The coldest and hottest air at a pad that `temperature_c` takes, °C, as `hpr sim`'s
+/// `--temperature`: past the coldest and hottest air measured at the ground, −89.2 °C (Vostok,
+/// 1983) and 56.7 °C (Death Valley, 1913), as the World Meteorological Organization's archive of
+/// weather extremes lists them.
+const TEMPERATURE_C: (f64, f64) = (-90.0, 60.0);
+
+/// How far, as a fraction, `pressure_hpa` may lie from the standard atmosphere's pressure at the
+/// site, as `hpr sim`'s `--pressure`: past the lowest and highest pressures measured reduced to
+/// sea level, 870 hPa (Typhoon Tip, 1979) and 1,083.8 hPa (Agata, 1968), 14% under and 7% over
+/// the standard's 1,013.25 hPa, as the World Meteorological Organization's archive lists them. A
+/// pressure reduced to sea level lies about 18% over the standard's 856 hPa at a 1,400 m field.
+const PRESSURE_FROM_STANDARD: f64 = 0.15;
+
+/// How far above a field, m, balloon soundings have checked the standard shifted to its air, as
+/// `hpr sim` takes it: on hot afternoons the shifted air stays thinner than the day's up to 10 km
+/// above the field (`docs/research/hot-day-lapse-above-3km.md`).
+const CHECKED_ABOVE_PAD_M: f64 = 10_000.0;
+
+/// The height above sea level, m, past which that check isn't taken to hold: the standard's first
+/// layer ends 11 km up (`docs/research/hot-day-lapse-above-3km.md`, *What this suggests*).
+const CHECKED_TO_MSL_M: f64 = 11_000.0;
+
+/// The air a pad `elevation_m` above sea level flies, given its temperature, °C, and pressure,
+/// hPa, either one the standard's where it isn't given: the 1976 standard shifted to pass through
+/// both ([`Ussa76::anchored`]), with `hpr sim`'s refusals; none when neither is given. Its second
+/// value is the height above sea level, m, above which no sounding backs the shifted air
+/// ([`checked_to_m`]) when the pad is warmer than the standard's.
+fn pad_air(
+    temperature_c: Option<f64>,
+    pressure_hpa: Option<f64>,
+    elevation_m: f64,
+) -> PyResult<Option<(Ussa76, Option<f64>)>> {
+    if temperature_c.is_none() && pressure_hpa.is_none() {
+        return Ok(None);
+    }
+    let standard = Ussa76::standard().sample(elevation_m).map_err(error)?.air;
+    if let Some(celsius) = temperature_c
+        && !(TEMPERATURE_C.0..=TEMPERATURE_C.1).contains(&celsius)
+    {
+        return Err(error(format!(
+            "the pad's temperature is {celsius} °C; air at a pad lies between {} and {} °C",
+            TEMPERATURE_C.0, TEMPERATURE_C.1
+        )));
+    }
+    let standard_hpa = standard.pressure_pa / 100.0;
+    if let Some(hpa) = pressure_hpa
+        // Written so that a pressure that isn't a number is refused too.
+        && !(-PRESSURE_FROM_STANDARD * standard_hpa..=PRESSURE_FROM_STANDARD * standard_hpa)
+            .contains(&(hpa - standard_hpa))
+    {
+        return Err(error(format!(
+            "the pad's pressure is {hpa} hPa; at a pad {elevation_m} m above sea level it lies \
+             within {:.0}% of the standard atmosphere's {standard_hpa:.1} hPa there. Give the \
+             station's own pressure, not one reduced to sea level as a weather report gives it",
+            100.0 * PRESSURE_FROM_STANDARD
+        )));
+    }
+    let kelvin = temperature_c.map_or(standard.temperature_k, |celsius| celsius + 273.15);
+    let pascal = pressure_hpa.map_or(standard.pressure_pa, |hpa| hpa * 100.0);
+    let air = Ussa76::anchored(elevation_m, kelvin, pascal).map_err(error)?;
+    // The soundings are hot afternoons': a pad no warmer than the standard's gets no height.
+    let unchecked = (kelvin > standard.temperature_k).then(|| checked_to_m(elevation_m));
+    Ok(Some((air, unchecked)))
+}
+
+/// The height above sea level, m, up to which soundings back the standard shifted to a warm
+/// pad's air, for a pad `elevation_m` above sea level: 10 km above the pad, or 11 km above sea
+/// level if that is lower, as `hpr sim` takes it.
+fn checked_to_m(elevation_m: f64) -> f64 {
+    (elevation_m + CHECKED_ABOVE_PAD_M).min(CHECKED_TO_MSL_M)
+}
+
 #[pymethods]
 impl Environment {
     #[new]
-    #[pyo3(signature = (latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s = 0.0, wind_from_deg = 0.0, gravity = "ellipsoidal", wind = None))]
+    #[pyo3(signature = (latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s = 0.0, wind_from_deg = 0.0, gravity = "ellipsoidal", wind = None, temperature_c = None, pressure_hpa = None))]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Python's keyword arguments, one per option of an environment"
+    )]
     fn new(
         latitude_deg: f64,
         longitude_deg: f64,
@@ -57,6 +150,8 @@ impl Environment {
         wind_from_deg: f64,
         gravity: &str,
         wind: Option<Py<PyAny>>,
+        temperature_c: Option<f64>,
+        pressure_hpa: Option<f64>,
     ) -> PyResult<Self> {
         // The library takes any finite longitude and wraps it, but past ±180° none is meant
         // (#1239): `hpr sim` refuses one, and so does this.
@@ -84,7 +179,16 @@ impl Environment {
                 .with_constant_wind(wind_speed_m_s, wind_from_deg)
                 .map_err(error)?;
         }
-        Ok(Self { environment, wind })
+        let mut unchecked_above_m = None;
+        if let Some((air, unchecked)) = pad_air(temperature_c, pressure_hpa, elevation_m)? {
+            environment = environment.with_atmosphere(air);
+            unchecked_above_m = unchecked.map(|above_m| (above_m, elevation_m));
+        }
+        Ok(Self {
+            environment,
+            unchecked_above_m,
+            wind,
+        })
     }
 
     /// The wind function, for Python's garbage collector: a function that holds this environment
@@ -410,6 +514,7 @@ impl Flight {
         };
         // One slot for this flight's functions: its drag and its environment's wind.
         let raised = Raised::default();
+        let environment_held = environment;
         let environment = environment.bound(py, &raised);
         let builder = hpr::Flight::builder(&rocket, &environment, rail_length_m)
             .inclination_deg(inclination_deg)
@@ -425,7 +530,8 @@ impl Flight {
             return Err(raised);
         }
         let flight = flown.map_err(error)?;
-        let notes = above_apogee(&rocket, file_devices, &flight);
+        let mut notes = above_apogee(&rocket, file_devices, &flight);
+        notes.extend(unbacked_air(environment_held, &flight));
         warn_each(py, &notes)?;
         let columns = recorder.columns();
         let rows = recorder.rows();
@@ -710,6 +816,24 @@ fn above_apogee(rocket: &hpr::Rocket, file_devices: usize, flight: &hpr::Flight)
             _ => None,
         })
         .collect()
+}
+
+/// A note when `flight`, flown from a pad given warmer than the standard's, climbs past the
+/// height above sea level up to which soundings back the shifted air, in `hpr sim`'s words: the
+/// shift holds all the way up, so the air flown above that height may be denser than the day's,
+/// and the apogee read low, the side that flatters a ceiling (decision record ADR-188,
+/// `docs/research/hot-day-lapse-above-3km.md`).
+fn unbacked_air(environment: &Environment, flight: &hpr::Flight) -> Option<String> {
+    let (above_m, elevation_m) = environment.unchecked_above_m?;
+    let top_m = elevation_m + flight.apogee_m()?;
+    (top_m > above_m).then(|| {
+        format!(
+            "the air is the standard atmosphere shifted to the pad's. Above {above_m:.0} m above \
+             sea level, which this flight reaches, no sounding backs the shifted air: the shift \
+             holds all the way up, which a real day's warmth does not, so the air flown there may \
+             be denser than the day's, and the rocket can then climb higher than this apogee"
+        )
+    })
 }
 
 /// What an altimeter does with a main set above its apogee, where its maker says, as `hpr sim`

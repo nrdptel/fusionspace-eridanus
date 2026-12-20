@@ -18,7 +18,9 @@ Every figure it gives is an estimate from a model, not a measurement, and never 
 verdict. Against 60 logged flights of fliers' own designs, the simulated apogee
 missed by 12.1% on average (mean absolute), outside the 5% target. On average the apogee read high
 by 8.0%. It can err either way: from about Mach 0.8 the drag reads high, so a fast rocket's apogee
-reads low ([Accuracy](https://hpr.fusionspace.co/accuracy.html)). The motor's printed data and your
+reads low ([Accuracy](https://hpr.fusionspace.co/accuracy.html)), and on a day warmer than the
+standard atmosphere the apogee reads low unless `Environment` is given the pad's `temperature_c`.
+The motor's printed data and your
 range safety officer (RSO) are authoritative. The 60 flights' weather is ERA5, generated using
 Copernicus Climate Change Service information 2026, and contains modified Copernicus Climate
 Change Service information 2026. Neither the European Commission nor ECMWF is responsible for any

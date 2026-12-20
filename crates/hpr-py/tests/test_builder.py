@@ -186,6 +186,20 @@ def test_a_rocket_without_fins_is_unstable_under_power():
 
 
 
+def test_the_static_margin_defaults_to_the_one_a_flight_reports():
+    """`static_margin_cal` and `margin` take the air at Mach 0 by default, where `hpr sim` and
+    `Flight.summary` take the static margin (issue #1882): at the rail exit's instant the default
+    gives the summary's margin, and Mach 0.3 reads higher, as the fins' lift grows with the Mach
+    number."""
+    rocket = example_rocket()
+    exit_ = example_flight(rocket).summary["rail_exit_stability"]
+    time_s, reported = exit_["time_s"], exit_["static_margin"]["margin_cal"]
+    assert rocket.static_margin_cal(time_s) == pytest.approx(reported, rel=1e-9)
+    assert rocket.margin(time_s)["margin_cal"] == pytest.approx(reported, rel=1e-9)
+    assert rocket.static_margin_cal(time_s, 0.0) == rocket.static_margin_cal(time_s)
+    assert rocket.static_margin_cal(time_s, 0.3) > reported + 0.01
+
+
 def test_a_rocket_unstable_where_it_has_no_margin_is_flagged(repo, tmp_path):
     """Valetudo with no fins and a conical tail narrowing from 40.45 mm to 22 mm radius: hpr can
     give no static margin under power, but the pitching moment turns the rocket away from its

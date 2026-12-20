@@ -633,16 +633,19 @@ impl Rocket {
     /// The static stability margin, calibers, `time_s` after ignition at `mach`, with the air
     /// along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
     /// makes some planes weaker than others. `None` where the rocket has no normal force to find a
-    /// center of pressure from.
-    #[pyo3(signature = (time_s = 0.0, mach = 0.3))]
+    /// center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
+    /// their static margin: below Mach 0.8 the fins' lift grows with the Mach number, so the margin
+    /// at Mach 0.3 reads a few hundredths of a caliber higher.
+    #[pyo3(signature = (time_s = 0.0, mach = 0.0))]
     fn static_margin_cal(&self, time_s: f64, mach: f64) -> PyResult<Option<f64>> {
         self.rocket.static_margin_cal(time_s, mach).map_err(error)
     }
 
     /// The stability margin `time_s` after ignition at `mach` and what it comes from, as a
     /// dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
-    /// meters aft of the nose tip) and the slopes they come from.
-    #[pyo3(signature = (time_s = 0.0, mach = 0.3))]
+    /// meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
+    /// `static_margin_cal`'s is.
+    #[pyo3(signature = (time_s = 0.0, mach = 0.0))]
     fn margin<'py>(&self, py: Python<'py>, time_s: f64, mach: f64) -> PyResult<Bound<'py, PyAny>> {
         to_python(py, &self.rocket.margin(time_s, mach).map_err(error)?)
     }

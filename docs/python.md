@@ -122,7 +122,7 @@ rocket.add_mass(0.2, position="top", offset_m=0.07, name="recovery bay")
 rocket.set_motor(hpr.Motor.from_catalog("H54", delay_s=10.0))
 rocket.add_parachute("parachute", diameter_m=0.9, trigger="motor_delay")
 
-print(f"Stability at liftoff: {rocket.static_margin_cal(0.0, 0.3):.2f} calibers")
+print(f"Stability at liftoff: {rocket.static_margin_cal(0.0):.2f} calibers")
 
 flight = hpr.Flight(rocket, environment, 1.8, inclination_deg=85.0, heading_deg=270.0)
 print(f"Apogee:    {flight.apogee_m:.1f} m at {flight.apogee_time_s:.2f} s")
@@ -134,7 +134,7 @@ print(f"Landing:   {landing['distance_m']:.0f} m from the pad, descending at {la
 It prints:
 
 ```text
-Stability at liftoff: 2.12 calibers
+Stability at liftoff: 2.09 calibers
 Apogee:    1118.3 m at 13.67 s
 Top speed: 190 m/s (Mach 0.57)
 Landing:   905 m from the pad, descending at 4.6 m/s
@@ -144,8 +144,13 @@ Line by line:
 
 - `Environment` takes the launch site's latitude and longitude in degrees (longitude positive
   east, so negative in the Americas) and its elevation in meters. The air is the
-  [US Standard Atmosphere 1976](physics/atmosphere.md). The wind is the same at every height, and
-  blows **from** `wind_from_deg`, clockwise from north.
+  [US Standard Atmosphere 1976](physics/atmosphere.md). On a day warmer than it at the site, the
+  rocket can climb higher than the apogee given: from a 1,400 m (4,593 ft) field,
+  [`hpr sim`'s 54 mm example](cli.md#a-hot-or-cold-day) climbs about 6.5% higher on a 35 °C (95 °F) day. Give the
+  pad's air as `temperature_c=` and `pressure_hpa=`, as `hpr sim`'s `--temperature` and
+  `--pressure`; either one is the standard's where it isn't given, and the standard is shifted to
+  pass through them. The wind is the same at every height, and blows **from** `wind_from_deg`,
+  clockwise from north.
 - `Environment(...)` raises `HprError` for a longitude outside −180 to 180, as `hpr sim` refuses
   one. The Rust library would wrap it, so a slip such as `-1069.7` would put the site at 10.3° E.
 - `Rocket` takes a name and the airframe's outside diameter, m.
@@ -165,7 +170,10 @@ Line by line:
   [mass check](physics/motor.md#the-whole-catalog), still flies. `from_catalog` issues a `UserWarning` for each problem (it doesn't stop the script), and
   the motor's `warnings` keeps them. Check such a file against the maker's data.
   `Motor.from_file` reads a RASP [`.eng`](format/eng.md) or RockSim [`.rse`](format/rse.md) file.
-- `static_margin_cal(0.0, 0.3)` is the stability margin at ignition (0 s) and Mach 0.3.
+- `static_margin_cal(0.0)` is the static stability margin at ignition (0 s), with the air at
+  Mach 0 as `hpr sim` and `Flight.summary` take it. A second argument sets the Mach number:
+  `static_margin_cal(0.0, 0.3)` reads a few hundredths of a caliber higher, as the fins' lift
+  grows with the Mach number below Mach 0.8.
 - `Flight` flies the rocket as soon as it is made. The rail is 1.8 m (5.9 ft) long and leans
   `inclination_deg` above the horizon, 90 by default, toward `heading_deg`, clockwise from north.
 - The landing's `descent_rate_m_s` is how fast it comes down. Its `ground_hit_speed_m_s` is
@@ -174,7 +182,8 @@ Line by line:
 The stability margin is the distance from the
 [center of gravity](glossary.md#center-of-gravity-cg) back to the
 [center of pressure](glossary.md#center-of-pressure-cp), in body diameters
-([calibers](glossary.md#caliber)). It's 2.12 here and 1.92 in The builder's example.
+([calibers](glossary.md#caliber)). It's 2.09 here. The builder's example takes it at Mach 0.3:
+1.92 there, where this rocket's is 2.12.
 
 That example packs its 200 g recovery bay into 15 cm (5.9 in) of the tube. This moves the bay's
 center aft, and with it the rocket's center of gravity: about 0.4 calibers less. It also gives the nose a
@@ -727,7 +736,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 
 | call | what it does |
 |---|---|
-| `Environment(latitude_deg, longitude_deg, elevation_m, wind_speed_m_s=, wind_from_deg=, gravity=, wind=)` | the launch site, a wind, and the gravity model: `"ellipsoidal"` (the default), `"vertical"` or `"vertical_taylor"` (RocketPy's); `wind=` is a wind function, `wind(height_m) -> (east_m_s, north_m_s)` ([Drag and wind of your own](#drag-and-wind-of-your-own)) |
+| `Environment(latitude_deg, longitude_deg, elevation_m, wind_speed_m_s=, wind_from_deg=, gravity=, wind=, temperature_c=, pressure_hpa=)` | the launch site, a wind, the pad's air (the standard atmosphere's unless given), and the gravity model: `"ellipsoidal"` (the default), `"vertical"` or `"vertical_taylor"` (RocketPy's); `wind=` is a wind function, `wind(height_m) -> (east_m_s, north_m_s)` ([Drag and wind of your own](#drag-and-wind-of-your-own)) |
 | `DragTable(power_off, power_on=, reference_diameter_m=)`, `DragTable.from_csv(power_off, power_on=, reference_diameter_m=)` | a drag coefficient against Mach number, from `(mach, cd)` rows or CSV files; its `cd0(mach, thrusting=)`, `has_power_on` and `reference_diameter_m` |
 | `Motor.from_catalog(name, delay_s=)`, `Motor.from_file(path, delay_s=)`, `Motor.from_eng(text, delay_s=)`, `Motor.from_rse(text, delay_s=)` | a motor; its `designation`, `diameter_m`, `length_m`, `delay_s`, `total_impulse_ns`, `propellant_mass_kg`, `warnings` (the problems found with a catalog motor's file) and `thrust_curve()`, two arrays |
 | `Rocket(name, diameter_m)`, `Rocket.from_file(path, configuration=, recovery=)` | a rocket, built or read, with the file's parachutes when `recovery=True`; its `name`, `configuration` and `notes` |
@@ -738,7 +747,7 @@ parachute's drag coefficient times its area in m², as RocketPy's `cd_s` is.
 | `add_motor_tube(length_m, inner_diameter_m, wall_m, material, overhang_m=, position=, offset_m=, name=)` | the motor tube |
 | `add_mass(mass_kg, position=, offset_m=, packed_length_m=, packed_diameter_m=, name=)` | a mass, at a point or packed in a cylinder |
 | `set_motor(motor)`, `add_parachute(name, ..., released_by=)` | the motor, and a parachute, cut away once parachute `released_by` is fully open |
-| `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin; the design as JSON |
+| `mass_properties(time_s=)`, `static_margin_cal(time_s=, mach=)`, `margin(time_s=, mach=)`, `design_json()` | the mass, center of gravity and inertia; the margin, at Mach 0 unless `mach` is given; the design as JSON |
 | `Flight(rocket, environment, rail_length_m, inclination_deg=, heading_deg=, interval_s=, drag_table=, drag=, tip_off=)` | the flight, `drag=` a drag function, `drag(mach, thrusting) -> C_D0` ([Drag and wind of your own](#drag-and-wind-of-your-own)), `tip_off=False` to hold the rocket straight off the rail ([Tip-off](physics/flight.md#tip-off)); its `apogee_m`, `apogee_time_s`, `max_speed_m_s`, `max_mach`, `rail_exit_speed_m_s`, `landing`, `envelope_flags`, `issue_warnings`, `notes`, `summary`, `events`, `columns`, `series`, `flight[name]` and `to_json()` |
 | `MonteCarlo(rocket, environment, rail_length_m, runs=, seed=, inclination_deg=, heading_deg=, drag_table=, drag=, tip_off=, mass_sd_fraction=, ...)` | a Monte Carlo run, `tip_off=` as `Flight`'s, the eleven standard deviations as [Monte Carlo](#monte-carlo) lists them; its `runs`, `seed`, `flown`, `failed`, `failures`, `nominal`, `issue_warnings`, `dispersion`, `columns`, `run[name]`, `spread(name)` and `to_csv()` |
 | `FlightLog.read(path, mapping=, layout=, sheet=, recording=, fip_header=)`, `FlightLog.header_mapping(path, sheet=)` | a flight log, read by its format's own reader, by a column mapping, by a record layout or, for a Raven FIP export below no header, by a FIP header, each a dict or a JSON file's path ([Reading your own logger](your-own-logger.md#from-python)); `sheet=` picks a workbook's sheet, `recording=` a raw dump's recording, each from 0 ([A file of several records](cli.md#a-file-of-several-records)); its `format`, `logger`, `serial_number`, `firmware`, `flight_number`, `time_s`, `altitude_m`, `channels`, `events`, `stated`, `notes`, `to_dict()`, `smoothed()`, [the smoother](physics/smoother.md)'s track, card and [`issues`](physics/smoother.md#its-warnings), and `readings()`, a dict of the readings `hpr analyze` takes, each within its bound, some with a 90% interval, or withheld ([Flight-log readings](physics/log-readings.md#the-90-intervals)), their known [`issues`](physics/log-readings.md#warnings-that-name-an-issue) and the [`sensor_temperature`](physics/log-readings.md#the-altimeters-own-temperature); and what a table's header states, as a mapping to edit |

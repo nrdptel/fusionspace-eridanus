@@ -457,7 +457,9 @@ You don't have to take these numbers on trust. Four ways to test them:
   station's own, if you measured it ([a hot or cold day](cli.md#a-hot-or-cold-day)). From the library,
   [`Ussa76::anchored(height_msl_m, temperature_k, pressure_pa)`](api/hpr_atmos/ussa76/struct.Ussa76.html#method.anchored)
   makes that air from the field's height above sea level in meters, its temperature in kelvins
-  and its pressure in pascals. `hpr::Environment::with_atmosphere` takes it.
+  and its pressure in pascals. `hpr::Environment::with_atmosphere` takes it. From Python,
+  `Environment(..., temperature_c=31)` does, with `pressure_hpa=` for the pressure
+  ([Python](python.md)).
 
   The analyzer, `hpr analyze`, reads your altimeter's log, in any of
   [the layouts it reads](format/flight-logs.md). From its barometric altitude or pressure, it takes

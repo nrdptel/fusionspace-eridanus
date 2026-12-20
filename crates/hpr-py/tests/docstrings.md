@@ -54,7 +54,8 @@ The diameter the coefficients are on, m; `None` for the rocket's own.
 Where a rocket flies: the launch site, the US Standard Atmosphere 1976, and a wind.
 
 `Environment(latitude_deg, longitude_deg, elevation_m, *, wind_speed_m_s=0.0,
-wind_from_deg=0.0, gravity="ellipsoidal", wind=None)`: a launch site at `latitude_deg` and
+wind_from_deg=0.0, gravity="ellipsoidal", wind=None, temperature_c=None, pressure_hpa=None)`:
+a launch site at `latitude_deg` and
 `longitude_deg`, `elevation_m` above sea level. Longitude is positive east, so negative in
 the Americas. A longitude outside -180 to 180 is refused, as `hpr sim` refuses it. The library
 would wrap it, so a slip such as `-1069.7` for `-106.97` would put the site somewhere else.
@@ -72,6 +73,17 @@ It returns the air's velocity `(east_m_s, north_m_s)`, the way the air moves: a 
   height, along the launch site's vertical.
 - `"vertical_taylor"`: RocketPy's formula, a Taylor series in height along the vertical, for
   like-for-like comparisons with RocketPy.
+
+The air is the 1976 standard atmosphere at the site unless `temperature_c` or `pressure_hpa`
+gives the pad's, as `hpr sim`'s `--temperature` and `--pressure` do: the standard is then
+shifted to pass through them, either one the standard's where it isn't given. In the standard
+atmosphere, on a day warmer than it at the site, the rocket can climb higher than the apogee
+given: from a 1,400 m field `hpr sim`'s 54 mm example climbs about 6.5% higher on a 35 °C
+day. A temperature outside -90 to 60 °C is refused, and so is a pressure more than 15% from
+the standard's at the site, which may be one reduced to sea level as a weather report gives
+it: give the station's own. The shift holds all the way up, which a real day's warmth does not, so
+a flight from a warm pad that climbs more than 10 km above it (or past 11 km above sea level)
+says in `Flight.notes` that the air flown there may be denser than the day's.
 
 ## `Flight`
 
@@ -807,7 +819,8 @@ note is raised as a `UserWarning` too.
 
 The stability margin `time_s` after ignition at `mach` and what it comes from, as a
 dictionary. It holds the margin (`margin_cal`), the center of pressure (`cp_station_m`,
-meters aft of the nose tip) and the slopes they come from.
+meters aft of the nose tip) and the slopes they come from. `mach` is 0 by default, as
+`static_margin_cal`'s is.
 
 ### `Rocket.mass_properties`
 
@@ -841,7 +854,9 @@ motors are its motor configuration's.
 The static stability margin, calibers, `time_s` after ignition at `mach`, with the air
 along the axis. It's taken in the rocket's weakest plane: a fin set of one or two fins
 makes some planes weaker than others. `None` where the rocket has no normal force to find a
-center of pressure from.
+center of pressure from. `mach` is 0 by default, where `hpr sim` and `Flight.summary` take
+their static margin: below Mach 0.8 the fins' lift grows with the Mach number, so the margin
+at Mach 0.3 reads a few hundredths of a caliber higher.
 
 ## `materials`
 
