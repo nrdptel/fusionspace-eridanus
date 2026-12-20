@@ -1118,7 +1118,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-1d7"></a>[M10.1d7][done-8] | The designation and the design pin | done |
 | <a id="m10-1d8"></a>[M10.1d8][done-8] | The new name's URLs | done |
 | <a id="m10-1d9"></a>[M10.1d9][done-8] | FusionSpace HPR | done |
-| <a id="m10-2"></a>[M10.2][phase-8] | Release 0.2: the flight analyzer | not yet done |
+| <a id="m10-2"></a>[M10.2][done-8] | Release 0.2: the flight analyzer | done |
 | <a id="m10-2a"></a>[M10.2a][done-8] | The release's issues | done |
 | <a id="m10-2a1"></a>[M10.2a1][done-8] | Four hostile inputs, #1234 | done |
 | <a id="m10-2a2"></a>[M10.2a2][done-8] | Two hostile designs, #1237 | done |
@@ -1127,7 +1127,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2a5"></a>[M10.2a5][done-8] | The intervals on warm days, #1055, #1061 | done |
 | <a id="m10-2a6"></a>[M10.2a6][done-8] | The site checks on any runner, #695, #462, #504 | done |
 | <a id="m10-2a7"></a>[M10.2a7][done-8] | Intel Macs, #438 | done |
-| <a id="m10-2b"></a>[M10.2b][phase-8] | The release | not yet done |
+| <a id="m10-2b"></a>[M10.2b][done-8] | The release | done |
 | <a id="m10-2b1"></a>[M10.2b1][done-8] | Residuals' warnings; a smoke test reads a log | done |
 | <a id="m10-2b2"></a>[M10.2b2][done-8] | The flattering-side sort | done |
 | <a id="m10-2b3"></a>[M10.2b3][done-8] | The warnings the sort asks for | done |
@@ -1135,7 +1135,7 @@ the site check fails if a row is missing or its status disagrees.
 | <a id="m10-2b5"></a>[M10.2b5][done-8] | Python in the tour and its comparison section | done |
 | <a id="m10-2b6"></a>[M10.2b6][done-8] | Version, changelog, install pages, README's top | done |
 | <a id="m10-2b7"></a>[M10.2b7][done-8] | The emulated flyers' pass | done |
-| <a id="m10-2b8"></a>[M10.2b8][phase-8] | The checklist | not yet done |
+| <a id="m10-2b8"></a>[M10.2b8][done-8] | The checklist | done |
 | <a id="m10-2b9"></a>[M10.2b9][done-8] | The day's air given | done |
 | <a id="m10-2b10"></a>[M10.2b10][done-8] | The smoother, fit and comparison | done |
 | <a id="m10-2b11"></a>[M10.2b11][done-8] | The height track's readings | done |
