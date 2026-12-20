@@ -1,13 +1,14 @@
 # ADR-451: M10.2b8: release 0.2.0's checklist (2026-12-20)
 
 - **Status:** accepted; works toward [M10.2b8][m10-2b8] ([ADR-412][adr-412]); sorts the issues opened since [M10.2b2][m10-2b2]'s record and warns of those that need it; moves the edges of four drag warnings earlier on their issues' evidence and adds one; changes no model, tolerance or reference
-- **Summary:** 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. 44 a merged fix has closed; of the 106 left, 44 need a warning. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from.
+- **Summary:** 149 issues were opened with `env-core` or `P-critical` between the flattering-side sort's day, December 8, 2026, and December 20. The record now sorts each of them the same way. 44 a merged fix had closed by then, and this milestone's pull request fixes seven more. Of the 99 left, 36 need a warning, and each now prints one naming it. A blind audit re-sorted 10 of them and disagreed on one. The pages' *being prepared* sentences and the footer's *In preparation* now have a step of their own, in the commit the publishing dispatch builds from.
 
 [m10-2b2]: ../decisions-and-roadmap.md#m10-2b2
 [m10-2b8]: ../decisions-and-roadmap.md#m10-2b8
 [adr-162]: 0162-the-suite-and-its-releases.md
 [adr-188]: 0188-release-notes-and-the-flattering-side-survey.md
 [adr-412]: 0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
+[adr-429]: 0429-m10-2b23-the-margins-printed-figures.md
 [adr-449]: 0449-m10-2b6-the-version-the-changelog-and-a-readme-that-leads-with-a-flight.md
 [sort]: ../research/flattering-side-sort.md
 [i2114]: https://github.com/nrdptel/fusionspace-eridanus/issues/2114
@@ -41,7 +42,8 @@ days added 149.
    before the sort came back. The audit disagreed on one: [#2114][i2114], sorted safe (a guide
    with no copies reads the rail-exit speed low), which the audit read as mixed, since the
    library's examples print a guideless rail-exit speed with no warning and one meets a 100 ft/s
-   minimum on the side that flatters. It takes the cautious sort, mixed.
+   minimum on the side that flatters. It takes the cautious sort, mixed, and #1201's warning,
+   which every guideless design's rail-exit speed carries, now names it.
 4. **A warning naming an issue meets the checklist; its issue's other work stays open.** Several
    of the 44 are follow-ups whose own *done when* asks more than a warning: a test that ties a
    quoted figure to its fixture, an amended record. ADR-412 asks for one of three outcomes, and a
@@ -49,7 +51,12 @@ days added 149.
    under it. Four drag warnings move their edges earlier on their issues' evidence, which only
    warns more flights: base drag from Mach 0.6 (#1812), a cone-like nose from 0.7 (#1828), a steep
    boattail from 0.8 (#1827), and the sharp-fin warning on fins of every section past Mach 1
-   (#1826). A fin set thicker than 7% of its root chord warns of #1984 at any speed.
+   (#1826). A fin set thicker than 7% of its root chord warns of #1984 at any speed. Seven
+   issues are fixed outright instead (#1818, #1831, #1871, #1881, #1882, #1942 and #2045), and
+   the record lists them as closed by this milestone's pull request. #2041 asked for figures
+   rounded on their cautious side. Its fix rounds a simulated top speed up, as a flutter margin
+   wants, and a log's top speed down, as [ADR-429][adr-429] reads a log, so it moves to *not an
+   accuracy error*: the figures' own error is unchanged.
 5. **The words that say a release is out.** [ADR-449][adr-449] decision 1 named 0.2.0 *being
    prepared* on the pages, and the footer of every page reads *In preparation*. All three flyers
    read the two as a contradiction while holding 0.2.0's files ([#2166][i2166]). `docs/releasing.md`
@@ -66,6 +73,7 @@ days added 149.
 - **Each follow-up's whole *done when* before the release.** Rejected: ADR-412 asks for a
   warning, a fix or a safe sign, and the release goes ahead on the first.
 
-**Consequences.** M10.2b8 stays open until no issue in the record needs a warning it lacks and the
-dispatch passes. The changelog's known gaps list every one of the 161 the two sorts found, and say
-which aren't warned yet.
+**Consequences.** No issue in the record needs a warning it lacks. M10.2b8 closes on the
+`Release` dispatch from `main` once its pull request is merged. The changelog's known gaps list
+every one of the 153 accuracy issues the two sorts found open, each with the warning that names
+it.
