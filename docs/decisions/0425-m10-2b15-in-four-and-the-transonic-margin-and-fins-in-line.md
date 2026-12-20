@@ -1,7 +1,7 @@
 # ADR-425: M10.2b15 in four, and the transonic margin and fins in line (2026-12-13)
 
 - **Status:** accepted; splits [M10.2b15][m10-2b15] ([ADR-414][adr-414] decision 1) into M10.2b15, M10.2b21, M10.2b22 and M10.2b23, each with its own *done when*; meets M10.2b15; changes no sort, tolerance, reference or aerodynamic model
-- **Summary:** ADR-414 gave M10.2b15 seventeen stability issues. They print in four places: the transonic margin with fin sets in line, tube fins, the shapes past the base and faster than sound with a flight on an imported normal-force table, and the margin's printed figures. They are more than a session holds, two needing a path the code lacked (#672 and #730), so M10.2b15 is cut in four by those places, and the first is met here. #1198's warning now names the four comparisons of the normal force through Mach 1 not yet made in full (#618, #619, #710, #1346). A new warning names #730 on a rocket with one fin set behind another, as a two-stage stack has, where the margin may read high.
+- **Summary:** ADR-414 gave M10.2b15 seventeen stability issues. They print in four places: the transonic margin with fin sets in line, tube fins, the shapes past the base and faster than sound with a flight on an imported normal-force table, and the margin's printed figures. They are more than a session holds, so M10.2b15 is cut in four by those places, and the first is met here. #1198's warning now names four checks of the normal force through Mach 1 not yet made in full (#618, #619, #710, #1346). A new warning names #730 on a rocket with one fin set behind another, as a two-stage stack has, where the margin may read high.
 
 [m10-2b15]: ../decisions-and-roadmap.md#m10-2b15
 [adr-412]: 0412-m10-2b-in-eight-the-release-one-part-of-its-checklist-each.md
@@ -38,11 +38,10 @@ A survey on December 13, 2026 read each issue and its row. Their numbers print i
   gravity comes from (#1354), and the design checks' follow-ups (#1777, whose sort the survey
   doubts: a shoulder drawn too long carries mass aft, which reads the margin low).
 
-M10.2b14's eleven issues took a session; these seventeen are more than one holds, and two need a
-path the code lacked: #672's flight prints no stability warning at all, and #730 is a condition on a
-pair of fin sets that no check read. [ADR-412][adr-412] lets M10.2b3's increments split once
-more, by one ADR that names each issue in one increment, where the record lists more than a
-session holds, as [ADR-418][adr-418] split M10.2b12.
+M10.2b14's eleven issues took a session; these seventeen are more than one holds.
+[ADR-412][adr-412]'s clause reads: "If the record lists more than a session holds, one ADR splits
+them, each issue named in one increment." [ADR-414][adr-414] split M10.2b3 by it, and
+[ADR-418][adr-418] split M10.2b12, one of those increments, the same way.
 
 **Decision.**
 
@@ -108,7 +107,7 @@ session holds, as [ADR-418][adr-418] split M10.2b12.
 **Alternatives considered.**
 
 - **All seventeen in one increment, as ADR-414 planned.** Rejected: M10.2b14's eleven, none of
-  them needing a new warning path, took a session; #672 and #730 need new paths or checks.
+  them needing a new warning path, took a session; these need new paths or checks, #672's first.
 - **Name #730 inside #325's warning.** Rejected: #325's condition is sets at one station, and
   most pairs #730 holds for, a booster's fins behind a sustainer's among them, meet no part of it,
   so the name would print only where the other issue holds (ADR-414).
@@ -126,3 +125,10 @@ tube fin sets on one body that doesn't sit side by side on one stage, two tube f
 each other included. Two and two fin sets side by side on one stage meet neither #730 nor #325. The record marks the five rows
 warned, and [its note][note]'s counts follow: 88 of the 146 are warned by name. The roadmap lists
 M10.2b21 to M10.2b23 under M10.2b3, each pointing here for its *done when*.
+
+*Amended 2026-12-20 ([#2000](https://github.com/nrdptel/fusionspace-eridanus/issues/2000)):* the
+context said "these seventeen, three of them hard" and the summary "Three are hard"; no record names
+the three, so both now say only that the seventeen are more than a session holds. The context's
+paraphrase of ADR-412 now quotes its clause. #1198's warning now calls #1346 a gap read by eye
+beside three comparisons not yet made in full, so the summary says four checks. The consequences
+now name the other pairs #730 counts and the side-by-side sets that meet neither warning.

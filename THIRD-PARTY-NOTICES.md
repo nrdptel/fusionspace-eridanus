@@ -126,6 +126,8 @@ adds a source.
     file's measured points as facts, as ADR-287 uses the records; each file's label is kept beside
     it, so a file can be found and taken out if its uploader asks (ADR-288 §2, the project's own
     reading, not legal advice).
+    `validation/fixtures/ork/guides/two-stage.hpr`, an invented design for the docs, embeds two
+    of these curves as a design file carries its motors': the H170M's and the 141G78-15A's.
   - `catalog.json`: the index `cargo xtask motor-catalog` writes from those. Each motor's names
     and stated figures are its record's; its size, masses, delays, impulse class, total impulse,
     average and peak thrust and burn time are its default file's own, worked out from its header

@@ -42,8 +42,9 @@
 //! freeform fin set at any speed ([#326][i326], [ADR-190][adr-190]), two of the
 //! supersonic switches (#87, #121), #172 on every flight ([ADR-189][adr-189]), and the
 //! center of pressure on every flight with a margin from Mach 0.6 ([#1290][i1290]) and past
-//! Mach 0.8 ([#1198][i1198]). #1198's warning names four comparisons of the normal force through
-//! Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710], [#1346][i1346]). The third switch, #120, warns where the margin can read high or
+//! Mach 0.8 ([#1198][i1198]). #1198's warning names three comparisons of the normal force
+//! through Mach 1 not yet made in full ([#618][i618], [#619][i619], [#710][i710]) and a gap read
+//! by eye ([#1346][i1346]). The third switch, #120, warns where the margin can read high or
 //! low: high on the tests' rockets with fins a caliber in span, either way with smaller fins or
 //! none. So does [#679][i679], on every tube fin set at any speed: no measurement of a tube fin's
 //! normal force was found, and one weak one of its center of pressure. Its warning names [#228][i228]'s center of pressure,
@@ -408,8 +409,8 @@ pub const FINS_WITHOUT_INTERFERENCE: u32 = 4;
 /// How far two fin sets' roots may overlap along the axis and still count as touching end to end,
 /// one behind the other ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)),
 /// not side by side: 1 nm. Sets placed from different ends compute their stations by different
-/// sums, so a touch can come out overlapping by a rounding error (a few times 1e-17 m at a
-/// station near 1 m). A real overlap is millimeters at least.
+/// sums, so a touch can come out overlapping by a rounding error (about 1e-16 m at a station
+/// near 1 m), seven orders of magnitude below this tolerance.
 pub const FIN_SETS_TOUCH_M: f64 = 1e-9;
 
 /// How much of the margin gap on OpenRocket's *Pods--airframes and winglets* example counting
@@ -1717,13 +1718,15 @@ impl IssueWarning {
                  on four private designs, cause unknown; this flight's may read high by as much"
             ),
             // #618, #619, #710 and #1346 hold wherever #1198 does, a margin past Mach 0.8, and
-            // bear on the same normal force through Mach 1: each is a comparison not yet made in
-            // full (#619's is scored past Mach 1, on the safe side at Mach 1.08).
+            // bear on the same normal force through Mach 1: the first three are comparisons not
+            // yet made in full (#619's is scored past Mach 1, on the safe side at Mach 1.08), and
+            // #1346 is a gap read by eye.
             KnownIssue::TransonicCenterOfPressure => format!(
                 "the center of pressure sat {} to {} calibers aft of a wind tunnel's on two \
                  models at Mach 0.9, so past Mach {TRANSONIC_CP_MACH} the flight margin may read \
                  high. Three comparisons that would size this are not yet made in full, and a \
-                 fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in a tunnel \
+                 fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin \
+                 pairs (#710) were measured in a tunnel \
                  from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. The Basic \
                  Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, HPR Sim's \
                  center of pressure sits forward of the measured one, the safe side (#619). On \
@@ -4015,14 +4018,15 @@ fn fin_sets_at_one_station(layout: &Layout) -> Vec<String> {
 /// The fin and tube fin sets of `layout` that fly one behind another on the same airframe or pod
 /// set, in the layout's order ([issue #730](https://github.com/nrdptel/fusionspace-eridanus/issues/730)).
 /// One rule: every pair of sets on one airframe or pod set counts, except two fin sets on one stage
-/// whose roots overlap along the axis by more than a touch ([`FIN_SETS_TOUCH_M`]). Those sit side by side, at one
-/// station, where [`fin_sets_at_one_station`] warns past four fins. So sets touching end to end
-/// count, as do a booster's fins beside or behind a sustainer's and a tube fin set beside any
-/// other, which #325 doesn't count. On one body, only fin sets side by side on one stage with
-/// four fins or fewer between them meet neither, where #325 finds no interference to miss. Each set of
-/// such a pair is listed: the one behind loses lift in the other's downwash, and the one in front
-/// sheds it. A NaN station counts, the cautious side. Sets on different pod sets, or a pod's
-/// beside the airframe's, are not counted: the measurement is of sets in line on one body.
+/// whose roots overlap along the axis by more than a touch ([`FIN_SETS_TOUCH_M`]). Those sit side
+/// by side, at one station, where [`fin_sets_at_one_station`] warns past four fins. So sets
+/// touching end to end count, as do a booster's fins beside or behind a sustainer's and a tube fin
+/// set beside any other, which #325 doesn't count. On one body, only fin sets side by side on one
+/// stage with four fins or fewer between them meet neither, where #325 finds no interference to
+/// miss. Each set of such a pair is listed: the one behind loses lift in the other's downwash, and
+/// the one in front sheds it. A NaN station counts, the cautious side. Sets on different pod sets,
+/// or a pod's beside the airframe's, are not counted: the measurement is of sets in line on one
+/// body.
 fn fin_sets_one_behind_another(layout: &Layout) -> Vec<String> {
     let fin_sets: Vec<(usize, &PlacedComponent)> = layout
         .components
@@ -4997,7 +5001,8 @@ mod tests {
                 "issue #1198: the center of pressure sat 0.67 to 1.35 calibers aft of a wind \
                  tunnel's on two models at Mach 0.9, so past Mach 0.8 the flight margin may \
                  read high. Three comparisons that would size this are not yet made in full, \
-                 and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen 2001's fin pairs (#710) were measured in \
+                 and a fourth gap is read by eye only. NASA's four-fin body (#618) and Allen \
+                 2001's fin pairs (#710) were measured in \
                  a tunnel from Mach 0.6 past Mach 1. HPR Sim is not yet scored against either. \
                  The Basic Finner is not scored from Mach 0.78 to 1. At Mach 1.08, just past it, \
                  HPR Sim's center of pressure sits forward of the measured one, the safe side \
