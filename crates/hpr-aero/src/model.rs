@@ -109,7 +109,7 @@ pub const SUPERSONIC_JOIN_WIDTH_MACH: f64 =
 
 /// Why the shock-expansion method doesn't fly a body faster than sound, so that slender-body
 /// theory flies it whole: the first switch along the body that stopped the run
-/// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the three named switches has
+/// ([`AeroModel::supersonic_fallback`], [ADR-181][adr-181]). Each of the four named switches has
 /// its issue. On the tests' rockets with full-size fins, a span of 1.11 calibers, each moves the
 /// center of pressure aft or leaves it, which overstates the margin. With fins of half that size
 /// or less the long lip's moves it either way, and without fins the other two turn forward at
@@ -135,6 +135,16 @@ pub enum SupersonicFallback {
     /// [Issue #121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip cone steeper
     /// than the cone tables' 30° ([`crate::blunt_tip::CONE_TABLE_CAP_RAD`]).
     SteepTip,
+    /// [Issue #2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the run
+    /// doesn't take, the first part past the run that carries a slope and widens aft: one that
+    /// isn't conical (a curved flare, or one drawn a hair off a cone), one behind a boattail, or
+    /// one ahead of another part that carries lift, such as a second flare. The run takes a flare
+    /// only when it is conical, flush with the part ahead, behind no boattail and last among the
+    /// parts that carry lift.
+    Flare {
+        /// The flare's id.
+        component: String,
+    },
     /// Any other rule: a shape the run doesn't take, or the method failing past its tables.
     Other,
 }
@@ -1781,6 +1791,13 @@ impl AeroModel {
                             || body.step_area_m2.is_nan()) =>
                 {
                     SupersonicFallback::RadiusStep {
+                        component: body.id.clone(),
+                    }
+                }
+                // A part that widens aft is a flare the run didn't take (#2127). Not `>=`, so a
+                // NaN area reads as another rule.
+                Some((_, body)) if body.geometry.aft_area_m2 > body.geometry.fore_area_m2 => {
+                    SupersonicFallback::Flare {
                         component: body.id.clone(),
                     }
                 }
@@ -6210,8 +6227,8 @@ mod tests {
     /// **A flare that isn't conical loses the method for the whole body.** The run takes a conical
     /// flare only, so a flare drawn as a power series with an exponent of 0.9999, a hair off a
     /// cone, ends the run without joining it: something past the run carries a slope, and the
-    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Other`], which
-    /// no warning names; issue #2127). On [`flared_rocket`], against the same flare drawn as a
+    /// whole body keeps slender-body theory at every speed ([`SupersonicFallback::Flare`], which
+    /// issue #2127's warning names). On [`flared_rocket`], against the same flare drawn as a
     /// cone, at 0° and at 4°, from Mach 1.5 to 4 and flares of 2° to 18.5°, its center of pressure
     /// sits aft, or where both fly slender-body theory (18.5° at Mach 1.5, below that flare's
     /// join start of about Mach 1.56) within 1e-4 calibers. So on this rocket the margin reads
@@ -6256,7 +6273,12 @@ mod tests {
                 bent.supersonic_body().is_none(),
                 "a {deg}° power series doesn't"
             );
-            assert_eq!(bent.supersonic_fallback(), Some(SupersonicFallback::Other));
+            assert_eq!(
+                bent.supersonic_fallback(),
+                Some(SupersonicFallback::Flare {
+                    component: drawn.stages[0].components[2].id.clone()
+                })
+            );
             for mach in [1.5, 2.0, 3.0, 4.0] {
                 for alpha_deg in [0.0, 4.0] {
                     let (cone, other) = (

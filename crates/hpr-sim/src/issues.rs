@@ -730,6 +730,14 @@ pub enum KnownIssue {
     /// [#121](https://github.com/nrdptel/fusionspace-eridanus/issues/121): a pointed tip steeper than the cone
     /// tables' 30° does the same.
     SteepTipFallback,
+    /// [#2127](https://github.com/nrdptel/fusionspace-eridanus/issues/2127): a flare the
+    /// shock-expansion method doesn't take ([`hpr_aero::SupersonicFallback::Flare`]: one not
+    /// conical, behind a boattail, or ahead of another part that carries lift) takes the whole body
+    /// off the method, so it keeps slender-body theory at every speed. On the flared test rocket,
+    /// a flare drawn a hair off a cone puts the center of pressure 0.05 to 0.91 calibers aft of the
+    /// same flare drawn as a cone, at 4° from Mach 3 to 4, so the margin reads high
+    /// (`hpr_aero`'s `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft`).
+    FlareFallback,
     /// [#172](https://github.com/nrdptel/fusionspace-eridanus/issues/172): the static margin read up to
     /// 0.1108 calibers higher than OpenRocket's on four private designs, cause unknown.
     MarginReadsHigh,
@@ -1129,6 +1137,7 @@ impl KnownIssue {
             Self::SupersonicPressureDrag => 222,
             Self::RadiusStepFallback => 87,
             Self::LongLipFallback => 120,
+            Self::FlareFallback => 2127,
             Self::SteepTipFallback => 121,
             Self::MarginReadsHigh => 172,
             Self::TransonicCenterOfPressure => 1198,
@@ -1208,6 +1217,7 @@ impl KnownIssue {
     pub fn kind(self) -> IssueKind {
         match self {
             Self::RadiusStepFallback
+            | Self::FlareFallback
             | Self::LongLipFallback
             | Self::SteepTipFallback
             | Self::MarginReadsHigh
@@ -1856,6 +1866,16 @@ impl IssueWarning {
                      pressure aft there, and the margin reads high"
                 )
             }
+            // The sizes: the issue's table, which `hpr_aero`'s
+            // `a_flare_not_quite_conical_loses_the_method_and_its_center_of_pressure_moves_aft` pins.
+            KnownIssue::FlareFallback => format!(
+                "a flare the shock-expansion method doesn't take, one not conical, behind a \
+                 boattail or ahead of another part that lifts, takes the whole body off the method \
+                 from Mach {SUPERSONIC_SWITCH_MACH}. On a flared test rocket, a flare drawn a hair \
+                 off a cone put the center of pressure 0.05 to 0.91 calibers aft of the same flare \
+                 drawn as a cone, at 4° from Mach 3 to 4. So the margin may read high, the side \
+                 that flatters"
+            ),
             // Its own sentence (issue #1705), with no one-sided rule: it moves either way, as
             // `hpr_aero`'s `a_lost_methods_center_of_pressure_moves_by_the_fins_size` pins.
             KnownIssue::LongLipFallback => format!(
@@ -4990,8 +5010,8 @@ pub fn fin_carryover_issue_warnings(
 /// The stability issues a flight meets ([ADR-181][adr-181]): one whose top Mach number is
 /// `max_mach`, whose aerodynamics stopped the supersonic body run for `fallback`
 /// ([`hpr_aero::AeroModel::supersonic_fallback`]), and whose smallest static margin is
-/// `min_static_margin`. Issues #87, #120 and #121 when their switch stopped the run and the flight
-/// is past [`SUPERSONIC_SWITCH_MACH`], naming the component; #172 whenever the flight has a
+/// `min_static_margin`. Issues #87, #120, #121 and #2127 when their switch stopped the run and the
+/// flight is past [`SUPERSONIC_SWITCH_MACH`], naming the component (the flare, for #2127); #172 whenever the flight has a
 /// smallest static margin, #1290 when it also reaches [`SUBSONIC_CP_MACH`], and #1198 when it
 /// passes [`TRANSONIC_CP_MACH`]. A flight with no top Mach number meets none.
 ///
@@ -5016,6 +5036,9 @@ pub fn stability_issue_warnings(
                 Some((KnownIssue::LongLipFallback, vec![component.clone()]))
             }
             Some(Fallback::SteepTip) => Some((KnownIssue::SteepTipFallback, Vec::new())),
+            Some(Fallback::Flare { component }) => {
+                Some((KnownIssue::FlareFallback, vec![component.clone()]))
+            }
             _ => None,
         };
         if let Some((issue, parts)) = switch {
@@ -5457,6 +5480,9 @@ mod tests {
         let lip = Fallback::LongLip {
             component: "lip".to_owned(),
         };
+        let flare = Fallback::Flare {
+            component: "flare".to_owned(),
+        };
         let numbers = |fallback: &Fallback, mach: f64| -> Vec<(u32, Vec<String>)> {
             stability_issue_warnings(Some(fallback), None, at(mach))
                 .into_iter()
@@ -5467,6 +5493,7 @@ mod tests {
             (&step, 87, vec!["tube".to_owned()]),
             (&lip, 120, vec!["lip".to_owned()]),
             (&Fallback::SteepTip, 121, Vec::new()),
+            (&flare, 2127, vec!["flare".to_owned()]),
         ] {
             assert!(numbers(fallback, SUPERSONIC_SWITCH_MACH).is_empty());
             assert_eq!(
@@ -5477,6 +5504,16 @@ mod tests {
         }
         assert!(numbers(&Fallback::Other, 3.0).is_empty());
         assert!(stability_issue_warnings(None, None, at(3.0)).is_empty());
+        // #2127's message: the switch, its sizes and the side.
+        let message = stability_issue_warnings(Some(&flare), None, at(3.0))[0].message();
+        for words in [
+            "issue #2127: a flare the shock-expansion method doesn't take",
+            "takes the whole body off the method from Mach 1.2",
+            "0.05 to 0.91 calibers aft",
+            "So the margin may read high, the side that flatters",
+        ] {
+            assert!(message.contains(words), "{words:?} not in {message}");
+        }
         assert!(stability_issue_warnings(Some(&step), None, None).is_empty());
     }
 
@@ -9164,7 +9201,7 @@ mod tests {
     /// Every known issue, each once, in the order declared. A new issue makes [`listed_at`] fail to
     /// compile until it is placed there; it must be listed here too, at that place, or the warning
     /// test never builds it.
-    const EVERY_ISSUE: [KnownIssue; 66] = [
+    const EVERY_ISSUE: [KnownIssue; 67] = [
         KnownIssue::TransonicNoseDrag,
         KnownIssue::BaseDrag,
         KnownIssue::SharpFinDrag,
@@ -9232,6 +9269,7 @@ mod tests {
         KnownIssue::DrogueBesideMain,
         KnownIssue::DelayFromCurveEnd,
         KnownIssue::LitWithoutApogee,
+        KnownIssue::FlareFallback,
     ];
 
     /// Where `issue` sits in [`EVERY_ISSUE`]: a match with no catch-all, so a new issue must be
@@ -9305,6 +9343,7 @@ mod tests {
             KnownIssue::DrogueBesideMain => 64,
             KnownIssue::DelayFromCurveEnd => 65,
             KnownIssue::LitWithoutApogee => 66,
+            KnownIssue::FlareFallback => 67,
         }
     }
 
