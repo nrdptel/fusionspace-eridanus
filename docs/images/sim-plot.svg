@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2004" viewBox="0 0 960 2004" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="2020" viewBox="0 0 960 2020" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">Loft Demo 54mm — dual deploy: altitude, speed and acceleration against time</title>
 <desc id="desc">Apogee 324.0 m (1,063 ft) above the launch site at 9.12 s; top speed 65.9 m/s (216 ft/s) at 2.73 s. Band: the apogee over 1,000 more flights with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles scattered. The whole band, 239.1 to 441.9 m (784 to 1,450 ft), is their 90% range; such a range held the logged apogee on 50 of 60 flights. Its darker part, 285.4 to 370.3 m (936 to 1,215 ft), is their 50% range, which held it on 18 of 60.</desc>
 <metadata>FusionSpace HPR 0.2.0 · FS-ACHERNAR · SW · TOOL 001</metadata>
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="3" y1="0" x2="3" y2="6" stroke="#98A1B8" stroke-width="1"/></pattern></defs>
-<rect width="960" height="2004" fill="#F3F4F7"/>
+<rect width="960" height="2020" fill="#F3F4F7"/>
 <text x="76" y="32" font-size="20" font-weight="600" fill="#0B0F1C">Loft Demo 54mm — dual deploy</text>
 <text x="76" y="56" fill="#566079">demo-dual-deploy.ork, configuration [K550W-P] with --motor H54</text>
 <text x="76" y="80.0" fill="#566079">Apogee 324.0 m (1,063 ft) above the launch site at 9.12 s; top speed 65.9 m/s (216 ft/s) at 2.73 s. Band: the apogee</text>
@@ -142,22 +142,23 @@
 <text x="76" y="1724.0" fill="#566079">Simulated from the design file, not measured. Against 60 logged flights of fliers&apos; own designs, the simulated apogee</text>
 <text x="76" y="1740.0" fill="#566079">averaged 8.0% above the logged one. HPR Sim flew each in its day&apos;s air from ERA5, a weather reanalysis, and each</text>
 <text x="76" y="1756.0" fill="#566079">logged apogee is the height climbed in it. The simulated apogee was within 10% on 31 and read low on 15, by at most</text>
-<text x="76" y="1772.0" fill="#566079">20%. The apogee&apos;s ranges are from this flight flown many times more with the mass without motors, the drag, the</text>
-<text x="76" y="1788.0" fill="#566079">motors&apos; impulse and burn time and the rail&apos;s angles scattered, as for a rocket known only by its design file. On those</text>
-<text x="76" y="1804.0" fill="#566079">60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most</text>
-<text x="76" y="1820.0" fill="#566079">misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On a day warmer than</text>
-<text x="76" y="1836.0" fill="#566079">it at the site, the rocket can climb higher than this apogee; --weather flies the day&apos;s air. Plan a waiver or a</text>
-<text x="76" y="1852.0" fill="#566079">field&apos;s ceiling with room above this apogee; the altimeter&apos;s reading is the one to log, and the range safety officer</text>
-<text x="76" y="1868.0" fill="#566079">decides. More: https://hpr.fusionspace.co/accuracy.html</text>
+<text x="76" y="1772.0" fill="#566079">20%. On 12 public logged flights it read low on 7, the lowest by 29.2%. The apogee&apos;s ranges are from this flight flown</text>
+<text x="76" y="1788.0" fill="#566079">many times more with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s angles</text>
+<text x="76" y="1804.0" fill="#566079">scattered, as for a rocket known only by its design file. On those 60 flights such a 90% range held the logged apogee</text>
+<text x="76" y="1820.0" fill="#566079">on 50 and such a 50% range on 18, too few for a 50% range; in most misses the logged apogee fell below its range. This</text>
+<text x="76" y="1836.0" fill="#566079">flight was flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher than</text>
+<text x="76" y="1852.0" fill="#566079">this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the</text>
+<text x="76" y="1868.0" fill="#566079">altimeter&apos;s reading is the one to log, and the range safety officer decides. More:</text>
+<text x="76" y="1884.0" fill="#566079">https://hpr.fusionspace.co/accuracy.html</text>
 <g id="title-block">
-<rect x="76" y="1892.0" width="860.0" height="88.0" fill="#FFFFFF" stroke="#0B0F1C" stroke-width="2"/>
-<text x="84.0" y="1908.0" fill="#566079">OWNER</text><text x="84.0" y="1924.0" fill="#0B0F1C">FusionSpace</text>
-<line x1="172.0" y1="1892.0" x2="172.0" y2="1936.0" stroke="#566079" stroke-width="1"/><text x="180.0" y="1908.0" fill="#566079">TITLE</text><text x="180.0" y="1924.0" fill="#0B0F1C">Loft Demo 54mm — dual deploy</text>
-<line x1="392.0" y1="1892.0" x2="392.0" y2="1936.0" stroke="#566079" stroke-width="1"/><text x="400.0" y="1908.0" fill="#566079">TYPE</text><text x="400.0" y="1924.0" fill="#0B0F1C">Simulated flight</text>
-<line x1="524.0" y1="1892.0" x2="524.0" y2="1936.0" stroke="#566079" stroke-width="1"/><text x="532.0" y="1908.0" fill="#566079">DESIGNATION</text><text x="532.0" y="1924.0" fill="#0B0F1C">FS-ACHERNAR · SW · TOOL 001</text>
-<line x1="736.0" y1="1892.0" x2="736.0" y2="1936.0" stroke="#566079" stroke-width="1"/><text x="744.0" y="1908.0" fill="#566079">PROGRAM</text><text x="744.0" y="1924.0" fill="#0B0F1C">FusionSpace HPR 0.2.0</text>
-<line x1="76" y1="1936.0" x2="936" y2="1936.0" stroke="#566079" stroke-width="1"/><text x="84.0" y="1952.0" fill="#566079">UNITS</text><text x="84.0" y="1968.0" fill="#0B0F1C">m, m/s, m/s², s [ft, ft/s, g]</text>
-<line x1="304.0" y1="1936.0" x2="304.0" y2="1980.0" stroke="#566079" stroke-width="1"/><text x="312.0" y="1952.0" fill="#566079">DATA</text><text x="312.0" y="1968.0" fill="#0B0F1C">sim-plot.plot.csv</text>
-<line x1="444.0" y1="1936.0" x2="444.0" y2="1980.0" stroke="#566079" stroke-width="1"/><text x="452.0" y="1952.0" fill="#566079">MOTOR CATALOG</text><text x="452.0" y="1968.0" fill="#0B0F1C">as of 2026-10-28</text>
+<rect x="76" y="1908.0" width="860.0" height="88.0" fill="#FFFFFF" stroke="#0B0F1C" stroke-width="2"/>
+<text x="84.0" y="1924.0" fill="#566079">OWNER</text><text x="84.0" y="1940.0" fill="#0B0F1C">FusionSpace</text>
+<line x1="172.0" y1="1908.0" x2="172.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="180.0" y="1924.0" fill="#566079">TITLE</text><text x="180.0" y="1940.0" fill="#0B0F1C">Loft Demo 54mm — dual deploy</text>
+<line x1="392.0" y1="1908.0" x2="392.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="400.0" y="1924.0" fill="#566079">TYPE</text><text x="400.0" y="1940.0" fill="#0B0F1C">Simulated flight</text>
+<line x1="524.0" y1="1908.0" x2="524.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="532.0" y="1924.0" fill="#566079">DESIGNATION</text><text x="532.0" y="1940.0" fill="#0B0F1C">FS-ACHERNAR · SW · TOOL 001</text>
+<line x1="736.0" y1="1908.0" x2="736.0" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="744.0" y="1924.0" fill="#566079">PROGRAM</text><text x="744.0" y="1940.0" fill="#0B0F1C">FusionSpace HPR 0.2.0</text>
+<line x1="76" y1="1952.0" x2="936" y2="1952.0" stroke="#566079" stroke-width="1"/><text x="84.0" y="1968.0" fill="#566079">UNITS</text><text x="84.0" y="1984.0" fill="#0B0F1C">m, m/s, m/s², s [ft, ft/s, g]</text>
+<line x1="304.0" y1="1952.0" x2="304.0" y2="1996.0" stroke="#566079" stroke-width="1"/><text x="312.0" y="1968.0" fill="#566079">DATA</text><text x="312.0" y="1984.0" fill="#0B0F1C">sim-plot.plot.csv</text>
+<line x1="444.0" y1="1952.0" x2="444.0" y2="1996.0" stroke="#566079" stroke-width="1"/><text x="452.0" y="1968.0" fill="#566079">MOTOR CATALOG</text><text x="452.0" y="1984.0" fill="#0B0F1C">as of 2026-10-28</text>
 </g>
 </svg>

@@ -213,10 +213,11 @@ How far to trust it. Simulated from the design file, not measured; the spread ab
 inputs' scatter alone, not from the model's error. Against 60 logged flights of fliers' own designs,
 the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in its day's air from
 ERA5, a weather reanalysis, and each logged apogee is the height climbed in it. The simulated apogee
-was within 10% on 31 and read low on 15, by at most 20%. These flights were flown in the standard
-atmosphere. On a day warmer than it at the site, the rocket can climb higher than this apogee;
---weather flies the day's air. Plan a waiver or a field's ceiling with room above this apogee; the
-altimeter's reading is the one to log, and the range safety officer decides.
+was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged flights it read low on
+7, the lowest by 29.2%. This run's flights were flown in the standard atmosphere. On a day warmer
+than it at the site, the rocket can climb higher than this apogee; --weather flies the day's air.
+Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading is the one
+to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 

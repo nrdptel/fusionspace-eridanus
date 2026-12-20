@@ -92,7 +92,7 @@ apogee                1065.1 m (3494 ft) above the site at 11.62 s
 apogee, 50% range     988.3 to 1139.4 m (3242 to 3738 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     915.9 to 1281.4 m (3005 to 4205 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       26.3 m/s (86 ft/s)
-delay                 apogee 9.48 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
+delay                 apogee 9.48 s after burnout, with the charges held; the motor's delay is 10 s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125): climbing at 14.7 m/s (49 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open, which HPR Sim doesn't predict)
 vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -139,14 +139,15 @@ landing               0.7 m (2 ft) from the pad at 245.78 s, at 4.5 m/s (15 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
-are from this flight flown many times more with the mass without motors, the drag, the motors'
-impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
-file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
-too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
-flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
-than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
+flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
+times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
+angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
+range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
+misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
+a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
+day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
+is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -210,7 +211,7 @@ apogee                1100.7 m (3611 ft) above the site at 11.48 s
 apogee, 50% range     1023.1 to 1174.6 m (3356 to 3854 ft); such a range held the logged apogee on 18 of 60 flights
 apogee, 90% range     948.3 to 1313.1 m (3111 to 4308 ft); such a range held the logged apogee on 50 of 60 flights
 rail exit speed       28.8 m/s (94 ft/s)
-delay                 apogee 9.82 s after burnout, with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long (NFPA 1125): climbing at 26.6 m/s (87 ft/s) to falling at 9.5 m/s (31 ft/s)
+delay                 apogee 9.82 s after burnout, with the charges held; the motor's delay is 9 s; its charge fires 0.82 s before apogee; the delay may fire 1.8 s short or long (NFPA 1125): climbing at 26.6 m/s (88 ft/s) to falling at 9.6 m/s (32 ft/s)
 vertical descent      4.6 m/s (15 ft/s) at landing under `Parachute`
 
 motor: 1 × I175WS (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at launch
@@ -243,8 +244,8 @@ event                   time                 height                    speed
 liftoff               0.02 s      0.4 m      (1 ft)     0.0 m/s     (0 ft/s)
 rail exit             0.14 s      1.9 m      (6 ft)    28.8 m/s    (94 ft/s)
 burnout               1.97 s    385.2 m   (1264 ft)   260.5 m/s   (855 ft/s)
-charge               10.97 s   1099.1 m   (3606 ft)     8.0 m/s    (26 ft/s)
-deployment           10.97 s   1099.1 m   (3606 ft)     8.0 m/s    (26 ft/s), airspeed 8.0 m/s (26 ft/s)
+charge               10.97 s   1099.1 m   (3606 ft)     8.1 m/s    (27 ft/s)
+deployment           10.97 s   1099.1 m   (3606 ft)     8.1 m/s    (27 ft/s), airspeed 8.1 m/s (27 ft/s)
 apogee               11.48 s   1100.7 m   (3611 ft)     0.0 m/s     (0 ft/s)
 ground hit          247.48 s      0.0 m      (0 ft)     4.6 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
@@ -257,14 +258,15 @@ landing               0.7 m (2 ft) from the pad at 247.48 s, at 4.6 m/s (15 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
-are from this flight flown many times more with the mass without motors, the drag, the motors'
-impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
-file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
-too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
-flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
-than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
+flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
+times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
+angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
+range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
+misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
+a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
+day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
+is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 
@@ -617,8 +619,8 @@ ignition              2.14 s    290.6 m    (954 ft)   187.2 m/s   (614 ft/s)
 separation            2.14 s    290.6 m    (954 ft)   187.2 m/s   (614 ft/s)
 burnout               3.99 s    696.8 m   (2286 ft)   223.4 m/s   (733 ft/s)
 apogee               13.31 s   1320.6 m   (4333 ft)     0.1 m/s     (0 ft/s)
-charge               13.99 s   1318.3 m   (4325 ft)     6.6 m/s    (22 ft/s)
-deployment           13.99 s   1318.3 m   (4325 ft)     6.6 m/s    (22 ft/s), airspeed 6.6 m/s (22 ft/s)
+charge               13.99 s   1318.3 m   (4325 ft)     6.7 m/s    (22 ft/s)
+deployment           13.99 s   1318.3 m   (4325 ft)     6.7 m/s    (22 ft/s), airspeed 6.7 m/s (22 ft/s)
 ground hit          306.18 s      0.0 m      (0 ft)     4.4 m/s    (15 ft/s)
 (heights are the center of gravity's above the site; speeds are over the ground, and a deployment's
 airspeed through the air)
@@ -631,14 +633,15 @@ landing, part 1       0.0 m (0 ft) from the pad at 30.79 s, at 13.1 m/s (43 ft/s
 How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of
 fliers' own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in
 its day's air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.
-The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee's ranges
-are from this flight flown many times more with the mass without motors, the drag, the motors'
-impulse and burn time and the rail's angles scattered, as for a rocket known only by its design
-file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,
-too few for a 50% range; in most misses the logged apogee fell below its range. This flight was
-flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher
-than this apogee; --weather flies the day's air. Plan a waiver or a field's ceiling with room above
-this apogee; the altimeter's reading is the one to log, and the range safety officer decides.
+The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged
+flights it read low on 7, the lowest by 29.2%. The apogee's ranges are from this flight flown many
+times more with the mass without motors, the drag, the motors' impulse and burn time and the rail's
+angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%
+range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most
+misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On
+a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the
+day's air. Plan a waiver or a field's ceiling with room above this apogee; the altimeter's reading
+is the one to log, and the range safety officer decides.
 More: https://hpr.fusionspace.co/accuracy.html
 ```
 

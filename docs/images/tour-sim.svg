@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="3035" viewBox="0 0 760 3035" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="3051" viewBox="0 0 760 3051" font-family="'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace" font-size="11" role="img" aria-labelledby="title" aria-describedby="desc">
 <title id="title">What `hpr sim validation/fixtures/ork/guides/level-1.ork` prints, as a terminal shows it</title>
 <desc id="desc">The command line, then each line it printed, long lines wrapped; balloons A, B, C, D mark the lines the page explains. Drawn by cargo xtask cli from the same run as the page&apos;s text.</desc>
-<rect width="760" height="3035" fill="#F3F4F7"/>
-<rect x="40" y="16" width="712" height="3003" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
+<rect width="760" height="3051" fill="#F3F4F7"/>
+<rect x="40" y="16" width="712" height="3019" fill="#FFFFFF" stroke="#D6DAE4" stroke-width="1"/>
 <text x="52" y="39" xml:space="preserve" font-weight="600" fill="#0B0F1C">$ hpr sim validation/fixtures/ork/guides/level-1.ork</text>
 <text x="52" y="55" xml:space="preserve" fill="#0B0F1C">Level 1 guide rocket (level-1.ork)</text>
 <text x="52" y="71" xml:space="preserve" fill="#0B0F1C">configuration 1 of 2: [H170M-10]</text>
@@ -20,7 +20,7 @@
 <text x="52" y="279" xml:space="preserve" fill="#0B0F1C">rail exit speed       26.3 m/s (86 ft/s)</text>
 <text x="52" y="295" xml:space="preserve" fill="#0B0F1C">delay                 apogee 9.48 s after burnout, with the charges held; the motor&apos;s delay is 10</text>
 <text x="52" y="311" xml:space="preserve" fill="#0B0F1C">    s; its charge fires 0.52 s after apogee; the delay may fire 2.0 s short or long (NFPA 1125):</text>
-<text x="52" y="327" xml:space="preserve" fill="#0B0F1C">    climbing at 14.7 m/s (48 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open,</text>
+<text x="52" y="327" xml:space="preserve" fill="#0B0F1C">    climbing at 14.7 m/s (49 ft/s) to 2.52 s after apogee (no speed for a fall with nothing open,</text>
 <text x="52" y="343" xml:space="preserve" fill="#0B0F1C">    which HPR Sim doesn&apos;t predict)</text>
 <text x="52" y="359" xml:space="preserve" fill="#0B0F1C">vertical descent      4.5 m/s (15 ft/s) at landing under `Parachute`</text>
 <text x="52" y="391" xml:space="preserve" fill="#0B0F1C">motor: 1 × H170M (from the bundled catalog, as of October 28, 2026) in `Motor mount tube`, lit at</text>
@@ -175,15 +175,16 @@
 <text x="52" y="2823" xml:space="preserve" fill="#0B0F1C">How far to trust it. Simulated from the design file, not measured. Against 60 logged flights of</text>
 <text x="52" y="2839" xml:space="preserve" fill="#0B0F1C">fliers&apos; own designs, the simulated apogee averaged 8.0% above the logged one. HPR Sim flew each in</text>
 <text x="52" y="2855" xml:space="preserve" fill="#0B0F1C">its day&apos;s air from ERA5, a weather reanalysis, and each logged apogee is the height climbed in it.</text>
-<text x="52" y="2871" xml:space="preserve" fill="#0B0F1C">The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. The apogee&apos;s ranges</text>
-<text x="52" y="2887" xml:space="preserve" fill="#0B0F1C">are from this flight flown many times more with the mass without motors, the drag, the motors&apos;</text>
-<text x="52" y="2903" xml:space="preserve" fill="#0B0F1C">impulse and burn time and the rail&apos;s angles scattered, as for a rocket known only by its design</text>
-<text x="52" y="2919" xml:space="preserve" fill="#0B0F1C">file. On those 60 flights such a 90% range held the logged apogee on 50 and such a 50% range on 18,</text>
-<text x="52" y="2935" xml:space="preserve" fill="#0B0F1C">too few for a 50% range; in most misses the logged apogee fell below its range. This flight was</text>
-<text x="52" y="2951" xml:space="preserve" fill="#0B0F1C">flown in the standard atmosphere. On a day warmer than it at the site, the rocket can climb higher</text>
-<text x="52" y="2967" xml:space="preserve" fill="#0B0F1C">than this apogee; --weather flies the day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above</text>
-<text x="52" y="2983" xml:space="preserve" fill="#0B0F1C">this apogee; the altimeter&apos;s reading is the one to log, and the range safety officer decides.</text>
-<text x="52" y="2999" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
+<text x="52" y="2871" xml:space="preserve" fill="#0B0F1C">The simulated apogee was within 10% on 31 and read low on 15, by at most 20%. On 12 public logged</text>
+<text x="52" y="2887" xml:space="preserve" fill="#0B0F1C">flights it read low on 7, the lowest by 29.2%. The apogee&apos;s ranges are from this flight flown many</text>
+<text x="52" y="2903" xml:space="preserve" fill="#0B0F1C">times more with the mass without motors, the drag, the motors&apos; impulse and burn time and the rail&apos;s</text>
+<text x="52" y="2919" xml:space="preserve" fill="#0B0F1C">angles scattered, as for a rocket known only by its design file. On those 60 flights such a 90%</text>
+<text x="52" y="2935" xml:space="preserve" fill="#0B0F1C">range held the logged apogee on 50 and such a 50% range on 18, too few for a 50% range; in most</text>
+<text x="52" y="2951" xml:space="preserve" fill="#0B0F1C">misses the logged apogee fell below its range. This flight was flown in the standard atmosphere. On</text>
+<text x="52" y="2967" xml:space="preserve" fill="#0B0F1C">a day warmer than it at the site, the rocket can climb higher than this apogee; --weather flies the</text>
+<text x="52" y="2983" xml:space="preserve" fill="#0B0F1C">day&apos;s air. Plan a waiver or a field&apos;s ceiling with room above this apogee; the altimeter&apos;s reading</text>
+<text x="52" y="2999" xml:space="preserve" fill="#0B0F1C">is the one to log, and the range safety officer decides.</text>
+<text x="52" y="3015" xml:space="preserve" fill="#0B0F1C">More: https://hpr.fusionspace.co/accuracy.html</text>
 <line x1="27" y1="67.3" x2="40" y2="67.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="67.3" r="9" fill="#0B0F1C"/><text x="18" y="71.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">A</text>
 <line x1="27" y1="131.3" x2="40" y2="131.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="131.3" r="9" fill="#0B0F1C"/><text x="18" y="135.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">B</text>
 <line x1="27" y1="659.3" x2="40" y2="659.3" stroke="#566079" stroke-width="1"/><circle cx="18" cy="659.3" r="9" fill="#0B0F1C"/><text x="18" y="663.0" text-anchor="middle" font-weight="600" fill="#FFFFFF">C</text>

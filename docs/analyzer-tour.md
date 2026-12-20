@@ -170,8 +170,8 @@ Readings, the simulation read as the log is
   main's opening, above the pad
     withheld on both: the descent shows one canopy
   main descent
-    logged     4.4 m/s (14 ft/s) (derived), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15 ft/s)
-    simulated  4.5 m/s (15 ft/s)
+    logged     4.4 m/s (15 ft/s) (derived), within 0.4 m/s (2 ft/s), 90% interval 4.1 to 4.6 m/s (13 to 15 ft/s)
+    simulated  4.6 m/s (15 ft/s)
     logged less simulated  -0.2 m/s (-1 ft/s)
 
 How far to trust it. A log, measured, against a simulation of it, on the inputs you gave. A residual
