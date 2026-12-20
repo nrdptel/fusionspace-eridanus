@@ -1706,7 +1706,14 @@ impl DesignCurve<'_> {
     /// file's header, so only a file the digest names can draw this. The `.ork` reader's own
     /// size check, on the case a design records, warns above 1 mm rather than at it.
     ///
+    /// Neither length need be the certified one, so the warning names [issue #2109][i2109] too:
+    /// on 43 rows checked against certification figures, the catalog's length agreed on 27 and
+    /// ThrustCurve.org's record length on 34 (`docs/research/digest-file-case-lengths.md`). Where
+    /// the certified length is neither, the mass sits elsewhere again, and which way the margin
+    /// then errs isn't known.
+    ///
     /// [i2067]: https://github.com/nrdptel/fusionspace-eridanus/issues/2067
+    /// [i2109]: https://github.com/nrdptel/fusionspace-eridanus/issues/2109
     /// [adr-439]: https://github.com/nrdptel/fusionspace-eridanus/blob/main/docs/decisions/0439-a-digest-named-file-flies-the-catalog-s-case-length.md
     pub fn length_warning(&self) -> Option<String> {
         let file_mm = self.file_length_mm()?;
@@ -1727,7 +1734,10 @@ impl DesignCurve<'_> {
              catalog as {entry_mm} mm. HPR Sim flies {entry_mm} mm, with the case's aft end at \
              the nozzle. If {file_mm} mm is right, the motor's mass sits {:.1} mm farther {side} \
              than flown, and the stability margin reads {margin}. OpenRocket 24.12 places the \
-             mass elsewhere, so its margin differs too (issue #2067)",
+             mass elsewhere, so its margin differs too (issue #2067). Neither length need be the \
+             certified one: on 43 motors checked, the catalog's agreed with the certification \
+             figure on 27 and ThrustCurve.org's record on 34, and where the certified length is \
+             neither, the margin may read high or low (issue #2109)",
             self.motor.name(),
             self.curve.simfile_id,
             0.5 * longer_mm.abs(),
@@ -3828,6 +3838,9 @@ mod tests {
             "If 665 mm is right, the motor's mass sits 111.0 mm farther forward than flown",
             "the stability margin reads low, the safe side",
             "(issue #2067)",
+            "Neither length need be the certified one: on 43 motors checked, the catalog's agreed \
+             with the certification figure on 27 and ThrustCurve.org's record on 34, and where \
+             the certified length is neither, the margin may read high or low (issue #2109)",
         ] {
             assert!(warning.contains(part), "{part:?} in {warning}");
         }
@@ -3868,6 +3881,7 @@ mod tests {
             assert_eq!(no_digest.file_length_mm(), Some(443.0));
             assert_eq!(no_digest.length_warning(), None);
             assert!(no_digest.warnings().iter().all(|w| !w.contains("#2067")));
+            assert!(no_digest.warnings().iter().all(|w| !w.contains("#2109")));
         }
     }
 
